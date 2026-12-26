@@ -154,6 +154,15 @@
 :root[data-phone] .hs-pointer::before { display: none; }
 :root[data-phone][data-sheet] :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }
 
+/* what the game tells you: across the page, under the place line */
+:root[data-phone] #app .hs-widget.is-alerts { left: 8px; right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
+:root[data-phone] #app .hs-shell:has(.hs-win) .hs-widget.is-alerts { top: calc(4px + env(safe-area-inset-top)); }   /* over an open window's name, not its tabs */
+:root[data-phone] .is-alerts > .hw-alerts { width: 100%; }
+
+/* a card waits until the tap is done: one whose tap opened something over it is put away unseen (windows/item-tip.js) */
+:root[data-phone] .hw-tip.is-on { animation: ph-tip 200ms steps(1); }
+@keyframes ph-tip { from { opacity: 0; } }
+
 /* ── a window: the whole page, over the place line and the row ── */
 :root[data-phone] #panel-world .hs-win:not(.is-modal) { container: phone-win / inline-size; inset: calc(12px + env(safe-area-inset-top)) 0 0; width: 100%; height: auto; max-width: none; max-height: none; }
 
@@ -220,6 +229,68 @@
 @media (prefers-reduced-motion: reduce) { :root[data-phone] .hs-widget.is-action-bar, :root[data-phone] .ph-menu { animation: none; } }
 @keyframes ph-up { from { transform: translateY(40px); opacity: 0; } }
 
+
+/* ── Inventory: seven to a row, the bag takes all the room its foot leaves ── */
+:root[data-phone] #panel-world .hs-win-body:has(> :is(.iv, .ic, .rdw-door)) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding-inline: 0; overflow: hidden; }
+:root[data-phone] #panel-world .hs-win-body > :is(.iv, .ic, .rdw-door) { flex: 1 1 0; height: auto; min-height: 0; margin: 0; }
+:root[data-phone] #panel-world .iv > .iv-body { flex: 1 1 0; min-height: 0; grid-template: minmax(0, 1fr) / 100%; }
+:root[data-phone] #panel-world .iv :is(.iv-left, .iv-foot > .ik-vdiv) { display: none; }
+:root[data-phone] #panel-world .iv .iv-right { width: auto; min-height: 0; }
+:root[data-phone] #panel-world .iv .iv-view { height: auto; }
+:root[data-phone] #panel-world .iv .iv-tabs { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .iv .iv-tabs > .ik-tab { flex: none; min-height: 40px; }
+:root[data-phone] #panel-world .iv .iv-cells, :root[data-phone] #panel-world .iv .hw-ring { grid-template-columns: repeat(auto-fill, calc(22 * var(--m-ap))); justify-content: center; }
+:root[data-phone] #panel-world .iv .iv-foot { flex: none; flex-wrap: wrap; gap: 6px 10px; }
+:root[data-phone] #panel-world .iv .iv-foot > .ik-search { flex: 1 1 100px; min-width: 0; margin: 0; }
+:root[data-phone] #panel-world .iv .iv-foot > .iv-more { order: 1; margin: 0; }
+:root[data-phone] #panel-world .iv .iv-more > .hs-more-in { left: 0; right: 0; width: auto; max-width: none; }
+
+/* ── Character, Talents: the heroes over the tabs, then one column ── */
+:root[data-phone] #panel-world .ic-top > .ik-tabs { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .ic-top > .ik-tabs > .ik-tab { flex: none; min-height: 40px; }
+:root[data-phone] #panel-world .hs-win-body:has(> .hw-mk) { flex: 1 1 0; padding-inline: 0; }
+/* the Market: the ledger with the columns a narrow page holds, then the deal, which scrolls */
+:root[data-phone] #panel-world .is-iron .mk-in { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) auto / minmax(0, 1fr); }
+:root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-in { grid-template-rows: auto minmax(0, 1fr) 0 auto; }
+:root[data-phone] #panel-world .mk-in > .mk-ctr { height: auto; margin: 0; }
+:root[data-phone] #panel-world .mk-top > :is(.ik-tabs, .mk-tools) { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .mk-top .ik-tab { flex: none; }
+:root[data-phone] #panel-world .mk-tools > .ik-search { flex: 1 0 120px; }
+:root[data-phone] #panel-world .is-iron .mk-idx { top: auto; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .is-iron .mk-idx > .mk-tabx { flex: none; padding-block: 5px; }
+:root[data-phone] #panel-world .is-iron .mk-leaves { inset: 16px 18px; }
+:root[data-phone] #panel-world .is-iron :is(.mk-lh, .mk-lr) > * { padding-inline: 3px; }
+:root[data-phone] #panel-world .is-iron .mk-lh { align-items: end; line-height: 1.05; letter-spacing: 0; white-space: normal; }
+:root[data-phone] #panel-world .is-iron :is(.mk-lh, .mk-lr):is(.mk-g-browse, .mk-g-rares, .mk-g-sell, .mk-g-offers) { grid-template-columns: 38px minmax(0, 1fr) 58px 78px; }
+:root[data-phone] #panel-world .is-iron .mk-g-sellp { grid-template-columns: 38px minmax(0, 1fr) 50px 78px; }
+:root[data-phone] #panel-world .is-iron .mk-g-mine { grid-template-columns: 38px minmax(0, 1fr) 50px 62px 60px; }
+:root[data-phone] #panel-world .is-iron .mk-g-minep { grid-template-columns: 38px minmax(0, 1fr) 62px 70px; }
+:root[data-phone] #panel-world .is-iron .mk-g-hist { grid-template-columns: 38px minmax(0, 1fr) 56px 78px; }
+:root[data-phone] #panel-world .is-iron :is(.mk-g-browse > :nth-child(4), .mk-g-rares > :nth-child(4), .mk-g-sell > :nth-child(4), .mk-g-offers > :is(:nth-child(4), :nth-child(5)), .mk-g-mine > :nth-child(4), .mk-g-minep > :nth-child(3), .mk-g-hist > :nth-child(4)) { display: none; }
+:root[data-phone] #panel-world .mk-ctr > .mk-sheet { display: flex; flex-direction: column; overflow: hidden auto; }
+:root[data-phone] #panel-world .mk-sheet > * { flex: none; }
+:root[data-phone] #panel-world .mk-sheet > .mk-deal { order: 1; }
+:root[data-phone] #panel-world .mk-sheet > :is(.mk-cols, .mk-scr) { order: 2; overflow: visible; }
+:root[data-phone] #panel-world .mk-tools > .mk-drops { flex: none; }
+:root[data-phone] #panel-world .mk-deal .mk-sum { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+:root[data-phone] #panel-world .mk-deal .mk-terms { min-height: 0; }
+:root[data-phone] #panel-world .mk-in > .mk-foot { height: auto; min-height: 32px; flex-wrap: wrap; gap: 4px 10px; }
+
+/* the Book: the sections to swipe through, then one page: the section's list, or what was picked in it */
+:root[data-phone] #panel-world .hs-win-body:has(> .bk) { flex: 1 1 0; padding-inline: 0; }
+:root[data-phone] #panel-world .hs-win-body > .bk { flex: 1 1 0; height: auto; min-height: 0; }
+:root[data-phone] #panel-world .bk > .bk-top { height: auto; flex-wrap: wrap; gap: 6px; padding: 0; }
+:root[data-phone] #panel-world .bk-top > .bk-tabs { order: 1; flex: 1 0 100%; width: 100%; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .bk .bk-tabs > .bk-tab { flex: none; padding-inline: 10px; }
+:root[data-phone] #panel-world .bk-top > .ik-search { flex: 1 1 0; min-width: 0; }
+:root[data-phone] #panel-world .is-one :is(.bk-index, .bk-spread) { position: absolute; display: block; inset: 20px 34px 50px 38px; width: auto; overflow: hidden auto; overscroll-behavior: contain; }
+:root[data-phone] #panel-world .is-one .bk-index { bottom: 32px; }
+:root[data-phone] #panel-world .is-one .bk-leaf { position: relative; overflow: visible; }
+:root[data-phone] #panel-world .is-one .bk-leaf + .bk-leaf { padding-top: 10px; }
+:root[data-phone] #panel-world .is-one .bk-foot { left: 34px; bottom: 26px; }
+:root[data-phone] #panel-world .is-one .bk-foot.is-right { left: auto; right: 34px; }
+:root[data-phone] #panel-world :is(.is-one .bk-more, .is-one .bk-ribbons, .is-one .bk-foot:not(.is-right) > span, .is-one.is-list :is(.bk-spread, .bk-foot), .is-one:not(.is-list) .bk-index) { display: none; }
+
 /* sideways, a window's page and its foot stand side by side */
 @container phone-win (min-width: 560px) {
   :root[data-phone] #panel-world .is-iron:not(.is-paged) > .hw-hunts-cols { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 190px; column-gap: 12px; }
@@ -239,4 +310,176 @@
   :root[data-phone] #panel-world .hsum-card > .rr-cols { grid-area: 1 / 2 / 3 / 3; }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot > .hsum-actions { grid-area: 2 / 1; }
+
+  /* the windows held sideways */
+  :root[data-phone] #panel-world .is-iron .mk-in { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+  :root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-in { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  :root[data-phone] #panel-world .is-wide .mk-leaves { display: block; overflow: hidden auto; }
+  :root[data-phone] #panel-world .is-wide .mk-rows { min-height: 92px; }
+  :root[data-phone] #panel-world .is-iron .mk-top { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding-bottom: 0; }
+  :root[data-phone] #panel-world .mk-in > .mk-ctr { grid-area: 2 / 2 / 4 / 3; }
+  :root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-ctr { display: none; }
+  :root[data-phone] #panel-world .mk-in > .mk-foot { grid-area: 3 / 1; padding-left: 0; }
+  :root[data-phone] #panel-world .rdw-door > .itl { flex: 1 1 0; height: 100%; min-height: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  :root[data-phone] #panel-world .itl > .itl-foot { flex: none; margin: 0; padding: 0; gap: 8px; }
+  :root[data-phone] #panel-world .itl-foot > button:not(.itl-auto) { min-width: 0; padding-inline: 4px; letter-spacing: 0; font-size: var(--t-micro); }
+  :root[data-phone] #panel-world .itl > .itl-main { flex: 1 1 0; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 250px; gap: 10px; }
+  :root[data-phone] #panel-world .itl .itl-view { overflow: auto; overscroll-behavior: contain; }
+  :root[data-phone] #panel-world .itl-top > .itl-tabs { flex: 1 1 0; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .itl-top .ik-tab { flex: none; }
+  :root[data-phone] #panel-world .itl-top > .itl-left { flex: none; }
+  :root[data-phone] #panel-world .sp .sp-signs { left: 0; gap: 4px; }
+  :root[data-phone] #panel-world .sp .sp-left { min-width: 0; }
+  :root[data-phone] #panel-world .sp .sp-cats { overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .sp-cats > .ik-tab { flex: none; }
+  :root[data-phone] #panel-world .bk > .bk-top { flex-wrap: nowrap; }
+  :root[data-phone] #panel-world .bk-top > .bk-tabs { order: 0; flex: 1 1 0; width: auto; padding-left: 0; }
+  :root[data-phone] #panel-world .bk-top > .ik-search { flex: 0 0 130px; }
+  :root[data-phone] #panel-world .sp .sp-sign { padding-inline: 4px; letter-spacing: 0; }
+  :root[data-phone] #panel-world .so .so-p-party { overflow: hidden auto; }
+  :root[data-phone] #panel-world .so .so-camp { display: none; }
+  :root[data-phone] #panel-world .so .so-seats { grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto; }
+  :root[data-phone] #panel-world .so .so-lb-main { overflow: hidden; }
+  :root[data-phone] #panel-world .so .so-steps { zoom: .7; }
+  :root[data-phone] #panel-world .so :is(.so-top3, .so-roll, .so-mine) { width: auto; }
+  :root[data-phone] #panel-world .tr > .tr-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  :root[data-phone] #panel-world .so-lb { grid-template-columns: 156px minmax(0, 1fr); }
+}
+
+@container phone-win (max-width: 559px) {
+  :root[data-phone] #panel-world .ic-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  :root[data-phone] #panel-world .ic-top > .ik-tabs { flex: none; }
+  :root[data-phone] #panel-world :is(.ic-top > .ic-party, .itl-party) { order: -1; justify-content: center; gap: 16px; padding: 4px 0; }
+  :root[data-phone] #panel-world .ic :is(.ic-over, .ic-stats, .ic-outfit, .ic-faction, .ic-hits) { display: flex; flex-direction: column; gap: 14px; height: auto; }
+  :root[data-phone] #panel-world .ic-doll { margin: 0 auto; }
+  :root[data-phone] #panel-world .ic-foot { gap: 6px; }
+
+  :root[data-phone] #panel-world .rdw-door > .itl { flex: 1 1 0; }
+  :root[data-phone] #panel-world .itl-top { flex-wrap: wrap; gap: 4px 10px; }
+  :root[data-phone] #panel-world .itl-top > .itl-party { flex: 1 0 100%; }
+  :root[data-phone] #panel-world .itl-top > .itl-left { order: 3; flex: 1 0 100%; padding: 0; text-align: center; }
+  :root[data-phone] #panel-world .itl .itl-tabs { overflow: auto hidden; padding-top: 6px; scrollbar-width: none; }
+  :root[data-phone] #panel-world .itl .itl-tabs > * { flex: none; }
+  :root[data-phone] #panel-world .itl-main { flex: 1 1 0; grid-template: minmax(0, 1.3fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; }
+  :root[data-phone] #panel-world .itl .itl-view { overflow: auto; overscroll-behavior: contain; }
+  :root[data-phone] #panel-world .itl-foot { flex-wrap: wrap; }
+  :root[data-phone] #panel-world .itl > .itl-over-foot { left: 0; right: 0; top: auto; bottom: 0; width: auto; min-width: 0; max-width: none; max-height: 100%; }
+  :root[data-phone] #panel-world .itl :is(.itl-grid, .itl-three) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .itl .itl-foot { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 6px; }
+  :root[data-phone] #panel-world .itl-foot > .ik-vdiv { display: none; }
+  :root[data-phone] #panel-world .itl-foot > .itl-auto { grid-column: 1 / 3; }
+  :root[data-phone] #panel-world .itl-foot > .itl-price { grid-area: 1 / 3; text-align: right; }
+  :root[data-phone] #panel-world .itl-foot > .itl-says { grid-area: 3 / 1 / 4 / 4; white-space: normal; }
+  :root[data-phone] #panel-world .itl-foot > .itl-says:empty { display: none; }
+  :root[data-phone] #panel-world .itl-foot > button:not(.itl-auto) { min-width: 0; padding-inline: 2px; letter-spacing: 0; font-size: var(--t-micro); }
+
+  /* an ability's name and its rune take the room the numbers leave */
+  :root[data-phone] #panel-world .ic-hit-table { column-gap: 8px; align-items: baseline; line-height: 1.25; row-gap: 5px; }
+  :root[data-phone] #panel-world .ic-hit-table > small { white-space: normal; font: 600 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; }
+  :root[data-phone] #panel-world .ic-hit-table > :nth-child(5n+1) { white-space: normal; }
+  :root[data-phone] #panel-world .ic .ic-title-row { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 6px 12px; padding-block: 8px; height: auto; }
+  :root[data-phone] #panel-world .ic-title-row > .ik-bar { grid-area: 2 / 1 / 3 / 3; }
+  :root[data-phone] #panel-world .ic-outfit > * { flex: none; overflow: visible; }
+  :root[data-phone] #panel-world .ic-outfit .ic-looks { flex: none; overflow: visible; justify-content: center; }
+
+  /* Work: the heroes, the trades to swipe through, the trade's jobs, then the job */
+  :root[data-phone] #panel-world .hs-win-body:has(> :is(.wk, .sp)) { flex: 1 1 0; padding-inline: 0; }
+  :root[data-phone] #panel-world .hs-win-body > .wk { flex: 1 1 0; height: auto; display: flex; flex-direction: column; }
+  :root[data-phone] #panel-world .wk > :is(.wk-crew, .wk-rack, .wk-foot) { flex: none; }
+  :root[data-phone] #panel-world .wk-cw { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 2px; text-align: center; }
+  :root[data-phone] #panel-world .wk-cw .ik-bar { margin-top: 0; }
+  :root[data-phone] #panel-world .wk-cw-w { width: 100%; }
+  :root[data-phone] #panel-world .wk-cw-ln { justify-content: center; }
+  :root[data-phone] #panel-world :is(.wk-cw-ln > .wk-cw-left, .wk-cw-job:empty) { display: none; }
+  :root[data-phone] #panel-world .wk-rack { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 66px; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .wk:not(.is-after) > .wk-main { flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; }
+  :root[data-phone] #panel-world .wk-main > .wk-left { flex: 0 1 34%; }
+  :root[data-phone] #panel-world .wk-main > .wk-board { flex: 1 1 0; }
+  :root[data-phone] #panel-world .wk > .wk-after { flex: 1 1 0; min-height: 0; overflow: hidden auto; }
+  :root[data-phone] #panel-world .wk .wk-ready { grid-template-columns: minmax(0, 1fr); max-height: none; }
+  :root[data-phone] #panel-world .wk .wk-tcs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-phone] #panel-world .wk .wk-facts { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .wk .wk-do-r { gap: 4px 10px; }
+  :root[data-phone] #panel-world .wk-do-r > .wk-train { flex: 1 0 100%; }
+  :root[data-phone] #panel-world .wk-do-r > .wk-why { flex: 1 1 0; max-width: none; margin: 0; text-align: left; }
+  :root[data-phone] #panel-world .wk .wk-foot { flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; margin-top: 6px; font-size: var(--t-small); }
+  :root[data-phone] #panel-world .wk-foot > :is(.ik-vdiv, .wk-gap, .wk-coin) { display: none; }
+  :root[data-phone] #panel-world .wk .wk-foot > button { flex: 1 1 auto; }
+
+  /* Shop: the signs, the shelves, then what stands on the counter */
+  :root[data-phone] #panel-world .hs-win-body > .sp { flex: 1 1 0; height: auto; display: flex; flex-direction: column; }
+  :root[data-phone] #panel-world .sp > .sp-awning { flex: none; height: 74px; }
+  :root[data-phone] #panel-world .sp-signs { left: 0; right: 0; justify-content: center; gap: 6px; }
+  :root[data-phone] #panel-world .sp .sp-sign { padding-inline: 4px; letter-spacing: 0; }
+  :root[data-phone] #panel-world .sp > .sp-left { flex: 1.25 1 0; }
+  :root[data-phone] #panel-world .sp .sp-cats { overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .sp-cats > .ik-tab { flex: none; min-height: 40px; }
+  :root[data-phone] #panel-world .sp .sp-shelf { --sp-cols: 3; }
+  :root[data-phone] #app #panel-world .sp > .sp-counter { flex: 1 1 0; padding: 6px 0 0; }
+  :root[data-phone] #panel-world .sp .sp-stage { width: auto; height: 22px; background: none; box-shadow: none; }
+  :root[data-phone] #panel-world .sp .sp-purse { top: 4px; }
+  :root[data-phone] #panel-world .sp-stage > :not(.sp-till, .sp-say) { display: none; }
+
+  /* the other windows fill the page too, and what stood side by side stands in one column */
+  :root[data-phone] #panel-world .hs-win-body:has(> :is(.ti, .tr, .bt, .so-host, .si, [data-farm-door])) { flex: 1 1 0; padding-inline: 0; }
+  :root[data-phone] #panel-world .hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }
+  :root[data-phone] #panel-world .ti > .ti-scene { flex: none; height: 150px; }
+  :root[data-phone] #panel-world .ti > .ti-counter { flex: 1 1 0; }
+  :root[data-phone] #panel-world .ti .ti-flags { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; overflow: hidden; }
+  :root[data-phone] #panel-world .ti-flags > .ti-flag { width: 100px; }
+  :root[data-phone] #panel-world .ti-two { flex-wrap: wrap; }
+
+  :root[data-phone] #panel-world .tr > .tr-cols { flex: 1 1 0; display: block; }
+  :root[data-phone] #panel-world .tr .tr-side { min-height: 0; }
+  :root[data-phone] #panel-world .tr > .tr-foot { flex-wrap: wrap; gap: 6px; }
+  :root[data-phone] #panel-world .tr-foot > :is(.tr-facts, .tr-acts) { flex: 1 0 100%; }
+  :root[data-phone] #panel-world .tr-acts > button { flex: 1; }
+
+  :root[data-phone] #panel-world .bt > .bt-top { margin-top: 0; }
+  :root[data-phone] #panel-world .bt .bt-cols { display: block; overflow: hidden auto; }
+  :root[data-phone] #panel-world .bt .bt-shaft { --art-z: .8333; height: 150px; }
+  :root[data-phone] #panel-world .bt-shaft > .bt-in { margin-inline: auto; }
+  :root[data-phone] #panel-world .bt .bt-side { overflow: visible; padding-top: 8px; }
+  :root[data-phone] #panel-world .bt .bt-pl > b { font-size: var(--t-body); white-space: normal; }
+  :root[data-phone] #panel-world .bt .bt-door { flex-wrap: wrap; gap: 6px 8px; }
+  :root[data-phone] #panel-world .bt .bt-door > .hw-after { flex: 1 0 100%; grid-template: none; }
+  :root[data-phone] #panel-world .bt .bt-door .hw-after-wear { flex-wrap: wrap; grid-area: 1 / 2 / 3 / 3; justify-content: flex-end; }
+  :root[data-phone] #panel-world .bt .bt-door .hw-after-note { grid-area: 3 / 1 / 4 / 3; margin-top: 4px; }
+  :root[data-phone] #panel-world .bt-door > .bt-go { flex: 1; }
+  :root[data-phone] #panel-world .bt-door > .bt-start { margin-left: 0; }
+
+  :root[data-phone] #panel-world .so > .so-top { flex-wrap: wrap; height: auto; border: 0; }
+  :root[data-phone] #panel-world .so-top > .so-field { flex: 1 0 100%; height: auto; margin: 0 0 4px; flex-wrap: wrap; justify-content: flex-end; }
+  :root[data-phone] #panel-world .so .so-field .ik-search { flex: 1 1 0; width: auto; }
+  :root[data-phone] #panel-world .so-field > .so-field-says { order: 3; flex: 1 0 100%; max-width: none; }
+  :root[data-phone] #panel-world .so-field > .so-field-says:empty { display: none; }
+  :root[data-phone] #panel-world .so > .so-foot { position: static; flex-wrap: wrap; height: auto; padding: 6px 0 0; white-space: normal; }
+  :root[data-phone] #panel-world .so-foot > button { flex: 1 1 auto; }
+  :root[data-phone] #panel-world .so .so-p-party { overflow: hidden auto; }
+  :root[data-phone] #panel-world .so .so-camp { zoom: .39; margin-inline: auto; }
+  :root[data-phone] #panel-world .so .so-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  :root[data-phone] #panel-world .so-seats > .so-seat { padding-bottom: 8px; }
+  :root[data-phone] #panel-world .so :is(.so-low, .so-p-invites, .so-fr, .so-cl, .so-pf) { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: hidden auto; }
+  :root[data-phone] #panel-world .so .so-wall { width: 240px; margin-inline: auto; }
+  :root[data-phone] #panel-world .so-fr > .so-who { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .so-who > .so-who-l { display: none; }
+  :root[data-phone] #panel-world .so > .so-link { grid-template-columns: minmax(0, 1fr) auto; height: auto; gap: 6px 10px; padding-top: 6px; }
+  :root[data-phone] #panel-world .so-link > :is(.so-link-l, .so-check) { grid-column: 1 / 3; }
+  :root[data-phone] #panel-world .so .so-lb { display: flex; flex-direction: column; gap: 8px; }
+  :root[data-phone] #panel-world .so-lb > .so-lb-list { flex: none; display: flex; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .so-lb-list > .ik-sec { display: none; }
+  :root[data-phone] #panel-world .so .so-lb-list > .so-lb-b { flex: none; width: auto; height: 40px; }
+  :root[data-phone] #panel-world .so .so-lb-main { flex: 1 1 0; }
+  :root[data-phone] #panel-world .so .so-steps { zoom: .52; }
+  :root[data-phone] #panel-world .so :is(.so-top3, .so-roll, .so-mine) { width: auto; }
+
+  :root[data-phone] #panel-world .si > .si-side { flex: none; }
+  :root[data-phone] #panel-world .si-side > .si-legend { display: none; }
+  :root[data-phone] #panel-world .si .si-cats { flex-direction: row; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .si .si-cats > .si-cat { padding-block: 11px; white-space: nowrap; }
+  :root[data-phone] #panel-world .si > .si-page { flex: 1 1 0; padding: 0 2px; }
+  :root[data-phone] #panel-world .si .si-page:is(.si-page) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .si :is(.si-plan, .si-pair, .si-keys) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .si .si-slide > input { width: 130px; }
+  :root[data-phone] #panel-world .si .si-preview { zoom: .52; }
 }

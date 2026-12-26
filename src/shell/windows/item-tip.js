@@ -28,6 +28,7 @@ import { JEWEL_PERKS } from '../../data/jewelry.js';
 import { perkRows } from '../perk-rows.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { demandWords } from '../market-demand.js';
+import { phoneLook } from '../../render/phone-look.js';
 
 const GAP = 10;
 const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
@@ -186,6 +187,8 @@ export function showTip(doc, anchor, id, o) {
 export function showHtml(doc, anchor, key, html, label = false, right = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
+  const phone = touch && phoneLook(doc);
+  if (phone && anchor.closest('[aria-selected], [aria-pressed]')) return;   // a pick writes its facts on the page: a card would lie over them
   tipFor = anchor;
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
@@ -210,6 +213,12 @@ export function showHtml(doc, anchor, key, html, label = false, right = false) {
   if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
   el.style.left = Math.round(x) + 'px';
   el.style.top = Math.round(y) + 'px';
+  if (phone) view.setTimeout(() => { if (tipFor === anchor && covered(doc, anchor)) hideTip(doc, true); }, 160);
+}
+/* on a phone what a tap opens takes the page: the card of the thing tapped would lie over it */
+function covered(doc, el) {
+  const r = el.getBoundingClientRect(), top = r.width ? doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+  return !top || !(el.contains(top) || top.contains(el) || top.closest('.hw-tip'));
 }
 
 /** Hide the tooltip. On touch only a press does (`byPress`): the emulated hover's mouseout fires when the row it points at moves. */

@@ -15,14 +15,17 @@
 //   PF-4  the hearth's tap raises the menu; Hunts opens over the page, a ground's tap opens its own page with the way out on it (Risk, its press) and
 //         nothing wider than the page, its card put away; Back is the list again
 //   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
+//   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
+//         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
 //   PF-6  the screens before the game, upright: the Heroes window, its Play, and hero creation with its Enter stand whole on the page
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-15 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
-// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/hunts.js src/app/iron/stage.js
+// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
+import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const SIZES = { upright: { width: 393, height: 659 }, sideways: { width: 734, height: 343 } };
@@ -39,6 +42,16 @@ const LOST = (qs) => qs.flatMap((q) => {
     return at && (e.contains(at) || at.contains(e)) ? [] : [q + ' lies under ' + (at ? at.className : 'nothing') + ' (' + box + ')'];
   });
 });
+/* the menu's windows, and what must stand on the page of each. Talents, Hearth, Training and the Tower are not in this stub hero's menu: they are looked at by hand */
+const TOWN = (e) => {
+  e.farm_land = { cap: 3, plot_level: 1, upgrade: { level: 2, gold: 510, farming: 5 }, plots: [0, 1].map((i) => ({ i, crop: 'turnip', ready: !i, ready_in_s: i * 9000, waterable: false, by: 0, by_name: 'Tyler' })) };
+  e.farm_tend = { harvest: [0], plant: [], water: [], empty: [], seeds: [], gold: 0, choices: [{ crop: 'turnip', plant: 2, water: 1, bag: 2, storage: 0, buy: 0, gold: 0, empty: [], price: 20 }] };
+  e.home = { tier: 1, tiers: PROPERTY_TIERS.slice(1).map((p, i) => ({ offer: 'property.' + p.id, name: p.name, tier: i + 1, need: i, owned: i < 1, gold: 26000, items: {} })), rooms: [] };
+  e.depot = { used: 2, cap: 50, tier: 1, chests: STORAGE_CHESTS.map((c, i) => ({ chest: c.id, name: c.name, stacks: c.stacks, tier: c.tier, built: i < 1, gold: c.cost.gold, items: {} })), next: null };
+};
+const WINDOWS = [['inventory', []], ['character', []], ['wiki', ['.bk-tab[aria-selected="true"]', '.ik-search']], ['skills-trade', ['.wk-foot > button']], ['shop', ['.sp-sign']], ['market', ['.mk-foot']], ['tally', []],
+  ['havora', ['.ti-flag', '.ti-acts > button']], ['farm', ['.ti-foot .ti-acts > button']], ['house', ['.ti-door']],
+  ['hunt-party', ['.so-field-do']], ['friends', ['.so-link > button']], ['clan', ['.so-field-do']], ['honor', ['.so-lb-b.is-on', '.so-mine']], ['settings', ['.si-cat[aria-current]', '.si-foot']]];
 /* what is drawn wider than `q`'s own box, and not inside something that scrolls sideways itself */
 const WIDER = (q) => {
   const root = document.querySelector(q), b = root.getBoundingClientRect();
@@ -93,6 +106,41 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         if (wide.length) fails.push('PF-6 Create Hero: wider than its window: ' + wide.join(', '));
       }
     }
+    await ctx.close();
+  }
+  if (runs('PF-7')) {
+    const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: TOWN, residue: { coach: { hidden: true } } });
+    await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    await page.addStyleTag({ content: '.hs-widget.is-alerts { visibility: hidden; }' });   // a notice of the made-up hero's is not what is judged here
+    const missing = [];
+    for (const [id, press] of WINDOWS) {
+      const win = '[data-hs-win="' + id + '"]';
+      await page.locator('.ph-hearth').tap();
+      if (!await wait(page, (k) => !!document.querySelector('.ph-menu [data-hs-open="' + k + '"]'), id, 1500)) { missing.push(id); await page.evaluate(() => document.documentElement.removeAttribute('data-sheet')); continue; }
+      await page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap();
+      if (!await wait(page, (q) => { const e = document.querySelector(q + ' .hs-win-body'); return !!e && e.innerText.trim().length > 12; }, win)) { fails.push('PF-7 ' + id + ' did not open from the menu'); continue; }
+      if (press.length) await wait(page, (q) => !!document.querySelector(q), win + ' ' + press[0], 9000);   // a window's own file may still be on its way
+      await page.waitForTimeout(700);
+      await shot(page, 'upright-20-' + id);
+      for (const l of await page.evaluate(LOST, [win + ' .hs-close', ...press.map((q) => win + ' ' + q)])) fails.push('PF-7 ' + l);
+      const wide = await page.evaluate(WIDER, win), tall = await page.evaluate((q) => document.querySelector(q).getBoundingClientRect().height, win);
+      if (wide.length) fails.push('PF-7 ' + id + ': wider than its window: ' + wide.join(', '));
+      if (tall < SIZES.upright.height - 40) fails.push('PF-7 ' + id + ' is ' + Math.round(tall) + ' px tall on a page of ' + SIZES.upright.height);
+      if (id === 'wiki') {
+        const drawn = () => page.evaluate(() => ['.bk-index', '.bk-spread'].map((q) => !!document.querySelector(q).getClientRects().length).join());
+        const seen = [await drawn()];
+        await page.locator(win + ' .bk-entry-row').nth(1).tap(); await page.waitForTimeout(300);
+        seen.push(await drawn());
+        const page1 = await page.evaluate(() => { const e = document.querySelector('.bk-spread'); return e.scrollTop === 0 && e.scrollHeight > e.clientHeight; });
+        await page.locator(win + ' .bk-back').tap(); await page.waitForTimeout(300);
+        seen.push(await drawn());
+        if (seen.join(' ') !== 'true,false false,true true,false' || !page1) fails.push('PF-7 the Book is not a list, then one page from its top, then the list: ' + seen.join(' ') + ' ' + page1);
+      }
+      await page.locator(win + ' .hs-close').tap(); await page.waitForTimeout(250);
+    }
+    if (missing.length) fails.push('PF-7 the menu holds no ' + missing.join(', '));
+    const wrong = errors.filter((e) => /pageerror/.test(e));
+    if (wrong.length) fails.push('PF-7 the page threw ' + wrong[0]);
     await ctx.close();
   }
   for (const [side, viewport] of Object.entries(SIZES)) {
@@ -176,9 +224,11 @@ const MUTANTS = [
   ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1].toLowerCase());", ''],
   ['PF-2 the World starts under a hero strip that is not there', CSS, '.hs-shell { inset: 0; }', '.hs-shell { }'],
   ['PF-3 Combat Rules squeezed into the old plaque\'s five columns', CSS, 'grid-template: none / repeat(2, minmax(0, 1fr));', 'grid-template-columns: repeat(2, minmax(0, 1fr));'],
-  ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/hunts.js', ' if (ctx.isPhone()) hideTip(ctx.doc, true);', ''],
+  ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/item-tip.js', "phone = touch && phoneLook(doc)", 'phone = false'],
   ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
   ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
+  ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
+  ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',

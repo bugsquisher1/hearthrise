@@ -20,20 +20,26 @@ const VINE = ['.###...#.#..', '#####.#...##', '.###...#.#..'];
 const VINE_TALL = ['..#.....#...', '.###...#.#..', '#####.#...##', '.###...#.#..', '..#.....#...'];
 
 export function drawBook(doc, cv, W, H, o) {
-  const w = W >> 1, h = H >> 1, m = (o.mid || w) >> 1;
+  const w = W >> 1, h = H >> 1, m = o.one ? 12 : (o.mid || w) >> 1;
   cv.width = w; cv.height = h;
   Object.assign(cv.style, { width: w * 2 + 'px', height: h * 2 + 'px' });
   const g = cv.getContext('2d'), P = penOn(doc, g), rnd = rng(4177);
   const at = { x0: 12, x1: w - 12, y0: 5, y1: h - 12 };
-  boards(P, w, h, m, rnd);
+  boards(P, w, h, o.one ? 0 : m, rnd);
   leaves(P, m, at, o.gilt, rnd);
   paper(P, at, rnd);
+  const ends = () => { for (const [x, y, sx, sy] of [[0, 0, 1, 1], [w - 1, 0, -1, 1], [0, h - 1, 1, -1], [w - 1, h - 1, -1, -1]]) corner(P, x, y, sx, sy); };
+  if (o.one) {   // a phone held upright: one page, with no spine, index column or ribbon beside it
+    if (o.gilt) border(P, { l0: at.x0 + 1, l1: m + 1, r0: m + 1, r1: at.x1 - 1, y0: at.y0, y1: at.y1, tall: false }, rnd);
+    ends();
+    return { x0: at.x0 * 2, x1: at.x1 * 2, y0: at.y0 * 2, y1: at.y1 * 2, mid: m * 2, ix: m * 2 };
+  }
   gutter(P, m, at);
   const ix = at.x0 + 4, wide = o.index >> 1;
   g.globalAlpha = 0.34; P('fold', ix - 4, at.y0 + 1, wide + 4, at.y1 - at.y0 - 2); g.globalAlpha = 1;
   P('wax', ix + wide, at.y0 + 3, 1, at.y1 - at.y0 - 6); P('waxPale', ix + wide + 2, at.y0 + 3, 1, at.y1 - at.y0 - 6);
   if (o.gilt) border(P, { l0: ix + wide + 4, l1: m - 9, r0: m + 10, r1: at.x1 - 1, y0: at.y0, y1: at.y1, tall: H > 640 }, rnd);
-  for (const [x, y, sx, sy] of [[0, 0, 1, 1], [w - 1, 0, -1, 1], [0, h - 1, 1, -1], [w - 1, h - 1, -1, -1]]) corner(P, x, y, sx, sy);
+  ends();
   ribbon(P, m + 5, h, at);
   return { x0: at.x0 * 2, x1: at.x1 * 2, y0: at.y0 * 2, y1: at.y1 * 2, mid: m * 2, ix: ix * 2 };
 }
@@ -45,6 +51,7 @@ function boards(P, w, h, m, rnd) {
     const x = 1 + Math.floor(rnd() * (w - 2)), y = rnd() < 0.5 ? 2 + Math.floor(rnd() * 3) : h - 5 + Math.floor(rnd() * 3);
     P(rnd() < 0.5 ? 'hide4' : 'hide1', x, y, 1 + Math.floor(rnd() * 2), 1);
   }
+  if (!m) return;
   P('hide1', m - 7, 1, 14, h - 2); P('hide5', m - 7, 1, 1, h - 2); P('hide0', m + 6, 1, 1, h - 2);
 }
 
@@ -54,7 +61,9 @@ function leaves(P, m, { x0, x1, y0, y1 }, gilt, rnd) {
   for (let i = 7; i >= 0; i--) {
     const c = (gilt ? GILT : LEAVES)[i], o = i + 1, l = (i * 5) % 3, r = (i * 7) % 3, a = (i * 3) % 4, b = (i * 5) % 4;
     P(c, x0 - o, y0 + o - (i > 5 ? 1 : 0) + l, 1, tall - l); P(c, x1 - 1 + o, y0 + o + r, 1, tall - r);
-    P(c, x0 - o + a, y1 - 1 + o, m - x0 - a + o - 6 - i, 1); P(c, m + 6 + i, y1 - 1 + o, x1 - m - 6 - i + o - b, 1);
+    if (m > x0) P(c, x0 - o + a, y1 - 1 + o, m - x0 - a + o - 6 - i, 1);
+    const from = m > x0 ? m + 6 + i : x0 - o + a;
+    P(c, from, y1 - 1 + o, x1 - from + o - b, 1);
   }
   for (let i = 0; i < 26; i++) {
     const left = rnd() < 0.5, y = y0 + 10 + Math.floor(rnd() * (tall - 30)), k = 1 + Math.floor(rnd() * 7), long = 3 + Math.floor(rnd() * 14), lit = rnd();

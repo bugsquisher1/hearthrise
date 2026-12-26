@@ -93,8 +93,8 @@
    "refStep": 120,
    "floorStep": 75,
    "topStep": 170,
-   "hand": "lane/cellar-pace 2026-12-19: Tyler ruled the first hunt 3 to 5 minutes; refKillsHead 250 -> 120 ends the Cellar in 2.9 to 5.0 min over the six start sets (local world). The band steps stand as measured. 2026-12-23: hpPm 380 -> 390, since a full four kills faster with each weapon type's own abilities (C7 2.6x the hours, 2.49x now) and the first hero alone does not: Level 5 at 0.083 h (EP-1's most is 0.085)",
-   "print": "fc1c09eab1dc8185",
+   "hand": "lane/cellar-pace 2026-12-19: Tyler ruled the first hunt 3 to 5 minutes; refKillsHead 250 -> 120 ends the Cellar in 2.9 to 5.0 min over the six start sets (local world). The band steps stand as measured. 2026-12-23: hpPm 380 -> 390, since a full four kills faster with each weapon type's own abilities (C7 2.6x the hours, 2.49x now) and the first hero alone does not: Level 5 at 0.083 h (EP-1's most is 0.085) 2026-12-26: The First Adventure (rooms, the Gnawler) came with v0.3.52; the band steps stand as they were, since the tutorial fixes every hunt there to its own step (openStep 0) and is left at Level 5.",
+   "print": "d5c896784e831e43",
    "verdict": "OPEN",
    "levels": {
     "entry": 1,

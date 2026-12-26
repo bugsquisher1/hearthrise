@@ -38,6 +38,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { isMain } from '../tests/_is-main.mjs';
 import { wholeViewOrRerun } from './pack/whole.mjs';
 import { guardLists } from './lib/whole-list.mjs';
+import { retiredOn } from './lib/retired-spawns.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2026-10-20 and 2026-10-24-hunts-catalogue.generated.sql are APPLIED history (the Sewer hunt
@@ -79,7 +80,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    1562-world-boss.sql's door stands: a ground with no hr_hunts row reads as Level 0, so every check that takes "the lowest ground" took his closed room. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1563-world-boss-hunts-catalogue.generated.sql is history; the hunt grounds whole: bands Sewer 5 to 9, Meadowbrook Thicket 8 to 14, Wickstead 12 to 18. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): his room joins hr_hunts, once 2785-clan-boss.sql's door stands, whole after 1633. */
-/* THE FIRST ADVENTURE (2026-12-25): 2786 is history. The Mill Cellar's new vermin join its spawn rows once 3120-first-adventure-items-catalogue has named them in hr_activities. */
+/* THE FIRST ADVENTURE (2026-12-25): 2786 is history. The Mill Cellar's new vermin join its spawn rows once 3120-first-adventure-items-catalogue has named them in hr_activities,
+   beside the two it stopped fielding (security, 2026-12-26: either engine's save is accepted). */
 export const OUT_NAME = '3122-mill-cellar-vermin-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -135,6 +137,8 @@ export function huntRows(hunts, monsters) {
 export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
 function renderRaw(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS], monsters = MONSTERS) {
   const r = huntRows(hunts, monsters);
+  /* the engine before this one can still save (tools/lib/retired-spawns.mjs): what it fields and this one doesn't, after the hunt's own rows */
+  for (const h of r) if (h.spawns.length) for (const x of retiredOn(h.id, h.spawns.map(([m]) => m), monsters)) h.spawns.push([x.monster, x.w]);
   /* THE TOWER'S DOOR FIRST (2027-04-24-tower-climb.sql): its hunt is in hr_hunts only where hr_hunt_admit already sends it to hr_tower_start */
   const towers = hunts.filter((h) => h.tower === true).map((h) => `'${h.id}'`);
   const doorFirst = towers.length ? `do $$

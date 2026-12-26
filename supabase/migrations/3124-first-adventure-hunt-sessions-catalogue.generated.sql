@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 6321138652c0701e021b7dc7cc4a1c7b8af56ba6e41415cfba3daf7c2f5b8536
+--   digest: 6c3b1d54235cb21accbdeee3e8fd045c4342733a4950f679db83ad93aa5b69d3
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1574 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 92 abilities, 10 action-set options, 39 hunt grounds
@@ -1102,7 +1102,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('hasks_lookout', 53, 1395, '{"bones":1,"iron_bar":1,"lookouts_whistle":1,"rune_helm":1,"wyvernhide_helmet":1,"sorcerer_helmet":1,"yew_bow":1,"rune_gauntlets":1,"wyvernhide_gloves":1,"sorcerer_gloves":1,"yew_crossbow":1,"cache_krells_hold":1}'::jsonb),
   ('hellhound', 130, 513, '{"demon_shard":1,"hell_ember":1,"big_bones":1,"coal":1}'::jsonb),
   ('hide_slinger', 59, 1652, '{"bones":1,"coal":1,"lime_ball":1,"ember_helm":1,"dragonhide_helmet":1,"archmage_helmet":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
-  ('hive_wasp', 3, 36, '{"silk_thread":1,"hive_wasp_stinger":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"queens_comb":1}'::jsonb),
+  ('hive_wasp', 3, 36, '{"silk_thread":1,"hive_wasp_stinger":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"queens_comb":1,"cache_mill_cellar":1}'::jsonb),
   ('hobgoblin', 22, 89, '{"iron_ore":1,"iron_sword":1,"rat_stick":1}'::jsonb),
   ('hobgoblin_foreman', 80, 2113, '{"big_bones":1,"iron_ore":1,"coal":1,"foremans_lash":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"coppercap_shield":1,"steel_hatchets":1,"cache_coppercap_warrens":1}'::jsonb),
   ('ice_block', 29, 542, '{"magic_essence":1,"ice_shard":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_the_icehouse":1}'::jsonb),
@@ -1179,7 +1179,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('skeleton', 20, 98, '{"bones":1,"bone_chips":1,"iron_ore":1,"iron_belt":1}'::jsonb),
   ('slagling', 24, 414, '{"magic_essence":1,"slag_glass":1,"willow_wand":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_greenfire_smelter":1}'::jsonb),
   ('sleet_sprite', 30, 658, '{"magic_essence":1,"sleet_ball":1,"willow_wand":1,"willow_spellbook":1,"cache_the_icehouse":1}'::jsonb),
-  ('slime', 3, 30, '{"sticky_core":1}'::jsonb),
+  ('slime', 3, 30, '{"sticky_core":1,"cache_mill_cellar":1}'::jsonb),
   ('small_wolf', 9, 38, '{"wolf_pelt":1,"bones":1,"raw_wolf_meat":1}'::jsonb),
   ('smolder', 581, 18695, '{"big_bones":1,"coal":1,"smolder_coal":1,"smolders_poker":1}'::jsonb),
   ('soot_devil', 86, 2291, '{"coal":1,"soot_knot":1,"cobalt_helm":1,"cobalt_platebody":1,"cobalt_platelegs":1,"cobalt_boots":1,"cobalt_gauntlets":1,"cobalt_belt":1,"drakehide_helmet":1,"drakehide_body":1,"drakehide_pants":1,"drakehide_boots":1,"drakehide_gloves":1,"drakehide_belt":1,"samite_helmet":1,"samite_body":1,"samite_pants":1,"samite_boots":1,"samite_gloves":1,"samite_belt":1,"cobalt_sword":1,"cobalt_warhammer":1,"juniper_bow":1,"juniper_staff":1,"juniper_wand":1,"cobalt_hatchets":1,"juniper_crossbow":1,"cobalt_javelin":1,"cobalt_scythe":1,"juniper_grimoire":1,"juniper_codex":1,"cobalt_shield":1,"cache_charwood":1}'::jsonb),
@@ -1506,7 +1506,9 @@ insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('wickstead', 'barn_wasp', 10),
   ('wickstead', 'granary_rat', 26),
   ('wickstead', 'orchard_boar', 2),
-  ('wickstead', 'turncoat', 3);
+  ('wickstead', 'turncoat', 3),
+  ('mill_cellar', 'slime', 1),
+  ('mill_cellar', 'hive_wasp', 1);
 delete from public.hr_hunt_roster;
 insert into public.hr_hunt_roster (monster_id) values
   ('ash_briar'),
@@ -4085,7 +4087,7 @@ begin
      or (select count(*) from public.hr_hunt_abilities) <> 92
      or (select count(*) from public.hr_hunt_grounds) <> 39
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
-     or (select count(*) from public.hr_hunt_ground_spawns) <> 138
+     or (select count(*) from public.hr_hunt_ground_spawns) <> 140
      or (select count(*) from public.hr_hunt_roster) <> 123
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
@@ -6437,7 +6439,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was where position('.' in list) = 0 order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_hunt_ground_spawns', 'mill_cellar/hive_wasp'), ('hr_hunt_ground_spawns', 'mill_cellar/slime'), ('hr_hunt_roster', 'hive_wasp'), ('hr_hunt_roster', 'slime'), ('hr_hunt_kill_bounds.drops', 'hive_wasp/cache_mill_cellar'), ('hr_hunt_kill_bounds.drops', 'slime/cache_mill_cellar')$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_hunt_roster', 'hive_wasp'), ('hr_hunt_roster', 'slime')$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;
@@ -6447,7 +6449,7 @@ begin
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and exists (select 1 from public.hr_hunt_kill_bounds t where starts_with(w.k, concat_ws(''/'', %s, '''')))
         and not exists (select 1 from public.hr_hunt_kill_bounds t cross join lateral jsonb_object_keys(t.drops) i(item) where concat_ws(''/'', %s, i.item) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.cols, r.cols, $cuts$values ('hr_hunt_ground_spawns', 'mill_cellar/hive_wasp'), ('hr_hunt_ground_spawns', 'mill_cellar/slime'), ('hr_hunt_roster', 'hive_wasp'), ('hr_hunt_roster', 'slime'), ('hr_hunt_kill_bounds.drops', 'hive_wasp/cache_mill_cellar'), ('hr_hunt_kill_bounds.drops', 'slime/cache_mill_cellar')$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.cols, r.cols, $cuts$values ('hr_hunt_roster', 'hive_wasp'), ('hr_hunt_roster', 'slime')$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

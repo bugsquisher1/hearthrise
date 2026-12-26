@@ -162,7 +162,8 @@ const MUTANTS = [
   ['EP-1', 'Levels 1-4 three quarters again as dear (the ramp at firstS 63, not 36)', { xpFor: scaledTo(1.75) }],
   ['EP-1', 'Levels 1-4 twice as dear (the first Levels\' ramp gone, as on the formula alone)', { xpFor: scaledTo(2) }],
   ['EP-1', 'Levels 1-4 at a third of their XP (the first quarter hour rushed)', { xpFor: scaledTo(1 / 3) }],
-  ['EP-2c', 'the company\'s Level twice as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 2) }],
+  /* (twice until 2026-12-26: the Level takes 0.100 h beside the one-room Cellar, 0.15 to 0.17 before) */
+  ['EP-2c', 'the company\'s Level three times as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 3) }],
   ['EP-2b', 'a wall at Level 7 (its step three times dearer)', { xpFor: stepScaled(7, 3) }],
   ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];

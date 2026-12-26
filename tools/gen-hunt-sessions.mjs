@@ -177,6 +177,7 @@ import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
 import { isMain } from '../tests/_is-main.mjs';
 import { guardLists } from './lib/whole-list.mjs';
+import { retiredOn } from './lib/retired-spawns.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The world fields SQL reads by name (hr_hunt_section_view / hr_hunt_settings_view, 2026-10-23-hunt-world-state.sql;
@@ -921,6 +922,14 @@ export function catalogueRows(src = {}) {
     throw new Error(`ON_EMPTY ${JSON.stringify(S.onEmpty)} must default to 'switch' and keep 'end' as an opt-in`);
   }
   const { rows: grounds, spawns: groundSpawns } = groundRows(S.grounds, { hunts: S.hunts.reduce((a, h) => { a[h.id] = h; return a; }, {}), monsters: S.monsters });
+  /* THE ENGINE BEFORE THIS ONE CAN STILL SAVE (tools/lib/retired-spawns.mjs): what it fields and this one doesn't, beside the ground's own rows */
+  for (const { hunt } of grounds) {
+    for (const r of retiredOn(hunt, groundSpawns.filter((s) => s.hunt === hunt).map((s) => s.monster), S.monsters)) {
+      groundSpawns.push({ hunt, monster: r.monster, n: r.n });
+      const b = killBounds.find((x) => x.id === r.monster);
+      for (const item of r.drops) b.drops[item] = (b.drops[item] || 0) + 1;
+    }
+  }
   /* THE CALLED ROOMS PAY NOTHING AND STAND APART (Tyler 2026-11-04; boss-calls.js): refused here, nothing written, unless every called row pays nothing and meets a party in its own room only. */
   const bossCalls = calledRows(S);
   /* THE KEYED HALLS PAY AND STAND APART (boss-halls.js): refused here, nothing written, unless every hall's rows pay, stand in its room only, and carry only the lines they can. */

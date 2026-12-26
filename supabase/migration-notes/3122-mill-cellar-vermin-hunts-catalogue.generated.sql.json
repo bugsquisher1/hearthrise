@@ -1,9 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole hunts catalogue with the Mill Cellar spawning Rats, Giant Rats, Grain Beetles and Cellar Spiders. After 3120 (their hr_activities rows). EDGE-ORDER: after (the Cellar is refused at a save for the minutes between the two, whichever is first). Undo: 2786-clan-boss-hunts-catalogue, applied again.",
-  "cuts": {
-    "hr_hunt_spawns": [
-      "mill_cellar/hive_wasp",
-      "mill_cellar/slime"
-    ]
-  }
+  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole hunts catalogue with the Mill Cellar spawning Rats, Giant Rats, Grain Beetles and Cellar Spiders, and the Slime and Hive Wasp the engine before it still puts there (tools/lib/retired-spawns.mjs). After 3120 (their hr_activities rows). EDGE-ORDER: either (both engines' saves are accepted on it; it goes on before the tutorial's own engine, so no save is refused between the two). Undo: none needed; the engine alone goes back."
 }

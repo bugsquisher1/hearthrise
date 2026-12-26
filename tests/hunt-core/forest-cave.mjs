@@ -564,9 +564,9 @@ const mutants = [
   { name: 'the Lime Kilns\' two commons pay half the XP (a lone ranger levels faster on the Tanyards)', case: 'harder-pays-more',
     edits: [['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1419,', 'def: 4, xp: 710,'], ['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1381,', 'def: 4, xp: 690,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,500,600,110,610,710,60,178]', '[[95,500,600,110,280,710,60,178]']] },
+    edits: [['src/data/ground-pay.js', '[[95,400,470,-20,480,560,-90,178]', '[[95,400,470,-20,220,560,-90,178]']] },
   { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', 'four: [[157,1110,1190,1030,1200,1410,1230,140]', 'four: [[157,1110,1190,1030,400,1410,1230,140]']] },
+    edits: [['src/data/ground-pay.js', 'four: [[157,890,990,830,970,1180,1000,140]', 'four: [[157,890,990,830,320,1180,1000,140]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */

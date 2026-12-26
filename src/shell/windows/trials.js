@@ -89,38 +89,38 @@ const factHtml = (label, value, tip = '') => '<div' + tip + '><span>' + esc(labe
 function jobHtml(ctx, s, board, card) {
   const m = s.view ? s.view.mine[board] : null, heroes = heroesOf(ctx), on = board === s.board;
   const h = heroes.find((c) => c.slot === (m && m.best !== null ? m.slot : s.slot[board])) || heroFor(board, heroes, null, ctx.character);
-  return '<button type="button" class="tr-job' + (on ? ' is-on' : '') + '" data-hs-act="tr-board" data-board="' + board + '" aria-pressed="' + on + '">'
-    + '<span class="tr-job-n"' + attrsHtml(Object.fromEntries(Object.entries(card('job' + board, { name: t('trials.' + board), lines: [t('trials.' + board + '_tip')] })).filter(([k]) => k === 'data-tip'))) + '>' + esc(t('trials.' + board)) + '</span>'
-    + (h ? '<i class="tr-face">' + faceHtml(lookOf(h)) + '</i><span class="tr-job-w"><b>' + esc(nameOf(h)) + '</b>' : '<span class="tr-job-w">')
+  return '<button type="button" class="trl-job' + (on ? ' is-on' : '') + '" data-hs-act="trl-board" data-board="' + board + '" aria-pressed="' + on + '">'
+    + '<span class="trl-job-n"' + attrsHtml(Object.fromEntries(Object.entries(card('job' + board, { name: t('trials.' + board), lines: [t('trials.' + board + '_tip')] })).filter(([k]) => k === 'data-tip'))) + '>' + esc(t('trials.' + board)) + '</span>'
+    + (h ? '<i class="trl-face">' + faceHtml(lookOf(h)) + '</i><span class="trl-job-w"><b>' + esc(nameOf(h)) + '</b>' : '<span class="trl-job-w">')
     + '<strong>' + esc(m && m.best !== null ? scoreWords(board, m.best) : t('trials.no_score')) + '</strong>' + (m && m.place ? '<small>' + esc(ordinal(m.place)) + '</small>' : '') + '</span></button>';
 }
 
-const pickHtml = (heroes, on) => heroes.map((h) => '<button type="button" class="ik-sock tr-pick' + (h === on ? ' is-sel' : '') + '" data-hs-act="tr-hero" data-slot="' + h.slot + '" aria-pressed="' + (h === on) + '" aria-label="' + esc(nameOf(h)) + '">' + faceHtml(lookOf(h)) + '</button>').join('');
+const pickHtml = (heroes, on) => heroes.map((h) => '<button type="button" class="ik-sock trl-pick' + (h === on ? ' is-sel' : '') + '" data-hs-act="trl-hero" data-slot="' + h.slot + '" aria-pressed="' + (h === on) + '" aria-label="' + esc(nameOf(h)) + '">' + faceHtml(lookOf(h)) + '</button>').join('');
 
 /* the last try on this contest: its five fights, the score they make, and the best of them to watch */
 function lastHtml(s) {
   const l = s.last && s.last.board === s.board ? s.last : null;
   if (!l) return '';
   const top = Math.max(...l.fights);
-  return IK.sec(t(l.saved ? 'trials.watch_best' : 'trials.last_try')) + '<div class="tr-five">' + l.fights.map((f, i) => '<div class="' + (f === top ? 'is-top' : '') + '"><span>' + esc(t('trials.fight_n', { n: i + 1 })) + '</span><b>' + esc(scoreWords(s.board, f)) + '</b></div>').join('')
+  return IK.sec(t(l.saved ? 'trials.watch_best' : 'trials.last_try')) + '<div class="trl-five">' + l.fights.map((f, i) => '<div class="' + (f === top ? 'is-top' : '') + '"><span>' + esc(t('trials.fight_n', { n: i + 1 })) + '</span><b>' + esc(scoreWords(s.board, f)) + '</b></div>').join('')
     + '<div class="is-sum"><span>' + esc(t(l.best ? 'trials.new_best' : 'trials.score')) + '</span><b>' + esc(scoreWords(s.board, l.score)) + '</b></div></div>'
-    + (l.title ? IK.row(t('trials.title_got'), titleName(l.title), { tone: 'gold' }) : '') + (l.note ? '<p class="tr-note">' + esc(l.note) + '</p>' : '');
+    + (l.title ? IK.row(t('trials.title_got'), titleName(l.title), { tone: 'gold' }) : '') + (l.note ? '<p class="trl-note">' + esc(l.note) + '</p>' : '');
 }
 
 const stepsHtml = (top) => [0, 1, 2].map((i) => '<span class="so-step" data-i="' + i + '"><b>' + NUMERALS[i] + '</b>' + (top[i] ? '<span class="so-step-f' + (top[i].look ? '' : ' is-ghost') + '">' + figureHtml(top[i].look || lookOf(null), { still: !top[i].look }) + '</span>' : '') + '</span>').join('')
   + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i>';
 const top3Html = (board, top) => [1, 0, 2].map((i) => { const r = top[i]; return r ? '<div data-hs-act="who" data-row="' + i + '" tabindex="0"><b>' + esc(r.name) + '</b><span><strong>' + esc(scoreWords(board, r.score)) + '</strong></span><span>' + esc(weaponWords(r.weapon)) + '</span></div>' : '<div></div>'; }).join('');
-const rowHtml = (board, r, i) => '<div class="so-rk tr-rk' + (r.mine ? ' is-mine' : '') + '" data-hs-act="who" data-row="' + i + '" tabindex="0"><span>' + esc(ordinal(r.place)) + '</span><b>' + esc(r.name) + '</b><span>' + esc(weaponWords(r.weapon)) + '</span><span class="so-rk-v">' + esc(scoreWords(board, r.score)) + '</span></div>';
+const rowHtml = (board, r, i) => '<div class="so-rk trl-rk' + (r.mine ? ' is-mine' : '') + '" data-hs-act="who" data-row="' + i + '" tabindex="0"><span>' + esc(ordinal(r.place)) + '</span><b>' + esc(r.name) + '</b><span>' + esc(weaponWords(r.weapon)) + '</span><span class="so-rk-v">' + esc(scoreWords(board, r.score)) + '</span></div>';
 /* what the next place takes */
 function reachHtml(v) {
   const at = v.top.findIndex((r) => r.mine), me = v.top[at], up = me ? v.top.slice(0, at).filter((r) => r.place < me.place).pop() : null;
   return up ? IK.row(t('crew.lb_reach', { place: ordinal(up.place) }), scoreWords(v.board, up.score - me.score)) : '';
 }
 
-const SKELETON = '<div class="is-iron so tr"><div class="tr-in"><div class="tr-left"><div class="tr-room" aria-hidden="true"><canvas></canvas></div><div class="tr-name"><h3></h3><span></span></div><div class="tr-facts"></div>'
-  + '<div class="tr-jobs" role="group"></div><div class="tr-with"><div class="tr-heroes" role="group"></div><div class="tr-ally"></div></div><div class="tr-last" role="status" aria-live="polite"></div>'
-  + '<div class="tr-go"><div class="tr-do"></div><div class="tr-left-n"></div></div></div>'
-  + '<div class="tr-right"><div class="tr-head"></div><div class="tr-tabs"></div><div class="tr-scroll"><div class="so-steps"></div><div class="so-top3"></div><div class="tr-roll"></div></div><div class="tr-pay"></div></div></div></div>';
+const SKELETON = '<div class="is-iron so trl"><div class="trl-in"><div class="trl-left"><div class="trl-room" aria-hidden="true"><canvas></canvas></div><div class="trl-name"><h3></h3><span></span></div><div class="trl-facts"></div>'
+  + '<div class="trl-jobs" role="group"></div><div class="trl-with"><div class="trl-heroes" role="group"></div><div class="trl-ally"></div></div><div class="trl-last" role="status" aria-live="polite"></div>'
+  + '<div class="trl-go"><div class="trl-do"></div><div class="trl-left-n"></div></div></div>'
+  + '<div class="trl-right"><div class="trl-head"></div><div class="trl-tabs"></div><div class="trl-scroll"><div class="so-steps"></div><div class="so-top3"></div><div class="trl-roll"></div></div><div class="trl-pay"></div></div></div></div>';
 
 export function renderTrials(ctx) {
   if (ctx && ctx.account) { const s = scratchOf(ctx.account); s.stale = true; s.msg = ''; }
@@ -128,35 +128,35 @@ export function renderTrials(ctx) {
 }
 
 renderTrials.patch = function patchTrials(body, ctx) {
-  const root = body.querySelector('.tr');
+  const root = body.querySelector('.trl');
   if (!root || !ctx.account || !ctx.character) return;
   const s = scratchOf(ctx.account), v = s.view, $ = (q) => root.querySelector(q), card = cardsOf(body), hero = picked(ctx, s), now = serverNowOf(ctx.character) || Date.now();
   const shown = v && v.board === s.board && (s.group === null || v.group === s.group) ? v : null, mine = v ? v.mine[s.board] : null;
   cls(root, 'is-wait', !v);
   if (v) {
     const boss = v.boss.boss, name = monsterName(boss), sides = sidesOf(boss), left = mine.left;
-    mountRoom($('.tr-room > canvas'), { ground: v.boss.ground, size: 'b', boss, adds: [], heroes: [...(hero ? [{ cs: hero }] : []), ...allySeats(s.board).map((look) => ({ look }))], still: false });
-    text($('.tr-name > h3'), name);
-    text($('.tr-name > span'), v.endsAt ? t('trials.next_boss', { time: daysLeft(v.endsAt - now) }) : '');
-    draw($('.tr-facts'), factHtml(t('trials.weak'), sides.weak.length ? listWords(sides.weak) : t('trials.none')) + factHtml(t('trials.resists'), sides.resists.length ? listWords(sides.resists) : t('trials.none'))
+    mountRoom($('.trl-room > canvas'), { ground: v.boss.ground, size: 'b', boss, adds: [], heroes: [...(hero ? [{ cs: hero }] : []), ...allySeats(s.board).map((look) => ({ look }))], still: false });
+    text($('.trl-name > h3'), name);
+    text($('.trl-name > span'), v.endsAt ? t('trials.next_boss', { time: daysLeft(v.endsAt - now) }) : '');
+    draw($('.trl-facts'), factHtml(t('trials.weak'), sides.weak.length ? listWords(sides.weak) : t('trials.none')) + factHtml(t('trials.resists'), sides.resists.length ? listWords(sides.resists) : t('trials.none'))
       + factHtml(t('trials.boss_damage'), t('trials.rises', { time: secondsWords(TRIAL.stepMs / 1000) }), attrsHtml(card('rise', { name: t('trials.boss_damage'), lines: [t(s.board === 'absorbed' ? 'trials.ends_lead_tip' : 'trials.ends_tip')] }))));
-    draw($('.tr-jobs'), TRIAL_BOARD_IDS.map((b) => jobHtml(ctx, s, b, card)).join(''));
-    draw($('.tr-heroes'), '<span>' + esc(t('trials.hero')) + '</span>' + pickHtml(heroesOf(ctx), hero));
-    draw($('.tr-ally'), '<div' + attrsHtml(card('ally', { name: t('trials.allies'), lines: [t('trials.allies_tip')] })) + '>' + IK.row(t('trials.allies'), allies(s.board).map(roleName).join(', ')) + '</div>');
-    draw($('.tr-last'), lastHtml(s));
+    draw($('.trl-jobs'), TRIAL_BOARD_IDS.map((b) => jobHtml(ctx, s, b, card)).join(''));
+    draw($('.trl-heroes'), '<span>' + esc(t('trials.hero')) + '</span>' + pickHtml(heroesOf(ctx), hero));
+    draw($('.trl-ally'), '<div' + attrsHtml(card('ally', { name: t('trials.allies'), lines: [t('trials.allies_tip')] })) + '>' + IK.row(t('trials.allies'), allies(s.board).map(roleName).join(', ')) + '</div>');
+    draw($('.trl-last'), lastHtml(s));
     const film = s.last && s.last.board === s.board && s.last.film;
-    draw($('.tr-do'), IK.btn(s.pending ? t('trials.fighting') : t('trials.fight', { boss: name }), { act: 'tr-fight', primary: true, off: s.pending || !left || !hero })
-      + (film ? IK.btn(t('trials.watch'), { act: 'tr-watch', off: s.pending || s.filming }) : mine.best !== null ? IK.btn(t('trials.watch_best'), { act: 'tr-best', off: s.pending || s.filming }) : ''));
-    draw($('.tr-left-n'), s.msg ? '<b class="is-warn">' + esc(s.msg) + '</b>' : '<b>' + esc(left ? t('trials.tries', { count: left }) : t('trials.tries_none')) + '</b><span>' + esc(!left && v.dayEndsAt ? t('trials.new_tries', { time: shortTime(Math.max(60000, v.dayEndsAt - now)) }) : t('trials.average', { n: TRIAL.fights })) + '</span><span>' + esc(t('trials.no_cost')) + '</span>');
-  } else text($('.tr-name > h3'), s.asking || !s.msg ? t('controls.loading') : s.msg);
+    draw($('.trl-do'), IK.btn(s.pending ? t('trials.fighting') : t('trials.fight', { boss: name }), { act: 'trl-fight', primary: true, off: s.pending || !left || !hero })
+      + (film ? IK.btn(t('trials.watch'), { act: 'trl-watch', off: s.pending || s.filming }) : mine.best !== null ? IK.btn(t('trials.watch_best'), { act: 'trl-best', off: s.pending || s.filming }) : ''));
+    draw($('.trl-left-n'), s.msg ? '<b class="is-warn">' + esc(s.msg) + '</b>' : '<b>' + esc(left ? t('trials.tries', { count: left }) : t('trials.tries_none')) + '</b><span>' + esc(!left && v.dayEndsAt ? t('trials.new_tries', { time: shortTime(Math.max(60000, v.dayEndsAt - now)) }) : t('trials.average', { n: TRIAL.fights })) + '</span><span>' + esc(t('trials.no_cost')) + '</span>');
+  } else text($('.trl-name > h3'), s.asking || !s.msg ? t('controls.loading') : s.msg);
   const group = s.group || (v && v.group), top = shown ? shown.top : [];
-  draw($('.tr-head'), IK.sec(t('trials.board', { board: t('trials.' + s.board) })));
-  draw($('.tr-tabs'), IK.tabs(TRIAL_GROUPS.slice().reverse().map((g) => IK.tab(t('trials.group_' + g.id), { on: g.id === group, act: 'tr-group', attrs: { 'data-group': g.id } })).join('')));
+  draw($('.trl-head'), IK.sec(t('trials.board', { board: t('trials.' + s.board) })));
+  draw($('.trl-tabs'), IK.tabs(TRIAL_GROUPS.slice().reverse().map((g) => IK.tab(t('trials.group_' + g.id), { on: g.id === group, act: 'trl-group', attrs: { 'data-group': g.id } })).join('')));
   draw($('.so-steps'), stepsHtml(top));
   draw($('.so-top3'), top3Html(s.board, top));
-  draw($('.tr-roll'), !shown ? '<p class="so-none">' + esc(!s.asking && s.msg ? s.msg : t('controls.loading')) + '</p>' : top.length ? top.slice(3).map((r, i) => rowHtml(s.board, r, i + 3)).join('') + reachHtml(shown) : '<p class="so-none">' + esc(t('trials.empty')) + '</p>');
+  draw($('.trl-roll'), !shown ? '<p class="so-none">' + esc(!s.asking && s.msg ? s.msg : t('controls.loading')) + '</p>' : top.length ? top.slice(3).map((r, i) => rowHtml(s.board, r, i + 3)).join('') + reachHtml(shown) : '<p class="so-none">' + esc(t('trials.empty')) + '</p>');
   root.querySelectorAll('[data-row]').forEach((el) => { const r = top[Number(el.getAttribute('data-row'))]; markPlayer(el, r ? { name: r.name } : null); });
-  draw($('.tr-pay'), v ? IK.sec(t('trials.rewards')) + IK.row(t('trials.any_score'), t('trials.title_of', { title: titleName(v.boss.tried) })) + IK.row(t('trials.top3'), t('trials.title_week', { title: titleName(v.boss.best) })) : '');
+  draw($('.trl-pay'), v ? IK.sec(t('trials.rewards')) + IK.row(t('trials.any_score'), t('trials.title_of', { title: titleName(v.boss.tried) })) + IK.row(t('trials.top3'), t('trials.title_week', { title: titleName(v.boss.best) })) : '');
   settle(body, ctx, null);
   attr(root, 'data-board', s.board);
   readDue(ctx, s);
@@ -216,9 +216,9 @@ renderTrials.act = function actTrials(ctx, body, action, ev, el) {
   const s = scratchOf(ctx.account);
   if (action === 'who') { const p = playerTargetOf(el); return !!p && ctx.menu.run('inspect', p); }
   if (action === 'so-tip') return true;
-  if (action === 'tr-board') { const b = el.getAttribute('data-board'); if (b !== s.board && !s.pending) { s.board = b; s.stale = true; s.msg = ''; } } else if (action === 'tr-group') { s.group = el.getAttribute('data-group'); s.stale = true; } else if (action === 'tr-hero') {
+  if (action === 'trl-board') { const b = el.getAttribute('data-board'); if (b !== s.board && !s.pending) { s.board = b; s.stale = true; s.msg = ''; } } else if (action === 'trl-group') { s.group = el.getAttribute('data-group'); s.stale = true; } else if (action === 'trl-hero') {
     if (!s.pending) s.slot[s.board] = Number(el.getAttribute('data-slot'));
-  } else if (action === 'tr-fight') { fight(ctx, s); return true; } else if (action === 'tr-watch' || action === 'tr-best') { watch(ctx, s, action === 'tr-best', el); return true; } else return false;
+  } else if (action === 'trl-fight') { fight(ctx, s); return true; } else if (action === 'trl-watch' || action === 'trl-best') { watch(ctx, s, action === 'trl-best', el); return true; } else return false;
   ctx.refresh('trials');
   return true;
 };

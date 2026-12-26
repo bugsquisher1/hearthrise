@@ -52,10 +52,11 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
   }),
-  /* the Pyre Field: day through smoke, a warm haze */
+  /* the Pyre Field: night under the smoke, and the pyres light the field */
   pyre_field: row({
     ambient: 'pyre',
-    shadow: 0.45,
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
   }),
   /* the Thicket: green shade under the canopy */
   meadowbrook_thicket: row({

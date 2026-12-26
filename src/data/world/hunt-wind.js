@@ -52,4 +52,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.5, [16, 12], 8, 'flake', 'atmos-leaf-gold', 'atmos-blade-lit')),
     dust: box(dust('atmos-dust', 5, 28, 14, 8), dust('atmos-leaf-gold', 29, 28, 17, 8), dust('atmos-dust', 45, 20, 13, 8), dust('atmos-dust', 31, 12, 14, 8), dust('atmos-dust', 3, 12, 13, 9), dust('atmos-dust', 10, 3, 17, 7)),
   }),
+  /* the pyres: ash comes down like snow and never stops, and an ember goes up now and then */
+  pyre_field: row({
+    drift: box(drift(2.6, [9, 11], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(0.7, [8, -20], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 53, 34)),
+  }),
 });

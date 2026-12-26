@@ -302,7 +302,7 @@ export const REGION_KITS = Object.freeze({
       sm_cutting_steps sm_peat_barrow sm_willow_basket sm_bog_myrtle sm_rushlight_post sm_turf_spade
       sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton sl_mudlark_hut sl_straw_reeds sl_straw_reeds_low sl_mud_dead sl_mud_dead_sword mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
       kh_kitchen_cauldron kh_wine_rack kh_barracks_bunk kh_dog_kennel kh_target_butt
-      pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_burnt_stakes pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
+      pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_brazier pf_pyre_fire pf_pyre_fire_turned pf_burnt_stakes pf_charred_beam pf_cinder_ring pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
       pf_ember_pile pf_helm_in_ash pf_iron_brazier_cold pf_kindling_bundle pf_kindling_heap pf_long_hook pf_pitch_pot pf_pyre_collapsed
       pf_scorched_banner pf_shovel_ash pf_shroud_bier pf_shroud_pair pf_split_logs pf_sword_in_ash pf_torch_stand pf_urn_spilled pf_water_buckets
       kh_armor_stand kh_kit_chest kh_whetstone_wheel kh_guard_stool_dice kh_stocks kh_hay_bales kh_water_trough kh_shot_stack kh_shield_stack kh_arrow_bundles
@@ -357,8 +357,8 @@ export const REGION_KITS = Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
       muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_heather_mound') }),
       the_slake: Object.freeze({ family: 'march', signature: ids('sl_grounded_barge sl_stake_nets') }),
-      /* the burnt pyres stand on the two pyre rows, which block a step: they are in the field's paint, and the sprites wait for an open cell */
-      pyre_field: Object.freeze({ family: 'ash', signature: ids('pf_great_pyre pf_burnt_pyre') }),
+      /* the burning pyres of the two rows are in the field's own paint; the Great Pyre stands in the middle */
+      pyre_field: Object.freeze({ family: 'ash', signature: ids('pf_great_pyre') }),
       /* the gatehouse stands over the cart gate (class gate, open: its towers on the map's rock either side of a three-tile passage) */
       krells_hold: Object.freeze({ family: 'hold', signature: ids('kh_gatehouse kh_hall_fire') }),
       /* STAGED (src/data/grounds/hobbs_fell): the sawpit beside the yard and the log flume on the north rock */

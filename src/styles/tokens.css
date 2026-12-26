@@ -329,7 +329,7 @@ body[data-theme="hearthlight"] {
   --world-light-sewer:   #b0b5b8;
   --world-light-millcellar: #857a6c;
   --world-light-warrens: #b4b6a3;
-  --world-light-pyre:    #e6ccb0;
+  --world-light-pyre:    #c8b6b2;
   --world-light-thicket: #dfe8d4;
   --world-light-slake:   #d4dbe0;
   /* every other ground's, and the town's evening and night (core/town-hour.js) */
@@ -450,6 +450,8 @@ body[data-theme="hearthlight"] {
   --world-atmos-leaf-shade: #1f3322;
   --world-atmos-dust:      #a88457;
   --world-atmos-ash:       #8a867d;
+  --world-atmos-ash-pale:  #c9bfa0;
+  --world-atmos-ember:     #f2a03a;
   --world-atmos-stream:    #4f7a80;
   --world-atmos-ear:       #ffd36a;
   --world-atmos-spore:     #c8e6e0;

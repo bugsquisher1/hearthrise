@@ -21,9 +21,9 @@ const drift = (n, v, sway, shape, ...tones) => row({ n, v: Object.freeze(v), swa
 export const WIND_BEAT_MS = 125;
 
 export const HUNT_WIND = Object.freeze({
-  /* the farm: a dry field wind over the standing wheat, leaves off the hedges */
+  /* the farm: a dry field wind over the standing wheat (its beds leave the scarecrow be), leaves off the hedges */
   wickstead: row({
-    gust: row({ long: 150, speed: 46, beds: box(bed('ear', [13, 11], 22.1, 12.7, 4.6, 9.6), bed('tuft', [44, 30], 38, 16.4, 19, 9), bed('tuft', [40, 28], 5, 9, 17, 1.6)) }),
+    gust: row({ long: 150, speed: 46, beds: box(bed('ear', [13, 11], 22.1, 16.4, 4.6, 5.9), bed('ear', [13, 11], 22.1, 12.7, 4.6, 1.7), bed('ear', [13, 11], 22.1, 14.4, 1, 2), bed('ear', [13, 11], 24.8, 14.4, 1.9, 2), bed('tuft', [44, 30], 38, 16.4, 19, 9), bed('tuft', [40, 28], 5, 9, 17, 1.6)) }),
     drift: box(drift(1.8, [26, 9], 7, 'leaf', 'atmos-leaf-rust', 'atmos-leaf-gold', 'atmos-leaf-brown')),
     dust: box(dust('atmos-dust', 6, 13, 16, 13.5), dust('atmos-dust', 5, 29.5, 17, 8), dust('atmos-ash', 37, 29.5, 18, 8)),
     stream: row({ way: 's', every: 2 }),

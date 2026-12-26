@@ -31,12 +31,14 @@ export default Object.freeze({
   objects: Object.freeze([
     /* what stands in the wood's own edge: the spring-house the poachers sleep by, and the goblins' wheel at the Sluice (the willows and the caps are in the paint) */
     { id: 'mg_spring_house', x: 19, y: 3 }, { id: 'mg_sluice_wheel', x: 53, y: 17 },
+    /* one old oak on the bank, where no hero walks behind it */
+    { id: 'th_oak', x: 17, y: 24 },
     /* the crossing: the goblins' sluice boards (the one 1-tile choke: two spans meeting on one pair of posts, bank to bank;
        one 75 px deck left the hero wading its south row, Tyler 2026-11-14). The ford's stones are in the paint, one under every step */
     { id: 'cw_plank_bridge_wide', x: 44, y: 21 }, { id: 'cw_plank_bridge_wide', x: 44, y: 23 },
     /* the trees in the open: each stands on a tile that blocks a step, and the gather nodes (hunt-grounds.js `gather`) are among them */
-    { id: 'pine', x: 6, y: 26 }, { id: 'pine', x: 19, y: 34 }, { id: 'pine', x: 8, y: 35 }, { id: 'pine', x: 5, y: 4 }, { id: 'pine', x: 12, y: 17 }, { id: 'th_oak', x: 32, y: 28 }, { id: 'th_oak', x: 46, y: 35 }, { id: 'th_oak', x: 33, y: 10 },
-    { id: 'th_oak', x: 4, y: 10 }, { id: 'mg_moss_boulder', x: 3, y: 10 }, { id: 'pine', x: 42, y: 26 }, { id: 'mb_hollow_oak', x: 14, y: 4 },
+    { id: 'pine', x: 6, y: 26 }, { id: 'pine', x: 19, y: 34 }, { id: 'pine', x: 8, y: 35 }, { id: 'pine', x: 5, y: 4 }, { id: 'pine', x: 12, y: 17 }, { id: 'pine', x: 32, y: 28 }, { id: 'pine', x: 46, y: 35 }, { id: 'pine', x: 33, y: 10 },
+    { id: 'mb_hollow_oak', x: 4, y: 10 }, { id: 'mg_moss_boulder', x: 3, y: 10 }, { id: 'pine', x: 42, y: 26 }, { id: 'mb_hollow_oak', x: 14, y: 4 },
     /* what glows */
     { id: 'mg_giant_mushrooms', x: 21, y: 25 }, { id: 'mg_giant_mushrooms', x: 15, y: 12 }, { id: 'mg_giant_mushrooms', x: 41, y: 18 }, { id: 'mg_giant_mushrooms', x: 57, y: 3 },
     { id: 'mg_thin_mushrooms', x: 20, y: 26 }, { id: 'mg_thin_mushrooms', x: 6, y: 34 }, { id: 'mg_thin_mushrooms', x: 42, y: 2 }, { id: 'mg_thin_mushrooms', x: 56, y: 6 }, { id: 'mg_thin_mushrooms', x: 5, y: 12 }, { id: 'mg_thin_mushrooms', x: 34, y: 36 }, { id: 'mg_thin_mushrooms', x: 24, y: 12 },

@@ -32,10 +32,10 @@ export default Object.freeze({
        (its contact row is the logs' foot, so it lies over the walked row's feet). The ford's stones are in the paint, one under every step */
     { id: 'mb_log_bridge_long', x: 30, y: 5 },
     /* the trees in the open: each stands on a tile that blocks a step, and the gather nodes (hunt-grounds.js `gather`) are among them */
-    { id: 'pine', x: 6, y: 16 }, { id: 'pine', x: 17, y: 14 }, { id: 'pine', x: 18, y: 23 }, { id: 'pine', x: 8, y: 22 }, { id: 'pine', x: 4, y: 31 }, { id: 'pine', x: 4, y: 36 }, { id: 'pine', x: 40, y: 15 },
-    { id: 'pine', x: 46, y: 2 }, { id: 'pine', x: 57, y: 9 }, { id: 'pine', x: 36, y: 20 }, { id: 'pine', x: 44, y: 28 },
+    { id: 'th_oak', x: 6, y: 16 }, { id: 'pine', x: 17, y: 14 }, { id: 'pine', x: 18, y: 23 }, { id: 'pine', x: 8, y: 22 }, { id: 'pine', x: 4, y: 31 }, { id: 'pine', x: 4, y: 36 }, { id: 'pine', x: 40, y: 15 },
+    { id: 'th_oak', x: 46, y: 2 }, { id: 'pine', x: 57, y: 9 }, { id: 'pine', x: 36, y: 20 }, { id: 'th_oak', x: 44, y: 28 },
     { id: 'th_birch', x: 2, y: 6 }, { id: 'pine', x: 2, y: 5 }, { id: 'th_birch', x: 22, y: 2 }, { id: 'th_birch', x: 6, y: 7 }, { id: 'th_birch', x: 40, y: 3 },
-    { id: 'th_oak', x: 56, y: 6 }, { id: 'th_oak', x: 37, y: 17 }, { id: 'pine', x: 56, y: 17 }, { id: 'th_oak', x: 57, y: 21 }, { id: 'th_oak', x: 19, y: 36 }, { id: 'th_oak', x: 45, y: 37 },
+    { id: 'pine', x: 56, y: 6 }, { id: 'th_oak', x: 37, y: 17 }, { id: 'th_oak', x: 56, y: 17 }, { id: 'pine', x: 57, y: 21 }, { id: 'pine', x: 19, y: 36 }, { id: 'pine', x: 45, y: 37 },
     { id: 'mb_hollow_oak', x: 39, y: 23 }, { id: 'mb_hollow_oak', x: 52, y: 28 }, { id: 'mb_hollow_oak', x: 55, y: 36 }, { id: 'mb_hollow_oak', x: 39, y: 30 }, { id: 'th_clawed_stump', x: 45, y: 11 }, { id: 'th_clawed_stump', x: 54, y: 23 },
     /* P0 the woodcutters' clearing: their logs and block */
     { id: 'woodpile', x: 19, y: 15 }, { id: 'chopping_block', x: 11, y: 23 }, { id: 'th_mossy_rocks', x: 7, y: 24 }, { id: 'rocks', x: 20, y: 17 }, { id: 'th_shelf_log', x: 7, y: 22 }, { id: 'th_bracken', x: 21, y: 21 },

@@ -43,7 +43,7 @@ Shared code in 732d771f86 (wind, trees drawn into a wood's sheet, plain ground w
 ## How a ground is made
 - **Open ground:** one painted sheet a ground, by its own script on `tools/world-art/ground-kit.mjs` (`stead-ground.mjs`, `thicket-ground.mjs`, `glade-ground.mjs`): floors, brook, wood and great trees are in the sheet, only what a hero can walk behind is an object. No hunt paints its floor in the browser any more; the town does (`src/world/core/ground-paint.js`).
 - **Cave or room:** a painter by rule, like `sewer-ground.mjs`, `cellar-ground.mjs`, `warrens-ground.mjs`.
-- `calm` boxes cover where the party fights: colors drawn to their middle, `lift` lightens. Every spawn sits in one (TG-6). No props or litter there.
+- `calm` boxes cover where the party fights: colors drawn to their middle, `lift` lightens. Every spawn sits in one. No props or litter there. No hunt floor is painted in the browser (TG-6).
 - Solid props only on cells already blocked. A tall thing hides at most one walkable tile (TG-7). A tree in every 12x12 green window (L-TREES).
 - Every color is on `art/world/palette.json`. Pieces: `import-ground-pieces.mjs`, then `build.mjs --set <set>`. Lights: `pool-light.js` LIT_PROPS. Wind, leaves, ash, dust: `src/data/world/hunt-wind.js`, keep it small.
 - A dark, detailed floor swallows dark armor and bats. If a floor's brightness changes, the monsters' outlines need 3 to 1 again (world-assets).

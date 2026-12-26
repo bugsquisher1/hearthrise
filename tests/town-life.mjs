@@ -128,19 +128,20 @@ export function problems(env) {
 
   /* TL-FIRE: a tongue's end is a run of flame with no flame over it; the flames alone, never the walls they light (no redder than #da5f0c) */
   const clear = (px, x, y) => px(x, y)[3] < 128;
+  const OWN_SHAPE = new Set(['hearth_fire_low', 'hearth_fire_grate']);   // two fires of their own, never a hue of the town's: the sign-in square's waiting fire and the Tavern's grate. They end in a point like it
   for (const id of Object.keys(env.manifests.hearth.sprites).filter((k) => /^hearth_fire/.test(k))) {
     for (let n = 0; n < book.sprite(id).anims.idle.dirs.s.length; n++) {
       const f = env.fireFrame(book, id, n), base = env.fireFrame(book, 'hearth_fire', n), hot = (x, y) => y >= 0 && x >= 0 && x < f.w && f.px(x, y)[3] >= 128 && f.px(x, y)[0] >= 230;
       let other = 0, flat = 0;
-      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (clear(f.px, x, y) !== clear(base.px, x, y)) other++;
+      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (!OWN_SHAPE.has(id) && clear(f.px, x, y) !== clear(base.px, x, y)) other++;
       if (other) bad('TL-FIRE', id + ' frame ' + n + ' is not the plain fire\'s shape (' + other + ' px)');
-      if (id !== 'hearth_fire') continue;
+      if (id !== 'hearth_fire' && !OWN_SHAPE.has(id)) continue;
       for (let x = 0, run = 0; x <= f.w; x++) { run = hot(x, 0) ? run + 1 : 0; flat = Math.max(flat, run); }
       if (flat > 2) bad('TL-FIRE', id + ' frame ' + n + ' is cut flat at its top, ' + flat + ' px wide');
       let y = 0;   // the fire's own highest row, the sparks beside it left out: the first with flame still under it eight rows on
       while (y < f.h && ![...Array(f.w).keys()].some((x) => hot(x, y) && Array.from({ length: 8 }, (_, d) => d + 1).every((d) => [-1, 0, 1, 2, -2].some((s) => hot(x + s, y + d))))) y++;
       const wide = [...Array(f.w).keys()].filter((x) => hot(x, y) && (hot(x - 1, y) || hot(x + 1, y))).length;
-      if (y > 8 || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
+      if ((y > 8 && id !== 'hearth_fire_low') || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
     }
   }
 
@@ -671,6 +672,7 @@ function selftest() {
   const mutants = {
     /* TL-FIRE */
     'the fire cut flat at its top': { fireFrame: fire((f) => (x, y) => f.px(x, Math.min(f.h - 1, y + 9))) },
+    'the waiting fire cut flat at its top': { fireFrame: fire((f, id) => (x, y) => f.px(x, id === 'hearth_fire_low' ? Math.min(f.h - 1, y + 40) : y)) },
     'one frame ends in a stump': { fireFrame: fire((f, id, n) => (x, y) => (n === 3 && y < 12 ? [0, 0, 0, 0] : f.px(x, y))) },
     'a fuel\'s fire keeps the old shape': { fireFrame: fire((f, id) => (x, y) => (id === 'hearth_fire_honey' && y === 0 && x > 25 && x < 38 ? [207, 162, 92, 255] : f.px(x, y))) },
     'a chimney point in the sky beside it': { emitters: Object.assign({}, EMITTERS, { havora_home_p09: [{ clip: 'chimney_smoke', at: [3, 2] }] }) },

@@ -32,7 +32,7 @@ const CODE_SPRITES = Object.freeze(['loot_bag', 'signpost']);
 
 /** Is this sidecar style 1, with a style-1 source? (`find`: 'set/id' -> that sidecar, for a variety's sources) */
 /* the classes a drawing script may make: nothing in them stands in the world (art-budget.js CLASSES) */
-const DRAWN_CLASSES = Object.freeze(['vfx', 'plume', 'glint', 'ripple', 'turning', 'stir']);
+const DRAWN_CLASSES = Object.freeze(['vfx', 'blaze', 'plume', 'glint', 'ripple', 'turning', 'stir']);
 /* THE SEASON'S TWO (Tyler 2026-12-23, the Christmas tree by the Hearth; no generation before January 14): the one standing art drawn by hand here, by
    name and by its own script (season-art.mjs, in the kit's pine's manner), up for ten days (src/data/world/season.js). Nothing else that stands may be. */
 const SEASON_DRAWN = Object.freeze({ script: 'tools/world-art/season-art.mjs', ids: Object.freeze(['season_tree', 'season_gifts', 'season_snow']) });

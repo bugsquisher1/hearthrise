@@ -33,15 +33,17 @@ export function person(host, who, clip, dir, X, Y, at) {
 const GLOW = Object.freeze({ cinnabar: '255,92,60', quicklime: '255,250,226', borax: '120,230,130', honey: '255,206,96', amber: '255,160,70', marsh: '150,214,110', mosslight: '130,236,190', verdigris: '110,214,200' });
 /** The Great Hearth with `flame` in it (null: its own fire); `flare`: the flame has just been thrown. */
 export function drawHearth(host, flame, flare) {
-  const w = host.clientWidth >> 1, h = host.clientHeight >> 1, X0 = ((w - 352) / 2) | 0, Y0 = h - 10 - 412, c = GLOW[flame] || '255,170,80';
+  const w = host.clientWidth >> 1, h = host.clientHeight >> 1, X0 = ((w - 352) / 2) | 0, Y0 = h - 30 - 416, c = GLOW[flame] || '255,170,80';
   const kids = [pxCanvas(w, h, (r, x) => {
     night(x, r, w, h - 92); plaza(x, w, h - 92, h);
     const v = x.createLinearGradient(0, h - 92, 0, h);
     v.addColorStop(0, 'rgba(8,8,12,.7)'); v.addColorStop(1, 'rgba(8,8,12,.28)');
     x.fillStyle = v; x.fillRect(0, h - 92, w, 92);
     if (IMG.greath) x.drawImage(IMG.greath, X0, Y0);
-    lit(x, X0 + 178, Y0 + 318, 120, 0.3, c); lit(x, X0 + 178, Y0 + 318, 54, 0.24, c); lit(x, X0 + 178, Y0 + 252, 18, 0.3, '255,190,100');
-  }), strip(IMG['hf_' + flame] || IMG.hf_base, 64, 8, X0 + 146, Y0 + 282, 8), flare ? strip(IMG['hl_' + flame], 55, 6, X0 + 153, Y0 + 279, 10, { once: true }) : null];
+    if (IMG.ghstair) x.drawImage(IMG.ghstair, X0 + 84, Y0 + 417);
+    lit(x, X0 + 178, Y0 + 322, 120, 0.3, c); lit(x, X0 + 178, Y0 + 322, 54, 0.24, c);
+    for (const bowl of [112, 239]) lit(x, X0 + bowl, Y0 + 273, 18, 0.3, '255,190,100');
+  }), strip(IMG['hf_' + flame] || IMG.hf_base, 92, 8, X0 + 128, Y0 + 252, 8), flare ? strip(IMG['hl_' + flame], 92, 6, X0 + 128, Y0 + 252, 10, { once: true }) : null];
   host.replaceChildren(...kids.filter(Boolean));
 }
 

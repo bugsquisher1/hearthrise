@@ -5,5 +5,65 @@
   "words": "An enormous broad old man with a long white chalk beard, a round broken red brick kiln arch standing up from his back and shoulders behind his head with bright orange fire glowing inside it, one white cracked chalk arm holding a heavy square black coal hammer, one black burnt charcoal arm with orange cracks and a round black iron oven door chained to it as a shield, a long scorched brown leather apron.",
   "seed": 954,
   "usage": 2
+ },
+ "walk.0 east": {
+  "job": "1f4c530d-9541-4bf2-9647-e0502d7f2390",
+  "usage": 2
+ },
+ "walk.0 north-east": {
+  "job": "b1abad50-993c-4599-b667-f33eaa519077",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "e0b8f259-9fe9-4a81-bb6b-2044a6779235",
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "21477606-a3aa-4adb-aa25-8c9cc039841a",
+  "usage": 2
+ },
+ "walk.0 south-east": {
+  "job": "36afd395-c8e7-4abf-8d37-3b6fbd8dc7da",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "e254d938-6fbf-426b-87cf-2f0086958185",
+  "usage": 2
+ },
+ "attack.0 south-east": {
+  "job": "9cee8e84-6d30-487f-978a-73f545ae1a80",
+  "usage": 2
+ },
+ "attack.0 east": {
+  "job": "97abb5d3-1dac-49e1-89f7-dcd52ce25a48",
+  "usage": 2
+ },
+ "attack.0 north-east": {
+  "job": "07e04076-7fd7-4b74-a2a0-271ae4b99a32",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "3672183e-f546-487d-a178-c8c9d1b8eeac",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "592d3850-03a7-4d2d-ba98-0e1020dd6a82",
+  "usage": 2
+ },
+ "death.0 south-east": {
+  "job": "4c7d1c29-b7a8-4c72-9820-3baf81fd248e",
+  "usage": 2
+ },
+ "death.0 east": {
+  "job": "60324521-0871-46c4-afa4-855697222af4",
+  "usage": 2
+ },
+ "death.0 north-east": {
+  "job": "3d214f05-db53-48f7-90c2-cbb008bbc763",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "0cddebb7-4e2d-49c0-8e5e-781b2abe560f",
+  "usage": 2
  }
 }

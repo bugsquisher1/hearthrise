@@ -463,7 +463,7 @@
 .hw-reroll, .hw-guide { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .hw-reroll[hidden], .hw-guide[hidden] { display: none; }
 /* the Trait reroll (inventory/reroll.js) and the party's guide (party-guide.js) stand in the same block: a head, a line, rows; the paid press last */
-.hw-reroll-pay { display: flex; justify-content: flex-end; margin: 4px 2px 0; }
+.hw-reroll-pay { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 4px 2px 0; }
 .hw-reroll-pay[hidden] { display: none; }
 .hw-carry-head { margin: 0 2px 2px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
 .hw-carry-sub { margin: 0 2px 4px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }

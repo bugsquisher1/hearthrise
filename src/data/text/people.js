@@ -23,4 +23,12 @@ export const PEOPLE_TEXT = Object.freeze({
   say_harry_1: 'I do all the work here.',
   say_harry_2: 'Don\'t tell {hearth_hand} I\'m on break.',
   say_harry_3: 'Someone ate my lunch.',
+
+  /* The Copper Tankard's owner, on the street before it and behind its bar (src/shell/windows/havora-iron.js). */
+  tavern_keeper: 'Kiara',
+  tavern_keeper_role: 'Tavern Owner',
+  say_tavern_keeper_1: 'I wouldn\'t have to do this if my husband would get off his ass.',
+  say_tavern_keeper_2: 'What are you having?',
+  say_tavern_keeper_3: 'Pay first. I know you.',
+  say_tavern_keeper_4: 'I\'m not cleaning that up.',
 });

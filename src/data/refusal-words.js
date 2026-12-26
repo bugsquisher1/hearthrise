@@ -102,6 +102,7 @@ const CACHE_WORDS = Object.freeze({
   bad_quote: 'Price unavailable. Try again.',
   quote_changed: 'The price changed. Check it again.',
   insufficient_gold: 'Not enough gold',
+  bag_and_storage_full: 'Bag and Storage full. Sell an item first.',
 });
 
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
@@ -168,6 +169,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   reroll_pick: REROLL_WORDS,
   cache_open: CACHE_WORDS,
   cache_pick: CACHE_WORDS,
+  cache_open_best: CACHE_WORDS,
   cache_open_many: CACHE_WORDS,
   /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
   guide_hire: Object.freeze({

@@ -365,7 +365,7 @@ async function checks(overrides, shots, opts) {
         await press(page, at(spot));
         const side = await said(page, '.itl-side');
         if (!/Tear Loose/.test(side) || !/Requires a Reset/i.test(side) || /Level 100/i.test(side)) fails.push('TI-13 the big move\'s panel reads ' + side.slice(0, 400));
-        await press(page, act('tl-plan-big'));
+        if (!(await page.$(act('tl-plan-big')))) fails.push('TI-13 the big move\'s panel offers no Plan Build: ' + side.slice(0, 400)); else await press(page, act('tl-plan-big'));
         const asked = s.calls.map((c) => c.name).filter((n) => /talent/.test(n) && n !== 'hr_talent_builds');
         if (asked.length) fails.push('TI-13 Plan Build asked the server: ' + asked.join());
         await press(page, act('tl-plan-save'), 900);
@@ -832,7 +832,7 @@ const MUTANTS = [
   ['TI-13 the plan leaves the big move out', DIR + 'reading.js', "return bigOf(r) ? switched(b, id, 'c2', bigOf(r).id) : b;", 'return b;'],
   ['TI-14 the map names the Talents and not the ability', DIR + 'iron-map.js', "kind === 'c2' ? skillOf(r.id) : null", 'null'],
   ['TI-14 no way to an ability a Road teaches', DIR + 'panel.js', "c === 'c2' && bigIn(r) && !v.plan", "c === 'c2' && bigOf(r) && !v.plan"],
-  ['TI-13 an ability a Road teaches has no name', DIR + 'reading.js', "a ? abilityName(a.id) : ''", "''"],
+  ['TI-14 an ability a Road teaches has no name', DIR + 'reading.js', "a ? abilityName(a.id) : ''", "''"],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 

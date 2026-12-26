@@ -966,14 +966,14 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-J9')) { // AW-J9 the iron Work board in a hunt at 1366x768 keeps the picked job's Start whole, off, with its reason (the approved board, 2026-12-22)
+    if (runs('AW-J9')) for (const width of [1366, 1040]) { // AW-J9 (1040: the narrow board, squeezed as 1366's was until the window took the room at its sides, 2026-12-26) the iron Work board in a hunt keeps the picked job's Start whole, off, with its reason (the approved board, 2026-12-22)
       const W = '[data-hs-win="skills-trade"]';
       const hunting = (e) => {
         e.state = Object.assign({}, e.state, { bank_cap: 40 });
         e.work_day = { cap_ms: 36000000, today_ms: 0, left_ms: 36000000, premium: false };
         e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
       };
-      const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+      const { ctx, page, errors, up } = await open({ viewport: { width, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-J9 the hunt\'s Work window did not open under the switch');
       else {
         await wait(page, (w) => { const b = document.querySelector(w + ' .wk-start'); return !!b && b.getClientRects().length > 0 && !!b.getAttribute('data-off-why'); }, W, 6000).catch(() => {});
@@ -986,15 +986,15 @@ async function checks(overrides, shots, opts) {
           return { off: go.disabled, why: go.getAttribute('data-off-why') || '', seen: !!top && go.contains(top), foot: Math.round(g.bottom), winFoot: Math.round(win.getBoundingClientRect().bottom),
             said: said && !said.hidden && said.getClientRects().length ? said.textContent : '', amount: !!nb && nb.height > 0 && nb.top >= bv.top - 1 && nb.bottom <= g.top + 1 };
         }, W);
-        if (process.env.AWJ9_SAY) console.log('AW-J9', JSON.stringify(r));
+        if (process.env.AWJ9_SAY) console.log('AW-J9', width, JSON.stringify(r));
         if (!r) fails.push('AW-J9 the Work board drew no Start under the switch');
         else {
-          if (!r.off || !r.why) fails.push('AW-J9 in a hunt the board does not say why no job can start: ' + JSON.stringify(r));
-          if (r.why && r.said !== r.why) fails.push('AW-J9 the reason Start is off is not in view beside it: ' + JSON.stringify(r));
-          if (!r.amount) fails.push('AW-J9 the squeezed board hides the Amount row under its fold: ' + JSON.stringify(r));
-          if (!r.seen || r.foot > r.winFoot) fails.push('AW-J9 the picked job\'s Start is cut or covered: ' + JSON.stringify(r));
+          if (!r.off || !r.why) fails.push('AW-J9 in a hunt the board does not say why no job can start: ' + JSON.stringify([width, r]));
+          if (r.why && r.said !== r.why) fails.push('AW-J9 the reason Start is off is not in view beside it: ' + JSON.stringify([width, r]));
+          if (!r.amount) fails.push('AW-J9 the squeezed board hides the Amount row under its fold: ' + JSON.stringify([width, r]));
+          if (!r.seen || r.foot > r.winFoot) fails.push('AW-J9 the picked job\'s Start is cut or covered: ' + JSON.stringify([width, r]));
         }
-        await shot(page, 'work-iron-1366-hunt');
+        await shot(page, 'work-iron-' + width + '-hunt');
       }
       if (errors.length) fails.push('AW-J9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

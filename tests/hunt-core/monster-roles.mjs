@@ -210,7 +210,8 @@ const CASES = {
     if (one('hasks_lookout', H / 2) !== 'false ' + H / 2 + ' 1') return 'a shooter with half its hold left cost a Challenge: ' + one('hasks_lookout', H / 2);
     if (one('muster_knight', soon) !== 'false ' + soon + ' 1') return 'a brute, which stays anyway, cost a Challenge: ' + one('muster_knight', soon);
     if (one('cairn_wight', soon) !== 'false ' + soon + ' 1') return 'a stalker was held past its half: ' + one('cairn_wight', soon);
-    if (one('hasks_lookout', soon, 4) !== 'false ' + soon + ' 4') return 'a second tank kept a shooter from the tank that holds: ' + one('hasks_lookout', soon, 4);
+    /* (the second tank casts, to bring the shooter to the first: group-up.js. The hold it has on it runs out all the same.) */
+    if (one('hasks_lookout', soon, 4) !== 'true ' + soon + ' 4') return 'a second tank kept a shooter from the tank that holds: ' + one('hasks_lookout', soon, 4);
     return null;
   },
   /* THE CLOSE, HELD IN MELEE (12-targets 8.9.1; roles.js rangedPos): a ranger (chase on, distance 4) with a brute beside it, on it, in the
@@ -363,7 +364,7 @@ const MUTANTS = [
   { name: 'the row setting never reaches the unit', case: 'play', edits: [['src/core/combat-sim.js', "  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;\n", '']] },
   { name: 'a role never re-aims', case: 'redive', edits: [['src/core/hunt/targeting.js', '  for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }\n', '']] },
   { name: 'a Challenge\'s hold is ignored', case: 'redive', edits: [['src/core/hunt/monster-roles.js', " || role.reach === 'spread' || held(role, m, inst)) return null;", " || role.reach === 'spread') return null;"]] },
-  { name: 'a held shooter costs no Challenge', case: 'holds', edits: [['src/core/hunt/abilities.js', ' || renewable(inst, hero).length ? hero', ' ? hero']] },
+  { name: 'a held shooter costs no Challenge', case: 'holds', edits: [['src/core/hunt/abilities.js', ' || renewable(inst, hero).length || strays', ' || strays']] },
   { name: 'the Challenge renews nothing', case: 'holds', edits: [['src/core/hunt/targeting.js', '  for (const m of renewable(inst, k)) m.holdMs = hold;\n', '']] },
   { name: 'a second tank keeps what it picked up', case: 'holds', edits: [['src/core/hunt/targeting.js', ' || holderTank(inst) !== k ? []', ' ? []']] },
   { name: 'a stalker is renewed too', case: 'holds', edits: [['src/core/hunt/monster-roles.js', "r.reach === 'back' && !keepsTarget", "r.reach !== 'front' && !keepsTarget"]] },

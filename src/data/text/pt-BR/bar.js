@@ -253,6 +253,7 @@ export const BAR = {
   tip_chase_away: 'Perseguir desligado: o herói recua quando um monstro chega perto.',
   tip_chase_hold: 'Perseguir desligado: o herói mantém a posição na luta.',
   tip_distance_ranged: 'Distância, em casas, que o herói mantém do alvo.',
+  tip_distance_off_tank: 'Distância, em casas, que o herói mantém do alvo. Com Distância {near} ou {own}, um Segundo Tanque fica ao lado do tanque quando há espaço.',
   tip_distance_melee: 'Distância vale para heróis à distância. Quem luta corpo a corpo fica ao lado do alvo.',
   tip_distance_away: 'Isso é longe demais para corpo a corpo. Use 1 ou ligue Perseguir.',
   cmp_gold_use: '{diff} gp por uso',

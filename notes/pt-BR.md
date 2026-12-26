@@ -2,6 +2,8 @@
 
 **Seu tanque pode ser derrubado.** O golpe pesado de um Brutamontes pode derrubar seu tanque por 1,5 segundo, no máximo uma vez a cada 20 segundos. O outro Tanque, DPS Corpo a Corpo ou Segundo Tanque mais próximo recebe então Na Linha de Frente por 20 segundos: ataques básicos 100% mais rápidos e 7% menos dano recebido. Até 2 inimigos que atacavam o tanque passam a atacar esse herói. Interromper o golpe ou usar Firmar Posição evita a queda. Isso não acontece nas lutas contra o Chefe Mundial ou o Chefe do Clã.
 
+**Segundos Tanques agrupam os inimigos.** Arremesso Cravado agora puxa inimigos para perto do seu tanque, e um Segundo Tanque fica ao lado do tanque quando há espaço. Com dois tanques no grupo, Desafio e Arremesso de Escudo do segundo puxam inimigos para o primeiro. Chefes, Brutamontes e Protetores não podem ser puxados.
+
 **Três novas Habilidades Supremas.** Dar o Troco está na árvore de talentos Casa da Guarda, Derrubar em Cerco e Todos Juntos em Desbravador. Cada uma é desbloqueada no oitavo ponto da sua árvore. Adicione à sua Barra de Ação pelos Talentos.
 
 **Encontre a Habilidade Suprema da sua arma.** Nos Talentos, ela agora tem uma moldura dourada e o próprio nome. Clique nela para ver o que ela faz e do que precisa, depois clique em Planejar Build para testar uma build com ela.

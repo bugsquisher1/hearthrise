@@ -284,7 +284,7 @@ void mon;
 
 const S = 'src/core/hunt/';
 const mutants = [
-  { name: 'a Challenge that holds on hauls nothing', case: 'hold-hauls', edits: [['src/core/hunt/abilities.js', '[...challengeable(inst, u), ...renewable(inst, u)] : [];', 'challengeable(inst, u) : [];']] },
+  { name: 'a Challenge that holds on hauls nothing', case: 'hold-hauls', edits: [['src/core/hunt/abilities.js', '[...turns, ...renewable(inst, u)] : [];', 'challengeable(inst, u) : [];']] },
   { name: 'a pull hauls nothing', case: 'pull-hauls', edits: [['src/core/hunt/abilities.js', "if (hauls(u)) applyStatus(inst, m, statusRow('hauled')", "if (false) applyStatus(inst, m, statusRow('hauled')"]] },
   { name: 'the outer ring reaches two tiles', case: 'wide', edits: [[S + 'trait-acts.js', 'for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)', 'for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)']] },
   { name: 'Hush shares a hit it never lands', case: 'wide-hush', edits: [[S + 'abilities.js', "const wide = landsBlow(row) && reached.length", 'const wide = reached.length']] },

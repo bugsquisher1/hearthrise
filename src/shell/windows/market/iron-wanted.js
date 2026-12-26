@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/market/iron-wanted.js — BROWSE'S WANTED: EVERYTHING OTHER PLAYERS WANT (?ui=iron; iron.js holds the frame).
 //
-// One row a thing wanted, what this account holds first, then the dearest: the server's one read (state.js readWanted, 3131-wanted-list.sql), nobody
+// One row a thing wanted, what this account holds first, then the dearest: the server's one read (state.js readWanted, 3160-wanted-list.sql), nobody
 // named. The account's own Wanted stand under them, each with its Cancel. The picked one's market or terms stand beside it, and Sell opens the Sell
 // tab on the goods that fill it: every price, bound and press of a sale stays iron-sell.js's.
 // ════════════════════════════════════════════════════════════════════════
@@ -17,7 +17,7 @@ import { slotWords } from '../../market-pieces.js';
 import { critName, critShort, meetsCrit } from '../../market-wanted.js';
 import { traitName } from '../../../render/source-names.js';
 import { bagOf, bankOf } from '../../../session/item-sections.js';
-import { readWanted, readItem, sellStack } from './state.js';
+import { readWanted, readItem, sellStack, calmDown } from './state.js';
 import { freeToSell } from './sell-pieces.js';
 import { slotGlyph } from './wanted.js';
 import { pieceSmall } from './iron-rares.js';
@@ -28,9 +28,9 @@ const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 export const wantedLeaf = () => leafHtml('wanted', [[t('market.mi_item')], [t('market.how_many'), 'r'], [t('market.price_each'), 'r is-acct']], 'wanted', { pick: true, cls: 'is-two', label: t('market.want_head') });
 
 const heldIn = (list, id) => (list || []).reduce((n, r) => (r.id === id ? n + r.qty : n), 0);
-/** What this account could hand over for a Wanted: { bag, storage, pieces, n }. */
+/** What this account could hand over for a Wanted: { bag, storage, pieces, n }, the cheapest Rare first: Sell opens on it, never on the best one. */
 function heldFor(cs, w) {
-  if (w.crit) { const pieces = freeToSell(cs).filter((p) => meetsCrit(w.crit, p)); return { bag: 0, storage: 0, pieces, n: pieces.length }; }
+  if (w.crit) { const pieces = freeToSell(cs).filter((p) => meetsCrit(w.crit, p)).sort((a, b) => (a.sell || 0) - (b.sell || 0)); return { bag: 0, storage: 0, pieces, n: pieces.length }; }
   const bag = heldIn(bagOf(cs), w.item), storage = heldIn(bankOf(cs), w.item);
   return { bag, storage, pieces: [], n: bag + storage };
 }
@@ -108,6 +108,7 @@ export function actWantedList(o, action, el) {
   if (!have || !have.n || sc.pending) return true;
   const source = w.crit ? 'pieces' : have.bag >= Math.min(w.top, have.storage) ? 'bag' : 'storage';   // the bag, unless Storage fills more of it
   sc.msg = '';
+  calmDown(ctx, sc);
   sellStack(sc, w.crit ? have.pieces[0].id : w.item, source, w.crit ? undefined : { qty: Math.min(w.top, source === 'bag' ? have.bag : have.storage) });
   repaint();
   return true;

@@ -24,7 +24,7 @@
 //   market_want_place        { market: { item, qty, max_each } }                    -> hr_market_want_place
 //   market_want_piece_place  { market: { slot, traits?: [≤ 3], min_rank?, rarity, max } } -> hr_market_want_piece_place
 //   market_want_cancel       { market: { wanted } }                                 -> hr_market_want_cancel
-//   market_wants             { market: { items?: [id ≤ 50] } }                      -> hr_market_wants (no items: everything wanted, 3131)
+//   market_wants             { market: { items?: [id ≤ 50] } }                      -> hr_market_wants (no items: everything wanted, 3160)
 //   market_piece_wants       { market: { pieces: [uuid ≤ 50] } }                    -> hr_market_piece_wants
 // An order's gold is the account's purse and its units land in Storage: no want verb settles or carries a version
 // (gateOnly). max_each / max is the BUYER's ceiling and the RESTING price an arriving seller is paid; the server bounds
@@ -448,7 +448,7 @@ export async function runMarketWantCancel(o) {
 }
 
 /** WANTS: other accounts' open orders for the named items (≤ 50), or for everything and every kind of Rare when none is named
-    (3131-wanted-list.sql): the best price, the units, the count. Anonymous. */
+    (3160-wanted-list.sql): the best price, the units, the count. Anonymous. */
 export async function runMarketWants(o) {
   const { exec, user, slot } = o;
   const m = o.market || null;

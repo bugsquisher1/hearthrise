@@ -731,7 +731,7 @@ async function run(mutation) {
     const own0 = await call(B, { verb: 'market_wants', market: { items: [ITEM] } });
     ok(own0.status === 200 && own0.body.wants && !own0.body.wants[ITEM], `E11: the buyer's own order is shown to it as a bid ${brief(own0.body)}`);
 
-    /* no item named: everything other accounts want (3131-wanted-list.sql), and an old engine's refusal is never what the page meets */
+    /* no item named: everything other accounts want (3160-wanted-list.sql), and an old engine's refusal is never what the page meets */
     const all = await call(A, { verb: 'market_wants', market: {} });
     ok(all.status === 200 && JSON.stringify(all.body.wants && all.body.wants[ITEM]) === JSON.stringify(bid) && Array.isArray(all.body.rares), `E11: everything wanted read ${brief(all.body)}`);
     ok(!JSON.stringify(all.body).includes(B), 'E11: the whole Wanted read names the buyer account');

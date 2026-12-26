@@ -48,7 +48,7 @@ export function critOf(raw) {
 /** Browse's shelf for what other players want (windows/market/iron-wanted.js), beside the kinds of goods and the Rares. */
 export const WANTED_KIND = 'wanted';
 
-/** Everything other accounts want (market_wants with no item named, 3131-wanted-list.sql): [{ key, item, crit, each, top, qty }], `top` how many are
+/** Everything other accounts want (market_wants with no item named, 3160-wanted-list.sql): [{ key, item, crit, each, top, qty }], `top` how many are
     wanted at `each`, the highest price, and `qty` at every price. */
 export function wantedListOf(raw) {
   const out = [], wants = isObj(raw) && isObj(raw.wants) ? raw.wants : {}, rares = isObj(raw) && Array.isArray(raw.rares) ? raw.rares : [];

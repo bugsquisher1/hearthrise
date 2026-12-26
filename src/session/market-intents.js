@@ -164,7 +164,7 @@ export function marketWants(cs, items) {
   return cs.edgeIntent('market_wants', { market: { items: items.slice(0, 50) } }, true);
 }
 
-/** Everything other accounts want: { wants: as above, rares: [{ crit, best, orders }] } (3131-wanted-list.sql). */
+/** Everything other accounts want: { wants: as above, rares: [{ crit, best, orders }] } (3160-wanted-list.sql). */
 export function marketWanted(cs) {
   if (!usable(cs)) return refuse();
   return cs.edgeIntent('market_wants', { market: {} }, true);

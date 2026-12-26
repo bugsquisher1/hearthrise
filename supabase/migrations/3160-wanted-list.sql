@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3131-wanted-list.sql — EVERYTHING OTHER PLAYERS WANT, IN ONE READ
+-- supabase/migrations/3160-wanted-list.sql — EVERYTHING OTHER PLAYERS WANT, IN ONE READ
 --
--- STATUS: supabase/migration-notes/3131-wanted-list.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3160-wanted-list.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1705-wanted-top-quantity.sql.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-401.
 --
@@ -20,7 +20,7 @@ do $mig$
 declare v_src text := (select replace(p.prosrc, chr(13), '') from pg_proc p where p.oid = to_regprocedure('public.hr_market_wants(uuid,integer,text[])'));
 begin
   if v_src is null then raise exception 'WANTED-LIST: hr_market_wants is missing'; end if;
-  if md5(v_src) is distinct from '33f947de4216871118c038fbe4fe5691' and position('3131-wanted-list.sql' in v_src) = 0 then
+  if md5(v_src) is distinct from '33f947de4216871118c038fbe4fe5691' and position('3160-wanted-list.sql' in v_src) = 0 then
     raise exception 'WANTED-LIST: hr_market_wants is neither 1705''s body nor this file''s (md5 %); re-derive', md5(v_src); end if;
 end $mig$;
 
@@ -28,7 +28,7 @@ end $mig$;
 create or replace function public.hr_market_wants(p_user uuid, p_slot integer, p_items text[])
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_g jsonb; v_uid uuid; v_w jsonb;
-  v_r jsonb := '[]'::jsonb;   -- WANTED-LIST (3131-wanted-list.sql)
+  v_r jsonb := '[]'::jsonb;   -- WANTED-LIST (3160-wanted-list.sql)
 begin
   -- MARKET-WANTED (1457-market-wanted.sql)
   v_g := public.hr_market_read_gate(p_user, p_slot, 'market_wants');
@@ -66,7 +66,7 @@ end $fn$;
 -- price, nobody named; the named read has no `rares` and says what the whole one says; no client role runs it.
 do $chk$
 declare
-  v_a constant uuid := '000000c0-0000-4000-a000-000000313101'; v_b constant uuid := '000000c0-0000-4000-a000-000000313102';
+  v_a constant uuid := '000000c0-0000-4000-a000-000000316001'; v_b constant uuid := '000000c0-0000-4000-a000-000000316002';
   v jsonb; w jsonb; r0 jsonb; v_u uuid; v_item text; v_other text; r record; v_fn constant text := 'public.hr_market_wants(uuid,integer,text[])';
 begin
   begin
@@ -110,5 +110,5 @@ begin
   if has_function_privilege('anon', v_fn, 'execute') or has_function_privilege('authenticated', v_fn, 'execute') then
     raise exception 'wanted-list: a client role can run it'; end if;
   perform public.hr_assert_grant_hygiene(true);
-  raise notice '3131: everything other accounts want, each Rare kind once, nobody named, the named read unchanged; all green';
+  raise notice '3160: everything other accounts want, each Rare kind once, nobody named, the named read unchanged; all green';
 end $chk$;

@@ -29,7 +29,8 @@
 //   IM-16 what another player wants stands first in Sell with its price under its name, a Rare's in its own column, one read an opening; one the Shop
 //         matches is not named; and the item's window from the bag says it beside the Shop's price
 //   IM-17 Browse's Wanted lists what other players want, what is held first, then the dearest, the account's own last with its Cancel; one read; Sell opens the
-//         goods it names; goods not held have no press
+//         goods it names; goods not held have no press; a double press on
+//         Sell lists nothing, and a Rare opens on the cheapest that fits
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
 //   IM-14 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off (1803)
@@ -419,11 +420,11 @@ async function checks(overrides, shots, opts) {
       }
     }
     if (runs('IM-17')) {
-      const A = await start('IM-17', { own: OWN, all: { oak_log: [90, 200], wolf_pelt: [45, 12] }, wantMine: true });
+      const A = await start('IM-17', { own: { pieces: [Object.assign({}, OWN.pieces[0], { id: id(21), sell: 9031 }), OWN.pieces[0]] }, all: { oak_log: [90, 200], wolf_pelt: [45, 12] }, wantMine: true });
       if (A) {
         const { page, s } = A;
         await page.click(W + '.mk-tabx[data-cat="wanted"]'); await page.waitForTimeout(700);
-        const list = await rowsOf(page, 'wanted'), want = [/^Rare Body 1 owned · Last File II 1 9,000 gp$/, /^Wolf Pelt 33 owned 12 45 gp$/, /^Rare Body Any Trait III 1 9,500 gp$/, /^Oak Log 200 90 gp$/];
+        const list = await rowsOf(page, 'wanted'), want = [/^Rare Body 2 owned · Last File II 1 9,000 gp$/, /^Wolf Pelt 33 owned 12 45 gp$/, /^Rare Body Any Trait III 1 9,500 gp$/, /^Oak Log 200 90 gp$/];
         if (!want.every((re, i) => re.test(list[i] || '')) || list.slice(4).join() !== 'Slime Gel Yours 3 20 gp') fails.push('IM-17 the Wanted list reads ' + JSON.stringify(list));
         fails.push(...(await page.evaluate(LOOK, W)).map((x) => 'IM-17 ' + x));
         if (bodies(s, 'market_wants').length !== 1 || bodies(s, 'market_wants')[0].items) fails.push('IM-17 opening Wanted asked ' + JSON.stringify(bodies(s, 'market_wants')));
@@ -432,9 +433,17 @@ async function checks(overrides, shots, opts) {
         if (!/Not Enough Items/.test(none) || !(await page.locator(W + '[data-b="go"]').isDisabled())) fails.push('IM-17 goods not held read ' + none);
         await page.click(W + '[data-want^="own:"]'); await page.waitForTimeout(400);
         if ((await says(page, '[data-b="go"]')) !== 'Cancel Listing') fails.push('IM-17 the account\'s own Wanted offers ' + (await says(page, '[data-b="go"]')));
-        await page.click(W + '[data-want="wolf_pelt"]'); await page.waitForTimeout(400); await page.click(W + '[data-b="go"]'); await page.waitForTimeout(700);
+        await page.click(W + '[data-want="wolf_pelt"]'); await page.waitForTimeout(400);
+        const at0 = await page.locator(W + '[data-b="go"]').boundingBox(), spot = [at0.x + at0.width / 2, at0.y + at0.height / 2];
+        await page.mouse.click(...spot, { clickCount: 2, delay: 20 }); for (const ms of [200, 300]) { await page.waitForTimeout(ms); await page.mouse.click(...spot); }
+        await page.waitForTimeout(900);
+        if (bodies(s, 'market_list').length) fails.push('IM-17 a double press on Sell listed ' + JSON.stringify(bodies(s, 'market_list')));
+        if (await page.evaluate((x) => (document.querySelector(x) || { disabled: true }).disabled, W + '[data-b="go"]')) fails.push('IM-17 List stays off after the wait');
         const sell = [await page.evaluate((w) => (document.querySelector(w + '.hw-mk') || {}).dataset.leaf, W), await says(page, '.mk-sheet .mk-t'), await page.evaluate((x) => (document.querySelector(x) || {}).value, W + '[data-hs-act="ms-qty"]')];
         if (sell.join() !== 'stacks,Wolf Pelt,12') fails.push('IM-17 Sell on a Wanted opens [page, item, quantity] ' + JSON.stringify(sell));
+        await tab(page, 'browse'); await page.click(W + '[data-want^="rare:"]'); await page.waitForTimeout(400); await page.click(W + '[data-b="go"]'); await page.waitForTimeout(500);
+        const rare = await page.evaluate((x) => (document.querySelector(x) || { getAttribute: () => '' }).getAttribute('data-piece'), W + '[data-l="own"] .mk-lr.is-sel');
+        if (rare !== OWN.pieces[0].id) fails.push('IM-17 Sell on a Rare Wanted opens ' + rare + ', not the cheapest that fits');
         await end('IM-17', A);
       }
     }
@@ -550,6 +559,8 @@ const MUTANTS = [
   ['IM-17 a Rare under the rank asked for counts as held', 'src/shell/market-wanted.js', 'x.rank >= c.minRank) : Math.max(1, ...p.traits.map((x) => x.rank)) >= c.minRank', 'true) : true'],
   ['IM-17 the account\'s own Wanted is left out', WLIST, '.map((x) => x.w).concat(own)', '.map((x) => x.w)'],
   ['IM-17 Sell on a Wanted takes the bag\'s few over Storage\'s many', WLIST, "have.bag >= Math.min(w.top, have.storage) ? 'bag'", "have.bag ? 'bag'"],
+  ['IM-17 a double press on Sell sells', 'src/shell/windows/market/state.js', 'Date.now() < sc.sell.calm', 'false'],
+  ['IM-17 Sell on a Rare Wanted opens the first that fits', WLIST, '.sort((a, b) => (a.sell || 0) - (b.sell || 0))', ''],
   ['IM-17 Sell on a Wanted opens nothing', WLIST, "sellStack(sc, w.crit", "void (sc, w.crit"],
   ['IM-16 a wanted stack stays in its alphabetical place', SELL, 'return w.length ? w.concat(', 'return 0 ? w.concat('],
   ['IM-16 a wanted stack does not say its price', SELL, "want === null ? '' : t('market.want_tip_k') + ' ' + gp(want)", "''"],

@@ -28,7 +28,7 @@
 //   MW-9  PIECES: a piece order rests; the seller's read sees it on its piece; a piece list sells into it at the order's max; an
 //         arriving piece order buys a listed piece at the listing's ask.
 //   MW-10 THE READS: the bids read and the item page show other accounts' orders, anonymous, never the caller's own.
-//         With no item named (3131-wanted-list.sql) the bids read is everything other accounts want, the Rares by kind, dearest first; with one, no Rares.
+//         With no item named (3160-wanted-list.sql) the bids read is everything other accounts want, the Rares by kind, dearest first; with one, no Rares.
 //   MW-11 THE BOOKS: every open order holds exactly qty_left x max_each, and the gold of the run is conserved (purses + held + fees +
 //         cuts + the shop's pay); an account's 30-day sums (1550) agree with its purse, and what it received with its sale receipts.
 //   MW-12 EVERY SALE TELLS ITS SELLER ONCE (1803-market-sale-push.sql): over the whole run, and a plain purchase of a stack and of a Rare, one
@@ -38,7 +38,7 @@
 //         one private message for each resting order met (as many as orders released their escrow) and each thing an expiry or a declined offer brought back, none for
 //         what an arriving order took itself; its row held in the owner's History, its gold the purse that ledger row names; no account in it.
 //
-// mutant-anchors: supabase/migrations/3131-wanted-list.sql supabase/migrations/1457-market-wanted.sql supabase/migrations/1803-market-sale-push.sql supabase/migrations/1804-market-word-push.sql
+// mutant-anchors: supabase/migrations/3160-wanted-list.sql supabase/migrations/1457-market-wanted.sql supabase/migrations/1803-market-sale-push.sql supabase/migrations/1804-market-word-push.sql
 // ci-step: db-replay-14 | Market Wanted orders - an order rests, fills both ways, Dispatch sells into it, cancel and expiry refund (1457)
 // ci-run: node tests/market-wanted-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
@@ -434,7 +434,7 @@ async function legs(db, problems) {
   if (!bb || Number(bb.best_each) !== m2 || Number(bb.best_qty) !== 3 || Number(bb.qty) !== 3 || bb.orders !== 1) bad('MW-10 the bids read shows the caller its own order: ' + short(w10b));
   const page = await itemPage(db, S, X.id);
   if (!ok(page) || !page.bids || Number(page.bids.best_each) !== m1 || Number(page.bids.best_qty) !== 2 || Number(page.bids.qty) !== 5 || page.bids.orders !== 2) bad('MW-10 the item page\'s bids read ' + short(page && page.bids));
-  /* ...and with no item named: everything others want (3131). B and D want one kind of Rare, its Traits named in either order; S wants a dearer one */
+  /* ...and with no item named: everything others want (3160). B and D want one kind of Rare, its Traits named in either order; S wants a dearer one */
   const V = Number(await one(db, "select floor_ask from public.hr_market_piece_band('very_rare', 60, $1::jsonb)", [JSON.stringify(R1)]));
   const r10c = await wantPiece(db, B, ['first_rank', 'brimful'], 'rare', F + 20), r10d = await wantPiece(db, D, ['brimful', 'first_rank'], 'rare', F + 40), r10e = await wantPiece(db, D, [], 'very_rare', V + 60000), r10s = await wantPiece(db, S, [], 'rare', F + 90);
   if (![r10c, r10d, r10e, r10s].every(ok)) bad('MW-10 the Rares\' orders answered ' + [r10c, r10d, r10e, r10s].map(short));
@@ -632,11 +632,11 @@ const MUTANTS = [
     plant: [[WANTS, ' and y.user_id <> v_uid) w\n', ') w\n']] },
   { name: 'the quantity at the highest price counts every price (1705)', want: /^MW-10 the bids read for another/,
     plant: [[WANTS, 'sum(w.qty_left) filter (where w.top) as best_qty', 'sum(w.qty_left) as best_qty']] },
-  { name: 'the whole read shows the caller its own Rare (3131)', want: /^MW-10 the whole read's Rares/,
+  { name: 'the whole read shows the caller its own Rare (3160)', want: /^MW-10 the whole read's Rares/,
     plant: [[WANTS, " and w.user_id <> v_uid\n             group by w.crit", "\n             group by w.crit"]] },
-  { name: 'the whole read names a Rare\'s order (3131)', want: /^MW-10 the whole read (names more|'s Rares)/,
+  { name: 'the whole read names a Rare\'s order (3160)', want: /^MW-10 the whole read (names more|'s Rares)/,
     plant: [[WANTS, "'orders', x.n) order by x.best", "'orders', x.n, 'id', x.id) order by x.best"], [WANTS, 'max(w.max_each) as best, count(*) as n\n              from', 'max(w.max_each) as best, count(*) as n, min(w.id::text) as id\n              from']] },
-  { name: 'the whole read lists each Rare order by itself (3131)', want: /^MW-10 the whole read's Rares/,
+  { name: 'the whole read lists each Rare order by itself (3160)', want: /^MW-10 the whole read's Rares/,
     plant: [[WANTS, 'group by w.crit', 'group by w.crit, w.id']] },
   { name: 'the item page counts every price (1705)', want: /^MW-10 the item page/,
     plant: [[PAGE, 'sum(w.qty_left) filter (where w.top)', 'sum(w.qty_left)']] },

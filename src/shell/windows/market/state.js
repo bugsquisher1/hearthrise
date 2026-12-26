@@ -46,7 +46,7 @@ export function marketScratch(cs) {
       iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0, bought: null },
       /* `rest`: something was just listed, so nothing is picked until the player picks (the new interface: iron-sell.js).
          Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it, what other players' Wanted pay (readWants) */
-      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null, wants: null },
+      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null, wants: null, calm: 0 },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
       offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() },
       /* WANTED (wanted.js): the item page's form (`open` the item it stands on instead of Buy), the piece form under Rares, a key per Cancel */
@@ -358,6 +358,13 @@ export function cancelKey(sc, listing) {
   if (!sc.cancels.has(listing)) sc.cancels.set(listing, marketKey());
   return sc.cancels.get(listing);
 }
+
+/* A press that opened Sell where its own List stands (Browse's Wanted) is often a double one: List waits this long, so the second half of a
+   double press sells nothing (Security, S-401). */
+const CALM_MS = 1000;
+export const calmDown = (ctx, sc) => { sc.sell.calm = Date.now() + CALM_MS; setTimeout(() => ctx.refresh('market'), CALM_MS + 20); };
+/** Is List still waiting for the press that opened Sell to be over? */
+export const calming = (sc) => Date.now() < sc.sell.calm;
 
 /** The Sell tab on one stack: the bag's "List on the market" (market-door.js), and History's "List again". A Rare's (`source` 'pieces',
     `id` the piece's) opens on that piece, its price box empty. */

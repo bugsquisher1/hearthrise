@@ -18,7 +18,7 @@ import { piecesOf } from '../../../session/piece-sections.js';
 import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
 import { askDemand, demandOf, pieceDemandOf } from '../../market-demand.js';
-import { viewOf, readItem, readNamed, readLow, stackPick } from './state.js';
+import { viewOf, readItem, readNamed, readLow, stackPick, calming } from './state.js';
 import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces, freeToSell } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
@@ -139,7 +139,7 @@ export function patchSellSheet(v) {
     || (setup ? [t('market.mi_in_loadout'), t('market.mi_named', { name: nameOf(cs) || t('market.hero'), value: setup }), 'warn'] : null) || (bidEach !== null ? [t('market.want_head'), wantedAt(bids, t('market.mi_each_at', { gold: gp(bidEach) })), 'gold'] : null);
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, tot, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note'), label: t('market.mi_net'), amount: gp(Math.max(0, tot - cut - fee)),
     back: lost ? { act: 'ms-forget', label: t('controls.cancel') } : null,
-    go: { act: 'ms-list', label: lost ? t('controls.try_again') : qty && ask ? t(sold ? 'market.mi_sell_for' : 'market.mi_list_for', { n: whole(qty), gold: gp(tot) }) : t('controls.list'), off: v.off || !s || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
+    go: { act: 'ms-list', label: lost ? t('controls.try_again') : qty && ask ? t(sold ? 'market.mi_sell_for' : 'market.mi_list_for', { n: whole(qty), gold: gp(tot) }) : t('controls.list'), off: v.off || calming(sc) || !s || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
   weigh(v, { id, name: itemName(id), qty, total: tot, price: ask, typical: s ? s.typical : null, quiet: !ask });
 }
 
@@ -164,6 +164,6 @@ export function patchSellRare(v) {
     : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
   const warn = closedRow(sc) || gateRow(sc) || why || (r && pays - cut - fee < p.sell ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenListAsk(r, 1, p.sell)) }), 'warn'] : null);
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, null, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note_rare'), label: t('market.mi_net'), amount: gp(Math.max(0, pays - cut - fee)),
-    back: lost ? { act: 'mp-forget', label: t('controls.cancel') } : null, go: shut ? { act: 'mp-unlock', label: t('controls.unlock'), off: v.off, why: v.offWhy || null } : { act: 'mp-list', label: lost ? t('controls.try_again') : ask ? t(sold ? 'shop.piece_sell_for' : 'market.mi_list_one', { gold: gp(pays) }) : t('controls.list'), off: v.off || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
+    back: lost ? { act: 'mp-forget', label: t('controls.cancel') } : null, go: shut ? { act: 'mp-unlock', label: t('controls.unlock'), off: v.off || calming(sc), why: v.offWhy || null } : { act: 'mp-list', label: lost ? t('controls.try_again') : ask ? t(sold ? 'shop.piece_sell_for' : 'market.mi_list_one', { gold: gp(pays) }) : t('controls.list'), off: v.off || calming(sc) || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
   weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: pays, price: pays, typical: null });
 }

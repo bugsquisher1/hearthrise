@@ -473,6 +473,8 @@ async function roomArm(db, M) {
       if (c.setup) await as(db, A, 'select public.hr_hunt_preset_apply(0, 0, $1::uuid)', [idem()]);
       const r = await as(db, A, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)`, [SEWER, JSON.stringify([{ item: FOOD, qty: 20 }]), idem()]);
       if (!r || r.ok !== true) return ['CO-ROOM HARNESS: the enter answered ' + JSON.stringify(r)];
+      /* an account's first hero starts with one ability and no food on the bar (3020-first-hero-bar.sql); the Mill Cellar has the player add it */
+      await db.query(`update public.player_action_sets set slots = slots || '[{"id":"food","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}]'::jsonb where user_id = $1 and slot = 0`, [A]);
       await db.query(`select public.hr_hunt_close($1::uuid, 'stamina', now(), true)`, [r.session.id]);
       await ageEnded(db, A);
       if (c.setup) await as(db, A, 'select public.hr_ground_setup_set(0, $1, 1, $2::uuid)', [SEWER, idem()]);

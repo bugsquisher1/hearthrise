@@ -73,6 +73,8 @@ export async function menuLines(page, g, o = {}) {
   await press();
   const ids = (await read()) || [];
   await press();
+  /* gone before the next press looks: a line still drawn in a closing menu read as an open one, and its press then waited for nothing */
+  await page.waitForFunction((x) => !document.querySelector('[data-hs-group-box="' + x + '"] .hs-launch-menu'), g, { timeout: 1500 }).catch(() => {});
   return ids;
 }
 

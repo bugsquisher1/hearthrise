@@ -429,6 +429,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/menu.js': [
     { cond: 'on && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'every item-menu entry that is off: its own line under it (Cook all, Equip, Sell, Lock, Put on the bar, Link in chat)' },
   ],
+  'src/shell/windows/inventory/item-presses.js': [
+    { cond: 'busy || no', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'the menu of a Rare or a worn piece: an entry that is off has its reason under it (Requires Level 30)' },
+  ],
   'src/shell/windows/inventory/iron-menu.js': [
     { cond: 'on && !why && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'the new item menu: an entry that is off has its reason under it, or is it ("Market Closed")' },
     { cond: 'rules && !no && !sc.pending', words: 'held.concat(rules ?', where: 'the Loot Rule\'s choices: why one is off, and the rules still loading, stand under the group' },

@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-hearth.png",
 "size":[2048,1212],
-"pixels":"1045e6fa197282d4ac9620fe5e1df971da749be2e3fe2939005d8935c523ecf4",
+"pixels":"72edd36051f8de5a2dee2dc0097cfbf30f83eb4b626718736a5265fe8d033e45",
 "sprites":{
 "great_hearth":{"class":"landmark","layer":"unit","frame":[352,417],"anchor":[176,416],"footprint":[11,4],"overhang":[0,0,0,0],"hover":0,"height":416,"contact":[96,253],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[0,0]]}}}},
 "hearth_bench":{"class":"curved_bench","layer":"prop","frame":[98,44],"anchor":[49,43],"footprint":[3,1],"overhang":[0,0,0,0],"hover":0,"height":42,"contact":[43,54],"shadow":{"kind":"ellipse","w":77,"h":27,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[824,1145]]}}}},

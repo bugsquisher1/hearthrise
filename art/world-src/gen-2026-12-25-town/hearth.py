@@ -27,5 +27,7 @@ out = np.zeros((h + 4, w, 4), np.uint8); out[4:] = im
 cx = int(np.argwhere(im[0, :, 3] > 0).mean()) if (im[0, :, 3] > 0).any() else 178
 for y, half in ((3, 1), (2, 1), (1, 0)): out[y, cx - half - 1:cx + half + 2] = (*rgb('#0b0a0c'), 255); out[y, cx - half:cx + half + 1] = (*rgb('#4a4d54'), 255)
 out[0, cx] = (*rgb('#0b0a0c'), 255)
+# the chest's stone table stands 6 px nearer the fire, so a phone shows the whole fire and the whole chest (src/data/tower-art.js PHONE_VIEW)
+t = out[321:352, 268:319].copy(); out[321:352, 313:319] = out[321:352, 261:267]; out[321:352, 262:313] = t
 Image.fromarray(out).save('hearth-final.png'); tall = np.zeros((h + 4, w), bool); tall[4:] = logs
 k = (tall * 255).astype(np.uint8); Image.fromarray(np.dstack([k, k, k, np.full_like(k, 255)])).save('logs-mask.png')

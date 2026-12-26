@@ -199,8 +199,8 @@ export const BLEND = Object.freeze({
    the Hearth's: a redrawn Hearth moves CHEST_SEAT, and the Tower window follows it (tools/world-art/tower-window-art.mjs chestFoot).
    THE HEARTH REDRAWN (2026-12-25, art/world/hearth/great_hearth.json): its firebox's centre is hearth px (178, 317), tile (117, 48) lifted 99
    and 2 across (the fire loop's anchor, tools/world-art/hearth-fire.mjs). Right of the firebox stands a stone table for the chest: the chest's
-   foot is the table's front edge, hearth px (290, 368), tile (121, 48) lifted 48 and 14 left. */
-const CHEST_SEAT = Object.freeze({ x: 121, y: 48, lift: 48, dx: -14 });
+   foot is the table's front edge, hearth px (284, 368), tile (121, 48) lifted 48 and 20 left. */
+const CHEST_SEAT = Object.freeze({ x: 121, y: 48, lift: 48, dx: -20 });
 export const CHEST_LAYERS = Object.freeze(['hearth_chest', 'hearth_chest_smoke']);
 export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }),
   ...CHEST_LAYERS.map((id) => Object.freeze(Object.assign({ id }, CHEST_SEAT)))]);

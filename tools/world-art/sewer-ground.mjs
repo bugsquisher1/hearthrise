@@ -180,7 +180,7 @@ function waterAt(px, py) {
   /* streaks along the run: across the elbow (rows 13 to 15), down the rest */
   const bend = (noise(px, py, 17, 75) - 0.5) * 60, across = py + bend >= 13 * T && py < 16 * T && px + bend < 32 * T, a = across ? px * 0.5 : px * 1.25, b = across ? py * 1.25 : py * 0.5;
   const w = noise(a, b, 7, 71) + (noise(px, py, 30, 72) - 0.5) * 0.25;
-  if (e < 5 && noise(px, py, 9, 73) > 0.52) return hash2(px, py, 74) > 0.3 ? '#2c4a2c' : '#3d6234';   // scum on the kerb
+  if (e < 5 && noise(px, py, 9, 73) > 0.52) return noise(px, py, 26, 78) > 0.66 && hash2(px, py, 74) > 0.45 ? (hash2(px, py, 79) > 0.8 ? '#73944c' : '#557a3e') : hash2(px, py, 74) > 0.3 ? '#2c4a2c' : '#3d6234';   // scum on the kerb, alight in places
   return w > 0.82 ? '#4f7a80' : w > 0.71 ? '#2e4a52' : w > 0.5 ? '#1f3322' : w > 0.2 ? '#16241a' : VOID;
 }
 

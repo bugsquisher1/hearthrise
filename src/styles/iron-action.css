@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-min { border: 0; }   /* no frame of its own over the cells of the rail */
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line > .hs-coach-min { top: calc(3 * var(--m-ap)); height: calc(11 * var(--m-ap)); }
-:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line .hs-coach-got { margin-top: calc(3 * var(--m-ap)); min-height: calc(11 * var(--m-ap)); padding-block: 0; }   /* both under the cells of the rail */
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line .hs-coach-got { min-height: calc(11 * var(--m-ap)); padding-block: 0; }
 }
 :root[data-ui="iron"] .cfa { flex: 1; display: flex; flex-direction: column; min-height: 0; color: var(--k-label); font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .cfa :is(h4, p, ol, li) { margin: 0; padding: 0; list-style: none; }

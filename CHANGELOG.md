@@ -40,6 +40,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
 
+**A new tutorial.** The first day now teaches the game one step at a time. In the Mill Cellar a new hero spends a Talent Point, adds food and picks abilities, then the party fights the Gnawler and learns to interrupt his bite. In town come gear, cooking and tasks, then the first hunt in The Sewer. Select the Mill Cellar in Hunts and press Replay Tutorial to read it again.
+
 **A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Talents each add damage. Their cards show how much.
 
 **Roads are now Talent Trees.** Only the name changed. Road Points are now Tree Points.

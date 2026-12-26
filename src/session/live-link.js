@@ -81,6 +81,9 @@ const IDLE = Object.freeze({
   worldAt: () => null, selfUnit: () => null, catchUpSlice: () => null, advance: () => 0, reseed: () => null,
 });
 
+/* How far past the screen a boss's empty room is looked at for the hunt's end (_noteBossEnd): the prediction's own lead, and the party's next blow. */
+const BOSS_END_MS = 2500;
+
 export class LiveLink {
   /**
    * @param {{timeline: object, now: () => number, emit: (why: string) => void, stale?: () => void, clock?: () => number, asked?: () => void}} o
@@ -131,6 +134,8 @@ export class LiveLink {
     this._bossNoted = null;
     this._bossN = 0;
     this._bossLook = false;
+    /* the boss whose hunt's end was looked for (_noteBossEnd) */
+    this._bossOver = null;
     /* Was this character's last engine ask answered by a commit (afterCommit)? */
     this._commit = false;
     /* The hero units the server's poses listed while a prediction was held (_lost). */
@@ -205,7 +210,7 @@ export class LiveLink {
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
     this._pending = null; this._posed.clear(); this._commit = false;
     this._end = this._endAsked = null; this._denied = false;
-    this._boss = this._bossNoted = null;
+    this._boss = this._bossNoted = this._bossOver = null;
   }
 
   /* A HERO THAT LEFT (QA pass 10: a member gone home fought on in the prediction for up to a poll): the server's pose listed it and no longer
@@ -473,7 +478,7 @@ export class LiveLink {
     const n = this._advance(clientNow, now);
     this._noteDry();
     this._noteEnd(now);
-    this._noteBoss(now);
+    this._noteBoss(now); this._noteBossEnd(now);
     return n;
   }
 
@@ -544,6 +549,16 @@ export class LiveLink {
     this._bossNoted = at;
     if (this.settledToMs > at) return;
     this._boss = at; this._bossN = 0; this._bossLook = false;
+    this._asked?.();
+  }
+
+  /* HIS HUNT ENDS WITH THE LAST OF HIS ROOM: a rat that outlived him fell after his save, and nothing asked again until the next poll (15 s of an empty
+     Cellar before his card, filmed 2026-12-26). The room clear on screen is asked about like any end. Once a boss. */
+  _noteBossEnd(now) {
+    if (this._bossNoted === null || this._bossOver === this._bossNoted || this._end !== null || this._boss !== null || this.failure !== null) return;
+    if (typeof this.engine.endsOnBoss !== 'function' || !this.engine.endsOnBoss()) return;
+    this._bossOver = this._bossNoted;
+    this._end = now + BOSS_END_MS; this.want = true; this._tries = this._endN = 0;
     this._asked?.();
   }
 

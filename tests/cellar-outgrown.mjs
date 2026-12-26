@@ -240,10 +240,9 @@ const ARMS = { data: dataArm, door: doorArm, proof: proofArm, engine: engineArm,
 const FN = { admit: 'public.hr_hunt_admit(uuid,integer,text)', settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' };
 const MUTANTS = [
   { name: 'the door asks no Level', arm: 'door', want: /^CO-DOOR at Level/, fn: FN.admit,
-    find: "    if exists (select 1 from public.hr_hunt_grounds g\n                where g.hunt_id = p_hunt and g.ends_at_level is not null and public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt)) then",
-    replace: "    if false and exists (select 1 from public.hr_hunt_grounds g\n                where g.hunt_id = p_hunt and g.ends_at_level is not null and public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt)) then" },
+    find: 'public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt))', replace: 'public.hr_level_of(p_user, p_slot) < 0)' },
   { name: 'the door refuses one Level early', arm: 'door', want: /^CO-DOOR one XP under/, fn: FN.admit,
-    find: 'public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt)) then', replace: 'public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt) - 1) then' },
+    find: 'public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt))', replace: 'public.hr_level_of(p_user, p_slot) >= public.hr_party_cellar_level(p_user, p_slot, p_hunt) - 1)' },
   { name: 'the proof takes any outgrown end', arm: 'proof', want: /^CO-PROOF one XP under/, fn: FN.settle,
     find: "      when 'outgrown' then exists (select 1 from public.hr_hunt_grounds g", replace: "      when 'outgrown' then true or exists (select 1 from public.hr_hunt_grounds g" },
   { name: 'the engine never ends a hunt outgrown', arm: 'engine', want: /^CO-ENGINE a tank twenty rats under/, src: [['src/core/action-rules.js',

@@ -4527,6 +4527,13 @@ jobs:
         run: |
           node tests/button-system.mjs
           node tools/mutant-gate.mjs node tests/button-system.mjs --selftest
+      # tests/calm-breath.mjs
+      - name: Nobody bounces - a standing body breathes slowly, a walk is a walk, and a person's idle is their own still
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/calm-breath.mjs
+          node tools/mutant-gate.mjs node tests/calm-breath.mjs --mutate
       # tests/captcha.mjs
       - name: Security check at sign-in - one pass a press, off without a key, never a locked door
         if: ${{ !cancelled() }}
@@ -4924,6 +4931,13 @@ jobs:
         run: |
           node tests/own-party-split.mjs
           node tools/mutant-gate.mjs node tests/own-party-split.mjs --mutate
+      # tests/pack-life.mjs
+      - name: A pack at rest - every monster has a place and something to do on open floor, and all of it is home when the fight opens
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/pack-life.mjs
+          node tools/mutant-gate.mjs node tests/pack-life.mjs --mutate
       # tests/page-mutant-shards.mjs
       - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
         if: ${{ !cancelled() }}

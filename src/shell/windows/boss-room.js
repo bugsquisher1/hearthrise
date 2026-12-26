@@ -16,6 +16,7 @@ import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { lookColors } from '../../data/outfits.js';
 import { pictureOf } from './depth-scene.js';
+import { breathAt } from '../../render/motion.js';
 
 const PX = 2, FRAME_MS = 200, VERSION = new URL(import.meta.url).searchParams.get('v') || '';
 /* the light falls in seven steps, broken over a 4 x 4 pattern: no smooth gradient on pixel art */
@@ -169,7 +170,7 @@ export function mountRoom(canvas, o) {
       for (const [x, y, h] of fires) flame(g, x, y, h, n * 0.55);
       for (const q of cast) {
         if (!q.dim) { g.globalAlpha = 0.42; g.fillStyle = shade; g.fillRect(q.x + 3, q.base - 1, q.w - 4, 2); g.fillRect(q.x + 5, q.base + 1, q.w - 8, 1); g.globalAlpha = 1; }
-        g.drawImage(q.f[(n + q.k) % q.f.length], q.x, q.y);
+        g.drawImage(q.f[breathAt(n * FRAME_MS, q.k) % q.f.length], q.x, q.y);
       }
       g.fillStyle = shade; g.fillRect(0, 0, z.w, 1); g.fillRect(0, z.h - 1, z.w, 1); g.fillRect(0, 0, 1, z.h); g.fillRect(z.w - 1, 0, 1, z.h);
     };

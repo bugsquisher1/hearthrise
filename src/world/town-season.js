@@ -17,6 +17,8 @@ const ROWS = SEASONS.map((s) => ({ set: s.set, from: Date.parse(s.from), until: 
 
 /* What an event may put up, off the first row: its tree and gifts, its snow, or both; one object each, so nothing is laid twice. */
 const [FIRST] = ROWS, MADE = { tree: { set: FIRST.set, props: FIRST.props, snow: null }, snow: { set: FIRST.set, props: [], snow: FIRST.snow }, both: FIRST };
+/* each row's snow, laid once a page: laid again by every World, it was 20 ms of the frame a party came home in (2026-12-26) */
+const LAID = new Map();
 /** The row standing at `now` (ms), else what an event's `decor` (a list of 'tree', 'snow') puts up, or null. */
 export const seasonAt = (now, decor) => ROWS.find((s) => now >= s.from && now < s.until)
   || (decor && (decor.includes('tree') ? (decor.includes('snow') ? MADE.both : MADE.tree) : decor.includes('snow') ? MADE.snow : null)) || null;
@@ -24,7 +26,7 @@ export const seasonAt = (now, decor) => ROWS.find((s) => now >= s.from && now < 
 /** @param {{sprites: object, landed: (set: string) => boolean}} o  the atlas book's sprites; landed: is a set in (asked for when it is not) */
 export function createTownSeason(o) {
   const fade = createSeeThrough();
-  let of = null, over = null, last = 0, laid = null, snowOf = null;
+  let of = null, over = null, last = 0;
   /* what the see-through reads of a map: the first prop's box and front row */
   function coverOf(map, row) {
     if (over && of === row) return over;
@@ -39,8 +41,8 @@ export function createTownSeason(o) {
     snow(now, decor) {
       const row = seasonAt(now, decor);
       if (!row || !row.snow || !o.landed(row.set)) return BARE;
-      if (snowOf !== row) { snowOf = row; laid = layTownSnow(row.snow); }
-      return laid;
+      if (!LAID.has(row.snow)) LAID.set(row.snow, layTownSnow(row.snow));
+      return LAID.get(row.snow);
     },
     /** The props to draw this frame: [{ id, x, y, anim, alpha? }]. */
     frame(map, hero, now, decor) {

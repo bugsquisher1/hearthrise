@@ -1644,7 +1644,7 @@ const MUTANTS = [
   ['C12', 'a fight two tiles up stays under the hunt bar', 'src/world/core/camera.js', [['const FIT_BACK_Y_TILES = 1.5;', 'const FIT_BACK_Y_TILES = 3;']]],
   ['C12', 'a hero in its own fight is moved off its party for the fight\'s far side', 'src/world/core/camera.js', [['const FIT_BACK_TILES = 3;', 'const FIT_BACK_TILES = 0;']]],
   ['C12', 'the fight comes into view under an open sheet', 'src/world/core/camera.js', [['  const w0 = f.hi + eb - u, w1 = f.lo - ea;', '  const w0 = f.hi - u, w1 = f.lo;']]],
-  ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
+  ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-most, Math.min(most, d * by));', 'const lean = (d) => d * by;']]],
   ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],
   ['C11', 'the auto zoom closes in on a small screen', 'src/world/core/camera.js', [['if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;', '']]],
   ['C11', 'a party on a short page keeps the close view (H169)', 'src/world/core/camera.js', [['if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;', '']]],

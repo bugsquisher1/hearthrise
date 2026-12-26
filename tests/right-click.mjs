@@ -152,8 +152,8 @@ async function checks(overrides, shots, opts) {
 
 const INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
-  ['RC-1 the browser\'s menu opens on the game', 'src/app/boot.js', "!e.target.closest('input,textarea')) e.preventDefault()", "false) e.preventDefault()"],
-  ['RC-1 a text field loses its menu', 'src/app/boot.js', "&& !e.target.closest('input,textarea')", ''],
+  ['RC-1 the browser\'s menu opens on the game', 'src/app/boot.js', "!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault()", "false) e.preventDefault()"],
+  ['RC-1 a text field loses its menu', 'src/app/boot.js', "&& !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)", ''],
   ['RC-2 a Rare has no menu', INV + 'item-acts.js', 'if (asksMenu(action, ev, el))', 'if (false)'],
   ['RC-3 an empty square has a menu', INV + 'thing-menu.js', "'.hw-slot:not(.is-empty)'", "'.nothing'"],
   ['RC-4 Item Details opens under a stack\'s menu', INV + 'item-facts.js', 'sc.menu ? sc.menu.was : sc.cursor', 'sc.cursor'],

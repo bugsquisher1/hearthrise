@@ -25,7 +25,7 @@ export function plaza(x, w, y, h) {
 export function person(host, who, clip, dir, X, Y, at) {
   const f = folk(who, clip, dir);
   if (!f) return;
-  const fw = f.image.width / f.n, s = strip(f.image, fw, f.n, X - fw / 2, Y - 58, f.fps, { at });
+  const fw = f.image.width / f.n, s = strip(f.image, fw, f.n, X - fw / 2, Y - 58, f.fps, { at, breath: f.breath });
   if (s) host.appendChild(s);
 }
 

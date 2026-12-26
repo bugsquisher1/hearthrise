@@ -311,6 +311,17 @@ async function pure(base) {
     if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
   }
 
+  { // PU-7 the report opens in a turn of its own, once, and never on a shell that is gone (2026-12-26: a 200 ms stop as it came)
+    const due = new Map(), did = []; let n = 0;
+    const host = { setTimeout: (f) => { due.set(++n, f); return n; }, clearTimeout: (id) => due.delete(id) }, turn = () => { const all = [...due.values()]; due.clear(); for (const f of all) f(); };
+    const r = M.LS.endSoon(host, () => did.push('open'));
+    r.ask(); r.ask();
+    const before = did.length; turn(); const once = did.length;
+    r.ask(); turn(); const twice = did.length;
+    r.ask(); r.stop(); turn();
+    if (before !== 0 || once !== 1 || twice !== 2 || did.length !== 2) fails.push('PU-7 the report opened ' + JSON.stringify([before, once, twice, did.length]) + ' times: in the answer, a turn later, asked again, on a shell gone');
+  }
+
   { // PU-5 the yard in a party: a hunt that ended before the server trained a party's hero (1687-job-then-train.sql)
     const w = M.PT.t('away.done_party', { name: 'Alma' });
     if (/solo/i.test(w) || !/Leave the party to train/.test(w)) fails.push('PU-5 the yard in a party reads ' + w);
@@ -324,6 +335,9 @@ const MUTANTS = [
   ['PU-LOSS: a loss row says nothing under the table', 'src/shell/party-result.js', 'if (!list.some((r) => r.gold !== null && r.gold < 0)) return \'\';', 'return \'\';'],
   ['a party invite waits behind the news', 'src/shell/widgets/alerts.js', "out.filter((a) => a.kind === 'invite').concat(out.filter((a) => a.kind !== 'invite'))", 'out'],
   ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
+  ['the report opens inside the answer that ended the hunt', 'src/shell/last-stand.js', 'if (!due) due = host.setTimeout(() => { due = 0; open(); }, 0);', 'open();'],
+  ['the report asked for twice opens twice', 'src/shell/last-stand.js', 'if (!due) due = host', 'due = host'],
+  ['the report opens on a shell that is gone', 'src/shell/last-stand.js', 'host.clearTimeout(due); due = 0;', 'due = 0;'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
   ['a press on a hero already down jumps back to the climb', 'src/shell/last-stand.js', '(watch || FOUGHT.has(ctx)) && ', ''],

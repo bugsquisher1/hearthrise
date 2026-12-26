@@ -2027,7 +2027,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       const errors = [];
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-      const s = { calls: [], version: 1 };
+      const s = { calls: [], version: 1, hunt: 'millrace_sewer' };
       await stub(page, s);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));

@@ -16,6 +16,7 @@ import { peersOf, read } from '../../settings-model.js';
 import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
+import { breathAt } from '../../../render/motion.js';
 
 const ROUND = 5200, W = 300, GROUND_T = 20;
 const HIGH = Object.freeze({ combat: 85, access: 85, effects: 95 });
@@ -97,7 +98,7 @@ export function mountPreview(box, ctx) {
       if (!c.isConnected) { win.clearInterval(timer); return; }
       if (doc.hidden || !ctx.character) return;
       const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash'), shown = fxShowOf(peersOf(ctx));
-      const idle = (set, id) => (still ? 0 : Math.floor((now * 5) / 1000)), at = (a, n) => T >= a && T < a + n;
+      const idle = (set, id) => (still ? 0 : breathAt(now)), at = (a, n) => T >= a && T < a + n;
       g.globalAlpha = 1; g.drawImage(back, 0, 0);
       const texts = [];
       /** @type {['regular' | 'boss', number, string][]} */ ([['regular', W * 0.25, 'outfit_berserker'], ['boss', W * 0.75, 'outfit_knight']]).forEach(([target, mid, hero], i) => {

@@ -2,6 +2,7 @@
 // src/shell/last-stand.js — A CLIMB IS WATCHED TO ITS LAST HERO (playtest loop 13: three climbs of five ended in town under a summary while two
 // heroes of the party fought on in the Tower for up to a minute, and nobody saw it).
 //
+//   endSoon(host, open)   opens the report in a turn of its own
 //   openEnd(ctx, wm)   the hero on screen has a freshly ended hunt: show an own hero of its party still on the same run; once the last one is
 //                             down, go back to the hero that fell first, its summary open; else open this hero's own summary. On the iron page a
 //                             hero that LEFT keeps an open Hunts window: its next ground is being picked there, and the gate names the last report
@@ -59,4 +60,11 @@ export function openEnd(ctx, wm, iron = false) {
     if (watch && ctx.peers().some((p) => p.slot === watch.home)) { ctx.goTo(watch.home, 'hunt-summary'); return; }
   }
   wm.open('hunt-summary');
+}
+
+/** The report opens in a turn of its own, once however often it was asked for: opened inside the answer that ended the hunt, both were drawn in one go,
+ *  a 200 ms stop just as the report came (2026-12-26). `stop`: the shell went first. @param {{ setTimeout: Function, clearTimeout: Function }} host @param {() => void} open */
+export function endSoon(host, open) {
+  let due = 0;
+  return { ask() { if (!due) due = host.setTimeout(() => { due = 0; open(); }, 0); }, stop() { host.clearTimeout(due); due = 0; } };
 }

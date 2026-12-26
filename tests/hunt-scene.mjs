@@ -124,6 +124,8 @@ import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { withoutFacings } from './_art-without.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+import { BREATH } from '../src/data/world/motion.js';
+import { breathFrame } from '../src/render/motion.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -936,7 +938,7 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && N.book.frame(M.RAT, 'idle', N.book.facing(M.RAT, 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite(M.RAT).anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame(M.RAT, 'idle', N.book.facing(M.RAT, 'idle', u.dir, u.diag), breathFrame(N.book.sprite(M.RAT), at(landed + 40), 101));
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
     const cx = b && b.x + N.book.sprite(M.RAT).anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
@@ -1029,7 +1031,7 @@ async function rules(M) {
       'the Level rise rings the level-up chime once (toggle on and off), never on a mount: on ' + JSON.stringify(onCues) + ', off ' + JSON.stringify(offCues) + ', at mount ' + on.cuesAtMount + '/' + off.cuesAtMount);
   }
 
-  { // SC-IDLE: a standing unit's idle turns on the clock, on one edge for everyone (a held hunt paints at the clip's rate, never once per unit), never in step
+  { // SC-IDLE: a standing unit breathes on the clock (render/motion.js): slowly, on one edge for everyone (a held hunt never paints once per unit), never in step
     const clock = { t: C0 };
     /* a second rat beside the first: the pack this rule is about */
     const e = envelope(7, S0);
@@ -1037,20 +1039,24 @@ async function rules(M) {
     e.hunt_track.push({ u: 102, x: 16, y: 9, atMs: S0 - 1000 });
     const cs = session(M, clock, [e]);
     await cs.load();
-    const v = viewer(M, cs);
-    const ms = 1000 / M.book.sprite(M.RAT).anims.idle.fps;
-    const edge = Math.ceil(at(S0 - 500) / ms) * ms;
+    const v = viewer(M, cs), ms = BREATH.beatMs, edge = Math.ceil(at(S0 - 500) / ms) * ms, beats = BREATH.held.length / 2;
     clock.t = edge;
-    const a = v.at(edge), mid = v.at(edge + ms / 2), next = v.at(edge + ms);
-    const rat = unitOf(a, 101), other = unitOf(a, 102);
-    ok('SC-IDLE', rat && other && rat.anim === 'idle' && other.anim === 'idle', 'both rats must stand here, got ' + JSON.stringify([rat && rat.anim, other && other.anim]));
-    ok('SC-IDLE', unitOf(mid, 101).frame === rat.frame && unitOf(next, 101).frame === rat.frame + 1, 'the idle must turn once per frame of its clip: ' + JSON.stringify([rat.frame, unitOf(mid, 101).frame, unitOf(next, 101).frame]));
-    ok('SC-IDLE', unitOf(mid, 102).frame === other.frame && unitOf(next, 102).frame === other.frame + 1, 'every unit turns on the same edge: ' + JSON.stringify([other.frame, unitOf(mid, 102).frame, unitOf(next, 102).frame]));
-    ok('SC-IDLE', rat.frame !== other.frame, 'two units stood on the same frame of the loop: a pack breathing in step (' + rat.frame + ')');
-    const cells = new Set();
-    for (let k = 0; k < 4; k++) { const d = unitOf(v.at(edge + ms * (1 + k)), 101); const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
-    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[rat.dir].map(String));
-    ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'four turns must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
+    const seen = { 101: [], 102: [] }, cells = new Set(), first = unitOf(v.at(edge), 101), other = unitOf(v.at(edge), 102);
+    ok('SC-IDLE', first && other && first.anim === 'idle' && other.anim === 'idle', 'both rats must stand here, got ' + JSON.stringify([first && first.anim, other && other.anim]));
+    for (let k = 0; k < beats; k++) {
+      const on = v.at(edge + ms * k), mid = v.at(edge + ms * k + ms / 2);
+      for (const u of [101, 102]) {
+        const d = unitOf(on, u);
+        seen[u].push(d.anim === 'idle' ? d.frame : null);   // the first rat swings in this window: only its standing beats are read
+        if (d.anim === 'idle' && unitOf(mid, u).anim === 'idle') ok('SC-IDLE', unitOf(mid, u).frame === d.frame, 'every unit turns on the same edge: unit ' + u + ' turned inside beat ' + k);
+        if (u === 102) { const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
+      }
+    }
+    const turns = (xs) => xs.filter((x, i) => x !== xs[(i + xs.length - 1) % xs.length]).length;
+    ok('SC-IDLE', turns(seen[102]) === 4 && !seen[102].includes(null), 'a small animal takes one breath of four drawings in ' + (beats * ms) / 1000 + ' s: ' + JSON.stringify(seen));
+    ok('SC-IDLE', seen[101].some((x, i) => x !== null && x !== seen[102][i]), 'two units stood on the same place of the loop: a pack breathing in step (' + seen[101] + ')');
+    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[other.dir].map(String));
+    ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'a breath must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
   }
 
   { // SC-16: a monster's spell, seen coming. The boss (103, at 15,7) sprays a ring round itself; the rat (101, at 14,9) starts one
@@ -1474,15 +1480,16 @@ const MUTANTS = [
   ['the prediction keeps a member the server let go (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'here.add(u);'],
   ['a hero the live view knows first has left (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'if (!m.seated) here.add(u);'],
   ['an unnamed hero reads Hero (SC-20)', 'src/hunt-view/scene.js', "(m && m.name) || (u === read.viewed ? t('battle.hero') : null), title:", "(m && m.name) || 'Hero', title:"],
-  ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
+  ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(book.sprite(id), now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(book.sprite(id), now, u);'],
   ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
   ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
   ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w'])", "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w', 'n', 's'])"],
   ['the arrow leaves the chest (SC-32)', 'src/hunt-view/scene.js', 'const mz = st && st.aim && st.muzzle', 'const mz = false && st'],
   ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene-pose.js', "anim = 'guard'; frame =", 'frame ='],
-  ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
-  ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],
-  ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor(((now + u * 37) * idle.fps) / 1000) + u : 0;'],
+  ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(book.sprite(id), now, u);', ': 0;'],
+  ['a standing unit pants, a whole breath in under a second (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'at !== null ? at : ', ''],
+  ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'breathFrame(sprite, now, u)', 'breathFrame(sprite, now, 0)'],
+  ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'breathFrame(sprite, now, u)', 'breathFrame(sprite, now + u * 37, u)'],
   ['the snapshot fells a monster before the screen reaches it (SC-13)', 'src/hunt-view/scene.js', ' && shownAt >= read.poseAtMs;', ';'],
   ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
   ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],

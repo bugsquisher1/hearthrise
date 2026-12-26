@@ -48,6 +48,7 @@ import { toneAt, varietyIndex } from './ground-variety.js';
 import { roughEdgeSteps } from './ground-rough.js';
 import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
 import { seatOf, RIDER_CUT } from './riding.js';
+import { breathFrame } from '../../render/motion.js';
 
 /** Wall height: rock tops and capstones are raised by it. */
 export const WALL_FACE_PX = 48;
@@ -766,13 +767,15 @@ export function edgeKey(ref) {
 function barTone(pct) { return pct > 0.6 ? 'high' : pct > 0.3 ? 'mid' : 'low'; }
 
 /**
- * The frame of a clip `age` ms in: looping clips cycle at their fps; a one-shot
+ * The frame of a clip `age` ms in: a standing body breathes at its own pace (breath.js); looping clips cycle at their fps; a one-shot
  * (attack, hit, death, down) plays once and HOLDS its last frame.
  */
 function clipFrame(book, id, anim, dir, age) {
   const s = book.sprite(id);
   const clip = s.anims && (s.anims[anim] || s.anims.idle);
   if (!clip || !clip.fps) return 0;
+  const breath = clip === s.anims.idle ? breathFrame(s, age) : null;   // a body at rest
+  if (breath !== null) return breath;
   const n = book.frames(id, s.anims[anim] ? anim : 'idle', dir);
   const i = Math.floor((Math.max(0, age) * clip.fps) / 1000);
   return clip.loop === false ? Math.min(n - 1, i) : i % n;

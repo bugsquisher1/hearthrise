@@ -546,7 +546,7 @@ function startApp(win, site) {
   });
 
   /* A RIGHT-CLICK IS THE GAME'S OR NOTHING (Tyler 2026-12-26): the browser's own menu stands only on a text field, for Paste. A finger's hold keeps its text handles. */
-  doc.addEventListener('contextmenu', (e) => { if (e.pointerType !== 'touch' && !e.target.closest('input,textarea')) e.preventDefault(); });
+  doc.addEventListener('contextmenu', (e) => { if (e.pointerType !== 'touch' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
   /* A HIDDEN PAGE ASKS NOTHING (AccountSession.setPageHidden): the hunts run on the server; shown again, one catch-up. */
   doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });
   /* A phone's hidden tab may never run again, a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */

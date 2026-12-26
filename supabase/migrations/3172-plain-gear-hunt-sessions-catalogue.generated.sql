@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 397765b3ac3c6a22d4b5a7cb0aefafa332a0c76c596f14483a3b68909ff79c37
+--   digest: 2ed36794bd88d525a9d46b20c3606373cc4fe14df7cadf045c5542bee69ddb3e
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1574 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 92 abilities, 10 action-set options, 39 hunt grounds
@@ -218,7 +218,7 @@
 -- CARRIED FROM 2027-04-23-training-gear-hunt-sessions-catalogue (APPLIED with v0.2.134; lane/c-training-gear, backend-architect, 2026-11-14; Tyler 2026-11-14: "the same RATE for every skill/level", "training with the
 -- weapon should be 2:1", "all training weapons should be the same gold price", "store bought items other than crowns are non tradable"; src/data/training.js):
 -- hr_training_rules gains xp_per_hour (36000, the fixed rate), min_level (10, the Level a hero trains from),
--- boost_pm (2000, an item's rate) and buy_per_day (10, the Arms Master's clamp an account a UTC day);
+-- boost_pm (3000, an item's rate) and buy_per_day (10, the Arms Master's clamp an account a UTC day);
 -- hr_training_grounds LOSES xp_permille (the pay is the settled time, never a share of a blow); NEW hr_training_gear, the 16 training
 -- items (a Sword, Bow, Wand and Shield in 12 and 24 hours, each a gold row and the Crowns store's bound copy: item, skill, hours in ms, bound, gold
 -- price or null); hr_hunt_vendor_value gains the eight gold rows' bids (1% of the price). No ground, spawn, kill bound, limit, end reason or world shape
@@ -4025,7 +4025,7 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, 300, 100, 500, null, 1, 'homestead', 36000, 10, 2000, 10);
+  (true, 300, 100, 500, null, 1, 'homestead', 36000, 10, 3000, 10);
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values

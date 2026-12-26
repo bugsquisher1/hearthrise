@@ -829,8 +829,8 @@ async function forged(boot) {
   const M = await H.loadEdge(H.ROOT);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   const uids = UIDS.slice(0, 2);
-  /* Level 42: with its Talents (1946-talent-roads.sql) a Level 60 pair fells him at 80 s, inside the first window */
-  const pid = await party(db, M, uids, { level: 42, names: 'Bossf' });
+  /* Level 38: with its Talents (1946-talent-roads.sql) and its Armor Expertise (3170-armor-expertise.sql) a Level 42 pair ends the fight inside the first window */
+  const pid = await party(db, M, uids, { level: 38, names: 'Bossf' });
   const made = await call(db, uids[0], 2, FEE);
   if (made.ok !== true) return ['BD-FORGED the call answered ' + JSON.stringify(made)];
   const anchorMs = Date.UTC(2026, 9, 25, 12, 0, 0);

@@ -497,12 +497,12 @@ export const WORLD_FIELDS_READ = Object.freeze({
    (2831), leaves the Gray Wolf Pup's kill bound (named as cut in the sidecar). ORDER: after 2930 (its rows name them). EDGE: after the engine, which
    lands the plain Klub until then. */
 /* 3124-first-adventure-hunt-sessions-catalogue (The First Adventure, 2026-12-25): 2934 is history by then and this forward file carries it whole. */
-/* 3133-plain-gear-hunt-sessions-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: "an Iron Platebody is just an Iron Platebody, so they stack"): the file
-   before it carried whole. A boss call's page lists each piece once, where it listed its cuts; the drop needs already name the base. The cuts keep their
+/* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3124 is staged before it and this
+   forward file carries it whole. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
+/* 3172-plain-gear-hunt-sessions-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: "an Iron Platebody is just an Iron Platebody, so they stack"): 3150 is
+   history by then and this forward file carries it whole. A boss call's page lists each piece once, where it listed its cuts; the drop needs already name the base. The cuts keep their
    price for the pieces heroes own. EDGE-ORDER: either. */
-/* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3133 is staged before it and this
-   forward file carries it whole, plain pieces and all. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
-export const OUT_NAME = '3150-training-items-triple-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '3172-plain-gear-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

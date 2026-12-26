@@ -431,7 +431,7 @@ async function depthAtTheEnd(boot) {
      beside a shield). With a combat skill worth 2 steps a level (2026-12-24)
      and no soft cap over the usual one (2026-12-25; this four holds every skill at 60, Defense 39 over with no shield) it falls back 11 s in, and the
      first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
-     a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3131, 2026-12-26) the start is
+     a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3170, 2026-12-26) the start is
      740: the four falls back 11 s in, the first hero dies at 26 and the next fall is at 47, so the window ends at 40. The leaver's four falls back 17 and 46 s in, so its
      save is at 10. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];

@@ -77,11 +77,11 @@ const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 
 /* as long as a name goes, on the row that also holds the most upgrades */
 const LONG = 'Bartholomew Ironwood';
 const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.name = LONG; e.shop = { offers: [...KIT, 'banded_platebody'].map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
-/* a first shelf of two rows and a second as tall, which the window's foot crosses */
-const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield', 'banded_helm', 'banded_platebody', 'banded_platelegs', 'banded_boots', 'banded_gauntlets', 'banded_belt', 'banded_leather_body', 'banded_leather_pants', 'banded_leather_helmet', 'iron_warhammer', 'iron_sword', 'iron_javelin'];
+/* a first shelf of one row or two and a second of three or more, which the window's foot crosses past its first row at every width */
+const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield'];
 /* four healers in robes and a plate body on the shelf: a Trade-off with numbers on two lines for each */
 const robed = (e) => { account(e); e.equipment = { weapon: 'oak_staff', body: 'banded_robe_body' }; e.gold = e.state.gold = 90000; e.shop = { offers: [gear('banded_platebody', 22000), gear('copper_ring', 180)], bids: {} }; };
-const shelved = (e) => { account(e); e.shop = { offers: SHELVES.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+const shelved = (e) => { account(e); e.shop = { offers: [...SHELVES.map((item, i) => gear(item, 100 + i * 10)), ...KIT.map((item) => ({ offer: 'seed.' + item, item, kind: 'seed', price: 90 }))], bids: {} }; };
 /* the Shop's own first shelves as live sells them, with a name of two boards in Portuguese (Grimório de Capa de Carvalho), and the mounts' category */
 const STALL = ['copper_studs', 'bronze_rimmed_shield', 'leather_gloves', 'bronze_belt', 'copper_ring', 'traveler_cape', 'hunter_necklace', 'fang_studs', 'banded_signet', 'wolfbone_necklace', 'iron_sword', 'iron_warhammer', 'iron_hatchets', 'iron_javelin', 'iron_scythe', 'oak_staff', 'oak_crossbow', 'oakboard_spellbook',
   ...Object.keys(ITEMS).filter((id) => /^banded_/.test(id) && id !== 'banded_signet')].filter((id) => ITEMS[id]);

@@ -36,6 +36,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+import { TRAINING_PLACES, trainingHuntId } from '../src/data/training.js';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,8 +49,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    APPLIED 12-05: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept; 1164-retire-flame-skill-town-stations:
    the Hearth's fuel stands host nothing, the old Inner Flame skill and its fuel runs retired, lane/cloud-retire-flame-skill, APPLIED;
    1357-job-walk-town-stations: each kit trade's station hosts its open jobs, kind 'trade', lane/job-walk,
-   APPLIED 12-19; 1513-hearth-arrivals-town-stations: the idle station's first stands in front of the Great Hearth's fire, STAGED). */
-export const OUT_FILE = '1513-hearth-arrivals-town-stations.generated.sql';
+   APPLIED 12-19; 1513-hearth-arrivals-town-stations: the idle station's first stands in front of the Great Hearth's fire, APPLIED;
+   3225-training-stands-town-stations: archers at the butts, casters at the rune corner, fishers on the river bank first, claude/project-thread-vepo0m, STAGED). */
+export const OUT_FILE = '3225-training-stands-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 export const ROLES = Object.freeze(['work', 'arrive', 'idle', 'visit', 'bench']);
@@ -102,6 +104,7 @@ export function townStations(stations) {
     ...Object.entries(A.artisan || {}).filter(([, st]) => st === id).map(([skill]) => ({ kind: 'artisan', skill })),
     ...Object.entries(A.trade || {}).filter(([, st]) => st === id).map(([trade]) => ({ kind: 'trade', ids: [trade] })),
     ...(A.training === id ? [{ kind: 'training' }] : []),
+    ...Object.entries(A.trainingSkill || {}).filter(([, st]) => st === id).map(([skill]) => ({ kind: 'training', ids: Object.keys(TRAINING_PLACES).map((p) => trainingHuntId(p, skill)) })),
     ...(A.arrival === id ? [{ kind: 'combat' }] : []),
   ];
   const out = {};
@@ -311,7 +314,12 @@ ${hRows.join(',\n')};
 -- server's own activity catalogue, hr_activities.req_skill), then its kind; an activity no host names (and
 -- idle) stands on the map's idle station. Owner-only: a catalogue reader for the town-stands RPCs.
 create or replace function public.hr_town_station_for(p_map text, p_kind text, p_id text)
-returns text language sql stable security definer set search_path = public, pg_catalog as $fn$
+returns text language plpgsql stable security definer parallel unsafe set search_path = public, pg_catalog as $plc$
+-- PLAN-CACHE (2220-town-plan-cache.generated.sql): the SQL body below, verbatim, planned once per backend.
+#variable_conflict use_column
+begin
+  return (select hr_q.v from (
+
   select coalesce(
     (select h.station_id from public.hr_town_station_hosts h
       where h.map_id = p_map and h.kind = p_kind
@@ -322,7 +330,9 @@ returns text language sql stable security definer set search_path = public, pg_c
       order by case when h.activity_id = p_id then 0 when h.skill <> '*' then 1 else 2 end
       limit 1),
     (select s.station_id from public.hr_town_stations s where s.map_id = p_map and s.role = 'idle' order by s.ord limit 1))
-$fn$;
+  ) as hr_q(v) limit 1);
+end
+$plc$;
 revoke execute on function public.hr_town_station_for(text, text, text) from public, anon, authenticated, service_role;
 
 -- A body left on a stand this file removed is released (the table exists from 2027-01-28-town-stands.sql on), and

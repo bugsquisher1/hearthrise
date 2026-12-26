@@ -67,9 +67,9 @@ export function createWalkScene(map, o) {
   let propsKey = null, props = [];
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
-  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), feet = trips && late.createTripFeet(trips, map);
+  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), atWork = late && late.createAtWork(map), feet = trips && late.createTripFeet(trips, map);
   const moments = late && late.createTownMoments(map, o.sprites);   // the small funny things (town-moments.js)
-  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, moments }) : null;
+  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, atWork, moments }) : null;
   /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
   const land = (now) => {
     const out = !!feet && feet.land(steer, now), from = moments && moments.skip(ME, now);
@@ -137,9 +137,11 @@ export function createWalkScene(map, o) {
       const hx = onPixel(at.x), hy = onPixel(at.y);
       const heroId = (o.heroSprite && o.heroSprite()) || OUTFITS.knight;
       if (moments) units.push(...moments.units());
-      const { anim, age } = at.anim ? at : walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
+      /* at its work it faces it (at-work.js), and in training it swings; `place` says the same facing to everyone else */
+      const face = works && !seen && !trip && atWork ? atWork.face(on, me.station) : null, dir = face ? face.dir : at.dir;
+      const { anim, age } = (face && atWork.swing(on, me.station, env.clock, o.sprites[heroId])) || (at.anim ? at : null) || walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
       return {
-        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir: at.dir, diag: at.diag, ...drawnIn(seen), anim, age,
+        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir, diag: face ? face.diag : at.diag, ...drawnIn(seen), anim, age,
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
@@ -150,7 +152,8 @@ export function createWalkScene(map, o) {
         bubbles: o.says ? o.says(now) : [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */
-        place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir: real.dir },
+        place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir: seen ? real.dir : dir },
+        struck: atWork ? atWork.struck() : null,   // the dummies and butts the heroes in training have just hit (core/compose.js)
       };
     },
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */

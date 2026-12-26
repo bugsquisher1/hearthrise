@@ -539,6 +539,9 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (!swap && standing.folk[i]) place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: glanceOf(o.id, o.x, o.y, state.t || 0), i: clipFrame(book, o.id, 'idle', 's', state.t || 0) });
     else {
       /* ...and cloth moves on the breeze: a banner or an awning drawn as its twin (core/ambient.js swayOf), an idle the switch holds */
+      /* ...and a training dummy shakes when it is struck (state.struck, src/world/at-work.js) */
+      const shake = !swap && state.struck ? state.struck[o.x + ',' + o.y] : undefined;
+      if (shake !== undefined && book.sprite(o.id).anims.hit) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'hit', dir: 's', i: clipFrame(book, o.id, 'hit', 's', shake) }); continue; }
       const sway = !swap && swayOf(book, o.id, o.x, o.y, state.t || 0);
       if (sway) place(sway.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
       else place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });

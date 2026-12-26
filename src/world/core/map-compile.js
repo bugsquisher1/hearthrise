@@ -130,6 +130,8 @@ export function compileMap(row, tables) {
     return { id: b.id, rect: r, wall: b.wall, floor: b.floor, doors, windows: b.windows || [], chimney: b.chimney == null ? null : b.chimney,
       closed, painted, roof: painted ? null : { rect: rectOf(b.roof.rect), kind: b.roof.kind } };
   });
+  /* a bridge's railings and the ends they stand on: its art is walked on, these cells of it are not */
+  for (const [rx, ry, rw, rh] of row.rails || []) for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) mask[y * w + x] = 1;
   const objects = [], lit = [];
   for (const o of row.objects || []) {
     const s = sprites[o.id];

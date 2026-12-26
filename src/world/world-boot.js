@@ -87,7 +87,7 @@ import { farmFieldOf } from '../session/farm-sections.js';
 import { createTownShows } from './town-shows.js';
 import { monsterPourOf } from './monster-pour.js';
 import { towerOf } from '../session/tower-sections.js';
-import { CHEST_LAYERS } from '../data/world/town/sites.js';
+import { CHEST_LAYERS } from '../data/world/hearth-moods.js';
 import { bumpSeedOf } from './core/ambient.js';
 /* the town's ambient rows left out while the Tower is hidden: the Hearth Chest, its light and its smoke */
 const HIDE_CHEST = Object.freeze(Object.fromEntries(CHEST_LAYERS.map((id) => [id, true])));
@@ -187,7 +187,7 @@ export async function bootWorld(panel, opts) {
   const art = { doc, version: BUILD.cache }, book = createBook({});
   const hunts = createHuntDoor({ win, o: art, book, live: () => !gone, wake: () => { if (wakeWorn) wakeWorn(); } });
   if (activityOf(view())) hunts.load();
-  for (const [set, m] of Object.entries(await loadManifests(art))) book.add(set, m);
+  for (const [set, m] of Object.entries((await Promise.all([loadManifests(art), loadExtras()]))[0])) book.add(set, m);
   /* A sprite no loaded atlas carries compiles as a one-tile stub, never a crash. */
   const tables = baseTables(book);
   /* A SHEET THAT FAILED IS ASKED AGAIN (atlas.js, audit 2026-12-17 client #2): backed off, and at once when the network is back; one that
@@ -243,7 +243,7 @@ export async function bootWorld(panel, opts) {
   /* A SCENE MADE READY: its sheets (the town's, as its frames name them), those sheets loaded, its ground binned for the chunks (tests/perf-budget.mjs PB-HELD) */
   const prepareScene = async (id) => {
     /* your own look's worn set (worn-sets.js), asked for beside the scene's sheets: a first frame never stands your hero in another look */
-    const own = Promise.all([worn.ensure([heroSprite(character)]), loadExtras()]);
+    const own = worn.ensure([heroSprite(character)]);
     const sets = await setsOf(id);
     if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);
     await own;

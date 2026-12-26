@@ -95,7 +95,7 @@ async function load(base) {
     'src/data/world/stations.js', 'src/render/mobile-query.js', 'src/world/walk-scene.js', 'src/world/core/see-through.js',
   ].map(imp));
   await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
-  const townMaps = await imp('src/data/world/maps/town.js');
+  const townMaps = await imp('src/data/world/maps/town-maps.js');
   const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
   const atlasM = await imp('src/world/atlas.js');
   const manifests = {};

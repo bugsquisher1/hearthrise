@@ -1,12 +1,11 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/world/render/street-paint.js — THE TOWN'S PAINTED GROUND FROM ITS SHEET (core/ground-paint.js lays it).
 //
-// Reads the drawn textures (streets.js STREET_TEXTURES) off their sheet once, and tells the painter what stands on map `m`: its houses and
+// Reads the drawn textures (streets.js `textures`) off their sheet once, and tells the painter what stands on map `m`: its houses and
 // their shadows, its plowed beds, its water, and the tiles it leaves alone. Late code (../extras.js): render/ground-chunks.js asks for it.
 // ════════════════════════════════════════════════════════════════════════
 import { createGroundPainter, surface } from '../core/ground-paint.js';
 import { PALETTE_ALL } from '../../data/world/palette.js';
-import { STREET_TEXTURES } from '../../data/world/town/streets.js';
 
 /* the painted ground's textures (streets.js STREET_TEXTURES, the same order) and how each is read */
 const HOW = Object.freeze({ cobble: { stones: true, joint: 48 }, gravel: { stones: true, joint: 52 } });
@@ -19,7 +18,7 @@ export function createStreetPaint(doc) {
   /* the painter of map `m`, its textures read off their sheet once; in short slices (a generator) */
   function* painterOf(m, art, T) {
     if (!m.streets) return null;
-    const maps = STREET_TEXTURES.map((id) => [id.split('_')[1], art.book.terrains[id]]);
+    const maps = m.streets.textures.map((id) => [id.split('_')[1], art.book.terrains[id]]);
     if (!maps.every(([, t]) => t && art.images && art.images[t.set])) return null;
     const sheet = art.images[maps[0][1].set];
     if (!readied || readied.sheet !== sheet) {

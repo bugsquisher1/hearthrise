@@ -89,7 +89,7 @@ export function findings(o = {}) {
   const src = o.src || read;
   for (const f of ['src/world/render/ground-chunks.js', 'src/world/render/canvas-backend.js', 'src/world/walk-scene.js', 'src/world/town-scene.js', 'src/world/world-boot.js', 'src/world/core/ambient.js'])
     if (/from '[^']*(?:street-paint|ground-paint|hero-rim|town-trips|\/extras)\.js'/.test(src(f))) say('TG-4', f + ' reads the late half itself: it is in the first download again');
-  if (!/Promise\.all\(\[worn\.ensure\([^\n]*loadExtras\(\)\]\)/.test(src('src/world/world-boot.js'))) say('TG-4', 'a scene opens without waiting for the late half: the streets would change under the player');
+  if (!/await Promise\.all\(\[loadManifests\(art\), loadExtras\(\)\]\)/.test(src('src/world/world-boot.js'))) say('TG-4', 'a scene opens without waiting for the late half: the streets would change under the player');
   if (!/const paintIn = \(\) => arrived\(paints\.set\) && !!extras\(\);/.test(src('src/world/render/ground-chunks.js'))) say('TG-4', 'a chunk drawn before the painter came is kept as it is');
   /* TG-5 */
   const lights = o.lights || TR.LIGHTS;
@@ -110,7 +110,7 @@ const MUTANTS = [
   ['TG-1', 'the map\'s own tiles are painted over', () => ({ painter: painter({ keep: () => false }) })],
   ['TG-2', 'a chunk in one task', () => { const p = painter(); return { painter: { paint: p.paint, steps: function* (...a) { p.paint(...a); } } }; }],
   ['TG-3', 'each chunk lays its ground from its own corner', () => { const p = painter(); return { painter: { steps: p.steps, paint: (x, y, s, out) => p.paint(x + (x % 512 ? 40 : 0), y, s, out) } }; }],
-  ['TG-4', 'the World waits for nothing', () => ({ src: (f) => read(f).replace(', loadExtras()]', ']') })],
+  ['TG-4', 'the World waits for nothing', () => ({ src: (f) => read(f).replace('loadManifests(art), loadExtras()]', 'loadManifests(art)]') })],
   ['TG-4', 'the painter back in the first download', () => ({ src: (f) => read(f) + (f.endsWith('ground-chunks.js') ? '\nimport { surface } from \'../core/ground-paint.js\';\n' : '') })],
   ['TG-4', 'an early chunk kept', () => ({ src: (f) => read(f).replace(' && !!extras();', ';') })],
   ['TG-5', 'a lantern\'s flame in the air beside it', () => ({ lights: Object.assign({}, TR.LIGHTS, { town_lamp: Object.assign({}, TR.LIGHTS.town_lamp, { flame: [90, 0] }) }) })],

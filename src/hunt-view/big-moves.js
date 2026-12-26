@@ -144,13 +144,13 @@ function throwBlows(events, i, placeAt) {
 }
 
 /** Where axe `side` of the throw `ev` is at `age` ms: from the hero's hand (`by`) through every foe it passes, round past the last, and back. Null for an
-    axe with nobody to pass. `at(t, ms)`: where unit t is drawn then. */
-export function axeAt(ev, side, age, by, at) {
+    axe with nobody to pass. `at(t, ms)`: where unit t is drawn then; `home`: where its hero stands by now, so the axe is caught by a hero who walked on. */
+export function axeAt(ev, side, age, by, at, home = by) {
   const mine = ev.passes.filter((p) => p.side === side).map((p) => ({ ...p, p: at(p.t, p.out) })).filter((p) => p.p);
   if (!mine.length || age < 0 || age > ev.loop) return null;
   const last = mine[mine.length - 1].p, dx = last.x - by.x, dy = last.y - by.y, d = Math.hypot(dx, dy) || 1, bend = side ? 0.8 : -0.8;
   const knots = [[0, by.x, by.y], ...mine.map((p) => [p.out, p.p.x, p.p.y]), [ev.loop / 2 + ev.loop * 0.01, last.x + (dx / d) * 0.9 - (dy / d) * bend, last.y + (dy / d) * 0.9 + (dx / d) * bend],
-    ...mine.slice().reverse().map((p) => [p.back, p.p.x, p.p.y]), [ev.loop, by.x, by.y]];
+    ...mine.slice().reverse().map((p) => [p.back, p.p.x, p.p.y]), [ev.loop, home.x, home.y]];
   let i = 0; while (i < knots.length - 2 && knots[i + 1][0] <= age) i++;
   const [t0, x0, y0] = knots[i], [t1, x1, y1] = knots[i + 1], h = t1 - t0, k = h > 0 ? (age - t0) / h : 0;
   /* a smooth line through the knots, each knot's speed that of the line between its neighbours */
@@ -326,8 +326,8 @@ export function bigFx(ev, start, spot, open) {
   if (ev.loop) {
     const by = spot(ev.u, start), at = (t, ms) => spot(t, start + ms);
     return by && ev.passes ? [0, 1].map((side) => ({ start, life: ev.loop, lift: 0.7, by: ev.u, x: by.x, y: by.y, paint: (_, age, alpha, mid) => {
-      const trail = [];
-      for (let i = 0; i < 14; i++) { const p = axeAt(ev, side, age - i * 11, by, at); if (p) trail.push(mid(p.x, p.y)); }
+      const trail = [], home = spot(ev.u, start + age) || by;
+      for (let i = 0; i < 14; i++) { const p = axeAt(ev, side, age - i * 11, by, at, home); if (p) trail.push(mid(p.x, p.y)); }
       return trail.length ? axePixels(trail, age, side, alpha) : [];
     } })) : [];
   }

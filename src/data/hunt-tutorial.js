@@ -1230,7 +1230,7 @@ const SAY = Object.freeze({
     return { text: t('coach.load_shot', { shot: name(id) }), textIn: t('coach.load_shot_in', { shot: name(id) }), shot: id };
   },
   /* THE CELLAR'S LESSONS, each stated from the bar the server shows (a slot it struck is never named: QA pass 15) */
-  cellar_food: (f) => (Array.isArray(f.slots) ? { text: t('coach.cellar_food', { item: name('cooked_shrimp') }) } : null),
+  cellar_food: (f) => (Array.isArray(f.slots) ? { text: t('coach.cellar_food') } : null),
   cellar_crowd: (f) => roomWords(f, 'crowd'),
   cellar_interrupt: (f) => roomWords(f, 'stop'),
   king_ahead: (f) => {

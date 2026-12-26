@@ -18,9 +18,9 @@ import { groundsSeenOf } from '../session/hunt-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { draftOf } from './bar-draft.js';
 import { gotoKey, targetOf } from './goto.js';
+import { CFG, inWin, otherSlot, talentsCard, topOf } from './step-cards.js';
 
 const SEWER = 'millrace_sewer', REPORT = 'hunt-summary';
-const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q;
 /* Each step's own window, the windows a step before it left open, and what a line to close one says comes next. */
 const STEPS = Object.freeze({
   talent_point: { win: 'talents', after: [REPORT], next: 'early.gs_next_talents', report: 'early.gs_report_talents' },
@@ -51,17 +51,8 @@ export const prizeStep = (doc) => {
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
 
-/* The window on top, Chat and its like left out. */
-export function topOf(wm) {
-  const beside = new Set(wm.rows().filter((r) => r.besideCoach === true).map((r) => r.id));
-  return wm.openIds().filter((id) => !beside.has(id)).pop() || null;
-}
 /* The first steps are a new party's: the first ground for four is still ahead. */
 export const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof Set && !seen.has(SEWER); };
-
-/* The talents, on the choice itself: the Auto-Allocate panel says what each Road is for, so the card only says what the press does. */
-export const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 'talents', whole: true, near: true, title: t('early.gs_title'), text: t('early.gs_auto'),
-  rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] });
 
 /* A Rare on the stage hides the report's recruit panel; its foot then holds the press, under its own name. */
 const recruitPress = (doc) => {
@@ -70,15 +61,6 @@ const recruitPress = (doc) => {
     : { text: t('coach.recruit_summary'), rings: [inWin(REPORT, '[data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]')] };
 };
 
-/* AN ABILITY'S STEP WITH ANOTHER SLOT OPEN (a phone, 2026-12-26): "pick Stand Fast, then press Save" over the food's slot took the food off the bar, and
-   the ring stood on a slot the window covers. The window shuts first. */
-const CFG = 'configure-action', SLOT_STEPS = new Set(['cellar_crowd', 'cellar_interrupt']);
-export function otherSlot(ctx, card) {
-  if (!SLOT_STEPS.has(card.id) || !Number.isInteger(card.barSlot) || !ctx.wm.isOpen(CFG)) return null;
-  const open = draftOf(ctx.character).open;
-  return open === null || open === card.barSlot ? null
-    : { ...card, said: true, part: 'other_slot', win: CFG, whole: true, holdOpen: true, text: t('coach.cellar_other_slot'), textIn: null, rings: [inWin(CFG, '.ca-close'), inWin(CFG, '.hs-win-head [data-hs-close]')] };
-}
 
 export function stepCard(ctx, card) {
   if (!card) return card;
@@ -113,7 +95,7 @@ export function stepCard(ctx, card) {
     if (top === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
     return { ...card, said: true, part: 'close_' + top.replace(/-/g, '_'), win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, near: true, rings: [inWin(top, '.hs-win-head [data-hs-close]')] };
   }
-  if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card) : { ...card, said: true, title: t('early.gs_title'), text: t('early.gs_talents') };
+  if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card) : { ...card, said: true, title: t('coach.talents_title'), text: t('early.gs_talents') };
   if (top === step.win) return { ...card, near: true, whole: true };
   return card.id !== 'sewer_task' ? card : { ...card, said: true, text: t('early.gs_tasks'), rings: BOARD };
 }

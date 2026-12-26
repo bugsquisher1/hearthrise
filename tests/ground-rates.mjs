@@ -163,6 +163,7 @@ if (argv.includes('--mutate')) {
     ['a kill rate typed on a row', { src: SRC.replace(row, row + 'refKillsHead: 130, ') }, 'GR-1'],
     ['the old rows rate typed on a row', { src: SRC.replace(row, row + 'rowsKillsHead: 130, ') }, 'GR-1'],
     ['a solved coin level nudged by hand', rates({ coinPm: GROUND_RATES[one].coinPm + 10 }), 'GR-2'],
+    ['a ruled number nudged by hand', { rates: { ...GROUND_RATES, mill_cellar: { ...GROUND_RATES.mill_cellar, coinPm: GROUND_RATES.mill_cellar.coinPm + 10 } } }, 'GR-2'],
     ['a solved kill rate nudged by hand', rates({ refKillsHead: GROUND_RATES[one].refKillsHead + 1 }), 'GR-2'],
     ['a third pay number beside the two', rates({ bonusPm: 1100 }), 'GR-2'],
     ['a ground never measured', { kept: without(kept, one) }, 'GR-2'],

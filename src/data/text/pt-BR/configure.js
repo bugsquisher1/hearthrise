@@ -101,6 +101,7 @@ export const CONFIGURE = {
   to_party: 'Grupo a até {n} Casas',
   exclusive: 'Incompatível com',
   replaces: 'Substitui',
+  swaps: 'Substitui {name}',
   per_cast: '{n} por uso',
   weapon: 'Arma',
   requires: 'Requer',

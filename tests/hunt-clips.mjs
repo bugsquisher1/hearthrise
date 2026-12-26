@@ -120,7 +120,7 @@ async function rules(M) {
 
   { // HC-2: a whole fight, every instant: a one-shot only on a facing its clip has
     const mons = [
-      { u: 101, kind: 'rat', x: 11, y: 10, from: [11, 11] },        // walked north onto its tile: faces north
+      { u: 101, kind: 'rat', x: 12, y: 10, from: [12, 11] },        // walked north onto its tile: faces north; two tiles off, past a melee blow's own push (melee-hit.js)
       { u: 102, kind: 'rat_king', x: 10, y: 9 },                     // north of the knight: swings south at it
       { u: 103, kind: 'slime', x: 9, y: 10 },                        // west of the knight
     ];

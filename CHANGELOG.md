@@ -80,7 +80,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
 
-**Five hunting grounds redrawn.** The Mill Cellar and The Sewer have new floors, walls and rooms, and The Sewer is brighter. Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground.
+**Six hunting grounds redrawn.** The Mill Cellar, The Sewer and Coppercap Warrens have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground.
 
 **Melee hits look stronger.** Each swing now has an arc or a ring, with sparks, and pushes the enemy back for a moment. The tank's hits are the biggest. Only the look changed, not the damage.
 
@@ -96,7 +96,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **A new Great Hearth.** The Great Hearth in Havora is rebuilt: a new chimney, stone keepers, wide steps, a bigger fire and a new square around it.
 
-**The town holds still.** Opening or closing a window in town no longer moves the camera.
+**The town holds still.** Opening or closing a window in town no longer moves the camera. While a hero trains, the training bar and Tasks stay in place too.
 
 **Smaller fixes.**
 - In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
@@ -108,6 +108,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.
+- When a new ability takes another one's place on the action bar, Configure Action names the one it replaces before you save.
+- Long windows no longer stop scrolling during a hunt.
 - The Book explains which hero each creature attacks and when it switches targets, under Hunting Grounds.
 - Status effects, Tasks and the Hunt Report have new signs. Sewer Fever, Venom, Dipped Arrows, Hask's Price and Choking now show with the negative effects.
 - The Terms say more plainly that progress can be reset during development.

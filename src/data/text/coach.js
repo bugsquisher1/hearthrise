@@ -122,6 +122,8 @@ export const COACH_TEXT = Object.freeze({
   pg_depth: 'The party goes deeper as it wins. Deeper monsters are stronger and give more XP and gold.',
   pg_risk_t: 'Hunting Risk',
   pg_risk: 'On Careful and Steady the party turns back before a hero dies. Bold goes deeper, but heroes can die.',
+  talents_title: 'Talents',
+  talents_auto: 'Pick a Talent Tree, then press Follow Talent Tree. New points are then spent automatically.',
   cellar_food_title: 'Add Food',
   last_room_title: 'Fight the Gnawler',
   last_room: 'He rules the Mill Cellar, and one hero can\'t beat him.',

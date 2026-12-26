@@ -192,6 +192,8 @@ async function rules(M) {
       ok('TL-18', pass.length === 3 && new Set(pass.map((p) => p.side)).size === 2 && near, 'an axe is on each foe as it strikes it, one axe a side, got ' + JSON.stringify(pass));
       const fly = (t) => (pass.length && M.BM.axeAt(evs[0], 0, t, feet[1], (u) => feet[u])) || { x: 99, y: 99 }, home = fly(ms), steps = Array.from({ length: 80 }, (_, i) => fly(i * 16));
       ok('TL-18', Math.hypot(home.x, home.y) < 0.01 && steps.every((p, i) => !i || Math.hypot(p.x - steps[i - 1].x, p.y - steps[i - 1].y) < 0.6), 'the axe comes back to the hand and never jumps');
+      const walked = (u, t) => (u === 1 ? { x: (-3 * t) / ms, y: 0 } : feet[u]), caught = [0, 1].map((side) => { const d = (M.BM.bigFx(evs[0], 0, walked)[side] || { paint: () => [] }).paint([0, 0], ms - 1, 1, (x, y) => [x * 32, y * 32]); return d.length ? Math.min(...d.map((q) => Math.abs((Array.isArray(q) ? q[0] : q.x) + 96))) : 999; });
+      ok('TL-18', caught.every((far) => far < 16), 'a hero who walks on while the axes are out catches both where it stands now, got ' + JSON.stringify(caught));
       const was = JSON.stringify(evs); M.P.markPulls([], evs, new Map()); ok('TL-18', JSON.stringify(evs) === was, 'a throw already timed is timed once');
     }
     { // HM-5, HM-6: a javelin lands, stands and is torn out, its foe tugged toward the hand; a wave strikes the near before the far, throws only whom it Stuns and leaves the heal alone
@@ -764,6 +766,7 @@ const MUTANTS = [
   ['a pull starts from the tile, not from where the unit is drawn (TL-17)', 'src/hunt-view/timeline.js', 'from = placeAt(a, s.atMs, j - 1)', 'from = a[j - 1]'],
   ['the next step cuts a pull short (TL-17)', 'src/hunt-view/timeline.js', 'let j = i;', 'let j = a[i].pull ? i : 0;'],
   ['a hook of one tile is walked (TL-17)', 'src/hunt-view/pulls.js', 'off(was, foe) > 1 && off(s, foe) <= 1', 'false'],
+  ['the axes come home to where they were thrown from (TL-18)', 'src/hunt-view/big-moves.js', '[ev.loop, home.x, home.y]', '[ev.loop, by.x, by.y]'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],

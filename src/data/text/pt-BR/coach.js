@@ -277,6 +277,8 @@ export const COACH = {
   pg_depth: 'O grupo desce mais ao vencer. Quanto mais fundo, mais fortes os monstros e maiores o XP e o ouro.',
   pg_risk_t: 'Risco da Caçada',
   pg_risk: 'Em Cauteloso e Firme, o grupo recua antes que um herói morra. Ousado desce mais, mas heróis podem morrer.',
+  talents_title: 'Talentos',
+  talents_auto: 'Escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos automaticamente.',
   cellar_food_title: 'Adicione Comida',
   last_room_title: 'Enfrentar o Roedor',
   last_room: 'Ele manda no Porão do Moinho, e um herói sozinho não o vence.',

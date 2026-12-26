@@ -316,6 +316,8 @@ export const MORE_WORDS = {
   'target priority': 'kolejność celów',
   'talent point': 'punkt talentu',
   'talent points': 'punkty talentów',
+  'talent tree': 'drzewko talentów',
+  'talent trees': 'drzewka talentów',
   'hunting block': 'blok polowania',
   'hunting time': 'czas polowania',
   'town work': 'praca w mieście',

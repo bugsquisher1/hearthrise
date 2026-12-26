@@ -14,7 +14,7 @@ import { bossEnding } from '../session/boss-hold.js';
 import { inCellar } from '../session/hunt-sections.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { escapeHtml as esc } from '../utils/dom.js';
-import { topOf } from './iron-steps.js';
+import { topOf } from './step-cards.js';
 import { t } from '../render/player-text.js';
 
 const TURNED = new WeakMap();

@@ -22,6 +22,7 @@ import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
+import { extras } from '../extras-door.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
 import { EDGE_VEIL, CORNERS } from '../../data/world/hunt-light.js';
@@ -42,6 +43,7 @@ const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit 
 const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, the void
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
+const DARK_MS = 40;   // ...and with no frame drawn yet nothing on screen can stutter: the town opens that much sooner (under a long task's 50)
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
 /* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
    fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
@@ -80,6 +82,8 @@ export function createCanvasBackend(o) {
   const { win, doc, css, dyes, pours, glow } = o;
   let { book, images, tables } = o;
   const tone = (name) => css('--world-' + name);
+  let edge = null;
+  const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
@@ -101,7 +105,7 @@ export function createCanvasBackend(o) {
   let map = null, mapKey = '', veils = null;
   const page = pageArt(doc);
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
-  let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
+  let lent = false, hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, size = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
   /* the viewer's zoom (camera.js zoomFor pick; null: the screen class's) */
   let zoomPick = null;
@@ -172,6 +176,7 @@ export function createCanvasBackend(o) {
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
+    if (d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
     drawCut(g, s.img, s.sx, s.sy, d, view);
     if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
@@ -752,6 +757,8 @@ export function createCanvasBackend(o) {
   function edgeIn() {
     const kept = page.edges.get(mapKey);
     if (kept) return kept;
+    /* a painted town (streets.js) is ground to its last px, and wider than the chunks kept: read whole, it was painted again every frame (2026-12-26) */
+    if (map.streets) { const whole = { l: 0, r: 0, t: 0, b: 0 }; page.edges.set(mapKey, whole); return whole; }
     const all = [];
     for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
     if (!ground.whole(all)) { for (const [cx, cy] of all) ground.get(cx, cy); if (!ground.whole(all)) return null; }
@@ -826,6 +833,7 @@ export function createCanvasBackend(o) {
       return;
     }
     kept.painted++;
+    if (lent) { lent = false; canvas.classList.remove('is-zoom-cut'); }
     paintedAt = t0;
     sizeTo(canvas, W, H);   // the size measure() read, cleared here and painted whole below (W and H are in the frame's signature)
     sizeTo(comp.c, view.w, view.h);
@@ -835,6 +843,7 @@ export function createCanvasBackend(o) {
     g.globalCompositeOperation = 'source-over';
     groundLayer(g, list.decals, view);
     shadows(g, list, view);
+    if (heroRim()) heroRim().contacts(g, list.contacts, view);
     paint.haze(g, L, view);
     if (list.atmos) pixels(g, list.atmos.floor, view);
     dangerMarks(g, list, view);
@@ -873,6 +882,8 @@ export function createCanvasBackend(o) {
       host = el;
       canvas = doc.createElement('canvas');
       canvas.className = 'world-canvas';
+      lent = !!(el.closest && el.closest('.is-opening'));   // the game opens: the sign-in's picture shows through until the first frame (src/app/opening.js)
+      if (lent) canvas.classList.add('is-zoom-cut');
       canvas.setAttribute('aria-label', say('The world'));
       host.appendChild(canvas);
       ctx = canvas.getContext('2d', OPAQUE);
@@ -928,10 +939,10 @@ export function createCanvasBackend(o) {
       if (map && canvas && snowfall(state)) hold = true;   // baked a slice a frame, the picture before it standing meanwhile
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
-      const t0 = win.performance.now();
+      const t0 = win.performance.now(), until = t0 + (kept.painted ? WARM_MS : DARK_MS);
       const shown = chunksOf(viewOf(state, t0).view, 0);
-      if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < t0 + WARM_MS); return !hold; }
-      ground.bake(shown, t0 + WARM_MS);
+      if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < until); return !hold; }
+      ground.bake(shown, until);
       return false;
     },
     sync(state) { if (map && canvas) draw(state); },
@@ -1008,7 +1019,7 @@ export function createCanvasBackend(o) {
       ground.clear();
       /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
       for (const c of [comp.c, floor.c, shade.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
-      variants.clear(); stubs.clear(); paint.destroy();
+      variants.clear(); stubs.clear(); if (edge) edge.forget(); paint.destroy();
       frameSig.forget(); floorSig.forget();   // a page can hold a closed World a while (its canvases' listeners): not with every value of its last frame
     },
   };

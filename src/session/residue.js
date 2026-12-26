@@ -386,6 +386,7 @@ const SANITIZERS = Object.freeze({
   fxParty: wordPick(FX_PARTY),      // display preference: whether other heroes' small effects show in a hunt, one for every hero (src/hunt-view/fx-queue.js); gates and spends nothing
   fxBasic: sanitizeSwitch,          // display preference: whether plain attacks leave a mark or a spark, one for every hero (the same file); gates and spends nothing
   fxBits: wordPick(FX_BITS),        // display preference: how many loose pixels fly, one for every hero (the same file); gates and spends nothing
+  heroEdge: sanitizeSwitch,         // display preference: brighter edges round heroes, one for every hero (src/world/hero-edges.js); gates and spends nothing
   motion: wordPick(MOTION),         // display preference: less motion, over the device's own setting, one for every hero (src/render/motion.js); gates and spends nothing
   sfxFight: valuePick(SFX_FIGHT),   // display preference: the fight sounds' share of the volume, one for every hero (src/shell/sound-watch.js); gates and spends nothing
   sfxLoot: valuePick(SFX_LOOT),     // display preference: the loot sounds' share of the volume, the same way

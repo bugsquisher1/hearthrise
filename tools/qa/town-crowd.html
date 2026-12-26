@@ -30,6 +30,9 @@ import { OUTFITS } from '../../src/data/hunt-outfits.js';
 import { WORN_SETS, MOUNT_SETS } from '../../src/data/world/atlas-sets.js';
 import { MOUNTS } from '../../src/data/mounts.js';
 import { BUILD } from '../../src/build-info.js';
+import { loadExtras } from '../../src/world/extras-door.js';
+
+await loadExtras();   // the painted ground, as the World has it before it opens
 
 const q = new URLSearchParams(location.search);
 const N = q.has('n') ? +q.get('n') : 40, SECONDS = +q.get('s') || 10, WALK = q.has('walk') ? +q.get('walk') : 25;

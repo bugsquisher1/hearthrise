@@ -317,6 +317,8 @@ body[data-theme="hearthlight"] {
   --world-void:          #0b0a0c;
   --world-shadow:        #000000;
   --world-shadow-alpha:  .38;
+  --world-rim-self:      #ffd36a9e;
+  --world-rim-peer:      #e6dcbc61;
   --world-vignette:      rgba(0, 0, 0, .4);
   /* ambient, multiplied over the frame (the W2 stills: cellar .56, cottage .96) */
   --world-light-cellar:  #8f8f8f;
@@ -358,6 +360,7 @@ body[data-theme="hearthlight"] {
   --world-haze-moss: #8c8c6e;
   /* what a light adds to the picture at its middle (src/data/world/pool-light.js): the map's lights, then an effect's */
   --world-light-torch: #9e6129;
+  --world-light-lamp:    #e0a060;
   --world-light-brazier: #a86629;
   --world-light-hearth: #9e6129;
   --world-light-ember: #80401a;

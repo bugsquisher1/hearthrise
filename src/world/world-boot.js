@@ -69,6 +69,8 @@ import { createPartyFollow, followInto } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
+import { loadExtras } from './extras-door.js';
+import { createHeroEdges } from './hero-edges.js';
 import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
 import { runAction } from './steer-local.js';
@@ -85,7 +87,7 @@ import { farmFieldOf } from '../session/farm-sections.js';
 import { createTownShows } from './town-shows.js';
 import { monsterPourOf } from './monster-pour.js';
 import { towerOf } from '../session/tower-sections.js';
-import { CHEST_LAYERS } from '../data/world/town/sites.js';
+import { CHEST_LAYERS } from '../data/world/hearth-moods.js';
 import { bumpSeedOf } from './core/ambient.js';
 /* the town's ambient rows left out while the Tower is hidden: the Hearth Chest, its light and its smoke */
 const HIDE_CHEST = Object.freeze(Object.fromEntries(CHEST_LAYERS.map((id) => [id, true])));
@@ -129,9 +131,9 @@ function createHomeReader(character) {
 }
 
 /** What the town or home reads this frame (fails safe: no rooms, nobody; trophies unknown → an empty-wall caption). */
-function createEnvReader(homeNow, town) {
+function createEnvReader(homeNow, town, character) {
   return function readEnv(kind) {
-    if (kind !== 'home') return { walkers: town ? town.walkers() : [] };
+    if (kind !== 'home') return town ? { walkers: town.walkers(), me: town.me(), clock: serverNowOf(character) } : { walkers: [] };
     const h = homeNow();
     return { rooms: h.rooms, trophies: null, roomName: h.roomName, bought: h.bought };
   };
@@ -158,6 +160,7 @@ function createEnvReader(homeNow, town) {
  * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
+ * @param {(() => void)|null} [opts.onFirst]  the first frame was just drawn (src/app/boot.js: the sign-in picture goes)
  * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
  * @param {object|null} [opts.held]  a switch of the hero on screen: the town view the last one's World stood on (its runtime's viewNow)
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
@@ -185,7 +188,7 @@ export async function bootWorld(panel, opts) {
   const art = { doc, version: BUILD.cache }, book = createBook({});
   const hunts = createHuntDoor({ win, o: art, book, live: () => !gone, wake: () => { if (wakeWorn) wakeWorn(); } });
   if (activityOf(view())) hunts.load();
-  for (const [set, m] of Object.entries(await loadManifests(art))) book.add(set, m);
+  for (const [set, m] of Object.entries((await Promise.all([loadManifests(art), loadExtras()]))[0])) book.add(set, m);
   /* A sprite no loaded atlas carries compiles as a one-tile stub, never a crash. */
   const tables = baseTables(book);
   /* A SHEET THAT FAILED IS ASKED AGAIN (atlas.js, audit 2026-12-17 client #2): backed off, and at once when the network is back; one that
@@ -270,6 +273,7 @@ export async function bootWorld(panel, opts) {
   const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
   const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
+  const edges = createHeroEdges({ character, peers: opts.peers });   // whose edge stands out, and how strongly
   const idleMotion = createIdleMotion({ win, character, peers: opts.peers });   // the player's Idle animations switch, read each frame
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
@@ -279,7 +283,7 @@ export async function bootWorld(panel, opts) {
   const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
-  const readEnv = createEnvReader(homeNow, town);
+  const readEnv = createEnvReader(homeNow, town, character);
   let hearthView = null, hearthMap = null, showsView = null;
 
   function hearthState(map, f, now) {
@@ -512,9 +516,9 @@ export async function bootWorld(panel, opts) {
     if (!backend.ready(cast)) return;
     turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
-    backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));
+    backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast));
     if (pointer || marked) readMark();
-    frames++;
+    if (frames++ === 0 && typeof opts.onFirst === 'function') opts.onFirst();
   }
 
   /* The World knows no window: it names what was tapped and the pane opens one. */
@@ -534,9 +538,11 @@ export async function bootWorld(panel, opts) {
   /* THE ENTITY CONTEXT: a right-click (or a long press) on the canvas names what is under it to the
      pane as ONE 'entity' event {hits, x, y}; the pane's menu decides, the World never walks on it. */
   let press = 0, pressAt = null, swallowUntil = 0;
-  function context(x, y) { const pick = backend.pick(x, y); if (pick) emit('entity', { hits: pick.hits, x, y }); }
+  function context(x, y) { const pick = backend.pick(x, y); edges.chose(pick); if (pick) emit('entity', { hits: pick.hits, x, y }); }
   function onContext(e) { if (!onWorld(e)) return; e.preventDefault(); context(e.clientX, e.clientY); }
+  const offWorld = () => edges.over(null);
   function onPressDown(e) {
+    if (onWorld(e)) edges.chose(null);   // the press that follows names the next one, or nobody
     if (!onWorld(e) || !e.pointerType || e.pointerType === 'mouse') return;
     pressAt = [e.clientX, e.clientY];
     win.clearTimeout(press);
@@ -552,6 +558,7 @@ export async function bootWorld(panel, opts) {
     if (Date.now() < swallowUntil) { swallowUntil = 0; return; }   // the click a long press leaves behind
     if (!walk || !scene || scene.kind === 'hunt' || !onWorld(e)) return;
     const pick = backend.pick(e.clientX, e.clientY);
+    edges.chose(pick);
     if (!pick) return;
     const who = personAt(pick);
     if (who && emit('person', who)) return;
@@ -566,9 +573,11 @@ export async function bootWorld(panel, opts) {
   }
   function onHover(e) {
     if (opts.onMark && e.pointerType !== 'touch') { pointer = onWorld(e) ? { x: e.clientX, y: e.clientY } : null; readMark(); }
-    if (!walk || !scene || scene.kind === 'hunt' || e.pointerType === 'touch') return;
+    if (!scene || e.pointerType === 'touch') return;
+    const pick = onWorld(e) ? backend.pick(e.clientX, e.clientY) : null;
+    edges.over(pick);
+    if (!walk || scene.kind === 'hunt') return;
     if (!onWorld(e)) { stage.classList.remove('is-hot'); return; }
-    const pick = backend.pick(e.clientX, e.clientY);
     const act = pick && walk.peek(pick);
     stage.classList.toggle('is-hot', !!act && (act.kind !== 'walk' || !!personAt(pick)));
   }
@@ -656,6 +665,7 @@ export async function bootWorld(panel, opts) {
   stage.addEventListener('pointercancel', onPressEnd);
   stage.addEventListener('pointermove', onPressMove);
   stage.addEventListener('pointermove', onHover);
+  stage.addEventListener('pointerleave', offWorld);
   idle.addEventListener('click', onGo);
   doc.addEventListener('visibilitychange', sync);
   doc.addEventListener('keydown', onKeyDown);
@@ -719,6 +729,7 @@ export async function bootWorld(panel, opts) {
       stage.removeEventListener('pointermove', onPressMove);
       win.clearTimeout(press);
       stage.removeEventListener('pointermove', onHover);
+      stage.removeEventListener('pointerleave', offWorld);
       idle.removeEventListener('click', onGo);
       doc.removeEventListener('visibilitychange', sync);
       doc.removeEventListener('keydown', onKeyDown);

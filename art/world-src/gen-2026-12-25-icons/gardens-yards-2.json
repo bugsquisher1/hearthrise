@@ -1,0 +1,20 @@
+{
+ "groups": {
+  "gardens_yards_2": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on pale gray ash soil and dark brown muddy yard stones, an unusual body shape that nobody would confuse with another creature, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "ash_briar": "a walking round cage woven from thick smooth burnt black briar branches, standing on four short root legs, smooth and bare on the outside, the inside filled with long bone white thorns like teeth that all point to the middle, a few old bones caught inside",
+    "ash_sower": "a tall thin stooped gardener whose face is hidden under a very wide drooping straw hat, wearing a wide shallow wooden garden bed strapped to his front, three big skeleton hands reaching up out of its gray ash with open fingers, a long spouted watering can in one hand",
+    "pit_rat": "a giant bald rat without any tail, flat and wide like a turtle, its bare skin cured into cracked shiny dark brown leather with deep folds, big webbed front paws spread out to the sides, small blind pale eyes, two long yellow front teeth, round smooth rump with no tail at all",
+    "tanyard_flesher": "a very small hunched man hidden under a whole raw cow hide, the empty cow head hanging over his face as a hood, both hands holding one single long curved scraping blade in front of him like a smile of steel, one wooden handle at each end of the blade, the blade wider than he is tall",
+    "hide_slinger": "a broad woman with a cloth over her nose and mouth, both long arms white with lime raised high above her head, swinging one huge spotted cow hide spread out flat above her like a sail, wider than she is tall, with a heavy white lime ball in its middle, a leather apron"
+   }
+  }
+ }
+}

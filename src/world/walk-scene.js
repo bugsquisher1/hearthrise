@@ -25,7 +25,7 @@ import { SINK_TAPS } from '../data/world/sink-taps.js';
 /* what a tap opens: the stations' rows and the sinks' (which stay out of stations.js: the edge bundles it) */
 const OPENS = Object.freeze({ ...TAP_OPENS, ...SINK_TAPS });
 import { createSteer, tapAction, walkClip } from './steer-local.js';
-import { createTownCast } from './town-scene.js';
+import { createTownCast, drawnIn } from './town-scene.js';
 import { extras } from './extras-door.js';
 import { furnish, boughtProps, maskWith } from './home-scene.js';
 import { pickFacing } from './core/facing.js';
@@ -42,6 +42,9 @@ const CAMERA_LEAN = 0.5;
    sees it framed until the PLAYER steers; over this long the camera is then the hero's, for good. The game's own walk to its stand (goTo: a
    reload) does not count: the showpiece is framed once the hero stands there. */
 const ARRIVAL_LEAVE_MS = 900;
+
+/* this hero among a moment's others until the server has named it */
+const ME = 'me';
 
 /** A tile coordinate on the whole art pixel of a `T` px grid (the map's: map-compile.js map.T). */
 const onPixelOf = (T) => (v) => Math.round(v * T) / T;
@@ -65,9 +68,14 @@ export function createWalkScene(map, o) {
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
   const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), feet = trips && late.createTripFeet(trips, map);
-  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips }) : null;
+  const moments = late && late.createTownMoments(map, o.sprites);   // the small funny things (town-moments.js)
+  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, moments }) : null;
   /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
-  const land = (now) => !!feet && feet.land(steer, now);
+  const land = (now) => {
+    const out = !!feet && feet.land(steer, now), from = moments && moments.skip(ME, now);
+    if (from) steer.setAt(from[0], from[1], now);   // fished out: it is the player's at once, from where it is seen
+    return out || !!from;
+  };
 
   /* WHERE A TAP ON A THING SENDS THE HERO: to the tile tapped (beside it: the thing blocks). A tap on the tall part of its art lands on a tile
      behind it, so the hero went into the stonework (town review T15); it goes to the row before the thing's foot instead. */
@@ -103,13 +111,15 @@ export function createWalkScene(map, o) {
      */
     frame(env, now) {
       furnishing(env);
-      const units = cast ? cast.frame(env.walkers, now, env.clock) : [];
+      if (moments) moments.open(now, env.clock, env.calm);
+      const units = cast ? cast.frame(env.walkers, now, env.clock, env.apart) : [];
       if (o.units) units.push(...o.units(now));
       const me = env.me, stood = steer.step(now), on = steer.cell();
       /* AT ITS WORK it carries its goods past the Hearth like everyone else at a job; display only: `place` stays its stand */
       const works = !!me && me.work && !stood.moving && !steer.goal() && on[0] === me.at[0] && on[1] === me.at[1];
-      if (feet && feet.out() && !works && land(now) && me) steer.walkTo(me.at, now, false);   // its job ended on the way
-      const trip = feet && feet.at(works ? me.at : null, works ? me.station : null, env.clock), at = trip || steer.step(now), load = feet && feet.load();
+      if (feet && feet.out() && !works && feet.land(steer, now) && me) steer.walkTo(me.at, now, false);   // its job ended on the way
+      const trip = feet && feet.at(works ? me.at : null, works ? me.station : null, env.clock), real = trip || steer.step(now);
+      const seen = moments && moments.over(ME, { ...real, ride: o.heroMount ? rideOf(o.heroMount(), real) : null }, now), at = seen || real, load = feet && feet.load(seen);
       if (load && o.sprites[load.id]) units.push(load);
       const goal = steer.goal();
       if (sent && !goal && !at.moving) sent = false;
@@ -126,17 +136,21 @@ export function createWalkScene(map, o) {
          on screen the hero stepped 0, 1, 3, 4 px on alternate frames. */
       const hx = onPixel(at.x), hy = onPixel(at.y);
       const heroId = (o.heroSprite && o.heroSprite()) || OUTFITS.knight;
-      const { anim, age } = walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
+      if (moments) units.push(...moments.units());
+      const { anim, age } = at.anim ? at : walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
       return {
-        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir: at.dir, diag: at.diag, anim, age,
+        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir: at.dir, diag: at.diag, ...drawnIn(seen), anim, age,
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
         arrival: framed > 0 ? { x: arrived[0], y: arrived[1], w: framed * framed * (3 - 2 * framed), held } : null,
-        units, bubbles: o.says ? o.says(now) : [], props: o.props && o.props.length ? props.concat(o.props) : props,
+        units, fx: moments ? moments.fx(now) : [],
+        /* where its own feet are when a moment draws it elsewhere: its party walks on with them */
+        lead: seen ? { x: onPixel(real.x), y: onPixel(real.y), dir: real.dir, riding: false } : null,
+        bubbles: o.says ? o.says(now) : [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */
-        place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir: at.dir },
+        place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir: real.dir },
       };
     },
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */

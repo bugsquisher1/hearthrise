@@ -80,7 +80,7 @@ export function createHeroRim({ doc, tone }) {
     of(img, sx, sy, w, h, who) {
       let sheet = sheets.get(img);
       if (sheet === undefined) sheets.set(img, sheet = next++);
-      const key = sheet + '|' + sx + '|' + sy + '|' + who;
+      const key = sheet + '|' + sx + '|' + sy + '|' + h + '|' + who;   // h: a wader's frame ends at the water
       let c = kept.get(key);
       if (c) kept.delete(key);
       else {

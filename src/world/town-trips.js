@@ -30,6 +30,9 @@ const CARRY = Object.freeze({
   n: [0, 5, true], nw: [8, 5, true], w: [11, 14, false], sw: [8, 14, false],
 });
 
+/* How much of a load afloat is under the water, art px. */
+const ADRIFT_PX = 5;
+
 /** A stand's own number, the same in every browser. */
 const seedOf = ([x, y]) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
@@ -110,11 +113,13 @@ export function createTripFeet(trips, map) {
       out = null;
       return true;
     },
-    /** The load on its back, a unit of its own (`hop`: how high it hangs), or null. */
-    load() {
-      if (!out || !out.load) return null;
-      const [across, up, over] = CARRY[out.diag || out.dir];
-      return { id: out.load, x: onPixel(out.x) + across / T, y: onPixel(out.y) + (over ? 1 : -1) / T, dir: 's', hop: up };
+    /** The load on its back, a unit of its own (`hop`: how high it hangs), or null. `seen`: drawn somewhere else just now (town-moments.js), its load
+        with it, afloat beside it in the river and nowhere while both are under. */
+    load(seen) {
+      if (!out || !out.load || (seen && seen.gone)) return null;
+      if (seen && seen.wade) return seen.adrift ? { id: out.load, x: onPixel(seen.adrift[0]), y: onPixel(seen.adrift[1]), dir: 's', wade: ADRIFT_PX } : null;
+      const p = seen || out, [across, up, over] = CARRY[p.diag || p.dir];
+      return { id: out.load, x: onPixel(p.x) + across / T, y: onPixel(p.y) + (over ? 1 : -1) / T, dir: 's', hop: up + (p.hop || 0) };
     },
   };
 }

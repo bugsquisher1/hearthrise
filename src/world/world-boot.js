@@ -66,7 +66,7 @@ import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
-import { createPartyFollow, followInto } from './party-follow.js';
+import { createPartyFollow, followInto, partyFollowKeys } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
@@ -382,7 +382,7 @@ export async function bootWorld(panel, opts) {
       const k = standKeyOf(town);
       if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }
     }
-    const f = walk.frame(readEnv(map.kind), now);
+    const f = walk.frame(Object.assign(readEnv(map.kind), { calm: idleMotion.still(), apart: partyFollowKeys(character) }), now);
     /* THE PARTY WALKS AS ONE: this account's other party heroes in formation behind the hero (party-follow.js, display only) */
     followInto(follow, { map, f, character, peers: opts.peers, sprites: (artOf(map.id) || { tables }).tables.sprites, now, nameOf,
       look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; },

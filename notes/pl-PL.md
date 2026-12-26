@@ -2,7 +2,7 @@
 
 **Przedmioty treningowe potrajają XP.** Wcześniej podwajały. Czas działania i ceny się nie zmieniają, a godziny, które twoi bohaterowie już mają, też się liczą.
 
-**Pięć łowisk narysowanych od nowa.** Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże, nowe drzewa oraz poruszające się trawy i liście. Popielne Ogrody to spalony ogród ze zwęglonymi posągami i żarem w powietrzu. Garbarnie mają kadzie, wiszące skóry i poplamione rynsztoki. Potwory w Popielnych Ogrodach i Garbarniach też są narysowane od nowa.
+**Popielne Ogrody i Garbarnie narysowane od nowa.** Popielne Ogrody to spalony ogród ze zwęglonymi posągami i żarem w powietrzu. Garbarnie mają kadzie, wiszące skóry i poplamione rynsztoki. Potwory na obu łowiskach też są narysowane od nowa. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła dostały drugą, większą przeróbkę: nowe podłoże, nowe drzewa oraz poruszające się trawy i liście.
 
 **Zobacz, co chcą kupić inni gracze.** Na Targu, w zakładce Przeglądaj, jest nowa strona Zamówienia. Pokazuje wszystko, czego chcą inni gracze, a na początku to, co już masz. Gdy sprzedajesz, przedmioty zamówione przez innego gracza są na początku listy, razem z ceną, którą płaci. Opis przedmiotu też pokazuje tę cenę.
 

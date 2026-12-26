@@ -2,7 +2,7 @@
 
 **Itens de Treino triplicam o XP.** Antes eles dobravam. As horas que cada um dura e os preços continuam iguais, e as horas que seus heróis já têm também contam.
 
-**Cinco áreas de caça redesenhadas.** Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm novo chão, novas árvores e grama e folhas em movimento. Os Jardins das Cinzas são um jardim queimado, com estátuas carbonizadas e brasas no ar. Os Curtumes têm tanques, couros pendurados e valas manchadas. Os monstros dos Jardins das Cinzas e dos Curtumes também foram redesenhados.
+**Os Jardins das Cinzas e os Curtumes redesenhados.** Os Jardins das Cinzas são um jardim queimado, com estátuas carbonizadas e brasas no ar. Os Curtumes têm tanques, couros pendurados e valas manchadas. Os monstros deles também foram redesenhados. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz ganham um segundo redesenho, maior, com novo chão, novas árvores e grama e folhas em movimento.
 
 **Veja o que outros jogadores querem comprar.** O Mercado tem uma nova página de Pedidos em Explorar. Ela mostra tudo o que outros jogadores querem, com os itens que você tem primeiro. Na hora de vender, os itens que outro jogador quer aparecem primeiro, com o preço que ele paga. Os Detalhes do Item também mostram esse preço.
 

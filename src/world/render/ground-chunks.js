@@ -150,7 +150,13 @@ export function createGroundChunks(o) {
       j.phase = 3; j.i = 0;
     }
     if (j.phase === 3) {
-      if (!painter && painted(j.key) && arrived(paints.set) && !paints.tried) { paints.tried = true; painter = paints.make(); }
+      if (painted(j.key) && !paints.done && arrived(paints.set)) {   // one making, shared by every chunk that asks: each goes on where the last left it
+        if (!paints.making) paints.making = paints.make();
+        for (let it = paints.making.next(); ; it = paints.making.next()) {
+          if (it.done) { paints.done = true; paints.making = null; painter = it.value; break; }
+          if (timed && now() >= until) return false;
+        }
+      }
       if (painter && painted(j.key)) {
         if (!j.pic) { j.pic = j.g.createImageData(CHUNK, CHUNK); j.steps = painter.steps(x0, y0, CHUNK, new Uint32Array(j.pic.data.buffer)); }
         while (!j.steps.next().done) if (timed && now() >= until) return false;
@@ -169,8 +175,8 @@ export function createGroundChunks(o) {
     }
     return true;
   }
-  /* the painter of map `m`, its textures read off their sheet once */
-  function painterOf(m, art) {
+  /* the painter of map `m`, its textures read off their sheet once; in short slices (a generator) */
+  function* painterOf(m, art) {
     if (!m.streets) return null;
     const maps = STREET_TEXTURES.map((id) => [id.split('_')[1], art.book.terrains[id]]);
     if (!maps.every(([, t]) => t && art.images && art.images[t.set])) return null;
@@ -182,14 +188,16 @@ export function createGroundChunks(o) {
         c.width = c.height = n;
         const g = c.getContext('2d', { willReadFrequently: true });
         if (!g || !g.getImageData) return null;
-        t.tiles['1111'].forEach(([sx, sy], i) => g.drawImage(art.images[t.set], sx, sy, T, T, (i % cols) * T, Math.floor(i / cols) * T, T, T));
+        for (const [i, [sx, sy]] of t.tiles['1111'].entries()) { g.drawImage(art.images[t.set], sx, sy, T, T, (i % cols) * T, Math.floor(i / cols) * T, T, T); if (i % CHECK_EVERY === CHECK_EVERY - 1) yield; }
         const px = new Uint32Array(g.getImageData(0, 0, n, n).data.buffer);
         release(c);
         /* a browser that guards against fingerprints hands back made-up pixels: the map's own tiles show then */
         let odd = 0;
         const idx = Uint8Array.from(px, (v) => at.get(v) ?? (odd++, 0));
         if (odd > n) return null;
+        yield;
         of[name] = surface(idx, n, n, pal, HOW[name]);
+        yield;
       }
       readied = { sheet, pal, of };
     }
@@ -242,7 +250,7 @@ export function createGroundChunks(o) {
       arrived = art.arrived || EVERY_SHEET;
       painter = null;
       const first = m.streets && art.book.terrains[STREET_TEXTURES[0]];
-      paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), tried: false, make: () => painterOf(m, art) } : null;
+      paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), done: false, making: null, make: () => painterOf(m, art) } : null;
       snow = null; drifts = new Map();
       drop();
     },
@@ -287,7 +295,7 @@ export function createGroundChunks(o) {
     /** A sheet that had failed has landed since (src/world/atlas.js `landed`): every kept chunk drawn from it is baked again on its next frame. */
     refill(set) {
       const i = binned.names.indexOf(set);
-      if (paints && paints.set === set) { paints.tried = false; for (const key of chunks.keys()) if (painted(key)) holed.add(key); }
+      if (paints && paints.set === set) { paints.done = false; paints.making = null; for (const key of chunks.keys()) if (painted(key)) holed.add(key); }
       if (i >= 0) for (const key of chunks.keys()) if (binOf(key).sets.includes(i)) holed.add(key);
     },
     /** A chunk was baked with a hole and its sheet has landed since. */

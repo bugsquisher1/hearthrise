@@ -1160,14 +1160,16 @@ async function check(M) {
     let reads = 0, made = 0, clock = 0;
     const veilCanvases = new Map();   // map id -> the veil tiles its first mount made
     let making = null;
+    /* a hero's own edge (render/hero-rim.js): one frame's few px, no part of the map's */
+    const hf = book.sprite(HERO).frame, heroEdge = (c) => c.width === hf[0] + 2 && c.height === hf[1] + 1;
     const mock = () => {
       const st = {};
       const c = { width: 0, height: 0, addEventListener() {}, setAttribute() {}, remove() {}, classList: { add() {}, remove() {} },
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) };
       const g = new Proxy(st, {
         get: (t, k) => (k in t ? t[k]
-          : k === 'getImageData' ? (x, y, w, h) => { if (w * h > 1) reads++; return { data: new Uint8ClampedArray(w * h * 4).fill(200) }; }
-          : k === 'createImageData' ? (w, h) => { made++; if (making) making.push(c); return { data: new Uint8ClampedArray(w * h * 4) }; }
+          : k === 'getImageData' ? (x, y, w, h) => { if (w * h > 1 && !heroEdge(c)) reads++; return { data: new Uint8ClampedArray(w * h * 4).fill(200) }; }
+          : k === 'createImageData' ? (w, h) => { if (!heroEdge(c)) { made++; if (making) making.push(c); } return { data: new Uint8ClampedArray(w * h * 4) }; }
           : () => g),
         set: (t, k, v) => { t[k] = v; return true; },
       });
@@ -1655,7 +1657,7 @@ const MUTANTS = [
   ['C15', 'a view back from a gap glides', 'src/world/core/camera.js', [['dt < 0 || dt > LEAD_GAP_MS', 'dt < 0']]],
   ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
   ['C10', 'the showpiece takes its wish, not the move the hero allows: a new hero under the bar', 'src/world/core/camera.js', [['(k == null ? a : hold(', '(true ? a : hold(']]],
-  ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; }\n      steer.drive', '{ sent = false; }\n      steer.drive']]],
+  ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; land(now); }', '{ sent = false; land(now); }']]],
   ['C10', 'the game walking the hero to its stand counts as the player\'s step: after a reload the fire is cut in half', 'src/world/walk-scene.js', [['sent = !steered;', 'steered = true;']]],
   ['C14', 'a tap on the chimney sends the hero behind the fire', 'src/world/walk-scene.js', [['if (!under) return pick.tile;', 'if (under) return pick.tile;']]],
   ['C14', 'a tap on the fire sends the hero behind the stonework it burns in', 'src/world/walk-scene.js', [["(o.front && o.front() && pick.hits) || []", "(o.front && o.front() && pick.hits.slice(0, 1)) || []"]]],
@@ -1741,9 +1743,9 @@ const MUTANTS = [
   ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep', 'quickthorn_maze']", "'home_manor', 'quickthorn_maze']"]]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
   ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
-  ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora']"]]],
+  ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor', 'townside']", "'hearth', 'havora', 'townside']"]]],
   ['A4', 'the Keep opens before its gatehouse\'s set is asked for', 'src/data/world/atlas-sets.js', [["home_keep: Object.freeze(['hold', 'stead'])", 'home_keep: STEAD']]],
-  ['A4', 'the town waits for a hunting ground\'s manifest again', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora', 'havora-floor', 'glade']"]]],
+  ['A4', 'the town waits for a hunting ground\'s manifest again', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor', 'townside']", "'hearth', 'havora', 'havora-floor', 'townside', 'glade']"]]],
   ['A4', 'a home map the town\'s own list does not name', 'src/data/world/maps/town.js', [['[townCommon, homeCottage, homeHomestead,', '[townCommon, homeHomestead,']]],
   ['A3', 'the Hunts window reads the faction looks\' manifest again', 'src/render/creature-sprite.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A1', 'the scene sheets forget the hunt effects', 'src/world/scene-sets.js', [['    for (const id of effectIds()) ids.add(id);\n', '']]],

@@ -427,7 +427,7 @@ function standingOf(map, book, tables, T) {
  * @param {object} book      createBook()
  * @param {{hero: {x:number,y:number}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
  *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
- *          stillIdle?: boolean, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
+ *          stillIdle?: boolean, edges?: {over: string|null, chosen: string|null, strong: boolean}, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null, bits?: 'full'|'less'|'off'}} state
  *                           hero in tile coords (fractional while moving); t = ms clock for idle clips; stillIdle: idle clips hold frame 0;
  *                           marks: a hunt's danger marks (src/hunt-view/spell-marks.js), drawn on the ground under every actor (mark-shapes.js);
@@ -544,7 +544,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
   }
 
-  const plates = [], bars = [], floats = [], bubbles = [], badges = [], effects = [], points = map.lights.map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
+  const plates = [], bars = [], floats = [], bubbles = [], badges = [], effects = [], points = map.lights.map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint, flame: l.flame }));
   let target = null;
   const aims = [];
   /* Where a placed thing's head is: the anchor column and the row its art's height reaches. */
@@ -587,7 +587,8 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* A HERO STANDS OUT (render/hero-rim.js): its rim, and the dark spot right under its feet. Whoever wears a hero's name plate is one */
     const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : null;
     if (who) {
-      d.rim = who;
+      const edges = state.edges || {}, key = who === 'self' ? 'self' : edgeKey(u.ref), picked = !!key && (key === edges.over || key === edges.chosen);
+      d.rim = (picked ? 'picked-' + who : who === 'peer' && (map.kind === 'hunt' || u.party) ? 'party' : who) + (edges.strong ? '+' : '');
       const { shadow: own, anchor: at } = book.sprite(u.id);
       if (own && own.kind === 'ellipse' && !ride && !u.hop) { const e = ellipseShadow(own, d.x + at[0], d.y + at[1]); contacts.push({ cx: e.cx, cy: e.cy - 1, w: Math.round(own.w * 0.62), h: Math.max(3, Math.round(own.h * 0.55)) }); }
     }
@@ -751,7 +752,13 @@ export function hitsUnder(list, X, Y) {
   if (list.raised.some((d) => d.kind === 'roof' && d.alpha > 0.5 && under(d))) return [];
   return list.fx.filter((d) => d.shade && under(d)).concat(list.sprites.filter(under).reverse(), list.decals.filter(under).reverse())
     .filter((d) => d.kind !== 'wall' && d.kind !== 'stub' && d.kind !== 'door' && d.kind !== 'life')
-    .map((d) => ({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref }));
+    .map((d) => Object.assign({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref }, d.rim && /self/.test(d.rim) ? { self: true } : null));
+}
+
+/** Which hero a thing on the ground is, for its edge (src/world/hero-edges.js): its account and slot, or null when it is no hero. */
+export function edgeKey(ref) {
+  const p = ref && ref.player;
+  return p ? (p.id || p.name) + ':' + p.slot : null;
 }
 
 /* VW-07: an HP bar's tone by how full it is. */

@@ -69,6 +69,7 @@ import { createPartyFollow, followInto } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
+import { createHeroEdges } from './hero-edges.js';
 import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
 import { runAction } from './steer-local.js';
@@ -270,6 +271,7 @@ export async function bootWorld(panel, opts) {
   const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
   const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
+  const edges = createHeroEdges({ character, peers: opts.peers });   // whose edge stands out, and how strongly
   const idleMotion = createIdleMotion({ win, character, peers: opts.peers });   // the player's Idle animations switch, read each frame
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
@@ -512,7 +514,7 @@ export async function bootWorld(panel, opts) {
     if (!backend.ready(cast)) return;
     turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
-    backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));
+    backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still(), edges: edges.now() }, cast));
     if (pointer || marked) readMark();
     frames++;
   }
@@ -534,9 +536,11 @@ export async function bootWorld(panel, opts) {
   /* THE ENTITY CONTEXT: a right-click (or a long press) on the canvas names what is under it to the
      pane as ONE 'entity' event {hits, x, y}; the pane's menu decides, the World never walks on it. */
   let press = 0, pressAt = null, swallowUntil = 0;
-  function context(x, y) { const pick = backend.pick(x, y); if (pick) emit('entity', { hits: pick.hits, x, y }); }
+  function context(x, y) { const pick = backend.pick(x, y); edges.chose(pick); if (pick) emit('entity', { hits: pick.hits, x, y }); }
   function onContext(e) { if (!onWorld(e)) return; e.preventDefault(); context(e.clientX, e.clientY); }
+  const offWorld = () => edges.over(null);
   function onPressDown(e) {
+    if (onWorld(e)) edges.chose(null);   // the press that follows names the next one, or nobody
     if (!onWorld(e) || !e.pointerType || e.pointerType === 'mouse') return;
     pressAt = [e.clientX, e.clientY];
     win.clearTimeout(press);
@@ -552,6 +556,7 @@ export async function bootWorld(panel, opts) {
     if (Date.now() < swallowUntil) { swallowUntil = 0; return; }   // the click a long press leaves behind
     if (!walk || !scene || scene.kind === 'hunt' || !onWorld(e)) return;
     const pick = backend.pick(e.clientX, e.clientY);
+    edges.chose(pick);
     if (!pick) return;
     const who = personAt(pick);
     if (who && emit('person', who)) return;
@@ -566,9 +571,11 @@ export async function bootWorld(panel, opts) {
   }
   function onHover(e) {
     if (opts.onMark && e.pointerType !== 'touch') { pointer = onWorld(e) ? { x: e.clientX, y: e.clientY } : null; readMark(); }
-    if (!walk || !scene || scene.kind === 'hunt' || e.pointerType === 'touch') return;
+    if (!scene || e.pointerType === 'touch') return;
+    const pick = onWorld(e) ? backend.pick(e.clientX, e.clientY) : null;
+    edges.over(pick);
+    if (!walk || scene.kind === 'hunt') return;
     if (!onWorld(e)) { stage.classList.remove('is-hot'); return; }
-    const pick = backend.pick(e.clientX, e.clientY);
     const act = pick && walk.peek(pick);
     stage.classList.toggle('is-hot', !!act && (act.kind !== 'walk' || !!personAt(pick)));
   }
@@ -656,6 +663,7 @@ export async function bootWorld(panel, opts) {
   stage.addEventListener('pointercancel', onPressEnd);
   stage.addEventListener('pointermove', onPressMove);
   stage.addEventListener('pointermove', onHover);
+  stage.addEventListener('pointerleave', offWorld);
   idle.addEventListener('click', onGo);
   doc.addEventListener('visibilitychange', sync);
   doc.addEventListener('keydown', onKeyDown);
@@ -719,6 +727,7 @@ export async function bootWorld(panel, opts) {
       stage.removeEventListener('pointermove', onPressMove);
       win.clearTimeout(press);
       stage.removeEventListener('pointermove', onHover);
+      stage.removeEventListener('pointerleave', offWorld);
       idle.removeEventListener('click', onGo);
       doc.removeEventListener('visibilitychange', sync);
       doc.removeEventListener('keydown', onKeyDown);

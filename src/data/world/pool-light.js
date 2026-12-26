@@ -19,9 +19,18 @@ export const LIT_PROPS = Object.freeze({
 /**
  * How light steps out: `steps` rings a pool, `fall` how fast they dim (the outermost barely shows, even on snow), `rag` the px its edge wanders, `wall` the depth (tiles) a ray reaches into rock, `squash` its flatness;
  * `hero` a hero's own small light (tiles), carried only on a ground dimmer than `dim`; `home` the share of a pool under a home's bright ceiling;
+ * `pane` how far a lit window throws (art px past its own glass);
  * `max` pools a view; `flickerMs` the beat a flame breathes on.
  */
-export const POOL = Object.freeze({ steps: 12, fall: 1.35, rag: 3, wall: 1.2, squash: 1.15, hero: 3, dim: 0.75, home: 0.35, max: 40, flickerMs: 250 });
+export const POOL = Object.freeze({ steps: 12, fall: 1.2, rag: 3, wall: 1.2, squash: 1.15, hero: 3, dim: 0.75, home: 0.35, pane: 30, max: 40, flickerMs: 250 });
+
+/**
+ * THE GLOW IN THE AIR round a flame (owner, 2026-12-25: "a little more glow from light sources"): tint -> [radius in art px, its share at the
+ * middle]. Light added to the picture, not a share of it, so it shows over dark roofs and trees too. `steps` flat rings, no blur.
+ */
+export const GLOW = Object.freeze({ steps: 7, tints: Object.freeze({
+  lamp: [52, 0.5], torch: [36, 0.4], brazier: [48, 0.46], hearth: [72, 0.42], window: [24, 0.4], ember: [26, 0.24], greenfire: [34, 0.3], candle: [16, 0.24], bluecap: [20, 0.3],
+}) });
 
 /** Window panes [x, y, w, h] in each building's own sprite (atlas-common, atlas-havora), for the town after dark. `lit` panes are drawn lit already. */
 export const PANES = Object.freeze({

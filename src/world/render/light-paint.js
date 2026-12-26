@@ -11,7 +11,7 @@
 //   mask(light, view, map, T)             the pools, made again
 //   light(g, light, view)                 the sky and the pools over the picture
 // ════════════════════════════════════════════════════════════════════════
-import { POOL, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
+import { POOL, GLOW, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
 import { poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
 
@@ -59,6 +59,21 @@ export function createLightPaint({ doc, tone, art, restored }) {
     b = { c, r: L.r, ry: L.ry };
     pools.set(key, b);
     if (pools.size > KEEP) { const [k, old] = pools.entries().next().value; old.c.width = 0; pools.delete(k); }
+    return b;
+  }
+
+  /** The glow round a `tint` flame, baked once: its rings as px of light on nothing. */
+  function halo(tint) {
+    const key = 'glow|' + tint;
+    let b = pools.get(key);
+    if (b) { pools.delete(key); pools.set(key, b); return b; }
+    const [r, share] = GLOW.tints[tint], L = poolLevels({ r, steps: GLOW.steps, rag: 1, squash: 1, seed: 4 }), c = doc.createElement('canvas'), g = c.getContext('2d'), color = rgbOf('light-' + tint);
+    c.width = L.w; c.height = L.h;
+    const img = g.createImageData(L.w, L.h);
+    for (let i = 0; i < L.at.length; i++) if (L.at[i]) { const q = share * Math.pow(L.at[i] / GLOW.steps, 1.6), j = i * 4; for (let k = 0; k < 3; k++) img.data[j + k] = Math.round(255 * color[k] * q); img.data[j + 3] = 255; }
+    g.putImageData(img, 0, 0);
+    b = { c, r: L.r, ry: L.ry };
+    pools.set(key, b);
     return b;
   }
 
@@ -172,6 +187,8 @@ export function createLightPaint({ doc, tone, art, restored }) {
         const [x, y, w, h] = box;
         g.globalCompositeOperation = 'lighter';
         g.drawImage(copy.c, x, y, w, h, x, y, w, h);
+        for (const p of light.pools) if (GLOW.tints[p.tint]) { const b = halo(p.tint); g.globalAlpha = p.k; const [fx, fy] = p.flame || [0, 0]; g.drawImage(b.c, p.x + fx - b.r - view.ox, p.y + fy - b.ry - view.oy); }
+        g.globalAlpha = 1;
       }
       g.globalCompositeOperation = 'source-over';
     },

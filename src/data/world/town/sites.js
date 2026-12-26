@@ -86,7 +86,7 @@ export const SCENERY = Object.freeze([
   /* THE EAST QUAY (lane/a-havora-dock 2026-10-26): the estates' yard between P14 and P15, a lane of beaten earth from
      the road down to the end of P13's dock, cargo where the dock meets the lane */
   ['crates', 133, 82], ['barrels', 133, 83], ['sack_stack', 138, 74], ['cart_wheel', 139, 74], ['barrels', 157, 79], ['crates', 157, 74],
-  ['lamppost', 139, 79],
+
   /* THE HARBOUR SQUARE in front of P13 (lane/a-havora-dock round 3): two fish stalls, a cargo stack by the lane, lamps */
   ['square_market_stall', 123, 84], ['square_market_stall', 127, 85], ['cabbage_crate', 134, 82], ['sack_stack', 132, 82], ['sack_pile', 134, 84], ['barrel_stack', 131, 84], ['lamppost', 122, 82], ['lamppost', 130, 82], ['lamppost', 135, 86], ['havora_nets', 125, 82],
   /* THE HARBOUR (lane/a-havora-dock round 2): bollards along the quay wall and at the pier heads, nets, rope, the yard's

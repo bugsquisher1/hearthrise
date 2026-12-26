@@ -136,7 +136,7 @@ export function compileMap(row, tables) {
     const [fw, fh] = s.footprint;
     if (!o.open && !openClasses.includes(s.class)) for (let y = o.y; y < o.y + fh; y++) for (let x = o.x; x < o.x + fw; x++) mask[y * w + x] = 1;
     objects.push({ id: o.id, x: o.x, y: o.y, fw, fh, cls: s.class });
-    if (lights[o.id]) lit.push({ x: o.x + fw / 2, y: o.y + fh / 2, radius: lights[o.id].radius, tint: lights[o.id].tint });
+    if (lights[o.id]) lit.push({ x: o.x + fw / 2, y: o.y + fh / 2, radius: lights[o.id].radius, tint: lights[o.id].tint, flame: lights[o.id].flame });
   }
   const faces = {};
   for (const f of row.faces || []) faces[f.x + ',' + f.y] = f.id;

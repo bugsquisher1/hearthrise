@@ -169,7 +169,8 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
       const over = inBox(x, y, [bx, by, bw, bh], 2);
       if (over > -4 && y > by + bh - 14) return 2;   // the footing: damp dark ground along the wall
       /* the wall's shadow: its footprint swept down-right, so some stretch of the sweep has the box over (x, y) */
-      if (Math.max(0, (x - bx - bw) / cast, (y - by - bh) / (cast * 0.44)) <= Math.min(1, (x - bx) / cast, (y - by) / (cast * 0.44))) s = 1;
+      const far = Math.max(0, (x - bx - bw) / cast, (y - by - bh) / (cast * 0.44)), ragged = 0.98 - noise(x, y, 26, 31) * 0.22;   // eaves, not a slab's edge
+      if (far <= Math.min(ragged, (x - bx) / cast, (y - by) / (cast * 0.44)) && Math.max(0, x - bx - bw) / cast + Math.max(0, y - by - bh) / (cast * 0.44) < ragged * 1.55) s = 1;
     }
     return s;
   }

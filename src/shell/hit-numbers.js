@@ -102,7 +102,8 @@ export function heroUnit(hero, bare = false) {
   const imbues = wornImbuesOf(hero.imbues), roads = partyRoads([roadGrants({ roads: hero.roads }, hero.level)]);
   if (imbues) Object.assign(u, { imbues });
   syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });
-  if (hero.allTraits && u.traitRules) u.traitRules = heldRules(u.traitRules);
+  const held = /** @type {any} */ (u);
+  if (hero.allTraits && held.traitRules) held.traitRules = heldRules(held.traitRules);
   if (roads) syncRoads(u, roads[0], maxHp);
   return u;
 }
@@ -171,6 +172,7 @@ export function hitChange(now, then) {
 }
 
 /* what is put back on a hero with nothing, in this order: the damage each one adds stands on all before it */
+/** @type {ReadonlyArray<[string, (h: any) => any]>} */
 const PARTS = Object.freeze([
   ['equipment', (h) => ({ equipment: { ...h.equipment, ammo: undefined } })], ['upgrades', (h) => ({ temperSteps: h.temperSteps, wornRarity: h.wornRarity })], ['ammo', (h) => ({ equipment: h.equipment })],
   ['traits', (h) => ({ traits: h.traits })], ['talents', (h) => ({ roads: h.roads })], ['food', (h) => ({ buffs: h.buffs })], ['imbues', (h) => ({ imbues: h.imbues })],

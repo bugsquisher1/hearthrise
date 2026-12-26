@@ -9,15 +9,15 @@
 // the cattle ford (y30-32, three wide) to the Cart Shed. Every open tile lies in an open 3x3 except the
 // footbridge. The hedges and the wood ('#') block a step and a shot and count as trees.
 //
-// ART (redrawn 2026-12-26): the open ground is painted in the game (src/data/world/farms.js); `wickstead_ground` holds only the hedges and the wood
-// round it (tools/world-art/farm-ground.mjs). The farm's own things are the stead set's `wk_*` (tools/world-art/import-ground-pieces.mjs). The four creatures reuse shipped style-1 units, the same animal under a new
+// ART (redrawn 2026-12-26): the open ground is painted in the game (src/data/world/open-grounds.js); `wickstead_ground` holds only the hedges and the wood
+// round it (tools/world-art/wood-ground.mjs). The farm's own things are the stead set's `wk_*` (tools/world-art/import-ground-pieces.mjs). The four creatures reuse shipped style-1 units, the same animal under a new
 // row (as the Drain Rat is the cellar's Giant Rat): Granary Rat = rat, Barn Wasp = hive_wasp, Barn Spider =
 // cistern_spider, Turncoat = glade_poacher (hunt-grounds.js header).
 //
 // The pockets, packs, pull tiles and route are src/data/hunt-grounds.js `wickstead`;
 // `spawns` here lists every pack tile at full density so the map lint proves each is open floor.
 import grid from './wickstead.grid.js';
-import { WICKSTEAD_GROUND } from '../farms.js';
+import { WICKSTEAD_GROUND } from '../open-grounds.js';
 export default Object.freeze({
   id: grid.id,
   name: 'Wickstead',

@@ -1,0 +1,42 @@
+{
+ "calls": {
+  "props": {
+   "slots_n": 16,
+   "job": "35eac5f7-6cd2-41bd-9686-e131898d27ba",
+   "object": "df19f0f1-47c1-4153-8acb-702a3c570ad7",
+   "styles": [
+    "styles/mb_mossy_boulder.png",
+    "styles/mb_fallen_log.png",
+    "styles/mb_axe_stump.png"
+   ],
+   "ids": [
+    "brambles",
+    "fungus_log",
+    "bracken",
+    "clawed_stump",
+    "deer_carcass",
+    "ivy_rocks",
+    "oak_roots",
+    "toadstools"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1458,
+   "balance_after_submit": 1458,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10,
+   "description": "a single outdoor prop for a dark fantasy medieval pixel art hunting game, an old deep dark oak wood where wolves den, high top-down three quarter view from above, light from the upper left, one dark outline, worn and damp, muted moss greens, bark browns and greys, nothing bright, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "items": {
+    "brambles": "a low wide tangle of thorny brambles, dark purple-brown arching canes with big thorns and few leaves",
+    "fungus_log": "a thick rotten mossy log lying on its side with shelves of tan bracket fungus on it",
+    "bracken": "a broad clump of dark green bracken fern, some fronds gone rust brown",
+    "clawed_stump": "a tall tree stump split by lightning, black burn down the split, deep pale claw marks raked down its bark",
+    "deer_carcass": "an old deer carcass picked clean to the ribs, bare ribcage, antlered skull, scraps of brown hide, no blood",
+    "ivy_rocks": "a cluster of mossy grey rocks with dark ivy trailing over them",
+    "oak_roots": "a wide mat of thick twisted oak roots breaking out of the ground",
+    "toadstools": "a ring of dull brown toadstools growing round a dead fallen branch"
+   }
+  }
+ },
+ "balance_after_all": 1424
+}

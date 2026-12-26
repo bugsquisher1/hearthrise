@@ -50,7 +50,7 @@ const painter = (o = {}) => createGroundPainter(Object.assign({ plan, surfaces, 
 
 /** The hunting grounds painted in the game: the map row and its sheet. */
 const OPEN_GROUNDS = WORLD_MAPS.filter((m) => m.kind === 'hunt' && m.streets).map((m) => {
-  const png = decodePNG(readFileSync(join(ROOT, 'art/world', { wickstead: 'stead-floor' }[m.id] || m.id, m.ground + '.png')));
+  const png = decodePNG(readFileSync(join(ROOT, 'art/world', { wickstead: 'stead-floor', meadowbrook_thicket: 'forest-floor', mosslight_glade: 'glade-floor' }[m.id], m.ground + '.png')));
   return { row: m, w: png.width, px: new Uint32Array(Uint8Array.from(png.data).buffer) };
 });
 

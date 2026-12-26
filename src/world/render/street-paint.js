@@ -63,7 +63,7 @@ export function createStreetPaint(doc) {
     }
     const [hx, hy, hw, hh] = m.streets.hand || [0, 0, m.w, m.h], lots = m.streets.lots || {}, tiles = m.streets.tiles || {};
     const by = (x, y) => lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : tiles[own(x, y)] || null);
-    return createGroundPainter({ plan: { ...m.streets, walls, by, plots }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
+    return createGroundPainter({ plan: { ...m.streets, walls, by, plots, wood: m.streets.wood ? (x, y) => m.streets.wood.includes(own(x, y)) : null }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
       water: (x, y) => wet.includes(own(x, y)), keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
   }
   return { painterOf };

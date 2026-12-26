@@ -89,13 +89,14 @@ function toRamp(pal, ramp) {
   const at = ramp.map((h) => pal.findIndex((c) => hexOf(c) === h)).filter((i) => i >= 0), EDGE = [38, 58, 74, 100];
   return Uint8Array.from(pal, (c, i) => at[Math.min(at.length - 1, EDGE.filter((e) => lumOf(c) >= e).length)] ?? i);
 }
-/** A surface's colors drawn in toward its middle: the entry nearest to halfway between the two. */
-function calmed(s, pal) {
+/** A surface's colors drawn in toward its middle: the entry nearest to a point between the two. */
+function calmed(s, pal, lift = 1) {
   let r = 0, g = 0, b = 0;
   for (const i of s.px) { r += pal[i] & 255; g += (pal[i] >> 8) & 255; b += (pal[i] >> 16) & 255; }
-  r /= s.px.length; g /= s.px.length; b /= s.px.length;
+  const n = s.px.length / lift;
+  r /= n; g /= n; b /= n;
   const own = Array.from(new Set(s.px)), near = (x, y, z) => own.reduce((a, i) => { const d = ((pal[i] & 255) - x) ** 2 + (((pal[i] >> 8) & 255) - y) ** 2 + (((pal[i] >> 16) & 255) - z) ** 2; return d < a[0] ? [d, i] : a; }, [Infinity, 0])[1];
-  return Uint8Array.from(pal, (c) => near((c & 255) * 0.4 + r * 0.6, ((c >> 8) & 255) * 0.4 + g * 0.6, ((c >> 16) & 255) * 0.4 + b * 0.6));
+  return Uint8Array.from(pal, (c) => near((c & 255) * 0.6 + r * 0.4, ((c >> 8) & 255) * 0.6 + g * 0.4, ((c >> 16) & 255) * 0.6 + b * 0.4));
 }
 
 /** How far (x, y) lies from the line p-q, px. */
@@ -119,8 +120,9 @@ const CLIFF = 26;   // px: how tall a peak's face stands
  * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
  *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak' or null), for all that no street or yard names
  *   plan.plots: the plowed beds [x, y, w, h]
- *   A hunting ground's own (farms.js): plan.ash, burned ground; plan.stubble, a mown field; plan.calm, where a party fights: boxes { rect, round }. In the calm
- *   every surface is drawn in toward its middle tone, so what stands on it reads; plan.hues: { surface: { '#from': '#to' } }, the place's own season
+ *   A hunting ground's own (open-grounds.js): plan.ash, burned ground; plan.stubble, a mown field; plan.calm, where a party fights: boxes { rect, round }. In the calm
+ *   every surface is drawn in toward its middle tone, so what stands on it reads; plan.over: ground laid over the grass in a ramp of its own, { of: the texture
+ *   it is drawn from, ramp, boxes, near: 'wood' | 'water', reach, ragged (px) }, the first that covers a px; plan.wood(x, y): is tile (x, y) wood; plan.lift: that middle made lighter, for a dark place; plan.hues: { surface: { '#from': '#to' } }, the place's own season
  * @param {{grass, dirt, cobble, gravel, water, sand, rock, field}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
@@ -130,7 +132,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
   const dark = shift(pal, 0.72), deep = shift(pal, 0.52), lit = shift(pal, 1.16), dry = shift(pal, 1.1, 6), wet = shift(pal, 0.8, -8);
   const S = plan.hues ? hued(surfaces, plan.hues, pal) : surfaces;
   const ASHES = plan.ash ? toRamp(pal, ['#231d1f', '#2f2723', '#3a3a3e', '#4f4e52', '#6a6865']) : null, STRAW = plan.stubble ? toRamp(pal, ['#553a26', '#6e4c30', '#8a6440', '#a88457', '#c49a5c']) : null;
-  const soft = plan.calm ? Object.fromEntries(Object.entries(S).map(([k, s]) => [k, calmed(s, pal)])) : null;
+  const soft = plan.calm ? Object.fromEntries(Object.entries(S).map(([k, s]) => [k, calmed(s, pal, plan.lift)])) : null;
   const px = (p) => [p[0] * T, p[1] * T];
   const lines = (what) => plan.roads.filter((r) => r.of === what).flatMap((r) => r.pts.slice(1).map((q, i) => ({ p: px(r.pts[i]), q: px(q), half: r.w * T / 2 })));
   const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
@@ -138,6 +140,14 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
   const plots = (plan.plots || []).map((r) => ({ box: r.map((v) => v * T), r: 9 }));   // plowed beds: a spade's straight edge
   const patches = (rows) => (rows || []).map((b) => ({ box: b.rect.map((v) => v * T), r: (b.round ?? 1.5) * T }));
   const own = { ash: patches(plan.ash), stubble: patches(plan.stubble), calm: patches(plan.calm) };
+  const wood = plan.wood ? rounded(plan.wood, w, h) : null;
+  const over = (plan.over || []).map((o, i) => {
+    const to = toRamp(pal, o.ramp), B = patches(o.boxes), s = S[o.of], rag = o.ragged ?? 40, seed = 50 + i * 3;
+    const edge = o.near === 'wood' ? (x, y) => (softAt(wood, w, h, T, x, y) - 0.5) * 2.1 * T + o.reach : o.near === 'water' ? (x, y) => river(x, y) + o.reach : (x, y) => depth({ lines: [], boxes: B }, x, y);
+    const px = Uint8Array.from(s.px, (c) => to[c]);
+    return { s, px, soft: calmed({ px }, pal, plan.lift), kind: o.of === 'grass' ? GRASS : DIRT, f: (x, y) => edge(x, y) + (noise(x, y, 58, seed) - 0.5) * rag + (noise(x, y, 17, seed + 1) - 0.5) * rag * 0.6 };
+  });
+  const OVER = 13;
   const patch = (B, size, ragged, seed) => (B.length ? (x, y) => depth({ lines: [], boxes: B }, x, y) + (noise(x, y, size, seed) - 0.5) * ragged + (noise(x, y, size / 3, seed + 1) - 0.5) * ragged * 0.5 : NOTHING);
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
   const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
@@ -163,6 +173,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
     patch(own.ash, 60, 56, 41),
     patch(own.stubble, 48, 18, 43),
     patch(own.calm, 70, 40, 45),
+    ...over.map((o) => o.f),
   ];
 
   function shaded(x, y) {
@@ -230,6 +241,8 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
             const f = S.field.px[q];
             kind[o] = weed ? GRASS : DIRT; col[o] = weed ? S.grass.px[g] : STRAW[quiet ? soft.field[f] : f]; if (bv < 3 && !weed) col[o] = dark[col[o]]; continue;
           }
+          const top = over.findIndex((o, k) => at(grid[OVER + k], i, j) + (o.kind === GRASS ? o.s.lum[spot(o.s, x, y)] * 0.3 : -S.grass.lum[spot(S.grass, x, y)] * 0.7) > 0);
+          if (top >= 0 && at(fd, i, j) < 0) { const o2 = over[top], q = spot(o2.s, x, y); kind[o] = o2.kind; col[o] = quiet ? o2.soft[o2.px[q]] : o2.px[q]; continue; }
           const fv = at(ff, i, j);
           if (fv > 0) { const c = S.field.px[spot(S.field, x, y)]; kind[o] = DIRT; col[o] = fv < 3 ? deep[c] : lush < 0.3 ? dark[c] : c; continue; }
           const rv = at(fr, i, j), pv = at(fp, i, j), sv = at(fs, i, j), gi = spot(S.gravel, x, y), gv = Math.max(at(fg, i, j), wv + 30, rv < 14 ? rv + 14 : -99);

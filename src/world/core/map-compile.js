@@ -371,7 +371,7 @@ export function lintMap(row, tables) {
       /* flat art may lie on a flat solid (a lantern sunk in the sewage channel); nothing stands on rock */
       const flatOnFlat = !solid && !!(materials[map.ground[y * w + x]] || {}).flat;
       /* a house or a tree may stand in a painted wood, which is trees already: nothing smaller, and nowhere else */
-      const inWood = (o.cls === 'building' || o.cls === 'tree') && !!(materials[map.ground[y * w + x]] || {}).trees;
+      const inWood = ['building', 'tree', 'crown'].includes(o.cls) && !!(materials[map.ground[y * w + x]] || {}).trees;
       if (solidAt(x, y) && !flatOnFlat && !inWood) bad('L-SPACE', o.id + ' stands on solid ground at ' + k);
       if (B.some((b) => onEdge(b.rect, x, y))) bad('L-SPACE', o.id + ' stands in a wall at ' + k);
     }

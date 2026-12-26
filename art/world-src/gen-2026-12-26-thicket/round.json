@@ -1,0 +1,9 @@
+{
+ "tail": "One single prop for an old dark oak wood in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and damp, muted moss greens, bark browns and greys, nothing bright, no people, no text, no glow, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "fallen": { "description": "A huge fallen oak tree lying across the picture from left to right, its great round plate of torn up roots and earth standing at the left end, dark green moss along the thick trunk, broken branch stubs.", "w": 176, "h": 112, "seed": 1041, "est": 6 },
+  "briar": { "description": "A tall thick wall of thorny briars, dark purple-brown canes woven together with big thorns, a low dark gap at the bottom in the middle that a wolf crawls through. No animals.", "w": 144, "h": 104, "seed": 1042, "est": 6 },
+  "den": { "description": "A wolf den under a heavy mossy rock ledge held by thick twisted tree roots, a wide low black mouth in the middle, gnawed bones lying outside it. No animals.", "w": 160, "h": 128, "seed": 1043, "est": 6 },
+  "crag": { "description": "A big grey rock outcrop with flat broken faces, dark green moss on its ledges and clumps of fern growing at its foot.", "w": 128, "h": 112, "seed": 1044, "est": 6 }
+ }
+}

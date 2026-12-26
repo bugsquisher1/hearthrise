@@ -15,13 +15,15 @@
 //   PF-4  the hearth's tap raises the menu; Hunts opens over the page, a ground's tap opens its own page with the way out on it (Risk, its press) and
 //         nothing wider than the page, its card put away; Back is the list again
 //   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
+//   PF-6  the screens before the game, upright: the Heroes window, its Play, and hero creation with its Enter stand whole on the page
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-15 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
-// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/hunts.js
+// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/hunts.js src/app/iron/stage.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const SIZES = { upright: { width: 393, height: 659 }, sideways: { width: 734, height: 343 } };
 const NEW = (pg) => pg.addInitScript(() => { if (!localStorage.getItem('hr-phone-look')) localStorage.setItem('hr-phone-look', 'new'); });
@@ -64,6 +66,33 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await go('old');
     const back = await page.evaluate(NEWS);
     if (back.look || back.hud) fails.push('PF-1 ?phone=old left the new screens on: ' + JSON.stringify(back));
+    await ctx.close();
+  }
+  if (runs('PF-6')) {
+    const { ctx, page, s } = await open({ viewport: SIZES.upright, touch: true, before: NEW });
+    let held = 4;
+    s.env.hero_slots = [0, 1, 2, 3];
+    s.answer = { hr_boot: (body) => bootAnswer(body, (slot) => (slot < held ? s.next(slot) : { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] })) };
+    const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push('PF-6 ' + what + ': ' + l); };
+    /* the page forgets the hero it had open, as after a sign-in, so it stops at the Heroes window */
+    await page.addInitScript(() => { for (const st of [sessionStorage, localStorage]) for (const k of Object.keys(st)) if (k.includes('hr-open')) st.removeItem(k); });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    if (!await wait(page, () => !!document.querySelector('.id-heroes [data-app="play"]'))) fails.push('PF-6 a reload never came to the Heroes window');
+    else {
+      await page.waitForTimeout(1500);
+      await shot(page, 'upright-9-heroes');
+      await say('Heroes', ['.id-win', '.id-hero', '.id-heroes [data-app="play"]']);
+      held = 0;   // the same page for a player with no hero yet
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      if (!await wait(page, () => !!document.querySelector('.id-create'))) fails.push('PF-6 a player with no hero never came to hero creation');
+      else {
+        await page.waitForTimeout(500);
+        await shot(page, 'upright-10-create');
+        await say('Create Hero', ['.id-win', '.id-create .id-go > button']);
+        const wide = await page.evaluate(WIDER, '.id-win');
+        if (wide.length) fails.push('PF-6 Create Hero: wider than its window: ' + wide.join(', '));
+      }
+    }
     await ctx.close();
   }
   for (const [side, viewport] of Object.entries(SIZES)) {
@@ -149,6 +178,7 @@ const MUTANTS = [
   ['PF-3 Combat Rules squeezed into the old plaque\'s five columns', CSS, 'grid-template: none / repeat(2, minmax(0, 1fr));', 'grid-template-columns: repeat(2, minmax(0, 1fr));'],
   ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/hunts.js', ' if (ctx.isPhone()) hideTip(ctx.doc, true);', ''],
   ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
+  ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',

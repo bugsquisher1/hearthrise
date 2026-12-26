@@ -1,0 +1,107 @@
+{
+ "calls": {
+  "m1": {
+   "slots_n": 64,
+   "job": "b948c607-ae23-4cd7-8b6b-786293476df6",
+   "object": "d5304c47-a42b-4716-98e2-74ce3b5c3535",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "carrion_crow",
+    "glade_poacher",
+    "walking_vine",
+    "goblin_sluicer",
+    "brook_bear",
+    "rook_poacher",
+    "lost_visitor"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5532,
+   "balance_after_submit": 5532,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "m2": {
+   "slots_n": 64,
+   "job": "d9e30f5b-5285-44ca-bdfa-da5509b58340",
+   "object": "f1ccc418-0b54-4092-aef3-17cfc27255c6",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "quickthorn",
+    "rosehip",
+    "topiary_bull",
+    "sir_yew",
+    "pit_drowned",
+    "banded_deserter"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5532,
+   "balance_after_submit": 5532,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "m3": {
+   "slots_n": 64,
+   "job": "b99d3b27-5989-479d-bad7-3c614bb26482",
+   "object": "fae29ea3-b6a4-437d-aa4a-00910346dde1",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "cut_jackdaw",
+    "turncoat_bowman",
+    "sergeant_brill",
+    "goblin_scavenger",
+    "goblin_skulker",
+    "goblin_digger"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5532,
+   "balance_after_submit": 5532,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "m4": {
+   "slots_n": 64,
+   "job": "90d95231-f6d7-431c-a555-de8caaa47c2a",
+   "object": "27c011ac-6bf6-47b0-8409-4136c6fe2e88",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "hobgoblin_foreman",
+    "chief_coppercap",
+    "slagling",
+    "goblin_coaler",
+    "crucible",
+    "turncoat_smelter",
+    "the_old_furnace"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5532,
+   "balance_after_submit": 5532,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 5472
+}

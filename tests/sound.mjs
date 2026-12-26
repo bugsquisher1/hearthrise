@@ -24,6 +24,8 @@
 //          src/shell/piece-words.js), once, and never for a line the player switched off
 //   SND-10 every hunting ground has its background sound: a mix of loops that exist, each file long enough to join its own start, under 128 KB
 //          and named in CREDITS.md; the called, hall, Tower, catacomb and practice grounds resolve too; the town changes with its hour
+//   SND-15 no birds underground (owner 2026-12-26, birdsong in the Sewer): a map with no sky, and a stone place with no wind, plays no outdoor
+//          loop; the brook and the leaves are made without the birds their recordings hold, and the filter takes a whistle out and leaves the water
 //   SND-11 the background sound: nothing is fetched before the first press or before the effects' files; then only the place's own loops, looped
 //          over whole laps; a new place fades the old one out; off, Sound off, volume 0, a hidden page: no source runs
 //   SND-8  a chime (boss, Level, rare, buy, sell) that played leaves one line in the chat's System tab, and nothing else does
@@ -38,6 +40,7 @@
 // ci-run: node tests/sound.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAlertCenter } from '../src/shell/alerts.js';
@@ -60,6 +63,9 @@ import { AMBIENCE_DIR, HOME, LAYERS, LOOP_LEAD_S, PLACES, TOWN, TOWN_NIGHT } fro
 import { HUNT_INDEX, HUNTS } from '../src/data/hunts.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
+import { WORLD_MAPS, STAGED_MAPS } from '../src/data/world/maps/index.js';
+import { withoutBirds } from '../tools/audio/birdless.mjs';
+import { noiseOf } from '../tools/audio/wav.mjs';
 import { SETTINGS } from '../src/data/settings.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 
@@ -226,6 +232,28 @@ for (const [id, l] of Object.entries(LAYERS)) {
   ok(size > 0 && size < 128 * 1024, `SND-10 ${id}: ${size} bytes`);
   ok(size / 4000 >= l.sec + LOOP_LEAD_S, `SND-10 ${id}: ${(size / 4000).toFixed(1)} s of sound at 32 kbps, a lap of ${l.sec} s needs its lead`);
   ok(credits.includes(l.file.replace('.mp3', '')), `SND-10 ${l.file}: not named in assets/audio/CREDITS.md`);
+}
+
+/* SND-15 */
+{
+  const outdoors = ['birds', 'crickets', 'leaves', 'marsh', 'wind', 'wind_low'];
+  const below = Object.keys(HUNT_INDEX).filter((id) => {
+    const map = [...WORLD_MAPS, ...STAGED_MAPS].find((m) => (m.hunts || []).includes(id)), m = mixOf({ scene: 'hunt', huntId: id });
+    return map && (map.outdoor === false || (m.hollow && !m.wind && !m.wind_low));
+  });
+  ok(['mill_cellar', 'millrace_sewer', 'coppercap_warrens', 'unmarked_catacombs', 'catacomb_flooded_wing', 'cobalt_delvings', 'the_icehouse'].every((id) => below.includes(id)), 'SND-15 the grounds with no sky are found: ' + below);
+  for (const id of below) ok(!outdoors.some((l) => l in mixOf({ scene: 'hunt', huntId: id })), 'SND-15 ' + id + ' is under a roof and plays ' + Object.keys(mixOf({ scene: 'hunt', huntId: id })));
+  const recipe = readFileSync(join(ROOT, 'tools/audio/make-ambience.mjs'), 'utf8');
+  for (const [id, old] of [['brook', '8ae7d7d9f858'], ['leaves', '17382cd59598']]) {
+    ok(new RegExp(`^  ${id}: .*c\\.birdless\\(c\\.real\\('loop-${id}'`, 'm').test(recipe), `SND-15 the ${id} loop is cut without its birds`);
+    ok(createHash('sha256').update(readFileSync(join(ROOT, AMBIENCE_DIR, LAYERS[id].file))).digest('hex').slice(0, 12) !== old, `SND-15 ${LAYERS[id].file} is the cut with birds in it: run tools/audio/make-ambience.mjs ${id}`);
+  }
+  /* four seconds of water, and a bird over a fifth of it */
+  const rate = 24000, hiss = noiseOf(7), water = Float32Array.from({ length: 4 * rate }, () => 0.2 * hiss()), sung = water.map((v, i) => v + (i % rate < rate / 5 ? 0.4 * Math.sin(2 * Math.PI * 3000 * i / rate) : 0));
+  const note = (x) => { let a = 0, b = 0; for (let i = 0; i < rate / 5; i++) { a += x[i] * Math.sin(2 * Math.PI * 3000 * i / rate); b += x[i] * Math.cos(2 * Math.PI * 3000 * i / rate); } return Math.hypot(a, b) / (rate / 10); };
+  const loud = (x) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length), clean = withoutBirds(sung, rate);
+  ok(note(sung) > 0.35 && note(clean) < 0.04, 'SND-15 the bird is gone: ' + note(sung).toFixed(3) + ' to ' + note(clean).toFixed(3));
+  ok(loud(clean) > 0.75 * loud(water), 'SND-15 the water stays: ' + (loud(clean) / loud(water)).toFixed(2));
 }
 
 /* SND-11 */
@@ -454,4 +482,4 @@ for (const t of ['make-sfx.mjs', 'make-ambience.mjs']) ok(!voiced(readFileSync(j
 ok(voiced('Math.sin(TAU * f * t)') && voiced('Math.sin(TAU * ph)'), 'SND-12 the tone check sees a tone');
 
 if (fails) { console.log(`sound: ${fails} failed`); process.exit(1); }
-console.log('✓ sound: SND-1..12 green');
+console.log('✓ sound: SND-1..15 green');

@@ -537,6 +537,8 @@ export async function rules(base) {
       is('the Gnawler\'s button beside the Heroes sheet', [g.win, g.startIn, /data-hs-act="coach-start"/.test(html)], ['characters', true, true]);
       const CP = await imp('src/shell/coach-pages.js'), over = { ...sheet('skills-trade'), wm: { isOpen: (w) => w === 'skills-trade', openIds: () => ['skills-trade'], rows: () => [] } };
       const pg = CP.pagedCard(over, PL.phoneCard(over, card('sewer_task'))); is('the Tasks page beside a sheet left open', [pg.page, pg.win], ['tasks', 'skills-trade']);
+      /* the roles are read in the recruit window by a player who opened it with that page still to read (Tyler 2026-12-25: the window covered the page and its Next) */
+      const rw = { character: cs, doc: { querySelectorAll: (q) => (q === '[data-hs-win="recruit"]' ? [{ getClientRects: () => [1] }] : []) }, wm: { isOpen: (w) => w === 'recruit', openIds: () => ['hunt-summary', 'recruit'], rows: () => [] } }, roles = CP.pagedCard(rw, card('recruit_town')); is('the roles in the recruit window', [roles.page, roles.win], ['roles', 'recruit']);
       is('the report\'s own Recruit Party', /\[data-hs-act="next-ground"\]/.test(PL.phoneCard(sheet('hunt-summary'), card('recruit_town')).rings[0]), true); }
     is('the same with no sheet open', PL.phoneCard(sheet(''), card('first_roast')).win || null, null);
     /* played on a phone, 2026-12-26: its press reads Start, and it has no Work Time bar to point at */
@@ -724,6 +726,8 @@ const MUTANTS = [
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
   ['on a phone the ability lessons ring the bar under the sheet (TO-20)', 'src/shell/phone-steps.js', "c.id === 'cellar_crowd' || c.id === 'cellar_interrupt'", 'false', 'TO-20'],
+  ['the roles are never read in the recruit window (TO-20)', 'src/data/tutorial-pages.js', "page('roles', null, 'recruit')", "page('roles', null, 'hunt-summary')", 'TO-20'],
+  ['a finished meal hides the hunt tip (TO-20)', 'src/shell/launcher-coach.js', "'roast_wait', 'first_roast']) };", "'roast_wait']) };", 'TO-20'],
   ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/phone-steps.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],
   ['past the first days a Got it raises the next card at once (TO-13)', 'src/shell/launcher-coach.js', '(!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '(!live || live.id === card.id)) void 0;', 'TO-13'],
   ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],

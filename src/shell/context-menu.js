@@ -27,7 +27,7 @@ import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 
 /* the entries whose words the new interface writes in title case (src/data/social-menu.js holds today's) */
-const IRON_LABELS = Object.freeze({ 'friend-add': 'social.add_friend', 'friend-remove': 'social.remove_friend', 'party-invite': 'social.invite_to_party', 'party-leave': 'hud.ir_leave_party', 'party-remove': 'social.remove_from_party' });
+const IRON_LABELS = Object.freeze({ 'friend-add': 'social.add_friend', 'friend-remove': 'social.remove_friend', 'party-invite': 'social.invite_to_party', 'party-leave': 'hud.ir_leave_party', 'party-remove': 'social.remove_from_party', book: 'ironhud.open_bestiary' });
 /* a hero of yours in the party you lead: Leave Party and Remove from Party are one act, said once */
 export const actOnce = (list) => (list.some((e) => e.id === 'party-leave') ? list.filter((e) => e.id !== 'party-remove') : list);
 

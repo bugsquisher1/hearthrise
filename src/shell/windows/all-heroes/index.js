@@ -4,6 +4,7 @@
 // Every hero of the account side by side with its worn set and its bag, Storage and the Rares under them, and one panel for the item open. Loot is
 // dragged from hero to hero, compared across all of them, imbued, carried over and sold here. On computers only: the Inventory opens it.
 //   heroes.js  a hero's column      shelf.js  Storage and Rares      aside.js  the panel      imbue.js  the Imbuements tab
+//   cell-menu.js  a square's right-click menu
 //   moves.js   what a move sends, and Undo      drag.js  the drag     carry.js, sell.js  those two pages
 // The grids are redrawn only when their own markup changed (cells.js), and never while something is dragged.
 // ════════════════════════════════════════════════════════════════════════
@@ -31,6 +32,7 @@ import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.j
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
+import { openCellMenu } from './cell-menu.js';
 import { actPair } from '../../pair-view.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
 import { askAll, carryNow } from './carry.js';
@@ -200,7 +202,19 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     else if (action === 'ah-amount') { const n = parseInt(el.value.replace(/\D/g, ''), 10); sc.typed = el.value.replace(/\D/g, ''); sc.amount = Number.isInteger(n) ? Math.max(1, n) : null; repaint(); }
     return false;
   }
-  if (type === 'contextmenu') { if (action !== 'ah-cell') return false; hideTip(ctx.doc); sc.sel.clear(); sc.many = false; sc.pick = el.getAttribute('data-key'); sc.view = null; repaint(); return true; }
+  if (type === 'contextmenu' || (type === 'keydown' && ev.key === 'ContextMenu')) {
+    if (action !== 'ah-cell') return false;
+    ev.preventDefault();
+    hideTip(ctx.doc);
+    const key = el.getAttribute('data-key');
+    /* one of the picked: the menu is for all of them. Any other square is picked alone */
+    if (!sc.sel.has(key)) { sc.sel.clear(); sc.many = false; }
+    Object.assign(sc, { pick: key, view: null, ask: null, amount: null, typed: null });
+    repaint();
+    const cell = [...root.querySelectorAll('[data-hs-act="ah-cell"]')].find((c) => c.getAttribute('data-key') === key);
+    if (cell) openCellMenu(ctx, cell, sc, ev, (act, e, b) => pressAside(ctx, sc, act, b, repaint));
+    return true;
+  }
   if (type === 'keydown') {
     if ((ev.key === 'Enter' || ev.key === ' ') && action === 'ah-carry-pick') { pressAside(ctx, sc, action, el, repaint); return true; }
     return false;

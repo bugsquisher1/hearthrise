@@ -223,6 +223,28 @@ try {
     step('AH-11 ...and comes back as it was', await rares() === was && await gold() === had, [await rares(), was, await msg()]);
   });
 
+  await part('menu', async () => {
+    const words = () => page.evaluate(() => [...document.querySelectorAll('.hw-menu.is-on .hw-mi')].map((b) => b.textContent)), right = async (key) => { if (await page.locator('.hw-menu.is-on').count()) await page.keyboard.press('Escape'); await cell(key).click({ button: 'right' }); await page.waitForTimeout(350); return words(); };
+    const gear = await right('b:0:iron_sword');
+    await a.shot('menu-gear');
+    step('AH-18 a piece of gear\'s right-click menu puts it on a hero, stores, sells and locks it', gear.some((w) => /^Equip on/.test(w)) && !gear.some((w) => /^Give to/.test(w)) && ['Deposit', 'Sell', 'Lock Item'].every((w) => gear.includes(w)), gear);
+    const had = await qty(1, 'coal'), ore = await qty(0, 'copper_ore'), m = await right('b:0:copper_ore');
+    await a.shot('menu-stack');
+    await page.locator('.hw-menu.is-on .hw-mi[data-to="1"]').click();
+    await idle();
+    step('AH-18 a stack is given to the hero named', !m.some((w) => /^Equip on/.test(w)) && ore > 0 && await qty(0, 'copper_ore') === 0 && await qty(1, 'copper_ore') >= ore, [m, ore, await qty(1, 'copper_ore'), await msg()]);
+    await right('b:1:coal');
+    await page.locator('.hw-menu.is-on [data-view="sell"]').click();
+    await page.waitForTimeout(300);
+    step('AH-18 Sell asks in the panel first and sells nothing', await page.locator(W + '[data-hs-act="ah-sell"]').isVisible() && await qty(1, 'coal') === had, [had, await qty(1, 'coal')]);
+    await cell('b:1:cooked_shrimp').click({ modifiers: ['Control'] });   // coal is the one picked already
+    const several = await right('b:1:cooked_shrimp'), title = await page.locator('.hw-menu.is-on .hw-menu-title').innerText();
+    await a.shot('menu-several');
+    step('AH-18 a right-click on one of several picked is for all of them', /^2 /.test(title) && several.includes('Deposit'), [title, several]);
+    await page.keyboard.press('Escape');
+    await page.locator(W + '[data-hs-act="ah-clear"]').click();
+  });
+
   await part('gear', async () => {
     const bagOf = async (slot) => Object.fromEntries((await sql('select item_id, qty from public.player_inventory where user_id = $1 and slot = $2 and qty > 0', [uid, slot])).map((r) => [r.item_id, Number(r.qty)]));
     await page.locator(W + '.ah-top [data-tab="all"]').click();

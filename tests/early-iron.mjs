@@ -1197,7 +1197,7 @@ async function upgradeRule({ fails, open, shot }) {
   for (const taker of ['Maximilian Thornfiel', 'Jory']) {
     const holder = 'Wolframbartholomewed', two = clone([TWO[0], TWO[1]]);
     base.mutateEnv(two[0]);
-    two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
+    two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm', body: i ? 'bronze_platebody' : 'iron_platebody' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38, bronze_platebody_reinforced: 1 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
     two[0].client_state = clone(base.residue);
     if (taker === 'Jory') two[0].client_state.huntSummaries[0].loot.pop();   // the Reinforced Platebody's own name takes two rows, which gives every pick the room
     two.asked = [];
@@ -1214,6 +1214,12 @@ async function upgradeRule({ fails, open, shot }) {
       const tail = await read();
       if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
       if (tail.press !== 'Deposit') fails.push('EI-15 beside it a rat tail offers ' + tail.press);
+      /* a trade-off has no Equip press, so the line under it is all that says whose bag it is in */
+      if (taker !== 'Jory') {
+        await p.page.click(at('bronze_platebody_reinforced')); await p.page.waitForTimeout(300);
+        const side = await read();
+        if (!side.says.includes('Trade-off for ' + taker) || !side.says.endsWith('Held by ' + holder) || side.press !== 'Deposit') fails.push('EI-15 a trade-off for another hero reads ' + JSON.stringify(side));
+      }
       /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): it goes over to the hero it is for and is put on */
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
       p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
@@ -1224,6 +1230,12 @@ async function upgradeRule({ fails, open, shot }) {
       if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Equip on another hero gave ' + gave.join(' '));
       const wore = equips().map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));
       if (wore.length !== 1 || !/^1 .*"helmet":"bronze_helm"/.test(wore[0])) fails.push('EI-15 Equip on another hero wore ' + wore.join(' | '));
+      /* handed over and not put on (this server never dresses it): it is in the taker's bag now, and the same press stands */
+      await p.page.waitForTimeout(600);
+      if (await p.page.isVisible(at('bronze_helm'))) await p.page.click(at('bronze_helm'));
+      await p.page.waitForTimeout(300);
+      const held = await read();
+      if (held.press !== 'Equip on ' + taker) fails.push('EI-15 a piece given over and not yet worn reads ' + JSON.stringify(held));
     }
     if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
     await p.ctx.close();

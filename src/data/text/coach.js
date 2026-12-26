@@ -95,7 +95,7 @@ export const COACH_TEXT = Object.freeze({
   recruit_pick: 'These three are only a suggestion, and weapons can be changed later. Press Recruit 3 Heroes.',
   first_gear_t: 'New Gear',
   first_gear_give: 'The Gnawler dropped gear. Press an item to see what it improves on each hero.',
-  first_gear_wear: 'The green numbers are what each hero gains. Press Equip.',
+  first_gear_wear: 'The green numbers are what each hero gains. Press {press}.',
   first_gear_all: 'The other finds suit the rest of the party. Press Equip All.',
   last_room_report: 'One hard fight is left in the Mill Cellar. Press Fight The Gnawler.',
   recruit_report: 'Three recruits are ready to join. Press Recruit Heroes.',

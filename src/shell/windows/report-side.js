@@ -30,7 +30,7 @@ import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
-import { planOf, wornBy, itemSays } from './report-wear.js';
+import { planOf, whyOn, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -309,7 +309,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
       if (!r.it) return;
       const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, gone = wentTo(r), n = r.sent ? r.n : count(r);
       cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'data-up', plans.has(r.it) ? '1' : null); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
+      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : plans.has(r.it) ? [t('summary.for_upgrade', { name: nameOf(plans.get(r.it).hero) || '' })] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
       if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
       text(b.querySelector('.ik-q'), countWords(isGear(r.it), n > 1 ? whole(n) : ''));
       markSquare(b, ctx, here && holds(r)[0] || null, { id: r.it, eq: !!gone });   // a piece that went is no upgrade here, nor spare
@@ -327,10 +327,10 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
   attr(act.querySelector('small'), 'title', pick && !gone && pick.use.join('\n') || null);
   /* a piece for one hero in another's bag, and no press for it: who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
-  text(act.querySelector('.rp-held'), pick && !box && !on && !cur.live ? holderOf(pick) : '');
-  cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !plans.has(r.it) && !!holderOf(r)));
+  text(act.querySelector('.rp-held'), pick && !box && !cur.live ? (on ? whyOn(on, account) : holderOf(pick)) : '');
+  cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
-  attr(act.querySelector('[data-hs-act="rare-don"]'), 'aria-label', on ? t('details.equip_on', { hero: nameOf(on.hero) || '' }) : null);
+  if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
   const all = sec2.querySelector('[data-hs-act="rare-don-all"]');
   prop(all, 'hidden', plans.size < 2); prop(all, 'disabled', st.pending || sc.pending);
   patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live);

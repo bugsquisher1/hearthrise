@@ -250,7 +250,7 @@ export const COACH = {
   recruit_pick: 'Ta trójka bohaterów to tylko propozycja, a broń można później zmienić. Kliknij Zrekrutuj 3 bohaterów.',
   first_gear_t: 'Nowy ekwipunek',
   first_gear_give: 'Z Gryzonia wypadł ekwipunek. Kliknij przedmiot, aby zobaczyć, co poprawia u każdego bohatera.',
-  first_gear_wear: 'Zielone liczby to zysk każdego bohatera. Kliknij Załóż.',
+  first_gear_wear: 'Zielone liczby to zysk każdego bohatera. Kliknij: {press}.',
   first_gear_all: 'Pozostałe znaleziska pasują reszcie drużyny. Kliknij Załóż wszystko.',
   last_room_report: 'W Piwnicy Młyna czeka ostatnia, trudna walka. Kliknij Walcz z Gryzoniem.',
   recruit_report: 'Trzech rekrutów czeka na dołączenie. Kliknij Zrekrutuj bohaterów.',

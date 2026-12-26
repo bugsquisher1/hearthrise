@@ -10,6 +10,7 @@
 import { PAGES } from '../data/tutorial-pages.js';
 import { ABILITIES } from '../data/abilities.js';
 import { coachOf } from '../session/account-coach.js';
+import { bossEnding } from '../session/boss-hold.js';
 import { inCellar } from '../session/hunt-sections.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { escapeHtml as esc } from '../utils/dom.js';
@@ -27,6 +28,7 @@ const onScreen = (doc, q) => !q || (!!doc && [...doc.querySelectorAll(q)].some((
 const begun = (card) => (card && card.start && !card.rings ? { ...card, said: true, whole: true, holdOpen: true, rings: [] } : card);
 
 export function pagedCard(ctx, card) {
+  if (card && ctx.character && bossEnding(ctx.character, Date.now())) return null;
   const rows = card && ctx.character && PAGES[card.id];
   if (!rows) return begun(card);
   /* a page about a window waits while another stands over it */

@@ -250,7 +250,7 @@ export const COACH = {
   recruit_pick: 'Estes três heróis são só uma sugestão, e as armas podem ser trocadas depois. Pressione Recrutar 3 Heróis.',
   first_gear_t: 'Equipamento Novo',
   first_gear_give: 'O Roedor deixou equipamento. Pressione um item para ver o que ele melhora em cada herói.',
-  first_gear_wear: 'Os números verdes são o que cada herói ganha. Pressione Equipar.',
+  first_gear_wear: 'Os números verdes são o que cada herói ganha. Pressione {press}.',
   first_gear_all: 'Os outros achados servem ao resto do grupo. Pressione Equipar Tudo.',
   last_room_report: 'Falta uma luta difícil no Porão do Moinho. Pressione Enfrentar o Roedor.',
   recruit_report: 'Três recrutas estão prontos para entrar. Pressione Recrutar Heróis.',

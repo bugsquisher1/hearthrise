@@ -14,6 +14,7 @@
 //   FD-REPLAY  past the Mill Cellar's Levels its row plays the tutorial's pages again, first to last, and ends (Tyler 2026-12-25)
 //   FD-TALENT  the hunt waits at the second room's door for as long as the first Talent Point is unspent, and goes on once it is
 //   FD-LONE    a lone hero's last room, once cleared, stays empty for ten seconds: the report opens on it, not on spiders coming back (the real engine)
+//   FD-BOSS    a boss whose death ends the hunt: the browser looks for that end at once, his loot is seen before the report, and no tip stands over it
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
 //   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
@@ -25,7 +26,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
-// mutant-anchors: src/core/hunt/pull-cycle.js src/core/hunt-spawn.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
+// mutant-anchors: src/core/hunt/pull-cycle.js src/core/hunt-spawn.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -159,6 +160,22 @@ export async function rules(base) {
     is('FD-TALENT', 'a hero that follows a Road: waits at the door, went on', waited({ auto: true, weapons: {}, hearth: {}, favored: null }), [false, true]);
   }
 
+  /* FD-BOSS */
+  {
+    const H = await imp('src/session/boss-hold.js'), P = await imp('src/shell/coach-pages.js'), { LiveLink } = await imp('src/session/live-link.js'), { SHOW_MS, END_MS, OPENS_MS } = H.BOSS_HOLD;
+    const cs = (hunt) => ({ read: (k) => (k === 'hunt' ? hunt : null) }), over = { session_id: 's1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'outgrown' } }, T0 = 1e12;
+    const at = (hunt, ended, seen = ended) => { const c = cs(hunt); H.noteBossFell(c, 's1', T0); H.noteBossFell(c, 's1', T0 + seen); return H.bossHoldLeft(c, T0 + ended); };
+    is('FD-BOSS', 'his end a second after his fall, and long after', [at(over, 1000), at(over, 20000)], [SHOW_MS - 1000, END_MS]);
+    is('FD-BOSS', 'a hunt still on, one that ended in a death, one last drawn long before', [at({ ...over, ended: false }, 1000), at({ ...over, session: { end_reason: 'died' } }, 1000), at(over, 20000, 1000)], [0, 0, 0]);
+    const c = cs(over); H.noteBossFell(c, 's1', T0); H.bossHoldLeft(c, T0);
+    is('FD-BOSS', 'the next step while his loot falls, as the report opens, and after', [SHOW_MS - 1, SHOW_MS + OPENS_MS - 1, SHOW_MS + OPENS_MS].map((ms) => H.bossEnding(c, T0 + ms)), [true, true, false]);
+    const now = Date.now(), d = cs(over); H.noteBossFell(d, 's1', now); H.bossHoldLeft(d, now);
+    is('FD-BOSS', 'a card over his loot', P.pagedCard({ character: d, doc: { querySelector: () => null }, wm: { rows: () => [], openIds: () => [] } }, card('cook_first')), null);
+    /* the browser looks for the hunt's end as soon as his death is saved, where his death ends it */
+    const link = (ends) => { const l = Object.assign(Object.create(LiveLink.prototype), { engine: { endsOnBoss: () => ends }, settledToMs: T0 + 5, _boss: T0, _bossN: 1, _bossLook: true, _end: null, want: false, _tries: 4, _endN: 0, failure: null }); l._settledBoss(true, {}); return [l._boss, l._end, l.want]; };
+    is('FD-BOSS', 'his saved death where it ends the hunt, and where it does not', [link(true), link(false)], [[null, T0 + 6, true], [null, null, false]]);
+  }
+
   /* FD-LONE */
   {
     const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs'), play = await loadPlay(base), { HUNT_GROUNDS } = await imp('src/data/hunt-grounds.js');
@@ -240,6 +257,9 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['a tip stands over the boss\'s loot', 'src/shell/coach-pages.js', 'bossEnding(ctx.character, Date.now())', 'false', 'FD-BOSS'],
+  ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
+  ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
   ['the hunt walks past an unspent first point', 'src/core/hunt/pull-cycle.js', 'return !pointWaits(h, k);', 'return true;', 'FD-TALENT'],
   ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],

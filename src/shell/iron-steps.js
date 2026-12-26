@@ -43,7 +43,8 @@ const prizeWaits = (ctx) => !!(ctx.doc && ctx.doc.querySelector(PRIZE.up));
 const prizeStep = (doc) => {
   const [text, ring] = doc.querySelector(inWin(REPORT, '.rp-loot[data-first]')) && !doc.querySelector(PRIZE.one) ? ['coach.first_gear_give', PRIZE.up]
     : !doc.querySelector(inWin(REPORT, '.rp-loot[data-first]')) && doc.querySelector(PRIZE.all) ? ['coach.first_gear_all', PRIZE.all] : ['coach.first_gear_wear', PRIZE.one];
-  return { text: t(text), rings: [ring] };
+  const go = text === 'coach.first_gear_wear' ? doc.querySelector(PRIZE.one) : null;
+  return { text: t(text, go ? { press: go.textContent } : undefined), rings: [ring] };
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);

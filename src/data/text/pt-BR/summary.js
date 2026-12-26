@@ -55,6 +55,8 @@ export const SUMMARY = {
   from_store: 'da loja',
   from_bag: 'da bolsa',
   for_upgrade: 'Melhoria para {name}',
+  don_on: 'Equipar em {name}',
+  don_why: '{name} usa {weight} pela função',
   for_side: 'Troca para {name}',
   for_side_trade: 'Troca para {name}: {trade}',
   for_later: 'Melhoria futura para {name}',

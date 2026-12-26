@@ -4,16 +4,19 @@
 //   wearerOf(holders, item)     { hero, ops } the first of them it is an upgrade for now, or null
 //   wornBy(heroes, item)        the hero wearing it, or null
 //   planOf(holders, heroes, item, to)  the one press that puts it on: wearerOf's, else handed over by a holder (`from`), or null
+//   whyOn(plan, heroes)         why it is that hero's, in a few words, or ''
 //   itemSays(heroes, item)      what a piece Equip Upgrades has no word on is to them, in Item Details' verdict, or '' (H171: a boss's shield said nothing)
 //   wearFind(ctx, plan, given)  the press; wearAll(ctx, left, given) every one that waits
 import { judgeFor } from '../loot-for.js';
-import { equipOps, handsDropped } from '../bag-model.js';
+import { equipOps, handsDropped, roleOfSet } from '../bag-model.js';
 import { wearBlock } from '../gear-gate.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { giveItem } from '../../session/storage-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { rowsFor } from '../item-verdicts.js';
+import { rowsFor, bestHero } from '../item-verdicts.js';
+import { WEIGHT_FOR_ROLE } from '../../data/hunt-roles.js';
+import { weightOf } from '../../core/upgrade-pick.js';
 import { ITEMS } from '../../data/items.js';
 import { t } from '../../render/player-text.js';
 
@@ -39,15 +42,23 @@ function handedOver(holders, hero, item) {
   const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot, item, eq, { bag: [...(bagOf(hero) || []), { id: item, qty: 1 }], skills: skillsOf(hero) });
   return handsDropped(j.slot, ops, eq) ? null : { hero, ops, from };
 }
-/** The hero it is best for (`to`, a name) first, then one who carries it, then any other.
+/** The hero Item Details recommends it for first (Tyler 2026-12-26: a hood read "Upgrade for Alder" and was recommended for Yeva), then the one it was found for (`to`, a name), then one who carries it, then any other.
  * @returns {{ hero: any, ops: Record<string, string|null>, item: string, from?: any } | null} */
 export function planOf(holders, heroes, item, to) {
   if (!holders.length || !ITEMS[item] || !ITEMS[item].slot) return null;
-  const best = to ? heroes.find((h) => nameOf(h) === to) : null;
-  let p = best ? (holders.includes(best) ? wearerOf([best], item) : handedOver(holders, best, item)) : null;
+  const top = bestHero(item, heroes, null);
+  let p = null;
+  for (const h of [top && top.cs, to && heroes.find((x) => nameOf(x) === to)]) if (h && !p) p = holders.includes(h) ? wearerOf([h], item) : handedOver(holders, h, item);
   if (!p) p = wearerOf(holders, item);
   for (const h of p ? [] : heroes) { p = handedOver(holders, h, item); if (p) break; }
   return p && { ...p, item };
+}
+
+const WEIGHT = Object.freeze({ heavy: 'bag.iv_heavy', medium: 'bag.iv_medium', light: 'bag.iv_light' });
+/** Why a plan's piece is that hero's and not another's: armor of the weight its role wears; '' for the rest, or with one hero. @returns {string} */
+export function whyOn(p, heroes) {
+  const w = weightOf(ITEMS[p.item]);
+  return heroes.length > 1 && WEIGHT[w] && WEIGHT_FOR_ROLE[roleOfSet(equipmentOf(p.hero) || {})] === w ? t('summary.don_why', { name: nameOf(p.hero) || '', weight: t(WEIGHT[w]) }) : '';
 }
 
 /** @returns {string} */

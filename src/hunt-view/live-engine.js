@@ -385,6 +385,8 @@ export function createLiveEngine(o) {
     /** The newest end it played, of any hero (hud-ledger.js noteEnd), or null: the page asks the server then (live-link.js _noteEnd). */
     end: () => (st ? st.end : null),
     bossFell: () => (st ? st.boss : null),   // the newest boss kill it played (its instant, ms), or null (hud-ledger.js noteBoss)
+    /* does his death end this hunt: rooms walked in order, the last one cleared (hunt-grounds.js mill_cellar) */
+    endsOnBoss: () => !!st && st.where.ground.rooms === true && !!st.world && st.world.runs > 0,
     /**
      * Why the prediction could not run (a start point naming a monster or ground this build lacks, one it cannot
      * read, a swing that threw), or null. It holds no world then: running(), stalled() and ended() are all false.

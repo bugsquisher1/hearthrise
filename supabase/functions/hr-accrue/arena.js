@@ -1,0 +1,68 @@
+// ============================================================================
+// supabase/functions/hr-accrue/arena.js — VERB: AN ARENA PRACTICE FIGHT.
+//
+// The caller names a mode, four of its heroes with a weapon type and a target each, and who to fight: another account's saved party by its id,
+// or a house party (src/data/arena.js). The server reads the names and looks and the other parties (hr_arena_read, 3200-arena.sql), draws
+// the seed, plays the fight whole (src/core/arena/fight.js) and keeps it (hr_arena_put). The page plays the same fight again from what is
+// answered and shows it (src/hunt-view/arena-film.js).
+//
+// NOTHING IS AT STAKE. No gold, item, XP or rank is read or written; the heroes fight at one Level in loaned gear.
+// THE SEED IS DRAWN AFTER THE PARTY IS SENT, so a fight can't be tried at home first. The other side fights as it was saved and need not be there.
+// THE COST: a duel is about 0.1 s of engine time, four parties about 0.3 s.
+//
+// PURE ESM behind the injected one-statement `exec` seam. No `?v=`.
+// ============================================================================
+
+import { ARENA_HOUSE, ARENA_MODES } from '../../../src/data/arena.js';
+import { arenaFight } from '../../../src/core/arena/fight.js';
+import { arenaTally } from '../../../src/core/arena/party.js';
+import { INTENT_ERRORS } from './intents.js';
+
+export const VERB = 'arena_fight';
+export const ARENA_READ_SQL = 'select public.hr_arena_read($1::uuid, $2::int, $3::text, $4::text::uuid, $5::text::jsonb, $6::int) as r';
+export const ARENA_PUT_SQL = 'select public.hr_arena_put($1::uuid, $2::text::jsonb, $3::text::jsonb) as r';
+
+const no = (status, error) => ({ status, body: { ok: false, verb: VERB, error } });
+const STATUS = Object.freeze({ rate_limited: 429, closed: 403 });
+
+/* a house party as a side of the fight: its heroes have names and the look their weapon gives */
+const houseSide = (h) => ({ house: h.id, after: h.after, heroes: h.heroes.map((x) => ({ weapon: x.weapon, target: x.target })), people: h.heroes.map((x) => ({ name: x.name, outfit: null, colors: {}, glow: null })) });
+/* a saved party as one: the engine's words only, never a stored slot */
+const savedSide = (f) => ({ after: f.after, heroes: f.heroes.map((x) => ({ weapon: x.weapon, target: x.target })), people: f.people });
+
+/** Who else stands on the sand: the saved parties read, and house parties in the places left, begun from a place the seed picks. Pure. */
+export function rivalsFor(foes, foe, count, seed) {
+  const named = ARENA_HOUSE.find((h) => h.id === foe);
+  const out = named ? [houseSide(named)] : foes.map(savedSide);
+  const from = parseInt(seed.slice(0, 8), 16) || 0;
+  for (let i = 0; out.length < count && i < ARENA_HOUSE.length; i++) {
+    const h = ARENA_HOUSE[(from + i) % ARENA_HOUSE.length];
+    if (h !== named) out.push(houseSide(h));
+  }
+  return out.slice(0, count);
+}
+
+/**
+ * THE VERB.
+ * @param o.exec   (text, params) => Promise<rows[]>
+ * @param o.user   the VERIFIED JWT subject. Never a request field.
+ * @param o.slot   the hero on screen
+ * @param o.arena  request.js readArena: { mode, party, foe }, or null
+ * @param o.seed   test seam: the fight's seed
+ */
+export async function runArenaFight(o) {
+  if (!o.arena) return no(400, INTENT_ERRORS.BAD_ARENA);
+  const { mode, party, foe } = o.arena, count = ARENA_MODES[mode].parties - 1, house = ARENA_HOUSE.some((h) => h.id === foe);
+  /* one against one is against the one picked */
+  if (count === 1 && foe === null) return no(400, INTENT_ERRORS.BAD_ARENA);
+  const [row] = await o.exec(ARENA_READ_SQL, [o.user, o.slot, mode, house ? null : foe, JSON.stringify(party.heroes), house || foe !== null ? 0 : count]);
+  const read = row && row.r;
+  if (!read || read.ok !== true) { const why = (read && read.error) || 'closed'; return no(STATUS[why] || 409, why); }
+  const seed = o.seed || crypto.randomUUID();
+  const parties = [{ after: party.after, heroes: party.heroes.map((h) => ({ weapon: h.weapon, target: h.target })), people: read.me }, ...rivalsFor(read.foes, foe, count, seed)];
+  const f = arenaFight({ mode, parties, seed });
+  const fight = { mode, seed, parties, winner: f.winner, places: f.places, ms: f.ms, why: f.why, tally: arenaTally(f), left: f.heroes.map((h) => (h.alive ? Math.max(1, Math.round((h.hp / h.maxHp) * 100)) : 0)) };
+  const [kept] = await o.exec(ARENA_PUT_SQL, [o.user, JSON.stringify(party), JSON.stringify(fight)]);
+  if (!kept || !kept.r || kept.r.ok !== true) return no(409, (kept && kept.r && kept.r.error) || 'closed');
+  return { status: 200, body: { ok: true, verb: VERB, fight: { ...fight, id: kept.r.id, at: kept.r.at } } };
+}

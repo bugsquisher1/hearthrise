@@ -33,6 +33,8 @@ export const PALETTE_RGB = Object.freeze({
   soot: Object.freeze([0x17141a, 0x231d1f, 0x2f2723, 0x2a1c14, 0x3d2a1d]),   // shadow 1-3, earth 0-1
   coal: Object.freeze([0x17141a, 0x3e1216, 0x5e1a1f, 0x8e1f1f]),             // shadow 1, cloth 0-1, blood 0
   glow: Object.freeze({ hot: 0xffd36a, flame: 0xf2a03a, ember: 0xc23a2a }),
+  /* AN ARENA'S OTHER PARTIES, the edge round each hero (src/world/render/hero-rim.js): red, blue, gold */
+  rivals: Object.freeze([0xc23a2a, 0x4fa8e8, 0xe8c547]),   // blood 1, frost 0, gold
   /* THE WEAPON GLOWS (GL-1, src/data/world/weapon-glow-art.js): per tier [the ring, the dimmer outer ring of the pulse], each a palette entry */
   weaponGlow: Object.freeze({
     ember: Object.freeze([0xf2a03a, 0xc23a2a]),   // torch 0, blood 1

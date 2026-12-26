@@ -4,28 +4,39 @@
 //   the floor   raked sand, trodden darker down the middle where parties meet, the rake's lines left near the walls; a ring of old flags
 //               let into it marks the center, and a kerb of flags runs round the foot of the walls
 //   the wall    two tiles of cut stone with a heavy capstone, damp at its foot; over it the first step of the stand, boards worn by feet
-//               The people on it are townsfolk and heroes, watching the fight from the shade over the wall
-//   the gates   one in each side wall, a dark way out under a lintel: red on the left, blue on the right (the banners say which)
+//               The people on it (arena-crowd-2026-12-26.mjs) are watching the fight from the shade over the wall
+//   the gates   in the side walls, one a party: a dark way out under a lintel
 //
-// Every pixel by rule on hr-world-56-v2, nothing generated and nothing scaled. The walk is src/data/world/maps/arena.grid.js.
-//   node tools/world-art/arena-ground.mjs           writes art/world/arena/arena_ground.png and its sidecar (then build.mjs --set arena)
+// Every pixel by rule on hr-world-56-v2, nothing generated and nothing scaled. The walks are src/data/world/maps/arena.grid.js and arena_great.grid.js.
+//   node tools/world-art/arena-ground.mjs           writes art/world/arena/arena_ground.png, arena_great_ground.png and their sidecars (then build.mjs --set arena)
 //   node tools/world-art/arena-ground.mjs --check   the committed paint is this file's
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from '../../tests/_is-main.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { crop, decodePNG, encodePNG } from './png.mjs';
-import { lock, shadeGround } from './lock.mjs';
-import { RAMPS } from './palette.mjs';
+import { decodePNG, encodePNG } from './png.mjs';
+import { shadeGround } from './lock.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb, stone, DOWN, VOID, JOINT } from './stonework.mjs';
-import GRID from '../../src/data/world/maps/arena.grid.js';
+import { PEOPLE, stand } from './arena-crowd-2026-12-26.mjs';
+import PIT from '../../src/data/world/maps/arena.grid.js';
+import GREAT from '../../src/data/world/maps/arena_great.grid.js';
 
-const T = 32, W = GRID.rows[0].length * T, H = GRID.rows.length * T;
-/* the pit in art px, the wall's top edge above it, and the gates' rows */
-const X0 = 11 * T, X1 = 30 * T, Y0 = 8 * T, Y1 = 19 * T, WALL = Y0 - 66, CAP = 11, CX = (X0 + X1) / 2, CY = (Y0 + Y1) / 2, GATE = [CY - 1.25 * T, CY + 1.25 * T];
+const T = 32;
+/* the two pits: the grid, its sand [x0, y0, x1, y1] in tiles and the rows its gates stand in (a gate a party) */
+const PITS = Object.freeze({
+  arena_ground: Object.freeze({ grid: PIT, room: [11, 8, 29, 18], gates: [13.5], ring: 2.2 }),
+  arena_great_ground: Object.freeze({ grid: GREAT, room: [11, 8, 31, 20], gates: [11, 18], ring: 2.6 }),
+});
+/* the pit being painted, in art px: its picture, its sand's edges, the wall's top edge, its middle and its gates' rows */
+let W, H, X0, X1, Y0, Y1, WALL, CX, CY, GATES, RING;
+const CAP = 11;
+function lay({ grid, room, gates, ring }) {
+  W = grid.rows[0].length * T; H = grid.rows.length * T; [X0, Y0] = [room[0] * T, room[1] * T]; [X1, Y1] = [(room[2] + 1) * T, (room[3] + 1) * T];
+  WALL = Y0 - 66; CX = (X0 + X1) / 2; CY = (Y0 + Y1) / 2; GATES = gates.map((y) => [(y - 1.25) * T, (y + 1.25) * T]); RING = ring * T;
+}
 const SAND = Object.freeze({ '#a88457': '#8a6440', '#8a6440': '#6e4c30', '#6e4c30': '#553a26', '#553a26': '#3d2a1d' });
 
 /** A flag of cut stone: `k` seeds it. */
@@ -40,7 +51,7 @@ function flag(px, py, sw, sh, k) {
 function sandAt(px, py) {
   const wall = Math.min(px - X0, X1 - 1 - px, py - Y0, Y1 - 1 - py), r = Math.hypot((px - CX) / 1.25, py - CY);
   /* where the feet go: a long oval from gate to gate */
-  const trod = 1 - Math.hypot((px - CX) / (8.7 * T), (py - CY) / (3.5 * T)) + (noise(px, py, 60, 201) - 0.5) * 0.7;
+  const trod = 1 - Math.hypot((px - CX) / ((X1 - X0) * 0.458), (py - CY) / ((Y1 - Y0) * 0.318)) + (noise(px, py, 60, 201) - 0.5) * 0.7;
   let c = '#8a6440';
   if (trod > 0.12 + (hash2(px, py, 202) - 0.5) * 0.08) c = '#6e4c30';
   /* the rake: long lines bending round the pit, kept where nobody has walked */
@@ -53,7 +64,7 @@ function sandAt(px, py) {
   /* old blood, raked over */
   if (noise(px, py, 26, 208) > 0.77 && hash2(px, py, 209) > 0.35 && trod > 0) c = hash2(px >> 1, py >> 1, 210) > 0.7 ? '#5e1a1f' : '#4a2e18';
   /* the ring in the middle, half under the sand */
-  if (Math.abs(r - 2.2 * T) < 8 && noise(px, py, 18, 211) < 0.66) c = flag(px, py, 15, 13, 212);
+  if (Math.abs(r - RING) < 8 && noise(px, py, 18, 211) < 0.66) c = flag(px, py, 15, 13, 212);
   /* the kerb at the walls' foot, sand blown over its edge */
   if (wall < 17 + (noise(px, py, 15, 213) - 0.5) * 12) c = flag(px, py, 23, 17, 214);
   if (wall < 5 + noise(px, py, 14, 215) * 6 || (py - Y0 < 12 && c in SAND)) c = SAND[c] || DOWN[c] || c;
@@ -88,27 +99,20 @@ function wallAt(px, py) {
   return c;
 }
 
-/** The crowd: townsfolk with nothing in their hands and heroes off a hunt, two rows, the back one deeper in the dark, everyone turned toward the
- *  middle of the pit. Some wear other colors (WORE), and no two beside each other are the same drawing. */
-const CROWD = ['townsfolk/folk_carter', 'heroes/outfit_knight', 'townsfolk/folk_tavern_keeper', 'farheroes/outfit_ranger', 'townsfolk/folk_market_woman', 'heroes/outfit_berserker', 'farheroes/outfit_druid',
-  'townsfolk/folk_wood_hauler', 'farheroes/outfit_witch', 'heroes/outfit_brute', 'townsfolk/folk_hearth_hand', 'farheroes/outfit_sorcerer', 'heroes/outfit_dawnward'];
-const step = (...ramps) => Object.fromEntries(ramps.flatMap(([a, b]) => RAMPS[a].map((c, i) => [c, RAMPS[b][Math.min(i, RAMPS[b].length - 1)]])));
-const WORE = [{}, step(['cloth', 'steel'], ['blood', 'steel'], ['leaf', 'earth']), step(['leaf', 'cloth'], ['steel', 'moss'], ['blood', 'bronze']), step(['steel', 'cloth'], ['leaf', 'steel'], ['cloth', 'leaf'], ['blood', 'leaf'])];
-/* the drawing's row in its sheet for each way of facing (the idle's: s e n w se sw ne nw) */
-const FACE = { s: 0, se: 4, sw: 5 };
+/** The crowd (arena-crowd-2026-12-26.mjs): two rows, the back one deeper in the dark, everyone turned toward the middle of the pit, one in four cheering.
+ *  Each row deals the whole cast before anyone comes round again, so the same person never stands twice in view of themself. */
+const CROWD = Object.keys(PEOPLE);
+/* the children stand at the rail, in front */
+const SMALL = new Set(['crowd_girl', 'crowd_girl_red', 'crowd_boy', 'crowd_boy_red']);
 function crowd(data) {
-  const sheets = CROWD.map((id) => { const f = join(ROOT, ART_DIR, id); return { img: decodePNG(readFileSync(f + '.png')), material: JSON.parse(readFileSync(f + '.json', 'utf8')).material }; });
+  let deck = [];
   [[WALL - 24, 2], [WALL - 1, 1]].forEach(([foot, dark], row) => {
-    let last = -1;
-    for (let i = 0, x = X0 - 12 + row * 13; x < X1 + 4; i++, x += 26 + Math.floor(hash2(i, row, 241) * 12)) {
-      if (hash2(i, row, 242) > 0.88) continue;                         // an empty place
-      let k = Math.floor(hash2(i, row, 243) * CROWD.length);
-      if (k === last) k = (k + 1) % CROWD.length;
-      last = k;
-      const face = x < CX - 90 ? 'se' : x > CX + 90 ? 'sw' : 's', wore = WORE[Math.floor(hash2(i, row, 245) * WORE.length)];
-      const img = lock(crop(sheets[k].img, 0, FACE[face] * 64, 64, 64), sheets[k].material), up = Math.floor(hash2(i, row, 244) * 3);
-      for (let p = 0; p < img.data.length; p += 4) { const to = wore['#' + Buffer.from(img.data.subarray(p, p + 3)).toString('hex')]; if (to) img.data.set(rgb(to), p); }
-      const body = shadeGround(img, dark);
+    for (let i = 0, x = X0 - 12 + row * 13; x < X1 + 4; i++, x += 24 + Math.floor(hash2(i, row, 241) * 11)) {
+      if (hash2(i, row, 242) > 0.93) continue;                         // an empty place
+      if (!deck.length) deck = CROWD.map((id, k) => [hash2(k, row + i, 243), id]).sort((a, b) => a[0] - b[0]).map((d) => d[1]);
+      const at = row ? 0 : Math.max(0, deck.findIndex((id) => !SMALL.has(id))), id = deck.splice(at, 1)[0];
+      const face = x < CX - 90 ? 'se' : x > CX + 90 ? 'sw' : 's', up = Math.floor(hash2(i, row, 244) * 3);
+      const body = shadeGround(stand(id, face, hash2(i, row, 245) > 0.74 ? 'high' : 'idle'), dark);
       for (let y = 0; y < 59; y++) for (let sx = 0; sx < 64; sx++) {
         const p = (y * 64 + sx) * 4, px = x + sx - 32, py = foot + y - 58 - up;
         if (body.data[p + 3] >= 128 && px >= 0 && px < W && py >= 0 && py < WALL) data.set(body.data.subarray(p, p + 3), (py * W + px) * 4);
@@ -117,12 +121,13 @@ function crowd(data) {
   });
 }
 
-/** The whole paint: { width, height, data }. */
-export function paintArena() {
+/** A whole paint, `id` of PITS: { width, height, data }. */
+export function paintArena(id) {
+  lay(PITS[id]);
   const data = Buffer.alloc(W * H * 4, 255);
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     let c = VOID;
-    const out = Math.max(X0 - 1 - px, px - X1), gate = py >= GATE[0] && py < GATE[1];
+    const out = Math.max(X0 - 1 - px, px - X1), GATE = GATES.find((g) => py >= g[0] - 7 && py < g[1] + 7) || GATES[0], gate = py >= GATE[0] && py < GATE[1];
     if (px >= X0 && px < X1) c = py >= Y0 && py < Y1 ? sandAt(px, py) : py < Y0 ? wallAt(px, py) : VOID;
     if (out >= 0 || py >= Y1) {
       const d = Math.max(out, py - Y1);
@@ -143,17 +148,21 @@ export function paintArena() {
 }
 
 if (isMain(import.meta.url)) {
-  const dir = join(ROOT, ART_DIR, 'arena'), file = join(dir, 'arena_ground.png'), img = paintArena();
-  if (process.argv.includes('--check')) {
-    const same = Buffer.compare(Buffer.from(decodePNG(readFileSync(file)).data), img.data) === 0;
-    console.log(same ? '✓ arena-ground: the committed paint is this file\'s' : '✗ arena-ground: arena_ground.png is not what this file paints: run it, then build.mjs --set arena');
-    process.exit(same ? 0 : 1);
-  }
+  const dir = join(ROOT, ART_DIR, 'arena'), check = process.argv.includes('--check'); let bad = 0;
   mkdirSync(dir, { recursive: true });
-  writeFileSync(file, encodePNG(img));
-  const cells = GRID.rows.flatMap((row, y) => [...row].map((_, x) => [x, y]));
-  const mill = JSON.parse(readFileSync(join(ROOT, ART_DIR, 'mill', 'cellar_ground.json'), 'utf8'));
-  writeFileSync(join(dir, 'arena_ground.json'), JSON.stringify({ ...mill, id: 'arena_ground', source: 'arena_ground.png', cycle: [W / T, H / T], tiles: { 1111: cells }, drawn: 'tools/world-art/arena-ground.mjs',
-    notes: 'The arena\'s pit, painted by rule by tools/world-art/arena-ground.mjs: raked sand in a wall of cut stone, the crowd on it the town\'s own folk.' }, null, 2) + '\n');
-  console.log('arena-ground: ' + W + 'x' + H + ' painted');
+  for (const [id, { grid }] of Object.entries(PITS)) {
+    const file = join(dir, id + '.png'), img = paintArena(id);
+    if (check) {
+      const same = Buffer.compare(Buffer.from(decodePNG(readFileSync(file)).data), img.data) === 0;
+      if (!same) bad = 1;
+      console.log(same ? '✓ arena-ground: ' + id + ' is this file\'s paint' : '✗ arena-ground: ' + id + '.png is not what this file paints: run it, then build.mjs --set arena');
+      continue;
+    }
+    writeFileSync(file, encodePNG(img));
+    const cells = grid.rows.flatMap((row, y) => [...row].map((_, x) => [x, y])), mill = JSON.parse(readFileSync(join(ROOT, ART_DIR, 'mill', 'cellar_ground.json'), 'utf8'));
+    writeFileSync(join(dir, id + '.json'), JSON.stringify({ ...mill, id, source: id + '.png', cycle: [W / T, H / T], tiles: { 1111: cells }, drawn: 'tools/world-art/arena-ground.mjs',
+      notes: 'An arena pit, painted by rule by tools/world-art/arena-ground.mjs: raked sand in a wall of cut stone, the crowd standing over it.' }, null, 2) + '\n');
+    console.log('arena-ground: ' + id + ' ' + W + 'x' + H + ' painted');
+  }
+  process.exit(bad);
 }

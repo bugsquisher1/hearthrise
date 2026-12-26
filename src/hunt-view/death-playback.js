@@ -58,9 +58,9 @@ export function createPlayback(answer, clips, o) {
   const data = {
     state: { active_kind: 'combat', active_id: answer.hunt }, name: fell.name,
     outfit: { worn: fell.outfit, base: fell.colors, owned: [] }, weapon_glow: { shown: fell.glow },
-    party: { self_seat: fell.seat, self: unitOf.get(fell.seat), members: seats.map((s) => ({ seat: s.seat, unit: unitOf.get(s.seat), name: s.name, outfit: s.outfit, ...heldBy.get(s.seat) })) },
+    party: { foes: answer.foes || null, self_seat: fell.seat, self: unitOf.get(fell.seat), members: seats.map((s) => ({ seat: s.seat, unit: unitOf.get(s.seat), name: s.name, outfit: s.outfit, ...heldBy.get(s.seat) })) },
     party_people: seats.map((s) => ({ seat: s.seat, user: '00000000-0000-4000-8000-' + String(s.seat).padStart(12, '0'), name: s.name, colors: s.colors, glow: s.glow })),
-    hunt: null, arena_foes: answer.foes || null,
+    hunt: null,
   };
   const cs = {
     uid: null, slot: null, timeline: null, record: { data, residue: prefsOf(o.like) },

@@ -41,7 +41,7 @@ import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { standByTank } from './group-up.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
-import { sideOf, isHero, isAlly, isPlaced, facesWest } from './sides.js';
+import { sideOf, isHero, isAlly, isPlaced, turnOf } from './sides.js';
 import { rangeOf, placeShooter } from './shooters.js';
 import { pinsOf, closeHolds, rowOf } from './monster-roles.js';
 
@@ -242,7 +242,7 @@ function tankPos(inst, h, mons) {
   if (4 * dist2(near, h) <= zone || h.aiMs > 0) return;
   h.aiMs = AI_REPATH_MS.melee;
   h.spot = null;   // walking out to meet the pack gives up the open ground he claimed
-  const t = ringFree(inst.grid, near, 1, h, (x, y) => !standable(inst, h, near.pocket, x, y), facesWest(inst, h));
+  const t = ringFree(inst.grid, near, 1, h, (x, y) => !standable(inst, h, near.pocket, x, y), turnOf(inst, h));
   if (t) setGoal(inst, h, t[0], t[1]);
 }
 

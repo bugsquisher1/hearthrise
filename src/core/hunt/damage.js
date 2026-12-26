@@ -62,7 +62,7 @@ import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf, SOURCE_M
 import { traitsField } from './trait-rules.js';
 import { baneMultFor, classOfMonster } from '../bane.js';
 import { AMOUNT } from '../../data/amount.js';
-import { isEnemy, isAlly, isHero, isMonster, isFoe, isFoeOf, isRival, inFight } from './sides.js';
+import { sideOf, isEnemy, isAlly, isHero, isMonster, isFoe, isFoeOf, isRival, inFight } from './sides.js';
 import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
 import { linkOf } from './drag.js';
 import { healTaken } from './heal-cut.js';
@@ -366,7 +366,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (r.killed) {
     sc.emit(makeEvent('kill', sc.atMs, { u, t: target.id }));
     fallen(inst, target, sc);
-    if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) focusBack(source, target);
+    if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) { target.fellAtMs = sc.atMs; target.fellTo = source ? sideOf(source) : null; focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
   if ((r.killed || r.felled) && isFoe(target)) { burstOf(inst, sc, target); turnPages(inst, sc, target); }

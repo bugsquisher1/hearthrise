@@ -49,7 +49,7 @@ import { familyOf } from './monster-roles.js';
 import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, itemLevelOf } from './danger.js';
-import { isHero, isMonster, isFoe, isRival } from './sides.js';
+import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
@@ -300,7 +300,7 @@ const statusMult = (pm) => (pm ? ratioOf(sumSteps(pm)) : 1);
    reads the target alone. */
 function rivalBlow(inst, c) {
   const { source, target } = c, by = isHero(source) ? source : null;
-  let base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(lvOf(target)) * (ARENA_FIGHT.pressurePm / 1000), gap = 0, cond = 0;
+  let base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(lvOf(target)) * (ARENA_FIGHT.pressurePm / 1000) * ((inst.world.arena.pressed[sideOf(target)] || 1000) / 1000), gap = 0, cond = 0;
   if (by) {
     base *= (by.arenaPm || 1000) / 1000;
     if (by.roads) base *= roadDealt(inst, by, target, c, statusMult(Math.max(0, int(c.dealerPm))));

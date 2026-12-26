@@ -586,6 +586,8 @@ export const MORE_WORDS = {
   'Lowest HP': 'Menos PV',
   'Highest HP %': 'Maior % de PV',
   'Strongest': 'Mais Forte',
+  'Arena': 'Arena',
+  'Great Arena': 'Grande Arena',
   'Follow the Leader': 'Seguir o Líder',
   'Melee accuracy and damage': 'Precisão e dano corpo a corpo',
   'Ranged accuracy and damage': 'Precisão e dano à distância',

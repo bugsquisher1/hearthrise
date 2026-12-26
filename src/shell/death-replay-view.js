@@ -3,7 +3,7 @@
 //
 // The World itself (src/world/world-boot.js), booted a second time on the replay's own character (../hunt-view/death-playback.js): the same ground,
 // monsters, blows and numbers a hunt is drawn with. Under it Play, the line of the half minute with the death marked on it, the time left to the
-// death, and Half Speed. Space plays and pauses, Escape or Close ends it, and closing takes the second World with it.
+// death, and Half Speed. The arena's fights play in it too (./arena-watch.js), with their results over the picture at the end. Space plays and pauses, Escape or Close ends it, and closing takes the second World with it.
 // ═══════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
 import { IK } from '../render/iron-kit.js';
@@ -20,23 +20,40 @@ const STEP_MS = 100;
 /* "0:12" of whole seconds */
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-const bodyHtml = () => '<div class="dr-world"><div class="world-stage"><p class="world-status" role="status">' + t('controls.loading') + '</p></div></div>'
+const bodyHtml = (o) => '<div class="dr-world"><div class="world-stage"><p class="world-status" role="status">' + t('controls.loading') + '</p></div>'
+  + (o.end ? '<div class="dr-end" hidden>' + o.end.html + '</div>' : '') + '</div>'
   + '<div class="dr-bar"><button type="button" class="hh-tool dr-play" disabled>' + t('early.watch_pause') + '</button>'
   + '<span class="dr-line"><input type="range" min="0" max="0" step="' + STEP_MS + '" value="0" disabled aria-label="' + esc(t('early.watch_time')) + '"><i class="dr-mark" aria-hidden="true"></i></span>'
   + '<span class="dr-left"></span>'
-  + '<button type="button" class="hh-tool dr-slow" aria-pressed="false" disabled>' + t('early.watch_slow') + '</button></div>';
+  + '<button type="button" class="hh-tool dr-slow" aria-pressed="false" disabled>' + t('early.watch_slow') + '</button>'
+  + (o.end ? '<button type="button" class="hh-tool dr-skip">' + esc(o.end.label) + '</button>' : '') + '</div>';
 
 let open = null;
 
 /** Play `answer` (hr_death_replay) over the page. The focus goes back to `opener`. */
-export async function openReplay(ctx, answer, opener) {
+export const openReplay = (ctx, answer, opener) => openFilm(ctx, {
+  title: t('early.watch_title'),
+  async make(o) {
+    const clips = await readClips(answer);
+    if (!clips.length) throw new Error('a replay this build cannot read');
+    return createPlayback(answer, clips, o);
+  },
+  left: (film, to) => (to > 0 ? t('early.watch_left', { time: clock(to) }) : t('early.watch_died', { name: film.fell })),
+}, opener);
+
+/**
+ * Play a film over the page. `o`: title; make({ clock, like }) -> createPlayback's film; left(film, ms to its marked moment) -> the words beside the line;
+ * end: { label, html } what stands over the picture once it is over, and the press that goes there; frame: world-boot.js opts.frame; lost: said when it can't play.
+ * @param {any} ctx @param {{title: string, make: (o: any) => Promise<any>, left: (film: any, to: number) => string, end?: {label: string, html: string}, frame?: (stage: HTMLElement) => {zoom: number, x: number, y: number}, lost?: string}} o @param {any} opener
+ */
+export async function openFilm(ctx, o, opener) {
   if (open) return;
   const doc = ctx.doc, win = doc.defaultView;
   const host = doc.createElement('div');
   host.className = 'dr-over';
-  host.innerHTML = IK.win(bodyHtml(), { title: t('early.watch_title'), cls: 'dr-win', cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('early.watch_title') } });
+  host.innerHTML = IK.win(bodyHtml(o), { title: o.title, cls: 'dr-win' + (o.end ? ' is-wide' : ''), cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title } });
   const $ = (q) => host.querySelector(q);
-  const world = $('.dr-world'), status = $('.world-status'), play = $('.dr-play'), slow = $('.dr-slow'), line = $('input'), left = $('.dr-left'), close = $('.ik-cell');
+  const world = $('.dr-world'), status = $('.world-status'), play = $('.dr-play'), slow = $('.dr-slow'), line = $('input'), left = $('.dr-left'), close = $('.ik-cell'), end = $('.dr-end'), skip = $('.dr-skip');
   if (!doc.documentElement.hasAttribute('data-ui')) close.textContent = '×';   // the kit's cell is a picture; without the new interface its X is text
   let runtime = null, tick = 0, film = null, gone = false;
 
@@ -53,7 +70,8 @@ export async function openReplay(ctx, answer, opener) {
     if (doc.activeElement !== line || film.playing()) prop(line, 'value', String(Math.round(at)));
     attr(line, 'aria-valuetext', clock(at));
     line.style.setProperty('--dr-at', (at / film.length * 100).toFixed(2) + '%');
-    text(left, to > 0 ? t('early.watch_left', { time: clock(to) }) : t('early.watch_died', { name: film.fell }));
+    text(left, o.left(film, to));
+    if (end) { prop(end, 'hidden', at < film.length); prop(skip, 'disabled', at >= film.length); }
     text(play, t(film.playing() ? 'early.watch_pause' : at >= film.length ? 'early.watch_again' : 'early.watch_play'));
     attr(slow, 'aria-pressed', String(film.rate() !== 1));
   }
@@ -62,7 +80,7 @@ export async function openReplay(ctx, answer, opener) {
   function keys(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); return; }
     if (e.key === 'Tab') {
-      const stops = [play, line, slow, close].filter((x) => !x.disabled), i = stops.indexOf(/** @type {any} */ (doc.activeElement));
+      const stops = [play, line, slow, skip, close].filter((x) => x && !x.disabled), i = stops.indexOf(/** @type {any} */ (doc.activeElement));
       e.preventDefault(); stops[(i + (e.shiftKey ? stops.length - 1 : 1) + (i < 0 && e.shiftKey ? 1 : 0)) % stops.length].focus();
     } else if (e.key === ' ' && !(/** @type {Element} */ (e.target)).matches('button')) { e.preventDefault(); toggle(); }
     e.stopPropagation();
@@ -71,6 +89,7 @@ export async function openReplay(ctx, answer, opener) {
   host.addEventListener('click', (e) => { if (e.target === host || close.contains(/** @type {Node} */ (e.target))) shut(); });
   play.addEventListener('click', toggle);
   slow.addEventListener('click', () => { film.setRate(film.rate() === 1 ? SLOW : 1); paint(); });
+  if (skip) skip.addEventListener('click', () => { if (film) { film.seek(film.length); if (runtime) runtime.step(); paint(); } else prop(end, 'hidden', false); });
   line.addEventListener('input', () => { film.seek(Number(line.value)); if (runtime) runtime.step(); paint(); });
   doc.addEventListener('keydown', keys, true);
   open = host;
@@ -80,19 +99,17 @@ export async function openReplay(ctx, answer, opener) {
   close.focus();
 
   try {
-    const clips = await readClips(answer);
-    if (!clips.length) throw new Error('a replay this build cannot read');
+    film = await o.make({ clock: () => win.performance.now(), like: ctx.character });
     if (gone) return;
-    film = createPlayback(answer, clips, { clock: () => win.performance.now(), like: ctx.character });
     film.pause();   // the clock waits for the World
     world.classList.add('active');
     const chrome = doc.createElement('div');   // the pane's place name and its Town switch: this window has neither
-    const made = await bootWorld(world, { view: film.view, character: film.character, chrome });
+    const made = await bootWorld(world, { view: film.view, character: film.character, chrome, frame: o.frame });
     if (gone) { made.destroy(); return; }
     runtime = made;
   } catch (e) {
     console.error('[replay] the replay did not open', e);
-    if (!gone) { if (status.isConnected) text(status, t('early.watch_lost')); else world.replaceChildren(Object.assign(doc.createElement('p'), { className: 'world-status', textContent: t('early.watch_lost') })); }
+    if (!gone) { if (status.isConnected) text(status, o.lost || t('early.watch_lost')); else world.replaceChildren(Object.assign(doc.createElement('p'), { className: 'world-status', textContent: o.lost || t('early.watch_lost') }), ...(end ? [end] : [])); if (end) prop(end, 'hidden', false); }
     return;
   }
   prop(line, 'max', String(Math.floor(film.length)));

@@ -366,7 +366,7 @@ const MUTANTS = [
   { name: 'a Challenge\'s hold is ignored', case: 'redive', edits: [['src/core/hunt/monster-roles.js', " || role.reach === 'spread' || held(role, m, inst)) return null;", " || role.reach === 'spread') return null;"]] },
   { name: 'a held shooter costs no Challenge', case: 'holds', edits: [['src/core/hunt/abilities.js', ' || renewable(inst, hero).length || strays', ' || strays']] },
   { name: 'the Challenge renews nothing', case: 'holds', edits: [['src/core/hunt/targeting.js', '  for (const m of renewable(inst, k)) m.holdMs = hold;\n', '']] },
-  { name: 'a second tank keeps what it picked up', case: 'holds', edits: [['src/core/hunt/targeting.js', ' || holderTank(inst) !== k ? []', ' ? []']] },
+  { name: 'a second tank keeps what it picked up', case: 'holds', edits: [['src/core/hunt/targeting.js', ' || holderTank(inst, k) !== k ? []', ' ? []']] },
   { name: 'a stalker is renewed too', case: 'holds', edits: [['src/core/hunt/monster-roles.js', "r.reach === 'back' && !keepsTarget", "r.reach !== 'front' && !keepsTarget"]] },
   { name: 'the Culvert Bat breaks off as every stalker does', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '  if (cur && keepsTarget(inst, m)) return null;\n', '']] },
   { name: 'every stalker keeps its target', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '[m.kind].keepsTarget === true;', '[m.kind].role === \'stalker\';']] },

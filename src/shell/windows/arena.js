@@ -1,0 +1,179 @@
+// ═══════════════════════════════════════════════════════════
+// src/shell/windows/arena.js — THE ARENA (Tyler 2026-12-26): four of the account's heroes in loaned gear against saved parties.
+//
+// A tab a mode and one for the last fights. On the left the party: a press on a hero opens its weapon and target under the four. On the right who to
+// fight: other accounts' saved parties and the house's (src/data/arena.js), or, with four parties, whoever is there. Fight sends the whole pick at once; the
+// server plays it, keeps it as the account's party and answers the fight, which plays over the page (../arena-watch.js).
+//
+// The pick is this page's own until Fight sends it: it opens on the party the server keeps. Nothing of a hero is read but its name and look.
+// ═══════════════════════════════════════════════════════════
+import '../../data/text/late/arena.js';
+import '../../data/text/late/ability.js';
+import { ARENA_AFTER, ARENA_DEALT, ARENA_HEROES, ARENA_HOUSE, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import { outfitSprite } from '../../data/hunt-outfits.js';
+import { IK } from '../../render/iron-kit.js';
+import { drawOutfit, FIGURE, outfitArt } from '../../render/outfit-sprite.js';
+import { attr, cls, element, markup, prop, rows, text } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { readArena, sendFight } from '../../session/arena.js';
+import { outfitOf } from '../../session/character-sections.js';
+import { nameOf, roleOf } from '../../session/item-sections.js';
+import { lengthWords, outcomeOf, partyTitle, watchFight, weaponIcon } from '../arena-watch.js';
+import { refusalText } from '../intent-words.js';
+
+const ID = 'arena';
+const MODES = Object.freeze(Object.keys(ARENA_MODES));
+const TARGETS = Object.freeze(Object.keys(ARENA_TARGETS));
+/* the weapon type a hero starts on: its own role's */
+const START = Object.freeze({ tank: 'shield', healer: 'restoration', mage: 'destruction', ranger: 'ranged', skirmisher: 'javelin', melee_dps: 'sword' });
+
+/* the page's pick, one an account: { tab, sel, heroes, after, foe, data, asked, pending, msg } */
+const PICKS = new WeakMap();
+const pickOf = (ctx) => { let p = PICKS.get(ctx.account); if (!p) { p = { tab: MODES[0], sel: 0, heroes: null, after: ARENA_AFTER[0], foe: ARENA_HOUSE[0].id, data: null, asked: false, pending: false, msg: '' }; PICKS.set(ctx.account, p); } return p; };
+
+function heroesOf(ctx) {
+  const by = new Map();
+  for (const cs of [ctx.character, ...ctx.peers()]) if (cs && Number.isInteger(cs.slot) && nameOf(cs)) by.set(cs.slot, cs);
+  return [...by.values()].sort((a, b) => a.slot - b.slot);
+}
+
+/* the party on the page: the one the server keeps while every hero of it is here, else the first four on their own roles' weapons */
+function settle(p, heroes) {
+  const here = (h) => heroes.some((cs) => cs.slot === h.slot);
+  if (p.heroes && p.heroes.every(here)) return;
+  const kept = p.data && p.data.party;
+  if (kept && kept.heroes.every(here)) { p.heroes = kept.heroes.map((h) => ({ ...h })); p.after = kept.after; return; }
+  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const r = roleOf(cs); return { slot: cs.slot, weapon: (r && START[r.id]) || 'sword', target: 'leader' }; });
+}
+
+async function ask(ctx, p) {
+  p.asked = true;
+  const r = await readArena(ctx.account);
+  if (r.ok) { p.data = r; if (r.party) p.heroes = null; } else p.msg = refusalText(r);
+  ctx.refresh(ID);
+}
+
+let ART = null, wanted = '';
+function wantArt(ctx, sprites) {
+  const key = sprites.join();
+  if (key === wanted) return;
+  wanted = key;
+  outfitArt(ctx.doc, new URL(import.meta.url).searchParams.get('v') || '', sprites).then((a) => { ART = a; ctx.refresh(ID); }).catch(() => { wanted = ''; });
+}
+
+const press = (act, id, words) => '<button type="button" class="hh-tool" data-hs-act="' + act + '" data-id="' + esc(id) + '">' + esc(words) + '</button>';
+const setHtml = (cl, label, inner) => '<div class="ar-set ' + cl + '"><span class="ar-label">' + esc(label) + '</span><div class="ar-opts" role="group" aria-label="' + esc(label) + '">' + inner + '</div></div>';
+
+export function renderArena() {
+  return '<div class="ar"><div class="ar-top">' + IK.tabs(MODES.map((m) => IK.tab(t('arena.mode_' + m), { act: 'ar-tab', attrs: { 'data-id': m } })).join('') + IK.tab(t('arena.fights'), { act: 'ar-tab', attrs: { 'data-id': 'fights' } }))
+    + '<dl class="ar-facts">' + [[t('arena.level'), String(ARENA_LEVEL)], [t('arena.gear'), t('arena.gear_loaned')], [t('arena.cost'), t('arena.cost_none')]].map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></div>'
+    + '<div class="ar-page"><section class="ar-mine">' + IK.sec(t('arena.party')) + '<ol class="ar-heroes"></ol><div class="ar-pick">'
+    + setHtml('ar-weapons', t('arena.weapon'), ARENA_WEAPONS.map((w) => '<button type="button" class="ik-sock v0" data-hs-act="ar-weapon" data-id="' + w + '"></button>').join(''))
+    + '<div class="ar-said"><b></b><span title="' + esc(t('arena.damage_tip')) + '">' + esc(t('arena.damage_in')) + ' <b></b></span></div>'
+    + setHtml('ar-targets', t('arena.target'), TARGETS.map((x) => press('ar-target', x, t('arena.target_' + x))).join('')) + setHtml('ar-swap', t('arena.swap'), '')
+    + '</div>' + setHtml('ar-after', t('arena.after'), ARENA_AFTER.map((x) => press('ar-after', x, t('arena.after_' + x))).join('')) + '</section>'
+    + '<section class="ar-foes">' + IK.sec(t('arena.opponent')) + '<ol class="ar-list"></ol>' + '<ul class="ar-any">' + [1, 2, 3].map((n) => '<li><i data-rival="' + n + '"></i>' + esc(t('arena.random_party')) + '</li>').join('') + '</ul>' + '</section></div>'
+    + '<ol class="ar-log"></ol><footer class="ar-foot"><p class="ar-msg" role="status" aria-live="polite"></p>' + IK.btn('', { act: 'ar-fight', primary: true }) + '</footer></div>';
+}
+
+const heroHtml = (i) => '<li><button type="button" class="ar-hero" data-hs-act="ar-hero" data-id="' + i + '"><span class="ar-stand"><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas>' + IK.pedestal() + '</span>'
+  + '<b class="ar-name"></b><span class="ar-arm"><span class="ar-ico"></span><span></span></span><span class="ar-aim"></span></button></li>';
+const iconsHtml = (glyphs, weapons) => weapons.map((w) => '<span class="ar-ico" title="' + esc(t('ability.arm_' + w)) + '">' + weaponIcon(glyphs, w) + '</span>').join('');
+
+const picked = (host, sel, id, off) => { for (const b of host.querySelectorAll(sel)) { const on = b.getAttribute('data-id') === id; cls(b, 'is-sel', on); attr(b, 'aria-pressed', String(on)); prop(b, 'disabled', off); } };
+
+function patchParty(root, ctx, p, heroes) {
+  const mine = p.heroes || [], at = (slot) => heroes.find((cs) => cs.slot === slot), sprite = (h) => { const o = outfitOf(at(h.slot)); return outfitSprite(o && o.worn, ARENA_KITS[h.weapon].role, h.weapon); };
+  wantArt(ctx, [...new Set(mine.map(sprite))]);
+  p.sel = Math.min(p.sel, Math.max(0, mine.length - 1));
+  rows(root.querySelector('.ar-heroes'), mine.map((h, i) => ({ h, i })), { key: (r) => String(r.i), build: (r) => element(ctx.doc, heroHtml(r.i)),
+    patch: (li, { h, i }) => {
+      const b = li.firstElementChild, canvas = b.querySelector('canvas'), s = sprite(h);
+      cls(b, 'is-sel', i === p.sel); attr(b, 'aria-pressed', String(i === p.sel)); prop(b, 'disabled', p.pending);
+      if (ART && canvas.getAttribute('data-set') !== s && drawOutfit(canvas, ART, s, { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-set', s);
+      text(b.querySelector('.ar-name'), nameOf(at(h.slot)));
+      markup(b.querySelector('.ar-arm > .ar-ico'), weaponIcon(ctx.glyphs, h.weapon));
+      text(b.querySelector('.ar-arm > :last-child'), t('ability.arm_' + h.weapon));
+      text(b.querySelector('.ar-aim'), t('arena.target_' + h.target));
+    } });
+  const h = mine[p.sel], pick = root.querySelector('.ar-pick');
+  prop(pick, 'hidden', !h);
+  if (!h) return;
+  picked(pick, '[data-hs-act="ar-weapon"]', h.weapon, p.pending);
+  picked(pick, '[data-hs-act="ar-target"]', h.target, p.pending);
+  const said = pick.querySelectorAll('.ar-said b');
+  text(said[0], t('ability.arm_' + h.weapon));
+  text(said[1], Math.round(ARENA_DEALT[h.weapon] / 10) + '%');
+  const bench = heroes.filter((cs) => !mine.some((x) => x.slot === cs.slot)), swap = pick.querySelector('.ar-swap');
+  prop(swap, 'hidden', !bench.length);
+  markup(swap.querySelector('.ar-opts'), bench.map((cs) => press('ar-swap', cs.slot, t('arena.swap_in', { name: nameOf(cs) }))).join(''));
+}
+
+function patchFoes(root, ctx, p, many) {
+  const list = root.querySelector('.ar-list'), others = p.data ? p.data.opponents : [];
+  text(root.querySelector('.ar-foes > .ik-sec'), t(many ? 'arena.opponents' : 'arena.opponent'));
+  prop(list, 'hidden', many); prop(root.querySelector('.ar-any'), 'hidden', !many);
+  const all = others.map((o) => ({ id: o.id, name: partyTitle(o), weapons: o.weapons })).concat(ARENA_HOUSE.map((h) => ({ id: h.id, name: t('arena.house_' + h.id), weapons: h.heroes.map((x) => x.weapon) })));
+  if (!all.some((f) => f.id === p.foe)) p.foe = all[0].id;
+  rows(list, all, { key: (f) => f.id, build: (f) => element(ctx.doc, '<li><button type="button" class="ar-foe" data-hs-act="ar-foe" data-id="' + esc(f.id) + '"><b>' + esc(f.name) + '</b><span>' + iconsHtml(ctx.glyphs, f.weapons) + '</span></button></li>'), patch: () => {} });
+  picked(list, '.ar-foe', p.foe, p.pending);
+}
+
+function patchLog(root, ctx, p) {
+  const log = root.querySelector('.ar-log'), fights = p.data ? p.data.fights : [];
+  rows(log, fights.length ? fights : [null], { key: (m) => (m ? m.id : 'none'),
+    build: (m) => { if (!m) return element(ctx.doc, '<li class="ar-none">' + esc(t('arena.no_fights')) + '</li>');
+      const o = outcomeOf(m, 0);
+      return element(ctx.doc, '<li><b class="' + (o.won ? 'ik-gold' : '') + '">' + esc(o.word) + '</b><span>' + esc(t('arena.mode_' + m.mode)) + '</span><span class="ar-vs">' + esc(t('arena.versus', { names: m.parties.slice(1).map(partyTitle).join(', ') })) + '</span><span>' + lengthWords(m.ms) + '</span>'
+        + IK.btn(t('arena.watch'), { act: 'ar-watch', attrs: { 'data-id': m.id } }) + '</li>'); }, patch: () => {} });
+}
+
+renderArena.patch = function patchArena(body, ctx) {
+  const root = body.querySelector('.ar'), p = pickOf(ctx), heroes = heroesOf(ctx);
+  if (!p.asked) ask(ctx, p);
+  settle(p, heroes);
+  const log = p.tab === 'fights', many = !log && ARENA_MODES[p.tab].parties > 2;
+  for (const b of root.querySelectorAll('.ar-top .ik-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-id') === p.tab));
+  for (const b of root.querySelectorAll('[data-hs-act="ar-weapon"]')) if (!b.firstChild) { const w = b.getAttribute('data-id'); b.innerHTML = weaponIcon(ctx.glyphs, w); attr(b, 'title', t('ability.arm_' + w)); attr(b, 'aria-label', t('ability.arm_' + w)); }
+  prop(root.querySelector('.ar-page'), 'hidden', log); prop(root.querySelector('.ar-log'), 'hidden', !log); prop(root.querySelector('.ar-foot'), 'hidden', log);
+  if (log) { patchLog(root, ctx, p); return; }
+  patchParty(root, ctx, p, heroes);
+  prop(root.querySelector('.ar-after'), 'hidden', !many || !p.heroes);
+  picked(root, '[data-hs-act="ar-after"]', p.after, p.pending);
+  patchFoes(root, ctx, p, many);
+  text(root.querySelector('.ar-msg'), p.heroes ? p.msg : t('arena.need_four'));
+  const go = root.querySelector('[data-hs-act="ar-fight"]');
+  text(go, t(p.pending ? 'arena.fighting' : 'arena.fight'));
+  prop(go, 'disabled', p.pending || !p.heroes);
+};
+
+async function fight(ctx, p, el) {
+  const many = ARENA_MODES[p.tab].parties > 2;
+  p.pending = true; p.msg = ''; ctx.refresh(ID);
+  const r = await sendFight(ctx.character, { mode: p.tab, party: { heroes: p.heroes, after: p.after }, foe: many ? null : p.foe });
+  p.pending = false;
+  if (r.ok) { if (p.data) p.data.fights = [r.fight, ...p.data.fights].slice(0, 10); } else {
+    p.msg = r.error === 'no_opponent' ? t('arena.bad_opponent') : r.error === 'arena_four' ? t('arena.need_four') : refusalText(r);
+    if (r.error === 'no_opponent') p.asked = false;   // who there is to fight is asked again
+  }
+  ctx.refresh(ID);
+  if (r.ok && ctx.wm.isOpen(ID)) watchFight(ctx, r.fight, el);
+}
+
+renderArena.act = function actArena(ctx, body, action, ev, el) {
+  if (ev.type !== 'click' || !action.startsWith('ar-')) return false;
+  const p = pickOf(ctx), id = el.getAttribute('data-id'), h = p.heroes && p.heroes[p.sel];
+  if (action === 'ar-watch') { const m = p.data && p.data.fights.find((f) => f.id === id); if (m) watchFight(ctx, m, el); return true; }
+  if (action === 'ar-fight') { if (!p.pending && p.heroes) fight(ctx, p, el); return true; }
+  if (p.pending) return true;
+  p.msg = '';
+  if (action === 'ar-tab') { p.tab = id; if (id === 'fights' && !p.data) p.asked = false; } else if (action === 'ar-hero') p.sel = Number(id);
+  else if (action === 'ar-foe') p.foe = id;
+  else if (action === 'ar-after') p.after = id;
+  else if (h && action === 'ar-weapon') h.weapon = id;
+  else if (h && action === 'ar-target') h.target = id;
+  else if (h && action === 'ar-swap') h.slot = Number(id);
+  ctx.refresh(ID);
+  return true;
+};

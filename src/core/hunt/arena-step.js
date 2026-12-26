@@ -1,17 +1,27 @@
 // ============================================================
 // src/core/hunt/arena-step.js — WHAT AN ARENA'S SUB-STEP DOES BEFORE ANYONE ACTS (world-step.js, on a ground with `arena: true`)
 //
+// An arena holds two or more sides (`ground.sides`, one a party), every side against every other. `world.arena` is the fight's own record
+// (src/core/arena/fight.js makes it): { first, mark, fell, pressed }, each by side.
+//
 //   WHO ACTS FIRST   the engine acts in list order, so whoever stood first in the list struck first every swing: identical parties won
 //                    up to 97% of their fights from that seat (2026-12-26). One draw a sub-step says which side acts first, then the
-//                    two sides turn about, each its leader first.
+//                    sides turn about, each its leader first.
 //   WHO LEADS        each side's own (`inst.leads`, movement.js leaderFor): its first hero standing, in the order a pull is led.
-//   HEALING FADES    from ARENA_FIGHT.fadeFromMs on every heal and shell is worth less (`fadePm` on every hero, heal-cut.js), so two
+//   WHOM A PARTY     with three sides or more each party is after ONE other (`mark`; targeting.js puts its heroes first) as its
+//   GOES FOR         player chose (`first`, data/arena.js ARENA_AFTER): the nearest until that one has fallen, or the weakest or the
+//                    strongest, looked at again every ARENA_FIGHT.markMs.
+//   SURROUNDED       a party two or three others are after takes less from every blow (`pressed`, amount.js rivalBlow), so nobody is out
+//                    of the fight for being picked first.
+//   THE SPOILS       the party whose blow put another's last hero down gets part of its health back.
+//   HEALING FADES    from ARENA_FIGHT.fadeFromMs on every heal and shell is worth less (`fadePm` on every hero, heal-cut.js), so
 //                    sides that cannot kill each other still finish.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. One draw a sub-step.
 // ============================================================
 
 import { ARENA_FIGHT } from '../../data/arena.js';
+import { makeEvent } from './events.js';
 import { pickLeader } from './roles.js';
 import { sideOf } from './sides.js';
 import { staleIndex } from './unit-index.js';
@@ -22,19 +32,56 @@ export function fadeAt(ms) {
   return Math.min(f.fadeMostPm, Math.max(0, Math.floor(((ms - f.fadeFromMs) * f.fadePerSecPm) / 1000)));
 }
 
-/** The sub-step's opening: the sides' order, their leaders and the fade. */
+const mean = (list, k) => list.reduce((n, u) => n + u[k], 0) / list.length;
+const health = (list) => list.reduce((n, u) => n + u.hp, 0);
+
+/* the side `own` goes for among `others` (each its living heroes): its player's choice of those it can reach without turning its back on a
+   fight (ARENA_FIGHT.markTiles), else the nearer. (Chosen across the whole field, a party after the weakest left its fight, was struck from
+   behind all the way and came last in 60 fights of 60.) */
+function markFor(own, others, first, whole) {
+  const x = mean(own, 'x'), y = mean(own, 'y'), far = (l) => (mean(l, 'x') - x) ** 2 + (mean(l, 'y') - y) ** 2;
+  const key = first === 'weakest' ? (l) => (health(l) * 1000 <= whole * ARENA_FIGHT.weakPm ? health(l) : whole) : () => 0;
+  const all = others.map((l) => ({ side: sideOf(l[0]), key: key(l), far: far(l) })), near = all.filter((o) => o.far <= ARENA_FIGHT.markTiles ** 2);
+  return (near.length ? near : all.map((o) => ({ ...o, key: 0 }))).sort((a, b) => a.key - b.key || a.far - b.far)[0].side;
+}
+
+/* a side whose last hero is down: when, and the party that did it gets its share of health */
+function countFallen(a, sides, all, sc) {
+  sides.forEach((side, i) => {
+    if (a.fell[side] !== undefined || all[i].some((u) => u.alive)) return;
+    a.fell[side] = sc.atMs;
+    const last = all[i].reduce((x, u) => (u.fellAtMs > x.fellAtMs ? u : x)), to = sides.findIndex((s) => s === last.fellTo);
+    if (sides.length < 3 || to < 0) return;
+    for (const u of all[to]) if (u.alive && u.hp < u.maxHp) {
+      const n = Math.min(u.maxHp - u.hp, Math.floor((u.maxHp * ARENA_FIGHT.spoilsPm) / 1000));
+      u.hp += n; sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: n, ability: 'spoils' }));
+    }
+  });
+}
+
+/** The sub-step's opening: the fallen, the sides' order, their leaders and marks, and the fade. */
 export function openStep(inst, sc) {
-  const w = inst.world, two = [[], []], [a, b] = inst.ground.sides;
-  for (const u of w.units) two[sideOf(u) === a ? 0 : 1].push(u);
-  const leads = {};
-  two.forEach((list, i) => {
-    const id = pickLeader(list.filter((u) => u.alive)), lead = list.find((u) => u.id === id) || null;
-    leads[i ? b : a] = lead;
+  const w = inst.world, sides = inst.ground.sides, a = w.arena, all = sides.map((s) => w.units.filter((u) => sideOf(u) === s));
+  countFallen(a, sides, all, sc);
+  const leads = {}, up = all.map((list) => list.filter((u) => u.alive));
+  all.forEach((list, i) => {
+    const id = pickLeader(up[i]), lead = list.find((u) => u.id === id) || null;
+    leads[sides[i]] = lead;
     list.sort((x, y) => (y === lead) - (x === lead) || x.id - y.id);
   });
-  if (sc.rng.chance(0.5)) two.reverse();
-  const units = [];
-  for (let i = 0; i < Math.max(two[0].length, two[1].length); i++) for (const list of two) if (list[i]) units.push(list[i]);
+  if (sides.length > 2) {
+    const after = {}, again = (sc.atMs - inst.ground.fromMs) % ARENA_FIGHT.markMs === 0;
+    sides.forEach((s, i) => {
+      if (!up[i].length) { delete a.mark[s]; return; }
+      if (a.mark[s] === undefined || a.fell[a.mark[s]] !== undefined || (again && a.first[s] !== 'nearest')) { const others = up.filter((l, j) => j !== i && l.length); if (others.length) a.mark[s] = markFor(up[i], others, a.first[s], a.whole); }
+      after[a.mark[s]] = (after[a.mark[s]] || 0) + 1;
+    });
+    for (const s of sides) a.pressed[s] = ARENA_FIGHT.surroundedPm[Math.min(after[s] || 0, ARENA_FIGHT.surroundedPm.length - 1)];
+    inst.marks = a.mark;
+  }
+  /* (either way round: turning one way only, the side before another in the list would act first three times in four) */
+  const n = sides.length, draw = sc.rng.int(0, 2 * n - 1), turn = Array.from({ length: n }, (_, k) => all[(draw + (draw < n ? k : n - k)) % n]), units = [];
+  for (let i = 0; i < Math.max(...all.map((l) => l.length)); i++) for (const l of turn) if (l[i]) units.push(l[i]);
   w.units = units; staleIndex(inst);
   inst.leads = leads;
   const fade = fadeAt(sc.atMs - inst.ground.fromMs);

@@ -20,6 +20,7 @@
 // PURE ESM, Node + Deno + browser.
 import millCellar from './mill_cellar.grid.js';
 import arena from './arena.grid.js';
+import arenaGreat from './arena_great.grid.js';
 import homeCottage from './home_cottage.grid.js';
 import millraceSewer from './millrace_sewer.grid.js';
 import meadowbrookThicket from './meadowbrook_thicket.grid.js';
@@ -31,7 +32,7 @@ import { TOWN_MAP, GROUND_ROWS, GROUND_LEGEND } from '../town/ground.js';
 import { GROUND_PACKS } from '../../grounds/index.js';
 
 const GRIDS = new Map();
-for (const g of [millCellar, arena, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower,
+for (const g of [millCellar, arena, arenaGreat, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower,
   ...GROUND_PACKS.map((p) => p.map)]) GRIDS.set(g.id, g);
 /* Havora is built from ../town/*.js; its terrain is the ground's rows and legend alone. */
 GRIDS.set(TOWN_MAP, Object.freeze({ id: TOWN_MAP, rows: GROUND_ROWS, legend: GROUND_LEGEND }));

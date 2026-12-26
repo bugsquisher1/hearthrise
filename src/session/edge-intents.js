@@ -14,6 +14,7 @@
 //   set_activity      { activity: { kind: 'idle' } }                  stop a training session; the engine collects before it
 //                                                                      switches. No town run is left to start: no gathering
 //                                                                      node (09 4.17), no fuel run (2026-12-05)
+//   arena_fight       { arena: { mode, party, foe } }                 a practice fight, played and judged by the server
 //   gm_stop           { gm: { target, slot, reason } }                the Game Master stops a hero (gm-intents.js)
 //   market_*          { market: { ... } }                             the Weighhouse (market lane 2): list,
 //                                                                      cancel, buy and three reads, each with
@@ -68,6 +69,8 @@ export const EDGE_INTENTS = Object.freeze({
   gm_stop: Object.freeze(['gm']),
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out, by slot; the server picks every piece. */
   company_wear: Object.freeze(['slots']),
+  /* An arena practice fight (hr-accrue arena.js): a mode, four hero slots each with a weapon type and a target, and an opponent's id. A read here: nothing of a hero moves. */
+  arena_fight: Object.freeze(['arena']),
 });
 
 /* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional, and the Wanted read's (no item named: everything wanted). */
@@ -172,6 +175,13 @@ const FIELD = Object.freeze({
   slots(v) {
     if (!Array.isArray(v) || !v.length || v.length > 6 || !v.every((s) => Number.isInteger(s) && s >= 0 && s <= 5) || new Set(v).size !== v.length) return null;
     return v.slice().sort((a, b) => a - b);
+  },
+  /* { mode, party: { heroes: [{ slot, weapon, target } x 4], after }, foe }: names and slots; the server knows which are real (src/core/arena/party.js) */
+  arena(v) {
+    const p = v && v.party, word = (x) => typeof x === 'string' && SLOT.test(x);
+    if (!p || !word(v.mode) || !word(p.after) || !Array.isArray(p.heroes) || p.heroes.length !== 4 || !(v.foe === null || word(v.foe) || UUID.test(v.foe))) return null;
+    if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target))) return null;
+    return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target })), after: p.after }, foe: v.foe };
   },
   gm(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.target !== 'string' || !UUID.test(v.target)

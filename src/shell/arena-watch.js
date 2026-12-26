@@ -1,0 +1,72 @@
+// ═══════════════════════════════════════════════════════════
+// src/shell/arena-watch.js — AN ARENA FIGHT PLAYED BACK, AND WHAT CAME OF IT (./death-replay-view.js is the window it plays in).
+//
+//   watchFight(ctx, match, opener)   the whole fight over the page, then its results; `match`: session/arena.js matchOf
+//   partyTitle(party)                a house party's name, or "Aldric’s Party"
+//   outcomeOf(match, n)              what party `n` came to: { word, won }
+//
+// The fight is the server's: the page plays it again from the same parties and seed (../hunt-view/arena-film.js). The results are the server's own
+// numbers. A fight from an older engine that plays out otherwise here is not shown, only its results.
+// ═══════════════════════════════════════════════════════════
+import '../data/text/late/arena.js';
+import '../data/text/late/ability.js';
+import '../data/text/late/early.js';
+import { ARENA_FIELDS, ARENA_KITS, ARENA_MODES } from '../data/arena.js';
+import { filmOf, sameFight } from '../hunt-view/arena-film.js';
+import { IK } from '../render/iron-kit.js';
+import { whole } from '../render/format.js';
+import { t } from '../render/player-text.js';
+import { escapeHtml as esc } from '../utils/dom.js';
+import { itemIconHtml } from './widgets/bits.js';
+import { openFilm } from './death-replay-view.js';
+
+/* what stands round the sand, in tiles: the gates each side, the wall and the crowd over it, the wall under it. SLACK of it may fall off the picture, and the
+   picture is drawn at whole and half steps. */
+const SIDE = 1.9, OVER = 4, UNDER = 0.75, SLACK = 0.6;
+const TILE = 32, STEP = 0.5;
+
+/** "1:12" of a fight's length */
+export const lengthWords = (ms) => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+export const partyTitle = (p) => (p.house ? t('arena.house_' + p.house) : t('arena.party_of', { name: p.people[0].name }));
+export function outcomeOf(m, n) {
+  if (m.winner === null && m.places[n] === 1) return { word: t('arena.draw'), won: false };
+  if (m.parties.length > 2) return { word: t('arena.place_' + m.places[n]), won: m.winner === n };
+  return { word: t(m.winner === n ? 'arena.victory' : 'arena.defeat'), won: m.winner === n };
+}
+/** The picture of a weapon type: what the hero holds, the shield for the one that carries it. */
+export const weaponIcon = (glyphs, w) => itemIconHtml(glyphs, w === 'shield' ? ARENA_KITS.shield.equipment.shield : ARENA_KITS[w].equipment.weapon);
+
+/* the whole pit in the middle of the picture, at the largest step it fits in */
+export function arenaFrame(mode, w, h) {
+  const [x0, y0, x1, y1] = ARENA_FIELDS[ARENA_MODES[mode].field].room;
+  const z = Math.min(w / ((x1 - x0 + 1 + 2 * SIDE - SLACK) * TILE), h / ((y1 - y0 + 1 + OVER + UNDER - SLACK) * TILE));
+  return { zoom: Math.max(STEP, Math.floor(z / STEP) * STEP), x: (x0 + x1) / 2, y: (y0 - OVER + y1 + UNDER) / 2 };
+}
+
+const COLS = Object.freeze({ damage: 'arena.damage', healing: 'arena.healing', taken: 'arena.taken', kills: 'arena.kills' });
+function partyHtml(glyphs, m, n) {
+  const p = m.parties[n], o = outcomeOf(m, n), size = p.heroes.length;
+  return '<table class="ar-res" data-party="' + n + '"><caption><b>' + esc(partyTitle(p)) + '</b><span' + (o.won ? ' class="ik-gold"' : '') + '>' + esc(o.word) + '</span></caption>'
+    + '<thead><tr><td></td>' + Object.values(COLS).map((c) => '<th scope="col">' + esc(t(c)) + '</th>').join('') + '</tr></thead><tbody>'
+    + p.heroes.map((h, i) => { const r = m.tally[n * size + i], left = m.left[n * size + i];
+      return '<tr' + (left ? '' : ' class="is-down"') + '><th scope="row"><span class="ar-ico" title="' + esc(t('ability.arm_' + h.weapon)) + '">' + weaponIcon(glyphs, h.weapon) + '</span>' + esc(p.people[i].name) + '</th>'
+        + Object.keys(COLS).map((c) => '<td>' + whole(r[c]) + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table>';
+}
+const resultsHtml = (glyphs, m) => '<div class="ar-results" data-parties="' + m.parties.length + '"><h3 class="' + (m.winner === 0 ? 'is-won' : '') + '">' + esc(outcomeOf(m, 0).word) + '</h3>'
+  + '<div class="ar-tables">' + m.parties.map((_, n) => partyHtml(glyphs, m, n)).join('') + '</div>' + IK.row(t('arena.length'), lengthWords(m.ms)) + '</div>';
+
+export function watchFight(ctx, match, opener) {
+  return openFilm(ctx, {
+    title: t('arena.mode_' + match.mode),
+    async make(o) {
+      await new Promise((r) => setTimeout(r, 0));   // the window is on screen before the fight is worked out
+      const { film, fight } = filmOf(match, o);
+      if (!sameFight(match, fight)) throw new Error('an arena fight of another engine');
+      return film;
+    },
+    left: (film) => lengthWords(Math.max(0, Math.min(film.length, film.length - film.at()))),
+    end: { label: t('arena.results'), html: resultsHtml(ctx.glyphs, match) },
+    frame: (stage) => arenaFrame(match.mode, stage.clientWidth, stage.clientHeight),
+    lost: t('arena.no_replay'),
+  }, opener);
+}

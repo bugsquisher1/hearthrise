@@ -10,10 +10,10 @@ import { ellipseRows } from '../core/pixel-ellipse.js';
 import { PALETTE_RGB } from '../../data/world/palette.js';
 import { readsTrue } from '../../render/true-pixels.js';
 
-const WHITE = [255, 255, 255], EMBER = PALETTE_RGB.glow.ember, RED = Object.freeze([EMBER >> 16, (EMBER >> 8) & 255, EMBER & 255]);   // an arena's other party
+const WHITE = [255, 255, 255], RIVALS = PALETTE_RGB.rivals.map((c) => Object.freeze([c >> 16, (c >> 8) & 255, c & 255]));   // an arena's other parties
 /* whose edge -> how far its colors go toward white (or the color named), and how much of it shows; `+` is the player's Stronger Hero Outlines */
 export const EDGES = Object.freeze({
-  foe: Object.freeze([0.8, 0.95, RED]), 'foe+': Object.freeze([1, 1, RED]),
+  ...Object.fromEntries(RIVALS.flatMap((c, i) => [['rival' + (i + 1), Object.freeze([0.8, 0.95, c])], ['rival' + (i + 1) + '+', Object.freeze([1, 1, c])]])),
   self: Object.freeze([0.5, 0.92]), party: Object.freeze([0.36, 0.72]), peer: Object.freeze([0.3, 0.42]),
   'self+': Object.freeze([0.8, 1]), 'party+': Object.freeze([0.7, 1]), 'peer+': Object.freeze([0.6, 0.85]),
 });
@@ -68,7 +68,7 @@ export function createHeroRim({ doc, tone }) {
     }
     for (const [x, y] of [[0, 1], [2, 1], [1, 0]]) g.drawImage(img, sx, sy, w, h, x, y, w, h);
     g.globalCompositeOperation = 'source-in';
-    g.fillStyle = tone(/self/.test(who) ? 'rim-self' : /foe/.test(who) ? 'plate-foe' : 'rim-peer');
+    g.fillStyle = tone(/self/.test(who) ? 'rim-self' : /rival/.test(who) ? 'plate-' + who.match(/rival\d/)[0] : 'rim-peer');
     if (lit) g.globalAlpha = lit[1];
     g.fillRect(0, 0, w + 2, h + 1);
     g.globalAlpha = 1;

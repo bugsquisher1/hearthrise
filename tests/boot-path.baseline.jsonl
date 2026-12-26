@@ -563,3 +563,4 @@
 {"id":"f6fabc6c","on":"2026-12-26","move":{"town":{"gzipBytes":103}},"why":"an off-tank's Distance tooltip and its taunts' longer text (group-up, Tyler 2026-12-26)"}
 {"id":"bd5a3d3c","on":"2026-12-26","move":{"town":{"gzipBytes":252}},"why":"Kiara, the Copper Tankard's owner in town: her row, her four lines and name, the bubble's evened rows"}
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
+{"id":"c1d4d128","on":"2026-12-26","move":{"town":{"gzipBytes":894}},"why":"nine new townsfolk's rows and routes in town (0.4 KB; Tyler 2026-12-26: more npcs), and the Training Yard and workers' places merged under them (0.4 KB)"}

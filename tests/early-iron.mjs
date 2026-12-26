@@ -865,7 +865,8 @@ async function heldRule({ fails, open, shot }) {
     if (!(await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="cb-all"]'); return !!b && !b.hidden && !b.disabled && /8,240/.test(b.textContent); }, W, 6000))) fails.push('EI-10 Open All does not say what all four cost: ' + (await text(o.page, W + '.cb-foot')));
     else {
       const press = (detail) => o.page.evaluate(([w, d]) => document.querySelectorAll(w + '.cb-offer')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: d })), [W, detail]);
-      const mark = (key) => o.page.evaluate(([w, k]) => { const b = document.querySelectorAll(w + '.cb-offer')[1], was = b ? b.getAttribute('data-offer') : ''; if (b) b.setAttribute('data-offer', k); return was; }, [W, key]);
+      /* in one step, so no redraw falls between the old key and the press */
+      const pressGone = () => o.page.evaluate((w) => { const b = document.querySelectorAll(w + '.cb-offer')[1], was = b.getAttribute('data-offer'); b.setAttribute('data-offer', '0:gone'); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); b.setAttribute('data-offer', was); }, W);
       await o.page.click(W + '[data-hs-act="cb-all"]');
       for (let n = 1; n <= 4; n++) {
         if (!(await shows('.cb-offer', 3)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.cb-offer'); return !!b && !b.disabled; }, W, 6000))) { fails.push('EI-10 cache ' + n + ' does not open by itself after the last choice: ' + (await text(o.page, W)).slice(0, 300)); break; }
@@ -876,7 +877,7 @@ async function heldRule({ fails, open, shot }) {
           /* a slow second click lands on rewards that came up a moment ago; and a press on a row of rewards no longer held asks for nothing */
           if (n === 3) await press(1);
           await o.page.waitForTimeout(LOOK);
-          if (n === 4) { const was = await mark('0:gone'); await press(1); await o.page.waitForTimeout(300); await mark(was); }
+          if (n === 4) { await pressGone(); await o.page.waitForTimeout(300); }
           if (sent(o.s, 'hr_cache_pick').length !== n - 1) fails.push('EI-10 ' + (n === 4 ? 'a press on rewards no longer held' : 'a press as the rewards appear') + ' keeps one');
           else await o.page.click(W + '.cb-offer >> nth=1');
         }

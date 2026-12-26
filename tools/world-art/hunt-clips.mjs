@@ -320,5 +320,7 @@ export const GONE = new Set(['hunt/rat', 'hunt/cistern_spider', 'hunt/culvert_ba
   ...['lost_visitor', 'quickthorn', 'rosehip', 'topiary_bull', 'sir_yew'].map((id) => 'mazefolk/' + id),
   ...['pit_drowned', 'banded_deserter', 'cut_jackdaw', 'turncoat_bowman', 'sergeant_brill'].map((id) => 'bellstone/' + id),
   ...['goblin_scavenger', 'goblin_skulker', 'goblin_digger', 'hobgoblin_foreman', 'chief_coppercap'].map((id) => 'warren/' + id),
-  ...['slagling', 'goblin_coaler', 'crucible', 'turncoat_smelter', 'the_old_furnace'].map((id) => 'smeltfolk/' + id)]);
+  ...['slagling', 'goblin_coaler', 'crucible', 'turncoat_smelter', 'the_old_furnace'].map((id) => 'smeltfolk/' + id),
+  ...['banded_pikeman', 'fordsunk', 'wight', 'bannerman'].map((id) => 'march/' + id), ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => 'icefolk/' + id),
+  ...['greened_pikeman', 'bargeman', 'mudlark', 'color_sergeant'].map((id) => 'slake/' + id)]);
 export const HUNT_CLIPS = Object.freeze(withHits(BASE_CLIPS, D6_HITS).filter((r) => !GONE.has(r.set + '/' + r.id)));

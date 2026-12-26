@@ -1,0 +1,189 @@
+{
+ "rot": {
+  "object": "062eee8f-715d-421f-8944-2342b71de126",
+  "job": "47aba7a0-2cee-43f2-beed-900895e433a9",
+  "words": "The Bannerman, a dead sergeant with a bare skull face, dented gray steel plate armor, a torn dark red cloak, a tall gray steel shield on one arm, one very tall pole with a huge torn red and white banded banner held upright in the other hand.",
+  "seed": 91,
+  "usage": 2
+ },
+ "idle north-west": {
+  "job": "31b255f8-c115-4c99-a487-9e7b90b9efe1",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "2d6b06c9-c074-4d43-b442-f6a5492d0afc",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "b106fd64-01f8-414e-86a8-7f057dbb8e16",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "992e81dc-a855-4a7a-b3bd-ae6d79557077",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "3e582710-e84e-49fc-bdb6-a5e3d13c36b3",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "1b376c5f-1586-479c-ab37-fda37531d672",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "35328dd8-a25b-4cc6-ab45-868252b02658",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "298d2db0-fa59-4aa4-8d4c-89e0e9e6a70f",
+  "usage": 2
+ },
+ "idle south-west": {
+  "job": "517f05c9-54d5-4235-97e7-4d16e8df5090",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "3118d9d2-337b-46ff-ada5-1c706cea7540",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "ed45ab7e-69c7-4f6d-92dd-7c67d4496f2c",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "3b2413a7-57c3-40cc-be6b-03f1bf04ddf1",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "8140fe78-ff00-4cbd-ac8d-76c6165ce348",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "362dfdc5-8e15-4df7-83e6-e7a06d8b533e",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "f8a4e490-1083-4f99-8c94-ad09127d4ad1",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "3d17f0b9-bb73-4b60-a6a3-a04c1a4b9573",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "c5d19bde-674f-40a1-9238-b04894d6143c",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "a679bffe-5dc4-4bea-b106-9edbbe3c301b",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "224ea413-4298-42f9-be07-476c8429c2a5",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "2034d3dd-813e-4f5c-bcfe-78f33583f908",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "9a8d0c54-2f8f-45e7-907d-3ca9ddbdb4c8",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "0644554e-5f9e-47de-af9b-f68a75436045",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "9b536955-75f1-468f-a83c-f57e9d3a4f48",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "d1a6d953-b4f5-4076-9451-b6dd780b464c",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "1e628dbc-6205-4ede-a8a9-f06af292503d",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "58f53985-b14e-43c3-a33f-eb7cae42b3ac",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "ead83cb0-46d2-445b-b03c-2f60e8541df9",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "40a747f9-cb3f-440d-a878-5e74dff24f7f",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "802a1d53-b2c0-4818-938b-e21c498245c5",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "067ad5d4-c87d-43e6-a96a-c44370474cac",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "408a0df4-ff2a-4016-8419-2b6445f3bc43",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "abaec36f-931f-4b45-8531-9e635d8dd483",
+  "usage": 2
+ },
+ "death south": {
+  "job": "c7cfccf6-ab18-4c6c-b28c-6a0183cf6b9e",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "e09be83f-4415-4fcc-b672-e30e036e0699",
+  "usage": 2
+ },
+ "death east": {
+  "job": "8041c316-d4dc-4d89-b4ee-10a787c24669",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "9451ef22-51e4-49cd-a90c-aa6fb8c8a68d",
+  "usage": 2
+ },
+ "death north": {
+  "job": "98bb288a-3d26-493c-8f32-b2b8cce4c841",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "c7939a04-4eba-4cd5-bd07-7142cf3b56bd",
+  "usage": 2
+ },
+ "death west": {
+  "job": "a4f7dd23-038d-4500-b7eb-8532ec2b99b3",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "14904e7f-a1d5-41d1-8248-f2dcafdac19e",
+  "usage": 2
+ },
+ "attack.4 south-east": {
+  "job": "31a2da29-c9fd-4f6c-808b-e46503b830ee",
+  "usage": 2
+ },
+ "attack.4 east": {
+  "job": "b2aa6fb6-b8b2-4aa8-99af-d3c7aedadd05",
+  "usage": 2
+ },
+ "attack.4 north-east": {
+  "job": "edcdb158-bc2f-4b4d-8f9c-51045ac2daff",
+  "usage": 2
+ },
+ "attack.4 north": {
+  "job": "4bc7f02f-8191-4ae4-b2f5-7fe96e26edda",
+  "usage": 2
+ },
+ "attack.4 north-west": {
+  "job": "1e1606d5-2080-4a2f-9383-0794d2e6f61e",
+  "usage": 2
+ }
+}

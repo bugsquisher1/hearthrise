@@ -65,7 +65,7 @@ export const PICKS = Object.freeze({
   turncoat: { from: 'turncoat_b', set: 'stead', cls: 'brute', newest: true, shrink: 3 / 4 },
   /* MOSSLIGHT GLADE. */
   carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', newest: true, shrink: 3 / 4, hover: 8 },
-  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
+  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
   walking_vine: { from: 'walking_vine', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
   goblin_sluicer: { from: 'goblin_sluicer', set: 'glade', cls: 'hound', newest: true, shrink: 5 / 8 },
   /* its walk up and to the right was drawn from straight behind, though it stands and strikes there from the side */
@@ -97,4 +97,25 @@ export const PICKS = Object.freeze({
   crucible: { from: 'crucible', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
   turncoat_smelter: { from: 'turncoat_smelter', set: 'smeltfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, stir: 5 },
   the_old_furnace: { from: 'the_old_furnace', set: 'smeltfolk', cls: 'champion', newest: true, shrink: 7 / 8 },
+  /* HASK'S FORD. */
+  banded_pikeman: { from: 'banded_pikeman', set: 'march', cls: 'brute_wide', newest: true, shrink: 3 / 4 },
+  fordsunk: { from: 'fordsunk', set: 'march', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  /* the Ledger Wight: the march set's id for him (monster-art.js HUNT_ART_ALIAS) */
+  wight: { from: 'ledger_wight', set: 'march', cls: 'brute', newest: true, shrink: 3 / 4, lift: 1 },
+  bannerman: { from: 'bannerman', set: 'march', cls: 'champion', newest: true, shrink: 7 / 8 },
+  /* THE ICEHOUSE. */
+  /* three of its falls left the block standing, so it melts where it stands, as the Sewer's slime does */
+  ice_block: { from: 'ice_block', set: 'icefolk', cls: 'hound', newest: true, shrink: 3 / 4, melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24] },
+  /* up and to the left his back hid the saw, so he takes his other side there */
+  ice_cutter: { from: 'ice_cutter', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 3 / 4, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { nw: 'ne' }])) },
+  sleet_sprite: { from: 'sleet_sprite', set: 'icefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
+  frozen_pikeman: { from: 'frozen_pikeman', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  /* his left side barely lifted a hand to strike, and a scrap of coat flew off it as he walked: both take his right side's */
+  coldwell: { from: 'coldwell', set: 'icefolk', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { w: 'e', sw: 'se' }])) },
+  /* THE SLAKE. */
+  /* two shoots grew out of his back as he walked down the screen */
+  greened_pikeman: { from: 'greened_pikeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, turn: { walk: { s: 'se' } } },
+  bargeman: { from: 'bargeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1 },
+  mudlark: { from: 'mudlark', set: 'slake', cls: 'hound', newest: true, shrink: 3 / 4, lift: 1 },
+  color_sergeant: { from: 'color_sergeant', set: 'slake', cls: 'champion', newest: true },
 });

@@ -55,7 +55,6 @@
   "sandbox64/sandbox_hero/walk/w [box]": "sandbox64 is the hd64 grid sandbox (atlas-sets.js GRID_SETS), a scale test, not a game body",
   "sandbox64/sandbox_hero/walk/sw [box]": "sandbox64 is the hd64 grid sandbox (atlas-sets.js GRID_SETS), a scale test, not a game body",
   "sandbox64/sandbox_hero/walk/ne [box]": "sandbox64 is the hd64 grid sandbox (atlas-sets.js GRID_SETS), a scale test, not a game body",
-  "slake/bargeman/walk/sw [box]": "a long tool or cape swings with the stride (box swell is the tool tip), centre steady; reads as a walk",
   "townsfolk/folk_carter/idle/ne [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "vaultdead/bone_wall/idle/n [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "vaultliving/vault_leech/attack/sw [pop]": "a leech lunges: the whole body whips from coil to strike in one step (contact sheet read), the strike itself",

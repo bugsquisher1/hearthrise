@@ -1,0 +1,169 @@
+{
+ "rot": {
+  "object": "926c1678-891e-4391-ac42-3d57f26327b3",
+  "job": "f588b4fd-1dfb-40a6-bc2b-553b21fd7e0b",
+  "words": "A huge bloated drowned soldier with pale gray blue skin, a tiny bald head between fat shoulders, split brown leather armor, long green river weed hanging from both thick arms, empty hands.",
+  "seed": 812,
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "d51a79ab-cea7-46c5-b25e-71e14b820263",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "3aba9350-3977-4f98-a4fa-c678ebb1d662",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "b05393ed-6dc2-4729-b62f-ed9588d4e746",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "90bb8974-172e-4045-ae2d-21fe8bb02c2e",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "b4b54307-e7d0-49d5-a7b1-95a049dd36ef",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "dec0b9c5-1020-4ad3-a404-dc449435c05a",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "73b655b0-cc65-4ca8-b299-afd0a9030cb3",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "d54a8894-b625-4636-847d-5d4f738cd113",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "1fd4ee1b-22f1-41b0-b836-46cd699862e7",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "588d4475-74e5-4523-9453-995c2606efab",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "b00c9a43-490d-49a0-bb33-2fcdf438603a",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "78aceec9-6305-4b66-9ad3-fa6783289fa1",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "bc2b33fa-756a-44c7-8fd1-63a1a3aae540",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "b786d232-22b5-4d96-8943-96c0bba08087",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "644231b6-752e-430f-ae91-d5418806f8f7",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "883601e8-2d52-4378-ab4e-63a759b5330f",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "e6d5fd3d-c244-40ea-bd0e-2e6e8d5f6485",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "ff9d572d-3d8b-467e-ab58-f10a00746054",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "5e6f8c51-cec6-49c0-b810-dff2bc0e55ab",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "0b842c8b-b1bb-45f3-b719-e0d1be6eb976",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "284a988b-cd44-451a-9e27-5900fbb886bf",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "be92282e-3dfa-493e-b025-84da97c68d11",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "6b94a8e6-e3da-40c3-8ec3-b100348100ea",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "11bd4c74-d464-4189-9b74-80f1dd5b27e5",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "33fecb42-7be9-4100-9305-f08ae8edf40f",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "11a31273-8c40-4f34-9c5c-6ff951201faa",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "c5cd3080-05ba-4afa-baac-997f0c8f3082",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "271beca2-66b7-4749-b9b1-d74f70324be4",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "d9a55558-c4ed-4f1c-838d-16a05bd252c3",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "f4581826-cff9-482a-851a-133da8650d5b",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "69711adc-2310-4c1e-828e-cf05565bc057",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "dd6e7db5-f2ea-4b02-9e96-ab07b2ed5d6e",
+  "usage": 1
+ },
+ "death south": {
+  "job": "fe7638ee-89dc-488f-a277-45e73472f5eb",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "cb70080a-61a4-4b2f-9f2f-757b845a1d62",
+  "usage": 1
+ },
+ "death east": {
+  "job": "9504fe68-e7ae-48a0-9169-a4a1c1d641b0",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "9b91289e-198c-42f3-aa9e-98a2f6f80868",
+  "usage": 1
+ },
+ "death north": {
+  "job": "bbbc9b6b-f417-4a8e-bce1-0caee2d050f0",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "56c1d26e-4d14-49c2-82f4-8c2a53e9ca24",
+  "usage": 1
+ },
+ "death west": {
+  "job": "8247b71f-5d84-4531-8184-0ff12cdaff10",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "35a9eac1-cb36-468c-b0e4-9e5faf614947",
+  "usage": 1
+ }
+}

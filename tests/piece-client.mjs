@@ -67,6 +67,8 @@
 //         breaks it; the slot line's Deposit and the Storage window's press each send ONE hr_piece_store for that piece and its direction in
 //         town, and nothing during a hunt, with Storage's own words; the kind and the search narrow the window's Rares; the refusal reads the same
 // ════════════════════════════════════════════════════════════════════════
+import { getHeapStatistics } from 'node:v8';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -183,6 +185,7 @@ async function pure(base) {
   const UL = await u('src/shell/widgets/upgrade-line.js'), CW = await u('supabase/functions/hr-accrue/company-wear.js');
   const KIT = { body: 'steel_platebody', helmet: 'steel_helm', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' };
   /* a Level 140 hero in the steel kit, the bag's pieces and the pieces it wears (each a row of the section, worn by hero 0 in its slot) */
+  const { ITEMS } = await u('src/data/items.js');
   const heroEnv = (bag, worn, o = {}) => ({ ok: true, inventory: bag, equipment: Object.assign({}, KIT, o.equipment || {}), skills: {},
     level: { xp: 1, level: 140, into: 0, need: 100 }, tally: null, hunt_settings: null,
     pieces: { pieces: worn.map(([k, p], i) => row([A, B, C, D][i], Object.assign({ base: KIT[k], slot: k, worn: { slot: o.slot || 0, equip_slot: k } }, p))), sell_left: 20 } });
@@ -226,18 +229,25 @@ async function pure(base) {
   if (two.some((l) => l.item === 'steel_platebody')) out.push('PC-5 the Start passed a freed Rare\'s base to a hero: ' + JSON.stringify(two));
 
   /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
-     Pruning Cut II (a hunt counts gear twice, 2026-12-25, so a weapon's item Level is 720: iron 20 and the Tower's 20 make 28800, its Trait's 7 steps 35800, between the Steel Sword's 28800 and the Mithril one's 43200; the Bronze key's
+     Pruning Cut II (a hunt counts gear twice, 2026-12-25, so a weapon's item Level is 720: iron 20 and the Tower's 23 make 30960, its Trait's 7 steps 37960, between the Steel Sword's 28800 and the Mithril one's 43200; the Bronze key's
      weapons roll rank II since lane/v0312-grounds-design, Security S-116), the Toll-Keeper's Sword the Mithril one's and Pruning Cut II. Rank II's
-     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 20 item Levels) with Pruning Cut II */
+     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 23 item Levels) with Pruning Cut II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
-  tw('a worn Palisade Sword against a Fine Steel Sword (30960: more than its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Fine Steel Sword (30960: as many as its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
+  /* no sword the game has stands between the Palisade's plain steps and those with its Trait, so one is planted there: the Fine Steel Sword at Item Level 50 (36000) */
+  const fine = ITEMS.steel_sword_fine, fineLevel = fine.iL;
+  fine.iL = 50;
+  tw('a worn Palisade Sword against a Steel Sword at Item Level 50 (36000: more than its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
+  fine.iL = fineLevel;
   tw('a worn Palisade Sword against a Rune Sword of more steps (CONTROL)', { rune_sword: 1 }, 'palisade_sword', 'rune_sword');
   tw('a worn Palisade Sword against a Mithril Sword of more steps (its weapon counted once kept the Palisade Sword on)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);
   tw('a worn Iron Sword against the Palisade Sword (its numbers and a Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword');
   tw('a Very Rare Iron Sword (Pruning Cut II) against the Palisade Sword (its numbers, its item Levels and the same Trait: a tie keeps the piece)', { palisade_sword: 1 }, 'iron_sword', null,
     [['weapon', { base: 'iron_sword', rarity: 'very_rare', traits: [{ id: 'pruning_cut', rank: 2 }] }]]);
+  tw('a Very Rare Iron Sword (Pruning Cut I) against the Palisade Sword (the same steps plain, more with its Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword',
+    [['weapon', { base: 'iron_sword', rarity: 'very_rare', traits: [{ id: 'pruning_cut', rank: 1 }] }]]);
   tw('a worn Bronze Sword with an Iron Sword and the Palisade Sword in the bag', { iron_sword: 1, palisade_sword: 1 }, 'bronze_sword', 'palisade_sword');
   tw('a Rare steel sword (File Breaker I) against the Toll-Keeper\'s Sword (more steps with its Trait)', { tollkeepers_sword: 1 }, 'steel_sword', 'tollkeepers_sword',
     [['weapon', { traits: [{ id: 'file_breaker', rank: 1 }] }]]);
@@ -651,6 +661,9 @@ const MUTANTS = [
   ['Deposit is sent during a hunt', 'src/shell/windows/inventory/piece-acts.js', "  if (why) { say(why, 'slot'); return; }\n  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  const chest", "  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  const chest"],
 ];
 
+/* every mutant loads the windows again and a process never lets a module go, so the whole list needs more than Node's 2 GB (it ran out on GitHub, 2026-12-26) */
+const roomy = getHeapStatistics().heap_size_limit > 3e9;
+if (process.argv.includes('--mutate') && !roomy) process.exit(spawnSync(process.execPath, ['--max-old-space-size=6144', ...process.argv.slice(1)], { stdio: 'inherit' }).status ?? 2);
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,
   /* the Start's wear lines are the edge's own file (PC-5 closed), its imports of src the planted copy's */
   copy: ['supabase/functions/hr-accrue'],

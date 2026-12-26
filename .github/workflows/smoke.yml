@@ -4931,6 +4931,13 @@ jobs:
         run: |
           node tests/own-party-split.mjs
           node tools/mutant-gate.mjs node tests/own-party-split.mjs --mutate
+      # tests/pack-life.mjs
+      - name: A pack at rest - every monster has a place and something to do on open floor, and all of it is home when the fight opens
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/pack-life.mjs
+          node tools/mutant-gate.mjs node tests/pack-life.mjs --mutate
       # tests/page-mutant-shards.mjs
       - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
         if: ${{ !cancelled() }}

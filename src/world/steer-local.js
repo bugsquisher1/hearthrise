@@ -49,14 +49,15 @@ export function standOn(map, at) {
   return nearestReachable(map.mask, map.w, map.h, map.start, [at[0], at[1]]) || map.start;
 }
 
-/* ONE WALK CYCLE PER TILE. A walk clip is played by DISTANCE, not by the
+/* ONE WALK CYCLE EVERY TWO TILES. A walk clip is played by DISTANCE, not by the
    clock: its frame comes from the tiles walked since the body last stood
    still, so every walk starts on the clip's first frame and the feet keep pace
-   with the ground. Measured on the pre-style-1 hero's walk e/w (2026-10-14): a
-   planted foot travels about 11-12 art px per step, ~24 per two-step cycle, so
-   one cycle per tile (32 px) slides the feet a little; the clip's authored
-   10 fps at WALK_TILES_PER_S slid them 82 px per cycle, over three times the stride. */
-const WALK_CYCLE_TILES = 1;
+   with the ground. One cycle a tile (2026-10-14) kept the feet on the ground but
+   took over six steps a second at WALK_TILES_PER_S, the whole body jogging up and
+   down with them (Tyler 2026-12-26: "the random bouncing"). Two tiles a cycle is
+   three steps a second, a brisk walk, and close to the hunt's own (its clips turn
+   at 8 fps over the same speed: 2.4 tiles a cycle). */
+export const WALK_CYCLE_TILES = 2;
 
 /**
  * How far into its clip a body is drawn ({anim, age}): walking, the age at which

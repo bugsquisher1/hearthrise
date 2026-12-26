@@ -6,7 +6,7 @@
 // stands still for a player who asked for less motion. It stops by itself once its canvas is gone.
 //   giftScene(canvas, { art, sprites, lit, rest })   lit: the picked skin's place (-1: none); rest 'hidden': only that one is still drawn
 // ════════════════════════════════════════════════════════════════════════
-import { motionReduced } from '../../render/motion.js';
+import { motionReduced, breathAt } from '../../render/motion.js';
 import { drawOutfit } from '../../render/outfit-sprite.js';
 
 const H = 84, GROUND = 58, FEET = 74, FRAME = 64, ANCHOR = [32, 58], FRAME_MS = 130, FLAKES = 70;
@@ -87,7 +87,7 @@ function draw(s, now) {
       g.fillStyle = shade ? mix(ink.blue, ink.snow, 0.35) : mix(ink.lamp, ink.gold, 0.4);
       g.fillRect(x + dx, FEET + y, 1, 1);
     }
-    if (o.art && drawOutfit(s.hero, o.art, sprite, { dir: 's', scale: 1, frame: step >> 1 })) g.drawImage(s.hero, x - ANCHOR[0], FEET - ANCHOR[1], FRAME, FRAME);
+    if (o.art && drawOutfit(s.hero, o.art, sprite, { dir: 's', scale: 1, frame: breathAt(now, i) })) g.drawImage(s.hero, x - ANCHOR[0], FEET - ANCHOR[1], FRAME, FRAME);
   });
   for (let i = 0; i < FLAKES; i++) {
     const fall = (scatter(i) * H + step * (0.5 + scatter(i + 9) * 0.7)) % H;

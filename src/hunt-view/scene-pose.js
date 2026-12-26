@@ -3,6 +3,7 @@
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ENGAGED_MS } from '../data/hunt-motion.js';
 import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
+import { breathFrame } from '../render/motion.js';
 
 /* The ground's first start tile, standing (the hero before its first window). */
 export function entranceOf(huntId) {
@@ -12,12 +13,13 @@ export function entranceOf(huntId) {
 }
 
 /**
- * A STANDING UNIT BREATHES: its idle clip turns on the clock, one frame edge for everyone on screen, so a hunt held still
- * paints at the clip's rate however many stand in it (frame-sig.js holds every frame between two edges). Each unit starts the
- * loop at its own frame, so a pack never breathes in step. A one-frame idle (a hero) is the same rect every turn and asks for no paint.
+ * A STANDING UNIT BREATHES (render/motion.js: slowly, resting between breaths), one frame edge for everyone on screen, so a hunt held
+ * still paints at one rate however many stand in it (frame-sig.js holds every frame between two edges). Each unit is at its own place in the
+ * breath, so a pack never breathes in step. A flier's wings are no breath: its clip turns at its own rate. A one-frame idle asks for no paint.
  */
-export function idleFrame(idle, now, u) {
-  return idle && idle.fps ? Math.floor((now * idle.fps) / 1000) + u : 0;
+export function idleFrame(sprite, now, u) {
+  const at = breathFrame(sprite, now, u), idle = sprite && sprite.anims && sprite.anims.idle;
+  return at !== null ? at : idle && idle.fps ? Math.floor((now * idle.fps) / 1000) + u : 0;
 }
 
 /** The facing of a heading: the cardinal (larger axis; east/west on a tie) and the diagonal, if any. */

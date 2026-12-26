@@ -11,7 +11,9 @@
 //   under        (lane/far-above-danger) a hero under its ground's entry Level reads POWER.underEntrySteps a Level against it: on its blows and its heals on
 //                every stance (lane/qa9-far), on the blows it takes on Bold alone
 //   exact        stepsOf and ratioOf are exact inverses on whole steps, with no logarithm (the browser and the edge agree)
-//   conditional  D-8 multipliers are steps: a weapon answer, a crit's mean, a mark, held to conditionalStepsMax together in the gear slice;
+//   sources      EVERY SOURCE ADDS UP (Tyler 2026-12-25): each mark, status, resistance piece, meal, imbuement and Trait moves a blow by its card's
+//                number, and any two or more together by the sum: no limit no card says
+//   conditional  D-8 multipliers are steps: a weapon answer and a bane, each held to conditionalStepsMax on its own;
 //                a resistance a whole cost; Tempering in its own slice
 //   roll         one draw a blow, from (1000 - rollSpreadPm) to (1000 + rollSpreadPm) permille of the mean
 //   switch       27 K-2: with AMOUNT.hitRoll a basic blow on the scale rolls today's to-hit, without it every blow lands; never off it
@@ -51,6 +53,8 @@ async function load(root) {
   M.gearStats = await imp('src/core/gear-stats.js');
   M.combat = await imp('src/core/combat.js');
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
+  M.STATUSES = (await imp('src/data/statuses.js')).STATUSES;
+  M.FOE_ATTACKS = (await imp('src/data/foe-attacks.js')).FOE_ATTACKS;
   M.refCo = await imp('src/core/reference-company.js');
   M.abilities = await imp('src/core/hunt/abilities.js');
   M.mformula = await imp('src/core/hunt/monster-formula.js');
@@ -242,15 +246,15 @@ const cases = {
     /* a monster's resistance is a whole cost and its weakness a whole gain (owner 2026-12-23; it was held to the conditional stop) */
     if (steps({ el: 800 }) !== A.stepsOf(0.8)) return 'a resistance of 800 is ' + steps({ el: 800 }) + ' steps, not ' + A.stepsOf(0.8) + ' whole';
     if (steps({ el: 1500 }) !== A.stepsOf(1.5)) return 'a weakness of 1500 is ' + steps({ el: 1500 }) + ' steps, not ' + A.stepsOf(1.5) + ' whole';
-    /* a mark is a held gain on the target, a slow a held cost on the source */
-    if (steps({ markPm: 400 }) !== CAP || steps({ markPm: 50 }) !== A.stepsOf(1.05)) return 'a mark reads ' + steps({ markPm: 400 }) + ' / ' + steps({ markPm: 50 });
-    if (steps({ slowPm: 300 }) !== -CAP) return 'a slow reads ' + steps({ slowPm: 300 }) + ' steps on its unit\'s blow';
-    /* the steady cut (a cape and a steady meal: armorPm) in the temper slice, held to its cap of 5 (CONFLICTS 2026-11-26 tp-im-steps) */
-    const tc = 5, te = {}, t0 = {};
+    /* what several marks add up to is a whole gain on the target, several slows a whole cost on the source (the case `sources` holds each one) */
+    if (steps({ markPm: 144 }) !== A.stepsOf(1.144) || steps({ markPm: 50 }) !== A.stepsOf(1.05)) return 'marks read ' + steps({ markPm: 144 }) + ' / ' + steps({ markPm: 50 });
+    if (steps({ slowPm: 144 }) !== -A.stepsOf(1.144)) return 'slows read ' + steps({ slowPm: 144 }) + ' steps on their unit\'s blow';
+    /* a steady meal's cut, whole */
+    const te = {}, t0 = {};
     A.blowAmount(inst, { source: rat, target: { ...ref, armorPm: 50 }, mean: 1000, el: 1000, rng: LOW, trace: te });
     A.blowAmount(inst, { source: rat, target: ref, mean: 1000, el: 1000, rng: LOW, trace: t0 });
     const cut = Math.round((t0.cond - te.cond) * 1000) / 1000;
-    if (cut !== Math.min(tc, A.stepsOf(1000 / 950))) return 'a 5% steady cut is ' + cut + ' steps, not its slice\'s ' + Math.min(tc, A.stepsOf(1000 / 950));
+    if (Math.abs(A.ratioAt(-cut) - 0.95) > 0.0005) return 'a 5% steady cut leaves x' + A.ratioAt(-cut) + ' of a blow';
     return null;
   },
   round(M) {
@@ -410,9 +414,48 @@ cases['cuts-and-capes'] = (M) => {
     if (Math.abs(got - it.steadyPm) > 2.5) return it.n + ' takes off ' + got.toFixed(1) + ' permille, its card says ' + it.steadyPm;
     if (it.tier) best[it.tier] = Math.max(best[it.tier] || 0, it.steadyPm);
   }
-  /* a meal's cut stacks on the cape's, at its own cap */
+  /* a meal's cut stacks on the cape's, whole */
   const fed = steps({ armorPm: 80, wornCutPm: 30 }), caped = steps({ armorPm: 30, wornCutPm: 30 });
-  if (caped - fed !== 5) return 'a 5% meal over a cape is ' + (caped - fed) + ' steps, want its cap of 5';
+  if (Math.abs(A.ratioAt(fed - caped) - 0.95) > 0.0005) return 'a 5% meal over a cape leaves x' + A.ratioAt(fed - caped) + ' of a blow';
+  return null;
+};
+
+/* EVERY SOURCE ADDS UP. Each alone moves a blow by what its card says; every pair, and all of them, by the sum. */
+cases.sources = (M) => {
+  const A = M.amount, inst = instOn('steady', M), L0 = refL(M), ref = { ...heroAt(L0, 1000 * gearL(M)), x: 1, y: 2 };
+  const mon = { side: 'mon', id: 2, kind: 'rat', alive: true, hp: 1e12, maxHp: 1e12, x: 1, y: 1, statuses: [] }, sc = { atMs: 1000, emit: () => {}, track: () => {}, rng: { int: (a) => a, chance: () => false, next: () => 0 } };
+  const st = (s) => ({ s, left: 5000, src: 1 }), S = M.STATUSES;
+  const land = (h, m, atHero, el) => { const u = { ...ref, hp: 1e12, maxHp: 1e12, ...h }, x = { ...mon, ...m }, at = { ...inst, world: { ...inst.world, units: [u, x] } };
+    return M.damage.landHit(at, sc, atHero ? x : u, atHero ? u : x, 1e8, el || null, { id: 'basic' }, false).dmg; };
+  /* [what, on the hero, on the monster, the card's percent]: `slot` the field the pair adds to (statuses go in one list) */
+  const row = (what, says, h, m = {}) => ({ what, says, h, m }), ledger = (key, steps) => ({ slice: 'gear', raises: 'offense', steps, key });
+  const card = (pm) => A.heldMorePct(pm), shown = M.dangerData.GEAR_STEPS.shownPct.rank[2], r3 = M.dangerData.GEAR_STEPS.traitSteps[2];
+  const dealt = [row('Hunter\'s Mark', card(200), {}, { markPm: 200, markUntil: 1e9 }), row('Sickness', card(S.sickness.takenPm), {}, { statuses: [st('sickness')] }),
+    row('Emboldened', card(S.emboldened.dealtPm), { statuses: [st('emboldened')] }), row('a 4% meal', 4, { buffDmgPm: 40 }), row('Might I', 1.5, { imbues: [{ id: 'might_1', band: 25, msLeft: 1e7 }] }),
+    ...['a', 'b', 'c', 'd'].map((k) => row('Trait ' + k, shown, { ledger: [ledger(k, r3)] }))];
+  const taken = [row('Chill', -A.heldLessPct(S.chill.slowPm), {}, { statuses: [st('chill')] }), row('Weakened', S.weakened.dealtPm / 10, {}, { statuses: [st('weakened')] }), row('a 5% meal', -5, { armorPm: 50 }),
+    row('a resistance of 6.5%', -6.5, { resistPm: { ember: 65 } }), row('Dug In', card(S.dug_in.takenPm), { statuses: [st('dug_in')] })];
+  const mix = (rows) => { const out = { h: {}, m: {} }; for (const r of rows) for (const side of ['h', 'm']) for (const [k, v] of Object.entries(r[side])) out[side][k] = Array.isArray(v) ? (out[side][k] || []).concat(v) : v; return out; };
+  for (const [list, atHero] of [[dealt, false], [taken, true]]) {
+    const el = atHero ? 'ember' : null, bare = land({}, {}, atHero, el);
+    const by = (rows) => { const { h, m } = mix(rows); return land(h, m, atHero, el) / bare; };
+    const alone = list.map((r) => by([r]));
+    for (const [i, r] of list.entries()) if (Math.abs(alone[i] - (1 + r.says / 100)) > 0.007) return r.what + ' moves a blow x' + alone[i].toFixed(3) + ', its card says ' + r.says + '%';
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const got = by([list[i], list[j]]), want = alone[i] * alone[j];
+      if (Math.abs(got / want - 1) > 0.012) return list[i].what + ' and ' + list[j].what + ' together move a blow x' + got.toFixed(3) + ', each alone makes x' + want.toFixed(3);
+    }
+    const all = by(list), want = alone.reduce((a, x) => a * x, 1);
+    if (Math.abs(all / want - 1) > 0.02) return 'all ' + list.length + ' together move a blow x' + all.toFixed(3) + ', each alone makes x' + want.toFixed(3);
+  }
+  /* two worn pieces that resist one element */
+  const two = land({ resistPm: { ember: 130 } }, {}, true, 'ember') / land({}, {}, true, 'ember');
+  if (Math.abs(two - 0.87) > 0.004) return 'two pieces of 6.5% resistance leave x' + two.toFixed(3) + ' of a blow, not x0.870';
+  /* what a boss's attack does to a blow at a hero, and the number its line says */
+  for (const [boss, id, h, m] of [['lord_krell', 'raise_the_colors', {}, { statuses: [st('colors_raised')] }], ['captain_hask', 'hasks_price', { statuses: [st('hasks_price')] }, {}]]) {
+    const by = land(h, m, true) / land({}, {}, true), line = M.FOE_ATTACKS[boss].find((x) => x.id === id).does, says = Number(/damage (?:taken |it takes )?by (\d+)%/.exec(line)?.[1]);
+    if (!(Math.abs(by - (1 + says / 100)) <= 0.007)) return id + ' makes a blow x' + by.toFixed(3) + ', its line says "' + line + '"';
+  }
   return null;
 };
 
@@ -731,7 +774,7 @@ const mutants = [
   { name: 'any Strength counts under any weapon', case: 'strength', edits: [['src/core/strength-part.js', "weapon.weaponType === 'magic' ? 'magicStrB' :", "weapon.weaponType === 'magic' ? 'strB' :"]] },
   { name: 'a mage gives up nothing for plate', case: 'strength', edits: [['src/core/strength-part.js', "own(ARMOUR_WEIGHT, it.armourClass) ? 'cloth' : profile", 'profile']] },
   { name: 'the scale view\'s Strength is read for the card\'s', case: 'strength', edits: [['src/core/strength-part.js', '(gearStats(base)[field] || 0)', '(it[field] || 0)']] },
-  { name: 'every cape back under the meal cap', case: 'cuts-and-capes', edits: [[A, '    cond -= cutStepsOf(int(target.wornCutPm));', ''], [A, "add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm))", "add('temper', cutStepsOf(int(u.armorPm))"]] },
+  { name: 'every cape back under the meal cap', case: 'cuts-and-capes', edits: [[A, '    cond -= cutStepsOf(int(target.wornCutPm));', ''], [A, "add('meal', stepsForPm(int(u.armorPm) - int(u.wornCutPm), true)", "add('meal', stepsForPm(int(u.armorPm), true)"]] },
   { name: 'the worn bonus never reaches the snapshot', case: 'might', edits: [['src/core/combat.js', '  if (might) Object.assign(s, { mightPm: might });', '']] },
   { name: 'the settle never puts the worn bonus on the unit', case: 'might-paths', edits: [['src/core/combat-sim.js', '  if (snap.mightPm) u.mightPm = snap.mightPm;', '  if (false) u.mightPm = snap.mightPm;']] },
   { name: 'the worn bonus never reaches a blow', case: 'might', edits: [[A, ' + mightSteps(source);', ';']] },
@@ -753,6 +796,12 @@ const mutants = [
   { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(Lh) / refHealth(L0));', ';']] },
   { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
+  { name: 'marks share one limit again', case: 'sources', edits: [[A, '  if (c.markPm) cond += sumSteps(c.markPm);', '  if (c.markPm) cond += held(sumSteps(c.markPm));']] },
+  { name: 'slows share one limit again', case: 'conditional', edits: [[A, 'cond -= sumSteps(c.slowPm);', 'cond -= held(sumSteps(c.slowPm));']] },
+  { name: 'resistance is held to one source again', case: 'sources', edits: [[A, '    cond -= stepsOf(1000 / Math.max(1, c.el));', '    cond -= held(stepsOf(1000 / Math.max(1, c.el)));']] },
+  { name: 'Traits share one limit again', case: 'sources', edits: [['src/core/power-ledger.js', 's.max === null ? Infinity :', 's.max === null ? 20 :']] },
+  { name: 'a meal gives half of its card', case: 'sources', edits: [[A, 'const mealSteps = (pm) => stepsForPm(pm);', 'const mealSteps = (pm) => Math.min(6, stepsForPm(pm));']] },
+  { name: 'one status gives its raw number', case: 'sources', edits: [['src/core/hunt/damage.js', 'const mostOn = (inst) => (stepsOn(inst) ? SOURCE_MOST_PM : Infinity);', 'const mostOn = () => Infinity;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },
   { name: 'a round is not read', case: 'round', edits: [[A, 'if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;', '']] },
   { name: 'no hit is ever critical', case: 'crit', edits: [[A, '  c.crit = chance > 0 && c.rng.chance(chance / 1000);', '  c.crit = false;']] },
@@ -761,7 +810,7 @@ const mutants = [
   { name: 'a critical hit is not told', case: 'crit', edits: [['src/core/hunt/damage.js', '    if (c.crit) Object.assign(r, { crit: true });\n', '']] },
   { name: 'a hero with no chance draws for one', case: 'crit', edits: [[A, 'c.crit = chance > 0 && c.rng', 'c.crit = c.rng']] },
   { name: 'bane adds nothing', case: 'conditional', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
-  { name: 'a slow is a gain', case: 'conditional', edits: [[A, '  if (c.slowPm > 0) cond -= held(', '  if (c.slowPm > 0) cond += held(']] },
+  { name: 'a slow is a gain', case: 'conditional', edits: [[A, '  if (c.slowPm > 0) cond -= sumSteps(', '  if (c.slowPm > 0) cond += sumSteps(']] },
   { name: 'no roll', case: 'roll', edits: [[A, '  const roll = c.rng.int(1000 - sp, 1000 + sp);\n  /* A CRITICAL HIT:', '  const roll = 1000;\n  /* A CRITICAL HIT:']] },
   { name: 'the switch ignored', case: 'switch', edits: [['src/core/hunt/damage.js', '    if (AMOUNT.hitRoll && !sc.rng.chance(accuracy))', '    if (!AMOUNT.hitRoll && !sc.rng.chance(accuracy))']] },
   { name: 'the snapshot reads no weapon top', case: 'snapshot', edits: [['src/core/member.js', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, weaponType: wt, critPm, buffDmgPm,', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, weaponType: wt, critPm, buffDmgPm,']] },

@@ -26,7 +26,7 @@
 //   CI-9  WHERE A NUMBER COMES FROM (a player, 2026-12-24: "base + items"): on the engine's own sheet (hr-accrue characterSheetOf) the parts add up to
 //         the server's total for every way to fight; the rows and cards name them and the next unlock, read off the skill's own level; a total the
 //         parts do not add up to stands alone
-//   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits"): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
+//   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits", and "these %'s should add up": every source's row multiplies to the total): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
 //         Offensive; every line is least to most; more of the skill never hits for less; the bar's ability cards name health in town too
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -397,6 +397,9 @@ async function checks(overrides, shots, opts) {
       if (!r.lines.length || r.lines[0][0] !== 'Basic Attack' || !near(lo, sheet.min * pm / 1000) || !near(hi, sheet.max * pm / 1000)) fails.push('CI-10 the basic attack on ' + style + ' reads ' + JSON.stringify(r.lines[0]) + ' against ' + JSON.stringify(sheet));
       if (r.lines.length < 4 || r.lines.some(([, x]) => { const [a, b] = span(x); return !(a > 0 && b >= a); })) fails.push('CI-10 a line is not least to most: ' + JSON.stringify(r.lines));
       if (r.more.some((x) => x.startsWith('Fighting Style')) !== (pm !== 1000)) fails.push('CI-10 the Fighting Style row on ' + style + ': ' + JSON.stringify(r.more));
+      /* what each thing adds, and all of it together */
+      const adds = await page.evaluate((w) => { const pc = (x) => 1 + parseFloat(x.replace('\u2212', '-').replace(/,/g, '')) / 100, rows = [], b = document.querySelector(w + '.ic-total'); for (let e = b.previousElementSibling; e && e.matches('.ik-row'); e = e.previousElementSibling) rows.push(pc(e.lastElementChild.textContent)); return { n: rows.length, by: rows.reduce((a, x) => a * x, 1), total: pc(b.lastElementChild.textContent) }; }, W);
+      if (adds.n < 6 || !(adds.total > 1) || Math.abs(adds.by / adds.total - 1) > 0.01) fails.push('CI-10 the damage bonuses on ' + style + ' read ' + JSON.stringify(adds));
       const steps = r.more.filter((x) => /^\+\d+ Melee/.test(x)).map((x) => parseFloat(x.split('Melee ')[1].replace('+', '')));
       if (steps.length < 2 || steps.some((n, i) => !(n >= (i ? steps[i - 1] : 0)))) fails.push('CI-10 more Melee reads ' + JSON.stringify(r.more));
       await page.keyboard.press('Escape');

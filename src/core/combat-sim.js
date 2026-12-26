@@ -210,8 +210,7 @@ function cascadeFrom(m, why, members, own, at) {
   }
 }
 
-/* A mate in a browser carries no Level XP and read as Level 1, so the browser stood a party of four at the Mill Cellar's first rats for the 18 seconds
-   until the server's answer, which had them at the Gnawler (played 2026-12-25). The server knows every hero's. */
+/* A mate in a browser has no Level XP and read as Level 1: the party stood at the Cellar's first rats, not the Gnawler (2026-12-25) */
 const levelKnown = (m) => m.levelUnknown !== true;
 /* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, so a party goes home when its last hero reaches the ground's `endsAt`
    (2026-12-22). A browser's peer carries no Level XP (member.js frozenSide): a viewed party hunts on until the server's settle ends it. */

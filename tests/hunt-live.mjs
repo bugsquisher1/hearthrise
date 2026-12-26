@@ -191,11 +191,14 @@ const PRACTICE = Object.freeze([
   "    pockets: Object.freeze([\n      pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),\n      pocket([4, 5, 10, 10], ['rat', 7, 8], ['slime', 8, 6], ['hive_wasp', 5, 6]),\n"
   + "    ]),\n    route: Object.freeze([0, 1]),\n",
 ]);
-function practiceTree() {
+/* `ships`: the Cellar as it ships, over the sources of `from` (a mutant's tree) */
+function practiceTree(ships = false, from = ROOT) {
   const base = mkdtempSync(join(tmpdir(), 'hr-live-'));
-  cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true });
-  cpSync(join(ROOT, 'supabase', 'functions'), join(base, 'supabase', 'functions'), { recursive: true });
-  const f = join(base, 'src/data/hunt-grounds.js'), src = readFileSync(f, 'utf8'), a = src.indexOf(PRACTICE[0]), b = src.indexOf(PRACTICE[1], a);
+  cpSync(join(from, 'src'), join(base, 'src'), { recursive: true });
+  cpSync(join(from, 'supabase', 'functions'), join(base, 'supabase', 'functions'), { recursive: true });
+  const f = join(base, 'src/data/hunt-grounds.js');
+  if (ships) { cpSync(join(ROOT, 'src/data/hunt-grounds.js'), f); return base; }
+  const src = readFileSync(f, 'utf8'), a = src.indexOf(PRACTICE[0]), b = src.indexOf(PRACTICE[1], a);
   const door = /    \/\* [^\n]*\*\/\n    partyEndsAtLevel: \d+,\n/;
   if (a < 0 || b < 0 || !door.test(src)) { console.error('harness: the Mill Cellar row of hunt-grounds.js reads otherwise; plant the practice packs again'); process.exit(2); }
   writeFileSync(f, (src.slice(0, a) + PRACTICE[2] + src.slice(b)).replace(door, ''));
@@ -2119,10 +2122,11 @@ function rules(M) {
     /* a browser's peer carries no Level XP (member.js frozenSide), so it hunts on until the server's settle says both are home: never ended early */
     ok('LV-OUTGROWN-TWO', verdicts.length >= 3 && off.length === 0 && !E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended by itself: ' + E.ended());
   }
-  { /* LV-GNAWLER-FIRST a party at the Cellar's last Level walks in on its last room (hunt-spawn.js partyRoom), and the browser stands it there from the
-       first step: a mate's Level XP never reaches a browser and read as Level 1, so it showed 18 s of rats the server never had (Tyler 2026-12-25). */
-    const exit = M.HG.huntGroundOf('mill_cellar').ground.endsAtLevel, party = [['a', 0, 'tank'], ['b', 1, 'healer']].map(([u, seat, role]) => Object.assign(memberOf(M, u, seat, role, exit), { levelXp: M.XP.charXpForLevel(exit) }));
-    const srv = server(M, party, { exit: true }), E = M.LE.createLiveEngine({ items: M.ITEMS, monsters: M.MONSTERS }), verdicts = [];
+  if (M.SHIPS) { /* LV-GNAWLER-FIRST a party at the Cellar's last Level walks in on its last room (hunt-spawn.js partyRoom), and the browser stands it there from the
+       first step: a mate's Level XP never reaches a browser and read as Level 1, so it showed 18 s of rats the server never had (Tyler 2026-12-25).
+       On the Cellar as it ships: the practice one has no rooms in order. */
+    const S = M.SHIPS, exit = S.HG.huntGroundOf('mill_cellar').ground.endsAtLevel, party = [['a', 0, 'tank'], ['b', 1, 'healer']].map(([u, seat, role]) => Object.assign(memberOf(S, u, seat, role, exit), { levelXp: S.XP.charXpForLevel(exit) }));
+    const srv = server(S, party, { exit: true }), E = S.LE.createLiveEngine({ items: S.ITEMS, monsters: S.MONSTERS }), verdicts = [];
     E.seed(srv.live(party[0].user, 0));
     for (let t = T0; t <= T0 + 8000; t += 100) { E.advance(t, () => {}); if (t > T0 && (t - T0) % 4000 === 0) verdicts.push(E.reconcile(srv.commit(t).check)); }
     ok('LV-GNAWLER-FIRST', verdicts.length === 2 && verdicts.every((v) => v === 'match'), 'viewed: a party at Level ' + exit + ' entering the Cellar, the first commits read ' + verdicts.join(', '));
@@ -2696,13 +2700,14 @@ async function mutate() {
         if (src.split(a).length !== 2) { console.error(`harness: anchor for "${name}" not found once`); process.exit(2); }
         writeFileSync(f, src.replace(a, b));
       }
-      let fails, st = null;
+      let fails, st = null, ships = null;
       try {
         const M = await load(base);
         /* (the stall copy, of this mutant's tree, only for an arm LV-NOKILLS judges: every other arm never reads it) */
         if (arm.test('LV-NOKILLS')) { st = await stallOf(base); M.STALL = st.M; }
+        if (arm.test('LV-GNAWLER-FIRST')) { ships = practiceTree(true, base); M.SHIPS = await load(ships); }
         fails = rules(M);
-      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); }
+      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); if (ships) rmSync(ships, { recursive: true, force: true }); }
       const hit = fails.some((x) => arm.test(x));
       console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${name}${hit ? '' : ' (' + fails.join(' | ').slice(0, 160) + ')'}`);
       if (!hit) escaped++;
@@ -2733,8 +2738,10 @@ async function main() {
   const base = practiceTree(), M = await load(base);
   const st = await stallOf(base);
   M.STALL = st.M;
+  const ships = practiceTree(true, base);
+  M.SHIPS = await load(ships);
   let fails;
-  try { fails = rules(M); } finally { st.done(); rmSync(base, { recursive: true, force: true }); }
+  try { fails = rules(M); } finally { st.done(); rmSync(ships, { recursive: true, force: true }); rmSync(base, { recursive: true, force: true }); }
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? `hunt-live: ${fails.length} rule(s) RED` : 'hunt-live: the browser\'s swings are the server\'s, loot is not foreseeable, a divergence eases back');
   process.exit(fails.length ? 1 : 0);

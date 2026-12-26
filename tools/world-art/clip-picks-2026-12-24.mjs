@@ -34,7 +34,6 @@ const TABLE = [
   ['wardrobe8', BOW, 'hit', { s: [1, '04567', { tidy: 30 }], n: [1, '05567', { tidy: 30 }], w: '02345', se: '02347', sw: '02346', ne: '02347', nw: '02345', ...rest({ e: '75567' }) }],
   ['wardrobe8', BOW, 'attack', rest({ s: '781018', e: '853028', n: '842018', w: '853018', se: '853028', sw: '852038', ne: '654035', nw: '843018' })],
   ['wardrobe8', BOW, 'death', { s: '024568', e: '024568', n: '024568', w: '024568' }],
-  ['kilnfolk', 'the_burnmaster', 'attack', { nw: [3, '023578'] }],
   ['holdkeep', 'lord_krell', 'attack', { e: [3, '012458'], n: [3, '012458'] }],
 ];
 const GEN = 'art/world-src/gen-2026-12-24-redraws/raw/';

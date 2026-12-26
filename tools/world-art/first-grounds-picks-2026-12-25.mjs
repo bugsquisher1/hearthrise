@@ -173,4 +173,13 @@ export const PICKS = Object.freeze({
   /* rearing up away from the camera his head turned round and grew antlers */
   yard_bull: { from: 'yard_bull', set: 'tanfolk', cls: 'beast_wide', lift: 1, rim: [3, 1], newest: true, shrink: 7 / 8, turn: { attack: SIDE_ON } },
   mother_brannock: { from: 'mother_brannock', set: 'tanfolk', cls: 'boss', lift: 1, rim: [2, 1], newest: true, turn: { death: { n: 'e', ne: 'e', nw: 'w' } } },
+  /* THE LIME KILNS. A snail of molten slag, a dead man still bricked into his wall, a shroud set hard with nobody in it, an oven that walks, and the master his kiln grew into. */
+  /* from the front the slag held him off the floor, and from the back it grew wings; the shell lies flattest from the side behind */
+  kiln_mote: { from: 'kiln_mote', set: 'kilnfolk', cls: 'hound', rim: [2, 4], newest: true, shrink: 2 / 3, turn: { attack: { s: 'se', n: 'ne' }, death: { s: 'ne', e: 'ne', n: 'ne', se: 'ne', w: 'nw', sw: 'nw' } } },
+  /* seen from the front his wall let go of him and hung in the air: every fall is the one where it comes down on his back */
+  lime_burner: { from: 'lime_burner', set: 'kilnfolk', cls: 'brute_wide', rim: [2, 4], newest: true, shrink: 7 / 8, turn: { death: { s: 'ne', e: 'ne', n: 'ne', se: 'ne', w: 'nw', sw: 'nw' } } },
+  /* nobody is in it: side-on it walked on two feet, and from the front its hood floated off as it fell */
+  quicklime_wight: { from: 'quicklime_wight', set: 'kilnfolk', cls: 'brute_wide', newest: true, shrink: 5 / 6, turn: { walk: { e: 'se', w: 'sw' }, death: { s: 'se' } } },
+  chalk_golem: { from: 'chalk_golem', set: 'kilnfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  the_burnmaster: { from: 'the_burnmaster', set: 'kilnfolk', cls: 'boss', rim: [2, 4], newest: true },
 });

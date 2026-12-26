@@ -73,6 +73,8 @@ export async function menuLines(page, g, o = {}) {
   await press();
   const ids = (await read()) || [];
   await press();
+  /* a third press inside the browser's double-click time is a double-click, which the bar ignores (launcher-menu.js actMenu): the next press comes after it */
+  await page.waitForTimeout(600);
   return ids;
 }
 

@@ -16,5 +16,5 @@
 export const SEASONS = Object.freeze([
   Object.freeze({ id: 'christmas', set: 'season', from: '2026-12-23T00:00:00Z', until: '2027-01-02T06:00:00Z',   // through January 1, US Central
     props: Object.freeze([Object.freeze(['season_tree', 110.1875, 46]), Object.freeze(['season_gifts', 110.3125, 46.5])]),
-    snow: Object.freeze({ cover: Object.freeze({ '.': 0.4 }), melt: Object.freeze([Object.freeze([118, 47, 9.5])]) }) }),
+    snow: Object.freeze({ cover: Object.freeze({ '.': 0.48 }), melt: Object.freeze([Object.freeze([118, 47, 9.5])]) }) }),
 ]);

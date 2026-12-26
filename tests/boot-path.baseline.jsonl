@@ -540,3 +540,5 @@
 {"id":"04ba2cc1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-73},"town":{"gzipBytes":-12366}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -73; town gzipBytes -12366"}
 {"id":"d8bb488c","on":"2026-12-26","move":{"town":{"gzipBytes":160}},"why":"a right-click on an item opens the item menu: the listener is on the town's path, the menu itself comes on the first press"}
 {"id":"ba7120cc","on":"2026-12-26","move":{"town":{"gzipBytes":189}},"why":"a monster's right-click menu opens its page of the Bestiary, and a held finger opens an item's menu on a touch screen"}
+{"id":"53c3de9d","on":"2026-12-26","move":{"town":{"gzipBytes":174}},"why":"the town's snow lies in round drifts (src/world/town-snow.js: the noise bent and turned, thinner beside other ground)"}
+{"id":"09cea406","on":"2026-12-26","move":{"town":{"gzipBytes":158}},"why":"the tutorial's tips for a phone and the Task Board scrolling to the tip's task (launcher-coach.js, phone-steps.js, coach.js words)"}

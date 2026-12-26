@@ -33,6 +33,8 @@
 
 **Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
 
+**Nowy samouczek.** Pierwszy dzień uczy teraz gry krok po kroku. W Piwnicy Młyna nowy bohater wydaje punkt talentu, dodaje jedzenie i wybiera zdolności, a potem drużyna walczy z Gryzoniem i uczy się przerywać jego ugryzienie. W mieście czekają wyposażenie, gotowanie i zadania, a po nich pierwsze polowanie w Kanałach. Wybierz Piwnicę Młyna w oknie Polowania i kliknij Powtórz samouczek, aby przeczytać go jeszcze raz.
+
 **Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty zwiększają obrażenia. Ich opisy podają, o ile.
 
 **Drogi to teraz drzewka talentów.** Zmieniła się tylko nazwa. Punkty Drogi to teraz punkty drzewka.
@@ -73,7 +75,7 @@
 
 **Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
 
-**Sześć łowisk narysowanych od nowa.** Piwnica Młyna, Kanały i Nory Miedzianego Łba mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
+**Dwanaście łowisk narysowanych od nowa.** Piwnica Młyna, Kanały, Nory Miedzianego Łba i Huta Zielonego Ognia mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook, Polana Mchoświatła, Bród Haska, Lodownia, Grzęzawisko i Głogowy Labirynt mają nowe podłoże. Kamieniołom Dzwonny schodzi teraz stopniami do zalanego wyrobiska.
 
 **Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
 

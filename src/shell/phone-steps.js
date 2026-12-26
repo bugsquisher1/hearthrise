@@ -25,6 +25,8 @@ export function phoneCard(ctx, c) {
   if (c && ctx.wm && (c.id === 'cellar_crowd' || c.id === 'cellar_interrupt' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', door: true };   // no Got It there: its row cut the words in half
   if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
+  if (c.id === 'cook_first' && ctx.wm.isOpen('skills-trade')) return { ...c, textIn: t('coach.cook_first_phone') };   // its press reads Start
+  if (c.id === 'roast_wait') c = { ...c, text: t('coach.roast_wait_phone') };   // no Work Time bar here
   if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };
   const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));
   /* the Gnawler's own button comes along: his fight is started from the tip, never from Hunts */

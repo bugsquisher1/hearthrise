@@ -5,7 +5,6 @@
   "painted": true,
   "style": "s1",
   "material": "native",
-  "shade": 3,
   "source": "hasks_ford_ground.png",
   "lower": "painted",
   "upper": "painted",

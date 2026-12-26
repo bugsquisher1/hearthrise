@@ -16,6 +16,8 @@
 
 **Correções menores.**
 - Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
+- Caçadas abre na área de caça recomendada para o seu grupo, mesmo quando uma dica fala de uma mais fácil.
+- Efeitos dos Traços não mostra mais símbolos estranhos no lugar dos apóstrofos.
 
 ## v0.3.53 — 2026-12-26 (Mais áreas redesenhadas e treino triplo)
 

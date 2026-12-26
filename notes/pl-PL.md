@@ -16,6 +16,8 @@
 
 **Mniejsze poprawki.**
 - Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
+- Okno Polowania otwiera się na łowisku zalecanym dla twojej drużyny, nawet gdy wskazówka mówi o łatwiejszym.
+- Efekty cech nie pokazują już dziwnych symboli zamiast apostrofów.
 
 ## v0.3.53 — 2026-12-26 (Kolejne odnowione łowiska i potrójny trening)
 

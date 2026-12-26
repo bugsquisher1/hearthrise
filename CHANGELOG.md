@@ -23,6 +23,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Smaller fixes.**
 - Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
+- Hunts opens on the ground recommended for your party, even when a tip talks about an easier one.
+- Trait Effects no longer shows odd symbols in place of apostrophes.
 
 ## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
 

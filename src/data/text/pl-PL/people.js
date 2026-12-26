@@ -10,4 +10,10 @@ export const PEOPLE = {
   say_harry_1: 'Tylko ja tu pracuję.',
   say_harry_2: 'Mam przerwę. {hearth_hand} nie musi wiedzieć.',
   say_harry_3: 'Ktoś zjadł mój obiad.',
+  tavern_keeper: 'Kiara',
+  tavern_keeper_role: 'Właścicielka tawerny',
+  say_tavern_keeper_1: 'Nie musiałabym tego robić, gdyby mój mąż ruszył dupę.',
+  say_tavern_keeper_2: 'Co podać?',
+  say_tavern_keeper_3: 'Najpierw płacisz. Znam cię.',
+  say_tavern_keeper_4: 'Nie będę tego sprzątać.',
 };

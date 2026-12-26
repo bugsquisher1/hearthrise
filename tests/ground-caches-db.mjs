@@ -4,7 +4,7 @@
 //
 //   node tests/ground-caches-db.mjs            the guard
 //   node tests/ground-caches-db.mjs --mutate   the proof: each planted SQL defect turns its case red
-//   --case=<name> one case (played, refusals, planned, room, waited, drops, upgrades, steered); --mutant=<part of a name> those mutants only
+//   --case=<name> one case (played, refusals, planned, room, waited, drops, upgrades, steered, keepBest); --mutant=<part of a name> those mutants only
 //
 // THE MEASURE: the replayed chain (PGlite), every press as the CLIENT ROLE.
 //   GC-1 PLAYED: the quote's fee and coin are the core's (src/core/ground-caches.js cacheRowsOf); the paid press takes one cache and the fee,
@@ -27,10 +27,14 @@
 //        their cap: bag_and_storage_full, nothing moves. Two free spaces in either: two open, and what went to Storage is there and said. A find
 //        already held takes no space; one cache alone opens in its own. The day's inflow limit is asked for the most the caches could hold. A pick
 //        goes to Storage when the bag is full, and with no room there either the offer stays open.
+//   GC-9 KEEP BEST (3180-caches-keep-best.sql): a pile opened in one press keeps from each cache the reward the Shop pays the most for, never a Rare. It
+//        stops with the rewards open on a Rare, on a piece better than any own hero wears (the opener or another; over a worn Rare of a lower item Level too) once
+//        a hero and a piece, and never for one already owned, and on a reward neither the bag nor Storage holds, with what was kept before it safe. It
+//        opens what the purse, the day and one press pay for; a replay, a locked pile, an open offer, another fee and an empty purse move nothing.
 //   GC-8 THE WAIT (2345): gold spent by another hero while a planned press waits: it opens what the purse still pays for, or says insufficient_gold,
 //        and nothing moves.
 //
-// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2120-cache-room.sql supabase/migrations/2321-cache-steer-once.sql supabase/migrations/2345-caches-to-storage.sql
+// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2120-cache-room.sql supabase/migrations/2321-cache-steer-once.sql supabase/migrations/2345-caches-to-storage.sql supabase/migrations/3180-caches-keep-best.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
 // ci-run: node tools/gen-ground-caches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
@@ -60,6 +64,7 @@ const quote = (db, uid) => asClient(db, uid, 'select public.hr_cache_quote(0)');
 const open = (db, uid, fee, key = idem(), item = CACHE_ID) => asClient(db, uid, 'select public.hr_cache_open(0, $1, $2::bigint, $3::uuid)', [item, fee, key]);
 const pick = (db, uid, offer, n, key = idem()) => asClient(db, uid, 'select public.hr_cache_pick(0, $1::uuid, $2, $3::uuid)', [offer, n, key]);
 const many = (db, uid, fee, key = idem()) => asClient(db, uid, 'select public.hr_cache_open_many(0, $1, $2::bigint, $3::uuid)', [CACHE_ID, fee, key]);
+const best = (db, uid, fee, key = idem(), slot = 0) => asClient(db, uid, 'select public.hr_cache_open_best($4, $1, $2::bigint, $3::uuid)', [CACHE_ID, fee, key, slot]);
 const rule = (db, uid, item, plan) => asClient(db, uid, 'select public.hr_loot_rule_set(0, $1, $2, $3::uuid)', [item, plan, idem()]);
 const ON = "update public.hr_flags set enabled = true where key in ('ground_caches', 'trait_pieces')";
 
@@ -402,8 +407,143 @@ async function steered(boot) {
   return problems;
 }
 
+/* what the Shop pays for a reward, as the shop section's bids say it */
+async function bids(db) { return new Map((await db.query('select item_id, unit from public.hr_hunt_vendor_value')).rows.map((r) => [r.item_id, Number(r.unit)])); }
+/* the same hero in the ground's own pieces, so nothing plain it draws is an upgrade */
+const dressed = (db, uid, slot = 0) => db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) select distinct on (s.equip_slot) $1::uuid, $3::int, s.equip_slot, c.item_id from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $2 and c.kind = 'gear' order by s.equip_slot, (public.hr_hunt_weapon_of($1::uuid, $3::int) = any (c.keys)) desc, c.item_id on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [uid, CACHE_ID, slot]);
+const asks = (db, uid, offers, slot = 0) => one(db, 'select public.hr_cache_asks($1, $2, $3, $4::jsonb)', [uid, slot, CACHE_ID, JSON.stringify(offers)]);
+
+async function keepBest(boot) {
+  const problems = [], { db } = await boot(), { a, b } = await heroes(db), core = cacheRowsOf(GROUND, () => 0), fee = core.fee, unit = await bids(db);
+  const worth = (o) => (o.kind === 'coin' ? Number(o.qty) : Number(o.qty) * (unit.get(o.item) || 0));
+  const clear = () => db.query('delete from public.cache_offers where user_id = $1', [a]);
+  const free = () => db.query('delete from public.hr_rate_counters where user_id = $1', [a]);
+  await dressed(db, a);
+  /* a pile of 60: press after press, each stop answered by hand */
+  await give(db, a, CACHE_ID, 60);
+  const kinds = new Set();
+  let presses = 0, rares = 0, total = 0;
+  for (; await held(db, a, CACHE_ID) > 0 && presses < 60; presses++) {
+    await free();
+    const had = await held(db, a, CACHE_ID), g = await purse(db, a), was = {}, key = idem();
+    for (const r of (await db.query('select item_id, qty from public.player_inventory where user_id = $1 and slot = 0', [a])).rows) was[r.item_id] = Number(r.qty);
+    const r = await best(db, a, fee, key), o = r && r.opened;
+    if (!r || r.ok !== true || !o) return [...problems, 'GC-9 a press answered ' + brief(r)];
+    total += o.n;
+    if (o.left !== had - o.n || await held(db, a, CACHE_ID) !== o.left || await purse(db, a) !== g + o.coin - o.n * fee || o.fee !== o.n * fee) problems.push('GC-9 the pile, the purse and the answer disagree: ' + brief(o));
+    if (!o.stop && o.n !== Math.min(had, CACHE.pressMax)) problems.push('GC-9 opened ' + o.n + ' of ' + had + ' with nothing to stop for');
+    for (const [id, n] of Object.entries(o.items)) if (await held(db, a, id) !== (was[id] || 0) + Number(n)) problems.push('GC-9 ' + id + ' said ' + n + ', landed ' + (await held(db, a, id) - (was[id] || 0)));
+    const meta = await one(db, "select meta from public.player_ledger where user_id = $1 and intent = $2 order by id desc limit 1", [a, 'cache_open_best:' + CACHE_ID]);
+    if (!meta || meta.opened.length !== o.n) return [...problems, 'GC-9 the journal holds ' + brief(meta && meta.opened && meta.opened.length) + ' openings of ' + o.n];
+    meta.opened.forEach((x, i) => {
+      const last = i === o.n - 1 && !!o.stop;
+      if (last !== (x.took === null)) problems.push('GC-9 cache ' + i + ' of ' + o.n + ' kept ' + brief(x.took) + ', stop ' + o.stop);
+      if (x.offers.some((y) => y.kind === 'trait') && !last) problems.push('GC-9 a Rare went by unasked: ' + brief(x.offers));
+      if (x.took) { kinds.add(x.took.kind); if (worth(x.took) !== Math.max(...x.offers.map(worth))) problems.push('GC-9 kept ' + brief(x.took) + ' of ' + brief(x.offers)); }
+    });
+    if (o.stop ? !r.cache.offer || brief(r.cache.offer.offers) !== brief(meta.opened[o.n - 1].offers) : r.cache.offer !== null) problems.push('GC-9 stop ' + o.stop + ' left ' + brief(r.cache.offer));
+    const s = await snapshot(db, a), again = await best(db, a, fee, key);
+    if (!again || again.replayed !== true || await snapshot(db, a) !== s) problems.push('GC-9 a replayed press answered ' + brief(again && (again.error || again.opened)));
+    if (o.stop) {
+      if (o.stop !== 'rare') problems.push('GC-9 a hero in the ground\'s own pieces stopped on ' + o.stop + ': ' + brief(r.cache.offer.offers));
+      rares++;
+      const no = await best(db, a, fee);
+      if (!no || no.error !== 'offer_open' || await snapshot(db, a) !== s) problems.push('GC-9 want offer_open, got ' + brief(no));
+      await free();
+      const k = await pick(db, a, r.cache.offer.id, r.cache.offer.offers.findIndex((x) => x.kind === 'trait'));
+      if (!k || k.ok !== true) problems.push('GC-9 the choice after a stop answered ' + brief(k));
+    }
+  }
+  if (total !== 60 || presses > 30) problems.push('GC-9 60 caches took ' + presses + ' presses, ' + total + ' opened');
+  if (!kinds.has('coin') || kinds.size < 2) problems.push('GC-9 CONTROL: only ' + [...kinds].join() + ' kept from 60 caches');
+  /* why it stops */
+  const weaponKey = await one(db, 'select public.hr_hunt_weapon_of($1, 0)', [a]);
+  const row = (await db.query("select c.item_id as item, s.equip_slot as slot from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $1 and c.kind = 'gear' and s.equip_slot in ('boots', 'body', 'helmet') and $2 = any (c.keys) order by s.equip_slot, c.item_id limit 1", [CACHE_ID, weaponKey])).rows[0];
+  if (!row) return [...problems, 'GC-9 CONTROL: no armor row for ' + weaponKey];
+  const offer = [{ kind: 'gear', item: row.item, qty: 1 }, { kind: 'coin', qty: core.coin }], bare = (slot = 0) => db.query('delete from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = $3', [a, slot, row.slot]);
+  const forget = () => db.query('delete from public.cache_steered where user_id = $1', [a]), drop = () => db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [a, row.item]);
+  const want = async (what, w, slot = 0) => { const got = await asks(db, a, offer, slot); if (got !== w) problems.push('GC-9 ' + what + ': want ' + w + ', got ' + got); };
+  await forget(); await drop();
+  await want('worn already', null);
+  await bare();
+  await want('an empty slot', 'upgrade');
+  await want('the same piece again', null);
+  await forget(); await give(db, a, row.item, 1);
+  await want('one in the bag', null);
+  await drop();
+  await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = 1', [a, row.item]);
+  await want('one in Storage', null);
+  await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [a, row.item]);
+  /* a second hero of the same weapon: a stop for each, and for that one alone when the opener is dressed */
+  await db.query('insert into public.player_state (user_id, slot, bank_cap, level_xp) select user_id, 1, bank_cap, level_xp from public.player_state where user_id = $1 and slot = 0 on conflict do nothing', [a]);
+  await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) select user_id, 1, equip_slot, item_id from public.player_equipment where user_id = $1 and slot = 0 and equip_slot in ('weapon', 'shield') on conflict do nothing", [a]);
+  await want('two heroes, the first', 'upgrade');
+  await want('two heroes, the second', 'upgrade');
+  await want('two heroes, both asked', null);
+  await forget(); await dressed(db, a);
+  await want('another hero\'s upgrade', 'upgrade');
+  /* a worn Rare of a lower item Level: a cache never leads over it, and its choice is still the player's */
+  await dressed(db, a, 1); await forget(); await bare();
+  const lvl = Number(await one(db, 'select item_level from public.hr_item_levels where item_id = $1', [row.item])), tr = (await rowsOf(db)).traits[0];
+  await db.query("insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms, worn_slot, worn_equip_slot, worn_at) values ($1, 0, $2, $3, $4, 'rare', $5::jsonb, $6, 1, 1, gen_random_uuid(), 1, 1, 0, $3, now())",
+    [a, row.item, row.slot, Math.max(1, lvl - 5), JSON.stringify([{ id: tr.trait, rank: 1 }]), GROUND]);
+  await want('over a worn Rare of a lower item Level', 'upgrade');
+  await db.query('update public.trait_pieces set item_level = $2 where user_id = $1 and worn_slot = 0', [a, lvl]);
+  await forget();
+  await want('under a worn Rare of its item Level', null);
+  if (await asks(db, a, [{ kind: 'coin', qty: 1 }, { kind: 'trait', trait: tr.trait, rank: 1, slot: tr.slot, base: tr.base }]) !== 'rare') problems.push('GC-9 a Rare does not stop');
+  await db.query('delete from public.trait_pieces where user_id = $1 and worn_slot is not null', [a]);
+  await dressed(db, a);
+  /* no room: gold still comes out, the first reward with no space waits, and what was kept before it is there */
+  const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [a]));
+  await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [a]);
+  await give(db, a, CACHE_ID, 40);
+  const finds = (await db.query('select distinct item_id from public.hr_cache_rows where cache = $1', [CACHE_ID])).rows.map((r) => r.item_id);
+  await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id !~ '^cache_' and i.item_id !~ 'key' and i.item_id <> all ($2::text[]) order by i.item_id limit $3", [a, finds, cap - 1]);
+  await db.query('delete from public.account_bank where user_id = $1', [a]);
+  await db.query("insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id !~ '^cache_' and i.item_id <> all ($2::text[]) order by i.item_id limit public.hr_storage_room_cap($1)", [a, finds]);
+  let full = null;
+  for (let i = 0; i < 25 && !full && await held(db, a, CACHE_ID) > 1; i++) { await free(); await clear(); const g = await purse(db, a), r = await best(db, a, fee);
+    if (!r || r.ok !== true || Object.keys(r.opened.items).length || await purse(db, a) !== g + r.opened.coin - r.opened.fee) { problems.push('GC-9 with no room a press answered ' + brief(r && (r.opened || r))); break; }
+    if (r.opened.stop === 'room') full = r; }
+  if (!full || full.cache.offer.offers.some((o) => o.kind === 'coin' || o.kind === 'trait')) problems.push('GC-9 no room never stopped the pile: ' + brief(full && full.cache.offer));
+  /* one space in Storage takes one kind, and the answer says it is there */
+  await db.query('delete from public.account_bank where user_id = $1 and item_id = (select min(item_id) from public.account_bank where user_id = $1)', [a]);
+  let put = null;
+  for (let i = 0; i < 25 && !put; i++) { await free(); await clear(); await give(db, a, CACHE_ID, 40); const r = await best(db, a, fee); if (r && r.opened && Object.keys(r.opened.items).length) put = r; }
+  if (!put || brief(put.opened.stored) !== brief(put.opened.items) || await stored(db, a, Object.keys(put.opened.items)) !== Object.values(put.opened.items).reduce((x, y) => x + Number(y), 0)) problems.push('GC-9 what the bag had no space for reads ' + brief(put && put.opened));
+  /* what a press pays for, and every refusal */
+  await clear(); await free(); await give(db, a, CACHE_ID, 40);
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee * 2 + 1]);
+  const poor = await best(db, a, fee);
+  if (!poor || poor.ok !== true || poor.opened.n > 2) problems.push('GC-9 a purse of two fees opened ' + brief(poor && (poor.opened || poor)));
+  await clear();
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, GOLD]);
+  await db.query('update public.cache_days set opened = $2 where user_id = $1', [a, CACHE.dayMax - 1]);
+  const late = await best(db, a, fee);
+  if (!late || late.ok !== true || late.opened.n !== 1) problems.push('GC-9 the day\'s last cache opened ' + brief(late && (late.opened || late)));
+  await clear();
+  const no = async (error, press) => { await free(); const s = await snapshot(db, a), r = await press(); if (!r || r.error !== error || await snapshot(db, a) !== s) problems.push('GC-9 want ' + error + ' and nothing moved, got ' + brief(r && (r.error || r.opened || r))); };
+  await no('cache_day_cap', () => best(db, a, fee));
+  await db.query('update public.cache_days set opened = 0 where user_id = $1', [a]);
+  await no('quote_changed', () => best(db, a, fee - 1));
+  await no('bad_idem', () => best(db, a, fee, null));
+  await db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) values ($1, 0, $2, true) on conflict (user_id, slot, item_id) do update set locked = true', [a, CACHE_ID]);
+  await no('item_locked', () => best(db, a, fee));
+  await db.query('delete from public.player_item_rules where user_id = $1', [a]);
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee - 1]);
+  await no('insufficient_gold', () => best(db, a, fee));
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, GOLD]);
+  await db.query("update public.hr_flags set enabled = false where key = 'ground_caches'");
+  await no('not_open', () => best(db, a, fee));
+  await db.query(ON);
+  if (await held(db, b, CACHE_ID) !== 40) problems.push('GC-9 another account\'s caches moved');
+  return problems;
+}
+
 const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr_cache_pick(integer,uuid,integer,uuid)', MANY = 'public.hr_cache_open_many(integer,text,bigint,uuid)';
 const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
+const BEST = 'public.hr_cache_open_best(integer,text,bigint,uuid)', ASKS = 'public.hr_cache_asks(uuid,integer,text,jsonb)';
 const MUTANTS = [
   { name: 'no upgrade is guaranteed', fn: DRAW, find: '  if v_up is not null then\n    select array', repl: '  if false then\n    select array', want: /^GC-5 a bare hero was offered no gear/, test: upgrades },
   { name: 'gear always drawn', fn: DRAW, find: 'public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys) as hero', repl: 'coalesce(public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys), p_slot) as hero', want: /^GC-5 (a hero who outwears|a bare hero was offered (\w+, no upgrade|no gear))/, test: upgrades },
@@ -432,6 +572,17 @@ const MUTANTS = [
   { name: 'Storage\'s room is not counted', fn: MANY, find: 'v_room := v_room + greatest(', repl: 'v_room := v_room + 0 * greatest(', want: /^GC-6 a full bag with two spaces in Storage/, test: room },
   { name: 'the day\'s inflow is not asked', fn: MANY, find: "if v_a is not null then raise exception using errcode = 'HRC06'", repl: "if false then raise exception using errcode = 'HRC06'", want: /^GC-6 the day's inflow/, test: room },
   { name: 'a pick with no room closes the offer', fn: PICK, find: "if v_room is null then raise exception using errcode = 'HRC06', message = 'cache_pick: no room'; end if;", repl: "if v_room is null then v_room := '{\"bag\": {}, \"storage\": {}}'; end if;", want: /^GC-6 a pick with no room anywhere/, test: room },
+  { name: 'the cheapest reward is kept', fn: BEST, find: 'else coalesce(v.unit, 0) end) desc', repl: 'else coalesce(v.unit, 0) end) asc', want: /^GC-9 kept/, test: keepBest },
+  { name: 'a Rare goes by', fn: ASKS, find: "o->>'kind' = 'trait') then return 'rare'", repl: "false) then return 'rare'", want: /^GC-9 .*Rare/, test: keepBest },
+  { name: 'an upgrade stops every cache', fn: ASKS, find: 'elsif not h.asked then', repl: 'else', want: /^GC-9 the same piece again/, test: keepBest },
+  { name: 'only the opener\'s upgrades stop', fn: ASKS, find: 'where ps.user_id = p_user and w.key', repl: 'where ps.user_id = p_user and ps.slot = p_slot and w.key', want: /^GC-9 (two heroes, the second|another hero)/, test: keepBest },
+  { name: 'a copy in Storage is not counted', fn: ASKS, find: 'where b.user_id = p_user and b.item_id = v_item), 0)', repl: 'where false), 0)', want: /^GC-9 one in Storage/, test: keepBest },
+  { name: 'a worn Rare is never questioned', fn: ASKS, find: 'coalesce((select tp.item_level', repl: 'coalesce((select 999', want: /^GC-9 over a worn Rare/, test: keepBest },
+  { name: 'a pile with no room pays for nothing', fn: BEST, find: "is null then v_stop := 'room'; v_one := null;", repl: 'is null then null;', want: /^GC-9 (no room never|with no room)/, test: keepBest },
+  { name: 'the pile is paid past the purse', fn: BEST, find: 'public.hr_purse_lock(v_uid) / v_fee', repl: '1000', want: /^GC-9 (a purse of two fees|want insufficient_gold)/, test: keepBest },
+  { name: 'the pile opens past the day', fn: BEST, find: ', public.hr_cache_day_left(v_uid))::int', repl: ')::int', want: /^GC-9 the day's last cache/, test: keepBest },
+  { name: 'a locked pile opens', fn: BEST, find: 'and r.locked) then', repl: 'and false) then', want: /^GC-9 want item_locked/, test: keepBest },
+  { name: 'a pile opens over a standing offer', fn: BEST, find: 'if exists (select 1 from public.cache_offers o', repl: 'if false and exists (select 1 from public.cache_offers o', want: /^GC-9 want offer_open/, test: keepBest },
 ];
 
 async function main() {
@@ -462,7 +613,7 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const c of [played, refusals, planned, room, waited, drops, upgrades, steered]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const c of [played, refusals, planned, room, waited, drops, upgrades, steered, keepBest]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, every refusal moves nothing, each ground drops its own)');
   process.exitCode = problems.length ? 1 : 0;

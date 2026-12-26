@@ -15,7 +15,7 @@ import { POOL, GLOW, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
 import { poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
 
-const KEEP = 48;   // baked pools kept
+const KEEP = 64;   // baked pools kept: a wide town view's 22 lamps at both their sizes, and its windows
 /* the town's sky by its hour (core/town-hour.js): day, evening, night */
 const SKIES = Object.freeze(['light-day', 'light-evening', 'light-night']);
 
@@ -133,10 +133,14 @@ export function createLightPaint({ doc, tone, art, restored }) {
       const points = (map.lights || []).map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
       let baked = 0;
       for (const p of poolsOf({ map, state, sprites: [], points, view, T, dusk: Math.min(1, state.hour || 0) })) {
-        if (pools.has(keyOf(p, map))) continue;
-        if (baked && !more()) return false;
-        pool(p, map, T);
-        baked++;
+        /* a town's lamps breathe on one beat: baked at one size only, their first beat made a dozen pools in one frame */
+        for (const r of (map.kind === 'town' && p.breath) || [p.r]) {
+          const q = { ...p, r };
+          if (pools.has(keyOf(q, map))) continue;
+          if (baked && !more()) return false;
+          pool(q, map, T);
+          baked++;
+        }
       }
       return true;
     },

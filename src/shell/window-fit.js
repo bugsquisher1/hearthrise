@@ -51,16 +51,18 @@ function watch(frame, view) {
     for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) held.delete(a); else if (scrolls(a, view)) held.add(a); }
   };
   for (const type of HOLD) frame.addEventListener(type, take, { passive: true, capture: true });
+  for (const type of ['wheel', 'touchmove']) frame.addEventListener(type, () => scrolled.set(frame, view.performance.now()), { passive: true, capture: true });
   /* THE ROOM A ROW GAVE UP COMES BACK ONCE THE PLAYER SCROLLS (played at 844x390, 2026-12-23: a 2,374 px Hunt summary was read through 215 of its
      295 px, over 80 px of nothing). Where at least that much is left under it a taller region moves no row, and only where the frame keeps its own height
      (a sheet's); at its end it stays as it stands. */
   frame.addEventListener('scroll', (ev) => {
     const s = ev.target, fit = fitAt.get(s);
     if (!fit || !s.style.maxHeight || Math.abs(s.scrollTop - fit.top) <= CUT_MIN_PX || s.scrollHeight - s.clientHeight - s.scrollTop < fit.cut) return;
-    const was = s.style.maxHeight, tall = frame.offsetHeight;
+    const was = s.style.maxHeight, tall = frame.offsetHeight, fitted = lastFit.get(frame), same = !!fitted && fitted.shape === shapeOf(frame);
     fitAt.delete(s);
     s.style.maxHeight = '';
     if (frame.offsetHeight !== tall) s.style.maxHeight = was;
+    if (same) fitted.shape = shapeOf(frame);   // the room came back by itself: the frame is no less fitted for it
   }, { passive: true, capture: true });
 }
 /* A row hidden by this little is whole to the eye (its border, its pad). */
@@ -104,6 +106,36 @@ function startUnder(w, corner, gap) {
   if (w.style.getPropertyValue('--hs-under') !== v) { if (v) w.style.setProperty('--hs-under', v); else w.style.removeProperty('--hs-under'); }
 }
 
+/* A PASS THAT CHANGES NOTHING TOUCHES NOTHING (a player's report, 2026-12-25: "i cant scroll down because the window keep blinking"). A pass runs whenever any part
+   of the HUD changes size, many times a minute in a hunt, and to measure a window it lifts its cap and its trims for a moment: the browser then drops a
+   scroll in flight, so Configure Action, capped over the action bar, went nowhere under the wheel until it was dragged up to where it needs no cap. A
+   window is fitted again only when its own shape, or what it stands between, has changed since its last fit; and one under a turning wheel once the wheel
+   rests (WHEEL_MS, past the half second a browser keeps one scroll going): the rows that pass under the pointer change the facts beside them. */
+const lastFit = new WeakMap(), scrolled = new WeakMap(), waits = new WeakSet();
+const WHEEL_MS = 600;
+function shapeOf(w) {
+  const view = w.ownerDocument.defaultView, b = w.querySelector(':scope > .hs-win-body');
+  let sig = w.className + '|' + w.style.cssText + '|' + w.offsetWidth + 'x' + w.offsetHeight + (b ? '|' + b.scrollHeight + ',' + b.clientHeight : '');
+  for (const s of w.querySelectorAll('*')) if (s.hasAttribute(TRIM) || scrolls(s, view)) sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.childElementCount + ',' + s.parentElement.clientHeight;
+  return sig;
+}
+/* The top and height of each box over or under the window's column: a hunt bar that only grew wider moves no window. */
+function placeOf(w, layer, gap, groups, mode) {
+  const base = layer.getBoundingClientRect(), r = w.getBoundingClientRect(), left = r.left - base.left - gap, right = r.right - base.left + gap;
+  return mode + layer.clientWidth + 'x' + layer.clientHeight + groups.map((g) => '|' + (g || []).filter((q) => q && q.width > 0 && q.height > 0 && q.left < right && left < q.left + q.width).map((q) => Math.round(q.top) + '+' + Math.round(q.height)).join()).join('');
+}
+function fitOnce(w, layer, gap, groups, mode, fit) {
+  const was = lastFit.get(w);
+  if (was && was.shape === shapeOf(w) && was.place === placeOf(w, layer, gap, groups, mode)) { trimEnds(w); return; }
+  const view = w.ownerDocument.defaultView, rest = was && scrolled.has(w) ? scrolled.get(w) + WHEEL_MS - view.performance.now() : 0;
+  if (rest > 0) {
+    if (!waits.has(w)) { waits.add(w); view.setTimeout(() => { waits.delete(w); if (w.isConnected) fitOnce(w, layer, gap, groups, mode, fit); }, rest); }
+    return;
+  }
+  fit();
+  lastFit.set(w, { shape: shapeOf(w), place: placeOf(w, layer, gap, groups, mode) });
+}
+
 /** Rule 1 for the docked windows in `layer`: each one's top and max height, from the bottom bars under it (`bars`, the shell's px).
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the
  *  bar's Setup, Target and stance; Tyler 10-25: "Not having it there is dangerous for the player"). In a hunt no window rises over
@@ -113,7 +145,8 @@ function startUnder(w, corner, gap) {
  *  an L window covers it (iron-hud.css). */
 export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = []) {
   if (layer.classList.contains('is-squat') !== layer.clientHeight < SQUAT_PX) layer.classList.toggle('is-squat');
-  for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
+  const around = [bars, floor, crest, hunt && hunt.tops, hunt && hunt.soft, hunt && hunt.corner], mode = !hunt ? 'town' : hunt.calm ? 'calm' : 'hunt';
+  for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) fitOnce(w, layer, gap, around, mode, () => {
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
     const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight };
@@ -144,13 +177,13 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     if (past) w.style.maxHeight = Math.min(least + past, layer.clientHeight - gap - at.top) + 'px';
     if (back) back();
     dockedCap.set(w, { cap: w.style.maxHeight ? parseFloat(w.style.maxHeight) : null, over });
-    if (past || slim) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
+    if (past || slim) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');   // read after data-hs-over: overDock asks for it, and no second pass comes to put it right
     if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap));
     trimEnds(w);
-  }
-  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor, bars, hunt);
-  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) { if (w.getAttribute('data-hs-win') !== FULL) liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : []); else startUnder(w, hunt ? hunt.corner : [], gap); overDock(w, floor); } trimEnds(w); }
+  });
+  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) fitOnce(w, layer, gap, around, mode, () => holdInside(w, layer, gap, floor, bars, hunt));
+  for (const w of layer.querySelectorAll('.hs-win.is-modal')) fitOnce(w, layer, gap, around, mode, () => { if (ironRoot(w)) { if (w.getAttribute('data-hs-win') !== FULL) liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : []); else startUnder(w, hunt ? hunt.corner : [], gap); overDock(w, floor); } trimEnds(w); });
 }
 
 

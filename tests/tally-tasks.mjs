@@ -306,11 +306,11 @@ const ARMS = {
       await db.query(`select public.hr_tally_count($1, 0, $2, '{"kills": 3, "km": {"gray_wolf": 3}}'::jsonb)`, [H.UIDS[0], h.sid]);
       const w2 = await heldRow(db, H.UIDS[0], THICKET);
       if (!w2 || w2.kills !== 0) problems.push(`${door}: gray wolves killed in the Cellar moved the Thicket task to ${w2 && w2.kills}`);
-      /* her 9 rats are met before the Cellar ends (18 -> 9, lane/cellar-pace), so the count's cap hides what it counted: a short mixed window says it */
+      /* her 2 rats are met before the Cellar ends (9 -> 2, the first adventure), so the count's cap hides what it counted: a short mixed window says it */
       await db.query('update public.hero_tally_tasks set kills = 0, done_at = null where user_id = $1 and task_id = $2', [H.UIDS[0], CELLAR]);
-      await db.query(`select public.hr_tally_count($1, 0, $2, '{"kills": 5, "km": {"rat": 2, "slime": 3}}'::jsonb)`, [H.UIDS[0], h.sid]);
+      await db.query(`select public.hr_tally_count($1, 0, $2, '{"kills": 4, "km": {"rat": 1, "slime": 3}}'::jsonb)`, [H.UIDS[0], h.sid]);
       const mix = await heldRow(db, H.UIDS[0], CELLAR);
-      if (!mix || mix.kills !== 2) problems.push(`${door}: 2 rats and 3 slimes moved the rats task by ${mix && mix.kills}`);
+      if (!mix || mix.kills !== 1) problems.push(`${door}: 1 rat and 3 slimes moved the rats task by ${mix && mix.kills}`);
       await db.query('rollback to savepoint tt2');
     }
     return problems;

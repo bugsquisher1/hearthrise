@@ -2718,6 +2718,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     await stub(page, s, !!shots);
     if (o.route) await o.route(page);
     const up = await play(page, base, fixture === ALPHA, o.crew);
+    await wait(page, () => !document.querySelector('.is-opening'), null, 6000);   // the World's first frame: until then the page is still opening (src/app/opening.js)
     await page.evaluate(RECT);
     await page.waitForTimeout(o.settle || 400);
     return { ctx, page, s, up, errors };

@@ -1237,11 +1237,11 @@ const cases = {
     if ((say(R({ ...inThicket, supplies: own(2) }, 'first_eat')) || {}).id !== 'tamsin_pays') return 'read, the ate card does not give the chain back';
     const drink = T.slots.findIndex((s) => s.id === 'thin_turnip_juice');
     const drank = say(R({ ...inThicket, supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }));
-    if (!drank || drank.id !== 'first_drink' || drank.text !== 'Abilities spend Mana, the blue bar. The hero drinks when Mana is low.' || drank.barSlot !== drink) return 'the drink card reads ' + JSON.stringify(drank && drank.text);
+    if (!drank || drank.id !== 'first_drink' || drank.text !== 'The blue bar is Mana. The hero takes a drink when it is low.' || drank.barSlot !== drink) return 'the drink card reads ' + JSON.stringify(drank && drank.text);
     /* the card speaks of the drink the hero HAD (QA pass 14: the untouched bar holds its own Turnip Juice before the store's): its own juice drunk */
     const ownDrink = T.slots.findIndex((s) => s.id === 'turnip_juice');
     const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
-    if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Abilities spend Mana, the blue bar. The hero drinks Turnip Juice when Mana is low.' || brewed.barSlot !== ownDrink) {
+    if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'The blue bar is Mana. The hero drinks Turnip Juice when it is low.' || brewed.barSlot !== ownDrink) {
       return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
     /* a damage hero on its own default, Offensive (a tank's own is Defensive since 1621-party-styles-role-defaults, so the lesson is a ranger's) */
     const dps = { ...inThicket, supplies: own(3), role: 'ranger', stance: 'offensive' };

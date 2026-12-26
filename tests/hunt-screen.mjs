@@ -845,28 +845,28 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.click(P + ' .hb-more');
         await wait(page, (q) => { const e = document.querySelector(q); return e && !e.disabled && !e.closest('.hb-pl-first').hidden; }, SEL);
         const r0 = await read();
-        if (!r0 || r0.hidden || r0.opts !== ',hive_wasp,rat,slime' || r0.v !== '' || !/Mill Cellar/.test(r0.note))
-          fails.push('HS-29 the First target does not offer None and the Cellar\'s three monsters at the server\'s none: ' + JSON.stringify(r0));
+        if (!r0 || r0.hidden || r0.opts !== ',cellar_rat,cellar_spider,gnawler,grain_beetle,rat' || r0.v !== '' || !/Mill Cellar/.test(r0.note))
+          fails.push('HS-29 the First target does not offer None and the Cellar\'s monsters at the server\'s none: ' + JSON.stringify(r0));
         s.holdKind = true;
         const b0 = s.sent('hr_hunt_target_kind_set').length;
-        await page.selectOption(SEL, 'slime');
+        await page.selectOption(SEL, 'grain_beetle');
         await until(() => s.sent('hr_hunt_target_kind_set').length > b0);
         const mid = await read();
         if (!mid || mid.v !== '' || !mid.off) fails.push('HS-29 the First target showed the pick (or stayed on) before the server confirmed: ' + JSON.stringify(mid));
         s.release('firsts');
-        const done = await wait(page, (q) => { const e = document.querySelector(q); return e.value === 'slime' && !e.disabled; }, SEL);
+        const done = await wait(page, (q) => { const e = document.querySelector(q); return e.value === 'grain_beetle' && !e.disabled; }, SEL);
         const sent = s.sent('hr_hunt_target_kind_set').slice(b0).map((c) => c.body);
-        if (!done || sent.length !== 1 || sent[0].p_slot !== 0 || sent[0].p_hunt !== 'mill_cellar' || sent[0].p_kind !== 'slime' || !/^[0-9a-f-]{36}$/.test(String(sent[0].p_idem)))
+        if (!done || sent.length !== 1 || sent[0].p_slot !== 0 || sent[0].p_hunt !== 'mill_cellar' || sent[0].p_kind !== 'grain_beetle' || !/^[0-9a-f-]{36}$/.test(String(sent[0].p_idem)))
           fails.push('HS-29 one pick sent ' + JSON.stringify(sent) + ' and shows ' + JSON.stringify(await read()));
         /* the row under the pick names the ground the pick is kept for, never a sentence restating the pick (iron play-test P1-4) */
         if ((await read()).note !== 'GroundMill Cellar') fails.push('HS-29 the row under the pick does not name its ground: ' + JSON.stringify(await read()));
         if (shots) await page.screenshot({ path: join(shots, 'hunt-1440x900-first-target.png') });
-        /* Refused: the server's Slime stays, the line says why. */
+        /* Refused: the server's Grain Beetle stays, the line says why. */
         s.kindReply = { ok: false, error: 'bad_kind' };
         await page.selectOption(SEL, 'rat');
-        const back = await wait(page, (q) => { const e = document.querySelector(q); return !e.disabled && e.value === 'slime'
+        const back = await wait(page, (q) => { const e = document.querySelector(q); return !e.disabled && e.value === 'grain_beetle'
           && /^Monster not on this hunt/.test(document.querySelector('.hb-plaque .hh-intent-msg').textContent); }, SEL);
-        if (!back) fails.push('HS-29 a refused pick did not go back to the server\'s Slime with a reason: ' + JSON.stringify(await read()));
+        if (!back) fails.push('HS-29 a refused pick did not go back to the server\'s Grain Beetle with a reason: ' + JSON.stringify(await read()));
         /* None clears it: one intent naming no kind. */
         s.kindReply = { ok: true };
         const b1 = s.sent('hr_hunt_target_kind_set').length;
@@ -875,12 +875,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const sentNone = s.sent('hr_hunt_target_kind_set').slice(b1).map((c) => c.body.p_kind);
         if (!none || sentNone.length !== 1 || sentNone[0] !== null) fails.push('HS-29 None sent ' + JSON.stringify(sentNone) + ' and shows ' + JSON.stringify(await read()));
         /* After a reload the server's pick comes back. */
-        s.env.hunt_target_kind = { picks: { mill_cellar: 'hive_wasp' } };
+        s.env.hunt_target_kind = { picks: { mill_cellar: 'cellar_spider' } };
         await page.reload({ waitUntil: BOOTED });
         if (!(await signInAndPlay(page, ''))) fails.push('HS-29 the screen did not mount after a reload');
         else {
-          const again = await wait(page, (q) => { const e = document.querySelector(q); return e && e.value === 'hive_wasp'; }, SEL);
-          if (!again) fails.push('HS-29 after a reload the First target is not the server\'s Hive Wasp: ' + JSON.stringify(await read()));
+          const again = await wait(page, (q) => { const e = document.querySelector(q); return e && e.value === 'cellar_spider'; }, SEL);
+          if (!again) fails.push('HS-29 after a reload the First target is not the server\'s Cellar Spider: ' + JSON.stringify(await read()));
           /* A server that sends no picks (no hunt_target_kind section): the select is off and the line under it says why (say-why SW-2). */
           delete s.env.hunt_target_kind;
           await pushEnvelope(page, s);
@@ -897,10 +897,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       // shows the First target (the server's Slime), the line naming the ground and the gold to keep, each on screen and not covered, and
       // its last row (the Effects door) is reached by scrolling the sheet, never cut off below it.
       const tag = vp.width + 'x' + vp.height;
-      const { ctx, page, up } = await open({ viewport: vp, prep: (sv) => { sv.env.hunt_target_kind = { picks: { mill_cellar: 'slime' } }; } });
+      const { ctx, page, up } = await open({ viewport: vp, prep: (sv) => { sv.env.hunt_target_kind = { picks: { mill_cellar: 'grain_beetle' } }; } });
       if (!up) fails.push('HS-29 the screen did not mount at ' + tag);
       else {
-        await wait(page, () => { const s = document.querySelector('.hb-pl-first select'); return s && !s.disabled && s.value === 'slime'; });
+        await wait(page, () => { const s = document.querySelector('.hb-pl-first select'); return s && !s.disabled && s.value === 'grain_beetle'; });
         await page.click('.hb-plaque .hb-more');
         const slid = await wait(page, () => { const p = document.querySelector('.hb-plaque'), c = getComputedStyle(p.querySelector('.hb-pl-more'));
           return p.classList.contains('is-open') && c.visibility === 'visible' && c.transform === 'none'; });
@@ -914,7 +914,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         }, scroll);
         const got = await look(false);
         const end = await look(true);
-        const ok = slid && got.value === 'slime' && got.first && got.first.h >= 36 && ['head', 'first', 'note', 'gold'].every((k) => got[k] && got[k].on && (k === 'note' || k === 'head' || got[k].hit))
+        const ok = slid && got.value === 'grain_beetle' && got.first && got.first.h >= 36 && ['head', 'first', 'note', 'gold'].every((k) => got[k] && got[k].on && (k === 'note' || k === 'head' || got[k].hit))
           && end.effects && end.effects.on && end.effects.hit;
         if (!ok) fails.push('HS-29 at ' + tag + ' the fight sheet does not hold its head, the First target and the gold to keep, or its Effects door is out of reach: ' + JSON.stringify({ slid, ...got, ...end }));
         if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-first-target.png') });
@@ -1069,7 +1069,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (/Last Hunt/.test(liveName)) fails.push('HS-10 a running hunt is named as the last one: ' + JSON.stringify(liveName));
         /* HS-10b (visual gate v0.2.23 P1): the tutorial card of a hunting hero stands clear of the top bar (on the desktop in the
            left column since audit 2026-11-15 F1, hud-room.js dockCoach) and never covers it (Leave hunt is what the Cash in card points at); with a window open there is no card at all. */
-        s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
+        /* (on the Sewer: the Mill Cellar shows a card only at a door its heroes wait at, 2026-12-25) */
+        s.env.state = Object.assign({}, s.env.state, { level_xp: charXpForLevel(5) });
+        s.env.hunt = Object.assign({}, s.env.hunt, { hunt_id: 'millrace_sewer' });
         await pushEnvelope(page, s);
         const withWin = await page.evaluate(() => document.querySelectorAll('.hs-pointer').length);
         if (withWin) fails.push('HS-10b the tutorial card is drawn over an open window (' + withWin + ')');

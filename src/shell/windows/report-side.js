@@ -30,7 +30,7 @@ import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
-import { planOf, whyOn, wornBy, itemSays } from './report-wear.js';
+import { wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -147,7 +147,7 @@ export function lootKept(cards, order = [], told = null) {
 const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });
 
 /* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
-const NAME_CHARS = 26, USE_CHARS = 30;
+const NAME_CHARS = 26, USE_CHARS = 30, NAME_ON_PRESS = 10;
 
 /** LOOT KEPT'S PICK: the player's while the hunt kept it, else the first find a hero still has (`held`), else the first. Writes and returns st.loot;
     st.lootLed says it was picked for the player, so it starts over with the report (./report-stage.js stagePick). Pure but for `st`. */
@@ -287,7 +287,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(sec2, 'hidden', !kept.length);
   attr(sec2, 'data-first', st.looked ? null : '1');
   /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
-  st.plans = () => (here && !cur.live ? kept.map((r) => planOf(holds(r), account, r.it, r.to)).filter(Boolean) : []);
+  st.plans = () => (here && !cur.live ? kept.map((r) => wearPress(holds(r), account, r.it, r.to)).filter(Boolean) : []);
   const plans = new Map(st.plans().map((p) => [p.item, p]));
   /* A BOSS BEATEN FOR THE FIRST TIME (Tyler 2026-12-25: "the boss victory needs a bigger payoff"): what the party did to him, each number the server's own */
   const beat = !fight.length && list.map(bossWon).find(Boolean), named = !!beat && list.some(wonOver);
@@ -324,12 +324,15 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
   /* an upgrade goes on from here, for the hero who holds it, or into the bag of the hero it is for; Deposit is for the rest (T103) */
   const on = pick && !box ? plans.get(pick.it) || null : null;
+  /* (the press names the hero, so the line says why it is theirs: never the name's upgrade a second time) */
+  const why = on ? whyOn(on, account) : '';
   st.wear = on;
-  text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
+  text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? why || t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
   attr(act.querySelector('small'), 'title', pick && !gone && pick.use.join('\n') || null);
   /* a piece for one hero in another's bag, and no press for it: who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
-  text(act.querySelector('.rp-held'), pick && !box && !cur.live ? (on ? whyOn(on, account) : holderOf(pick)) : '');
+  text(act.querySelector('.rp-held'), pick && !box && !cur.live && !on ? holderOf(pick) : '');
   cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));
+  cls(sec2, 'is-tall', kept.some((r) => plans.has(r.it) && (nameOf(plans.get(r.it).hero) || '').length > NAME_ON_PRESS));
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
   const all = sec2.querySelector('[data-hs-act="rare-don-all"]');

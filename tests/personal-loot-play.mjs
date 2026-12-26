@@ -41,7 +41,7 @@
 //          filtered (a material, a cape, a row the catalogue does not hold); a hero with no weapon (no way) lands every row. ONE DIE A ROW,
 //          FIT OR NOT: every roller draws exactly the dice it drew before the rule (one a row under 1 at 1 / the rollers), so what lands on
 //          the rows it fits is draw for draw what its stream says, and a refused piece passes to no other seat. No gear row is a guarantee
-//          (a dealt row is never filtered: the premise, on the catalogue)
+//          (a dealt row is never filtered: the premise, on the catalogue), but the Gnawler's three helmets, one a weight
 //   PLP-7  BOTH PATHS (the real settle, accrual.js accrueHunt): the starter four in their start kits (sword and shield in plate, bow in
 //          leather, wand and codex in cloth, staff in cloth) on the Thicket at Level 5 for an hour, and a lone mage on the Sewer, settled as the
 //          closed tick cuts it (ten-minute windows) and as a watched hunt does (thirty-second windows): the same bags and world on both
@@ -321,9 +321,13 @@ async function pure(base) {
       if (lack.length) out.push('PLP-6 CONTROL: the ' + n + ' never landed ' + lack.join(', ') + ' in 400 kills (its own way, a material or a cape is never refused' + (n === 'bare' ? '; no weapon is no way' : '') + ')');
     });
     if (!refused[0] || !refused[1] || !refused[3]) out.push('PLP-6 CONTROL: a seat\'s stream never hit a piece of another way (' + refused.join('/') + ' refused)');
-    /* THE PREMISE: no gear row in the catalogue is a guarantee (a dealt row is never filtered) */
+    /* THE PREMISE: no gear row in the catalogue is a guarantee (a dealt row is never filtered), but the new party's first prize, which is one of each weight
+       so nobody goes without (the Gnawler, Tyler 2026-12-25) */
+    const GIVEN = ['gnawler:bronze_helm', 'gnawler:leather_helmet', 'gnawler:apprentice_helmet'];
     const sure = Object.entries(MONSTERS).flatMap(([k, m]) => (m.drops || []).filter((d) => d.ch >= 1 && gearOf(ITEMS[d.id])).map((d) => k + ':' + d.id));
-    if (sure.length) out.push('PLP-6 a gear row is a guarantee (dealt, never filtered by the way): ' + sure.join(', '));
+    const more = sure.filter((x) => !GIVEN.includes(x)), gone = GIVEN.filter((x) => !sure.includes(x));
+    if (gone.length) out.push('PLP-6 the Gnawler no longer gives a new party a helmet of each weight: ' + gone.join(', '));
+    if (more.length) out.push('PLP-6 a gear row is a guarantee (dealt, never filtered by the way): ' + more.join(', '));
   }
 
   /* PLP-7 */

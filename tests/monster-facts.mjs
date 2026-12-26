@@ -24,7 +24,7 @@
 //         the game works ("shared by the heroes who were there", "In a party, each drop goes to one hero": Tyler 2026-11-11)
 //   MF-3  the creature's name is a real button: focus and Enter open the page (Enter is not taken for Chat)
 //   MF-4  a drop says what it is for, and a use that a window does is a link that opens that window
-//   MF-5  the Slime's drops carry its own drop bonus, and the Sump Slime's Rares read the same chance as on the Hunts
+//   MF-5  the Small Wolf's drops carry its own drop bonus, and the Sump Slime's Rares read the same chance as on the Hunts
 //         page; the Rat King reads his row's numbers and no player-count line (one kind of hunt, Tyler 2026-12-12), never a gate
 //   MF-6  the phone (922x423): the page is a sheet no wider than 400 px, nothing overflows sideways, no text is
 //         under 12 px, and a ground's link goes back to that ground's Hunts page
@@ -301,6 +301,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="chat"] input:focus, [data-hs-win="chat"] textarea:focus'))) fails.push('MF-3 Enter on a creature\'s name went to Chat');
         compare(fails, 'MF-5', await readPage(page), expected('rat', 'mill_cellar'));
       }
+      /* a creature's own drop bonus is in the chance its page reads. The Slime left the Cellar, and no ground on the Hunts list has another
+         with one, so the page's own module is asked for Bramble Edge's Small Wolf */
+      const own = await page.evaluate(async () => (await import(new URL('src/shell/ground-fight.js', location.href).href)).dropMods('bramble_edge', 'small_wolf').dropMult);
+      if (own !== MONSTERS.small_wolf.dropBonus) fails.push('MF-5 the Small Wolf\'s drops are rolled at ' + own + ', not its own ' + MONSTERS.small_wolf.dropBonus);
       if (!(await openFacts(page, 'millrace_sewer', 'sump_slime'))) fails.push('MF-5 the Sump Slime\'s page did not open');
       else {
         const slime = await readPage(page);

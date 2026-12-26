@@ -115,6 +115,7 @@ export const CONFIGURE_TEXT = Object.freeze({
   /* an ability that competes with another (abilities.js `pair`): the other's name, and the one a Save takes off the bar */
   exclusive: 'Exclusive With',
   replaces: 'Replaces',
+  swaps: 'Replaces {name}',
   per_cast: '{n} per cast',
   weapon: 'Weapon',
   requires: 'Requires',

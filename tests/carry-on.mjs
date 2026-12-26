@@ -131,6 +131,8 @@ const ROOT = H.ROOT;
 const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql', '1111-party-home-together.sql', '1120-carry-on-company-home.sql',
   '1127-storage-first.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
+/* a ground a small hero stays on till its food or stamina is gone: the Cellar walks its heroes out at Level 5, a lone one before that (2026-12-25) */
+const SEWER = 'millrace_sewer';
 /* CO-CLOSED's Storage: short of what the four heroes' bars claim, so the press splits it evenly (1132-storage-share.sql, 1197-party-storage-draw.sql) */
 const STOCK = 20;
 const [A, B] = H.UIDS;
@@ -239,8 +241,8 @@ async function tickUntilHome(db, M, uid, o = {}) {
 const ageEnded = (db, uid) => db.query(`update public.hunt_sessions set entered_at = entered_at - interval '1 hour' where user_id = $1 and ended_at is not null`, [uid]);
 
 /* THE FOUR LAST PLANS: slot 0 the Cellar alone; slot 1 the Thicket for 2 hours (its tier pick left with the tiers, 1072-retire-tier-chain.sql);
-   slots 2 and 3 a party of the account's own. */
-async function fourPlans(db, M) {
+   slots 2 and 3 a party of the account's own, on `own`. */
+async function fourPlans(db, M, own = CELLAR) {
   await heroes(db, M, A, 4);
   await levelTo(db, M, A, 1, 8);
   const bag = JSON.stringify([{ item: FOOD, qty: 20 }]);
@@ -250,15 +252,15 @@ async function fourPlans(db, M) {
   if (!r || r.ok !== true) throw new Error('slot 1 enter refused: ' + JSON.stringify(r));
   r = await as(db, A, 'select public.hr_hunt_party_invite_own(2, 3, $1::uuid)', [idem()]);
   if (!r || r.ok !== true) throw new Error('own invite refused: ' + JSON.stringify(r));
-  r = await as(db, A, 'select public.hr_hunt_party_start(2, $1, $2::uuid)', [CELLAR, idem()]);
+  r = await as(db, A, 'select public.hr_hunt_party_start(2, $1, $2::uuid)', [own, idem()]);
   if (!r || r.ok !== true) throw new Error('party start refused: ' + JSON.stringify(r));
   const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 2)', [A]);
   await backdate(db, A, 6, 60000);
   return { party };
 }
 /* Hunted, home on their own, and each hero ate 15 of its 20. */
-async function homeHungry(db, M) {
-  const f = await fourPlans(db, M);
+async function homeHungry(db, M, own = CELLAR) {
+  const f = await fourPlans(db, M, own);
   await tickUntilHome(db, M, A);
   /* the close sent what was left to Storage (1970-supplies-home-to-storage.sql): the fixture's stock is 5 in each bag and none there */
   await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [A, FOOD]);
@@ -272,7 +274,7 @@ async function homeHungry(db, M) {
 async function closedArm(db, M) {
   return H.inTx(db, async () => {
     const bad = [];
-    const { party } = await homeHungry(db, M);
+    const { party } = await homeHungry(db, M, SEWER);   // the party eats there; two in the Cellar eat one Shrimp at most
     const ends = await q(db, `select slot, end_reason from public.hunt_sessions where user_id = $1 order by slot, entered_at`, [A]);
     if (ends.length !== 4 || ends.some((e) => !['stamina', 'party_member_left'].includes(e.end_reason))) bad.push('CO-CLOSED HARNESS: the tick ended ' + JSON.stringify(ends));
     /* time passes with nobody here: the tick settles nothing, the after-hunt sweep starts no hunt */
@@ -313,7 +315,7 @@ async function closedArm(db, M) {
     const at = (s) => open.find((o) => o.slot === s);
     if (at(0).hunt_id !== CELLAR || at(0).hours_limit !== null) bad.push('CO-CLOSED slot 0 went on ' + JSON.stringify(at(0)));
     if (at(1).hunt_id !== THICKET || at(1).hours_limit !== 2) bad.push('CO-CLOSED slot 1 lost its ground or hours: ' + JSON.stringify(at(1)));
-    if (at(2).instance_id !== party || at(3).instance_id !== party || at(2).hunt_id !== CELLAR) bad.push('CO-CLOSED the party did not go together: ' + JSON.stringify([at(2), at(3), party]));
+    if (at(2).instance_id !== party || at(3).instance_id !== party || at(2).hunt_id !== SEWER) bad.push('CO-CLOSED the party did not go together: ' + JSON.stringify([at(2), at(3), party]));
     const loaded = await q(db, `select h.slot, b.qty_loaded::int as q from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id
                                  where h.user_id = $1 and h.ended_at is null and b.item_id = $2 order by h.slot`, [A, FOOD]);
     if (JSON.stringify(loaded.map((x) => [x.slot, x.q])) !== JSON.stringify([0, 1, 2, 3].map((s) => [s, 5 + shareOf(s)]))) bad.push('CO-CLOSED the bags went out as ' + JSON.stringify(loaded) + ', want each 5 held and its share ' + JSON.stringify(share));
@@ -469,11 +471,11 @@ async function roomArm(db, M) {
         if (!p || p.ok !== true) return ['CO-ROOM HARNESS: saving a Setup answered ' + JSON.stringify(p)];
       }
       if (c.setup) await as(db, A, 'select public.hr_hunt_preset_apply(0, 0, $1::uuid)', [idem()]);
-      const r = await as(db, A, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)`, [CELLAR, JSON.stringify([{ item: FOOD, qty: 20 }]), idem()]);
+      const r = await as(db, A, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)`, [SEWER, JSON.stringify([{ item: FOOD, qty: 20 }]), idem()]);
       if (!r || r.ok !== true) return ['CO-ROOM HARNESS: the enter answered ' + JSON.stringify(r)];
       await db.query(`select public.hr_hunt_close($1::uuid, 'stamina', now(), true)`, [r.session.id]);
       await ageEnded(db, A);
-      if (c.setup) await as(db, A, 'select public.hr_ground_setup_set(0, $1, 1, $2::uuid)', [CELLAR, idem()]);
+      if (c.setup) await as(db, A, 'select public.hr_ground_setup_set(0, $1, 1, $2::uuid)', [SEWER, idem()]);
       /* the food where the case wants it */
       await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [A, FOOD]);
       await db.query('delete from public.account_bank where user_id = $1', [A]);
@@ -980,7 +982,7 @@ async function apartArm(db, M) {
           r = await as(db, A, 'select public.hr_party_leave_together_set($1, $2, $3::uuid)', [tick, on, idem()]);
           if (!r || r.ok !== true) throw new Error('tick: ' + JSON.stringify(r));
         }
-        r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [CELLAR, idem()]);
+        r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [SEWER, idem()]);
         if (!r || r.ok !== true) throw new Error('party start: ' + JSON.stringify(r));
         await backdate(db, A, 3, 60000);   /* 3 min: the Cellar is outgrown in 3 to 5 (lane/cellar-pace) */
         /* the member has stamina for the whole window, the leader for one minute of it */
@@ -1419,7 +1421,7 @@ async function equipArm(db, M) {
     for (let i = 0; i < 600 && P.needNow(ctx).pending; i++) await new Promise((res) => setTimeout(res, 10));
     const sent = server.calls.slice(calls0).filter(([n]) => n !== 'hr_load').map(([n, a]) => (n === 'hr-accrue' ? 'edge:' + a.verb : n));
     if (!sent.length || sent.some((n) => n !== 'hr_hunt_equip') || sent.length !== row.slots.length) bad.push('CO-EQUIP the page sent ' + JSON.stringify(sent));
-    if (!/^\d+ upgrades will be equipped within a minute\.$/.test(P.needNow(ctx).msg) || painted < 2) bad.push('CO-EQUIP the card answered ' + JSON.stringify(P.needNow(ctx).msg));
+    if (!/^\d+ upgrades will be equipped within a minute\. Leaving the hunt first cancels them\.$/.test(P.needNow(ctx).msg) || painted < 2) bad.push('CO-EQUIP the card answered ' + JSON.stringify(P.needNow(ctx).msg));
     if (rowOf()) bad.push('CO-EQUIP the row still asks: ' + JSON.stringify(rowOf()));
     /* THE BROWSER CLOSED: the pieces go on in the hunt, and the four are still in the one they were in */
     await shift(db, 60);
@@ -1574,7 +1576,7 @@ async function pendingArm(db, M) {
       let r = await as(db, A, 'select public.hr_hunt_party_invite_own(1, 0, $1::uuid)', [idem()]);
       if (!r || r.ok !== true || r.pending !== true) return ['CO-PENDING HARNESS: the invite answered ' + JSON.stringify(r && { ...r, envelope: undefined })];
       /* Bryn's Enter with party while Wren hunts: Bryn goes, Wren stays planned (no hunting hero is moved) */
-      r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
+      r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [SEWER, idem()]);
       if (!r || r.ok !== true || r.entered !== 1 || await planOf(db, 0) !== 1) b.push(`CO-PENDING closed/${door}: Enter with Party while the joiner hunts answered ${JSON.stringify(r && r.error)}, plan ${await planOf(db, 0)}`);
       await backdate(db, A, 3, 60000);
       if (door === 'own') {
@@ -1584,7 +1586,7 @@ async function pendingArm(db, M) {
         await ageEnded(db, A);
         const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
         if ((await openOf(db, A)).map((o) => o.slot).join() !== '1') return b.concat('CO-PENDING HARNESS: want Bryn alone hunting, have ' + JSON.stringify(await openOf(db, A)));
-        r = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()]);
+        r = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [SEWER, PACK, idem()]);
         const open = await openOf(db, A);
         if (!r || r.ok !== true || !oneInstance(open, party) || await planOf(db, 0) !== null) b.push(`CO-PENDING closed/own: Wren's own Enter did not walk into Bryn's hunt: ${JSON.stringify(r && r.error)}, open ${JSON.stringify(open)}, party ${party}, plan ${await planOf(db, 0)}`);
         return b;
@@ -1601,10 +1603,10 @@ async function pendingArm(db, M) {
         /* what her hunt brought home is in Storage (1970); this Enter packs from her bag, so she holds the pack again */
         if (door === 'enter') await db.query(`insert into public.player_inventory as p (user_id, slot, item_id, qty) select $1, 1, l->>'item', (l->>'qty')::bigint from jsonb_array_elements($2::jsonb) l
           on conflict (user_id, slot, item_id) do update set qty = greatest(p.qty, excluded.qty)`, [A, PACK]);
-        r = door === 'enter' ? await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()])
+        r = door === 'enter' ? await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [SEWER, PACK, idem()])
           : await as(db, A, 'select public.hr_hunt_restart(1, $1::uuid, $2::uuid)', [last, idem()]);
       } else {
-        r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
+        r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [SEWER, idem()]);
       }
       const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
       const open = await openOf(db, A);
@@ -1625,18 +1627,18 @@ async function pendingArm(db, M) {
     const [bryn, wren] = list;
     let r = await PI.inviteOwn(account, bryn, 0);
     if (!r.ok || r.pending !== true) return ['CO-PENDING HARNESS: the client invite answered ' + JSON.stringify(r)];
-    r = await PI.startPartyHunt(account, bryn, CELLAR);
+    r = await PI.startPartyHunt(account, bryn, SEWER);
     if (!r.ok || await planOf(db, 0) !== 1) b.push('CO-PENDING viewed: Enter with Party while the joiner hunts answered ' + JSON.stringify(r) + ', plan ' + await planOf(db, 0));
     await backdate(db, A, 6, 60000);
     await tickUntilHome(db, M, A);
     await ageEnded(db, A);
     await bryn.load(); await wren.load();
-    r = await PI.startPartyHunt(account, bryn, CELLAR);
+    r = await PI.startPartyHunt(account, bryn, SEWER);
     const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
     const open = await openOf(db, A);
     if (!r.ok || !oneInstance(open, party)) b.push('CO-PENDING viewed: the next Enter with Party answered ' + JSON.stringify(r) + ', open ' + JSON.stringify(open));
     const shown = [bryn, wren].map((cs) => { const h = HS.huntOf(cs); return h && !h.ended ? h.huntId : null; });
-    if (shown.join() !== [CELLAR, CELLAR].join()) b.push('CO-PENDING viewed: a page does not show the hunt it is in: ' + JSON.stringify(shown));
+    if (shown.join() !== [SEWER, SEWER].join()) b.push('CO-PENDING viewed: a page does not show the hunt it is in: ' + JSON.stringify(shown));
     return b;
   }));
   return bad;

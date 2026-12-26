@@ -227,7 +227,7 @@
 .hs-coach-min::after { content: ''; width: 10px; height: 2px; background: currentColor; }
 .hs-coach-min:hover, .hs-coach-tab:hover { color: var(--ink); }
 /* A STEP ABOUT NOTHING ON THE SCREEN, and the tutorial's own button (../shell/coach-pages.js inMiddle): the middle of the screen, larger, the first thing read */
-:is(.hs-launchers, .hs-widget.is-hunt-topbar, .hs-widget.is-hunt-topbar.is-coach-docked, .hs-widget.is-hunt-topbar.is-coach-tight) > .hs-pointer.is-middle.is-middle:not(.is-min) { position: fixed; inset: 34% auto auto 50%; translate: -50% 0; display: block; box-sizing: border-box; width: min(400px, 80vw); max-height: none; padding: 16px 20px; font-size: 16px; visibility: visible; }
+:is(.hs-launchers, .hs-widget.is-hunt-topbar, .hs-widget.is-hunt-topbar.is-coach-docked, .hs-widget.is-hunt-topbar.is-coach-tight) > .hs-pointer.is-middle.is-middle:not(.is-min) { position: fixed; inset: 34% auto auto 50%; translate: -50% 0; display: block; box-sizing: border-box; width: min(400px, 80vw); max-height: none; padding: 16px 20px; font-size: var(--t-small); visibility: visible; }
 .hs-pointer.is-middle::before, .hs-pointer.is-middle > :is(.hs-coach-min, .hs-coach-more) { display: none; }
 .hs-pointer.is-middle > .hs-coach-foot { margin-top: 12px; }
 /* ...on a phone from under the top bar, so its Next stands clear of the action bar */

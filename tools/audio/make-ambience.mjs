@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { LAYERS, LOOP_LEAD_S, AMBIENCE_DIR } from '../../src/data/ambience.js';
 import { wav, noiseOf } from './wav.mjs';
+import { withoutBirds } from './birdless.mjs';
 
 const SR = 24000, TAU = 2 * Math.PI;
 const args = process.argv.slice(2);
@@ -67,7 +68,8 @@ function circle(sec, seed) {
     const src = recording(name); let m = 1e-9; for (const w of src) m = Math.max(m, Math.abs(w));
     const len = (src.length - 2) / SR / p; dab(at, len, (t) => { const f = t * p * SR, k = Math.floor(f); return (src[k] + (src[k + 1] - src[k]) * (f - k)) * v / m * Math.min(1, t / 0.003, (len - t) / 0.05); }, into);
   };
-  return { real, put, n, sec, out, rnd, between, filter, hiss, swell, bed, dab, room, layer: () => new Float32Array(n), add: (x, g = 1) => { for (let i = 0; i < n; i++) out[i] += x[i] * g; } };
+  const birdless = (x) => unit(withoutBirds(x, SR));
+  return { real, birdless, put, n, sec, out, rnd, between, filter, hiss, swell, bed, dab, room, layer: () => new Float32Array(n), add: (x, g = 1) => { for (let i = 0; i < n; i++) out[i] += x[i] * g; } };
 }
 
 /* a big stone room's answer: three plain echoes, then a wash of small ones that thins out */
@@ -83,8 +85,9 @@ const LOOPS = {
     c.bed(c.hiss(['bp', 146, 4]), 0.3, c.swell([2, 3], 0.1));
     c.bed(c.hiss(['bp', 700, 0.6]), 0.06);
   },
-  leaves: (c) => c.add(c.real('loop-leaves', ['hp', 200])),
-  brook: (c) => c.add(c.real('loop-brook', ['hp', 120])),
+  /* leaves and water alone: what sings over them is the `birds` loop, on the places that have it */
+  leaves: (c) => c.add(c.birdless(c.real('loop-leaves', ['hp', 200]))),
+  brook: (c) => c.add(c.birdless(c.real('loop-brook', ['hp', 120]))),
   /* drops off a ceiling, and the cave's answer */
   drips: (c) => {
     const x = c.layer();

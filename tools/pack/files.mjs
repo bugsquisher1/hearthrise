@@ -133,10 +133,10 @@ export async function fixturePack(gid, opts = {}, root = ROOT) {
   const { id: _g, hunt: _h, ...ground } = plain(g);
   ground.map = pre + g.map;
   const re = (s) => ({ ...s, monster: mon(s.monster) });
-  ground.pockets = ground.pockets.map((p) => ({ ...p, spawns: (p.spawns || []).map(re), ...(p.pack ? { pack: p.pack.map(re) } : {}) }));
+  ground.pockets = ground.pockets.map((p) => ({ ...p, spawns: (p.spawns || []).map(re), ...(p.pack ? { pack: p.pack.map(re) } : {}), ...(p.adds ? { adds: p.adds.map(re) } : {}) }));
   const map = { ...plain(mapRowOf(g.map)), id: pre + g.map, name: 'Fixture ' + mapRowOf(g.map).name };
   if (Array.isArray(map.hunts)) map.hunts = map.hunts.map((h) => (h === g.hunt ? id : h));
-  const placed = new Set(ground.pockets.flatMap((p) => [...p.spawns, ...(p.pack || [])].map((s) => s.monster)));
+  const placed = new Set(ground.pockets.flatMap((p) => [...p.spawns, ...(p.pack || []), ...(p.adds || [])].map((s) => s.monster)));
   const monsters = {}, roster = {};
   for (const m of [...placed].sort()) {
     const src = m.slice(pre.length);

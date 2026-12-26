@@ -40,16 +40,22 @@ async function load(root) {
   const at = join(ROOT, 'assets/world'), sheets = {};
   for (const f of readdirSync(at)) if (/^atlas-.*\.json$/.test(f)) sheets[f.slice(6, -5)] = JSON.parse(readFileSync(join(at, f), 'utf8'));
   const book = createBook(sheets), tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, lights: terrain.LIGHTS };
-  return { book, tables, map: compileMap(WORLD_MAPS.find((m) => m.id === 'town_common'), tables), row: MOMENTS.town_common[0], createTownMoments, createTownCast, createWalkScene, createTownTrips: x.createTownTrips, composeFrame, STATIONS };
+  return { book, tables, map: compileMap(WORLD_MAPS.find((m) => m.id === 'town_common'), tables), row: MOMENTS.town_common[0], createTownMoments, createTownCast, createWalkScene, createTownTrips: x.createTownTrips, loadMoments: x.loadMoments, composeFrame, STATIONS };
 }
 
 async function rules(root) {
   const m = await load(root), { map, row, book } = m, fails = [], fail = (id, s) => { if (!fails.some((f) => f.startsWith(id))) fails.push(id + ' ' + s); };
   const ground = (x, y) => map.ground[Math.round(y) * map.w + Math.round(x)], open = (x, y) => !map.mask[Math.round(y) * map.w + Math.round(x)];
-  const scene = (at, o = {}) => m.createWalkScene(map, { at, sprites: book.sprites, openClasses: m.tables.openClasses, maps: {}, ...o });
+  await m.loadMoments();
+  /* the moments' code comes after the scene (extras.js loadMoments): one more turn of the loop and it is in */
+  const scene = async (at, o = {}) => {
+    const s = m.createWalkScene(map, { at, sprites: book.sprites, openClasses: m.tables.openClasses, maps: {}, ...o });
+    await m.loadMoments(); await new Promise((r) => setImmediate(r));
+    return s;
+  };
   /** One hero over the bridge: every frame's draw state. */
-  const cross = (from, to, t0, env = {}, o = {}, secs = 22) => {
-    const s = scene(from, o), out = []; s.goTo(to, t0);
+  const cross = async (from, to, t0, env = {}, o = {}, secs = 22) => {
+    const s = await scene(from, o), out = []; s.goTo(to, t0);
     for (let t = t0; t < t0 + secs * 1000; t += FRAME) out.push(s.frame({ kind: 'town', walkers: [], me: null, clock: t, ...env }, t));
     return { s, out };
   };
@@ -59,14 +65,14 @@ async function rules(root) {
   const falls = [];
   for (const [from, to] of [[WEST_END, EAST_END], [EAST_END, WEST_END]]) {
     let n = 0; const N = 240;
-    for (let k = 0; k < N; k++) { const t = T0 + k * 61000, r = cross(from, to, t, {}, {}, 7); if (fell(r) >= 0) { n++; falls.push({ from, to, t }); } }
+    for (let k = 0; k < N; k++) { const t = T0 + k * 61000, r = await cross(from, to, t, {}, {}, 7); if (fell(r) >= 0) { n++; falls.push({ from, to, t }); } }
     if (n < N * 0.02 || n > N * 0.15) fail('TM-1', n + ' of ' + N + ' crossings from ' + from + ' fell');
   }
   const one = falls.slice(0, 2).concat(falls.slice(-2));
   for (const f of one) {
-    if (fell(cross(f.from, f.to, f.t, { calm: true }, {}, 7)) >= 0) fail('TM-1', 'it falls with less motion on');
-    if (fell(cross(f.from, f.to, f.t, { clock: NaN }, {}, 7)) >= 0) fail('TM-1', 'it falls without the server\'s clock');
-    if (fell(cross(f.from, f.to, f.t, {}, { heroMount: () => 'hold_charger' }, 7)) >= 0) fail('TM-1', 'it falls off a mount');
+    if (fell(await cross(f.from, f.to, f.t, { calm: true }, {}, 7)) >= 0) fail('TM-1', 'it falls with less motion on');
+    if (fell(await cross(f.from, f.to, f.t, { clock: NaN }, {}, 7)) >= 0) fail('TM-1', 'it falls without the server\'s clock');
+    if (fell(await cross(f.from, f.to, f.t, {}, { heroMount: () => 'hold_charger' }, 7)) >= 0) fail('TM-1', 'it falls off a mount');
   }
   {   /* a crowd crossing all day on one screen */
     const mo = m.createTownMoments(map, book.sprites), at = []; let was = false;
@@ -82,7 +88,7 @@ async function rules(root) {
   }
 
   for (const f of one) {
-    const r = cross(f.from, f.to, f.t), calm = cross(f.from, f.to, f.t, { calm: true }), i0 = fell(r), way = f.to[0] > f.from[0] ? 'e' : 'w';
+    const r = await cross(f.from, f.to, f.t), calm = await cross(f.from, f.to, f.t, { calm: true }), i0 = fell(r), way = f.to[0] > f.from[0] ? 'e' : 'w';
     /* TM-2 */
     r.out.forEach((a, i) => { if (JSON.stringify(a.place) !== JSON.stringify(calm.out[i].place)) fail('TM-2', 'its place is ' + JSON.stringify(a.place) + ' and would have been ' + JSON.stringify(calm.out[i].place)); });
     const back = r.out.findIndex((a, i) => i > i0 && !a.lead);
@@ -106,7 +112,7 @@ async function rules(root) {
     }
     /* TM-4 */
     for (const into of [900, 1500, 2600]) {
-      const s = scene(f.from), t1 = f.t + i0 * FRAME + into, tap = way === 'e' ? [121, 50] : [108, 50]; let t = f.t, last = null; s.goTo(f.to, t);
+      const s = await scene(f.from), t1 = f.t + i0 * FRAME + into, tap = way === 'e' ? [121, 50] : [108, 50]; let t = f.t, last = null; s.goTo(f.to, t);
       for (; t <= t1; t += FRAME) last = s.frame({ kind: 'town', walkers: [], me: null, clock: t }, t);
       if (!last.lead) fail('TM-4', 'the case is not in the moment');
       s.tap({ tile: tap, hits: [] }, t);
@@ -139,7 +145,7 @@ async function rules(root) {
     let t = from; for (; t < from + 60000; t += 200) { const a = trips.at(w.p, w.s, t); if (a && a.load && a.x > 108) break; }
     if (t >= from + 60000) continue;
     const walker = { id: 'w', slot: 0, name: 'Yeva', level: 9, role: null, outfit: 'ranger', x: w.p[0], y: w.p[1], gx: w.p[0], gy: w.p[1], dir: 's', work: true, station: w.s };
-    const mo = m.createTownMoments(map, book.sprites), cast = m.createTownCast(map, { sprites: book.sprites, trips, moments: mo }), log = [];
+    const mo = m.createTownMoments(map, book.sprites), cast = m.createTownCast(map, { sprites: book.sprites, trips, moments: () => mo }), log = [];
     for (let u = t - 1000; u < t + 16000; u += FRAME) { mo.open(u, u, false); const us = cast.frame([walker], u, u); log.push({ u, hero: us.find((q) => q.plate), load: us.find((q) => q.id === l.load), busy: mo.busy('w:0') }); }
     if (log.some((q) => q.hero.wade)) { seen = { w, log }; break; }
   }

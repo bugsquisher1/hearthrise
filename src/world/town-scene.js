@@ -46,13 +46,13 @@ export const drawnIn = (seen) => (seen ? { hop: seen.hop || 0, wade: seen.wade |
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.
  * @param {object} map  compileMap() output for a town map
- * @param {{sprites: object, limits?: object, trips?: any, atWork?: any, moments?: any}} o  the atlas book's sprites (for the walk clip's length)
+ * @param {{sprites: object, limits?: object, trips?: any, atWork?: any, moments?: () => any}} o  the atlas book's sprites (for the walk clip's length)
  */
 export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
   const people = new Map();   // id -> { steer, goal: [x, y], dir, w, seat (its place in the breath), feet }
-  const late = extras(), trips = o.trips || (late && late.createTownTrips(map)), atWork = o.atWork || (late && late.createAtWork(map)), moments = o.moments || null;
+  const late = extras(), trips = o.trips || (late && late.createTownTrips(map)), atWork = o.atWork || (late && late.createAtWork(map));
 
   function place(w, now) {
     const at = standOn(map, [w.x, w.y]);
@@ -96,7 +96,7 @@ export function createTownCast(map, o) {
         if (!p) { p = place(w, now); people.set(key, p); }
       }
       for (const id of Array.from(people.keys())) if (!live.has(id)) people.delete(id);
-      const units = [];
+      const units = [], moments = o.moments && o.moments();
       for (const [key, p] of people) {
         const step = p.steer.step(now), works = p.w.work === true && !step.moving && p.w.x === p.w.gx && p.w.y === p.w.gy;
         const trip = p.feet.at(works ? p.goal : null, p.w.station, clock), real = trip || step;

@@ -68,8 +68,9 @@ export function createWalkScene(map, o) {
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
   const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), atWork = late && late.createAtWork(map), feet = trips && late.createTripFeet(trips, map);
-  const moments = late && late.createTownMoments(map, o.sprites);   // the small funny things (town-moments.js)
-  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, atWork, moments }) : null;
+  let moments = null;   // the small funny things (town-moments.js), once their code is in
+  if (late) late.loadMoments().then((m) => { moments = m.createTownMoments(map, o.sprites); }, () => {});
+  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, atWork, moments: () => moments }) : null;
   /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
   const land = (now) => {
     const out = !!feet && feet.land(steer, now), from = moments && moments.skip(ME, now);
@@ -105,8 +106,8 @@ export function createWalkScene(map, o) {
     map,
     /**
      * @param {{kind: string, rooms?: object, trophies?: {rows: object[]}|null, roomName?: Function,
-     *          walkers?: object[], me?: object|null, clock?: number}} env  walkers: the town's people (TownPresence.walkers());
-     *          me: this hero's own stand (TownPresence.me()); clock: the server's, ms (town-trips.js)
+     *          walkers?: object[], me?: object|null, clock?: number, calm?: boolean, apart?: string[]}} env  walkers: the town's people (TownPresence.walkers());
+     *          me: this hero's own stand (TownPresence.me()); clock: the server's, ms (town-trips.js); calm: less motion, apart: its party's keys (town-moments.js)
      * @param {number} now  ms
      */
     frame(env, now) {

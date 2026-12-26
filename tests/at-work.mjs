@@ -98,11 +98,11 @@ async function rules(root) {
 }
 
 const MUTANTS = [
-  ['your own hero keeps its last step', 'AW-1', 'src/world/walk-scene.js', 'const face = works && !trip && atWork ?', 'const face = works && !trip && false ?'],
+  ['your own hero keeps its last step', 'AW-1', 'src/world/walk-scene.js', 'const face = works && !seen && !trip && atWork ?', 'const face = works && !seen && !trip && false ?'],
   ['another player sees the last step', 'AW-1', 'src/world/town-scene.js', 'face = cell && atWork.face(cell, p.w.station);', 'face = null;'],
   ['a thing behind it turns it round', 'AW-1', 'src/world/at-work.js', '(t[1] > y ? 1e6 : 0)', '0'],
   ['a fisher looks at the camera', 'AW-1', 'src/data/world/town/at-work.js', "shore: Object.freeze({ ways: Object.freeze(['e', 'w'])", "shore: Object.freeze({ ways: Object.freeze(['e', 's'])"],
-  ['the server hears the last step', 'AW-2', 'src/world/walk-scene.js', 'gy: goal ? goal.y : here[1], dir }', 'gy: goal ? goal.y : here[1], dir: at.dir }'],
+  ['the server hears the last step', 'AW-2', 'src/world/walk-scene.js', 'gy: goal ? goal.y : here[1], dir: seen ? real.dir : dir }', 'gy: goal ? goal.y : here[1], dir: at.dir }'],
   ['nothing shakes', 'AW-3', 'src/world/core/compose.js', "anims.hit) { place(", "anims.nothing) { place("],
   ['a caster throws at the lectern', 'AW-3', 'src/data/world/town/at-work.js', '  training_runes: Object.freeze({ toward: Object.freeze(DUMMIES) }),\n', ''],
   ['a swing is timed by who watches', 'AW-4', 'src/world/at-work.js', 'const seed = (', 'const seed = (faces.size * 311 + Math.floor(Math.random() * 999) + '],

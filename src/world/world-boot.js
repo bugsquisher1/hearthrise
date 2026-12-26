@@ -66,11 +66,10 @@ import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
-import { createPartyFollow, followInto, partyFollowKeys } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
-import { loadExtras } from './extras-door.js';
+import { extras, loadExtras } from './extras-door.js';
 import { createHeroEdges } from './hero-edges.js';
 import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
@@ -281,7 +280,7 @@ export async function bootWorld(panel, opts) {
   let walk = null, lastWalk = null;
   const seeThrough = createSeeThrough(), season = createTownSeason({ sprites: book.sprites, landed: worn.landed });
   let opened = false;   // the first view is on screen: the season's sheet is asked for behind it (landing earlier would start the frame loop on frames that cannot show)
-  const follow = createPartyFollow({ apart: () => uiIron(doc) });
+  const { createPartyFollow, followInto, partyFollowKeys } = extras(), follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
   const readEnv = createEnvReader(homeNow, town, character);

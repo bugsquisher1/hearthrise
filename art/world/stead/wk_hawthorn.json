@@ -1,0 +1,32 @@
+{
+  "id": "wk_hawthorn",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/stead-ground.mjs",
+  "of": "world-src/gen-2026-12-26-polish/wick/hawthorn",
+  "material": "native",
+  "source": "wk_hawthorn.png",
+  "frame": [
+    88,
+    58
+  ],
+  "anchor_px": [
+    44,
+    57
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "Wickstead: a hawthorn gone over, by tools/world-art/stead-ground.mjs."
+}

@@ -14,7 +14,6 @@ import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb } from './stonework.mjs';
 import { OPEN_HEX } from '../../src/data/world/open-grounds.js';
-import WICKSTEAD from '../../src/data/world/maps/wickstead.grid.js';
 import THICKET from '../../src/data/world/maps/meadowbrook_thicket.grid.js';
 import GLADE from '../../src/data/world/maps/mosslight_glade.grid.js';
 
@@ -30,9 +29,6 @@ const STANDS = Object.freeze({
    (halves allowed); `scatter`: [id, share] sown through the rest of the wood, a try in every `each` px square, kept `apart` px from the last, only where all of it lies on wood.
    `hues`: the wood's drawn greens in the place's own; `also`: the crowns, here and there, that turned (`at`: 0-1, higher = fewer) */
 export const WOODS = Object.freeze({
-  /* the farm's hedges, late in the year: olive, some crowns rust and brown */
-  wickstead: { file: 'stead-floor/wickstead_ground.png', grid: WICKSTEAD, hues: { '#73944c': '#6b7a38', '#557a3e': '#6b7a38', '#6b7a38': '#a8743a' },
-    also: { at: 0.63, hues: { '#73944c': '#a8743a', '#557a3e': '#7a4f26', '#3d6234': '#553a26', '#2c4a2c': '#4a2e18', '#4a5a2a': '#553a26', '#6b7a38': '#7a4f26', '#1f3322': '#2a1c14' } }, },
   /* the Thicket: old and dark, its crowns deep green */
   meadowbrook_thicket: { file: 'forest-floor/meadowbrook_ground.png', grid: THICKET, hues: { '#73944c': '#557a3e', '#557a3e': '#3d6234', '#3d6234': '#2c4a2c', '#2c4a2c': '#1f3322', '#1f3322': '#16241a' },
     also: { at: 0.6, hues: { '#1f3322': '#16241a' } } },

@@ -48,6 +48,7 @@ import { swingRow, crossLines, rampTick } from './boss-phases.js';
 import { guardPmOf } from './boss-guard.js';
 import { dummyBlow, dummyStands, trainingBasic } from './training.js';
 import { heldBlow, standsAgain } from './practice.js';
+import { trialPm } from './trial-rows.js';
 import { reaches } from './shooters.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
@@ -177,6 +178,7 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
     const c = pipedBlow(inst, target, amount, source, element, ability, el, rng);
     const r = landOn(inst, target, source, blowAmount(inst, c));
     if (c.crit) Object.assign(r, { crit: true });
+    if (c.raw) Object.assign(r, { raw: c.raw });
     /* the worn Traits that held on it (src/core/hunt/trait-rules.js withTraits): its `dmg` event names them */
     return c.traits ? Object.assign(r, { traits: c.traits }) : r;
   }
@@ -238,6 +240,7 @@ const typePm = (inst, source, target) => (isHero(source) && isMonster(target) &&
 function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   let mult = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
   if (isMonster(target)) mult = (mult * guardPmOf(inst, target)) / 1000;
+  else if (isMonster(source)) mult = (mult * trialPm(inst)) / 1000;
   /* A HARD SHELL (statuses.js keepPm) keeps a share of the blow, as the guard does: a plain factor, never a capped step */
   const kept = isMonster(target) ? keptPmOf(target) : 1000;
   if (kept < 1000) mult = (mult * kept) / 1000;
@@ -342,7 +345,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   const lee = source && source.imbues && plain && !inst.reacting && r.dmg > 0 ? leechOn(source, target, r.dmg) : null;
   sc.emit(makeEvent('dmg', sc.atMs, { u, t: target.id, amount: r.dmg,
     ability: (ability && ability.id) || 'basic', element: element || null, ...(crit ? { crit: true } : {}), ...(ability && ability.follow ? { follow: true } : {}),
-    ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(ability && ability.act ? [...(r.traits || []), ability.act] : r.traits), ...(saved ? { saved: saved.id } : {}) }));
+    ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(r.raw ? { raw: r.raw, held: r.absorbed || 0, by: shieldBy === undefined ? null : shieldBy } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(ability && ability.act ? [...(r.traits || []), ability.act] : r.traits), ...(saved ? { saved: saved.id } : {}) }));
   if (r.dmg > 0) roomHurt(inst, sc, target, source);
   /* (the Hunt Report's count of each worn imbuement, imbue-tally.js: only a blow priced on the scale read them) */
   if (piped && !(ability && ability.exact) && ((source && source.imbues) || target.imbues)) noteImbuedBlow(inst, source, target, r.dmg + (r.absorbed || 0), element);

@@ -124,6 +124,7 @@ import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
 import { effectCells, tellEffect, effectTipHtml, flipEffects, effectsHtml } from '../src/shell/widgets/iron-effects.js';
+import { SIGN_ART, SIGN_DIR } from '../src/data/item-art.js';
 import { ironBarHtml } from '../src/shell/widgets/iron-bar.js';
 import { openEffects, noteEffects, effectsAt } from '../src/hunt-view/effect-ledger.js';
 import { STATUSES, harmful } from '../src/data/statuses.js';
@@ -471,6 +472,12 @@ export function check(M) {
   ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
   ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
   ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
+  /* a creature's attack one Counter takes off (Sewer Fever) is as bad for its hero as a poison a cleanse does, and each effect of a creature's has a picture */
+  const laid33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 9, src: { k: 'monster', id: 'rat_king' }, pw: null }], signature: null }, { unit: 1, at: 100 });
+  const kind33 = Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape !== 'self' && a.lays).map((a) => a.lays).filter((id) => laid33(id).bad.length !== 1);
+  ok('IH-33', !kind33.length, 'a creature\'s attack stands with the good effects: ' + kind33.join());
+  const bare33 = Object.keys(STATUSES).filter((id) => !SIGN_ART.some((n) => SIGN_DIR + n + '.png' === laid33(id).good.concat(laid33(id).bad)[0].icon));
+  ok('IH-33', !bare33.length, 'no picture for ' + bare33.join());
   /* (the bar shows what stands on a hero: a status an ability lays on its enemy, a pull or a Trait's mark leaves on one, or a creature's own attack lays on itself is not told there) */
   const onFoe33 = new Set(['pulled', 'hauled', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
   const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));

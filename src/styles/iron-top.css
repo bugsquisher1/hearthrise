@@ -42,8 +42,8 @@
 :root[data-ui="iron"] .it-heroes .char-tab:hover .char-tab-name { color: var(--k-count-ink); }
 :root[data-ui="iron"] .it-heroes .char-tab.is-shown .char-tab-name { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .it-heroes .char-tab-doing { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .it-heroes .char-lead { width: 12px; height: 12px; color: var(--k-gold); }
-:root[data-ui="iron"] .it-heroes .char-lead .hs-glyph { width: 12px; height: 12px; }
+:root[data-ui="iron"] .it-heroes .char-lead { width: 18px; height: 14px; }
+:root[data-ui="iron"] .it-heroes .char-lead .hs-glyph { width: 18px; height: 14px; color: transparent; background: url('../../assets/ui/iron/social/crown.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .it-heroes .char-tab.is-resting .char-tab-doing, :root[data-ui="iron"] .it-heroes .char-tab:not(.is-resting) .it-stam { display: none; }
 /* another player's hero where the row is short of room: its Level alone (iron-top.js rowWidths) */
 :root[data-ui="iron"] .char-strip.is-close .is-ally .char-tab-doing:not(.it-level), :root[data-ui="iron"] .char-strip:not(.is-close) .is-ally .it-level, :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level) { display: none; }

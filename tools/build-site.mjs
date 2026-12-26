@@ -159,6 +159,7 @@ export const PUBLISH = Object.freeze([
   'assets/world/atlas-*.png', 'assets/world/atlas-*.json',   // the world atlases and their manifests
   'assets/icons-bundle/pixel/items/*.png',                   // one 32 px icon per item row
   'assets/icons-bundle/pixel/abilities/*.png',               // one tile per ability
+  'assets/icons-bundle/pixel/signs/*.png',                   // a creature's status effects, and the task list's marks
   'assets/icons-bundle/pixel/supplies/*.png',                // one icon per basic supply
   'assets/icons-bundle/pixel/heads/*.png',                   // one 32 px head per creature
   'assets/icons-bundle/pixel/factions/*.png',                // each side's mark and each piece standing buys
@@ -180,7 +181,7 @@ export const LEFT_OUT = Object.freeze({
   prefixes: Object.freeze(['assets/icons-bundle/hearthfire/', 'assets/icons-bundle/painted/']),
   names: Object.freeze({
     'item-art.js': Object.freeze(['PIXEL_DIR', 'ABILITY_DIR', 'ABILITY_ART', 'SUPPLY_DIR', 'SUPPLY_ART_AHEAD', 'ITEM_ART_AHEAD', 'ITEM_ART_SET', 'fileFor',
-      'FACTION_DIR', 'FACTION_ART']),
+      'FACTION_DIR', 'FACTION_ART', 'SIGN_DIR', 'SIGN_ART', 'SIGN_OF']),
     'monster-art.js': Object.freeze(['HUNT_ART_ALIAS', 'HUNT_WALK_ART', 'HEAD_DIR', 'HEAD_ART', 'HEAD_ART_AHEAD', 'headPathFor']),
   }),
 });

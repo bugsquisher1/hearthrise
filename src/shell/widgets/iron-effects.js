@@ -12,11 +12,11 @@
 // A worn Signature with a cooldown keeps its place next to the Level whether it works or waits, so nothing moves as it triggers. Five a side, then a
 // count. Display only: every span is the live prediction's, read at the instant on screen (src/hunt-view/effect-ledger.js).
 // ════════════════════════════════════════════════════════════════════════
-import { STATUSES, harmful } from '../../data/statuses.js';
+import { STATUSES, hurts } from '../../data/statuses.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { ABILITIES, heals } from '../../data/abilities.js';
 import { MONSTERS } from '../../data/monsters.js';
-import { ABILITY_ART, ABILITY_DIR, PIXEL_DIR } from '../../data/item-art.js';
+import { ABILITY_ART, ABILITY_DIR, PIXEL_DIR, SIGN_DIR } from '../../data/item-art.js';
 import { STATUS_FX } from '../../data/play-switches.js';
 import { clockOf } from '../../hunt-view/effect-ledger.js';
 import { liveHeroOf, partyOf } from '../../session/hunt-sections.js';
@@ -25,7 +25,6 @@ import { listWords, short, whole } from '../../render/format.js';
 import { sourceName } from '../../render/source-names.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { glyphSvg } from './bits.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/ironhud.js';
@@ -34,15 +33,23 @@ export const EFFECTS_SHOWN = 5;
 const FLARE_MS = 700;
 const DRAWN = new WeakMap();   // the bar widget -> what its last patch read: { cells, unit, names }
 const ORDER = Object.keys(STATUSES);
-/* the picture of an effect whose source draws none, by what it does */
-const GLYPH = Object.freeze({ shield: 'uiShield', heals: 'uiHeart', bad: 'uiWarn', good: 'uiSpark' });
+/* the picture of an effect whose source draws none (a creature's attack): its own, or by what it does */
+const SIGN = Object.freeze({ sickness: 'sickness', chill: 'chill', burning: 'burning', smolder: 'burning', kindling_page: 'burning', white_heat: 'burning',
+  poison: 'poison', limed: 'poison', venom: 'poison', dipped_arrows: 'poison', slow_rot: 'poison', sewer_fever: 'fever', choking: 'choking' });
+function signOf(x) {
+  const r = STATUSES[x.id];
+  const by = x.kind === 'shield' ? 'shield' : x.kind !== 'status' ? 'stronger' : SIGN[x.id] || (r.heals ? 'healing' : r.stuns ? 'stunned' : r.silence ? 'silenced' : r.slowPm > 0 ? 'slow'
+    : r.armorPm < 0 ? 'armor_break' : r.healCutPm || r.takenPm > 0 ? 'curse' : r.dealtPm < 0 || r.parry ? 'weakened' : hurts(r) ? 'bleed' : r.takenPm < 0 ? 'shield' : 'stronger');
+  return SIGN_DIR + 'fx_' + by + '.png';
+}
 
-const isBad = (x) => x.kind === 'status' && harmful(STATUSES[x.id]);
+/* bad for the hero it stands on, whether a cleanse or one named Counter takes it off (Sewer Fever) */
+const isBad = (x) => x.kind === 'status' && hurts(STATUSES[x.id]);
 const nameOf = (x) => (x.kind === 'shield' ? t('ironhud.shield') : x.kind === 'status' ? STATUSES[x.id].name : SIGNATURES[x.id].name);
 function iconOf(x) {
   const s = x.src;
   if (s && s.k === 'signature') return PIXEL_DIR + s.id + '.png';
-  return s && s.k === 'ability' && ABILITY_ART.includes(s.id) ? ABILITY_DIR + s.id + '.png' : null;
+  return s && s.k === 'ability' && ABILITY_ART.includes(s.id) ? ABILITY_DIR + s.id + '.png' : signOf(x);
 }
 
 /** The cells of hero `unit`. `fx`: live-engine.js effects(unit, at); `at` the server instant shown; `shield` the points it has left now, or null. */
@@ -121,9 +128,9 @@ const shownOn = (cs) => { const v = ((cs.record && cs.record.residue) || {})[STA
 export const flipEffects = (cs) => cs.setResidue(STATUS_FX.field, !shownOn(cs));
 
 const cellHtml = (c) => '<span class="hi-fx-c" tabindex="0" role="img" data-hs-act="hi-fx" data-x="' + esc(c.key) + '"><i class="hi-fx-i"></i><u aria-hidden="true"><i></i></u><b aria-hidden="true"></b></span>';
-function patchFx(el, c, ctx) {
-  const pic = el.firstChild, want = c.more ? '' : c.icon || (c.kind === 'shield' ? GLYPH.shield : isBad(c.x) ? GLYPH.bad : STATUSES[c.id] && STATUSES[c.id].heals ? GLYPH.heals : GLYPH.good);
-  if (pic.getAttribute('data-pic') !== want) { attr(pic, 'data-pic', want); pic.innerHTML = !want ? '' : c.icon ? '<img src="' + esc(want) + '" alt="" width="32" height="32" decoding="async">' : glyphSvg(ctx.glyphs, want); }
+function patchFx(el, c) {
+  const pic = el.firstChild, want = c.more ? '' : c.icon;
+  if (pic.getAttribute('data-pic') !== want) { attr(pic, 'data-pic', want); pic.innerHTML = want ? '<img src="' + esc(want) + '" alt="" width="32" height="32" decoding="async">' : ''; }
   for (const k of ['on', 'wait', 'ready', 'more']) cls(el, 'is-' + k, c.state === k);
   cls(el, 'is-fresh', c.fresh === true);
   const words = c.more ? '+' + c.more : badge(c);
@@ -147,7 +154,7 @@ export function patchEffects(el, ctx, hero) {
     const all = cells[host.getAttribute('data-side')], over = all.length - EFFECTS_SHOWN;
     const list = over > 0 ? all.slice(0, EFFECTS_SHOWN).concat(/** @type {any} */ ({ key: 'more', state: 'more', more: over, share: null })) : all;
     prop(host, 'hidden', !list.length);
-    rows(host, list, { key: (c) => c.key, build: (c) => element(ctx.doc, cellHtml(c)), patch: (e, c) => patchFx(e, c, ctx) });
+    rows(host, list, { key: (c) => c.key, build: (c) => element(ctx.doc, cellHtml(c)), patch: (e, c) => patchFx(e, c) });
   }
 }
 

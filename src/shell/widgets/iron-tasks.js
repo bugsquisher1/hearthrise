@@ -17,6 +17,7 @@ import '../../data/text/late/tasks.js';
 import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
+import { SIGN_OF } from '../../data/item-art.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
@@ -35,14 +36,14 @@ import { TAKEN, readyOf, readyWords } from '../ready-marks.js';
 import { runIntent } from '../intent-words.js';
 import { taskKills } from '../hud-predict.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
-import { itemIconHtml, itemName, itemNameFor, glyphSvg } from './bits.js';
+import { itemIconHtml, itemName, itemNameFor, signHtml } from './bits.js';
 
 /** The suggested actions on show before Show More; and how few when the list has no room for the hunting tasks under them. */
 export const SUGGESTED = 4;
 const SUGGESTED_MIN = 2;
 const DAY_MS = 86400000;
 const HUD_ART = 'assets/ui/iron/hud/';
-const ART = Object.freeze({ recruit: HUD_ART + 'nav-character.png', ground: HUD_ART + 'nav-map.png', work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
+const ART = Object.freeze({ recruit: SIGN_OF.uiPeople, ground: SIGN_OF.uiMap, work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
 /* The report's rows the list leaves out: a loot plan's offer, and its Recruit row (the list's own is below). */
 const LEFT_OUT = new Set(['always', 'party']);
 const FIRST_TASK = 'cellar_giant_rats';
@@ -149,7 +150,7 @@ const takenOf = (ctx) => readyOf(ctx).filter((r) => TAKEN.includes(r.id));
 const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', keys: 'uiKey', crops: 'uiSprout' });
 function readyRow(ctx, r) {
   const own = r.slot === null || r.slot === ctx.character.slot ? null : ctx.peers().find((cs) => cs.slot === r.slot);
-  return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : glyphSvg(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
+  return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : signHtml(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
     words: [own ? nameOf(own) : '', r.id === 'crops' ? t('tasks.ready_plots', { count: r.n }) : r.id === 'keys' ? t('tasks.ready_held', { count: r.n }) : ''].filter(Boolean).join(', ') };
 }
 /* its window, on the hero whose it is */
@@ -259,7 +260,7 @@ export function patchIronTasks(el, ctx) {
   const suggest = (n) => {
     const shown = todo.slice(0, n), more = box.querySelector('.hk-more');
     rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
-      icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : glyphSvg(ctx.glyphs, r.glyph || 'navBounty'),
+      icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : signHtml(ctx.glyphs, r.glyph || 'navBounty'),
       title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
       verb: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? t('controls.sure') : r.verb }) });
     prop(more, 'hidden', shown.length === todo.length);

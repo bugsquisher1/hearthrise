@@ -724,6 +724,9 @@
 @media (max-height: 899px) {
   :root[data-ui="iron"] :is(.hi-analyzer, .is-folded > .hi-analyzer).ha-analyzer { width: 272px; }
   :root[data-ui="iron"] .hi-analyzer .ha-big b { font-size: var(--t-num); }
+  /* (a low screen: the band takes no height, or the panel, moved to the middle, reached under the hunt's plate and lost its handle: IT-15) */
+  :root[data-ui="iron"] .hi-analyzer .ha-hero { margin-bottom: 4px; padding-block: 2px 3px; }
+  :root[data-ui="iron"] .hi-analyzer .ha-stats :is(dt:has(+ [data-stat="balance"]), [data-stat="balance"]) { padding-top: 0; }
   :root[data-ui="iron"] .hi-analyzer .ha-tabs { margin-inline: -4px; }
   :root[data-ui="iron"] .hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: 0; }   /* at --t-small the five words read as one line (H62) */
   :root[data-ui="iron"] .hi-analyzer .ha-tabs > .hi-an-fold { min-width: 14px; }

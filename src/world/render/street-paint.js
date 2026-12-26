@@ -8,7 +8,7 @@ import { SHADE, apart, createGroundPainter, surface } from '../core/ground-paint
 import { PALETTE_ALL } from '../../data/world/palette.js';
 
 /* the painted ground's textures (streets.js STREET_TEXTURES, the same order) and how each is read */
-const HOW = Object.freeze({ cobble: { stones: true, joint: 48 }, gravel: { stones: true, joint: 52 } });
+const HOW = Object.freeze({ cobble: { stones: true, joint: 48 }, gravel: { stones: true, joint: 62 } });
 const HOUSES = Object.freeze(['hall', 'building', 'landmark', 'lot']);
 /* THE PAINTED SQUARES THE PAGE KEEPS, one byte a px (a quarter of its canvas): a town painted while the hero is picked (../prewarm.js), come home to or shown
    for the next hero is copied, never painted again. The least lately shown goes first. */

@@ -93,14 +93,14 @@ export const rankPercents = (list, ids = list.filter((id) => !TRAITS[id].does)) 
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
-  return TRAITS[id].tip.replace('{pct}', dec(traitSizeOf(TRAITS[id]).shown[i])).replace('{gain}', dec(shown.tradeGain[i]));
+  return TRAITS[id].tip.replace('{pct}', dec(traitSizeOf(TRAITS[id]).shown[i])).replace('{gain}', dec(traitSizeOf(TRAITS[id]).gainShown[i]));
 }
 
 /** traitRule for a piece that may roll any of `ranks`: "+1.5/2.5% damage", one percent a rank. */
 export function traitRuleOver(id, ranks) {
   if (!Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
-  const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => dec(list[r - 1])))].join('/');
-  return TRAITS[id].tip.replace('{pct}', over(traitSizeOf(TRAITS[id]).shown)).replace('{gain}', over(shown.tradeGain));
+  const size = traitSizeOf(TRAITS[id]), over = (list) => [...new Set(ranks.map((r) => dec(list[r - 1])))].join('/');
+  return TRAITS[id].tip.replace('{pct}', over(size.shown)).replace('{gain}', over(size.gainShown));
 }
 
 /** The first signed percent of Trait `id`'s sentence at `rank` (the header's traitGain), or null. */

@@ -12,6 +12,7 @@
 // holds adds its whole number (no limit on their sum: Tyler 2026-12-25), but for the key rule below:
 //   offense  the hero's blow at a monster (amount.js blowAmount)     defense  a monster's blow at the hero
 //   heal     the hero's heal or shell (amount.js healAmount)
+// Every step count here is the budget x GEAR_STEPS.traitPower (gear-steps.js traitSizeOf): what a Trait lands, never what it is priced on.
 // A TRADE (`trade`) is two rows on one `when`: offense + tradeSteps, defense (or heal, `trade: 'heal'`) - traitSteps (a cost: never clamped).
 // THE KEY RULE (04 guard 3): of a hero's Traits of one key only the larger counts (by steps; a tie, the party-wide one, then the lower
 // number), across the gear and synergy slices too, so two halves of one rule never make an always-on number. A hero's own Trait and its
@@ -93,7 +94,7 @@ function rulesOf(list) {
     const t = TRAITS[w.id], steps = stepsOf(w);
     if (t.does) { acts[t.does] = Object.freeze({ id: w.id, n: t.amounts[w.rank - 1], cap: t.capPct || 0 }); continue; }
     const put = (raises, n) => (t.scope === 'party' ? o.party : o[raises]).push(Object.freeze({ id: w.id, t, raises, steps: n, slice: traitSizeOf(t).slice }));
-    if (t.trade) { put('offense', GEAR_STEPS.tradeSteps[w.rank - 1]); put(t.trade === 'heal' ? 'heal' : 'defense', -steps); } else put(t.raises, steps);
+    if (t.trade) { put('offense', traitSizeOf(t).gain[w.rank - 1]); put(t.trade === 'heal' ? 'heal' : 'defense', -steps); } else put(t.raises, steps);
   }
   r = Object.freeze({ offense: Object.freeze(o.offense), defense: Object.freeze(o.defense), heal: Object.freeze(o.heal), party: Object.freeze(o.party),
     acts: Object.keys(acts).length ? Object.freeze(acts) : null });

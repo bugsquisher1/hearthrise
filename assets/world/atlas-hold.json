@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-hold.png",
 "size":[2048,1584],
-"pixels":"4299863ec0d29555a5fa836753fe32def75f00907a7c0177dd69bd79344c6fc2",
+"pixels":"b4229c52cf3d79aa6834dd2e3edcf0d1e2a111f5eabddcd35cf943b1812a8ef6",
 "sprites":{
 "kh_armor_stand":{"class":"fixture","layer":"prop","frame":[52,50],"anchor":[26,49],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":49,"contact":[17,35],"shadow":{"kind":"cast","height":49,"base":[17,35]},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[251,0]]}}}},
 "kh_arrow_bundles":{"class":"fixture","layer":"prop","frame":[52,48],"anchor":[26,47],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":43,"contact":[22,29],"shadow":{"kind":"cast","height":43,"base":[22,29]},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[558,0]]}}}},

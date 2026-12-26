@@ -66,7 +66,7 @@ function cobble(px, py, quiet, seed) {
   if (s.edge < 1.4) return quiet > 0.5 ? '#2c2e33' : '#17141a';
   if (s.lit && s.edge < 3.4) return quiet > 0.6 ? '#5c6c7a' : p > 0.4 ? '#6e727a' : '#5c6c7a';
   if (s.edge < 2.8) return '#3a3a3e';
-  return quiet > 0.4 ? (p > 0.6 ? '#4f4e52' : '#4a4d54') : pick(p, ['#4a4d54', '#3a3a3e', '#4f4e52', '#3a4652']);
+  return quiet > 0.4 ? (p > 0.7 ? '#4f4e52' : p > 0.3 ? '#4a4d54' : '#3a3a3e') : pick(p, ['#4a4d54', '#3a3a3e', '#4f4e52', '#3a4652']);
 }
 /* a carpet from (x0, y0) to (x1, y1) in px: red, a gold line inside its edge, worn through where it is walked on */
 function carpet(px, py, [x0, y0, x1, y1]) {
@@ -97,7 +97,7 @@ function windowLight(px, py) {
 /* the ring's earth: turned over by boots, raked, and turned over again */
 function scuff(px, py, grain) {
   const a = noise(px * 0.8 + py * 0.5, py - px * 0.3, 13, 63), b = noise(px, py, 44, 64);
-  return a > 0.74 ? '#3d2a1d' : a > 0.68 ? '#2a1c14' : a < 0.24 ? '#6e4c30' : b > 0.62 && grain > 0.4 ? '#3d2a1d' : hash2(px >> 1, py >> 1, 65) > 0.992 ? '#8a6440' : '#553a26';
+  return a > 0.74 ? '#3d2a1d' : a > 0.68 ? '#2a1c14' : a < 0.24 ? '#6e4c30' : b > 0.5 && grain > 0.3 ? '#3d2a1d' : hash2(px >> 1, py >> 1, 65) > 0.992 ? '#8a6440' : '#553a26';
 }
 /* the graves in the Crypt's floor: middle x, y in tiles */
 const GRAVES = [[25.6, 6], [25.6, 10], [28.4, 11.4], [35, 11.4], [37.2, 5.6], [37.2, 9.6], [31.6, 5]];

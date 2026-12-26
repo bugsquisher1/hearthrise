@@ -43,12 +43,12 @@ export default Object.freeze({
   /* two candle stands at the Crypt's north wall, over the officers */
   objects: Object.freeze([{ id: 'kh_candle_stand', x: 28, y: 4 }, { id: 'kh_candle_stand', x: 35, y: 4 },
     /* torches along the inner faces: the Drill Yard, the keep over the gate court, the Chapel, the Crypt, the Stairs and the Hall */
-    { id: 'kh_wall_torch', x: 6, y: 13 }, { id: 'kh_wall_torch', x: 20, y: 13 }, { id: 'kh_wall_torch', x: 24, y: 13 },
-    { id: 'kh_wall_torch', x: 26, y: 29 }, { id: 'kh_wall_torch', x: 31, y: 29 }, { id: 'kh_wall_torch', x: 37, y: 29 }, { id: 'kh_wall_torch', x: 43, y: 29 },
-    { id: 'kh_wall_torch', x: 5, y: 2 }, { id: 'kh_wall_torch', x: 13, y: 2 }, { id: 'kh_wall_torch', x: 17, y: 2 },
-    { id: 'kh_wall_torch', x: 25, y: 3 }, { id: 'kh_wall_torch', x: 31, y: 3 }, { id: 'kh_wall_torch', x: 37, y: 3 },
-    { id: 'kh_wall_torch', x: 43, y: 9 }, { id: 'kh_wall_torch', x: 45, y: 9 }, { id: 'kh_wall_torch', x: 51, y: 9 }, { id: 'kh_wall_torch', x: 53, y: 9 },
-    { id: 'kh_wall_torch', x: 43, y: 0 }, { id: 'kh_wall_torch', x: 55, y: 0 },
+    { id: 'kh_wall_torch', x: 8, y: 13 }, { id: 'kh_wall_torch', x: 20, y: 13 }, { id: 'kh_wall_torch', x: 24, y: 13 },
+    { id: 'kh_wall_torch', x: 25, y: 29 }, { id: 'kh_wall_torch', x: 32, y: 29 }, { id: 'kh_wall_torch', x: 36, y: 29 }, { id: 'kh_wall_torch', x: 44, y: 29 },
+    { id: 'kh_wall_torch', x: 4, y: 2 }, { id: 'kh_wall_torch', x: 12, y: 2 }, { id: 'kh_wall_torch', x: 16, y: 2 },
+    { id: 'kh_wall_torch', x: 24, y: 3 }, { id: 'kh_wall_torch', x: 32, y: 3 }, { id: 'kh_wall_torch', x: 36, y: 3 },
+    { id: 'kh_wall_torch', x: 44, y: 9 }, { id: 'kh_wall_torch', x: 46, y: 9 }, { id: 'kh_wall_torch', x: 51, y: 9 }, { id: 'kh_wall_torch', x: 53, y: 9 },
+    { id: 'kh_wall_torch', x: 44, y: 0 }, { id: 'kh_wall_torch', x: 56, y: 0 },
     /* Krell's Hall, off the route: the Hall Fire along the north wall behind his seat, his red on one side of it and the Banded
        Company's colors hung upside down on the other */
     { id: 'kh_hall_fire', x: 47, y: 1 }, { id: 'kh_banner_stand', x: 45, y: 1 }, { id: 'kh_colors_upside_down', x: 52, y: 1 },

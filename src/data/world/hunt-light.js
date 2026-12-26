@@ -70,6 +70,12 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
   }),
+  /* the Charwood: dusk under the smoke, and the trees glow */
+  charwood: row({
+    ambient: 'charwood',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Sallow Moss: no moon, and the drowned company's lights still burning */
   sallow_moss: row({
     ambient: 'moss',
@@ -90,7 +96,6 @@ export const HUNT_LIGHT = Object.freeze({
   ash_gardens: row({ ambient: 'ash', haze: Object.freeze(['ash', 0.08]) }),
   bellstone_cut: row({ ambient: 'bellstone' }),
   burning_tower: row({ ambient: 'tower' }),
-  charwood: row({ ambient: 'charwood', haze: Object.freeze(['charwood', 0.12]) }),
   cobalt_delvings: row({ ambient: 'cobalt' }),
   gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
   greenfire_smelter: row({ ambient: 'smelter' }),

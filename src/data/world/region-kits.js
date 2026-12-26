@@ -443,7 +443,7 @@ export const REGION_KITS = Object.freeze({
       mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_slewed mh_yoked_one mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cr_troll_tracks cr_gnawed_tankard cr_torn_apron cr_smashed_slates ox_hoof_ruts ox_teamster_hat ox_spilled_coal ox_horn_shard cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block
       wr_boulder wr_twig_nest wr_fleece_tuft wr_eggshells wr_bone_pile wr_scree wr_dead_shrub wr_claw_rock pine
       cd_spill_decal cd_rope_ladder cd_ore_sacks cd_ore_tub cd_rail_end cd_blue_caps cd_lamp_hook cd_pick_rack cd_pit_prop cd_powder_keg
-      cw_ash_drift cw_burned_log cw_ash_sieve cw_coal_sacks cw_turf_pile cw_small_clamp cw_black_stump cw_coal_tin cw_collier_hut cw_collier_rake
+      cw_ash_drift cw_burned_log cw_ash_sieve cw_coal_sacks cw_turf_pile cw_wood_fire cw_wood_fire_turned cw_small_clamp cw_black_stump cw_coal_tin cw_collier_hut cw_collier_rake
       bones skull coins_scattered bone_pile pebbles mushrooms alder mb_stepping_stones cw_rubble cw_candle_stubs cw_snapped_pick pf_ash_mound pf_ember_pile pf_charred_beam
       square_decal_soot square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b`),
     /* cd_*: Cobalt Delvings' props (import-zone-props-2026-12-14.mjs, set delving). wr_*: the Wyvern Roost's props (tools/world-art/import-roost-2026-12-15.mjs); pine (art/world/common): the Roost's crag pines */

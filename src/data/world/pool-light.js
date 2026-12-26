@@ -27,6 +27,8 @@ export const LIT_PROPS = Object.freeze({
   pf_great_pyre: [8, 'hearth'], pf_pyre_fire: [6, 'hearth'], pf_pyre_fire_turned: [6, 'hearth'], pf_brazier: [3, 'brazier'],
   /* the Lime Kilns: a fire in every open mouth, and the burners' baskets of coals */
   lk_kiln_fire: [6, 'hearth'], lk_kiln_fire_turned: [6, 'hearth'], lk_burners_kiln: [5, 'hearth'], lk_coal_basket: [3.5, 'brazier'],
+  /* the Charwood: trees burning at the foot, and Smolder's pit */
+  cw_wood_fire: [5.5, 'ember'], cw_wood_fire_turned: [5.5, 'ember'], cw_coal_tin: [2, 'ember'],
   /* the Sallow Moss: what the drowned company carried, still burning, and the rings round the Stone */
   sm_cold_torch: [6, 'marshlight'], sm_cold_brazier: [5, 'marshlight'], sm_drowned_lantern: [5, 'marshlight'], sm_drowned_stone: [7, 'marshlight'], sm_rushlight_post: [2.5, 'candle'],
   /* Krell's Hold: torches on the walls, candles in the Crypt */

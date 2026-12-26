@@ -68,4 +68,9 @@ export const HUNT_WIND = Object.freeze({
     dust: box(dust('atmos-stream', 41, 23, 16, 14), dust('atmos-dust', 3, 3, 54, 33)),
     stream: row({ way: 'e', every: 5 }),
   }),
+  /* the Charwood: ash coming down through the trees, and embers going up past it */
+  charwood: row({
+    drift: box(drift(1.8, [7, 9], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(1.1, [5, -20], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
+  }),
 });

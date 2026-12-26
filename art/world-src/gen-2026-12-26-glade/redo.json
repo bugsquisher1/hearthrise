@@ -1,0 +1,7 @@
+{
+ "tail": "One single prop for a wet mossy hollow at dusk in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, dark teals, wet greys and bark browns, nothing white, no snow, no ice, no people, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "mushrooms": { "description": "Three giant mushrooms of different heights growing together, thick dull grey stems, wide dark teal brown caps, and under each cap clearly visible flat pale blue-green gills that are the lightest part of the picture. Nothing else around them.", "w": 96, "h": 112, "seed": 1062, "est": 6 },
+  "moss_boulder": { "description": "A big wet dark grey boulder with a thick shaggy carpet of soft leafy blue-green moss over its top, dark teal moss at the edges, small pale blue-green moss tufts in the middle, moss strands hanging down the cracks.", "w": 64, "h": 64, "seed": 1063, "est": 6 }
+ }
+}

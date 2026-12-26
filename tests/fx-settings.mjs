@@ -47,7 +47,7 @@ async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
   const M = { C: await u('src/session/character-session.js'), CFG: await u('src/session/config.js'), S: await u('src/hunt-view/scene.js'), Q: await u('src/hunt-view/fx-queue.js'), T: await u('src/data/fx-tier.js'), FS: await u('src/data/fx-sets.js'),
     PS: await u('src/data/play-switches.js'), B: await u('src/world/core/book.js'), K: await u('src/world/core/compose.js'), MC: await u('src/world/core/map-compile.js'), MAPS: await u('src/data/world/maps/index.js'),
-    TER: await u('src/data/world/terrain.js'), SETS: await u('src/data/world/atlas-sets.js'), PL: await u('src/world/core/pool-light.js'), AT: await u('src/world/core/hunt-atmos.js'), SD: await u('src/data/settings.js'), SM: await u('src/shell/settings-model.js'),
+    TER: await u('src/data/world/drawn.js'), SETS: await u('src/data/world/atlas-sets.js'), PL: await u('src/world/core/pool-light.js'), AT: await u('src/world/core/hunt-atmos.js'), SD: await u('src/data/settings.js'), SM: await u('src/shell/settings-model.js'),
     RS: await u('src/session/residue.js') };
   const manifests = {};
   for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));

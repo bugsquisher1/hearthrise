@@ -67,7 +67,7 @@ let M;
 try {
   const [stations, plan, maps, mapc, path, terrain, bookm, sets, skills, gathering, windows, hunts, trades] = await Promise.all([
     'src/data/world/stations.js', 'src/data/world/town/plan.js', 'src/data/world/maps/index.js', 'src/world/core/map-compile.js',
-    'src/world/core/path.js', 'src/data/world/terrain.js', 'src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/skills.js',
+    'src/world/core/path.js', 'src/data/world/drawn.js', 'src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/skills.js',
     'src/data/gathering.js', 'src/data/shell-windows.js', 'src/data/hunts.js', 'src/data/trades.js'].map(imp));
   const budget = await imp('src/data/world/art-budget.js'), camera = await imp('src/world/core/camera.js');
   const manifests = {};

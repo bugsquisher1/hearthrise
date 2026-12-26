@@ -1,0 +1,38 @@
+{
+ "springhouse": {
+  "job": "ce76d008-b350-4a04-8a21-0eff6d524978",
+  "seed": 1051,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A ruined little stone spring-house, half its walls fallen down, its roof mostly gone, moss over the stones, a small pool of pale blue-green water in its broken doorway. One single prop for a wet mossy hollow at dusk in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, dark teals, wet greys and bark browns, the moss and mushroom caps are the only light part, drawn in flat pale blue-green, no people, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "mushrooms": {
+  "job": "d23c58ba-4811-4ec2-97bf-a3a20635dd52",
+  "seed": 1052,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "Three giant pale mushrooms of different heights growing together, thick grey stems, wide caps with flat pale blue-green gills showing underneath. One single prop for a wet mossy hollow at dusk in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, dark teals, wet greys and bark browns, the moss and mushroom caps are the only light part, drawn in flat pale blue-green, no people, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "willow": {
+  "job": "699b7e1c-0dc7-468c-8d18-87ff45ebf3e1",
+  "seed": 1053,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A bent old willow tree with a thick dark twisted trunk, its drooping branches hung with long strands of pale blue-green moss. One single prop for a wet mossy hollow at dusk in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, dark teals, wet greys and bark browns, the moss and mushroom caps are the only light part, drawn in flat pale blue-green, no people, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "wheel": {
+  "job": "9d0dedfa-b1b0-4841-9b84-af19980dd530",
+  "seed": 1054,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A crooked goblin-built wooden sluice: a long water trough on uneven poles running to a small wooden water wheel, patched planks, green copper stains and rusty nails. No animals, no goblins. One single prop for a wet mossy hollow at dusk in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, dark teals, wet greys and bark browns, the moss and mushroom caps are the only light part, drawn in flat pale blue-green, no people, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

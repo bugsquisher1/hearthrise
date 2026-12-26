@@ -147,7 +147,7 @@ async function load(base) {
     K: await u('src/world/core/compose.js'),
     MC: await u('src/world/core/map-compile.js'),
     MAPS: await u('src/data/world/maps/index.js'),
-    TER: await u('src/data/world/terrain.js'),
+    TER: await u('src/data/world/drawn.js'),
     SETS: await u('src/data/world/atlas-sets.js'),
     AB: await u('src/data/world/art-budget.js'),
     XP: await u('src/core/xp.js'),

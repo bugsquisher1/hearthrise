@@ -71,7 +71,7 @@
 
 **Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
 
-**Piwnica Młyna i Kanały narysowane od nowa.** Oba łowiska mają nowe podłogi, ściany i pomieszczenia.
+**Pięć łowisk narysowanych od nowa.** Piwnica Młyna i Kanały mają nowe podłogi, ściany i pomieszczenia, a w Kanałach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
 
 **Liczby obrażeń już na siebie nie nachodzą.** W dużej walce każda liczba ma własne miejsce i zostaje tam, aż zniknie.
 

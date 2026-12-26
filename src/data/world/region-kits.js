@@ -106,6 +106,10 @@ export const REGION_KITS = Object.freeze({
       cart_wheel chest chopping_block flour_sack sack_tall turnip_crate
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
+      wk_granary wk_cart_shed wk_burned_house wk_apple_tree wk_stook wk_stook_fallen wk_plow wk_feed_barrel wk_charred_beams wk_charred_posts wk_burned_door wk_turncoat_kit
+      th_fallen_oak th_briar_wall th_crag th_bramble th_shelf_log th_bracken th_clawed_stump th_deer th_mossy_rocks th_roots th_toadstools
+      mg_spring_house mg_moss_willow mg_sluice_wheel mg_giant_mushrooms mg_moss_boulder mg_thin_mushrooms mg_vine_coil mg_copper_basin mg_pelt_rack mg_carved_stone mg_copper_rock mg_moss_log
+      town_oak town_fir town_spruce town_birch town_dead_oak town_willow town_bent_pine
       herbs_hanging cw_copper_vein_spent
       mu_dug_earth mu_torn_shroud mu_coffin_lid mu_left_shovel
       square_decal_chips_a square_decal_chips_b square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b
@@ -150,7 +154,7 @@ export const REGION_KITS = Object.freeze({
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('mc_den mc_leaning_millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge sw_throne') }),
-      meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge mb_wolf_den') }),
+      meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge th_den') }),
       coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne cw_helm_totem') }),
       /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the
          south-east thicket, clear of the pack's tiles. The map row carries no comment: the map file ships in the edge payload. */

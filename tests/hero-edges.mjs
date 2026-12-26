@@ -26,7 +26,7 @@ const V = sourceQuery(ROOT);
 
 async function rules(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
-  const [C, B, T, SETS, E, R, RS] = await Promise.all(['src/world/core/compose.js', 'src/world/core/book.js', 'src/data/world/terrain.js', 'src/data/world/atlas-sets.js', 'src/world/hero-edges.js', 'src/world/render/hero-rim.js', 'src/session/residue.js'].map(u));
+  const [C, B, T, SETS, E, R, RS] = await Promise.all(['src/world/core/compose.js', 'src/world/core/book.js', 'src/data/world/drawn.js', 'src/data/world/atlas-sets.js', 'src/world/hero-edges.js', 'src/world/render/hero-rim.js', 'src/session/residue.js'].map(u));
   const fails = [], ok = (id, is, said) => { if (!is && !fails.some((f) => f.startsWith(id))) fails.push(id + ' ' + said); };
   const manifests = Object.fromEntries(SETS.ATLAS_SETS.map((s) => [s, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')))]));
   const book = B.createBook(manifests), tables = { materials: T.MATERIALS, sprites: book.sprites, openClasses: T.OPEN_CLASSES, lights: T.LIGHTS };

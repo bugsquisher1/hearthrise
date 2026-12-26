@@ -10,6 +10,7 @@
 //                        seconds joins its own start: an mp3's own silence at the front never makes a gap
 //                 wide   how far apart its two copies stand, left and right (0: one copy, in the middle)
 //   PLACES      a hunting ground's id -> { layer id: loudness 0..1 }. Every ground has a row (tests/sound.mjs SND-10): a new ground is a row here
+//                 water under a roof is `channel`: the brook was recorded in a forest, and its birds never come out of it whole
 //   TOWN, TOWN_NIGHT, HOME, TOWER, HALL    the places that are not hunting grounds
 //   AMBIENT_GAIN  the whole bed against the sound effects: under a routine hit, which is the fight's quietest sound (docs/ART_DIRECTION.md §13)
 // Loaded only with the sound watch, behind src/shell/watch-doors.js's import(). Display only (CLAUDE.md §6). PURE ESM. Data only.
@@ -27,11 +28,12 @@ export const LAYERS = Object.freeze({
   wind: layer('wind', 19), wind_low: layer('wind-low', 23), hollow: layer('hollow', 17), leaves: layer('leaves', 16), brook: layer('brook', 13),
   drips: layer('drips', 21, 0.4), fire: layer('fire', 15, 0.5), furnace: layer('furnace', 16, 0.5), birds: layer('birds', 26, 0.8), crickets: layer('crickets', 14, 0.8),
   marsh: layer('marsh', 22, 0.8), bubbles: layer('bubbles', 14, 0.6), picks: layer('picks', 24, 0), timber: layer('timber', 25, 0), ice: layer('ice', 23, 0.4),
+  channel: layer('channel', 18),   // last: a loop's random numbers follow its place in this list, so a new one goes at the end
 });
 
 export const PLACES = Object.freeze({
   mill_cellar: mix({ hollow: 0.7, drips: 0.6, timber: 0.5 }),
-  millrace_sewer: mix({ hollow: 0.6, brook: 0.6, drips: 0.8 }),
+  millrace_sewer: mix({ hollow: 0.6, channel: 0.6, drips: 0.8 }),
   goblin_warren: mix({ hollow: 0.8, fire: 0.5, picks: 0.4 }),
   coppercap_warrens: mix({ hollow: 0.8, picks: 0.8 }),
   bramble_edge: mix({ leaves: 0.7, birds: 0.6, wind: 0.4 }),
@@ -45,7 +47,7 @@ export const PLACES = Object.freeze({
   bellstone_cut: mix({ wind: 0.6, picks: 0.7, drips: 0.3 }),
   unmarked_catacombs: mix({ hollow: 0.9, drips: 0.5 }),
   catacomb_bone_wing: mix({ hollow: 1, timber: 0.3 }),
-  catacomb_flooded_wing: mix({ hollow: 0.7, brook: 0.4, drips: 0.9 }),
+  catacomb_flooded_wing: mix({ hollow: 0.7, channel: 0.4, drips: 0.9 }),
   carters_rest: mix({ wind: 0.5, timber: 0.6, fire: 0.6 }),
   charwood: mix({ fire: 0.8, wind: 0.5, leaves: 0.3 }),
   cobalt_delvings: mix({ hollow: 0.8, picks: 0.6, drips: 0.5 }),
@@ -63,7 +65,7 @@ export const PLACES = Object.freeze({
   the_saltings: mix({ bubbles: 0.8, wind: 0.5, fire: 0.4 }),
   the_slake: mix({ brook: 0.5, marsh: 0.7, wind_low: 0.3 }),
   mill_pond: mix({ brook: 0.5, leaves: 0.5, marsh: 0.4 }),
-  great_drain: mix({ hollow: 0.8, brook: 0.7, drips: 0.6 }),
+  great_drain: mix({ hollow: 0.8, channel: 0.7, drips: 0.6 }),
   the_tanyards: mix({ brook: 0.5, bubbles: 0.6, timber: 0.4 }),
 });
 

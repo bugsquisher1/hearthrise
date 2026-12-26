@@ -236,7 +236,7 @@ for (const [id, l] of Object.entries(LAYERS)) {
 
 /* SND-15 */
 {
-  const outdoors = ['birds', 'crickets', 'leaves', 'marsh', 'wind', 'wind_low'];
+  const outdoors = ['birds', 'brook', 'crickets', 'leaves', 'marsh', 'wind', 'wind_low'];
   const below = Object.keys(HUNT_INDEX).filter((id) => {
     const map = [...WORLD_MAPS, ...STAGED_MAPS].find((m) => (m.hunts || []).includes(id)), m = mixOf({ scene: 'hunt', huntId: id });
     return map && (map.outdoor === false || (m.hollow && !m.wind && !m.wind_low));

@@ -1539,7 +1539,9 @@ async function stub(page, s) {
     /* The residue the page put comes back in the envelope (CW-7: a size survives a reload). */
     const kept = () => ({ client_state: Object.assign({}, FIXTURE.client_state, s.residue) });
     if (name === 'hr_put_client_states') { s.residue = Object.assign({}, s.residue, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
-    const now = () => (s.town ? inTown(env(s.seats)) : env(s.seats));
+    /* `s.hunt`: the ground they stand in, where the fixture's Mill Cellar would show no tip (its tips speak at its doors alone, 2026-12-25) */
+    const at = (e) => { if (s.hunt) { e.hunt.hunt_id = e.state.active_id = s.hunt; } return e; };
+    const now = () => (s.town ? inTown(env(s.seats)) : at(env(s.seats)));
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(now(), kept(), { version: ++s.version }))({ p_slot: slot })));
     if (name === 'hr_load') return json(Object.assign(now(), kept(), { version: ++s.version }));
@@ -1933,7 +1935,7 @@ async function fullParty(browser, base, shots) {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   try {
     /* CW-9: more lines than the chat shows (the newest last), so the log has a foot to open at */
-    const s = { calls: [], version: 1, seats: 4, recent: Array.from({ length: 16 }, (_, i) => row({ body: 'line ' + (i + 1), created_at: new Date(Date.UTC(2026, 9, 18, 8, i)).toISOString() })) };
+    const s = { calls: [], version: 1, seats: 4, hunt: 'millrace_sewer', recent: Array.from({ length: 16 }, (_, i) => row({ body: 'line ' + (i + 1), created_at: new Date(Date.UTC(2026, 9, 18, 8, i)).toISOString() })) };
     await stub(page, s);
     await page.goto(base + '/play.html', { waitUntil: 'load' });
     await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));

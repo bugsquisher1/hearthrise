@@ -3333,6 +3333,13 @@ jobs:
         run: |
           node tests/item-truth.mjs
           node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate
+      # tests/made-up-pixels.mjs
+      - name: Made-up pixels - the game in a browser that guards what a page reads
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/made-up-pixels.mjs
+          node tools/mutant-gate.mjs node tests/made-up-pixels.mjs --mutate
       # tests/town-ground.mjs
       - name: Town ground - the painted streets, water and lights hold together
         if: ${{ !cancelled() }}

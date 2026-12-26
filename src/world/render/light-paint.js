@@ -14,6 +14,7 @@
 import { POOL, GLOW, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
 import { boxesOf, poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
+import { bytesOf, readsTrue } from '../../render/true-pixels.js';
 
 /* The rings each pool was worked out as, by its key, for the page: a hero switch opens a new World over the same lamps, and working them all out
    again was a third of its long frame (2026-12-26). Numbers only, never a canvas; let go past SHAPES, the oldest first. `rock`: the materials it was cut at. */
@@ -31,7 +32,7 @@ export function createLightPaint({ doc, tone, art, restored }) {
   const pools = new Map(), panes = new Map();
 
   /** A token as [r, g, b], 0..1; white when it is not set. */
-  const rgbOf = (name) => { const m = /^#([0-9a-f]{6})$/i.exec(String(tone(name) || '').trim()), v = m ? parseInt(m[1], 16) : 0xffffff; return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
+  const rgbOf = (name) => bytesOf(tone(name) || '#ffffff').map((v) => v / 255);
   const css = (c) => 'rgb(' + c.map((v) => Math.round(v * 255)).join(',') + ')';
   const fit = (c, view) => { if (c.width !== view.w || c.height !== view.h) { c.width = view.w; c.height = view.h; } };
 
@@ -89,7 +90,7 @@ export function createLightPaint({ doc, tone, art, restored }) {
   /** Building `d`'s dark panes as lit glass, baked from its own art so its bars and frames stay. */
   function paneArt(d) {
     const row = PANES[d.id], img = art().images[d.set];
-    if (!row || !row.dark || !img) return null;
+    if (!row || !row.dark || !img || !readsTrue(doc)) return null;
     const key = d.id + d.sx + ',' + d.sy;
     let c = panes.get(key);
     if (c !== undefined) return c;

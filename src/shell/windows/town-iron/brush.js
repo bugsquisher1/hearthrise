@@ -8,6 +8,7 @@
 import { loadAtlasSet } from '../../../world/atlas.js';
 import { heldImage } from '../../../render/images.js';
 import { TOWN_PROPS } from '../../../data/world/town-props.js';
+import { readsTrue } from '../../../render/true-pixels.js';
 
 /* key: [sheet, sprite]; every frame of its one clip side by side on IMG[key] */
 const crops = ['turnip', 'carrot', 'wheat', 'potato', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit', 'moonbloom'];
@@ -115,6 +116,7 @@ export function figure(W, H, fn) {
   const x = c.getContext('2d');
   if (!x) return c;
   fn(rects(x), x);
+  if (!readsTrue(c.ownerDocument)) return c;   // no dark outline
   const d = x.getImageData(0, 0, W, H), a = d.data, o = new Uint8ClampedArray(a);
   for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
     const i = (y * W + X) * 4;

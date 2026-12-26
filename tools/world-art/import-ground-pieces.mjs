@@ -63,9 +63,6 @@ export const GROUND_PIECES = Object.freeze({
   } },
   forest: { of: 'The Meadowbrook Thicket', src: SRC + '26-thicket', pieces: {
   th_den: ['round/den.png', 'building', 'stone', '608a91f3-eb89-4e30-b4c8-7762219e497d', [4, 2]],
-  th_fallen_oak: ['round/fallen.png', 'building', 'wood', 'ca528aee-7ca5-4e44-861f-1a5062e44a6b', [5, 1]],
-  th_briar_wall: ['round/briar.png', 'building', 'wood', 'ddf31d5f-59e5-43ef-9cce-1b16076c6d60', [3, 1]],
-  th_crag: ['round/crag.png', 'building', 'stone', 'ff2b44f0-2537-4f84-bc84-ea7335a686cd', [3, 1]],
   th_bramble: ['sheet/props/c00.png', 'wagon', 'wood', TH],
   th_shelf_log: ['sheet/props/c01.png', 'decal', 'wood', TH],
   th_bracken: ['sheet/props/c02.png', 'decal', 'foliage', TH],

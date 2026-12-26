@@ -12,6 +12,7 @@
 // ATMOS_BEAT_MS, so a frame where several move is one paint. `still` (the viewer's Idle animations off) draws none of it.
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_ATMOS, ATMOS_BEAT_MS } from '../../data/world/hunt-atmos.js';
+import { extras } from '../extras-door.js';
 
 /** An integer hash of three numbers, the same on every client. */
 function hash3(a, b, c) {
@@ -79,15 +80,16 @@ export function atmosOf(map, T, rows = HUNT_ATMOS) {
  * @param {number} t
  * @param {{ox: number, oy: number, w: number, h: number}} view
  * @param {number} T
- * @param {{still?: boolean, bits?: 'full'|'less'|'off', rows?: object}} [o]  bits: the viewer's Particles setting
+ * @param {{still?: boolean, bits?: 'full'|'less'|'off', rows?: object, units?: object[]}} [o]  bits: the viewer's Particles setting; units: whose feet raise dust
  */
 export function atmosDraws(map, t, view, T, o = {}) {
   const out = { floor: [], air: [], glow: [] };
+  if (o.still) return out;
+  if (extras()) extras().windDraws(map, t, view, T, out, { bits: o.bits, units: o.units });   // an open ground's wind (./wind.js), once the late half is in
   const a = atmosOf(map, T, o.rows);
   if (!a) return out;
   const m = T;   // a tile round the view: a piece just off it costs nothing and never pops in at the edge
   const near = (x, y, w = 1, h = 1) => x + w > view.ox - m && y + h > view.oy - m && x < view.ox + view.w + m && y < view.oy + view.h + m;
-  if (o.still) return out;
   const beat = Math.floor(Math.max(0, t) / ATMOS_BEAT_MS);
   /* the water's sheen: a 3 px dash sliding a pixel a beat across its cell, then a lighter pixel at its head */
   for (const s of a.still) {

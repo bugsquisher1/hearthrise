@@ -8,15 +8,12 @@
 // ('~') blocks a step but not a shot; its grassy banks are part of it (no tileset joins water to
 // thicket, so the bank stays). The thicket ('#') blocks both and counts as trees (L-TREES).
 //
-// ART (redrawn 2026-12-26): its open ground is painted in the game (src/data/world/open-grounds.js), the sheet holds only the wood (tools/world-art/wood-ground.mjs).
-// Before that the ground was PixelLab map 91df925a (`meadowbrook_ground`, art/world/forest-floor),
-// painted from these rows with a dirt trail along the route. Trees and props stand on whole tiles;
-// the gather nodes are the trees hunt-grounds.js `gather` lists, on the same tiles.
+// ART (redrawn 2026-12-26): one painted sheet, floors, brook, great trees and all, by tools/world-art/thicket-ground.mjs.
+// What stands in the open is an object on a whole tile; the gather nodes are the trees hunt-grounds.js `gather` lists, on the same tiles.
 //
 // The pockets, packs, pull tiles and route are src/data/hunt-grounds.js `meadowbrook_thicket`;
 // `spawns` here lists every pack tile at full density so the map lint proves each is open floor.
 import grid from './meadowbrook_thicket.grid.js';
-import { THICKET_GROUND } from '../open-grounds.js';
 export default Object.freeze({
   id: grid.id,
   name: 'Meadowbrook Thicket',
@@ -25,71 +22,34 @@ export default Object.freeze({
   outdoor: true,
   light: 'day',
   ground: 'meadowbrook_ground',
-  streets: THICKET_GROUND,
+
   legend: grid.legend,
   rows: grid.rows,
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* THE OLD WOOD (2026-12-26): the great trees, standing in the wood itself: oaks over the clearings, firs by the brook, birches at Birch Glade */
-    { id: 'town_oak', x: 2, y: 16 }, { id: 'town_oak', x: 23, y: 14 }, { id: 'town_oak', x: 37, y: 16 }, { id: 'town_oak', x: 58, y: 15 }, { id: 'town_oak', x: 25, y: 21 }, { id: 'town_oak', x: 26, y: 24 },
-    { id: 'town_fir', x: 2, y: 27 }, { id: 'town_fir', x: 33, y: 20 }, { id: 'town_fir', x: 23, y: 28 }, { id: 'town_fir', x: 58, y: 28 }, { id: 'town_spruce', x: 1, y: 13 }, { id: 'town_spruce', x: 33, y: 17 }, { id: 'town_spruce', x: 26, y: 29 }, { id: 'town_spruce', x: 34, y: 29 }, { id: 'town_dead_oak', x: 34, y: 38 }, { id: 'town_dead_oak', x: 41, y: 14 },
-    { id: 'town_birch', x: 32, y: 13 }, { id: 'town_birch', x: 1, y: 4 }, { id: 'town_birch', x: 6, y: 15 }, { id: 'town_birch', x: 24, y: 17 },
-    /* what the wood is made of: the fallen oak, the briar walls of Briar Hollow and the crags, each in the wood's own edge; roots and rot at the clearings' sides */
-    { id: 'th_fallen_oak', x: 15, y: 10 }, { id: 'th_briar_wall', x: 52, y: 12 }, { id: 'th_briar_wall', x: 39, y: 10 }, { id: 'th_crag', x: 14, y: 12 }, { id: 'th_crag', x: 44, y: 26 }, { id: 'th_briar_wall', x: 34, y: 23 },
-    { id: 'th_roots', x: 20, y: 16 }, { id: 'th_shelf_log', x: 7, y: 22 }, { id: 'th_deer', x: 43, y: 36 }, { id: 'th_deer', x: 14, y: 31 }, { id: 'th_deer', x: 20, y: 3 }, { id: 'th_deer', x: 42, y: 21 }, { id: 'th_roots', x: 54, y: 19 }, { id: 'th_bracken', x: 37, y: 19 }, { id: 'th_bracken', x: 21, y: 21 }, { id: 'th_shelf_log', x: 56, y: 33 },
-    /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
-    { id: 'pine', x: 6, y: 16 }, { id: 'pine', x: 17, y: 14 }, { id: 'pine', x: 18, y: 23 }, { id: 'pine', x: 8, y: 22 },
-    { id: 'pine', x: 2, y: 6 }, { id: 'pine', x: 22, y: 2 }, { id: 'pine', x: 6, y: 7 }, { id: 'oak', x: 40, y: 3 },
-    { id: 'oak', x: 56, y: 6 }, { id: 'oak', x: 37, y: 17 }, { id: 'oak', x: 56, y: 17 }, { id: 'oak', x: 39, y: 23 },
-    { id: 'th_clawed_stump', x: 54, y: 23 }, { id: 'mb_hollow_oak', x: 55, y: 36 }, { id: 'mb_hollow_oak', x: 39, y: 30 }, { id: 'pine', x: 4, y: 31 },
-    { id: 'pine', x: 4, y: 36 }, { id: 'oak', x: 19, y: 36 },
-    /* the crossings: the log bridge over the one 1-tile choke (y5), one raft as long as the brook is wide, centred on it and on
-       the trail (its contact row is the logs' foot, so it lies over the walked row's feet; lane/a-ground-seams 2026-11-16: two
-       short rafts a row below the trail touched neither bank), and the ford stones, one on every open tile of the brook */
+    /* the crossing: the log bridge over the one 1-tile choke (y5), one raft as long as the brook is wide, centered on it and on the trail
+       (its contact row is the logs' foot, so it lies over the walked row's feet). The ford's stones are in the paint, one under every step */
     { id: 'mb_log_bridge_long', x: 30, y: 5 },
-    { id: 'mb_stepping_stones_1', x: 29, y: 31 }, { id: 'mb_stepping_stones_2', x: 30, y: 31 }, { id: 'mb_stepping_stones_3', x: 31, y: 31 }, { id: 'mb_stepping_stones_4', x: 29, y: 32 },
-    { id: 'mb_stepping_stones_5', x: 30, y: 32 }, { id: 'mb_stepping_stones_6', x: 31, y: 32 }, { id: 'mb_stepping_stones_2', x: 29, y: 33 }, { id: 'mb_stepping_stones_3', x: 30, y: 33 },
-    { id: 'mb_stepping_stones_1', x: 31, y: 33 },
-    /* reeds on the brook banks */
-    { id: 'mb_reeds', x: 28, y: 3 }, { id: 'mb_reeds', x: 32, y: 7 }, { id: 'mb_reeds', x: 28, y: 30 }, { id: 'mb_reeds', x: 32, y: 30 },
-    { id: 'mb_reeds', x: 28, y: 34 }, { id: 'mb_reeds', x: 32, y: 34 }, { id: 'mb_reeds', x: 32, y: 3 }, { id: 'mb_reeds', x: 28, y: 7 },
+    /* the trees in the open: each stands on a tile that blocks a step, and the gather nodes (hunt-grounds.js `gather`) are among them */
+    { id: 'th_oak', x: 6, y: 16 }, { id: 'pine', x: 17, y: 14 }, { id: 'pine', x: 18, y: 23 }, { id: 'pine', x: 8, y: 22 }, { id: 'pine', x: 4, y: 31 }, { id: 'pine', x: 4, y: 36 }, { id: 'pine', x: 40, y: 15 },
+    { id: 'th_oak', x: 46, y: 2 }, { id: 'pine', x: 57, y: 9 }, { id: 'pine', x: 36, y: 20 }, { id: 'th_oak', x: 44, y: 28 },
+    { id: 'th_birch', x: 2, y: 6 }, { id: 'pine', x: 2, y: 5 }, { id: 'th_birch', x: 22, y: 2 }, { id: 'th_birch', x: 6, y: 7 }, { id: 'th_birch', x: 40, y: 3 },
+    { id: 'pine', x: 56, y: 6 }, { id: 'th_oak', x: 37, y: 17 }, { id: 'th_oak', x: 56, y: 17 }, { id: 'pine', x: 57, y: 21 }, { id: 'pine', x: 19, y: 36 }, { id: 'pine', x: 45, y: 37 },
+    { id: 'mb_hollow_oak', x: 39, y: 23 }, { id: 'mb_hollow_oak', x: 52, y: 28 }, { id: 'mb_hollow_oak', x: 55, y: 36 }, { id: 'mb_hollow_oak', x: 39, y: 30 }, { id: 'th_clawed_stump', x: 45, y: 11 }, { id: 'th_clawed_stump', x: 54, y: 23 },
     /* P0 the woodcutters' clearing: their logs and block */
-    { id: 'woodpile', x: 19, y: 15 }, { id: 'chopping_block', x: 11, y: 23 }, { id: 'th_mossy_rocks', x: 7, y: 24 }, 
-     
-    /* P1 Birch Glade */
-    { id: 'th_mossy_rocks', x: 21, y: 7 }, { id: 'mb_fern', x: 5, y: 2 }, { id: 'mb_fern', x: 13, y: 1 }, { id: 'th_toadstools', x: 9, y: 5 },
-     { id: 'pine', x: 2, y: 5 },
+    { id: 'woodpile', x: 19, y: 15 }, { id: 'chopping_block', x: 11, y: 23 }, { id: 'th_mossy_rocks', x: 7, y: 24 }, { id: 'rocks', x: 20, y: 17 }, { id: 'th_shelf_log', x: 7, y: 22 }, { id: 'th_bracken', x: 21, y: 21 },
+    /* P1 Birch Glade: a woodcutter's spot in its corner. A deer lies here, at the Oak Stand and in Fern Hollow where the resting packs feed (pack-scenes.js) */
+    { id: 'mb_axe_stump', x: 4, y: 4 }, { id: 'mb_cut_log_pile', x: 6, y: 4 }, { id: 'th_mossy_rocks', x: 21, y: 7 }, { id: 'th_bramble', x: 20, y: 7 }, { id: 'bush', x: 14, y: 1 }, { id: 'bush', x: 18, y: 1 }, { id: 'bush', x: 9, y: 2 }, { id: 'th_toadstools', x: 9, y: 6 }, { id: 'th_deer', x: 20, y: 3 },
     /* P2 Briar Hollow: brambles and a fallen trunk */
-    { id: 'th_bramble', x: 42, y: 10 }, { id: 'th_bramble', x: 55, y: 9 }, { id: 'th_bramble', x: 45, y: 2 }, { id: 'mb_fallen_log', x: 48, y: 10 },
-     
-    /* P3 Oak Stand */
-    { id: 'th_mossy_rocks', x: 38, y: 22 }, { id: 'mb_fern', x: 55, y: 22 }, { id: 'mushrooms', x: 41, y: 16 }, { id: 'pine', x: 40, y: 15 },
-    
-    /* P4 Grayjaw's Den: the bones round the hollow oaks */
-    { id: 'bone_pile', x: 53, y: 36 }, { id: 'bone_pile', x: 49, y: 36 }, { id: 'bone_pile', x: 55, y: 32 }, { id: 'mushrooms', x: 42, y: 36 },
-     { id: 'mb_fern', x: 56, y: 30 },
-    /* P5 Fern Hollow */
-    { id: 'mb_fern', x: 6, y: 28 }, { id: 'mb_fern', x: 18, y: 30 }, { id: 'mb_fern', x: 14, y: 37 }, { id: 'mushrooms', x: 5, y: 34 },
-    { id: 'mb_fallen_log', x: 16, y: 28 }, 
-    /* the edge scatter: trees and undergrowth along the thicket */
-    { id: 'bush', x: 14, y: 1 }, { id: 'bush', x: 18, y: 1 }, { id: 'bush', x: 9, y: 2 }, { id: 'pine', x: 46, y: 2 },
-    { id: 'th_bramble', x: 20, y: 7 }, { id: 'th_mossy_rocks', x: 38, y: 7 }, { id: 'pine', x: 57, y: 9 }, { id: 'th_bramble', x: 42, y: 11 },
-    { id: 'oak', x: 45, y: 11 }, { id: 'th_mossy_rocks', x: 50, y: 15 }, { id: 'rocks', x: 20, y: 17 }, { id: 'pine', x: 36, y: 20 },
-    { id: 'oak', x: 57, y: 21 }, { id: 'rocks', x: 45, y: 24 }, { id: 'th_bramble', x: 6, y: 27 }, { id: 'th_mossy_rocks', x: 16, y: 27 },
-    { id: 'pine', x: 44, y: 28 }, { id: 'oak', x: 52, y: 28 }, { id: 'th_den', x: 38, y: 35 }, { id: 'th_mossy_rocks', x: 10, y: 37 },
-    { id: 'oak', x: 45, y: 37 }, { id: 'rocks', x: 15, y: 38 }, { id: 'bush', x: 51, y: 38 },
-    /* the edge scatter: flowers, leaves and ferns in the grass */
-    { id: 'th_bracken', x: 53, y: 2 },  { id: 'th_toadstools', x: 41, y: 3 }, 
-     { id: 'th_bracken', x: 9, y: 7 }, { id: 'mb_fern', x: 44, y: 10 }, { id: 'mb_fern', x: 49, y: 17 },
-    { id: 'mb_fern', x: 38, y: 20 }, { id: 'mb_fern', x: 50, y: 20 }, { id: 'th_toadstools', x: 7, y: 21 }, 
-    { id: 'mb_fern', x: 50, y: 36 }, { id: 'th_bracken', x: 52, y: 37 },
-    /* SCENES (lane/art-gen 2026-12-07): a woodcutter's spot in the north-west clearing, a forager's camp in the south-west one (a
-       dead fire, a spilled basket, a deer the wolves left), and the wood's small things by the east brambles */
-    { id: 'mb_axe_stump', x: 4, y: 4 }, { id: 'mb_cut_log_pile', x: 6, y: 4 },
-    { id: 'mb_old_campfire', x: 17, y: 35 }, { id: 'mb_forager_basket', x: 18, y: 34 }, { id: 'mb_deer_bones', x: 14, y: 34 },
-    { id: 'mb_hunter_snare', x: 15, y: 36 }, { id: 'mb_mossy_boulder', x: 20, y: 34 },
-    { id: 'mb_berry_bush', x: 54, y: 17 }, { id: 'mb_mushroom_ring', x: 41, y: 16 }, { id: 'mb_bird_nest', x: 54, y: 8 },
+    { id: 'th_bramble', x: 42, y: 10 }, { id: 'th_bramble', x: 42, y: 11 }, { id: 'th_bramble', x: 55, y: 9 }, { id: 'th_bramble', x: 45, y: 2 }, { id: 'mb_fallen_log', x: 48, y: 10 }, { id: 'th_mossy_rocks', x: 38, y: 7 }, { id: 'th_bracken', x: 53, y: 2 }, { id: 'mb_bird_nest', x: 54, y: 8 },
+    /* P3 the Oak Stand */
+    { id: 'th_mossy_rocks', x: 38, y: 22 }, { id: 'th_mossy_rocks', x: 50, y: 15 }, { id: 'rocks', x: 45, y: 24 }, { id: 'mb_berry_bush', x: 54, y: 17 }, { id: 'th_roots', x: 54, y: 19 }, { id: 'th_bracken', x: 37, y: 19 }, { id: 'mb_mushroom_ring', x: 41, y: 16 }, { id: 'th_deer', x: 42, y: 21 },
+    /* P4 Grayjaw's Den: the den, and the bones round it */
+    { id: 'th_den', x: 38, y: 35 }, { id: 'th_deer', x: 43, y: 36 }, { id: 'bone_pile', x: 53, y: 36 }, { id: 'bone_pile', x: 49, y: 36 }, { id: 'th_shelf_log', x: 56, y: 33 }, { id: 'bush', x: 51, y: 38 },
+    /* P5 Fern Hollow: a forager's camp, its fire dead, and a deer the wolves left */
+    { id: 'th_bramble', x: 6, y: 27 }, { id: 'th_mossy_rocks', x: 16, y: 27 }, { id: 'th_mossy_rocks', x: 10, y: 37 }, { id: 'rocks', x: 15, y: 38 }, { id: 'mb_mossy_boulder', x: 20, y: 34 }, { id: 'th_deer', x: 14, y: 31 }, { id: 'th_bracken', x: 6, y: 29 }, { id: 'th_bracken', x: 5, y: 34 },
+    { id: 'mb_old_campfire', x: 17, y: 36 }, { id: 'mb_forager_basket', x: 18, y: 34 }, { id: 'mb_hunter_snare', x: 14, y: 37 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 17], [11, 17], [11, 21], [7, 21]]),

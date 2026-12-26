@@ -9,17 +9,12 @@
 // (the ruined spring-house) and Vine Hollow, then back over the ford (x8-10, three wide). Every open tile
 // lies in an open 3x3 except the boards. The thicket ('#') blocks a step and a shot and counts as trees.
 //
-// ART (redrawn 2026-12-26): its open ground is painted in the game (src/data/world/open-grounds.js), the sheet holds only the wood (tools/world-art/wood-ground.mjs).
-// Before that the ground was PixelLab map 4589f28b (`mosslight_ground`, art/world/glade-floor), painted from
-// these rows in the Meadowbrook's tileset family with a dirt trail along the route; the brook keeps its
-// grassy banks (rows 19 and 23) as in the Thicket. The springs' moss, the sluice and Rook's ruined
-// spring-house are props. Every placed object is an existing style-1 sprite; the five creatures are the
-// glade set (lane b-mosslight-art, 2026-10-22).
+// ART (redrawn 2026-12-26): one painted sheet, floors, brook, willows and all, by tools/world-art/glade-ground.mjs. The sluice, the standing
+// stones and Rook's ruined spring-house are props; the five creatures are the glade set (lane b-mosslight-art, 2026-10-22).
 //
 // The pockets, packs, pull tiles and route are src/data/hunt-grounds.js `mosslight_glade`;
 // `spawns` here lists every pack tile at full density so the map lint proves each is open floor.
 import grid from './mosslight_glade.grid.js';
-import { GLADE_GROUND } from '../open-grounds.js';
 export default Object.freeze({
   id: grid.id,
   name: 'Mosslight Glade',
@@ -29,60 +24,41 @@ export default Object.freeze({
   outdoor: true,
   light: 'day',
   ground: 'mosslight_ground',
-  streets: GLADE_GROUND,
   legend: grid.legend,
   rows: grid.rows,
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* THE WET WOOD (2026-12-26): willows along the brook, dead oaks and bent pines behind them */
-    { id: 'town_willow', x: 20, y: 18 }, { id: 'mg_moss_willow', x: 33, y: 17 }, { id: 'mg_moss_willow', x: 24, y: 29 }, { id: 'town_willow', x: 54, y: 34 }, { id: 'town_willow', x: 1, y: 17 },
-    { id: 'town_dead_oak', x: 28, y: 17 }, { id: 'town_dead_oak', x: 37, y: 26 }, { id: 'town_dead_oak', x: 55, y: 28 }, { id: 'town_bent_pine', x: 57, y: 17 }, { id: 'town_bent_pine', x: 1, y: 10 }, { id: 'town_spruce', x: 24, y: 28 }, { id: 'town_spruce', x: 38, y: 16 },
-    /* what glows: the great willows, the caps, the spring-house the poachers sleep by; and the goblins' wheel at the Sluice */
-    { id: 'mg_spring_house', x: 19, y: 3 }, { id: 'mg_moss_willow', x: 54, y: 11 }, { id: 'mg_moss_willow', x: 37, y: 11 }, { id: 'mg_sluice_wheel', x: 53, y: 17 },
-    { id: 'mg_thin_mushrooms', x: 20, y: 26 }, { id: 'mg_thin_mushrooms', x: 6, y: 34 }, { id: 'mg_thin_mushrooms', x: 42, y: 2 }, { id: 'mg_thin_mushrooms', x: 56, y: 6 }, { id: 'mg_thin_mushrooms', x: 5, y: 12 }, { id: 'mg_thin_mushrooms', x: 51, y: 13 }, { id: 'mg_thin_mushrooms', x: 34, y: 36 }, { id: 'mg_thin_mushrooms', x: 24, y: 12 },
-    { id: 'mg_moss_log', x: 16, y: 26 }, { id: 'mg_moss_log', x: 40, y: 7 }, { id: 'mg_vine_coil', x: 4, y: 6 }, { id: 'mg_vine_coil', x: 13, y: 12 }, { id: 'mg_vine_coil', x: 48, y: 7 }, { id: 'mg_vine_coil', x: 17, y: 36 },
-    /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
-    { id: 'pine', x: 6, y: 26 }, { id: 'pine', x: 19, y: 34 }, { id: 'pine', x: 8, y: 35 }, { id: 'oak', x: 32, y: 28 },
-    { id: 'oak', x: 46, y: 35 }, { id: 'mg_copper_rock', x: 41, y: 12 }, { id: 'mg_copper_rock', x: 50, y: 16 }, { id: 'mg_copper_rock', x: 52, y: 12 },
-    { id: 'mg_carved_stone', x: 24, y: 2 }, { id: 'oak', x: 33, y: 10 }, { id: 'pine', x: 5, y: 4 }, { id: 'mg_giant_mushrooms', x: 15, y: 12 },
-    { id: 'oak', x: 4, y: 10 },
-    /* the crossings: the goblins' sluice boards (the one 1-tile choke: two spans meeting on one pair of posts, bank to bank;
-       one 75 px deck left the hero wading its south row, Tyler 2026-11-14) and the ford stones, one on every open tile of the brook */
+    /* what stands in the wood's own edge: the spring-house the poachers sleep by, and the goblins' wheel at the Sluice (the willows and the caps are in the paint) */
+    { id: 'mg_spring_house', x: 19, y: 3 }, { id: 'mg_sluice_wheel', x: 53, y: 17 },
+    /* one old oak on the bank, where no hero walks behind it */
+    { id: 'th_oak', x: 17, y: 24 },
+    /* the crossing: the goblins' sluice boards (the one 1-tile choke: two spans meeting on one pair of posts, bank to bank;
+       one 75 px deck left the hero wading its south row, Tyler 2026-11-14). The ford's stones are in the paint, one under every step */
     { id: 'cw_plank_bridge_wide', x: 44, y: 21 }, { id: 'cw_plank_bridge_wide', x: 44, y: 23 },
-    { id: 'mb_stepping_stones_1', x: 8, y: 20 }, { id: 'mb_stepping_stones_2', x: 9, y: 20 }, { id: 'mb_stepping_stones_3', x: 10, y: 20 }, { id: 'mb_stepping_stones_4', x: 8, y: 21 },
-    { id: 'mb_stepping_stones_5', x: 9, y: 21 }, { id: 'mb_stepping_stones_6', x: 10, y: 21 }, { id: 'mb_stepping_stones_2', x: 8, y: 22 }, { id: 'mb_stepping_stones_3', x: 9, y: 22 },
-    { id: 'mb_stepping_stones_1', x: 10, y: 22 }, { id: 'mb_reeds', x: 43, y: 19 }, { id: 'mb_reeds', x: 45, y: 23 },
-    { id: 'mb_reeds', x: 7, y: 19 }, { id: 'mb_reeds', x: 11, y: 23 }, { id: 'mb_reeds', x: 30, y: 23 }, { id: 'mb_reeds', x: 55, y: 19 },
+    /* the trees in the open: each stands on a tile that blocks a step, and the gather nodes (hunt-grounds.js `gather`) are among them */
+    { id: 'pine', x: 6, y: 26 }, { id: 'pine', x: 19, y: 34 }, { id: 'pine', x: 8, y: 35 }, { id: 'pine', x: 5, y: 4 }, { id: 'pine', x: 12, y: 17 }, { id: 'pine', x: 32, y: 28 }, { id: 'pine', x: 46, y: 35 }, { id: 'pine', x: 33, y: 10 },
+    { id: 'mb_hollow_oak', x: 4, y: 10 }, { id: 'mg_moss_boulder', x: 3, y: 10 }, { id: 'pine', x: 42, y: 26 }, { id: 'mb_hollow_oak', x: 14, y: 4 },
+    /* what glows */
+    { id: 'mg_giant_mushrooms', x: 21, y: 25 }, { id: 'mg_giant_mushrooms', x: 15, y: 12 }, { id: 'mg_giant_mushrooms', x: 41, y: 18 }, { id: 'mg_giant_mushrooms', x: 57, y: 3 },
+    { id: 'mg_thin_mushrooms', x: 20, y: 26 }, { id: 'mg_thin_mushrooms', x: 6, y: 34 }, { id: 'mg_thin_mushrooms', x: 42, y: 2 }, { id: 'mg_thin_mushrooms', x: 56, y: 6 }, { id: 'mg_thin_mushrooms', x: 5, y: 12 }, { id: 'mg_thin_mushrooms', x: 34, y: 36 }, { id: 'mg_thin_mushrooms', x: 24, y: 12 },
     /* P0 the Crow Field: what the poachers leave when they skin a wolf */
-    { id: 'bone_pile', x: 9, y: 28 }, { id: 'bone_pile', x: 17, y: 33 }, { id: 'skull', x: 12, y: 35 }, { id: 'mb_leaf_litter', x: 18, y: 27 },
-    { id: 'mg_giant_mushrooms', x: 21, y: 25 }, { id: 'mg_moss_boulder', x: 5, y: 29 },
+    { id: 'bone_pile', x: 8, y: 28 }, { id: 'bone_pile', x: 18, y: 34 }, { id: 'skull', x: 12, y: 35 }, { id: 'mg_moss_boulder', x: 5, y: 29 }, { id: 'mg_moss_log', x: 16, y: 25 },
     /* P1 the Poachers' Camp: a fire, a cart and the skinning block */
-    { id: 'collapsed_cart', x: 47, y: 28 }, { id: 'mg_pelt_rack', x: 33, y: 35 }, { id: 'chopping_block', x: 35, y: 35 }, { id: 'barrels', x: 48, y: 31 },
-    { id: 'crates', x: 48, y: 32 }, { id: 'brazier', x: 37, y: 29 }, { id: 'bones', x: 43, y: 29 }, { id: 'straw', x: 36, y: 33 },
-    { id: 'sack_pile', x: 31, y: 29 }, { id: 'mb_leaf_litter', x: 44, y: 36 },
+    { id: 'collapsed_cart', x: 47, y: 28 }, { id: 'mg_pelt_rack', x: 33, y: 35 }, { id: 'chopping_block', x: 35, y: 35 }, { id: 'barrels', x: 48, y: 31 }, { id: 'crates', x: 48, y: 32 }, { id: 'brazier', x: 37, y: 29 }, { id: 'sack_pile', x: 31, y: 29 }, { id: 'straw', x: 34, y: 34 },
     /* P2 the Sluice: the goblins wash the Warrens' ore in the spring run; one track runs from the vein down to the cart */
-    { id: 'cw_rails', x: 41, y: 13 }, { id: 'cw_rails', x: 41, y: 14 }, { id: 'cw_mine_cart', x: 41, y: 15 }, { id: 'cw_ore_stain', x: 49, y: 13 },
-    { id: 'cw_puddle', x: 44, y: 17 }, { id: 'cw_tool_rack', x: 40, y: 11 }, { id: 'cw_copper_pots', x: 52, y: 14 },
+    { id: 'mg_copper_rock', x: 41, y: 12 }, { id: 'mg_copper_rock', x: 50, y: 16 }, { id: 'mg_copper_rock', x: 52, y: 12 },
+    { id: 'cw_rails', x: 41, y: 13 }, { id: 'cw_rails', x: 41, y: 14 }, { id: 'cw_mine_cart', x: 41, y: 15 }, { id: 'cw_tool_rack', x: 40, y: 11 }, { id: 'cw_copper_pots', x: 52, y: 14 },
     /* P3 the Mosslight Springs: the brook rises here, and the moss glows */
-    { id: 'moss_puddle', x: 45, y: 3 }, { id: 'moss_puddle', x: 54, y: 6 }, { id: 'cw_puddle', x: 47, y: 6 }, { id: 'mushrooms', x: 42, y: 7 },
-    { id: 'mb_fern', x: 55, y: 3 }, { id: 'mb_reeds', x: 53, y: 2 }, { id: 'pebbles', x: 52, y: 8 }, { id: 'mg_standing_stones', x: 54, y: 7 }, { id: 'mg_hunters_blind', x: 7, y: 2 },
-    /* P4 Rook's Hide: the ruined spring-house the poachers camp in */
-    
-    { id: 'corner_rubble', x: 25, y: 3 }, { id: 'corner_rubble', x: 31, y: 9 }, { id: 'cw_rubble', x: 32, y: 5 }, { id: 'barrel_broken', x: 23, y: 7 },
-    { id: 'loot_bag', x: 25, y: 11 }, { id: 'mg_copper_basin', x: 24, y: 10 }, { id: 'skull', x: 29, y: 10 }, { id: 'bones', x: 31, y: 3 },
-    /* P5 Vine Hollow: where the vines drag the moss */
-    { id: 'mb_hollow_oak', x: 14, y: 4 }, { id: 'mb_fallen_log', x: 6, y: 6 }, { id: 'mb_fern', x: 12, y: 3 }, { id: 'mb_fern', x: 7, y: 11 },
-    { id: 'mushrooms', x: 13, y: 11 }, { id: 'mb_leaf_litter', x: 16, y: 9 },
-    /* the edge scatter: trees along the wood */
-    { id: 'mg_giant_mushrooms', x: 41, y: 18 }, { id: 'mg_giant_mushrooms', x: 57, y: 3 }, { id: 'pine', x: 12, y: 17 }, { id: 'oak', x: 3, y: 10 },
-    { id: 'oak', x: 42, y: 26 },
-    /* SCENES (lane/art-gen 2026-12-07): the pilgrims' spring against the north rock (the pool in its ring of stones, an offering stone,
-       a staff left on a rock, a reed mat, a herb basket), and the mossy corner of the south-west hollow */
-    { id: 'mg_spring_pool_stones', x: 27, y: 1 }, { id: 'mg_offering_stone', x: 29, y: 1 }, { id: 'mg_pilgrim_staff', x: 31, y: 1 },
-    { id: 'mg_reed_mat', x: 30, y: 2 }, { id: 'mg_herb_basket', x: 32, y: 2 },
-    { id: 'mg_glowing_moss_rock', x: 6, y: 16 }, { id: 'mg_copper_trickle', x: 7, y: 16 }, { id: 'mg_frog_rock', x: 7, y: 18 },
-    { id: 'mg_carved_stump', x: 12, y: 15 }, { id: 'mg_fallen_cairn', x: 10, y: 17 },
+    { id: 'mg_standing_stones', x: 54, y: 7 }, { id: 'mg_moss_log', x: 40, y: 7 }, { id: 'mb_reeds', x: 55, y: 2 }, { id: 'mb_reeds', x: 44, y: 2 },
+    /* P4 Rook's Hide: the ruined spring-house the poachers camp in, and the pilgrims' spring against the north rock (the pool in its ring of
+       stones, an offering stone, a staff left on a rock, a reed mat, a herb basket) */
+    { id: 'mg_carved_stone', x: 24, y: 2 }, { id: 'corner_rubble', x: 25, y: 2 }, { id: 'corner_rubble', x: 31, y: 10 }, { id: 'barrel_broken', x: 23, y: 7 }, { id: 'loot_bag', x: 25, y: 11 }, { id: 'mg_copper_basin', x: 24, y: 10 },
+    { id: 'mg_spring_pool_stones', x: 27, y: 1 }, { id: 'mg_offering_stone', x: 29, y: 1 }, { id: 'mg_pilgrim_staff', x: 31, y: 1 }, { id: 'mg_reed_mat', x: 30, y: 2 }, { id: 'mg_herb_basket', x: 32, y: 2 },
+    /* P5 Vine Hollow: where the vines drag the moss, and the poachers' blind over it */
+    { id: 'mg_hunters_blind', x: 7, y: 2 }, { id: 'mg_vine_coil', x: 4, y: 6 }, { id: 'mg_vine_coil', x: 13, y: 12 }, { id: 'mb_fallen_log', x: 6, y: 12 },
+    /* the mossy corner by the ford */
+    { id: 'mg_glowing_moss_rock', x: 6, y: 16 }, { id: 'mg_copper_trickle', x: 7, y: 16 }, { id: 'mg_frog_rock', x: 7, y: 18 }, { id: 'mg_carved_stump', x: 12, y: 15 }, { id: 'mg_fallen_cairn', x: 10, y: 17 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 27], [11, 27], [11, 33], [7, 33]]),

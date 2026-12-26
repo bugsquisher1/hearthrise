@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/qa/stress-scene.mjs — THE BUSIEST FIGHT THE GAME CAN SHOW, ON DEMAND, IN THE REAL GAME (the owner's readability test, 2026-12-25).
 //
-// Four Level 36 heroes in full gear (a tank, a bow, a wand, a staff) with full action bars, on Bold at Depth 25, against packs of eight and more or a
+// Four heroes of the ground's own Level (36 at least) in full gear, finds and Talents (a tank, a bow, a wand, a staff) with full action bars, on Bold at Depth 25, against packs of eight and more or a
 // ground's boss. The real play.html and engine over the replayed chain (tools/qa/local-world.mjs); only this process's own database is written.
 //
 //   node tools/qa/stress-scene.mjs [--ground wickstead] [--depth 25] [--sizes 1920x1080,1366x768,phone] [--secs 12] [--out DIR] [--boss]
@@ -29,6 +29,10 @@ import { openWorld, LOCAL_PASSWORD } from './local-world.mjs';
 import { moveSlot } from '../../src/shell/basic-setup.js';
 import { HUNT_INDEX } from '../../src/data/hunts.js';
 import { callFromGround } from '../../src/data/boss-calls.js';
+import { ITEMS } from '../../src/data/items.js';
+import { depthAt } from '../../src/core/bands.js';
+import { DANGER_GROUNDS, DEEP, DEPTHS } from '../../src/data/danger.js';
+import { autoSpend, buildProblems, cleanBuild } from '../../src/core/roads.js';
 
 /** The three sizes the owner named: a full HD screen, a small laptop, a phone on its side. */
 export const SIZES = Object.freeze({
@@ -49,8 +53,39 @@ const PARTY = Object.freeze([
   { name: 'Tam', skill: 'restoration', bar: ['greater_mend', 'circle_of_renewal', 'protective_ward', 'nettle_field', 'thorn_ward', 'clear_spring'],
     gear: { ...WORN, weapon: 'willow_staff', helmet: 'banded_robe_helmet', body: 'banded_robe_body', gloves: 'banded_robe_gloves', belt: 'banded_robe_belt', pants: 'banded_robe_pants', boots: 'banded_robe_boots', necklace: 'wolfbone_torc' } },
 ]);
+/* What a player of a Level wears over the pieces above, best first: each hero's own line, its Fine cut where the game has one. A line a hero is
+   too low for is passed by, so a party of any Level is dressed for it (Tyler, 2026-12-26: "stop using shitty gear and no talents"). */
+const PLATE = ['helm', 'platebody', 'platelegs', 'boots', 'gauntlets', 'belt'], SOFT = ['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'], AT = ['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'];
+const LINES = Object.freeze({
+  Aldric: { armor: ['wolfram', 'cobalt', 'dawn', 'ember', 'rune', 'mithril', 'steel'], cut: PLATE, weapon: (t) => t + '_sword', shield: ['mithril_faced_shield', 'coppercap_shield'] },
+  Wren: { armor: ['eelskin', 'drakehide', 'dawnhide', 'dragonhide', 'wyvernhide', 'snakeskin', 'boarhide'], cut: SOFT, wood: '_bow', ammo: ['mithril_arrows', 'steel_arrows'] },
+  Isolde: { armor: ['cerecloth', 'samite', 'duskweave', 'archmage', 'sorcerer', 'warlock', 'scholar'], cut: SOFT, wood: '_wand', shield: ['maple_spellbook', 'willow_spellbook'] },
+  Tam: { armor: ['cerecloth', 'samite', 'duskweave', 'archmage', 'sorcerer', 'warlock', 'scholar'], cut: SOFT, wood: '_staff' },
+});
+const WOODS = ['yew', 'maple', 'willow'];
+/* the Road each follows, walked to its Vow from Level 30 */
+const ROAD = Object.freeze({ Aldric: ['shield', 'vanguard'], Wren: ['ranged', 'arrow_storm'], Isolde: ['destruction', 'wildfire'], Tam: ['restoration', 'hearthkeeper'] });
+/* the finds each has by then: [slot, its Traits] on the piece it wears there, two on the weapon */
+const FINDS = Object.freeze({
+  Aldric: [['weapon', ['snuffed', 'worrier']], ['gloves', ['scorched_grip']], ['body', ['first_rank']]], Wren: [['weapon', ['soft_scale', 'long_draw']], ['boots', ['ledge_footing']], ['helmet', ['hayloft']]],
+  Isolde: [['weapon', ['file_breaker', 'rams_head']], ['helmet', ['full_wick']], ['belt', ['low_lamp']]], Tam: [['weapon', ['damped_down']], ['body', ['pyre_tender']], ['gloves', ['behind_the_bar']]],
+});
+function dressed(h, level) {
+  const line = LINES[h.name], out = { ...h.gear }, best = (ids) => ids.flatMap((id) => [id + '_fine', id]).find((id) => ITEMS[id] && (Number(ITEMS[id].reqLv) || 0) <= level);
+  line.cut.forEach((cut, i) => { const id = best(line.armor.map((t) => t + '_' + cut)); if (id) out[AT[i]] = id; });
+  const weapon = best(line.wood ? WOODS.map((w) => w + line.wood) : line.armor.map(line.weapon)); if (weapon) out.weapon = weapon;
+  for (const at of ['shield', 'ammo']) { const id = line[at] && best(line[at]); if (id) out[at] = id; }
+  return out;
+}
+/** Every Talent point a hero of `level` has had, spent: its Road to the end, its Vow with it, the rest where auto-spend puts them. */
+function talentsFor(h, level) {
+  const [weapon, follow] = ROAD[h.name], spent = autoSpend(cleanBuild({ weapon, follow }), level), sworn = { ...spent, steps: { ...spent.steps, [follow]: spent.steps[follow] + 1 } };
+  const b = buildProblems(sworn, level).length ? spent : sworn;
+  return { weapons: { [weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus, follow } }, hearth: b.hearth };
+}
 const LEVEL = 36, SKILL = 60, levelOn = (ground) => Math.max(LEVEL, (HUNT_INDEX[ground].band || [0, 0])[1]),   // a ground above them asks for its own Levels
-   DEPTH_1 = 30, DEPTH_STEP = (500 - 30) / 24;   // danger at Depth 1, and a depth's worth of it (Depth 25 is 500)
+   /* the danger a Depth is on this ground: its own band to DEPTHS, then so many steps a Depth past its top */
+   dangerAt = (ground, depth) => { let d = 0; while (depth <= DEPTHS && depthAt(ground, d) < depth) d++; return depth > DEPTHS ? DANGER_GROUNDS[ground].topStep + (depth - DEPTHS) * DEEP.stepsPerDepth : d; };
 const ACCOUNT = 'stress';
 
 /** The account's four heroes, geared and set; their Skills high enough that every move on the bar is open. */
@@ -72,11 +107,21 @@ async function settleParty(p, sql, level) {
         on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [uid, s, k, SKILL]);
     }
     await sql('delete from public.player_equipment where user_id = $1 and slot = $2', [uid, s]);
-    for (const [at, item] of Object.entries(h.gear)) {
+    const gear = dressed(h, level), talents = talentsFor(h, level);
+    for (const [at, item] of Object.entries(gear)) {
       if (!known.has(item)) throw new Error('stress-scene: no item ' + item + ' (PARTY names gear the game no longer has)');
       await sql('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, $2, $3, $4)', [uid, s, at, item]);
     }
-    await sql("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, 'steel_arrows', 5000) on conflict do nothing", [uid, s]);
+    for (const [at, traits] of FINDS[h.name]) {
+      const base = gear[at].replace(/_fine$/, '');
+      await sql('update public.player_equipment set item_id = $4 where user_id = $1 and slot = $2 and equip_slot = $3', [uid, s, at, base]);
+      await sql(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms, worn_slot, worn_equip_slot, worn_at)
+        values ($1, $2, $3, $4, $5, $6, $7::jsonb, 'wickstead', 60, 1, gen_random_uuid(), 1, $8, $2, $4, now())`,
+      [uid, s, base, at, level, traits.length > 1 ? 'very_rare' : 'rare', JSON.stringify(traits.map((id) => ({ id, rank: 1 }))), Date.now()]);
+    }
+    if (gear.ammo) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, 5000) on conflict do nothing', [uid, s, gear.ammo]);
+    await sql(`insert into public.hero_talents (user_id, slot, weapons, hearth) values ($1, $2, $3::jsonb, $4::jsonb)
+      on conflict (user_id, slot) do update set weapons = excluded.weapons, hearth = excluded.hearth`, [uid, s, JSON.stringify(talents.weapons), JSON.stringify(talents.hearth)]);
     const has = (await sql('select public.hr_hunt_settings_view($1, $2) v', [uid, s]))[0].v.slots || [];
     const slots = h.bar.map((id, i) => ({ id: 'm_' + i, ...moveSlot(id, h.skill) })).concat(has.filter((x) => x && x.action && x.action.type === 'consume'));
     await sql(`insert into public.player_action_sets (user_id, slot, preset, name, slots) values ($1, $2, public.hr_hunt_active_set($1, $2), 'Stress', $3::jsonb)
@@ -87,14 +132,14 @@ async function settleParty(p, sql, level) {
 }
 
 /** The fight, up and open: a world, the party on `ground` at `depth` on Bold. */
-export async function openStress({ ground = 'wickstead', depth = 25, boss = false, site } = {}) {
+export async function openStress({ ground = 'wickstead', depth = 25, boss = false, site, level = levelOn(ground) } = {}) {
   if (!HUNT_INDEX[ground]) throw new Error('stress-scene: no hunting ground ' + ground);
   const call = callFromGround(ground);
   if (boss && !call) throw new Error('stress-scene: no boss can be called out on ' + ground + ' (src/data/boss-calls.js)');
   const world = await openWorld({ site });
   const sql = async (q, v) => (await world.db.query(q, v || [])).rows;
   let p = await world.play({ account: ACCOUNT, ...SIZES['1366x768'] });
-  const uid = await settleParty(p, sql, levelOn(ground));
+  const uid = await settleParty(p, sql, level);
   p.page.setDefaultTimeout(20000);
   await p.reload();
   await p.page.waitForSelector('.hs-launchers');
@@ -128,7 +173,7 @@ export async function openStress({ ground = 'wickstead', depth = 25, boss = fals
     await p.page.click('[data-hs-act="stance"][data-risk="bold"]');
     await p.page.click('[data-hs-act="enter"]');
     await p.page.waitForSelector('[data-hs-act="leave"]:not([hidden])');
-    await sql('update public.hunt_instances set danger = $1, danger_top = $1 where id = (select id from public.hunt_instances order by created_at desc limit 1)', [Math.round(DEPTH_1 + DEPTH_STEP * (depth - 1))]);
+    await sql('update public.hunt_instances set danger = $1, danger_top = $1 where id = (select id from public.hunt_instances order by created_at desc limit 1)', [dangerAt(ground, depth)]);
   }
   return {
     world, sql, uid,

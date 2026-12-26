@@ -13,6 +13,7 @@ import '../../data/text/late/clanboss.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
+import { readsTrue } from '../../render/true-pixels.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { CLAN_RULES } from '../../data/clans.js';
@@ -52,7 +53,9 @@ function cutTag(canvas, tag) {
   let size = 48;
   do { g.font = '700 ' + size + 'px ' + face; size--; } while (size > 16 && g.measureText(tag).width > w - 64);
   g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = lit;
   g.fillText(tag, w / 2, 32);
+  if (!readsTrue(doc)) return;   // cut in one color, its edges soft
   const ink = g.getImageData(0, 0, w, h).data;
   g.clearRect(0, 0, w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ink[(y * w + x) * 4 + 3] > 120) { g.fillStyle = y < h / 2 ? lit : low; g.fillRect(x, y, 1, 1); }

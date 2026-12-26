@@ -8,11 +8,10 @@
 //   TG-4  the painter comes late (src/world/extras.js): no module of the World reads it except through extras-door.js, and world-boot.js waits for
 //         it before a scene opens; a chunk drawn before it is painted again once it is in
 //   TG-5  every light with a flame puts it inside its own drawing, and every glow names a light the game has
-//   TG-6  a hunting ground painted this way keeps only its wood on its sheet (every walkable tile is the open color the painter lays over),
-//         and every tile a pack stands on is in the calm the painter leaves for the fight
-//   TG-7  a big tree on a hunting ground hides at most one tile a hero can stand on (its opaque px over a third of a body)
-//   TG-8  a browser that guards what is read from a canvas still shows the ground: one that shifts each color a shade (Brave, Safari's private windows)
-//         paints the same picture, one that hands back made-up pixels (Tor, LibreWolf) lays plain tiles on a hunting ground's every open cell
+//   TG-6  a hunting ground is never painted this way: its floor is one finished sheet, so a browser that blocks reading pictures shows it whole
+//   TG-7  a big tree on Wickstead, the Meadowbrook Thicket or the Mosslight Glade hides at most one tile a hero can stand on (its opaque px over a third of a body)
+//   TG-8  a browser that guards what is read from a canvas still shows the town: one that shifts each color a shade (Brave, Safari's private windows)
+//         paints the same picture, one that hands back made-up pixels (Tor, LibreWolf) gets the map's own tiles
 //   TG-9  a square once painted is kept for the page: painted for the next hero's town it is copied, the same px, and a town with its houses elsewhere
 //         never gets the old one's ground
 //
@@ -54,16 +53,13 @@ const surfaces = Object.fromEntries(NAMES.map((n, i) => [n, surface(new Uint8Arr
 const plan = Object.assign({}, map.streets, { walls: [], plots: [], by: (x, y) => map.streets.lots[own(x, y)] || map.streets.tiles[own(x, y)] || null });
 const painter = (o = {}) => createGroundPainter(Object.assign({ plan, surfaces, pal, w: map.w, h: map.h, T, water: isWater, keep: kept }, o));
 
-/** The hunting grounds painted in the game: the map row and its sheet. */
-const OPEN_GROUNDS = WORLD_MAPS.filter((m) => m.kind === 'hunt' && m.streets).map((m) => {
-  const png = decodePNG(readFileSync(join(ROOT, 'art/world', { wickstead: 'stead-floor', meadowbrook_thicket: 'forest-floor', mosslight_glade: 'glade-floor' }[m.id], m.ground + '.png')));
-  return { row: m, w: png.width, px: new Uint32Array(Uint8Array.from(png.data).buffer) };
-});
+/** The grounds under big trees. */
+const WOODED = WORLD_MAPS.filter((m) => ['wickstead', 'meadowbrook_thicket', 'mosslight_glade'].includes(m.id));
 
 /** The big trees' own drawings: id -> is its px (x, y) opaque. */
 const TREES = (() => {
   const own = {};
-  for (const set of ['townside', 'glade']) {
+  for (const set of ['townside', 'forest', 'glade']) {
     const at = manifest(set), pages = [''].concat(['.2', '.3']).map((n) => { try { return decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + n + '.png'))); } catch { return null; } });
     for (const [id, s] of Object.entries(at.sprites)) {
       if (s.class !== 'crown' && id !== 'mg_moss_willow') continue;
@@ -157,37 +153,20 @@ export function findings(o = {}) {
   const css = src('src/styles/tokens.css');
   for (const t of Object.keys((o.glow || GLOW).tints)) if (!css.includes('--world-light-' + t + ':')) say('TG-5', 'the glow of ' + t + ' has no color');
   /* TG-6 */
-  for (const g of OPEN_GROUNDS) {
-    const st = Object.assign({}, g.row.streets, o.streets), m = MC.compileMap(g.row, { materials: TR.MATERIALS, sprites: new Proxy({}, { get: () => ({ class: 'decal', footprint: [1, 1], frame: [32, 32], anchor: [16, 31] }) }), openClasses: TR.OPEN_CLASSES, lights: TR.LIGHTS });
-    let shut = 0, all = 0;
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      /* the wood, and the tile beside it a crown may reach over */
-      if ([-1, 0, 1].some((b) => [-1, 0, 1].some((a) => (TR.MATERIALS[m.ground[(y + b) * m.w + x + a]] || {}).trees))) continue;
-      all++;
-      if (g.px[(y * T + 16) * g.w + x * T + 16] !== st.open >>> 0) shut++;
-    }
-    if (shut > all * 0.02) say('TG-6', g.row.id + ': ' + shut + ' of ' + all + ' open tiles are not the color its painter lays over: they stay bare');
-    const off = g.row.spawns.filter(([x, y]) => !(st.calm || []).some(({ rect: [a, b, c, d] }) => x + 0.5 > a && y + 0.5 > b && x + 0.5 < a + c && y + 0.5 < b + d));
-    if (off.length) say('TG-6', g.row.id + ': a pack stands outside the calm ground at ' + off[0]);
-    /* TG-7 */
-    for (const t of (o.trees || g.row.objects).filter((q) => TREES[q.id])) {
-      const h = hidden(g.row, t);
-      if (h.length > 1) say('TG-7', g.row.id + ': ' + t.id + ' at ' + [t.x, t.y] + ' stands in front of ' + h.length + ' tiles a hero walks, such as ' + h[0]);
-    }
+  for (const m of o.maps || WORLD_MAPS) if (m.kind === 'hunt' && m.streets) say('TG-6', m.id + ' paints its floor in the browser: some browsers would show it bare');
+  /* TG-7 */
+  let stand = 0;
+  for (const m of WOODED) for (const t of (o.trees || m.objects).filter((q) => TREES[q.id])) {
+    const h = hidden(m, t);
+    stand++;
+    if (h.length > 1) say('TG-7', m.id + ': ' + t.id + ' at ' + [t.x, t.y] + ' stands in front of ' + h.length + ' tiles a hero walks, such as ' + h[0]);
   }
+  if (!stand) say('TG-7', 'no big tree was looked at: their ids or sheets have moved');
   /* TG-8 */
   const lay = (P2) => (P2 && P2.paint ? P2.paint(CHUNKS.square[0] * SIZE, CHUNKS.square[1] * SIZE, SIZE, new Uint32Array(SIZE * SIZE)) : null);
   const plainly = lay(painterIn((v) => v, map)), guarded = lay(painterIn(SHIFTED(o.shift || 1), map));
   if (!plainly || !guarded || plainly.some((v, i) => v !== guarded[i])) say('TG-8', 'a browser that shifts each color a shade does not paint the town as others do');
   if (painterIn(MADE_UP, map)) say('TG-8', 'made-up pixels are painted over the town\'s own tiles');
-  for (const g of OPEN_GROUNDS) {
-    const m = MC.compileMap({ ...g.row, streets: { ...g.row.streets, ...o.streets } }, { materials: TR.MATERIALS, sprites: new Proxy({}, { get: () => ({ class: 'decal', footprint: [1, 1], frame: [32, 32], anchor: [16, 31] }) }), openClasses: TR.OPEN_CLASSES, lights: TR.LIGHTS });
-    const p = painterIn(MADE_UP, m), laid = new Set();
-    if (p && p.plain) for (let y = 0; y < m.h * T; y += SIZE) for (let x = 0; x < m.w * T; x += SIZE) p.plain({ drawImage: (img, sx, sy, w, h, dx, dy) => laid.add((x + dx) / T + ',' + (y + dy) / T) }, x, y, SIZE);
-    let bare = 0;
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (!(TR.MATERIALS[m.ground[y * m.w + x]] || {}).trees && !laid.has(x + ',' + y)) bare++;
-    if (bare) say('TG-8', g.row.id + ': ' + bare + ' open cells are one flat green in a browser that hands back made-up pixels');
-  }
   /* TG-9 */
   const page = {}, turns = (P9, out9) => { const q = P9.steps(CHUNKS.square[0] * SIZE, CHUNKS.square[1] * SIZE, SIZE, out9); let k = 0; while (!q.next().done) k++; return k; };
   const one = new Uint32Array(SIZE * SIZE), two = new Uint32Array(SIZE * SIZE), bare = new Uint32Array(SIZE * SIZE);
@@ -210,10 +189,9 @@ const MUTANTS = [
   ['TG-4', 'an early chunk kept', () => ({ src: (f) => read(f).replace(' && !!extras();', ';') })],
   ['TG-5', 'a lantern\'s flame in the air beside it', () => ({ lights: Object.assign({}, TR.LIGHTS, { town_lamp: Object.assign({}, TR.LIGHTS.town_lamp, { flame: [90, 0] }) }) })],
   ['TG-5', 'a glow for a light there is none of', () => ({ glow: { tints: { moonbeam: [10, 1] } } })],
-  ['TG-6', 'a painter looking for another color than the sheet has', () => ({ streets: { open: 0xff000000 } })],
-  ['TG-6', 'a fight on the busy ground', () => ({ streets: { calm: [] } })],
+  ['TG-6', 'a hunting ground on the town\'s painter', () => ({ maps: WORLD_MAPS.map((m) => (m.id === 'wickstead' ? { ...m, streets: row.streets } : m)) })],
+  ['TG-7', 'the trees\' names have moved', () => ({ trees: [] })],
   ['TG-8', 'colors shifted further than the palette can put right', () => ({ shift: 64 })],
-  ['TG-8', 'no plain ground', () => ({ streets: { open: 0 } })],
   ['TG-9', 'nothing is kept', () => ({ forgets: true })],
   ['TG-9', 'one ground for every town', () => ({ oneTown: true })],
   ['TG-7', 'a birch in front of the path to the bridge', () => ({ trees: [{ id: 'town_birch', x: 25, y: 8 }] })],

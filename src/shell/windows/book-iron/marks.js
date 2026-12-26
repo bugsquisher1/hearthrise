@@ -3,6 +3,7 @@
 // stat, the swash under a name, tracks across an empty foot, the gold initial. Each is drawn once and kept.
 // ════════════════════════════════════════════════════════════════════════
 import { sheet, dots, rng, rgbOf, show } from './inks.js';
+import { readsTrue, urlOf } from '../../../render/true-pixels.js';
 
 const KEPT = new Map();
 /** Drawing `key`, made by `make` the first time it is asked for. */
@@ -111,7 +112,7 @@ export const goldInitial = (doc) => once('initial', () => {
   P('deep', 0, 0, 17, 17); P('gold2', 1, 1, 15, 15); P('gold5', 1, 1, 15, 1); P('gold3', 1, 1, 1, 15); P('goldInk', 1, 15, 15, 1); P('goldInk', 15, 1, 1, 15);
   for (let i = 0; i < 30; i++) P(rnd() < 0.5 ? 'gold3' : 'gold1', 2 + Math.floor(rnd() * 13), 2 + Math.floor(rnd() * 13));
   for (const [x, y] of [[2, 2], [14, 2], [2, 14], [14, 14]]) P('wax', x, y);
-  return cv.toDataURL();
+  return urlOf(cv);
 });
 
 /** The red ink stamp of a mastered creature: `title` over `line`, worn and a little turned. The page's fonts are here by the time it is drawn. */
@@ -119,10 +120,12 @@ export const stamp = (doc, title, line) => once('stamp' + title + line, () => {
   const W = 176, H = 104, { cv, g } = sheet(doc, W, H, 'bk-stamp'), face = doc.defaultView.getComputedStyle(doc.documentElement);
   const [r, b, l] = rgbOf(doc, 'wax');
   g.translate(W / 2, H / 2); g.rotate(-0.14);
+  g.fillStyle = g.strokeStyle = 'rgb(' + [r, b, l].join(',') + ')';
   g.lineWidth = 3; g.strokeRect(-76, -34, 152, 68); g.lineWidth = 1.3; g.strokeRect(-70, -28, 140, 56);
   g.textAlign = 'center';
   g.font = '700 23px ' + face.getPropertyValue('--f-display'); g.fillText(title, 0, 4, 134);
   g.font = '700 15px ' + face.getPropertyValue('--f-ui'); g.fillText(line, 0, 21, 100);
+  if (!readsTrue(doc)) return cv;   // new ink, not worn
   const d = g.getImageData(0, 0, W, H), p = d.data, rnd = rng(52);
   for (let i = 0; i < p.length; i += 4) {
     const x = (i / 4) % W, y = Math.floor(i / 4 / W), wear = Math.sin(x * 0.09 + y * 0.05) + Math.sin(y * 0.17 - x * 0.03);
@@ -134,7 +137,8 @@ export const stamp = (doc, title, line) => once('stamp' + title + line, () => {
 
 /** A press's arrow, a tab's leather or paper, a drawn line: small pictures the stylesheet names (--bk-*), set on the book once. */
 export function setPictures(doc, el) {
-  const url = (w, h, draw) => { const { cv, P } = sheet(doc, w, h); draw(P); return 'url(' + cv.toDataURL() + ')'; };
+  if (!readsTrue(doc)) return;   // the stylesheet has a plain look for each
+  const url = (w, h, draw) => { const { cv, P } = sheet(doc, w, h); draw(P); return 'url(' + urlOf(cv) + ')'; };
   const tab = (hi, face, lo) => url(8, 12, (P) => { P('void', 1, 0, 6, 12); P('void', 0, 1, 8, 11); P(face, 1, 1, 6, 11); P(hi, 1, 1, 6, 1); P(hi, 1, 2, 1, 10); P(lo, 6, 2, 1, 10); });
   const arrow = (c) => url(7, 7, (P) => { for (let i = 0; i < 4; i++) P(c, 2 + i, i, 1, 7 - 2 * i); });
   for (const [name, v] of [['--bk-leather', tab('hide6', 'hide3', 'hide0')], ['--bk-paper', tab('bright', 'paper', 'shade')], ['--bk-arrow', arrow('ink')], ['--bk-arrow-hot', arrow('wax')]]) el.style.setProperty(name, v);

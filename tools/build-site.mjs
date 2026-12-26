@@ -208,8 +208,10 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-26 to 50 MB: v0.3.52's art, about 4 MB in all with the new town: monsters redrawn ground by ground (a ground's sheets are fetched only on a hunt
    there), the new Great Hearth (0.28 MB, the old one's files gone) and the item icons.
    Raised 2026-12-26 to 53 MB: v0.3.52 with Greenfire Smelter redrawn is 50.04 MB as copied, 47.9 MB as served, and the five redrawn grounds
-   after it add about 0.4 MB each (a ground's sheets are fetched only on a hunt there); the last deploy step took 8 s (run 51838549113). */
-export const SITE_BUDGET_BYTES = 53 * 1024 * 1024;
+   after it add about 0.4 MB each (a ground's sheets are fetched only on a hunt there); the last deploy step took 8 s (run 51838549113).
+   Raised 2026-12-26 to 54 MB: 53.07 MB as copied with Wickstead, the Meadowbrook Thicket and the Mosslight Glade each one painted sheet
+   (1.05 MB more, a sheet fetched only on a hunt there) in place of a floor painted in the browser; five pieces no ground lays are gone. */
+export const SITE_BUDGET_BYTES = 54 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

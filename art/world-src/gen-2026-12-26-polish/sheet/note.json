@@ -1,0 +1,57 @@
+{
+ "calls": {
+  "ash": {
+   "slots_n": 16,
+   "job": "90debf25-28e1-4093-9d4c-94e38a1ce5ea",
+   "object": "35a1bda7-db04-41df-ba71-f373946558e8",
+   "styles": [
+    "styles/wk_charred_beams.png",
+    "styles/mg_carved_stone.png",
+    "styles/th_mossy_rocks.png"
+   ],
+   "ids": [
+    "dead_roses",
+    "urn",
+    "bench",
+    "ember_bed",
+    "column",
+    "sundial",
+    "burned_stump",
+    "edging"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1124,
+   "balance_after_submit": 1124,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "tan": {
+   "slots_n": 16,
+   "job": "d9128f8b-6c10-4f0b-acae-cba4383d0f40",
+   "object": "cb9503b1-25db-4fdd-8cbb-6f0e457d84a3",
+   "styles": [
+    "styles/wk_feed_barrel.png",
+    "styles/mc_cask.png",
+    "styles/wk_stook.png"
+   ],
+   "ids": [
+    "small_frame",
+    "rolled_hides",
+    "horn_heap",
+    "scraping_beam",
+    "dye_tub",
+    "bark_basket",
+    "drain_grate",
+    "hanging_pelts"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1124,
+   "balance_after_submit": 1124,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1098
+}

@@ -153,15 +153,9 @@ export function createGroundChunks(o) {
           if (timed && now() >= until) return false;
         }
       }
-      if (painter && painter.plain) { if (painted(j.key)) painter.plain(g, x0, y0, CHUNK); }   // no painter in this browser (render/street-paint.js)
-      else if (painter && painted(j.key)) {
+      if (painter && painted(j.key)) {
         if (!j.pic) { j.pic = j.g.createImageData(CHUNK, CHUNK); j.steps = painter.steps(x0, y0, CHUNK, new Uint32Array(j.pic.data.buffer)); }
         while (!j.steps.next().done) if (timed && now() >= until) return false;
-        if (paints.open) {   // the map's own drawing stays (a wood's crowns) wherever it isn't this one color
-          const own = new Uint32Array(g.getImageData(0, 0, CHUNK, CHUNK).data.buffer), px = new Uint32Array(j.pic.data.buffer);
-          const { SHADE, apart } = extras();   // read back a shade off in a browser that guards it
-          for (let i = 0; i < px.length; i++) if (own[i] !== paints.open && apart(own[i], paints.open) >= SHADE) px[i] = 0;
-        }
         const top = doc.createElement('canvas');
         top.width = CHUNK; top.height = CHUNK;
         top.getContext('2d').putImageData(j.pic, 0, 0);
@@ -202,7 +196,7 @@ export function createGroundChunks(o) {
       arrived = art.arrived || EVERY_SHEET;
       painter = null;
       const first = m.streets && art.book.terrains[m.streets.textures[0]];
-      paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), open: m.streets.open || 0, done: false, making: null, make: () => (streets = streets || extras().createStreetPaint(doc)).painterOf(m, art, T) } : null;
+      paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), done: false, making: null, make: () => (streets = streets || extras().createStreetPaint(doc)).painterOf(m, art, T) } : null;
       snow = null; drifts = new Map();
       drop();
     },

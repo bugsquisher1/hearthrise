@@ -74,7 +74,7 @@ export function otherSlot(ctx, card) {
   if (!SLOT_STEPS.has(card.id) || !Number.isInteger(card.barSlot) || !ctx.wm.isOpen(CFG)) return null;
   const open = draftOf(ctx.character).open;
   return open === null || open === card.barSlot ? null
-    : { ...card, said: true, part: 'other_slot', win: CFG, whole: true, holdOpen: true, text: t('coach.cellar_other_slot'), textIn: null, rings: [inWin(CFG, '[data-hs-close]')] };
+    : { ...card, said: true, part: 'other_slot', win: CFG, whole: true, holdOpen: true, text: t('coach.cellar_other_slot'), textIn: null, rings: [inWin(CFG, '.ca-close'), inWin(CFG, '.hs-win-head [data-hs-close]')] };
 }
 
 export function stepCard(ctx, card) {

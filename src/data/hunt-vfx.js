@@ -89,15 +89,27 @@ export const LOOT_FALL = Object.freeze({
   keepMs: 120000,                 // and one nothing fell for in this long is only in the loot list
   sparkPx: 20, turnMs: 3100,      // a Rare's sparks: how far out, one turn's length
 });
-/* ...and a Trait piece's wax seal among them: the best first, longer on the ground than the rest, and over a Very Rare or a Signature a column of light. */
+/* ...and a Trait piece's wax seal among them: the best first, longer on the ground than the rest, each in a light of its own rarity. */
 export const SEAL_FALL = Object.freeze({
   order: Object.freeze(['signature', 'very_rare', 'rare']),
   tone: Object.freeze({ rare: 'rare', very_rare: 'epic', signature: 'unique' }),   // tokens.css --world-drop-<tone>, and its picture's name
   art: 'assets/ui/iron/report/seal-',   // + tone + .png, the Hunt Report's own seal: 40 x 48, the largest thing that falls
   longerMs: 2400,
-  beam: Object.freeze(['very_rare', 'signature']), beamPx: 108, beamMs: 420,   // how tall the column stands, how long it takes to rise
-  sparkPx: 32,                    // and how far out its sparks turn
+  sparkPx: 32,                    // how far out its sparks turn
+  lightMs: 200,                   // its light (MOMENT_LIGHT) starts this long after it pops, so the ring runs out as it lands
 });
+/* THE LIGHT A FIND OR A LEVEL STANDS IN (src/world/render/moment-light.js), by its tone, in art px and ms: how tall and how wide the column, how
+   long it takes to rise and how long it stands, its motes, and the ring that runs out on the ground as it lands. The rarer the find, the taller
+   and the longer: a Rare's is gone before the seal is, so a long hunt stays calm (owner 2026-12-26: a Rare seal went by unseen). It lies behind
+   whoever stands there, so it never covers the fight. */
+const light = (o) => Object.freeze(o);
+export const MOMENT_LIGHT = Object.freeze({
+  rare: light({ tall: 58, wide: 9, riseMs: 260, holdMs: 1700, motes: 4, ring: 22 }),
+  level: light({ tall: 88, wide: 17, riseMs: 320, holdMs: 1500, motes: 8, ring: 34 }),
+  epic: light({ tall: 84, wide: 12, riseMs: 420, holdMs: 4600, motes: 5, ring: 26 }),
+  unique: light({ tall: 112, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36 }),
+});
+export const MOMENT_FADE_MS = 500, MOMENT_RING_MS = 560;
 
 export const HIT_FX = Object.freeze({
   ability: Object.freeze({

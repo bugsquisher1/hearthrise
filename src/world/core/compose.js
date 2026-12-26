@@ -718,7 +718,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       chips.push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
       continue;
     }
-    if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0 }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
+    if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0, calm: !!e.calm, bits: state.bits || 'full' }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
     const s = book.sprite(e.id);
     const anim = s.anims && s.anims.play ? 'play' : s.anims && s.anims.idle && !s.anims.idle.fps ? 'idle' : null;
     const clip = anim && s.anims[anim];

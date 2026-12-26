@@ -23,7 +23,7 @@
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
 export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
-  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot', victory: 'loot' });
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', find: 'loot', signature: 'loot', levelup: 'loot', victory: 'loot' });
 
 /* a row with three versions */
 const turns = (f, r) => row(Object.assign({ file: f + '.mp3', more: [f + '-2.mp3', f + '-3.mp3'] }, r));
@@ -41,7 +41,8 @@ export const SOUNDS = Object.freeze({
   sell: row({ file: 'sell.mp3' }),
   loot: row({ file: 'loot.mp3', gapMs: 250 }),
   rare: row({ file: 'rare.mp3', gapMs: 400 }),
-  find: row({ file: 'find.mp3', gapMs: 2000, gain: 0.7 }),   // a Very Rare or Signature this account found (src/shell/piece-words.js `cue`)
+  find: row({ file: 'find.mp3', gapMs: 2000, gain: 0.7 }),   // a Very Rare this account found (src/shell/piece-words.js `cue`)
+  signature: row({ file: 'signature.mp3', gapMs: 2000, gain: 0.8 }),   // ...and a Signature, the rarest: three tolls and a fire
   victory: row({ file: 'victory.mp3', gapMs: 2000, gain: 0.75 }),   // a boss's first fall, as its card opens (src/shell/boss-reports.js)
   levelup: row({ file: 'levelup.mp3', gapMs: 800, gain: 0.3 }),   // a chime, not a fanfare (Tyler 2026-12-21: "too loud")
   hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.6 }),   // a blow whose weapon the page does not know

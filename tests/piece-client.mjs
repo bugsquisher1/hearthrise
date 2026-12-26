@@ -133,7 +133,7 @@ async function pure(base) {
   if (!nb || nb.kind !== 'rare' || nb.item !== 'steel_platebody' || !nb.piece || !/Steel Platebody/.test(nb.text) || !/First Rank III/.test(nb.text)) out.push('PC-2 a drop reads ' + JSON.stringify(nb));
   /* A VERY RARE IS A BIG MOMENT (12-targets 8.14): its line says so, wears both Traits and calls the find's chime (sounds.js `find`), a
      Signature's too; a Rare's calls none */
-  if (nb && nb.cue) out.push('PC-2 a Rare calls the big find\'s chime: ' + JSON.stringify(nb.cue));
+  if (nb && nb.cue !== 'rare') out.push('PC-2 a Rare falls in silence, or calls a big find\'s chime: ' + JSON.stringify(nb.cue));
   const vr = PW.pieceNewsOf(csOf({ pieces: { pieces: [row(B, { rarity: 'very_rare', traits: [{ id: 'first_rank', rank: 2 }, { id: 'pyre_tender', rank: 1 }] })], sell_left: 19 },
     hunt: { session_id: 's1', ended: false } }), () => false, 'Rook', NOW)[0];
   if (!vr || vr.cue !== 'find' || !/^Very Rare for Rook: .*First Rank II · Pyre Tender I$/.test(vr.text)) out.push('PC-2 a Very Rare drop reads ' + JSON.stringify(vr && [vr.cue, vr.text]));

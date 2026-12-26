@@ -5076,7 +5076,7 @@ jobs:
           node tests/training-forecast.mjs
           node tools/mutant-gate.mjs node tests/training-forecast.mjs --mutate
       # tests/type-tokens.mjs
-      - name: Type tokens - every window size is a --t-* step over the 14.5 px floor, every face a --f-* token
+      - name: Type tokens - every window size is a --t-* step over the 15.5 px floor, every face a --f-* token
         if: ${{ !cancelled() }}
         background: true
         run: |

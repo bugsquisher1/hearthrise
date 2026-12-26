@@ -80,6 +80,8 @@ export function readHunt(cs, peers) {
     dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
     /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
     level: (levelOf(cs) || {}).level ?? null,
+    /* ...and each of this party's own heroes', by its unit (level-moment.js) */
+    levels: finders.map((o) => ({ slot: o.slot, unit: o === cs ? viewed : huntOf(o).hero.unit, level: (levelOf(o) || {}).level ?? null })),
     /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
     title: wornTitleOf(cs),
     /* does this type's text show over that target? `u` and `by`: whom it is on and whose it is (none: no hero's in particular) */

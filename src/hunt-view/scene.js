@@ -72,7 +72,7 @@ import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
-import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, openOn } from './big-moves.js'; import { windSeen, windAt } from './wind-clip.js';
+import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, openOn } from './big-moves.js'; import { windSeen, windAt } from './wind-clip.js'; import { createLevelMoment, levelLight } from './level-moment.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js';
@@ -468,23 +468,15 @@ export function createHuntScene(o) {
     return out;
   }
 
-  /* THE LEVEL-UP MOMENT (designer 2026-10-22: Levels 2 to 5 changed one number in the medallion and
-     nothing else). When the SERVER's Level for the viewed hero rises, "Level N" rises over the hero, in
-     the Level XP gold, bigger and slower than a "+XP". The first Level seen is the baseline, so a mount,
-     a reload or a Level gained unwatched never plays one; it is the server's number, never predicted.
-     The same rise rings the level-up chime (Tyler 2026-12-20: "no level up ding?"). The engine sends no
-     `level` event, so the cue is raised here, from the server's Level, whatever the float toggle says. */
-  let lastLevel = null;
+  /* A LEVEL GAINED (level-moment.js): the engine sends no `level` event, so the light, the words and the chime are raised here from the server's Level */
+  const levelsUp = createLevelMoment();
   function levelMoment(now, watched) {
-    const lv = read.level;
-    if (!Number.isInteger(lv)) return;
-    const up = lastLevel !== null && lv > lastLevel;
-    lastLevel = lv;
-    if (!up || !watched || read.viewed === null) return;
-    huntCue({ type: 'level', u: read.viewed, skill: 'level', level: lv }, { start: now, now, drawnAt, read, isHero, isBoss, kindOf });
-    if (!read.shown('level', false)) return;
-    const p = tl.positionAt(read.viewed, now);
-    if (p) floats.push({ text: t('battle.level_3', { lv }), kind: 'xp', unit: read.viewed, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
+    for (const { unit, level, own } of levelsUp(read.levels || [{ slot: 'viewed', unit: read.viewed, level: read.level }], read.viewed, watched)) {
+      if (own) huntCue({ type: 'level', u: unit, skill: 'level', level }, { start: now, now, drawnAt, read, isHero, isBoss, kindOf });
+      push(levelLight(unit, now));
+      const p = read.shown('level', false, unit) ? tl.positionAt(unit, now) : null;
+      if (p) floats.push({ text: t('battle.level_3', { lv: level }), kind: 'xp', unit, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: own });
+    }
   }
 
   /**

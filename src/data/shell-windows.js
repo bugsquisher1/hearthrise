@@ -192,7 +192,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'gift', label: 'Merry Christmas!', key: null, noShortcut: true, glyph: 'uiChest', width: 680, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-11-01: the play cap's refusal opens a centered popup (windows/play-cap.js). It has nothing to say until the server refuses a start, so no key. */
   Object.freeze({ id: 'play-cap', label: 'Hero Limit Reached', key: null, glyph: 'uiWarn', width: 420, object: 'plain', launcher: false, modal: true }),
-  /* Tyler 2026-11-14: after a hero's first Krell kill, Holly and Venn ask it to pick a side (windows/faction-join.js opens it once; the
+  /* Tyler 2026-11-14: after a hero's first Krell kill, Ellie and Venn ask it to pick a side (windows/faction-join.js opens it once; the
      Character window's Faction tab offers it again). Shown only while the server sends the `factions` section (its switch). */
   Object.freeze({ id: 'faction-join', label: 'Choose a Side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, size: 'm', ironWidth: 1240, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". It opens floating there (never docked) as the

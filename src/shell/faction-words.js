@@ -15,7 +15,7 @@ const VERBS = Object.freeze(['faction_join', 'faction_swap_start', 'faction_swap
 const num = (v) => Number.isSafeInteger(v) && v >= 0;
 
 /** The names a line may say, from the one row each. */
-export const people = () => ({ holly: t('people.holly'), venn: t('people.venn'), harry: t('people.harry'), rowe: t('people.rowe') });
+export const people = () => ({ hearth_hand: t('people.hearth_hand'), venn: t('people.venn'), harry: t('people.harry'), rowe: t('people.rowe') });
 
 /** A side's name ("First Flame") by the server's id; an id this client doesn't know reads as another side, never as a code. */
 export const sideName = (id) => (hasText('factions.side_' + id) ? t('factions.side_' + id) : t('factions.side_unknown'));
@@ -23,8 +23,8 @@ export const sideName = (id) => (hasText('factions.side_' + id) ? t('factions.si
 /** A side's motto, or '' for a side this client has no words for. */
 export const sideMotto = (id) => (hasText('factions.motto_' + id) ? t('factions.motto_' + id) : '');
 
-/* Who speaks for a side, by its id: the First Flame's face is Holly, the Last Ember's is Venn. */
-const FACES = Object.freeze({ first_flame: 'holly', last_ember: 'venn' });
+/* Who speaks for a side, by its id: the First Flame's face is Ellie, the Last Ember's is Venn. */
+const FACES = Object.freeze({ first_flame: 'hearth_hand', last_ember: 'venn' });
 /** The person a hero talks to about a side ({ key, name }), or null. */
 export function faceOf(side) {
   const key = FACES[side];
@@ -35,7 +35,7 @@ export function faceOf(side) {
 export function said(side, why) {
   const f = faceOf(side);
   if (!f) return '';
-  if (f.key === 'holly') return why === 'swap' ? t('factions.said_holly_swap') : t('factions.said_holly_join', people());
+  if (f.key === 'hearth_hand') return why === 'swap' ? t('factions.said_hearth_hand_swap') : t('factions.said_hearth_hand_join', people());
   return why === 'swap' ? t('factions.said_venn_swap') : t('factions.said_venn_join', people());
 }
 
@@ -45,7 +45,7 @@ export function pieceName(id) {
   switch (id) {
     case 'flamebearer': return t('factions.piece_flamebearer');
     case 'flamebearer_shield': return t('factions.piece_flamebearer_shield');
-    case 'flamebearer_light': return t('factions.piece_flamebearer_light', { holly: p.holly });
+    case 'flamebearer_light': return t('factions.piece_flamebearer_light', { hearth_hand: p.hearth_hand });
     case 'emberkeeper': return t('factions.piece_emberkeeper');
     case 'emberkeeper_lantern': return t('factions.piece_emberkeeper_lantern', { harry: p.harry });
     case 'emberkeeper_coal': return t('factions.piece_emberkeeper_coal');

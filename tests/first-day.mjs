@@ -243,7 +243,7 @@ export async function rules(base) {
     const hunt = { charLevel: 5, huntId: 'millrace_sewer', sessionId: 'fd', inParty: false, discipline: 'destruction', slots: [drink, null], store: [{ id: 'thin_turnip_juice', price: 3 }] };
     const drank = (n) => ({ ...hunt, supplies: n ? [{ item: 'thin_turnip_juice', source: 'store', count: n }] : [] });
     const mana = only('first_drink', drank(1));
-    if (!mana || !/Mana/.test(mana.text)) fails.push('FD-CARDS Mana, with a drink just drunk, reads ' + JSON.stringify(mana && mana.text));
+    if (!mana || !/\bmana\b/i.test(mana.text)) fails.push('FD-CARDS Mana, with a drink just drunk, reads ' + JSON.stringify(mana && mana.text));
     if (only('first_drink', drank(0))) fails.push('FD-CARDS Mana is told before the hero drank');
     const town = { charLevel: 20, huntId: null, inParty: true, self: 0, slots: [], visited: new Set(['mill_cellar', 'millrace_sewer']) };
     const row = (id, on, offs) => {

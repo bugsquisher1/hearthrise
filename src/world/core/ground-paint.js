@@ -132,6 +132,8 @@ export function groundNameAt(plan, x, y) {
 const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6, SAND = 7, ROCK = 8, FACE = 9;
 const NOTHING = () => -400;
 const CLIFF = 26;   // px: how tall a peak's face stands
+/* what a square between four looks can hold (steps) */
+const WET = 1, STONES = 2, BURNED = 4, MOWN = 8, LAIN = 16, PLOWED = 32, PEBBLES = 64, ROCKY = 128, SANDY = 256, SHORE = 512, CALM = 1024, NEEDS_WET = WET | PEBBLES | SHORE | SANDY;
 
 /**
  * @param {object} o
@@ -160,15 +162,16 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
   const plots = (plan.plots || []).map((r) => ({ box: r.map((v) => v * T), r: 9 }));   // plowed beds: a spade's straight edge
   const patches = (rows) => (rows || []).map((b) => ({ box: b.rect.map((v) => v * T), r: (b.round ?? 1.5) * T }));
   const own = { ash: patches(plan.ash), stubble: patches(plan.stubble), calm: patches(plan.calm) };
+  const mostOf = (lum) => lum.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
   const wood = plan.wood ? rounded(plan.wood, w, h) : null;
   const over = (plan.over || []).map((o, i) => {
     const to = toRamp(pal, o.ramp), B = patches(o.boxes), s = S[o.of], rag = o.ragged ?? 40, seed = 50 + i * 3;
-    const edge = o.near === 'wood' ? (x, y) => (softAt(wood, w, h, T, x, y) - 0.5) * 2.1 * T + o.reach : o.near === 'water' ? (x, y) => river(x, y) + o.reach : (x, y) => depth({ lines: [], boxes: B }, x, y);
+    const edge = o.near === 'wood' ? (x, y) => (softAt(wood, w, h, T, x, y) - 0.5) * 2.1 * T + o.reach : o.near === 'water' ? (x, y) => river(x, y) + o.reach : (x, y, L) => depth(L.over[i], x, y);
     const px = Uint8Array.from(s.px, (c) => to[c]);
-    return { s, px, soft: calmed({ px }, pal, plan.lift), kind: o.of === 'grass' ? GRASS : DIRT, apart: !!o.apart, f: (x, y) => edge(x, y) + (noise(x, y, 58, seed) - 0.5) * rag + (noise(x, y, 17, seed + 1) - 0.5) * rag * 0.6 };
+    return { s, px, B, soft: calmed({ px }, pal, plan.lift), kind: o.of === 'grass' ? GRASS : DIRT, apart: !!o.apart, most: mostOf(s.lum) + mostOf(S.grass.lum), f: (x, y, L) => edge(x, y, L) + (noise(x, y, 58, seed) - 0.5) * rag + (noise(x, y, 17, seed + 1) - 0.5) * rag * 0.6 };
   });
-  const OVER = 13;
-  const patch = (B, size, ragged, seed) => (B.length ? (x, y) => depth({ lines: [], boxes: B }, x, y) + (noise(x, y, size, seed) - 0.5) * ragged + (noise(x, y, size / 3, seed + 1) - 0.5) * ragged * 0.5 : NOTHING);
+  const OVER = 13, most = { sand: mostOf(S.sand.lum), dirt: mostOf(S.dirt.lum) };
+  const patch = (what, size, ragged, seed) => (own[what].length ? (x, y, L) => depth(L[what], x, y) + (noise(x, y, size, seed) - 0.5) * ragged + (noise(x, y, size / 3, seed + 1) - 0.5) * ragged * 0.5 : NOTHING);
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
   const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
   function depth({ lines: L, boxes: B }, x, y) {
@@ -181,20 +184,30 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
   const tiled = (what, x, y, thin) => (by ? (softAt(by[what], w, h, T, x, y) - 0.5) * 2.1 * T - thin : -400);
   const fields = [
     river,
-    (x, y) => Math.max(depth(laid.cobble, x, y), tiled('cobble', x, y, 0)) + (noise(x, y, 110, 5) - 0.5) * 48 + (noise(x, y, 34, 6) - 0.5) * 16,
-    (x, y) => Math.max(depth(laid.dirt, x, y), depth(laid.cobble, x, y) - 2, tiled('dirt', x, y, 6), tiled('cobble', x, y, 2)) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
-    (x, y) => Math.max(depth(laid.gravel, x, y), tiled('gravel', x, y, 0)) + (noise(x, y, 52, 9) - 0.5) * 30,
+    (x, y, L) => Math.max(depth(L.cobble, x, y), tiled('cobble', x, y, 0)) + (noise(x, y, 110, 5) - 0.5) * 48 + (noise(x, y, 34, 6) - 0.5) * 16,
+    (x, y, L) => Math.max(depth(L.dirt, x, y), depth(L.cobble, x, y) - 2, tiled('dirt', x, y, 6), tiled('cobble', x, y, 2)) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
+    (x, y, L) => Math.max(depth(L.gravel, x, y), tiled('gravel', x, y, 0)) + (noise(x, y, 52, 9) - 0.5) * 30,
     (x, y) => noise(x, y, 150, 11) + (noise(x, y, 40, 12) - 0.5) * 0.5,   // how lush the grass, how damp the dirt
     (x, y) => noise(x, y, 90, 13),   // where a street has lost its stones, where the bank is stony
     (x, y) => tiled('sand', x, y, 0) + (noise(x, y, 70, 21) - 0.5) * 30 + (noise(x, y, 24, 22) - 0.5) * 12,
     (x, y) => tiled('rock', x, y, 0) + (noise(x, y, 80, 23) - 0.5) * 34 + (noise(x, y, 26, 24) - 0.5) * 16,
     (x, y) => tiled('peak', x, y, 0) + (noise(x, y, 60, 25) - 0.5) * 20 + (noise(x, y, 18, 26) - 0.5) * 12,
-    (x, y) => depth({ lines: [], boxes: plots }, x, y) + (noise(x, y, 40, 27) - 0.5) * 7 + (noise(x, y, 12, 28) - 0.5) * 6,
-    patch(own.ash, 60, 56, 41),
-    patch(own.stubble, 48, 18, 43),
-    patch(own.calm, 70, 40, 45),
+    (x, y, L) => depth(L.plots, x, y) + (noise(x, y, 40, 27) - 0.5) * 7 + (noise(x, y, 12, 28) - 0.5) * 6,
+    patch('ash', 60, 56, 41),
+    patch('stubble', 48, 18, 43),
+    patch('calm', 70, 40, 45),
     ...over.map((o) => o.f),
   ];
+
+  /* the lines and boxes near enough to a painted square to lay a px of it: past FAR every look at a field reads the same, nothing there */
+  const FAR = 200;
+  function nearby(x0, y0, x1, y1) {
+    const box = ({ box: [x, y, w, h] }) => x < x1 + FAR && y < y1 + FAR && x + w > x0 - FAR && y + h > y0 - FAR;
+    const line = ({ p, q, half }) => Math.min(p[0], q[0]) - half < x1 + FAR && Math.min(p[1], q[1]) - half < y1 + FAR && Math.max(p[0], q[0]) + half > x0 - FAR && Math.max(p[1], q[1]) + half > y0 - FAR;
+    const of = (lines, boxes) => ({ lines: lines.filter(line), boxes: boxes.filter(box) });
+    return { cobble: of(laid.cobble.lines, laid.cobble.boxes), dirt: of(laid.dirt.lines, laid.dirt.boxes), gravel: of(laid.gravel.lines, laid.gravel.boxes), plots: of([], plots),
+      ash: of([], own.ash), stubble: of([], own.stubble), calm: of([], own.calm), over: over.map((o) => of([], o.B)) };
+  }
 
   /* the walls whose footing or shadow reaches into a box: a chunk's few, then a row's (asked of all of them for every px, this was 7 parts in 10 of a chunk) */
   const reach = (among, x0, y0, x1, y1) => among.filter(({ box: [bx, by, bw, bh], cast }) => x1 >= bx - 8 && y1 >= by - 8 && x0 <= bx + bw + cast + 2 && y0 <= by + bh + cast * 0.44 + 10);
@@ -214,10 +227,10 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
 
   const area = plan.area ? plan.area.map((v) => v * T) : null;
   function* steps(x0, y0, size, out) {
-      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = [];
+      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = [], L = nearby(x0 - M, y0 - M, x0 + size + M + 2 * STEP, y0 + size + M + 2 * STEP);
       for (const f of fields) {
         const a = new Float32Array(n * n);
-        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = f(x0 - M + i * STEP, y0 - M + j * STEP);
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = f(x0 - M + i * STEP, y0 - M + j * STEP, L);
         grid.push(a);
         yield;
       }
@@ -225,7 +238,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
         const gx = Math.max(0, Math.min(n - 1.001, lx / STEP)), gy = Math.max(0, Math.min(n - 1.001, ly / STEP)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * n + ix;
         return a[i] + (a[i + 1] - a[i]) * fx + (a[i + n] - a[i]) * fy + (a[i] - a[i + 1] - a[i + n] + a[i + n + 1]) * fx * fy;
       };
-      const [fw, fc, fd, fg, fl, fm, fs, fr, fp, ff, fa, fb, fq] = grid, kind = new Uint8Array(side * side), col = new Uint8Array(side * side), laidStone = new Map();
+      const [fw, fc, fd, fg, fl, fm, fs, fr, fp, ff, fa, fb, fq] = grid, kind = new Uint8Array(side * side), col = new Uint8Array(side * side), laidStone = new Map(), lastKey = [-1, -1, -1], lastHeld = [false, false, false];
       const spot = (s, x, y) => (((y % s.h) + s.h) % s.h) * s.w + ((x % s.w) + s.w) % s.w;
       /* is the stone under (x, y) laid? asked of the field at its middle, once a stone */
       const holds = (s, f, i, x, y, tag, less) => {
@@ -234,8 +247,10 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
         if (mx > s.w / 2) mx -= s.w; else if (mx < -s.w / 2) mx += s.w;
         if (my > s.h / 2) my -= s.h; else if (my < -s.h / 2) my += s.h;
         const cx = Math.round(x + mx), cy = Math.round(y + my), key = ((Math.floor(cy / s.h) + 1) * 64 + Math.floor(cx / s.w) + 1) * 65536 + id * 4 + tag;
+        if (key === lastKey[tag]) return lastHeld[tag];   // most px lie on the stone of the px before
         let v = laidStone.get(key);
         if (v === undefined) laidStone.set(key, v = f(cx, cy) > less + (hash(cx, cy, 17) - 0.5) * 14);
+        lastKey[tag] = key; lastHeld[tag] = v;
         return v;
       };
       const X = x0 - M, Y = y0 - M;
@@ -247,13 +262,27 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
       let base = 0, down = 0;
       const rowAt = (j) => { const g = Math.max(0, Math.min(n - 1.001, j / STEP)); base = (g | 0) * n; down = g - (g | 0); };
       const on = (a, i) => { const k = base + cell[i], fx = part[i], p = a[k], q = a[k + 1], r = a[k + n]; return p + (q - p) * fx + (r - p) * down + (p - q - r + a[k + n + 1]) * fx * down; };
+      /* what each square between four looks can hold at all: a field runs in straight lines there, so it is nowhere above its highest corner */
+      const can = new Uint16Array(n * n), high = (a, k) => Math.max(a[k], a[k + 1], a[k + n], a[k + n + 1]) + 0.01;
+      for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+        const k = j * n + i, wet = high(fw, k), rock = high(fr, k);
+        can[k] = (wet > 0 ? WET : 0) | (high(fc, k) > -40 ? STONES : 0) | (high(fa, k) > 0 ? BURNED : 0) | (high(fb, k) > 0 ? MOWN : 0) | (over.some((o, q) => high(grid[OVER + q], k) + o.most > 0) ? LAIN : 0) | (high(ff, k) > 0 ? PLOWED : 0)
+          | (wet > -60 || rock > -44 || high(fg, k) > -30 ? PEBBLES : 0) | (rock > 0 ? ROCKY : 0) | (high(fs, k) + most.sand * 0.1 > 0 ? SANDY : 0) | (wet > -5 - most.dirt * 0.05 ? SHORE : 0) | (soft && high(fq, k) > -13 ? CALM : 0);
+      }
+      yield;
+      /* `spot` on the row being laid, worked out once a texture */
+      const cols = /** @type {Record<string, Int32Array>} */ ({}), rows = /** @type {Record<string, number>} */ ({}), names = Object.keys(S);
+      for (const k of names) cols[k] = Int32Array.from({ length: side }, (_, i) => spot(S[k], X + i, 0));
+      const { water: xWater, cobble: xCobble, gravel: xGravel, grass: xGrass, dirt: xDirt, sand: xSand, rock: xRock, field: xField } = cols;
       for (let j = 0; j < side; j++) {
         if (j % 8 === 7) yield;
         rowAt(j);
+        for (const k of names) rows[k] = spot(S[k], 0, Y + j);
+        const { water: yWater, cobble: yCobble, gravel: yGravel, grass: yGrass, dirt: yDirt, sand: ySand, rock: yRock, field: yField } = rows;
         for (let i = 0; i < side; i++) {
-          const x = X + i, y = Y + j, o = j * side + i, wv = on(fw, i), lush = on(fl, i);
-          if (wv > 0) {
-            const q = spot(S.water, x, y), g = spot(S.gravel, x, y), sandy = on(fs, i) > -34;
+          const x = X + i, y = Y + j, o = j * side + i, may = can[base + cell[i]], wv = may & NEEDS_WET ? on(fw, i) : -99, lush = on(fl, i);
+          if (may & WET && wv > 0) {
+            const q = yWater + xWater[i], g = yGravel + xGravel[i], sandy = on(fs, i) > -34;
             let c = S.water.px[q];
             if (sandy && wv < 30) { const d = wv + S.water.lum[q] * 0.25 + (noise(x, y, 14, 33) - 0.5) * 9; c = d < 3 ? lit[lit[lit[c]]] : d < 13 ? lit[lit[c]] : d < 24 ? lit[c] : c; kind[o] = WATER; col[o] = c; continue; }
             if (wv < 26 && S.gravel.stone && holds(S.gravel, (cx, cy) => 24 - at(fw, cx - X, cy - Y), g, x, y, 0, 6 + on(fm, i) * 16) && S.gravel.lum[g] > -8) c = wet[wet[S.gravel.px[g]]];
@@ -261,42 +290,43 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
             kind[o] = WATER; col[o] = wv < 2.2 ? deep[c] : c;
             continue;
           }
-          const ci = spot(S.cobble, x, y);
-          if (on(fc, i) > -40 && holds(S.cobble, streetAt, ci, x, y, 1, 0)) { kind[o] = COBBLE; col[o] = lush > 0.78 ? lit[S.cobble.px[ci]] : S.cobble.px[ci]; continue; }
-          const av = on(fa, i), bv = on(fb, i), quiet = soft && on(fq, i) + (hash(x >> 1, y >> 1, 47) - 0.5) * 26 > 0;
+          const ci = yCobble + xCobble[i];
+          if (may & STONES && on(fc, i) > -40 && holds(S.cobble, streetAt, ci, x, y, 1, 0)) { kind[o] = COBBLE; col[o] = lush > 0.78 ? lit[S.cobble.px[ci]] : S.cobble.px[ci]; continue; }
+          const av = may & BURNED ? on(fa, i) : 0, bv = may & MOWN ? on(fb, i) : 0, quiet = may & CALM && on(fq, i) + (hash(x >> 1, y >> 1, 47) - 0.5) * 26 > 0;
           if (av > 0) {   // burned to the ground: cinder over earth, blacker toward its middle's edge
-            const di = spot(S.dirt, x, y), c = ASHES[(quiet ? soft.dirt : S.dirt.px)[quiet ? S.dirt.px[di] : di]];
+            const di = yDirt + xDirt[i], c = ASHES[(quiet ? soft.dirt : S.dirt.px)[quiet ? S.dirt.px[di] : di]];
             kind[o] = DIRT; col[o] = !quiet && av < 26 && S.dirt.lum[di] * 0.5 < 14 - av ? deep[c] : c; continue;
           }
           if (bv > 0) {   // a mown field: straw rows with the earth between them
-            const q = spot(S.field, x, y), g = spot(S.grass, x, y), weed = S.grass.lum[g] > 12 + (quiet ? 30 : lush < 0.5 ? 14 : 0);
+            const q = yField + xField[i], g = yGrass + xGrass[i], weed = S.grass.lum[g] > 12 + (quiet ? 30 : lush < 0.5 ? 14 : 0);
             const f = S.field.px[q];
             kind[o] = weed ? GRASS : DIRT; col[o] = weed ? S.grass.px[g] : STRAW[quiet ? soft.field[f] : f]; if (bv < 3 && !weed) col[o] = dark[col[o]]; continue;
           }
-          const top = over.findIndex((o, k) => !(quiet && o.apart) && on(grid[OVER + k], i) + (o.kind === GRASS ? o.s.lum[spot(o.s, x, y)] * 0.3 : -S.grass.lum[spot(S.grass, x, y)] * 0.7) > 0);
+          const top = !(may & LAIN) ? -1 : over.findIndex((o, k) => !(quiet && o.apart) && on(grid[OVER + k], i) + (o.kind === GRASS ? o.s.lum[spot(o.s, x, y)] * 0.3 : -S.grass.lum[yGrass + xGrass[i]] * 0.7) > 0);
           if (top >= 0 && on(fd, i) < 0) { const o2 = over[top], q = spot(o2.s, x, y); kind[o] = o2.kind; col[o] = quiet ? o2.soft[o2.px[q]] : o2.px[q]; continue; }
-          const fv = on(ff, i);
-          if (fv > 0) { const c = S.field.px[spot(S.field, x, y)]; kind[o] = DIRT; col[o] = fv < 3 ? deep[c] : lush < 0.3 ? dark[c] : c; continue; }
-          const rv = on(fr, i), pv = on(fp, i), sv = on(fs, i), gi = spot(S.gravel, x, y), gv = Math.max(on(fg, i), wv + 30, rv < 14 ? rv + 14 : -99);
-          if (gv > -30 && holds(S.gravel, stonyAt, gi, x, y, 2, 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
+          const fv = may & PLOWED ? on(ff, i) : 0;
+          if (fv > 0) { const c = S.field.px[yField + xField[i]]; kind[o] = DIRT; col[o] = fv < 3 ? deep[c] : lush < 0.3 ? dark[c] : c; continue; }
+          const rv = may & (PEBBLES | ROCKY) ? on(fr, i) : -99, gi = yGravel + xGravel[i];
+          if (may & PEBBLES && Math.max(on(fg, i), wv + 30, rv < 14 ? rv + 14 : -99) > -30 && holds(S.gravel, stonyAt, gi, x, y, 2, 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
           if (rv > 0) {
-            const q = spot(S.rock, x, y), c = S.rock.px[q], up = at(fp, i, j - CLIFF);
+            const pv = on(fp, i), q = yRock + xRock[i], c = S.rock.px[q], up = at(fp, i, j - CLIFF);
             if (pv > 0) { kind[o] = ROCK; col[o] = pv < 3 + S.rock.lum[q] * 0.1 ? lit[lit[c]] : lit[c]; }
             else if (up > 0) { const f = S.rock.px[spot(S.rock, x, y >> 1)]; kind[o] = FACE; col[o] = up > CLIFF - 5 || noise(x, y >> 2, 7, 29) > 0.72 ? deep[f] : dark[f]; }
             else { kind[o] = ROCK; col[o] = c; }
             continue;
           }
-          if (sv + S.sand.lum[spot(S.sand, x, y)] * 0.1 > 0) {
-            const q = spot(S.sand, x, y), c = S.sand.px[q], damp = wv + 16 + S.sand.lum[q] * 0.2 + (noise(x, y, 30, 34) - 0.5) * 14;
-            if (sv - 12 * noise(x, y, 26, 35) > 0 || S.grass.lum[spot(S.grass, x, y)] < 2) { kind[o] = SAND; col[o] = damp > 0 ? dark[c] : c; continue; }
+          const sv = may & SANDY ? on(fs, i) : -99;
+          if (may & SANDY && sv + S.sand.lum[ySand + xSand[i]] * 0.1 > 0) {
+            const q = ySand + xSand[i], c = S.sand.px[q], damp = wv + 16 + S.sand.lum[q] * 0.2 + (noise(x, y, 30, 34) - 0.5) * 14;
+            if (sv - 12 * noise(x, y, 26, 35) > 0 || S.grass.lum[yGrass + xGrass[i]] < 2) { kind[o] = SAND; col[o] = damp > 0 ? dark[c] : c; continue; }
           }
-          if (wv > -5 + S.dirt.lum[spot(S.dirt, x, y)] * 0.05) { kind[o] = BANK; col[o] = deep[S.dirt.px[spot(S.dirt, x, y)]]; continue; }
-          const ri = spot(S.grass, x, y), grass = -on(fd, i) + S.grass.lum[ri] * 0.35;
+          if (may & SHORE && wv > -5 + S.dirt.lum[yDirt + xDirt[i]] * 0.05) { kind[o] = BANK; col[o] = deep[S.dirt.px[yDirt + xDirt[i]]]; continue; }
+          const ri = yGrass + xGrass[i], grass = -on(fd, i) + S.grass.lum[ri] * 0.35;
           if (grass > 0) {
             const c = quiet ? soft.grass[S.grass.px[ri]] : S.grass.px[ri];
             kind[o] = GRASS; col[o] = lush + S.grass.lum[ri] * 0.011 > 0.72 ? dry[c] : lush - S.grass.lum[ri] * 0.011 < 0.3 ? dark[c] : c;
           } else {
-            const di = spot(S.dirt, x, y), c = quiet ? soft.dirt[S.dirt.px[di]] : S.dirt.px[di];
+            const di = yDirt + xDirt[i], c = quiet ? soft.dirt[S.dirt.px[di]] : S.dirt.px[di];
             kind[o] = DIRT; col[o] = quiet ? c : lush + S.dirt.lum[di] * 0.009 > 0.74 ? lit[c] : lush - S.dirt.lum[di] * 0.009 < 0.28 ? dark[c] : c;
           }
         }
@@ -305,10 +335,12 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
       const near = reach(walls, x0, y0, x0 + size, y0 + size);
       for (let j = 0; j < size; j++) {
         if (j % 16 === 15) yield;
+        let stays = false;
         const here = reach(near, x0, y0 + j, x0 + size, y0 + j);
         for (let i = 0; i < size; i++) {
           const wx = x0 + i, wy = y0 + j;
-          if ((area && (wx < area[0] || wy < area[1] || wx >= area[0] + area[2] || wy >= area[1] + area[3])) || keep((wx / T) | 0, (wy / T) | 0)) { out[j * size + i] = 0; continue; }
+          if (i === 0 || wx % T === 0) stays = keep((wx / T) | 0, (wy / T) | 0);
+          if (stays || (area && (wx < area[0] || wy < area[1] || wx >= area[0] + area[2] || wy >= area[1] + area[3]))) { out[j * size + i] = 0; continue; }
           const o = (j + M) * side + i + M, k = kind[o];
           let c = col[o];
           if (k === DIRT || k === GRAVEL || k === SAND) { if (HIGH[kind[o - side - 1]] > HIGH[k] || HIGH[kind[o - 2 * side - 1]] > HIGH[k]) c = dark[c]; }

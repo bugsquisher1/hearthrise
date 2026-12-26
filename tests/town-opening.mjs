@@ -10,7 +10,8 @@
 //   TO-3  a player who leaves before the first frame finds a sign-in screen that works
 //   TO-4  a World that never draws a frame shows itself after a few seconds, never a picture for ever
 //   TO-5  the page round the World is shown in a frame of its own, the World's first picture in the next: both in one held a hero switch 130 ms (run 51927122306)
-// mutant-anchors: src/app/boot.js src/app/opening.js src/world/render/canvas-backend.js src/world/world-boot.js
+//   TO-6  the town round the Hearth is painted while the player picks a hero: Play paints none of it again (2026-12-26: 1.1 s to the first picture, 0.45 so)
+// mutant-anchors: src/world/prewarm.js src/app/boot.js src/app/opening.js src/world/render/canvas-backend.js src/world/world-boot.js
 // ════════════════════════════════════════════════════════════════════════
 // site-ui: today (each page picks its interface itself)
 import { chromium } from 'playwright';
@@ -31,10 +32,15 @@ const gate = async (text) => { const s = text || await read(GATE); if (!s.includ
 /* TO-5: the frame the World's loop is started in, and the frame its first turn comes in (`__at`, counted by the page itself) */
 const LOOP = 'src/world/world-boot.js', loopAt = [['        running = true; last = 0;\n', 'start'], ['  function frame(t) {\n', 'turn']];
 const loop = async (text) => loopAt.reduce((s, [at, n]) => { if (!s.includes(at)) throw new Error('town-opening: the hook anchor moved'); return s.replace(at, at + `    (window.__at ??= {}).${n} ??= window.__frame;\n`); }, text || await read(LOOP));
+/* TO-6: how many squares of ground were begun (`__laid`), on maps how many tiles wide (`__wide`) */
+const PAINT = 'src/world/core/ground-paint.js', paintAt = '  function* steps(x0, y0, size, out) {\n';
+const counted = async () => { const s = await read(PAINT); if (!s.includes(paintAt)) throw new Error('town-opening: the hook anchor moved'); return s.replace(paintAt, paintAt + '    globalThis.__laid = (globalThis.__laid || 0) + 1; (globalThis.__wide ??= new Set()).add(w);\n'); };
 
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
-async function enter(browser, base, iron) {
+/* TO-6's hero, where the town's own answer stands it */
+const AT_HEARTH = { map: 'town_common', x: 137, y: 50, gx: 137, gy: 50, dir: 's', at: [137, 50], station: 'hearth_square', stand: 0, work: false, since_ms: 0 };
+async function enter(browser, base, iron, early, hunt) {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errors = [];
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => errors.push(e.message));
@@ -43,15 +49,16 @@ async function enter(browser, base, iron) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
   let version = 1;
-  const envelope = () => { const e = JSON.parse(JSON.stringify(FIXTURE)); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); e.version = ++version; return e; };
+  const envelope = () => { const e = JSON.parse(JSON.stringify(FIXTURE)); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: hunt ? 'combat' : 'idle', active_id: hunt || null }); e.version = ++version; return e; };
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
     const name = r.request().url().split('?')[0].split('/').pop(), body = JSON.parse(r.request().postData() || '{}');
-    const say = name === 'hr_boot' ? bootAnswer(body, envelope) : name === 'hr_load' ? envelope() : name === 'hr-accrue' ? { accrued: false } : { ok: true };
+    const say = name === 'hr_boot' ? bootAnswer(body, envelope) : name === 'hr_load' ? envelope() : name === 'hr-accrue' ? { accrued: false } : name === 'hr_town_view' ? { ok: true, map: 'town_common', now_ms: Date.now(), me: AT_HEARTH, walkers: [], total: 0 } : { ok: true };
     await r.fulfill({ contentType: 'application/json', body: JSON.stringify(say) });
   });
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 30000 });
   await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  if (early && await early(page)) return { page, errors, up: true };
   await page.click('[data-app="play"][data-slot="0"]');
   return { page, errors, up: await wait(page, () => document.querySelector('.world-canvas') && document.querySelector('.hs-launchers')) };
 }
@@ -64,7 +71,7 @@ const sees = (page) => page.evaluate(() => {
 });
 
 async function checks(overrides) {
-  const fails = [], files = Object.assign({}, overrides, { [GATE]: await gate((overrides || {})[GATE]), [LOOP]: await loop((overrides || {})[LOOP]) });
+  const fails = [], files = Object.assign({}, overrides, { [GATE]: await gate((overrides || {})[GATE]), [LOOP]: await loop((overrides || {})[LOOP]), [PAINT]: await counted() });
   const { server, port } = await serve(files), base = 'http://127.0.0.1:' + port, browser = await leaseBrowser(chromium);
   const one = async (iron) => {
     const ui = iron ? 'new interface' : 'old interface', { page, errors, up } = await enter(browser, base, iron);
@@ -95,7 +102,24 @@ async function checks(overrides) {
     if (!(await wait(page, () => !document.querySelector('.is-opening') && !document.querySelector('.idoor'), null, 7000))) fails.push('TO-4 a World with no frame keeps the sign-in picture up for good');
     await page.context().close();
   };
-  try { await one(true); await one(false); await leaves(); await never(); } catch (e) { fails.push(harnessFail('a page step threw', e)); } finally { await browser.close(); server.close(); }
+  const settle = async (p, now) => { let laid = 0; for (let i = 0, was = -1; i < 40; i++) { laid = await now(p); if (laid && laid === was) break; was = laid; await p.waitForTimeout(500); } return laid; };
+  /* a hero out hunting: its ground is painted whole (60 x 40 tiles are 12 squares), and none of the town, where nobody stands */
+  const afield = async () => {
+    const { page } = await enter(browser, base, true, async (p) => { const laid = await settle(p, (q) => q.evaluate(() => /** @type {any} */ (window).__laid || 0)); const wide = await p.evaluate(() => Array.from(/** @type {any} */ (window).__wide || []).join()); if (laid !== 12 || wide !== '60') fails.push('TO-6 with a hero hunting at Wickstead ' + laid + ' squares of a map ' + wide + ' tiles wide were painted before Play, not its ground\'s 12 (60 wide)'); return true; }, 'wickstead');
+    await page.context().close();
+  };
+  const ahead = async () => {
+    let laid = 0;
+    const now = (page) => page.evaluate(() => /** @type {any} */ (window).__laid || 0);
+    const { page, up } = await enter(browser, base, true, async (p) => { laid = await settle(p, now); });
+    if (!up) { fails.push('TO-6 the town did not mount'); return; }
+    await page.evaluate(() => { /** @type {any} */ (window).__draw = true; });
+    await wait(page, () => !document.querySelector('.is-opening'), null, 6000);
+    const after = await now(page) - laid;
+    if (!laid || after) fails.push('TO-6 ' + laid + ' squares of the town were painted before Play and ' + after + ' after it, before its first picture');
+    await page.context().close();
+  };
+  try { await ahead(); await afield(); await one(true); await one(false); await leaves(); await never(); } catch (e) { fails.push(harnessFail('a page step threw', e)); } finally { await browser.close(); server.close(); }
   return fails;
 }
 
@@ -105,6 +129,8 @@ const MUTANTS = [
   ['the first frame is never told (TO-2)', 'src/world/world-boot.js', 'if (frames++ === 0 && typeof opts.onFirst === \'function\') opts.onFirst();', 'frames++;'],
   ['a player who leaves gets a dead sign-in screen (TO-3)', 'src/app/boot.js', 'opening?.over();', ''],
   ['a World with no frame hides for good (TO-4)', 'src/app/opening.js', '  timer = win.setTimeout(drawn, LONGEST_MS);\n', ''],
+  ['the town waits for Play to be painted (TO-6)', 'src/world/prewarm.js', '  for (const [x, y] of squares)', '  for (const [x, y] of [])'],
+  ['a hunting hero\'s ground waits for Play (TO-6)', 'src/world/prewarm.js', 'hunts.add(st.active_id); continue;', 'continue;'],
   ['the World\'s first turn comes in the frame that shows its page (TO-5)', 'src/world/world-boot.js', 'win.requestAnimationFrame(frames ? frame : () => { raf = win.requestAnimationFrame(frame); });', 'win.requestAnimationFrame(frame);'],
 ];
 

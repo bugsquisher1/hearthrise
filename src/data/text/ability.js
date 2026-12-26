@@ -10,7 +10,7 @@
 
 export const ABILITY_TEXT = Object.freeze({
   /* SWORD AND SHIELD */
-  does_challenge: 'Forces nearby enemies to attack you.',
+  does_challenge: 'Forces nearby enemies to attack you. When another tank is holding the enemies, also pulls enemies next to that tank.',
   hint_challenge: 'Use it when enemies attack the rest of your party.',
   does_frost_slam: 'Deals ice damage to all adjacent enemies and applies Chill, reducing their damage.',
   does_shelter: 'Grants you and nearby party members a shield that absorbs incoming damage.',
@@ -141,7 +141,7 @@ export const ABILITY_TEXT = Object.freeze({
   hint_bristle: 'Strongest when you are surrounded.',
   does_rime_strike: 'Deals ice damage to a single enemy, with {more}% more damage to Chilled targets.',
   hint_rime_strike: 'Use it after an ability that applies Chill.',
-  does_shield_throw: 'Strikes a single enemy up to {reach} tiles away, interrupts its current attack or spell and stuns it for {down} seconds. If the target is attacking an ally other than a tank, it attacks you instead for {hold} seconds. Bosses, Brutes and Warders cannot be stunned.',
+  does_shield_throw: 'Strikes a single enemy up to {reach} tiles away, interrupts its current attack or spell and stuns it for {down} seconds. If the target is attacking an ally other than a tank, it attacks you instead for {hold} seconds. When another tank is holding the enemies, also pulls the target next to that tank. Bosses, Brutes and Warders cannot be stunned or pulled.',
   hint_shield_throw: 'Use it when an enemy attacks your ranged heroes.',
   does_press_on: 'Strikes a single enemy. The cooldown resets when that enemy dies.',
   hint_press_on: 'Strongest against enemies that die quickly.',
@@ -180,8 +180,8 @@ export const ABILITY_TEXT = Object.freeze({
   hint_limepot: 'Strongest against groups of enemies.',
   does_dug_in: 'Makes your basic attacks {faster}% faster for {secs} seconds, but you take {worse}% more damage.',
   hint_dug_in: 'Use it while no enemy is attacking you.',
-  does_pinning_throw: 'Strikes a single enemy, interrupts its current attack or spell and applies Chill, reducing its damage. Also forces up to {turns} enemies, your target and those nearest to it, to attack you for {hold} seconds. Enemies attacking your tank are not affected.',
-  hint_pinning_throw: 'Use it when enemies attack the rest of your party.',
+  does_pinning_throw: 'Strikes a single enemy, interrupts its current attack or spell and applies Chill, reducing its damage. Also forces up to {turns} enemies, your target and those nearest to it, to attack you for {hold} seconds, and pulls them next to your tank. Enemies already attacking your tank can be pulled but keep attacking it. Bosses, Brutes and Warders cannot be pulled.',
+  hint_pinning_throw: 'Use it when enemies attack the rest of your party or stand far from your tank.',
   does_impale: 'Strikes up to {max} enemies in a short line and inflicts Bleed.',
   hint_impale: 'Strongest when enemies stand in a row.',
   does_spear_volley: 'Throws spears at your target and surrounding enemies.',

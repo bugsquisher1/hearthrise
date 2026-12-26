@@ -90,7 +90,7 @@ const PALE = [[0.6, '#4f4e52'], [0.9, '#3a3a3e'], [1.01, '#6a6865']];
 
 const earth = (px, py, seed) => { const k = noise(px, py, 7, seed); return k > 0.8 ? '#553a26' : k > 0.66 ? '#4a2e18' : k > 0.5 ? '#3d2a1d' : k > 0.34 ? '#2f2723' : '#2a1c14'; };
 
-/* the kobolds are dark and small: the earth they stand on is the lightest */
+/* the kobolds are dark red and small, so their dig keeps to the walls and the paving they stand on stays */
 const dig = (px, py) => { const k = noise(px, py, 9, 57); return k > 0.7 ? '#6e4c30' : k > 0.36 ? '#553a26' : '#4a2e18'; };
 
 /** The King's hall: rings of cut stone round the drain, true circles: the floor is drawn in plan. */
@@ -148,10 +148,11 @@ function stoneAt(px, py, wall, race) {
   else if (room === 'spiders') c = flags(px, py, 27, 20, 49, PALE).c;
   else if (room === 'rats') { const f = flags(px, py, 23, 17, 50, WORN); c = noise(f.s.cx, f.s.cy, 70, 51) > 0.64 ? earth(px, py, 52) : f.c; }
   else if (room === 'dig') {
-    /* the paving torn up from the middle, loose bricks where it went */
-    const s = setts(px, py, 17, 9, 53), deep = noise(px, py, 60, 54) + (noise(px, py, 11, 55) - 0.5) * 0.3, mid = 1 - Math.hypot((px / T - 45.5) / 6, (py / T - 34.5) / 4);
+    /* the paving torn up along the north wall and into two corners, loose bricks where it went */
+    const s = setts(px, py, 17, 9, 53), x = px / T, y = py / T, rag = (noise(px, py, 40, 54) - 0.5) * 2.6 + (noise(px, py, 11, 55) - 0.5) * 0.9;
+    const torn = Math.max(32.9 - y, 2.6 - Math.hypot(x - 40.4, y - 37.6), 2.2 - Math.hypot(x - 50.4, y - 32.6)) + rag * 0.6 > 0;
     const loose = hash2(px >> 4, Math.floor(py / 9), 56) > 0.93 && (px & 15) > 2 && (px & 15) < 13 && py % 9 > 2;
-    c = deep + mid * 0.55 > 0.62 ? (loose ? (py % 9 === 3 ? '#8a6440' : '#6e4c30') : dig(px, py)) : s.c;
+    c = torn ? (loose ? (py % 9 === 3 ? '#8a6440' : '#6e4c30') : dig(px, py)) : s.c;
   } else if (room === 'pit') {
     c = flags(px, py, 22, 16, 58, WORN).c;
     /* standing water over the low middle, a green scum along its edge */

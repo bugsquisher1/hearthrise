@@ -1,0 +1,92 @@
+{
+ "fountain": {
+  "job": "1bc2eab9-66ce-454e-8477-81aea31ca22d",
+  "seed": 2201,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A big round tiered stone garden fountain, scorched black, cracked, dry, its basin full of pale ash, a broken stone figure on top. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "statue_knight": {
+  "job": "33cca7ba-9c64-4321-b8f7-f19ebb9e73e8",
+  "seed": 2202,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall garden statue of a kneeling knight on a square stone plinth, the stone charred black on one side, one arm broken off, ash on its shoulders. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "statue_lady": {
+  "job": "5b06b02d-cfc8-4469-bb10-adfd804e49eb",
+  "seed": 2203,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall garden statue of a hooded mourning woman holding a bowl, on a round stone plinth, soot black streaks down it, cracked, ash in the bowl. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "statue_fallen": {
+  "job": "dce9784e-d29b-4358-be44-598211edc0fe",
+  "seed": 2204,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A toppled stone garden statue of an angel lying broken in three pieces on its side, scorched black, one wing snapped off. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "arch": {
+  "job": "f08dfed1-d20b-4937-b72e-5538caca830c",
+  "seed": 2205,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A ruined stone garden gateway, a tall pointed arch with a rusted iron gate hanging off one hinge, half of the wall beside it fallen in, burned dead vines on it. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "hedge": {
+  "job": "d096447e-dd07-4710-a065-cea5478fb4fc",
+  "seed": 2206,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A long clipped garden hedge burned to black twigs, its square shape still plain to see, grey ash along its top, a few dull orange embers deep inside. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "topiary": {
+  "job": "1ece0975-42c5-4fc0-bbc2-b23704646650",
+  "seed": 2207,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A small ornamental garden tree clipped as a ball on a stem, burned to a cage of black twigs, standing in a cracked square stone planter. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "deadtree": {
+  "job": "1ac60e50-8889-47b5-8e0f-fe517ccb426c",
+  "seed": 2208,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A big burned dead ornamental tree, a twisted charcoal black trunk with thin dull orange ember cracks, bare black branches, pale ash lying on them. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "pergola": {
+  "job": "9c831c0a-3c04-4946-a404-56ebbecc61a5",
+  "seed": 2209,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A burned garden pergola, four stone columns, two of them broken, charred black roof beams fallen across them, dead rose vines. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "wall": {
+  "job": "a5a5378c-e5e8-41ff-a647-5f555ec42fbd",
+  "seed": 2210,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A straight run of old grey stone garden wall, seen straight from the front, carved stone urns on its two pillars, the middle broken down, scorched black. One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

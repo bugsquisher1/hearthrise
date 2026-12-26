@@ -4,7 +4,7 @@
 // Reads the drawn textures (streets.js `textures`) off their sheet once, and tells the painter what stands on map `m`: its houses and
 // their shadows, its plowed beds, its water, and the tiles it leaves alone. Late code (../extras.js): render/ground-chunks.js asks for it.
 // ════════════════════════════════════════════════════════════════════════
-import { createGroundPainter, surface } from '../core/ground-paint.js';
+import { createGroundPainter, groundNameAt, surface } from '../core/ground-paint.js';
 import { PALETTE_ALL } from '../../data/world/palette.js';
 
 /* the painted ground's textures (streets.js STREET_TEXTURES, the same order) and how each is read */
@@ -33,14 +33,14 @@ function streetPaint(doc) {
         const cols = t.cycle[0], n = cols * T, c = doc.createElement('canvas');
         c.width = c.height = n;
         const g = c.getContext('2d', { willReadFrequently: true });
-        if (!g || !g.getImageData) return null;
+        if (!g || !g.getImageData) return plainOf(m, art, T, maps);
         for (const [i, [sx, sy]] of t.tiles['1111'].entries()) { g.drawImage(art.images[t.set], sx, sy, T, T, (i % cols) * T, Math.floor(i / cols) * T, T, T); if (i % LOOK_EVERY === LOOK_EVERY - 1) yield; }
         const px = new Uint32Array(g.getImageData(0, 0, n, n).data.buffer);
         c.width = c.height = 0;
-        /* a browser that guards against fingerprints hands back made-up pixels: the map's own tiles show then */
+        /* a browser that guards against fingerprints hands back made-up pixels: the map's own tiles show then, a hunting ground's plain ones */
         let odd = 0;
         const idx = Uint8Array.from(px, (v) => at.get(v) ?? (odd++, 0));
-        if (odd > n) return null;
+        if (odd > n) return plainOf(m, art, T, maps);
         yield;
         of[name] = surface(idx, n, n, pal, HOW[name]);
         yield;
@@ -73,4 +73,20 @@ function streetPaint(doc) {
       water: (x, y) => wet.includes(own(x, y)), keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
   }
   return { painterOf };
+
+  /* A HUNTING GROUND WITH NO PAINTER: its sheet holds one flat color where the painter would lay the ground, so each open tile is laid whole from the drawn
+     textures, no pixel read; the wood's own tiles stay. Null for a town, whose own tiles are all there. */
+  function plainOf(m, art, T, maps) {
+    if (!m.streets.open) return null;
+    const of = Object.fromEntries(maps), wood = art.tables.materials, wet = m.streets.water || [];
+    const name = (x, y) => { const own = m.ground[y * m.w + x]; return (wood[own] || {}).trees ? null : wet.includes(own) ? 'water' : groundNameAt(m.streets, x + 0.5, y + 0.5).replace('ash', 'gravel'); };
+    return { plain(g, x0, y0, size) {
+      for (let y = Math.max(0, y0 / T); y < Math.min(m.h, (y0 + size) / T); y++) for (let x = Math.max(0, x0 / T); x < Math.min(m.w, (x0 + size) / T); x++) {
+        const t = of[name(x, y)];
+        if (!t) continue;
+        const cols = t.cycle[0], [sx, sy] = t.tiles['1111'][(y % cols) * cols + (x % cols)];
+        g.drawImage(art.images[t.set], sx, sy, T, T, x * T - x0, y * T - y0, T, T);
+      }
+    } };
+  }
 }

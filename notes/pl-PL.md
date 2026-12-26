@@ -1,6 +1,6 @@
 ## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)
 
-**Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach ze Światowym Bossem ani bossem klanu.
+**Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach z Bossem świata ani bossem klanu.
 
 **Znajdź zdolność specjalną swojej broni.** W Talentach ma teraz złotą ramkę i własną nazwę. Kliknij ją, aby zobaczyć, co robi i czego wymaga, a potem kliknij Zaplanuj build, aby wypróbować build z tą zdolnością.
 

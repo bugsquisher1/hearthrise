@@ -29,6 +29,9 @@ import { callGateOf } from '../../session/gate-sections.js';
 import { tallyOf, tallyLine, heldOn } from '../../session/tally-sections.js';
 import { holdAsks } from '../armed-ask.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut, riskOfRoom } from './room-risk.js';
+import { titlesOf } from '../../session/character-sections.js';
+import { TITLES } from '../../data/titles.js';
+import { BOSS_ODDS, HUNGRY_LEVELS } from '../../data/boss-odds.js';
 import { roomRiskKills } from '../../session/room-risk.js';
 import { t } from '../../render/player-text.js';
 import { dec, putIn } from '../../data/lang.js';
@@ -87,12 +90,12 @@ const oddsWords = (ppm) => (ppm >= 1000000 ? S.odds.always : S.odds.pct.replace(
 export const underHim = (q, call) => { const d = q && q.danger; return !!d && d.under > 0 && d.lowest !== null && d.lowest < shownLevelOf(MONSTERS[call.of]); };
 
 /** THE DANGER LINES for quote `q` (its `danger`, the server's reading of the room), in the order a player fixes them: Level, a tank, a healer, food.
-    His Level is the one every page shows (played 2026-12-23: the Rat King was Level 16 here and Level 10 in Enemies), and a hero who has it reads no line. */
-function dangerLines(q, call) {
+    His Level is the one every page shows (played 2026-12-23: the Rat King was Level 16 here and Level 10 in Enemies), and a hero who has it reads no line. `lost`: the fight is likely lost (lostWith), which the Level line says. */
+function dangerLines(q, call, lost) {
   const d = q && q.danger;
   if (!d) return [];
   const W = BOSS_CALL_WORDS.danger, out = [], level = shownLevelOf(MONSTERS[call.of]);
-  if (underHim(q, call)) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(level)).replace('{lowest}', String(d.lowest)));
+  if (lost && underHim(q, call)) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(level)).replace('{lowest}', String(d.lowest)));
   if (!d.tank) out.push(W.tank);
   if (!d.healer) out.push(W.healer);
   if (d.noFood > 0) out.push(d.noFood === 1 ? W.food.one : putIn(W.food.other, { n: d.noFood }));
@@ -196,7 +199,7 @@ export function patchCall(det, ctx, at) {
   /* the danger: one red line a fact, above the press and still there while the slider shows */
   /* ...and the room's Risk with what it means (room-risk.js), said whatever the quote says */
   const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });
-  rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call), { key: (x) => x,
+  rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call, lostNow(ctx, v.party, q, call)), { key: (x) => x,
     build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
   const press = box.querySelector('.hw-call-press');
   text(press, callWords(BOSS_CALL_WORDS.press, call));
@@ -238,10 +241,28 @@ export function patchCall(det, ctx, at) {
   }
 }
 
-/** Is the fight likely lost by the server's reading of the room: a hero under the boss's Level, or a bar with no food? */
-export const lostWith = (q, call) => underHim(q, call) || (!!q && !!q.danger && q.danger.noFood > 0);
+/* the shape of a room for ../../data/boss-odds.js */
+const shapeOf = (d, heroes) => (heroes < 2 ? 'alone' : d.tank && d.healer ? (heroes < 4 ? 'small' : 'full') : d.tank ? 'noHealer' : d.healer ? 'noTank' : 'neither');
+/** Has this hero beaten him in his hall before (the title only that win gives, the server's count)? */
+export const wonBefore = (cs, call) => { const all = titlesOf(cs), id = Object.keys(TITLES).find((k) => TITLES[k].monsters.includes(call.monster)), r = all && all.rows.find((x) => x.id === id); return !!r && r.have > 0; };
+/** Is the fight likely lost? The server's reading of the room `q` (its lowest Level, tank, healer, bars with no food) against what parties of that shape won
+    in played fights, on `risk`, `heroes` strong. A party with a tank and a healer whose hero has won it before (`won`) is not told so. Pure. */
+export function lostWith(q, call, { risk, heroes, won = false }) {
+  const d = q && q.danger, need = levelNeeded(q, call, { risk, heroes });
+  return need !== null && d.lowest !== null && !(won && d.tank && d.healer) && d.lowest < need;
+}
+/** The Level the lowest hero of such a party needs for a fair chance (Infinity: no Level played was enough), or null when the server said nothing of the room. Pure. */
+export function levelNeeded(q, call, { risk, heroes }) {
+  const d = q && q.danger, odds = BOSS_ODDS[call.id];
+  return !d || !odds ? null : odds[roomRiskKills(risk) ? 'bold' : 'safe'][shapeOf(d, heroes)] + (d.noFood > 0 ? HUNGRY_LEVELS : 0);
+}
+/* the hero on screen and its party, as the two above read them */
+const roomNow = (ctx, party, call) => ({ risk: riskOfRoom(ctx, party, call.hunt), heroes: party ? party.seats.length : 1, won: wonBefore(ctx.character, call) });
+/** Is it likely lost for them now? And the Level they need when it is, else null. */
+export const lostNow = (ctx, party, q, call) => lostWith(q, call, roomNow(ctx, party, call));
+export const needNow = (ctx, party, q, call) => (lostNow(ctx, party, q, call) ? levelNeeded(q, call, roomNow(ctx, party, call)) : null);
 /** Does Call Out ask before it goes (the new interface's page)? On a Risk that can kill, or into a fight likely lost; else one press goes. */
-export const asksCall = (ctx, sc) => roomRiskKills(riskOfRoom(ctx, sc.party, sc.call.hunt)) || lostWith(sc.quote, sc.call);
+export const asksCall = (ctx, sc) => roomRiskKills(riskOfRoom(ctx, sc.party, sc.call.hunt)) || lostNow(ctx, sc.party, sc.quote, sc.call);
 
 /**
  * The section's presses. `run(send, busy, done)` is hunts.js's: the status line, the setup Go as chose, the close on a hunt under way.

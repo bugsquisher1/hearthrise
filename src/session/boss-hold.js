@@ -7,7 +7,8 @@
 //   bossHoldLeft(cs, at)             how many ms more the hunt stays on screen, its report shut: SHOW_MS from his fall and END_MS from the end's first look, whichever
 //                                    is later, once a session, and only for an end the World was drawing within WATCH_MS. A hunt the player left waits for nothing, a death has its own
 //                                    hold (fall-hold.js)
-//   bossEnding(cs, at)               is it held, or its report about to open: the first steps say nothing then (coach-pages.js)
+//   noteBossCard(cs, up)             the card of his first fall stands over the World, or is closed (src/shell/boss-reports.js)
+//   bossEnding(cs, at)               is it held, his card up, or its report about to open: the first steps say nothing then (coach-pages.js)
 // ════════════════════════════════════════════════════════════════════════
 import { LEAVES_ALONE } from '../data/hunt-sessions.js';
 import { huntOf } from './hunt-sections.js';
@@ -30,9 +31,12 @@ export function bossHoldLeft(cs, at) {
   return Math.max(0, s.until - at);
 }
 
+const CARDS = new WeakSet();   // the heroes whose screen a first fall's card stands on
+export function noteBossCard(cs, up) { if (cs) CARDS[up ? 'add' : 'delete'](cs); }
+
 /** Is his end still being shown, or its report about to open (OPENS_MS)? The next step waits: its page stood over his loot for a second. */
 export function bossEnding(cs, at) {
-  if (bossHoldLeft(cs, at) > 0) return true;
+  if (bossHoldLeft(cs, at) > 0 || (cs && CARDS.has(cs))) return true;
   const s = cs ? STATE.get(cs) : null;
   return !!s && s.until !== null && at - s.until < BOSS_HOLD.OPENS_MS;
 }

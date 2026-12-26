@@ -142,11 +142,21 @@ const SOUNDS = {
   /* the server said no: a latch that will not lift */
   refuse: () => { const o = buf(0.45); take(o, 0.03, 'lock', { v: 0.8, len: 0.12 }); take(o, 0.13, 'latch', { v: 0.6, p: 0.8, len: 0.15 }); take(o, 0.03, 'wood-1', { v: 0.4, p: 0.8, len: 0.15 }); return space(o, 0.07, 0.15, 2600); },
   ...blows,
+  /* a boss's first fall: shields beaten three times, the town bells climbing, then all of them over the great drum and the fire catching */
+  victory: () => {
+    const o = buf(4.2), bell = (at, p, v, len = 3) => take(o, at, 'church-bell', { v, p, pre: 0.02, len, lp: 5000 });
+    [0.03, 0.27, 0.51].forEach((at, i) => { take(o, at, 'shield-' + (i + 1), { v: 0.45 + i * 0.12, p: 0.8, len: 0.3 }); weight(o, at, 0.35, 0.6 + i * 0.1, 0.07); });
+    bell(0.03, 1, 0.4, 1.4); bell(0.27, 1.26, 0.45, 1.4); bell(0.51, 1.5, 0.5, 1.4);
+    take(o, 0.8, 'body-hit-10', { v: 0.8, p: 0.6, len: 0.8 }); weight(o, 0.8, 0.8, 0.7, 0.14); take(o, 0.8, 'metal-hit', { v: 0.35, p: 0.8, len: 0.6 });
+    bell(0.8, 0.75, 0.5); bell(0.8, 1, 0.55); bell(0.82, 1.26, 0.4); bell(0.84, 1.5, 0.4); bell(0.88, 2, 0.35);
+    take(o, 0.85, 'fire-4', { v: 0.3, pre: 0.2, len: 1.4 });
+    return space(o, 0.9, 0.35, 3500);
+  },
 };
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, victory: -19, boss: -19, death: -20 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

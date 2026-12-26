@@ -192,6 +192,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/slot-doors.js imports the cache panel by URL on the first Open pressed, or when the server holds an offer (lane/hunt-drops-3)',
   'src/session/ground-caches.js': 'src/shell/loot-dispatch.js imports the cache verbs by URL when a Dispatch loot opens a planned cache (lane/hunt-drops-3); cache.js imports it statically',
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/slot-doors.js imports the Trait reroll panel by URL on the first Reroll pressed (lane/trait-reroll)',
+  'src/shell/boss-reports.js': 'src/shell/boss-moment.js imports a boss\'s first fall by URL once the new interface is on screen (the town\'s boot path, 2026-12-26)',
+  'src/shell/windows/boss-card.js': 'src/shell/boss-reports.js imports the card by URL the first time a boss falls',
   'src/shell/windows/party-guide.js': 'src/shell/windows/party-guide-door.js imports the party guide by URL the first time the Party window shows a party of two or more (lane/trait-reroll)',
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',

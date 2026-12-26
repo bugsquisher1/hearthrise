@@ -7536,6 +7536,63 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=1/3
       # ── END SELF-REGISTERED GUARDS ──
 
+  # in-page-45: Chat and social, split out of in-page-13 (lane/ci-speed, 2026-11-18): 19.8 min on the full sweep 44144849725,
+  # where in-page-13 ran 39.8. With setup 20.7; x2 = 42.
+  # 2026-12-23: the rules alone, 2 min; the mutants have in-page-67 to -69. Timeout 76 -> 30.
+  in-page-45:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-card.mjs
+      - name: A boss's first fall - his banner, the gear he dropped, the victory sound once, then the report
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-card.mjs
+          node tools/mutant-gate.mjs node tests/boss-card.mjs --mutate
+      # tests/boss-iron.mjs
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-iron.mjs
+          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
+      # tests/chat-social.mjs
+      - name: Chat and social (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/chat-social.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-45
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # ── in-page-20 ── TALLY (AND CHARACTER UNTIL 2026-11-12), SPLIT OUT OF in-page-2 2026-10-26 (lane
   # a-ci-budget). release/v0.2.49 (run 40301377956) CANCELLED in-page-2 at 36:16 with 0
   # failures: its runner spent 12.5 min in `playwright install --with-deps` (apt fetched
@@ -9782,57 +9839,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
-  # in-page-45: Chat and social, split out of in-page-13 (lane/ci-speed, 2026-11-18): 19.8 min on the full sweep 44144849725,
-  # where in-page-13 ran 39.8. With setup 20.7; x2 = 42.
-  # 2026-12-23: the rules alone, 2 min; the mutants have in-page-67 to -69. Timeout 76 -> 30.
-  in-page-45:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 30
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/boss-iron.mjs
-      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/boss-iron.mjs
-          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
-      # tests/chat-social.mjs
-      - name: Chat and social (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/chat-social.mjs
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-45
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
   # ── db-replay-5 ── SPLIT OUT OF db-replay-3 2026-10-06 (CI-SPLIT-5). The
   # GitHub run for e585a031 (branch next, run 37470960216) CANCELLED db-replay-3
   # at its own 19-min timeout after 1151 s, every step green; the five runs
@@ -10389,7 +10395,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-19, in-page-2, db-replay-14, in-page-42, client-guards-7, in-page-24, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-11, in-page-3, in-page-55, in-page-63, in-page-75, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, perf, client-guards-4, utc-midnight-replay-2, in-page-15, in-page-12, in-page-70, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, db-replay-7, in-page-74, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, client-guards-3, in-page-72, in-page-59, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, economy-selftests-6, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page, in-page-25, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-8, in-page-48, in-page-9, economy-selftests-3, economy-selftests-8, pg17-load, economy-selftests-7, db-replay-3, db-replay-17, in-page-14, in-page-7, in-page-6, db-replay-6, db-replay-15, in-page-64, in-page-45, db-replay-5, db-replay-13, in-page-23, in-page-77, edge, in-page-26, client-guards-6]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-19, in-page-2, db-replay-14, in-page-42, client-guards-7, in-page-24, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-11, in-page-3, in-page-55, in-page-63, in-page-75, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, perf, client-guards-4, utc-midnight-replay-2, in-page-15, in-page-12, in-page-70, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, db-replay-7, in-page-74, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, client-guards-3, in-page-72, in-page-59, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, economy-selftests-6, in-page-45, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page, in-page-25, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-8, in-page-48, in-page-9, economy-selftests-3, economy-selftests-8, pg17-load, economy-selftests-7, db-replay-3, db-replay-17, in-page-14, in-page-7, in-page-6, db-replay-6, db-replay-15, in-page-64, db-replay-5, db-replay-13, in-page-23, in-page-77, edge, in-page-26, client-guards-6]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

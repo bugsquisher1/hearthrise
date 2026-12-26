@@ -614,9 +614,9 @@ const MUTANTS = [
   { name: 'the odds are rounded to a whole percent', file: 'src/shell/windows/boss-call-pane.js', from: "dec(Math.round(ppm / 100) / 100)", to: 'dec(Math.round(ppm / 10000))', want: /BW-9/ },
   { name: 'his Level is the fight\'s, not the one Enemies shows', file: 'src/shell/windows/boss-call-pane.js', from: 'level = shownLevelOf(MONSTERS[call.of]);', to: 'level = d.bossLevel;', want: /BW-9/ },
   { name: 'a hero who has his Level is told to expect a loss', file: 'src/shell/windows/boss-call-pane.js', from: ' && d.lowest < shownLevelOf(MONSTERS[call.of]); };', to: '; };', want: /BW-9/ },
-  { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
+  { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call, lostNow(ctx, v.party, q, call)),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
   { name: 'a room with no tank is not told', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.tank) out.push(W.tank);\n', to: '', want: /BW-9/ },
-  { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (underHim(q, call)) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
+  { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (lost && underHim(q, call)) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
   { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-calls.js', from: "    tank: 'No tank. Bring a hero with a sword and a shield.',", to: "    tank: 'No tank. Bring one with Challenge on.',", want: /BW-9/ },
   { name: 'a room that holds is warned anyway', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.healer) out.push(W.healer);\n', to: '  out.push(W.healer);\n', want: /BW-9/ },
   /* THE SERIES ONCE IT RUNS */

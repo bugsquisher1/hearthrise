@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/boss-card.mjs — THE CARD OF A BOSS'S FIRST FALL (?ui=iron): src/shell/boss-moment.js (the door), src/shell/boss-reports.js,
+// src/shell/windows/boss-card.js and its sheet
+// (Tyler 2026-12-26: "defeating your first boss deserves a little more ceremony. A distinctive victory sound, banner and equipment reveal").
+//
+//   node tests/boss-card.mjs [--pure] [--mutate] [--shots DIR]
+//
+//   BC-1  the rarest drop first, gear apart from the rest; on a ground only what is his: a lesser monster's drop is named without a count, if he always drops it
+//   BC-2  a fight's rows are the whole fight's or none: one joined halfway says nothing, and his Health is what the fight showed, not his row's
+//   BC-3  a hunt that ends with him (the Mill Cellar's Gnawler, a new player's first boss): the card stands first, his name on the banner and each piece of gear in
+//         its frame, whole at 1440x810 and 1366x768; no line says the hunt goes on, no first-steps card stands, and the report opens as it is closed, once
+//   BC-4  the win sounds once, `victory`, however often the card is drawn again; a boss already told, or the switch off, brings no card, no sound, and the report at once
+//   BC-5  on a ground whose hunt goes on, the card says so and the hunt runs behind it; closed, he is never told again
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-45 | A boss's first fall - his banner, the gear he dropped, the victory sound once, then the report
+// ci-run: node tests/boss-card.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/boss-card.mjs --mutate
+// mutant-anchors: src/shell/windows/boss-card.js src/shell/boss-reports.js src/styles/boss-card.css
+// ════════════════════════════════════════════════════════════════════════
+import { wait, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
+import { waitWin } from './_client-harness.mjs';
+
+const CARD = 'src/shell/windows/boss-card.js', REPORTS = 'src/shell/boss-reports.js';
+
+async function pure() {
+  const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
+  const { dropsOf, gearFirst, shownRows } = await import('../src/shell/windows/boss-card.js');
+  const loot = ['bones', 'bronze_helm', 'leather_helmet', 'apprentice_helmet', 'raw_rat_meat'].map((item) => ({ item, count: 3 }));
+  const g = gearFirst(dropsOf({ boss: 'gnawler', called: false }, loot));
+  ok(g.gear.map((d) => d[0]).sort().join() === 'apprentice_helmet,bronze_helm,leather_helmet', 'BC-1 the Gnawler\'s gear is ' + JSON.stringify(g.gear));
+  ok(g.rest.some((d) => d[0] === 'bones' && d[1] === null), 'BC-1 bones from every rat of the hunt are counted as his: ' + JSON.stringify(g.rest));
+  const rat = dropsOf({ boss: 'rat_king_called', called: true }, [{ item: 'bones', count: 1 }, { item: 'rat_tail', count: 0 }]);
+  ok(JSON.stringify(rat) === '[["bones",1]]', 'BC-1 a hall\'s loot reads ' + JSON.stringify(rat));
+  const f = { from: 0, to: 26000, dealt: new Map([[1, 60], [2, 40]]), taken: new Map([[1, 9]]) }, names = new Map([[1, 'Aldric'], [2, 'Maela']]);
+  const rows = shownRows(f, names, 100);
+  ok(rows.length === 3 && rows[0][2] === '26s' && rows[1][1] === 'Aldric' && rows[1][2] === '60%', 'BC-2 a whole fight reads ' + JSON.stringify(rows));
+  ok(shownRows(f, names, 200).length === 0 && shownRows(f, names, 0).length === 0, 'BC-2 half a fight is told as a whole one');
+  return fails;
+}
+
+const IRON = async (p) => { await p.addInitScript(() => { localStorage.setItem('hr-ui-skin', 'iron'); window.__cues = []; addEventListener('hr-sfx', (e) => { if (e.detail && e.detail.find) window.__cues.push(e.detail.find); }); }); };
+const TALLY = { kills: 9, gold: 20, xp: 200, loot: { bones: 9, bronze_helm: 1, leather_helmet: 1, apprentice_helmet: 1 }, first_kills: ['mill_rat', 'gnawler'] };
+const hunting = (boss, hunt) => (e) => { e.hunt = Object.assign({}, e.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, e.hunt.session, { hunt, tally: Object.assign({}, TALLY, { first_kills: [boss] }) }) }); };
+const cellarDone = (e) => {
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: 'mill_cellar', ended: true, session: Object.assign({}, e.hunt.session, { hunt: 'mill_cellar', end_reason: 'outgrown', ended_at: e.now, phase: 'ended', tally: TALLY }) });
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+};
+const LOOK = () => {
+  const c = document.querySelector('.bc'), up = !!c && !c.hidden && c.getClientRects().length > 0; if (!up) return { up, cues: window.__cues };
+  const shown = (e) => e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect(), head = c.querySelector('h3'), cut = [...c.querySelectorAll('h3, li > span, dt, dd > *, .bc-on')].filter(shown).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent);
+  return { up, cues: window.__cues, name: head.textContent, banner: /banners\.png/.test(getComputedStyle(head).backgroundImage), gear: [...c.querySelectorAll('.bc-gear > li')].map((li) => [li.textContent, Math.round(box(li.querySelector('i')).width)]),
+    out: [head, c.querySelector('.bc-body'), c.querySelector('.hs-close')].filter((e) => box(e).left < 0 || box(e).right > innerWidth || box(e).top < 0 || box(e).bottom > innerHeight).map((e) => e.className || e.tagName),
+    cut, on: shown(c.querySelector('.bc-on')), title: shown(c.querySelector('.bc-title')), coach: [...document.querySelectorAll('.hs-pointer, .hs-coach')].some(shown), report: !!document.querySelector('[data-hs-win="hunt-summary"]:not([hidden])') };
+};
+const CARD_UP = () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; };
+const reportUp = (page) => waitWin(page, 'hunt-summary', 4000).then((x) => x !== false, () => false);
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
+    const ok = (c, m) => { if (!c) fails.push(m); };
+    if (runs('BC-3', 'BC-4')) for (const viewport of [{ width: 1440, height: 810 }, { width: 1366, height: 768 }]) {
+      const tag = viewport.width + 'x' + viewport.height, at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') });
+      cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
+      ok(await wait(at.page, CARD_UP), 'BC-3 ' + tag + ' the Gnawler fell and no card stands');
+      await at.page.waitForTimeout(2200);
+      const l = await at.page.evaluate(LOOK); await shot(at.page, 'boss-card-' + tag);
+      ok(l.name === 'The Gnawler' && l.banner, 'BC-3 ' + tag + ' his name is on no banner: ' + JSON.stringify([l.name, l.banner]));
+      ok(l.gear && l.gear.length === 3 && l.gear.every((x) => x[1] >= 44), 'BC-3 ' + tag + ' the gear he dropped: ' + JSON.stringify(l.gear));
+      ok(l.up && !l.out.length && !l.cut.length, 'BC-3 ' + tag + ' outside the screen ' + JSON.stringify(l.out) + ', cut ' + JSON.stringify(l.cut));
+      ok(l.up && !l.on && !l.title && !l.coach && !l.report, 'BC-3 ' + tag + ' beside the card: ' + JSON.stringify({ on: l.on, title: l.title, coach: l.coach, report: l.report }));
+      await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
+      ok(JSON.stringify((await at.page.evaluate(LOOK)).cues) === '["victory"]', 'BC-4 ' + tag + ' the win sounded ' + JSON.stringify(l.cues));
+      if (l.up) await at.page.click('.bc [data-bc="close"]');
+      ok(await reportUp(at.page), 'BC-3 ' + tag + ' the card is closed and no report opens');
+      ok(!(await at.page.evaluate(CARD_UP)), 'BC-3 ' + tag + ' the card came back over its report');
+      await at.ctx.close();
+    }
+    if (runs('BC-4')) for (const [why, residue] of [['he was told', { bossesTold: ['gnawler'] }], ['the switch is off', { bossReports: { on: false, at: 5 } }]]) {
+      const at = await open({ before: IRON, residue, mutateEnv: hunting('mill_rat', 'mill_cellar') });
+      cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
+      ok(await reportUp(at.page), 'BC-4 ' + why + ', and the report waits');
+      const l = await at.page.evaluate(LOOK);
+      ok(!l.up && !l.cues.includes('victory'), 'BC-4 ' + why + ', and he is told again');
+      await at.ctx.close();
+    }
+    if (runs('BC-5')) {
+      const at = await open({ before: IRON, mutateEnv: hunting('rat_king', 'millrace_sewer') });
+      ok(await wait(at.page, CARD_UP), 'BC-5 the Rat King fell on his ground and no card stands');
+      await at.page.waitForTimeout(1500);
+      const l = await at.page.evaluate(LOOK); await shot(at.page, 'boss-card-ground');
+      ok(l.on && !l.report, 'BC-5 the hunt runs on, and the card says ' + JSON.stringify({ on: l.on, report: l.report }));
+      if (l.up) await at.page.click('.bc [data-bc="close"]');
+      await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
+      ok(!(await at.page.evaluate(CARD_UP)), 'BC-5 closed, he is told again');
+      ok(!at.errors.some((e) => /pageerror/.test(e)), 'BC-5 the page threw: ' + at.errors.join(' | ').slice(0, 300));
+      await at.ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['BC-3 a hunt that ends with him has no card', REPORTS, "|| (run.reason === 'outgrown' && run.forfeit !== true)", ''],
+  ['BC-3 the report opens over the card', REPORTS, 'held = !!now && now.over;', 'held = false;'],
+  ['BC-3 the card says an ended hunt goes on', CARD, "prop($('.bc-on'), 'hidden', up.last);", "prop($('.bc-on'), 'hidden', up.called);"],
+  ['BC-3 the name hangs on no banner', 'src/styles/boss-card.css', "url('../../assets/ui/iron/social/banners.png') 0 -75px", 'none 0 -75px'],
+  ['BC-3 a first-steps card stands beside it', 'src/session/boss-hold.js', ' || (cs && CARDS.has(cs))', ''],
+  ['BC-3 a row with no title is drawn', 'src/styles/boss-card.css', '.bc :is(.bc-title, ul,', '.bc :is(ul,'],
+  ['BC-4 the win sounds at every tick', REPORTS, 'if (el.hidden || told !== up.boss)', 'if (true)'],
+  ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
+  ['BC-5 a closed card comes back', REPORTS, "cs.setResidue('bossesTold'", "void ('bossesTold'"],
+];
+
+const g = { guard: 'tests/boss-card.mjs', green: 'a boss\'s first fall: his banner, the gear he dropped, the victory sound once, then the report; the Gnawler\'s too', pure, checks, mutants: MUTANTS, companion: {}, judges: {} };
+(process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

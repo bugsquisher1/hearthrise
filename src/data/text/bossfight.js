@@ -51,8 +51,12 @@ export const BOSSFIGHT_TEXT = Object.freeze({
 
   /* NEEDS ATTENTION: a fact the server or the bar holds, and what it means here */
   under: 'Below Boss Level',
-  under_who: 'Lowest hero: {name}, Level {level}. Defeat is likely.',
-  under_say: 'Lowest hero: Level {level}. Defeat is likely.',
+  under_who: 'Lowest hero: {name}, Level {level}.',
+  under_say: 'Lowest hero: Level {level}.',
+  /* played fights: src/data/boss-odds.js */
+  low_chance: 'Low Chance to Win',
+  low_chance_say: 'Recommended for this party on {risk}: Level {level}.',
+  low_chance_alone: 'Rarely beaten by a single hero.',
   no_tank: 'No Tank',
   no_tank_say: 'A tank is a hero with a sword and a shield.',
   no_healer: 'No Healer',
@@ -157,4 +161,15 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   ask_hall: 'Open {hall}? This uses 1 {item}, win or lose.',
   ask_no_loot: 'No loot remains today.',
   ask_dies: 'A hero can die.',
+
+  /* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js) */
+  vic_fell: 'Defeated',
+  vic_drops: 'Drops',
+  vic_goes_on: 'The hunt continues until Stamina or supplies run out, or the party leaves.',
+  vic_claim: 'Claim Title',
+  vic_wear: 'Equip Title',
+  vic_worn: 'Equipped',
+  vic_time: 'Duration',
+  vic_dealt: 'Most Damage Dealt',
+  vic_taken: 'Most Damage Taken',
 });

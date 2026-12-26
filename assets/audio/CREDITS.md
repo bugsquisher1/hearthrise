@@ -4,7 +4,7 @@ Every sound in `assets/audio/sfx/` and `assets/audio/ambience/` is cut and layer
 
 | Files | Built by |
 |---|---|
-| `sfx/*.mp3` (the effects: click, buy, sell, loot, rare, find, levelup, hit, crit, kill with its versions kill-2 and kill-3, death, boss, work, refuse; and three versions each of a blow taken and the weapons' blows: hurt, hurt-2, hurt-3, hit-blade, hit-blade-2, hit-blade-3, hit-axe, hit-axe-2, hit-axe-3, hit-blunt, hit-blunt-2, hit-blunt-3, hit-fist, hit-fist-2, hit-fist-3, hit-arrow, hit-arrow-2, hit-arrow-3, hit-magic, hit-magic-2, hit-magic-3, hit-fire, hit-fire-2, hit-fire-3, hit-frost, hit-frost-2, hit-frost-3, hit-poison, hit-poison-2, hit-poison-3) | `tools/audio/make-sfx.mjs` |
+| `sfx/*.mp3` (the effects: click, buy, sell, loot, rare, find, levelup, victory, hit, crit, kill with its versions kill-2 and kill-3, death, boss, work, refuse; and three versions each of a blow taken and the weapons' blows: hurt, hurt-2, hurt-3, hit-blade, hit-blade-2, hit-blade-3, hit-axe, hit-axe-2, hit-axe-3, hit-blunt, hit-blunt-2, hit-blunt-3, hit-fist, hit-fist-2, hit-fist-3, hit-arrow, hit-arrow-2, hit-arrow-3, hit-magic, hit-magic-2, hit-magic-3, hit-fire, hit-fire-2, hit-fire-3, hit-frost, hit-frost-2, hit-frost-3, hit-poison, hit-poison-2, hit-poison-3) | `tools/audio/make-sfx.mjs` |
 | `ambience/*.mp3` (15 loops: wind, wind-low, hollow, leaves, brook, drips, fire, furnace, birds, crickets, marsh, bubbles, picks, timber, ice) | `tools/audio/make-ambience.mjs` |
 
 A few layers are noise made in code under the recordings: the air of a spell and of a flame, a low thud, a stone room's air, a bellows. Nothing is a synthesised tone.

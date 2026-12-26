@@ -48,13 +48,14 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 
 /**
  * @param {object} map  compileMap() output (kind 'town' or 'home')
- * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), held?: object|null, front?: () => boolean}} o
+ * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), held?: object|null, front?: () => boolean, units?: Function, says?: Function, speak?: Function, props?: object[]}} o
  *   at: where the hero stood last on this map; maps: map rows by id (exits);
  *   heroSprite: the hero's outfit sprite id (src/session/hero-look.js), read every frame; heroDye: its colors' key, the same;
  *   front: a tap on the tall part of a thing sends the hero before it (the new interface); absent, to the tile tapped;
  *   props: fixed props this scene adds to the map ([{id, x, y, ref, plate?}]: the sandbox signs,
  *   src/world/sandbox-scene.js), drawn like a home's furniture and never blocking a step;
  *   held: the view another hero's screen stood on as this one was picked (camera.js heldAt), or null;
+ *   says(now), speak(id, now): what the townsfolk are saying, and a press on one of them (town-folk.js);
  *   units(now): extra display-only units drawn with the scene's people (the sandbox's wanderer)
  */
 export function createWalkScene(map, o) {
@@ -132,7 +133,7 @@ export function createWalkScene(map, o) {
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
         arrival: framed > 0 ? { x: arrived[0], y: arrived[1], w: framed * framed * (3 - 2 * framed), held } : null,
-        units, bubbles: [], props: o.props && o.props.length ? props.concat(o.props) : props,
+        units, bubbles: o.says ? o.says(now) : [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */
         place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir: at.dir },
@@ -141,6 +142,7 @@ export function createWalkScene(map, o) {
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */
     tap(pick, now) {
       const act = tapAction(map, pick, opts);
+      if (act.kind === 'folk') { if (o.speak) o.speak(act.who, now); return act; }   // they speak; the hero stays where it is
       if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') { steered = true; sent = false; }
       if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') land(now);
       if (act.kind === 'walk') steer.walkTo(act.to, now, true);

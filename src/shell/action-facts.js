@@ -19,7 +19,8 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, pairedWith, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, pairedWith, shells, partyOnly, rivalsOf, learnedMove, TREE_SKILL_STEP, alonePmOf } from '../data/abilities.js';
+import { roadOf } from '../data/roads.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
@@ -128,6 +129,9 @@ export function weaponWarning(a, disc, role, skills, arm = null) {
    not sent reads 1, as the engine's does), else null: the bar's refusal (reasonOf) and Configure action's row (rowNeed) read it. */
 const unlockHave = (r, skills) => (r && r.unlock && skills ? (skills[abilitySkill(r)] || { level: 1 }).level : null);
 
+/** What a Talent Tree's big move `r` (abilities.js `tree`) is unlocked by: "8 points in Siege". */
+export const treeNeed = (r) => t('bar.row_need_tree', { n: TREE_SKILL_STEP, tree: roadOf(r.tree).n });
+
 /**
  * WHAT A LOCKED ROW NEEDS, short, on Configure action's list (UI audit 2026-11-18: a lock with no requirement): the FIRST thing
  * that stops it, in the order the bar's refusal names it (reasonOf, without its "Requires"): the worn sets that cast or shoot it
@@ -136,12 +140,13 @@ const unlockHave = (r, skills) => (r && r.unlock && skills ? (skills[abilitySkil
  * a locked row can still be picked (the bar is set up for the next weapon).
  */
 export function rowNeed(a, ctx) {
-  const { discipline = null, role = null, skills = null, arm = null } = ctx || {};
+  const { discipline = null, role = null, skills = null, arm = null, trees = null } = ctx || {};
   const level = (skill, lv) => t('bar.row_need_level', { skill: skillName(skill), level: lv });
   if (a && a.type === 'ability' && ABILITIES[a.id]) {
     const r = ABILITIES[a.id];
     if (!discipline) return t('bar.no_weapon');
     if (!r.universal && !r.disciplines.includes(discipline)) return weaponsFor(r);
+    if (learnedMove(r.id, trees) !== r.id) return treeNeed(r);
     const have = unlockHave(r, skills);
     return have !== null && have < r.unlock ? level(abilitySkill(r), r.unlock) : null;
   }
@@ -405,12 +410,11 @@ export function noteCast(w, ev, unit, now) {
     engine's gate: src/core/hunt/abilities.js gateOf), so an ability picked in a hunt never reads ready while the one it replaced still cools. `at`: Map
     of ability -> the time it was last cast. Pure. */
 export function lastCast(id, at) {
-  const other = pairedWith(id), mine = at.get(id), its = other ? at.get(other) : undefined;
-  return Number.isFinite(its) && !(mine >= its) ? [other, its] : [id, mine];
+  return rivalsOf(id).reduce((last, other) => { const its = at.get(other); return Number.isFinite(its) && !(last[1] >= its) ? [other, its] : last; }, [id, at.get(id)]);
 }
 
 /* The two slots of a pair (abilities.js `pair`), the first of them on. */
-const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && pairedWith(a.action.id) === b.action.id;
+const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && rivalsOf(a.action.id).includes(b.action.id);
 
 /**
  * Which slots can never fire, and why: Map index -> { by: earlier index, why }.

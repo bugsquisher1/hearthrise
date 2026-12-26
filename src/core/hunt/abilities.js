@@ -45,14 +45,14 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove, pairedWith } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove, rivalsOf } from '../../data/abilities.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { SURGE_MULT_PM } from '../../data/jewelry.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
-import { landHit, PIPE_TOP, AGAIN } from './damage.js';
+import { landHit, strikeWith, PIPE_TOP, AGAIN } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
 import { roadHeal } from './road-rows.js';
 import { challengeable, renewable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
@@ -67,7 +67,7 @@ import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from '
 import { levelOf } from '../xp.js';
 import { ammoPerShot } from '../ammo.js';
 import { thriftPm, thriftOn } from '../imbue.js';
-import { noteThrift } from './imbue-tally.js';
+import { noteMove, noteThrift } from './imbue-tally.js';
 import { ITEMS } from '../../data/items.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { castCostOf } from './signature-costs.js';
@@ -352,7 +352,7 @@ export function gateOf(hero, h, row, atMs, inst) {
   const skip = ACTION_SET_SKIPS[h.actionSet] || ACTION_SET_SKIPS.hunt;
   if ((skip.rune && row.rune) || (skip.area && AREA_TARGETS.includes(row.target))) return 'action_set';
   /* (ONE OF A PAIR waits out the other's clock too: a bar changed in a hunt puts Hailfall in Fireball's place, never beside it) */
-  if (readyAt(hero.cds, row.id) > atMs || readyAt(hero.cds, pairedWith(row.id)) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';
+  if (readyAt(hero.cds, row.id) > atMs || rivalsOf(row.id).some((id) => readyAt(hero.cds, id) > atMs) || clockOf(hero, row, atMs) === null) return 'cooldown';
   if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';
   /* (lane/signatures-batch-4) a cast its worn Signature pays another way waits on no mana (signature-costs.js castCostOf) */
   const mana = inst ? manaOn(inst, hero, row.mana, row.manaFull) : row.mana;
@@ -457,7 +457,7 @@ function tryCast(inst, hero, h, own, slot, cx, sc, react) {
  */
 export function firstUsable(inst, hero, sc, only) {
   const h = hero && inst.heroes && inst.heroes[hero.id];
-  if (!h || !h.hs) return null;
+  if (!h || !h.hs || hasEffect(hero, 'stuns')) return null;   // (knocked down: knockdown.js)
   /* THE ROWS AS THIS HERO CASTS THEM (src/core/hunt/talent-rows.js rowsFor: its Roads modifiers on cooldown, mana, output, tiles; the
      shared table itself for a hero with none). Every read below and the pick it answers (fire casts pick.row) go through this one name. */
   const ABILITIES = rowsFor(hero);
@@ -498,7 +498,7 @@ function keepOn(inst, sc, u, turned, ms) {
  */
 export function castNow(inst, sc, u, move, o) {
   const h = u && u.alive === true && inst.heroes ? inst.heroes[u.id] : null;
-  if (!h || !h.hs) return false;
+  if (!h || !h.hs || hasEffect(u, 'stuns')) return false;
   const R = rowsFor(u);
   const solo = aloneIn(inst.world, u);
   const t = o && o.target ? o.target : null;
@@ -533,7 +533,7 @@ function situationPm(inst, u, row, m) {
 }
 
 /* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs;
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -699,6 +699,10 @@ function effect(inst, u, row, t, sc, v) {
       if (row.turnsMs) { const turned = turnFrom(inst, sc, u, t, row.turnsMs, row.turns); if (row.keeps) keepOn(inst, sc, u, turned, row.turnsMs); }
       /* (KNOCKED DOWN, Shield Throw: a Stun on what may be moved, never a boss, a Brute or a Warder) */
       if (row.stunMs && movable(inst, t)) stunFrom(inst, sc, u, t, row.stunMs - statusRow('stunned').durationMs);
+      /* (TOPPLED: a Brute and a Warder too; a boss never is, status.js applyStatus) */
+      if (row.topplesMs) stunFrom(inst, sc, u, t, row.topplesMs - statusRow('stunned').durationMs);
+      /* (ALL TOGETHER: every other hero that reaches it strikes it too, a basic attack that costs nothing and moves no clock) */
+      if (row.calls) for (const o of allies(inst, u)) { const g = inst.heroes[o.id]; if (o !== u && g && t.alive === true && inReach(inst, o, g.range, t)) { const r = strikeWith(inst, sc, o, g, t); if (r) noteMove(inst, u, row.id, r.dmg); } }
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }
       /* (a worn Signature's: the same curse on somebody else as well, signature-moves.js; its events say whom it came `from`, for the screen) */
       for (const o of typeof u.signature === 'string' ? alsoOn(u, row, t, engaged(inst, u)) : []) {
@@ -710,6 +714,7 @@ function effect(inst, u, row, t, sc, v) {
       }
       if (row.spreads) copyAfflictions(inst, t, engaged(inst, u).filter((o) => o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= row.spreads).sort((a, b) => a.id - b.id), u.id, sc, row.spreadPm);
       answer(t);
+      if (row.topplesMs) noteMove(inst, u, row.id, ended);
       break;
     /* AN AREA: every engaged monster the row's shape covers (shapes.js, areaSpec: the 3x3 on its aim, a line from the hero
        through it, a ring round the hero), in id order, up to its maxHits. */
@@ -872,6 +877,7 @@ export function fire(inst, u, pick, sc) {
   /* A ROW THAT STANDS IN FOR A STRIKE (`replaces`, clockOf) starts that strike's cooldown too, as its own cast would: the cast replaces
      one. The cast event names it (`took`), the clock the bar cools beside its own. */
   const took = clockOf(u, row, sc.atMs);
+  if (row.tree) tookTurn(u, sc.atMs);
   if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + row.cdMs }, took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });
@@ -922,7 +928,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : 'maul' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

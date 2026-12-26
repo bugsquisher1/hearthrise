@@ -17,7 +17,8 @@ import { t } from '../../../render/player-text.js';
 import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
 import { refusalText, runIntent } from '../../intent-words.js';
-import { atRank, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
+import { putTreeSkill } from '../../bar-assign.js';
+import { atRank, BIG_AT, bigBuild, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
 import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
 
@@ -112,6 +113,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-take': sc.pick = el.getAttribute('data-pick') || sc.pick; take(ctx, sc, v, repaint, o); return true;
     case 'tl-commit': { const p = pressOf(v, sc); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
     case 'tl-both': { const { id, n } = pickOf(sc.sel); learn(ctx, sc, v, { kind: 'both', id, k: n, build: withBoth(v.b, id, STEPS[n]) }, repaint, o); return true; }
+    case 'tl-skill': { const id = el.getAttribute('data-skill'); run(() => putTreeSkill(cs, id), () => ''); return true; }
     case 'tl-drop': drop(sc, v); sc.pick = null; repaint(); return true;
     case 'tl-favored': { const { id } = pickOf(sc.sel); run(() => learnTalents(who, cs, v.weapon, v.own, v.own.hearth, id), () => ''); return true; }
     /* ── the foot and its panels ── */
@@ -144,6 +146,8 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-save': run(() => saveBuild(who, cs, { weapon: v.weapon }), (r) => { keep(r); return t('roads.build_saved'); }); return true;
     /* ── the planner ── */
     case 'tl-planner': shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null }; Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
+    /* a whole build with the big move of one Road, on the map to look over, change and save */
+    case 'tl-plan-big': { const id = el.getAttribute('data-road'); shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null }; plan(sc, v, bigBuild(v, id)); pick(sc, stepSel(id, BIG_AT)); repaint(); return true; }
     case 'tl-unplan': shut(sc); Object.assign(sc, { plan: null, sel: null, pick: null }); repaint(); return true;
     case 'tl-clear': plan(sc, v, cleanBuild({ weapon: v.weapon })); Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
     case 'tl-plan-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.b }), (r) => { keep(r); Object.assign(sc, { plan: null, sel: null, pop: 'saved', build: null }); return t('roads.build_saved'); }); return true;

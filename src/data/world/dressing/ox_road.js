@@ -1,5 +1,5 @@
 // src/data/world/dressing/ox_road.js — THE OX ROAD: what fell off the last wagons out of Morrow. Rows read by ./dress.js.
-// Lore (ox_road/pack.js): the train stopped at the broken bridge, and Gault got the drivers and their oxen back up. The wagons, the oxen and Holly's
+// Lore (ox_road/pack.js): the train stopped at the broken bridge, and Gault got the drivers and their oxen back up. The wagons, the oxen and Ellie's
 // Vigil are the map row's own; these are what lies on the ground.
 export default Object.freeze([
   /* the road beside the train */

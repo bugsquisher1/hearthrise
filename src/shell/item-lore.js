@@ -47,7 +47,7 @@ import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
-import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, pairedWith } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, rivalsOf } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
@@ -194,7 +194,7 @@ export function signatureNeedOf(id, piece, hero) {
   const seats = inHand ? typesInHand(base) : Object.keys(DISCIPLINES);
   const by = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d));
   /* (a bar plays one of a pair, so two halves of one are never both abilities a rule needs: a Bow's Flame Volley and Rime Volley) */
-  const ready = (list, [fits, ...rest] = need.any, held = null) => list.some((a) => !!a && fits(a) && !(held && pairedWith(held.id) === a.id) && (!rest.length || ready(list, rest, a)));
+  const ready = (list, [fits, ...rest] = need.any, held = null) => list.some((a) => !!a && fits(a) && !(held && rivalsOf(held.id).includes(a.id)) && (!rest.length || ready(list, rest, a)));
   /* (a shield piece two weapon types can start names both: Bannerman's Pavise, Sword and Shield or Javelin and Shield) */
   const bare = (s.slot === 'shield' && seats.filter((d) => ready(by(d))).length === 1) || (inHand && seats.length === 1), on = (ability, d) => (bare ? ability : t('item.sig_needs_on', { ability, weapon: t('item.sig_on_' + d) }));
   /* one line for a kind of ability, with its weapon when only one plays it; else each weapon's own abilities */

@@ -8,7 +8,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNT_ROLES, roleForWeapon, disciplineOf } from '../data/hunt-roles.js';
-import { moveOf } from '../data/abilities.js';
+import { learnedMove, moveOf } from '../data/abilities.js';
 import { makeUnit, makeWorld } from './hunt/world-state.js';
 import { spawnPack, pullLeader, roomRestMs, PHASE } from './hunt/pull-cycle.js';
 import { pickLeader, settingsOf } from './hunt/roles.js';
@@ -71,7 +71,7 @@ export function heroSetup(o) {
        (ROLE_RULES) and, for a hero whose bar holds nothing, the start kit's bar. */
     slots,
     /* THE LEVEL THE BAR WAS PLACED AT and its source (heroAtLevel), only where a Level decides it (a start bar) and was named */
-    ...(Number.isInteger(o.level) && fresh ? { barLevel: o.level, barSource: { weaponType: o.weaponType || 'neutral', bar: Array.isArray(o.bar) ? o.bar : [] } } : {}),
+    ...(Number.isInteger(o.level) && fresh ? { barLevel: o.level, barSource: { weaponType: o.weaponType || 'neutral', bar: Array.isArray(o.bar) ? o.bar : [], roads: o.roads } } : {}),
     /* the Talents the engine grants at every boundary (combat-sim.js syncUnit, road-rows.js); absent on a hero handed none */
     ...(roads ? { roads } : {}),
     /* the Traits as the engine plays them (unknown ids and ranks dropped, the key rule applied); absent with none */
@@ -111,7 +111,8 @@ export function heroSetup(o) {
    bar buys that Level's store food (conditions.js placeBar `fresh`) */
 function placedAt(o, role) {
   const discipline = disciplineOf(o.weaponType || 'neutral');
-  const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);
+  const steps = o.roads && typeof o.roads === 'object' ? buildOn(o.roads, discipline).steps : null;   // (a Talent Tree's own move: abilities.js learnedMove)
+  const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level);
   return { slots: bar.rows, fresh: bar.fresh, discipline };
 }
 

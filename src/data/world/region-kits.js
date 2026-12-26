@@ -455,7 +455,7 @@ export const REGION_KITS = Object.freeze({
     grounds: Object.freeze({
       /* STAGED (src/data/grounds/carters_rest): the Brewhouse's small kettles (cr_brew_kettle and its lid-down variant) and its copper */
       carters_rest: Object.freeze({ family: 'morrow', signature: ids('cr_brew_kettle cr_brew_copper') }),
-      /* STAGED (src/data/grounds/ox_road): the tipped ore wagon at the broken bridge and Holly's Vigil brazier (lane/art-gen-1209-morrow) */
+      /* STAGED (src/data/grounds/ox_road): the tipped ore wagon at the broken bridge and Ellie's Vigil brazier (lane/art-gen-1209-morrow) */
       ox_road: Object.freeze({ family: 'morrow', signature: ids('mh_ore_wagon_tipped mh_vigil_brazier') }),
       /* STAGED (src/data/grounds/wyvern_roost): the nest ledge on the east shelf (d3-b50 roost-ledge pick 0) */
       wyvern_roost: Object.freeze({ family: 'roost', signature: ids('wr_ledge_nest') }),

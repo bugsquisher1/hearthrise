@@ -462,11 +462,12 @@ const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id)
 
 /** The ground a Hunts card names: the one it enters, or the one its words name (ring.hunt: the first Risk pick); null for another card. */
 export const coachGround = (card) => (card && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
+/** ...and the ground it SENDS the party to, which Hunts opens on. A card about something else never moves the pick: the Rat King's opened a Level 29 party on The Sewer, and Start Hunt took it there (2026-12-26). */
+export const sentGround = (card) => (card && card.ring && (card.ring.boss || card.ring.any) ? null : coachGround(card));
 
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
-   ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest
-   step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row draws its own ring (renderLaunchers,
+   ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row draws its own ring (renderLaunchers,
    coachIcon). A card whose controls live in a window shows inside it (shell.js, coachWindow). Display only: gates, spends and stores nothing (§6). */
 const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-launchers [data-hs-open="talents"]';
 
@@ -499,10 +500,12 @@ export function ringPlan(card, at) {
         return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);
       }
       if (!hunt) return [];
-      /* as every hunt card, Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone
-         showing ANOTHER ground's page, the way back to the list (a card's tier press, ring.tier, left with the tiers: lane/retire-tier-chain) */
-      return [inWin('hunts', '.hw-hunt-enter[data-hunt="' + hunt + '"]:not([disabled])'),
-        inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has(.hw-hunt-enter[data-hunt="' + hunt + '"])) .hs-win-head .hs-back'];
+      const line = [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has(.hw-hunt-enter[data-hunt="' + hunt + '"])) .hs-win-head .hs-back'], page = '[data-hs-win="hunts"]:has(.hw-hunt-enter[data-hunt="' + hunt + '"]) ';
+      /* a boss's fight is on its page's Boss tab, never the ground's Start Hunt; the Risk's card is about whichever ground is picked */
+      if (g.boss) return ['.bf-go:not([disabled])', '.hw-call-press:not([disabled])', '.hw-hd-tab[data-tab="boss"][aria-selected="false"]'].map((q) => page + q).concat(line);
+      if (g.any) return [inWin('hunts', '.hw-hunt-enter:not([disabled])')].concat(line);
+      /* Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone showing ANOTHER ground's page, the way back */
+      return [page + '.hw-hunt-enter:not([disabled])'].concat(line);
     }
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {

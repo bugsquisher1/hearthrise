@@ -14,8 +14,12 @@ const chest = Object.freeze({ open: 'window', window: 'tower', tab: 'chest' });
 const works = Object.freeze({ open: 'window', window: 'havora', tab: 'works' });
 const site = Object.freeze({ ...works, lot: Object.freeze([8, 6]) });
 
+/* the places round the Great Hearth the workers bring their goods to (town/trips.js): the Work window, as the same things open in their own yards */
+const work = Object.freeze({ open: 'window', window: 'skills-trade' });
+
 export const SINK_TAPS = Object.freeze({
   hearth_chest: chest,
+  town_ore_pile: work, havora_cook_spit: work, havora_cook_cauldron: work, town_fish_rack: work,
   /* the Tavern: stand a round (the Havora window on its Round tab) */
   havora_tavern: Object.freeze({ open: 'window', window: 'havora', tab: 'round' }),
   /* the Weighhouse's plaque: Works, always */

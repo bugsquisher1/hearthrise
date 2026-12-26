@@ -21,6 +21,7 @@ import { pileWords, recipeRows, fitsWords } from '../../mold-words.js';
 import { slotPicks, rarityPicks, slotWords, pieceAskStep } from '../../market-pieces.js';
 import { WANT_RARITIES, wantHold } from '../../market-wanted.js';
 import { bestHero } from '../../item-verdicts.js';
+import { traitMark } from '../../trait-tip.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { slotTraits, traitSlots, traitName } from '../../../render/source-names.js';
 import { WANT_TRAITS } from '../../../session/edge-intents.js';
@@ -148,7 +149,7 @@ export function patchPieceWant(v) {
   rows(sheet.querySelector('.mk-traits'), [''].concat(p.slot ? slotTraits(p.slot) : []), {
     key: (id) => id || '*',
     build: (id) => element(ctx.doc, press(id ? traitName(id) || id : t('market.want_any_trait'), 'mw-ptrait', { 'data-trait': id })),
-    patch: (b, id) => { const on = id ? p.traits.includes(id) : !p.traits.length; attr(b, 'aria-pressed', String(on)); prop(b, 'disabled', off || (!!id && !on && p.traits.length >= WANT_TRAITS)); },
+    patch: (b, id) => { attr(b, 'data-traits', id ? traitMark([{ id, rank: p.rank }]) : null); const on = id ? p.traits.includes(id) : !p.traits.length; attr(b, 'aria-pressed', String(on)); prop(b, 'disabled', off || (!!id && !on && p.traits.length >= WANT_TRAITS)); },
   });
   patchWell(sheet, ctx.doc, 'mw-pmax', p.max, off);
   const max = g ? g.max : whole0(p.max), hold = wantHold(sc.rules, 1, max), cost = hold ? hold.held + hold.fee : 0, purse = goldOf(cs);

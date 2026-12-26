@@ -221,7 +221,7 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'pl-PL entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   ...SHUTDOWN,
   'en factions.said_venn_join': ['we-voice', 'Venn speaks for the company: a character in the world, the narrative voice (CLAUDE.md §11)'],
-  'en factions.said_holly_swap': ['we-voice', 'Holly speaks for her vigil: a character in the world'],
+  'en factions.said_hearth_hand_swap': ['we-voice', 'Ellie speaks for her vigil: a character in the world'],
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
   'en panes.i_clicked_leave_hunt_and_the_screen': ['i-voice', 'the example in the bug report box: the player is the one speaking'],
   /* second-person: a line that names the player because it must, each by name (Tyler 2026-12-21: errors and warnings keep the sentence they need) */

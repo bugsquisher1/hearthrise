@@ -154,6 +154,20 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await page.waitForTimeout(600);
       await shot(page, 'upright-30-lesson');
       await say('the lesson', ['.hs-pointer:not(.is-min)']);
+      /* a notice up: its room is none, and the card keeps its own, words and presses inside its frame, upright and sideways (seen live, 2026-12-26) */
+      for (const side of ['upright', 'sideways']) {
+        await page.setViewportSize(SIZES[side]);
+        await page.waitForTimeout(500);
+        const squashed = await page.evaluate(() => {
+          const card = document.querySelector('.hs-pointer:not(.is-min)'), host = card.parentElement, box = () => card.getBoundingClientRect();
+          host.classList.add('is-short-room'); host.style.setProperty('--coach-room', '0px');
+          const words = card.querySelector('.hs-coach-text').clientHeight, out = [...card.querySelectorAll('button')].filter((b) => b.getClientRects().length && b.getBoundingClientRect().bottom > box().bottom + 1).length;
+          return words < 16 || out || box().top < 0 ? words + ' px of words, ' + out + ' press(es) under its frame, top ' + Math.round(box().top) : '';
+        });
+        if (squashed) fails.push('PF-8 ' + side + ', a notice squashes the lesson: ' + squashed);
+      }
+      await page.setViewportSize(SIZES.upright);
+      await page.waitForTimeout(500);
       const leads = await page.evaluate(async () => {
         const { standFor } = await import(performance.getEntriesByType('resource').find((e) => /phone-hud\.js/.test(e.name)).name);
         const to = (q) => { const el = document.querySelector(q), at = el && standFor(document, el); return !el ? q + ' is not in the page' : !at ? 'nothing' : ['ph-face', 'ph-hearth', 'ph-top'].find((c) => at.classList.contains(c)) + (at.hasAttribute('data-bar') ? '+bar' : ''); };
@@ -278,6 +292,7 @@ const MUTANTS = [
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
   ['PF-8 Supplies opens where the old bar was', CSS, '#panel-world .hi-bar > .hi-supwin { left: -20px;', '#panel-world .hi-bar > .hi-supwin { left: 200px;'],
+  ['PF-8 a notice takes the lesson\'s room', CSS, 'margin: 0 auto; max-height: max(150px, 100dvh - 300px);', 'margin: 0 auto;'],
   ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],

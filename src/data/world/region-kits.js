@@ -308,7 +308,7 @@ export const REGION_KITS = Object.freeze({
       kh_armor_stand kh_kit_chest kh_whetstone_wheel kh_guard_stool_dice kh_stocks kh_hay_bales kh_water_trough kh_shot_stack kh_shield_stack kh_arrow_bundles
       hf_banded_shield hf_helm_heap hf_kerb_ring hf_palisade_broken hf_palisade_stake hf_pike_stakes hf_pikes_fallen hf_pyre_unlit
       hf_rowboat_sunk hf_standing_stone hf_standing_stone_leaning hf_stores_heap hf_tent_torn hf_wagon_tipped
-      mu_bier_unburned mu_cairn mu_coffin_lid mu_crates mu_dead_hawthorn mu_drum_split mu_grave_goods mu_grave_open mu_horse_skull
+      mu_watch_stone mu_watch_stone_leaning mu_bier_unburned mu_cairn mu_coffin_lid mu_crates mu_dead_hawthorn mu_drum_split mu_grave_goods mu_grave_open mu_horse_skull
       mu_kerbstones mu_shields_leaning mu_standard_fallen mu_sword_marker mu_urns mu_weapon_rack
       barrel_broken barrels bone_pile bones cart_wheel coins_scattered sack_pile skull
       mb_fallen_log mb_reeds mb_stepping_stones westwood_ash alder alder_stump

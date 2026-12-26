@@ -6,12 +6,11 @@ export default Object.freeze([
   { id: 'mb_offering_bowl', at: [[44, 7], [29, 20]] },
   { id: 'mb_horn_cup', at: [[36, 7], [28, 30]] },
   { id: 'mb_grave_torque', at: [[22, 14], [32, 20]] },
-  /* Hask's own: masks and spears, more than any man of his was given */
-  { id: 'mb_ring_of_spears', at: [[45, 23], [52, 24]] },
-  { id: 'mb_grave_goods_pile', at: [[45, 24]] },
-  { id: 'mb_bronze_mask', at: [[53, 24]] },
-  { id: 'mu_grave_lantern', at: [[46, 23], [51, 23]] },
-  { id: 'mb_shield_cairn', at: [[52, 23]] },
+  /* Hask's own: a cold lantern each side of his knights, his shields and what the men left him in the corner by the wall */
+  { id: 'mu_grave_lantern', at: [[45, 24], [51, 24], [44, 22]] },
+  { id: 'mb_shield_cairn', at: [[42, 22]] },
+  { id: 'mb_grave_goods_pile', at: [[43, 23]] },
+  { id: 'mb_ring_of_spears', at: [[55, 24]] },
   /* the ranks in one line down the east bank, a helm on a stake over each */
   { ids: ['hf_helm_grave', 'hf_helm_grave_old'], at: [[54, 9], [54, 10], [54, 11], [54, 13], [54, 14]] },
   { ids: ['hf_helm_grave', 'mb_helm_on_spear', 'mb_barrow_sword', 'hf_helm_grave_old'], box: [36, 8, 53, 15], where: 'edge', clusters: 3, per: [2, 3], spread: 1, gap: 6, seed: 4 },

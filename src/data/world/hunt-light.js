@@ -40,6 +40,12 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.82, 1.02, 1.22]), n: Object.freeze([2, 2, 2]) }),
   }),
+  /* the Muster Barrows: a clear night over stone; the cold doors are the only lights, and the far mounds go into the dark */
+  muster_barrows: row({
+    ambient: 'barrows',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Pyre Field: day through smoke, a warm haze */
   pyre_field: row({
     ambient: 'pyre',
@@ -68,7 +74,6 @@ export const HUNT_LIGHT = Object.freeze({
   krells_hold: row({ ambient: 'hold' }),
   lime_kilns: row({ ambient: 'kilns' }),
   mosslight_glade: row({ ambient: 'mosslight' }),
-  muster_barrows: row({ ambient: 'barrows' }),
   quickthorn_maze: row({ ambient: 'maze' }),
   sallow_moss: row({ ambient: 'moss', haze: Object.freeze(['moss', 0.14]) }),
   the_icehouse: row({ ambient: 'icehouse' }),

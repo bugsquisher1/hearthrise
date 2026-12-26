@@ -31,7 +31,7 @@
     "object": "04fe5a84-4916-4de2-b286-f64e0c1bc34f",
     "name": "S1 Barrow Mound A"
   },
-  "notes": "The Muster Barrows: a barrow gone over to heather (muster/mu_barrow_mound_a, every line of it its own).",
+  "notes": "The Muster Barrows: a barrow by night (muster/mu_barrow_mound_a, every line of it its own).",
   "drawn": "tools/world-art/muster-ground.mjs",
   "of": "muster/mu_barrow_mound_a"
 }

@@ -20,7 +20,7 @@ export const LIT_PROPS = Object.freeze({
   /* the Icehouse: Krell's braziers along the sled road */
   ih_brazier: [4, 'brazier'],
   /* the Muster Barrows: the lanterns left on the graves burn cold */
-  mu_grave_lantern: [2.5, 'bluecap'],
+  mu_grave_lantern: [5, 'gravelight'],
   /* the Warrens: the goblins' lanterns, and the copper on the boil */
   cw_lantern_post: [3.5, 'lamp'], cw_melting_pot: [4.5, 'hearth'], cw_stew: [1.5, 'ember'], cw_candle_skull: [1.5, 'candle'],
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],
@@ -39,7 +39,7 @@ export const POOL = Object.freeze({ steps: 12, fall: 1.2, rag: 3, wall: 1.2, squ
  * middle]. Light added to the picture, not a share of it, so it shows over dark roofs and trees too. `steps` flat rings, no blur.
  */
 export const GLOW = Object.freeze({ steps: 7, tints: Object.freeze({
-  lamp: [52, 0.5], torch: [36, 0.4], brazier: [48, 0.46], hearth: [72, 0.42], window: [24, 0.4], ember: [26, 0.24], greenfire: [34, 0.3], candle: [16, 0.24], bluecap: [20, 0.3],
+  lamp: [52, 0.5], torch: [36, 0.4], brazier: [48, 0.46], hearth: [72, 0.42], window: [24, 0.4], ember: [26, 0.24], greenfire: [34, 0.3], candle: [16, 0.24], bluecap: [20, 0.3], gravelight: [46, 0.42],
 }) });
 
 /** Window panes [x, y, w, h] in each building's own sprite (atlas-common, atlas-havora), for the town after dark. `lit` panes are drawn lit already. */

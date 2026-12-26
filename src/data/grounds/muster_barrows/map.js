@@ -42,15 +42,15 @@ export default Object.freeze({
        and the first barrow, opened */
     { id: 'mu_weapon_rack', x: 8, y: 5 }, { id: 'mu_tent_collapsed', x: 10, y: 5 }, { id: 'mu_bedroll_pack', x: 11, y: 5 }, { id: 'mu_campfire_kettle', x: 12, y: 6 }, { id: 'mu_weapon_rack', x: 13, y: 5 },
     { id: 'mu_drum_fallen', x: 14, y: 5 }, { id: 'mu_pike_rack', x: 15, y: 5 }, { id: 'mu_ration_sacks', x: 16, y: 5 }, { id: 'mu_boots_row', x: 14, y: 6 }, { id: 'hf_pike_stakes', x: 16, y: 6 }, { id: 'mu_drum_split', x: 11, y: 7 },
-    { id: 'mu_heather_mound_a', x: 20, y: 5 }, { id: 'hf_spears', x: 18, y: 10 }, { id: 'hf_tent_torn', x: 9, y: 13 }, { id: 'hf_standing_stone', x: 4, y: 13 }, { id: 'mu_dead_hawthorn', x: 15, y: 14 },
+    { id: 'mu_heather_mound_a', x: 20, y: 5 }, { id: 'hf_spears', x: 18, y: 10 }, { id: 'hf_tent_torn', x: 9, y: 13 }, { id: 'mu_watch_stone', x: 4, y: 13 }, { id: 'mu_dead_hawthorn', x: 15, y: 14 },
     /* the Sergeants' Row: a sword over every sergeant, his horse beside him */
     { id: 'mu_shields_leaning', x: 39, y: 6 }, { id: 'hf_sword_cairn', x: 42, y: 8 }, { id: 'mu_horse_skull', x: 45, y: 10 }, { id: 'hf_sword_cairn_mossed', x: 48, y: 7 }, { id: 'mu_horse_skull', x: 51, y: 10 },
     { id: 'hf_sword_cairn', x: 53, y: 8 }, { id: 'hf_sword_cairn_mossed', x: 54, y: 12 },
     /* the Long Barrows */
-    { id: 'hf_standing_stone_leaning', x: 22, y: 18 }, { id: 'hf_sword_cairn', x: 24, y: 14 }, { id: 'mu_urns', x: 23, y: 16 }, { id: 'hf_standing_stone', x: 32, y: 18 }, { id: 'mu_grave_open', x: 33, y: 16 }, { id: 'mu_dead_hawthorn', x: 33, y: 24 },
+    { id: 'mu_watch_stone_leaning', x: 22, y: 18 }, { id: 'hf_sword_cairn', x: 24, y: 14 }, { id: 'mu_urns', x: 23, y: 16 }, { id: 'mu_watch_stone', x: 32, y: 18 }, { id: 'mu_grave_open', x: 33, y: 16 }, { id: 'mu_dead_hawthorn', x: 33, y: 24 },
     { id: 'mu_sword_marker', x: 30, y: 26 },
     /* the Captain's Barrow: its door, in the ground's own paint, stands open over the ring of flat stones Hask walks */
-    { id: 'hf_standing_stone', x: 42, y: 26 }, { id: 'hf_standing_stone_leaning', x: 43, y: 22 }, { id: 'hf_standing_stone', x: 55, y: 27 }, { id: 'hf_banner_grave', x: 50, y: 30 },
+    { id: 'mu_watch_stone', x: 42, y: 26 }, { id: 'mu_watch_stone_leaning', x: 43, y: 22 }, { id: 'mu_watch_stone', x: 55, y: 27 }, { id: 'hf_banner_grave', x: 50, y: 30 },
     { id: 'mu_bier_unburned', x: 39, y: 29 }, { id: 'hf_spears', x: 44, y: 35 }, { id: 'mu_heather_mound_c', x: 43, y: 37 },
     /* the Wet Hollow */
     { id: 'mu_cairn', x: 12, y: 26 }, { id: 'mu_urns', x: 15, y: 28 },

@@ -1,0 +1,21 @@
+{
+ "groups": {
+  "kilns": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "kiln_mote": "a round lump of black crusty slag with one wide jagged crack across its front glowing bright yellow and orange like a mouth",
+    "lime_burner": "a gaunt bald dead man face bleached bone white with dark sunken eyes, looking out through a hole in a red brown brick wall",
+    "quicklime_wight": "an empty white burial hood set hard like cracked plaster, a deep black hole where the face should be",
+    "chalk_golem": "a wide arched oven mouth full of bright orange fire in a wall of big pale cream chalk blocks",
+    "the_burnmaster": "a huge bald heavy old man face split down the middle, one half cracked white chalk, the other half black burnt charcoal with bright orange glowing cracks"
+   }
+  }
+ }
+}

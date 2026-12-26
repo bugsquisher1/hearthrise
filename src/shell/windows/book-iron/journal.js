@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/book-iron/journal.js — THE BOOK'S FULL-SIZE DRAWINGS (?ui=iron).
 //
-//   illustration(doc, id, W, H, o)   a creature on a pale wash: its ground's props in thin ink behind it, a hero for scale. o: { known, gilt }
+//   illustration(doc, id, W, H, o)   a creature on a pale wash: its ground's props in thin ink behind it, a hero for scale. o: { known, gilt, half }
 //   poses(doc, id, W), bones(doc, id, W)   the Field Studies and the Anatomical Studies, W screen px wide
 //   chart(doc, hunt, W, H, seen)     a hunting ground on the world map, ringed; a ground is in the pen alone until seen(hunt)
 //   shelf(doc, W, H, pictures)       a skill's weapons, or creatures of rising Level, on one rule
@@ -9,7 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SHEETS, EDGE, BLEED, CHART, INK_ROW } from '../../../data/hunt-chart.js';
 import { sheet, show, rng, copyOf } from './inks.js';
-import { LAND, portrait, bodyOf, anatomy, hero, habitat, landAt, sketches, headStudy } from './pictures.js';
+import { LAND, portrait, half, bodyOf, anatomy, hero, habitat, landAt, sketches, headStudy } from './pictures.js';
 import { library } from './model.js';
 
 /* a 4 x 4 ordered dither: where a sketch thins out toward the edge of its wash */
@@ -24,7 +24,7 @@ function middleOf(doc, pic) {
 }
 
 export function illustration(doc, id, W, H, o) {
-  const w = W >> 1, h = H >> 1, { cv, g, P } = sheet(doc, w, h, 'bk-drawing'), pic = portrait(doc, id, o.known), ground = h - 9, rnd = rng(911 + id.length * 37);
+  const w = W >> 1, h = H >> 1, { cv, g, P } = sheet(doc, w, h, 'bk-drawing'), pic = pictureOf(doc, id, o), ground = h - 9, rnd = rng(911 + id.length * 37);
   wash(P, w, ground, rnd);
   g.drawImage(backdrop(doc, library().creatures.get(id).homes[0].hunt, w, h, ground), 0, 0);
   if (!pic) return show(cv);
@@ -42,8 +42,9 @@ export function illustration(doc, id, W, H, o) {
   return show(cv);
 }
 
-/** The least height, in screen px, that holds the creature's portrait. */
-export const leastHeight = (doc, id, known) => { const p = portrait(doc, id, known); return ((p ? p.height : 60) + 7) * 2; };
+const pictureOf = (doc, id, o) => (o.half && half(doc, id, o.known)) || portrait(doc, id, o.known);
+/** The least height, in screen px, that holds the creature's picture. o: { known, half } */
+export const leastHeight = (doc, id, o) => { const p = pictureOf(doc, id, o); return ((p ? p.height : 60) + 7) * 2; };
 
 function wash(P, w, ground, rnd) {
   for (let y = 6; y < ground + 7; y++) {

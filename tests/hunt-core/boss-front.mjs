@@ -110,14 +110,14 @@ const mutants = [
   { name: 'the second fighter takes the far corner, out of the swing', case: 'corner', edits: [[R, 'const good = !f || f === h ?', 'const good = true ?']] },
   { name: 'the second fighter stays behind him', case: 'corner', edits: [[R, '(x, y) => y >= b.y && (x', '(x, y) => (x']] },
   { name: 'the leader walks out of the room', case: 'pull', edits: [[PC, 'tileKey(inst.grid, x, y)) || !inArea(inst, p, x, y))\n    ||', 'tileKey(inst.grid, x, y)))\n    ||']] },
-  { name: 'a leader who walks straight at them goes round him too', case: 'pull', edits: [[PC, 'b = front && (own', 'b = !kites(k) && (own']] },
+  { name: 'a leader who walks straight at them goes round him too', case: 'pull', edits: [[PC, 'b = rounds && (own', 'b = !kites(k) && (own']] },
   { name: 'the World Boss is walked straight up to', case: 'pull', edits: [[PC, '(own || mons.length > 1)', '(mons.length > 1)']] },
   { name: 'they step with the pack up', case: 'stays', edits: [[R, 'mons.length === 1 && metInFront(', 'metInFront(']] },
   { name: 'every monster is fought from the front', case: 'stays', edits: [[R, "if (!row || row.boss !== true || inst.ground.hall) return false;", 'if (!row) return false;']] },
   { name: 'a boss with helpers still to call too', case: 'stays', edits: [[R, 'return !line || m.hp * 1000 <= m.maxHp * line || inst.ground.pockets[m.pocket].spawns.length === 1;', 'return true;']] },
   { name: 'a boss who calls helpers never', case: 'stays', edits: [[R, 'return !line || m.hp * 1000 <= m.maxHp * line || inst.ground.pockets[m.pocket].spawns.length === 1;', 'return !line;']] },
   { name: 'a hero holding its ground steps', case: 'stays', edits: [[R, 'standsFront(inst, h)) && h.chase &&', 'standsFront(inst, h)) &&']] },
-  { name: 'the tank walks to the pack\'s middle, as before', case: 'hunt', edits: [[PC, 'b = front && (own', 'b = !front && (own']], also },
+  { name: 'the tank walks to the pack\'s middle, as before', case: 'hunt', edits: [[PC, 'b = rounds && (own', 'b = !rounds && (own']], also },
 ];
 
 await suiteH4('hunt-core/boss-front', cases, mutants);

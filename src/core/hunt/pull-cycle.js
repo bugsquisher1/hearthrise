@@ -391,8 +391,9 @@ function travel(inst, sc, k) {
      leader comes from. Where the pack's middle is south of him already, a leader coming from there walks to it as ever: a longer walk to a boss who
      faces south anyway cost the Warrens 1% of its kills. Any other boss alone is walked straight up to, and stepToFront turns him. A Melee leader's
      walk only: one who doesn't walk round the monsters (an Off-Tank) went back and forth before a half dead pack) */
-  const front = !kites(k) && !!roleOf(k) && roleOf(k).melee, own = !!inst.ground.call || inst.ground.worldBoss === true;
-  const b = front && (own || mons.length > 1) ? mons.find((m) => metInFront(inst, m)) : null;
+  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;
+  const own = !!inst.ground.call || inst.ground.worldBoss === true;
+  const b = rounds && (own || mons.length > 1) ? mons.find((m) => metInFront(inst, m)) : null;
   const mid = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
   const c = !b || (k.y > b.y && mid.y > b.y) ? mid : { x: b.x + (k.x <= b.x ? -1 : 1), y: b.y + BOSS_FRONT.south };
   const here = inArea(inst, p, k.x, k.y);
@@ -403,7 +404,7 @@ function travel(inst, sc, k) {
      is never reached; a melee leader pulls from the ring's edge (a kiter keeps its range rule above). A ring with a gap is walked round. */
   const step = k.path && k.path[0];
   const walled = !kites(k) && !!step && !!k.goal && atRest(k) && mons.some((m) => m.x === step[0] && m.y === step[1])
-    && (front || (!!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1])));
+    && (rounds || (!!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1])));
   if (here && (dist2(k, c) <= inst.ground.pullDist * inst.ground.pullDist || arrived || walled)) {
     if (walled && !arrived && roomierEdge(inst, k, p, Math.round(c.x), Math.round(c.y))) return;
     startPull(inst, sc, k, p);
@@ -415,7 +416,7 @@ function travel(inst, sc, k) {
     || [mons[0].x, mons[0].y];
   /* A MELEE LEADER'S WAY IN GOES ROUND THE MONSTERS (Tyler 2026-12-07 "the tank zigzags"), never a longer detour than a side-step's
      (movement.js wayRound) */
-  if (front) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);
+  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);
   else setGoal(inst, k, g[0], g[1]);
   k.aiMs = AI_REPATH_MS.travel;
 }

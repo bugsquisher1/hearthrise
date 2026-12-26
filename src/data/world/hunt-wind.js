@@ -19,4 +19,11 @@ const drift = (n, v, sway, shape, ...tones) => row({ n, v: Object.freeze(v), swa
 export const WIND_BEAT_MS = 125;
 
 export const HUNT_WIND = Object.freeze({
+  /* the farm: a dry field wind, leaves off the hedges */
+  wickstead: row({
+    gust: row({ n: 1, long: 150, speed: 46, tones: Object.freeze(['atmos-blade', 'atmos-blade-lit']) }),
+    drift: Object.freeze([drift(2.2, [26, 9], 7, 'leaf', 'atmos-leaf-rust', 'atmos-leaf-gold', 'atmos-leaf-brown')]),
+    dust: row({ dirt: 'atmos-dust', field: 'atmos-dust', gravel: 'atmos-dust', ash: 'atmos-ash' }),
+    stream: row({ on: Object.freeze(['brook']), every: 2 }),
+  }),
 });

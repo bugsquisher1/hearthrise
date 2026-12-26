@@ -33,9 +33,9 @@ export const WICKSTEAD_GROUND = Object.freeze({
     lane('dirt', 2, [46, 33], [38, 31.8], [32, 31.4]), lane('dirt', 2, [28, 31.4], [21, 31.6], [14, 33]), lane('dirt', 1.8, [11.4, 25], [11.6, 29], [13, 32]),
   ]),
   yards: Object.freeze([
-    patch([7, 3.2, 14, 4.6], 2, 'dirt'), patch([38, 4, 15, 5], 2, 'dirt'), patch([7, 30.4, 13, 5.6], 2, 'dirt'), patch([13.6, 28.6, 6, 2.2], 1, 'gravel'),
+    patch([7, 3.2, 14, 4.6], 2, 'dirt'), patch([38, 4, 15, 5], 2, 'dirt'), patch([7, 30.4, 13, 5.6], 2, 'dirt'), patch([22.4, 29.7, 6, 1.6], 1, 'gravel'),
   ]),
-  stubble: Object.freeze([patch([6.4, 13.2, 15.2, 5.2], 0.5), patch([6.4, 22.6, 15.2, 3], 0.5)]),
+  stubble: Object.freeze([patch([6.4, 13.2, 21, 5.6], 0.5), patch([6.4, 22.6, 15.2, 3], 0.5)]),
   ash: Object.freeze([patch([37.4, 30, 16.4, 7.2], 2.5)]),
   plots: Object.freeze([]),
   calm: Object.freeze([patch([9, 15.4, 10.6, 8], 3), patch([8.4, 3.6, 11, 4.4], 2), patch([40, 4.4, 11.6, 5], 2), patch([42.4, 17, 12, 7], 3), patch([40, 30.6, 11, 5.6], 2.5), patch([8, 30.6, 10.6, 5.6], 2.5)]),

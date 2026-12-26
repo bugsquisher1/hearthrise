@@ -766,10 +766,9 @@
   font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .hw-alert::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(1.5 * var(--m-ap)); background: var(--k-bronze); }
 :root[data-ui="iron"] .hw-alert[data-kind="rare"]::before { background: var(--k-gold); }
-/* a find's line stands in its rarity's color, as it does everywhere else, under its own wax seal while it is sealed (review 2026-12-23 H81) */
+/* a find's line stands in its rarity's color, as it does everywhere else (review 2026-12-23 H81) */
 :root[data-ui="iron"] .hw-alert[data-std]::before { background: var(--std-ink); }
-:root[data-ui="iron"] .hw-alert[data-std]:not(.is-big) .hw-alert-text { color: var(--std-ink); }
-:root[data-ui="iron"] .hw-find-wax { display: block; width: calc(11 * var(--m-ap)); height: calc(11 * var(--m-ap)); background: url('../../assets/ui/iron/report/bag-rare.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hw-alert[data-std]:not(.is-find) .hw-alert-text { color: var(--std-ink); }
 :root[data-ui="iron"] .hw-alert:is([data-kind="fall"], [data-kind="death"])::before { background: var(--k-loss); }
 :root[data-ui="iron"] .hw-alert-glyph { color: var(--k-head); }
 /* its close in the corner, so a line with no press of its own stays one line */
@@ -1053,13 +1052,30 @@
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
-/* A SEALED VERY RARE OR SIGNATURE, FOUND: its own wax seal on the plate, hero and ground over the name (widgets/alerts.js `is-big`) */
-:root[data-ui="iron"] .hw-alert.is-big { grid-template-columns: auto 1fr auto auto; gap: calc(1 * var(--m-ap)) calc(6 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) calc(7 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-find-seal { display: block; width: calc(40 * var(--m-ap)); height: calc(48 * var(--m-ap)); margin: calc(-5 * var(--m-ap)) 0 calc(-3 * var(--m-ap)); background: url('../../assets/ui/iron/report/seal-epic.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* A FIND: its own wax seal (or the piece) on the plate, hero and ground over the name (widgets/alerts.js `is-find`). A Rare shows the seal's disc,
+   its ribbon under the plate; a Very Rare or a Signature (`is-big`) the whole seal and larger words. Just found, the seal is stamped on and one
+   band of its light crosses the plate, in whole steps (owner 2026-12-26: "the rare seal notification deserves more excitement") */
+:root[data-ui="iron"] .hw-alert.is-find { display: grid; grid-template: 'seal name name' auto 'seal lead go' auto 'seal traits traits' auto 'seal note note' auto / auto 1fr auto; align-items: center; gap: 0 calc(5 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-glyph { grid-area: seal; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-text { display: contents; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-do { grid-area: go; min-height: 0; height: calc(15 * var(--m-ap)); padding-block: 0; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-share { grid-column: 2 / -1; justify-self: end; }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-name { grid-area: name; padding-right: calc(9 * var(--m-ap)); font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-lead { grid-area: lead; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-traits { grid-area: traits; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-note { grid-area: note; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hw-alert.is-find :is(.hw-find-traits, .hw-find-note):empty { display: none; }
+:root[data-ui="iron"] .hw-find-seal { display: block; width: calc(40 * var(--m-ap)); height: calc(35 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-2 * var(--m-ap)); background: url('../../assets/ui/iron/report/seal-rare.png') 0 0 / calc(40 * var(--m-ap)) calc(48 * var(--m-ap)) no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .is-big .hw-find-seal { height: calc(48 * var(--m-ap)); margin: calc(-8 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); background-image: url('../../assets/ui/iron/report/seal-epic.png'); }   /* the whole seal, hanging over the plate's edge */
 :root[data-ui="iron"] .hw-alert[data-std="signature"] .hw-find-seal { background-image: url('../../assets/ui/iron/report/seal-unique.png'); }
-:root[data-ui="iron"] .hw-alert.is-big .hw-find-lead { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .05em; color: var(--k-label); }
-:root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
-:root[data-ui="iron"] .hw-alert.is-big .hw-find-traits:empty { display: none; }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font-size: var(--t-num); }
+:root[data-ui="iron"] .hw-alert.is-new { clip-path: inset(0); }
+:root[data-ui="iron"] .hw-alert.is-new > .hw-alert-glyph { animation: hw-find-stamp .3s steps(3, end) both; }
+:root[data-ui="iron"] .hw-alert.is-new::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(14 * var(--m-ap)); background: color-mix(in srgb, var(--std-ink) 34%, transparent); box-shadow: calc(18 * var(--m-ap)) 0 0 calc(-3 * var(--m-ap)) color-mix(in srgb, var(--std-ink) 20%, transparent); pointer-events: none; animation: hw-find-sweep .7s .3s steps(24) both; }
+:root[data-ui="iron"] .hw-alert.is-new.is-big::after { animation-duration: 1s; animation-iteration-count: 2; }
+@keyframes hw-find-stamp { from { transform: scale(1.75); opacity: 0; } 34% { opacity: 1; } to { transform: none; } }
+@keyframes hw-find-sweep { from { transform: translateX(-60px) skewX(-18deg); } to { transform: translateX(420px) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .hw-alert.is-new > .hw-alert-glyph, :root[data-ui="iron"] .hw-alert.is-new::after { animation: none; } :root[data-ui="iron"] .hw-alert.is-new::after { content: none; } }
 :root[data-ui="iron"] .rr-square .rr-seal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
 /* THE SCROLL BAR of every window (owner 2026-12-23: "make the scroll bar easier to see"): a bronze bolt in a dark slot, brown ink on paper, 10 px wide.

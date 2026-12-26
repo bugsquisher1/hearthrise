@@ -19,8 +19,9 @@
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
-//                         `cue`: a sealed Very Rare or Signature is a big moment, with a chime of its own (sounds.js `find`) and its words in
-//                         lines (`find`: hero and ground, the Seal; widgets/alerts.js). A sealed find's press opens the Hunt Report on its Seal;
+//                         `cue`: every find chimes as it falls, a rarer one longer (sounds.js `rare`, `find`, `signature`; owner 2026-12-26: a
+//                         Rare seal went by in silence), and `find` is its words in lines (hero and ground, the Seal), drawn large by
+//                         widgets/alerts.js, largest for a big find (isBigFind). A sealed find's press opens the Hunt Report on its Seal;
 //                         one found opened (Auto-Open Seals) reads its standing and hero, its name and its Traits there
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
@@ -51,6 +52,9 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'hearthforged', 'signature'
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
 /* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
 export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
+
+/* ...and the chime each find plays as it falls (sounds.js): the rarer, the longer */
+const findCue = (p) => { const std = standingOf(p); return std === 'signature' ? 'signature' : std === 'very_rare' ? 'find' : 'rare'; };
 
 /* the class a piece's row wears for its standing's ink (summary.css) */
 export const standingClass = (p) => 'is-' + standingOf(p);
@@ -115,9 +119,9 @@ export function pieceNewsOf(cs, told, who, nowMs) {
     id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
     /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
     ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: reportWord(),
-      ...(isBigFind(p) ? { cue: 'find', find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } } : {}) }
+      cue: findCue(p), find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } }
       : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-        ...(isBigFind(p) ? { cue: 'find', find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } } : {}) }),
+        cue: findCue(p), find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
     hero: who, place, at: p.atMs }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS

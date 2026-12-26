@@ -142,11 +142,18 @@ const SOUNDS = {
   /* the server said no: a latch that will not lift */
   refuse: () => { const o = buf(0.45); take(o, 0.03, 'lock', { v: 0.8, len: 0.12 }); take(o, 0.13, 'latch', { v: 0.6, p: 0.8, len: 0.15 }); take(o, 0.03, 'wood-1', { v: 0.4, p: 0.8, len: 0.15 }); return space(o, 0.07, 0.15, 2600); },
   ...blows,
+  /* a Signature, the rarest find: the great bell three times, rising, and the hearth taking hold under the last (last in the list: the noise above keeps its seeds) */
+  signature: () => {
+    const o = buf(4.6);
+    take(o, 0.03, 'church-bell', { v: 0.8, p: 0.6, pre: 0.03, len: 4, lp: 3600 }); take(o, 0.55, 'church-bell', { v: 0.65, p: 0.75, pre: 0.02, len: 3.4, lp: 4000 }); take(o, 1.1, 'church-bell', { v: 0.7, p: 1, pre: 0.02, len: 3, lp: 4400 });
+    take(o, 1.1, 'fire-4', { v: 0.4, pre: 0.25, len: 1.6 }); weight(o, 0.03, 0.35, 1, 0.06);
+    return space(o, 1, 0.38, 3400);
+  },
 };
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, signature: -19, levelup: -20, boss: -19, death: -20 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

@@ -3,7 +3,7 @@
 
 import { spin } from './combat-juice.js';
 import { fallPose } from './loot-fall.js';
-import { HIT_FX, HOOKS, LOOT_FX, SWEEPS } from '../data/hunt-vfx.js';
+import { HIT_FX, HOOKS, LOOT_FALL, LOOT_FX, SEAL_FALL, SWEEPS } from '../data/hunt-vfx.js';
 import { FLASH_FROM, FX_TIER } from '../data/fx-tier.js';
 import { REAP_LOOK, chainPixels, sweepPixels } from '../render/reap-marks.js';
 
@@ -64,7 +64,8 @@ export function effectsAt(fx, now, o) {
     const age = now - e.start, faded = whole && isBright(e) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) * (e.follow === undefined || whole.get(e.follow) === e ? 1 : UNDER) : 1;
     const alpha = o.alphaOf(e.by) * faded;
     if (alpha <= 0) continue;
-    if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? age : 0, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
+    if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? Math.max(0, age - SEAL_FALL.lightMs) : 0, calm: !!whole, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
+    if (e.light) { const p = placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ drop: 'light:' + e.light, rare: e.light, beam: Math.max(1, age), calm: !!whole, x: p.x, y: p.y, up: 0, alpha, turn: age / LOOT_FALL.turnMs }); continue; }   // the light a Level stands in (level-moment.js)
     if (e.chip) { const p = placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.life, lift: e.lift, on: e.on, alpha }); continue; }
     if (e.chain !== undefined || e.sweep) {   // the Chain Scythe (src/render/reap-marks.js): a chain between two units, or a sweep round one
       const p = placeOfFx(e, o.drawn, o.tl, now), h = e.sweep ? p : placeOfFx({ follow: e.chain }, o.drawn, o.tl, now);

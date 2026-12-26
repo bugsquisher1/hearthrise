@@ -80,7 +80,7 @@ export function createLootFall() {
 
 /** @param {string[]} items  @param {number} start  @param {{ x: number, y: number }} spot  the body's tile */
 export function dropsOf(items, start, spot) {
-  return items.map((drop, i) => ({ drop, rare: sealOf(drop) ? SEAL_FALL.tone[sealOf(drop)] : isRareItem(drop) ? 'rare' : '', beam: SEAL_FALL.beam.includes(sealOf(drop)), x: spot.x + (i - (items.length - 1) / 2) * LOOT_FALL.gapTiles, y: spot.y + LOOT_FALL.frontTiles, start: start + i * LOOT_FALL.gapMs, life: LIFE + (sealOf(drop) ? SEAL_FALL.longerMs : 0), lies: LOOT_FALL.liesMs + (sealOf(drop) ? SEAL_FALL.longerMs : 0) }));
+  return items.map((drop, i) => ({ drop, rare: sealOf(drop) ? SEAL_FALL.tone[sealOf(drop)] : isRareItem(drop) ? 'rare' : '', beam: !!sealOf(drop), x: spot.x + (i - (items.length - 1) / 2) * LOOT_FALL.gapTiles, y: spot.y + LOOT_FALL.frontTiles, start: start + i * LOOT_FALL.gapMs, life: LIFE + (sealOf(drop) ? SEAL_FALL.longerMs : 0), lies: LOOT_FALL.liesMs + (sealOf(drop) ? SEAL_FALL.longerMs : 0) }));
 }
 
 /** @param {number} age  ms since it popped @param {number} [liesMs]  how long it lies @returns {{ up: number, alpha: number, turn: number }} */

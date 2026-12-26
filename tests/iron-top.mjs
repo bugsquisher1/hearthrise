@@ -1503,7 +1503,7 @@ const MUTANTS = [
   ['IT-1 back from a hunt the name waits for the next look', 'src/shell/widgets/iron-top.js', 'seen.observe(host); ', ''],
   ['IT-1 a long name keeps the wide face', 'src/shell/widgets/iron-top.js', 'LONG_NAME = 12;', 'LONG_NAME = 99;'],
   ['IT-1 the Stamina in the top bar stands still', 'src/app/character-strip.js', '!doc.hidden && host.offsetWidth && ironHud(doc)', 'false'],
-  ['IT-18 a notice lies on the medallion', 'src/shell/hud-room.js', "querySelectorAll('.hi-medal, .hi-medal .hi-name')", "querySelectorAll('.none')"],
+  ['IT-18 a notice lies on the medallion', 'src/shell/hud-room.js', "querySelectorAll('.hi-medal, .hi-medal .hi-name, .hi-fx')", "querySelectorAll('.none')"],
   ['IT-3 the crown stands off a short name', 'src/styles/iron-hud.css', '.hp-name { min-width: 0; ', '.hp-name { '],
   ['IT-17 the row never narrows', 'src/shell/widgets/iron-top.js', 'if (sum(full) <= room) return', 'if (sum(full) >= 0) return'],
   ['IT-17 a friend\'s line stays long', 'src/shell/widgets/iron-top.js', "cls(host, 'is-close', close);", "cls(host, 'is-close', false);"],

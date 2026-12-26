@@ -18,7 +18,7 @@
 //        among `pieces`, so nothing wears, sells or weighs it; a row that says more (a database at 1510) is read no further; oldest first
 //   RC-2 THE WORDS (piece-words.js): the find's alert says its rarity, "Seal" and its hero, with no item and no card to share, whether it came in
 //        the section or the settle's own answer; an opened find's reads whole. A sealed find's press opens the report on its Seal, and a Very Rare or
-//        a Signature is a big find: its chime, its hero and ground over its name
+//        a Signature is a big find: drawn largest; every find has its chime, a rarer one longer, and its hero and ground over its name
 //   RC-3 THE ASKS (rare-open.js): one press names one piece, the default is written once and only for an account that never chose, a refusal
 //        reads in game words, and nothing is sent for a piece with no id; a page with no seal opens what waits, once a find
 //   RC-4 THE HEROES (report-stage.js verdictsOf, heroFor, swapFacts, foldStyles): each hero's verdict is Item Details' own (item-verdicts.js), one hero of
@@ -69,13 +69,13 @@ async function pure(base) {
 
   const news = W.pieceNewsOf(cs, () => false, 'Sella', NOW), at = (n, l = news) => l.find((a) => a.id === 'piece:' + ID(n)), helm = at(2);
   is('RC-2 the find\'s alert has no name', at(1) && [at(1).text, at(1).item, at(1).share, at(1).place], ['Very Rare Seal for Sella', null, null, 'Mill Cellar']);
-  /* a sealed find's press opens the report on its Seal; a Very Rare is a big moment, with its chime and its words in lines, and a Rare is not */
+  /* a sealed find's press opens the report on its Seal; every find has its chime and its words in lines, and a Very Rare is a big one */
   is('RC-2 a sealed Very Rare is a big find', at(1) && [at(1).action, at(1).button, at(1).cue, at(1).find], ['seal', 'Hunt Summary', 'find', { lead: 'Sella · Mill Cellar', name: 'Very Rare Seal', traits: '' }]);
-  is('RC-2 a sealed Rare is a plain line with the same door', at(3) && [at(3).action, at(3).cue || null, at(3).find || null], ['seal', null, null]);
+  is('RC-2 a sealed Rare has the same door, its own chime and its words in lines', at(3) && [at(3).action, at(3).cue, at(3).find, W.isBigFind(at(3).piece), W.isBigFind(at(1).piece)], ['seal', 'rare', { lead: 'Sella · Mill Cellar', name: 'Rare Seal', traits: '' }, false, true]);
   const gold = W.pieceNewsOf(hero({ pieces: [shut(4, 'signature')] }), () => false, 'Sella', NOW)[0];
-  is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['find', 'Signature Seal']);
+  is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['signature', 'Signature Seal']);
   is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);
-  is('RC-2 ...and an opened Rare is a plain line too', helm && [helm.cue || null, helm.find || null], [null, null]);
+  is('RC-2 ...and an opened Rare its name and its Traits in lines', helm && [helm.cue, helm.find], ['rare', { lead: 'Rare · Sella', name: 'Bronze Helm', traits: 'Ash Walker I' }]);
   const late = W.pieceNewsOf(hero({}, { hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: true }, hunt_settle: { found: [{ id: ID(3), rarity: 'rare', at_ms: NOW, unopened: true }] } }), () => false, 'Sella', NOW);
   is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Rare Seal for Sella']);
 
@@ -308,7 +308,8 @@ const MUTANTS = [
   ['RC-2 the alert forgets the sealed ones', PW, 'sec.pieces.concat(sec.sealed)', 'sec.pieces'],
   ['RC-2 the alert offers its card', PW, 'hero: who }), share: null,', 'hero: who }), share: { id: p.id },'],
   ['RC-2 a purple is a plain line', PW, "std === 'very_rare' || std === 'signature'", "std === 'signature'"],
-  ['RC-2 every Rare is a big find', PW, '...(isBigFind(p) ? { cue: \'find\', find: { lead: standingWord(p)', '...(p ? { cue: \'find\', find: { lead: standingWord(p)'],
+  ['RC-2 every Rare is a big find', PW, "std === 'very_rare' ? 'find' : 'rare'", "'find'"],
+  ['RC-2 a Signature sounds like a Very Rare', PW, "std === 'signature' ? 'signature' : ", ''],
   ['RC-2 a sealed find opens the Inventory', PW, "share: null, action: 'seal'", "share: null, action: 'inventory'"],
   ['RC-8 the square draws the blue over the purple', SQ, "Object.freeze(['signature', 'very_rare', 'rare'])", "Object.freeze(['rare', 'very_rare', 'signature'])"],
   ['RC-9 the words run under the buttons', RS, "name.offsetTop + name.offsetHeight > ink.offsetHeight * PRESS_TOP", 'false'],

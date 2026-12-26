@@ -653,7 +653,7 @@ async function pure(base = ROOT) {
       const parts = panelOf(v, { sel, pick: null }), gray = parts.filter((p) => p.p === 'act' && p.label && p.off), what = 'TI-12 ' + r.id + ' at ' + n + ' steps, Level ' + L + ', ' + sel;
       if (gray.some((p) => !p.why || p.why === 'Choose One')) fails.push(what + ': ' + gray[0].label + ' is gray and says "' + gray[0].why + '"');
       const next = sel === roadSel(r.id) || sel === stepSel(r.id, n), two = parts.filter((p) => p.p === 'option' && p.learn && !p.learn.off);
-      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== 2) fails.push(what + ': ' + two.length + ' of the two Talents can be learned');
+      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== r[STEPS[n]].length) fails.push(what + ': ' + two.length + ' of the ' + r[STEPS[n]].length + ' Talents can be learned');
     }
   }
   const last = TALENT_RESET.perDay - 1, at = [];
@@ -667,7 +667,7 @@ async function pure(base = ROOT) {
     if (card !== want || panel !== want) fails.push('TI-10 at Level ' + level + ' with ' + paid + ' paid today' + (free ? ' and a free one (' + free + ')' : '') + ' the next reset reads ' + card + ' and ' + panel + ', the server charges ' + want);
   }
   /* TI-12 */
-  const { ROAD_SAYS } = await imp('src/data/road-says.js'), { TRAITS } = await imp('src/data/traits.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js'), { ROADS } = await imp('src/data/roads.js');
+  const { ROAD_SAYS } = await imp('src/data/road-says.js'), { TRAITS } = await imp('src/data/traits.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js');
   const bare = ROADS.map((r) => r.id).filter((id) => !ROAD_SAYS[id]);
   if (bare.length) fails.push('TI-12 no row for ' + bare.join());
   for (const [id, { traits }] of Object.entries(ROAD_SAYS)) {

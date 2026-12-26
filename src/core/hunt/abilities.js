@@ -479,6 +479,8 @@ export function firstUsable(inst, hero, sc, only) {
 /* What a throw or a leap turned stays for all `ms` of its hold, a Stalker too (statuses.js `kept`). */
 function keepOn(inst, sc, u, turned, ms) {
   for (const m of turned) {
+    /* (whoever turned it last holds it: the one before may have fallen) */
+    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');
     applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
     stretchStatus(m, 'kept', u.id, Math.max(0, ms - statusRow('kept').durationMs));
   }

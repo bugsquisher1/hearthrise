@@ -303,7 +303,8 @@ function tradeOf(slot, cur, now, fits, worn, o, set) {
 /* THE +SKILL A ROLE FIGHTS WITH (`meleePlus` and its kin, special-attributes.js) stands in none of the numbers: a tank's Mossback Defense Cloak went off for the
    Focus Cloak of the same Level, by itself at a Start. Does `id` give up some of what `cur` has without standing at a higher item Level? */
 const SKILL_PLUS = Object.freeze({ tank: ['defensePlus', 'meleePlus'], melee_dps: ['meleePlus'], ranger: ['rangedPlus'], skirmisher: ['rangedPlus'], mage: ['magicPlus'], healer: ['magicPlus'] });
-const losesSkill = (id, cur, role) => (SKILL_PLUS[role] || []).some((k) => num(ITEMS[id][k]) < num(ITEMS[cur][k])) && itemLevelOf(ITEMS[id]) <= itemLevelOf(ITEMS[cur]);
+/* (a worn piece this page's catalogue doesn't hold, in a tab older than the item, has no skill to lose) */
+const losesSkill = (id, cur, role) => !!ITEMS[cur] && (SKILL_PLUS[role] || []).some((k) => num(ITEMS[id][k]) < num(ITEMS[cur][k])) && itemLevelOf(ITEMS[id]) <= itemLevelOf(ITEMS[cur]);
 
 /* one bag piece over another: better numbers (and, a Trait on either, no fewer steps), or more steps at the same numbers */
 const beats = (x, c, role) => !losesSkill(x.id, c.id, role) && (x.carries || c.carries

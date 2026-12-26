@@ -137,7 +137,11 @@ const cases = {
     x.run(200); if (holds(m, 'stunned')) return 'still down after two seconds';
     for (const kind of ['brute', 'warder', 'boss']) { const b = thrown('healer', { kind }), at2 = b.cast(); if (at2 !== '1:10000' || holds(b.mons[1], 'stunned')) return 'a ' + kind + ' is on ' + at2 + (holds(b.mons[1], 'stunned') ? ', knocked down' : ''); }
     if (thrown('tank').cast() !== '2:0') return 'it takes an enemy off another tank';
-    return T.heldThere(m, x.h) ? null : 'the tank does not hold what it took';
+    if (!T.heldThere(m, x.h)) return 'the tank does not hold what it took';
+    /* one a hero who fell had turned a moment ago is his who turns it next, for all of the new hold */
+    const twice = thrown('healer', { statuses: [{ s: 'kept', src: 9, tier: 1, left: 9000, ms: 10000 }] }); twice.cast();
+    const by = twice.mons[1].statuses.filter((st) => st.s === 'kept').map((st) => st.src + ':' + st.left).join();
+    return by === '1:10000' ? null : 'turned again by the tank, it is kept by ' + by;
   },
   /* A STALKER breaks off a Challenge halfway; what a throw or a leap took stays for the whole hold (monster-roles.js keptOn) */
   'kept-stays': async (M) => {
@@ -391,6 +395,7 @@ const mutants = [
   { name: 'the Stun runs out in the air', case: 'leap-lands', edits: [[BM, '    stretchStatus(m, id, u.id, landMs);\n', '']] },
   { name: 'the thrown shield knocks nobody down', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', 'if (row.stunMs && movable(inst, t))', 'if (false)']] },
   { name: 'the thrown shield knocks a boss down', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', 'if (row.stunMs && movable(inst, t))', 'if (row.stunMs)']] },
+  { name: 'the first hero who turned an enemy keeps it', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', "    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');\n", '']] },
   { name: 'what a throw turned breaks off halfway', case: 'kept-stays', edits: [['src/core/hunt/monster-roles.js', '  if (keptOn(m)) return null;\n', '']] },
   { name: 'the leap peels nobody', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) { const ms', 'if (false) { const ms']] },
   { name: 'the Stun eats the hold', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'row.leap.turnsMs + stunLeft(t)', 'row.leap.turnsMs']] },

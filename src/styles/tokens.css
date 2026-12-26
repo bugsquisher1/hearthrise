@@ -328,7 +328,7 @@ body[data-theme="hearthlight"] {
   --world-light-day:     #ffffff;
   /* a ground's own ambient (src/data/world/hunt-light.js), multiplied: the Sewer's damp dark (a cool grey so its torches
      pool), the Cellar's warm dim, the Warrens' earth, the Pyre Field's smoky haze, the Thicket's green shade, the Slake's overcast */
-  --world-light-sewer:   #6b6f76;
+  --world-light-sewer:   #b0b5b8;
   --world-light-millcellar: #857a6c;
   --world-light-warrens: #737a66;
   --world-light-pyre:    #e6ccb0;

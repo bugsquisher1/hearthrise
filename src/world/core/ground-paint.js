@@ -74,6 +74,30 @@ export function shift(pal, k, warm = 0, only = null) {
   });
 }
 
+const hexOf = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
+/** The surfaces in a place's own colors: { surface: { '#from': '#to' } }. */
+function hued(S, hues, pal) {
+  const at = new Map(Array.from(pal, (c, i) => [hexOf(c), i]));
+  return Object.fromEntries(Object.entries(S).map(([k, s]) => {
+    if (!hues[k]) return [k, s];
+    const to = Uint8Array.from(pal, (c, i) => at.get(hues[k][hexOf(c)]) ?? i);
+    return [k, Object.assign({}, s, { px: s.px.map((i) => to[i]) })];
+  }));
+}
+/** Every palette entry to the step of `ramp` as light as it (the ramp dark to light). */
+function toRamp(pal, ramp) {
+  const at = ramp.map((h) => pal.findIndex((c) => hexOf(c) === h)).filter((i) => i >= 0), EDGE = [38, 58, 74, 100];
+  return Uint8Array.from(pal, (c, i) => at[Math.min(at.length - 1, EDGE.filter((e) => lumOf(c) >= e).length)] ?? i);
+}
+/** A surface's colors drawn in toward its middle: the entry nearest to halfway between the two. */
+function calmed(s, pal) {
+  let r = 0, g = 0, b = 0;
+  for (const i of s.px) { r += pal[i] & 255; g += (pal[i] >> 8) & 255; b += (pal[i] >> 16) & 255; }
+  r /= s.px.length; g /= s.px.length; b /= s.px.length;
+  const own = Array.from(new Set(s.px)), near = (x, y, z) => own.reduce((a, i) => { const d = ((pal[i] & 255) - x) ** 2 + (((pal[i] >> 8) & 255) - y) ** 2 + (((pal[i] >> 16) & 255) - z) ** 2; return d < a[0] ? [d, i] : a; }, [Infinity, 0])[1];
+  return Uint8Array.from(pal, (c) => near((c & 255) * 0.4 + r * 0.6, ((c >> 8) & 255) * 0.4 + g * 0.6, ((c >> 16) & 255) * 0.4 + b * 0.6));
+}
+
 /** How far (x, y) lies from the line p-q, px. */
 function toLine(x, y, p, q) {
   const dx = q[0] - p[0], dy = q[1] - p[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l)) : 0;
@@ -87,6 +111,7 @@ function inBox(x, y, [x0, y0, w, h], r) {
 }
 
 const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6, SAND = 7, ROCK = 8, FACE = 9;
+const NOTHING = () => -400;
 const CLIFF = 26;   // px: how tall a peak's face stands
 
 /**
@@ -94,18 +119,26 @@ const CLIFF = 26;   // px: how tall a peak's face stands
  * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
  *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak' or null), for all that no street or yard names
  *   plan.plots: the plowed beds [x, y, w, h]
+ *   A hunting ground's own (farms.js): plan.ash, burned ground; plan.stubble, a mown field; plan.calm, where a party fights: boxes { rect, round }. In the calm
+ *   every surface is drawn in toward its middle tone, so what stands on it reads; plan.hues: { surface: { '#from': '#to' } }, the place's own season
  * @param {{grass, dirt, cobble, gravel, water, sand, rock, field}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
  * @param {(x: number, y: number) => boolean} [o.keep]  is tile (x, y) drawn by the map's own tiles
  */
-export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () => false, w, h, T = 32 }) {
+export function createGroundPainter({ plan, surfaces, pal, water, keep = () => false, w, h, T = 32 }) {
   const dark = shift(pal, 0.72), deep = shift(pal, 0.52), lit = shift(pal, 1.16), dry = shift(pal, 1.1, 6), wet = shift(pal, 0.8, -8);
+  const S = plan.hues ? hued(surfaces, plan.hues, pal) : surfaces;
+  const ASHES = plan.ash ? toRamp(pal, ['#231d1f', '#2f2723', '#3a3a3e', '#4f4e52', '#6a6865']) : null, STRAW = plan.stubble ? toRamp(pal, ['#553a26', '#6e4c30', '#8a6440', '#a88457', '#c49a5c']) : null;
+  const soft = plan.calm ? Object.fromEntries(Object.entries(S).map(([k, s]) => [k, calmed(s, pal)])) : null;
   const px = (p) => [p[0] * T, p[1] * T];
   const lines = (what) => plan.roads.filter((r) => r.of === what).flatMap((r) => r.pts.slice(1).map((q, i) => ({ p: px(r.pts[i]), q: px(q), half: r.w * T / 2 })));
   const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
   const laid = { cobble: { lines: lines('cobble'), boxes: boxes('cobble') }, dirt: { lines: lines('dirt'), boxes: boxes('dirt') }, gravel: { lines: lines('gravel'), boxes: boxes('gravel') } };
   const plots = (plan.plots || []).map((r) => ({ box: r.map((v) => v * T), r: 9 }));   // plowed beds: a spade's straight edge
+  const patches = (rows) => (rows || []).map((b) => ({ box: b.rect.map((v) => v * T), r: (b.round ?? 1.5) * T }));
+  const own = { ash: patches(plan.ash), stubble: patches(plan.stubble), calm: patches(plan.calm) };
+  const patch = (B, size, ragged, seed) => (B.length ? (x, y) => depth({ lines: [], boxes: B }, x, y) + (noise(x, y, size, seed) - 0.5) * ragged + (noise(x, y, size / 3, seed + 1) - 0.5) * ragged * 0.5 : NOTHING);
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
   const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
   function depth({ lines: L, boxes: B }, x, y) {
@@ -127,6 +160,9 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
     (x, y) => tiled('rock', x, y, 0) + (noise(x, y, 80, 23) - 0.5) * 34 + (noise(x, y, 26, 24) - 0.5) * 16,
     (x, y) => tiled('peak', x, y, 0) + (noise(x, y, 60, 25) - 0.5) * 20 + (noise(x, y, 18, 26) - 0.5) * 12,
     (x, y) => depth({ lines: [], boxes: plots }, x, y) + (noise(x, y, 40, 27) - 0.5) * 7 + (noise(x, y, 12, 28) - 0.5) * 6,
+    patch(own.ash, 60, 56, 41),
+    patch(own.stubble, 48, 18, 43),
+    patch(own.calm, 70, 40, 45),
   ];
 
   function shaded(x, y) {
@@ -153,7 +189,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
         const gx = Math.max(0, Math.min(n - 1.001, lx / STEP)), gy = Math.max(0, Math.min(n - 1.001, ly / STEP)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * n + ix;
         return a[i] + (a[i + 1] - a[i]) * fx + (a[i + n] - a[i]) * fy + (a[i] - a[i + 1] - a[i + n] + a[i + n + 1]) * fx * fy;
       };
-      const [fw, fc, fd, fg, fl, fm, fs, fr, fp, ff] = grid, kind = new Uint8Array(side * side), col = new Uint8Array(side * side), laidStone = new Map();
+      const [fw, fc, fd, fg, fl, fm, fs, fr, fp, ff, fa, fb, fq] = grid, kind = new Uint8Array(side * side), col = new Uint8Array(side * side), laidStone = new Map();
       const spot = (s, x, y) => (((y % s.h) + s.h) % s.h) * s.w + ((x % s.w) + s.w) % s.w;
       /* is the stone under (x, y) laid? asked of the field at its middle, once a stone */
       const holds = (s, f, i, x, y, tag, less) => {
@@ -184,6 +220,16 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
           }
           const ci = spot(S.cobble, x, y);
           if (at(fc, i, j) > -40 && holds(S.cobble, streetAt, ci, x, y, 1, 0)) { kind[o] = COBBLE; col[o] = lush > 0.78 ? lit[S.cobble.px[ci]] : S.cobble.px[ci]; continue; }
+          const av = at(fa, i, j), bv = at(fb, i, j), quiet = soft && at(fq, i, j) + (hash(x >> 1, y >> 1, 47) - 0.5) * 26 > 0;
+          if (av > 0) {   // burned to the ground: cinder over earth, blacker toward its middle's edge
+            const di = spot(S.dirt, x, y), c = ASHES[(quiet ? soft.dirt : S.dirt.px)[quiet ? S.dirt.px[di] : di]];
+            kind[o] = DIRT; col[o] = !quiet && av < 26 && S.dirt.lum[di] * 0.5 < 14 - av ? deep[c] : c; continue;
+          }
+          if (bv > 0) {   // a mown field: straw rows with the earth between them
+            const q = spot(S.field, x, y), g = spot(S.grass, x, y), weed = S.grass.lum[g] > 12 + (quiet ? 30 : lush < 0.5 ? 14 : 0);
+            const f = S.field.px[q];
+            kind[o] = weed ? GRASS : DIRT; col[o] = weed ? S.grass.px[g] : STRAW[quiet ? soft.field[f] : f]; if (bv < 3 && !weed) col[o] = dark[col[o]]; continue;
+          }
           const fv = at(ff, i, j);
           if (fv > 0) { const c = S.field.px[spot(S.field, x, y)]; kind[o] = DIRT; col[o] = fv < 3 ? deep[c] : lush < 0.3 ? dark[c] : c; continue; }
           const rv = at(fr, i, j), pv = at(fp, i, j), sv = at(fs, i, j), gi = spot(S.gravel, x, y), gv = Math.max(at(fg, i, j), wv + 30, rv < 14 ? rv + 14 : -99);
@@ -202,11 +248,11 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
           if (wv > -5 + S.dirt.lum[spot(S.dirt, x, y)] * 0.05) { kind[o] = BANK; col[o] = deep[S.dirt.px[spot(S.dirt, x, y)]]; continue; }
           const ri = spot(S.grass, x, y), grass = -at(fd, i, j) + S.grass.lum[ri] * 0.35;
           if (grass > 0) {
-            const c = S.grass.px[ri];
+            const c = quiet ? soft.grass[S.grass.px[ri]] : S.grass.px[ri];
             kind[o] = GRASS; col[o] = lush + S.grass.lum[ri] * 0.011 > 0.72 ? dry[c] : lush - S.grass.lum[ri] * 0.011 < 0.3 ? dark[c] : c;
           } else {
-            const di = spot(S.dirt, x, y), c = S.dirt.px[di];
-            kind[o] = DIRT; col[o] = lush + S.dirt.lum[di] * 0.009 > 0.74 ? lit[c] : lush - S.dirt.lum[di] * 0.009 < 0.28 ? dark[c] : c;
+            const di = spot(S.dirt, x, y), c = quiet ? soft.dirt[S.dirt.px[di]] : S.dirt.px[di];
+            kind[o] = DIRT; col[o] = quiet ? c : lush + S.dirt.lum[di] * 0.009 > 0.74 ? lit[c] : lush - S.dirt.lum[di] * 0.009 < 0.28 ? dark[c] : c;
           }
         }
       }

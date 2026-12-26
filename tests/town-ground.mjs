@@ -8,6 +8,8 @@
 //   TG-4  the painter comes late (src/world/extras.js): no module of the World reads it except through extras-door.js, and world-boot.js waits for
 //         it before a scene opens; a chunk drawn before it is painted again once it is in
 //   TG-5  every light with a flame puts it inside its own drawing, and every glow names a light the game has
+//   TG-6  a hunting ground painted this way keeps only its wood on its sheet (every walkable tile is the open color the painter lays over),
+//         and every tile a pack stands on is in the calm the painter leaves for the fight
 //
 //   node tests/town-ground.mjs            the rules
 //   node tests/town-ground.mjs --mutate   each planted defect turns its rule red
@@ -18,6 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
+import { decodePNG } from '../tools/world-art/png.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
@@ -44,6 +47,12 @@ const pal = Uint32Array.from(NAMES.flatMap((n, i) => [0.5, 0.75, 1].map((k) => (
 const surfaces = Object.fromEntries(NAMES.map((n, i) => [n, surface(new Uint8Array(64 * 64).fill(i * 3 + 2), 64, 64, pal, { stones: n === 'cobble' || n === 'gravel', joint: 1 })]));
 const plan = Object.assign({}, map.streets, { walls: [], plots: [], by: (x, y) => map.streets.lots[own(x, y)] || map.streets.tiles[own(x, y)] || null });
 const painter = (o = {}) => createGroundPainter(Object.assign({ plan, surfaces, pal, w: map.w, h: map.h, T, water: isWater, keep: kept }, o));
+
+/** The hunting grounds painted in the game: the map row and its sheet. */
+const OPEN_GROUNDS = WORLD_MAPS.filter((m) => m.kind === 'hunt' && m.streets).map((m) => {
+  const png = decodePNG(readFileSync(join(ROOT, 'art/world', { wickstead: 'stead-floor' }[m.id] || m.id, m.ground + '.png')));
+  return { row: m, w: png.width, px: new Uint32Array(Uint8Array.from(png.data).buffer) };
+});
 
 /** A chunk of the river and one of the streets. */
 const CHUNKS = (() => {
@@ -102,6 +111,20 @@ export function findings(o = {}) {
   }
   const css = src('src/styles/tokens.css');
   for (const t of Object.keys((o.glow || GLOW).tints)) if (!css.includes('--world-light-' + t + ':')) say('TG-5', 'the glow of ' + t + ' has no color');
+  /* TG-6 */
+  for (const g of OPEN_GROUNDS) {
+    const st = Object.assign({}, g.row.streets, o.streets), m = MC.compileMap(g.row, { materials: TR.MATERIALS, sprites: new Proxy({}, { get: () => ({ class: 'decal', footprint: [1, 1], frame: [32, 32], anchor: [16, 31] }) }), openClasses: TR.OPEN_CLASSES, lights: TR.LIGHTS });
+    let shut = 0, all = 0;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      /* the wood, and the tile beside it a crown may reach over */
+      if ([-1, 0, 1].some((b) => [-1, 0, 1].some((a) => (TR.MATERIALS[m.ground[(y + b) * m.w + x + a]] || {}).trees))) continue;
+      all++;
+      if (g.px[(y * T + 16) * g.w + x * T + 16] !== st.open >>> 0) shut++;
+    }
+    if (shut > all * 0.02) say('TG-6', g.row.id + ': ' + shut + ' of ' + all + ' open tiles are not the color its painter lays over: they stay bare');
+    const off = g.row.spawns.filter(([x, y]) => !(st.calm || []).some(({ rect: [a, b, c, d] }) => x + 0.5 > a && y + 0.5 > b && x + 0.5 < a + c && y + 0.5 < b + d));
+    if (off.length) say('TG-6', g.row.id + ': a pack stands outside the calm ground at ' + off[0]);
+  }
   return bad;
 }
 
@@ -115,6 +138,8 @@ const MUTANTS = [
   ['TG-4', 'an early chunk kept', () => ({ src: (f) => read(f).replace(' && !!extras();', ';') })],
   ['TG-5', 'a lantern\'s flame in the air beside it', () => ({ lights: Object.assign({}, TR.LIGHTS, { town_lamp: Object.assign({}, TR.LIGHTS.town_lamp, { flame: [90, 0] }) }) })],
   ['TG-5', 'a glow for a light there is none of', () => ({ glow: { tints: { moonbeam: [10, 1] } } })],
+  ['TG-6', 'a painter looking for another color than the sheet has', () => ({ streets: { open: 0xff000000 } })],
+  ['TG-6', 'a fight on the busy ground', () => ({ streets: { calm: [] } })],
 ];
 
 if (process.argv.includes('--mutate')) {

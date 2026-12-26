@@ -63,7 +63,7 @@ async function pure(base) {
     const m = mapc.compileMap(row, tables);
     const walk = new Set();
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const mat = terrain.MATERIALS[m.ground[y * m.w + x]]; if (mat && !mat.solid) walk.add(x + ',' + y); }
-    /* DR-1 */
+    /* DR-1: a ground painted in the game over its sheet's one open color (map.streets) has no floor tile to repeat; tests/town-ground.mjs TG-6 judges its paint */
     const cnt = new Map();
     for (const t of compose.groundTiles(m, book, tables, 32).tiles) {
       if (t.set === undefined || !walk.has(t.x / 32 + ',' + t.y / 32)) continue;
@@ -71,7 +71,7 @@ async function pure(base) {
       cnt.set(k, (cnt.get(k) || 0) + 1);
     }
     const top = Math.max(0, ...cnt.values());
-    if (top / walk.size > MAX_SHARE) out.push('DR-1 ' + row.id + ': one floor tile is drawn on ' + (100 * top / walk.size).toFixed(1) + '% of its ' + walk.size + ' walkable cells (at most ' + 100 * MAX_SHARE + '%)');
+    if (!(row.streets && row.streets.open) && top / walk.size > MAX_SHARE) out.push('DR-1 ' + row.id + ': one floor tile is drawn on ' + (100 * top / walk.size).toFixed(1) + '% of its ' + walk.size + ' walkable cells (at most ' + 100 * MAX_SHARE + '%)');
     /* DR-2 */
     const rules = dressing.DRESSING[row.id];
     const laid = row.laid || [];

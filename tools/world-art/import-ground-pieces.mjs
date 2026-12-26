@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// tools/world-art/import-ground-pieces.mjs — THE REDRAWN GROUNDS' OWN PIECES (art/world-src/gen-2026-12-25-cellar, gen-2026-12-26-sewer) → art/world/<set>.
+// tools/world-art/import-ground-pieces.mjs — THE REDRAWN GROUNDS' OWN PIECES (art/world-src/gen-2026-12-25-cellar, gen-2026-12-26-sewer, gen-2026-12-26-farm) → art/world/<set>.
 // Each pick cut to its opaque box (width padded even so the anchor centres), anchored bottom-centre, pixels unscaled, a palette-locked
 // pick declared `native` (lock.mjs importMaterial). Repeatable. Then: build.mjs --set <set>.
 //
-//   node tools/world-art/import-ground-pieces.mjs [mill|sewer]
+//   node tools/world-art/import-ground-pieces.mjs [mill|sewer|stead]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodePNG, encodePNG, createImage, blit } from './png.mjs';
@@ -12,7 +12,7 @@ import { importMaterial } from './lock.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const SRC = 'art/world-src/gen-2026-12-';
-const MC = 'a7239316-1bd9-4861-905f-d0a9cd6c9ec7', SW = '12c5ba2e-ee29-40e8-b05b-b7fee197adac';   // the two props sheets
+const MC = 'a7239316-1bd9-4861-905f-d0a9cd6c9ec7', SW = '12c5ba2e-ee29-40e8-b05b-b7fee197adac', FM = '4f7c7173-f1da-408c-9020-eeb5cf5c0c77';   // the props sheets
 
 /* set → its source folder and pieces: id → [pick (under src), class, material if not palette-locked, PixelLab id (note.json beside the picks), footprint if not one tile] */
 export const GROUND_PIECES = Object.freeze({
@@ -42,6 +42,20 @@ export const GROUND_PIECES = Object.freeze({
   sw_outfall: ['redo/outfall.png', 'hanging', 'stone', '30d5fa4b-7f37-4c19-bcef-b3d0d1adba43'],
   sw_sluice: ['redo/sluice.png', 'hanging', 'wood', '0dd51ac1-66ba-48b5-9ae3-499780cde69b'],
   sw_shaft: ['round/shaft.png', 'hanging', 'stone', '3d5fec35-23bd-4158-95ed-1129d2815829'],
+  } },
+  stead: { of: 'Wickstead', src: SRC + '26-farm', pieces: {
+  wk_burned_house: ['round/ruin.png', 'building', 'stone', '1c680553-1ca3-4aad-b0a1-001bbb702b24', [4, 1]],
+  wk_granary: ['round/granary.png', 'building', 'wood', '3e941003-f967-4e93-977c-cf539b5e4d7c', [3, 1]],
+  wk_cart_shed: ['round/shed.png', 'building', 'wood', '3169f854-cb5d-4082-bef8-ab7425f2eafb', [4, 1]],
+  wk_apple_tree: ['round/tree.png', 'tree', 'wood', '66b1baa8-4f80-45e8-a2c4-f399d1eaf921'],
+  wk_stook: ['sheet/props/c00.png', 'wagon', 'wood', FM],
+  wk_stook_fallen: ['sheet/props/c08.png', 'decal', 'wood', FM],
+  wk_charred_beams: ['sheet/props/c01.png', 'decal', 'wood', FM],
+  wk_charred_posts: ['sheet/props/c09.png', 'decal', 'wood', FM],
+  wk_plow: ['sheet/props/c02.png', 'decal', 'wood', FM],
+  wk_burned_door: ['sheet/props/c12.png', 'decal', 'wood', FM],
+  wk_turncoat_kit: ['sheet/props/c05.png', 'wagon', 'wood', FM],
+  wk_feed_barrel: ['sheet/props/c07.png', 'wagon', 'wood', FM],
   } },
 });
 

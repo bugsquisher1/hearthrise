@@ -106,6 +106,7 @@ export const REGION_KITS = Object.freeze({
       cart_wheel chest chopping_block flour_sack sack_tall turnip_crate
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
+      wk_granary wk_cart_shed wk_burned_house wk_apple_tree wk_stook wk_stook_fallen wk_plow wk_feed_barrel wk_charred_beams wk_charred_posts wk_burned_door wk_turncoat_kit
       herbs_hanging cw_copper_vein_spent
       mu_dug_earth mu_torn_shroud mu_coffin_lid mu_left_shovel
       square_decal_chips_a square_decal_chips_b square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b

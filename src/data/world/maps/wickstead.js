@@ -9,16 +9,15 @@
 // the cattle ford (y30-32, three wide) to the Cart Shed. Every open tile lies in an open 3x3 except the
 // footbridge. The hedges and the wood ('#') block a step and a shot and count as trees.
 //
-// ART: OPEN (lane b-wickstead-art, 2026-10-28). Its ground `wickstead_ground` (art/world/stead-floor, its own set since lane/a-ground-paths: the drawn canopy's cells fill a sheet) is PixelLab map
-// efbc2aa2, painted from these rows in the Meadowbrook's tileset family (as the Glade's 4589f28b was), with a dirt
-// track along the route. Every placed object is an existing style-1 sprite (mill, sewer, common,
-// cottage, forest and warren sets). The four creatures reuse shipped style-1 units, the same animal under a new
+// ART (redrawn 2026-12-26): the open ground is painted in the game (src/data/world/farms.js); `wickstead_ground` holds only the hedges and the wood
+// round it (tools/world-art/farm-ground.mjs). The farm's own things are the stead set's `wk_*` (tools/world-art/import-ground-pieces.mjs). The four creatures reuse shipped style-1 units, the same animal under a new
 // row (as the Drain Rat is the cellar's Giant Rat): Granary Rat = rat, Barn Wasp = hive_wasp, Barn Spider =
 // cistern_spider, Turncoat = glade_poacher (hunt-grounds.js header).
 //
 // The pockets, packs, pull tiles and route are src/data/hunt-grounds.js `wickstead`;
 // `spawns` here lists every pack tile at full density so the map lint proves each is open floor.
 import grid from './wickstead.grid.js';
+import { WICKSTEAD_GROUND } from '../farms.js';
 export default Object.freeze({
   id: grid.id,
   name: 'Wickstead',
@@ -27,6 +26,7 @@ export default Object.freeze({
   outdoor: true,
   light: 'day',
   ground: 'wickstead_ground',
+  streets: WICKSTEAD_GROUND,
   legend: grid.legend,
   rows: grid.rows,
   blocks: grid.blocks,
@@ -35,13 +35,17 @@ export default Object.freeze({
     /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
     { id: 'wk_old_barn', x: 38, y: 2 },
     { id: 'wk_hay_rick', x: 42, y: 3 }, { id: 'wk_hen_coop', x: 44, y: 2 }, { id: 'wk_well_head', x: 52, y: 3 },
-    { id: 'wk_scarecrow', x: 10, y: 7 }, { id: 'wk_scarecrow', x: 46, y: 36 }, { id: 'wk_fence_run', x: 16, y: 9 }, { id: 'wk_fence_run', x: 17, y: 9 }, { id: 'wk_fence_run', x: 18, y: 9 },
-    { id: 'pine', x: 7, y: 14 }, { id: 'pine', x: 20, y: 14 }, { id: 'pine', x: 7, y: 25 },
+    { id: 'wk_scarecrow', x: 10, y: 7 }, { id: 'wk_turncoat_kit', x: 46, y: 36 }, { id: 'wk_fence_run', x: 16, y: 9 }, { id: 'wk_fence_run', x: 17, y: 9 }, { id: 'wk_fence_run', x: 18, y: 9 },
+    { id: 'pine', x: 7, y: 14 }, { id: 'wk_stook', x: 20, y: 14 }, { id: 'pine', x: 7, y: 25 },
     { id: 'pine', x: 5, y: 3 }, { id: 'pine', x: 21, y: 3 }, { id: 'pine', x: 5, y: 9 },
-    { id: 'oak', x: 39, y: 17 }, { id: 'oak', x: 56, y: 17 }, { id: 'oak', x: 39, y: 24 }, { id: 'oak', x: 56, y: 24 },
+    /* the Orchard's rows: the four in the open, and a row in the hedge behind them */
+    { id: 'wk_apple_tree', x: 39, y: 17 }, { id: 'wk_apple_tree', x: 56, y: 17 }, { id: 'wk_apple_tree', x: 39, y: 24 }, { id: 'wk_apple_tree', x: 56, y: 24 },
+    { id: 'wk_apple_tree', x: 42, y: 15 }, { id: 'wk_apple_tree', x: 45, y: 15 }, { id: 'wk_apple_tree', x: 51, y: 15 }, { id: 'wk_apple_tree', x: 54, y: 15 }, { id: 'wk_apple_tree', x: 37, y: 20 },
+    /* the farm's own buildings, each in the hedge at its yard's side: what the rats and the Turncoats took */
+    { id: 'wk_granary', x: 1, y: 6 }, { id: 'wk_cart_shed', x: 14, y: 28 }, { id: 'wk_burned_house', x: 40, y: 28 },
     { id: 'pine', x: 5, y: 35 }, { id: 'pine', x: 21, y: 35 }, { id: 'pine', x: 12, y: 37 },
-    /* the yard's scatter: a pine in the open rick yard */
-    { id: 'pine', x: 18, y: 23 },
+    /* one old tree the mowers went round */
+    { id: 'wk_apple_tree', x: 18, y: 23 },
     /* the crossings: the ford stones, and the footbridge over the one 1-tile choke (y8): a log raft as long as the brook is
        wide, centred on it (footprint 2 wide at x29-30), resting a few pixels on each bank; the water runs on under it
        (lane/a-ground-seams 2026-11-16: the row was an earth causeway painted flat on the brook). The cattle ford is the brook
@@ -53,18 +57,17 @@ export default Object.freeze({
     { id: 'mb_stepping_stones_3', x: 28, y: 32 }, { id: 'mb_stepping_stones_4', x: 29, y: 32 }, { id: 'mb_stepping_stones_5', x: 30, y: 32 }, { id: 'mb_stepping_stones_6', x: 31, y: 32 },
     { id: 'wk_footbridge', x: 29, y: 8 },
     /* P0 the Rick Yard: the hay the rats nest in */
-    { id: 'hay_bale', x: 8, y: 16 }, { id: 'hay_bale', x: 9, y: 16 }, { id: 'straw', x: 19, y: 24 }, { id: 'sack_pile', x: 20, y: 17 },
+    { id: 'hay_bale', x: 8, y: 16 }, { id: 'hay_bale', x: 9, y: 16 }, { id: 'wk_stook_fallen', x: 19, y: 24 }, { id: 'wk_stook_fallen', x: 12, y: 13 }, { id: 'wk_plow', x: 14, y: 25 }, { id: 'sack_pile', x: 20, y: 17 },
     { id: 'grain_spill', x: 10, y: 24 },
     /* P1 the Granary: split sacks and spilled grain */
-    { id: 'sack_stack', x: 8, y: 3 }, { id: 'sack_pile', x: 10, y: 3 }, { id: 'grain_spill', x: 18, y: 7 }, { id: 'crates', x: 7, y: 8 },
+    { id: 'sack_stack', x: 8, y: 3 }, { id: 'sack_pile', x: 10, y: 3 }, { id: 'grain_spill', x: 18, y: 7 }, { id: 'wk_feed_barrel', x: 7, y: 8 },
     /* P2 the Barn: the loft the spiders took (its two corner webs, drawn on a wall corner, stood in the open meadow: off 2026-11-14) */
     { id: 'hay_bale', x: 38, y: 10 }, { id: 'straw', x: 53, y: 10 },
     /* P3 the Orchard: old trees, and the wasps' nests in them */
-    { id: 'wasp_nest', x: 52, y: 16 }, { id: 'mb_leaf_litter', x: 42, y: 22 }, { id: 'mb_flowers', x: 54, y: 22 },
+    { id: 'wasp_nest', x: 52, y: 16 }, { id: 'mb_leaf_litter', x: 41, y: 24 }, { id: 'mb_flowers', x: 54, y: 22 },
     /* P4 the Burned House: the turncoats sleep in what is left of it */
-    { id: 'cracked_flagstone', x: 40, y: 31 }, { id: 'cracked_flagstone', x: 50, y: 31 }, { id: 'cracked_flagstone', x: 40, y: 35 },
-    { id: 'cracked_flagstone', x: 50, y: 35 }, { id: 'corner_rubble', x: 37, y: 30 }, { id: 'corner_rubble', x: 54, y: 36 },
-    { id: 'barrel_broken', x: 38, y: 36 }, { id: 'bone_pile', x: 53, y: 30 }, { id: 'brazier', x: 42, y: 30 },
+    { id: 'wk_charred_beams', x: 38, y: 30 }, { id: 'wk_charred_posts', x: 46, y: 29 }, { id: 'wk_burned_door', x: 50, y: 30 }, { id: 'wk_charred_beams', x: 53, y: 35 }, { id: 'wk_charred_posts', x: 40, y: 36 },
+    { id: 'corner_rubble', x: 37, y: 33 }, { id: 'corner_rubble', x: 54, y: 32 }, { id: 'barrel_broken', x: 38, y: 36 }, { id: 'bone_pile', x: 53, y: 30 }, { id: 'brazier', x: 42, y: 30 },
     /* P5 the Cart Shed: a robbed cart and the farm's woodpile */
     { id: 'collapsed_cart', x: 7, y: 30 }, { id: 'woodpile', x: 19, y: 30 }, { id: 'chopping_block', x: 17, y: 30 }, { id: 'barrels', x: 21, y: 31 },
     /* SCENES (lane/art-gen 2026-12-07): the dairy along the farmyard's north wall (churns, the wash tub, kindling by the block) with

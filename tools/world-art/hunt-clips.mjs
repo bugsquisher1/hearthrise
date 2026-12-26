@@ -313,6 +313,16 @@ function withHits(base, hits) {
   }
   return rows;
 }
-/* drawn again whole on 2026-12-25 under new ids (import-first-grounds-2026-12-25.mjs), their old sheets deleted: nothing here is laid on them */
-export const GONE = new Set(['hunt/rat', 'hunt/cistern_spider', 'hunt/culvert_bat', 'hunt/kobold_tosher', 'hunt/rat_king', 'sewer/drain_rat', 'sewer/sump_slime']);
+/* drawn again whole on 2026-12-25 (import-first-grounds-2026-12-25.mjs), under new ids or over their old sheets: nothing here is laid on them */
+export const GONE = new Set(['hunt/rat', 'hunt/cistern_spider', 'hunt/culvert_bat', 'hunt/kobold_tosher', 'hunt/rat_king', 'sewer/drain_rat', 'sewer/sump_slime',
+  ...['briarcoat_wolf', 'dire_gray', 'grayjaw', 'gray_whelp', 'gray_wolf', 'orchard_boar'].map((id) => 'forest/' + id), ...['barn_spider', 'barn_wasp', 'granary_rat', 'turncoat'].map((id) => 'stead/' + id),
+  ...['carrion_crow', 'glade_poacher', 'walking_vine', 'goblin_sluicer', 'brook_bear', 'rook_poacher'].map((id) => 'glade/' + id),
+  ...['lost_visitor', 'quickthorn', 'rosehip', 'topiary_bull', 'sir_yew'].map((id) => 'mazefolk/' + id),
+  ...['pit_drowned', 'banded_deserter', 'cut_jackdaw', 'turncoat_bowman', 'sergeant_brill'].map((id) => 'bellstone/' + id),
+  ...['goblin_scavenger', 'goblin_skulker', 'goblin_digger', 'hobgoblin_foreman', 'chief_coppercap'].map((id) => 'warren/' + id),
+  ...['slagling', 'goblin_coaler', 'crucible', 'turncoat_smelter', 'the_old_furnace'].map((id) => 'smeltfolk/' + id),
+  ...['banded_pikeman', 'fordsunk', 'wight', 'bannerman'].map((id) => 'march/' + id), ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => 'icefolk/' + id),
+  ...['greened_pikeman', 'bargeman', 'mudlark', 'color_sergeant'].map((id) => 'slake/' + id), ...['barrow_pikeman', 'cairn_wight', 'barrow_knight', 'captain_hask'].map((id) => 'muster/' + id), ...['foreman_hobb', 'ogre_bucker', 'ogre_hurler', 'camp_boar', 'pitch_pine'].map((id) => 'fellfolk/' + id),
+  ...['provost', 'charred_pikeman', 'stoker', 'lurcher', 'pyre_wraith'].map((id) => 'pyrefolk/' + id), ...['gatekeeper', 'pyre_priest'].map((id) => 'holdkeep/' + id),
+  ...['farmhand', 'grave_guard', 'hasks_lookout'].map((id) => 'holdguard/' + id)]);
 export const HUNT_CLIPS = Object.freeze(withHits(BASE_CLIPS, D6_HITS).filter((r) => !GONE.has(r.set + '/' + r.id)));

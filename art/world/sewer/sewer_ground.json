@@ -9616,27 +9616,6 @@
       ]
     ]
   },
-  "pixellab": {
-    "tool": "view_map",
-    "map": "d9c3544c-a2a0-4214-b680-749fe48a2eda",
-    "crops": [
-      [
-        -1,
-        -1
-      ],
-      [
-        30,
-        -1
-      ],
-      [
-        -1,
-        20
-      ],
-      [
-        30,
-        20
-      ]
-    ]
-  },
-  "notes": "The Millrace Sewer's ground: PixelLab map d9c3544c (the cut-wall sewer: tileset b342fc89 floor and brick walls, e0c9621c sewage channel), painted on the map row's walkable grid (the x18-23 link to the channel three tiles high, edited 2026-10-18). Stitched from four full-scale view_map renders (x -1/30, y -1/20). Seams (lane/a-ground-seams, tools/world-art/seam-grounds.mjs from art/world-src/seams/sewer_ground.png): 19784 px of 1 borders redrawn from the fills' own pixels (kerb)."
+  "notes": "The Sewer's own stone, painted by rule by tools/world-art/sewer-ground.mjs on the map row's walkable grid: setts with a gutter in the halls, a floor of its own in every room, a kerbed channel, brick walls two tiles high. It replaced PixelLab map d9c3544c's one flagstone on 2026-12-26.",
+  "drawn": "tools/world-art/sewer-ground.mjs"
 }

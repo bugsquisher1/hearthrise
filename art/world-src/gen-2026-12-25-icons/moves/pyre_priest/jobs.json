@@ -1,0 +1,57 @@
+{
+ "rot": {
+  "object": "f095b7e2-2291-4a7e-b297-2c3f535f8c22",
+  "job": "cfd382f5-5202-46db-9c21-794ffb19af44",
+  "words": "A living priest in a wide dark red and black robe shaped like a bell, a tall crown of white candles with small calm flames, a pale thick cord on the floor beside the robe, one iron bowl with a small calm fire held up in one hand.",
+  "seed": 937,
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "aa5e5ad3-9057-4a53-9ad5-508d510d99f0",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "4ee53df9-97f5-4702-b55f-ee538953c1ec",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "f49c7884-f4fe-4f0b-85bd-f4ff2d598af0",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "91c60235-a4a3-46ff-8538-52f981bb39fd",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "589585df-56c6-4150-8089-02a1c142be7a",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "1265bae7-e2fc-4bb1-961c-a1f5049134c8",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "20ce1c99-faf9-4588-973d-b0f943082d73",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "eb6a893d-528f-4b50-99d8-6e27a5ec6398",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "0f448200-b31b-4724-a5e1-b6f606050947",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "cf7d0967-6eaf-41d2-9162-fb76c8522a05",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "dc4bb748-d045-4e83-8cae-e90f19486232",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "bb7186e0-4851-4eb1-8141-bec2db2d3ff5",
+  "usage": 1
+ }
+}

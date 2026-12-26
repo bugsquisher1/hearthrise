@@ -57,6 +57,8 @@ export const LOOT_SHOWN = 6;
    (Tyler 2026-10-24), the portrait's front pose, so the line reads as one. */
 const SPRITE_SCALE = 2;
 export const LINEUP_SPRITE = Object.freeze({ scale: SPRITE_SCALE, dir: PORTRAIT_DIR });
+/* a ground whose leader would stand over LINEUP_TALL px puts its whole line at one px an art px, one grid for all: at two he pushed the row under his off the page */
+const LINEUP_SMALL = Object.freeze({ scale: 1, dir: PORTRAIT_DIR }), LINEUP_TALL = 110;
 const VERSION = new URL(import.meta.url).searchParams.get('v') || '';
 /* The creature art loaded so far (null until the first: the line shows names, the pictures follow), and the
    creatures already asked for. */
@@ -221,9 +223,10 @@ const castsWords = (residents) => {
     @param {{scale: number, dir: string}} [how] */
 export function paintSprite(li, id, how = LINEUP_SPRITE) {
   const c = li.querySelector('canvas');
-  if (!ART || !ART.has(id) || c.getAttribute('data-drawn') === id) return;
+  const key = id + '@' + how.scale;
+  if (!ART || !ART.has(id) || c.getAttribute('data-drawn') === key) return;
   const ok = drawCreature(c, ART, id, how);
-  c.setAttribute('data-drawn', id);
+  c.setAttribute('data-drawn', key);
   cls(li, 'is-drawn', ok);
 }
 
@@ -282,11 +285,16 @@ export function patchGround(det, ctx, r, o) {
       patchHow(li.querySelector('.hw-hd-mon-how'), m);
       attr(li, 'data-band', m.boss ? 'boss' : m.band);
       cls(li, 'is-carrier', carriers.has(m.id));
-      paintSprite(li, m.id);
+      paintSprite(li, m.id, lineup.getAttribute('data-small') === r.hunt ? LINEUP_SMALL : LINEUP_SPRITE);
     },
   });
   /* One ground line: every creature stands at the height of the tallest drawn here, feet on the same row. */
-  const tallest = Math.max(0, ...Array.from(lineup.querySelectorAll('.hw-hd-mon.is-drawn canvas'), (c) => parseFloat(c.style.height) || c.height));
+  const tall = () => Math.max(0, ...Array.from(lineup.querySelectorAll('.hw-hd-mon.is-drawn canvas'), (c) => parseFloat(c.style.height) || c.height));
+  if (tall() > LINEUP_TALL) {
+    attr(lineup, 'data-small', r.hunt);
+    residents.forEach((m, i) => paintSprite(lineup.children[i], m.id, LINEUP_SMALL));
+  }
+  const tallest = tall();
   style(lineup, '--stand-h', tallest ? tallest + 'px' : null);
   const casts = castsWords(residents);
   text(det.querySelector('.hw-hd-casts'), casts);

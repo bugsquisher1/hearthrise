@@ -1,0 +1,77 @@
+{
+ "rot": {
+  "object": "3957b922-b25e-480d-aa9b-a0ffc312e13c",
+  "job": "7bff8b77-2e36-4e2e-b37d-7e6316245cac",
+  "words": "A dead knight in full dark plate armor with a closed helmet and calm pale blue light in the visor, riding a skeleton war horse in rusted armor and a torn dark blue cloth, knight and horse one compact solid shape, one long dark lance held low along the horse's side in one hand.",
+  "seed": 923,
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "f7c0fd68-af02-490e-9003-eb9650c19ccd",
+  "usage": 2
+ },
+ "attack.0 north-east": {
+  "job": "c07b77d8-1281-4323-bd50-8056028eb012",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "0574bd53-e299-42f5-9cd6-7e298253db15",
+  "usage": 2
+ },
+ "walk.0 south-west": {
+  "job": "3b0a5f8a-3790-4532-8505-069e6039b5dd",
+  "usage": 2
+ },
+ "walk.0 west": {
+  "job": "7a3f68d2-85bf-4834-9240-5e8c6205266c",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "12061c6c-40ed-4c88-8929-9d93a6b40ceb",
+  "usage": 2
+ },
+ "walk.0 north-east": {
+  "job": "813ae1ba-f103-4fcf-989b-628e5e609881",
+  "usage": 2
+ },
+ "attack.0 west": {
+  "job": "ba97b73e-7e4c-452f-8ac0-67661b571ef5",
+  "usage": 2
+ },
+ "attack.0 south-west": {
+  "job": "7a5c64ab-66db-4ea9-b554-96bcfac3f951",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "a10c8642-984d-469e-9619-3da57c888142",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "111f9acf-3a4e-48fb-acbb-68c263bd10e2",
+  "usage": 2
+ },
+ "death.0 south-west": {
+  "job": "ddaaddbb-6a6d-4cc7-af62-a00b4d80da18",
+  "usage": 2
+ },
+ "death.0 west": {
+  "job": "78834927-b112-46a7-9eb2-e47bb0789c67",
+  "usage": 2
+ },
+ "death.0 north-east": {
+  "job": "205215fe-6758-48d8-b74c-4c25721c3e6b",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "02f045a7-1f88-4f42-884c-4563d9e4a413",
+  "usage": 2
+ },
+ "attack.7 east": {
+  "job": "5868405c-c672-4e8e-9e71-5befbcdb9633",
+  "usage": 2
+ },
+ "attack.7 south": {
+  "job": "8d2e868f-053f-41aa-b660-82ce46875402",
+  "usage": 2
+ }
+}

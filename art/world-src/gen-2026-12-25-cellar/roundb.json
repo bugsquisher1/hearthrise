@@ -1,0 +1,10 @@
+{
+ "tail": "One single prop for a dirty old mill cellar overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "den": { "description": "A giant rat's den heaped against the corner of a cellar: a wide mound of chewed brown sacks, splintered barrel staves, old bones and a farmer's worn leather boot, with a dark round hollow in the middle. No animals.", "w": 112, "h": 80, "seed": 971, "est": 6 },
+  "stair": { "description": "A steep worn wooden cellar stair going up through an open trapdoor in a brick wall, seen from the front, warm daylight falling on the top steps, the lower steps dark.", "w": 64, "h": 96, "seed": 972, "est": 6 },
+  "chute": { "description": "A tall wooden grain chute coming straight down a brick wall from the mill above, seen from the front, an old sack tied under its mouth with rope, a little golden grain spilled.", "w": 48, "h": 96, "seed": 973, "est": 6 },
+  "post": { "description": "A thick old oak support post standing upright, a heavy wooden beam bracket on top, a black iron hook on its side with a coil of rope hanging from it.", "w": 32, "h": 96, "seed": 974, "est": 6 },
+  "shelf": { "description": "A long wooden wall shelf seen from the front, two boards holding small sacks and clay and glass jars, bunches of dried herbs hanging from the lower board.", "w": 96, "h": 64, "seed": 975, "est": 6 }
+ }
+}

@@ -165,4 +165,12 @@ export const PICKS = Object.freeze({
   /* from the front, the side and behind she only knelt: every fall lays the two where she goes down in her own branches */
   sister_marl: { from: 'sister_marl', set: 'ashfolk', cls: 'boss', spindly: 3, rim: [-1], newest: true, turn: { death: { s: 'se', e: 'se', n: 'se', ne: 'se', w: 'sw', nw: 'sw' } },
     clips: { attack: { by: { s: [1, 2, 3, 4, 7, 8], n: [1, 2, 3, 4, 7, 8] } } } },
+  /* THE TANYARDS. A bald rat cured to leather, a small man under a whole cow, a hide swung overhead, a bull still in its mill, and a mistress who wears her candles. */
+  /* from behind its fangs showed on the back of its head */
+  pit_rat: { from: 'pit_rat', set: 'tanfolk', cls: 'beast_wide', lift: 1, rim: [3, 1], newest: true, shrink: 3 / 4, turn: { attack: { n: 'ne' } } },
+  tanyard_flesher: { from: 'tanyard_flesher', set: 'tanfolk', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 7 / 8 },
+  hide_slinger: { from: 'hide_slinger', set: 'tanfolk', cls: 'brute_wide', lift: 1, rim: [1, 4], newest: true, shrink: 5 / 6, turn: { death: { s: 'e', n: 'ne' } } },
+  /* rearing up away from the camera his head turned round and grew antlers */
+  yard_bull: { from: 'yard_bull', set: 'tanfolk', cls: 'beast_wide', lift: 1, rim: [3, 1], newest: true, shrink: 7 / 8, turn: { attack: SIDE_ON } },
+  mother_brannock: { from: 'mother_brannock', set: 'tanfolk', cls: 'boss', lift: 1, rim: [2, 1], newest: true, turn: { death: { n: 'e', ne: 'e', nw: 'w' } } },
 });

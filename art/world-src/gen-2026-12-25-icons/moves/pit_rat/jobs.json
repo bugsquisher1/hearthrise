@@ -1,0 +1,93 @@
+{
+ "rot": {
+  "object": "90684d6d-9eb3-4454-a93e-9b7276ef3849",
+  "job": "f9c15f15-43d2-4770-aa42-4da81f370fa8",
+  "words": "A giant bald rat, flat and very wide like a turtle, its bare skin cured into cracked shiny brown leather with deep folds, big webbed front paws spread out to the sides, small round ears, small pale eyes, two long yellow front teeth, a round smooth rump with no tail at all.",
+  "seed": 947,
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "921bf30c-3ca9-43fe-b4b3-952926546776",
+  "usage": 1
+ },
+ "walk.0 north-west": {
+  "job": "7a50abba-60be-44b6-bbf5-cc6dafb61477",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "70d195b6-eca8-4aa4-8d17-d1c87a82ef17",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "ba85b314-3d68-4f24-8a57-92b18b648f4c",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "1b186cab-1239-4972-84d2-7c1ae36d91a2",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "06befffd-b49d-4a77-b7a3-757bfa7d5e4a",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "ebb92e09-9248-4e64-8c6d-5891f6f3cfe2",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "5345e1e8-1b3a-4faf-bf88-76a456f05896",
+  "usage": 1
+ },
+ "attack.0 north-west": {
+  "job": "cca8d1d6-b18e-4b23-b1fa-cc8d5066a9a3",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "788fc515-7368-4e08-a4e4-66bf59e612a9",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "60ffe7c6-0109-49bc-9837-e22796e26b8f",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "f6d8634f-468e-4455-adcd-89fda42f1140",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "93ff96e6-952e-45d0-84d9-6e6dd86dd948",
+  "usage": 1
+ },
+ "death.0 north-west": {
+  "job": "58c46904-d1f2-465e-8c27-c2606722d70b",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "2b4338ca-78db-4c18-b4b6-cea931dc73b4",
+  "usage": 1
+ },
+ "attack.7 east": {
+  "job": "53c3ac17-4ee5-4d39-b07d-3547283b02c4",
+  "usage": 1
+ },
+ "attack.7 south-east": {
+  "job": "800c47dc-9ff1-452f-9a9e-c380ac8cc80c",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "c821c5ed-c1c2-4f7a-a626-3209f08817e6",
+  "usage": 1
+ },
+ "death.7 south-east": {
+  "job": "b3408c6c-06cb-46c3-bd86-3a6d7cca5d8b",
+  "usage": 1
+ },
+ "death.7 south": {
+  "job": "55ea533b-4dd1-4e73-9a82-04bf6fe46a77",
+  "usage": 1
+ },
+ "death.7 east": {
+  "job": "ddde0482-70e5-4a35-8233-5e9e7a7205c5",
+  "usage": 1
+ }
+}

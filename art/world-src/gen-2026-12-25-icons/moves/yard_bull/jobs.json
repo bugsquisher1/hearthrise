@@ -1,0 +1,81 @@
+{
+ "rot": {
+  "job": "65517502-bea7-432e-be75-ad65065ede47",
+  "dir": "south-west",
+  "words": "An enormous heavy red brown bull still yoked to its mill: a thick broken wooden beam lying across its shoulders, a big round gray grinding stone standing upright on its back, short thick pale horns, a leather blinker over its eye, a thick neck and short strong legs.",
+  "seed": 942,
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "ab865f4d-0f7f-4b3b-9083-d43f4b03ffed",
+  "usage": 1
+ },
+ "attack.0 south-west": {
+  "job": "ba51740e-179c-49de-9c55-41874e762f16",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "146640a3-8fc7-4348-83b6-18979484da7b",
+  "usage": 1
+ },
+ "walk.0 south-west": {
+  "job": "6e955a6c-6df5-4f40-89af-1892171126b5",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "e215f883-6ae8-4a33-a7a2-944a5db69ecf",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "d9ce9483-fb61-4daf-9eaf-ed4552aecf2b",
+  "usage": 1
+ },
+ "walk.0 west": {
+  "job": "5b767474-73a9-469b-b51e-71991ad91b96",
+  "usage": 1
+ },
+ "attack.0 west": {
+  "job": "1aa18160-e541-4dc3-b32b-64f1acb36406",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "ab45d309-e788-4e73-bc09-c30e593d1c21",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "3d29d24e-c3dc-473d-a79f-c0646769512c",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "1ac06c66-5433-4d97-ac7c-6070795c3c15",
+  "usage": 1
+ },
+ "death.0 west": {
+  "job": "66e08efb-62ec-4623-9e2e-8148e5924cc9",
+  "usage": 1
+ },
+ "death.0 south-west": {
+  "job": "a957bf81-4ba6-47fa-9f20-21666d6d3269",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "a1e791aa-62f9-465b-8427-46a31ee0e5a6",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "86adf256-0d19-467c-b005-50e0bd1199bf",
+  "usage": 1
+ },
+ "attack.7 south-west": {
+  "job": "b465fc86-e97f-4422-a641-0b3060da0bc4",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "f86d2eb4-0b31-4833-82e9-baf1ff695d86",
+  "usage": 1
+ },
+ "death.7 north": {
+  "job": "7607ddc4-d978-4ba0-ae3a-af7a77dbdee3",
+  "usage": 1
+ }
+}

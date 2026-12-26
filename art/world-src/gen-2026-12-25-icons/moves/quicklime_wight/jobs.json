@@ -5,5 +5,65 @@
   "words": "An empty white burial shroud standing up by itself, the cloth set hard like plaster in stiff heavy folds, nobody inside it, a deep black hole under the hood where a face should be, a big broken black hole in its chest, two wide stiff hanging sleeves with white powder on them.",
   "seed": 952,
   "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "63ba4a52-b977-4cf4-8868-d94f9bed6c2b",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "54f264bc-f294-492c-a5a2-b5f7a5612235",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "5108a9bf-0aee-43d7-93ff-fc6cd6ea9d2e",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "9d5e070e-7bba-460c-b716-df881ed051fd",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "d380bf12-aa16-4e40-af19-6c483cc233c7",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "d50b484a-726c-4461-865d-ee46378f5b44",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "2e25cd7b-e957-46f3-b646-83826d7b1df8",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "0f517d0b-3338-464e-97a3-fd491b2dba7d",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "401378ff-0a03-45ea-a9f8-f30b7a7a0a49",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "d62102bc-1018-49c8-879e-cd758bc33455",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "aadd7ee0-d65f-46b7-83ff-1717a0e5f409",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "3bc3a949-fb25-4a7c-9385-76ae9400b5b5",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "bdc3a78c-b988-4832-9133-e2ced4d2b494",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "bc9ca2e6-fa64-4658-98dc-450d27b09e32",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "77c32477-0490-42ba-9720-b17d7825d7ee",
+  "usage": 1
  }
 }

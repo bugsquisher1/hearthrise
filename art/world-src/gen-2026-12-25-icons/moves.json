@@ -803,10 +803,10 @@
    "canvas": 80,
    "words": "A grinning green goblin with singed ragged ears, a small iron bucket of glowing orange embers hanging from one hand and one hot coal held up in the other.",
    "act": {
-    "idle": "stands ready, breathing slowly, the ember bucket hanging from one hand and a hot coal held up in the other, feet planted.",
-    "walk": "walks steadily on the spot in a clean looping stride, the ember bucket hanging from one hand and a hot coal held up in the other.",
-    "attack": "pulls the hot coal far back behind his head in a clear windup, then throws his arm forward hard at the target straight in front, then takes another coal out of the bucket and returns to the same stance.",
-    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, the ember bucket hanging from one hand and a hot coal held up in the other.",
+    "idle": "stands ready, breathing slowly, the ember bucket hanging from one hand, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, the ember bucket hanging from one hand.",
+    "attack": "pulls his free arm far back behind his head with the fist closed, then swings that arm forward and down hard at the target straight in front, then returns to the same stance. The bucket stays in the other hand. Only his body moves.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, the ember bucket hanging from one hand.",
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
@@ -887,10 +887,10 @@
    "canvas": 128,
    "words": "A huge fat goblin chief boss with an upturned copper cooking pot as a helmet, a grinning mouth of crooked teeth, a white fur collar, a necklace of copper lids, bare green belly, a long ladle full of molten copper in one hand and a big steel cleaver in the other.",
    "act": {
-    "idle": "stands ready breathing heavily, his big belly rising and falling, the molten copper glowing in the ladle, feet planted.",
-    "walk": "waddles forward on the spot with heavy steps in a looping stride, belly swaying, the ladle in one hand and the cleaver in the other.",
-    "attack": "lifts the big cleaver high over his head and holds it there for a moment, then chops it hard down at the target straight in front, then returns to the same stance. The ladle stays in the other hand.",
-    "hit": "is rocked by a blow: the belly shakes, the shoulders jolt back and the copper pot slips over his eyes, then he settles back into the same stance.",
+    "idle": "stands ready breathing heavily, his big belly rising and falling, the ladle held still, the copper pot firmly on his head, feet planted.",
+    "walk": "waddles forward on the spot with heavy steps in a looping stride, belly swaying, the ladle in one hand, the copper pot firmly on his head.",
+    "attack": "raises the one small square cleaver already in his hand up over his head and holds it there for a moment, then chops it hard down at the target straight in front, then returns to the same stance. He holds one cleaver and one ladle the whole time. The copper pot stays firmly on his head.",
+    "hit": "is rocked by a blow: the belly shakes and the shoulders jolt back, then he settles back into the same stance. The copper pot stays firmly on his head the whole time and the ladle stays in his hand.",
     "death": "staggers, falls over heavily onto his back, the copper pot stays on his head, and he ends lying flat and completely still on the ground."
    }
   },

@@ -25,7 +25,30 @@
    "usd": 0,
    "status": "completed",
    "usage": 10
+  },
+  "gardens_yards_2": {
+   "slots_n": 16,
+   "job": "22272e6c-3f6d-4345-b35a-f0a417facb0b",
+   "object": "140b3091-5df2-482b-8fcf-8d05ddc967a6",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "ash_briar",
+    "ash_sower",
+    "pit_rat",
+    "tanyard_flesher",
+    "hide_slinger"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1739,
+   "balance_after_submit": 1739,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
   }
  },
- "balance_after_all": 1769
+ "balance_after_all": 1729
 }

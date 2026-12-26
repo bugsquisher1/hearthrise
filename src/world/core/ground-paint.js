@@ -11,7 +11,8 @@
 //
 // PURE: typed arrays in, typed arrays out; the same pixels for the same plan in every browser. No DOM, no G.
 //   surface(indexed, w, h, pal)  a texture made ready: its shades by rank and, for stones, which stone each pixel belongs to
-//   createGroundPainter({ plan, surfaces, pal, water, w, h, T })  -> { paint(x0, y0, size, out) }   out: Uint32Array, 0xAABBGGRR
+//   createGroundPainter({ plan, surfaces, pal, water, keep, w, h, T })  -> { paint(x0, y0, size, out), steps(...) }   out: Uint32Array, 0xAABBGGRR;
+//     steps is paint in short slices (a generator). A tile `keep` names, and all outside plan.area, stays clear: the map's own tiles show there
 // ════════════════════════════════════════════════════════════════════════
 
 const STEP = 8;   // px between two looks at the fields; between them they are straight lines
@@ -100,12 +101,13 @@ const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6;
 
 /**
  * @param {object} o
- * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js)
+ * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
  * @param {{grass, dirt, cobble, gravel, water}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
+ * @param {(x: number, y: number) => boolean} [o.keep]  is tile (x, y) drawn by the map's own tiles
  */
-export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 32 }) {
+export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () => false, w, h, T = 32 }) {
   const dark = shift(pal, 0.72), deep = shift(pal, 0.52), lit = shift(pal, 1.16), dry = shift(pal, 1.06, 16), wet = shift(pal, 0.8, -8);
   const px = (p) => [p[0] * T, p[1] * T];
   const lines = (what) => plan.roads.filter((r) => r.of === what).flatMap((r) => r.pts.slice(1).map((q, i) => ({ p: px(r.pts[i]), q: px(q), half: r.w * T / 2 })));
@@ -144,15 +146,15 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 3
     for (const { box: [bx, by, bw, bh], cast } of walls) {
       if (x < bx - 8 || y < by - 8 || x > bx + bw + cast + 2 || y > by + bh + cast * 0.44 + 10) continue;
       const over = inBox(x, y, [bx, by, bw, bh], 2);
-      if (over > -5 && y > by + bh - 60) return 2;   // the footing: damp dark ground along the wall
-      /* the wall's shadow: its footprint swept down-right */
-      for (let k = 0.05; k <= 1; k += 0.05) if (inBox(x - cast * k, y - cast * 0.44 * k, [bx, by, bw, bh], 2) >= 0) { s = 1; break; }
+      if (over > -4 && y > by + bh - 14) return 2;   // the footing: damp dark ground along the wall
+      /* the wall's shadow: its footprint swept down-right, so some stretch of the sweep has the box over (x, y) */
+      if (Math.max(0, (x - bx - bw) / cast, (y - by - bh) / (cast * 0.44)) <= Math.min(1, (x - bx) / cast, (y - by) / (cast * 0.44))) s = 1;
     }
     return s;
   }
 
-  return {
-    paint(x0, y0, size, out) {
+  const area = plan.area ? plan.area.map((v) => v * T) : null;
+  function* steps(x0, y0, size, out) {
       const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = fields.map((f) => {
         const a = new Float32Array(n * n);
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = f(x0 - M + i * STEP, y0 - M + j * STEP);
@@ -170,7 +172,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 3
         let mx = s.mid[2 * id] - tx, my = s.mid[2 * id + 1] - ty;
         if (mx > s.w / 2) mx -= s.w; else if (mx < -s.w / 2) mx += s.w;
         if (my > s.h / 2) my -= s.h; else if (my < -s.h / 2) my += s.h;
-        const cx = Math.round(x + mx), cy = Math.round(y + my), key = tag + ',' + cx + ',' + cy;
+        const cx = Math.round(x + mx), cy = Math.round(y + my), key = ((Math.floor(cy / s.h) + 1) * 64 + Math.floor(cx / s.w) + 1) * 65536 + id * 4 + tag;
         let v = laidStone.get(key);
         if (v === undefined) laidStone.set(key, v = f(cx, cy) > less + (hash(cx, cy, 17) - 0.5) * 14);
         return v;
@@ -179,20 +181,21 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 3
       const streetAt = (cx, cy) => { const c = Math.max(-30, at(fc, cx - X, cy - Y)), m = noise(cx, cy, 90, 13), lost = m > 0.8 ? (m - 0.8) * 200 : 0; return c - lost; };
       const stonyAt = (cx, cy) => { const wv = at(fw, cx - X, cy - Y); return Math.max(at(fg, cx - X, cy - Y), wv + 8 + at(fm, cx - X, cy - Y) * 46 - 20); };
       for (let j = 0; j < side; j++) {
+        if (j % 16 === 15) yield;
         for (let i = 0; i < side; i++) {
           const x = X + i, y = Y + j, o = j * side + i, wv = at(fw, i, j), lush = at(fl, i, j);
           if (wv > 0) {
             const q = spot(S.water, x, y), g = spot(S.gravel, x, y);
             let c = S.water.px[q];
-            if (wv < 26 && S.gravel.stone && holds(S.gravel, (cx, cy) => 24 - at(fw, cx - X, cy - Y), g, x, y, 'r', 6 + at(fm, i, j) * 16) && S.gravel.lum[g] > -8) c = wet[S.gravel.px[g]], c = wet[c];
+            if (wv < 26 && S.gravel.stone && holds(S.gravel, (cx, cy) => 24 - at(fw, cx - X, cy - Y), g, x, y, 0, 6 + at(fm, i, j) * 16) && S.gravel.lum[g] > -8) c = wet[S.gravel.px[g]], c = wet[c];
             else if (wv < 15 + S.water.lum[q] * 0.5) c = lit[c];
             kind[o] = WATER; col[o] = wv < 2.2 ? deep[c] : c;
             continue;
           }
           const ci = spot(S.cobble, x, y);
-          if (at(fc, i, j) > -40 && holds(S.cobble, streetAt, ci, x, y, 'c', 0)) { kind[o] = COBBLE; col[o] = lush > 0.78 ? lit[S.cobble.px[ci]] : S.cobble.px[ci]; continue; }
+          if (at(fc, i, j) > -40 && holds(S.cobble, streetAt, ci, x, y, 1, 0)) { kind[o] = COBBLE; col[o] = lush > 0.78 ? lit[S.cobble.px[ci]] : S.cobble.px[ci]; continue; }
           const gi = spot(S.gravel, x, y), gv = Math.max(at(fg, i, j), wv + 30);
-          if (gv > -30 && holds(S.gravel, stonyAt, gi, x, y, 'g', 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
+          if (gv > -30 && holds(S.gravel, stonyAt, gi, x, y, 2, 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
           if (wv > -5 + S.dirt.lum[spot(S.dirt, x, y)] * 0.05) { kind[o] = BANK; col[o] = deep[S.dirt.px[spot(S.dirt, x, y)]]; continue; }
           const ri = spot(S.grass, x, y), grass = -at(fd, i, j) + S.grass.lum[ri] * 0.35;
           if (grass > 0) {
@@ -206,7 +209,10 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 3
       }
       const HIGH = [0, 3, 1, 2, 2, 0, 0];   // what stands over what: grass over stone over dirt
       for (let j = 0; j < size; j++) {
+        if (j % 32 === 31) yield;
         for (let i = 0; i < size; i++) {
+          const wx = x0 + i, wy = y0 + j;
+          if ((area && (wx < area[0] || wy < area[1] || wx >= area[0] + area[2] || wy >= area[1] + area[3])) || keep((wx / T) | 0, (wy / T) | 0)) { out[j * size + i] = 0; continue; }
           const o = (j + M) * side + i + M, k = kind[o];
           let c = col[o];
           if (k === DIRT || k === GRAVEL) { if (HIGH[kind[o - side - 1]] > HIGH[k] || HIGH[kind[o - 2 * side - 1]] > HIGH[k]) c = dark[c]; }
@@ -217,6 +223,9 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 3
         }
       }
       return out;
-    },
+  }
+  return {
+    steps,
+    paint(x0, y0, size, out) { const it = steps(x0, y0, size, out); while (!it.next().done); return out; },
   };
 }

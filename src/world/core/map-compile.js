@@ -31,6 +31,7 @@
 //   spawns [[x,y]], stations { name: [x,y] }, exits [{ x, y, to }], start [x,y]
 //   patches   [{ terrain, rect:[x,y,w,h] }] (ground: null only) a district's painted fill laid into the
 //             placeholder tones (Hearth Square's paving), in its cycle from the rect's corner
+//   streets   (a town) its painted ground: the streets, yards and walls core/ground-paint.js lays over the tiles (src/data/world/town/streets.js)
 //   blend     { pairs: [terrain…], alias?: { material: material } } (ground: null only) the town's ground as
 //             wang16 PAIRS drawn on the dual grid (compose.js groundTiles): a material with no pair stays a
 //             placeholder tone; alias draws one material with another's art (cobble with flagstone);
@@ -145,6 +146,7 @@ export function compileMap(row, tables) {
     groundTerrain: row.ground, ground, mask, maskHash: maskHash(mask, w, h), faces, objects, lights: lit, buildings,
     path: expandPath(row.path) || [], spawns: row.spawns || [], stations: row.stations || {},
     exits: row.exits || [], start: row.start, frame: row.frame ? rectOf(row.frame) : null, focus: row.focus || null,
+    streets: row.streets || null,
     patches: (row.patches || []).map((p) => ({ terrain: p.terrain, rect: rectOf(p.rect) })),
     blend: row.blend ? Object.assign({ pairs: row.blend.pairs.slice(), alias: Object.assign({}, row.blend.alias || {}) },
       row.blend.rough ? { rough: row.blend.rough } : {}) : null,

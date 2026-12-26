@@ -2,15 +2,15 @@
   "id": "havora_home_p04",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_home_p04.png",
   "frame": [
-    320,
-    294
+    286,
+    262
   ],
   "anchor_px": [
-    160,
-    293
+    143,
+    261
   ],
   "footprint": [
     10,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "cf72758a-577f-4ec1-9422-8773e784cf28",
-    "seed": 604,
-    "size": [
-      320,
-      320
+    "tool": "generate-image-v2",
+    "job": "fb27cfae-6206-496b-a6f7-3314cbb5a471",
+    "seed": 1013,
+    "references": [
+      "hearth3"
     ],
-    "cost": 15,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p04-b.png"
   },
   "notes": "Home P04 (plan x20-29 y36-43), NW shacks: wattle-and-daub hovel, shaggy thatch, wicker herb beds, peat, dry-stone wall."
 }

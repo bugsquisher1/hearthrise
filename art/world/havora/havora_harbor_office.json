@@ -2,15 +2,15 @@
   "id": "havora_harbor_office",
   "class": "lot",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_harbor_office.png",
   "frame": [
-    418,
-    356
+    374,
+    314
   ],
   "anchor_px": [
-    209,
-    355
+    187,
+    313
   ],
   "footprint": [
     16,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "b998d564-08f4-4eb5-a057-b96c99359796",
-    "seed": 613,
-    "size": [
-      512,
-      384
+    "tool": "generate-image-v2",
+    "job": "5f7c67d8-e3c0-46f2-845d-2774c95c62bc",
+    "seed": 1007,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_harbor_office-b.png"
   },
   "notes": "The harbour office (plan x98-113 y76-85): dressed stone, slate roof, clock tower, ship's bell, shipping notices, cargo."
 }

@@ -15,7 +15,14 @@
 // A chunk is drawn only once whole, and its calls run in the same order however it is sliced, so
 // the pixels are the one-go bake's (tests/world-core.mjs W5).
 // ════════════════════════════════════════════════════════════════════════
+import { createGroundPainter, surface } from '../core/ground-paint.js';
+import { PALETTE_ALL } from '../../data/world/palette.js';
 import { takeGround, groundOfSliced, sliced } from '../core/compose.js';
+
+/* the painted ground's textures, side by side in one sheet (tools/world-art/ground-textures.mjs), each `side` px square */
+const TEXTURES = Object.freeze([['grass', {}], ['dirt', {}], ['cobble', { stones: true }], ['gravel', { stones: true, joint: 52 }], ['water', {}]]);
+const PAINT_SHEET = 'town_ground';
+const HOUSES = Object.freeze(['hall', 'building', 'landmark', 'lot']);
 
 const NONE = Object.freeze({ voids: [], tones: [], tiles: [], sets: [] });
 /** @type {(set: string) => boolean} */
@@ -69,6 +76,7 @@ export function createGroundChunks(o) {
   const { doc, tone, now } = o;
   /* the bins are KEPT per map, so the town shown again after a hunt never re-makes its ground inside a frame */
   const BINS = new WeakMap();   // map → { book, bins }
+  let painter = null, readied = null;   // a town whose map has `streets` is painted over its tiles (core/ground-paint.js); its textures, read once
   let binned = EMPTY(), images = {}, arrived = EVERY_SHEET, T = 32, CHUNK = 512, keep = 24;
   let chunks = new Map();   // key → a whole chunk (LRU: oldest first)
   let jobs = new Map();     // key → a chunk half-baked
@@ -139,12 +147,56 @@ export function createGroundChunks(o) {
       }
       j.phase = 3; j.i = 0;
     }
+    if (j.phase === 3) {
+      if (painter) {
+        if (!j.pic) { j.pic = j.g.createImageData(CHUNK, CHUNK); j.steps = painter.steps(x0, y0, CHUNK, new Uint32Array(j.pic.data.buffer)); }
+        while (!j.steps.next().done) if (timed && now() >= until) return false;
+        const top = doc.createElement('canvas');
+        top.width = CHUNK; top.height = CHUNK;
+        top.getContext('2d').putImageData(j.pic, 0, 0);
+        g.drawImage(top, 0, 0);
+        release(top); j.pic = j.steps = null;
+      }
+      j.phase = 4;
+    }
     for (const d = j.drift; j.i < d.length; j.i += 3) {
       if (spent()) return false;
       const q = d[j.i], img = images[q.set];   // { set, sx, sy }, one a frame
       if (img) g.drawImage(img, q.sx, q.sy, T, T, d[j.i + 1] - x0, d[j.i + 2] - y0, T, T);
     }
     return true;
+  }
+  /* the painter of map `m`, its textures read off their sheet once */
+  function painterOf(m, art) {
+    const sheet = m.streets && art.images && art.images[PAINT_SHEET];
+    if (!sheet) return null;
+    if (!readied || readied.sheet !== sheet) {
+      const n = sheet.height, c = doc.createElement('canvas');
+      c.width = sheet.width; c.height = n;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(sheet, 0, 0);
+      const px = new Uint32Array(g.getImageData(0, 0, c.width, n).data.buffer), at = new Map(PALETTE_ALL.map((v, i) => [v, i])), pal = Uint32Array.from(PALETTE_ALL), of = {};
+      TEXTURES.forEach(([name, how], k) => {
+        const idx = new Uint8Array(n * n);
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) idx[y * n + x] = at.get(px[y * c.width + k * n + x]) || 0;
+        of[name] = surface(idx, n, n, pal, how);
+      });
+      release(c);
+      readied = { sheet, pal, of };
+    }
+    const own = (x, y) => m.ground[y * m.w + x], stays = m.streets.keep;
+    const laid = new Uint8Array(m.w * m.h);
+    for (let i = 0; i < laid.length; i++) laid[i] = stays.includes(m.ground[i]) ? 1 : 0;
+    for (const p of m.patches || []) for (let y = p.rect.y; y < p.rect.y + p.rect.h; y++) laid.fill(1, y * m.w + p.rect.x, y * m.w + p.rect.x + p.rect.w);
+    /* the ground each building stands in: its drawn width at its footprint's front, and how far its walls throw their shadow */
+    const walls = (m.objects || []).flatMap((ob) => {
+      const s = art.book.sprites[ob.id];
+      if (!s || !HOUSES.includes(s.class)) return [];
+      const wide = Math.min(s.footprint[0], (s.frame[0] - 20) / T), deep = Math.min(s.footprint[1], 4);
+      return [{ rect: [ob.x + (s.footprint[0] - wide) / 2, ob.y + s.footprint[1] - deep, wide, deep], cast: Math.min(72, s.frame[1] * 0.24) }];
+    });
+    return createGroundPainter({ plan: { ...m.streets, walls }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
+      water: (x, y) => { const k = own(x, y); return k === 'water' || k === 'deck'; }, keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
   }
   function store(key, c) {
     if (chunks.size >= keep) forget(chunks.keys().next().value);
@@ -168,6 +220,7 @@ export function createGroundChunks(o) {
       binned = binsFor(m, art);
       images = art.images || {};
       arrived = art.arrived || EVERY_SHEET;
+      painter = painterOf(m, art);
       snow = null; drifts = new Map();
       drop();
     },

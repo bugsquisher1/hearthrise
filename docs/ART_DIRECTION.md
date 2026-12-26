@@ -46,6 +46,15 @@ Read this before touching any sprite, icon, tile, effect, CSS or screen layout. 
 - **Edges are framed:** a road ends in an edging (kerb stones, a grass transition); a room's floor meets its wall on a one-tile darker skirting (a contact strip decal).
 - Walls are wall-class slices (32×60, a 48 px face and a cap) cycled every 32 px; a wall run of more than 6 tiles needs a feature (a door, a torch, a support post, a broken stone).
 
+## 5a. The town (Tyler 2026-12-25, approved: "The Shop in particular should serve as the quality benchmark for commercial buildings")
+- **The look:** grounded medieval fantasy, warm tan sandstone, dark oak, slate and thatch, lit windows, light from the upper left, light weathering. Each building is its own; the Shop (`square_general_store`) is the benchmark. The Great Hearth stays the centerpiece, major buildings read at a glance, players are always easy to see.
+- **A settlement grown over generations:** streets go somewhere (bridge, Hearth, Bank, shops, homes, work yards). No loose patch of dirt. Every place has its own ground and plants, in one shared language: homes have gardens, the mine has gravel and rubble, the harbor has setts and nets.
+- **The ground is painted, not tiled** (`src/world/core/ground-paint.js`, `src/data/world/town/streets.js`): five drawn 512 px textures that repeat without a seam, and per pixel rules for their edges. Cobble and gravel are laid stone by stone, so a street frays into single stones; grass grows over dirt clump by clump and shades it; water has a cut bank, wet gravel and a shallow edge with stones. Slow noise shifts each surface a shade in patches. A new street is a row of points and a width.
+- **Buildings stand in the ground:** a damp dark footing along the wall, one shadow down-right, paving at the door, and things that belong to that building beside it.
+- **Plants grow in groups:** several kinds, sizes and crown shapes, with shrubs, flowers, stumps and stones at their feet. Tall trees stay behind streets, never in front of a stand or a door.
+- **Leave room:** open grass and paving between groups. No clutter.
+- **Judge it at the game's own zoom,** with dozens of heroes, by day and at night.
+
 ## 6. The animation standard (decided)
 | Clip | Hero and humanoids | Monsters | Notes |
 |---|---|---|---|

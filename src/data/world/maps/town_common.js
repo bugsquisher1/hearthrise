@@ -18,6 +18,7 @@
 // (compose.js blendTiles); Hearth Square's paving is a patch over it. A material no pair draws yet
 // (a placeholder site) stays a placeholder tone.
 import { at, TOWN_NAME, TOWN_MAP } from '../town/plan.js';
+import { STREETS } from '../town/streets.js';
 import { GROUND_ROWS, GROUND_LEGEND } from '../town/ground.js';
 import { SITES, SCENERY, SHOWPIECES, EXITS, PATCHES, AMBIENT, BLEND } from '../town/sites.js';
 import { GREENERY } from '../town/greenery.js';
@@ -49,6 +50,7 @@ export default Object.freeze({
   legend: GROUND_LEGEND,
   rows: GROUND_ROWS,
   blend: BLEND,
+  streets: STREETS,
   patches: Object.freeze(PATCHES.map((p) => Object.freeze({ terrain: p.terrain, rect: Object.freeze(at(p.rect[0], p.rect[1]).concat(p.rect[2], p.rect[3])) }))),
   /* daylight on the river, the mill race and the harbour (src/world/core/ambient.js); the chimneys smoke wherever the homes stand */
   life: Object.freeze(['water']),

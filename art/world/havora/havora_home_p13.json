@@ -2,15 +2,15 @@
   "id": "havora_home_p13",
   "class": "lot",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_home_p13.png",
   "frame": [
-    486,
-    320
+    382,
+    278
   ],
   "anchor_px": [
-    243,
-    319
+    191,
+    277
   ],
   "footprint": [
     16,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "58658f7f-49bd-4c14-b481-703c4d69b35b",
-    "seed": 623,
-    "size": [
-      512,
-      320
+    "tool": "generate-image-v2",
+    "job": "568c9531-9bcd-4dd6-becd-9c145a84084e",
+    "seed": 1020,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p13-b.png"
   },
   "notes": "Home P13 (plan x120-135 y74-81), waterfront estate: merchant's townhouse, columned porch, walled garden with fountain."
 }

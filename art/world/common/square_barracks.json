@@ -2,15 +2,15 @@
   "id": "square_barracks",
   "class": "hall",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "square_barracks.png",
   "frame": [
-    342,
-    262
+    338,
+    275
   ],
   "anchor_px": [
-    171,
-    261
+    169,
+    274
   ],
   "footprint": [
     11,
@@ -27,19 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "06d21b98-d152-4d55-bb2b-27366ab6cd7a",
-    "seed": 404,
-    "size": [
-      384,
-      320
-    ],
-    "cost": 25,
-    "style": "common/smithy",
+    "tool": "generate-image-v2",
+    "job": "74b996b5-1f78-4f87-9823-ed7c108321d6",
+    "seed": 1002,
     "references": [
-      "common/smithy",
-      "great_hearth design D"
-    ]
+      "hearth3"
+    ],
+    "source": "gen-2026-12-25-town/town2/square_barracks-b.png"
   },
   "notes": "Hearth Square guard barracks (kill-task hunter; designer rev 2: guard_barracks x116-131 y26-37): weapon rack, red crossed-swords banner, bounty board, watch turret. STAGED."
 }

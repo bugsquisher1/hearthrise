@@ -9,9 +9,11 @@
 // ════════════════════════════════════════════════════════════════════════
 const road = (of, w, ...pts) => Object.freeze({ of, w, pts: Object.freeze(pts) });
 const yard = (of, rect, round) => Object.freeze({ of, rect: Object.freeze(rect), round });
-const wall = (rect, cast) => Object.freeze({ rect: Object.freeze(rect), cast });
 
 export const STREETS = Object.freeze({
+  /* the part painted so far, [x, y, w, h]; all the rest is the map's own tiles, and so are these materials anywhere */
+  area: Object.freeze([98, 4, 64, 60]),
+  keep: Object.freeze(['rock', 'cliff', 'peak', 'sand', 'planks', 'tilled', 'gravel']),
   roads: Object.freeze([
     /* the High Street */
     road('cobble', 4.6, [92, 51], [111, 51], [118, 51], [124, 50.4], [131, 49]),
@@ -23,8 +25,8 @@ export const STREETS = Object.freeze({
     road('cobble', 3.4, [142, 58], [142.4, 64], [139, 70]),
     /* the lanes */
     road('dirt', 2.6, [149, 24], [151, 19.6], [158, 19], [170, 20]),
-    road('dirt', 2.4, [120, 50], [121, 58], [122, 66], [121, 78]),
-    road('dirt', 1.4, [120.6, 20], [121, 28], [119.6, 36], [120.4, 46]),
+    road('dirt', 2.4, [121, 52], [121.4, 58], [122, 66], [121, 78]),
+    road('dirt', 1.5, [125, 21], [124.4, 28], [122.6, 35], [121.6, 42], [121, 49]),
     road('gravel', 3.2, [154, 41.4], [160, 41.6], [166, 40], [172, 42]),
     road('dirt', 2.2, [155, 48], [164, 48.6], [172, 50]),
   ]),
@@ -35,5 +37,4 @@ export const STREETS = Object.freeze({
     yard('cobble', [138.4, 21.4, 8.4, 3], 1), yard('dirt', [135, 14.6, 15.4, 9], 3), yard('dirt', [128, 27.4, 29, 8], 3),
     yard('dirt', [121, 54, 9, 8], 3),
   ]),
-  walls: Object.freeze([wall([130, 30, 12, 6], 64), wall([142, 30, 12, 6], 64), wall([137.4, 16, 10.2, 5.4], 60)]),
 });

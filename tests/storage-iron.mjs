@@ -25,6 +25,8 @@
 //   ST-10 a food or drink for every hero (Tyler, 2026-12-30): with plenty in Storage of a better one no hero uses, one line says so; its press sends one bar a
 //         hero with it on, before the weaker one and by the same rule, and moves no item; closed, it stays closed; one every hero uses, a weaker one, a few
 //         left over, or a kind the hero has no rule for says nothing
+//   ST-11 on a wide screen (1920 and 2560 wide, both action-bar rows open on a hunt; Tyler 2026-12-26) six whole rows of the open chest or more are in view,
+//         five chests stand down its side with every name and count whole, the Inventory is beside it and neither lies over the other or the action bar
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -35,6 +37,7 @@
 // mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { inHunt } from './_social-scenes.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
@@ -72,6 +75,13 @@ const drinks = (e) => {
   e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [DRINK('turnip_juice', 45, 894)] });
 };
 const DRINK = (id, below, count) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: below }], join: 'and', enabled: true, usable: true, count });
+/* every chest built, the wide window's fullest side */
+const fiveChests = (e) => {
+  account(e);
+  const built = LADDER.map((c) => Object.assign({}, c, { built: true })).concat(chest('stonecross_vault', 'Stonecross Vault', 100, 0, 90000, true));
+  Object.assign(e.depot, { chests: built, next: null, cap: 282 });
+  e.state.bank_cap = 282;
+};
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openStore = async (page) => await openWin(page, 't', 'storage') && wait(page, ([w, b]) => { const e = document.querySelector(w + '.stg-chest'), i = document.querySelector(b + '.iv-store:not([hidden])'); return !!e && getComputedStyle(e).position === 'relative' && !!i && getComputedStyle(i).display === 'flex'; }, [W, B], 8000);
 const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(250); };
@@ -337,6 +347,22 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('ST-11')) for (const [width, where, lang] of [[1920, 'hunt', 'en'], [1920, 'hunt', 'pt-BR'], [1920, 'town', 'pl-PL'], [2560, 'hunt', 'en']]) {
+      const at = ' at ' + width + 'x911, ' + where + ', ' + lang, { ctx, page, errors, up } = await open({ viewport: { width, height: 911 }, shippedFonts: true, residue: { coach: { read: ['*'] }, hudFolds: { 'hb.second': where === 'hunt' } },
+        before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: where === 'hunt' ? inHunt(fiveChests) : fiveChests });
+      if (!up || !(await openStore(page))) fails.push('ST-11 Storage did not open beside the Inventory' + at);
+      else {
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(LOOK, [W, B]), bad = await page.evaluate((w) => [...document.querySelectorAll(w + '.stg-chest')].filter((c) => {
+          const f = c.getBoundingClientRect(), side = c.parentElement.getBoundingClientRect(), [n, k] = ['b', 'small'].map((q) => c.querySelector(q).getBoundingClientRect());
+          return c.querySelector('b').scrollWidth > c.querySelector('b').clientWidth + 1 || n.top < f.top || k.top < n.bottom - 2 || k.bottom > f.bottom || f.bottom > side.bottom + 1;
+        }).map((c) => c.textContent), W);
+        await shot(page, 'storage-iron-wide-' + width + '-' + where + '-' + lang);
+        if (r.rows < 6 || r.chests.length !== 5 || bad.length || r.lap > 0 || r.out || r.over) fails.push('ST-11 the window' + at + ' reads ' + JSON.stringify(Object.assign(r, { bad })));
+      }
+      if (errors.length) fails.push('ST-11 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('ST-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
@@ -371,6 +397,8 @@ const MUTANTS = [
   ['ST-10 the press sends nothing', 'src/shell/party-supply.js', 'for (const h of missingOf(heroes, id)) {', 'for (const h of []) {'],
   ['ST-10 the new one takes a rule of its own', 'src/shell/party-supply.js', 'return next && first ?', 'return next && !first ?'],
   ['ST-10 a closed line comes back', 'src/shell/party-supply.js', '&& !hidden.includes(r.id)', ''],
+  ['ST-11 the chests keep their row over the sockets on a wide screen', 'src/styles/iron-storage.css', '@container storage-win (min-width: 760px)', '@container storage-win (min-width: 9760px)'],
+  ['ST-11 five chests stand picture over name', 'src/styles/iron-storage.css', 'display: grid; grid-template: 1fr max-content max-content 1fr / calc(36 * var(--m-ap)) minmax(0, 1fr);', ''],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

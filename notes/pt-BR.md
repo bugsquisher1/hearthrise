@@ -75,6 +75,8 @@
 
 **Cinco áreas de caça redesenhadas.** O Porão do Moinho e o Esgoto têm novos pisos, paredes e salas, e o Esgoto está mais claro. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
 
+**Os golpes corpo a corpo parecem mais fortes.** Cada golpe agora tem um arco ou um anel, com faíscas, e empurra o inimigo para trás por um instante. Os golpes do tanque são os maiores. Só o visual mudou, não o dano.
+
 **Os números de dano não se sobrepõem mais.** Em uma luta cheia, cada número tem o próprio lugar e fica ali até sumir.
 
 **Novos ícones de itens.** Centenas de armas, armaduras, itens Raros e Exclusivos têm novos ícones, para você reconhecer cada um sem passar o mouse por cima.

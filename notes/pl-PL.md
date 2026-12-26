@@ -75,6 +75,8 @@
 
 **Pięć łowisk narysowanych od nowa.** Piwnica Młyna i Kanały mają nowe podłogi, ściany i pomieszczenia, a w Kanałach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
 
+**Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
+
 **Liczby obrażeń już na siebie nie nachodzą.** W dużej walce każda liczba ma własne miejsce i zostaje tam, aż zniknie.
 
 **Nowe ikony przedmiotów.** Setki broni, części pancerza oraz przedmiotów Rzadkich i Unikatowych mają nowe ikony, więc rozpoznasz każdy z nich bez najeżdżania kursorem.

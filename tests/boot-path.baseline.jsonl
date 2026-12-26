@@ -539,6 +539,7 @@
 {"id":"5872755d","on":"2026-12-26","move":{"town":{"gzipBytes":977}},"why":"placing combat numbers so none touch (core/plates.js placeFloats, +0.8 KB, drawn with every fight)"}
 {"id":"04ba2cc1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-73},"town":{"gzipBytes":-12366}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -73; town gzipBytes -12366"}
 {"id":"d8bb488c","on":"2026-12-26","move":{"town":{"gzipBytes":160}},"why":"a right-click on an item opens the item menu: the listener is on the town's path, the menu itself comes on the first press"}
+{"id":"ba7120cc","on":"2026-12-26","move":{"town":{"gzipBytes":189}},"why":"a monster's right-click menu opens its page of the Bestiary, and a held finger opens an item's menu on a touch screen"}
 {"id":"53c3de9d","on":"2026-12-26","move":{"town":{"gzipBytes":174}},"why":"the town's snow lies in round drifts (src/world/town-snow.js: the noise bent and turned, thinner beside other ground)"}
 {"id":"233b2289","on":"2026-12-26","move":{"town":{"gzipBytes":81}},"why":"BOSS_FRONT, the two tile counts for fighting a boss from in front, sits with the role AI's other numbers in hunt-roles.js (owner 2026-12-25)"}
 {"id":"3217c2a1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":116},"town":{"gzipBytes":115}},"why":"the wind on the open hunting grounds: eleven colors in tokens.css on the way to sign-in, the wind itself with the World's late half; the grounds' floor painter went"}

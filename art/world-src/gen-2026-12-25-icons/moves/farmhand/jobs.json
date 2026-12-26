@@ -1,0 +1,57 @@
+{
+ "rot": {
+  "object": "9a4c9a42-f70d-4512-8639-7ac00ef23f01",
+  "job": "94dd7768-73b2-4051-bf98-44f84048901c",
+  "words": "A small thin living farm boy in a rusty iron helmet far too big for him that covers his eyes, a patched brown work shirt, big boots, one hay fork held in both hands like a spear, a round wooden lid strapped to his arm.",
+  "seed": 934,
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "4f5f423e-bf4e-482f-b775-4e19b2625df0",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "cde3cac3-2904-425f-8490-a9ac824eea0e",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "9c45dda3-cdfd-4a63-b6f1-557f54430c40",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "beea43f8-1a29-42ad-ab82-1670c3302b9f",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "93c2a0ea-12d4-42c9-9256-fcc7633133cf",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "896e1c0c-3eb5-48b7-9e52-51f522f501e2",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "a3e42bb4-4ee1-47e5-b977-3950982aa1f3",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "b1c3ec2b-d21e-45bc-b9cf-59612a03a4a9",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "a1009683-62c7-4107-a4ba-c22b526df0ab",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "bc757be0-3047-4b9e-88d6-5764f9046f26",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "3bf31fb7-7477-4ecf-9392-d9a7391b793d",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "7928d7c1-ba8c-40e9-bb09-3b1787209ce6",
+  "usage": 1
+ }
+}

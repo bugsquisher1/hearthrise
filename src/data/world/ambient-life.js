@@ -37,7 +37,7 @@ export const EMITTERS = Object.freeze({
   /* the shacks' stovepipes (P01, P02) and the homes' stacks */
   havora_home_p01: Object.freeze([chimney(202, 2)]),
   /* P02's yard: its two hens peck and its goat nods (town-life.mjs stir: cut from its still twin, SWAYS) */
-  havora_home_p02: Object.freeze([chimney(206, 2), piece('p02_hen_brown', 143, 212), piece('p02_hen_white', 225, 219), piece('p02_goat', 64, 190)]),
+  havora_home_p02: Object.freeze([chimney(206, 2), piece('p02_hen_brown', 120, 178), piece('p02_hen_white', 189, 184), piece('p02_goat', 53, 158)]),
   havora_home_p06: Object.freeze([chimney(253, 2)]),
   havora_home_p09: Object.freeze([chimney(220, 2)]),
   havora_home_p10: Object.freeze([chimney(37, 2)]),
@@ -45,7 +45,7 @@ export const EMITTERS = Object.freeze({
   havora_home_p12: Object.freeze([chimney(315, 2)]),
   havora_home_p13: Object.freeze([chimney(249, 2)]),
   havora_home_p14: Object.freeze([chimney(251, 16)]),
-  havora_home_p15: Object.freeze([chimney(268, 2), chimney(371, 2)]),
+  havora_home_p15: Object.freeze([chimney(261, 2), chimney(363, 2)]),
   /* the tavern's kitchen, the guilds by the water, the mill's and the smithy's stacks, the general store */
   havora_tavern: Object.freeze([chimney(285, 2)]),
   havora_fisher_guild: Object.freeze([chimney(309, 3)]),

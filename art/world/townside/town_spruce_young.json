@@ -27,8 +27,10 @@
   }
  ],
  "pixellab": {
-  "tool": "generate_image_v2",
-  "name": "town3/trees-b"
+  "tool": "generate-image-v2",
+  "name": "town3/trees-b",
+  "image": "cf68d19a-9545-49af-919a-e9b9766b6759",
+  "seed": 1112
  },
  "notes": "Cut from town3/trees-b.png by art/world-src/gen-2026-12-25-town/greens.py."
 }

@@ -34,6 +34,7 @@ async function load(root) {
   const [{ compileMap }, { WORLD_MAPS }, terrain, { createBook }, trips, { STATIONS }, { TRIPS }, { createTownCast }, { createWalkScene }] = await Promise.all([
     imp('src/world/core/map-compile.js'), imp('src/data/world/maps/index.js'), imp('src/data/world/terrain.js'), imp('src/world/core/book.js'), imp('src/world/town-trips.js'),
     imp('src/data/world/stations.js'), imp('src/data/world/town/trips.js'), imp('src/world/town-scene.js'), imp('src/world/walk-scene.js')]);
+  await (await imp('src/world/extras-door.js')).loadExtras();   // the World waits for it before any scene opens
   const at = join(ROOT, 'assets/world'), sheets = {};
   for (const f of readdirSync(at)) if (/^atlas-.*\.json$/.test(f)) sheets[f.slice(6, -5)] = JSON.parse(readFileSync(join(at, f), 'utf8'));
   const book = createBook(sheets);

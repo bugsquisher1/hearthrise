@@ -69,6 +69,7 @@ import { createPartyFollow, followInto } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
+import { loadExtras } from './extras-door.js';
 import { createHeroEdges } from './hero-edges.js';
 import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
@@ -242,7 +243,7 @@ export async function bootWorld(panel, opts) {
   /* A SCENE MADE READY: its sheets (the town's, as its frames name them), those sheets loaded, its ground binned for the chunks (tests/perf-budget.mjs PB-HELD) */
   const prepareScene = async (id) => {
     /* your own look's worn set (worn-sets.js), asked for beside the scene's sheets: a first frame never stands your hero in another look */
-    const own = worn.ensure([heroSprite(character)]);
+    const own = Promise.all([worn.ensure([heroSprite(character)]), loadExtras()]);
     const sets = await setsOf(id);
     if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);
     await own;
@@ -514,7 +515,7 @@ export async function bootWorld(panel, opts) {
     if (!backend.ready(cast)) return;
     turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
-    backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still(), edges: edges.now() }, cast));
+    backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast));
     if (pointer || marked) readMark();
     frames++;
   }

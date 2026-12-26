@@ -27,8 +27,10 @@
   }
  ],
  "pixellab": {
-  "tool": "generate_image_v2",
-  "name": "town3/river-a"
+  "tool": "generate-image-v2",
+  "name": "town3/river-a",
+  "image": "b45e443e-30f3-4f74-bfe7-ef946ce93aef",
+  "seed": 1114
  },
  "notes": "Cut from town3/river-a.png by art/world-src/gen-2026-12-25-town/greens.py, at 0.75 of its drawn size."
 }

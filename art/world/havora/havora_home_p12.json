@@ -28,7 +28,7 @@
   ],
   "pixellab": {
     "tool": "generate-image-v2",
-    "job": "73e32937-b9ec-49ea-b910-8969f0f8b818",
+    "image": "73e32937-b9ec-49ea-b910-8969f0f8b818",
     "seed": 1019,
     "references": [
       "hearth3"

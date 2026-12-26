@@ -23,7 +23,7 @@
 import { TOWN_PRESENCE } from '../data/town-presence.js';
 import { outfitSprite } from '../data/hunt-outfits.js';
 import { createSteer, standOn, walkClip } from './steer-local.js';
-import { createTownTrips, createTripFeet } from './town-trips.js';
+import { extras } from './extras-door.js';
 import { rideOf } from './core/riding.js';
 import { pickFacing } from './core/facing.js';
 import { GRIDS } from '../data/world/art-budget.js';
@@ -37,6 +37,8 @@ const sameSpot = (a, b) => a.x === b.x && a.y === b.y && a.gx === b.gx && a.gy =
     plate says GM in words (once: "GM Tyler" already does), and its gold repeats it (ART_DIRECTION: color is never the only cue). */
 export const plateOf = (w) => ({ text: (w.gm && !/^GM\b/.test(w.name) ? say('GM') + ' ' : '') + w.name + (w.level !== null ? ' (' + w.level + ')' : ''), title: w.title || null, kind: w.gm ? 'gm' : 'peer' });
 
+const STILL = Object.freeze({ at: () => null, land: () => false, load: () => null });   // a hero with no trips (extras-door.js: the late half lost)
+
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.
  * @param {object} map  compileMap() output for a town map
@@ -46,12 +48,12 @@ export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
   const people = new Map();   // id -> { steer, goal: [x, y], dir, w, feet }
-  const trips = o.trips || createTownTrips(map);
+  const late = extras(), trips = o.trips || (late && late.createTownTrips(map));
 
   function place(w, now) {
     const at = standOn(map, [w.x, w.y]);
     const steer = createSteer(map, at);
-    const p = { steer, goal: null, dir: w.dir, w, feet: createTripFeet(trips, map) };
+    const p = { steer, goal: null, dir: w.dir, w, feet: late ? late.createTripFeet(trips, map) : STILL };
     aim(p, w, now);
     return p;
   }

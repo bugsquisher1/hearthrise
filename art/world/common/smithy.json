@@ -28,12 +28,12 @@
   ],
   "pixellab": {
     "tool": "generate-image-v2",
-    "job": "43197d47-c6bf-4667-b929-59879f47e49e",
+    "image": "43197d47-c6bf-4667-b929-59879f47e49e",
     "seed": 1008,
     "references": [
       "hearth3"
     ],
     "source": "gen-2026-12-25-town/town2/smithy-b.png"
   },
-  "notes": "Ported from PixelLab object 97b35d71-fdf1-4fe6-9c47-28098b2a73cd (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+  "notes": "Redrawn on 2026-12-25 from gen-2026-12-25-town/town2/smithy-b.png by halls.py."
 }

@@ -27,8 +27,10 @@
   }
  ],
  "pixellab": {
-  "tool": "generate_image_v2",
-  "name": "town3/loads-a"
+  "tool": "generate-image-v2",
+  "name": "town3/loads-a",
+  "image": "1fa8f98b-d8a2-43c9-8e59-16b3b5ee8c3d",
+  "seed": 1121
  },
  "notes": "Cut from town3/loads-a.png by art/world-src/gen-2026-12-25-town/greens.py."
 }

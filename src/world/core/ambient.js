@@ -18,7 +18,7 @@
 // one paint. The art's layer picks where it is drawn (lifeDraws).
 // PURE: no DOM, no window, no G.
 // ════════════════════════════════════════════════════════════════════════
-import { waterDepth } from './ground-paint.js';
+import { waterDepth } from './ground-edge.js';
 import { EMITTERS, SURFACES, GLANCES, SWAYS, BUMP, LIFE_BEAT_FPS } from '../../data/world/ambient-life.js';
 
 /** An integer hash of three numbers (the same on every client). */
@@ -95,7 +95,7 @@ export function lifeOf(row, objects, ground, sprites, w, h, T) {
   return out;
 }
 
-/* THE WATER AT ITS BANK: a clip a cell of shore, laid on the painted edge itself (ground-paint.js waterDepth), each a little behind the last,
+/* THE WATER AT ITS BANK: a clip a cell of shore, laid on the painted edge itself (ground-edge.js waterDepth), each a little behind the last,
    so the wash runs along the bank. Drawn under all that stands, so reeds and piles stand in it. */
 function lapsOf(laps, ground, w, h, T, name) {
   const wet = (x, y) => ground[y * w + x] === name || ground[y * w + x] === 'deck', depth = waterDepth(wet, w, h, T), out = [];

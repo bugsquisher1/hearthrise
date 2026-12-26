@@ -52,7 +52,8 @@ def install(ident, pick, dx):
     note = json.loads((HERE / pick.split('/')[0] / 'note.json').read_text())[name]
     row['frame'], row['anchor_px'] = list(frame.size), [half, frame.height - 1]
     row['material'] = 'native'   # drawn on the palette already
-    row['pixellab'] = {'tool': 'generate-image-v2', 'job': note['job'], 'seed': note['seed'], 'references': ['hearth3'], 'source': f'gen-2026-12-25-town/{pick}.png'}
+    row['pixellab'] = {'tool': 'generate-image-v2', 'image': note['job'], 'seed': note['seed'], 'references': ['hearth3'], 'source': f'gen-2026-12-25-town/{pick}.png'}
+    if row.get('notes', '').startswith('Ported from PixelLab object'): row['notes'] = f'Redrawn on 2026-12-25 from gen-2026-12-25-town/{pick}.png by halls.py.'
     path.write_text(json.dumps(row, indent=2, ensure_ascii=False) + '\n')
     print(ident, frame.size, 'footprint', row['footprint'][0] * 32)
 

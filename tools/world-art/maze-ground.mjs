@@ -113,6 +113,8 @@ function groundAt(px, py, toHedge, north, toLawn, inLawn, lawn) {
 const TS = 'world/townside/', PO = 'world-src/gen-2026-12-26-polish/wick/';
 /* the wood past the hedges, dark: whatever the drawing's own colors are */
 const DIM = (c) => { const [r, g, b] = rgb(c); return g >= r && g >= b ? (g > 0x80 ? '#3d6234' : g > 0x60 ? '#2c4a2c' : g > 0x40 ? '#1f3322' : g > 0x20 ? '#16241a' : '#0b0a0c') : r > 0xa0 ? '#6e4c30' : r > 0x70 ? '#553a26' : r > 0x40 ? '#3d2a1d' : '#231d1f'; };
+/* an oak in leaf: green all over, its light from the drawing's own */
+const LEAFED = (c) => { const [r, g, b] = rgb(c), l = r * 0.3 + g * 0.59 + b * 0.11; return l > 130 ? '#557a3e' : l > 100 ? '#3d6234' : l > 70 ? '#2c4a2c' : l > 40 ? '#1f3322' : l > 22 ? '#16241a' : '#0b0a0c'; };
 /* the visitors: [x, y in tiles, which] */
 const LOST = Object.freeze([[24.6, 11.4, 0], [40.5, 17.4, 1], [8.6, 27.9, 1], [29.6, 12.9, 1], [46.4, 26.4, 0], [15.6, 31.4, 0], [55.4, 13.2, 1], [22.6, 27, 1]]);
 
@@ -129,7 +131,7 @@ export function paintMaze() {
   }
   /* past the last hedge nobody clips anything */
   const wild = (x, y) => wall[y * W + x] === 1 && side[y * W + x] > 26;
-  sow(sheet, wild, [[drawing(PO + 'oak.png', DIM), 3, 54], [drawing('world/common/pine.png', DIM), 2, 34], [drawing(TS + 'town_shrub_low.png', DIM), 5, 26]], { step: 26, seed: 391, wild: 10 });
+  sow(sheet, wild, [[drawing(PO + 'oak.png', LEAFED), 3, 54], [drawing('world/common/pine.png', DIM), 2, 34], [drawing(TS + 'town_shrub_low.png', DIM), 5, 26]], { step: 26, seed: 391, wild: 10, shade: '#17141a', kindAt: (x, y) => (y < 58 ? [2] : [0, 1, 2]) });
   const men = [drawing('world/glade/mg_vined_bones.png'), drawing('world/sewer/bones.png')];
   for (const [x, y, n] of LOST) plant(sheet, men[n], Math.round(x * T), Math.round(y * T), { solid: (a, b) => cell(a, b) === '#' && wall[b * W + a] === 1 });
   return { width: W, height: H, data };

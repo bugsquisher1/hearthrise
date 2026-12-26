@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-maze.png",
 "size":[2048,1324],
-"pixels":"66fde55ecfbf6ab695bcd637e02a6752f8716a433c6783468cbd322cdc750920",
+"pixels":"6d1c27e8564d0e051f833798268269c44bc4f283537bad49a333d7559691545f",
 "sprites":{
 "qm_iron_rail":{"class":"fixture","layer":"prop","frame":[37,22],"anchor":[18,21],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":21,"contact":[1,35],"shadow":{"kind":"cast","height":21,"base":[1,35]},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[1320,1288]]}}}},
 "qm_topiary_cone":{"class":"fixture","layer":"prop","frame":[34,66],"anchor":[17,65],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":64,"contact":[11,23],"shadow":{"kind":"cast","height":64,"base":[11,23]},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[0,0]]}}}},

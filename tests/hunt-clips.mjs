@@ -293,7 +293,7 @@ const { withRedraws, REDRAWS } = await import(pathToFileURL(join(ROOT, 'tools/wo
       ok('HC-11', at && at.length === src.lay.length && made === src.dir + ' lay ' + src.lay.join(' '), id + ' ' + clip + '/' + f + ' is not the redraw: ' + JSON.stringify([at && at.length, made]));
     }
     for (const id of ['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling', 'pit_rat']) {
-      const sp = sprite(rowOf(id)), hit = sp.anims.hit;
+      const sp = sprite(rowOf(id) || { set: 'tanfolk', id }), hit = sp.anims.hit;   // the Pit Rat was drawn again on Dec 26 and has no redraw row
       ok('HC-11', hit && Object.keys(hit.dirs).length === 8, id + ' must flinch on all eight facings, got ' + (hit ? Object.keys(hit.dirs).join() : 'none'));
     }
   }

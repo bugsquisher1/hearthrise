@@ -1,3 +1,18 @@
+## v0.3.53 — 2026-12-26 (Kolejne odnowione łowiska i potrójny trening)
+
+**Przedmioty treningowe potrajają XP.** Wcześniej podwajały. Czas działania i ceny się nie zmieniają, a godziny, które twoi bohaterowie już mają, też się liczą.
+
+**Pięć łowisk narysowanych od nowa.** Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże, nowe drzewa oraz poruszające się trawy i liście. Popielne Ogrody to spalony ogród ze zwęglonymi posągami i żarem w powietrzu. Garbarnie mają kadzie, wiszące skóry i poplamione rynsztoki. Potwory w Popielnych Ogrodach i Garbarniach też są narysowane od nowa.
+
+**Zobacz, co chcą kupić inni gracze.** Na Targu, w zakładce Przeglądaj, jest nowa strona Zamówienia. Pokazuje wszystko, czego chcą inni gracze, a na początku to, co już masz. Gdy sprzedajesz, przedmioty zamówione przez innego gracza są na początku listy, razem z ceną, którą płaci. Opis przedmiotu też pokazuje tę cenę.
+
+**Prawy przycisk myszy działa w większej liczbie miejsc.** Kliknij prawym przyciskiem przedmiot w oknie Wszyscy bohaterowie, aby go założyć, dać innemu bohaterowi, oddać do Magazynu, sprzedać lub zablokować. W innych oknach kliknij prawym przyciskiem przedmiot, potwora lub łowisko, aby otworzyć jego stronę w Księdze. Podczas polowania kliknij prawym przyciskiem potwora, aby mu się przyjrzeć lub otworzyć jego stronę w Bestiariuszu.
+
+**Szybsze otwieranie gry.** Miasto i polowania pojawiają się szybciej po naciśnięciu Graj.
+
+**Mniejsze poprawki.**
+- Gra wygląda poprawnie w przeglądarkach, które ukrywają to, co strona może odczytać, takich jak Tor i LibreWolf.
+
 ## v0.3.52 — 2026-12-26 (Nowe ciosy i unikaty)
 
 **Dziewięć nowych ciosów.** Każda broń ma teraz własny potężny cios. Osiem to nowe talenty, po jednym dla każdej broni, i żaden bohater nie traci przez nie punktów. Dziewiąty daje Ciąg Kominowy, nowa unikatowa różdżka z Huty Zielonego Ognia.
@@ -32,6 +47,8 @@
 **Sprzęt znaczy więcej.** Broń i pancerz liczą się na łowiskach mniej więcej dwa razy bardziej. Siła zmienia obrażenia, a trafienia krytyczne to teraz prawdziwe trafienia: większa złota liczba i 50% więcej obrażeń. Umiejętności bojowe powyżej Poziomu bohatera dodają mocy bez ograniczeń.
 
 **Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
+
+**Nowy samouczek.** Pierwszy dzień uczy teraz gry krok po kroku. W Piwnicy Młyna nowy bohater wydaje punkt talentu, dodaje jedzenie i wybiera zdolności, a potem drużyna walczy z Gryzoniem i uczy się przerywać jego ugryzienie. W mieście czekają wyposażenie, gotowanie i zadania, a po nich pierwsze polowanie w Kanałach. Wybierz Piwnicę Młyna w oknie Polowania i kliknij Powtórz samouczek, aby przeczytać go jeszcze raz.
 
 **Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty zwiększają obrażenia. Ich opisy podają, o ile.
 
@@ -73,7 +90,7 @@
 
 **Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
 
-**Sześć łowisk narysowanych od nowa.** Piwnica Młyna, Kanały i Nory Miedzianego Łba mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
+**Dwanaście łowisk narysowanych od nowa.** Piwnica Młyna, Kanały, Nory Miedzianego Łba i Huta Zielonego Ognia mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook, Polana Mchoświatła, Bród Haska, Lodownia, Grzęzawisko i Głogowy Labirynt mają nowe podłoże. Kamieniołom Dzwonny schodzi teraz stopniami do zalanego wyrobiska.
 
 **Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
 

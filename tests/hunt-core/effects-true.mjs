@@ -127,7 +127,9 @@ const NEEDS = Object.freeze({
   carters_flight: { kit: 'healer', party: ['healer'] }, crag_shelter: { kit: 'healer', party: ['healer'] }, hasks_bargain: { kit: 'melee_dps', party: ['melee_dps'] },
   /* (casters are rare on the highest ground) */
   slate_hand: CASTERS('ranger'), rising_heat: CASTERS('ranger'), floodmark: CASTERS('tank', 'full'), tarred_through: CASTERS('tank', 'full'), dunns_warning: CASTERS('healer', 'worn'), damped_down: CASTERS('healer', 'worn'),
-  captains_due: { kit: 'melee_dps', boss: true }, raised_colors: { kit: 'melee_dps', boss: true },
+  captains_due: { kit: 'melee_dps', boss: true },
+  /* (it lifts every blow of the party, and a blow of another size throws later dice: with a mage in the party whose spell lands first, no later blow was the same one) */
+  raised_colors: { kit: 'melee_dps', party: ['tank', 'melee_dps'], boss: true },
   /* (two heroes whose bars end no wind-up: the boss lives longer and its attacks land) */
   bailey_stand: { kit: 'tank', party: ['tank', 'healer'], boss: true, bars: { 0: ['turning_cut'], 1: ['greater_mend'] } },
 });
@@ -595,4 +597,5 @@ const mutants = [
   { name: 'better ammo hits no harder than its half', case: 'supplies', edits: [[AM, ': source.ammoSt || 0) + mightSteps(source);', ': (source.ammoSt || 0) / 2) + mightSteps(source);']] },
   { name: 'the second half of a drink never lands', case: 'supplies', edits: [['src/core/hunt/consumables.js', 'u[OT_KEY[stat]] = later > 0 ?', "u[OT_KEY[stat]] = later > 0 && stat === 'hp' ?"]] },
 ].map((m) => ({ ...m, also: ['src', 'tests/hunt-core/fixtures', ...PLAY_TREES] }));
-await suiteH4('hunt-core/effects-true', cases, mutants);
+/* seven a process: one held all 14 whole play trees, 1,190 MB (run 51915197559) */
+await suiteH4('hunt-core/effects-true', cases, mutants, { per: 7 });

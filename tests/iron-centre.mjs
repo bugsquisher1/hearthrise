@@ -264,7 +264,7 @@ const LINE = () => {
 };
 /* IC-13 THE GROUND'S NAME BESIDE THE HUNT ANALYZER (playtest 2026-12-24: at 1440x900 Tasks lay over the right end of "Meadowbrook Thicket") */
 async function nameClear({ fails, open, shot }) {
-  const { ctx, page, errors, up } = await open({ viewport: { width: 1440, height: 900 }, before: iron });
+  const { ctx, page, errors, up } = await open({ viewport: { width: 1440, height: 900 }, before: iron, mutateEnv: (e) => { e.hunt.hunt_id = e.state.active_id = 'meadowbrook_thicket'; } });   // the Mill Cellar shows no corner buttons (2026-12-25)
   const at = () => page.evaluate(() => { const b = (q) => { const e = document.querySelector(q); return e && e.offsetWidth ? e.getBoundingClientRect() : null; }, p = b('.ht-bar.is-iron > .ht-ground'), c = b('.hs-widget.is-launchers'), a = b('.hs-widget.is-analyzer'); return p && c && a ? { plate: [p.left, p.right], tasks: c.left } : null; });
   if (!up || !(await page.waitForFunction(() => !!document.querySelector('.ht-bar.is-iron > .ht-ground') && !!document.querySelector('.hs-widget.is-analyzer'), null, { timeout: 6000 }).catch(() => null))) fails.push('IC-13 CONTROL: no hunt with its analyzer');
   else {

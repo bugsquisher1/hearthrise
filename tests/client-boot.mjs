@@ -290,6 +290,9 @@ async function stubServer(page, o) {
     if (url.endsWith('/rpc/hr_boot')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => (o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(at, 1, worn)))) });
     if (url.endsWith('/rpc/hr_load')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(body.p_slot, 1, worn)) });
     if (url.split('?')[0].endsWith('/functions/v1/hr-accrue')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ accrued: true }, o.hunt ? Object.assign({}, HUNT, { version: 2 }) : envelope(body.slot, 2, worn))) });
+    /* the chat's history, empty: an answer without `lines` is one the chat asks for again, 3 s, 6 s, 12 s later (chat-store.js _oweSoon), and B-5
+       counted a retry that fell just before its press (run 51938242877) */
+    if (url.endsWith('/rpc/hr_chat_recent')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, lines: [] }) });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });
   });
   await pinFonts(page);
@@ -639,11 +642,14 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await wait(page, () => !document.querySelector('[data-hs-win="inventory"]'), null, 3000);
       if (!(await wait(page, () => document.querySelector('#panel-world[data-slot="0"]') && document.querySelector('.char-tab[data-app="show"][data-slot="0"].is-shown'))))
         fails.push('HARNESS B-5: a press on hero 0\'s tab did not show hero 0, so the sign-out below would start from the other hero');
-      await page.waitForTimeout(400);   // hero 0's one settle on being shown, before B-5 counts what the page asks
       const asked = [];
       let out = 0;
       const onAsk = (q) => { const m = /\/rest\/v1\/rpc\/([a-z_]+)|\/functions\/v1\/(hr-accrue)/.exec(q.url()); if (m) asked.push({ n: m[1] || m[2], late: out > 0 }); };
       page.on('request', onAsk);
+      /* hero 0's own reads on being shown (its settle, and the chat's catch-up as its topics join) are over before B-5 counts: quiet for
+         1.2 s, not a fixed 400 ms, which a loaded runner outlasted (run 51910674927) */
+      for (let seen = -1, i = 0; i < 12 && seen !== asked.length; i++) { seen = asked.length; await page.waitForTimeout(1200); }
+      asked.length = 0;
       await page.evaluate(() => { window.__hub.left = []; });   // the topics this press leaves, in order
       await pressAccount(page, 'sign-out');
       if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-5 sign-out did not return to sign-in');

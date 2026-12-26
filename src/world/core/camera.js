@@ -217,13 +217,19 @@ export function follow(target, view, world, inset, keep, margin, o = {}) {
    coming in shows the side it comes from, and the hero never leaves the soft dead zone round the middle. */
 export const FIGHT_LEAN = 0.4;
 export const FIGHT_LEAN_MAX_TILES = 2;
+/* ON THE WAY to a pack at rest (hunt-view/pack-life.js PL2) nothing is happening round the hero yet, so the view looks further ahead: walking up
+   or down, a pack leaned to as a fight was on screen for half a second before the pull (seen on film, 2026-12-26). */
+export const WAY_LEAN = 0.6;
+export const WAY_LEAN_MAX_TILES = 4;
+export const WAY_LEAD_TILES_S = 3;   // how fast that look gets there (LEAD_MAX_TILES_S in a fight): the walk between two packs is a few seconds long
 
-/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles), or the hero. */
-export function fightLook(hero, fight) {
+/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles; `way`: a pack at rest it walks to), or the hero. */
+export function fightLook(hero, fight, way = false) {
   if (!hero || !fight || !fight.length) return hero;
   let sx = 0, sy = 0;
   for (const p of fight) { sx += p.x; sy += p.y; }
-  const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));
+  const by = way ? WAY_LEAN : FIGHT_LEAN, most = way ? WAY_LEAN_MAX_TILES : FIGHT_LEAN_MAX_TILES;
+  const lean = (d) => Math.max(-most, Math.min(most, d * by));
   return { x: hero.x + lean(sx / fight.length - hero.x), y: hero.y + lean(sy / fight.length - hero.y) };
 }
 
@@ -359,11 +365,11 @@ export const LEAD_TAU_MS = 500;
 export const LEAD_MAX_TILES_S = 1.5;
 const LEAD_GAP_MS = 1000;   // a clock gap this long (a hidden tab, a scene back) is no glide: the lead is taken whole
 
-/** The lead (art px, with its speed vx, vy in art px a ms) `dt` ms on from `was` toward `to`, tile T: critically damped, its speed capped; `to` at once with no `was` or a clock gap. Pure. */
-export function steadyLead(was, to, dt, T) {
+/** The lead (art px, with its speed vx, vy in art px a ms) `dt` ms on from `was` toward `to`, tile T: critically damped, its speed capped at `most` tiles a second; `to` at once with no `was` or a clock gap. Pure. */
+export function steadyLead(was, to, dt, T, most = LEAD_MAX_TILES_S) {
   if (!was || !Number.isFinite(dt) || dt < 0 || dt > LEAD_GAP_MS) return { x: to.x, y: to.y, vx: 0, vy: 0 };
   let { x, y, vx, vy } = was;
-  const w = 1 / LEAD_TAU_MS, top = LEAD_MAX_TILES_S * T / 1000;
+  const w = 1 / LEAD_TAU_MS, top = most * T / 1000;
   /* whole steps of at most a 60 fps frame, so a phone's 30 fps glides alike */
   for (let left = dt; left > 0; left -= 17) {
     const h = Math.min(17, left);
@@ -451,7 +457,7 @@ export function alignOf(z) {
  * `o.side`: the side of the medallion the last frame's view stepped to (its own `side`), kept until the other is clearly better (partySide).
  * `o.lead` / `o.leadMs` (a hunt): how far the last frame's view stood off the hero's own frame (its own `lead`; null: none yet) and how long ago: the view
  * glides from there (steadyLead). Absent, the view stands where this frame's fight puts it.
- * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, arrival?: {x: number, y: number, w: number, held?: {x: number, y: number, w: number, h: number}|null}|null, from?: any, sinceMs?: number}} [o]
+ * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, way?: boolean, arrival?: {x: number, y: number, w: number, held?: {x: number, y: number, w: number, h: number}|null}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -477,7 +483,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   let lead = null;
   if (hunt && o.lead !== undefined && o.keep) {
     const at = follow(mid(o.keep), size, bounds, inset, mid(o.keep), margin, { art: rule.art });
-    lead = steadyLead(o.lead, { x: own.x - at.x, y: own.y - at.y }, /** @type {number} */ (o.leadMs), T);
+    lead = steadyLead(o.lead, { x: own.x - at.x, y: own.y - at.y }, /** @type {number} */ (o.leadMs), T, o.way ? WAY_LEAD_TILES_S : LEAD_MAX_TILES_S);
     /* a glide never shows more past the map than the hero's own frame or the one it goes to does */
     const on = (c, a, b, v, i0, i1, len) => Math.min(Math.max(a, b, len - v + i1), Math.max(Math.min(a, b, -i0), c));
     own = { x: on(at.x + lead.x, at.x, own.x, vw, inset.left, inset.right, map.w * T), y: on(at.y + lead.y, at.y, own.y, vh, inset.top, inset.bottom, map.h * T) };

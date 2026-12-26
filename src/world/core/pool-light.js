@@ -7,6 +7,7 @@
 //   litProps(map)   the lights of a map's lit props that cast none in the map itself
 //   flashesOf(fx)   the effects that light the ground now
 //   poolsOf(...)    every pool of a frame, in art px
+//   boxesOf(...)    the parts of a view its pools touch
 // ════════════════════════════════════════════════════════════════════════
 import { POOL, FLASH, LIT_PROPS, PANES } from '../../data/world/pool-light.js';
 
@@ -126,6 +127,26 @@ export function poolsOf({ map, state, sprites, points, view, T, dusk = 0, dim = 
   if (town) for (const d of sprites) {
     const w = PANES[d.id];
     if (w) for (const [x, y, pw, ph] of (w.dark || []).concat(w.lit || [])) add({ x: Math.round(d.x + x + pw / 2), y: Math.round(d.y + y + ph / 2 + 4), r: POOL.pane + Math.round(ph / 2), tint: 'window', seed: 5, walls: false, k });
+  }
+  return out;
+}
+
+/** The parts of `view` its pools touch, [x, y, w, h] in whole view px: every pass keeps to them, so a small light costs a small light. Pools that meet
+ * share a part and no two parts meet, so nothing is lit twice; one box round them all was the whole screen for five small mushrooms (2026-12-26).
+ * @param {{x: number, y: number, r: number}[]} ps @param {{ox: number, oy: number, w: number, h: number}} view @returns {number[][]} */
+export function boxesOf(ps, view) {
+  const out = [];
+  for (const p of ps) {
+    let l = Math.max(0, Math.floor(p.x - p.r - view.ox)), t = Math.max(0, Math.floor(p.y - p.r - view.oy));
+    let r = Math.min(view.w, Math.ceil(p.x + p.r + 1 - view.ox)), b = Math.min(view.h, Math.ceil(p.y + p.r + 1 - view.oy));
+    if (!(r > l && b > t)) continue;
+    for (let i = 0; i < out.length;) {   // grown by one it meets, it may now meet one it passed: from the start again
+      const [x, y, w, h] = out[i];
+      if (x >= r || y >= b || x + w <= l || y + h <= t) { i++; continue; }
+      l = Math.min(l, x); t = Math.min(t, y); r = Math.max(r, x + w); b = Math.max(b, y + h);
+      out.splice(i, 1); i = 0;
+    }
+    out.push([l, t, r - l, b - t]);
   }
   return out;
 }

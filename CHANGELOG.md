@@ -5,6 +5,21 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
+
+**Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.
+
+**Five hunting grounds redrawn.** Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground, trees and moving grass and leaves. The Ash Gardens are a burned garden with charred statues and embers in the air. The Tanyards have vats, hanging hides and stained gutters. The monsters of The Ash Gardens and The Tanyards are redrawn too.
+
+**See what other players want to buy.** The Market has a new Wanted page under Browse. It lists everything other players want, with the items you own first. When you sell, items another player wants come first, with the price they pay. Item Details shows that price too.
+
+**Right-click works in more places.** Right-click an item in All Heroes to equip it, give it to another hero, deposit it, sell it or lock it. In other windows, right-click an item, a monster or a hunting ground to open its page in the Book. During a hunt, right-click a monster to look at it or open its Bestiary page.
+
+**Faster opening.** The town and your hunts appear sooner after you press Play.
+
+**Smaller fixes.**
+- The game looks right in browsers that hide what a page can read, like Tor and LibreWolf.
+
 ## v0.3.52 — 2026-12-26 (New Moves and Signatures)
 
 **Nine new moves.** Every weapon now has a big one. Eight are new Talents, one for each weapon, and no hero loses points for them. The ninth is on Updraft, a new Signature wand from the Greenfire Smelter.
@@ -39,6 +54,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Your gear matters more.** Weapons and armor count about twice as much in hunting grounds. Strength moves your damage, and critical hits are real hits now: a bigger gold number and 50% more damage. Combat skills above your Level keep adding power with no cutoff.
 
 **Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
+
+**A new tutorial.** The first day now teaches the game one step at a time. In the Mill Cellar a new hero spends a Talent Point, adds food and picks abilities, then the party fights the Gnawler and learns to interrupt his bite. In town come gear, cooking and tasks, then the first hunt in The Sewer. Select the Mill Cellar in Hunts and press Replay Tutorial to read it again.
 
 **A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Talents each add damage. Their cards show how much.
 
@@ -80,7 +97,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
 
-**Six hunting grounds redrawn.** The Mill Cellar, The Sewer and Coppercap Warrens have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground.
+**Twelve hunting grounds redrawn.** The Mill Cellar, The Sewer, Coppercap Warrens and Greenfire Smelter have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket, Mosslight Glade, Hask's Ford, The Icehouse, The Slake and Quickthorn Maze have new ground. Bellstone Cut is a stepped stone quarry around a flooded pit.
 
 **Melee hits look stronger.** Each swing now has an arc or a ring, with sparks, and pushes the enemy back for a moment. The tank's hits are the biggest. Only the look changed, not the damage.
 

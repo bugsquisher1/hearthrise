@@ -1,0 +1,304 @@
+{
+ "groups": {
+  "barrow_pikeman": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on dark green grave mounds and brown earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "barrow_pikeman_a": "a skeleton foot soldier risen from his grave with a thick slab of green turf and grass lying over his skull and shoulders like a heavy hood, brown earth on his bones, a rusted breastplate, a short broken pike held in one bone hand",
+    "barrow_pikeman_b": "a stooped skeleton soldier wearing a mound of grassy earth on his head and back, small white flowers growing in it, roots hanging down over his skull face, rotten red and white sash, one hand on an old wooden pike",
+    "barrow_pikeman_c": "a short wide skeleton soldier with a dome of green sod for a hat, dangling roots, one empty eye socket full of dirt, a round earth caked wooden shield on one arm and a rusty pike in the other",
+    "barrow_pikeman_d": "a skeleton soldier wrapped in brown burial cloth with a big clump of grass and soil still on his shoulders, ribs showing, a pike with a bent iron head held upright"
+   }
+  },
+  "cairn_wight": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on dark green grave mounds and brown earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "cairn_wight_a": "a very thin ancient dead man with long arms and long bone claws, wearing a tall branching deer antler headdress over a dry brown skull, wound in strips of gray cloth, crouched low as if about to spring",
+    "cairn_wight_b": "a gaunt hunched dead hunter with wide stag antlers, a dusty dark brown dried face, flat gray stones tied across his back with cord, long clawed hands almost touching the ground",
+    "cairn_wight_c": "a lean wrapped mummy of a barrow dweller, curved ram horns, a bronze neck ring, ragged gray wrappings trailing from his long thin arms, bone daggers for fingers",
+    "cairn_wight_d": "a crouching dead stalker with a deer skull mask and big antlers, dry brown skin over ribs, a kilt of gray rags and small bones, long sharp claws"
+   }
+  },
+  "muster_knight": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on dark green grave mounds and brown earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "muster_knight_a": "a massive dead knight wearing a long horse skull as his helmet, heavy rusted dark brown plate armor, a ragged brown horse hide over his shoulders with a black mane, a huge wide two handed sword held upright in front of him",
+    "muster_knight_b": "a broad dead sergeant in rusty iron plate with a horse skull helm and a black horsehair mane down his back, one giant notched greatsword resting on one shoulder",
+    "muster_knight_c": "a dead armored rider on a skeleton war horse in rusted barding, the rider in an iron helm holding a heavy sword",
+    "muster_knight_d": "a hulking dead knight in earth stained brown plate, a horse skull on each shoulder, a closed iron helm with a tall mane crest, both hands on a massive old sword pointing down"
+   }
+  },
+  "captain_hask": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on dark green grave mounds and brown earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "captain_hask_a": "a big dead mercenary captain with a grinning skull under a wide sideways crest of red horsehair, black and gold officer armor, an enormous dark red cloak spread wide behind him, a fat leather purse spilling gold coins at his belt, a long curved saber in one hand",
+    "captain_hask_b": "a tall proud dead captain in blackened breastplate with gold edges, a wide brimmed officer hat with a huge red feather on a bare skull, a heavy red cloak with a fur collar, a big coin purse on his chest and a broad cutting sword",
+    "captain_hask_c": "a broad dead captain sitting tall in his armor, a golden helm with a red half moon crest, gold coins stuck over his eyes, a great torn red cloak, a heavy saber held low",
+    "captain_hask_d": "a dead captain with a skull face and long gray moustache, crested helm, puffed red and black sleeves over plate, gold coin chains across his chest, a wide red cape, a big straight sword"
+   }
+  },
+  "ogre_bucker": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on brown pine needles and yellow sawdust, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "ogre_bucker_a": "a very wide hill ogre with a tiny bald head, gray green skin, huge belly in a leather apron, short legs, a massive two sided felling axe held across his body in both hands",
+    "ogre_bucker_b": "a squat fat ogre lumberjack with tusks from his lower jaw, tan yellow skin, a rolled up red shirt and leather apron covered in sawdust, a giant axe in one hand",
+    "ogre_bucker_c": "a barrel shaped ogre with one big eyebrow and a flat nose, olive skin, wooden wedges stuck in his wide belt, a heavy splitting maul held in both hands",
+    "ogre_bucker_d": "a wide ogre woodcutter with a fur vest, pale green skin, thick arms, a wood stump helmet, a huge iron axe with a wide blade resting on the ground"
+   }
+  },
+  "camp_boar": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on brown pine needles and yellow sawdust, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "camp_boar_a": "a big shaggy wild boar on four legs with a tall spiky black mane like a brush down its back, long curved white tusks, dark brown fur dusted with yellow sawdust, a wooden pack saddle with split logs strapped on its back",
+    "camp_boar_b": "a lean high shouldered camp hog on four legs, reddish brown bristles standing straight up, huge yellow tusks, a thick rope harness with an iron ring",
+    "camp_boar_c": "a heavy half wild boar on four legs with iron capped tusks, dark fur, a high ridge of black bristles, wood chips stuck in its coat",
+    "camp_boar_d": "a long snouted razorback hog on four legs, rust red fur, torn ear, giant curling tusks, a bundle of firewood tied across its back"
+   }
+  },
+  "ogre_hurler": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on brown pine needles and yellow sawdust, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "ogre_hurler_a": "a tall lanky hill ogre with very long arms, green gray skin, a big bundle of split logs tied on his back, holding one thick split log high above his head in one hand ready to throw",
+    "ogre_hurler_b": "a long armed skinny ogre with a drooping nose and big ears, a basket of firewood on his back, one large yellow split log raised over his shoulder in one hand",
+    "ogre_hurler_c": "a tall stooped ogre with a topknot, tan skin, patched brown trousers, a tower of logs strapped to his back higher than his head, a log in one hand",
+    "ogre_hurler_d": "a rangy ogre with long arms and big hands, a hide vest, a sling of logs over one shoulder, one pointed log held back like a spear"
+   }
+  },
+  "pitch_pine": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on brown pine needles and yellow sawdust, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "pitch_pine_a": "a walking pine tree monster, a tall cone of dark green needles for its head and body, two thick brown root legs, two branch arms, glowing amber pitch dripping from axe cuts in its trunk, an iron pitch bucket hanging from one branch, two small amber eyes in the bark",
+    "pitch_pine_b": "a stout living pine with a wide triangle of green needles, a gnarled wooden face with an open mouth full of orange pitch, long branch arms with twig claws, root feet",
+    "pitch_pine_c": "a tall crooked pine tree walking on its roots, half its needles gone, a trunk full of notches bleeding bright amber resin, a tin bucket nailed to its chest",
+    "pitch_pine_d": "a heavy pine tree creature with drooping green branches like a shaggy coat, a split trunk mouth, amber pitch on its branch fists"
+   }
+  },
+  "foreman_hobb": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on brown pine needles and yellow sawdust, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "foreman_hobb_a": "a huge old hill ogre boss with a long white beard and a bald gray green head, a giant two handled crosscut saw as long as he is tall held upright in one hand, a leather apron, white salt sacks tied to his belt",
+    "foreman_hobb_b": "a gigantic fat ogre foreman with white side whiskers, a tree stump worn as a hat, a very long toothed saw across his shoulders, a red shirt with rolled sleeves, a pouch of salt on a chain",
+    "foreman_hobb_c": "a massive old ogre with one broken tusk, long gray beard in two braids, bark armor on his shoulders, a great curved crosscut saw blade held like a sword",
+    "foreman_hobb_d": "an enormous ogre boss with a fur collar and a big belly, a wide gray beard, a huge rusty saw blade in one hand, a sack of salt over the other shoulder"
+   }
+  },
+  "charred_pikeman": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray ash and black burnt earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "charred_pikeman_a": "a burned black skeleton soldier crawling forward on his hands, no legs below the ribs, glowing orange cracks in his bones, a burnt stub of a pike in one hand",
+    "charred_pikeman_b": "a hunched jet black burnt skeleton with orange embers glowing inside his rib cage, thin charred limbs, a melted iron cap, half a burnt pike with a glowing end held low",
+    "charred_pikeman_c": "a black charcoal skeleton on his knees and one hand, embers in his eye sockets, gray ash flaking on his back, a short snapped pike",
+    "charred_pikeman_d": "a burnt soldier of black charcoal, bent forward, glowing orange ribs, a scrap of burnt red cloth, both hands on a short smoldering spear stub"
+   }
+  },
+  "stoker": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray ash and black burnt earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "stoker_a": "a huge broad dead woodman in a thick leather hood and long scorched leather apron, a big iron basket full of glowing orange coals strapped to his back, a wide iron coal shovel held in both hands",
+    "stoker_b": "a massive slow dead furnace worker, burnt brown skin, a round iron face mask with two holes, a heavy leather coat, a rack of burning logs on his back, a long fire rake in one hand",
+    "stoker_c": "a wide dead man in a soot black apron and big gloves, a smoking iron brazier carried on his shoulders like a yoke, a big square shovel",
+    "stoker_d": "a hulking burned smith with a leather hood, glowing coals heaped in an iron cage on his back, a long handled shovel full of embers"
+   }
+  },
+  "lurcher": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray ash and black burnt earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "lurcher_a": "a very lean long legged wolf on four legs, pale ash gray fur with black burnt paws and a black muzzle, a ragged white mane, small orange ember eyes, head low and ready to run",
+    "lurcher_b": "a thin rangy wolf on four legs, charcoal black fur with a thick layer of white ash along its back and neck, a brass tag on a broken collar, long narrow snout",
+    "lurcher_c": "a gaunt gray wolf on four legs with singed patchy fur, ribs showing, glowing orange embers caught in its long mane, big ears",
+    "lurcher_d": "a lanky wolf on four legs with a high arched back, light gray ash covered fur, black legs, a torn ear, bared white teeth"
+   }
+  },
+  "pyre_wraith": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray ash and black burnt earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "pyre_wraith_a": "a dead man bound in a white burial shroud pinned shut with iron pins, floating without legs, the top of the shroud burning with a tall orange flame where his face should be, long wide sleeves with black burnt hands",
+    "pyre_wraith_b": "a tall ghost of a burned man in a long torn pale shroud, a glowing orange hollow inside the hood, chains across his chest, dark smoke colored cloth ending in a point below",
+    "pyre_wraith_c": "a floating shroud wrapped tight round a black skeleton, orange fire glowing through the rib cage, arms spread wide, ragged burnt cloth edges",
+    "pyre_wraith_d": "a wraith with a black charred skull and a crown of small flames, a cream colored shroud with burnt black edges, long thin arms raised"
+   }
+  },
+  "provost": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray ash and black burnt earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "provost_a": "a tall dead executioner knight in burnt black plate with a pointed black hood over his helm and two glowing orange eye holes, a coil of thick hanging rope over one shoulder, a giant long handled headsman axe in one hand",
+    "provost_b": "a broad burned officer in soot black plate, a flat topped iron helm with an orange glowing slit, a rope noose hanging from his belt, a huge crescent axe held upright",
+    "provost_c": "a grim black armored hangman with a wide black hat over a charred skull, thick rope around his neck and chest, a heavy two handed axe, ember glow in the cracks of his armor",
+    "provost_d": "a big dead provost in cracked black plate glowing orange inside, a tall executioner hood, a long iron rod in one hand and a rope noose in the other"
+   }
+  },
+  "farmhand": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray castle flagstones, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "farmhand_a": "a frightened young farm boy with a wide yellow straw hat, freckled face, a thick quilted tan jacket too big for him, brown trousers and muddy boots, a long handled bill hook held in both hands",
+    "farmhand_b": "a skinny scared young farmer with a cooking pot for a helmet, a padded cream jacket with a red badge, patched blue trousers, a hooked farm blade on a pole",
+    "farmhand_c": "a stocky young farm hand with red hair and a straw hat, a quilted green vest, rolled sleeves, a pitchfork held in both hands",
+    "farmhand_d": "a nervous peasant guard with a yellow straw hat and a brown neck scarf, a quilted jacket, a wide curved bill hook in one hand"
+   }
+  },
+  "grave_guard": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray castle flagstones, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "grave_guard_a": "a hunched skeleton officer hiding behind a gigantic wooden coffin lid used as a shield, the lid as tall as he is with iron bands and nails, only his skull with an iron helm and one arm with a short sword showing",
+    "grave_guard_b": "a big dead guard in rusty mail carrying a huge upright coffin lid with a carved cross pattern as a door sized shield in front of him, a skull face looking over the top, a mace in the other hand",
+    "grave_guard_c": "a broad dead soldier with a stone grave slab strapped on his arm as a giant shield, moss on it, iron skullcap, a short heavy sword",
+    "grave_guard_d": "a wide skeleton warrior in dark mail behind a massive iron door shield with big rivets and a ring handle, a red crest on his helm, a short sword"
+   }
+  },
+  "hasks_lookout": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray castle flagstones, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "hasks_lookout_a": "a lean living scout in a green hood with a long pointed beak like brim, a short red and white striped cape, a belt full of throwing hatchets, one small hatchet raised in one hand, a brass horn at his hip",
+    "hasks_lookout_b": "a wiry one eyed mercenary with a black eye patch and a tall green feather in a flat cap, brown leather, a bandolier of small axes across his chest, a hatchet ready in one hand",
+    "hasks_lookout_c": "a slim sentry woman with a long black braid, green cloak, a bone whistle on a cord, a hatchet in one hand and more on her belt",
+    "hasks_lookout_d": "a crouching lookout in a big ragged green cloak and hood with a red scarf over his mouth, a throwing hatchet in one hand, short boots"
+   }
+  },
+  "pyre_priest": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray castle flagstones, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "pyre_priest_a": "a living priest in a very tall pointed ash gray hood, long gray robes with a dark red sash, a thick knotted cord belt, holding a tall iron staff with a small burning brazier on top",
+    "pyre_priest_b": "a thin old priest with a shaved head smeared with ash, wide gray robes, a high stiff red collar, an iron censer of glowing coals hanging from a pole in one hand",
+    "pyre_priest_c": "a stern priest in a tall split gray hat, ash gray robe with embroidered red flames, knotted ropes hanging from his belt, a bowl of burning coals held in one hand and a staff in the other",
+    "pyre_priest_d": "a round shouldered priest with a deep gray cowl and a long red stole, black stained hands, a tall staff with an iron cage of fire"
+   }
+  },
+  "gatekeeper": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray castle flagstones, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "gatekeeper_a": "a very fat living steward in shining steel plate with a round steel belly, a bald head with a thick black moustache, a giant iron ring of huge keys worn over one shoulder like a hoop, a heavy flanged mace in one hand",
+    "gatekeeper_b": "a huge wide knight in polished plate with a dark red tabard, a double chin and small helm, an enormous key ring at his hip with keys as long as his arm, a spiked mace held up",
+    "gatekeeper_c": "a massive castle steward with a red face and gray beard, round plate armor, a chain of big brass keys across his chest, a fur trimmed red hat, a big iron mace",
+    "gatekeeper_d": "a hulking gatekeeper in heavy plate, his helm shaped like a castle gate with bars, a great hoop of keys on his back, a mace with a square head"
+   }
+  },
+  "lord_krell": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray castle flagstones, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "lord_krell_a": "a tall stern old lord in pale gold plate armor, long white beard and long white hair, a heavy black fur cloak with red lining, a tall spiked iron crown, a long golden sword held upright in one hand",
+    "lord_krell_b": "a very old broad shouldered lord in ornate pale gold armor, bald with a huge white beard, a giant dark red cloak with a high collar, a burning iron torch mace in one hand",
+    "lord_krell_c": "an old warlord with a gaunt lined face, white braided beard, gold plate with sun rays on the chest, a wolf fur mantle, a wide two handed golden sword with its tip on the ground",
+    "lord_krell_d": "an old cruel lord in heavy golden plate, a crown of black iron spikes, a white beard down to his belt, a massive fur cloak spread wide, a long sword glowing at the edge like hot metal"
+   }
+  }
+ }
+}

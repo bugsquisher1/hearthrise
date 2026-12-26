@@ -133,7 +133,7 @@ export function tipHtml(id, o) {
   const sale = saleWords(id);
   /* A PLAYER WANTS IT (market release 1): another player's Wanted is its own row above the shop's Sell Price (label and value, CLAUDE.md §11) */
   const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;
-  if (want) h += '<p class="hw-tip-line hw-tip-want is-row"><small>' + t('market.want_tip_k') + '</small>' + esc(demandWords(want.each)) + '</p>';
+  if (want) h += '<p class="hw-tip-line hw-tip-want is-row"><small>' + t('market.want_tip_k') + '</small>' + esc(opt.piece ? gold(want.each) : demandWords(want.each)) + '</p>';
   if (bid !== undefined && bid !== null) {
     h += '<p class="hw-tip-line is-row"><small>' + t('panes.value') + '</small>' + esc(t('panes.the_shop_pays', { bid: gold(bid), gold: piece ? '' : ' ' + t('panes.each', { gold: opt.qty > 1 ? t('panes.for', { bid: gold(bid * opt.qty), qty: whole(opt.qty) }) : '' }) })) + '</p>';
   }

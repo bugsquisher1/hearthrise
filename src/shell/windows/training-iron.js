@@ -106,7 +106,7 @@ function patchStick(root, p, tips) {
     + '<span class="is-dn is-l" style="' + left(0) + '">' + esc(at(p.skill, a.level)) + '</span><span class="is-dn is-r" style="' + left(1) + '">' + esc(next) + '</span>');
   const xpH = f.boostMs > 0 ? f.xpH * p.pm / 1000 : f.xpH;
   attr(box, 'data-hs-act', 'tip'); attr(box, 'data-tip', 'stick');
-  tips.set('stick', () => tipHtml(at(p.skill, a.level), [[t('yard.xp_h'), f.boostMs > 0 ? t('yard.xp_h_double', { xp: whole(xpH) }) : whole(xpH)], [t('yard.hourly_fee'), p.home ? t('yard.free') : t('yard.price', { gold: whole(trainingFee(a.level)) })]]
+  tips.set('stick', () => tipHtml(at(p.skill, a.level), [[t('yard.xp_h'), f.boostMs > 0 ? t('yard.xp_h_boosted', { xp: whole(xpH) }) : whole(xpH)], [t('yard.hourly_fee'), p.home ? t('yard.free') : t('yard.price', { gold: whole(trainingFee(a.level)) })]]
     .concat(f.nextMs === null ? [] : [[t('yard.time_to', { skill: skillWord(p.skill), level: a.level + 1 }), span(f.nextMs)]]), [], t('yard.tip_progress')));
 }
 

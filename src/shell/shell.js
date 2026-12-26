@@ -57,7 +57,7 @@ import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
-import { mountContextMenu } from './context-menu.js';
+import { mountContextMenu } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
@@ -556,7 +556,7 @@ export function mountShell(root, o) {
 
   const clicked = (e) => focus.run(e.isTrusted && !e.detail, () => onClick(e));   // no pointer: a key pressed it (./window-focus.js)
   for (const box of [shell, screen]) box.addEventListener('click', clicked);
-  for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); }
+  for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); } itemMenus(ctx, shell);   // after onExtra: a window's own menu goes first
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown); screen.addEventListener('mousedown', quick.down);

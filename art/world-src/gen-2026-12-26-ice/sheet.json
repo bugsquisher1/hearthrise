@@ -1,0 +1,23 @@
+{
+ "groups": {
+  "props": {
+   "slots": 16,
+   "description": "a single outdoor prop from a frozen river ice works for a dark fantasy medieval pixel art hunting game on a grey winter dusk, high top-down three quarter view from above, slate blues, cold greys and dark weathered wood, light from the upper left, one dark outline, worn and cold, snow drawn in flat pale blue-grey, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/ih_ice_blocks.png",
+    "styles/ih_frozen_barrel.png",
+    "styles/th_mossy_rocks.png"
+   ],
+   "items": {
+    "brazier": "a low black iron brazier on three legs full of burning orange coals, a little snow on its rim",
+    "lantern_post": "a leaning wooden post stuck in a small heap of snow with an iron lantern hanging from it, a dull amber flame inside",
+    "snow_rock": "a big dark grey boulder with a thick cap of snow and icicles under its edge",
+    "snow_stump": "a cut dark tree stump with a cap of snow and an axe stuck in it",
+    "ice_shards": "a cluster of tall jagged pale blue ice spikes growing up out of the ground",
+    "frozen_kit": "a dead soldier's dented iron helmet and round shield half buried in a small heap of snow",
+    "straw_snow": "a stack of three straw bales tied with rope, a sheet of snow on top",
+    "pikes_snow": "four old broken pikes and spears standing crooked in a small heap of snow, frost on the wood"
+   }
+  }
+ }
+}

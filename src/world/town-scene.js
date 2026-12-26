@@ -26,6 +26,7 @@ import { createSteer, standOn, walkClip } from './steer-local.js';
 import { extras } from './extras-door.js';
 import { rideOf } from './core/riding.js';
 import { pickFacing } from './core/facing.js';
+import { breathOffset } from '../render/motion.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { say } from '../data/lang.js';
 
@@ -47,13 +48,13 @@ const STILL = Object.freeze({ at: () => null, land: () => false, load: () => nul
 export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
-  const people = new Map();   // id -> { steer, goal: [x, y], dir, w, feet }
+  const people = new Map();   // id -> { steer, goal: [x, y], dir, w, seat (its place in the breath), feet }
   const late = extras(), trips = o.trips || (late && late.createTownTrips(map));
 
   function place(w, now) {
     const at = standOn(map, [w.x, w.y]);
     const steer = createSteer(map, at);
-    const p = { steer, goal: null, dir: w.dir, w, feet: late ? late.createTripFeet(trips, map) : STILL };
+    const p = { steer, goal: null, dir: w.dir, w, seat: people.size, feet: late ? late.createTripFeet(trips, map) : STILL };
     aim(p, w, now);
     return p;
   }
@@ -99,7 +100,7 @@ export function createTownCast(map, o) {
         const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);
         const { anim, age } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
         units.push({
-          id, x: onPixel(at.x), y: onPixel(at.y), dir: trip || at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age,
+          id, x: onPixel(at.x), y: onPixel(at.y), dir: trip || at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age: anim === 'idle' ? age + breathOffset(p.seat) : age,
           /* its own colors, as the server's walker named them (dye indices, src/world/hero-dye.js draws them) */
           dye: p.w.dye,
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */

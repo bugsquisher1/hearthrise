@@ -561,7 +561,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* the server's plan and the yard's quotes, as hr_hunt_after_section and hr_training_section answer them (alpha-windows AW-35's) */
       s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: null, now: null, last: null };
       s.env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: ['melee', 'ranged', 'magic', 'defense'].map((skill) => ({ skill, level: 12, fee_h: 122 })),
-        rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 12 } };
+        rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 12 } };
       await replay(page); await openTower(page);
       const afterOf = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="tower"]'), sec = w && w.querySelector('[data-pane="climb"] .tt-foot .hw-after');

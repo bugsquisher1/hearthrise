@@ -1,5 +1,10 @@
 // tools/world-art/cavework.mjs — what a cave ground painted by rule stands on (warrens-ground.mjs, the Smelter after it): the walk grid turned into rock with a
-// worn, rounded outline, and how far every art px lies from it. The grid stays the law: the drawn edge strays a few px either side of a tile's, never a step's worth. PURE.
+// worn, rounded outline, how far every art px lies from it, and the drawings set against it (stand). The grid stays the law: the drawn edge strays a few px either side
+// of a tile's, never a step's worth.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { decodePNG } from './png.mjs';
+import { ROOT } from './build.mjs';
 import { noise } from './ground-finish.mjs';
 
 const T = 32;
@@ -62,4 +67,19 @@ export function faces(mask, w, h) {
     y = top + 1;
   }
   return { rise, deep, run };
+}
+
+/** Drawings laid into a sheet where they stand against its rock: [[name, [the tile of its foot] x, y, turned round, { its color: another }]…] out of `dir`. Drawn on rock only,
+    and on the px of floor the wall already shades, so nobody walks through one. */
+export function stand({ data, wall, w, h, isRock }, dir, list) {
+  const hex = (d, k) => '#' + [0, 1, 2].map((c) => d[k + c].toString(16).padStart(2, '0')).join('');
+  for (const [id, x, y, turned, to] of list) {
+    const p = decodePNG(readFileSync(join(ROOT, dir, id + '.png'))), x0 = Math.round(x * T - p.width / 2), y0 = Math.round(y * T - p.height);
+    for (let b = 0; b < p.height; b++) for (let a = 0; a < p.width; a++) {
+      const q = (b * p.width + (turned ? p.width - 1 - a : a)) * 4, px = x0 + a, py = y0 + b;
+      if (p.data[q + 3] < 128 || px < 0 || py < 0 || px >= w || py >= h || !(isRock(px, py) || wall[py * w + px] < 9)) continue;
+      const v = to && to[hex(p.data, q)];
+      data.set(v ? [1, 3, 5].map((c) => parseInt(v.slice(c, c + 2), 16)) : [p.data[q], p.data[q + 1], p.data[q + 2]], (py * w + px) * 4);
+    }
+  }
 }

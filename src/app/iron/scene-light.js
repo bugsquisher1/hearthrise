@@ -8,6 +8,8 @@
 // Pure but for the canvases it makes. Display only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { readsTrue } from '../../render/true-pixels.js';
+
 /** The square's size in art px, and the fire's place in it (the top left of the hearth_fire sprite). */
 export const SQUARE = Object.freeze({ w: 1600, h: 900 });
 export const FIRE = Object.freeze([752, 525]);
@@ -61,7 +63,8 @@ export function litSquare(doc, img, view, h, field) {
   c.width = view.w; c.height = view.h;
   const g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(img, -view.x, -view.y);
-  const all = g.getImageData(0, 0, view.w, view.h), p = all.data;
+  const all = g.getImageData(0, 0, view.w, view.h), p = all.data, reads = readsTrue(doc);
+  if (!reads) p.fill(255);   // the light alone, on white; the day is laid over it below
   const day = new Uint8ClampedArray(p);
   let i = 0;
   for (let y = view.y; y < view.y + view.h; y++) {
@@ -84,6 +87,7 @@ export function litSquare(doc, img, view, h, field) {
     }
   }
   g.putImageData(all, 0, 0);
+  if (!reads) { g.globalCompositeOperation = 'multiply'; g.drawImage(img, -view.x, -view.y); }
   return c;
 }
 

@@ -7,6 +7,7 @@
 // (a dyed sheet included) and kept, the oldest let go. Who wears which: core/compose.js `rim`.
 // ════════════════════════════════════════════════════════════════════════
 import { ellipseRows } from '../core/pixel-ellipse.js';
+import { readsTrue } from '../../render/true-pixels.js';
 
 /* whose edge -> how far its colors go toward white, and how much of it shows; `+` is the player's Stronger Hero Outlines */
 export const EDGES = Object.freeze({
@@ -51,7 +52,7 @@ export function createHeroRim({ doc, tone }) {
   const free = (c) => { c.width = c.height = 0; };
 
   function make(img, sx, sy, w, h, who) {
-    const edge = EDGES[who];
+    const lit = EDGES[who], edge = readsTrue(doc) ? lit : null;   // one plain color in a browser that hands back made-up pixels
     const c = doc.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: !!edge });
     c.width = w + 2; c.height = h + 1;
     g.imageSmoothingEnabled = false;
@@ -65,7 +66,9 @@ export function createHeroRim({ doc, tone }) {
     for (const [x, y] of [[0, 1], [2, 1], [1, 0]]) g.drawImage(img, sx, sy, w, h, x, y, w, h);
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = tone(/self/.test(who) ? 'rim-self' : 'rim-peer');
+    if (lit) g.globalAlpha = lit[1];
     g.fillRect(0, 0, w + 2, h + 1);
+    g.globalAlpha = 1;
     g.globalCompositeOperation = 'destination-out';   // only the rim: a see-through hero shows no light through it
     g.drawImage(img, sx, sy, w, h, 1, 1, w, h);
     return c;

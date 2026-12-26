@@ -28,7 +28,7 @@ const BURST_MS = 2000;
 /* a use line: from the channel's inner rim to its outer one (the fall-back line runs past it), its half width and its dark edge, in art px */
 const LINE = Object.freeze({ from: 22.6, to: 33, past: 35, half: 0.75, edge: 1.7 });
 
-const SHEETS = new WeakMap();   // document -> { full, edge, map } once arcs.png is read, or null while it loads
+const SHEETS = new WeakMap();   // document -> arcs.png (the full channels, then their bright edges), or null while it loads
 const SHOWN = new WeakMap();    // the medal -> { key, cs, level, until }
 
 /** The hearth's stage (0 to 4) for a share of the way to the next Level. Pure. */
@@ -54,17 +54,7 @@ function sheetOf(doc, ready) {
   SHEETS.set(doc, null);
   const win = doc.defaultView, img = win ? new win.Image() : null;
   if (!img) return null;
-  img.onload = () => {
-    const c = doc.createElement('canvas');
-    c.width = SIDE * 2; c.height = SIDE;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    if (!g) return;
-    g.drawImage(img, 0, 0);
-    const full = g.getImageData(0, 0, SIDE, SIDE), edge = g.getImageData(SIDE, 0, SIDE, SIDE), map = [];
-    for (let i = 0; i < SIDE * SIDE; i++) if (full.data[i * 4 + 3]) map.push(Object.assign({ i: i * 4 }, channelAt(i % SIDE, Math.floor(i / SIDE))));
-    SHEETS.set(doc, { full, edge, map });
-    ready();
-  };
+  img.onload = () => { SHEETS.set(doc, img); ready(); };
   img.src = ARCS;
   return null;
 }
@@ -97,19 +87,22 @@ function drawLines(canvas, g, lines) {
   one(lines.fall, true, ink('--k-btn-hover'), true);
 }
 
+let cells = null;   // every pixel's channelAt, once
 function drawChannels(canvas, share) {
-  const sheet = sheetOf(canvas.ownerDocument, () => drawChannels(canvas, JSON.parse(canvas.getAttribute('data-share') || '{}')));
-  if (!sheet) return;
+  const img = sheetOf(canvas.ownerDocument, () => drawChannels(canvas, JSON.parse(canvas.getAttribute('data-share') || '{}')));
+  if (!img) return;
   const g = canvas.getContext('2d');
   if (!g) return;
-  const out = g.createImageData(SIDE, SIDE);
-  for (const p of sheet.map) {
-    const f = share[p.ch] || 0;
-    if (f <= 0 || p.at > f) continue;
-    const from = f < 1 && (f - p.at) * p.arc < (p.ch === 'xp' ? EDGE.xp : EDGE.wide) ? sheet.edge.data : sheet.full.data;
-    for (let k = 0; k < 4; k++) out.data[p.i + k] = from[p.i + k];
+  cells = cells || Array.from({ length: SIDE * SIDE + 1 }, (_, i) => channelAt(i % SIDE, Math.floor(i / SIDE)));
+  g.clearRect(0, 0, SIDE, SIDE);
+  /* laid from the picture run by run, never read back: a browser may hand back made-up pixels (render/true-pixels.js) */
+  for (let y = 0; y < SIDE; y++) for (let x = 0, from = 0, was = -1; x <= SIDE; x++) {
+    /* 0 the channel, 1 its bright leading edge, -1 nothing */
+    const p = cells[y * SIDE + x], f = x < SIDE ? share[p.ch] : 0, side = !(f > 0) || p.at > f ? -1 : f < 1 && (f - p.at) * p.arc < (p.ch === 'xp' ? EDGE.xp : EDGE.wide) ? 1 : 0;
+    if (side === was) continue;
+    if (was >= 0) g.drawImage(img, was * SIDE + from, y, x - from, 1, from, y, x - from, 1);
+    from = x; was = side;
   }
-  g.putImageData(out, 0, 0);
   if (share.lines) drawLines(canvas, g, share.lines);
 }
 

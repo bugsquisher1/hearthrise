@@ -35,4 +35,6 @@ export const MENU_ENTRIES = Object.freeze([
   /* a Town Crier's or a townsperson's name in Chat (Tyler 2026-12-25): the same switch as Settings, Town Crier */
   Object.freeze({ id: 'crier-mute', label: 'Mute Town Crier', provider: 'crier', targets: Object.freeze(['crier']) }),
   Object.freeze({ id: 'look', label: 'Look', provider: 'look', targets: Object.freeze(['monster']) }),
+  /* the creature's page in the Book; the new interface only, whose words the shell writes (context-menu.js IRON_LABELS) */
+  Object.freeze({ id: 'book', label: 'Open Bestiary', provider: 'look', targets: Object.freeze(['monster']) }),
 ].map((r, i) => Object.freeze(Object.assign({ order: i }, r))));

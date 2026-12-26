@@ -26,7 +26,7 @@ const rare = (slot, base, o) => ({ id: RARES[slot], base, slot: slot.replace(/\d
 
 /** One loadout's bar and rules, hr_hunt_settings_view's shape. */
 export function setOf(e, preset, discipline, role, o = {}) {
-  const bar = basicBar({ discipline, skills, carried: Object.entries(BAG).map(([id, qty]) => ({ id, qty })), level: LEVEL }) || [];
+  const bar = (basicBar({ discipline, skills, carried: Object.entries(BAG).map(([id, qty]) => ({ id, qty })), level: LEVEL }) || []).filter((w) => !w || w.action.id !== 'harrow');   // off this hero's bar: every axe hero knows it from the Mill Cellar on (2026-12-25)
   const slots = Array.from({ length: 20 }, (_, i) => { const w = bar[i]; return w ? { action: w.action, conditions: w.conditions, join: w.join || 'and', usable: true, ...(w.action.type === 'consume' && BAG[w.action.id] ? { count: BAG[w.action.id] } : {}) } : null; });
   return Object.assign(clone(e.hunt_settings), { preset, discipline, role, stance: basicStance(discipline), target_mode: 'nearest', distance: 1, chase: true, gold_floor: 300, slots }, o);
 }

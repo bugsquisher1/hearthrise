@@ -544,7 +544,7 @@ const atTheYard = (env) => {
   env.state = Object.assign({}, env.state, { active_kind: 'combat', active_id: 'training_yard_melee' });
   env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: [{ skill: 'melee', level: 20, fee_h: 170, xp_h: 30000, hours_to_next: 1 }],
     run: { skill: 'melee', where: 'yard', since: new Date(env.hunt_server_now_ms - 20 * 60000).toISOString(), fee_h: 170, paid: 340, boosted: false, boost_ms: 0 },
-    last_stop: null, rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
+    last_stop: null, rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
 };
 async function analyzerOverTown(page, tag, fails, underFloor = false) {
   if (!(await wait(page, () => /^Training Melee/.test((document.querySelector('.ht-bar .ht-name') || {}).textContent || '')
@@ -2185,12 +2185,16 @@ async function huntsSheetFull(o, tag, fails) {
 /* The HUD places a widget from its last size (hud.js placeWidget, after its size settles): words a case plants on the bar are read once the
    bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
    it gives up after 120 frames, never after seconds: a slow machine draws 7 in 4 s, and the bar takes about 8;
+   the page's own words put back and planted over within one frame are a size its observer never sees change, so the bar stood where they had put it,
+   100 px out of its box (run 51918461098): two letters more, three frames in twenty, are a size it sees
+   (one frame was not enough: the observer's pass runs a frame later, by then at the planted size it had already placed, run 51938242877);
    inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
 const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0, 0]; }).then(() => page.waitForFunction((w) => {
   const q = (s) => document.querySelector('.ht-bar ' + s);
-  q('.ht-name').textContent = w.name; q('.ht-mark').textContent = w.mark;
+  const more = window.__barStill[2] % 20 >= 12 && window.__barStill[2] % 20 < 15 ? 'WW' : '';
+  q('.ht-name').textContent = w.name + more; q('.ht-mark').textContent = w.mark + (w.mark && more);
   if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
-  if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left; }
+  if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left + more; }
   const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
   const sig = [b.left, b.right, b.top, b.bottom].map(Math.round).join(), s = window.__barStill;
   window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0, s[2] + 1];

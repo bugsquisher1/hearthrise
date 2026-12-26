@@ -1,0 +1,32 @@
+{
+  "id": "ag_char_lady",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/ash-ground.mjs",
+  "of": "townsfolk/folk_market_woman",
+  "material": "native",
+  "source": "ag_char_lady.png",
+  "frame": [
+    26,
+    47
+  ],
+  "anchor_px": [
+    13,
+    46
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Ash Gardens: somebody turned to charcoal, on a plinth. The drawing of townsfolk/folk_market_woman in soot, by tools/world-art/ash-ground.mjs."
+}

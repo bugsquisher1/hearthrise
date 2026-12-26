@@ -1,9 +1,9 @@
 {
-  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole carry over catalogue; the Mill Cellar's parts are its new monsters'. After 3120. EDGE-ORDER: either. Never apply an older list again: it drops the new goods from players' bags.",
   "cuts": {
     "hr_carry_parts": [
       "mill_cellar/hive_wasp_stinger",
       "mill_cellar/sticky_core"
     ]
-  }
+  },
+  "note": "APPLIED 2026-12-26 by the Coordinator (v0.3.52, 12:59 UTC, one file a call by the apply tool). Was: STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole carry over catalogue; the Mill Cellar's parts are its new monsters'. After 3120. EDGE-ORDER: either. Never apply an older list again: it drops the new goods from players' bags."
 }

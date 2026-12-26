@@ -89,7 +89,7 @@ export const SETGUIDE = {
   top_training: 'Trening',
   top_training_1: 'Trening podnosi jedną umiejętność bojową w zamian za złoto. Nie zużywa wigoru ani zapasów i nie daje XP Poziomu, złota ani łupów.',
   top_training_2: 'Opłata jest pobierana na początku każdej godziny i rośnie z poziomem umiejętności. Trening trwa także offline.',
-  top_training_3: 'Przedmiot treningowy podwaja XP jednej umiejętności. Jego godziny liczą się tylko podczas jej treningu i nie wygasają.',
+  top_training_3: 'Przedmiot treningowy potraja XP jednej umiejętności. Jego czas upływa tylko podczas treningu tej umiejętności i nie przepada.',
   top_training_r1: 'Wymagany Poziom',
   top_training_r2: 'Walka wręcz, dystansowa i magia',
   top_training_v2: '{trainXp} XP/h',

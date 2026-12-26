@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { IMG, el, rn, lit, std, trim } from './brush.js';
 import { homeHouse } from './home-house.js';
+import { readsTrue } from '../../../render/true-pixels.js';
 import { estateLand, estateGrounds, estateFront } from './estate-grounds.js';
 
 /* where each property's walls and rooms stand. w: outer width, s: wall between the hall and the store room, two: a second floor */
@@ -61,6 +62,7 @@ export function homeFront(r,x,g){const {t,w,h,YX}=g;if(t>=3)return estateFront(r
 const HSIL={};
 export function homeShade(t,w,h){const k=t+'x'+w+'x'+h;if(HSIL[k])return HSIL[k];const g=homeGeo(t,w,h),c=el('canvas');c.width=w;c.height=h;
   const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;const r=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
+  if(!readsTrue(c.ownerDocument))return HSIL[k]=c;
   homeHouse(r,x,g,{chests:0,dummy:0});
  const d=x.getImageData(0,0,w,h),a=d.data,o=new Uint8ClampedArray(a.length);const on=(X,Y)=>X>=0&&Y>=0&&X<w&&Y<h&&a[(Y*w+X)*4+3]>235;for(let Y=0;Y<g.GY;Y++)for(let X=0;
    X<w;X++){if(!on(X,Y))continue;const e=!on(X,Y-1)||!on(X-1,Y)||!on(X+1,Y),i=(Y*w+X)*4;o[i]=e?150:104;o[i+1]=e?172:128;o[i+2]=e?188:148;o[i+3]=e?96:30}d.data.set(o);

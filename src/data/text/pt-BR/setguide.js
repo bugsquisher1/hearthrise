@@ -89,7 +89,7 @@ export const SETGUIDE = {
   top_training: 'Treino',
   top_training_1: 'O Treino aumenta uma habilidade de combate em troca de ouro. Não gasta Vigor nem suprimentos e não dá XP de Nível, ouro ou espólios.',
   top_training_2: 'A taxa é cobrada no início de cada hora e sobe com o nível da habilidade. O Treino continua offline.',
-  top_training_3: 'Itens de treino dobram o XP de uma habilidade. As horas deles só contam enquanto ela é treinada e não expiram.',
+  top_training_3: 'Itens de treino triplicam o XP de uma habilidade. As horas deles só contam enquanto ela é treinada e não expiram.',
   top_training_r1: 'Nível Exigido',
   top_training_r2: 'Corpo a Corpo, Distância e Magia',
   top_training_v2: '{trainXp} XP/h',

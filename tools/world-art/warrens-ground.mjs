@@ -20,7 +20,7 @@ import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb, stone, DOWN, VOID, JOINT } from './stonework.mjs';
-import { rockMask, farFrom, faces } from './cavework.mjs';
+import { rockMask, farFrom, faces, stand } from './cavework.mjs';
 import GRID from '../../src/data/world/maps/coppercap_warrens.grid.js';
 
 const T = 32, ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
@@ -192,16 +192,6 @@ const STANDS = Object.freeze([
   /* the Chief's Hall */
   ['chief_seat', 2.7, 29.15],
 ]);
-function stands(data, wall) {
-  for (const [id, x, y, turned] of STANDS) {
-    const p = decodePNG(readFileSync(join(ROOT, 'art/world-src', PICS + id + '.png'))), x0 = Math.round(x * T - p.width / 2), y0 = Math.round(y * T - p.height);
-    for (let b = 0; b < p.height; b++) for (let a = 0; a < p.width; a++) {
-      const q = (b * p.width + (turned ? p.width - 1 - a : a)) * 4, px = x0 + a, py = y0 + b;
-      if (p.data[q + 3] < 128 || px < 0 || py < 0 || px >= W || py >= H) continue;
-      if (cell(px, py) === '#' || wall[py * W + px] < 9) data.set([p.data[q], p.data[q + 1], p.data[q + 2]], (py * W + px) * 4);
-    }
-  }
-}
 
 /** The whole paint: { width, height, data }. */
 export function paintWarrens() {
@@ -215,7 +205,7 @@ export function paintWarrens() {
     const c = hole[i] ? dropAt(px, py, under[px], rim[i]) : !rock[i] ? floorAt(px, py, wall[i], drop[i]) : (rise[i] && faceAt(px, py, rise[i], deep[i], run[i], hallAt(px, py + rise[i]))) || topAt(px, py, out[i]);
     data.set(rgb(c), i * 4);
   }
-  stands(data, wall);
+  stand({ data, wall, w: W, h: H, isRock: (px, py) => cell(px, py) === '#' }, 'art/world-src/' + PICS, STANDS);
   return { width: W, height: H, data };
 }
 

@@ -1,0 +1,18 @@
+{
+ "groups": {
+  "s1": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "color_sergeant_b": "a small bare white skull face low in the middle under the rim of a huge domed shell of corroded gray green armor plates, a round pale turquoise plate on the shell, a red and white striped flag across one side, white river shells",
+    "color_sergeant_b2": "a wide domed crab shell made of old corroded gray green breastplates filling the picture, a grinning white skull peeking out from under it at the bottom, a red and white striped cloth hanging over one edge"
+   }
+  }
+ }
+}

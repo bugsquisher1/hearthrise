@@ -124,7 +124,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_training: 'Training',
   top_training_1: 'Training raises one combat skill in exchange for gold. It uses no stamina or supplies and gives no Level XP, gold or loot.',
   top_training_2: 'The fee is charged at the start of each hour and rises with skill level. Training continues while offline.',
-  top_training_3: 'A training item doubles XP in one skill. Its hours count down only while that skill is trained and do not expire.',
+  top_training_3: 'A training item triples XP in one skill. Its hours count down only while that skill is trained and do not expire.',
   top_training_r1: 'Required Level',
   top_training_r2: 'Melee, Ranged and Magic',
   top_training_v2: '{trainXp} XP/h',

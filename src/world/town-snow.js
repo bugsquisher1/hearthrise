@@ -21,6 +21,13 @@ function swell(x, y, size, k) {
   return top * (1 - v) + low * v;
 }
 
+/* The noise of one swell runs along its own grid, so read straight its drifts had square corners and edges tiles long. The place is read
+   turned and bent, no two swells alike, and a drift's edge goes round. */
+function drift(x, y, size, k, turn) {
+  const bx = x + 2.2 * Math.sin(y / 2.7 + k) + 0.8 * Math.sin(y / 1.1), by = y + 2.2 * Math.sin(x / 3.1 + 2 * k) + 0.8 * Math.sin(x / 1.3), c = Math.cos(turn), s = Math.sin(turn);
+  return swell(bx * c - by * s, bx * s + by * c, size, k);
+}
+
 /** The frame of a tile whose corners under snow are `shape` (1 NW, 2 NE, 4 SW, 8 SE), and the first of the two frames of loose flakes. */
 export const snowFrame = (shape, x, y) => (shape - 1) * 4 + (x & 1) + 2 * (y & 1);
 export const FLAKES = 60;
@@ -33,9 +40,12 @@ export function layTownSnow(snow) {
   /* tiles from the nearest fire's bare ring, below 0 inside it */
   const fromFire = (x, y) => Math.min(...snow.melt.map(([mx, my, clear]) => Math.hypot(x - mx - WEST, (y - my) * 1.25) - clear));
   const under = new Uint8Array((W + 1) * (H + 1));
+  /* a drift thins out toward a road, a wall's yard or a bank, so it ends on its own edge and not along theirs */
+  const near = (x, y) => { let bare = 0; for (let j = -3; j < 3; j++) for (let i = -3; i < 3; i++) if (!takes(x + i, y + j)) bare++; return 1 - 0.7 * Math.min(1, bare / 14); };
   for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) {
-    const cover = Math.min(takes(x - 1, y - 1), takes(x, y - 1), takes(x - 1, y), takes(x, y));
-    if (cover && cover > 0.7 * swell(x, y, 5, 204) + 0.3 * swell(x, y, 2.5, 205) && fromFire(x, y) > hash(x, y, 9)) under[y * (W + 1) + x] = 1;
+    const full = Math.min(takes(x - 1, y - 1), takes(x, y - 1), takes(x - 1, y), takes(x, y));
+    const cover = full && full * near(x, y);
+    if (cover && cover > 0.7 * drift(x, y, 5, 204, 0.62) + 0.3 * drift(x, y, 2.5, 205, 2.1) + 0.15 * (hash(x, y, 6) - 0.5) && fromFire(x, y) > hash(x, y, 9)) under[y * (W + 1) + x] = 1;
   }
   const lone = (k) => !under[k - 1] && !under[k + 1] && !under[k - W - 1] && !under[k + W + 1];   // one corner by itself draws as a dart
   under.forEach((u, k) => { if (u && lone(k)) under[k] = 0; });

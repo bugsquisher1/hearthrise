@@ -1,0 +1,73 @@
+{
+ "rot": {
+  "object": "33e52c8f-4c84-432a-9b13-3fd4bcbdba20",
+  "job": "7c723718-2d76-4f08-b423-6cb1a54bc19d",
+  "words": "A very small hunched man hidden under a whole raw brown and white cow hide, the empty white cow head with short horns hanging over his face as a hood, both hands holding one long curved steel scraping blade in front of him with one wooden handle at each end, the blade wider than he is tall, short bare legs.",
+  "seed": 948,
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "869aafec-2a49-4eab-80e8-36577743a995",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "328f8cde-5723-411b-9e01-a16c87ecf900",
+  "usage": 1
+ },
+ "walk.0 north-west": {
+  "job": "f95a521e-fca5-4273-86a6-05df45934c62",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "bf93b05e-246a-4570-a675-233e86a4d66d",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "b9e4d44d-512e-47f4-947e-d4dae0c4a43c",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "86c8a455-0bfd-4565-aa2e-154ae9d0d39d",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "fc76039c-f7dc-4ca8-8d37-963e07d93eb0",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "5b638e60-a414-49cd-91b2-f862e450bd13",
+  "usage": 1
+ },
+ "attack.0 north-west": {
+  "job": "14e44b7e-23e2-4bc4-8711-a3c762cdb39f",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "bdbed781-d2f2-4605-b08a-35becbabae54",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "62c9a9e6-260c-4970-b172-8f5f1973c4d7",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "dbfb9a4b-6236-4917-b5b3-132a871fbfa6",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "5f15728c-3031-4a42-8cf0-3f837669aa7a",
+  "usage": 1
+ },
+ "death.0 north-west": {
+  "job": "2bb9abb3-351b-42c8-b1f7-a82396910c77",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "3cd9a030-bea5-4b5c-a6e2-b7c649cfb901",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "5cbc9ee3-5280-47fe-91f0-44a67fe856c7",
+  "usage": 1
+ }
+}

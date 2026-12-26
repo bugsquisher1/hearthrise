@@ -1782,7 +1782,7 @@ The server's price at the Level (`tools/balance-program/redesign/sinks/stages.mj
 | Town shows, crier, titles, colors, rename | 1 to 10 | 1,000 to 40,000 | looks and lines |
 | Training yard, an hour | 10 | 300 + 100 a skill level (1,300 at 10, 3,300 at 30) | 30,000 skill XP, Defense 4,500 (2026-12-10) |
 | House dummy, a skill | 10, with the Homestead | 150,000, 250,000, 400,000, 600,000, gold alone | that skill trained at home with no fee |
-| Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | double skill XP for its hours |
+| Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | triple skill XP for its hours |
 | Farmstead, Cellar 1-3, Ironbanded Strongbox | 10 | 80,000 to 400,000, with goods | plots, longer food and draughts, Storage |
 | Bought hunting block, each hero, 2 a day | the first day | 4 then 6 h of wage: 53,616 and 80,424 at 10, 60,436 and 90,654 at 40 | 2 h of hunting |
 | Bought town work, 4 a day | the first day | 1.0, 1.5, 2.25, 3.375 h of wage | 2 h of work |
@@ -2341,3 +2341,15 @@ Played on the same seeds with and without the bonus, a hero in starter gear with
 **A lone hero in the Sewer.** On the bar it is given, a lone hammer nets 1.8 to 2.1 times the wage at Levels 5 to 9 (1.85 to 1.88 on the live rules, without this change), a mage 1.5 to 1.7, a bow 0.9, a four 1.3 to 1.4 a head; on a recorded player's bar the hammer nets 1.0 to 1.1 (4 seeds each). The stored rows told the hammer a quarter less and the bow up to a third more, so every lone role's rows from Level 5 to 60 were played again. (At 85 and past, a lone hammer really makes about 1.1 to 1.8 times its row there, but the other grounds' lone rows that far past their bands are as old: correcting the Sewer's alone would send a Level 125 back to it. They wait for one replay of every ground.) At Levels 10 and 11 a lone hammer is kept in the Sewer, and it does earn more there: 1.4 of the hours table and 1.9 net at its hold, 1.3 and 1.5 in the Thicket at its hold, 1.05 and 1.1 on arriving there. The pay stays: it is about an hour of a hero's life, some 5,000 gold once, and the small-company share would cut the bow too. GA-SOLO holds the Sewer at 2.2 of the wage and 1.8 of a four's head, judged on hours really played (it held 1.6 and 1.4 against the wrong rows).
 
 **The party already pays.** Each hero of a four earns 1.5 to 2.2 times what it earns alone, a tank and healer 1.2 and 1.4, so nothing was added there.
+
+## 44. A far ground is judged on the four (2026-12-26; tests/far-ground.mjs FG-2)
+
+**How it plays:** a party far under a ground's Level kills about half of what a party at that Level kills there, with bosses met from the front as before.
+
+**Found:** walking round to a boss's front costs a lone hammer at Muster Barrows' own Level 2.4% of its kills (105.6 to 103.0 an hour). The Level 30 hammer on Careful is no stronger (57.3 to 57.4), and reads 0.557 of it, over FG-2's 0.55. MEASURED, 24 seeds of an hour on both engines.
+
+**The four, on both engines:** a Level 30 four on Careful reads 0.45 (tank, healer, hammer, mage, 16 seeds) and 0.51 (hammer, bow, mage, healer, 6 seeds), the same with and without the walk to within 0.002.
+
+**Ruled:** no dial moves. FG-2 judges fours at 0.55 with no allowance, since every account hunts as a four. The lone Level 30 hammer at Muster Barrows on Careful alone may read up to 0.57; every other lone cell stays at 0.55.
+
+**Owed, found on the way:** at Hask's Ford a Level 20 four with no tank (hammer, bow, mage, healer) on Careful reads 0.60, over FG-2 (0.597, 10 seeds, the same number on the engine without the walk). With a tank it reads 0.50. No guard read a four before, so this is older than the change. It waits for the next balance pass, whose dial is `POWER.underKitSteps`; then that four joins the test's `FOURS`.

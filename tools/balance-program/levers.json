@@ -15911,6 +15911,7 @@
      "src/data/rule-subjects.js#ROLE_DEFAULTS",
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
+     "src/data/hunt-roles.js#BOSS_FRONT",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
@@ -15924,7 +15925,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "bd32ef9a8824d665"
+   "authored": "8d59b4ab39d41f14"
   },
   {
    "id": "party.size",
@@ -18225,7 +18226,7 @@
      "binding": "TRAINING_RULES"
     }
    ],
-   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
+   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x3 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
    "range": "whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
@@ -18281,7 +18282,7 @@
     }
    ],
    "evidence": "CONFIRMED (read)",
-   "authored": "6a59282be7ca9e47"
+   "authored": "7ee3fbe48fc63858"
   },
   {
    "id": "econ.training-items",
@@ -18290,11 +18291,11 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "text": "boostPermille: 2000,",
+     "text": "boostPermille: 3000,",
      "binding": "TRAINING_GEAR"
     }
    ],
-   "definition": "x2 yard pay for 12 or 24 hours, 19,333 and 34,800 milli-hours of wage(1) (list prices 250,000 and 450,000 gold), ten a day",
+   "definition": "x3 yard pay for 12 or 24 hours, 19,333 and 34,800 milli-hours of wage(1) (list prices 250,000 and 450,000 gold), ten a day",
    "range": "whole",
    "touches": "a gold sink and idle skill pace",
    "outcomes": [],
@@ -18326,7 +18327,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "ecec7b6651508b12"
+   "authored": "d90c8364f5b714fe"
   },
   {
    "id": "econ.town-works",
@@ -20756,6 +20757,13 @@
     "wayRound"
    ],
    "typed": 2
+  },
+  "src/data/hunt-roles.js#BOSS_FRONT": {
+   "pin": "count",
+   "keys": [
+    "step"
+   ],
+   "typed": 1
   },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",

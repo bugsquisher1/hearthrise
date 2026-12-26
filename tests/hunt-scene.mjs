@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -83,6 +83,8 @@
 //   SC-34 THE SCREEN'S KICK (lane/visual-alive-1211): a heavy blow on or by the viewed hero jolts the World whole art px, then rests
 //   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): drips off a wall's foot, the
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
+//   SC-44 THE WIND ON AN OPEN GROUND (src/data/world/hunt-wind.js): each row names a real hunting ground and real tones, its ripples lie on open brook only,
+//         its wheat bends as a gust passes and stands up again, dust rises only from walking feet in a dirt yard, and Particles off leaves the brook alone
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
 //         client_state holds it) draws each effect at its OWNER's opacity: the viewed hero's, another hero's, a monster's (0 draws
@@ -124,6 +126,8 @@ import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { withoutFacings } from './_art-without.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+import { BREATH } from '../src/data/world/motion.js';
+import { breathFrame } from '../src/render/motion.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -158,6 +162,8 @@ async function load(base) {
     RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
     MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
+    WI: await u('src/world/core/wind.js'),
+    WID: await u('src/data/world/hunt-wind.js'),
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
@@ -936,7 +942,7 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && N.book.frame(M.RAT, 'idle', N.book.facing(M.RAT, 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite(M.RAT).anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame(M.RAT, 'idle', N.book.facing(M.RAT, 'idle', u.dir, u.diag), breathFrame(N.book.sprite(M.RAT), at(landed + 40), 101));
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
     const cx = b && b.x + N.book.sprite(M.RAT).anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
@@ -1029,7 +1035,7 @@ async function rules(M) {
       'the Level rise rings the level-up chime once (toggle on and off), never on a mount: on ' + JSON.stringify(onCues) + ', off ' + JSON.stringify(offCues) + ', at mount ' + on.cuesAtMount + '/' + off.cuesAtMount);
   }
 
-  { // SC-IDLE: a standing unit's idle turns on the clock, on one edge for everyone (a held hunt paints at the clip's rate, never once per unit), never in step
+  { // SC-IDLE: a standing unit breathes on the clock (render/motion.js): slowly, on one edge for everyone (a held hunt never paints once per unit), never in step
     const clock = { t: C0 };
     /* a second rat beside the first: the pack this rule is about */
     const e = envelope(7, S0);
@@ -1037,20 +1043,24 @@ async function rules(M) {
     e.hunt_track.push({ u: 102, x: 16, y: 9, atMs: S0 - 1000 });
     const cs = session(M, clock, [e]);
     await cs.load();
-    const v = viewer(M, cs);
-    const ms = 1000 / M.book.sprite(M.RAT).anims.idle.fps;
-    const edge = Math.ceil(at(S0 - 500) / ms) * ms;
+    const v = viewer(M, cs), ms = BREATH.beatMs, edge = Math.ceil(at(S0 - 500) / ms) * ms, beats = BREATH.held.length / 2;
     clock.t = edge;
-    const a = v.at(edge), mid = v.at(edge + ms / 2), next = v.at(edge + ms);
-    const rat = unitOf(a, 101), other = unitOf(a, 102);
-    ok('SC-IDLE', rat && other && rat.anim === 'idle' && other.anim === 'idle', 'both rats must stand here, got ' + JSON.stringify([rat && rat.anim, other && other.anim]));
-    ok('SC-IDLE', unitOf(mid, 101).frame === rat.frame && unitOf(next, 101).frame === rat.frame + 1, 'the idle must turn once per frame of its clip: ' + JSON.stringify([rat.frame, unitOf(mid, 101).frame, unitOf(next, 101).frame]));
-    ok('SC-IDLE', unitOf(mid, 102).frame === other.frame && unitOf(next, 102).frame === other.frame + 1, 'every unit turns on the same edge: ' + JSON.stringify([other.frame, unitOf(mid, 102).frame, unitOf(next, 102).frame]));
-    ok('SC-IDLE', rat.frame !== other.frame, 'two units stood on the same frame of the loop: a pack breathing in step (' + rat.frame + ')');
-    const cells = new Set();
-    for (let k = 0; k < 4; k++) { const d = unitOf(v.at(edge + ms * (1 + k)), 101); const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
-    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[rat.dir].map(String));
-    ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'four turns must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
+    const seen = { 101: [], 102: [] }, cells = new Set(), first = unitOf(v.at(edge), 101), other = unitOf(v.at(edge), 102);
+    ok('SC-IDLE', first && other && first.anim === 'idle' && other.anim === 'idle', 'both rats must stand here, got ' + JSON.stringify([first && first.anim, other && other.anim]));
+    for (let k = 0; k < beats; k++) {
+      const on = v.at(edge + ms * k), mid = v.at(edge + ms * k + ms / 2);
+      for (const u of [101, 102]) {
+        const d = unitOf(on, u);
+        seen[u].push(d.anim === 'idle' ? d.frame : null);   // the first rat swings in this window: only its standing beats are read
+        if (d.anim === 'idle' && unitOf(mid, u).anim === 'idle') ok('SC-IDLE', unitOf(mid, u).frame === d.frame, 'every unit turns on the same edge: unit ' + u + ' turned inside beat ' + k);
+        if (u === 102) { const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
+      }
+    }
+    const turns = (xs) => xs.filter((x, i) => x !== xs[(i + xs.length - 1) % xs.length]).length;
+    ok('SC-IDLE', turns(seen[102]) === 4 && !seen[102].includes(null), 'a small animal takes one breath of four drawings in ' + (beats * ms) / 1000 + ' s: ' + JSON.stringify(seen));
+    ok('SC-IDLE', seen[101].some((x, i) => x !== null && x !== seen[102][i]), 'two units stood on the same place of the loop: a pack breathing in step (' + seen[101] + ')');
+    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[other.dir].map(String));
+    ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'a breath must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
   }
 
   { // SC-16: a monster's spell, seen coming. The boss (103, at 15,7) sprays a ring round itself; the rat (101, at 14,9) starts one
@@ -1239,6 +1249,30 @@ async function rules(M) {
     ok('SC-31', A.atmosOf(M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'town_common'), M.tables), 32) === null, 'a map with no row has no air');
     const list = M.K.composeFrame(sewer, M.book, { t: 0, roofAlpha: {}, hero: null }, view, M.tables, 32);
     ok('SC-31', list.atmos && list.atmos.floor.length === d0.floor.length, 'the hunt\'s draw list must carry its air');
+  }
+
+  { // SC-44: THE WIND (src/data/world/hunt-wind.js, src/world/core/wind.js), over every ground that has a row
+    const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+    for (const [id, row] of Object.entries(M.WID.HUNT_WIND)) {
+      const src = M.MAPS.WORLD_MAPS.find((m) => m.id === id);
+      ok('SC-44', !!src && src.kind === 'hunt', id + ' must be a hunting ground');
+      const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 };
+      const at = (t, o) => M.WI.windDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o), all = (d) => d.floor.concat(d.air, d.glow);
+      const brook = (x, y) => map.ground[y * map.w + x] === 'brook', beat = M.WID.WIND_BEAT_MS;
+      const water = all(at(9000, { bits: 'off' }));
+      ok('SC-44', water.length > 0 && water.every((r) => brook(Math.floor(r.x / 32), Math.floor(r.y / 32)) && brook(Math.floor((r.x + r.w - 1) / 32), Math.floor((r.y + r.h - 1) / 32))),
+        id + ': with Particles off only ripples are left, each on the open brook');
+      const some = all(at(9000)), less = all(at(9000, { bits: 'less' }));
+      ok('SC-44', some.length > less.length && less.length > water.length, id + ': Fewer particles draws fewer');
+      ok('SC-44', some.every((r) => [r.x, r.y, r.w, r.h, r.n].every(Number.isInteger) && r.w > 0 && r.h > 0 && css.includes('--world-' + r.tone + ':')), id + ': every piece is whole art px in a tone of tokens.css');
+      ok('SC-44', JSON.stringify(at(9000)) === JSON.stringify(at(9000 + beat / 2)) && JSON.stringify(at(9000)) !== JSON.stringify(at(9000 + beat)), id + ': the wind moves on its beat and only on it');
+      const [dx, dy, dw, dh] = row.dust[0].box, foot = { x: Math.floor(dx + dw / 2), y: Math.floor(dy + dh / 2), dir: 'e' }, n = (u) => all(at(9000, { units: u })).length - some.length;
+      ok('SC-44', n([{ ...foot, anim: 'walk' }]) > 0 && n([{ ...foot, anim: 'idle' }]) === 0 && n([{ x: 0, y: 0, dir: 'e', anim: 'walk' }]) === 0, id + ': dust rises from walking feet in a dirt yard and nowhere else');
+    }
+    /* a gust goes by: over a round of it each stretch of Wickstead's wheat bends, then stands still */
+    const farm = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'wickstead'), M.tables), [wx, wy, ww, wh] = M.WID.HUNT_WIND.wickstead.gust.beds[0].box;
+    const ears = Array.from({ length: 80 }, (_, k) => M.WI.windDraws(farm, k * 125, { ox: wx * 32, oy: wy * 32, w: ww * 32, h: wh * 16 }, 32, { floor: [], air: [], glow: [] }).floor.filter((r) => r.tone === 'atmos-ear').length);
+    ok('SC-44', Math.max(...ears) > 20 && Math.min(...ears) === 0, 'the wheat must bend and stand up again: ' + Math.min(...ears) + ' to ' + Math.max(...ears) + ' ears');
   }
 
   { // SC-17: the Effects sliders, set in Settings, put with the residue, back on a reload, drawn by owner
@@ -1474,15 +1508,16 @@ const MUTANTS = [
   ['the prediction keeps a member the server let go (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'here.add(u);'],
   ['a hero the live view knows first has left (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'if (!m.seated) here.add(u);'],
   ['an unnamed hero reads Hero (SC-20)', 'src/hunt-view/scene.js', "(m && m.name) || (u === read.viewed ? t('battle.hero') : null), title:", "(m && m.name) || 'Hero', title:"],
-  ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
+  ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(book.sprite(id), now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(book.sprite(id), now, u);'],
   ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
   ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
   ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w'])", "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w', 'n', 's'])"],
   ['the arrow leaves the chest (SC-32)', 'src/hunt-view/scene.js', 'const mz = st && st.aim && st.muzzle', 'const mz = false && st'],
   ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene-pose.js', "anim = 'guard'; frame =", 'frame ='],
-  ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
-  ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],
-  ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor(((now + u * 37) * idle.fps) / 1000) + u : 0;'],
+  ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(book.sprite(id), now, u);', ': 0;'],
+  ['a standing unit pants, a whole breath in under a second (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'at !== null ? at : ', ''],
+  ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'breathFrame(sprite, now, u)', 'breathFrame(sprite, now, 0)'],
+  ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'breathFrame(sprite, now, u)', 'breathFrame(sprite, now + u * 37, u)'],
   ['the snapshot fells a monster before the screen reaches it (SC-13)', 'src/hunt-view/scene.js', ' && shownAt >= read.poseAtMs;', ';'],
   ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
   ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],
@@ -1583,6 +1618,9 @@ const MUTANTS = [
   ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', '? null : id, ev.crit && !ev.dot ? HIT_FX.crit : null])', '? null : id])'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
+  ['a ripple runs up the bank (SC-44)', 'src/world/core/wind.js', '.every(([i, j]) => brook(x + i, y + j))', '.some(([i, j]) => brook(x + i, y + j))'],
+  ['a hero standing still raises dust (SC-44)', 'src/world/core/wind.js', "if (!u || u.anim !== 'walk') continue;", 'if (!u) continue;'],
+  ['the wheat never stands up again (SC-44)', 'src/world/core/wind.js', 'into < long ? Math.sin((Math.PI * into) / long) : 0', '1'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) dropsOf(', 'if (spot && 0) dropsOf('],

@@ -1,6 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/bellstone-ground.mjs — BELLSTONE CUT'S OWN QUARRY FLOOR AND ITS TWO SIGNATURE PIECES (2026-12-15; the ground stood on
 // Hask's Ford's painted ground until now). Run by import-bellstone-2026-12-14.mjs --only ground / pieces, never by hand.
+// The floor it painted is replaced by quarry-ground.mjs (2026-12-26): do not run --only ground.
 //
 // THE FAMILY (art/world-src/gen-2026-12-14/bellstone/cut-tiles, three pro tilesets born on hr-world-56-v2 and chained on their base
 // tiles, the redrawn bases matched back by its match-bases.mjs): packed stone dust, squared blocks of cut bedrock, and the black water

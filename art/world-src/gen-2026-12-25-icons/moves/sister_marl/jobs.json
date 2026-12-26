@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "object": "07dbf2fb-2df6-4c64-8376-70b9218f75ae",
+  "job": "c44a9ca0-3f74-407e-af87-5d8dd09fbd52",
+  "words": "A tall pale nun with closed eyes in a gray habit and a black veil, brown rose branches growing up out of her back into a wide arch over her head with big pale round flowers and long thorns, two long thin branch arms ending in curved bone white pruning hooks, the hem of her habit spread out into a round bed of brown roots.",
+  "seed": 943,
+  "usage": 2
+ },
+ "walk.0 east": {
+  "job": "4b920b2c-99cf-4722-afaa-4be7a1470df4",
+  "usage": 2
+ },
+ "attack.0 south-east": {
+  "job": "66cafd0d-8df8-4d90-b7ff-4a8371f794e3",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "844838ed-d365-4c65-b242-9f32f48ed7e6",
+  "usage": 2
+ },
+ "walk.0 north-east": {
+  "job": "7dbedcfc-662b-41a9-9eb1-f38f3504227f",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "90c96aa7-3d8f-4399-b7fa-7f9f37302fba",
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "2c86971a-7116-4957-bc0b-f6db5373ac5e",
+  "usage": 2
+ },
+ "walk.0 south-east": {
+  "job": "350543dd-1b02-4f0b-a13f-71bbdd870736",
+  "usage": 2
+ },
+ "attack.0 east": {
+  "job": "4802d878-63d6-4430-9042-ac260a4c3faf",
+  "usage": 2
+ },
+ "attack.0 north-east": {
+  "job": "958f17ea-ea5d-421c-8310-0b8c85d44e8b",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "50ff7ad0-cabf-449c-8598-25a8c128b057",
+  "usage": 2
+ },
+ "death.0 south-east": {
+  "job": "76e64b9a-e97a-47e4-abc4-5109bb3332d8",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "349a8037-19c4-4338-ae72-2c1421545b8d",
+  "usage": 2
+ },
+ "death.0 east": {
+  "job": "1369fae7-f30a-493e-ae8e-0ce8bbe645c3",
+  "usage": 2
+ },
+ "death.0 north-east": {
+  "job": "51d51a75-a32e-4952-abe1-3af43b600366",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "5169c48d-2f82-418b-9add-a48d9b0a435e",
+  "usage": 2
+ }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "hf_dim_alder",
+  "class": "sapling",
+  "style": "s1",
+  "drawn": "tools/world-art/ford-ground.mjs",
+  "of": "common/alder",
+  "material": "native",
+  "source": "hf_dim_alder.png",
+  "frame": [
+    54,
+    85
+  ],
+  "anchor_px": [
+    27,
+    84
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "Hask's Ford: the common alder a tone down, so no tree by a fight is brighter than the fight. alder's own drawing, by tools/world-art/ford-ground.mjs."
+}

@@ -21,7 +21,7 @@
 //   PD-CARRY  Carry on, the four home again: the card's Storage lines are each hero's bar counts, the press withdraws exactly them and the
 //             hunts carry them
 //   PD-BOTH   BOTH PATHS, the real settle (play-ground.mjs run): the juice the party Start drew, played by the four as two parties of two
-//             Level 3 Mages at the Cellar, the hunt viewed (10 s windows) and closed (10 min windows): every hero drinks its own and buys no
+//             Level 3 Mages at The Sewer, the hunt viewed (10 s windows) and closed (10 min windows): every hero drinks its own and buys no
 //             Thin Turnip Juice while its share lasts. CONTROL: the QA's start (Brenna 0, Sol 266, Mab 21, Wren 5) makes Brenna buy the store's
 //   PD-SHOP   ★ OWN GOODS FIRST (the owner, 2026-12-23; 1670-own-version-first.sql): the same four with bars that name ONLY the Shop's food and
 //             drink. Each slot's `own` counts the hero's share of its own version, the Start and Carry on draw exactly that, and (both paths,
@@ -45,7 +45,7 @@ import { loadPlay } from './hunt-core/fixtures/play-ground.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '00000000-0000-4000-8000-0000011970a1';
 const C = '00000000-0000-4000-8000-0000011970c1';
-const HUNT = 'mill_cellar';
+const HUNT = 'millrace_sewer';
 const FOOD = 'cooked_shrimp', DRINK = 'turnip_juice';
 const SHOP = Object.freeze({ [FOOD]: 'salted_shrimp', [DRINK]: 'thin_turnip_juice' });   // each one's store row, whose slot spends it first
 /* a bar that names only the Shop's food and drink, on the starter bar's own rules */
@@ -390,7 +390,7 @@ export function carryRed(x) {
 }
 
 /** PD-BOTH's reading: the four play the juice the party Start drew (`share`, by slot), by path, as two parties of two Level 3 Mages at the
-    Cellar (Brenna and Sol, Mab and Wren: a Mage drinks in a party of two; four Level 3 Mages at the Cellar drink nothing in 20 minutes,
+    Sewer (Brenna and Sol, Mab and Wren: a Mage drinks in a party of two; four Level 3 Mages at the Cellar drink nothing in 20 minutes,
     measured 2026-12-10, so a party of four would prove nothing); the control plays the QA's start (Brenna 0, Sol 266, Mab 21, Wren 5).
     `shop`: the same with the bar that names only the Shop's (PD-SHOP), and a share it runs out of. Juice drunk and bought, per slot. */
 export async function playParty(share) {

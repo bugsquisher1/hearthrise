@@ -500,7 +500,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 3133-plain-gear-hunt-sessions-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: "an Iron Platebody is just an Iron Platebody, so they stack"): the file
    before it carried whole. A boss call's page lists each piece once, where it listed its cuts; the drop needs already name the base. The cuts keep their
    price for the pieces heroes own. EDGE-ORDER: either. */
-export const OUT_NAME = '3133-plain-gear-hunt-sessions-catalogue.generated.sql';
+/* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3133 is staged before it and this
+   forward file carries it whole, plain pieces and all. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
+export const OUT_NAME = '3150-training-items-triple-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -129,4 +129,13 @@ export const PICKS = Object.freeze({
     clips: { attack: { by: { e: [0, 0, 1, 4, 5, 7], w: [0, 0, 1, 4, 5, 7] } } } },
   /* his cloak blew out twice his width as he walked to the right */
   captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [2, 4, 'cloth'], newest: true, mirror: { walk: { e: 'w' } } },
+  /* HOBB'S FELL. Foreman Hobb rides on the thing he works; the others are his crew and the wood itself. */
+  foreman_hobb: { from: 'foreman_hobb', set: 'fellfolk', cls: 'boss', lift: 1, rim: [2, 4], newest: true, takes: { attack: { e: 1, w: 1, ne: 1 } }, mirror: { attack: { nw: 'ne' } },
+    /* side on, his swing began with a gray crescent in the air */
+    clips: { attack: { by: { e: [0, 0, 7, 4, 5, 7], w: [0, 0, 7, 4, 5, 7], ne: [0, 1, 3, 3, 7, 8] } } } },
+  ogre_bucker: { from: 'ogre_bucker', set: 'fellfolk', cls: 'brute_wide', rim: [2, 4], newest: true },
+  ogre_hurler: { from: 'ogre_hurler', set: 'fellfolk', cls: 'brute_wide', rim: [3, 4], newest: true, shrink: 5 / 6, clips: { attack: { by: { e: [1, 3, 4, 5, 7, 8], w: [1, 3, 4, 5, 7, 8] } } } },
+  camp_boar: { from: 'camp_boar', set: 'fellfolk', cls: 'beast_wide', lift: 2, rim: [2, 5], newest: true },
+  pitch_pine: { from: 'pitch_pine', set: 'fellfolk', cls: 'brute_wide', lift: 2, rim: [2, 5], newest: true, shrink: 7 / 8,
+    clips: { attack: { by: { e: [0, 2, 3, 7, 1, 8], w: [0, 2, 3, 7, 1, 8] } } } },
 });

@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "object": "eb67a15b-a7a3-4636-b986-0a67aaf5dce8",
+  "job": "567db68f-4527-4d4c-a41a-b9c340034cba",
+  "words": "A two headed gray ogre, two ugly heads side by side on one pair of huge shoulders, one thick brown tree log held up over both heads in both hands, a rope belt with short pieces of wood.",
+  "seed": 926,
+  "usage": 1
+ },
+ "attack.0 south-west": {
+  "job": "8258886c-88f2-46b3-884e-8ec0746ffdb8",
+  "usage": 2
+ },
+ "walk.0 south-west": {
+  "job": "c26fd76c-aad1-4410-b967-37d6f5e7c809",
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "01799015-b11f-4556-865b-6f23e20bce7f",
+  "usage": 2
+ },
+ "walk.0 north-west": {
+  "job": "5518a6e2-fb82-48b1-a1e7-444f92923f22",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "da66cb21-e9ac-4c3e-a4fb-4bc370e4b775",
+  "usage": 2
+ },
+ "walk.0 west": {
+  "job": "0f856c56-b258-42db-b2ae-1d6e161eaf7e",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "e66e22da-129e-4436-b49c-ad3480620073",
+  "usage": 2
+ },
+ "attack.0 west": {
+  "job": "a19b00df-f806-4959-a4e4-8d2754565cff",
+  "usage": 2
+ },
+ "attack.0 north-west": {
+  "job": "e24e1cc4-ad98-4e6c-8a42-57d73c5b8740",
+  "usage": 2
+ },
+ "death.0 west": {
+  "job": "d88cd180-52d3-4041-a00d-11ee9b1f613d",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "d6446629-e0a7-4c12-bdb8-31dc8f32a249",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "d96d4aef-f28a-475f-bd7e-b61c92a191a0",
+  "usage": 2
+ },
+ "death.0 south-west": {
+  "job": "5dfba852-d703-4a69-a119-6bad0bce72c0",
+  "usage": 2
+ },
+ "death.0 north-west": {
+  "job": "704f3a30-0fc3-4c76-b144-016041b8244c",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "d213cb12-07a8-4c0f-8107-28fcb150b3be",
+  "usage": 2
+ }
+}

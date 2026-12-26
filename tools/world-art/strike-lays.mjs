@@ -58,7 +58,6 @@ export const LAYS = Object.freeze({
   salt_boiler: { s: '123450', ne: '123410', e: '012340' },
   moss_hag: { n: '023410', sw: '123540' },
   pan_priest_ancel: { s: '023450', nw: '023450' },
-  ogre_hurler: { s: '123450' },
   troll_brewer: { se: '034510' },
   troll_picker: { se: '034510' },
   grave_guard: { e: '023100', sw: '023100' },
@@ -95,7 +94,6 @@ export const FALLS = Object.freeze({
 
 /** Facings whose attack frames carry loose specks: sprite -> facing -> the largest speck, in pixels, that is left out. */
 export const TIDY = Object.freeze({
-  camp_boar: { se: 12, sw: 12 },
   hasks_lookout: { s: 10, se: 6 },
   bone_wall: { nw: 8 },
   lord_krell: { w: 14, sw: 14 },

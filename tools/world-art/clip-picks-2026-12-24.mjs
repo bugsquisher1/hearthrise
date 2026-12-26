@@ -22,7 +22,6 @@ const TABLE = [
   ['roostfolk', 'ledge_wyvern', 'hit', { e: '04561', nw: '01231', s: '02341', se: '02458', w: '01231', n: [3, '02457'], ne: [2, '02457'], sw: [2, '02457'] }],
   ['roostfolk', 'wyvern_fledgling', 'hit', { e: '02457', n: '02346', ne: '02457', nw: '02457', s: '02457', se: '02347', sw: '02347', w: '02347' }],
   ['tanfolk', 'pit_rat', 'hit', { e: '02457', n: '04568', ne: '02347', nw: '05678', s: '02457', se: '01221', sw: '02457', w: '02457' }],
-  ['fellfolk', 'foreman_hobb', 'attack', { sw: '034678', w: '017881' }],
   ['gallowfolk', 'hangman_crale', 'attack', { n: '012321' }],
   ['ashfolk', 'sister_marl', 'attack', { w: '023678' }],
   ['morrowfolk', 'the_landlord', 'attack', { ne: '011678', nw: '088457', se: '012567' }],

@@ -1,0 +1,9 @@
+{
+ "tail": "One single prop for a dirty old town sewer overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "outfall": { "description": "A round brick arch in a sewer wall closed by thick rusty iron bars, black dark behind them, green-black water pouring out under the bars.", "w": 64, "h": 80, "seed": 1011, "est": 6 },
+  "sluice": { "description": "A heavy wooden sluice gate in an iron frame on a grey brown brick wall, wet planks with iron straps, a rusted iron hand wheel on top.", "w": 64, "h": 80, "seed": 1012, "est": 6 },
+  "shaft": { "description": "A ladder of iron rungs going straight up a grey brick wall to a small iron street grate at the top, thin cold pale daylight coming through the grate onto the top rungs, the lower rungs dark. Nothing on the rungs.", "w": 48, "h": 80, "seed": 1013, "est": 6 },
+  "throne": { "description": "The Rat King's empty seat: a wide heap of old cloth, broken planks, bones and stolen silver cups and plates piled against a wall, a worn round hollow in the middle to sit in. No animals.", "w": 112, "h": 80, "seed": 1014, "est": 6 }
+ }
+}

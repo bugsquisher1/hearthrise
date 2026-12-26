@@ -23,7 +23,7 @@
 //   ST-9  on a hunt, Storage shut (Tyler 2026-12-25): Upgrade Bag stands alone in the Inventory's row, inside its frame, asks at its price and sends one
 //         purchase; no deposit stands there; at the bag's largest the row is gone
 //   ST-10 on a wide screen (1920 and 2560 wide, both action-bar rows open on a hunt; Tyler 2026-12-26) six whole rows of the open chest or more are in view,
-//         five chests stand down its side with every name and count whole, the Inventory is beside it and neither lies over the other or the action bar
+//         five chests stand down its side with every picture, name and count whole, the Inventory is beside it and neither lies over the other or the action bar
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -298,8 +298,8 @@ async function checks(overrides, shots, opts) {
       else {
         await page.waitForTimeout(500);
         const r = await page.evaluate(LOOK, [W, B]), bad = await page.evaluate((w) => [...document.querySelectorAll(w + '.stg-chest')].filter((c) => {
-          const f = c.getBoundingClientRect(), side = c.parentElement.getBoundingClientRect(), [n, k] = ['b', 'small'].map((q) => c.querySelector(q).getBoundingClientRect());
-          return c.querySelector('b').scrollWidth > c.querySelector('b').clientWidth + 1 || n.top < f.top || k.top < n.bottom - 2 || k.bottom > f.bottom || f.bottom > side.bottom + 1;
+          const f = c.getBoundingClientRect(), side = c.parentElement.getBoundingClientRect(), [n, k, art] = ['b', 'small', '.stg-chest-art'].map((q) => c.querySelector(q).getBoundingClientRect());
+          return c.querySelector('b').scrollWidth > c.querySelector('b').clientWidth + 1 || n.top < f.top || art.top < f.top || art.bottom > f.bottom || art.width > art.height * 1.6 || (art.right > n.left + 1 && art.bottom > n.top + 1) || k.top < n.bottom - 2 || k.bottom > f.bottom || f.bottom > side.bottom + 1;
         }).map((c) => c.textContent), W);
         await shot(page, 'storage-iron-wide-' + width + '-' + where + '-' + lang);
         if (r.rows < 6 || r.chests.length !== 5 || bad.length || r.lap > 0 || r.out || r.over) fails.push('ST-10 the window' + at + ' reads ' + JSON.stringify(Object.assign(r, { bad })));

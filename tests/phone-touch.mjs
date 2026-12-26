@@ -2186,11 +2186,12 @@ async function huntsSheetFull(o, tag, fails) {
    bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
    it gives up after 120 frames, never after seconds: a slow machine draws 7 in 4 s, and the bar takes about 8;
    the page's own words put back and planted over within one frame are a size its observer never sees change, so the bar stood where they had put it,
-   100 px out of its box (run 51918461098): two letters more, a frame in twenty, are a size it sees;
+   100 px out of its box (run 51918461098): two letters more, three frames in twenty, are a size it sees
+   (one frame was not enough: the observer's pass runs a frame later, by then at the planted size it had already placed, run 51938242877);
    inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
 const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0, 0]; }).then(() => page.waitForFunction((w) => {
   const q = (s) => document.querySelector('.ht-bar ' + s);
-  const more = window.__barStill[2] % 20 === 12 ? 'WW' : '';
+  const more = window.__barStill[2] % 20 >= 12 && window.__barStill[2] % 20 < 15 ? 'WW' : '';
   q('.ht-name').textContent = w.name + more; q('.ht-mark').textContent = w.mark + (w.mark && more);
   if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
   if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left + more; }

@@ -290,6 +290,9 @@ async function stubServer(page, o) {
     if (url.endsWith('/rpc/hr_boot')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => (o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(at, 1, worn)))) });
     if (url.endsWith('/rpc/hr_load')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(body.p_slot, 1, worn)) });
     if (url.split('?')[0].endsWith('/functions/v1/hr-accrue')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ accrued: true }, o.hunt ? Object.assign({}, HUNT, { version: 2 }) : envelope(body.slot, 2, worn))) });
+    /* the chat's history, empty: an answer without `lines` is one the chat asks for again, 3 s, 6 s, 12 s later (chat-store.js _oweSoon), and B-5
+       counted a retry that fell just before its press (run 51938242877) */
+    if (url.endsWith('/rpc/hr_chat_recent')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, lines: [] }) });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });
   });
   await pinFonts(page);

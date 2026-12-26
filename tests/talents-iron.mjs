@@ -805,7 +805,7 @@ const MUTANTS = [
   ['TI-11 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
   ['TI-12 three Talents stand open and hide the third', DIR + 'iron-side.js', "(p.fold ? ' is-fold' : '')", "''"],
   ['TI-12 the press on a Talent learns another', DIR + 'presses.js', "sc.pick = el.getAttribute('data-pick') || sc.pick;", "sc.pick = sc.pick || 'thick_oak';"],
-  ['TI-13 the big move has no name on the map', DIR + 'reading.js', '|| null;\nexport const BIG_AT', '&& null;\nexport const BIG_AT'],
+  ['TI-13 the big move has no name on the map', DIR + 'reading.js', "return o ? o.n : a ? abilityName(a.id) : ''; };\nexport const BIG_AT", "return ''; };\nexport const BIG_AT"],
   ['TI-13 a hero on Auto-Allocate is never shown it', DIR + 'panel.js', 'const big = v.tl.auto && ', 'const big = false && '],
   ['TI-13 the way to it reads as a Level', DIR + 'reading.js', 'block.level === ROAD_RULES.secondRoadLevel && heldBack(v, id)', 'false'],
   ['TI-13 the plan leaves the big move out', DIR + 'reading.js', "return bigOf(r) ? switched(b, id, 'c2', bigOf(r).id) : b;", 'return b;'],

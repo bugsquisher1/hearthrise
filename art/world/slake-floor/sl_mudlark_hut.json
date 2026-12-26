@@ -1,0 +1,32 @@
+{
+  "id": "sl_mudlark_hut",
+  "class": "tree",
+  "style": "s1",
+  "drawn": "tools/world-art/slake-ground.mjs",
+  "of": "slake/sl_rotten_jetty",
+  "material": "native",
+  "source": "sl_mudlark_hut.png",
+  "frame": [
+    94,
+    92
+  ],
+  "anchor_px": [
+    47,
+    91
+  ],
+  "footprint": [
+    2,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Slake: a mudlark's hut on its stilts, the ones in the reeds stood on the silt. Drawn whole by tools/world-art/slake-ground.mjs, beside sl_rotten_jetty's own planks."
+}

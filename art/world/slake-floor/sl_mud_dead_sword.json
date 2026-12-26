@@ -1,0 +1,32 @@
+{
+  "id": "sl_mud_dead_sword",
+  "class": "decal",
+  "style": "s1",
+  "drawn": "tools/world-art/slake-ground.mjs",
+  "of": "ford/hf_mud_dead_sword",
+  "material": "native",
+  "source": "sl_mud_dead_sword.png",
+  "frame": [
+    58,
+    44
+  ],
+  "anchor_px": [
+    29,
+    43
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Slake: another, his sword by him. hf_mud_dead_sword's own drawing in the Slake's colors, by tools/world-art/slake-ground.mjs."
+}

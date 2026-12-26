@@ -108,6 +108,7 @@ export const MORE_WORDS = {
   'Unknown command · Whisper: /w Name message': 'Comando desconhecido · Sussurrar: /w Nome mensagem',
   'Town Crier': 'Pregoeiro',
   'Mute Town Crier': 'Silenciar Pregoeiro',
+  'Open Bestiary': 'Abrir Bestiário',
   'Crier': 'Pregoeiro',
   'Cry it': 'Anunciar',
   'No more lines today': 'Sem mais anúncios hoje',

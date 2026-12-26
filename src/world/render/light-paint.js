@@ -32,7 +32,7 @@ export function createLightPaint({ doc, tone, art, restored }) {
   const pools = new Map(), panes = new Map();
 
   /** A token as [r, g, b], 0..1; white when it is not set. */
-  const rgbOf = (name) => bytesOf(tone(name) || '#ffffff').map((v) => v / 255);
+  const rgbOf = (name) => { const hex = tone(name); return hex ? bytesOf(hex).map((v) => v / 255) : [1, 1, 1]; };
   const css = (c) => 'rgb(' + c.map((v) => Math.round(v * 255)).join(',') + ')';
   const fit = (c, view) => { if (c.width !== view.w || c.height !== view.h) { c.width = view.w; c.height = view.h; } };
 

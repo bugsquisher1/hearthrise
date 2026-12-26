@@ -29,6 +29,7 @@ const BURST_MS = 2000;
 const LINE = Object.freeze({ from: 22.6, to: 33, past: 35, half: 0.75, edge: 1.7 });
 
 const SHEETS = new WeakMap();   // document -> arcs.png (the full channels, then their bright edges), or null while it loads
+const WAITS = new WeakMap();    // document -> what to draw again once it is
 const SHOWN = new WeakMap();    // the medal -> { key, cs, level, until }
 
 /** The hearth's stage (0 to 4) for a share of the way to the next Level. Pure. */
@@ -50,11 +51,12 @@ export function channelAt(x, y) {
 }
 
 function sheetOf(doc, ready) {
-  if (SHEETS.has(doc)) return SHEETS.get(doc);
-  SHEETS.set(doc, null);
+  if (SHEETS.get(doc)) return SHEETS.get(doc);
+  if (WAITS.has(doc)) { WAITS.get(doc).push(ready); return null; }   // a second medallion (the phone's hearth) asked while it loads
+  WAITS.set(doc, [ready]);
   const win = doc.defaultView, img = win ? new win.Image() : null;
   if (!img) return null;
-  img.onload = () => { SHEETS.set(doc, img); ready(); };
+  img.onload = () => { SHEETS.set(doc, img); for (const f of WAITS.get(doc)) f(); };
   img.src = ARCS;
   return null;
 }

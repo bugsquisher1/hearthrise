@@ -27,6 +27,7 @@ import { roleIdOf } from '../../../session/party-sections.js';
 import { buildOf, leftOf, talentsOf } from '../../../session/talent-sections.js';
 import { paintFace } from '../../face-socket.js';
 import { hideTip, showHtml } from '../item-tip.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { askSheet } from '../character/sheet-ask.js';
 import { bookOf, cardHtml, draw } from '../character/iron-parts.js';
 import { artReady, loadArt } from './iron-art.js';
@@ -137,6 +138,7 @@ function onPointer(ctx, root, ev) {
   if (!el || (ev.type === 'focusin' && !ev.target.matches(':focus-visible')) || (ev.type === 'focusout' && !KEYED.has(root))) return;
   if (ev.type === 'focusin') KEYED.add(root); else KEYED.delete(root);
   if (ev.type === 'mouseout' || ev.type === 'focusout') { if (near(ev.relatedTarget) !== el) hideTip(ctx.doc); return; }
+  if (phoneLook(ctx.doc) && el.matches('.itl-n')) return;   // a thumb picks it: the panel under the map says it, and a card would lie over the map
   const card = bookOf(root).get(el.getAttribute('data-ic-tip'));
   if (card) { const html = cardHtml(card); showHtml(ctx.doc, el, html, () => html); }
 }

@@ -16,9 +16,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../render/motion.js';
 import { bytesOf, readsTrue } from '../../render/true-pixels.js';
-import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
+import { zoomFor, isUltrawide, phoneZoom, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
@@ -114,7 +115,8 @@ export function createCanvasBackend(o) {
   let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
   const phoneList = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null, phoneMq = () => !!(phoneList && phoneList.matches);   // one list, asked every frame
   let zoomOwn = false, rise = 0;   // the viewer picked a step itself (setZoom `own`); the medallion's rise over the World's foot in a hunt, kept while a window hides it (setInset)
-  const wideStep = () => (autoPick !== null && autoPick < zoomFor(win.innerWidth * size, 1, GRIDS.base) ? autoPick : null);
+  const classStep = () => zoomFor(win.innerWidth * size, 1, GRIDS.base, null, win.innerHeight * size);   // the screen class's CSS px per art px
+  const wideStep = () => (autoPick !== null && autoPick < classStep() ? autoPick : null);
   let T = 32, CHUNK = 16 * T, zs = z;
   let lastCam = null, camFrom = null, camSide = 0, camLead = null, leadOf = null, insetSince = -Infinity;
   /* THE CAMERA'S INSET, eased to (camera.js easedCam), the FIRST never (`fresh`: a hero switch). THE TOWN STANDS STILL (Tyler 2026-12-25: no window opened or closed in town moves the camera): `framed` is the inset the camera frames by. A hunt takes each new one at once; a walked
@@ -137,7 +139,7 @@ export function createCanvasBackend(o) {
 
   function measure() {
     dpr = win.devicePixelRatio || 1; size = sizeNow(win);
-    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick);
+    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick || (phoneLook(doc) ? phoneZoom(dpr / size) : null), win.innerHeight * size);
     zs = (z * T) / 32;
     /* THE BITMAP IS THE BOX IT IS SHOWN IN, device px for device px, so no browser resample ever touches the art: the canvas's
        own box (the stage's border is outside it: a bitmap 2 px over is squeezed back, dropping whole columns and rows), from its
@@ -357,6 +359,7 @@ export function createCanvasBackend(o) {
      step a monster took and each px the camera moved (2026-12-26, Meadowbrook Thicket at 4x CPU: 26 frames a second for the last map's 40). The layer
      is CAST_PAD wider than the view on every side: a walking camera reads it from another corner, and a shadow that comes into the list draws it again. */
   const CAST_PAD = 64;
+  const OFF_TIE = 1 / 256;   // a sheared px on the line between two of the art's went to either by the layer's own corner: nudged off it, the same one from every corner
   const castHolds = ({ ox, oy, w, h }) => !!castAt && ox >= castAt.x && oy >= castAt.y && ox + w <= castAt.x + castAt.w && oy + h <= castAt.y + castAt.h && Number.isInteger(ox - castAt.x) && Number.isInteger(oy - castAt.y);
   function drawCasts(list, view) {
     castAt = { x: view.ox - CAST_PAD, y: view.oy - CAST_PAD, w: view.w + 2 * CAST_PAD, h: view.h + 2 * CAST_PAD };
@@ -368,7 +371,7 @@ export function createCanvasBackend(o) {
     for (const sh of list.shadows) {
       if (sh.type !== 'cast') continue;
       const [a, b, c, d, e, f] = sh.m, src = source(sh.sprite);
-      s.setTransform(a, b, c, d, e - castAt.x, f - castAt.y);
+      s.setTransform(a, b, c, d, e - castAt.x + OFF_TIE, f - castAt.y + OFF_TIE);
       s.drawImage(src.img, src.sx, src.sy, sh.sprite.w, sh.sprite.h, sh.sprite.x, sh.sprite.y, sh.sprite.w, sh.sprite.h);
     }
     s.setTransform(1, 0, 0, 1, 0, 0);
@@ -637,11 +640,11 @@ export function createCanvasBackend(o) {
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
      only after it has been wanted for ZOOM_HOLD_MS (the close-up ZOOM_IN_HOLD_MS), under a short fade of the World (a cut, never a scale between steps) */
   function autoZoom(state, t0, settle) {
-    const base = zoomFor(win.innerWidth * size, 1, GRIDS.base);   // the screen class's CSS px per art px
+    const base = classStep();
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
     if ((zoomPick !== null && zoomPick !== base) || phoneMq() || (map.grid && map.grid !== GRIDS.base)) { if (autoPick !== null) { autoPick = null; dirty = true; } zoomWant = null; return; }
     const ow = (W / dpr - inset.left - inset.right) * size, oh = (H / dpr - inset.top - inset.bottom) * size;
-    const want = autoHuntZoom(ow, oh, state.hero, state.fight, base, rise > 0 && !zoomOwn && state.mates && state.mates.length ? (H / dpr - rise) * size : null);
+    const want = autoHuntZoom(ow, oh, state.hero, state.fight, base, rise > 0 && !zoomOwn && state.mates && state.mates.length ? (H / dpr - rise) * size : null, !isUltrawide(win.innerWidth * size, win.innerHeight * size));
     if (want === (autoPick ?? base)) { zoomWant = null; return; }
     /* ENTERING A GROUND (Tyler 2026-12-07, "jumping into the tower ... jumpy"): its first step is taken before its first frame,
        so a ground opens at the zoom it keeps; it used to open at the screen class's step and cut ZOOM_HOLD_MS later */

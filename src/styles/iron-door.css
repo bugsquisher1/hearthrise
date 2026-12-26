@@ -202,6 +202,11 @@
 :root[data-ui="iron"] .id-create > .id-go { position: relative; display: flex; align-items: center; gap: calc(4 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .id-go > button { min-width: 0; padding-inline: calc(4 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .id-need { margin-left: auto; color: var(--k-tab-n); }
+/* across a phone held upright: weapons a thumb can pick, and what Enter waits for on a line of its own over the two presses */
+:root[data-ui="iron"] .is-up .id-weapons { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+:root[data-ui="iron"] .is-up .id-create > .id-go { flex-wrap: wrap; row-gap: 4px; }
+:root[data-ui="iron"] .is-up .id-need { order: -1; flex: 1 0 100%; margin: 0; }
+:root[data-ui="iron"] .is-up .id-go > .id-main { flex: 1 1 0; min-width: 0; padding-inline: 4px; white-space: nowrap; }
 :root[data-ui="iron"] .id-reader > .id-kitrow { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.2; }
 :root[data-ui="iron"] .id-kitrow b { display: block; font-size: var(--t-small); color: var(--k-value); }
 :root[data-ui="iron"] .id-reader > .id-socks { margin: 0 0 calc(3 * var(--m-ap)); }

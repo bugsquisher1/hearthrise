@@ -27,6 +27,7 @@ import { leftOf as pointsLeft, talentsOf } from '../../../session/talent-section
 import { roleIdOf } from '../../../session/party-sections.js';
 import { roleName } from '../../role-name.js';
 import { paintFace } from '../../face-socket.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { hideTip, showHtml, showTip } from '../item-tip.js';
 import { DOLL } from '../inventory/doll.js';
@@ -137,7 +138,7 @@ function fitIron(root, key) {
   /* a language or a face that needs more than the sheet's height gets it, once: the window grows to the tallest tab seen and never shrinks under the pointer.
      What a column of the Outfit tab hides asks for no height: it scrolls there, and the window keeps its one size */
   if (whole && asks > (parseFloat(root.style.height) || root.offsetHeight) && root.offsetHeight >= Math.floor(parseFloat(view.getComputedStyle(root).height))) root.style.height = asks + 'px';
-  const short = (needs[key] || 0) > root.offsetHeight + 1;
+  const short = (needs[key] || 0) > root.offsetHeight + 1 && !(phoneLook(root.ownerDocument) && root.clientWidth < 560);   // upright on a phone one column scrolls (phone.css)
   attr(root, 'data-form', short ? 'short' : 'full');
   formOverview(root.querySelector('[data-pane="sheet"]'), short);
   if (WATCHED.has(root) || !view.ResizeObserver) return;

@@ -1024,6 +1024,7 @@ async function checks(overrides, pages = null) {
    x2 too (no longer the wide x3). On the phone (922x423) there is no control and the screen class's x2 stays.
    IN A HUNT + COMES ALL THE WAY BACK (owner 2026-12-22, the Mill Cellar): at 2560 px the hunt opens at its own x3; − draws x1 and +
    draws x3 again, with + off there (it stopped at x2, + off, and the hunt's own framing never came back).
+   AN ULTRAWIDE (Tyler 2026-12-26, his 2560x911): the hunt opens at x2, as 1920x911 does; − draws x1, + the x2 again.
    UNDER ?ui=iron THE CONTROL HAS ONE SPOT (owner 2026-12-22, the + and − adrift in the World once the Analyzer folded): − then + on the
    players-online line, the − at the dock's left end, in town and in a hunt at 1366x768 and 1920x1080, and folding the Analyzer moves neither. */
 const TAP_AT = { x2: [11, 12], x1: [13, 12] };   // the arrival yard, south of the stand (a new tile per zoom: the hero stands on the last)
@@ -1084,25 +1085,26 @@ async function townZoom(browser, base) {
     if (errors.length) fails.push('WC-8 console errors (' + tag + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  {
-    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height: 1271 }, cellarEnv(CELLAR.start));
+  for (const [height, own] of [[1271, 3], [911, 2]]) {
+    const at = 'hunt 2560x' + height;
+    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height }, cellarEnv(CELLAR.start));
     const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === 'mill_cellar'; });
-    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount at 2560');
+    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount: ' + at);
     else {
       await page.waitForTimeout(450);
       const plusOff = () => page.evaluate(() => document.querySelector('.world-zoom [data-zoom="1"]').disabled);
       const opens = await zoomNow(page);
-      if (opens !== 3) fails.push('WC-8 [hunt 2560] the hunt opens at x' + opens + ', want its own x3');
+      if (opens !== own) fails.push('WC-8 [' + at + '] the hunt opens at x' + opens + ', want its own x' + own);
       await press(page, '.world-zoom [data-zoom="-1"]');
       await settle(page);
-      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [hunt 2560] − drew x' + (await zoomNow(page)) + ', want x1');
+      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [' + at + '] − drew x' + (await zoomNow(page)) + ', want x1');
       await press(page, '.world-zoom [data-zoom="1"]');
       await settle(page);
       const back = await zoomNow(page);
-      if (back !== opens) fails.push('WC-8 [hunt 2560] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
-      if (!(await plusOff())) fails.push('WC-8 [hunt 2560] + is still on at the hunt\'s own zoom');
+      if (back !== opens) fails.push('WC-8 [' + at + '] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
+      if (!(await plusOff())) fails.push('WC-8 [' + at + '] + is still on at the hunt\'s own zoom');
     }
-    if (errors.length) fails.push('WC-8 console errors (hunt 2560): ' + errors.slice(0, 3).join(' | '));
+    if (errors.length) fails.push('WC-8 console errors (' + at + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
   const spot = (page) => page.evaluate(() => {

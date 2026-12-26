@@ -46,6 +46,7 @@
 // RARES (storage-rares.js) stand after the stacks of the side they are on, each moved whole by one press.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../../render/ui-skin.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
@@ -93,8 +94,8 @@ const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.m
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
   /* THE NEW INTERFACE (?ui=iron; owner 2026-12-21: "Storage opens beside the bag, never inside it"): Storage is a small window of its own
-     own, and the bag stands beside it, opened with it. */
-  if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
+     own, and the bag stands beside it, opened with it. The new phone look holds one page: Storage's. */
+  if (uiIron(ctx.doc) && !phoneLook(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
     const view = ctx.doc.defaultView;
     if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.openWith('storage', 'inventory'); }, 0);   // its next press shuts both
   }

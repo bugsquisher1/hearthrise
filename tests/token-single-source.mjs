@@ -83,6 +83,8 @@ const SOURCE_SHEET = 'tokens.css';
 const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
 const TOWER_SHAFT = 'the Burning Tower\'s shaft: one picture zoomed as a whole to whole device px (--art-z); what stands on it is measured in the picture\'s own px, and its words are divided by that zoom so they keep the size of those beside it';
 const COMPONENT_SCOPED = {
+  '--hi-room @ :root[data-phone] #panel-world .hi-bar > .hi-supwin': 'the phone look: how tall Supplies may grow in the hero\'s sheet, over the height iron-supplies measures for a bar that stands elsewhere',
+  '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': 'the phone look: the Burning Tower\'s shaft drawn at five sixths, so the whole picture fits an upright page',
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,

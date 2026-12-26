@@ -60,6 +60,7 @@ export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
 import { settleAtStore } from './store-side.js';
 import { roomOver } from '../../iron-place.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { outHunting } from '../../training-words.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
@@ -236,6 +237,7 @@ export function fitIronBag(root, repaint) {
   const frame = root.closest('.hs-win'), body = root.parentElement, view = root.ownerDocument.defaultView;
   if (!frame || !body || !view || !frame.offsetHeight || FITTING.has(root)) return;
   const was = root.getAttribute('data-form') || 'full';
+  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css)
   const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
   const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';

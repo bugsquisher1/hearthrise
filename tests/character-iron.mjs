@@ -190,7 +190,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
         /* (Damage: the Damage tab's Basic Attack, not the server row's 18–28, which leaves Talents and Traits out: tests/hit-numbers.mjs HN-VIEW) */
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '56', Role: 'Melee', Damage: '20–29', 'Hit Chance': '86.4%', 'Critical Chance': '17.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '56', Role: 'Melee', Damage: '20–30', 'Hit Chance': '86.4%', 'Critical Chance': '17.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
@@ -203,7 +203,7 @@ async function checks(overrides, shots, opts) {
         const says = { melee: await worth('melee'), defense: await worth('defense'), magic: await worth('magic') };
         if (!/^\s*Melee 66 .*Healing \+13\.4%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-        if (traits.length !== 3 || !/2\.5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
+        if (traits.length !== 3 || !/5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
         const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
         const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };

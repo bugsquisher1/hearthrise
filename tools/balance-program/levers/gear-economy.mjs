@@ -173,13 +173,13 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-in-runs', 'live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
     ev: 'STATED (12-targets 8.14: a Very Rare every 80, the party reads simulated; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)' }),
   L('gear.trait-trade', 'equipment', 'global', 'A trade Trait\'s gain, and the percents a Trait card shows', {
-    at: [at(GS, 'tradeSteps: Object.freeze([7, 13, 18]),'), at(GS, 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),')],
-    def: 'a trade Trait (Hask\'s Bargain) raises offense by tradeSteps and lowers defense by traitSteps of the same rank while its when holds; a card shows shownPct, rounded from the steps',
+    at: [at(GS, 'tradeSteps: Object.freeze([7, 13, 18]),'), at(GS, 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 7]), tradeGain: Object.freeze([5, 9.5, 13.5]),'), at(GS, 'traitPower: 2,'), at(GS, '    always: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5])')],
+    def: 'a trade Trait (Hask\'s Bargain) raises offense by tradeSteps and lowers defense by traitSteps of the same rank while its when holds; a card shows shownPct, rounded from the steps x traitPower: what a Trait lands while it holds (one always on in a fight lands its budget, shownPct.always)',
     range: 'gain over its cost, net at most one rank, rank 3 gain at most conditionalStepsMax; a shown percent within 0.25 of its steps at powerStep (GS-3)',
     touches: 'how much a risk/reward Trait pays against what it costs, and what the card says', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
-    ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
+    ev: 'STATED (the Coordinator 2026-11-22: clean percents on the card; Tyler 2026-12-25: twice as strong, +5 / 9.5 / 13.5% gain)' }),
   L('traits.acts', 'equipment', 'content', 'What the six Traits that do something are worth', {
     at: [at(TR, "does: 'overheal', amounts: A("), at(TR, "does: 'repeat', amounts: A("), at(TR, "does: 'crust', amounts: A("), at(TR, "does: 'wide', amounts: A("), at(TR, "does: 'linger', amounts: A("), at(TR, "does: 'give_back', amounts: A("), at('src/data/statuses.js', "  hauled: Object.freeze({ id: 'hauled'")],
     def: 'a rank each: Brimful\'s shield cap in percent of max health; Spare Bolt\'s count of landed shots; Crust of Ice\'s percent of damage and its cap; Wide Embers\' percent of an area hit one tile out; Lingering Wounds\' percent of time; Reciprocity\'s percent of a heal; and how long a hauled monster pays the party (4 s)',

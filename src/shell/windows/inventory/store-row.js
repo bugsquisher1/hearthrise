@@ -11,7 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/chests.js';
 import { IK } from '../../../render/iron-kit.js';
-import { cls, markup, prop, text } from '../../../render/paint.js';
+import { cls, markup, prop } from '../../../render/paint.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -35,7 +35,6 @@ export function bagStep(cs) {
   return g && g.next ? { offer: g.next.offer, n: g.next.adds, gold: g.next.gold, cap: g.cap, left: (purse || 0) - g.next.gold, short: purse === null || purse < g.next.gold } : null;
 }
 
-const growWord = (b) => t('chests.bag_grow', { n: whole(b.n), price: gold(b.gold) });
 const press = (label, act, off) => IK.btn(label, { act, off });
 function askHtml(b) {
   const q = t('chests.bag_ask', { n: whole(b.n), price: gold(b.gold) });
@@ -52,11 +51,8 @@ export function patchStoreRow(root, st, ctx) {
   prop(row, 'hidden', !town && !b);
   markup(row, sc.bagAsk && b ? askHtml(b) : (town ? press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length) : '')
     + (beside ? press(t('chests.matching'), 'put-matching', busy || !matchingOf(st).length) : '')
-    + (b ? press(growWord(b), 'bag-grow', busy || b.short) : ''));
-  cls(row, 'is-asked', !!sc.bagAsk);
-  /* ...and in More where the window is too low for the row (iron.js fitLow) */
-  const more = root.querySelector('.iv-lows > .iv-grow');
-  prop(more, 'hidden', !b); prop(more, 'disabled', !b || busy || b.short); text(more, b ? growWord(b) : '');
+    + (b ? press(t('chests.bag_grow', { n: whole(b.n), price: gold(b.gold) }), 'bag-grow', busy || b.short) : ''));
+  cls(row, 'is-asked', !!sc.bagAsk); cls(row, 'is-town', town);   // where the row stands in a low window (iron.js placeLow)
 }
 
 /** One of the row's presses; true when it was one. */

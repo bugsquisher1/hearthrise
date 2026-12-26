@@ -355,7 +355,7 @@ async function checks(overrides, shots, opts) {
         const out = [], shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', name = (e) => (e.textContent || e.getAttribute('aria-label') || e.className).trim().slice(0, 40);
         for (const id of ['inventory', 'storage']) {
           const win = document.querySelector('[data-hs-win="' + id + '"]'); if (!win) continue;
-          const f = win.getBoundingClientRect(), bar = document.querySelector('[data-hs-widget="action-bar"]').getBoundingClientRect(), foot = [...win.querySelectorAll(id === 'inventory' ? '.iv-foot > *, .iv-store > button' : '.stg-foot button')].filter(shown);
+          const f = win.getBoundingClientRect(), bar = document.querySelector('[data-hs-widget="action-bar"]').getBoundingClientRect(), foot = [...win.querySelectorAll(id === 'inventory' ? '.iv-foot > *, .iv > .iv-store > button' : '.stg-foot button')].filter(shown);
           for (const e of foot) { const b = e.getBoundingClientRect(); if (b.bottom > f.bottom - 8 || b.right > f.right - 8) out.push(name(e) + ' ends ' + Math.round(b.bottom - f.bottom) + ' px past ' + id); }
           if (f.bottom > bar.top + 1) out.push(id + ' lies over the action bar by ' + Math.round(f.bottom - bar.top));
         }
@@ -371,7 +371,7 @@ async function checks(overrides, shots, opts) {
       if (tip && !beside) {
         await page.click(I + '.iv-more > summary'); await page.waitForTimeout(250);
         if (shots) await shot(page, 'iron-hunt-inventory-641-' + lang + '-more');
-        await page.click(I + '.iv-lows > .iv-grow', { timeout: 2000 }).catch(() => null); await page.waitForTimeout(300);
+        await page.click(I + '.iv-lows [data-hs-act="bag-grow"]', { timeout: 2000 }).catch(() => null); await page.waitForTimeout(300);
         const q = await page.evaluate((w) => { const y = document.querySelector(w + '[data-hs-act="bag-yes"]'), b = y && y.getBoundingClientRect(), f = document.querySelector(w.trim()).getBoundingClientRect(); return !!b && b.height > 8 && b.bottom <= f.bottom && y.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); }, I.trim() + ' ');
         if (shots) await shot(page, 'iron-hunt-inventory-641-' + lang + '-ask');
         if (!q) fails.push('AW-143 Upgrade Bag in More does not ask in view' + at);
@@ -1267,7 +1267,7 @@ const MUTANTS = [
   ['AW-142 the first key goes, whichever was pressed', 'src/shell/windows/inventory/key-ring.js', "k.id === st.sc.ringKey", 'false'],
   /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
   ['AW-143 four rows are the least the bag has', 'src/shell/windows/inventory/iron.js', 'else if (was === \'short\') fitLow(', 'else if (false) fitLow('],
-  ['AW-143 More has no Upgrade Bag', 'src/shell/windows/inventory/store-row.js', "prop(more, 'hidden', !b);", "prop(more, 'hidden', true);"],
+  ['AW-143 Upgrade Bag stays under the frame', 'src/shell/windows/inventory/iron.js', "put(store, low && !", "put(store, false && !"],
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "want = need + low > room + 1 ? 'short' : 'full';", "want = 'full';"],
   /* the bag's view holds one height since the approved window, so the list's own height no longer sizes it: its place over the bag does (P1-3) */
   ['AW-141 a slot\'s list takes its room from the bag (P1-3)', 'src/styles/iron-inventory.css', '.iv-view > .iv-over { grid-row: 1 / 3; }', '.iv-view > .iv-over { grid-row: 3; }'],

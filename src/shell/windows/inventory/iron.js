@@ -250,20 +250,29 @@ export function fitIronBag(root, repaint) {
 }
 const FITTING = new WeakSet();
 /* THE LOW FORM (the 50-party audit, 2026-12-26: at 1366x641 in a hunt Upgrade Bag hung under the frame, and beside Storage the whole foot lay on the action
-   bar): where even four rows are too tall, Upgrade Bag and the second line's All Heroes wait in More, then the bag gives up rows. */
+   bar): where even four rows are too tall in a hunt, Upgrade Bag and the second line's All Heroes wait in More, then the bag gives up rows. In town the deposits keep their row. */
 const LOW = new WeakMap();   // the px the low form has saved, so the short one comes back with the room for it
 const LEAST = Object.freeze({ wide: 3, folded: 1 });   // beside Storage a tip's card takes the height of three rows until it is read
 function setLow(root, rows, saved) {
-  cls(root, 'is-low', !!rows);
+  placeLow(root, !!rows);
   if (rows && rows < ROWS.short) root.style.setProperty('--iv-rows', String(rows)); else root.style.removeProperty('--iv-rows');
   if (rows) LOW.set(root, saved); else LOW.delete(root);
+}
+/* the presses themselves move, so each is there once; Upgrade Bag's question stands in the foot's place, never in the fold */
+function placeLow(root, low) {
+  cls(root, 'is-low', low);
+  const lows = root.querySelector('.iv-lows'), store = root.querySelector('.iv-store'), heroes = root.querySelector('.iv-heroes'), foot = root.querySelector('.iv-foot');
+  const twoLines = root.classList.contains('is-folded') || !/^en/.test(root.ownerDocument.documentElement.lang || 'en');
+  const put = (el, inside, home, before) => { if (el.parentElement !== (inside ? lows : home)) (inside ? lows : home).insertBefore(el, inside ? null : before); };
+  put(heroes, low && twoLines, foot, foot.querySelector('.hw-bulk'));
+  put(store, low && !store.classList.contains('is-asked'), root, foot.nextSibling);
 }
 /* `past()`: how far the window runs past its room as it stands */
 function fitLow(root, past) {
   const asks = past() + (LOW.get(root) || 0);
-  if (asks <= 1) { setLow(root, 0, 0); return; }
+  if (asks <= 1 || root.querySelector('.iv-store.is-town')) { setLow(root, 0, 0); return; }
   const now = rowsOf(root), step = extraOf(root) / (ROWS.full - ROWS.short);
-  cls(root, 'is-low', true);
+  placeLow(root, true);
   const rows = Math.max(LEAST[root.classList.contains('is-folded') ? 'folded' : 'wide'], Math.min(ROWS.short, now - Math.ceil((past() - 1) / step)));
   setLow(root, rows, 0);
   LOW.set(root, asks - past());
@@ -275,10 +284,10 @@ function roomOverBar(frame, short) {
   const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');
   return bar ? roomOver(frame.getBoundingClientRect().top, bar.getBoundingClientRect().top, short) : Infinity;
 }
+const rowsOf = (root) => parseFloat(root.style.getPropertyValue('--iv-rows')) || (root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full);
 /* the px two more rows take, read off the frame every page stands in (iron-inventory.css .iv-view: its rows of 24 art px, less the last gap), never
    off the bag's squares or the worn set: Key Ring and Loot Rules hide the squares and Storage folds the worn set away, so it read 0, each form
    called for the other, and the game froze (town review T79) */
-const rowsOf = (root) => parseFloat(root.style.getPropertyValue('--iv-rows')) || (root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full);
 function extraOf(root) {
   const rows = rowsOf(root);
   return (ROWS.full - ROWS.short) * root.querySelector('.iv-view').offsetHeight * 24 / (rows * 24 - 2);

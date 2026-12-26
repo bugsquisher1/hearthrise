@@ -11,7 +11,7 @@ import { DRINK_ITEMS } from '../../data/drinks.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { SKILLS_DEF } from '../../data/skills.js';
 import { TRADES } from '../../data/trades.js';
-import { PIXEL_DIR, ABILITY_DIR, ABILITY_ART, SUPPLY_DIR, SUPPLY_ART_AHEAD, FACTION_DIR, FACTION_ART, SIGN_OF } from '../../data/item-art.js';
+import { PIXEL_DIR, ABILITY_DIR, ABILITY_ART, SUPPLY_DIR, SUPPLY_ART_AHEAD, FACTION_DIR, FACTION_ART, SIGN_DIR, SIGN_OF } from '../../data/item-art.js';
 import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
@@ -32,7 +32,7 @@ export function glyphSvg(glyphs, key, cls) {
 
 /** A row's 32 px mark: the drawn sign of a glyph key (item-art.js SIGN_OF), or the glyph itself for a key with none. */
 export function signHtml(glyphs, key) {
-  return SIGN_OF[key] ? '<img src="' + SIGN_OF[key] + '" alt="" width="32" height="32" decoding="async">' : glyphSvg(glyphs, key);
+  return SIGN_OF[key] ? '<img src="' + SIGN_DIR + SIGN_OF[key] + '.png" alt="" width="32" height="32" decoding="async">' : glyphSvg(glyphs, key);
 }
 
 /** A gauge's skeleton: kind is hp | mana | stamina | xp. */

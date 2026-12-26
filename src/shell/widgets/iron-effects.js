@@ -36,7 +36,7 @@ const ORDER = Object.keys(STATUSES);
 /* the picture of an effect whose source draws none (a creature's attack): its own, or by what it does */
 const SIGN = Object.freeze({ sickness: 'sickness', chill: 'chill', burning: 'burning', smolder: 'burning', kindling_page: 'burning', white_heat: 'burning',
   poison: 'poison', limed: 'poison', venom: 'poison', dipped_arrows: 'poison', slow_rot: 'poison', sewer_fever: 'fever', choking: 'choking' });
-function signOf(x) {
+export function signOf(x) {
   const r = STATUSES[x.id];
   const by = x.kind === 'shield' ? 'shield' : x.kind !== 'status' ? 'stronger' : SIGN[x.id] || (r.heals ? 'healing' : r.stuns ? 'stunned' : r.silence ? 'silenced' : r.slowPm > 0 ? 'slow'
     : r.armorPm < 0 ? 'armor_break' : r.healCutPm || r.takenPm > 0 ? 'curse' : r.dealtPm < 0 || r.parry ? 'weakened' : hurts(r) ? 'bleed' : r.takenPm < 0 ? 'shield' : 'stronger');

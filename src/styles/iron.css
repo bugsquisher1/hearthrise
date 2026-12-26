@@ -617,7 +617,7 @@
 :root[data-ui="iron"] .hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .ik-tip-rule { height: var(--m-ap); margin: calc(3 * var(--m-ap)) 0; background: var(--k-rule-dark); }
 /* the padlock, drawn: the Shop's own on a bag cell */
-:root[data-ui="iron"] .hw-lock > .hs-glyph { width: calc(5 * var(--m-ap)); height: calc(6 * var(--m-ap)); color: transparent; background: url('../../assets/ui/iron/shop/lock.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .hw-lock > .hs-glyph { width: calc(5 * var(--m-ap)); height: calc(6 * var(--m-ap)); fill: none; background: url('../../assets/ui/iron/shop/lock.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 /* a status effect named in a sentence, and the line that says when to use an ability (src/shell/status-words.js, ability-says.js) */
 :root[data-ui="iron"] .ik-kw { font-weight: 700; color: var(--k-gold); }
 :root[data-ui="iron"] .ik-kw[tabindex] { cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }

@@ -181,7 +181,7 @@ export const LEFT_OUT = Object.freeze({
   prefixes: Object.freeze(['assets/icons-bundle/hearthfire/', 'assets/icons-bundle/painted/']),
   names: Object.freeze({
     'item-art.js': Object.freeze(['PIXEL_DIR', 'ABILITY_DIR', 'ABILITY_ART', 'SUPPLY_DIR', 'SUPPLY_ART_AHEAD', 'ITEM_ART_AHEAD', 'ITEM_ART_SET', 'fileFor',
-      'FACTION_DIR', 'FACTION_ART', 'SIGN_DIR', 'SIGN_ART', 'SIGN_OF']),
+      'FACTION_DIR', 'FACTION_ART', 'SIGN_DIR', 'SIGN_OF']),
     'monster-art.js': Object.freeze(['HUNT_ART_ALIAS', 'HUNT_WALK_ART', 'HEAD_DIR', 'HEAD_ART', 'HEAD_ART_AHEAD', 'headPathFor']),
   }),
 });

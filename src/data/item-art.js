@@ -26,14 +26,10 @@ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
 /* signs with no item or ability behind them: a status effect a creature lays (fx_*), a task's or a window's mark (sign_*) */
 export const SIGN_DIR = 'assets/icons-bundle/pixel/signs/';
-export const SIGN_ART = Object.freeze(['fx_bleed', 'fx_sickness', 'fx_poison', 'fx_burning', 'fx_chill', 'fx_armor_break', 'fx_weakened', 'fx_silenced', 'fx_stunned', 'fx_curse', 'fx_fever', 'fx_choking', 'fx_shield',
-  'fx_healing', 'fx_stronger', 'fx_slow', 'sign_trophy', 'sign_banner', 'sign_hero', 'sign_key', 'sign_sprout', 'sign_hourglass', 'sign_map', 'sign_house', 'sign_chest', 'sign_bag', 'sign_party', 'sign_scroll', 'sign_tower',
-  'sign_warn', 'sign_lock', 'sign_crown']);
-/* a glyph key -> the picture drawn for it, for a row with room for 32 px (src/shell/widgets/bits.js signHtml) */
-const sign = (id) => SIGN_DIR + id + '.png';
-export const SIGN_OF = Object.freeze({ uiTrophy: sign('sign_trophy'), uiBanner: sign('sign_banner'), navCharacter: sign('sign_hero'), uiKey: sign('sign_key'), uiSprout: sign('sign_sprout'), uiHourglass: sign('sign_hourglass'),
-  uiMap: sign('sign_map'), navHouse: sign('sign_house'), uiHome: sign('sign_house'), uiChest: sign('sign_chest'), navInventory: sign('sign_bag'), uiPeople: sign('sign_party'), navProfile: sign('sign_party'),
-  navBounty: sign('sign_scroll'), navDungeons: sign('sign_tower'), uiWarn: sign('sign_warn'), uiLock: sign('sign_lock'), uiCrown: sign('sign_crown'), uiFlame: sign('sign_tower'), uiShield: sign('fx_shield') });
+/* glyph key -> the picture drawn for it, for a row with room for 32 px (src/shell/widgets/bits.js signHtml) */
+export const SIGN_OF = Object.freeze({ uiTrophy: 'sign_trophy', uiBanner: 'sign_banner', navCharacter: 'sign_hero', navProfile: 'sign_hero', uiPeople: 'sign_hero', uiKey: 'sign_key', uiSprout: 'sign_sprout',
+  uiHourglass: 'sign_hourglass', uiMap: 'sign_map', navHouse: 'sign_house', uiHome: 'sign_house', uiChest: 'sign_chest', navInventory: 'sign_bag', navBounty: 'sign_scroll', navDungeons: 'sign_tower', uiFlame: 'sign_tower',
+  uiWarn: 'sign_warn', uiLock: 'sign_lock', uiCrown: 'sign_crown', uiShield: 'fx_shield' });
 export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',
   'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
   'frost_slam', 'shelter', 'parry', 'gash',

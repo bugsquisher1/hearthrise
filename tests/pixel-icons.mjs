@@ -109,7 +109,9 @@ import { SUPPLY_PICK_IDS, supplyPick } from '../tools/world-art/import-item-icon
 /* the Shop's food and drinks are picks too: each file holds exactly what the importer writes */
 const SUPPLY_PICK_ICONS = Object.freeze(Object.fromEntries(SUPPLY_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
-import { FACTION_ART, SIGN_ART, SIGN_DIR } from '../src/data/item-art.js';
+import { FACTION_ART, SIGN_DIR, SIGN_OF } from '../src/data/item-art.js';
+import { STATUSES } from '../src/data/statuses.js';
+import { signOf } from '../src/shell/widgets/iron-effects.js';
 import { TITLE_ART } from '../src/shell/windows/character/title-art.js';
 import { titleBadge } from '../tools/world-art/import-title-badges-2026-12-06.mjs';
 import { TITLES } from '../src/data/titles.js';
@@ -121,6 +123,8 @@ const DIR = 'assets/icons-bundle/pixel/items';
 const SUPPLY = 'assets/icons-bundle/pixel/supplies';
 const HEADS = 'assets/icons-bundle/pixel/heads';
 const ABILITY = 'assets/icons-bundle/pixel/abilities';
+/* every sign a status effect or a task can ask for, and no other */
+const SIGN_ART = [...new Set([...Object.values(SIGN_OF), ...Object.keys(STATUSES).map((id) => signOf({ kind: 'status', id }).slice(SIGN_DIR.length, -4))])];
 const FACTION = 'assets/icons-bundle/pixel/factions';
 const TITLE = 'assets/icons-bundle/pixel/titles';
 /** The title badges' finish as checkDrawn's pair: each id "draws" itself, titleBadge finishes its pick. */

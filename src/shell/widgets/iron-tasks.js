@@ -17,7 +17,7 @@ import '../../data/text/late/tasks.js';
 import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
-import { SIGN_OF } from '../../data/item-art.js';
+import { SIGN_DIR } from '../../data/item-art.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
@@ -43,7 +43,7 @@ export const SUGGESTED = 4;
 const SUGGESTED_MIN = 2;
 const DAY_MS = 86400000;
 const HUD_ART = 'assets/ui/iron/hud/';
-const ART = Object.freeze({ recruit: SIGN_OF.uiPeople, ground: SIGN_OF.uiMap, work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
+const ART = Object.freeze({ recruit: SIGN_DIR + 'sign_hero.png', ground: SIGN_DIR + 'sign_map.png', work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
 /* The report's rows the list leaves out: a loot plan's offer, and its Recruit row (the list's own is below). */
 const LEFT_OUT = new Set(['always', 'party']);
 const FIRST_TASK = 'cellar_giant_rats';

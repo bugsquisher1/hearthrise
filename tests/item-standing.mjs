@@ -179,7 +179,7 @@ async function pure(base) {
     const flame = { shield: ['flame_strike', 'rime_strike'], sword: ['kindled_edge', 'rimed_edge'] }, idol = { ...flame, scythe: ['shackle', 'tangle'], grimoire: ['slow_rot', 'kindling_page'] };
     /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
     const STARTS = {
-      lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge'], javelin: ['pinning_throw'] }],
+      lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge', 'shield_throw'], javelin: ['pinning_throw'] }],
       bargemans_pole: ['maple_staff', { restoration: ['greater_mend', 'slow_water'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike', 'shield_bash'], sword: ['cross_cut', 'half_moon'] }],
       burnmasters_tally: ['cobalt_necklace', { grimoire: ['last_page'], destruction: ['fireball', 'hailfall'] }], charred_sabre: ['mithril_sword', flame], ferry_pennies: ['mithril_earrings', mend],
       fleshers_strop: ['mithril_belt', { ranged: ['precision_shot', 'barbed_arrow'], crossbow: ['siege_bolt'], javelin: ['impale', 'barbed_spear'], grimoire: ['ink_lash'] }], grave_guards_mail: ['mithril_platebody', shells],

@@ -50,6 +50,8 @@ async function load(base) {
     T: await u('src/hunt-view/timeline.js'), S: await u('src/hunt-view/scene.js'), H: await u('src/hunt-view/clip-hook.js'),
     F: await u('src/world/core/facing.js'), B: await u('src/world/core/book.js'), SETS: await u('src/data/world/atlas-sets.js'),
     MO: await u('src/data/hunt-motion.js'),
+    /* the drawing the Rat wears (src/data/monster-art.js) */
+    RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
   };
   const manifests = {};
   for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
@@ -109,7 +111,7 @@ async function rules(M) {
       }
     }
     ok('HC-1', n > 1000 && !bad, 'the facing rule broke on ' + JSON.stringify(bad) + ' (' + n + ' cases)');
-    const ratHit = M.B.createBook(withoutFacings(M.manifests, 'rat', 'hit', ['n', 'ne', 'nw'])).sprite('rat').anims.hit;
+    const ratHit = M.B.createBook(withoutFacings(M.manifests, M.RAT, 'hit', ['n', 'ne', 'nw'])).sprite(M.RAT).anims.hit;
     ok('HC-1', ratHit && !ratHit.dirs.n && M.F.clipFacing(ratHit.dirs, 'n', null, M.H.CLIP_RULES.reach, 0, -1) === null,
       'the rat facing north has no flinch within reach: the rule must answer none, never its south clip');
     ok('HC-1', M.F.clipFacing({ s: [1], e: [1] }, 's', 'se', 1, 1, 0.9) === 'e' && M.F.clipFacing({ s: [1], e: [1] }, 's', 'se', 1, 0.9, 1) === 's',
@@ -131,7 +133,7 @@ async function rules(M) {
       { type: 'dmg', atMs: S0 + 3500, u: 1, t: 102, amount: 7, ability: 'basic', element: null },
       { type: 'kill', atMs: S0 + 4000, u: 1, t: 102 },
     ];
-    const N = Object.assign({}, M, { book: M.B.createBook(withoutFacings(M.manifests, 'rat', 'hit', ['n', 'ne', 'nw'])) });
+    const N = Object.assign({}, M, { book: M.B.createBook(withoutFacings(M.manifests, M.RAT, 'hit', ['n', 'ne', 'nw'])) });
     const f = fight(N, mons, ev);
     let bad = null, recoiled = false, ratHit = false, kingSwing = null;
     for (let now = S0 + 500; now <= S0 + 7000 && !bad; now += 7) {
@@ -157,7 +159,7 @@ async function rules(M) {
 
     const T = S0 + 2000;
     const blow = { type: 'dmg', atMs: T, u: 101, t: 1, amount: 9, ability: 'basic', element: null };
-    const atk = M.book.sprite('rat').anims.attack, lead = (atk.hit * 1000) / atk.fps, span = (M.book.frames('rat', 'attack', 'w') * 1000) / atk.fps;
+    const atk = M.book.sprite(M.RAT).anims.attack, lead = (atk.hit * 1000) / atk.fps, span = (M.book.frames(M.RAT, 'attack', 'w') * 1000) / atk.fps;
     const f = fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [blow]);
     const r = (now) => unit(f.at(now), 101), k = (now) => unit(f.at(now), 1);
     const before = r(T - lead - 5), first = r(T - lead + 5), onBlow = r(T + 1), done = r(T - lead + span + 5);
@@ -177,7 +179,7 @@ async function rules(M) {
     ok('HC-5', onBlow && onBlow.anim === 'attack' && onBlow.frame === katk.hit, 'the skill\'s blow frame shows on its event: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
   }
   { // HC-9 (2026-12-24): a monster's spell or special blow winds up longer than its plain swing, its blow frame still on the event
-    const T = S0 + 2000, seq = M.MO.SKILL_MOTION.monster, ratk = M.book.sprite('rat').anims.attack;
+    const T = S0 + 2000, seq = M.MO.SKILL_MOTION.monster, ratk = M.book.sprite(M.RAT).anims.attack;
     const start = (ability) => unit(fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 101, t: 1, amount: 9, ability, element: null }]).at(T - (ratk.hit * 1000) / ratk.fps - 60), 101);
     const special = start('web_spit'), basic = start('basic');
     ok('HC-9', seq && seq.indexOf(ratk.hit) > ratk.hit && special && special.anim === 'attack' && basic && basic.anim !== 'attack',
@@ -268,7 +270,7 @@ async function rules(M) {
     const K = S0 + 1500;
     const death = fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'kill', atMs: K, u: 1, t: 101 }]);
     const pre = unit(death.at(K - 10), 101), fell = unit(death.at(K + 10), 101), lay = unit(death.at(K + 2000), 101);   // a corpse lies 3 s (scene.js corpseMs)
-    const dclip = M.book.sprite('rat').anims;
+    const dclip = M.book.sprite(M.RAT).anims;
     ok('HC-3', pre && pre.anim !== 'death' && fell && fell.anim === 'death' && fell.frame === 0 && dclip.death.dirs[drawn(fell)]
       && lay && lay.anim === 'corpse' && dclip.corpse.dirs[drawn(lay)] && drawn(lay) === drawn(fell),
       'a fall starts at its kill and lies as its corpse in a facing it has: ' + JSON.stringify([pre && pre.anim, fell && [fell.anim, fell.frame, drawn(fell)], lay && [lay.anim, drawn(lay)]]));

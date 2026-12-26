@@ -1,0 +1,96 @@
+{
+ "calls": {
+  "food-sea": {
+   "slots_n": 64,
+   "job": "b3652b8b-b724-4757-a453-618a1e66b083",
+   "object": "9e084b6d-0283-44c5-84ba-1154303fc4a7",
+   "styles": [
+    "lobster",
+    "pumpkin",
+    "tomato",
+    "goldenroot_tea"
+   ],
+   "ids": [
+    "cooked_shrimp",
+    "cooked_trout",
+    "cooked_lobster",
+    "cooked_shark",
+    "cooked_pikeperch"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 10000,
+   "balance_after_submit": 10000,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "food-meat": {
+   "slots_n": 64,
+   "job": "d2cc5bd3-f054-45d3-ba2d-a558ff15686a",
+   "object": "4bbc8b6c-41df-4f4b-b99c-ff1c71830851",
+   "styles": [
+    "lobster",
+    "pumpkin",
+    "tomato",
+    "goldenroot_tea"
+   ],
+   "ids": [
+    "roast_wolf",
+    "bear_steak",
+    "raw_wolf_meat",
+    "raw_bear_meat"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 10000,
+   "balance_after_submit": 10000,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "iron-body": {
+   "slots_n": 64,
+   "job": "59bfba1f-9a15-4d55-9428-f4c490c09c34",
+   "object": "b45be3d6-0d61-45dd-996f-358c6873eb98",
+   "styles": [
+    "dawn_helm",
+    "coppercap_shield",
+    "watchknight_body",
+    "coffer_guards_helm"
+   ],
+   "ids": [
+    "iron_platebody",
+    "iron_platebody_reinforced",
+    "iron_platebody_fitted",
+    "iron_platebody_fine"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 10000,
+   "balance_after_submit": 10000,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "next-body": {
+   "slots_n": 64,
+   "job": "815f7595-bab0-4d74-aed9-52346155de8c",
+   "object": "a76c4737-1a0f-4649-9de7-5e39c386ab31",
+   "styles": [
+    "dawn_helm",
+    "coppercap_shield",
+    "watchknight_body",
+    "coffer_guards_helm"
+   ],
+   "ids": [
+    "banded_platebody",
+    "steel_platebody"
+   ],
+   "slots": "slot i = ids[i % 2] for i < 64, rest from the description",
+   "balance_before": 10000,
+   "balance_after_submit": 10000,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9960
+}

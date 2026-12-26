@@ -1,0 +1,173 @@
+{
+ "rot": {
+  "job": "b703564b-1ea6-49bd-8c79-1c3efb04b767",
+  "dir": "south-west",
+  "words": "A giant rat on all four legs, arched bristling brown back, lighter tan face, big torn ears, long curved yellow front teeth, pink claws, bald pink tail held high.",
+  "seed": 11,
+  "usage": 1
+ },
+ "idle east": {
+  "job": "a477234b-351d-405b-a509-2fa991c2ed0b",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "6b20aa68-da77-428b-be17-8fb9d857a776",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "fcfb33bc-ebb3-4bcd-ab75-8dc1f824fefa",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "b6579c30-43f3-4c4b-ad2c-279860cd706c",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "525d3696-6914-4c4d-945e-f168c40cfc8c",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "0c79af23-c548-4d6a-85fa-f82d88f8070a",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "a00586b3-e731-4aab-bc18-030cf6ef2cf8",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "a1d6ec04-948e-4ce4-b58d-e931d5b243c2",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "ea2142a3-b821-44e9-a40a-8f6a8cad31f5",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "c7f56428-581f-4d57-a96c-a4767b4db4b2",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "7f7ce466-79c6-4481-b6a5-85867441fb62",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "444a3d6f-d855-45ab-8428-53f97baddb48",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "26ab3f35-5752-49dd-97f4-3ef160b79cec",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "61cd4220-2273-4f6d-a5cf-fd4c1ec2ab5d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "5f5f461c-6090-4ace-9df4-2f137fa8c708",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "b5a8b98b-be18-467c-b3e8-723f979d8855",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "bcb28a78-628a-448f-b021-5dae4c74d90b",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "dc3b01de-24ef-45c3-83e6-50ee888eb2d7",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "1eec1e24-9274-453c-a697-92dcf128e328",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "9e06ae23-bf74-45e2-b9f3-1d75b86782da",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "37a4cf00-9851-4d8b-a459-b48746a4c79d",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "ee2633a3-ec1d-427b-908d-747b6600dca9",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "228b3e41-c6f8-4c7e-b314-ae4a80908ab5",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "f54a0b21-bb4a-44f6-b207-873b12008e6d",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "e43e40db-44da-4455-9345-38af12be1fad",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "291a2e9f-567a-42c6-b71c-61787ea9d8ef",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "d243c729-d9ee-4aff-a2de-aaeb21d90f7d",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "59cac01d-eba2-43a5-ad26-be29a3a4b69c",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "ba09c218-0659-41a5-ac7e-937ad0f260a2",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "f7ec1270-6595-42ea-91aa-59eba43e566a",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "00b6eaad-f2d3-44b9-b8ab-38478f5f06dd",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "758d0952-5d3c-4258-bfe6-2769274f3c2c",
+  "usage": 1
+ },
+ "death south": {
+  "job": "d5ba3322-2c83-49d8-96e6-c294052b73ec",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "b37fd034-4cc5-4dbb-a42c-d2bceab9c74b",
+  "usage": 1
+ },
+ "death east": {
+  "job": "911ea19a-e8ae-49b6-ba98-482f58c05a3f",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "6c0b2aa6-5d21-4d8b-827a-7a0410f5dba2",
+  "usage": 1
+ },
+ "death north": {
+  "job": "40ebc401-889c-4cdc-80a7-542b834a6738",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "abc914b8-923c-4873-81dd-501e93ebde11",
+  "usage": 1
+ },
+ "death west": {
+  "job": "17965381-ce8e-402a-a563-516442e66c29",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "d65cd930-0dbd-47bf-b779-e37c7580b952",
+  "usage": 1
+ },
+ "attack.2 north": {
+  "job": "8dd2ba0b-9d3e-44f9-b61f-eb923eb64d31",
+  "usage": 1
+ }
+}

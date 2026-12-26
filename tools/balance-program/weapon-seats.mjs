@@ -20,6 +20,7 @@
 // (the climb to the Depth the party holds). A weapon's score is its pay over the mean pay of the nine damage weapons in the same cell.
 // Exit 0 ran · 1 a hunt threw · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
+import { isMain } from '../../tests/_is-main.mjs';
 import { fork } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -155,6 +156,6 @@ function report(file, against) {
   show([...lines, ...(against ? load(against).map((l) => ({ ...l, changed: true })) : [])], whole.size + ' cells with every weapon played');
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   if (argv.includes('--worker')) await worker(); else if (arg('report')) report(arg('report'), arg('against')); else await main();
 }

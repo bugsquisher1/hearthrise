@@ -6,6 +6,7 @@
 //
 // ci-step: economy-selftests-5 | Real parties — the balance test plays, repeats itself and names nobody
 // ci-run: node tests/real-parties.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/real-parties.mjs --selftest
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';

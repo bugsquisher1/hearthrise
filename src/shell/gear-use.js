@@ -32,6 +32,8 @@ const SLOTS = Object.freeze(['weapon', 'shield', 'helmet', 'cape', 'body', 'glov
 /** Is it a piece a hero wears (ammunition is a supply)? */
 export const isGear = (id) => { const it = ITEMS[id]; return !!it && !!it.slot && it.slot !== 'ammo'; };
 /** The Item Level a square says: a Rare's with its bonus. */
+/** A count's words on an iron square: beside an Item Level it says it is a count (×3). In the text, not the stylesheet, so a copy or a screen reader has it too. */
+export const countWords = (gear, words) => (gear && words ? '×' + words : words);
 export const gearLevel = (id, piece = null) => (piece ? itemOf(piece).il : isGear(id) ? itemLevelOf(ITEMS[id]) || 0 : 0);
 const slotRank = (id) => { const all = expandItemSlot(ITEMS[id].slot), i = SLOTS.findIndex((k) => all.includes(k)); return i < 0 ? SLOTS.length : i; };
 /** Gear slot by slot, the highest Item Level first and the plain piece before its cuts; what is no gear keeps its order, last. */

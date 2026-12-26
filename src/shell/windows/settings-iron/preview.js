@@ -8,10 +8,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
-import { loadAtlasSet } from '../../../world/atlas.js';
+import { loadAtlasSet, loadAtlasImage } from '../../../world/atlas.js';
+import { sheetOf } from '../../../data/world/art-budget.js';
 import { markShapes } from '../../../world/core/mark-shapes.js';
-import { floatShown } from '../../../hunt-view/float-prefs.js';
-import { read } from '../../settings-model.js';
+import { CHIPS_AT, FX_TIER, floatShown, fxShowOf, hiddenFx } from '../../../hunt-view/float-prefs.js';
+import { peersOf, read } from '../../settings-model.js';
 import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
@@ -23,11 +24,16 @@ const WORDS = () => [['ability', 150, t('setwin.pv_strike'), 'hero', 'ability'],
   ['taken', 1500, '12', 'hero', 'hurt'], ['heal', 1900, '+18', 'ally', 'heal'], ['heal', 2450, '+24', 'hero', 'heal'], ['ability', 2700, t('setwin.pv_mend'), 'ally', 'ability'], ['supply', 2850, t('setwin.pv_mp', { n: 30 }), 'hero', 'supply'],
   ['dealt', 3300, '61', 'foe', 'crit'], ['xp', 3650, t('setwin.pv_xp', { n: 64 }), 'foe', 'xp'], ['xp', 3850, t('setwin.pv_xp', { n: 64 }), 'ally', 'xp'], ['loot', 4050, gold(14), 'foe', 'loot'], ['level', 4150, t('setwin.pv_level', { n: 24 }), 'hero', 'xp']];
 
-let sheets = null;   // Promise<{ common, heroes, hunt, vfx }>: asked once a page
+/* the two foes, both the Cobalt Delvings': [sprite, how high the words over it stand] */
+/** @type {readonly [string, number][]} */
+const FOES = Object.freeze([['kobold_delver', 34], ['gaffer_nibb', 46]]), FOE_SET = 'delvefolk';
+let sheets = null;   // Promise<{ common, heroes, foes, vfx }>: asked once a page
+/* a set that lies on more than one page brings every page's image: a sprite is cut from its own (draw) */
+const paged = (o, set) => loadAtlasSet(o, set).then((a) => Promise.all((a.manifest.pages || []).map((_, i) => loadAtlasImage(o, sheetOf(set, i + 2)))).then((more) => ({ ...a, images: [a.image, ...more] })));
 const art = (doc) => {
   if (!sheets) {
     const version = new URL(import.meta.url).searchParams.get('v') || '';
-    sheets = Promise.all(['common', 'heroes', 'hunt', 'vfx'].map((s) => loadAtlasSet({ doc, version }, s))).then(([common, heroes, hunt, vfx]) => ({ common, heroes, hunt, vfx }));
+    sheets = Promise.all(['common', 'heroes', FOE_SET, 'vfx'].map((s) => paged({ doc, version }, s))).then(([common, heroes, foes, vfx]) => ({ common, heroes, foes, vfx }));
     sheets.catch(() => { sheets = null; });   // the next opening asks again
   }
   return sheets;
@@ -37,7 +43,7 @@ function draw(g, set, id, anim, dir, i, x, y) {
   const f = frameOf(set, id, anim, dir);
   if (!f) return;
   const [sx, sy] = f.list[Math.max(0, i) % f.list.length], [w, h] = f.s.frame;
-  g.drawImage(set.image, sx, sy, w, h, Math.round(x - f.s.anchor[0]), Math.round(y - f.s.anchor[1]), w, h);
+  g.drawImage(set.images[(f.s.page || 1) - 1], sx, sy, w, h, Math.round(x - f.s.anchor[0]), Math.round(y - f.s.anchor[1]), w, h);
 }
 /* the town's painted ground from tile (tx, ty) of its cycle, its first `wide` columns over and over */
 function ground(g, common, tx, ty, w, h, wide = 99) {
@@ -83,38 +89,47 @@ export function mountPreview(box, ctx) {
   const said = WORDS(), css = win.getComputedStyle(doc.documentElement), tone = (n) => css.getPropertyValue(n).trim();
   const start = win.performance.now();
   let drawn = '', back = null;
-  art(doc).then(({ common, heroes, hunt, vfx }) => {
+  art(doc).then(({ common, heroes, foes, vfx }) => {
     back = doc.createElement('canvas'); back.width = W; back.height = H;
     const b = back.getContext('2d'); b.imageSmoothingEnabled = false; ground(b, common, 0, 6, W, H, 9);   // the dirt road
     g.imageSmoothingEnabled = false;
     const step = () => {
       if (!c.isConnected) { win.clearInterval(timer); return; }
       if (doc.hidden || !ctx.character) return;
-      const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash');
+      const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash'), shown = fxShowOf(peersOf(ctx));
       const idle = (set, id) => (still ? 0 : Math.floor((now * 5) / 1000)), at = (a, n) => T >= a && T < a + n;
       g.globalAlpha = 1; g.drawImage(back, 0, 0);
       const texts = [];
-      /** @type {['regular' | 'boss', number, string, string][]} */ ([['regular', W * 0.25, 'rat', 'outfit_berserker'], ['boss', W * 0.75, 'rat_king', 'outfit_knight']]).forEach(([target, mid, foe, hero], i) => {
-        const hx = mid - 28, fx = mid + 22, ax = hx - 24, own = show === 'effects' && i ? val('fx.peer') / 100 : val('fx.self') / 100, tall = i ? 46 : 28;
+      /** @type {['regular' | 'boss', number, string][]} */ ([['regular', W * 0.25, 'outfit_berserker'], ['boss', W * 0.75, 'outfit_knight']]).forEach(([target, mid, hero], i) => {
+        const hx = mid - 28, fx = mid + 22, ax = hx - 24, own = show === 'effects' && i ? val('fx.peer') / 100 : val('fx.self') / 100, [foe, tall] = FOES[i];
         const fxAt = (id, from, x, y, alpha, bright) => { const f = frameOf(vfx, id, 'play', 's'), life = (f.list.length * 1000) / f.fps, age = T - from; if (age < 0 || age >= life || alpha <= 0) return; g.globalAlpha = alpha * (bright && soft ? Math.min(0.75, age / life) : 1); draw(g, vfx, id, 'play', 's', Math.floor((age * f.fps) / 1000), x, y); g.globalAlpha = 1; };
         if (at(900, 700)) mark(g, hx, foot, (T - 900) / 700, val('fx.marks') / 100, tone);
         const shade = (x, r) => { g.globalAlpha = 0.38; g.fillStyle = tone('--world-shadow'); g.fillRect(Math.round(x - r), foot - 1, r * 2, 3); g.fillRect(Math.round(x - r + 3), foot - 2, r * 2 - 6, 5); g.globalAlpha = 1; };
         shade(hx, 12); shade(fx, i ? 20 : 12);
         if (show !== 'effects') { shade(ax, 12); draw(g, heroes, 'outfit_dawnward', at(850, 600) ? 'attack' : 'idle', 'e', at(850, 600) ? Math.floor((T - 850) / 100) : idle(), ax, foot - 7); }
-        const swing = at(200, 600) ? T - 200 : at(3100, 600) ? T - 3100 : -1, struck = at(1500, 400);
+        /* Effects only: a plain blow between the abilities, for Basic Attack Effects and Particles to show on */
+        const plain = show === 'effects' ? 2000 : Infinity, swing = at(200, 600) ? T - 200 : at(plain, 600) ? T - plain : at(3100, 600) ? T - 3100 : -1, struck = at(1500, 400);
         draw(g, heroes, hero, swing >= 0 ? 'attack' : struck ? 'hit' : 'idle', 'e', swing >= 0 ? Math.floor(swing / 100) : struck ? Math.floor((T - 1500) / 90) : idle(), hx, foot);
         if (T < 4900) {
-          const dead = T > 3500, hits = at(1200, 600), hurt = at(420, 400), n = frameOf(hunt, foe, 'death', 'w').list.length;
+          const dead = T > 3500, hits = at(1200, 600), hurt = at(420, 400), n = frameOf(foes, foe, 'death', 'w').list.length;
           g.globalAlpha = T > 4500 ? (4900 - T) / 400 : 1;
-          draw(g, hunt, foe, dead ? 'death' : hits ? 'attack' : hurt ? 'hit' : 'idle', 'w', dead ? Math.min(n - 1, Math.floor((T - 3500) / 100)) : hits ? Math.floor((T - 1200) / 100) : hurt ? Math.floor((T - 420) / 83) : idle(), fx, foot);
+          draw(g, foes, foe, dead ? 'death' : hits ? 'attack' : hurt ? 'hit' : 'idle', 'w', dead ? Math.min(n - 1, Math.floor((T - 3500) / 100)) : hits ? Math.floor((T - 1200) / 100) : hurt ? Math.floor((T - 420) / 83) : idle(), fx, foot);
           g.globalAlpha = 1;
         }
         const body = foot - (i ? 20 : 12);
         if (show !== 'effects' && floatShown(ctx.character, 'miss', target)) fxAt('fx_glance_spark', 2050, fx - 8, body, own);
-        fxAt(i ? 'fx_frost_lance_shatter' : 'fx_power_strike', 420, fx, body, own);
-        fxAt('fx_fire_rune_burst', 3300, fx, foot - 4, own, true);
+        const whose = show === 'effects' && i ? 'peer' : 'self', sees = (tier, by = whose, more = {}) => !hiddenFx({ tier, ...more }, by, shown);   // what the hunt would keep (fx-queue.js)
+        if (sees(FX_TIER.frequent)) fxAt(i ? 'fx_frost_lance_shatter' : 'fx_power_strike', 420, fx, body, own);
+        if (sees(FX_TIER.strong)) fxAt('fx_fire_rune_burst', 3300, fx, foot - 4, own, true);
         fxAt('fx_boss_impact', 1500, hx, foot - 14, val('fx.monster') / 100, true);
-        fxAt('fx_heal_rise', 2450, hx, foot - 20, own);
+        if (sees(FX_TIER.frequent)) fxAt('fx_heal_rise', 2450, hx, foot - 20, own);
+        if (sees(FX_TIER.basic, whose, { plain: true })) {
+          fxAt('fx_melee_slash', plain + 220, fx, body, own);
+          const k = (T - plain - 220) / 240, n = k >= 0 && k < 1 && own > 0 ? CHIPS_AT[shown.bits] : 0;
+          g.globalAlpha = own; g.fillStyle = tone('--world-chip-blood');
+          for (let j = 0; j < n; j++) { const a = ((j * 5 + 3) % 16) * 0.39; g.fillRect(Math.round(fx + Math.cos(a) * 9 * k), Math.round(body + Math.sin(a) * 6 * k + 3 * k * k), 1, 1); }
+          g.globalAlpha = 1;
+        }
         fxAt('fx_level_up', 4150, hx, foot, 1, true);
         if (show === 'effects') return;
         const mine = val('text.from') === 'me';

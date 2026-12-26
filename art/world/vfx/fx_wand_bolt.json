@@ -2,30 +2,31 @@
   "id": "fx_wand_bolt",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_wand_bolt.png",
   "frame": [
-    16,
-    16
+    26,
+    12
   ],
   "anchor_px": [
-    8,
-    8
+    13,
+    6
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
       "fps": 12,
       "loop": true,
       "dirs": {
-        "s": 1
+        "s": 3
       }
     }
   ],
-  "notes": "Cut from prototypes/hunt-sim-assets/vfx/frost_lance_shatter frames 0 by tools/world-art/port-hunt-sim.mjs: unscaled, cropped to the frames' union box, anchor as the sim drew it."
+  "notes": "A bolt of blue lightning, in flight. PixelLab, art/world-src/gen-2026-12-25-icons/fx/wand_bolt-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

@@ -48,7 +48,7 @@ export function renderBannedNotice(root, o) {
   root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-banned-notice>'
     + '<h1 class="auth-title">' + say('This account has been banned') + '</h1>'
     + '<p class="auth-lead">' + say('The Game Master banned this account. You can appeal on Discord.') + '</p>'
-    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">' + say('Join the Discord') + '</a>'
+    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" target="_blank" rel="noopener">' + say('Join the Discord') + '</a>'
     + '<button type="button" class="auth-link" data-app="sign-out">' + say('Sign out') + '</button></p></div></main>';
 }
 
@@ -66,7 +66,7 @@ export function renderClosedNotice(root, o) {
   root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-closed-notice>' + head
     + '<p class="auth-message" role="status" aria-live="polite"></p>'
     + '<button type="button" class="hh-tool is-primary auth-submit" data-closed="check">' + CHECK.idle + '</button>'
-    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">' + say('Join the Discord') + '</a>'
+    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" target="_blank" rel="noopener">' + say('Join the Discord') + '</a>'
     + '<button type="button" class="auth-link" data-app="sign-out">' + say('Sign out') + '</button></p></div></main>';
   const card = root.querySelector('[data-closed-notice]');
   const line = card.querySelector('.auth-message');

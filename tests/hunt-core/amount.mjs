@@ -507,6 +507,29 @@ cases.might = (M) => {
   return peer.mightPm === I[ids[0]].mightPm ? null : 'the browser\'s peer carries ' + peer.mightPm;
 };
 
+/* THE STARTING GROUNDS' BONUS (owner 2026-12-25; data/amount.js firstBonus): a filled helmet, legs or boots slot and the first Road Talents add to every
+   blow there. NOBODY HITS SOFTER FOR LACKING THEM, there or anywhere: a bare hero's blow is the blow of a hero that carries no such field at all */
+cases.first = (M) => {
+  const A = M.amount, I = M.ITEMS, inst = instOn('steady', M), L0 = refL(M), R = 1000 * gearL(M), { slots: W, grounds } = M.amountData.firstBonus, all = Object.values(W).reduce((a, n) => a + n, 0);
+  const set = { helmet: 'leather_helmet', pants: 'leather_pants', boots: 'leather_boots' };
+  const snapOf = (kit) => { const { eq, setBonus, profile } = M.member.loadoutOf(kit, I); return M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: kit, items: I, bonus: () => 0, setBonus, profile }); };
+  if (all < 350 || all > 600) return 'the three slots are worth ' + all / 100 + '%, not about a twentieth';
+  if (snapOf(set).emptyBp !== undefined || snapOf({}).emptyBp !== all) return 'a dressed hero lacks ' + snapOf(set).emptyBp + ', a bare one ' + snapOf({}).emptyBp;
+  for (const slot of Object.keys(W)) if (snapOf({ ...set, [slot]: undefined }).emptyBp !== W[slot]) return 'an empty ' + slot + ' slot leaves ' + snapOf({ ...set, [slot]: undefined }).emptyBp;
+  const three = { roads: { first: 450 } }, at = (id, o) => A.firstBonus({ id }, o);
+  for (const id of Object.keys(M.dangerData.DANGER_GROUNDS)) {
+    const on = grounds.includes(id), got = [at(id, { emptyBp: all }), at(id, {}), at(id, { emptyBp: all, ...three }), at(id, three)];
+    const want = on ? [1, 1 + all / 1e4, 1.045, 1 + (all + 450) / 1e4] : [1, 1, 1, 1];
+    if (got.some((x, i) => Math.abs(x - want[i]) > 1e-9)) return id + ' multiplies a bare, a dressed, a learned and a ready hero by ' + got;
+  }
+  const start = { ...inst, ground: { ...inst.ground, id: grounds[0] } }, hit = (on, o) => A.blowAmount(on, { source: heroAt(L0, R, o), target: rat, mean: 1e7, el: 1000, critMult: 1.5, rng: LOW });
+  if (hit(inst, { emptyBp: all }) !== hit(inst, {})) return 'an empty slot moves a blow past the starting grounds';
+  if (Math.abs(hit(start, {}) / hit(start, { emptyBp: all }) - (1 + all / 1e4)) > 1e-3) return 'the first set makes a blow ' + hit(start, {}) / hit(start, { emptyBp: all }) + ' of a bare one';
+  const side = M.member.memberSide({ key: 'a', seat: 0, equipment: {}, skills: {}, levelXp: 0, hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: I });
+  const peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: M.member.frozenOf(side, [], 0, M.MONSTERS) }).member.snapshot();
+  return peer.emptyBp === all ? null : 'the browser\'s peer carries ' + peer.emptyBp;
+};
+
 const A = 'src/core/hunt/amount.js';
 cases.refco = (M) => {
   const A = M.amount, D = M.amountData, R = M.refCo.refCompany;
@@ -715,6 +738,10 @@ const mutants = [
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
   { name: 'the worn bonus does nothing against a called boss', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
+  { name: 'the first set adds nothing', case: 'first', edits: [[A, '      base *= firstBonus(inst.ground, source);\n', '']] },
+  { name: 'an empty slot costs a blow (the first build of 2026-12-25)', case: 'first', edits: [[A, '(10000 + FIRST_SET - int(u.emptyBp)', '(10000 - int(u.emptyBp)']] },
+  { name: 'the bonus holds on every ground', case: 'first', edits: [[A, 'g && FIRST.grounds.includes(g.id)', 'g']] },
+  { name: 'the peer forgets its empty slots', case: 'first', edits: [['src/core/member.js', ' ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),', '']] },
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
   { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0,']] },

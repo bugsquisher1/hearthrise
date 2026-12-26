@@ -1,6 +1,6 @@
 # Regulamin — Hearthrise
 
-**Ostatnia aktualizacja:** 4 listopada 2026
+**Ostatnia aktualizacja:** 28 grudnia 2026
 
 **Obowiązuje:** od 4 listopada 2026, dla testów Hearthrise w przeglądarce dostępnych tylko z zaproszeniem. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
 
@@ -32,6 +32,8 @@ Na zasadach tego Regulaminu dajemy ci osobistą, niewyłączną, niezbywalną i 
 * Używać gry do nękania, obrażania lub krzywdzenia innych graczy.
 * Pobierać ani wydobywać zasobów gry w celach komercyjnych.
 * Obchodzić ustalonych przez nas limitów (zasad logowania, limitów zapytań, limitu bohaterów grających jednocześnie).
+
+Kod, grafika, teksty i projekt Hearthrise należą do twórcy gry. Wszelkie prawa zastrzeżone. Oprogramowanie, czcionki, dźwięki i muzyka stworzone przez inne osoby należą do tych osób.
 
 ## 4. Złoto, przedmioty i zakupy
 

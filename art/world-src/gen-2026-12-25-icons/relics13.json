@@ -1,0 +1,31 @@
+{
+ "description": "the most desirable trophy in a dark fantasy game, one real physical object someone could hold or wear, 32 px pixel art, a bold chunky silhouette that fills the whole icon corner to corner, big simple shapes readable at tiny size, one large striking feature, two strong saturated colors against dark metal, polished highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "lastround": {
+   "styles": [
+    "refs/churchyard_scythe.png",
+    "refs/dawn_sword.png",
+    "refs/wolfram_hatchets.png",
+    "refs/ember_platebody.png"
+   ],
+   "items": {
+    "hobbs_come_along": "a legendary war scythe, a long brown wooden pole, a long thin silver crescent blade curving far out from the top, a chain hanging from the pole with an iron logging hook on its end",
+    "gatekeepers_answer": "a legendary throwing javelin lying diagonal corner to corner, a long slim dark shaft with gold rings, a long narrow steel spear head at the upper right with a keyhole cut through it",
+    "old_splinter": "a legendary throwing javelin lying diagonal corner to corner, one long slim split of pale broken splintered wood held by two black iron bands, a single curved ivory bull horn as its point at the upper right",
+    "brewers_apron": "legendary leather chest armor with two shoulder straps, wide at the bottom like a smith apron, rich brown hide with a big hammered copper breastplate, a round green glass window in it, a row of three bright green potion bottles on the belt",
+    "teamsters_mitts": "a legendary pair of armored gauntlets with fingers pointing up, dark red leather, a golden horse head plate on the back of each hand, brass knuckles, thick iron chain around the wrists",
+    "sallows_wreath": "a legendary crown helmet of thick twisted pale willow branches rising in five tall sharp antler points, bright green leaves, one big poison green gem in the front, red berries",
+    "coal_runners_bow": "one legendary war bow lying diagonal, one single thick curved limb of black iron with bright orange lava cracks, one straight pale string, a big burning coal in an iron basket at each tip, gold grip in the middle",
+    "nibbs_pickblade": "a legendary broadsword lying diagonal, point at the upper right, a wide blade of raw bright blue crystal, the crossguard near the grip is a curved steel miner pick head, brown leather grip at the lower left",
+    "old_ash_rake": "a legendary wizard staff, one long thick pole of pale ash wood lying diagonal corner to corner with copper bands, at the top a gold claw of curved rake teeth holding a big burning orange orb",
+    "gatekeepers_plate": "legendary chest plate armor with a neck opening and shoulder pads, dark iron body with a gold portcullis grid across the chest, a big gold lock in the middle, shoulder pads shaped like small castle towers",
+    "marls_billhooks": "two legendary axes with their handles crossed in an x, wide silver axe heads whose edges end in a hooked beak, green thorn vine handles, one big red rose where they cross",
+    "firstfell_hatchets": "two legendary axes with their handles crossed in an x, wide axe heads of polished red amber wood with gold edges and tree rings, white birch handles with green leaves",
+    "chandlers_wand": "a legendary short magic wand lying diagonal, a carved ivory wax stick with gold bands and wax drips, a tall blue candle flame at its tip in a gold crown",
+    "lychgate_crossbow": "a legendary crossbow lying diagonal, thick dark wood stock from corner to corner, wide steel bow arms shaped like raven wings, a silver church gate roof on the stock, blue gem",
+    "sextons_wand": "a legendary short magic wand lying diagonal, a black iron handle wrapped in thorn vine, the tip is a silver spade shaped frame around a big red ruby",
+    "passing_bell_hammer": "a legendary two handed war hammer lying diagonal, the head is a huge bronze church bell turned sideways with a skull engraved on it, gold rim, black iron handle"
+   }
+  }
+ }
+}

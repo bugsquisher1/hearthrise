@@ -25,7 +25,7 @@
 //   ID-10 a jewelry perk a swap would cost is named first, in red, and never read as an Upgrade: every ring, necklace and pair of earrings, every role
 //   ID-11 a Rare's Defense is said as the fight counts it, its rarity's item Levels in it, on its card, in every comparison and in the worn set's sum: never under a Fine piece
 //         of its tier it beats (2026-12-25: a Rare Iron Platebody read "−2 Defense" beside one). What a rarity does not move in a fight reads as its base's
-//   ID-12 a damage or defense meal says what a hunt really gives for it (amount.js mealPct), a defense meal as less Damage Taken
+//   ID-12  a damage or defense meal says what a hunt really gives for it (amount.js mealPct), a defense meal as less Damage Taken
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Item Details - its verdicts, its place and its words
 // ci-run: node tests/item-details.mjs
@@ -173,7 +173,7 @@ export function checks(o = {}) {
   if (o.gear || !Object.keys(o).length) rightGear(V, must);
   if (o.perks || !Object.keys(o).length) perksKept(V, must);
   if (o.rares || !Object.keys(o).length) rareChecks(V, o, must);
-  /* ID-12*/
+  /* ID-12 */
   const meals = Object.keys(ITEMS).filter((id) => ITEMS[id].buff && ['damage', 'defense'].includes(ITEMS[id].buff.type));
   must('ID-12', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
   for (const id of meals) {
@@ -203,7 +203,7 @@ function rightGear(V, must) {
   const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = on(plan({ ...apollo, helmet: 'iron_helm' }, ['banded_helm'], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
   must('ID-9', cloak === null && helm === 'banded_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm);
   /* every role, every armor slot, every piece of its own weight against every piece of another */
-  let n = 0;
+  let n = 0, outgrown = 0;
   for (const [role, hands] of Object.entries(WAYS)) {
     must('ID-9', roleOfSet(hands) === role, 'the ' + role + ' of this test plays as ' + roleOfSet(hands));
     const own = WEIGHT_FOR_ROLE[role], weigh = (id) => ARMOUR_WEIGHT[ITEMS[id].armourClass];
@@ -213,16 +213,20 @@ function rightGear(V, must) {
         n++;
         const say = role + ', ' + slot + ': ' + mine + ' and ' + other + ', ', bare = { ...hands }, wearing = { ...hands, [slot]: mine }, free = used ? [rareOf(other, used)] : [];
         must('ID-9', on(plan(wearing, [other], {}, free), slot) === null, say + 'the other role\'s piece goes on over its own');
+        /* ...and a Start (no press) never moves a hero out of its own weight, plain or a Rare with an idle Trait, however much better the other piece (gear counts twice, 2026-12-25) */
+        for (const pcs of [{}, ...(idle ? [{ [slot]: rareOf(mine, idle) }] : [])]) must('ID-9', on(plan(wearing, [other], pcs, [], 200, true), slot) === null, say + 'a Start puts the other role\'s piece on');
         must('ID-9', on(plan(bare, [mine, other]), slot) === mine, say + 'a bare slot takes ' + on(plan(bare, [mine, other]), slot));
         const r = V.verdictFor(V.itemOf(used ? rareOf(other, used) : other), hero(0, wearing, 200));
         must('ID-9', r.verdict !== 'upgrade' && !V.ledTo(r), say + 'the other role\'s piece reads ' + r.verdict + ' and is led to');
         if (idle && ITEMS[mine].tier >= ITEMS[other].tier) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }), slot) === mine, say + 'a Rare whose Trait (' + idle + ') does nothing for it stays on');
-        /* (gear counts twice in a hunt since the balance update: a plain Level 80 piece outweighs a Rare of Level 38 and its Trait, at a Start too) */
-        if (idle && pieceStepsPm(slot, rareOf(other, idle)) >= plainStepsPm(slot, mine)) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }, [], 200, true), slot) === null, say + 'a Start, with no press, takes the Rare off');
+        /* a Start counts every Trait worn, so the Rare gives way only to a plain piece of more steps than all of it (gear counts twice since 2026-12-25: Item Level 80 over 38 does) */
+        const beaten = idle && plainStepsPm(slot, mine) > pieceStepsPm(slot, rareOf(other, idle));
+        if (beaten) outgrown++;
+        if (idle) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }, [], 200, true), slot) === (beaten ? mine : null), say + 'a Start, with no press, ' + (beaten ? 'leaves a Rare on that the plain piece outgrew' : 'takes the Rare off'));
       }
     }
   }
-  must('ID-9', n > 500, 'only ' + n + ' pairs were read');
+  must('ID-9', n > 500 && outgrown <= 8, n + ' pairs were read, and ' + outgrown + ' Rares gave way at a Start: only the biggest gear step may do it');
 }
 
 /* ID-10 (2026-12-25: a ring that cost a hero Surge read as an Upgrade, with no word of Surge) */

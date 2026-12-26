@@ -228,6 +228,13 @@ export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) 
 /** A hero's TOP SHARE of a basic blow, hundredths of a percent of a reference health (data/amount.js blowTopBp by its weapon type). */
 export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ? u.blowBp : AMOUNT.blowTopBp.neutral);
 
+/** THE STARTING GROUNDS' BONUS (data/amount.js firstBonus): `emptyBpOf` is what a hero's empty helmet, legs and boots slots leave of the first
+    set's share, hundredths of a percent (0 with all three on, so a dressed hero carries nothing), and `firstBonus` what the pieces and the first
+    Road Talents add to its blows on ground `g`: 1 on every other ground, and never under 1. */
+const FIRST = AMOUNT.firstBonus, FIRST_SET = Object.values(FIRST.slots).reduce((a, n) => a + n, 0);
+export const emptyBpOf = (equipment) => Object.keys(FIRST.slots).reduce((a, slot) => a + (equipment && equipment[slot] ? 0 : FIRST.slots[slot]), 0);
+export const firstBonus = (g, u) => (g && FIRST.grounds.includes(g.id) ? (10000 + FIRST_SET - int(u.emptyBp) + int(u.roads && u.roads.first)) / 10000 : 1);
+
 /** THE STEPS THE AMMO `id` ADDS to its hero's attacks and abilities (data/amount.js ammoSteps; a store shot's share `sharePm`): 0 for the free
     rungs and for no ammo. */
 export const ammoStepsOf = (id, sharePm) => (own(AMOUNT.ammoSteps, id) ? (AMOUNT.ammoSteps[id] * (Number.isInteger(sharePm) ? sharePm : 1000)) / 1000 : 0);
@@ -304,6 +311,7 @@ export function blowAmount(inst, c) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
+      base *= firstBonus(inst.ground, source);
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       /* THE TALENTS (road-rows.js): plain shares, the same way */

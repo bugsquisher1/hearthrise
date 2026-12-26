@@ -1,0 +1,70 @@
+{
+ "groups": {
+  "cellar": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a dark stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/cistern_spider_48.png",
+    "styles/culvert_bat.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "cellar_spider_a": "a hairy brown house spider the size of a dog, small round body, eight very long thin bent legs spread wide, a cluster of pale shining eyes, short dark fangs, white flour dust on its back",
+    "cellar_spider_b": "a giant cellar spider low to the ground, tan and dark brown banded hairy legs arched high above its small body, pale stripe down its back, many tiny white eyes, curved fangs",
+    "cellar_spider_c": "a long legged brown spider raised up on its back legs with its two front legs lifted to strike, hairy tan underside, red-brown fangs open, eight glinting pale eyes",
+    "cellar_spider_d": "a dusty grey-brown giant spider with thick hairy legs, a chevron pattern in pale tan on its round belly, a wisp of white web trailing from its back legs, pale eyes",
+    "cellar_spider_e": "a crouched giant wolf spider, light brown with two dark stripes along its back, strong hairy banded legs, two large round front eyes shining white and six smaller ones, short fangs",
+    "cellar_spider_f": "a rust brown hairy spider with long jointed legs held in a wide star shape, pale cream markings on the leg joints, small head with a row of white eyes, dark fangs",
+    "cellar_spider_g": "a wide low brown cellar spider with a flat body, very long hairy legs reaching far out to both sides, pale leg joints, two bright white front eyes, small dark fangs",
+    "cellar_spider_h": "a tan hairy spider creeping forward with one front leg raised, dark brown legs with pale bands, a round fuzzy belly with a cream patch, a cluster of white eyes, open fangs",
+    "giant_rat_a": "a giant cellar rat on all four legs, low hunched back, mangy grey-brown fur with bald pink patches, one torn ear, long yellow front teeth, white flour dusted over its back, thick bare pink tail curling behind it",
+    "giant_rat_b": "a fat giant mill rat on all four legs with its head low and mouth open, pale grey belly fur, dark brown back, big round notched ears, long yellow gnawing teeth, small red eyes, a long scarred pink tail",
+    "giant_rat_c": "a big filthy rat reared up on its back legs, front claws raised, scruffy brown fur, a bare pink snout and paws, long yellow teeth, a scrap of grain sack caught round its neck, thick pink tail",
+    "giant_rat_d": "a giant rat crouched ready to leap, arched bristling back, warm brown fur with a lighter tan face, big torn ears, long curved yellow teeth, pink claws, bald pink tail held high",
+    "giant_rat_e": "a lean giant rat on all four legs in a low prowling pose, ribs showing, long narrow head with bared yellow teeth, grizzled grey fur with a dark stripe down its back, scarred pink tail trailing",
+    "giant_rat_f": "a heavy old giant rat sitting up on its haunches, thick brown fur, a pale scar across one blind eye, notched ears, big yellow teeth, front claws hanging ready, long coiled pink tail",
+    "giant_rat_g": "a giant brown rat charging forward low on all fours, mouth wide open with long yellow teeth, ears flat back, tan snout and belly, pink claws, pink tail whipping behind",
+    "giant_rat_h": "a scruffy giant rat on all four legs seen from the front and slightly above, rounded brown back, light tan face, red eyes, long front teeth, bits of straw and grain in its fur, curled pink tail"
+   }
+  },
+  "gnawler": {
+   "slots": 16,
+   "description": "a single full body miniboss creature for a dark fantasy pixel art hunting game, facing the viewer, seen slightly from above, huge and heavy, strong readable silhouette that fills the frame, bold dark outline, clear light and dark shapes, bright enough to read on a dark stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "sample2/monsters/c02.png",
+    "sample2/monsters/c03.png",
+    "sample2/monsters/c04.png",
+    "styles/rat_king.png"
+   ],
+   "items": {
+    "gnawler_a": "the Gnawler, an enormous ancient scarred rat biting through a thick splintered wooden beam held sideways in its jaws, two gigantic orange front teeth, one ear torn away, patchy dark brown fur with pale scars, low and wide on all four legs, no crown, no clothes",
+    "gnawler_b": "the Gnawler, a monstrous old rat with two gigantic chisel shaped orange front teeth longer than its head, hunched shoulders, bristling dark fur, one blind white eye, a broken mill beam under its claws, low and wide on all four legs, no crown, no clothes",
+    "gnawler_c": "the Gnawler, a hulking mangy rat as big as a cart with splinters and iron nails stuck in its back, huge orange teeth bared, heavy front claws spread wide, bald scarred patches, thick ringed tail, low and wide on all four legs, no crown, no clothes",
+    "gnawler_d": "the Gnawler, a gigantic grey-brown rat with a massive head, jaws wide open around a chewed oak post, gigantic orange front teeth, torn ears, wood chips on its muzzle, thick muscular shoulders, low and wide on all four legs, no crown, no clothes",
+    "gnawler_e": "the Gnawler, a giant beast of a rat with a broken iron chain and collar grown into its neck, huge curved orange front teeth, a long scar across its face, matted black-brown fur with a pale chest, low and wide on all four legs, no crown, no clothes",
+    "gnawler_f": "the Gnawler, a swollen giant rat with a ridge of stiff spiky fur down its back, enormous orange gnawing teeth, small angry yellow eyes, flour white dust on its back, a splintered plank clenched in its mouth, low and wide on all four legs, no crown, no clothes",
+    "gnawler_g": "the Gnawler, a colossal old cellar rat lunging forward, mouth wide open showing two gigantic orange teeth, long hooked claws, one torn ear, ragged brown fur, naked pink scars, a coiled heavy tail, low and wide on all four legs, no crown, no clothes",
+    "gnawler_h": "the Gnawler, a huge broad rat crouched over a pile of chewed wood, gigantic orange front teeth, a wooden mill gear stuck round one shoulder, dark brown fur, pale snout, glowing amber eyes, low and wide on all four legs, no crown, no clothes"
+   }
+  },
+  "small": {
+   "slots": 64,
+   "description": "a single small full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a dark stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "wheat",
+    "giant_rat_hide",
+    "lobster"
+   ],
+   "items": {
+    "rat_a": "a small ordinary cellar rat, tiny compared to a person, plain grey-brown fur, round ears, sitting on all fours, pink tail curled round",
+    "rat_b": "a small ordinary cellar rat, tiny compared to a person, scruffy dark grey back and pale belly, nose up sniffing, thin pink tail out behind",
+    "rat_c": "a small ordinary cellar rat, tiny compared to a person, warm brown fur, a grain of wheat held in its front paws, big round ears, pink tail",
+    "rat_d": "a small ordinary cellar rat, tiny compared to a person, light grey fur, low running pose, whiskers out, long thin pink tail",
+    "grain_beetle_a": "a grain beetle, a small flat armored insect the size of a cat, glossy red-brown ridged shell, long flat body, short feelers, six black legs, strong pincer jaws",
+    "grain_beetle_b": "a grain beetle, a small flat armored insect the size of a cat, dark brown shell split down the middle with a bright highlight, saw-toothed collar behind the head, six thick legs",
+    "grain_beetle_c": "a grain beetle, a small flat armored insect the size of a cat, bronze shell plates like armor dusted with white flour, two curved jaws holding a wheat grain, six legs spread wide",
+    "grain_beetle_d": "a grain beetle, a small flat armored insect the size of a cat, heavy domed chestnut shell with pale tan stripes, broad horned head, six hooked black legs"
+   }
+  }
+ }
+}

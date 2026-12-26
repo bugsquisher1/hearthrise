@@ -60,11 +60,14 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Greenfire Smelter's five, re-poured (greenfire-smelter-2026-12-23.mjs), staged with the ground */
   'slagling', 'goblin_coaler', 'turncoat_smelter', 'crucible', 'the_old_furnace']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
-/** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
-    (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */
+/** The head's path for a creature id, or null when the set has none (the caller draws nothing). Its own head first; a called or a clan's boss is
+    that creature; and one drawn as another (HUNT_ART_ALIAS below: a pack body that wears a kit body) wears that one's head. The drawing's name comes
+    LAST: the Sewer's five were redrawn under new names on 2026-12-25 and every one lost its face while it came first. */
 export function headPathFor(id) {
+  const own = String(id).replace(/_(called|clan)$/, '');
   const worn = Object.prototype.hasOwnProperty.call(HUNT_ART_ALIAS, id) ? HUNT_ART_ALIAS[id] : id;
-  return HEAD_SET.has(worn) ? HEAD_DIR + fileFor(worn) : null;
+  const head = [id, own, worn].find((x) => HEAD_SET.has(x));
+  return head ? HEAD_DIR + fileFor(head) : null;
 }
 
 /* THE HUNT WALK ART (2026-10-18): which PixelLab style-1 unit each hunt-ground monster
@@ -78,7 +81,7 @@ export const HUNT_WALK_ART = Object.freeze({
 });
 
 /* A CALLED BOSS WEARS HIS OWN ART (Call out, src/data/boss-calls.js): a row with no sprite of its own draws as the row it copies. The scene's one reader (hunt-view/scene.js spriteOf). */
-export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief_coppercap_called: 'chief_coppercap', drain_rat_called: 'drain_rat', goblin_digger_called: 'goblin_digger',
+export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king_clan', chief_coppercap_called: 'chief_coppercap', drain_rat_called: 'sewer_rat', goblin_digger_called: 'goblin_digger',
   /* A PACK BODY WHOSE ID IS NOT ITS SPRITE'S: the Ford's Ledger Wight is drawn as the March kit's wight (art/world/march). */
   ledger_wight: 'wight',
   /* The Muster Barrows' Barrow Knight is the Muster set's (art/world/muster). Its Barrow Pikeman and Cairn Wight wear their own
@@ -88,5 +91,9 @@ export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief
      drawing is the body everyone already met. Lord Krell wears his own. The two officers who stand up out of the hall floor are the Hold's
      Grave Guard (art/world/holdguard). */
   hall_hask: 'captain_hask', hall_grave_guard: 'grave_guard',
+  /* The Cellar's second room and every rat poured from it (art/world/cellarfolk). */
+  rat: 'giant_rat',
+  /* The Sewer's, drawn again at the new size (art/world/sewerfolk), and its king in the drawing the Clan Boss wears: he is the same rat. */
+  drain_rat: 'sewer_rat', culvert_bat: 'sewer_bat', sump_slime: 'sewer_slime', kobold_tosher: 'sewer_kobold', cistern_spider: 'sewer_spider', rat_king: 'rat_king_clan',
   /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
-  mossback: 'brook_bear', mossback_poacher: 'glade_poacher', rat_king_clan: 'rat_king', drain_rat_clan: 'drain_rat' });
+  mossback: 'brook_bear', mossback_poacher: 'glade_poacher', drain_rat_clan: 'sewer_rat' });

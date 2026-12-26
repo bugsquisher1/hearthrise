@@ -1,0 +1,40 @@
+{
+ "calls": {
+  "last16": {
+   "slots_n": 64,
+   "job": "6b7338b4-58d1-4c6f-bf3e-879717d70a6c",
+   "object": "0f34b07c-7dfd-4957-8d22-da8f857200c2",
+   "styles": [
+    "refs/gatekeepers_plate.png",
+    "refs/churchyard_scythe.png",
+    "refs/kobold_idol.png",
+    "refs/dawn_sword.png"
+   ],
+   "ids": [
+    "ledgehide_breeches",
+    "stable_trolls_maul",
+    "teamsters_mitts",
+    "bargemans_pole",
+    "barrow_knights_blade",
+    "coal_runners_bow",
+    "ferry_pennies",
+    "fledgling_claw",
+    "first_keepers_staff",
+    "hearth_masons_maul",
+    "provosts_longbow",
+    "quarry_chain",
+    "the_cold_candle",
+    "throwers_ring",
+    "charred_sabre",
+    "hearth_masons_cloak"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 7048,
+   "balance_after_submit": 7048,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 6942
+}

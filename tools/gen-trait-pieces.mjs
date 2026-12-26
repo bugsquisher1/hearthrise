@@ -76,9 +76,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    sixteen Traits join the pools of the eight grounds from Level 70 that held two. */
 /* 2822-early-weapons-trait-pieces-catalogue.generated.sql (claude/project-thread-pff25g, 2026-12-25): the file before it carried whole, with the first weapons of Meadowbrook Thicket and Wickstead (src/data/base-drops.js FIRST_WEAPONS). ORDER: any. EDGE: before the engine that drops them. */
 /* 2830-klappas-klub-trait-pieces-catalogue.generated.sql (claude/project-thread-j8kh6k, 2026-12-24): the file before it carried whole. Klappa's Klub is a Signature: its row joins hr_piece_signatures. */
-/* 2991-bellowsmouth-trait-pieces-catalogue (claude/project-thread-f9bg8m, 2026-12-25): 2830 is staged before it and this forward file carries it whole. The Bellowsmouth
+/* 2867-bellowsmouth-trait-pieces-catalogue (claude/project-thread-f9bg8m, 2026-12-25): 2830 is staged before it and this forward file carries it whole. The Bellowsmouth
    Wand joins the Signatures a piece may name. ORDER: after 2836. EDGE: before the engine. */
-export const OUT_NAME = '2991-bellowsmouth-trait-pieces-catalogue.generated.sql';
+export const OUT_NAME = '2867-bellowsmouth-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

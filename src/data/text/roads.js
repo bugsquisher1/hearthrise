@@ -227,6 +227,7 @@ export const ROADS_TEXT = Object.freeze({
   second_road: 'Second Road',
   rank_of: '{name} Rank {n}',
   each_rank: 'Each Rank',
+  first_steps: 'Each of the First {n} Road Talents (Mill Cellar and The Sewer Only)',
   talents: 'Talents',
   vow: 'Vow',
   both: 'Both Talents',

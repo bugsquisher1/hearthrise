@@ -1,0 +1,31 @@
+{
+ "description": "the most desirable trophy in a dark fantasy game, one real physical object someone could hold or wear, 32 px pixel art, a bold chunky silhouette that fills the whole icon corner to corner, big simple shapes readable at tiny size, one large striking feature, two strong saturated colors against dark metal, polished highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "last16": {
+   "styles": [
+    "refs/gatekeepers_plate.png",
+    "refs/churchyard_scythe.png",
+    "refs/kobold_idol.png",
+    "refs/dawn_sword.png"
+   ],
+   "items": {
+    "ledgehide_breeches": "legendary armored leg guards for two legs, a snarling gray stone troll face with ivory tusks and orange eyes on each knee, crimson fur trim, gold buckles",
+    "stable_trolls_maul": "a legendary two handed war hammer lying diagonal, the giant head is a black iron horse head with a crimson mane and orange eyes, golden horseshoe on its cheek, red leather handle",
+    "teamsters_mitts": "a legendary pair of armored gauntlets side by side with five fingers pointing up, crimson leather, polished golden finger plates, a golden horseshoe with a blue gem on the back of each hand",
+    "bargemans_pole": "a legendary wizard staff, one long pole lying diagonal corner to corner, dark blue river wood wound with a golden serpent whose open jaws at the top hold a big aqua water drop gem",
+    "barrow_knights_blade": "a legendary broadsword lying diagonal, point at the upper right, a wide pale ice blue blade with a jagged broken notch and bright cyan runes along it, the guard is a silver skull with outspread wings, violet gem pommel",
+    "coal_runners_bow": "one legendary bow lying diagonal, thick curved black iron limbs shaped like two dragons breathing orange flames at the tips, a straight gold string, a red gem grip",
+    "ferry_pennies": "a legendary pair of matching earrings side by side, each a big round ancient gold coin with a grinning skull face on it, a purple gem hanging below, gold hooks",
+    "fledgling_claw": "a legendary necklace on a thick gold chain, a green scaled wyvern foot with three sharp black claws pointing down gripping a big round red ruby",
+    "first_keepers_staff": "a legendary wizard staff, one long pole lying diagonal corner to corner, white and gold, the head is a golden phoenix with raised wings holding a red orange fire gem",
+    "hearth_masons_maul": "a legendary two handed war hammer lying diagonal, the huge head is a white marble fireplace with gold pillars and an open mouth full of orange fire, gold banded handle",
+    "provosts_longbow": "a legendary bow lying diagonal, very thick curved crimson limbs with golden feathered wings spread at both tips, a straight pale string, a gold eagle head on the grip",
+    "quarry_chain": "a legendary wide heavy belt as a closed oval loop with its inner side visible, thick plates of dark blue stone with veins of gold, a big raw gold ore skull buckle",
+    "the_cold_candle": "a legendary necklace on a silver chain, a silver skull pendant with a pale blue candle standing on its head, a tall sharp icy blue flame, blue wax dripping over the skull",
+    "throwers_ring": "a legendary ring standing upright, a thick gold band, on top a gray stone giant fist holding a big square green emerald, cracks of gold in the stone",
+    "charred_sabre": "a legendary curved sabre lying diagonal, point at the upper right, a wide black burnt blade with a jagged bright orange molten edge, a gold hand guard shaped like a flame, red grip",
+    "hearth_masons_cloak": "a legendary cloak hanging full length with broad shoulders, solid deep crimson cloth with a big golden flame emblem in the middle, a collar of gray stone blocks, gold hem"
+   }
+  }
+ }
+}

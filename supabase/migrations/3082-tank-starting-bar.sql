@@ -6,7 +6,7 @@
 --   hr_hunt_role_rules whole (2860; 3002 when it joins) is followed by this one again.
 -- WHAT: hr_hunt_role_rules, the tank's rows alone, ⟦tank-rules⟧ from src/data/rule-subjects.js ROLE_RULES: Shield Throw right under Challenge. It
 --   casts from Melee 30, its unlock; until then the engine passes over the slot.
--- NO PLAYER ROW MOVES. A hero with no bar of its own reads these as defaults. REVERSIBLE: re-apply 2860's block. EDGE: before.
+-- NO PLAYER ROW MOVES. A hero with no bar of its own reads these as defaults. REVERSIBLE: re-apply 2860's block. EDGE-ORDER: after (3081 is), and before the client.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- ════════════════════════════════════════════════════════════════════════
 

@@ -2711,7 +2711,7 @@
   },
   "hr_settings": {
    "class": "operator_tunable",
-   "replay": 1,
+   "replay": 3,
    "live_value": {
     "measured": "2026-08-30",
     "value": [

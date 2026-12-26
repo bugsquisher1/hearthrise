@@ -2,30 +2,31 @@
   "id": "fx_frost_lance_shatter",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_frost_lance_shatter.png",
   "frame": [
-    38,
-    51
+    52,
+    58
   ],
   "anchor_px": [
-    20,
-    18
+    26,
+    29
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
       "fps": 12,
       "loop": false,
       "dirs": {
-        "s": 8
+        "s": 9
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/frost_lance_shatter by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "A lance of ice breaks into shards. PixelLab, art/world-src/gen-2026-12-25-icons/fx/frost_burst-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

@@ -10,6 +10,7 @@
 // marks a grid adds (new, locked, the bar key). Built once per stack, patched
 // in place. Display only.
 // ════════════════════════════════════════════════════════════════════════
+import { countWords, isGear } from '../../gear-use.js';
 import { kindOf } from '../../bag-model.js';
 import { text, cls } from '../../../render/paint.js';
 import { whole, short } from '../../../render/format.js';
@@ -50,6 +51,6 @@ export function patchCount(li, qty, ahead) {
   const el = li.querySelector('.hw-count');
   const win = li.ownerDocument && li.ownerDocument.defaultView;
   const phone = !!win && typeof win.matchMedia === 'function' && win.matchMedia(MOBILE_QUERY).matches;
-  text(el, ahead || qty > 1 ? (phone && qty >= 1000 ? cornerCount(qty) : qty >= 10000 ? short(qty) : whole(qty)) : '');
+  text(el, countWords(li.classList.contains('ik-sock') && isGear(li.getAttribute('data-item')), ahead || qty > 1 ? (phone && qty >= 1000 ? cornerCount(qty) : qty >= 10000 ? short(qty) : whole(qty)) : ''));
   cls(el, 'is-ahead', !!ahead);
 }

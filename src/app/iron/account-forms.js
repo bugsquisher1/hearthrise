@@ -6,7 +6,7 @@
 //                            confirmation email) and 'reset-sent'. S is the controller's (./entry.js): { win, doc, auth, go, signedIn, ... }
 // The server never says whether an address has an account, and neither does any line here.
 // ════════════════════════════════════════════════════════════════════════
-import { AUTH_COPY, EMAIL_WAIT_S } from '../../net/auth.js';
+import { AUTH_COPY, DISCORD, EMAIL_WAIT_S } from '../../net/auth.js';
 import { shownEmail, streamerOn } from '../../render/streamer.js';
 import { PASSWORD_MIN_LENGTH } from '../../data/account-rules.js';
 import { LANGUAGES, pageLang } from '../../data/lang.js';
@@ -26,7 +26,7 @@ export const rememberHere = (win) => win.HearthriseStorage.set(EYE_KEY, '1');
 
 /* auth.js answers in its own words; the same answer here is said in this screen's */
 const SAID = Object.freeze(['badEmail', 'signInFailed', 'notConfirmed', 'rateLimited', 'network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'mismatch',
-  'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpLimit', 'signUpFailed', 'linkSent', 'captcha']);
+  'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpLimit', 'signUpFull', 'signUpFailed', 'linkSent', 'captcha']);
 /** auth.js's answer as this screen says it; one it has no line for stays as it came. Pure. */
 export function wordsFor(message) {
   if (!message) return '';
@@ -148,6 +148,7 @@ export function accountScreen(S, mode) {
     if (r.ok) { S.typed.wait = EMAIL_WAIT_S; S.go(mode === 'forgot' ? 'reset-sent' : 'sent'); return; }
     tell(wordsFor(r.message));
     if (r.unconfirmed) msg.insertAdjacentHTML('beforeend', ' ' + link(t('entry.resend'), { 'data-id-resend': '' }));
+    if (r.message === AUTH_COPY.signUpFull) msg.insertAdjacentHTML('beforeend', ' <a class="hh-tool is-link" href="' + esc(DISCORD) + '" target="_blank" rel="noopener noreferrer">' + esc(t('entry.join_discord')) + '</a>');
   });
   for (const b of body.querySelectorAll('.id-eye')) stage.tip(b, () => IK.tip({ name: t(b.getAttribute('aria-pressed') === 'true' ? 'entry.hide_password' : 'entry.show_password') }));
   const press = /** @type {any} */ (mail && body.querySelector('[data-id-resend]'));

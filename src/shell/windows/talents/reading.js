@@ -20,6 +20,7 @@ import { hasText, t } from '../../../render/player-text.js';
 import '../../../data/text/late/roads.js';
 import { MINUS } from '../../../render/format.js';
 import { dec, joinWords } from '../../../data/lang.js';
+import { HUNT_INDEX } from '../../../data/hunts.js';
 import { huntOpenIn } from '../../../session/roster-read.js';
 import { buildOf, talentsOf } from '../../../session/talent-sections.js';
 
@@ -145,6 +146,10 @@ export const goodOf = (key, bp) => Math.sign(bp) * EFFECTS[kindOf(key)].good;
 export const limitOf = (key) => LIMITS[key] || 0;
 /** Does a total stand at its limit? A limit holds what helps, never a drawback. */
 export const atLimit = (key, bp) => goodOf(key, bp) > 0 && !!limitOf(key) && Math.abs(bp) >= limitOf(key);
+
+/** Does the next Road step of build `b` add damage of its own on the two starting grounds (src/data/amount.js firstBonus), at their Levels? */
+export const firstLeft = (v) => v.now <= HUNT_INDEX.millrace_sewer.band[1] && Object.values(v.b.steps).reduce((a, n) => a + n, 0) < ROAD_RULES.firstSteps;
+export const FIRST_FX = Object.freeze({ k: 'dealt', bp: ROAD_RULES.firstStepBp });
 
 /** Every number build `b` adds up to, by its key: { key, bp (held to the hero's own limit), src: [[the row's name, bp]] }. */
 export function totalsOf(b) {

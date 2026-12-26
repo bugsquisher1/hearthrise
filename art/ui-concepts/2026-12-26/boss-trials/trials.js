@@ -51,6 +51,6 @@
   const row = (p, n, w, s, me) => el('div', 'rk' + (me ? ' me' : ''), `<span class="p">${p}</span><span class="n">${n}</span><span class="x">${w}</span><span class="l">${s} DPS</span>`);
   R.append(row('4th', 'Brannoc', 'Axes', '64.8', 1), row('5th', 'Petra', 'Bow', '61.3'), row('6th', 'Cassian', 'Wand', '58.7'), row('7th', 'Odo', 'Sword', '52.4'));
   R.append(HK.row('To Reach 3rd Place', '1.2 DPS'));
-  const s2 = HK.sec('Rewards'); s2.style.marginTop = '14px'; R.append(s2, HK.row('Any Score', 'Copper Ladle, a House Trophy'), HK.row('1st to 3rd', 'Kettlebreaker, a Title'), HK.row('Titles Last', 'Until the Next Boss'));
+  const s2 = HK.sec('Rewards'); s2.style.marginTop = '14px'; R.append(s2, HK.row('Any Score', 'Kettle-Tested, a Title'), HK.row('1st to 3rd', 'Kettlebreaker, a Title'), HK.row('Titles Last', 'Until the Next Boss'));
   $('wins').innerHTML = ''; $('wins').appendChild(W.win); $('dock').style.display = 'none'; document.body.dataset.trials = 1;
 })();

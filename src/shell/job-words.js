@@ -230,9 +230,12 @@ export function holderOf(peers, cs, short) {
 export const benchName = (trade, tier) => t('work.bench_name', { tier: t('work.bench_tier_' + tier), bench: t('work.bench_' + trade) });
 
 /** Why a row is shut, in the server's own words and numbers ('' when its quote is open and the purse pays it). */
+/** Can the job start now: a whole set, or, with less in hand than a set takes, the amount there is (8 Raw Rat Meat of 23). Pure. */
+export const opensNow = (r) => !!r.quote && (r.quote.ok || (r.quote.error === 'short_inputs' && !!r.order && r.order.max >= r.order.lot));
+
 export function shutWords(cs, r) {
   const q = r.quote;
-  if (!q || q.ok) return '';
+  if (!q || opensNow(r)) return '';
   if (q.error === 'rung_locked') return needsWords(r.trade, q.need ?? r.rLevel, q.level);
   if (q.error === 'band_locked') return bandWords(r.band, Object.keys(r.inputs || {}));
   if (q.error === 'bench_locked' && q.need) return t('work.job_bench', { name: benchName(r.trade, q.need) });

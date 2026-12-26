@@ -10,6 +10,8 @@
 //        screen). Remembered over a live view's own reading too: that one finds a member by SEAT, and a seat can be another hero's by then.
 //     R2 `read.here` is who the hunt holds NOW: the snapshot's units, and a live view's hero no snapshot has listed yet (it just joined). A
 //        hero unit outside it has left (scene.js S11), whatever the prediction still runs until its next start point.
+//     R3 THE VIEWED HERO'S UNIT IS KEPT once the hunt is over and no answer names it: held on screen for the boss's loot (boss-hold.js), the
+//        hero stood a second time at the entrance, and the camera went there with it, off the loot (played 2026-12-26).
 // ════════════════════════════════════════════════════════════════════════
 import { heroSprite } from '../session/hero-look.js';
 import { outfitSprite, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
@@ -62,7 +64,9 @@ const asOf = (m) => Object.assign({ name: m.name, role: m.role, outfit: m.outfit
 export function createRoster() {
   const known = new Map();   // unit -> { as, who }
   const listed = new Set();  // every hero unit a snapshot ever listed
+  let mine = null;           // the viewed hero's unit (R3)
   return (read) => {
+    if (read.viewed !== null) mine = read.viewed; else read.viewed = mine;
     const here = new Set();
     for (const [u, r] of read.units) if (r.side === 'hero') { here.add(u); listed.add(u); }
     for (const [u, m] of read.heroes) if (!m.seated || !listed.has(u)) here.add(u);

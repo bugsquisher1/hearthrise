@@ -9,6 +9,10 @@
 :root[data-ui="iron"] :is(.rp-head, .rr, .rp-grp) [hidden], :root[data-ui="iron"] :is(.rp-head, .rp-grp)[hidden] { display: none; }
 
 /* ── the header ── */
+/* a tutorial line stands in the head's empty foot, so the report under it keeps its height and its first line */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) ~ .hs-win-body { margin-top: 0; }
 :root[data-ui="iron"] .rp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(10 * var(--m-ap)); align-items: end; margin-bottom: calc(5 * var(--m-ap)); padding-bottom: calc(4 * var(--m-ap));
   box-shadow: 0 var(--m-ap) 0 var(--k-void), 0 calc(1.5 * var(--m-ap)) 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .rp-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
@@ -19,6 +23,9 @@
 :root[data-ui="iron"] .rp-place .hsum-when { order: 1; margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); }   /* "Unmarked Catacombs, Flooded Wing" whole */
+:root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); font-size: var(--t-h1); animation: rp-won .7s steps(7) both; }
+@keyframes rp-won { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rp-place .hsum-title.is-won { animation: none; } }
 :root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-place .hsum-reason[hidden] { display: none; }
 :root[data-ui="iron"] .rp-depth { order: 4; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
@@ -88,8 +95,8 @@
 :root[data-ui="iron"] .rr-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .rr-auto > i { width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
-:root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
-:root[data-ui="iron"] .rp-ups { justify-self: start; margin-top: 6px; }
+:root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(19 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-more { display: flex; gap: 8px; margin-top: 6px; }
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
 :root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */
 :root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
@@ -335,7 +342,7 @@
 :root[data-ui="iron"] .hsum-foot > .rp-guide[hidden], :root[data-ui="iron"] .is-said > .rp-guide { display: none; }
 
 /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
-:root[data-ui="iron"] .is-way .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
+:root[data-ui="iron"] :is(.is-way, .is-leading) .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
 
 /* THE SCREEN ROUND THE REPORT DIMS IN A HUNT (the owner's Welcome Back, 5-welcome-back-1366): the dock, the count of players and the feed keep their
    places and still answer a press (hunting review H17: the dock left and "2 online" stood alone). Only what the report lies over waits (iron-hud.css). */
@@ -379,6 +386,8 @@
 
 /* A RUNNING HUNT'S SEALS ON ONE LINE (1366x641; report-stage.js stagePick `fold`): the squares beside their heading, and the stage is the heroes' and what
    each has gained. A square's press opens them as everywhere else, pressed again it folds them */
+:root[data-ui="iron"] .rp-seals-what { margin: calc(2 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .rp-seals.is-folded > .rp-seals-what { display: none; }
 :root[data-ui="iron"] .rp-seals.is-folded { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-seals.is-folded > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .rp-seals.is-folded > .rp-shelf { display: flex; justify-content: flex-end; gap: calc(2 * var(--m-ap)); margin: 0; }

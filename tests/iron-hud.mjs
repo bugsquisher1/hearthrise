@@ -296,11 +296,11 @@ export function check(M) {
   ok('IH-13', g.rank.get(0) === 1 && g.rank.get(2) === 2, 'priority is not the abilities\' own order: ' + JSON.stringify([...g.rank]));
   ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
   const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('crack_plate'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
-  const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
-  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5,anvil_dropmelee25,quake_linemelee35' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
-  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.some((x) => x.id === 'turning_cut'), 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
+  const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at25 = M.groupOffers(bg.groups, bare, 'club', lv(25));   // (Sweeping Blow opens at Level 1 since the Mill Cellar teaches it: Anvil Drop is the first lock)
+  ok('IH-13', at1[0].add.join() === 'turning_cut,stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'anvil_dropmelee25,quake_linemelee35' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at25[0].add.includes('anvil_drop') && !at25[0].later.some((x) => x.id === 'anvil_drop'), 'at Melee Level 25 Anvil Drop is still locked: ' + JSON.stringify(at25[0]));
   const cells = M.groupCells([0], 1, false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], null, true, at1[0]);
-  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).map((c) => c.empty && !c.plus && c.later && c.later.id).join() === 'anvil_drop,quake_line', 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && cells[2].plus && cells[2].slot === 1 && cells.slice(3).map((c) => c.empty && !c.plus && c.later && c.later.id).join() === 'anvil_drop,quake_line', 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
   const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
   ok('IH-13', stops(M.groupCells([0], 1, false)) === 2 && stops(cells) === 5, 'the keyboard reaches ' + stops(M.groupCells([0], 1, false)) + ' cells with one ability and nothing to add');

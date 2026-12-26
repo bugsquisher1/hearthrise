@@ -1,0 +1,28 @@
+{
+ "description": "a single legendary one-of-a-kind item icon for an inventory bag, 32 px pixel art, one bold unforgettable silhouette unlike any ordinary weapon or garment, fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "new_weapons": {
+   "slots": 64,
+   "styles": [
+    "the_cold_candle",
+    "bannermans_pavise",
+    "grave_lantern",
+    "sallows_wreath"
+   ],
+   "items": {
+    "hobbs_come_along_a": "a logging winch turned into a weapon: a heavy round iron ratchet drum with a wooden crank handle in the lower left, a short thick rusty chain running up from it to one huge curved timber hook with a sharp point in the upper right",
+    "hobbs_come_along_b": "a giant bent iron logging hook on a thick chain, wound round a squat wooden winch spool with two crank handles, moss and wood chips on it, the hook as big as the winch",
+    "sowers_regret_a": "a long handled gardener's scythe, its wide curved blade split and overgrown by thick ash grey thorny briar stems that burst through holes in the steel and curl round the shaft, small grey dead leaves",
+    "sowers_regret_b": "a curved scythe blade woven through with twisting pale grey thorn branches like a wreath of briars, a crooked dark wooden handle with roots at its end, ash falling from it",
+    "gatekeepers_answer_a": "a throwing javelin whose head is a gigantic black iron gate key, the square teeth of the key pointing up in the upper right, a big round key ring where the grip is, a short dark shaft running diagonally to the lower left",
+    "gatekeepers_answer_b": "an enormous ornate iron castle key as long as a spear, held like a javelin, sharp pointed tip past the key teeth, three heavy square teeth on one side, a red cloth strip tied on the shaft, diagonal",
+    "old_splinter_a": "a crooked broken old wooden spear shaft, cracked and bent in the middle and bound with rope, with one big curved cream coloured bull's horn lashed on for a point, dried blood on the tip, diagonal",
+    "old_splinter_b": "a jagged splintered length of pale old wood, thick as a fence post, snapped at the lower end, a long sharp bull horn tied to its top with leather straps, diagonal",
+    "next_of_kin_a": "a thick black debt ledger book with brass corners and a pale skull seal, a tiny second red book hanging below it from a short iron chain",
+    "next_of_kin_b": "a big worn brown account book tied shut with an iron chain, a small matching book chained to its side like a child to its parent, both with the same brass clasp shaped like a hand",
+    "hags_long_list_a": "a fat mossy green book standing open at the top left, one very long narrow strip of yellowed paper covered in tiny written names spilling out of it, curling across the picture and down to the bottom right corner",
+    "hags_long_list_b": "a swampy book bound in bark and green moss with small mushrooms on it, a long paper ribbon of names hanging far out of its pages and folding back and forth below it like a tongue"
+   }
+  }
+ }
+}

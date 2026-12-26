@@ -9,7 +9,7 @@
 import { escapeHtml as esc } from '../utils/dom.js';
 import { drawnHud, ironHud } from './widgets/iron-door.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
-import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
+import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -29,15 +29,20 @@ import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { advisedHunt } from './hunt-list.js';
-import { partyMembershipOf, seatedWithFriend } from '../session/party-sections.js';
+import { seatedWithFriend } from '../session/party-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
+import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
-import { restsNow, readMs, firstHourOf, pastRested } from './coach-rest.js';
-import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
+import { backToFight, inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { phoneCard } from './phone-steps.js';
+import { startTutorial } from './coach-start.js';
+import { replayCard, replayPress } from './coach-replay.js';
+import { roomWaiting } from './last-room.js';
+import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -82,20 +87,9 @@ export function coachCovered(wm) {
    here, one door for the coach) */
 export { restsNow, readMs, COACH_HUNT_OPEN_MS, noteCoachWindows } from './coach-rest.js';
 
-/* ── LONG ENOUGH TO READ (designer playtest 2026-10-24: "Your hero fights alone" and "That's a level" were never on
-   screen; the first kill lands 3 s in) ── A card the SERVER finishes on its own (AUTO_KINDS: the first kill, a level)
-   stays up for its reading time before the next replaces it, and a card of that kind the server passed while an
-   earlier one was being read gets its turn too, in order. A card the PLAYER finishes (Enter, Save, Plant) gives way at
-   once: they did what it asked. Display scratch per CharacterSession (a reload shows the server's card at once);
-   it gates and spends nothing. No clock in the context (a test, a pure render): the server's card as it is. */
+/* The card up and since when, per CharacterSession: display scratch (its reading time under the hunt bar, coach-rest.js). It gates and spends nothing. */
 const HELD = new WeakMap();
 const ORDER = new Map(HUNT_TUTORIAL.map((r, i) => [r.id, i]));
-const auto = (r) => !!r && !!r.done && AUTO_KINDS.includes(r.done.kind);
-
-/* A card held on after the server finished it (its reading time, or a passed one): its words stay, its ring goes (ringPlan, rowRing), since
-   the control it named has nothing left to do. A frozen copy per card, so the box sees the same card each paint. */
-const SPENT = new Map();
-const spent = (c) => { if (!SPENT.has(c.id) || SPENT.get(c.id).src !== c) SPENT.set(c.id, { src: c, card: Object.freeze({ ...c, spent: true }) }); return SPENT.get(c.id).card; };
 
 /* ── THE SHELL'S FACTS (the lane 1 / lane 2 interface, src/session/tutorial-sections.js header) ──
    What only the shell knows, computed with the SAME function its control uses, so a card and its button never
@@ -118,7 +112,7 @@ export function coachFactsOf(cs, account) {
   if (!cs) return {};
   const open = account && typeof account.characters === 'function' ? account.characters() : [];
   const memo = FACTS.get(cs);
-  if (memo && cs.record && memo.record === cs.record && memo.pin === (lessonPinOf(cs)) && memo.account === account && memo.coach === coachKey(cs) && memo.open.length === open.length
+  if (memo && cs.record && memo.record === cs.record && memo.account === account && memo.coach === coachKey(cs) && memo.open.length === open.length
     && memo.open.every((x, i) => x.cs === open[i] && x.record === open[i].record)) return memo.sh;
   const rows = account && typeof account.lastRoster === 'function' ? account.lastRoster() : null;
   let roster = null;
@@ -136,7 +130,6 @@ export function coachFactsOf(cs, account) {
   const bag = bagOf(cs), shop = shopOf(cs), eq = equipmentOf(cs);
   const sh = {
     read: coachReadOf(cs),
-    pin: lessonPinOf(cs),
     /* the cards hidden with Got it are passed by in the chain, so the next card shows (hunt-tutorial.js currentCard) */
     hid: coachHidOf(cs),
     /* the cards another hero of this account was taught: passed by too (an account lesson is taught once, chapter 08 section 2.6) */
@@ -146,13 +139,15 @@ export function coachFactsOf(cs, account) {
     playLimit: account && typeof account.statedLimit === 'function' ? account.statedLimit() : null,
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
+    outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
+    roomWaits: !!roomWaiting({ account }, cs),   // the Gnawler, for a party that has not fought him (last-room.js)
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
     grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
     shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
-  if (cs.record) FACTS.set(cs, { record: cs.record, pin: lessonPinOf(cs), account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
+  if (cs.record) FACTS.set(cs, { record: cs.record, account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
   return sh;
 }
 
@@ -174,7 +169,6 @@ const heroesOf = (ctx) => {
 };
 /** Are the tips on for this player (the coach's cards here, the town criers in chat)? */
 export function tipsOn(ctx) { return switchOn(heroesOf(ctx), TIPS); }
-const visitOf = (cs) => { const h = huntOf(cs); return (h && h.sessionId ? String(h.sessionId).slice(0, 56) : 'none') + (h && h.huntId && !h.ended ? ':in' : ':town'); };
 /** The cards this character hid with Got it on this visit (ids), or null when this client cannot record one. */
 export function coachHidOf(cs) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return null;
@@ -191,11 +185,6 @@ export function markCoachHid(cs, card) {
 
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
    kept quiet (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, the Level moves, or on the next visit. */
-/* A NEW LEVEL IS A CHANGE (the designer's 2026-12-10 re-read: a Got it on Depth kept "Your recruits are ready" quiet for a whole Thicket hunt, Level 5 to
-   10 in 2 h 45 min, one visit): the quiet is this visit's at the server's Level, so a hunting day that climbs shows the card at the next Level */
-const quietKey = (cs) => { const lv = levelOf(cs); return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64); };
-/* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
-const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
 /** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit at this Level. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
@@ -224,7 +213,6 @@ export function coachOnScreen(roots, card) {
 export function noteCoachSight(ctx, card, onScreen) {
   const cs = ctx.character;
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
-  if (cs && now !== null && card && card.lesson) return noteLessonSight(cs, card, onScreen, now, markCoachRead);
   if (!cs || now === null || !readOnSight(card) || !onScreen) { if (cs) SIGHT.delete(cs); return false; }
   const s = SIGHT.get(cs);
   if (!s || s.id !== card.id) { SIGHT.set(cs, { id: card.id, since: now }); return false; }
@@ -245,8 +233,7 @@ function noteCard(cs, from, to) {
   if (ORDER.has(to.id)) trackOnce('tutorial_card', { slot, card: to.id, state: 'shown' }, slot + ':' + to.id + ':shown');
 }
 
-/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts: ctx.account), or one still
- *  being read (above). */
+/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts), or one still being read (above). */
 /** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened ("Next: Better gear
     found", QA pass 9): src/data/hunt-tutorial.js nextActionOf. '' with no step. */
 export const nextPressWords = (card) => (card ? t('summary.coach_next', { action: nextActionOf(card) }) : '');
@@ -258,28 +245,23 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return hud ? hud.stepCard(ctx, c) : c; };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, backToFight(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c))); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+/** Does the phone's report leave the next step to that tip? */
+export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'last_room' && c.id !== 'go_below'; };
 function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
-  if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
+  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && (must.door || must.start) ? must : null; }   // but a lesson the hunt waits for, and the tutorial's own button
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, cardNow(ctx, cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
-  if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }   // the card a Got it raised waits for its own moment
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
+  if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
   const had = HELD.get(cs);
   const show = (c, since) => { if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c); HELD.set(cs, { card: c, since }); return c; };
   if (!card) { HELD.delete(cs); return null; }
   if (!had || had.card.id === card.id) return show(card, had ? had.since : now);
-  const from = rankOf(had.card), to = rankOf(card);
-  /* back, or a goal line after a goal line: the server's at once */
-  if (to <= from) return show(card, now);
-  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);
-  /* A CARD SHOWN AFTER ITS FACT IS SPENT (audit 2026-11-29 R-13: "Level up" rang the Level after it had landed): its words, no ring. A LESSON keeps none
-     waiting ("Level up" came up after the Cellar's last lesson, three Levels late, played 2026-12-19) */
-  const passed = had.card.lesson ? null : HUNT_TUTORIAL.slice(from + 1, to).find((r) => auto(r) && !gone(r));
-  return passed ? spent(show(passed, now)) : show(card, now);
+  return show(card, now);
 }
 
 /* GOT IT GIVES THE SHEET BACK (panel 2026-11-01: the Shop's next card landed at once, 40 px of list left): the card a Got it would raise
@@ -301,7 +283,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* ONE LINE INSIDE A WINDOW (newcomer panel 2026-11-01: at 1366x768 a window under its card showed 1 to 3 rows): the ring shows the
      control, the words run to the line's end, and More (fitCoachLine: only when they don't fit) opens the whole card for that window's stay. */
   const line = !!inWin && !min && !card.whole;
-  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
+  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (card.door && !card.page && !min ? ' is-door' : '') + (inMiddle(card, inWin) && !min ? ' is-middle' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
     + esc(card.id + (card.part ? ':' + card.part : '') + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
   if (min) {
     return head + '<button type="button" class="hs-coach-tab" data-hs-act="coach-open" aria-expanded="false" aria-label="'
@@ -312,8 +294,8 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      teaches (residue `coach.read`, markCoachRead) and hides one a server fact finishes (residue `coach.hid`, markCoachHid:
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
-  /* a lesson's foot is its place in its run with Back and Next, never a forced press (coach-lessons.js) */
-  const foot = card.place && coachReadOf(cs) ? lessonFootHtml(card)
+  /* a door's card (hunt-tutorial.js `door`) has no foot: it goes when its press is made or the room begins */
+  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
     + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
@@ -410,7 +392,8 @@ function sameCardWords(have, html) {
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
   if (actTimeOffer(ctx, el, action, ev)) return true;
-  if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off' && action !== 'coach-next' && action !== 'coach-back') return false;
+  if (action === 'coach-start') { if (ev.type === 'click') startTutorial(ctx, heldCard(ctx), el); return true; }
+  if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;
   if (ev.type !== 'click') return true;
   /* the whole card, or its one line again: this box only (a new card or a new opening starts as one line) */
   if (action === 'coach-more') {
@@ -426,22 +409,22 @@ export function actCoach(ctx, el, action, ev) {
   }
   const cs = ctx.character;
   const card = cs && heldCard(ctx);
+  if (card && card.replay) { replayPress(ctx, action); return true; }
+  if (card && card.page && action === 'coach-got') { turnPage(ctx, card); return true; }
   if (!card || typeof cs.setResidue !== 'function') return true;
   if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report
-  if (action === 'coach-next' || action === 'coach-back') return actLesson(cs, card, action, ev, markCoachRead);
   if (action === 'coach-got') {
     /* THE PRESS ANSWERS THE CARD IT WAS DRAWN ON: the box redraws on a paint or the display tick, so the next card may already be the held one
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */
     const on = ev.target && ev.target.closest ? ev.target.closest('.hs-pointer') : null;
     if (on && on.getAttribute('data-tutorial') !== card.id) return true;
-    if (card.part && drawnHud()?.stepOn(ctx, card)) { placeCoach(el, windowCoachHtml(ctx, heldCard(ctx))); return true; }
     /* ONE GOT IT RULE (12-targets 24.7): a card HELD past its own fact for its reading time gives way at once to the card the chain is already
        on (a press always acts, 2026-11-20); a LIVE card's Got it keeps the tip it would raise quiet for the visit (QA pass 16 A) */
     const live = pointerCardOf(cs, coachFactsOf(cs, ctx.account || null));
     /* a card that teaches is read; one a server fact finishes is hidden until that fact (Tyler 2026-11-11: never mandatory) */
     if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);
     if (card.readKey) markCoachRead(cs, { id: card.readKey });   // ...and a What next goal is never named again on this account (nextGoal `read`)
-    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);   // the first hour talks (coach-rest.js firstHourOf): a Got it there quiets nothing
+    if (!firstHourOf(cs) && !firstTownOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);   // the first hour talks (coach-rest.js firstHourOf): a Got it there quiets nothing
     return true;
   }
   /* DON'T SHOW TIPS: the player's switch off, into every open hero (src/data/tips.js); Settings > Interface turns it back on */
@@ -468,13 +451,13 @@ export function rowRing(ctx, open) {
   const wm = ctx.wm;
   if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(wm)) return null;
   const card = heldCard(ctx);
-  return card && !card.spent && !card.rings ? coachIcon(card, (id) => open.has(id)) : null;
+  return card && !card.rings ? coachIcon(card, (id) => open.has(id)) : null;
 }
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
 
 /** The ground a Hunts card names: the one it enters, or the one its words name (ring.hunt: the first Risk pick); null for another card. */
-export const coachGround = (card) => (card && !card.spent && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
+export const coachGround = (card) => (card && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
 
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
@@ -489,7 +472,7 @@ const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-
  * armor weight Tamsin pays in is chosen (the server's), or null when unknown }. Pure. [] = nothing to ring.
  */
 export function ringPlan(card, at) {
-  if (!card || card.spent || card.rings) return (card && !card.spent && card.rings) || [];
+  if (!card || card.rings) return (card && card.rings) || [];
   const g = card.ring || {};
   const open = (id) => !!at && typeof at.open === 'function' && at.open(id);
   const icon = coachIcon(card, open);
@@ -520,10 +503,14 @@ export function ringPlan(card, at) {
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
       if (!Number.isInteger(card.barSlot)) return [];
-      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'].concat(drawnHud()?.barSays.ring(card) || []);
+      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hi-menu.is-open[data-slot="' + card.barSlot + '"] [data-x="edit"]', '[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]:not(.is-empty)'].concat(drawnHud()?.barSays.ring(card) || [], '[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]');   // both groups' free cell is the same slot: the bar says which side
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */
+      /* a rule the words ask for and the slot has not (the Gnawler's wind-up): Add Condition, then the condition's own list */
+      if (card.needs && (at.edited || card.held) && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '[data-x="add"]')];
+      /* ...and alone: any other condition would have to be true in the same moment */
+      if (card.needs && at.edited && at.tests.length > 1) return [inWin('configure-action', '[data-x="drop"][data-i="' + (at.tests[at.tests.length - 1] === card.needs ? 0 : at.tests.length - 1) + '"]')];
       const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');
       if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];
       const hooks = card.hooks || [];
@@ -535,6 +522,7 @@ export function ringPlan(card, at) {
     case 'crafting':
       /* A JOB (09-crafting 4.17: the Work window's Jobs list is the town work): the card's job's Start while the server's quote opens it
          (once it runs, nothing: the card moves on), else its row, else the Jobs tab. `ring.job` names the job (src/data/trades.js). */
+      if (card.hooks && card.hooks.length) return card.hooks.slice().reverse();
       /* a finished job: its Collect (job_due) */
       if (g.collect === true) return [inWin('skills-trade', '[data-hs-act="tjob-collect"]:not([disabled])')];
       return typeof g.job !== 'string' ? [] : [inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"] [data-hs-act="work-go"]:not([disabled])'),
@@ -559,12 +547,12 @@ const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');
    server's slot (its action or conditions): { configuring, edited }. */
 function barEditOf(cs) {
   const d = cs ? draftOf(cs) : null;
-  if (!d || !Number.isInteger(d.open) || !d.draft) return { configuring: null, edited: false, cond0: null };
+  if (!d || !Number.isInteger(d.open) || !d.draft) return { configuring: null, edited: false, cond0: null, tests: [] };
   const bar = serverBar(cs);
   const cur = bar ? bar[d.open] : null;
   const say = (s) => JSON.stringify([s.action || null, s.conditions || [], s.store || null]);
   const c0 = Array.isArray(d.draft.conditions) && d.draft.conditions[0] ? d.draft.conditions[0].value : null;
-  return { configuring: d.open, edited: cur ? say(cur) !== say(d.draft) : !!(d.draft.action && d.draft.action.id), cond0: Number.isFinite(c0) ? c0 : null };
+  return { configuring: d.open, edited: cur ? say(cur) !== say(d.draft) : !!(d.draft.action && d.draft.action.id), cond0: Number.isFinite(c0) ? c0 : null, tests: (d.draft.conditions || []).map((c) => c.metric) };
 }
 
 /**
@@ -580,8 +568,8 @@ export function ringCoach(ctx, card, roots) {
   /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04: Leave hunt rang under an open Tally window that hid the card, so a new player left a
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
-  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, weight: tl ? !!tl.weight : null });
-  const plan = !all.length || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
+  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
+  const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q); if (el && shown(el)) { target = el; break; } }
@@ -589,12 +577,14 @@ export function ringCoach(ctx, card, roots) {
   }
   for (const r of roots) for (const el of r.querySelectorAll('[data-coach-ring]')) if (el !== target) el.removeAttribute('data-coach-ring');
   /* a ring that lands below a window's fold (Tamsin's Take under her weight row, a ground low in the list) is scrolled
-     into view inside its window, once, as it lands: only the window's own scroll box moves, never the page or the World */
-  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); if (!onReport(target)) revealInWindow(target); }
+     into view inside its window as it lands, and while a window just opened still grows (the Rat King's Take, 1366x768): only the window's own scroll box moves, never the page or the World */
+  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); LANDED.set(target, Date.now()); }
+  if (target && !onReport(target) && Date.now() - LANDED.get(target) < SETTLES_MS) revealInWindow(target);
   return target;
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
    its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
+const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> when its ring came
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
 const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };

@@ -49,6 +49,7 @@ import { engaged } from '../core/hunt/targeting.js';
 import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor, partyDmgFor } from '../core/live-events.js';
+import { lessonDoor } from '../core/hunt/pull-cycle.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
@@ -148,7 +149,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
 }
 
 /** THE ENGINE AS ITS LINK DRIVES IT: this engine and the link's stand-in before it loads (live-link.js IDLE) share it. The rest
- * (heroUnits, tower, spellWait, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
+ * (heroUnits, tower, spellWait, lessonDoor, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
  * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null), bossFell: () => (number | null),
  *   seededUntil: () => (number | null), seed: (live: any) => boolean, stop: () => void, catchingUp: () => boolean,
  *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean,
@@ -384,6 +385,8 @@ export function createLiveEngine(o) {
     /** The newest end it played, of any hero (hud-ledger.js noteEnd), or null: the page asks the server then (live-link.js _noteEnd). */
     end: () => (st ? st.end : null),
     bossFell: () => (st ? st.boss : null),   // the newest boss kill it played (its instant, ms), or null (hud-ledger.js noteBoss)
+    /* does his death end this hunt: rooms walked in order, the last one cleared (hunt-grounds.js mill_cellar) */
+    endsOnBoss: () => !!st && st.where.ground.rooms === true && !!st.world && st.world.runs > 0,
     /**
      * Why the prediction could not run (a start point naming a monster or ground this build lacks, one it cannot
      * read, a swing that threw), or null. It holds no world then: running(), stalled() and ended() are all false.
@@ -439,6 +442,8 @@ export function createLiveEngine(o) {
       if (!u || !u.spellCds || !(u.cast || isInt(u.target))) return null;
       return { leftMs: Math.max(0, Number(u.spellCds[spell]) || 0), casting: u.cast && u.cast.s === spell ? Math.max(0, u.cast.left) : null, atMs: st.next };
     },
+    /** The lesson this prediction's heroes wait at a door for (pull-cycle.js lessonDoor), or null. Display only. */
+    lessonDoor: () => (st && st.world && !st.ended ? lessonDoor(st.where.ground, st.world) : null),
     /**
      * Run every swing whose boundary the server clock has reached; each one's playback batch goes to
      * `feed` (timeline.ingest's shape). Answers how many swings ran.

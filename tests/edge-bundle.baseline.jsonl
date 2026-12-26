@@ -339,6 +339,13 @@
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
 {"id":"cdd0b6d4","on":"2026-12-25","fn":"hr-accrue","bytes":1554,"why":"Strength on worn gear moves the blow on hunting grounds (src/core/strength-part.js) and critical hits are rolled"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"04a4f2b6","on":"2026-12-25","fn":"hr-accrue","bytes":9012,"why":"The First Adventure: the Mill Cellar's five rooms and their three lessons at the doors, four new creatures, Raw Rat Meat and Roast Rat with their recipe"}
+{"id":"b348014f","on":"2026-12-25","fn":"hr-accrue","bytes":154,"why":"The Mill Cellar's doors refill the heroes' mana (pull-cycle.js, one line), so a lesson's ability can be cast in its room."}
+{"id":"03305960","on":"2026-12-25","fn":"hr-accrue","bytes":233,"why":"a lone hero's cleared last room stays empty until its hunt ends (pull-cycle.js loneEnd): one rule, 233 bytes"}
+{"id":"c00e4c6b","on":"2026-12-25","fn":"hr-accrue","bytes":318,"why":"The tutorial's Talents door (pull-cycle.js pointWaits): the hunt waits for the first Talent Point to be spent, so the engine reads the hero's build at a lesson"}
+{"id":"2f048bcd","on":"2026-12-25","fn":"hr-accrue","bytes":141,"why":"a hunt saved on a ground since rebuilt (the Mill Cellar's five rooms) starts over instead of stopping: 141 bytes in combat-sim.js"}
+{"id":"f1dc89a7","on":"2026-12-25","fn":"hr-accrue","bytes":17,"why":"the two parts and the comb that left the Mill Cellar drop from their nearest kin: 17 bytes of drop rows"}
+{"id":"1b699d76","on":"2026-12-25","fn":"hr-accrue","bytes":188,"why":"The Mill Cellar ends on the kill in its last room, and a party with a hero under Level 5 walks it from the first (first adventure, 2026-12-25)"}
 {"id":"7f127eff","on":"2026-12-25","fn":"hr-accrue","bytes":848,"why":"the first armor set and the first Road Talents are felt: bareBp and firstStepBp, with their readers (owner 2026-12-25)"}
 {"id":"aace9a73","on":"2026-12-25","fn":"hr-accrue","bytes":641,"why":"the played pay table grew: a ground's pay past its last Level now falls over 40 Levels instead of a few, so more of its rows differ"}
 {"id":"8b4dd686","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"a few bytes more from the merge with the v0.3.49 set (f5e780636a)"}
@@ -397,3 +404,4 @@
 {"id":"dea3f2be","on":"2026-12-26","fn":"hr-accrue","bytes":201,"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
 {"id":"471481b0","on":"2026-12-26","fn":"hr-accrue","bytes":60,"why":"Talent Tree is a longer word than Road in the refusal lines"}
 {"id":"f97e711e","on":"2026-12-26","fn":"hr-accrue","bytes":128,"why":"a follower with no slot on a short trail walks to the leader, so a hunt no longer stands still until it ends (2026-12-26)"}
+{"id":"d2f1dc82","on":"2026-12-26","fn":"hr-accrue","bytes":115,"why":"the hunt report counts a boss's wind-ups, and a viewed party starts in the server's room"}

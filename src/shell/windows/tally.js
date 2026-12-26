@@ -20,6 +20,7 @@
 // the server's day_ends_at and clock; nothing can spend it (§6). Every control is off while an
 // intent is in flight; the window changes only from the re-read envelope and her next answer.
 // ════════════════════════════════════════════════════════════════════════
+import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { tallyOf, pickWords, storedWords, countsWords, resetWords, countsIn, labelOf } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
@@ -117,7 +118,8 @@ export function farAbove(r, level) {
 export function foldBoard(board, level, daily = false) {
   /* on the daily board, the grounds nearest the hero's Level first: its own and the ones under it down, then the ones over it up */
   const at = (r) => (Number.isInteger(level) && Number.isInteger(r.bandMin) ? (r.bandMin <= level ? level - r.bandMin : 1000 + r.bandMin) : 0);
-  const open = board.filter((r) => !r.held);
+  /* the tutorial's own task (the Mill Cellar's) is held from the start, never offered again: that hunt is not one a player picks (Tyler 2026-12-25) */
+  const open = board.filter((r) => !r.held && !(HUNT_GROUNDS[r.hunt] && HUNT_GROUNDS[r.hunt].rooms === true));
   if (daily) open.sort((a, b) => at(a) - at(b));
   const far = open.filter((r) => farAbove(r, level));
   return far.length && far.length < open.length ? { near: open.filter((r) => !far.includes(r)), far } : { near: open, far: [] };
@@ -243,7 +245,7 @@ function entryHtml(h) {
 
 function rowHtml(r) {
   const task = esc(r.task);
-  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
+  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-face"></span><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
     + '<span class="ht-pocket"></span><span class="ht-pay"><b></b><small class="ht-pay-name"></small><small class="ht-pay-cache"></small></span>'
     + '<button type="button" class="hh-tool ht-take" data-hs-act="take" data-task="' + task + '"></button></li>';
 }
@@ -295,7 +297,7 @@ function patchEntry(li, h, st) {
 }
 
 function patchRow(li, r, st, folded = false) {
-  text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
+  text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target)); patchFace(li, r.monster, st);
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
   /* behind the fold its one line already says far above: the row doesn't say it again */
   const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party });

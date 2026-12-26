@@ -549,7 +549,12 @@ export class LiveLink {
 
   _settledBoss(asked, body) {
     if (this._boss === null) return;
-    if (this.settledToMs > this._boss) { this._boss = null; return; }
+    if (this.settledToMs > this._boss) {
+      this._boss = null;
+      /* ...and where his death ends the hunt, the end stands at the party's next blow: looked for at once, or the World stood still until the next poll */
+      if (this._end === null && typeof this.engine.endsOnBoss === 'function' && this.engine.endsOnBoss()) { this._end = this.settledToMs + 1; this.want = true; this._tries = this._endN = 0; }
+      return;
+    }
     if (!asked) return;
     this._bossN++;
     this._bossLook = this._bossLook || !!body.hunt_live || body.accrued === true;

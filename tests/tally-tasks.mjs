@@ -687,11 +687,11 @@ const ARMS = {
     await X.H.character(db, M, A, {});
     await X.H.character(db, M, B, {});
     await take(db, A, CELLAR, 'light');
-    await db.query('update public.hero_tally_tasks set kills = 7 where user_id = $1', [A]);
+    await db.query('update public.hero_tally_tasks set kills = 1 where user_id = $1', [A]);
     const d = await rpc(db, B, 'select public.hr_tally_drop(0, $1, $2::uuid)', [CELLAR, idem()]);
     const s = await rpc(db, B, 'select public.hr_tally_set(0, $1, true, null, null, $2::uuid)', [CELLAR, idem()]);
     const a = await heldRow(db, A, CELLAR);
-    if (!a || a.kills !== 7 || a.keep) problems.push('a stranger\'s drop / set reached A\'s task: ' + JSON.stringify({ a, d, s }));
+    if (!a || a.kills !== 1 || a.keep) problems.push('a stranger\'s drop / set reached A\'s task: ' + JSON.stringify({ a, d, s }));
     if (!d || d.error !== 'not_held' || !s || s.error !== 'not_held') problems.push('a stranger naming A\'s task answered ' + JSON.stringify({ d, s }));
     const args = await q(db, `select p.proname, pg_get_function_identity_arguments(p.oid) a from pg_proc p
                                where p.proname in ('hr_tally_view', 'hr_tally_accept', 'hr_tally_drop', 'hr_tally_set', 'hr_tally_collect')`);
@@ -780,6 +780,8 @@ const ARMS = {
       if (!n || n.ok !== true) throw new Error('name refused: ' + JSON.stringify(n));
       const r = await take(db, U, CELLAR, 'light');
       if (!r || r.ok !== true) throw new Error('take refused: ' + JSON.stringify(r));
+      /* a held task keeps its own count: long enough that the first window leaves it running (the row asks for 2) */
+      await db.query('update public.hero_tally_tasks set target = 40 where user_id = $1 and task_id = $2', [U, CELLAR]);
     } });
     const exec = H.makeExec(db);
     await db.query('savepoint tt12');

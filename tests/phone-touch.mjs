@@ -234,6 +234,8 @@ import { SHOP as SHOP_PL } from '../src/data/text/pl-PL/shop.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
+/* The Mill Cellar says nothing but at its two doors (Tyler 2026-12-25, tests/tutorial-once.mjs TO-15), so the rules about a card in a hunt read The Sewer's. */
+HUNT.hunt.hunt_id = 'millrace_sewer';
 const ALPHA = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* The scene plays huntPlaybackDelayMs behind the server (src/session/config.js), as tests/hunt-screen.mjs states it. */
 HUNT.hunt_server_now_ms += (await import(pathToFileURL(join(ROOT, 'src/session/config.js')).href)).SESSION_CONFIG.huntPlaybackDelayMs;
@@ -1066,7 +1068,8 @@ async function gotItRests(page, tag, fails) {
   await page.waitForTimeout(500);
   const next = await shown();
   if (next && next.id === first) fails.push('PH-18 [' + tag + '] CONTROL: Got it on ' + first + ' left it standing');
-  else if (next) fails.push('PH-18 [' + tag + '] Got it raised the next card at once: ' + JSON.stringify(next));
+  /* in the first days (under Level 25) the next step stands at once, no taller than the sheet spares it; past them it waits (tests/tutorial-once.mjs TO-13) */
+  else if (!next || next.min || next.h > 90) fails.push('PH-18 [' + tag + '] after Got it a new hero\'s next step reads ' + JSON.stringify(next));
 }
 /* ── PH-19 ── Summary and Leave apart; the fold's tab off the Details panel's close. */
 async function huntBarApart(page, tag, fails) {
@@ -3561,7 +3564,7 @@ const MUTANTS = [
   ['PH-17 the links are 24 px', 'src/styles/app.css', '  .auth-link { min-height: var(--tap); padding: 0 8px; }\n', ''],
   ['PH-18 a card stands in the sheet again', 'src/styles/shell.css', '  .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: absolute; margin: 0; top: 10px; left: calc(min(400px, 48vw) + 5px - 100vw); }\n', ''],
   ['PH-18 the note stands over the ground the card names', 'src/styles/shell.css', '  [data-hs-win="hunts"]:has(.hs-win-coach .hs-pointer) .hw-hunts-now { display: none; }\n', '  [data-hs-win="hunts"]:has(.hs-win-coach .hs-pointer) .hw-hunts-now { min-height: 120px; }\n'],
-  ['PH-18 Got it raises the next card at once', 'src/shell/launcher-coach.js', '    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', ''],
+  ['PH-18 Got it keeps a new hero\'s next step back', 'src/shell/launcher-coach.js', '    if (!firstHourOf(cs) && !firstTownOf(cs) && (!live', '    if (!firstHourOf(cs) && (!live'],
   ['PH-18 the coach foot shares the title row again', 'src/styles/shell.css', '  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-title { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n', ''],
   ['PH-19 Summary and Leave stay 7 px apart', 'src/styles/hunt.css', '  .ht-bar [data-hs-act="leave"] { margin-left: 10px; }\n', ''],
   ['PH-19 the folded card lies on the Details close', 'src/styles/hunt.css', '.app:has(.hs-widget.is-analyzer) .hs-widget.is-hunt-topbar > .hs-pointer { display: none; }', '.app:has(.hs-widget.is-analyzer) .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { display: none; }'],

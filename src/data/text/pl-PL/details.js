@@ -117,6 +117,7 @@ export const DETAILS = {
   first_damage: 'Obrażenia w Piwnicy Młyna i Kanałach',
   plus_taken: '{pct} otrzymywanych obrażeń za każdy poziom umiejętności.',
   equip_on: 'Załóż na postać {hero}',
+  equip_all: 'Załóż wszystko',
   replace: 'Zastąp: {item}',
   sell_one: 'Sprzedaj jeden',
   sell_all: 'Sprzedaj wszystkie ({n})',

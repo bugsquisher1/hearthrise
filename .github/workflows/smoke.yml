@@ -3483,6 +3483,13 @@ jobs:
           node tools/mutant-gate.mjs node tests/imports-resolve.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/first-day.mjs
+      - name: First day - what a new hero is told on days one to three, and when
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/first-day.mjs
+          node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
       # tests/glossary.mjs
       - name: First hour - the glossary
         if: ${{ !cancelled() }}

@@ -117,6 +117,7 @@ export const DETAILS = {
   first_damage: 'Dano no Porão do Moinho e no Esgoto',
   plus_taken: '{pct} de dano sofrido por nível de habilidade.',
   equip_on: 'Equipar em {hero}',
+  equip_all: 'Equipar Tudo',
   replace: 'Substituir {item}',
   sell_one: 'Vender Um',
   sell_all: 'Vender Todos ({n})',

@@ -1,0 +1,277 @@
+{
+ "rot": {
+  "object": "5749298f-e2bb-41b5-9094-3b636304a4e7",
+  "job": "8c20204f-35b5-405f-908f-e25549e754f3",
+  "words": "A monstrous old cellar rat, low and very wide on all four legs, dark brown fur with one plain broad streak of grey fur running straight down the middle of its back from head to tail, bald pink scarred patches on its shoulders, a dark face, torn ears, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare pink ringed tail.",
+  "seed": 51,
+  "usage": 1
+ },
+ "idle south": {
+  "job": "79aad6c9-8a9a-4239-ba9d-d1f6ef3c5cc2",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "202c4083-5b21-4c8b-9640-b3e91559e0b9",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "e1108056-22e8-45f9-ad92-93d0f0efa886",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "2a2e5cce-e46d-4f1a-b32f-47c6928d8bf2",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "80a0957b-3bf4-4a29-9cdc-dc817da58f9c",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "34e405a8-dc80-442a-94e0-47e96b392d3a",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "8b689933-a216-406b-9805-afdc8e45e3cb",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "09709637-dc45-48e9-9976-db849c5bbd51",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "348423b2-6344-4dab-98ae-55281f152055",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "4dc39a99-8f5f-4ca5-a883-1a7750cc511e",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "4e59d63d-ca2b-4e03-9663-eea3181d35da",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "757b02ff-f792-4b2c-ab4a-2afe8708a55b",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "72a38594-ab5a-4133-bf0f-a541ee09971e",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "9d986b26-ace6-4067-b6c7-100187723bc3",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "1863e2c4-ce44-4da5-934f-e90caf10fbdc",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "852998f7-98cc-4943-bc0c-b8115f4c4587",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "80eeb781-e5f0-4d6b-8d02-7e21689e313b",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "816b2604-2b43-4c57-8ab4-acf7aee90fab",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "3999eedc-10a6-4e79-982c-faa1fbbb99d3",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "a7bab75e-65ee-4738-8190-efe8cdfdb0c8",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "b2736fe7-fce4-4a93-b710-db61eb12aa10",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "e9db7ba1-0010-4a1b-91d2-fa1eb4b84f95",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "f55074db-6353-41b9-bb57-399a0b70be2c",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "84ac75e7-bb06-4b63-8554-07a40e39fdd3",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "da5134b3-edb3-45fd-a587-eceff8529cda",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "dfdeeccb-63f8-43a6-9c17-f4baafa96b43",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "789e6bf7-2569-444b-b5e1-8632fb7a23eb",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "d5c6187e-d471-4206-b231-25e0d4c38e49",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "c9820a7a-89fe-4866-bad2-528f32e0f741",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "bccc82d1-54b3-4e81-b6c0-a27ea943410e",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "2b5f9bcf-4899-4ec2-9d38-dca29f0c3260",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "7cebab88-6bf7-4045-9de1-221be2ecf081",
+  "usage": 2
+ },
+ "death south": {
+  "job": "10eb9210-8043-4b8e-856e-210bca5ce8e5",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "bf48407f-b0a9-4e57-9735-b4041ce0355b",
+  "usage": 2
+ },
+ "death east": {
+  "job": "a60c9098-95e8-40c7-bb01-1e2c402d7899",
+  "usage": 2
+ },
+ "death north": {
+  "job": "f313359e-5da6-446c-a31b-a72a740a59ce",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "cb76802e-5b16-43ce-9e0e-7287e0ff2265",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "2a70549a-8567-4c05-9a98-77d5b0da9e6d",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "ac16106d-360e-4faa-87f2-7931fd0e1a48",
+  "usage": 2
+ },
+ "windup south": {
+  "job": "bd75e685-627d-43a7-b083-12077848314d",
+  "usage": 2
+ },
+ "death west": {
+  "job": "afde9345-597c-410c-8f52-2348e854e818",
+  "usage": 2
+ },
+ "windup north-east": {
+  "job": "fe803b7b-09b5-4358-a98f-cb01684373b3",
+  "usage": 2
+ },
+ "windup north": {
+  "job": "a940c20b-3a16-4308-bcdf-840afcf2d4c5",
+  "usage": 2
+ },
+ "windup west": {
+  "job": "b3184163-b67c-48d0-bdfc-a23309f4eb5f",
+  "usage": 2
+ },
+ "windup south-east": {
+  "job": "e7ba1210-5903-4e88-bf14-dbd82907600e",
+  "usage": 2
+ },
+ "windup north-west": {
+  "job": "e248f92f-e3d4-44f8-981e-6e2c261b6b1f",
+  "usage": 2
+ },
+ "windup south-west": {
+  "job": "c89b6909-bd28-45ea-a054-12694ce06226",
+  "usage": 2
+ },
+ "windup east": {
+  "job": "eb55f5cd-a76e-4969-90aa-708fea75e711",
+  "usage": 2
+ },
+ "lunge south": {
+  "job": "39269a27-9e05-457c-89d7-dcb0c24214db",
+  "usage": 2
+ },
+ "lunge north": {
+  "job": "263d4483-47d9-4363-9383-326301e8c252",
+  "usage": 2
+ },
+ "lunge south-east": {
+  "job": "acb3bb52-e893-41e7-bdf3-036487347c86",
+  "usage": 2
+ },
+ "lunge east": {
+  "job": "3d8d9cb1-1f2a-46d8-9ae8-f336a6822cc4",
+  "usage": 2
+ },
+ "lunge north-east": {
+  "job": "90da63dc-244d-45ec-8a79-bcfbe2d03c75",
+  "usage": 2
+ },
+ "lunge north-west": {
+  "job": "2557330f-e17d-4569-9eb2-63490259bc66",
+  "usage": 2
+ },
+ "stagger south-east": {
+  "job": "b98e0a23-8cb4-4ce4-8632-20b3f2dbbb88",
+  "usage": 2
+ },
+ "stagger east": {
+  "job": "dcc0a9e1-0f67-4d31-bac1-6eda4957c75b",
+  "usage": 2
+ },
+ "lunge west": {
+  "job": "cdcb5c78-d1dd-4620-83ca-04359176eb2b",
+  "usage": 2
+ },
+ "stagger south": {
+  "job": "09dd0364-1610-4c29-921d-e7ee931acde1",
+  "usage": 2
+ },
+ "stagger north-east": {
+  "job": "0127f896-de0e-4c46-a1fe-948a8a861df3",
+  "usage": 2
+ },
+ "lunge south-west": {
+  "job": "44e1eed4-4399-47d1-baf1-1a3733e34b46",
+  "usage": 2
+ },
+ "stagger north": {
+  "job": "93ac0029-0985-465c-bd02-feb2909daeda",
+  "usage": 2
+ },
+ "stagger north-west": {
+  "job": "c323fad1-4ba9-4942-9525-b64ac06eee26",
+  "usage": 2
+ },
+ "stagger west": {
+  "job": "57ee6e6c-1426-4ccd-956f-6a2693a90d3f",
+  "usage": 2
+ },
+ "stagger south-west": {
+  "job": "19cfcbae-8b51-4c8e-9bf4-09725688e178",
+  "usage": 2
+ },
+ "windup.2 south": {
+  "job": "857ca5d8-2631-41d1-9afd-f6850ef51828",
+  "usage": 2
+ },
+ "stagger.2 south": {
+  "job": "aedf9295-fcef-46db-8d7b-26f773791d33",
+  "usage": 2
+ },
+ "lunge.2 south": {
+  "job": "22232f16-daa3-4c20-9ae8-6a6797bb9362",
+  "usage": 2
+ }
+}

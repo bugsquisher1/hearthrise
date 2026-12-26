@@ -41,6 +41,8 @@ export const HUNTS = {
   seats_under: { one: 'Abaixo do Nível {level} (risco de morte): {who}', other: 'Abaixo do Nível {level} (risco de morte): {who}' },
   share_you: 'Parte do XP de Nível: {pct}% (muito abaixo do Nível {top})',
   share_seat: 'Parte do XP de Nível de {name}: {pct}% (muito abaixo do Nível {top})',
+  replay_tutorial: 'Rever Tutorial',
+  tag_tutorial: 'Tutorial',
   tag_right_level: 'Recomendada',
   lean_xp: 'Esta área é ótima para XP. Espere menos lucro.',
   lean_gold: 'Esta área é ótima para ouro. Espere menos XP.',

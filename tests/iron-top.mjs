@@ -172,7 +172,8 @@ async function townRule({ fails, open, shot, runs }) {
   await o.ctx.close();
 }
 
-const FOUR = (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
+const FOUR = (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer';   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
+  const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'millrace_sewer', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
 async function huntRule({ fails, open, shot, runs }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: FOUR });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
@@ -218,6 +219,11 @@ async function huntRule({ fails, open, shot, runs }) {
     if (more) fails.push('IT-11 the tip\'s More stands ' + more + ' px from the goal\'s first letter');
     const details = (on) => o.page.evaluate(PARTY_OPEN, on);
     await details(false);
+    /* one whose control is on the World stands beside it, with a point at it (Tyler 2026-12-25: help where the press is) */
+    const at = await tipAt(), by = await o.page.evaluate(() => { const c = document.querySelector('.is-hunt-topbar.is-coach-beside > .hs-pointer'), r = document.querySelector('[data-coach-ring]'); if (!c || !r) return null; const a = c.getBoundingClientRect(), b = r.getBoundingClientRect(); return [a.left < b.right && a.right > b.left, Math.round(b.top - a.bottom)]; });
+    if (at !== 'the fight over bar 5' || !by || !by[0] || by[1] < 0 || by[1] > 24) fails.push('IT-11 a tip that names a slot stands ' + at + ', over it and px above: ' + JSON.stringify(by));
+    /* ...and one that names no control has its places by the Party and the Analyzer: from here on this card rings nothing */
+    await o.page.evaluate(() => { const E = Element.prototype, was = E.setAttribute; E.setAttribute = function (k, v) { if (k !== 'data-coach-ring') was.call(this, k, v); }; for (const e of document.querySelectorAll('[data-coach-ring]')) e.removeAttribute('data-coach-ring'); });
     const tips = [await tipAt()];
     await details(true);
     tips.push(await tipAt());
@@ -322,7 +328,7 @@ async function tipRule({ fails, open }) {
   const box = await boxes(o.page, { supplies: '.hi-supwin.is-open' }), covered = await tip();
   await o.page.keyboard.press('Escape');
   await o.page.waitForTimeout(500);
-  if (free !== 'visible, arrow none' || !box.supplies || !/^hidden/.test(covered) || (await tip()) !== free) fails.push('IT-8 the tip is ' + free + ', under Supplies ' + covered + ' and then ' + (await tip()) + ': ' + JSON.stringify(box));
+  if (free !== 'visible, arrow block' || !box.supplies || !/^hidden/.test(covered) || (await tip()) !== free) fails.push('IT-8 the tip is ' + free + ', under Supplies ' + covered + ' and then ' + (await tip()) + ': ' + JSON.stringify(box));
   const at = await o.page.$eval('.hi-bar .is-empty', (e) => { const r = e.getBoundingClientRect(), d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999'; d.onclick = () => d.remove(); document.body.append(d); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await o.page.mouse.click(...at);
   await o.page.waitForTimeout(600);
@@ -400,7 +406,7 @@ async function chatRightRule({ fails, open, shot }) {
       await p.waitForTimeout(900);
       await shot(p, 'chat-' + w + '-' + i);
       const b = await boxes(p, { chat: '[data-hs-win="chat"]:not(.is-leaving)', dock: '.hi-dock', zoom: '#panel-world .world-zoom', party: '.hp-party', analyzer: '.hi-analyzer', feed: '.hi-feed', bar: '.hs-widget.is-action-bar',
-        tip: '.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer' });
+        tip: '.is-hunt-topbar:not(.is-coach-waiting, .is-coach-beside) > .hs-pointer' });   // (one beside its slot is read over Chat's corner)
       const on = ['dock', 'zoom', 'party', 'analyzer', 'feed', 'bar', 'tip'].filter((k) => (k !== 'tip' && !b[k]) || over(b.chat, b[k]));
       const solid = on.length && !/rgba|\/ 0/.test(await p.$eval('[data-hs-win="chat"]', (e) => getComputedStyle(e).backgroundColor).catch(() => 'rgba'));
       said.push(!b.chat ? 'gone' : (b.chat.l > w / 2 ? 'right' : 'left') + (on.length ? ' on ' + on.join(', ') : '') + (solid ? ', solid' : ''));
@@ -667,7 +673,7 @@ async function detailsRule({ fails, open, shot }) {
 
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
 async function handRule({ fails, open }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; } }), p = o.page;
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer'; } }), p = o.page;
   if (!o.up || !(await wait(p, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar') && !!document.querySelector('.hi-dock-c'), GO, 8000))) { fails.push('IT-15 no hunt on screen'); await o.ctx.close(); return; }
   await p.waitForTimeout(900);
   const drag = async (from, to) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 }); await p.mouse.move(to.x, to.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(400); };
@@ -1087,7 +1093,7 @@ async function onlineRule({ fails, open, shot }) {
   const by = { hunting: 8, tower: 0, gathering: 3, crafting: 4, training: 0, hearth: 0, town: 8 };
   for (const where of ['town', 'hunt']) {
     const o = await open({ ...VIEW, shippedFonts: true, before: iron, answer: { hr_social_poll: () => ({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [], online: 23, online_players: 6, online_by: by }) },
-      mutateEnv: (e) => { if (where === 'town') inTown(e); } });
+      mutateEnv: (e) => { if (where === 'town') inTown(e); else e.hunt.hunt_id = 'millrace_sewer'; } });   // (the first fight in the Mill Cellar shows no count: iron-hud.css)
     /* a day ahead by the clock this page counts from (a hunt's is its own timeline's) */
     const now = o.up && await wait(o.page, () => !!window.__viewed) ? await o.page.evaluate(() => window.__viewed.serverNow()) : 0, at = (h) => new Date(now + h * 3600000).toISOString();
     o.s.env.live_events = [{ id: 'christmas', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: [], starts: at(16), ends: at(112), live: false }];
@@ -1451,7 +1457,7 @@ const MUTANTS = [
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
-  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer'],
+  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],

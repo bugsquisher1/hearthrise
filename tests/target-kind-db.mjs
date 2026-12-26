@@ -5,12 +5,12 @@
 //   node tests/target-kind-db.mjs --mutate   the proof: each SQL mutant turns its case red
 //
 // THE MEASURE: the replayed chain (PGlite) and the shipped engine through the world tick (tools/settle-cost.mjs prepare).
-//   TK-1 BOTH PATHS, A HEALER NAMED FIRST: a lone Melee hero at the Mill Cellar, its Target on Weakest (alone, that order takes the
-//        Giant Rats first: 9 of 18 boundaries on a Slime, measured with the read mutant), names the Slime first through the real verb; the
-//        Slime is a HEALER here (it casts a mend on its pull, src/data/monster-spells.js 'mend', planted in the engine's own rows as
-//        tests/hunt-live.mjs LV-KINDS does) and every Cellar monster stands ten times its health, the Slime forty so the fights last. Windows settled
+//   TK-1 BOTH PATHS, A HEALER NAMED FIRST: a lone Melee hero at Meadowbrook Thicket, its Target on Weakest (alone, that order takes the
+//        Whelps first, --mutate's read mutant), names the Gray Wolf first through the real verb; the
+//        Wolf is a HEALER here (it casts a mend on its pull, src/data/monster-spells.js 'mend', planted in the engine's own rows as
+//        tests/hunt-live.mjs LV-KINDS does) and the others of its first packs stand ten times their health, the Wolf forty so the fights last. Windows settled
 //        with the browser closed (the tick's `fire` door) and with the hunt viewed (index.ts's hello, the `viewed` door), from one
-//        anchor: at every window boundary where a Slime is in the fight the hero is on a Slime (80%+ of 5+ such boundaries), and the
+//        anchor: at every window boundary where a Wolf is in the fight the hero is on a Wolf (80%+ of 5+ such boundaries), and the
 //        two doors store the same world and pay the same Level XP.
 //   TK-2 REFUSED, NEVER CLAMPED, NOTHING WRITTEN: a word that is no monster, a monster of another ground, an unknown ground, each
 //        refused in its code; a kind never comes in through the action set's options (bad_option).
@@ -46,8 +46,9 @@ const FILE = '2027-04-22-target-kind.sql';
 /* The file that restated hr_hunt_instance_read last (its First target overlay reads the window's pick): the final-body rule. */
 const LEVER_FILE = '1005-lever-horizon.sql';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
-const CELLAR = 'mill_cellar', HEALER = 'slime', OTHER = 'hive_wasp';
-const WINDOW_MS = 5000, WINDOWS = 20;   // 100 s: the Cellar is outgrown in about 3 (lane/cellar-pace)
+/* the Thicket, 2026-12-26 (the Mill Cellar until the tutorial's rooms, one kind of monster each): its second pack is a Gray Wolf and a Whelp */
+const GROUND = 'meadowbrook_thicket', HEALER = 'gray_wolf', OTHER = 'briarcoat_wolf', WEAKER = 'gray_whelp';
+const WINDOW_MS = 5000, WINDOWS = 20;
 /* A sword alone (a Melee hero, no shield): it swings at what the Target order and its First target give it. */
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword' });
 const idem = () => crypto.randomUUID();
@@ -55,27 +56,27 @@ const one = async (db, sql, params) => { const r = await db.query(sql, params); 
 const asUser = (db, uid) => db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid]);
 
 /* THE HEALER (the engine's own rows, the module instance src/core imports with the build's ?v=; tests/hunt-live.mjs LV-KINDS): the
-   Cellar's Slime mends its pull, and every Cellar monster stands ten times its health, the Slime forty. Set once for the process, every door alike. */
+   Thicket's Gray Wolf mends its pull, and the other monsters of its first packs stand ten times their health, the Wolf forty. Set once for the process, every door alike. */
 const V = sourceQuery(ROOT);
 const ENGINE_MONSTERS = (await import(pathToFileURL(join(ROOT, 'src', 'data', 'monsters.js')).href + V)).MONSTERS;
 const ENGINE_SPELLS = await import(pathToFileURL(join(ROOT, 'src', 'data', 'monster-spells.js')).href + V);
 const MEND = 'tk_mend';
 ENGINE_SPELLS.MONSTER_SPELLS[MEND] = { n: 'Test Mend', shape: 'mend', range: 4, windupMs: 1200, cdMs: 4000, hitPm: 1000, element: null };
 ENGINE_SPELLS.SPELL_SWITCH.live = true;
-for (const k of ['rat', OTHER]) ENGINE_MONSTERS[k].hp *= 10;
-ENGINE_MONSTERS[HEALER].hp *= 40;   // it stays above a Rat's to its death: gear counts twice (2026-12-25), and a Slime half fallen was the Weakest by itself
+for (const k of [WEAKER, OTHER]) ENGINE_MONSTERS[k].hp *= 10;
+ENGINE_MONSTERS[HEALER].hp *= 40;   // it stays above a Whelp's to its death: gear counts twice (2026-12-25), and a healer half fallen was the Weakest by itself
 ENGINE_MONSTERS[HEALER].spells = [MEND];
 
-/* One hero at the Cellar naming the healer first, through one door: the boundaries where a Slime was in the fight, those where the
+/* One hero at the Thicket naming the healer first, through one door: the boundaries where a Gray Wolf was in the fight, those where the
    hero was on one, the world it stored and the Level XP it paid. */
 async function door(db, which) {
-  const run = await prepare({ heroes: 1, windows: WINDOWS, windowMs: WINDOW_MS, hunt: CELLAR, door: which, still: true, db, level: 30, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 1, windows: WINDOWS, windowMs: WINDOW_MS, hunt: GROUND, door: which, still: true, db, level: 30, anchorMs: ANCHOR, gear: GEAR,
     beforeEnter: async ({ uids, asUser: as, one: q, idem: key }) => {
       await as(uids[0]);
-      /* Target on Weakest: on its own the order takes the Giant Rats (60 HP) before the Slime (80), so only the First target puts the hero on it */
+      /* Target on Weakest: on its own the order takes the Whelp before the Wolf, so only the First target puts the hero on it */
       const t = await q(db, `select public.hr_action_set_options(0, 0, '{"target_mode":"weakest"}'::jsonb, $1::uuid)`, [key()]);
       if (!t || t.ok !== true) throw new Error('the Target setting was refused: ' + JSON.stringify(t));
-      const r = await q(db, 'select public.hr_hunt_target_kind_set(0, $1, $2, $3::uuid)', [CELLAR, HEALER, key()]);
+      const r = await q(db, 'select public.hr_hunt_target_kind_set(0, $1, $2, $3::uuid)', [GROUND, HEALER, key()]);
       if (!r || r.ok !== true) throw new Error('the pick was refused: ' + JSON.stringify(r));
     } });
   const user = run.users[0];
@@ -104,7 +105,7 @@ async function bothPaths(boot) {
   const viewed = await door(viewedDb, 'viewed');
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) {
     const pct = r.n.with ? Math.round((100 * r.n.on) / r.n.with) : 0;
-    console.log(`  TK-1 ${name}: on a Slime at ${r.n.on} of ${r.n.with} boundaries with one in the fight (${pct}%), ${r.xp} Level XP`);
+    console.log(`  TK-1 ${name}: on a Gray Wolf at ${r.n.on} of ${r.n.with} boundaries with one in the fight (${pct}%), ${r.xp} Level XP`);
     if (r.n.with < 5 || pct < 90) problems.push(`TK-1 ${name}: the hero naming the healer first was on one at ${r.n.on} of ${r.n.with} boundaries with one in the fight (want 5+, 90%+)`);
     if (!(r.xp > 0)) problems.push('TK-1 ' + name + ': no Level XP was paid');
   }
@@ -114,7 +115,7 @@ async function bothPaths(boot) {
   return problems;
 }
 
-/* TK-2 and TK-3, on the viewed door's db (its one hunt still open at the Cellar, the healer named). */
+/* TK-2 and TK-3, on the viewed door's db (its one hunt still open there, the healer named). */
 async function afterwards(db, user) {
   const problems = [];
   const readOpts = async () => {
@@ -142,16 +143,16 @@ async function afterwards(db, user) {
     await db.query('commit');
     return r;
   };
-  const row = async () => (await db.query('select target_kind, density from public.hunt_density where user_id = $1 and slot = 0 and hunt_id = $2', [user, CELLAR])).rows[0] || null;
+  const row = async () => (await db.query('select target_kind, density from public.hunt_density where user_id = $1 and slot = 0 and hunt_id = $2', [user, GROUND])).rows[0] || null;
 
   /* TK-3: a reload reads the pick, the engine plays it */
   const a = await picks();
-  if (!a || !a.picks || a.picks[CELLAR] !== HEALER) problems.push('TK-3 a reload reads ' + JSON.stringify(a));
+  if (!a || !a.picks || a.picks[GROUND] !== HEALER) problems.push('TK-3 a reload reads ' + JSON.stringify(a));
   const o0 = await opts();
   if (!o0 || o0.target_kind !== HEALER) problems.push('TK-3 the engine reads ' + JSON.stringify(o0));
 
   /* TK-2: refused, never clamped, nothing written */
-  for (const [hunt, kind, want] of [[CELLAR, 'not_a_monster', 'bad_kind'], [CELLAR, 'brook_bear', 'bad_kind'], ['no_such_ground', HEALER, 'bad_hunt']]) {
+  for (const [hunt, kind, want] of [[GROUND, 'not_a_monster', 'bad_kind'], [GROUND, 'brook_bear', 'bad_kind'], ['no_such_ground', HEALER, 'bad_hunt']]) {
     const r = await set(hunt, kind);
     if (!r || r.error !== want) problems.push('TK-2 ' + kind + ' on ' + hunt + ' answered ' + JSON.stringify(r) + ', want ' + want);
   }
@@ -160,24 +161,24 @@ async function afterwards(db, user) {
   await db.query('begin');
   await asUser(db, user);
   await db.query('delete from public.hr_rate_counters where user_id = $1', [user]);
-  const viaSet = await one(db, `select public.hr_action_set_options(0, 0, '{"target_kind":"rat"}'::jsonb, $1::uuid)`, [idem()]);
+  const viaSet = await one(db, `select public.hr_action_set_options(0, 0, '{"target_kind":"gray_whelp"}'::jsonb, $1::uuid)`, [idem()]);
   await db.query('commit');
   if (!viaSet || viaSet.error !== 'bad_option') problems.push('TK-2 a kind through the action set answered ' + JSON.stringify(viaSet));
 
   /* TK-3: a pick mid-hunt is the engine's read past the seed horizon (inside it, the pick the seeds were shown with), the hunt's
      instance unmoved */
-  const r1 = await set(CELLAR, OTHER);
+  const r1 = await set(GROUND, OTHER);
   const held = await readOpts();
   if (!held || held.target_kind !== HEALER) problems.push('TK-3 a pick mid-hunt played inside the seed horizon: the engine reads ' + JSON.stringify(held));
   const o1 = await opts();
   if (!r1 || r1.ok !== true || !o1 || o1.target_kind !== OTHER) problems.push('TK-3 a pick mid-hunt answered ' + JSON.stringify(r1) + ', the engine reads ' + JSON.stringify(o1));
   /* a kind the catalogue no longer holds on the ground (a later catalogue moved it off): none, in the engine and the section */
-  await db.query('update public.hunt_density set target_kind = $3 where user_id = $1 and slot = 0 and hunt_id = $2', [user, CELLAR, 'brook_bear']);
+  await db.query('update public.hunt_density set target_kind = $3 where user_id = $1 and slot = 0 and hunt_id = $2', [user, GROUND, 'brook_bear']);
   const o2 = await opts();
   const p2 = await picks();
   if (!o2 || 'target_kind' in o2 || !p2 || Object.keys(p2.picks || {}).length) problems.push('TK-3 a kind off the ground is served: engine ' + JSON.stringify(o2) + ', section ' + JSON.stringify(p2));
   /* None clears it and keeps the row (its density; the row's tier left with the tier rows, lane/retire-tier-chain) */
-  const r3 = await set(CELLAR, null);
+  const r3 = await set(GROUND, null);
   const o3 = await opts();
   const left = await row();
   if (!r3 || r3.ok !== true || !o3 || 'target_kind' in o3 || !left || left.target_kind !== null || !Number.isInteger(left.density)) {
@@ -191,11 +192,11 @@ async function aParty(boot) {
   const problems = [];
   const { db } = await boot();
   const want = [HEALER, OTHER];
-  const run = await prepare({ heroes: 2, windows: 1, windowMs: WINDOW_MS, hunt: CELLAR, door: 'fire', db, level: 30, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 2, windows: 1, windowMs: WINDOW_MS, hunt: GROUND, door: 'fire', db, level: 30, anchorMs: ANCHOR, gear: GEAR,
     beforeEnter: async ({ uids, asUser: as, one: q, idem: key }) => {
       for (const [i, uid] of uids.entries()) {
         await as(uid);
-        const r = await q(db, 'select public.hr_hunt_target_kind_set(0, $1, $2, $3::uuid)', [CELLAR, want[i], key()]);
+        const r = await q(db, 'select public.hr_hunt_target_kind_set(0, $1, $2, $3::uuid)', [GROUND, want[i], key()]);
         if (!r || r.ok !== true) throw new Error('a pick was refused: ' + JSON.stringify(r));
       }
     } });
@@ -207,7 +208,7 @@ async function aParty(boot) {
     if (!ok) problems.push('TK-4 read by ' + uid.slice(-4) + ', the members play ' + JSON.stringify(got) + ', want ' + JSON.stringify(run.users.map((u, i) => [u, want[i]])));
   }
   const second = ((await one(db, 'select public.hr_state_of($1::uuid, 0)', [run.users[1]])) || {}).hunt_target_kind;
-  if (!second || !second.picks || second.picks[CELLAR] !== OTHER) problems.push('TK-4 the second hero\'s section reads ' + JSON.stringify(second));
+  if (!second || !second.picks || second.picks[GROUND] !== OTHER) problems.push('TK-4 the second hero\'s section reads ' + JSON.stringify(second));
   return problems;
 }
 

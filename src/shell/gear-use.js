@@ -98,7 +98,10 @@ function readAll(ctx) {
   const plans = new Map(heroes.map((h) => [h, upgradesFor(h)])), picks = new Map(heroes.map((h) => [h, new Set((plans.get(h) ? plans.get(h).picks : []).map((p) => p.piece || p.id))]));
   const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
   const top = bySlot(loose.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a)), who = new Map();
-  for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) if (!who.has(id)) who.set(id, h);
+  const want = new Map();
+  for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) want.set(id, [...(want.get(id) || []), h]);
+  /* several could use it: the one Item Details recommends it for (a hood wore one hero's face and was recommended for another, 2026-12-26) */
+  for (const [id, l] of want) { const best = l.length > 1 ? rowsFor(id, heroes).find((r) => r.verdict === 'best') : null; who.set(id, best && l.includes(best.hero.cs) ? best.hero.cs : l[0]); }
   /* a free Rare: the hero whose Equip Upgrades takes it, else the one Item Details recommends it for */
   for (const p of rares) {
     const taker = heroes.find((h) => picks.get(h).has(p.id)), best = taker ? null : rowsFor(p, heroes).find((r) => r.verdict === 'best');

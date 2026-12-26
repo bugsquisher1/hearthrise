@@ -101,6 +101,9 @@ const STRIDE_SLACK = 2;
 /* T17: no pull slides longer than this, so the look for one under way ends here */
 const SLIDE_WITHIN_MS = 1000;
 
+/** How long an ended wind-up is said (castOf). */
+const CAST_BROKEN_MS = 1800;
+
 /** The id an event is de-duplicated by: the server's, or one derived from its fields. */
 function eventKey(ev) {
   if (ev && (typeof ev.id === 'string' || isInt(ev.id))) return 'i:' + ev.id;
@@ -340,6 +343,7 @@ export function createTimeline(o) {
     while (queue.length && queue[0].atMs <= t) {
       const ev = queue.shift();
       n++;
+      noteCast(ev);
       for (const fn of Array.from(listeners)) fn(ev);
     }
     for (const [u, at] of leaves) if (at <= t) drop(u, at);   // T16
@@ -447,12 +451,27 @@ export function createTimeline(o) {
     return { hp: alive ? Math.max(1, Math.min(max, hp)) : 0, maxHp: max };
   }
 
+  /* T17 A WIND-UP AS IT IS SHOWN: the booked caster's own `spell` as it plays, and what ended it. A caster has one at a time. */
+  function noteCast(ev) {
+    if (ev.type !== 'spell' && ev.type !== 'spell_end') return;
+    const r = book.get(ev.u);
+    if (r) r.cast = ev.type === 'spell' ? { spell: ev.spell, atMs: ev.atMs, ms: ev.ms } : { spell: ev.spell, atMs: ev.atMs, why: ev.why };
+  }
+  /** Unit `u`'s wind-up at the instant shown at client time `now`: { spell, pm (permille wound), broken: false }, or for CAST_BROKEN_MS after a hero
+      ended it { spell, pm: 0, broken: true }, else null. A wind-up whose end was lost (a restart) stops a second past its landing. */
+  function castOf(u, now) {
+    const c = (book.get(u) || {}).cast, t = serverAt(now);
+    if (!c || t === null || t < c.atMs) return null;
+    if (c.why) return (c.why === 'interrupted' || c.why === 'countered') && t < c.atMs + CAST_BROKEN_MS ? { spell: c.spell, pm: 0, broken: true } : null;
+    return c.ms > 0 && t < c.atMs + c.ms + 1000 ? { spell: c.spell, pm: Math.min(1000, Math.round(((t - c.atMs) * 1000) / c.ms)), broken: false } : null;
+  }
+
   /** T10: a new hunt session is a new instance whose unit ids start again at 1: forget every step,
       queued event and book entry (the clock offset is kept: it is the server's, not the hunt's). */
   function clear() { steps.clear(); queue.length = 0; book.clear(); gone.clear(); leaves.clear(); }
 
   return {
-    ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, heldAt, serverNowAt, serverClockAt, rebase, clear, forget, upcoming,
+    ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, heldAt, castOf, serverNowAt, serverClockAt, rebase, clear, forget, upcoming,
     /** T9: play `ms` behind the server from now on. */
     setDelay(ms) { if (Number.isFinite(ms) && ms >= 0) cfg.delayMs = ms; },
     delayMs: () => cfg.delayMs,

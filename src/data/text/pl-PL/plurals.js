@@ -37,7 +37,7 @@ Puklerz Puklerze Puklerzy;Puszka Puszki Puszek;Pył Pyły Pyłów;Rdzeń Rdzenie
 Rogatka Rogatki Rogatek;Rylec Rylce Rylców;Różdżka Różdżki Różdżek;Rubin Rubiny Rubinów;Ruda Rudy Rud;Runa Runy Run;Runo Runa Run;Ryba Ryby Ryb;Rzep Rzepy Rzepów;Rzepa Rzepy Rzep;Sadzonka Sadzonki Sadzonek
 Sandacz Sandacze Sandaczy;Siekiera Siekiery Siekier;Serce Serca Serc;Sęk Sęki Sęków;Siekacz Siekacze Siekaczy;Sierść Sierści Sierści;Skarby Skarby Skarbów;Skorupa Skorupy Skorup;Skorupka Skorupki Skorupek
 Skóra Skóry Skór;Skrzynia Skrzynie Skrzyń;Skrzydło Skrzydła Skrzydeł;Słój Słoje Słojów;Sok Soki Soków;Sole Sole Soli;Sól Sole Soli;Spis Spisy Spisów;Spodnie Spodnie Spodni;Stal Stale Stali;Stek Steki Steków
-Strzały Strzały Strzał;Strzała Strzały Strzał;Bełt Bełty Bełtów;Sygnet Sygnety Sygnetów;Szabla Szable Szabel;Szal Szale Szali;Szarfa Szarfy Szarf;Szata Szaty Szat;Szczecina Szczeciny Szczecin
+Strzały Strzały Strzał;Strzała Strzały Strzał;Bełt Bełty Bełtów;Sygnet Sygnety Sygnetów;Szabla Szable Szabel;Szal Szale Szali;Szczur Szczury Szczurów;Szarfa Szarfy Szarf;Szata Szaty Szat;Szczecina Szczeciny Szczecin
 Szczęka Szczęki Szczęk;Szczypce Szczypce Szczypiec;Szkło Szkła Szkieł;Sznur Sznury Sznurów;Szpila Szpile Szpil;Sztabka Sztabki Sztabek;Trzonek Trzonki Trzonków;Wędka Wędki Wędek;Sztandar Sztandary Sztandarów
 Świeca Świece Świec;Tabard Tabardy Tabardów;Talizman Talizmany Talizmanów;Tarcza Tarcze Tarcz;Tasaki Tasaki Tasaków;Toporki Toporki Toporków;Totem Totemy Totemów;Trumna Trumny Trumien;Ucho Uszy Uszu;Urna Urny Urn
 Wąs Wąsy Wąsów;Welon Welony Welonów;Wełnianka Wełnianki Wełnianek;Wędzidło Wędzidła Wędzideł;Węgiel Węgle Węgli;Węgle Węgle Węgli;Węzeł Węzły Węzłów;Wiązka Wiązki Wiązek

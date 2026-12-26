@@ -14,9 +14,11 @@ const yard = (of, rect, round) => Object.freeze({ of, rect: Object.freeze(rect),
 export const STREET_TEXTURES = Object.freeze(['grass', 'dirt', 'cobble', 'gravel', 'water'].map((n) => 'townside_' + n));
 
 export const STREETS = Object.freeze({
-  /* the part painted so far, [x, y, w, h]; all the rest is the map's own tiles, and so are these materials anywhere */
-  area: Object.freeze([98, 4, 64, 60]),
-  keep: Object.freeze(['rock', 'cliff', 'peak', 'sand', 'planks', 'tilled', 'gravel']),
+  /* the middle of town, [x, y, w, h], is laid by the rows below alone; everywhere else the map's own ground says where the dirt, the paving and
+     the gravel lie (`tiles`), and the rows are laid over it. The materials of `keep` stay the map's own tiles */
+  hand: Object.freeze([98, 4, 64, 60]),
+  tiles: Object.freeze({ earth: 'dirt', cobble: 'cobble', flagstone: 'cobble', setts: 'cobble', gravel: 'gravel' }),
+  keep: Object.freeze(['rock', 'cliff', 'peak', 'sand', 'planks', 'tilled', 'beach', 'deck']),
   roads: Object.freeze([
     /* the High Street */
     road('cobble', 4.6, [92, 51], [111, 51], [118, 51], [124, 50.4], [131, 49]),

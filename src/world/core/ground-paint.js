@@ -102,6 +102,7 @@ const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6;
 /**
  * @param {object} o
  * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
+ *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel' or null), for all that no street or yard names
  * @param {{grass, dirt, cobble, gravel, water}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
@@ -114,14 +115,18 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
   const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
   const laid = { cobble: { lines: lines('cobble'), boxes: boxes('cobble') }, dirt: { lines: lines('dirt'), boxes: boxes('dirt') }, gravel: { lines: lines('gravel'), boxes: boxes('gravel') } };
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
-  /* the river's edge, rounded: how much water lies in the 3 x 3 tiles round each tile */
-  const soft = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let n = 0;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (water(Math.max(0, Math.min(w - 1, x + i)), Math.max(0, Math.min(h - 1, y + j)))) n += (2 - Math.abs(i)) * (2 - Math.abs(j));
-    soft[y * w + x] = n / 16;
-  }
-  const softAt = (x, y) => {
+  /* an edge the map draws in tiles, rounded: how much of a ground lies in the 3 x 3 tiles round each tile */
+  const rounded = (is) => {
+    const soft = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let n = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (is(Math.max(0, Math.min(w - 1, x + i)), Math.max(0, Math.min(h - 1, y + j)))) n += (2 - Math.abs(i)) * (2 - Math.abs(j));
+      soft[y * w + x] = n / 16;
+    }
+    return soft;
+  };
+  const river = rounded(water), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k)])) : null;
+  const softAt = (soft, x, y) => {
     const gx = Math.max(0, Math.min(w - 1.001, x / T - 0.5)), gy = Math.max(0, Math.min(h - 1.001, y / T - 0.5)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * w + ix;
     const a = soft[i], b = soft[i + 1], c = soft[i + w] ?? a, d = soft[i + w + 1] ?? b;
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
@@ -132,11 +137,13 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
     for (const b of B) d = Math.max(d, inBox(x, y, b.box, b.r));
     return d;
   }
+  /* ...and how deep inside the map's own `what` (px, `thin` px of it given to the grass), where no street is drawn by hand */
+  const tiled = (what, x, y, thin) => (by ? (softAt(by[what], x, y) - 0.5) * 2.1 * T - thin : -400);
   const fields = [
-    (x, y) => (softAt(x, y) - 0.5) * 2.1 * T + (noise(x, y, 46, 3) - 0.5) * 16,
-    (x, y) => depth(laid.cobble, x, y) + (noise(x, y, 110, 5) - 0.5) * 48 + (noise(x, y, 34, 6) - 0.5) * 16,
-    (x, y) => Math.max(depth(laid.dirt, x, y), depth(laid.cobble, x, y) - 2) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
-    (x, y) => depth(laid.gravel, x, y) + (noise(x, y, 52, 9) - 0.5) * 30,
+    (x, y) => (softAt(river, x, y) - 0.5) * 2.1 * T + (noise(x, y, 46, 3) - 0.5) * 16,
+    (x, y) => Math.max(depth(laid.cobble, x, y), tiled('cobble', x, y, 0)) + (noise(x, y, 110, 5) - 0.5) * 48 + (noise(x, y, 34, 6) - 0.5) * 16,
+    (x, y) => Math.max(depth(laid.dirt, x, y), depth(laid.cobble, x, y) - 2, tiled('dirt', x, y, 6), tiled('cobble', x, y, 2)) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
+    (x, y) => Math.max(depth(laid.gravel, x, y), tiled('gravel', x, y, 0)) + (noise(x, y, 52, 9) - 0.5) * 30,
     (x, y) => noise(x, y, 150, 11) + (noise(x, y, 40, 12) - 0.5) * 0.5,   // how lush the grass, how damp the dirt
     (x, y) => noise(x, y, 90, 13),   // where a street has lost its stones, where the bank is stony
   ];

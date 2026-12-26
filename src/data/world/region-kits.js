@@ -119,6 +119,7 @@ export const REGION_KITS = Object.freeze({
       wk_turncoat_bedroll wk_burnt_fence wk_gnawed_sack wk_fallen_wasp_nest wk_fallen_sign mc_slime_boot mc_flour_trail mc_sprung_mousetrap mc_chewed_crate
       sw_tosher_sieve sw_bat_guano sw_webbed_rat mb_poacher_fire mb_gnawed_haunch mb_torn_cloak mb_wolf_tracks mg_copper_pan mg_vined_bones mg_moss_lantern
       cw_pot_heap cw_snapped_pick cw_goblin_supper
+      rat_nest sw_hoard sw_grate_heap sw_egg_sacs sw_catcher_pack sw_dig_spoil sw_flood_wrack sw_drain_cover sw_slime_barrel sw_outfall sw_sluice sw_shaft
       sw_rat_bones sw_lost_coins sw_sludge_pool sw_bent_grate sw_tosher_boot mg_snare_wire mg_bear_tracks mg_crow_feathers mg_glow_mushrooms mg_sluice_pan
       cw_ore_spill cw_torn_bedroll cw_candle_stubs cw_broken_cart cw_bone_dice mc_burst_sack mc_slime_trail mc_rat_nest mc_dropped_sieve mc_broken_lamp
       mc_grain_drift mc_flour_stack mc_cask mc_grain_bin mc_bone_nest mc_crock_rack mc_stair mc_chute mc_wall_shelf millstone
@@ -148,7 +149,7 @@ export const REGION_KITS = Object.freeze({
     sets: ids('mill cellarfolk sewer sewerfolk clanboss common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows mazefolk maze homes smeltfolk smelter kilns tower'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('mc_den mc_leaning_millstone') }),
-      millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
+      millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge sw_throne') }),
       meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge mb_wolf_den') }),
       coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne cw_helm_totem') }),
       /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the

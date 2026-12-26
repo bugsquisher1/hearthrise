@@ -30,5 +30,5 @@
     "tool": "create-image-pro-flash",
     "image": "2af75f65-5795-4477-8a29-e533ab078f39"
   },
-  "notes": "The Mill Cellar (art/world-src/gen-2026-12-25-cellar/redo/stair.png), cut to its opaque box by tools/world-art/import-cellar-2026-12-25.mjs; pixels unscaled."
+  "notes": "The Mill Cellar (art/world-src/gen-2026-12-25-cellar/redo/stair.png), cut to its opaque box by tools/world-art/import-ground-pieces.mjs; pixels unscaled."
 }

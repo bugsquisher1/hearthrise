@@ -30,5 +30,5 @@
     "tool": "create-image-pro-flash",
     "image": "46cec706-e3f5-48d2-a384-423b6874f725"
   },
-  "notes": "The Mill Cellar (art/world-src/gen-2026-12-25-cellar/roundb/chute.png), cut to its opaque box by tools/world-art/import-cellar-2026-12-25.mjs; pixels unscaled."
+  "notes": "The Mill Cellar (art/world-src/gen-2026-12-25-cellar/roundb/chute.png), cut to its opaque box by tools/world-art/import-ground-pieces.mjs; pixels unscaled."
 }

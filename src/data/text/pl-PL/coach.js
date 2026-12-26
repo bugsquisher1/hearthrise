@@ -303,6 +303,8 @@ export const COACH = {
   cook_first_title: 'Ugotuj posiłek',
   cook_first: 'Upiecz szczurze mięso na następne polowanie. Kliknij Praca.',
   cook_first_in: 'Teraz zacznij gotować.',
+  cook_first_phone: 'Wybierz Upiecz Szczurze Mięso i kliknij Start.',
+  roast_wait_phone: 'Posiłek będzie gotowy za niecałą minutę.',
   meal_stored_title: 'Posiłki w Magazynie',
   meal_stored: 'Gotowe rzeczy trafiają do Magazynu. Otwórz Magazyn i wyjmij Gotowaną Krewetkę na polowanie.',
   meal_stored_in: 'Wybierz Gotowaną Krewetkę i wyjmij ją.',

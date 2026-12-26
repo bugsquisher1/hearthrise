@@ -253,7 +253,10 @@ function serverCard(ctx) {
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && (must.door || must.start) ? must : null; }   // but a lesson the hunt waits for, and the tutorial's own button
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
+  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined;
+  /* a meal that finishes while the player is choosing the hunt waits: the tip for Hunts gave way to the food's, which no sheet over the World shows (played on a phone, 2026-12-26) */
+  if (sh && ctx.wm && ctx.wm.isOpen('hunts')) sh = { ...sh, hid: new Set([...(sh.hid || []), 'roast_wait', 'first_roast']) };
+  const without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
   if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;

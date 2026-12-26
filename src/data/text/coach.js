@@ -148,6 +148,8 @@ export const COACH_TEXT = Object.freeze({
   cook_first_title: 'Cook a Meal',
   cook_first: 'Cook the rat meat for the next hunt. Press Work.',
   cook_first_in: 'Press Start Cooking.',
+  cook_first_phone: 'Pick Cook Rat Meat, then press Start.',
+  roast_wait_phone: 'The meal is ready in under a minute.',
   meal_stored_title: 'Meals in Storage',
   meal_stored: 'Finished jobs go to Storage. Open Storage and withdraw the Cooked Shrimp to take it on a hunt.',
   meal_stored_in: 'Pick Cooked Shrimp and withdraw it.',

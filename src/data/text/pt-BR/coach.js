@@ -303,6 +303,8 @@ export const COACH = {
   cook_first_title: 'Cozinhe uma Refeição',
   cook_first: 'Cozinhe a carne de rato para a próxima caçada. Pressione Trabalho.',
   cook_first_in: 'Agora, comece a cozinhar.',
+  cook_first_phone: 'Escolha Assar Carne de Rato e pressione Começar.',
+  roast_wait_phone: 'A refeição fica pronta em menos de um minuto.',
   meal_stored_title: 'Refeições no Depósito',
   meal_stored: 'O que fica pronto vai para o Depósito. Abra o Depósito e retire o Camarão Cozido para levá-lo à caçada.',
   meal_stored_in: 'Escolha Camarão Cozido e retire.',

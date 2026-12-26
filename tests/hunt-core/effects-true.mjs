@@ -284,6 +284,29 @@ function readMove(M, kit, [name, was, now], e) {
     : mv.stuns && stuns * 2 < casts.length ? 'it Stuns in ' + stuns + ' of ' + casts.length + ' casts' : plain ? 'the ability does it without the pick' : null;
   return ['talent ' + name, why && e.k + ': ' + why];
 }
+/* THE CURSES THAT MOVE (roads.js PAGES): every other monster is near its end, so it falls cursed. What a curse ticks for where it moved to, against what it
+   ticked for on the one that fell; without the pick none moves */
+function readPages(M, kit, [name, was, now], e) {
+  const at = partyFor(M, kit), old = [], moved = [];
+  let moves = 0, plain = 0;
+  at.base.bar = (r, i) => (i === at.seat ? [slot('slow_rot')] : null);
+  const ends = (w) => { SCENES.full(w); w.units.filter((u) => u.side === 'mon' && u.alive).forEach((u, i) => { if (i % 2 === 0) u.hp = Math.max(1, Math.round(u.maxHp * 0.3)); }); };
+  M.lab({ ...at, spanMs: 1500000, windowMs: 12000, force: ends, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
+    if (n !== 'now') return;
+    const turns = (list) => list.filter((x) => x.type === 'status_on' && x.from !== undefined);
+    const ticks = (k, t, from, to) => w.b.filter((x) => x.type === 'dmg' && x.u === w.me && x.t === t && x.ability === k.status && x.atMs > from && x.atMs <= to).map((x) => (x.crit ? x.amount / CRIT : x.amount));
+    plain += turns(w.a).length;
+    for (const k of turns(w.b)) {
+      moves++;
+      if (k.stacks !== 1) continue;
+      old.push(...ticks(k, k.from, 0, k.atMs));
+      moved.push(...ticks(k, k.t, k.atMs, (w.b.find((x) => x.type === 'status_on' && x.status === k.status && x.t === k.t && x.atMs > k.atMs) || { atMs: Infinity }).atMs));
+    }
+  } });
+  const mean = (l) => l.reduce((a, x) => a + x, 0) / l.length, got = mean(moved) / mean(old) - 1, want = e.bp / 10000;
+  const why = moves < 20 || old.length < 100 || moved.length < 100 ? 'only ' + moves + ' curses moved' : near(got, want) > 0.3 * want ? 'a moved curse ticks ' + pct(1 + got) + ' where the card says ' + pct(1 + want) : plain ? 'curses move without the pick' : null;
+  return ['talent ' + name, why && e.k + ': ' + why];
+}
 /* every step of a weapon type's three Roads that adds something */
 function talents(M, weapon) {
   const asks = [], moves = [];
@@ -291,7 +314,7 @@ function talents(M, weapon) {
     const build = (n, a = 0, b = 0, bonus = 0) => ({ weapons: { [weapon]: { steps: { [r.id]: n }, ...(bonus ? { bonus: { [r.id]: bonus } } : {}), picks: { [r.id + '.c1']: r.c1[a].id, [r.id + '.c2']: r.c2[b].id } } }, hearth: {} });
     asks.push([r.id, build(11), build(11, 0, 0, 400)]); // (near five ranks at once: one alone is under a point of a blow)
     r.c1.forEach((o, i) => asks.push([o.id, build(3), build(4, i)]));
-    r.c2.forEach((o, i) => { const e = o.fx.find((x) => MOVES[x.k]), ask = [o.id, build(7), build(8, 0, i)]; if (e) moves.push(readMove(M, KIT_OF[weapon], ask, e)); else asks.push(ask); });
+    r.c2.forEach((o, i) => { const e = o.fx.find((x) => x.k === 'pages' || MOVES[x.k]), ask = [o.id, build(7), build(8, 0, i)]; if (e) moves.push((e.k === 'pages' ? readPages : readMove)(M, KIT_OF[weapon], ask, e)); else asks.push(ask); });
     asks.push([r.vow.id, build(11), build(12)]);
   }
   return [...readTalents(M, weapon, KIT_OF[weapon], asks), ...moves];
@@ -550,6 +573,8 @@ const mutants = [
   { name: 'a Counter Talent takes half off the cooldown it says', case: 'talents-sword', edits: [[RR, 'o.cdPm = Math.round(r.counter / 10);', 'o.cdPm = Math.round(r.counter / 20);']] },
   { name: 'the way back of a run lands half of what its card says', case: 'talents-sword', edits: [[RR, 'sharePm: Math.round(r[how] / 10) });', 'sharePm: Math.round(r[how] / 20) });']] },
   { name: 'the leap strikes round it for half of what its card says', case: 'talents-club', edits: [[RR, 'sharePm: Math.round(r.leap / 10) });', 'sharePm: Math.round(r.leap / 20) });']] },
+  { name: 'no curse moves', case: 'talents-grimoire', edits: [['src/core/hunt/big-moves.js', '    if (!to) continue;\n    const emit', '    if (to || !to) continue;\n    const emit']] },
+  { name: 'a curse moves no stronger', case: 'talents-grimoire', edits: [['src/core/hunt/big-moves.js', '1000 + Math.round(u.roads.pages / 10)', '1000']] },
   { name: 'the wave Stuns nobody', case: 'talents-restoration', edits: [['src/core/hunt/big-moves.js', 'if (movable(inst, m)) stunFrom(inst, sc, u, m, row.wave.ms);', ';']] },
   { name: 'the wand lifts nobody', case: 'signatures-3', edits: [['src/core/hunt/big-moves.js', '&& movable(inst, m) && stunFrom(', '&& false && stunFrom(']] },
   { name: 'the Favored Enemy is worth half', case: 'hearth', edits: [[RR, 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;', 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp / 2;']] },

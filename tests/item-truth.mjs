@@ -48,14 +48,16 @@ async function loadAll(root) {
 const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
 const COMMON = Object.freeze({ holdLevel: true, windowMs: 60000, options: () => ({ stance: 'balanced' }) });
 
-/* The mean basic hit of the hero in seat `seat` on each monster kind, { kind: { n, mean } }, over one played hunt. */
+/* The mean basic hit of the hero in seat `seat` on each monster kind, { kind: { n, mean } }, over one played hunt. A blow that fells its monster is cut to
+   the Health it had left, so it says nothing of the hero's strength and is left out (it read 100 Strength a point too low, 2026-12-25). */
 function hits(M, hunt, level, seat, o) {
   const sums = {};
   M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 3600000, plan: { risk: 'steady', danger: o.danger || 0 }, ...o,
     onWindow: (out) => {
       const me = out.members[seat].hunt.unit_id;
+      const fell = new Set(out.events.filter((e) => e.type === 'kill').map((e) => e.t + ' ' + e.atMs));
       for (const e of out.events) {
-        if (e.type !== 'dmg' || e.u !== me || e.ability !== 'basic' || (o.only && !o.only(e)) || !(out.units[e.t] && M.MONSTERS[out.units[e.t][0]])) continue;
+        if (e.type !== 'dmg' || e.u !== me || e.ability !== 'basic' || fell.has(e.t + ' ' + e.atMs) || (o.only && !o.only(e)) || !(out.units[e.t] && M.MONSTERS[out.units[e.t][0]])) continue;
         const s = sums[out.units[e.t][0]] || (sums[out.units[e.t][0]] = { n: 0, sum: 0 });
         s.n += 1; s.sum += e.amount;
       }

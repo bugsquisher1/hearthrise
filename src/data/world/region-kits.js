@@ -96,7 +96,7 @@ export const REGION_KITS = Object.freeze({
       tc_flower_tubs tc_notice_board tc_market_baskets tc_street_lamp tc_bench_stone tc_firewood_cart tc_well_bucket tc_crate_stack_market tc_flag_post tc_cobbler_stall tc_hearth_tinder_bin tc_ember_bucket tc_soot_broom tc_warm_stones tc_hay_bale_seat tc_child_toys tc_herb_drying_rack tc_water_butt tc_pottery_stack tc_smith_quench_tub tc_grain_scale tc_pie_cart tc_lost_hat tc_rope_coils_dock
       sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
       sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
-      mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
+      mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_bird_nest
       cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_dice_crate cw_timber_prop cw_slag_heap
       cw_broken_wheelbarrow cw_rope_coil cw_crate_stolen cw_bucket_chain cw_drying_hides
       barrel_broken bone_pile bread_loaf candle coins_scattered grain_spill hay_bale ladder loot_bag mushrooms pebbles sack_pile
@@ -107,7 +107,7 @@ export const REGION_KITS = Object.freeze({
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
       wk_granary wk_cart_shed wk_burned_house wk_apple_tree wk_birch wk_hawthorn wk_stook wk_stook_fallen wk_plow wk_feed_barrel wk_charred_beams wk_charred_posts wk_burned_door wk_turncoat_kit
-      th_oak th_birch th_fallen_oak th_briar_wall th_crag th_bramble th_shelf_log th_bracken th_clawed_stump th_deer th_mossy_rocks th_roots th_toadstools
+      th_oak th_birch th_bramble th_shelf_log th_bracken th_clawed_stump th_deer th_mossy_rocks th_roots th_toadstools
       mg_spring_house mg_moss_willow mg_sluice_wheel mg_giant_mushrooms mg_moss_boulder mg_thin_mushrooms mg_vine_coil mg_copper_basin mg_pelt_rack mg_carved_stone mg_copper_rock mg_moss_log
       town_oak town_fir town_spruce town_birch town_dead_oak town_willow town_bent_pine
       herbs_hanging cw_copper_vein_spent

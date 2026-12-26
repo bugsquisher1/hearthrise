@@ -82,7 +82,8 @@ export async function putTreeSkill(cs, id) {
   if (!s || !s.discipline) return { ok: false, error: 'no_bar' };
   if (!moveReady(id, s.discipline, skillsOf(cs), treesOf(cs))) return { ok: false, error: 'not_for_bar' };
   const bar = withTreeSkill(Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i])), id, s.discipline);
-  return bar ? cs.setHuntOptions(s.preset, { slots: bar }) : { ok: false, error: 'bar_full' };
+  if (!bar) return { ok: false, error: 'bar_full' };
+  return cs.setHuntOptions(s.preset, { slots: bar });
 }
 
 /** `bar` (the wire shape) with `id` on it: at slot `at`, else before the store's supply of its kind, else in the first empty slot. Null when it is full. Pure. */

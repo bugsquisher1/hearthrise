@@ -1,0 +1,137 @@
+{
+ "rot": {
+  "object": "a7876f67-45bb-4f96-a7f2-6c6ebdaac906",
+  "job": "96f8fce9-68f4-4671-8360-b5874288aa02",
+  "words": "A lean crouching dead man with dry brown skin, a white deer skull for a face with big branching antlers, long thin arms with long claws, a kilt of gray rags and small bones.",
+  "seed": 902,
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "d7bf4e85-695e-4951-92dc-fbce13ad38b0",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "f120d93a-0eca-4eaa-bec4-fecba1570d3a",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "a539a33c-487d-407e-a3cb-0712abde5ca5",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "51856994-ab10-4484-bc46-e9398e5828a5",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "2312ce09-2f1d-4f49-8a5e-6671324c8c46",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "f68fda7c-635f-47ed-a56f-6e2278127472",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "62b0f70b-3231-4191-8743-93ac9d09260e",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "f5d9f919-b24f-4deb-9512-9c7188e74599",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "bdc5afff-b760-4978-804c-27337c3dfc6a",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "e02d0132-94b1-449f-ba36-63b937ac3d57",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "e592e268-294a-4d60-a8c7-a72599ea4d9e",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "23ff410d-d2b1-4e06-8c2a-edf4b8756de8",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "301756a4-f334-4db0-8bb4-4c418fe60a46",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "8733f255-770b-404c-9ec4-9a37ebdf6b44",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "cb93a08e-e283-4826-8659-4572496f8139",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "698f4345-ae83-4c1e-9b98-54fb85cdc6ca",
+  "usage": 1
+ },
+ "death south": {
+  "job": "ad2f09e6-3ea7-470c-95cd-61403586a7a5",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "685c2ecd-74b0-4aa5-912b-e17d1662aacc",
+  "usage": 1
+ },
+ "death east": {
+  "job": "d1ca6d06-4d0b-45ea-80da-9ca953039e7f",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "3ab00664-59f8-4b69-addf-3ae86736f661",
+  "usage": 1
+ },
+ "death north": {
+  "job": "29e1b396-0359-41fe-abb6-da3ac75709e2",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "ce05a6f3-8ec4-4862-8b65-8b30d44ec7ad",
+  "usage": 1
+ },
+ "death west": {
+  "job": "e918e4ca-2c9c-43f7-a25a-d2e07fdd676b",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "b3b1fde6-c579-4994-b856-656f467f8b14",
+  "usage": 1
+ },
+ "attack.4 south-east": {
+  "job": "be166659-1bb0-4ed0-8988-608946da0c28",
+  "usage": 1
+ },
+ "attack.4 south": {
+  "job": "b2881ab0-c818-4b72-8a53-745f95f1293f",
+  "usage": 1
+ },
+ "attack.4 east": {
+  "job": "2d8a47f3-677f-49ba-8070-959a155d0105",
+  "usage": 1
+ },
+ "attack.4 north-east": {
+  "job": "ed2adcff-92ea-49e0-b1ed-85f3394b438e",
+  "usage": 1
+ },
+ "attack.4 north": {
+  "job": "45005efa-350f-445f-a81c-35300486f042",
+  "usage": 1
+ },
+ "attack.4 north-west": {
+  "job": "5183c5ec-d101-42ad-8df0-8fcfce2b2bd4",
+  "usage": 1
+ },
+ "attack.4 west": {
+  "job": "337809fb-522c-48b8-be2a-9330af77f1c2",
+  "usage": 1
+ },
+ "attack.4 south-west": {
+  "job": "d539afcc-a0c2-4da2-b78b-6690cc41eea1",
+  "usage": 1
+ }
+}

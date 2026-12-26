@@ -150,4 +150,19 @@ export const PICKS = Object.freeze({
   farmhand: { from: 'farmhand', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 5 / 6 },
   grave_guard: { from: 'grave_guard', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 7 / 8 },
   hasks_lookout: { from: 'hasks_lookout', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 6], newest: true, shrink: 5 / 6 },
+  /* THE ASH GARDENS. A cage of thorns that bites, a seed pod grown out of a dead horse, an ogre under his basket, a sower with a tray of hands, and the nun the garden grew through. */
+  /* a wisp rose out of the cage on three of its falls, and from behind a bone stood up out of its bite */
+  ash_briar: { from: 'ash_briar', set: 'ashfolk', cls: 'brute_wide', newest: true, shrink: 5 / 6, turn: { attack: { n: 'ne' }, hit: { s: 'se', e: 'se', w: 'sw' }, death: { s: 'se', e: 'se', w: 'sw' } },
+    clips: { death: { by: { n: [1, 2, 3, 3, 6, 7, 8] } } } },
+  /* side-on the skull bit and the pod looked up, and from the front the stem let go: it is the pod that spits */
+  seed_spitter: { from: 'seed_spitter', set: 'ashfolk', cls: 'brute_wide', rim: [-2], newest: true, shrink: 7 / 8, turn: { attack: { e: 'se', ne: 'se', w: 'sw', nw: 'sw' } },
+    clips: { attack: { by: { s: [1, 2, 3, 3, 2, 0], se: [1, 2, 4, 5, 5, 8], sw: [1, 2, 4, 5, 5, 8] } } } },
+  /* a curl of smoke rose off his ash as he fell, and side-on a strap stood up by itself */
+  ash_carrier: { from: 'ash_carrier', set: 'ashfolk', cls: 'brute_wide', rim: [-1], newest: true, shrink: 7 / 8, crumb: 0.03, turn: { death: { e: 'se', w: 'sw' } },
+    clips: { attack: { by: { ne: [2, 3, 4, 7, 7, 8], nw: [2, 3, 4, 7, 7, 8] } }, death: { by: { ne: [0, 4, 4, 5, 6, 7, 8], nw: [0, 4, 4, 5, 6, 7, 8] } } } },
+  /* from the front he only sat down: those falls lay the side's */
+  ash_sower: { from: 'ash_sower', set: 'ashfolk', cls: 'brute_wide', rim: [-1], newest: true, shrink: 5 / 6, turn: { death: { s: 'e', se: 'e', sw: 'w' } } },
+  /* from the front, the side and behind she only knelt: every fall lays the two where she goes down in her own branches */
+  sister_marl: { from: 'sister_marl', set: 'ashfolk', cls: 'boss', spindly: 3, rim: [-1], newest: true, turn: { death: { s: 'se', e: 'se', n: 'se', ne: 'se', w: 'sw', nw: 'sw' } },
+    clips: { attack: { by: { s: [1, 2, 3, 4, 7, 8], n: [1, 2, 3, 4, 7, 8] } } } },
 });

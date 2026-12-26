@@ -338,7 +338,8 @@ export const REGION_KITS = Object.freeze({
       lk_coal_heap lk_broken_kiln_door lk_white_footprints lk_burners_hut lk_cart_of_chalk lk_chalk_stack lk_lime_sacks lk_quench_barrel lk_rake_and_shovel lk_slaked_tub
       ih_cut_hole ih_rope_coil ih_ice_blocks ih_ice_saw ih_sawdust_heap ih_straw_bales ih_sledge ih_tongs ih_frozen_barrel ih_pike_in_ice
       ih_soldier_in_ice ih_soldier_in_ice_b ih_block_stack ih_snow_boulder ih_brazier ih_dead_in_snow ih_dead_in_snow_sword ih_spears_in_snow
-      ag_ash_spill ag_stepping_stones ag_broken_urn ag_seed_sacks ag_thorn_clump ag_ash_basket ag_cold_frame ag_rake_and_hoe ag_trellis ag_watering_can`),
+      ag_ash_spill ag_stepping_stones ag_broken_urn ag_seed_sacks ag_thorn_clump ag_ash_basket ag_cold_frame ag_rake_and_hoe ag_trellis ag_watering_can
+      ag_char_lady ag_char_porter ag_black_fountain ag_burnt_topiary`),
     /* ty_*, lk_*: the Tanyards' and the Lime Kilns' props (import-zone-props-2026-12-14.mjs, sets tanyards, kilns). fell_*, salt_*: Hobb's Fell's and the Saltings' props (tools/world-art/import-zone-props-2026-12-14.mjs); pine (art/world/common, style 1): the
        Fell is a pine slope, so the kit takes the Meadowbrook's pine for it, on the rock rim where no Greenhaven ground stands it */
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant

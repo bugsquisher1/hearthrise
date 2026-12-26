@@ -1,0 +1,77 @@
+{
+ "rot": {
+  "object": "4710d352-5cf2-44db-b962-3f49c5a9bc5e",
+  "job": "d04e3a23-bc30-4ba2-b945-bdd193352039",
+  "words": "A huge very broad old woman in layered brown hides with a pale fur collar, a stern old face, dozens of thick yellow candles with small flames standing on her shoulders and gray hair, pale wax running down over her clothes, a long wooden pole held level in both hands with a row of thick cream white candles hanging from one end.",
+  "seed": 944,
+  "usage": 2
+ },
+ "walk.0 south-east": {
+  "job": "e4a94887-d34d-4ee9-8cb0-cd31b383dfec",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "388ba7b8-6169-4bcb-861d-7c135ec60119",
+  "usage": 2
+ },
+ "walk.0 north-west": {
+  "job": "67d2195b-cfdb-4ee8-9558-ca17a4dc5602",
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "66d6b9c4-9825-4648-b400-83b55f6f0673",
+  "usage": 2
+ },
+ "walk.0 east": {
+  "job": "dc68f6a0-ae0e-42f2-abc9-566598f9ac33",
+  "usage": 2
+ },
+ "attack.0 south-east": {
+  "job": "58876a54-716b-4fbe-a6da-7464962ac522",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "5f8e8323-6912-40ae-ab62-34759d3d6ab1",
+  "usage": 2
+ },
+ "attack.0 east": {
+  "job": "0d06739d-2d1e-43dc-a467-a9899b0863aa",
+  "usage": 2
+ },
+ "attack.0 north-west": {
+  "job": "8fc14d9b-43fa-4dd4-9ed0-f496119c13b3",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "e6d668ab-b8bc-4606-a47a-40847875cc3c",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "177c36da-d9bc-4309-9b68-d86ce2957345",
+  "usage": 2
+ },
+ "death.0 south-east": {
+  "job": "58e04d24-a4a6-4c51-abc3-9620375379e5",
+  "usage": 2
+ },
+ "death.0 east": {
+  "job": "7c3f4e5e-32fe-4423-b7de-c5e2fe430250",
+  "usage": 2
+ },
+ "death.0 north-west": {
+  "job": "846c1ed9-693f-4be9-8fbf-dc4725a561c3",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "4ba8414c-82d6-4459-901e-0aa062eba9fc",
+  "usage": 2
+ },
+ "attack.7 south-east": {
+  "job": "e0c6a029-6539-41d9-94a8-a77f3aec3462",
+  "usage": 2
+ },
+ "attack.7 south": {
+  "job": "6702aa8e-7032-4fe8-a54c-e69f45741cac",
+  "usage": 2
+ }
+}

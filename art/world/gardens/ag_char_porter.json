@@ -1,0 +1,32 @@
+{
+  "id": "ag_char_porter",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/ash-ground.mjs",
+  "of": "townsfolk/folk_water_carrier",
+  "material": "native",
+  "source": "ag_char_porter.png",
+  "frame": [
+    35,
+    50
+  ],
+  "anchor_px": [
+    17,
+    49
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Ash Gardens: a water carrier turned to charcoal, on a plinth. The drawing of townsfolk/folk_water_carrier in soot, by tools/world-art/ash-ground.mjs."
+}

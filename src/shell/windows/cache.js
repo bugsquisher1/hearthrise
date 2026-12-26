@@ -3,7 +3,9 @@
 //
 // EVERY CACHE THE PARTY HOLDS, OPENED WITHOUT LEAVING THE WINDOW (andyklappa 2026-12-25: a hero to find, a press to open, one to confirm, one to choose and
 // one to keep, for each). The strip on top holds each own hero's caches; pressing one puts it on the stone with its price and what may be inside. Open pays
-// for it, and Open All pays for one, waits for the choice, then opens the next, until none is left. Each reward says which heroes it is an upgrade for. THE
+// for it, and Open All pays for one, waits for the choice, then opens the next, until none is left. QUICK OPEN (Tyler 2026-12-26: 14 of 15 accounts held 8 to
+// 230) asks once with the total, then the server opens the pile and keeps the reward worth the most at the Shop from each (3180-caches-keep-best.sql); a Rare or an
+// upgrade stops it, its rewards up to choose from, and the choice starts it again. Each reward says which heroes it is an upgrade for. THE
 // PRESS ON A REWARD KEEPS IT: there is no second one. What was kept stands under the stone between two caches, and at the end. Closing never costs anything: a sealed cache stays in its
 // bag, and an opened one keeps the same three rewards on the server until one is chosen, a reload included.
 //
@@ -27,17 +29,17 @@ import { bagOf, goldOf, shopOf, equipmentOf, skillsOf, nameOf } from '../../sess
 import { levelOf } from '../../session/character-sections.js';
 import { wornPieceOf } from '../../session/piece-sections.js';
 import { huntName } from '../../session/party-sections.js';
-import { askCaches, cachesOf, openCache, pickOffer } from '../../session/ground-caches.js';
+import { askCaches, cachesOf, openBest, openCache, pickOffer } from '../../session/ground-caches.js';
 import { giveItem } from '../../session/storage-intents.js';
 import { holdAsks, armAsk, askStands, dropAsk } from '../armed-ask.js';
-import { runIntent } from '../intent-words.js';
+import { refusalWords, runIntent } from '../intent-words.js';
 import { compare, statLines, equipSlotFor, equipOps, handsDropped } from '../bag-model.js';
 import { imbueOfItem, imbueSlotOf, imbueEffect, imbueShort, imbueHours } from '../imbue-words.js';
 import { judgeFor, lootFor, lootForWords } from '../loot-for.js';
 import { betterOwned, countWords, isGear } from '../gear-use.js';
 import { markSquare, patchView } from '../widgets/gear-marks.js';
 import { rowsFor } from '../item-verdicts.js';
-import { stacksOf, feeOf, offerOf, nextStack, stackAt, openAllOf } from '../cache-queue.js';
+import { stacksOf, feeOf, offerOf, nextStack, stackAt, openAllOf, unlockedOf } from '../cache-queue.js';
 import { storedWords } from '../loot-dispatch.js';
 import { outHunting } from '../training-words.js';
 import { paintHead } from '../hero-face.js';
@@ -51,9 +53,9 @@ import '../../data/text/late/sinks.js';
 
 const LINES = 5;   // a reward's stat lines at most: the window never scrolls at 1366 x 768
 
-/* the window's own state, one a window manager: `at` the stack in hand ({ slot, item }), `run` whether Open All goes on after a choice, `opening` { fee } while one is
-   being paid for, `paid` what the opened one cost, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay */
-const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, held: null, shown: null });
+/* the window's own state, one a window manager: `at` the stack in hand ({ slot, item }), `run` what goes on after a choice: 'each' (Open All), 'best' (Quick Open) or false, `full` a reward waits because neither the bag nor Storage holds it, `opening` { fee } while one is
+   being paid for, `paid` what the opened one cost, `spent` what all of them did, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay */
+const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, spent: 0, full: false, held: null, shown: null });
 /* rewards take no press for this long after they appear: the next cache's come up under the pointer that chose the last one's */
 const LOOK_MS = 500;
 const offerKey = (v) => v.cs.slot + ':' + v.id, clockOf = (ctx) => ctx.doc.defaultView.performance.now();
@@ -88,7 +90,7 @@ export function renderCache() {
     + '<div class="cb-stage"><canvas class="cb-stone" aria-hidden="true"></canvas><span class="cb-box"></span><ul class="cb-offers"></ul></div>'
     + '<section class="cb-inside">' + IK.sec(t('early.cb_inside')) + '<dl></dl></section>'
     + '<section class="cb-kept">' + IK.sec(t('early.cb_kept')) + '<ul></ul></section>'
-    + '<footer class="cb-foot"><p class="cb-msg" role="status" aria-live="polite"></p>' + press('cb-view') + press('cb-wear') + press('cb-sell') + press('cb-open') + press('cb-all', true) + press('cb-close', true) + '</footer></div>';
+    + '<footer class="cb-foot"><p class="cb-msg" role="status" aria-live="polite"></p>' + press('cb-view') + press('cb-wear') + press('cb-sell') + press('cb-open') + press('cb-quick') + press('cb-all', true) + press('cb-close', true) + '</footer></div>';
 }
 
 /* A piece on the hero it is for: each of its numbers, with what the swap changes behind it, its item Level first where a rarity moves it. `piece`: a Rare's row, or null. */
@@ -227,7 +229,7 @@ renderCache.patch = function patchCache(body, ctx) {
   text(root.querySelector('h3'), v.item ? itemName(v.item) : t(v.step === 'done' ? 'early.cb_kept' : 'early.cb_none'));
   text(root.querySelector('.cb-lead'), sealed ? t('early.cb_lead', { count: CACHE.offers }) : v.step === 'open' ? t('early.cb_choose', { count: v.offers.length, rest: v.offers.length - 1 }) : '');
   const left = v.stacks.reduce((n, s) => n + s.qty, 0), bid = sealed ? bidOf(cs, v.item) : null;
-  const figs = { a: [sealed ? 'early.cb_cost' : 'early.cb_paid', v.step === 'done' ? null : v.fee, gold], b: ['early.cb_shop', bid, gold], c: v.step === 'done' ? ['early.cb_opened', sc.opened, whole] : ['early.cb_left', left || null, whole] };
+  const figs = { a: [sealed ? 'early.cb_cost' : 'early.cb_paid', v.step === 'done' ? sc.spent || null : v.fee, gold], b: ['early.cb_shop', bid, gold], c: v.step === 'done' ? ['early.cb_opened', sc.opened, whole] : ['early.cb_left', left || null, whole] };
   for (const [k, [label, n, say]] of Object.entries(figs)) {
     const el = root.querySelector('[data-fig="' + k + '"]');
     prop(el, 'hidden', n === null); text(el.firstElementChild, t(label)); text(el.lastElementChild, n === null ? '' : say(n));
@@ -261,8 +263,8 @@ renderCache.patch = function patchCache(body, ctx) {
   const favors = heroes.length > 1 && nameOf(cs), gear = t('early.cb_gear');
   if (sealed) paintFacts(root.querySelector('.cb-inside dl'), ctx.doc, insideOf(ground).map((r) => (favors && r.label === gear ? { label: gear, value: t('early.cb_favors', { name: favors }) } : r)).concat(coin ? [{ label: t('early.cb_gold'), value: gold(coin), tone: 'gold' }] : []));
   /* the foot: the last press's answer, else why Open is off */
-  const purse = goldOf(cs), all = openAllOf(v.stacks), off = sealed ? cacheOffWhy({ cs }, c, v.item) : '', lacks = (n) => (n !== null && purse !== null && purse < n ? t('early.cb_short', { gold: whole(n - purse) }) : '');
-  const short = sealed ? lacks(v.fee) : '', msg = root.querySelector('.cb-msg');
+  const purse = goldOf(cs), all = openAllOf(v.stacks, sc.at), quick = openAllOf(unlockedOf(v.stacks), sc.at, purse), off = sealed ? cacheOffWhy({ cs }, c, v.item) : '', lacks = (n) => (n !== null && purse !== null && purse < n ? t('early.cb_short', { gold: whole(n - purse) }) : '');
+  const short = sealed ? lacks(v.fee) : v.step === 'open' && sc.full ? refusalWords('bag_and_storage_full', 'cache_pick') : '', msg = root.querySelector('.cb-msg');
   text(msg, sc.msg || short || off);
   cls(msg, 'is-short', !sc.msg && !!(short || off) && !c.loading);
   const press = (act, on, words, dead) => { const b = root.querySelector('[data-hs-act="' + act + '"]'); prop(b, 'hidden', !on); if (words !== undefined) text(b, words); prop(b, 'disabled', sc.pending || !!dead); attr(b, 'data-off-why', dead || null); };
@@ -274,6 +276,8 @@ renderCache.patch = function patchCache(body, ctx) {
   cls(root.querySelector('[data-hs-act="cb-open"]'), 'is-lead', all.count < 2);
   press('cb-all', sealed && !going && all.count > 1, t('early.cb_all', { gold: gold(all.gold) }), lacks(all.gold));
   attr(root.querySelector('[data-hs-act="cb-all"]'), 'title', lacks(all.gold) || t('early.cb_each'));
+  press('cb-quick', sealed && !going && quick.count > 1, askStands(sc, 'quick') ? t('controls.sure') : t('early.cb_quick', { count: whole(quick.count) }));
+  attr(root.querySelector('[data-hs-act="cb-quick"]'), 'title', t('early.cb_quick_tip'));
   patchView(root.querySelector('[data-hs-act="cb-view"]'), ctx, v.step === 'done');
   press('cb-close', v.step === 'done' || v.step === 'none', t('controls.close'));
 };
@@ -286,12 +290,41 @@ function openOne(ctx, sc, s, again, said = '') {
   return runIntent(sc, again, async () => {
     let r;
     try { r = await openCache(ctx.account, s.cs, s.item); } finally { sc.opening = null; }
-    if (r.ok) { sc.paid = fee; sc.opened++; } else sc.run = false;
+    if (r.ok) { sc.paid = fee; sc.opened++; sc.spent += fee; } else sc.run = false;
     return r;
   }, t('sinks.cache_opening'), () => said, s.cs);
 }
 
-/* the press on a reward: it is kept, then Open All's next cache opens */
+/* Quick Open: press after press, a stack at a time, until nothing is left that can open, a cache waits for its choice, or the window is closed */
+async function openPile(ctx, sc, again) {
+  let purse = goldOf(heroesOf(ctx).find((h) => sc.at && h.slot === sc.at.slot) || ctx.character);
+  const next = () => nextStack(unlockedOf(stacksOf(heroesOf(ctx))), sc.at, purse), stored = new Set();
+  const r = await runIntent(sc, again, async () => {
+    for (let s = next(); s && sc.run && ctx.wm.isOpen('cache'); s = next()) {
+      sc.at = { slot: s.cs.slot, item: s.item };
+      sc.opening = { fee: feeOf(s) };
+      again();
+      let a;
+      try { a = await openBest(ctx.account, s.cs, s.item); } finally { sc.opening = null; }
+      const o = a.opened;
+      if (!a.ok || !o) return a;
+      sc.opened += o.n; sc.spent += o.fee;
+      const one = { cs: s.cs, item: null, qty: 1, coin: 0, rare: false }, got = Object.entries(o.items).map(([item, qty]) => ({ ...one, item, qty }));
+      if (o.coin) got.push({ ...one, coin: o.coin });
+      if (got.length) sc.kept = (sc.kept || []).concat(got);
+      for (const id of a.stored) stored.add(id);
+      if (o.stop) { sc.paid = o.fee / o.n; sc.full = o.stop === 'room'; return { ok: true, stop: o.stop }; }
+      purse = goldOf(s.cs);
+    }
+    return { ok: true };
+  }, t('early.cb_quick_busy'), (a) => {
+    const left = !a.stop && stacksOf(heroesOf(ctx)).length > 0;
+    return [left ? t('early.cb_quick_done', { count: whole(sc.opened), gold: gold(sc.spent) }) : '', storedWords([...stored])].filter(Boolean).join(' ');
+  }, ctx.character);
+  if (!r.stop) { sc.run = false; again(); }
+}
+
+/* the press on a reward: it is kept, then the run's next caches open */
 async function keep(ctx, sc, v, n, again) {
   const o = v.offers[n], cs = v.cs, view = rewardOf(ctx, cs, o, v.item, v.fee);
   const r = await runIntent(sc, again, async () => {
@@ -299,12 +332,13 @@ async function keep(ctx, sc, v, n, again) {
     if (a.ok) {
       const stored = a.stored.length > 0;
       sc.kept = (sc.kept || []).concat({ cs, item: o.item || o.base || null, qty: o.qty || 1, coin: o.kind === 'coin' ? o.qty : 0, rare: o.kind === 'trait' });
-      sc.paid = null;
+      sc.paid = null; sc.full = false;
       sc.wear = o.kind === 'gear' && view.ups.length && !stored ? { cs, to: view.ups[0], item: o.item } : null;
     } else sc.run = false;
     return a;
   }, t('sinks.cache_keeping'), (a) => storedWords(a.stored) || t(o.kind === 'coin' ? 'early.cb_got_gold' : 'early.cb_got', { thing: view.name }), cs);
   if (!r.ok || !sc.run || !ctx.wm.isOpen('cache')) return;
+  if (sc.run === 'best') { await openPile(ctx, sc, again); return; }
   const next = nextStack(stacksOf(heroesOf(ctx)), sc.at, goldOf(cs));
   if (next) await openOne(ctx, sc, next, again, sc.msg); else { sc.run = false; again(); }
 }
@@ -340,8 +374,17 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   if (action === 'cb-open' || action === 'cb-all') {
     dropAsk(sc);
     const first = action === 'cb-all' ? nextStack(v.stacks, sc.at, goldOf(cs)) : s;
-    sc.run = action === 'cb-all';
+    sc.run = action === 'cb-all' ? 'each' : false;
     if (first) openOne(ctx, sc, first, again);
+    return true;
+  }
+  /* a pile of gold and choices made unseen: the first press says how many, what they cost and what is kept, the second opens them */
+  if (action === 'cb-quick') {
+    const pile = openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs));
+    if (!askStands(sc, 'quick')) { armAsk(sc, 'quick', t('early.cb_ask_quick', { count: whole(pile.count), gold: gold(pile.gold) })); again(); return true; }
+    dropAsk(sc);
+    sc.run = 'best';
+    openPile(ctx, sc, again);
     return true;
   }
   /* the item gone for good: the first press asks, the second does it */

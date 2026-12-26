@@ -129,7 +129,7 @@ begin
       v_one := null;
       if v_stop is null then
         select x.o into v_one from jsonb_array_elements(v_offers) with ordinality x(o, i) left join public.hr_hunt_vendor_value v on v.item_id = x.o->>'item'
-         order by (x.o->>'qty')::bigint * (case when x.o->>'kind' = 'coin' then 1 else coalesce(v.unit, 0) end) desc, (x.o->>'kind' = 'coin') desc, x.i limit 1;
+         order by coalesce((x.o->>'qty')::bigint, 0) * (case when x.o->>'kind' = 'coin' then 1 else coalesce(v.unit, 0) end) desc, (x.o->>'kind' = 'coin') desc, x.i limit 1;
         if v_one->>'kind' = 'coin' then v_coin := v_coin + (v_one->>'qty')::bigint;
         else
           v_try := v_items || jsonb_build_object(v_one->>'item', coalesce((v_items->>(v_one->>'item'))::bigint, 0) + (v_one->>'qty')::bigint);

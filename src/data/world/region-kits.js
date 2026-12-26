@@ -97,8 +97,8 @@ export const REGION_KITS = Object.freeze({
       sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
       sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
       mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
-      cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_cookfire cw_dice_crate cw_timber_prop cw_slag_heap
-      cw_broken_wheelbarrow cw_rope_coil cw_powder_keg cw_crate_stolen cw_bucket_chain cw_drying_hides
+      cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_dice_crate cw_timber_prop cw_slag_heap
+      cw_broken_wheelbarrow cw_rope_coil cw_crate_stolen cw_bucket_chain cw_drying_hides
       barrel_broken bone_pile bread_loaf candle coins_scattered grain_spill hay_bale ladder loot_bag mushrooms pebbles sack_pile
       sack_stack skull straw support_post wasp_nest web
       barrel_stack barrels bones brazier collapsed_cart corner_rubble cracked_flagstone crates drowned_lantern exposed_dirt

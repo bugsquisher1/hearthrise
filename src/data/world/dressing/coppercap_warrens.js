@@ -12,7 +12,7 @@ export default Object.freeze([
   { ids: ['bones', 'cw_bone_heap', 'skull'], where: 'edge', clusters: 6, per: [1, 2], spread: 2, gap: 6, seed: 7 },
   { ids: ['hanging_chains'], where: 'wall', clusters: 4, per: [1, 1], spread: 1, gap: 9, seed: 8 },
   /* the goblins at home: a pick that broke on the vein, a rat supper on a pot lid */
-  { id: 'cw_snapped_pick', near: { id: 'cw_ore_lumps', r: 3 }, where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 6, seed: 22 },
+  { id: 'cw_snapped_pick', near: { id: 'cw_ore_lumps', r: 3 }, where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 6, seed: 22 },
   { id: 'cw_goblin_supper', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 10, seed: 23 },
   /* the leavings of who came before (lane/art-gen-1210b, p2) */
   { ids: ['cw_torn_bedroll', 'cw_candle_stubs', 'cw_broken_cart', 'cw_bone_dice'], where: 'edge', clusters: 3, per: [1, 2], spread: 2, gap: 6, seed: 42 },

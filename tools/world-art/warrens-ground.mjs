@@ -92,7 +92,7 @@ function floorAt(px, py, wall, drop) {
     else if (s.edge < 2.6) c = down(c);
     else if (grain > 0.74) c = down(c);
     else if (hall === 'cut' && ((px + py * 2) % 9 === 0) && blot > 0.55) c = down(c);   // the marks of the chisel
-    if (hall === 'copper' || (hall === 'spoil' && px > 14 * T)) { const v = k < 0.5 && copper(px, py, 21, hall === 'copper' ? 4 : 2.4, wet); if (v) c = v; }
+    if (hall === 'copper' || (hall === 'spoil' && px > 14 * T)) { const v = k < 0.5 && copper(px, py, 21, hall === 'copper' ? 4 : 2.4, 0.3); if (v) c = v; }
   } else if (blot > 0.6) c = '#2a1c14';
   /* what lies over it: dust everywhere the goblins walk, thinning to the walls */
   const dust = edge + (noise(px, py, 46, 11) - 0.5) * 60 + (blot - 0.5) * 20 + k * 40;
@@ -101,8 +101,10 @@ function floorAt(px, py, wall, drop) {
   /* the seeps on the Copper Face and by the Drop: green over the slabs, with a bright skin */
   if ((hall === 'copper' || hall === 'store') && k < 0.45) {
     const seep = wet + (blot - 0.5) * 0.22 - k * 0.5 - (edge > 46 ? (edge - 46) / 90 : 0);
-    if (seep > 0.71) c = seep > 0.77 && noise(px * 0.6, py * 1.8, 8, 64) > 0.66 ? '#4f7a80' : '#2e4a52';
-    else if (seep > 0.675) c = s.edge < 1.3 ? '#16241a' : grain > 0.5 ? '#4f7a80' : '#2e4a52';
+    if (seep > 0.68) {   // a crust, thick in the joints and speckled on the slabs: never a sheet of it, which would read as water
+      const crust = noise(px * 0.8, py * 1.4, 7, 64);
+      if (s.edge < 1.3) c = JOINT; else if (s.edge < 3.4 && crust > 0.46) c = s.lit ? '#4f7a80' : '#2e4a52'; else if (crust > 0.72) c = crust > 0.8 ? '#4f7a80' : '#2e4a52';
+    }
   }
   /* coal dust: black drifts out of the Gallery's walls */
   if (hall === 'coal') {
@@ -111,13 +113,15 @@ function floorAt(px, py, wall, drop) {
   }
   /* the trodden ways, ragged, with the ruts of the carts */
   const w = way(px, py) + (noise(px, py, 74, 16) - 0.42) * 54 + (blot - 0.5) * 20, brown = hall === 'spoil' ? 12 : 0;
-  if (w < 17 + brown && dust > 10) c = grain > 0.86 ? '#8a6440' : k > 0.3 ? (grain > 0.22 ? '#6e4c30' : '#553a26') : grain > 0.5 ? '#553a26' : grain > 0.14 ? '#6e4c30' : '#3d2a1d';
-  else if (w < 22 + brown && dust > 10 && grain > 0.46) c = '#553a26';
+  const open = k < 0.24 + (blot - 0.5) * 0.3;   // the fights stand on pale dust, never on the brown
+  if (open && w < 17 + brown && dust > 10) c = grain > 0.86 ? '#8a6440' : grain > 0.5 ? '#553a26' : grain > 0.14 ? '#6e4c30' : '#3d2a1d';
+  else if (open && w < 22 + brown && dust > 10 && grain > 0.46) c = '#553a26';
   /* the Spoil Heap: earth tipped out of the carts */
   if (hall === 'spoil') { const tip = noise(px, py, 88, 66) + (blot - 0.5) * 0.14 - k * 0.34; if (tip > 0.6) c = grain > 0.8 ? '#6e4c30' : grain > 0.3 ? '#553a26' : '#3d2a1d'; else if (tip > 0.57 && grain > 0.4) c = '#3d2a1d'; }
   /* the Chief's Hall: straw trodden into the floor, thick by his seat */
   if (hall === 'chief') {
-    const st = noise(px, py, 70, 67) + (px < 6 * T ? 0.12 : 0) - k * 0.22 + (blot - 0.5) * 0.16;
+    const seat = 0.14 * Math.max(0, Math.min(1, 2 - px / (4.5 * T))), rim = 0.34 * Math.max(0, 1 - Math.min(20 - px / T, py / T - 23.5) / 3.4);   // thick by the seat, thin at the ways in
+    const st = noise(px, py, 70, 67) + seat - rim - k * 0.22 + (blot - 0.5) * 0.16;
     if (st > 0.56) { const a = noise(px * 0.35, py * 1.7, 6, 68), b = noise(px * 1.7, py * 0.35, 6, 69); c = a > 0.7 ? '#a88457' : b > 0.7 ? '#8a6440' : a < 0.3 ? '#3d2a1d' : '#6e4c30'; if (st < 0.6 && grain < 0.5) c = '#553a26'; }
   }
   /* rock come off the walls, lying along their feet, ore in it where they dig */

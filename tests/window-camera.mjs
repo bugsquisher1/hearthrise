@@ -172,7 +172,7 @@ async function enter(browser, base, viewport, residue, perSlot, contextOpts) {
   await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
-  const up = await wait(page, () => window.__world && window.__world.stats().walk && document.querySelector('.hs-launchers'));
+  const up = await wait(page, () => window.__world && window.__world.stats().walk && window.__world.screenOf(0, 0) && !document.querySelector('.is-opening') && document.querySelector('.hs-launchers'));
   await page.waitForTimeout(400);
   return { ctx, page, errors, up };
 }

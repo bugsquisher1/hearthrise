@@ -38,6 +38,9 @@ export function edgePixels(from, to, W, H, [lift, share]) {
   }
 }
 
+/** Whose edge is laid again over the town's dark: your own hero's, after sundown, and nobody else's. Null by day and on a hunt (dusk 0). PURE. */
+export const overDark = (sprites, dusk) => (dusk > 0 && sprites.find((d) => d.rim && /self/.test(d.rim))) || null;
+
 /**
  * @param {{doc: Document, tone: (name: string) => string}} o
  */
@@ -68,6 +71,7 @@ export function createHeroRim({ doc, tone }) {
   }
 
   return {
+    overDark,
     /** The rim of one frame (`who`: 'self', 'party', 'peer', each with a `+` or as 'picked-self' and 'picked-peer'), drawn at (x - 1, y - 1) of the frame's place. */
     of(img, sx, sy, w, h, who) {
       let sheet = sheets.get(img);

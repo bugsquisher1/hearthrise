@@ -171,12 +171,17 @@ export function createCanvasBackend(o) {
     g.drawImage(img, sx, sy + row + rows, d.w, rest, x, y + row, d.w, rest);
   }
 
+  /* The edge a hero stands out by (hero-rim.js), round the frame it is drawn from. */
+  function drawEdge(g, d, view, s = source(d)) {
+    if (s && d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
+  }
+
   function blit(g, d, view) {
     if (d.kind === 'void') { g.fillStyle = tone('void'); g.fillRect(d.x - view.ox, d.y - view.oy, d.w, d.h); return; }
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
-    if (d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
+    drawEdge(g, d, view, s);
     drawCut(g, s.img, s.sx, s.sy, d, view);
     if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
@@ -387,6 +392,8 @@ export function createCanvasBackend(o) {
     for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;
     if (sig !== litSig) { litSig = sig; masks.light++; paint.mask(L, view, map, T); } else masks.kept++;
     paint.light(g, L, view);
+    /* the town's night takes the edge off your own hero with everything else: it is laid again over the dark, and over whoever stands in front */
+    { const you = heroRim() && heroRim().overDark(list.sprites, L.dusk); if (you) { g.globalAlpha = L.dusk; drawEdge(g, you, view); g.globalAlpha = 1; } }
     if (map.kind !== 'hunt') return;
     /* the edge shade rings the uncovered World on the SCREEN: held on a whole art px, so its mask outlives the camera's walk */
     const vw = fv.open.w, vh = fv.open.h, own = lr && lr.rim;

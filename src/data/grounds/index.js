@@ -14,6 +14,12 @@ import pack_bellstone_cut from './bellstone_cut/pack.js';
 import pack_carters_rest from './carters_rest/pack.js';
 import pack_charwood from './charwood/pack.js';
 import pack_cobalt_delvings from './cobalt_delvings/pack.js';
+import pack_fx_coppercap_warrens from './fx_coppercap_warrens/pack.js';
+import pack_fx_meadowbrook_thicket from './fx_meadowbrook_thicket/pack.js';
+import pack_fx_mill_cellar from './fx_mill_cellar/pack.js';
+import pack_fx_millrace_sewer from './fx_millrace_sewer/pack.js';
+import pack_fx_mosslight_glade from './fx_mosslight_glade/pack.js';
+import pack_fx_wickstead from './fx_wickstead/pack.js';
 import pack_gallowgate from './gallowgate/pack.js';
 import pack_greenfire_smelter from './greenfire_smelter/pack.js';
 import pack_hasks_ford from './hasks_ford/pack.js';
@@ -39,6 +45,12 @@ export const GROUND_PACKS = Object.freeze([
   pack_carters_rest,
   pack_charwood,
   pack_cobalt_delvings,
+  pack_fx_coppercap_warrens,
+  pack_fx_meadowbrook_thicket,
+  pack_fx_mill_cellar,
+  pack_fx_millrace_sewer,
+  pack_fx_mosslight_glade,
+  pack_fx_wickstead,
   pack_gallowgate,
   pack_greenfire_smelter,
   pack_hasks_ford,

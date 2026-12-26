@@ -67,6 +67,7 @@
 :root[data-ui="iron"] :is(.cfa-ab, .cfa-row) small { font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .cfa-ab u { margin-right: 8px; text-decoration: none; }
 :root[data-ui="iron"] .cfa-ab u.is-mana { color: var(--k-say-party); }
+:root[data-ui="iron"] .cfa-ab u.is-swap { margin-right: 0; color: var(--k-gold); }
 :root[data-ui="iron"] :is(.cfa-ab, .cfa-row):hover { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 10%, transparent), transparent); }
 :root[data-ui="iron"] :is(.cfa-ab, .cfa-row).is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 18%, transparent), color-mix(in srgb, var(--k-ember-2) 5%, transparent) 70%, transparent); }
 :root[data-ui="iron"] :is(.cfa-ab, .cfa-row).is-on::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--k-ember-2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent); }

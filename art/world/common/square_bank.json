@@ -2,15 +2,15 @@
   "id": "square_bank",
   "class": "hall",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "square_bank.png",
   "frame": [
-    352,
-    307
+    284,
+    282
   ],
   "anchor_px": [
-    176,
-    306
+    142,
+    281
   ],
   "footprint": [
     11,
@@ -27,19 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "3dd8b5d9-decf-48cb-89df-84f2e89df021",
-    "seed": 403,
-    "size": [
-      384,
-      320
-    ],
-    "cost": 25,
-    "style": "common/smithy",
+    "tool": "generate-image-v2",
+    "job": "aadda2c4-04d7-4591-8434-80f64013a644",
+    "seed": 903,
     "references": [
-      "common/smithy",
-      "great_hearth design D"
-    ]
+      "hearth3"
+    ],
+    "source": "gen-2026-12-25-town/town1/square_bank-a.png"
   },
   "notes": "Hearth Square bank facade (designer rev 2: bank x112-127 y12-23; closed door, no system yet). STAGED."
 }

@@ -2,15 +2,15 @@
   "id": "square_general_store",
   "class": "hall",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "square_general_store.png",
   "frame": [
-    384,
-    315
+    374,
+    295
   ],
   "anchor_px": [
-    192,
-    314
+    187,
+    294
   ],
   "footprint": [
     12,
@@ -27,19 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "dc8cf3d4-38b1-4126-b300-d116806a89a9",
-    "seed": 401,
-    "size": [
-      384,
-      320
-    ],
-    "cost": 25,
-    "style": "common/smithy",
+    "tool": "generate-image-v2",
+    "job": "c80ac2f0-8f44-416e-b238-5748d9021b4a",
+    "seed": 901,
     "references": [
-      "common/smithy",
-      "great_hearth design D"
-    ]
+      "hearth3"
+    ],
+    "source": "gen-2026-12-25-town/town1/square_general_store-a.png"
   },
   "notes": "Hearth Square general store (Shop): 12 tiles wide, its open counter faces the fire (designer rev 2: general_store x106-123 y24-35, counters on y36). Sample of the square ring. STAGED."
 }

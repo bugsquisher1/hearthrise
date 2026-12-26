@@ -26,6 +26,7 @@ import { SINK_TAPS } from '../data/world/sink-taps.js';
 const OPENS = Object.freeze({ ...TAP_OPENS, ...SINK_TAPS });
 import { createSteer, tapAction, walkClip } from './steer-local.js';
 import { createTownCast } from './town-scene.js';
+import { createTownTrips, createTripFeet } from './town-trips.js';
 import { furnish, boughtProps, maskWith } from './home-scene.js';
 import { pickFacing } from './core/facing.js';
 import { rideOf } from './core/riding.js';
@@ -62,7 +63,10 @@ export function createWalkScene(map, o) {
   let propsKey = null, props = [];
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
-  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites }) : null;
+  const trips = map.kind === 'town' ? createTownTrips(map) : null, feet = trips && createTripFeet(trips, map);
+  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips }) : null;
+  /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
+  const land = (now) => !!feet && feet.land(steer, now);
 
   /* WHERE A TAP ON A THING SENDS THE HERO: to the tile tapped (beside it: the thing blocks). A tap on the tall part of its art lands on a tile
      behind it, so the hero went into the stonework (town review T15); it goes to the row before the thing's foot instead. */
@@ -92,18 +96,24 @@ export function createWalkScene(map, o) {
     map,
     /**
      * @param {{kind: string, rooms?: object, trophies?: {rows: object[]}|null, roomName?: Function,
-     *          walkers?: object[]}} env  walkers: the town's people (TownPresence.walkers())
+     *          walkers?: object[], me?: object|null, clock?: number}} env  walkers: the town's people (TownPresence.walkers());
+     *          me: this hero's own stand (TownPresence.me()); clock: the server's, ms (town-trips.js)
      * @param {number} now  ms
      */
     frame(env, now) {
       furnishing(env);
-      const units = cast ? cast.frame(env.walkers, now) : [];
+      const units = cast ? cast.frame(env.walkers, now, env.clock) : [];
       if (o.units) units.push(...o.units(now));
-      const at = steer.step(now);
+      const me = env.me, stood = steer.step(now), on = steer.cell();
+      /* AT ITS WORK it carries its goods past the Hearth like everyone else at a job; display only: `place` stays its stand */
+      const works = !!me && me.work && !stood.moving && !steer.goal() && on[0] === me.at[0] && on[1] === me.at[1];
+      if (feet && feet.out() && !works && land(now) && me) steer.walkTo(me.at, now, false);   // its job ended on the way
+      const trip = feet && feet.at(works ? me.at : null, works ? me.station : null, env.clock), at = trip || steer.step(now), load = feet && feet.load();
+      if (load && o.sprites[load.id]) units.push(load);
       const goal = steer.goal();
       if (sent && !goal && !at.moving) sent = false;
       if (!framed && !sent) arrived = steer.cell();
-      const here = steer.cell(), hold = steered || sent || here[0] !== arrived[0] || here[1] !== arrived[1] ? 0 : 1, by = Math.max(0, now - framedAt) / ARRIVAL_LEAVE_MS;
+      const here = steer.cell(), hold = steered || sent || trip || here[0] !== arrived[0] || here[1] !== arrived[1] ? 0 : 1, by = Math.max(0, now - framedAt) / ARRIVAL_LEAVE_MS;
       framed = framed === null ? hold : hold ? Math.min(1, framed + by) : Math.max(0, framed - by);
       framedAt = now;
       if (!framed) held = null;
@@ -132,6 +142,7 @@ export function createWalkScene(map, o) {
     tap(pick, now) {
       const act = tapAction(map, pick, opts);
       if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') { steered = true; sent = false; }
+      if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') land(now);
       if (act.kind === 'walk') steer.walkTo(act.to, now, true);
       /* a station tapped: its screen opens AND the hero walks to it (next to it: the station blocks) */
       else if (act.kind === 'skill') steer.walkTo(besideOf(pick, act), now, true);
@@ -144,7 +155,7 @@ export function createWalkScene(map, o) {
      * feet as a tap (steer-local.js drive), so nothing a key does is sent either.
      */
     drive(v, now) {
-      if (v && (v[0] || v[1])) { steered = true; sent = false; }
+      if (v && (v[0] || v[1])) { steered = true; sent = false; land(now); }
       steer.drive(v, now);
     },
     /**
@@ -153,6 +164,7 @@ export function createWalkScene(map, o) {
      */
     goTo(to, now) {
       sent = !steered;
+      land(now);
       steer.walkTo(to, now, false);
     },
     /** What a tap here would do, without doing it (the pointer's hover cue). */

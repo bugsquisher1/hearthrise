@@ -2,15 +2,15 @@
   "id": "havora_tavern",
   "class": "hall",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_tavern.png",
   "frame": [
-    384,
-    301
+    362,
+    292
   ],
   "anchor_px": [
-    192,
-    300
+    181,
+    291
   ],
   "footprint": [
     12,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "e10bd96e-dc74-43e7-9188-993bd3954d62",
-    "seed": 503,
-    "size": [
-      384,
-      384
+    "tool": "generate-image-v2",
+    "job": "1a439de5-fa58-4646-85ad-654ec8630646",
+    "seed": 905,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town1/havora_tavern-a.png"
   },
   "notes": "Havora's tavern on P07 (plan x62-73 y20-27): stone and half-timber, tankard sign, porch; its cook yard of 8 fires lies south (stations.js tavern_kitchen)."
 }

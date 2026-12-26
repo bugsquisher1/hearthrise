@@ -129,9 +129,9 @@ function createHomeReader(character) {
 }
 
 /** What the town or home reads this frame (fails safe: no rooms, nobody; trophies unknown → an empty-wall caption). */
-function createEnvReader(homeNow, town) {
+function createEnvReader(homeNow, town, character) {
   return function readEnv(kind) {
-    if (kind !== 'home') return { walkers: town ? town.walkers() : [] };
+    if (kind !== 'home') return town ? { walkers: town.walkers(), me: town.me(), clock: serverNowOf(character) } : { walkers: [] };
     const h = homeNow();
     return { rooms: h.rooms, trophies: null, roomName: h.roomName, bought: h.bought };
   };
@@ -279,7 +279,7 @@ export async function bootWorld(panel, opts) {
   const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
-  const readEnv = createEnvReader(homeNow, town);
+  const readEnv = createEnvReader(homeNow, town, character);
   let hearthView = null, hearthMap = null, showsView = null;
 
   function hearthState(map, f, now) {

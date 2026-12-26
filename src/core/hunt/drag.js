@@ -30,11 +30,13 @@ const HEAVY = Object.freeze(['brute', 'warder']);
 const FAR = Object.freeze(['shooter', 'caster']);
 const is = (inst, m, roles) => roles.includes(roleIdOf(inst, m));
 const isBoss = (inst, m) => isBossRow((inst.monsters || MONSTERS)[m.kind]);
+/** May a pull or a gather move monster `m` at all: never a boss, a Brute or a Warder. */
+export const movable = (inst, m) => !isBoss(inst, m) && !is(inst, m, HEAVY);
 const int = (v) => Math.floor(Number(v) || 0);
 
 /** The monsters a pull of `row` by hero `u` may take, in the order it takes them; `skip(m)`: what its slot leaves alone. */
 export function pullable(inst, u, row, skip) {
-  return engaged(inst, u).filter((m) => m.alive && !(skip && skip(m)) && !isBoss(inst, m) && !is(inst, m, HEAVY)
+  return engaged(inst, u).filter((m) => m.alive && !(skip && skip(m)) && movable(inst, m)
     && cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach && los(inst.grid, u, m))
     .sort((a, b) => (+is(inst, b, FAR) - +is(inst, a, FAR)) || (dist2(b, u) - dist2(a, u)) || (a.id - b.id));
 }

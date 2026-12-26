@@ -45,21 +45,29 @@ export const CLIP_RULES = Object.freeze({
   aimMs: 4000,        // a standing unit faces the foe its next blow is queued at, this far ahead (two 2 s swings)
   recoilMs: 120,      // where no flinch can play: the struck sprite gives 1 art px for this long (ART_DIRECTION §11)
   moveFrames: [1, 2], // H9: the frames before and from the blow a walking unit shows of its swing
+  raised: 2,          // the frame of a swing its weapon is highest in
   hitFrame: 3,        // a swing's blow frame when its clip declares none (every attack is laid with its reach on index 3)
 });
 
 /** The unit whose OWN blow `ev` is (it swings at ev.t), or null: a status tick, a follow-through's second number and a cast on a friend are no swing. */
 export function swingerOf(ev, foes) {
   if (!ev || !Number.isInteger(ev.u) || !Number.isInteger(ev.t) || ev.u === ev.t) return null;
-  if (ev.type === 'dmg') return ev.dot || ev.follow ? null : ev.u;
-  if (ev.type === 'miss') return ev.u;
-  if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;
+  if (ev.type === 'dmg') return ev.dot || ev.follow || ev.burst ? null : ev.u;   // (a gather's blow comes from the fire, a leap's swing is the one it lands on: big-moves.js HM-3)
+  if (ev.type === 'miss') return ev.burst ? null : ev.u;
+  if (ev.type === 'cast') return !ev.leap && foes(ev.u, ev.t) ? ev.u : null;
   return null;
 }
 
 /** The unit a blow `ev` struck hard enough to flinch (a landed blow, never a status tick), or null. */
 export function struckBy(ev) {
   return ev && ev.type === 'dmg' && Number.isInteger(ev.t) && ev.amount > 0 && !ev.dot ? ev.t : null;
+}
+
+/** The pose of a hero in the air (big-moves.js): its weapon raised (CLIP_RULES.raised), until the swing `shot` it lands on (clipAt's answer, or null) comes down. */
+export function airPose(clip, shot, f) {
+  if (shot && shot.anim && shot.frame >= CLIP_RULES.raised) return shot;
+  const face = clip && clipFacing(clip.dirs, f.dir, f.diag, CLIP_RULES.reach, f.hx, f.hy);
+  return face ? Object.assign({ anim: 'attack', frame: CLIP_RULES.raised }, asDirDiag(face)) : shot;
 }
 
 /* How long a one-shot clip runs (ms) on its longest facing, and where its blow lands. */

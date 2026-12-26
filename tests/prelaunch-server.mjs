@@ -91,6 +91,7 @@ const ARMS = {
   async 'PS-CHAT'(db) {
     const bad = [];
     await player(db);
+    await db.query('update public.player_state set level_xp = 1000000 where user_id = $1 and slot = 0', [A]);   // Global opens at Level 5 (3010)
     const send = async (body) => {
       await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
       const r = await as(db, 'authenticated', A, `select public.hr_chat_send(0, 'global', $1, $2::uuid)`, [body, crypto.randomUUID()]);

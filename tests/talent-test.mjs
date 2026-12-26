@@ -12,7 +12,7 @@
 //   TT-ANSWER   a four's press answers damage, healing, damage taken and mana a minute for both builds, each with a spread; the hero's own build as
 //               the draft reads no difference at all; a build that gives up its damage talents reads a clear loss on the Mage
 //   TT-SAME     the same draft twice is the same answer to the digit, in town, on a hunt and after the hunt's world moved; other dice land
-//               inside the two answers' spreads together
+//               inside the two answers' spreads together (mana: and one cast, since five fights of as many casts carry no spread at all)
 //   TT-NOTHING  a press moves no row of the database but the rate counter (every table of public counted and hashed), in town and on a hunt
 //   TT-PRACTICE no monster falls and no hero dies or falls back in a practice fight, on every stance, and a ground with no practice rules
 //               plays the hunt it always played: the rules answer nothing there
@@ -48,7 +48,7 @@ export async function load(root) {
   return { TT: await imp(root, 'supabase/functions/hr-accrue/talent-test.js'), P: await imp(root, 'src/core/practice-run.js'), HP: await imp(root, 'src/core/hunt/practice.js'),
     DM: await imp(root, 'src/core/hunt/damage.js'), RW: await imp(root, 'src/core/hunt-rewards.js'),
     RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), T: await imp(root, 'src/core/roads.js'), G: await imp(root, 'src/data/hunt-grounds.js'),
-    HG: await imp(root, 'src/core/hunt-ground.js'), M: await imp(root, 'src/data/monsters.js'), I: await imp(root, 'src/data/items.js'), SIM: await imp(root, 'src/core/combat-sim.js'),
+    HG: await imp(root, 'src/core/hunt-ground.js'), M: await imp(root, 'src/data/monsters.js'), AB: await imp(root, 'src/data/abilities.js'), I: await imp(root, 'src/data/items.js'), SIM: await imp(root, 'src/core/combat-sim.js'),
     SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
 }
 
@@ -105,7 +105,7 @@ export async function boot(o) {
 }
 
 const KEYS = ['damage', 'healing', 'taken', 'mana', 'party_damage', 'party_taken'];
-const apart = (x, y) => Math.abs(x.value - y.value) > x.spread + y.spread;
+const apart = (x, y, step = 0) => Math.abs(x.value - y.value) > x.spread + y.spread + step;
 
 async function arms({ db, L }) {
   const bad = [];
@@ -132,10 +132,12 @@ async function arms({ db, L }) {
   const where = L.HG.huntGroundOf(row.r.hunt), ground = L.P.practiceGround(where.ground, row.r.risk, L.M.MONSTERS);
   const testOn = (from) => L.P.practiceTest({ lineup: (w) => L.TT.practiceLineup(row.r, 2, w ? BARE : mage), key: A + ':2', ground, grid: where.grid, items: L.I.ITEMS, monsters: L.M.MONSTERS,
     seedOf: (i) => L.SEED.seederFor('99', 'other:' + (from + i)), clock: still, budgetMs: 1, mostMs: 1 });
+  /* mana is spent a whole cast at a time: the dearest one the Mage knows */
+  const cast = Math.max(...Object.values(L.AB.ABILITIES).filter((a) => a.disciplines && a.disciplines.includes('destruction')).map((a) => a.mana || 0));
   for (const from of [0, 100]) {
     const o = testOn(from);
     for (const k of ['damage', 'mana', 'party_damage']) for (const w of ['current', 'preview', 'change']) {
-      if (apart(o.metrics[k][w], none.metrics[k][w])) bad.push(`TT-SAME other dice read ${k} ${w} ${JSON.stringify(o.metrics[k][w])} against ${JSON.stringify(none.metrics[k][w])}`);
+      if (apart(o.metrics[k][w], none.metrics[k][w], k === 'mana' ? cast : 0)) bad.push(`TT-SAME other dice read ${k} ${w} ${JSON.stringify(o.metrics[k][w])} against ${JSON.stringify(none.metrics[k][w])}`);
     }
   }
   /* TT-PRACTICE: nobody falls, on every stance; the rules are no hunt's */

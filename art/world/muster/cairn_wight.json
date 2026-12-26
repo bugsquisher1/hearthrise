@@ -1,17 +1,31 @@
 {
   "id": "cairn_wight",
-  "class": "character",
+  "class": "brute_wide",
   "style": "s1",
   "material": "native",
   "source": "cairn_wight.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/cairn_wight"
+  },
   "anchor_px": [
-    32,
-    58
+    48,
+    66
   ],
   "footprint": [
     1,
     1
   ],
+  "lift": 1,
+  "rim": {
+    "steps": 2,
+    "into": {
+      "shadow": [
+        "stone",
+        4
+      ]
+    }
+  },
   "anims": [
     {
       "name": "idle",
@@ -33,20 +47,21 @@
       "fps": 10,
       "loop": true,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
-        "se": 6,
-        "sw": 6,
-        "ne": 6,
-        "nw": 6
+        "s": 8,
+        "e": 8,
+        "n": 8,
+        "w": 8,
+        "se": 8,
+        "sw": 8,
+        "ne": 8,
+        "nw": 8
       }
     },
     {
       "name": "attack",
       "fps": 10,
       "loop": false,
+      "hit": 3,
       "dirs": {
         "s": 6,
         "e": 6,
@@ -63,10 +78,10 @@
       "fps": 10,
       "loop": false,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
+        "s": 7,
+        "e": 7,
+        "n": 7,
+        "w": 7,
         "se": 7,
         "sw": 7,
         "ne": 7,
@@ -104,19 +119,5 @@
       }
     }
   ],
-  "pixellab": {
-    "tool": "ramp re-pour of wight (0 generations)",
-    "from": "march/wight",
-    "object": "68b66de1-bf39-482d-83c5-60f9c95d225d",
-    "onto": [
-      "#3a3a3e",
-      "#4f4e52",
-      "#6a6865",
-      "#8a867d",
-      "#aaa49a",
-      "#c9bfa0"
-    ]
-  },
-  "notes": "The Cairn Wight is the Ford's wight in the grey of the cairn stones: every earth pixel of march/wight's locked frames, by luminance rank, onto #3a3a3e #4f4e52 #6a6865 #8a867d #aaa49a #c9bfa0 by tools/world-art/import-barrow-2026-11-14.mjs. No pixel moved, none drawn.",
-  "lift": 3
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/cairn_wight); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

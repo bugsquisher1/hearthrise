@@ -87,14 +87,14 @@ export const PICKS = Object.freeze({
   turncoat_bowman: { from: 'turncoat_bowman', set: 'bellstone', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
   sergeant_brill: { from: 'sergeant_brill', set: 'bellstone', cls: 'champion', newest: true },
   /* THE COPPERCAP WARRENS. */
-  goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8 },
-  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', lift: 1, rim: [1, 2], newest: true, shrink: 3 / 4 },
+  goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', lift: 1, rim: [1, 3], newest: true, shrink: 5 / 8 },
+  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', lift: 2, rim: [2, 4], newest: true, shrink: 3 / 4 },
   goblin_digger: { from: 'goblin_digger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8, stir: 9 },
   chief_coppercap: { from: 'chief_coppercap', set: 'warren', cls: 'champion', newest: true, holdLegs: true, shrink: 3 / 4 },
   hobgoblin_foreman: { from: 'hobgoblin_foreman', set: 'warren', cls: 'brute_wide', newest: true, holdLegs: true, shrink: 3 / 4 },
   /* THE OLD SMELTER. */
   slagling: { from: 'slagling', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 5 },
-  goblin_coaler: { from: 'goblin_coaler', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
+  goblin_coaler: { from: 'goblin_coaler', set: 'smeltfolk', cls: 'hound', lift: 1, rim: [1, 3], newest: true, shrink: 3 / 4 },
   crucible: { from: 'crucible', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
   turncoat_smelter: { from: 'turncoat_smelter', set: 'smeltfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, stir: 5 },
   the_old_furnace: { from: 'the_old_furnace', set: 'smeltfolk', cls: 'champion', newest: true, shrink: 7 / 8 },
@@ -119,4 +119,12 @@ export const PICKS = Object.freeze({
   bargeman: { from: 'bargeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 4] },
   mudlark: { from: 'mudlark', set: 'slake', cls: 'hound', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 4] },
   color_sergeant: { from: 'color_sergeant', set: 'slake', cls: 'champion', newest: true, lift: 1, rim: [3, 3] },
+  /* THE MUSTER BARROWS. */
+  barrow_pikeman: { from: 'barrow_pikeman', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 3 / 4 },
+  /* a piece of antler flew off it as it crept down and to the right */
+  cairn_wight: { from: 'cairn_wight', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 3 / 4, mirror: { walk: { se: 'sw' } } },
+  /* the ground's leader, the Barrow Knight, stands a head over them */
+  barrow_knight: { from: 'muster_knight', set: 'muster', cls: 'champion', lift: 1, rim: [2, 4], newest: true },
+  /* his cloak blew out twice his width as he walked to the right */
+  captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [2, 4], newest: true, mirror: { walk: { e: 'w' } } },
 });

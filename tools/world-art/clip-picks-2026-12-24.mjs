@@ -28,7 +28,6 @@ const TABLE = [
   ['morrowfolk', 'the_landlord', 'attack', { ne: '011678', nw: '088457', se: '012567' }],
   ['charfolk', 'reek', 'attack', { n: '013468', s: '012578' }],
   ['charfolk', 'reek', 'death', { e: '024578', n: '034678', ne: '024678', nw: '024678', s: '025678', w: '035678', se: [2, '023578'], sw: [2, '023578'] }],
-  ['muster', 'barrow_pikeman', 'attack', { nw: '012458' }],
   ['saltfolk', 'salt_boiler', 'attack', { se: '013568', sw: [3, '012478'] }],
   ['holdguard', 'grave_guard', 'attack', { nw: '014670', w: [3, '012458'] }],
   ['oxroadfolk', 'drover', 'attack', { n: '016348', ne: '011568' }],

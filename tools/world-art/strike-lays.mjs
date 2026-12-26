@@ -38,8 +38,7 @@ export const LAYS = Object.freeze({
   outfit_slake_corsair: { ne: '001250' },
   outfit_druid: { se: '011345' },
   /* monsters */
-  ...reskin(['barrow_knight', 'provost'], { e: '023100', w: '022100', sw: '013010' }),
-  ...reskin(['captain_hask'], { w: '032100', sw: '022105', ne: '023105' }),
+  ...reskin(['provost'], { e: '023100', w: '022100', sw: '013010' }),
   ...reskin(['dead_collier', 'dead_teamster'], { ne: '023500', n: '023500', nw: '023500' }),
   ...reskin(['stoker'], { w: '034550' }),
   ...reskin(['pan_fire'], { s: '001234', se: '001234', e: '002145', nw: '002120', w: '001230', sw: '001230' }),

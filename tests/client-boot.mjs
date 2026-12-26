@@ -834,8 +834,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.fill('input[name=email]', 'new@example.test');
         await page.fill('input[name=password]', 'not-a-real-password');
         await page.fill('input[name=confirm]', 'not-a-real-password');
-        for (const [which, title, wants] of [['terms', 'Terms of Service', [/Gold, items and purchases/, /Testing and wipes/, /erased before Hearthrise opens on Steam Early Access/]],
-          ['privacy', 'Privacy Policy', [/Share Session Recordings/, /off by default/, /Session recordings/, /erased before Hearthrise opens on Steam Early Access/]]]) {
+        for (const [which, title, wants] of [['terms', 'Terms of Service', [/Gold, items and purchases/, /Testing and resets/, /may be reset at any time during development/]],
+          ['privacy', 'Privacy Policy', [/Share Session Recordings/, /off by default/, /Session recordings/, /may be reset at any time during development/]]]) {
           if (!(await page.$('[data-auth-legal="' + which + '"]'))) { fails.push('B-20 ' + tag + 'there is no link to the ' + title + ' on the screen'); continue; }
           await page.click('[data-auth-legal="' + which + '"]');
           if (!(await wait(page, () => { const b = document.querySelector('.auth-doc-body'); return !!b && b.innerText.length > 200; }, null, 15000))) { fails.push('B-20 ' + tag + title + ' did not load'); continue; }

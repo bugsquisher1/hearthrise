@@ -317,6 +317,8 @@ body[data-theme="hearthlight"] {
   --world-void:          #0b0a0c;
   --world-shadow:        #000000;
   --world-shadow-alpha:  .38;
+  --world-rim-self:      #ffd36a9e;
+  --world-rim-peer:      #e6dcbc61;
   --world-vignette:      rgba(0, 0, 0, .4);
   /* ambient, multiplied over the frame (the W2 stills: cellar .56, cottage .96) */
   --world-light-cellar:  #8f8f8f;
@@ -324,7 +326,7 @@ body[data-theme="hearthlight"] {
   --world-light-day:     #ffffff;
   /* a ground's own ambient (src/data/world/hunt-light.js), multiplied: the Sewer's damp dark (a cool grey so its torches
      pool), the Cellar's warm dim, the Warrens' earth, the Pyre Field's smoky haze, the Thicket's green shade, the Slake's overcast */
-  --world-light-sewer:   #5e6168;
+  --world-light-sewer:   #6b6f76;
   --world-light-millcellar: #857a6c;
   --world-light-warrens: #737a66;
   --world-light-pyre:    #e6ccb0;
@@ -358,12 +360,14 @@ body[data-theme="hearthlight"] {
   --world-haze-moss: #8c8c6e;
   /* what a light adds to the picture at its middle (src/data/world/pool-light.js): the map's lights, then an effect's */
   --world-light-torch: #9e6129;
+  --world-light-lamp:    #e0a060;
   --world-light-brazier: #a86629;
   --world-light-hearth: #9e6129;
   --world-light-ember: #80401a;
   --world-light-candle: #735229;
   --world-light-greenfire: #387a29;
   --world-light-bluecap: #1a4d6b;
+  --world-light-sludge: #3f8a2c;
   --world-light-hero: #4d4538;
   --world-light-window: #805926;
   --world-light-fire: #80471a;

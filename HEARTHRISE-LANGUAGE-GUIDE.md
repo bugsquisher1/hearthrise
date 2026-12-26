@@ -17,7 +17,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 
 | Interface | Worldbuilding |
 |---|---|
-| View Talents | The Roads |
+| View Talents | The Hearth |
 | Buy, Sell, List on Market | The Weighhouse |
 | Return to Town | Havora, Mosslight Glade |
 | Level 20 · Rare | "Everyone looks up." |
@@ -204,6 +204,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Trait Effects, No Active Traits | No Traits Equipped | only when no Trait is worn |
 | Total Hunting Time, Highest XP/h, Highest Profit/h, Next Level in 3h 12m | Time Hunted, Best XP/h | owner, 2026-12-22 review. "Hunting Time" in a narrow column |
 | View Talents, View Talent Tree | Open Her Road, Open the Full Map | |
+| Talent Tree, Tree Points, Follow Talent Tree | Road, Path | Tyler, 2026-12-25. "Tree" alone once Talent Tree has been said in the same line. Each Tree keeps its own name (Gatehouse) |
 | Points Invested | Spent | |
 | Available | Open Road | |
 | Unlocks at Level 24 | Locked | |

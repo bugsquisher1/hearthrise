@@ -1,0 +1,57 @@
+{
+ "rot": {
+  "object": "53e12e42-8e14-4cc9-baf2-6b7b53fe3225",
+  "job": "cd466ac3-ea1a-467f-8062-116666a6b52e",
+  "words": "A thin living man in a long gray hooded coat with his own small watchtower on his back, a tall wicker basket frame with a little wooden roof, one small dark lantern with a steady yellow light hanging from the roof above his head, one heavy crossbow held low in both hands.",
+  "seed": 936,
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "173f4e4e-3874-43c3-a156-e6b14bab7d23",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "47fe4cf1-9004-49d7-9c95-b6f32d92035a",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "da0bf783-0386-4f4d-84ea-e02bcf68ff12",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "28253a4b-5c22-4224-86c0-6f6a981ea6b7",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "7b69594c-8df2-44aa-b675-b5ecb1352829",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "6e5f4061-115e-4d1d-af63-2276d9104389",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "8441d271-9449-4934-ae8e-3bf60ba8a73f",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "718c9fde-35ac-4dd3-93ed-59b1292b47c1",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "e3e7fe2a-133f-4169-908c-a65f74be5e8f",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "36e35f9e-e749-486c-8fc2-5e261aa210de",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "cfa07ec6-1c4f-41ca-87ea-d7e9a1c34480",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "68e57e13-a54c-47e6-beef-e8c3800fec0e",
+  "usage": 1
+ }
+}

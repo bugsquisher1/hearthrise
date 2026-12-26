@@ -1,0 +1,32 @@
+{
+ "tail": "",
+ "jobs": {
+  "sand-a": {
+   "description": "Trodden sand of a sea beach, muted pale tan, soft low wind ripples in broken irregular lengths, darker damp hollows, a few tiny pebbles, shell chips and bits of dry weed. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1201,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "rock-a": {
+   "description": "The bare rock floor of an old mountain quarry, broad flat cracked slabs of dark blue grey slate of many sizes, chipped ledges with a lit upper left edge, grit and a little moss in the cracks. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1202,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "field-a": {
+   "description": "Plowed farm soil, straight furrows running across the picture from left to right about 16 pixels apart, moist dark brown earth with crumbly raised ridges, a few paler clods and bits of straw. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1203,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  }
+ }
+}

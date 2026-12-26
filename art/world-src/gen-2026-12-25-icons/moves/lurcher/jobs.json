@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "job": "633e56e2-39ca-4a3c-be7c-e3b0adf9b75d",
+  "dir": "south-east",
+  "words": "A mutated ash gray wolf, starved and long, burnt gray skin with a dull orange glow between its ribs, a crooked spine with bony spikes, a wide long jaw full of teeth, thin legs.",
+  "seed": 931,
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "9f5afd94-c316-407b-9562-1926958e9ccc",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "630fcdac-8ac2-45fb-8171-6dd4b70e9474",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "b6a0f1a2-4b41-4f27-90d5-ff20fe4e7253",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "70b10c0f-3fda-411a-9831-eb9cb81e2814",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "d23e5420-f2a0-4c7c-9da2-2e3d68ed27c7",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "03ce20fd-6339-4a18-8438-0ba126fbe23f",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "fce9dc52-403e-4f6e-9d7d-dd77e65902f7",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "2cac6a39-d3cc-4d4d-87ad-88b04365f4c8",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "72134e3b-44bd-40f9-9312-750a53fc34b1",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "13c73e7d-75c5-4072-b2ad-56470012f542",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "24af14d0-080d-4c1a-9ba2-37d9c27bc002",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "f0773dd8-5a81-40c1-b454-468c0e983227",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "3415522a-60f4-4f87-8d51-4e1970c9a92a",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "a1eaee51-4e79-49c9-80fd-32922fa009c4",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "59fe7f08-1724-4bda-b7b6-c68f220ed271",
+  "usage": 1
+ }
+}

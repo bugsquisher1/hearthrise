@@ -632,7 +632,7 @@ const MUTANTS = [
   ['H', 'the Garden opens the House, not the Farm', 'src/data/world/house-layouts.js', [["ROOM_WINDOWS = Object.freeze({ garden: 'farm' });", 'ROOM_WINDOWS = Object.freeze({});']]],
   ['H', 'the hatch starts the hunt', 'src/world/world-boot.js', [["    hunt: (id) => emit('entrance', { hunt: id }),", "    hunt: (id) => { win.startHunt(id); return emit('entrance', { hunt: id }); },"]]],
   ['S', 'a corner-cutting walk', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
-  ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['      const at = steer.step(now);', '      if (steer.restMs(now) >= 3000) steer.walkTo(map.stations.combat || map.start, now, false);\n      const at = steer.step(now);']]],
+  ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['at = trip || steer.step(now), load', 'at = trip || (steer.restMs(now) >= 3000 && steer.walkTo(map.stations.combat || map.start, now, false), steer.step(now)), load']]],
   ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'window') steer.walkTo(besideOf(pick, act), now, true);", '']]],   // every station opens a window since the bench cut
   ['S', 'a hunt ends where the hero stood before it', 'src/world/world-boot.js', [['walk = null; lastWalk = null; keys.clear(); forgetPos(G);', 'walk = null; lastWalk = null; keys.clear();']]],
   ['S', 'forgetPos forgets nothing', 'src/world/store.js', [['  delete worldOf(G).pos;', '  void worldOf(G);']]],

@@ -1,0 +1,47 @@
+{
+ "den": {
+  "job": "c9963865-23bd-4c3d-9482-b6630fd0675b",
+  "seed": 971,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A giant rat's den heaped against the corner of a cellar: a wide mound of chewed brown sacks, splintered barrel staves, old bones and a farmer's worn leather boot, with a dark round hollow in the middle. No animals. One single prop for a dirty old mill cellar overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "stair": {
+  "job": "aa58ce8c-bc72-4f6a-b383-3e00dc9a9095",
+  "seed": 972,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A steep worn wooden cellar stair going up through an open trapdoor in a brick wall, seen from the front, warm daylight falling on the top steps, the lower steps dark. One single prop for a dirty old mill cellar overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "chute": {
+  "job": "46cec706-e3f5-48d2-a384-423b6874f725",
+  "seed": 973,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall wooden grain chute coming straight down a brick wall from the mill above, seen from the front, an old sack tied under its mouth with rope, a little golden grain spilled. One single prop for a dirty old mill cellar overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "post": {
+  "job": "2db957c9-c90c-434e-9790-b0d7a35a368f",
+  "seed": 974,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A thick old oak support post standing upright, a heavy wooden beam bracket on top, a black iron hook on its side with a coil of rope hanging from it. One single prop for a dirty old mill cellar overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "shelf": {
+  "job": "104f8359-03d0-4bdf-960c-f06dd63af7d8",
+  "seed": 975,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A long wooden wall shelf seen from the front, two boards holding small sacks and clay and glass jars, bunches of dried herbs hanging from the lower board. One single prop for a dirty old mill cellar overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ }
+}

@@ -394,3 +394,7 @@
 {"id":"58551c08","on":"2026-12-25","fn":"hr-accrue","bytes":28,"why":"Haul In pays on what a Challenge holds on (2026-12-25)"}
 {"id":"1e1f0d27","on":"2026-12-26","fn":"hr-accrue","bytes":83,"why":"a turned enemy is held by whoever turned it last (2026-12-25)"}
 {"id":"a4b12d43","on":"2026-12-26","fn":"hr-accrue","bytes":702,"why":"Traits land twice their budget (gear-steps.js): the sizes read through traitPower, Thin Ice's own size and what each card shows"}
+{"id":"dea3f2be","on":"2026-12-26","fn":"hr-accrue","bytes":201,"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
+{"id":"471481b0","on":"2026-12-26","fn":"hr-accrue","bytes":60,"why":"Talent Tree is a longer word than Road in the refusal lines"}
+{"id":"f97e711e","on":"2026-12-26","fn":"hr-accrue","bytes":128,"why":"a follower with no slot on a short trail walks to the leader, so a hunt no longer stands still until it ends (2026-12-26)"}
+{"id":"4d580c6f","on":"2026-12-26","fn":"hr-accrue","bytes":24,"why":"the town's lamps say where their flame is, in the light table the hunting ground maps share (2026-12-26)"}

@@ -31,7 +31,7 @@ Read this before touching any sprite, icon, tile, effect, CSS or screen layout. 
 - **UI colour never borrows world accents** except the rarity ladder (§8), which is deliberately the same in both.
 
 ## 4. Silhouette, outline and readability (law for new art; the shipped monsters fail it today)
-- **Proportions:** the hero's body is 36–40 art px (about 1.2 tiles); critters 12–20, beasts 40–48, a door 48, trees 96–128 (`art-budget.js`). A monster's size class says how dangerous it reads; a boss is never drawn in a critter frame.
+- **Proportions:** the hero's body is 36–40 art px (about 1.2 tiles); a door 48, trees 96–128 (`art-budget.js`). A monster's size category (§14) says how dangerous it reads; a boss is never drawn in a critter frame.
 - **Outline:** one dark outline on every world sprite (`single color black outline` at generation), but on a dark ground **the outline is not the silhouette.** Readability is measured **inside** the outline: the ring of body pixels just inside it must reach **3:1 against the floor's median luminance** at that ground's ambient light. Measured today: the Giant Rat 2.36:1, the Slime 2.59:1, the loot bag 1.06:1, the Hive Wasp 4.67:1; the rat's outline itself is 1.17:1, invisible (`prototypes/world-shell/samples/readability.html`).
 - **How to pass without over-saturating:** lift the body one value step (one step up its ramp, never a hue jump), and give the outline pixels that face the light (up and left) a lit-rim colour. Saturation is not the tool: a brighter-coloured rat is still a dark rat.
 - **Held on the Barrow March (2026-11-15, `tests/world-assets.mjs` [ring], `art-budget.js` READABLE):** the floor is the painted ground's median under the map's spawn tiles, every live monster's four cardinal idle stills are measured, and a sidecar passes with `lift` (a body, steps up its ramps) or `shade` (a painted floor, steps down; moss continues into the leaf greens), both applied by `build.mjs` after the lock. A mid-value floor (0.07-0.09) is a dead zone where no body reads 3:1: a ground is either dim (0.015-0.03, bodies lifted to a mid ring) or bright (the Pyre Field's ash, 0.24, dark bodies as drawn).
@@ -46,10 +46,23 @@ Read this before touching any sprite, icon, tile, effect, CSS or screen layout. 
 - **Edges are framed:** a road ends in an edging (kerb stones, a grass transition); a room's floor meets its wall on a one-tile darker skirting (a contact strip decal).
 - Walls are wall-class slices (32×60, a 48 px face and a cap) cycled every 32 px; a wall run of more than 6 tiles needs a feature (a door, a torch, a support post, a broken stone).
 
+## 5a. The town (Tyler 2026-12-25, approved: "The Shop in particular should serve as the quality benchmark for commercial buildings")
+- **The look:** grounded medieval fantasy, warm tan sandstone, dark oak, slate and thatch, lit windows, light from the upper left, light weathering. Each building is its own; the Shop (`square_general_store`) is the benchmark. The Great Hearth stays the centerpiece, major buildings read at a glance, players are always easy to see.
+- **A settlement grown over generations:** streets go somewhere (bridge, Hearth, Bank, shops, homes, work yards). No loose patch of dirt. Every place has its own ground and plants, in one shared language: homes have gardens, the mine has gravel and rubble, the harbor has setts and nets.
+- **The ground is painted, not tiled** (`src/world/core/ground-paint.js`, `src/world/render/street-paint.js`, `src/data/world/town/streets.js`): five drawn 512 px textures that repeat without a seam, and per pixel rules for their edges. Cobble and gravel are laid stone by stone, so a street frays into single stones; grass grows over dirt clump by clump and shades it; water has a cut bank, wet gravel and a shallow edge with stones. Slow noise shifts each surface a shade in patches. A new street is a row of points and a width.
+- **Paving stays quiet:** cobble keeps low contrast from stone to stone, so heroes read over it. Detail sits at the edges, not under feet.
+- **A hero's edge says whose it is** (Tyler, 2026-12-25; `src/world/render/hero-rim.js`): one pixel in the hero's own colors, strongest on the played hero, softer on the party, faintest on other players. Gold or gray only on a hovered or picked hero. Monsters get none. Settings > Effects has a stronger edge for those who need it. No rings on the ground.
+- **Lights glow on what they touch:** lanterns, the Hearth, fires and lit windows warm the ground and walls around them at dusk and at night. A lamp drawn unlit gets no glow.
+- **The town arrives late:** its map, painter, hero edges and walks load behind the sign-in screen (`src/world/extras.js`, asked for through `extras-door.js`). A page or test that builds a town scene itself awaits `loadExtras()` first.
+- **Buildings stand in the ground:** a damp dark footing along the wall, one shadow down-right, paving at the door, and things that belong to that building beside it.
+- **Plants grow in groups:** several kinds, sizes and crown shapes, with shrubs, flowers, stumps and stones at their feet. Tall trees stay behind streets, never in front of a stand or a door.
+- **Leave room:** open grass and paving between groups. No clutter.
+- **Judge it at the game's own zoom,** with dozens of heroes, by day and at night.
+
 ## 6. The animation standard (decided)
 | Clip | Hero and humanoids | Monsters | Notes |
 |---|---|---|---|
-| Facings | **8** (s, se, e, ne, n, nw, w, sw) | **2** (e and w; w may mirror e only if the creature has no handedness) | the engine paths in 8 directions (`path.js`), so a 4-facing hero slides on every diagonal; monsters keep a side (`choreo.js sideOf`) |
+| Facings | **8** (s, se, e, ne, n, nw, w, sw) | **8** for every monster drawn since 2026-12-25 (§14); older ones keep **2** (e and w) until they are drawn again | the engine paths in 8 directions (`path.js`), so a 4-facing hero slides on every diagonal; monsters keep a side (`choreo.js sideOf`) |
 | idle | 4–6 frames at 5 fps, loop | 4 frames at 5 fps, loop: a ping-pong from the still (still, a, b, a), feet planted; a flier's is its own flight clip at 10 fps | nothing alive is a still frame (every live monster obeys, `tests/world-assets.mjs` [live]; hero and NPC idles are still 1 frame). Frame 0 stays the still, so a portrait and the step from a walk never change. All units turn on one clock edge, each from its own place in the loop (`hunt-view/scene.js idleFrame`) |
 | walk | 8 frames at 10 fps; **both feet lift**, contact poses at frames 0 and 4 on opposite feet | 6 frames at 8–10 fps | the hero's south walk lifts only the left foot today |
 | attack | 6–7 frames at 12 fps with a declared `hit` frame; the clip ends within `ACT_MS` (600 ms) | the same | impact effects fire on the `hit` frame, never on a timer |
@@ -143,7 +156,7 @@ Every clip keeps the reference identity: no gear appearing or disappearing betwe
 ## 11. Combat feedback and the fatigue budget (decided; `samples/combat.html`)
 A hunt runs for hours. Every effect must read on the first hit and still be bearable on the ten-thousandth.
 - **Target:** a ground ring under the foe's feet (1 art px, `--world-target`), drawn beneath the sprite; never a box over it. It fades over 300 ms on death.
-- **Floats:** one number per event, starting above the name plate and rising 12 art px over 1 s (`FLOAT_MS`), in the World's type (§10). Hit in the bold figures, white; **a heavy blow in the big figures, gold**, a whole type px or more larger through the middle of its 120 ms pop; heal bold green with a "+"; hurt bold red on the hero; XP bold gold; words (an ability, a loot line, "Level 6") in the plate letters. Two floats never overlap: the newest keeps its spot and an older one it would touch rises to stand on it, so a burst reads as a column with the newest at the foot; a heavy blow keeps room for its pop (`src/world/core/plates.js` stackFloats, `tests/world-type.mjs` WT-STACK).
+- **Floats:** one number per event, starting above the name plate and rising 12 art px over 1 s (`FLOAT_MS`), in the World's type (§10). Hit in the bold figures, white; **a heavy blow in the big figures, gold**, a whole type px or more larger through the middle of its 120 ms pop; heal bold green with a "+"; hurt bold red on the hero; XP bold gold; words (an ability, a loot line, "Level 6") in the plate letters. Two floats never touch (owner 2026-12-26): each keeps the place it took until it fades, a new one takes the nearest clear place around its own body, off names and other bodies' health bars, and a word stands a line above the numbers; a heavy blow keeps room for its pop (`src/world/core/plates.js` placeFloats, `tests/world-type.mjs` WT-PLACE).
 - **A blow that did no harm is a spark, never a word (Tyler 2026-11-04; `tools/world-art/glance-spark.mjs`).** A miss, a dodge or a blow a barrier took whole: `fx_glance_spark` on a hero (9 art px, bone and torch), `fx_glance_scuff` on a monster (7 art px, bone, so it never reads as a crit), hard pixels, drawn over and not added, 3 frames at 20 fps. It sits at the chest, 0.3 tile toward the attacker, so a full box rings the hero instead of stacking on one pixel, and one shows per unit per 400 ms (`hunt-vfx.js GLANCE_FX`), so never 3 flashes a second under a full box's 4 blows. It is one sign, whatever the armor: a dodge and a plain miss cannot be told apart in 150 ms, and the combat log says which it was. `immune` stays a word, since it tells the player to change something.
 - **Hit reaction:** the target's hit clip, in place; where its flinch is not drawn on its facing or one 45° step round (`src/hunt-view/clip-hook.js` CLIP_RULES.reach), a 1-art-px recoil instead. No tint, no flash (§2). The swing's `hit` frame shows at the blow's own instant (its wind-up plays before it), and a clip never plays without its server event (lane/a-hunt-clips 2026-11-10).
 - **One facing a clip (2026-12-11):** a swing, cast, skill or flinch takes its facing once, at its event (the blow, or where a blow landed), and keeps it to its last frame; a strike on several foes at once keeps the swing it wound up as. Walks, idles and the knight's guard keep following the foe (`clip-hook.js` H7, `scene.js` S14, SC-35).
@@ -158,3 +171,102 @@ Each major window has a fantasy object behind it, and its layout comes from that
 
 ## 13. Audio
 One coherent, realistic set, cut from public-domain recordings (`tools/audio/`, `art/audio-src/`), never a beep or a retro blip: the effects (`src/data/sounds.js`), a sound for each kind of weapon and element, and quiet background sound for each place (`src/data/ambience.js`). Music is a calm track now and then with minutes of rest after it (`src/data/music.js`), never a loop. Everything starts muted, and a muted page fetches no sound. A new hunting ground gets a row there. Sound follows the same fatigue budget: a routine hit is the fight's quietest sound, the background sits under it, and a sound heard all hunt has at least three versions.
+
+## 14. Monsters and combat effects (Tyler's brief and approval, 2026-12-25)
+Classic fantasy with its feet on the ground, stranger as Levels rise. A creature is remembered for its body, an effect for what it did.
+
+**This look is approved and protected.** Tyler, 2026-12-25, on the 49 monsters of the first ten grounds: "All of it is amazing protect this art style direction!" New work is laid beside those 49 at the same scale and must look like the same hand drew it. A change to the look itself is Tyler's decision. The before and after of all ten grounds: `art/world-src/gen-2026-12-25-icons/review/before-after-grounds-1` to `-3`.
+
+**Copy their quality:** Gray Wolf (a natural creature), Barn Wasp and Barn Spider (small and readable), Turncoat (a person), the Rat King (a boss). Monster Claws (a basic hit), Power Strike and Frost Lance (impact), Fireball.
+
+### The creature
+- **One idea, told by the body.** With every detail covered, the outline still names it. Then one mark of its own life: a scar, a limp, a stolen harness, flour on its back. Never two.
+- **It doesn't wear its ground.** A wolf in an orchard is a wolf. The ground shows on at most one creature in four.
+- **The mix is a ground's, never a creature's.** Levels 1 to 19: about 60% natural, 30% changed (adapted, sick, armored), 10% supernatural. Levels 20 to 59: 45, 35, 20. Level 60 and up: 30, 35, 35. A creature that works never changes to fit the number.
+- **No two monsters share a body.** A new color on an old drawing is not a new monster. Leaders least of all: the Bannerman and the Color Sergeant were both tall armored men with a flag, and Tyler read them as twins. Black out a new leader and lay the outline beside every other leader within two grounds.
+
+### Body shapes to reach for
+Tyler, 2026-12-25: "explore more variety in boss anatomy and proportions going forward", so that every ground feels "like discovering something genuinely unfamiliar". A ground from the Muster Barrows up has at least two of these, one of them its leader where the leader's note allows. Two arms, two legs and a weapon is the last answer, not the first.
+
+| Shape | What makes it read |
+|---|---|
+| Spectral creatures | A body with parts missing, never only a pale color |
+| Swarms acting as one | One outline made of many, with gaps |
+| Mounted enemies | Two heads at two heights |
+| Very wide, low creatures | At least half again as wide as tall |
+| Mutated animals | A real animal first, then one part gone wrong |
+| Possessed objects of the ground | Still the object at rest; it moves the way it was built to |
+| Serpents | A long body on the ground with no legs |
+| Small, very dangerous people | Below a hero's shoulder, one oversized weapon or load |
+| Many heads | The heads apart, so the outline shows each one |
+| Parasites | The host and the thing on it are two colors and two shapes |
+| Living structures that stay put | Rooted or built in; only its ends move |
+
+The name, the note and the way it fights come first: a shape that needs a new name or a new fight is a proposal, not a redraw. A creature that never moves needs a fight made for it.
+
+### Size (T = 32, a hero 38 tall; `art-budget.js` holds each class)
+| Category | Longest side, art px | Beside a hero | Example |
+|---|---|---|---|
+| Small | 24 to 38 | lower than the hero | Gray Wolf Pup, Barn Wasp |
+| Standard | 38 to 46 | about the same mass | Granary Rat, Turncoat |
+| Large | 46 to 56 | clearly heavier | Dire Gray, Orchard Boar |
+| Elite | its own category and up to 15% more | the same creature and one thing that sets it apart | none yet |
+| Miniboss | 60 to 72 | about twice the bulk | the Gnawler, Grayjaw |
+| Boss | 88 to 112 | more than twice as tall | the Rat King |
+| World Boss | 112 to 128 | about three times as tall | Mossback |
+
+A size changes to say how dangerous it is, never to fit more detail in. Packs stand one to a tile, so a body wider than 46 px overlaps its neighbor: only a creature that comes in ones and twos may be Large.
+
+### Drawing it
+- Eight directions, the light from the upper left in all of them. A mirrored view moves the light to the wrong side: mirror only a view whose shading is even, and look at both.
+- One dark outline, 1 art px. Feet on the anchor row in every frame of a standing clip. Seen from slightly above.
+- Every frame of idle, walk, attack, flinch and death is looked at large. The generator adds puffs, sparks, second tusks and extra legs, and thin tails break when a drawing is shrunk.
+- Judged on its own floor, in a pack of eight, at the size players see. On a bright floor a dark body needs `lift` and one pale area (belly, muzzle, blade); on a dark floor the ring rule of §4 holds.
+
+### What an effect is worth
+Strength is an effect's size times its brightness on its biggest frame, with a boss's blow at 100 as it was first drawn (3.15 hero bodies, brightness 0.43).
+
+| Effect | Target |
+|---|---|
+| A monster's hit | about 10: eight land at once |
+| A hero's basic attack | 10 to 15 |
+| A small heal | about 5 |
+| A big heal | about 35 |
+| An ability with a cooldown under 10 s | 30 to 45 |
+| A critical hit | about 35, and the big gold number |
+| 10 to 17 s | 50 to 65 |
+| 18 s and up | 70 to 80 |
+| A boss's special | up to 100 |
+
+- **Nobody is hidden.** A blow that can land on several heroes covers at most half of a hero's body in any frame (`tests/world-assets.mjs` [combat-fx]). Bright middles are cut open; the weight goes to the edges.
+- **Each ability has a picture of its own,** told apart by shape and motion first and color second.
+
+| Kind | Color | Motion |
+|---|---|---|
+| Physical | steel and white, a little muted gold | short, along the swing |
+| Fire | orange | bursts outward |
+| Frost | pale blue | shards hang, then drop |
+| Arcane | violet | turns in place |
+| Nature, poison | dark green | grows from the ground |
+| Healing | pale green and gold | rises |
+| Shield | blue | circles the hero for as long as it holds |
+| A hero's mark on an enemy | bone and one color | sits over the head |
+| Interrupt | a gold ring | breaks |
+| Danger to heroes | red | on the ground, before the blow |
+
+Red on the ground is danger or the target ring, and nothing else uses it.
+
+### Mistakes made once
+- A dark monster on a dark floor (the Ford, the Icehouse, the Slake) lost its outline. `lift` alone washed it out; a lit edge (`rim` in the picks file, `lock.mjs` rimLight) kept the color and met the ring rule of §4.
+- A shield drawn as a ring round the hero read as a selection box. It became four small shields.
+- Shield Bash in white and blue read as ice.
+- A boss's blow with a solid cream burst hid four heroes at once.
+- Wheat, briars and apples on a head hid the animal. Move them to the back, or leave them off.
+- A wolf with a high shoulder, a sloping back and a short muzzle is a hyena. A curled tail is a pet.
+- Words for held or stuck-in things make a second one appear; say what the body does.
+
+### It's done when
+1. A person who hasn't seen its name says what it is from the drawing at its real size.
+2. It's told apart from every other monster on its ground in a pack fight.
+3. Heroes, health bars, marks and warnings stay readable in `node tools/qa/stress-scene.mjs --ground <id>` at 1920x1080, 1366x768 and phone size.
+4. `tests/world-assets.mjs`, `tests/strike-lays.mjs` and `tests/pixel-icons.mjs` pass, and its portrait shows the same creature.

@@ -51,6 +51,8 @@
 
 **Compare dois itens lado a lado.** Comparar substitui Troca em Detalhes do Item, na Loja, em Todos os Heróis e no Relatório da Caçada. Mostra os dois itens completos e a diferença nos golpes.
 
+**Abra todos os seus baús de uma vez.** No computador, a janela Baú mostra os baús de todos os heróis, e Abrir Todos abre um depois do outro. Clique em uma recompensa para ficar com ela, e o próximo baú se abre. Cada equipamento diz para qual herói é uma melhoria. Cada baú é pago ao ser aberto, sem pedir confirmação.
+
 **Bloqueie seus itens Raros.** Bloquear Item funciona em itens Raros e superiores. Um item bloqueado não pode ser vendido, dado, desmontado nem alterado até você desbloquear. Você ainda pode equipar e guardar o item.
 
 **Alvos ao Alcance conta quem está ao alcance.** A regra antiga contava quantos monstros um uso atingiria, e por isso algumas habilidades nunca eram usadas. Habilidades de área têm uma regra separada, Alvos Atingidos.

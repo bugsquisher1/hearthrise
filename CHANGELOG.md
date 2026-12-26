@@ -58,6 +58,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Compare two items side by side.** Compare replaces Trade-off in Item Details, the Shop, All Heroes and the Hunt Report. It shows both items in full, with the change in hits.
 
+**Open all your caches at once.** On a computer, the Cache window shows every hero's caches, and Open All opens them one after another. Click a reward to keep it and the next cache opens. Gear names the hero it is an upgrade for. Each cache is paid for as it opens, with no second question.
+
 **Lock your Rares.** Lock Item works on Rares and better. A locked item can't be sold, given away, broken down or changed until you unlock it. You can still equip and store it.
 
 **Targets in Range counts what is in range.** The old rule counted how many monsters one use would hit, so some abilities were never used. Area abilities have a separate Targets Hit rule.

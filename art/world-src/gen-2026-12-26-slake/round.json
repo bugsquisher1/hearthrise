@@ -1,0 +1,68 @@
+{
+ "tail": "One single prop for a wide wet mudflat at low tide where a slow river drops its copper and the dead it carried, in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, grey-brown silt, bleached grey wood and dull straw, with corroded copper green stains, no people unless named, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "reeds_tall": {
+   "description": "A thick tall stand of dead winter river reeds, dull straw gold stems, dark brown feathery plumes at the top, dark wet base, a few stems bent over and broken.",
+   "w": 96,
+   "h": 96,
+   "seed": 2201,
+   "est": 6
+  },
+  "reeds_low": {
+   "description": "A low ragged clump of dead river reeds, dull straw gold stems with dark brown bulrush heads, dark wet base.",
+   "w": 64,
+   "h": 72,
+   "seed": 2202,
+   "est": 6
+  },
+  "dead_willow": {
+   "description": "A dead bleached grey river willow, leaning, its bare branches hung with dry river weed and torn net, its roots washed bare and standing out of the mud.",
+   "w": 144,
+   "h": 144,
+   "seed": 2203,
+   "est": 6
+  },
+  "hut": {
+   "description": "A mud digger's crooked little shack standing on four thin wooden stilts, patched with boat planks and a rusty green copper sheet for a roof, a short ladder down, baskets and an old helmet hung on its wall, a dull amber lantern by the door.",
+   "w": 144,
+   "h": 160,
+   "seed": 2204,
+   "est": 6
+  },
+  "pikes": {
+   "description": "A row of seven long army pikes stuck upright in the mud, their iron heads eaten bright copper green, a rotten torn banner hanging from the tallest, a skeleton in a green helmet slumped against them.",
+   "w": 112,
+   "h": 112,
+   "seed": 2205,
+   "est": 6
+  },
+  "wagon": {
+   "description": "A broken army supply wagon sunk to its axles in river mud, tilted on one side, one wheel standing up, bleached grey planks, green corroded iron bands, wet weed hanging from it.",
+   "w": 128,
+   "h": 96,
+   "seed": 2206,
+   "est": 6
+  },
+  "nets": {
+   "description": "A fence of crooked wooden stakes with a torn fishing net strung between them, old helmets, bones and river weed caught in the net, green copper stains on the wood.",
+   "w": 144,
+   "h": 80,
+   "seed": 2207,
+   "est": 6
+  },
+  "statue": {
+   "description": "A toppled bronze statue of a crowned king lying half sunk on its side in river mud, eaten all over with pale copper green, only the head, one shoulder and one raised arm with a broken sword above the mud.",
+   "w": 128,
+   "h": 96,
+   "seed": 2208,
+   "est": 6
+  },
+  "jetty": {
+   "description": "The rotten end of an old wooden river jetty, three crooked posts and a few broken planks, green slime on the wood, a frayed rope.",
+   "w": 112,
+   "h": 80,
+   "seed": 2209,
+   "est": 6
+  }
+ }
+}

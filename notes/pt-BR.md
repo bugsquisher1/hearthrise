@@ -16,6 +16,8 @@
 
 **Harry e Ellie estão na Grande Fogueira.** Clique neles para conversar.
 
+**Kiara é a dona da taverna A Caneca de Cobre.** Clique nela, perto da porta da taverna, para conversar.
+
 **Correções menores.**
 - Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
 - Caçadas abre na área de caça recomendada para o seu grupo, mesmo quando uma dica fala de uma mais fácil.

@@ -16,6 +16,8 @@
 
 **Harry i Ellie są przy Wielkim Palenisku.** Kliknij ich, aby porozmawiać.
 
+**Kiara jest właścicielką tawerny Miedziany Kufel.** Kliknij ją przy drzwiach tawerny, aby porozmawiać.
+
 **Mniejsze poprawki.**
 - Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
 - Okno Polowania otwiera się na łowisku zalecanym dla twojej drużyny, nawet gdy wskazówka mówi o łatwiejszym.

@@ -23,6 +23,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Harry and Ellie are at the Great Hearth.** Click them to talk.
 
+**Kiara owns The Copper Tankard.** Click her by the tavern door to talk.
+
 **Smaller fixes.**
 - Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
 - Hunts opens on the ground recommended for your party, even when a tip talks about an easier one.

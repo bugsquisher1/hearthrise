@@ -9,6 +9,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Your tank can be knocked down.** A Brute's heavy attack can knock your tank down for 1.5 seconds, at most once every 20 seconds. The nearest other Tank, Melee DPS or Off-Tank then gains Stepped Up for 20 seconds: basic attacks are 100% faster and it takes 7% less damage. Up to 2 enemies attacking the tank turn on that hero. Interrupting the attack or using Stand Fast prevents the knockdown. It doesn't happen in World Boss or Clan Boss fights.
 
+**Off-Tanks group enemies up.** Pinning Throw now pulls enemies next to your tank, and an Off-Tank stands beside the tank when there is room. With two tanks in a party, the second one's Challenge and Shield Throw pull enemies to the first. Bosses, Brutes and Warders cannot be pulled.
+
 **Three new Ultimate Abilities.** Give It Back is in the Gatehouse talent tree, Topple in Siege and All Together in Pathfinder. Each unlocks at the eighth point in its tree. Add it to your Action Bar from Talents.
 
 **Find your weapon's Ultimate Ability.** In Talents, it now has a gold frame and its own name. Press it to see what it does and what it requires, then press Plan Build to try a build with it.

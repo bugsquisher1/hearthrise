@@ -101,21 +101,6 @@ export default Object.freeze({
     [44, 34], [42, 36], [44, 36], [47, 36], [50, 31], [48, 36], [42, 31], [46, 30],
     [13, 31], [15, 31], [7, 31], [12, 36], [16, 33], [13, 36], [7, 35], [9, 30],
   ]),
-  /* what each of a pack is doing before the heroes come (src/hunt-view/pack-life.js), in its pack's order */
-  busy: Object.freeze([
-    /* P0: two pups scrap and one sleeps by its mother; two more trot round the chopping block */
-    [['play', 'e'], ['play', 'w'], ['lie', 'sw'], ['pace', 0, -2], ['pace', 2, 0], ['lie', 'w'], ['lie', 'e'], ['pace', -2, -1]],
-    /* P1: three at a fallen deer, a wolf watching the path up from the clearing */
-    [['eat', 'e'], ['eat', 'n'], ['eat', 'w'], ['play', 'e'], ['lie', 'w'], ['play', 'w'], ['watch', 's', 'sw'], ['pace', -2, 0]],
-    /* P2: the briarcoats rest along the briars, a wolf watching the bridge */
-    [['lie', 'e'], ['lie', 'w'], ['watch', 'w', 'sw'], ['pace', -2, 1], ['lie', 'sw'], ['pace', -2, 0], ['play', 'e'], ['play', 'w']],
-    /* P3: the Dire Gray eats first, one wolf let in beside it, the rest waiting */
-    [['eat', 'e'], ['eat', 'w'], ['lie', 'sw'], ['watch', 'n', 'ne'], ['lie', 'w'], ['watch', 'w', 'nw'], ['pace', 0, 2], ['lie', 'nw']],
-    /* P4: Old Grayjaw lies by her den, two at her deer, the pups at play */
-    [['lie', 'e'], ['eat', 'e'], ['eat', 'w'], ['play', 'e'], ['watch', 'ne', 'e'], ['play', 'w'], ['lie', 'e'], ['pace', -2, 0]],
-    /* P5: two at the deer by the forager's camp, the briarcoats in the ferns, a wolf watching the ford */
-    [['eat', 'e'], ['eat', 'w'], ['lie', 'se'], ['play', 'e'], ['watch', 'e', 'se'], ['play', 'w'], ['lie', 'ne'], ['pace', 2, 1]],
-  ].map((rows) => Object.freeze(rows.map((r) => Object.freeze(r))))),
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 19, to: 'town_common' }]),
   start: Object.freeze([1, 19]),

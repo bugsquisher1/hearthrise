@@ -101,12 +101,10 @@ export function validateGround(row, refs) {
     });
     for (const e of pk.pack) {
       if (!monsters[e.monster]) bad('pocket ' + i + ' pack holds unknown monster ' + e.monster);
-      else if (!pk.spread && Math.max(Math.abs(e.x - pk.pull[0]), Math.abs(e.y - pk.pull[1])) !== 1) bad('pocket ' + i + ' pack ' + e.monster + ' is not on the ring round the pull tile');
-      /* A DEN (grounds/shape.js den): each on a tile of its own in the room, off the pull tile, and near enough that one Challenge from there takes all eight */
-      else if (pk.spread && (!isTile([e.x, e.y]) || !inRect(pk.room, e.x, e.y))) bad('pocket ' + i + ' pack ' + e.monster + ' stands outside its room');
-      else if (pk.spread && Math.max(Math.abs(e.x - pk.pull[0]), Math.abs(e.y - pk.pull[1])) > CHALLENGE.radius) bad('pocket ' + i + ' pack ' + e.monster + ' is past a Challenge from the pull tile');
+      /* round the pull tile; a DEN (grounds/shape.js den) in its room, each on a tile of its own, and near enough that one Challenge from there takes all eight */
+      const off = Math.max(Math.abs(e.x - pk.pull[0]), Math.abs(e.y - pk.pull[1]));
+      if (pk.spread ? !off || off > CHALLENGE.radius || !inRect(pk.room, e.x, e.y) || pk.pack.some((o) => o !== e && o.x === e.x && o.y === e.y) : off !== 1) bad('pocket ' + i + ' pack ' + e.monster + ' is not round the pull tile');
     }
-    if (pk.spread && new Set(pk.pack.map((e) => e.x + ',' + e.y).concat(String(pk.pull))).size !== pk.pack.length + 1) bad('pocket ' + i + ' pack stands two on one tile, or on the pull tile');
   });
   /* THE GROUND'S OWN DROP ROWS (src/data/catacomb-wings.js; the engine appends them to every kill's table here, combat-sim.js huntPlayOf):
      known items, each a chance in (0, 1) and a loot band. A ground with none rolls only its monsters' rows. */

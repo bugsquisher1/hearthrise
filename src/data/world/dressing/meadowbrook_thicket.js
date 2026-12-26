@@ -18,4 +18,6 @@ export default Object.freeze([
   { id: 'mb_wolf_tracks', near: { id: 'th_den', r: 9 }, where: 'floor', clusters: 3, per: [1, 1], spread: 1, gap: 8, seed: 24 },
   /* the leavings of who came before (lane/art-gen-1210b, p2) */
   { ids: ['mb_boar_wallow', 'mb_snapped_bow', 'mb_wolf_kill', 'mb_spilled_quiver', 'mb_fallen_nest'], where: 'edge', clusters: 1, per: [1, 2], spread: 2, gap: 6, seed: 41 },
+  /* the packs' pull tiles, each with its eight round it kept bare: the pack stands wide of it (grounds/shape.js den), and the fight is there */
+  { clear: [[15, 19], [17, 4], [50, 6], [45, 20], [46, 33], [10, 33]] },
 ]);

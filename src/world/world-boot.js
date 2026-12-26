@@ -88,6 +88,7 @@ import { farmFieldOf } from '../session/farm-sections.js';
 import { createTownShows } from './town-shows.js';
 import { monsterPourOf } from './monster-pour.js';
 import { towerOf } from '../session/tower-sections.js';
+import { PACK_SCENES } from '../data/world/pack-scenes.js';
 import { CHEST_LAYERS } from '../data/world/hearth-moods.js';
 import { bumpSeedOf } from './core/ambient.js';
 /* the town's ambient rows left out while the Tower is hidden: the Hearth Chest, its light and its smoke */
@@ -309,7 +310,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc), busy: ROW_OF[sc.map].busy });
+    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc), busy: PACK_SCENES[sc.map] });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);

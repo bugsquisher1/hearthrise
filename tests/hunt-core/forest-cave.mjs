@@ -588,7 +588,7 @@ const mutants = [
     edits: [['src/data/core-model.js', "export const ARMOUR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);",
       "export const ARMOUR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);"]] },
   { name: 'a pack tile moved into the thicket', case: 'packs-on-the-map',
-    edits: [['src/data/hunt-grounds.js', "box([5, 13, 21, 24], [15, 19],", "box([5, 13, 21, 24], [21, 15],"]] },
+    edits: [['src/data/hunt-grounds.js', "den([5, 13, 21, 24], [15, 19],", "den([5, 13, 21, 24], [21, 15],"]] },
   { name: 'a prop dropped into a full box', case: 'packs-on-the-map',
     edits: [['src/data/world/maps/coppercap_warrens.js', "{ id: 'cw_plank_bridge_wide', x: 51, y: 23 },", "{ id: 'cw_plank_bridge_wide', x: 51, y: 23 }, { id: 'mushrooms', x: 38, y: 9 },"]] },
   { name: 'the Drop bridged two wide', case: 'one-choke',

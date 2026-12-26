@@ -18,6 +18,7 @@
 //               beside it) | open (all eight neighbours floor) | lane (a floor run one tile wide) | corner (two walls meeting)
 //               | wall (a hung sprite: the wall cell over floor)
 //             `box` [x0, y0, x1, y1] limits it; `near` limits it to a radius round every placed object of that id.
+//   clear     { clear: [[x, y], ...] }             lays nothing, and keeps those tiles and the eight round each bare; last, so no row's seed moves
 //   line      { ids|id, line: [x0, y0, x1, y1], every? }   a straight or diagonal run (a drain, a row of grates)
 //   at        { ids|id, at: [[x, y], …] }                   story props, by hand
 //   beneath   { ids|id, beneath: 'pipe_outflow', dy? }      under every placed object of that id (a stain under an outflow)
@@ -62,14 +63,14 @@ export function dressObjects(row, rules) {
     corner: (x, y) => floor(x, y) && [[0, -1, -1, 0], [0, -1, 1, 0], [0, 1, -1, 0], [0, 1, 1, 0]].some(([ax, ay, bx, by]) => solid(x + ax, y + ay) && solid(x + bx, y + by)),
     wall: (x, y) => wallish(x, y) && !solid(x, y + 1) && floor(x, y + 1),
   };
-  /* cells nothing is laid on: the hero's start, the exits, every spawn tile and the patrol path */
+  /* cells nothing is laid on: the hero's start, the exits, every spawn tile, a `clear` row's tiles with the eight round each, and the patrol path */
   /* the patrol path's corners are joined by straight 8-way legs, closed: every cell of the loop is kept */
   const loop = [];
   (row.path || []).forEach(([x0, y0], i, p) => {
     const [x1, y1] = p[(i + 1) % p.length], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
     for (let k = 0; k <= n; k++) loop.push(x0 + Math.sign(x1 - x0) * k + ',' + (y0 + Math.sign(y1 - y0) * k));
   });
-  const kept = new Set([...(row.spawns || []).map(([x, y]) => x + ',' + y), ...(row.exits || []).map((e) => e.x + ',' + e.y), ...(row.start ? [row.start[0] + ',' + row.start[1]] : []), ...loop]);
+  const kept = new Set([...(row.spawns || []).map(([x, y]) => x + ',' + y), ...rules.flatMap((r) => r.clear || []).flatMap(([x, y]) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => (x + a) + ',' + (y + b)))), ...(row.exits || []).map((e) => e.x + ',' + e.y), ...(row.start ? [row.start[0] + ',' + row.start[1]] : []), ...loop]);
   const taken = new Set(row.objects.map((o) => o.x + ',' + o.y));
   const out = [];
   const put = (id, x, y) => { out.push({ id, x, y }); taken.add(x + ',' + y); };
@@ -78,6 +79,7 @@ export function dressObjects(row, rules) {
 
   rules.forEach((r, ri) => {
     const seed = ((r.seed | 0) * 7919 + ri * 104729 + 13) | 0;
+    if (r.clear) return;
     if (r.at) { for (const [x, y] of r.at) put(pickId(r, x, y, seed), x, y); return; }
     if (r.line) {
       const [x0, y0, x1, y1] = r.line, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), every = r.every || 1;

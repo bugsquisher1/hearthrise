@@ -1,7 +1,7 @@
 // src/hunt-view/pack-life.js — WHAT A PACK DOES BEFORE ANYONE COMES (Tyler 2026-12-26: "lets have them doing something around the maps").
 //
-// The engine stands a den's eight round their room (src/data/grounds/shape.js den); this says what each is doing there, from its map's `busy` rows
-// (one list a pocket, one row a monster in its pack's order). Display only, and only with the clips every monster already has:
+// The engine stands a den's eight round their room (src/data/grounds/shape.js den); this says what each is doing there, from the map's rows
+// in src/data/world/pack-scenes.js (one list a pocket, one row a monster in its pack's order). Display only, and only with the clips every monster already has:
 //   ['lie', dir]          lies down, up through its fall played backward
 //   ['eat', dir]          head down at what lies in front of it, pulling at it
 //   ['play', dir]         snaps at the one it faces, turn about
@@ -9,12 +9,14 @@
 //   ['pace', dx, dy]      walks to that many tiles off and back, resting at each end
 // PL1 THE PACK SEES THEM TOGETHER: a hero within SEES tiles of any of it, in its room or not, and all of it is up and turned to him, each a moment
 //     after the last. The engine's pull (hunt-tuning.js packNotice) comes a few steps later, and they run.
-// PL2 A unit off its own tile, walking, or beside its foe is the scene's as ever: this only gives back the few steps a pacer was drawn from its tile.
+// PL2 THE CAMERA LOOKS TO THE NEXT PACK: on the way to one at rest the view leans to it as it leans to a fight (`ahead`, scene-pose.js fightOf), or the
+//     tank was on it before it came on screen (seen on film, 2026-12-26: walking up or down, a pack stood in view for half a second).
+// PL3 A unit off its own tile, walking, or beside its foe is the scene's as ever: this only gives back the few steps a pacer was drawn from its tile.
 //
 // Pure but for its own state: places in tiles, `now` the scene's clock in ms.
 import { groundOfHunt } from '../data/hunt-grounds.js';
 
-const SEES = 4.5, STAGGER_MS = 90, SLIDE = 4, PACE = 1.4, END_MS = 2600, UP_FPS = 14, DOWN_FPS = 8, STALE_MS = 400;
+const SEES = 3.6, STAGGER_MS = 90, SLIDE = 4, PACE = 1.4, END_MS = 2600, UP_FPS = 14, DOWN_FPS = 8, STALE_MS = 400, AHEAD = 16, WAY_MS = 700;
 const VEC = Object.freeze({ n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [1, -1], nw: [-1, -1], se: [1, 1], sw: [-1, 1] });
 const EATS = Object.freeze([1, 2, 2, 1, 2, 2, 2, 1, 0, 0]);   // frames of the fall: down on its front legs and up again, never on its side
 
@@ -27,10 +29,11 @@ function paceAt(len, t) {
   return { k: 1 - (at - 2 * END_MS - walk) / walk, on: true, out: false };
 }
 
-/** @param {readonly (readonly any[])[]} [busy]  the map row's `busy` */
+/** @param {readonly (readonly any[])[]} [busy]  the map's rows (pack-scenes.js) */
 export function createPackLife(busy) {
   let hunt = null, at = new Map();
   const packs = new Map();   // pocket -> { near: a hero is in sight, since }
+  let way = [];              // where the viewed hero stood these last WAY_MS: { x, y, at }
   const units = new Map();   // unit -> { dx, dy, at }: how far from its tile it was last drawn
   const read = (huntId) => {
     if (hunt === huntId) return;
@@ -88,7 +91,7 @@ export function createPackLife(busy) {
           out = { dx: 0, dy: 0, ...(up > 0 ? { dir: spot.row[1], anim: 'death', frame: up } : { hx: f.x - p.x, hy: f.y - p.y }) };
         }
       }
-      /* PL2: back to its tile a step at a time */
+      /* PL3: back to its tile a step at a time */
       const w = was && now >= was.at && now - was.at <= STALE_MS ? was : null, want = out || { dx: 0, dy: 0 };
       let { dx, dy } = want;
       if (w && !(out && out.anim)) {
@@ -98,6 +101,22 @@ export function createPackLife(busy) {
       if (!out && !dx && !dy) { units.delete(u); return null; }
       units.set(u, { dx, dy, at: now });
       return { ...out, dx, dy };
+    },
+    /** The tiles of the pack at rest the viewed hero (tiles) is walking to at `now`, the nearest within AHEAD of the way it goes; null with none (PL2). */
+    ahead(hero, now) {
+      if (!hero || !at.size) return null;
+      if (way.length && (now < way[way.length - 1].at || now - way[way.length - 1].at > STALE_MS)) way = [];
+      way.push({ x: hero.x, y: hero.y, at: now });
+      while (now - way[0].at > WAY_MS) way.shift();
+      const vx = hero.x - way[0].x, vy = hero.y - way[0].y, g = groundOfHunt(hunt);
+      if (Math.hypot(vx, vy) < 0.5) return null;
+      let best = null, far = AHEAD;
+      for (const [p, pack] of packs) {
+        if (pack.near || now - pack.asked > STALE_MS) continue;
+        const [x, y] = g.pockets[p].pull, d = Math.hypot(x - hero.x, y - hero.y);
+        if (d < far && (x - hero.x) * vx + (y - hero.y) * vy > 0) { best = g.pockets[p].pack; far = d; }
+      }
+      return best && best.map((s) => ({ x: s.x, y: s.y }));
     },
     /* the per-unit face scene.js prunes (S4) */
     delete: (u) => units.delete(u), keys: () => units.keys(), get size() { return units.size; },

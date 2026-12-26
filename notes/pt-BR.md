@@ -12,7 +12,9 @@
 
 **Limite de Profundidade até 35.** No Ousado, você pode subir o Limite de Profundidade do grupo de 25 para 35. Passar da Profundidade 25 é perigoso e os heróis podem morrer, e ir mais fundo nem sempre rende mais. O limite fica em 25 até você mudar.
 
-**Um começo melhor.** No Porão do Moinho e no Esgoto, seu primeiro capacete, suas primeiras perneiras e botas e seus três primeiros Talentos de Caminho aumentam o dano. Os cartões mostram quanto.
+**Um começo melhor.** No Porão do Moinho e no Esgoto, seu primeiro capacete, suas primeiras perneiras e botas e seus três primeiros Talentos aumentam o dano. Os cartões mostram quanto.
+
+**Os Caminhos agora são Árvores de Talentos.** Só o nome mudou. Os Pontos de Caminho agora são Pontos de Árvore.
 
 **Acima do nível da área.** O que uma área de caça paga cai mais devagar quando o herói passa do último nível dela.
 

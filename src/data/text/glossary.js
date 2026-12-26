@@ -41,9 +41,9 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_defense: 'Defense',
   tip_defense: 'Makes monsters miss more often. Trains from blows taken while wearing armor.',
   word_roads: 'Talents',
-  tip_roads: '1 point each Level from Level {level} to {steady}, less often after that. Spent on the 3 Roads of each weapon type or in The Hearth.',
+  tip_roads: '1 point each Level from Level {level} to {steady}, less often after that. Spent on the 3 Talent Trees of each weapon type or in The Hearth.',
   word_vows: 'Vows',
-  tip_vows: 'The last Talent of a Road: a large bonus with a permanent drawback. Unlocks at Level {level}.',
+  tip_vows: 'The last Talent of a Talent Tree: a large bonus with a permanent drawback. Unlocks at Level {level}.',
   word_temper: 'Temper',
   tip_temper: 'Adds ranks to an equipment slot, and each rank is +2 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
 

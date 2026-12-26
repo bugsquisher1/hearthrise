@@ -41,7 +41,7 @@ export const SHARE = {
   news_030_risk: 'Ryzyko: Ostrożne, Zwykłe albo Śmiałe, a zginąć można tylko na Śmiałym',
   news_030_recruits: 'Rekruci: na Poziomie 5 dołącza 3 bohaterów',
   news_030_day: 'Dzień polowania: 12 h, do tego bloki ze Sklepu',
-  news_031_lead: 'Drogi są otwarte. Bohaterowie zdobywają punkty talentów, Rzadkie wypadają z Cechami, a sprzęt można hartować i nasycać.',
+  news_031_lead: 'Drzewka talentów są otwarte. Bohaterowie zdobywają punkty talentów, Rzadkie wypadają z Cechami, a sprzęt można hartować i nasycać.',
   news_031_talents: 'Talenty: 1 punkt na każdym Poziomie od Poziomu 2',
   news_031_traits: 'Cechy: Rzadkie wypadają z Cechą',
   news_031_carry: 'Przenoszenie Cech: przenieś Cechę na lepszy przedmiot',

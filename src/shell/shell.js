@@ -57,6 +57,7 @@ import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
+import { lateImport } from '../utils/late-import.js';
 import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
@@ -557,6 +558,8 @@ export function mountShell(root, o) {
   const clicked = (e) => focus.run(e.isTrusted && !e.detail, () => onClick(e));   // no pointer: a key pressed it (./window-focus.js)
   for (const box of [shell, screen]) box.addEventListener('click', clicked);
   for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); }
+  /* an item its own window has no menu for (the Shop, the Market, the Hunt Report, a link in Chat): the one item menu */
+  shell.addEventListener('contextmenu', (e) => { const el = !e.defaultPrevented && e.target.closest('[data-item],[data-piece],[data-it]'); if (el) lateImport(new URL('./item-menu.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.openItemMenu(ctx, el, e), () => {}); });
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown); screen.addEventListener('mousedown', quick.down);

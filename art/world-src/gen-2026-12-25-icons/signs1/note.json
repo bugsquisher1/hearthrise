@@ -1,0 +1,75 @@
+{
+ "calls": {
+  "effects": {
+   "slots_n": 64,
+   "job": "39bb7fb3-d5a6-4828-89a8-aace7b4b1476",
+   "object": "69e54008-0400-42c3-bdb4-ec29b270265b",
+   "styles": [
+    "refs/tomato.png",
+    "refs/dawnbound_amulet.png",
+    "refs/kobold_idol.png",
+    "refs/big_bones.png"
+   ],
+   "ids": [
+    "fx_bleed",
+    "fx_sickness",
+    "fx_poison",
+    "fx_burning",
+    "fx_chill",
+    "fx_armor_break",
+    "fx_weakened",
+    "fx_silenced",
+    "fx_stunned",
+    "fx_curse",
+    "fx_fever",
+    "fx_choking",
+    "fx_shield",
+    "fx_healing",
+    "fx_stronger",
+    "fx_slow"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 5625,
+   "balance_after_submit": 5625,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "signs": {
+   "slots_n": 64,
+   "job": "7d8f5e7c-3744-4401-a912-55ea9e3cfd7f",
+   "object": "4068c190-8697-498b-9efe-58e2edbab3a3",
+   "styles": [
+    "refs/kobold_idol.png",
+    "refs/iron_ore.png",
+    "refs/dawn_helm.png",
+    "refs/the_wood_book.png"
+   ],
+   "ids": [
+    "sign_trophy",
+    "sign_banner",
+    "sign_hero",
+    "sign_key",
+    "sign_sprout",
+    "sign_hourglass",
+    "sign_map",
+    "sign_house",
+    "sign_chest",
+    "sign_bag",
+    "sign_party",
+    "sign_scroll",
+    "sign_tower",
+    "sign_warn",
+    "sign_lock",
+    "sign_crown"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 5625,
+   "balance_after_submit": 5625,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 5559
+}

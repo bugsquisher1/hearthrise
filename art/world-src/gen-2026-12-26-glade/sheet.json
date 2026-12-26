@@ -1,0 +1,19 @@
+{
+ "groups": {
+  "props": {
+   "slots": 16,
+   "description": "a single outdoor prop for a dark fantasy medieval pixel art hunting game, a wet mossy hollow at dusk where copper water makes the moss shine, high top-down three quarter view from above, light from the upper left, one dark outline, worn and wet, dark teals, wet greys and bark browns, the moss and mushroom caps are the only light part, drawn in flat pale blue-green, big clear shape, hard edged flat shades, no text, no halo, no light rays, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": ["styles/mg_glowing_moss_rock.png", "styles/mg_carved_stump.png", "styles/mg_fallen_cairn.png"],
+   "items": {
+    "moss_boulder": "a big wet grey boulder thick with flat pale blue-green moss over its top",
+    "tall_mushrooms": "a clump of tall thin dark stemmed mushrooms with pale blue-green caps",
+    "vine_coil": "a coil of thick dark creeping vine with patches of pale blue-green moss on it",
+    "copper_basin": "a cracked round grey stone basin with green copper stains, dark teal water in it",
+    "pelt_rack": "a poacher's wooden hide stretching rack with a grey wolf pelt laced tight across it",
+    "standing_stone": "a leaning old grey standing stone with simple carved spiral grooves filled with pale blue-green moss",
+    "copper_rock": "a jagged dark grey rock split by a seam of dull copper with green stains running down from it",
+    "moss_log": "a rotten brown log lying on its side with pale blue-green moss growing along its top"
+   }
+  }
+ }
+}

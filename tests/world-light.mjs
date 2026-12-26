@@ -27,7 +27,7 @@ import { townHour, TOWN_ROUND_MS } from '../src/world/core/town-hour.js';
 import { compileMap } from '../src/world/core/map-compile.js';
 import { STUB_SPRITE } from '../src/world/core/book.js';
 import { WORLD_MAPS } from '../src/data/world/maps/index.js';
-import { LIGHTS, MATERIALS, OPEN_CLASSES } from '../src/data/world/terrain.js';
+import { LIGHTS, MATERIALS, OPEN_CLASSES } from '../src/data/world/drawn.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

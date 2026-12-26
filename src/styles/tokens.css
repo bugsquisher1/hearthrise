@@ -317,10 +317,8 @@ body[data-theme="hearthlight"] {
   --world-void:          #0b0a0c;
   --world-shadow:        #000000;
   --world-shadow-alpha:  .38;
-  /* a hero's edge and the spot under its feet (hero-rim.js) */
-  --world-rim-self:      rgb(255 211 106 / .62);
-  --world-rim-peer:      rgb(230 220 188 / .38);
-  --world-contact-alpha: .42;
+  --world-rim-self:      #ffd36a9e;
+  --world-rim-peer:      #e6dcbc61;
   --world-vignette:      rgba(0, 0, 0, .4);
   /* ambient, multiplied over the frame (the W2 stills: cellar .56, cottage .96) */
   --world-light-cellar:  #8f8f8f;

@@ -356,10 +356,10 @@ async function fightArm(boot) {
   if (v.error !== 'clan_boss_hours') bad.push('CB-HOURS the door after eight hours answered ' + short(v));
   /* a settle adds to what the member's falls made before it */
   const HERE = 'where fight_id = (select id from public.hr_clan_boss_fights where closed_at is null)';
-  await db.query('update public.hr_clan_boss_fighters set fight_ms = 0, milli = 5000 ' + HERE);
+  await db.query('update public.hr_clan_boss_fighters set fight_ms = 0, milli = 5000000 ' + HERE);
   await one(db, `select public.hr_clan_boss_credit(null, $1, now() - interval '1 hour', now(), $2::jsonb)`, [calledStep(40, EVENT_GROUNDS[ROOM]), JSON.stringify([{ user: A, slot: 0, delta: { journal: { meta: { kills: 10 } } } }])]);
   const added = await num(db, 'select max(milli) from public.hr_clan_boss_fighters ' + HERE);
-  if (!(added > 5000)) bad.push('CB-FIGHT 10 falls on top of 5 points left the member at ' + added + ' thousandths');
+  if (!(added > 5000000)) bad.push('CB-FIGHT 10 falls on top of 5,000 points left the member at ' + added + ' thousandths');
   return bad;
 }
 

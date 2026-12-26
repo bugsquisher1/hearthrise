@@ -1066,7 +1066,7 @@ let EDGE_FILES = [];
 
 async function loadReaders(root) {
   const u = (p) => pathToFileURL(join(root, p)).href + sourceQuery(root);
-  const [bookm, sets, terrain, path] = await Promise.all(['src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/world/core/path.js'].map((p) => import(u(p))));
+  const [bookm, sets, terrain, path] = await Promise.all(['src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/world/drawn.js', 'src/world/core/path.js'].map((p) => import(u(p))));
   const manifests = {};
   for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   return {

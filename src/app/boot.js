@@ -146,7 +146,7 @@ function startApp(win, site) {
   let watchers = [];   // the account's page-level watchers: the press acknowledgement, ?debug=live
   let pane = null;
   let strip = null;
-  let paneSeq = 0, opening = null;
+  let paneSeq = 0, opening;
   let openAfter = null;
   let standing = null;   // the windows open on the hero being left, for the one shown next (world-pane.js)
   let creating = null;
@@ -484,7 +484,7 @@ function startApp(win, site) {
     if (typeof cs.whenCurrent === 'function') await cs.whenCurrent();
     if (seq !== paneSeq || acc !== account) return;
     if (pane) { standing = pane.standing(); pane.destroy(); pane = null; }
-    const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo, standing, onFirst: opening.drawn,
+    const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo, standing, opening,
       peers: () => (acc ? acc.characters() : [cs]) });
     if (seq !== paneSeq) { p.destroy(); return; }
     standing = null;

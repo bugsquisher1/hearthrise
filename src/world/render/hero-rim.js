@@ -13,6 +13,7 @@ export const EDGES = Object.freeze({
   self: Object.freeze([0.5, 0.92]), party: Object.freeze([0.36, 0.72]), peer: Object.freeze([0.3, 0.42]),
   'self+': Object.freeze([0.8, 1]), 'party+': Object.freeze([0.7, 1]), 'peer+': Object.freeze([0.6, 0.85]),
 });
+const CONTACT = 0.42;   // how dark the spot right under a hero's feet is
 const LOOK = 4;   // art px looked past the drawing's dark outline
 const KEEP = 320;   // frames: four heroes' walks and a full town's standing, 17 KB each
 
@@ -84,7 +85,7 @@ export function createHeroRim({ doc, tone }) {
     /** The dark spot right under each hero's feet, over the soft shadow it already casts (compose.js `contacts`). */
     contacts(g, list, view) {
       if (!list || !list.length) return;
-      g.globalAlpha = parseFloat(tone('contact-alpha')) || 0;
+      g.globalAlpha = CONTACT;
       g.fillStyle = tone('shadow');
       for (const s of list) for (const [x, y, w] of ellipseRows(s.cx - view.ox, s.cy - view.oy, s.w / 2, s.h / 2)) g.fillRect(x, y, w, 1);
       g.globalAlpha = 1;

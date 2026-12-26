@@ -86,6 +86,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Calmer combat effects.** Settings has new choices under Effects: Combat Effects (Full, Reduced or Minimal), Party Effects, Basic Attack Effects and Particles. No setting can hide a danger mark.
 
+**Havora redrawn.** The town has new streets, houses, trees and a new river. Heroes at work now walk past the Great Hearth to put their goods in Storage, where everyone in town sees them.
+
+**Heroes are easier to see.** Every hero has an outline and a clear shadow. For brighter outlines, turn on Stronger Hero Outlines in the Settings, under Effects.
+
 **A new Great Hearth.** The Great Hearth in Havora is rebuilt: a new chimney, stone keepers, wide steps, a bigger fire and a new square around it.
 
 **The town holds still.** Opening or closing a window in town no longer moves the camera.

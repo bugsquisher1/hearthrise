@@ -79,6 +79,10 @@
 
 **Efeitos de combate mais calmos.** As Configurações têm novas opções em Efeitos: Efeitos de Combate (Completos, Reduzidos ou Mínimos), Efeitos do Grupo, Efeitos de Ataque Básico e Partículas. Nenhuma opção esconde uma marca de perigo.
 
+**Havora redesenhada.** A cidade tem novas ruas, casas e árvores e um novo rio. Heróis trabalhando agora passam pela Grande Fogueira para guardar o que produziram no Depósito, e todos na cidade os veem.
+
+**É mais fácil ver os heróis.** Todo herói tem um contorno e uma sombra nítida. Para contornos mais claros, ative Contorno Mais Forte nos Heróis nas Configurações, em Efeitos.
+
 **Uma nova Grande Fogueira.** A Grande Fogueira de Havora foi reconstruída: nova chaminé, guardiões de pedra, degraus largos, um fogo maior e uma nova praça em volta.
 
 **A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.

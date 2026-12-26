@@ -1,0 +1,34 @@
+{
+  "id": "wk_cart_shed",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "wk_cart_shed.png",
+  "frame": [
+    130,
+    103
+  ],
+  "anchor_px": [
+    65,
+    102
+  ],
+  "footprint": [
+    4,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create-image-pro-flash",
+    "image": "3169f854-cb5d-4082-bef8-ab7425f2eafb"
+  },
+  "notes": "Wickstead (art/world-src/gen-2026-12-26-farm/round/shed.png), cut to its opaque box by tools/world-art/import-ground-pieces.mjs; pixels unscaled."
+}

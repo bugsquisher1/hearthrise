@@ -139,7 +139,7 @@
 :root[data-ui="iron"] .bk-medals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: calc(1 * var(--m-ap)); text-align: center; line-height: 1.1; color: var(--k-map-mark); }
 :root[data-ui="iron"] .bk-medals > div > * { display: block; margin-inline: auto; }
 :root[data-ui="iron"] .is-short .bk-medals canvas { margin-block: calc(-2 * var(--m-ap)); }
-:root[data-ui="iron"] .is-tight .bk-medals canvas, :root[data-ui="iron"] .is-tighter .bk-next > .is-reward { display: none; }
+:root[data-ui="iron"] .is-tight .bk-medals canvas, :root[data-ui="iron"] .is-tighter .bk-next > .is-reward, :root[data-ui="iron"] .is-tightest .bk-medals { display: none; }
 :root[data-ui="iron"] .bk-medals .is-on > b { color: var(--k-map-wax); }
 :root[data-ui="iron"] .bk-medals .is-on > span { color: var(--k-map-ink); font-weight: 700; }
 :root[data-ui="iron"] .bk-studies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(13 * var(--m-ap)); margin-top: calc(1 * var(--m-ap)); }

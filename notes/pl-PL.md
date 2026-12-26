@@ -51,6 +51,8 @@
 
 **Porównaj dwa przedmioty obok siebie.** Przycisk Porównaj zastępuje słowo Kompromis w opisie przedmiotu, w Sklepie, w oknie Wszyscy bohaterowie i w raporcie z polowania. Pokazuje oba przedmioty w całości oraz zmianę trafień.
 
+**Otwórz wszystkie skrzynki naraz.** Na komputerze okno Skrzynka pokazuje skrzynki wszystkich bohaterów, a przycisk Otwórz wszystkie otwiera je jedną po drugiej. Kliknij nagrodę, aby ją zatrzymać, a otworzy się następna skrzynka. Przy sprzęcie widać, dla którego bohatera jest ulepszeniem. Opłata za każdą skrzynkę jest pobierana przy otwarciu, bez pytania o potwierdzenie.
+
 **Zablokuj swoje Rzadkie przedmioty.** Zablokuj przedmiot działa na przedmiotach Rzadkich i lepszych. Zablokowanego przedmiotu nie można sprzedać, oddać, rozłożyć ani zmienić, dopóki go nie odblokujesz. Nadal można go założyć i przechowywać.
 
 **„Cele w zasięgu” liczą cele w zasięgu.** Dawna reguła liczyła, ile potworów trafi jedno użycie, więc niektórych umiejętności bohater nigdy nie używał. Umiejętności obszarowe mają osobną regułę „Trafione cele”.

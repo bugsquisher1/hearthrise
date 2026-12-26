@@ -217,10 +217,8 @@ async function checks(overrides, shots, opts) {
           if (!/2,060/.test(b.box)) fails.push('IY-2 Open shows ' + JSON.stringify(b.box) + ', not the server\'s fee');
           if (await page.$(pay)) {
             await go(page, pay);
-            if (pays().length) fails.push('IY-2 the first press spent the fee without asking');
-            await go(page, pay);
             const p = pays();
-            if (p.length !== 1 || p[0].p_fee !== 2060 || p[0].p_item !== C) fails.push('IY-2 the yes sent ' + JSON.stringify(p));
+            if (p.length !== 1 || p[0].p_fee !== 2060 || p[0].p_item !== C) fails.push('IY-2 the press sent ' + JSON.stringify(p));
           } else fails.push('IY-2 the window has no press that opens the cache: ' + JSON.stringify(b.box));
         }
         await page.keyboard.press('Escape');

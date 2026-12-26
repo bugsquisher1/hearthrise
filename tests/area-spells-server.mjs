@@ -48,7 +48,7 @@ import { METRICS } from '../src/data/condition-metrics.js';
 import { DEATH_XP_LOSS } from '../src/data/hunt-sessions.js';
 import { SHAPE, FIELDS } from '../src/core/hunt/world-state.js';
 import { BUILD } from '../src/build-info.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
@@ -64,10 +64,11 @@ const RUNES = '2027-04-15-area-spells-rune-spells.generated.sql';
 const FILES = Object.freeze([COND, CAT, RUNES]);
 const sqlOf = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
 /* THE METRICS A LATER FULL REPLACE ADDS (1061-bar-metrics.sql, lane/bar-metrics: the Roads' four; then 1070-wave3-moves.sql, lane/moves-wave-3:
-   "my target is winding up"; then 2770-attack-conditions.sql and 2775-boss-attack-conditions.sql: the attacks with a Counter; then 2940-targets-in-range.sql, the newest full replace, carrying them all): the area batch rightly writes the rows of its day, so AS-4 holds it
+   "my target is winding up"; then 2770-attack-conditions.sql and 2775-boss-attack-conditions.sql: the attacks with a Counter; then 2940-targets-in-range.sql and on, each a full replace carrying them all): the area batch rightly writes the rows of its day, so AS-4 holds it
    to the data less these, read off the newest file's own ⟦metrics⟧ block (as the shape is read off the catalogue of its day). */
-const LATEST_METRICS = '2940-targets-in-range.sql';
 const metricIdsOf = (sql) => { const m = /-- ⟦metrics⟧\n([\s\S]*?)-- ⟦\/metrics⟧/.exec(sql); return m ? [...m[1].matchAll(/^  \('([a-z_]+)'/gm)].map((x) => x[1]) : []; };
+/* found, not named: a file named here went stale with every new metric (2940, then 3080) */
+const LATEST_METRICS = readdirSync(join(ROOT, 'supabase', 'migrations')).filter((f) => /^\d{4}-(?!\d\d-)/.test(f) && metricIdsOf(sqlOf(f)).length).sort().pop();
 const LATER_METRICS = Object.freeze(metricIdsOf(sqlOf(LATEST_METRICS)).filter((id) => !metricIdsOf(sqlOf(COND)).includes(id)));
 /* THE WORLD SHAPE A CATALOGUE FILE WRITES ({ version, shape, fields } off its hr_hunt_world_shape insert), or null. AS-4 judges the area batch
    at its own chain point against ITS row, as jewel G-IDEM is judged at its chain point: the engine's SHAPE is today's, and once a later forward

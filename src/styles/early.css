@@ -43,7 +43,7 @@
 :root[data-ui="iron"] .rc-tally .is-none dd { color: var(--k-warn); }
 :root[data-ui="iron"] .rc-msg { flex: 1; min-width: 0; margin: 0; font: 600 var(--t-small)/1.25 var(--f-ui); text-align: right; color: var(--k-warn); }
 
-/* ── THE CACHE: the sealed box on its stone, then three rewards a third of it each ── */
+/* ── THE CACHE: every own hero's caches in a strip, then the sealed box on its stone, or three rewards a third of it each ── */
 :root[data-ui="iron"] .cb { display: flex; flex-direction: column; margin: calc(-6 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .cb :is(p, dl, dd, ul) { margin: 0; padding: 0; }
 :root[data-ui="iron"] .cb-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(10 * var(--m-ap)); align-items: end; padding-bottom: calc(4 * var(--m-ap));
@@ -60,27 +60,42 @@
 :root[data-ui="iron"] .cb-box { position: relative; display: block; width: calc(64 * var(--m-ap)); height: calc(64 * var(--m-ap)); margin: calc(6 * var(--m-ap)) auto calc(12 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.cb-box, .cb-pic) > .hh-icon { width: calc(64 * var(--m-ap)); height: calc(64 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .cb-offers { position: relative; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:root[data-ui="iron"] .cb-offers > li { min-width: 0; }
+:root[data-ui="iron"] .cb-offers > li { position: relative; min-width: 0; }
 :root[data-ui="iron"] .cb-offers > li { display: flex; flex-direction: column; }
 :root[data-ui="iron"] .cb-offers > li > .cb-facts { margin-top: auto; padding: 0 calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-offers > li + li { background: linear-gradient(var(--k-groove), var(--k-groove)) 0 100% / 1px calc(100% - 83 * var(--m-ap)) no-repeat; }
 :root[data-ui="iron"] .cb-offer { display: flex; flex-direction: column; width: 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 :root[data-ui="iron"] .cb-offer:disabled { cursor: default; }
+:root[data-ui="iron"] .cb-offer::after { content: ''; position: absolute; inset: 0; }   /* the numbers under it are the press too */
 :root[data-ui="iron"] .cb-offer > span:not(.cb-pic), :root[data-ui="iron"] .cb-name { padding: 0 calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-pic { position: relative; display: flex; align-items: flex-end; justify-content: center; height: calc(68 * var(--m-ap)); margin-bottom: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .cb > .cb-party:not([hidden]) { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(5 * var(--m-ap)); padding-bottom: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .cb-party > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); align-items: center; align-content: start; }
+:root[data-ui="iron"] .cb-party > li > img { width: 24px; height: 24px; image-rendering: pixelated; }
+:root[data-ui="iron"] .cb-party > li > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-value); }
+:root[data-ui="iron"] .cb-party > li > div { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px; min-height: calc(22 * var(--m-ap)); }
+:root[data-ui="iron"] .cb-party > .is-out > :is(img, b), :root[data-ui="iron"] .cb-party > .is-out .hh-icon { opacity: .45; }
+:root[data-ui="iron"] .cb .ik-sock { flex: none; padding: 0; }
+:root[data-ui="iron"] .cb-party .ik-sock:not(:disabled) { cursor: pointer; }
+:root[data-ui="iron"] .cb .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .cb-party .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .cb-kept > ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+:root[data-ui="iron"] .cb-coin { margin-left: calc(4 * var(--m-ap)); font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-gold); }
+:root[data-ui="iron"] .cb-ups { position: absolute; right: calc(8 * var(--m-ap)); top: calc(4 * var(--m-ap)); display: grid; gap: 4px; }
+:root[data-ui="iron"] .cb-ups > img { width: 32px; height: 32px; image-rendering: pixelated; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-gain); }
+:root[data-ui="iron"] .cb-offers > li.is-up .cb-use { color: var(--k-gain); }
 :root[data-ui="iron"] .cb-pic > canvas { width: calc(78 * var(--m-ap)); height: calc(54 * var(--m-ap)); image-rendering: pixelated; }
-:root[data-ui="iron"] .cb-offers > li:not(.is-on, :hover) .cb-pic > * { filter: brightness(.82); }
-:root[data-ui="iron"] .cb-offers > li.is-on .cb-pic { background: radial-gradient(ellipse 38% 55% at 50% 100%, color-mix(in srgb, var(--k-fire-glow) 40%, transparent), transparent 100%); }
-:root[data-ui="iron"] .cb-offers > li.is-on .cb-pic::after { content: ''; position: absolute; left: calc(24 * var(--m-ap)); right: calc(24 * var(--m-ap)); bottom: calc(-7 * var(--m-ap)); height: calc(2 * var(--m-ap));
+:root[data-ui="iron"] .cb-offers > li:not(:hover, :focus-within) .cb-pic > .hh-icon { filter: brightness(.82); }
+:root[data-ui="iron"] .cb-offers > li:is(:hover, :focus-within):has(> :enabled) .cb-pic { background: radial-gradient(ellipse 38% 55% at 50% 100%, color-mix(in srgb, var(--k-fire-glow) 40%, transparent), transparent 100%); }
+:root[data-ui="iron"] .cb-offers > li:is(:hover, :focus-within):has(> :enabled) .cb-pic::after { content: ''; position: absolute; left: calc(24 * var(--m-ap)); right: calc(24 * var(--m-ap)); bottom: calc(-7 * var(--m-ap)); height: calc(2 * var(--m-ap));
   background: linear-gradient(90deg, var(--k-job-2), var(--k-ember-2) 25%, var(--m-coal-3) 50%, var(--k-ember-2) 75%, var(--k-job-2)); }
 :root[data-ui="iron"] .cb-offer:focus-visible { outline: none; }
 :root[data-ui="iron"] .cb-offer:focus-visible .cb-name { text-decoration: underline; text-underline-offset: 3px; }
 :root[data-ui="iron"] .cb-name { font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); }
-:root[data-ui="iron"] .cb-offers > li.is-on .cb-name { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .cb-offers > li:is(:hover, :focus-within):has(> :enabled) .cb-name { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .cb-offers > li.is-rare :is(.cb-kind, .cb-name, .cb-use) { color: var(--rar-rare); }
 :root[data-ui="iron"] .cb-use { font-weight: 700; color: var(--k-value); }
-:root[data-ui="iron"] .cb-line { min-height: 2.5em; color: var(--k-label); }
-:root[data-ui="iron"] .cb-offers > li.is-lost { opacity: .3; }
+:root[data-ui="iron"] .cb-line { min-height: 2.5em; margin-bottom: calc(2 * var(--m-ap)); color: var(--k-label); }
 :root[data-ui="iron"] :is(.cb-facts, .cb-inside dl) > div { display: flex; justify-content: space-between; gap: calc(4 * var(--m-ap)); line-height: 1.35; }
 :root[data-ui="iron"] :is(.cb-facts, .cb-inside dl) dt { color: var(--k-label); }
 :root[data-ui="iron"] :is(.cb-facts, .cb-inside dl) dd { white-space: nowrap; text-align: right; }
@@ -90,7 +105,11 @@
 :root[data-ui="iron"] .cb [data-tone="loss"] small { color: var(--k-loss); }
 :root[data-ui="iron"] .cb [data-tone="gold"] dd > b { color: var(--k-gold); }
 :root[data-ui="iron"] .cb-inside { align-self: center; width: calc(220 * var(--m-ap)); max-width: 100%; }
-:root[data-ui="iron"] .cb-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); min-height: calc(18 * var(--m-ap)); margin-top: calc(5 * var(--m-ap)); }
+/* one height for the sealed cache and every reward, so nothing moves under the pointer from one cache to the next */
+:root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]) { min-height: calc(306 * var(--m-ap)); }
+:root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]):has(> .cb-party[hidden]) { min-height: calc(258 * var(--m-ap)); }
+:root[data-ui="iron"] .cb[data-step="open"] .cb-offers { grid-auto-rows: 1fr; min-height: calc(195 * var(--m-ap)); }
+:root[data-ui="iron"] .cb-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: calc(4 * var(--m-ap)); min-height: calc(18 * var(--m-ap)); margin-top: auto; padding-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > button { flex: none; height: calc(18 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > .cb-msg { flex: 1; min-width: 0; color: var(--k-label); }
 :root[data-ui="iron"] .cb-foot > .cb-msg.is-short { font-weight: 700; color: var(--k-loss); }
@@ -126,6 +145,11 @@
 :root[data-ui="iron"] .dc-details > * + * { margin-top: 4px; }
 @media (max-height: 899px) {
   :root[data-ui="iron"] .dc .ik-row { line-height: 1.25; }
+  /* a low screen: each hero's caches stand beside the face, the name in its tooltip and over the cache on the stone */
+  :root[data-ui="iron"] .cb-party > li { align-items: start; }
+  :root[data-ui="iron"] .cb-party > li > b { display: none; }
+  :root[data-ui="iron"] .cb-party > li > div { grid-column: 2; }
+  :root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]) { min-height: calc(294 * var(--m-ap)); }
 }
 /* the card tells the death and carries the way back: its alert line and the slain hero's own Rejoin Party wait until it is closed */
 :root[data-ui="iron"]:has(.hs-win[data-hs-win="death"]:not(.is-leaving)) :is(.hw-alert[data-kind="death"], .hp-fell > .hp-main > :is(.hh-tool, .hp-fell-msg)) { display: none; }

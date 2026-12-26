@@ -22,6 +22,8 @@
 // PURE ESM. Display data only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { CHEST_LAYERS } from '../hearth-moods.js';
+
 export const SITES = Object.freeze([
   /* every lot of Blueprint v0.5 x2 has its style-1 art (SCENERY, art/world/havora): no placeholder footprint is left */
 ].map((r) => Object.freeze(r)));
@@ -201,6 +203,6 @@ export const BLEND = Object.freeze({
    and 2 across (the fire loop's anchor, tools/world-art/hearth-fire.mjs). The chest stands squarely on the ledge right of the firebox: its
    foot is on the ledge's lit front stones, hearth px (284, 358), tile (120, 48) lifted 58 and 12 across. */
 const CHEST_SEAT = Object.freeze({ x: 120, y: 48, lift: 58, dx: 12 });
-export const CHEST_LAYERS = Object.freeze(['hearth_chest', 'hearth_chest_smoke']);
+export { CHEST_LAYERS };
 export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }),
   ...CHEST_LAYERS.map((id) => Object.freeze(Object.assign({ id }, CHEST_SEAT)))]);

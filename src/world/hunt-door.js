@@ -11,7 +11,6 @@
 // Held once per page: a pane opened again (another hero) finds them in. ./hunt-maps.js hands its rows over as it loads (openHunts), so a
 // test that imports it has them too.
 // ════════════════════════════════════════════════════════════════════════
-import { TOWN_MAPS } from '../data/world/maps/town.js';
 import { HUNT_SETS } from '../data/world/atlas-sets.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { loadAtlasManifest } from './atlas.js';
@@ -20,8 +19,11 @@ import { lateImport, RETRY_MS } from '../utils/late-import.js';
 /* at this module's own stamp; not a literal import(), so no preload names it (tests/module-preload.mjs) */
 const MAPS_URL = new URL('./hunt-maps.js', import.meta.url).href + new URL(import.meta.url).search;
 
-/** Every map the World can draw now, by id: the town's scenes, then the hunting grounds' once they are in. @type {Record<string, any>} */
-export const ROW_OF = Object.fromEntries(TOWN_MAPS.map((m) => [m.id, m]));
+/** Every map the World can draw now, by id: the town's scenes (extras-door.js, in before the World opens), then the hunting grounds' once they
+ * are in. @type {Record<string, any>} */
+export const ROW_OF = {};
+/** The town's scenes join it. */
+export function openTown(maps) { for (const m of maps) ROW_OF[m.id] = m; }
 
 /** The hunt a map renders first: { id, name, spawns } or null. */
 export function huntOfMap(map) {

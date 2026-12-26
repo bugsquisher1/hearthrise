@@ -89,6 +89,8 @@ export default Object.freeze({
      split log went, the fourth stall became a trader's stock; the gate and harbour yards' twin crates and barrels became other props in place.
      No way, stand or door moved; every open cell still reached
      73d6bf6b -> 1adfc0d6: the square's six identical benches became two benches and a flower barrel, a hay bale, a bench and a stool at
-     uneven gaps over the same bench stands (three cells opened); no way, stand or door moved */
+     uneven gaps over the same bench stands (three cells opened); no way, stand or door moved
+     1adfc0d6 .. 9745510d -> b1080049: the town redrawn (2026-12-25): four trees stood on a house front or a way and moved a few tiles, one spruce and
+     the lamppost under the Guild Hall's roof went; no way, stand or door moved */
   maskHash: 'b1080049',
 });

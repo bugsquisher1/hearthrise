@@ -14,6 +14,7 @@ const yard = (of, rect, round) => Object.freeze({ of, rect: Object.freeze(rect),
 export const STREET_TEXTURES = Object.freeze(['grass', 'dirt', 'cobble', 'gravel', 'water', 'sand', 'rock', 'field'].map((n) => 'townside_' + n));
 
 export const STREETS = Object.freeze({
+  textures: STREET_TEXTURES,
   /* the middle of town, [x, y, w, h], has its streets laid by the rows below alone; everywhere else the map's own ground says where the dirt, the
      paving and the gravel lie (`tiles`), and the rows are laid over it. Sand and rock lie where the map has them, everywhere (`lots`), and so do the plowed
      beds (`plot`), each a rectangle of its own. The materials of `keep` stay the map's own tiles */

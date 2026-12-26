@@ -15,7 +15,6 @@
 // A chunk is drawn only once whole, and its calls run in the same order however it is sliced, so
 // the pixels are the one-go bake's (tests/world-core.mjs W5).
 // ════════════════════════════════════════════════════════════════════════
-import { STREET_TEXTURES } from '../../data/world/town/streets.js';
 import { takeGround, groundOfSliced, sliced } from '../core/compose.js';
 import { extras } from '../extras-door.js';
 
@@ -196,7 +195,7 @@ export function createGroundChunks(o) {
       images = art.images || {};
       arrived = art.arrived || EVERY_SHEET;
       painter = null;
-      const first = m.streets && art.book.terrains[STREET_TEXTURES[0]];
+      const first = m.streets && art.book.terrains[m.streets.textures[0]];
       paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), done: false, making: null, make: () => (streets = streets || extras().createStreetPaint(doc)).painterOf(m, art, T) } : null;
       snow = null; drifts = new Map();
       drop();

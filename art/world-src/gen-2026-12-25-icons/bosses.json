@@ -147,6 +147,61 @@
     98
    ],
    "description": "The Color Sergeant, a very broad squat dead soldier, every plate of his armor bright turquoise green like an old copper roof, teal and pale green all over, a round open helmet with a skull face inside it, river shells and brown mud on his shoulders, held in both fists one thick broken wooden flag pole like a club, a torn faded red and white flag wrapped round its top end with a loose tail hanging down. Facing the viewer, seen slightly from above, full body."
+  },
+  "captain_hask": {
+   "seeds": [
+    101,
+    102,
+    103,
+    104
+   ],
+   "description": "Captain Hask, a big dead mercenary captain boss, facing the viewer, seen slightly from above, full body standing. A grinning bare skull under a wide fan shaped crest of red horsehair, black officer plate armor edged in gold, an enormous dark red cloak spread wide behind him, a fat leather purse and strings of gold coins on his belt. One long curved saber held low in his right hand, his other hand empty and resting on the purse.",
+   "style": "barrows/captain_hask/c12.png",
+   "of": 64
+  },
+  "foreman_hobb": {
+   "seeds": [
+    111,
+    112,
+    113,
+    114
+   ],
+   "description": "Hobb, a gigantic old hill ogre boss who runs a timber camp, facing the viewer, seen slightly from above, full body standing. Gray skin, bald head, a very long white beard, one broken tusk, a huge belly in a stained leather apron, a brown fur collar, a white salt sack tied to his belt. In one hand he holds a giant steel crosscut saw upright like a staff, with big teeth along its edge and a wooden handle at each end, taller than he is.",
+   "style": "barrows/foreman_hobb/c12.png",
+   "of": 64
+  },
+  "provost": {
+   "seeds": [
+    121,
+    122,
+    123,
+    124
+   ],
+   "description": "The Provost, a big dead hangman officer boss, facing the viewer, seen slightly from above, full body standing. A very wide flat black hat over a charred black skull with orange glowing eyes, heavy cracked black plate armor with a little orange glow in the cracks, a thick coil of pale hanging rope worn over one shoulder and across his chest. One huge headsman axe with a wide steel crescent blade held upright in one hand.",
+   "style": "barrows/provost/c02.png",
+   "of": 64
+  },
+  "gatekeeper": {
+   "seeds": [
+    131,
+    132,
+    133,
+    134
+   ],
+   "description": "The Gatekeeper, a huge very fat living castle steward boss, facing the viewer, seen slightly from above, full body standing. A bald pink head with a thick black moustache, round shining steel plate armor over an enormous belly, a dark red sash. A giant iron hoop with big brass keys worn over one shoulder and across his chest. One heavy flanged iron mace held low in one hand, the other hand a closed fist.",
+   "style": "barrows/gatekeeper/c00.png",
+   "of": 64
+  },
+  "lord_krell": {
+   "seeds": [
+    141,
+    142,
+    143,
+    144
+   ],
+   "description": "Lord Krell, a cruel old warlord boss, facing the viewer, seen slightly from above, full body standing. A gaunt lined face, a crown of tall black iron spikes, a white beard down to his belt, heavy pale gold plate armor with a sun on the chest, a massive dark fur cloak with a deep red lining spread wide behind him. One long broad golden sword held in one hand with the tip near the ground.",
+   "style": "barrows/lord_krell/c15.png",
+   "of": 64
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

@@ -1,0 +1,38 @@
+{
+ "fallen": {
+  "job": "ca528aee-7ca5-4e44-861f-1a5062e44a6b",
+  "seed": 1041,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A huge fallen oak tree lying across the picture from left to right, its great round plate of torn up roots and earth standing at the left end, dark green moss along the thick trunk, broken branch stubs. One single prop for an old dark oak wood in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and damp, muted moss greens, bark browns and greys, nothing bright, no people, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "briar": {
+  "job": "ddf31d5f-59e5-43ef-9cce-1b16076c6d60",
+  "seed": 1042,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall thick wall of thorny briars, dark purple-brown canes woven together with big thorns, a low dark gap at the bottom in the middle that a wolf crawls through. No animals. One single prop for an old dark oak wood in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and damp, muted moss greens, bark browns and greys, nothing bright, no people, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "den": {
+  "job": "608a91f3-eb89-4e30-b4c8-7762219e497d",
+  "seed": 1043,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wolf den under a heavy mossy rock ledge held by thick twisted tree roots, a wide low black mouth in the middle, gnawed bones lying outside it. No animals. One single prop for an old dark oak wood in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and damp, muted moss greens, bark browns and greys, nothing bright, no people, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "crag": {
+  "job": "ff2b44f0-2537-4f84-bc84-ea7335a686cd",
+  "seed": 1044,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A big grey rock outcrop with flat broken faces, dark green moss on its ledges and clumps of fern growing at its foot. One single prop for an old dark oak wood in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and damp, muted moss greens, bark browns and greys, nothing bright, no people, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

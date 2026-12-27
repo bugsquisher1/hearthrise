@@ -1,0 +1,16 @@
+{
+ "rot": {
+  "object": "b8fda4c4-925b-4d9d-b622-8539ea868b4a",
+  "job": "730a596f-f866-4f2e-82ff-eaee44257db7",
+  "words": "Lord Krell, a gaunt cruel old lord with a tall crown of black iron spikes and a long white beard, a mantle of white and gray fur, blackened steel plate armor edged in gold, an enormous torn dark red cape, a huge open book with a red cover and glowing orange pages held up in his left hand, one very long straight steel longsword held point down in his right hand.",
+  "seed": 212,
+  "usage": 2
+ },
+ "rot.take2": {
+  "object": "38a4ae46-4a8e-4a03-98fb-da8918ee9104",
+  "job": "0d9410a1-ea33-4de3-a76d-3c4b2bd81659",
+  "words": "Lord Krell, a gaunt cruel old lord with a tall crown of black iron spikes and a long white beard, a mantle of white and gray fur, blackened steel plate armor edged in gold, an enormous torn dark red cape, a huge open book with a red cover and glowing orange pages held up in his left hand, one very long straight steel longsword held point down in his right hand.",
+  "seed": 412,
+  "usage": 2
+ }
+}

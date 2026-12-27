@@ -33,7 +33,7 @@ import { engagedFoesOf, engagedMonstersOf, livingMonstersOf, livingHeroesOf, her
 import { sideOf, isEnemy, isAlly, isHero, isMonster, isPlaced, inFight } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf, wanders } from './monster-roles.js';
-import { helpFor, stepIn } from './help.js';
+import { helpFor } from './help.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
 import { guardPmOf } from './boss-guard.js';
@@ -390,12 +390,11 @@ export function chooseTargets(inst, sc) {
     /* (an arena: a hero a Challenge or a throw turned stays on who turned it while the hold runs) */
     if (isPlaced(u) && u.holdMs > 0) { const on = unitById(inst, u.target); if (on && on.alive && isEnemy(u, on)) continue; u.holdMs = 0; }
     const leaderMoving = !isPlaced(u) && moving;
-    /* (a back-row hero with enemies on it, away from the front: the front hero that is free goes to them: help.js) */
+    /* (a back-row hero with enemies on it, away from the front: a front hero set to help goes to them: help.js) */
     const at = helpFor(inst, u);
     if (at) {
       if (u.target !== at.id) u.aiMs = 0;
       u.target = at.id;
-      stepIn(inst, sc, u, at);
       continue;
     }
     const marks = roleOf(u).melee && u.chase && !holding(inst, u);

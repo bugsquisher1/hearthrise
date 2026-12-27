@@ -11,24 +11,28 @@
 //   HE-2 BACK UP a ranged hero with a hunter on it that is more than HELP.stray tiles from the front walks back to within HELP.gather of it, off every other
 //                enemy's side, and while hunted it chooses its spots there first (roles.js rangedPos). A monster that pins holds it where it was caught; Chase
 //                off, Distance 1 and keeping away stand as they did.
-//   HE-3 GO      a front hero that isn't the front of HE-1 (a Melee DPS, a second tank, an off-tank) and holds no enemy itself goes to the hunters of a hero more
-//                than HELP.far tiles from the front, the nearest helper alone. Chase off or the back row: it stays.
-//   HE-4 STEP IN beside one of them, it turns it and up to HELP.takes in all onto itself for HELP.holdMs (targeting.js turnFrom, as Pinning Throw does). Any
-//                tank's Challenge takes them from there. An off-tank that stands off turns them with its throw instead.
+//   HE-3 GO      ONLY BY A RULE ON ITS BAR (Tyler, 2026-12-27: "melee classes/javelin should have to have an ability set to go help them so it's a decision
+//                people need to make instead of it being automatic"): a front hero that isn't the front of HE-1 (a Melee DPS, a second tank, an off-tank), holds
+//                no enemy itself and has an attack or a Challenge whose rule is "an enemy is attacking" that hero (condition-metrics.js enemy_attacking) goes to
+//                the hunters of a hero more than HELP.far tiles from the front, the nearest such helper alone. Chase off or the back row: it stays.
+//   HE-4 PULL    an attack with that rule turns what it hits onto its hero for HELP.holdMs: the one it is aimed at, or up to HELP.takes for one that hits or
+//                pulls several (abilities.js effect). Never a boss. An ability with a turning of its own (Pinning Throw, Shield Throw) keeps its own.
 //
 // No arena hero is ever moved or turned by this (sides.js isPlaced).
 // PURE ESM, dual-runtime. No DOM, no clock, and it draws no die.
 // ════════════════════════════════════════════════════════════════════════
+import { ABILITIES, abilitySkill } from '../../data/abilities.js';
 import { isBossRow } from '../../data/bosses.js';
 import { HELP, SURROUND } from '../../data/hunt-roles.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { levelOf } from '../xp.js';
 import { cheb, dist2, los } from './grid.js';
 import { rowOf } from './monster-roles.js';
 import { goToNearest, leaderFor, standable } from './movement.js';
 import { rangeOf } from './shooters.js';
 import { isAlly, isPlaced } from './sides.js';
 import { hasEffect } from './status-effects.js';
-import { engaged, holderTank, roleOf, turnFrom } from './targeting.js';
+import { engaged, holderTank, looseOnAlly, roleOf } from './targeting.js';
 import { livingHeroesOf } from './unit-index.js';
 
 /** The hero `h`'s party gathers on (HE-1), or null: nobody stands in front, or it is `h` itself. */
@@ -61,6 +65,27 @@ export function backUp(inst, h, k, pocket, clear) {
   return true;
 }
 
+/* The abilities on a bar with the rule "an enemy is attacking" somebody, and whom (kept by the bar itself: it is replaced, never changed in place). */
+const SET = new WeakMap(), NONE = Object.freeze([]), STRIKES = Object.freeze(['enemy', 'area', 'line', 'ring', 'taunt']);
+function setToHelp(h) {
+  if (!h || !Array.isArray(h.slots)) return NONE;
+  let list = SET.get(h.slots);
+  if (!list) {
+    list = h.slots.flatMap(({ slot: s }) => {
+      const row = s.action.type === 'ability' ? ABILITIES[s.action.id] : null, c = row && STRIKES.includes(row.target) ? (s.conditions || []).find((x) => x.metric === 'enemy_attacking') : null;
+      return c ? [{ id: s.action.id, who: c.subject || 'ranged', skill: abilitySkill(row), unlock: row.unlock || 0 }] : [];
+    });
+    SET.set(h.slots, list = list.length ? Object.freeze(list) : NONE);
+  }
+  return list;
+}
+
+/** Is hero `u` set to help ally `t` (HE-3), with ability `id` or, with none named, with any it has learned? */
+export function isSetFor(inst, u, t, id) {
+  const h = inst.heroes && inst.heroes[u.id];
+  return setToHelp(h).some((s) => (id === undefined || s.id === id) && (s.who === 'ranged' ? !!roleOf(t) && !roleOf(t).melee : s.who === t.role) && (!s.unlock || !h.skills || levelOf(h.skills, s.skill) >= s.unlock));
+}
+
 /* May hero `u` leave its place to help: it stands in front, is free to walk and nothing it would fight beside it is on it? */
 const mayHelp = (inst, u, k) => {
   const r = roleOf(u);
@@ -71,16 +96,16 @@ const mayHelp = (inst, u, k) => {
 /** HE-3: the enemy front hero `u` goes to, off a back-row hero it helps, or null. The one it is on already comes first. */
 export function helpFor(inst, u) {
   const r = roleOf(u);
-  if (!r || !(r.melee || r.leads) || !u.chase) return null;
+  if (!r || !(r.melee || r.leads) || !u.chase || !setToHelp(inst.heroes && inst.heroes[u.id]).length) return null;
   const k = frontOf(inst, u);
   if (!k || !mayHelp(inst, u, k)) return null;
   let best = null;
   for (const t of livingHeroesOf(inst)) {
-    if (t === u || t === k || !isAlly(t, u) || rowOf(t) !== 'back' || roleOf(t).leads || cheb(t, k) <= HELP.far) continue;
+    if (t === u || t === k || !isAlly(t, u) || rowOf(t) !== 'back' || roleOf(t).leads || cheb(t, k) <= HELP.far || !isSetFor(inst, u, t)) continue;
     const on = huntersOf(inst, t);
     if (!on.length) continue;
     const mine = dist2(u, t);
-    if (livingHeroesOf(inst).some((o) => o !== u && o !== t && (dist2(o, t) < mine || (dist2(o, t) === mine && o.id < u.id)) && isAlly(o, u) && mayHelp(inst, o, k))) continue;
+    if (livingHeroesOf(inst).some((o) => o !== u && o !== t && (dist2(o, t) < mine || (dist2(o, t) === mine && o.id < u.id)) && isAlly(o, u) && isSetFor(inst, o, t) && mayHelp(inst, o, k))) continue;
     for (const m of on) {
       const s = m.id === u.target ? -1 : dist2(m, u);
       if (!best || s < best.s || (s === best.s && m.id < best.m.id)) best = { m, s };
@@ -89,8 +114,9 @@ export function helpFor(inst, u) {
   return best ? best.m : null;
 }
 
-/** HE-4: helper `u` beside enemy `m` turns it, and the ones by it, onto itself, never a boss. What it turned waits on the sub-step (`sc.helped`) for status.js keepHelped,
-    the next hook: this file is read by targeting.js, and status.js reads far more than a target needs. */
-export function stepIn(inst, sc, u, m) {
-  if (roleOf(u).melee && cheb(u, m) <= 1) (sc.helped || (sc.helped = [])).push({ u, turned: turnFrom(inst, sc, u, m, HELP.holdMs, HELP.takes, (o) => !isBoss(inst, o)) });
+/** HE-4: which enemies ability row `row` of hero `u` turns onto it: a test of one enemy, or null for none. */
+export function pullsOff(inst, u, row) {
+  if (isPlaced(u) || row.turnsMs || row.target === 'taunt' || !setToHelp(inst.heroes && inst.heroes[u.id]).some((s) => s.id === row.id)) return null;
+  const by = new Map(livingHeroesOf(inst).map((a) => [a.id, a]));
+  return (m) => !isBoss(inst, m) && looseOnAlly(inst, u, m) && isSetFor(inst, u, by.get(m.target), row.id);
 }

@@ -43,7 +43,6 @@ import { healIn } from './heal-cut.js';
 import { brim } from './shields.js';
 import { isHero, isEnemy, isMonster, isFoeOf, inFight } from './sides.js';
 import { isBossRow } from '../../data/bosses.js';
-import { HELP } from '../../data/hunt-roles.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
 import { ABILITIES, isMove } from '../../data/abilities.js';
@@ -303,23 +302,6 @@ export function copyAfflictions(inst, from, units, src, sc, pm) {
 export function stretchStatus(m, id, src, ms) {
   const full = statusRow(id).durationMs;
   for (const st of stacksOf(m)) if (st.s === id && st.src === src && st.left === full) st.left = full + ms;
-}
-
-/** What a throw, a leap or a hero stepping in turned stays for all `ms` of its hold, a Stalker too (statuses.js `kept`). */
-export function keepOn(inst, sc, u, turned, ms) {
-  for (const m of turned) {
-    /* (whoever turned it last holds it: the one before may have fallen) */
-    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');
-    applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
-    stretchStatus(m, 'kept', u.id, Math.max(0, ms - statusRow('kept').durationMs));
-  }
-}
-
-/** THE HOOK AFTER THE TARGETS: what a hero stepping in turned this sub-step (help.js stepIn) stays its own for HELP.holdMs. */
-export function keepHelped(inst, sc) {
-  if (!sc.helped) return;
-  for (const { u, turned } of sc.helped) keepOn(inst, sc, u, turned, HELP.holdMs);
-  sc.helped = null;
 }
 
 /** TUNE THE STACKS of status `id` that unit `src` holds on `unit` (a branch's status strength, talent-rows.js moddedRow): `pw` permille of

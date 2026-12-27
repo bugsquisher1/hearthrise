@@ -429,6 +429,8 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-25 (Tyler, "Deeper limit, stronger gear"), A NUMBER MEANT TO MOVE IT: muster-steps-4 alone, 205 kills to 196: its four wear kits under
    the Barrows' own item Level, and gear counts twice on a hunting ground (danger.js POWER.groundGearPm). Proved: at groundGearPm 1000 it kills 208
    (the rolled critical hits), and the four tier hunts hold every kill, world and timeline either way. */
+/* RE-PINNED 2026-12-27 (Tyler, "ray hold kinda stuck over here"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone. A back-row hero with enemies on it backs up
+   toward the tank (help.js HE-2). No bar there is set to help, so nobody goes. The four tier hunts hold. */
 /* RE-PINNED 2026-12-26 (Tyler, "all these %'s should add up"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone, 199 kills to 203: marks, statuses and
    meals no longer share one limit (amount.js, power-ledger.js), so each adds what its card says. The four tier hunts stand on no Danger scale and hold. */
 /* RE-PINNED 2026-12-26 (Tyler, "the boss is facing the camera ... for all bosses"), A RULE CHANGE MEANT TO MOVE IT: sewer-2 alone. The Rat King's pack

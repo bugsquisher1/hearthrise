@@ -37,7 +37,7 @@ import { openStep } from './arena-step.js';
 import { resolveAttacks } from './damage.js';
 import { castSpells, dropCasts } from './monster-spells.js';
 import { castAbilities } from './abilities.js';
-import { keepHelped, tickStatuses } from './status.js';
+import { tickStatuses } from './status.js';
 import { consume } from './consumables.js';
 import { flushXpGroup } from './xp-share.js';
 import { checkStopRules } from './conditions.js';
@@ -57,7 +57,7 @@ export function substepsOf(swingMs) {
 const SUBSTEP = Object.freeze([
   (inst) => recordTrail(inst),
   respawnPacks,
-  runPhase, chooseTargets, keepHelped, positionHeroes, (inst) => followTrail(inst),
+  runPhase, chooseTargets, positionHeroes, (inst) => followTrail(inst),
   moveAll,
   (inst, sc) => { for (let p = 0; p < inst.world.packs.length; p++) if (holderOutside(inst, p)) resetPack(inst, p, sc); },
   resolveAttacks, castSpells, castAbilities,

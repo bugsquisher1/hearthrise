@@ -563,3 +563,4 @@
 {"id":"f6fabc6c","on":"2026-12-26","move":{"town":{"gzipBytes":103}},"why":"an off-tank's Distance tooltip and its taunts' longer text (group-up, Tyler 2026-12-26)"}
 {"id":"bd5a3d3c","on":"2026-12-26","move":{"town":{"gzipBytes":252}},"why":"Kiara, the Copper Tankard's owner in town: her row, her four lines and name, the bubble's evened rows"}
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
+{"id":"688eebf1","on":"2026-12-27","move":{"town":{"gzipBytes":65}},"why":"monster Health past Level 48 (LATE_HEALTH, src/data/danger.js, Tyler 2026-12-26) and its longer pay rows: read by the Hunts list and the fight"}

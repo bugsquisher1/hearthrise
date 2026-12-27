@@ -455,11 +455,8 @@ export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.fr
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
 
-/* MONSTERS OF THE LATER LEVELS HOLD MORE HEALTH (Tyler 2026-12-26, "monsters should get more health from lvl 50"): on a ground whose reference Level is
-   past `from`, every monster's Health rises in a straight line to `pm` permille more at `to`, and stays there. Health only: a blow, a Level, an armor and
-   what a kill pays are as they were. Read once, in src/core/hunt/monster-formula.js derivedRow. MEASURED: tools/real-parties/leveling/README.txt. */
+/* Monster Health past Level 48 (Tyler 2026-12-26): up in a straight line to `pm` permille more at a reference Level of `to`. Health only. Numbers: tools/real-parties/leveling/README.txt */
 export const LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 });
-/** A ground's monster Health for its reference Level, permille: 1000 up to LATE_HEALTH.from. */
 export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Math.max(0, Math.min(LATE_HEALTH.to, refLevel) - LATE_HEALTH.from)) / (LATE_HEALTH.to - LATE_HEALTH.from));
 
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band

@@ -843,6 +843,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over the six bodies its edit list names, each md5-pinned before; its two new functions are plain create or replace' },
   '3186-hearth-spare-bones.sql': { patches: ['hr_flame_stoke_set'],
     why: 'its splice takes the body by a regprocedure held in a variable (v_sig), which the reader cannot follow; the other bodies it writes are created literally' },
+  '3317-work-item-lock.sql': { patches: ['hr_trade_open_of'],
+    why: 'the same loop as 1705, over one body, whose signature and md5 stand in its own list of edits (v_edits)' },
 };
 
 /**

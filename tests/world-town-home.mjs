@@ -646,7 +646,7 @@ const MUTANTS = [
   ['D', 'the draw ignores the diagonal (four facings forever)', 'src/world/core/compose.js', [["const dir = book.facing(u.id, anim, u.dir || 's', u.diag);", "const dir = u.dir || 's';"]]],
   ['D', 'a diagonal step forgets its diagonal', 'src/world/steer-local.js', [['diag = diagonalOf(next[0] - fx, next[1] - fy);', 'diag = null;']]],
   ['D', 'a missing diagonal falls to its east/west half, not to facingFor\'s cardinal', 'src/world/core/facing.js', [['if (diag && dirs[diag]) return diag;', 'if (diag) return dirs[diag] ? diag : diag[1];']]],
-  ['D', 'the walk scene drops the diagonal', 'src/world/walk-scene.js', [['diag: face ? face.diag : at.diag,', 'diag: null,']]],
+  ['D', 'the walk scene drops the diagonal', 'src/world/walk-scene.js', [['diag: pose ? pose.diag : face ? face.diag : at.diag,', 'diag: null,']]],
   ['D', 'the hunt hero carries no diagonal', 'src/world/choreo.js', [['diag: diagonalOf(head[0], head[1]) }', 'diag: null }']]],
 ];
 

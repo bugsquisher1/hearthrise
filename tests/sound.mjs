@@ -69,7 +69,7 @@ import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/
 import { mixOf, ambientGain, createAmbience } from '../src/render/ambience.js';
 import { createJobCues, districtAt } from '../src/world/job-cues.js';
 import { ROLE_KEYS } from '../src/data/hunt-roles.js';
-import { STRIKES } from '../src/data/world/town/at-work.js';
+import { TRADES, STRIKES, FISHING } from '../src/data/world/town/at-work.js';
 import { DISTRICTS as TOWN_PARTS, WEST } from '../src/data/world/town/plan.js';
 import { AMBIENCE_DIR, DISTRICTS, HOME, LAYERS, LOOP_LEAD_S, PLACES, TOWN, TOWN_NIGHT } from '../src/data/ambience.js';
 import { HUNT_INDEX, HUNTS } from '../src/data/hunts.js';
@@ -363,15 +363,15 @@ for (const [id, l] of Object.entries(LAYERS)) {
   p.voices = 0;
 
   /* SND-17 */
-  const jobs = new Set(Object.values(STRIKES).map((s) => s.sound));
+  const jobs = new Set([...Object.values(TRADES).flatMap((t) => [t.sound, ...Object.values(t.by).map((b) => b.sound || t.sound)]), ...Object.values(STRIKES).map((s) => s.sound), ...Object.values(FISHING.sounds)]);
   for (const j of jobs) ok(SOUNDS['job_' + j] && SOUNDS['job_' + j].late && SOUND_KIND['job_' + j] === 'place', 'SND-17 the town\'s ' + j + ' has its row');
   ok(Object.keys(SOUNDS).filter((id) => id.startsWith('job_')).every((id) => jobs.has(id.slice(4))), 'SND-17 no job sound the town never makes');
   let asked = 0; const get = pg.win.fetch; pg.win.fetch = (u) => { asked++; return get(u); };
-  ok(!p.buffers.has('job_dummy') && !playSound('job_dummy') && !playSound('job_dummy'), 'SND-17 a late row is silent while it is fetched');
+  ok(!p.buffers.has('job_pick') && !playSound('job_pick') && !playSound('job_pick'), 'SND-17 a late row is silent while it is fetched');
   await new Promise((r2) => setTimeout(r2, 15));
-  ok(asked === 3 && playSound('job_dummy', 0, { near: 0.5, pan: 0.4 }), 'SND-17 its three files are asked for once, then it plays: ' + asked);
+  ok(asked === 3 && playSound('job_pick', 0, { near: 0.5, pan: 0.4 }), 'SND-17 its three files are asked for once, then it plays: ' + asked);
   lv = { ...lv, shares: { ...lv.shares, place: 0 } }; p.last.clear();
-  ok(!playSound('job_dummy') && playSound('hit_blade'), 'SND-17 Background Sound off: the town\'s work is silent, a fight is not');
+  ok(!playSound('job_pick') && playSound('hit_blade'), 'SND-17 Background Sound off: the town\'s work is silent, a fight is not');
 
   class CE { constructor(type, o) { this.type = type; this.detail = o.detail; } }
   const out = [], page3 = { CustomEvent: CE, dispatchEvent: (e) => out.push(e.detail) }, c = createJobCues(), strokes = () => out.splice(0).filter((x) => x.job);

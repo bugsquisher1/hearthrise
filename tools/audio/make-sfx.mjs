@@ -229,13 +229,11 @@ function trim(x) { const m = peak(x) * 0.002; let e = x.length; while (e > 1 && 
 
 mkdirSync(OUT, { recursive: true });
 const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--out' && args[i - 1] !== '--src');
-/* the trades' strokes: made only by name until their heroes are drawn at work, so no file ships that nothing plays */
-const WAITING = /^job-(pick|axe|anvil|bench|knife|rune|oven|stir|grind|cast|splash)(-\d)?$/;
 let seed = 77, kbps = '96k';
 for (const [name, make] of Object.entries(SOUNDS)) {
   seed += 7919;
   if (name === 'mend') kbps = '64k';   // the ones added from here on: a third smaller, and as good to the ear for a knock
-  if (only.length ? !only.includes(name) : WAITING.test(name)) continue;
+  if (only.length && !only.includes(name)) continue;
   rnd = noiseOf(seed);
   const wp = join(OUT, `${name}.wav`);
   writeFileSync(wp, wav(trim(level(make(), levelOf(name))), SR));

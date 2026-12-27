@@ -26,9 +26,8 @@
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1, late: false }, r));
 export const SOUND_VARY = Object.freeze({ kinds: Object.freeze(['fight', 'place']), pitch: 0.05, loud: 0.12 });
 export const FAR = Object.freeze({ near: 0.34, gapMs: 210, free: 4 });
-/** One stroke of each kind of work in town (src/world/job-cues.js): the Training Yard's. The trades' own (job-pick, job-anvil...) are
-    recipes in tools/audio/make-sfx.mjs that wait for the trades to be drawn at work. */
-const JOBS = Object.freeze(['dummy', 'butt', 'spell']);
+/** One stroke of each kind of work in town (src/world/job-cues.js), the Training Yard's among them. */
+const JOBS = Object.freeze(['pick', 'axe', 'hoe', 'anvil', 'bench', 'knife', 'rune', 'oven', 'stir', 'grind', 'cast', 'splash', 'dummy', 'butt', 'spell']);
 
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds, and Background Sound for the town's
     work: `place`); any id not here is the interface's. */

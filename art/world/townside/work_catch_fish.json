@@ -1,0 +1,31 @@
+{
+  "id": "work_catch_fish",
+  "class": "part",
+  "style": "s1",
+  "drawn": "tools/world-art/work-tools-2026-12-27.mjs",
+  "material": "native",
+  "source": "work_catch_fish.png",
+  "frame": [
+    6,
+    13
+  ],
+  "anchor_px": [
+    3,
+    1
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 7,
+      "loop": false,
+      "dirs": {
+        "s": 2
+      }
+    }
+  ],
+  "notes": "A tool, or what it throws up, for a hero at a job in town. Drawn by tools/world-art/work-tools-2026-12-27.mjs: hard pixels, palette colours, no generation. The anchor is the hand (a tool) or the blow (chips)."
+}

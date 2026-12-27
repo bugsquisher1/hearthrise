@@ -374,8 +374,10 @@ function gear(M) {
     out.push(['meal ' + type, readAll([type], (ids, spanMs) => ({ [type]: judge(M.lab({ ...at, spanMs, force: SCENES.full, changes: { [type]: buff(type, n) } })[type].pairs[sum], 1 + (sum === 'taken' ? -1 : 1) * M.mealPct(type, n) / 100, { whole: true }) }))[type]]);
   }
   /* what a meal adds to pay: skill XP by its own percent, and finds by theirs, read at a fifth and at twice as many, since a few percent of a chance is all luck */
-  const kinds = new Set(Object.values(M.P.ITEMS).filter((it) => it.heals && it.buff).map((it) => it.buff.type)), sure = new Set(Object.values(M.P.MONSTERS).flatMap((m) => (m.drops || []).filter((d) => d.ch >= 1).map((d) => d.id)));
+  const sure = new Set(Object.values(M.P.MONSTERS).flatMap((m) => (m.drops || []).filter((d) => d.ch >= 1).map((d) => d.id)));
   const PAY = { all_xp: [20, (o) => Object.values(o.delta.xp || {})], drop_rate: [100, (o) => Object.entries(o.delta.items || {}).filter(([id]) => !sure.has(id)).map(([, k]) => k)] };
+  /* (no food in the game carries a buff since 2026-12-27: the kinds a hunt pays are still read, and a meal's own where one comes back) */
+  const kinds = new Set([...Object.keys(PAY), ...Object.values(M.P.ITEMS).filter((it) => it.heals && it.buff).map((it) => it.buff.type)]);
   for (const type of kinds) {
     if (['damage', 'defense'].includes(type)) continue;
     if (!PAY[type]) { out.push(['meal ' + type, 'no hunt reads it']); continue; }

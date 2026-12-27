@@ -150,8 +150,11 @@ export const FINE = Object.freeze({ levels: 3, salePm: 1500 });
    Traits. It sells for what the plain piece does, so a job makes no gold.
      levels  10: half a tier. Under a Rare (+13, and its Trait) and under the next tier's plain piece (+20), so loot still beats it
              (band 6 to 12: over Fine, under a Rare)
-     hours   the work-hours one takes with its bars or planks gathered (the piece itself is the hunt's own work, counted in none of them) */
+     hours   the work-hours one takes with its bars or planks gathered (the piece itself is the hunt's own work, counted in none of them): a weapon's or
+             a body's. A smaller slot takes its share of a body's (GEAR_SLOT_PM), since it gains that much less: a belt a third of the bars */
 export const MASTERWORK = Object.freeze({ levels: 10, hours: 3 });
+/** The share of MASTERWORK.hours a Masterwork in slot `slot` takes. */
+export const masterworkShare = (slot) => Math.min(1, GEAR_SLOT_PM[slot] / GEAR_SLOT_PM.body);
 /** The stat delta cut `cut` puts on profile `profile`, in profile permille ({ field: +-pm }), or null where the cut does not fit the profile
     (a cut of the other kind, a shield, a spellbook, a cloak, a jewel, the hidden fists). */
 export function cutDelta(cut, profile) {

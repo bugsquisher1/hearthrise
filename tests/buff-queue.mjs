@@ -171,6 +171,7 @@ import { HR_APPLY_FINAL, HR_APPLY_S3_BLIND } from './hr-apply-final-body.mjs';
 import { HR_STATE_OF_FINAL, HR_STATE_OF_S3_BLIND } from './hr-state-of-final-body.mjs';
 import { runMutationProof } from './mutation-proof.mjs';
 import { ITEMS } from '../src/data/items.js';
+import { lendBuffs } from './_lent-buffs.mjs';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ROOM_PERKS } from '../src/data/perks.js';
 import * as BUFFS from '../src/core/buffs.js';
@@ -204,7 +205,7 @@ const MIG_APPLY = HR_APPLY_FINAL;
 const MIG_STATE = HR_STATE_OF_FINAL;
 const MIG = '2026-09-13-consumable-buffs.sql';
 const MIG_DENY = '2026-09-13-client-state-buffs-denylist.sql';
-const MIG_CAT = '2026-09-13-item-buffs-catalogue.generated.sql';
+const MIG_CAT = '3386-fish-buffs-item-buffs-catalogue.generated.sql';
 const MIG_PAY = '2026-09-13-buff-apply-coupling.sql';
 const MIG_SEG = '2026-09-13-buff-segments.sql';
 const MIG_SHAPE = '2026-09-13-buff-shape-code.sql';
@@ -600,21 +601,17 @@ const MUTATIONS = {
   },
   catalogue_drift: {
     file: MIG_CAT,
-    why: 'ONE generated row disagrees with src/data/items.js, which is the data double-copy this repo '
+    why: 'ONE row on the server\'s list is not in src/data/items.js, which is the data double-copy this repo '
        + 'has already been burned by — the price list would pay a buff nobody authored',
     pairs: [null],   // filled in at load time from the real file (see below)
   },
 };
 
-/* The catalogue-drift mutation is derived rather than typed: the generated file
-   is regenerated whenever a designer touches a buff, so a hand-typed anchor
-   would rot into a harness error on the next balance change. */
+/* The catalogue-drift mutation plants a row nobody authored in the NEWEST list file, past that file's own checks, and its arm replays up to
+   that file: an older cut holds foods since cut from the game, which would read as drift by itself. */
 {
-  const sql = (await readFile(join(ROOT, 'supabase', 'migrations', MIG_CAT), 'utf8')).replace(/\r\n/g, '\n');
-  const m = /\n  \('([a-z0-9_]+)','([a-z_]+)',(\d+(?:\.\d+)?),(\d+)\)/.exec(sql);
-  if (!m) throw harness(`could not find a row to mutate in ${MIG_CAT} — the generator's emit shape changed`);
-  MUTATIONS.catalogue_drift.pairs = [[m[0], `\n  ('${m[1]}','${m[2]}',${Number(m[3]) + 7},${m[4]})`]];
-  MUTATIONS.catalogue_drift.row = m[1];
+  const end = "  raise notice 'hr_item_buffs OK";
+  MUTATIONS.catalogue_drift.pairs = [[end, "  insert into public.hr_item_buffs (item_id, type, magnitude, duration_ms) values ('cooked_trout', 'all_xp', 9, 180000);\n" + end]];
 }
 
 const patchesFor = (mutate, blind) => {
@@ -625,7 +622,8 @@ const patchesFor = (mutate, blind) => {
   };
   /* A BLIND is one [find, replace] pair, or an ARRAY of them when a downstream
      file pins this block in more than one place (see MIG_RETIRED). */
-  if (blind) for (const [file, pair] of Object.entries(BLIND)) add(file, Array.isArray(pair[0]) ? pair : [pair]);
+  /* (the list's own file blinds its own check, and its arm replays past every file BLIND names) */
+  if (blind && mutate !== 'catalogue_drift') for (const [file, pair] of Object.entries(BLIND)) add(file, Array.isArray(pair[0]) ? pair : [pair]);
   if (mutate) {
     const m = MUTATIONS[mutate];
     if (!m) throw harness(`unknown mutation '${mutate}' (see --list)`);
@@ -741,7 +739,7 @@ async function run(mutate, blind) {
      lock cannot refuse first (tests/schema-replay.mjs replayScopeError). Not the
      newest PATCHED file: a MIG_RETIRED-only mutant's arms read HR_APPLY_LAST. */
   const patched = patchesFor(mutate, blind);
-  const { db } = await bootReplay(patched ? { patches: patched, upTo: HR_APPLY_LAST } : {});
+  const { db } = await bootReplay(!patched ? {} : mutate === 'catalogue_drift' ? { patches: patched, upTo: MIG_CAT } : { patches: patched, upTo: HR_APPLY_LAST });
 
   // ── [14] IDEMPOTENCY, taken FIRST, before any row exists ─────────────────
   /* [14] re-applies these files where their OWN §4 fixtures can still run:
@@ -749,7 +747,7 @@ async function run(mutate, blind) {
      (2026-10-19-account-wallet.sql drops it; their fixtures insert it). Every
      body they patch is already final there. A mutant run is cut at
      HR_APPLY_LAST, before it, and keeps its own database. */
-  const db14 = patched ? db : (await bootReplay({ upTo: PRE_WALLET })).db;
+  const db14 = patched && mutate !== 'catalogue_drift' ? db : (await bootReplay({ upTo: PRE_WALLET })).db;
   const defs = async () => (await db14.query(
     `select pg_get_functiondef('public.hr_apply(uuid,int,bigint,uuid,jsonb)'::regprocedure) as a,
             pg_get_functiondef('public.hr_state_of(uuid,int)'::regprocedure) as s,
@@ -897,8 +895,10 @@ async function run(mutate, blind) {
   const rows = (await db.query('select item_id, type, magnitude::float8 as magnitude, duration_ms::bigint as duration_ms from public.hr_item_buffs')).rows;
   const byId = new Map(rows.map((r) => [r.item_id, r]));
   const authored = Object.keys(ITEMS).filter((id) => ITEMS[id] && ITEMS[id].buff);
-  ok(authored.length > 0, '[2] src/data/items.js authors no buff food at all — the fixture is degenerate');
-  ok(rows.length === authored.length,
+  /* a mutant cut at an older file holds that day's list: it is emptied for the fixture below, never judged against today's items */
+  const listJudged = !patched || mutate === 'catalogue_drift';
+  if (!listJudged) await db.exec('delete from public.hr_item_buffs');
+  ok(!listJudged || rows.length === authored.length,
     `[2] hr_item_buffs holds ${rows.length} rows but src/data/items.js authors ${authored.length} buff foods`);
   for (const id of authored) {
     const b = ITEMS[id].buff;
@@ -912,6 +912,12 @@ async function run(mutate, blind) {
     ok(Object.prototype.hasOwnProperty.call(BUFFS_DEF, r.type),
       `[2] '${id}' has type ${r.type}, which src/core/buffs.js cannot pay — the engine would grant nothing`);
   }
+  /* THE FIXTURE FOODS. No food in the game carries a long buff since 2026-12-27, and hr_apply, the queue and the `eat` verb still play one,
+     so the rest of this guard lends three cooked fish one each, on the server's list and on the item row alike, after the list above was
+     judged as authored: two of one type (the stronger one last) and one of a type of its own. */
+  const LENT = { cooked_moonfish: ['all_xp', 3, 420000], cooked_shark: ['damage', 4, 360000], cooked_swordfish: ['damage', 3, 300000] };
+  await lendBuffs(ITEMS, LENT, (sql, p) => db.query(sql, p));
+  const lent = Object.keys(LENT);
 
   // ── the character ────────────────────────────────────────────────────────
   await db.exec(`insert into auth.users (id) values ('${U}') on conflict (id) do nothing;`);
@@ -981,14 +987,14 @@ async function run(mutate, blind) {
        from public.hr_item_buffs b
       where b.item_id = any($1::text[])
         and (select count(*) from public.hr_item_buffs c where c.type = b.type and c.item_id = any($1::text[])) = 1
-      order by duration_ms desc, item_id limit 1`, [authored])).rows[0];
+      order by duration_ms desc, item_id limit 1`, [lent])).rows[0];
   const other = (await db.query(
     `select item_id, type from public.hr_item_buffs where type <> $1 and item_id = any($2::text[]) order by item_id limit 1`,
-    [pick && pick.type, authored])).rows[0];
+    [pick && pick.type, lent])).rows[0];
   const stronger = (await db.query(
     `select item_id, magnitude::float8 as magnitude from public.hr_item_buffs
       where type = $1 and magnitude > $2 and item_id = any($3::text[]) order by magnitude desc, item_id limit 1`,
-    [pick && pick.type, pick && pick.magnitude, authored])).rows[0];
+    [pick && pick.type, pick && pick.magnitude, lent])).rows[0];
   if (!pick || !other) throw harness('the catalogue does not carry two distinct buff types — every '
     + 'stacking assertion below would be vacuous');
   /* 400 of each: the cap loop below eats until it is refused, and a bag that ran

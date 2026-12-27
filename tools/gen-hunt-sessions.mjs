@@ -515,7 +515,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    The five join the prices a hunt values its gear at; no ground moves. ORDER: after 3340 and 3362. */
 /* 3370-last-ultimates-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3340 and 3365 are staged before it and this forward file carries both, with the last trees'
    Ultimate Abilities (src/core/hunt/last-ultimates.js) in hr_hunt_abilities and hr_hunt_action_ids. ORDER: after 3365 */
-export const OUT_NAME = '3370-last-ultimates-hunt-sessions-catalogue.generated.sql';
+/* 3382-masterwork-level-30-hunt-sessions-catalogue (2026-12-27): 3370 is staged before it and this forward file carries it
+   whole. The ten Masterwork weapons have their role; the 25 new pieces get their Shop price. Before the jobs that make them (3385). EDGE-ORDER: either. */
+export const OUT_NAME = '3382-masterwork-level-30-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

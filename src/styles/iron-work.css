@@ -199,6 +199,24 @@
 :root[data-ui="iron"] .wk-why:not([hidden]) + .wk-start { margin-left: 0; }
 :root[data-ui="iron"] .wk-why[hidden] { display: none; }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
+/* A MASTERWORK AGAINST WHAT THE HEROES WEAR (who-gains.js): a hero a row, what is worn and the verdict on one line, the changes under them */
+:root[data-ui="iron"] .wk-order.is-made .wk-presets { display: none; }
+:root[data-ui="iron"] .wk-fits-h { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-fits-h > .ik-sec { flex: 1; margin: 0; }
+:root[data-ui="iron"] .wk-fits-none { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-loss); }
+:root[data-ui="iron"] .wk-fits > ul { margin: var(--m-ap) 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .wk-fits li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; padding: calc(1.5 * var(--m-ap)) 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .wk-fits li + li { box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-fit-n { font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-fit-w { min-width: 0; color: var(--k-label); }
+:root[data-ui="iron"] .wk-fit-v { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .wk-fit-v > em { font-style: normal; font-weight: 700; color: var(--k-label); }
+:root[data-ui="iron"] .wk .wk-fit-v > button { min-height: 0; margin: 0; padding: 0; }
+:root[data-ui="iron"] .wk-fit-d { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: calc(6 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .wk-fit-d > b { font-weight: 500; }
+:root[data-ui="iron"] .wk-fits :is(.is-gain, .is-up) { color: var(--k-gain); }
+:root[data-ui="iron"] .wk-fits :is(.is-loss, .is-down) { color: var(--k-loss); }
+
 /* the job at work: its facts, the note and Stop, the ask Stop raises */
 :root[data-ui="iron"] .wk-run { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-run-do { display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--m-ap)); }
@@ -422,6 +440,7 @@
   :root[data-ui="iron"] .wk-cover { grid-area: 3 / 2; }
   :root[data-ui="iron"] .wk-supply { grid-area: 4 / 2; }
   :root[data-ui="iron"] .wk-facts { grid-area: 5 / 2; grid-template-columns: minmax(0, 1fr); }
+  :root[data-ui="iron"] .wk-fits { grid-area: 6 / 2; }
   :root[data-ui="iron"] .wk-train { grid-area: 7 / 1 / 9 / 2; align-self: end; align-content: end; }
   :root[data-ui="iron"] .wk-train:not([hidden]) ~ .wk-why, :root[data-ui="iron"] .wk-why { grid-area: 7 / 2; max-width: none; }
   :root[data-ui="iron"] .wk .wk-start, :root[data-ui="iron"] .wk .wk-busy-end { grid-area: 8 / 2; justify-self: end; }
@@ -429,6 +448,16 @@
   :root[data-ui="iron"] .wk-busy-ask { grid-area: 7 / 2 / 9 / 3; }
   :root[data-ui="iron"] .wk-run { grid-area: 2 / 2 / 9 / 3; }
   :root[data-ui="iron"] .wk-run > .wk-run-do { flex-wrap: wrap; } :root[data-ui="iron"] .wk-run-note { flex: 1 1 100%; }
+}
+/* A MASTERWORK IN A NARROW WINDOW: its heroes stand two to a line without their heading, in the room of the bar (one piece covers no work day), of the name (it is
+   under what comes out) and of a step of the pictures, so who gains is read over Start */
+@container work (max-width: 1179px) {
+  :root[data-ui="iron"] :is(.wk-order.is-made > .wk-cover, .wk-fits-h > .ik-sec, .wk-board:has(> .wk-order.is-made:not([hidden])) > .wk-head, .wk-board:has(> .wk-order.is-made:not([hidden])) :is(.wk-out-name, .wk-st-name)) { display: none; }
+  :root[data-ui="iron"] .wk-fits > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(10 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-fits li + li { box-shadow: none; }
+  :root[data-ui="iron"] .wk-board:has(> .wk-order.is-made) > .wk-conv { margin-block: var(--m-ap); padding-block: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board:has(> .wk-order.is-made) > .wk-conv .wk-sock { width: calc(24 * var(--m-ap)); height: calc(24 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board:has(> .wk-order.is-made) > .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
 }
 @container wk (min-width: 1380px) and (min-height: 390px) {
   :root[data-ui="iron"] .wk-main { grid-template-columns: 468px minmax(0, 1fr); }

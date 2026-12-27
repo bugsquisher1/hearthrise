@@ -1,8 +1,10 @@
-## v0.3.58 — 2026-12-28 (Nowe zlecenia i biżuteria na 30. Poziom)
+## v0.3.58 — 2026-12-28 (Nowe zlecenia, Mistrzowskie przedmioty i biżuteria)
 
 **Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
 
 **Pierścienie i kolczyki na 30. Poziom.** Sklep sprzedaje trzy nowe pierścienie i dwie nowe pary kolczyków po 45 000 gp.
+
+**25 nowych Mistrzowskich przedmiotów na poziomie 30.** Możesz teraz tworzyć Mistrzowskie pancerze stalowe, z Dziczej Skóry i Uczonego dla każdego miejsca na pancerz. Nowe bronie to Stalowa Kosa, Stalowe Toporki, Stalowy Oszczep, Wierzbowa Kusza, Wierzbowa Różdżka i Wierzbowy Grymuar. Tarcza Miedzianego Łba i Wierzbowa Księga Zaklęć też mają wersje Mistrzowskie. Każdy z nich jest o 10 poziomów przedmiotu wyższy niż zwykła wersja, a wytworzenie zawsze się udaje.
 
 **„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
 
@@ -29,6 +31,7 @@
 - Zlecenia pokazują, co dostaje każdy bohater, a co cała drużyna.
 - Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
 - Po moście w mieście biega pies. Patrz pod nogi.
+- Siedem gotowanych ryb nie pokazuje już starej premii, która nigdy nie działała na polowaniu. Leczą tak samo jak wcześniej.
 
 ## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 

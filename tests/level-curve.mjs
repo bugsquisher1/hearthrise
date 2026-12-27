@@ -101,6 +101,9 @@ const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 2, C7_HOURS = 2;
    middle, on the old skill rule and the new one alike. So the table's promise is kept by the game as played, and a cell is held both ways round
    1.4. Re-read BOTH when a kill rate or the hours table moves. */
 const C7_AT_DEPTH = 1.4;
+/* RULED BY TYLER (2026-12-27, 18:10Z, by card: "Let leveling at Muster Barrows go 6% faster at Level 70, for stronger Tempering?" "Yes, allow it"): this one cell reads
+   1.89 with a Tempering rank at 4 Item Levels, 1.79 before, over the band's 1.83. It is judged, in the same band, round what it read before, so a rise past 2.15 is red. */
+const C7_RULED = { muster_barrows: { 70: 1.79 } };
 /* A HUNT OF ROOMS HAS NO HELD DEPTH (`rooms`, src/data/hunt-grounds.js: the Mill Cellar since The First Adventure, 2026-12-25): its five rooms are cleared once and
    its boss ends the hunt, so nobody stands there at a depth for hours, which is all this claim measures. Its pace is a first hour's, and tests/early-pace.mjs holds
    that: Level 5 in 0.05 to 0.085 h, no Level cheaper than the one before. */
@@ -236,7 +239,7 @@ function judge(w) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
     /* a ground that leans teaches its lean more or less, and one with more monster Health is asked that much less of its hour (tools/lib/ground-rates.mjs) */
-    const want = (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / lateHealthPm(refLevelOf(g));
+    const want = C7_RULED[g]?.[L] ?? (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / lateHealthPm(refLevelOf(g));
     if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x)`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */
@@ -313,8 +316,9 @@ const withGround = (w, band) => {
 /* the fingerprint of the data with one monster row or the Hunts window's pick changed */
 const withMonster = (w, id, field, k) => paceFingerprint({ ...w.D, MONSTERS: { ...w.D.MONSTERS, [id]: { ...w.D.MONSTERS[id], [field]: w.D.MONSTERS[id][field] * k } } }, w.snap.ceiling);
 const firstGlade = (w) => Object.values(w.D.OPEN_GROUNDS).find((g) => g.id === 'mosslight_glade').pockets[0].spawns[0].monster;
-/* C7's measurement with every Level XP an hour times k */
-const scaleHeld = (w, k) => Object.fromEntries(Object.entries(w.held).map(([g, byL]) => [g, Object.fromEntries(Object.entries(byL).map(([L, m]) => [L, { ...m, xpHeadH: m.xpHeadH * k, ratio: m.ratio * k }]))]));
+/* C7's measurement with every Level XP an hour times k, or only the cells `on` names */
+const isRuled = ({ ground, L }) => C7_RULED[ground]?.[L] !== undefined;
+const scaleHeld = (w, k, on = () => true) => Object.fromEntries(Object.entries(w.held).map(([g, byL]) => [g, Object.fromEntries(Object.entries(byL).map(([L, m]) => [L, on({ ground: g, L }) ? { ...m, xpHeadH: m.xpHeadH * k, ratio: m.ratio * k } : m]))]));
 
 /* Planted defects: each must turn its claim red. */
 const MUTANTS = [
@@ -336,6 +340,7 @@ const MUTANTS = [
   /* C7 planted on the measurement (the engine's own mutant, the opening climb counted, runs in main below) */
   ['C7', 'a kill pays double at depth', { held: (w) => scaleHeld(w, 2) }],
   ['C7', 'a kill pays a quarter short at depth', { held: (w) => scaleHeld(w, 0.75) }],
+  ['C7', 'the ruled cells alone lose a quarter more', { held: (w) => scaleHeld(w, 0.75, cellsOf(w.scaleGrounds, w.shard).some(isRuled) ? isRuled : undefined) }],
   ['C7', 'a scale ground never measured', { held: (w) => ({ ...w.held, [cellsOf(w.scaleGrounds, w.shard)[0].ground]: undefined }) }],
   ['C7', 'a second scale ground opens with no reference Level', { scaleGrounds: (w) => [...w.scaleGrounds, 'probe_ground'] }],
   /* C8 planted on the hours function (a lever move the design would not make) */

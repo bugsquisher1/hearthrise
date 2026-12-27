@@ -46,7 +46,6 @@
 //   AW-J9 THE IRON WORK BOARD IN A HUNT AT 1366x768 (?ui=iron): the picked job's Start is in view, off, and says why no job can start
 //   AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card
 // ════════════════════════════════════════════════════════════════════════
-import { PAGES } from '../src/data/tutorial-pages.js';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
@@ -1192,21 +1191,16 @@ async function checks(overrides, shots, opts) {
       /* (the shipped faces: the stand-in ones are no player's, and nine trades stood 21 px over the sheet on the real ones while this rule was green) */
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh, shippedFonts: true });
       if (up) {
-        /* the first card says what the game is, a page at a time (src/data/tutorial-pages.js to_the_cellar), then where the first hunt starts */
-        const said = () => page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
-        const next = async () => { await page.evaluate(() => { const b = document.querySelector('.hs-pointer [data-hs-act="coach-got"]'); if (b) b.click(); }); await page.waitForTimeout(300); };
-        const hello = await said();
-        if (!/^\s*Welcome to Hearthrise/.test(hello || '')) fails.push('AW-17 a fresh character is not told what the game is first: ' + JSON.stringify(hello));
-        for (let i = 0; i < PAGES.to_the_cellar.length; i++) await next();
-        const ptr = await said();
-        if (!ptr || !/^The First Hunt .*Mill Cellar.*Start Tutorial$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
+        /* the first card is the first hunt, one press away, with nothing to read before it (Tyler 2026-12-26: the four fight the rats after one screen) */
+        const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
+        if (!ptr || !/^The First Hunt .*Mill Cellar.*Start Hunt$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
         if (shots) await shot(page, 'alpha-922x423-first-minute');
         /* AW-17b ONE PRESS (Tyler 2026-12-25: a player with no idea what this game is): the card itself starts the first hunt, so nothing else is
            ringed (until then a gold ring stood on the Hunts icon, then on the Mill Cellar's line). A player who opens Hunts anyway has the card at
            the top of the sheet, with no Start over the list's own. */
         const ringed = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-coach-ring]')).map((e) => (e.getAttribute('data-hs-open') || e.getAttribute('data-hunt') || e.className) + (e.getClientRects().length ? '' : ':hidden')));
         const r0 = await ringed();
-        if (r0.length) fails.push('AW-17b a fresh character\'s ring is on ' + JSON.stringify(r0) + ' beside a card with its own Start Tutorial');
+        if (r0.length) fails.push('AW-17b a fresh character\'s ring is on ' + JSON.stringify(r0) + ' beside a card with its own Start Hunt');
         /* AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card. */
         const cross = await page.evaluate(() => {
           const p = document.createElement('p'); p.className = 'hs-pointer has-close';
@@ -1222,7 +1216,7 @@ async function checks(overrides, shots, opts) {
           const r1 = await ringed();
           const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hunts"] > .hs-win-coach .hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
           if (r1.length) fails.push('AW-17b with Hunts open on the phone the ring is on ' + JSON.stringify(r1));
-          if (!inWin || !/The First Hunt/.test(inWin) || !/Got It/.test(inWin) || /Start Tutorial/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
+          if (!inWin || !/The First Hunt/.test(inWin) || !/Got It/.test(inWin) || /Start Hunt/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
           if (shots) await shot(page, 'alpha-922x423-first-minute-hunts');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);

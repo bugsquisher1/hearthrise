@@ -358,7 +358,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        outgrown", the Next ground row under the sticky foot): the foot's gold press is that ground, Show's own link, and Hunt again goes */
     /* ...and so is Recruit your party (FB-5, art review 2026-11-21 #2; Tyler RD-Q6 a): its press is the foot's, a link to All characters, where
        the one recruit press is (../goto.js `recruits`) */
-    const home = cur === list[0] && !huntOpen && homeFirst(ctx);   // a phone's new party cooks, spends its Talent Points and takes its task first: the tip beside the sheet says so
+    const home = cur === list[0] && !huntOpen && town.primary !== 'party' && homeFirst(ctx);   // a phone's new party cooks, spends its Talent Points and takes its task first: the tip beside the sheet says so. An account of one hero makes its party before any of it
     const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;
     const toGround = root.querySelector('[data-hs-act="next-ground"]');
     text(toGround, way ? (way.id === 'party' ? way.verb : t('summary.go_ground', { ground: way.name })) : '');

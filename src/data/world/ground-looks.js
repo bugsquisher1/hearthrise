@@ -31,7 +31,7 @@ export const LOOK_MS = 7200000;
 export function lookOf(map, at, looks = GROUND_LOOKS) {
   if (!Object.hasOwn(looks, map) || !(at > 0)) return map;
   let h = 2166136261;
-  for (const c of map + Math.floor(at / LOOK_MS)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (const c of map + Math.floor(at / LOOK_MS)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13;
   let n = (h >>> 0) % 100;
   for (const l of looks[map]) { if (n < l.of) return map + ':' + l.id; n -= l.of; }

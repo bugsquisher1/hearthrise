@@ -45,6 +45,7 @@ import { bothWays, statTip } from '../../stat-names.js';
 import { perkFacts } from '../../supply-says.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
+import { madeRows } from '../../made-better.js';
 import { demandOf, pieceDemandOf, demandWords } from '../../market-demand.js';
 import { partTypeOf } from './mold-door.js';
 import { outHunting } from '../../training-words.js';
@@ -240,7 +241,7 @@ export function patchItem(root, st, ctx) {
   /* the whole table takes the place of the attributes and Traits it repeats */
   markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine, rows));
   /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
-  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short, itemOf(sub.piece || sub.id), sub.piece ? sub.piece.id : sub.id) : '');
+  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short, itemOf(sub.piece || sub.id), sub.piece ? sub.piece.id : sub.id) + (sub.piece ? '' : madeRows(rows.map((r) => r.hero.cs), sub.id).map(([k, v]) => IK.row(k, v, { tone: 'gain', cls: 'is-wide it-made' })).join('')) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');

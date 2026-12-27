@@ -24,6 +24,7 @@ import { runIntent } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
+import { madeRows } from '../../made-better.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
 import { SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
@@ -194,7 +195,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
   if (type === 'mouseover' || type === 'mouseout') {
     if (action !== 'ah-cell' || sc.drag) return false;
     const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;
-    if (x && x.piece) showTip(ctx.doc, el, x.id, { piece: x.piece }); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
+    if (x && x.piece) showTip(ctx.doc, el, x.id, { piece: x.piece }); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character, rows: madeRows(heroesOf(ctx), x.id) });
     else if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc);
     return false;
   }

@@ -50,7 +50,7 @@ import { giveItem } from '../../../session/storage-intents.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
-import { showTip, hideTip } from '../item-tip.js';
+import { showTip, hideTip } from '../item-tip.js'; import { madeRows } from '../../made-better.js';
 import { demandOf } from '../../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
@@ -128,7 +128,7 @@ export function bagTipOpts(st, id) {
     level: heroLevel(st.cs),
     equipment: st.eq,
     bar: barAbilities(st.cs),
-    ground: heroGroundOf(st.cs),
+    ground: heroGroundOf(st.cs), rows: madeRows(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], id),
     want: demandOf(st.cs, id),
   };
 }

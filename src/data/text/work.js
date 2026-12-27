@@ -258,4 +258,9 @@ export const WORK_TEXT = Object.freeze({
   ir_left: 'Time Left',
   ir_stored: 'In Storage',
   why_use: 'Used For',
+  /* a Masterwork against what the heroes wear (shell/made-better.js, work-iron/who-gains.js): no hero gains, no hero can wear it, and a worn Rare it beats once Carry Over has moved the Traits */
+  made_none: 'No Upgrades',
+  made_nobody: 'No Eligible Heroes',
+  made_carry: 'Upgrade with Carry Over',
+  made_carry_for: 'Upgrade for {hero} with Carry Over',
 });

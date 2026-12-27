@@ -34,7 +34,7 @@ import { runIntent, sayOff } from '../../intent-words.js';
 import { shutWords, feeShort, holderOf } from '../../job-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
-import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
+import { faceHtml, askHtml, heroesOf, span } from '../shop-iron/parts.js';
 import { nameOf, roleOf, goldOf } from '../../../session/item-sections.js';
 import { workBlockOf, timeRuleOf } from '../../../session/time-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
@@ -50,6 +50,8 @@ import { TRAINING_RULES, TRAINING_SKILLS } from '../../../data/training.js';
 import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { tipAttrs } from './tips.js';
+import { gainsHtml } from './who-gains.js';
+import { isMade } from '../../made-better.js';
 
 const PRESETS = Object.freeze([20, 100, 500]);
 const TYPING_MS = 400;
@@ -151,6 +153,7 @@ function boardHtml(cs) {
     + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('worth', 'bench.shop_value', { tone: 'gold' })
     + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' })
     + row('bought', 'bench.time_bought', { tone: 'gold' }) + '</div>'
+    + '<div class="wk-fits"></div>'
     + '<div class="wk-do"><div class="wk-busy" hidden><span class="wk-busy-l"></span><b class="wk-busy-n"></b><span class="wk-busy-t"></span></div>'
     + '<div class="wk-busy-ask" hidden></div>'
     + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
@@ -407,6 +410,11 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const last = st.list.last && st.list.last.recipe === r.id ? lastLineOf(v.job, st.list.last, st.list.rows) : '';
   text(board.querySelector('.wk-last'), last);
   prop(board.querySelector('.wk-last'), 'hidden', !last);
+  /* a Masterwork against what each hero wears now, before it is paid for (who-gains.js); it is made a few at a time, so the presets give their room */
+  const isOne = isMade(r.face), fits = order.querySelector('.wk-fits');
+  cls(order, 'is-made', isOne);
+  prop(fits, 'hidden', !isOne);
+  markup(fits, isOne ? gainsHtml(heroesOf(ctx), r.face) : '');
   /* START: on only with the server's order in hand, this hero free, no job running and the purse holding what it takes; a press on it off says why */
   const poor = f.ok && f.gold > 0 && st.gold !== null && f.gold > st.gold;
   const why = v.block || (v.job ? t('work.jobs_one') : '') || (st.list.off && !st.list.loading ? offWords(st.list.why) : '') || (!f.ok && !f.asking ? shutWords(cs, r) || (f.why ? offWords(f.why) : '') : '') || (poor ? feeShort(cs, f.gold) : '') || (slots && slots.sure ? tight : '');

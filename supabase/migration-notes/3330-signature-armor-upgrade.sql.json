@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-dlmk1e, 2026-12-27; Tyler's yes the same day to armor and shields): a Signature helmet, body, pants, gloves, boots, belt, cape or shield takes a better plain item's Level and stats, as weapons do since 2833. Restates 2833's refusal and target, adds the kind, and the fee now takes the slot (the one-argument fee is dropped). hr_signature_upgrade itself is not touched. GOLD AND ITEMS: S-450, needs a security read; prices by slot are Tyler's (2026-12-27 19:57Z). LIVE AT APPLY (switch signature_upgrade is on). CLIENT: before the page. EDGE-ORDER: either."
+}

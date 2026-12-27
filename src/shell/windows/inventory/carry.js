@@ -9,7 +9,7 @@
 //     Carry onto   one row a plain piece from the bag or Storage, a radio group: the pick repaints the stage and the foot
 //     the foot     the one sentence in the way · Parts · Work · [Carry over · 35,452 gp]
 // Once carried the page stays: the new piece with its Traits, and Equip.
-// A Signature weapon has no Trait to carry: on one, this page is its upgrade (upgrade.js), with the same list, keys and Back.
+// A Signature has no Trait to carry: on one, this page is its upgrade (upgrade.js), with the same list, keys and Back.
 // EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece), the Traits' new ranks with it;
 // nothing here prices, ranks or checks a rule. The press is OFF until that answer says it may go, and the line over it says why. The first
 // press asks (the piece's base is destroyed: armed-ask.js), the second sends ONE hr_carry_over at the fee the button shows.

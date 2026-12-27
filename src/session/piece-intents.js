@@ -10,7 +10,7 @@
 //   sellPiece(account, cs, piece)              hr_piece_sell at piece.sell
 //   breakPiece(account, cs, piece)             hr_piece_break: the piece gone, its home ground's parts in this hero's bag (what they are is the
 //                                              server's: core/break-down.js words the ask)
-//   upgradeSignature(account, cs, piece, to)   hr_signature_upgrade (2833-signature-upgrade.sql): weapon `to.base` used up, its item Level and stats the Signature's
+//   upgradeSignature(account, cs, piece, to)   hr_signature_upgrade (2833-signature-upgrade.sql): item `to.base` used up, its item Level and stats the Signature's
 //   givePiece(account, cs, piece, to)          hr_piece_give (1267-piece-give.sql) to `to`, one of the heroes the section names under the
 //                                              piece's `give` ({ user, slot }); the server re-proves the seat, the friendship, the 48 h, once ever
 //                                              and the day's three, and the answer is the giver's envelope
@@ -60,7 +60,7 @@ export function breakPiece(account, cs, piece) {
   return askVia(cs, 'piece_break', async () => settled(cs, await account.server.rpc('hr_piece_break', { p_slot: cs.slot, p_piece: piece.id, p_idem: newIdem() })));
 }
 
-/** Put weapon `to.base` into Signature weapon `piece` at the price shown (`to.fee`, core/signature-upgrade.js): the weapon is used up. */
+/** Put item `to.base` into Signature `piece` at the price shown (`to.fee`, core/signature-upgrade.js): the item is used up. */
 export function upgradeSignature(account, cs, piece, to) {
   if (!piece || !ID.test(String(piece.id)) || !to || !BASE.test(String(to.base)) || !Number.isSafeInteger(to.fee) || to.fee < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return ask(account, cs, 'signature_upgrade', (server) => server.rpc('hr_signature_upgrade', { p_slot: cs.slot, p_piece: piece.id, p_base: to.base, p_fee: to.fee, p_idem: newIdem() }));

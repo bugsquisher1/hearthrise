@@ -525,9 +525,9 @@ export const REFUSAL_WORDS = Object.freeze({
   receive_day_cap: 'Recipient gift limit reached (3 a day)',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes), and a Signature's upgrade (2833) */
   signature: 'A Signature cannot be carried over',
-  not_signature: 'Only a Signature weapon can be upgraded',
-  wrong_kind: 'Different weapon type',
-  not_higher: 'The weapon used must have a higher Item Level than the Signature',
+  not_signature: 'Only Signature weapons, armor and shields can be upgraded',
+  wrong_kind: 'The item consumed must be the same item type as the Signature',
+  not_higher: 'The item consumed must have a higher Item Level than the Signature',
   no_trait: 'No Trait to carry over',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',

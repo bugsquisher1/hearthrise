@@ -334,14 +334,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-5 carry-over'], ['tests/carry-over-db.mjs', 'CO-7, CO-8']], testReads: ['CARRY', 'CARRY_RANK_FROM'],
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
-  L('signature.upgrade', 'economy', 'global', 'A Signature weapon\'s upgrade: its price', {
-    at: [at('src/data/carry-ranks.js', 'export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });')],
-    def: 'a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare\'s Trait at rank 3 is ten), with no parts and no work-hours',
-    range: 'steps 20 to 60',
-    touches: 'how long a Signature weapon stays in use, and where a full purse goes', out: GOLD, f: [],
+  L('signature.upgrade', 'economy', 'global', 'A Signature\'s upgrade: its price', {
+    at: [at('src/data/carry-ranks.js', 'export const SIGNATURE_UPGRADE = Object.freeze({ steps: Object.freeze({ weapon: 40, body: 11, pants: 8, shield: 7, helmet: 6, boots: 5, gloves: 5, cape: 5, belt: 4 }) });')],
+    def: 'a better plain item of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying its slot\'s `steps` Trait steps to that item Level (carry.price; a Rare\'s Trait at rank 3 is ten), with no parts and no work-hours. Every slot pays the weapon\'s price for its share of a hero\'s gear (slotPm)',
+    range: 'a weapon\'s steps 20 to 60, the rest by slotPm',
+    touches: 'how long a Signature stays in use, and where a full purse goes', out: GOLD, f: [],
     tests: [['tests/signature-upgrade-db.mjs', 'SU-1 the server asks this price, SU-2 never a richer sale']], testReads: ['upgradeFee'],
     perturb: NP('not-in-runs', 'a purse price: no measured hunt pays it'),
-    ev: 'STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)' }),
+    ev: 'STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price; 2026-12-27: armor and shields too, their prices proposed)' }),
   L('reroll.price', 'economy', 'global', 'Trait reroll: the price of another Trait', {
     at: [at('src/data/group-sinks.js', '    Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),', { count: 4 }), at('src/data/group-sinks.js', '  offers: 2,'), at('src/data/group-sinks.js', '  dayMax: 60,')],
     def: 'a flat price in gold by the band of the piece\'s item Level and the Trait\'s rank, the same for every reroll; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse',

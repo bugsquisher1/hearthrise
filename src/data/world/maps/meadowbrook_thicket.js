@@ -28,6 +28,8 @@ export default Object.freeze({
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
+    /* the oak that died by the den, on the wood's edge where it hides no one on the trail */
+    { id: 'town_dead_oak', x: 39, y: 30 },
     /* the crossing: the log bridge over the one 1-tile choke (y5), one raft as long as the brook is wide, centered on it and on the trail
        (its contact row is the logs' foot, so it lies over the walked row's feet). The ford's stones are in the paint, one under every step */
     { id: 'mb_log_bridge_long', x: 30, y: 5 },
@@ -36,7 +38,7 @@ export default Object.freeze({
     { id: 'th_oak', x: 46, y: 2 }, { id: 'pine', x: 57, y: 9 }, { id: 'pine', x: 36, y: 20 }, { id: 'th_oak', x: 44, y: 28 },
     { id: 'th_birch', x: 2, y: 6 }, { id: 'pine', x: 2, y: 5 }, { id: 'th_birch', x: 22, y: 2 }, { id: 'th_birch', x: 6, y: 7 }, { id: 'th_birch', x: 40, y: 3 },
     { id: 'pine', x: 56, y: 6 }, { id: 'th_oak', x: 37, y: 17 }, { id: 'th_oak', x: 56, y: 17 }, { id: 'pine', x: 57, y: 21 }, { id: 'pine', x: 19, y: 36 }, { id: 'pine', x: 45, y: 37 },
-    { id: 'mb_hollow_oak', x: 39, y: 23 }, { id: 'mb_hollow_oak', x: 52, y: 28 }, { id: 'mb_hollow_oak', x: 55, y: 36 }, { id: 'mb_hollow_oak', x: 39, y: 30 }, { id: 'th_clawed_stump', x: 45, y: 11 }, { id: 'th_clawed_stump', x: 54, y: 23 },
+    { id: 'mb_hollow_oak', x: 39, y: 23 }, { id: 'mb_hollow_oak', x: 52, y: 28 }, { id: 'mb_hollow_oak', x: 55, y: 36 }, { id: 'th_clawed_stump', x: 45, y: 11 }, { id: 'th_clawed_stump', x: 54, y: 23 },
     /* P0 the woodcutters' clearing: their logs and block */
     { id: 'woodpile', x: 19, y: 15 }, { id: 'chopping_block', x: 11, y: 23 }, { id: 'th_mossy_rocks', x: 7, y: 24 }, { id: 'rocks', x: 20, y: 17 }, { id: 'th_shelf_log', x: 7, y: 22 }, { id: 'th_bracken', x: 21, y: 21 },
     /* P1 Birch Glade: a woodcutter's spot in its corner. A deer lies here, at the Oak Stand and in Fern Hollow where the resting packs feed (pack-scenes.js) */
@@ -46,7 +48,7 @@ export default Object.freeze({
     /* P3 the Oak Stand */
     { id: 'th_mossy_rocks', x: 38, y: 22 }, { id: 'th_mossy_rocks', x: 50, y: 15 }, { id: 'rocks', x: 45, y: 24 }, { id: 'mb_berry_bush', x: 54, y: 17 }, { id: 'th_roots', x: 54, y: 19 }, { id: 'th_bracken', x: 37, y: 19 }, { id: 'mb_mushroom_ring', x: 41, y: 16 }, { id: 'th_deer', x: 42, y: 21 },
     /* P4 Grayjaw's Den: the den, and the bones round it */
-    { id: 'th_den', x: 38, y: 35 }, { id: 'th_deer', x: 43, y: 36 }, { id: 'bone_pile', x: 53, y: 36 }, { id: 'bone_pile', x: 49, y: 36 }, { id: 'th_shelf_log', x: 56, y: 33 }, { id: 'bush', x: 51, y: 38 },
+    { id: 'th_den', x: 38, y: 35 }, { id: 'th_deer', x: 44, y: 35 }, { id: 'bone_pile', x: 53, y: 36 }, { id: 'bone_pile', x: 49, y: 36 }, { id: 'th_shelf_log', x: 56, y: 33 }, { id: 'bush', x: 51, y: 38 },
     /* P5 Fern Hollow: a forager's camp, its fire dead, and a deer the wolves left */
     { id: 'th_bramble', x: 6, y: 27 }, { id: 'th_mossy_rocks', x: 16, y: 27 }, { id: 'th_mossy_rocks', x: 10, y: 37 }, { id: 'rocks', x: 15, y: 38 }, { id: 'mb_mossy_boulder', x: 20, y: 34 }, { id: 'th_deer', x: 14, y: 31 }, { id: 'th_bracken', x: 6, y: 29 }, { id: 'th_bracken', x: 5, y: 34 },
     { id: 'mb_old_campfire', x: 17, y: 36 }, { id: 'mb_forager_basket', x: 18, y: 34 }, { id: 'mb_hunter_snare', x: 14, y: 37 },

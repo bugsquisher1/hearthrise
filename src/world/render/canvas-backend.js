@@ -282,6 +282,11 @@ export function createCanvasBackend(o) {
   /* `soft` (the glow layer, Tyler 2026-12-18: a 2-of-16 dither halo read as dots): a thinner tone is the solid tone at n/16 opacity. */
   function pixels(g, rects, view, soft) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
     for (const r of rects || []) {
+      if (r.take) {   // the painted ground itself, from `take` px to the left (core/stir.js)
+        const sx = r.x - r.take, cx = Math.floor(sx / CHUNK), cy = Math.floor(r.y / CHUNK);
+        g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, r.y - cy * CHUNK, r.w, r.h, r.x - view.ox, r.y - view.oy, r.w, r.h);
+        continue;
+      }
       const col = tone(r.tone);
       if (soft && r.n < 16) {
         const was = g.globalAlpha;

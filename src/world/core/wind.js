@@ -30,7 +30,7 @@ const within = ([x0, y0, w, h], x, y) => x > x0 && y > y0 && x < x0 + w && y < y
 export function windOf(map, T, rows = HUNT_WIND) {
   const at = kept.get(map);
   if (at && at.T === T && at.rows === rows) return at.wind;
-  const r = rows[map.id] || null;
+  const r = rows[map.look] || rows[map.id] || null;
   let wind = null;
   if (r) {
     /* the brook's own tiles, water on every side: the banks are drawn ragged */

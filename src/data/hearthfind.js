@@ -94,6 +94,7 @@
 //   RE-MEASURED 2026-11-21 (lane/c-spell-rule, balance program L17; was 116 / 139 / 93): every cast is a share of its caster's blow, so this
 //   tier-8 hero's Power Strike lands its share of a big blow (it was a fixed 7-13): 141 / 168 / 117. Hours stay as ruled.
 //   RE-MEASURED 2026-11-23 (lane/skills-time-parity; Power Strike's share 700 -> 720): 142 / 170 / 117.
+//   RE-MEASURED 2026-12-27 (Tempering at 4 item Levels a rank): 148 / 176 / 120. Hours stay as ruled.
 //
 //   pinned and re-measured on every run by tests/hearthfind-boss-rate.mjs, so a
 //   combat-balance change that moves the kill rate turns the guard red instead
@@ -189,9 +190,9 @@ export const HEARTHFIND_PLINTH = 'hearth_plinth';
  */
 export const HEARTHFIND_TABLE = Object.freeze([
   // ── Combat: BOSSES ONLY (ruling §2 — the `goblin` row is cut).
-  Object.freeze({ kind: 'monster', id: 'elk_king',    item: 'emberheart', hours: 250, killsPerHour: 142 }),
-  Object.freeze({ kind: 'monster', id: 'grim_reaper', item: 'emberheart', hours: 220, killsPerHour: 170 }),
-  Object.freeze({ kind: 'monster', id: 'dragon',      item: 'emberheart', hours: 180, killsPerHour: 117 }),
+  Object.freeze({ kind: 'monster', id: 'elk_king',    item: 'emberheart', hours: 250, killsPerHour: 148 }),
+  Object.freeze({ kind: 'monster', id: 'grim_reaper', item: 'emberheart', hours: 220, killsPerHour: 176 }),
+  Object.freeze({ kind: 'monster', id: 'dragon',      item: 'emberheart', hours: 180, killsPerHour: 120 }),
   /* HIDDEN WHOLE UNTIL A PLAYER CAN FIND ONE (the designer, 09-crafting.md 4.18 call 2; CLAUDE.md 3.5): the three gathering trophies have no
      roll, and the Emberheart's three bosses stand on no open ground, so no Hearthfind can be found in v0.3.0. No window, coach card, title
      list, log or piece of help names one, the set, its titles or its plinth (tests/catalogue-coherence.mjs C19). The rows stay for the

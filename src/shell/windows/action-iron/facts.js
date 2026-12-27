@@ -8,7 +8,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import '../../../data/text/late/perk.js';
 import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, learnedMove, partyOnly, shells, versionOf } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLE_RULES } from '../../../data/consumables.js';

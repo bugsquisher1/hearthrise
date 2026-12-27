@@ -51,14 +51,18 @@ const COMMON = Object.freeze({ holdLevel: true, windowMs: 60000, options: () => 
 /* The mean basic hit of the hero in seat `seat` on each monster kind, { kind: { n, mean } }, over one played hunt. A blow that fells its monster is cut to
    the Health it had left, so it says nothing of the hero's strength and is left out (it read 100 Strength a point too low, 2026-12-25). */
 function hits(M, hunt, level, seat, o) {
-  const sums = {};
+  const sums = {}, on = {};
   M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 3600000, plan: { risk: 'steady', danger: o.danger || 0 }, ...o,
     onWindow: (out) => {
       const me = out.members[seat].hunt.unit_id;
       const fell = new Set(out.events.filter((e) => e.type === 'kill').map((e) => e.t + ' ' + e.atMs));
       for (const e of out.events) {
+        /* (`apart`: a monster under Armor Break or Sickness is a kind of its own) */
+        if (o.apart && e.type === 'status_on') (on[e.t] = on[e.t] || new Set()).add(e.status);
+        else if (o.apart && e.type === 'status_off' && on[e.t]) on[e.t].delete(e.status);
         if (e.type !== 'dmg' || e.u !== me || e.ability !== 'basic' || fell.has(e.t + ' ' + e.atMs) || (o.only && !o.only(e)) || !(out.units[e.t] && M.MONSTERS[out.units[e.t][0]])) continue;
-        const s = sums[out.units[e.t][0]] || (sums[out.units[e.t][0]] = { n: 0, sum: 0 });
+        const kind = [out.units[e.t][0]].concat([...(on[e.t] || [])].filter((x) => x === 'armor_break' || x === 'sickness').sort()).join(' ');
+        const s = sums[kind] || (sums[kind] = { n: 0, sum: 0 });
         s.n += 1; s.sum += e.amount;
       }
     } });
@@ -113,12 +117,14 @@ const RULES = {
     return mean > M.CB.critMult - 0.15 && mean < M.CB.critMult + 0.05 ? null : 'a critical hit lands x' + mean.toFixed(2) + ', not x' + M.CB.critMult;
   },
   'IT-1': (M) => {
+    /* (hits are compared on monsters in the same state: Mithril Arrows shoot faster, so more shots land inside an Armor Break; each one is as big as the
+       card says, 11.37 against 11.30 without the speed. 2026-12-27) */
     const S = M.AMOUNT.ammoSteps, bad = [];
     for (const [seat, free, list] of [[2, 'bronze_arrows', ['iron_arrows', 'mithril_arrows', 'dawnpoint_arrows']], [1, undefined, ['iron_whetstone', 'dawn_whetstone']]]) {
-      const base = hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: free }), danger: 200 });
+      const base = hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: free }), danger: 200, apart: true });
       let last = 0;
       for (const id of list) {
-        const got = more(base, hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: id }), danger: 200 })), want = M.AM.ratioOf(S[id]) - 1;
+        const got = more(base, hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: id }), danger: 200, apart: true })), want = M.AM.ratioOf(S[id]) - 1;
         /* the card's Critical Chance row is worth its share too: a Dawnpoint Arrow's 3% makes its 7.2% an 8.8% a hit (8 played hours: 8.8%) */
         const whole = (1 + want) * (1 + (M.ITEMS[id].critB || 0) * (M.CB.critMult - 1)) - 1;
         if (!(S[id] > 0) || got === null || Math.abs(got - whole) > NEAR || !(want > last)) bad.push(id + ' adds ' + pct(got) + ' a hit, its rows say ' + pct(whole));

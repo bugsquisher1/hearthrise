@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/perk.js — WHAT A CRAFTED DRINK, MEAL OR CHARGE DOES BESIDE ITS OWN JOB (src/shell/supply-says.js; the effects: src/data/supply-perks.js).
 //
-// One row per label or value, read by t('perk.<key>'); it joins with the screens that show it (./late/perk.js).
+// One row per label or value, read by t('perk.<key>'). The hunt's effect icons read them, so they are in the town's table (./text-table.js).
 // ════════════════════════════════════════════════════════════════════════
 
 export const PERK_TEXT = Object.freeze({

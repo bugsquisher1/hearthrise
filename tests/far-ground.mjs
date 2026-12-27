@@ -61,10 +61,12 @@ export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
 /* FG-2 for a party of four: [Level, styles, the far ground]. The rule a player meets, at KILLS_MAX with no allowance.
    OWED, not judged yet: a Level 20 four with no tank reads 0.60 at Hask's Ford on Careful, before and after the walk (12-targets section 44). */
 export const FOURS = Object.freeze([[30, ['hammer', 'bow', 'mage', 'healer'], 'muster_barrows'], [30, ['tank', 'healer', 'hammer', 'mage'], 'muster_barrows'], [20, ['tank', 'healer', 'hammer', 'mage'], 'hasks_ford']]);
-/* THE ONE ALLOWANCE, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
+/* THE TWO ALLOWANCES, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
    that walk costs a lone hammer at the Barrows' own Level 2.4% of its kills (105.6 to 103.0 an hour, 24 seeds), so the far hammer, no stronger
-   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX. */
-export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.57 });
+   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX.
+   0.57 until a Tempering rank gave 4 item Levels: 0.598 for the hammer and 0.576 for the mage (Tyler, 2026-12-27: "Yes, allow it"). It still pays them
+   0.65 and 0.57 of their own ground's Level XP. */
+export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.61, '30:mage:mosslight_glade:muster_barrows:careful': 0.59 });
 /* ROWS[2]'s own sample on Bold: a Level 20 hammer at Hask's Ford falls about once in 4 to 5 hours, so two hours read no death by luck (2026-12-22: 0 of 2
    and 3 of 16 on one engine, 1 of 2 and 4 of 16 on the one before it). */
 const HOURS = 1, SEEDS = 2, BOLD_SEEDS = 16, FOUR_SEEDS = 4;

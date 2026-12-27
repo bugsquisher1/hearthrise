@@ -8,8 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
-import { loadAtlasSet, loadAtlasImage } from '../../../world/atlas.js';
-import { sheetOf } from '../../../data/world/art-budget.js';
+import { loadAtlasPages } from '../../../world/atlas.js';
 import { markShapes } from '../../../world/core/mark-shapes.js';
 import { CHIPS_AT, FX_TIER, floatShown, fxShowOf, hiddenFx } from '../../../hunt-view/float-prefs.js';
 import { peersOf, read } from '../../settings-model.js';
@@ -29,12 +28,10 @@ const WORDS = () => [['ability', 150, t('setwin.pv_strike'), 'hero', 'ability'],
 /** @type {readonly [string, number][]} */
 const FOES = Object.freeze([['kobold_delver', 34], ['gaffer_nibb', 46]]), FOE_SET = 'delvefolk';
 let sheets = null;   // Promise<{ common, heroes, foes, vfx }>: asked once a page
-/* a set that lies on more than one page brings every page's image: a sprite is cut from its own (draw) */
-const paged = (o, set) => loadAtlasSet(o, set).then((a) => Promise.all((a.manifest.pages || []).map((_, i) => loadAtlasImage(o, sheetOf(set, i + 2)))).then((more) => ({ ...a, images: [a.image, ...more] })));
 const art = (doc) => {
   if (!sheets) {
     const version = new URL(import.meta.url).searchParams.get('v') || '';
-    sheets = Promise.all(['common', 'heroes', FOE_SET, 'vfx'].map((s) => paged({ doc, version }, s))).then(([common, heroes, foes, vfx]) => ({ common, heroes, foes, vfx }));
+    sheets = Promise.all(['common', 'heroes', FOE_SET, 'vfx'].map((s) => loadAtlasPages({ doc, version }, s))).then(([common, heroes, foes, vfx]) => ({ common, heroes, foes, vfx }));
     sheets.catch(() => { sheets = null; });   // the next opening asks again
   }
   return sheets;

@@ -1,0 +1,54 @@
+{
+  "id": "folk_woodcutter",
+  "class": "character",
+  "style": "s1",
+  "material": "unit",
+  "source": "folk_woodcutter.png",
+  "anchor_px": [
+    32,
+    58
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 5,
+      "loop": true,
+      "dirs": {
+        "s": 4,
+        "e": 4,
+        "n": 4,
+        "w": 4,
+        "se": 4,
+        "sw": 4,
+        "ne": 4,
+        "nw": 4
+      }
+    },
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": true,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
+        "nw": 6
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "012bfc7a-333d-4001-a9f6-7f326c853e86",
+    "n_directions": 8,
+    "repoured_from": "outfit_pine_feller"
+  },
+  "notes": "A woodcutter: a red cap, a green jerkin, an axe over the shoulder (town-people-2026-12-26.mjs). No generation."
+}

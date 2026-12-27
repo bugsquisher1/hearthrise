@@ -588,3 +588,4 @@
 {"id":"310f4b84","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the Second Ability tip shown once more past the first week, and a House room's card above its row"}
 {"id":"54d1e399","on":"2026-12-27","move":{"town":{"gzipBytes":67}},"why":"sellPieces, one ask for several Rares (3266), beside sellPiece in piece-intents.js"}
 {"id":"7d7a639d","on":"2026-12-27","move":{"town":{"gzipBytes":92}},"why":"a window's ? help lies over its page instead of pushing its buttons out (window-head.js overBody)"}
+{"id":"1e51101f","on":"2026-12-27","move":{"town":{"gzipBytes":244}},"why":"selling many Rares and the words audit's fitting presses join crafting's lines (part 1 of v0.3.57)"}

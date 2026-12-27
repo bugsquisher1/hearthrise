@@ -325,7 +325,7 @@ Twenty-four Roads for eight weapon types, each with one job. No two Roads of a w
 
 | Road | Each rank | First choice | Second choice | Vow |
 | --- | --- | --- | --- | --- |
-| **Wildfire** (Damage) | 0.35% more damage | **Spreading Flame**: +8% Area ability damage, or **White Heat**: +18% Primary ability damage | **Burn Out**: +11% damage to enemies below 35% Health, or **Flashpoint**: +11% damage to enemies above 80% Health | **Fire Focus**: 6% more damage, but 40% more damage taken, +25% mana costs |
+| **Wildfire** (Damage) | 0.35% more damage | **Spreading Flame**: +8% Area ability damage, or **White Heat**: +18% Primary ability damage | **Burn Out**: +11% damage to enemies below 35% Health, or **Flashpoint**: +15% damage to enemies above 80% Health | **Fire Focus**: 6% more damage, but 40% more damage taken, +25% mana costs |
 | **Deep Frost** (Control) | enemies deal 0.3% less | **Numb Hands**: enemies deal 2% less, or **Brittle Frost**: +14% Primary ability damage | **Black Ice**: +30% Control ability damage, or **Long Winter**: enemies deal 2% less | **Cold Focus**: enemies deal 4% less, but 3% less damage |
 | **Still Water** (Barrier & Mana) | −1.6% mana costs | **Thick Barrier**: +50% shields, or **Glass Calm**: +6% damage while shielded | **Clear Mind**: 20% shorter Counter cooldown, or **Even Flow**: −12% mana costs | **Barrier Mage**: +50% shields, +8% damage while shielded, but −20% healing received |
 

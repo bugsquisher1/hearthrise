@@ -99,6 +99,7 @@
 :root[data-ui="iron"] .sp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-acts > button { min-width: 0; margin: 0; padding-inline: calc(2 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .sp-acts > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"] .sp-acts.is-many { grid-template-columns: minmax(0, 1fr) auto; }
 :root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="equip-picked"]) { grid-template-columns: auto auto; }   /* each press by its own words: "Comprar 2 por 42.000 gp" ran out of an even half */
 :root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="equip-picked"]) > :is(.hh-tool, .hw-primary) { letter-spacing: 0; }
 :root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="wd-keep"]) { grid-template-columns: 2fr 3fr; }
@@ -187,6 +188,7 @@
 :root[data-ui="iron"] .sp-lot { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.sp-lot, .sp-tslot, .sp-line) .hw-ico { display: block; position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: 32px; height: 32px; background: none; border: 0; box-shadow: none; }
 :root[data-ui="iron"] :is(.sp-lot, .sp-tslot, .sp-line) .hw-ico .hh-icon { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .sp-lot > .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-lot.is-off .sp-tag { color: var(--k-map-mark); }
 :root[data-ui="iron"] .sp-lot.is-off .hw-ico { filter: brightness(.75) saturate(.7); }
 :root[data-ui="iron"] .sp-lk { position: absolute; left: calc(2 * var(--m-ap)); bottom: calc(2 * var(--m-ap)); }

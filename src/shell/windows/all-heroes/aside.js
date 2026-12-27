@@ -137,7 +137,7 @@ function manyHtml(ctx, sc, xs) {
     + (sale.n ? IK.row(t('allheroes.worth'), gold(sale.total), { tone: 'gold' }) : '') + (locked ? '<p class="ah-hint">' + esc(t('allheroes.locked_stay', { count: locked })) + '</p>' : '');
   if (sc.view === 'sell' && sale.n) return backHtml(t('allheroes.sell_ask', { count: sale.n, gold: gold(sale.total) })) + head + '<div class="ah-col">' + btn(t('allheroes.sell_now_for', { gold: gold(sale.total) }), 'ah-sell', busy, {}, true) + '</div>';
   return head + '<div class="ah-end">' + placesHtml(ctx, sc, xs) + '<div class="ah-foot">' + btn(t('controls.sell'), 'ah-view', busy || (sale.n ? '' : t('details.why_no_sale')), { 'data-view': 'sell' })
-    + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('allheroes.clear'), 'ah-clear', '') + '</div></div>';
+    + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('controls.clear'), 'ah-clear', '') + '</div></div>';
 }
 
 const hintHtml = (sc) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allheroes.imbuements' : 'allheroes.hint_head')) + '</h3>' + (sc.tab === 'imbue' ? [t('allheroes.imbue_pick')] : [t('allheroes.hint_pick'), t('allheroes.hint_drag'), t('allheroes.hint_many')]).map((s) => '<p class="ah-hint">' + esc(s) + '</p>').join('');

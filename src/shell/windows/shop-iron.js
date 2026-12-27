@@ -156,9 +156,10 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return false;
   }
   if (ev.type !== 'click') return false;
-  if (action === 'back') { view.pick = null; view.good = null; sc.confirm = null; sc.ask = null; sc.msg = ''; repaint(); return true; }
+  if (action === 'back') { view.pick = null; view.good = null; view.rares = null; sc.confirm = null; sc.ask = null; sc.msg = ''; repaint(); return true; }
   if (action === 'tab') {
     sc.tab = el.getAttribute('data-tab');
+    view.rares = null;
     leaveAsks('shop');
     sc.msg = '';
     repaint();
@@ -167,7 +168,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   }
   const st = readOf(cs);
   if (sc.tab === 'buy') return actBuy(ctx, st, sc, view, action, el, repaint);
-  if (sc.tab === 'sell') return actSell(ctx, st, sc, view, action, el, repaint);
+  if (sc.tab === 'sell') return actSell(ctx, st, sc, view, action, el, repaint, ev);
   if (sc.tab === 'services') return actServices(ctx, st, sc, view, action, el, repaint);
   return false;
 }

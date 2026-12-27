@@ -1621,6 +1621,8 @@
    "hr_piece_seats_drop()",
    "hr_piece_seats_note()",
    "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
+   "hr_piece_sell_many(p_slot integer, p_pieces uuid[], p_gold bigint[], p_idem uuid)",
+   "hr_piece_sell_one(p_uid uuid, p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
    "hr_piece_store(p_slot integer, p_pieces uuid[], p_stored boolean)",
    "hr_piece_store_bid(p_rarity text, p_item_level integer, p_top_rank integer)",
    "hr_piece_stored_used()",

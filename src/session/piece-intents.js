@@ -8,6 +8,7 @@
 // Taking a piece off is the equip intent (`{ <slot>: null }`, actions.js wear): the server frees the piece and puts nothing in the bag.
 //   wearPiece(account, cs, piece, equipSlot)   hr_piece_wear (equipSlot null: the base's only slot; a ring names which)
 //   sellPiece(account, cs, piece)              hr_piece_sell at piece.sell
+//   sellPieces(account, cs, pieces)            hr_piece_sell_many (3266-sell-many-rares.sql): all of them or none, each at its own `sell`
 //   breakPiece(account, cs, piece)             hr_piece_break: the piece gone, its home ground's parts in this hero's bag (what they are is the
 //                                              server's: core/break-down.js words the ask)
 //   upgradeSignature(account, cs, piece, to)   hr_signature_upgrade (2833-signature-upgrade.sql): weapon `to.base` used up, its item Level and stats the Signature's
@@ -74,6 +75,12 @@ export function givePiece(account, cs, piece, to) {
 
 const idsOf = (pieces) => (Array.isArray(pieces) ? pieces.map((p) => String(p && p.id)) : []);
 const goodIds = (ids) => ids.length > 0 && ids.length <= 200 && ids.every((id) => ID.test(id)) && new Set(ids).size === ids.length;
+/** Sell free pieces to the store in one press, each at the price the server showed for it: all of them or none. */
+export function sellPieces(account, cs, pieces) {
+  const ids = idsOf(pieces);
+  if (!goodIds(ids) || ids.length > 100 || pieces.some((p) => !Number.isSafeInteger(p.sell) || p.sell < 0)) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return ask(account, cs, 'piece_sell', (server) => server.rpc('hr_piece_sell_many', { p_slot: cs.slot, p_pieces: ids, p_gold: pieces.map((p) => p.sell), p_idem: newIdem() }));
+}
 /** Lock pieces, or unlock them (2950-rare-lock.sql): all of them or none, and again is no change, so no key. */
 export function lockPieces(account, cs, pieces, locked) {
   const ids = idsOf(pieces);

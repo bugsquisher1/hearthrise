@@ -88,7 +88,6 @@ export const ALLHEROES = {
   locked_stay: '{count} [zablokowany przedmiot zostaje|zablokowane przedmioty zostają|zablokowanych przedmiotów zostaje].',
   lock_all: 'Zablokuj',
   unlock_all: 'Odblokuj',
-  clear: 'Wyczyść zaznaczenie',
   sell_ask: 'Sprzedać {count} [przedmiot|przedmioty|przedmiotów] za {gold}?',
   drop_move: 'Przenieś do: {hero}',
   drop_equip: 'Załóż bohaterowi: {hero}',

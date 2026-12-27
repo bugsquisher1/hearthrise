@@ -29,13 +29,17 @@
 //   SI-13 a party of four at 1920×1080 and 1911×936: every hero's comparison with a piece that moves four numbers stands in view, none under the scroll
 //   SI-15 at 1366x641 in a hunt, in three languages: the four services are one row of tabs with their words whole, and all four heroes under Blessings and the press
 //         for the rest stand in view; at 1366x768 with both rows of the action bar open the rooms keep their pictures
+//   SI-18 many Rares at once (a player's ask, 2026-12-27): identical ones share a square at what they all come to; Select Spare Rares picks only what no hero can
+//         use and sells nothing; a plain press then adds or takes out a square, Shift a range; a locked one is never picked; more than the day has left sells the
+//         dearest; the question names a Signature apart, Cancel sends nothing, the yes sends ONE hr_piece_sell_many with each Rare's own price; two of three
+//         alike sell from their own square; in three languages every word and press of the counter stands whole and in view
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
+// mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { inHunt } from './_social-scenes.mjs';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -229,6 +233,79 @@ async function serviceRules(open, shot, fails, runs) {
       if (!/Sell Spare Gear/i.test(r.foot) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says, r.foot]));
     }
     if (errors.length) fails.push('SI-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+}
+
+/* SI-18: a sword and shield hero in mithril at Level 31, its helmet slot bare. Three Rares are worth a try, the rest are for nobody or spoken for */
+const PID = (n) => '66666666-6666-4666-8666-' + String(n).padStart(12, '0');
+const rareRow = (n, base, sell, o = {}) => ({ id: PID(n), base, slot: ITEMS[base].slot, rarity: 'rare', traits: [{ id: 'banked_coals', rank: 1 }], il: 13, worn: null, escrow: null, sell, ...o });
+const RARES = [rareRow(1, 'iron_helm', 700), rareRow(2, 'iron_helm', 700), rareRow(3, 'iron_helm', 700), rareRow(4, 'bronze_platelegs', 300), rareRow(5, 'bronze_platelegs', 300), rareRow(6, 'bronze_boots', 250),
+  rareRow(7, 'bronze_boots', 260, { locked: true }), rareRow(8, 'bronze_platelegs', 9000, { rarity: 'signature', signature: 'cairn_belt', traits: [] }), rareRow(9, 'bronze_boots', 2000, { rarity: 'very_rare' }), rareRow(10, 'bronze_boots', 240), rareRow(11, 'rune_platebody', 8000)];
+const collector = (left, wide) => (e) => {
+  account(e); e.hero_slots = [0];
+  e.equipment = { weapon: 'steel_sword', shield: 'steel_shield', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' };
+  e.inventory = {}; e.hunt_presets = [{ preset: 0, name: 'Mill', gear: {}, pieces: { boots: PID(10) } }];
+  e.pieces = { pieces: RARES.concat(wide ? Array.from({ length: 30 }, (_, i) => rareRow(20 + i, 'bronze_platelegs', 310 + i)) : []), sell_left: left, give_left: 3 };
+};
+async function manyRares(open, shot, fails) {
+  const sq = (n) => W + '[data-good="piece:' + PID(n) + '"]', act = (a) => W + '[data-hs-act="' + a + '"]';
+  const look = (page) => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), say = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
+    return { on: [...document.querySelectorAll(w + '.sp-lot > [aria-pressed="true"]')].map((e) => Number(e.getAttribute('data-good').slice(-12))).join(), tags: [...document.querySelectorAll(w + '.sp-lot')].map(say).join(' | '), pan: say(q('.sp-pan')), foot: say(q('.sp-foot')) }; }, W);
+  {
+    const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: collector(40) });
+    const go = async (q, o) => { await page.click(q, o); await page.waitForTimeout(150); };
+    if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open');
+    else {
+      await tab(page, 'sell');
+      s.answer = { hr_piece_sell_many: (b) => { s.env.pieces = Object.assign({}, s.env.pieces, { pieces: s.env.pieces.pieces.filter((p) => !b.p_pieces.includes(p.id)), sell_left: s.env.pieces.sell_left - b.p_pieces.length }); return Object.assign({ ok: true }, s.next()); } };
+      const asks = () => sent(s, 'hr_piece_sell_many').map((c) => c.body.p_pieces.map((id, i) => Number(id.slice(-12)) + ':' + c.body.p_gold[i]).join()).join(' | ');
+      const r0 = await look(page);
+      if (!/×3 2,100 gp/.test(r0.tags) || !/×2 600 gp/.test(r0.tags)) fails.push('SI-18 the squares read ' + r0.tags);
+      await shot(page, 'si18-start');
+      await go(act('pick-rares'));
+      const r1 = await look(page);
+      if (r1.on !== '1,4,6' || !/Quantity 5 Shop Pays 2,250 gp Rare Sales Left Today 40/i.test(r1.foot) || !/2\/3/.test(r1.tags) || asks()) fails.push('SI-18 Select Spare Rares picked ' + JSON.stringify([r1.on, r1.foot, r1.tags, asks()]));
+      await shot(page, 'si18-spare');
+      await go(sq(4)); await go(sq(7)); await go(sq(8));
+      const r2 = await look(page);
+      if (r2.on !== '1,6,8') fails.push('SI-18 a square taken out, a locked one and a Signature pressed: picked ' + r2.on);
+      await go(act('sell-rares'));
+      const q = await look(page);
+      if (!/^Sell 1 Signature, 3 Rares for 10,650 gp\?/.test(q.foot)) fails.push('SI-18 the question reads ' + JSON.stringify(q.foot));
+      await shot(page, 'si18-ask');
+      await go(act('confirm-no'));
+      if (asks()) fails.push('SI-18 Cancel sold ' + asks());
+      await go(sq(8)); await go(act('sell-rares')); await go(act('confirm-yes')); await page.waitForTimeout(500);
+      const r3 = await look(page);
+      if (!/^(\d+:700,){2}6:250$/.test(asks()) || r3.on || !/Sold for 1,650 gp/.test(r3.foot)) fails.push('SI-18 the yes sent ' + asks() + ' and left ' + JSON.stringify([r3.on, r3.foot]));
+      /* two alike left in one square: opened as one thing, sold by the amount */
+      await go(sq(4)); await go(act('amt') + '[data-n="2"]'); await go(act('sell-piece'));
+      const r4 = await look(page);
+      if (!/^Sell 2 Rares for 600 gp\?/.test(r4.foot)) fails.push('SI-18 two of one square ask ' + JSON.stringify(r4.foot));
+      await go(act('confirm-no'));
+      /* Ctrl starts it, Shift takes the range and never the locked one */
+      await go(act('back')); await go(sq(4), { modifiers: ['Control'] }); await go(sq(10), { modifiers: ['Shift'] });
+      const r5 = await look(page);
+      if (r5.on !== '4,8,9,10') fails.push('SI-18 Ctrl then Shift picked ' + r5.on);
+      if (errors.length) fails.push('SI-18 console errors: ' + errors.slice(0, 2).join(' | '));
+    }
+    await ctx.close();
+  }
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: collector(20, true) });
+    if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open ' + lang);
+    else {
+      const cut = () => page.evaluate((w) => { const win = document.querySelector(w.trim()).getBoundingClientRect(), out = [];
+        for (const e of document.querySelectorAll(w + '.sp-foot button, ' + w + '.sp-foot .ik-row')) { const b = e.getBoundingClientRect(); if (b.bottom > win.bottom + 1 || b.right > win.right + 1 || e.scrollWidth > e.clientWidth + 1) out.push(e.textContent); }
+        const l = document.querySelector(w + '.sp-pan'); return out.concat(l.clientHeight < 40 ? ['list ' + l.clientHeight] : []); }, W);
+      await tab(page, 'sell');
+      const a = await cut(); await shot(page, 'si18-low-start-' + lang);
+      await page.click(act('pick-rares')); await page.waitForTimeout(200);
+      const b = await cut(), r = await look(page); await shot(page, 'si18-low-' + lang);
+      if (a.length || b.length) fails.push('SI-18 cut at 1366x641 ' + lang + ': ' + JSON.stringify([a, b]));
+      if (lang === 'en' && !/Quantity 20 of 35 .*Over the Daily Limit 15 .*Sell 20 for/i.test(r.foot)) fails.push('SI-18 more than the day has left reads ' + JSON.stringify(r.foot));
+    }
     await ctx.close();
   }
 }
@@ -463,6 +540,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-18')) await manyRares(open, shot, fails);
     if (runs('SI-9', 'SI-10')) await serviceRules(open, shot, fails, runs);
     if (runs('SI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
@@ -475,6 +553,12 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-18 a Very Rare is called spare', 'src/shell/windows/shop-iron/spare-rares.js', "p.rarity !== 'rare' || p.signature", 'false'],
+  ['SI-18 a saved loadout loses its Rare', 'src/shell/windows/shop-iron/spare-rares.js', 'saved.has(p.id) || read', 'read'],
+  ['SI-18 no copy is kept for the hero who could wear it', 'src/shell/windows/shop-iron/spare-rares.js', '.length * places', '.length * 0'],
+  ['SI-18 a locked Rare is picked', 'src/shell/windows/shop-iron/sell-rares.js', 'const open = (stack) => !stack.locked && stack.price !== null;', 'const open = () => true;'],
+  ['SI-18 more is sent than the day has left', 'src/shell/windows/shop-iron/sell-rares.js', 'all.slice(0, sales.left)', 'all.slice()'],
+  ['SI-18 a plain press opens the square while picking', 'src/shell/windows/shop-iron/sell-rares.js', 'view.rares || ctrl || shift', 'ctrl || shift'],
   ['SI-17 a full bag\'s pieces are offered', 'src/shell/party-outfit.js', 'picks = all.filter((p) => bagTakes(h, p.id));', 'picks = all;'],
   ['SI-13 Compare at the counter opens nothing', 'src/shell/windows/shop-iron.js', 'if (actPair(ctx, action, ev, el)) return false;', ''],
   ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],

@@ -9252,6 +9252,13 @@ jobs:
         run: |
           node tests/mod-force-rename.mjs
           node tools/mutant-gate.mjs node tests/mod-force-rename.mjs --mutate
+      # tests/piece-sell-many-db.mjs
+      - name: Several Rares sold in one press - all or none, at the single sale's price and day count (3266)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/piece-sell-many-db.mjs
+          node tools/mutant-gate.mjs node tests/piece-sell-many-db.mjs --mutate
       # tests/player-reports.mjs
       - name: Player reports - the server's own line, one answer, capped, alerted, and the Game Master's list (1326)
         if: ${{ !cancelled() }}

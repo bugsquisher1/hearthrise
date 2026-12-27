@@ -7,8 +7,9 @@
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { bagCapOf, bagOf, rulesOf, shopOf } from '../../../session/item-sections.js';
-import { sellPiece, storePieces } from '../../../session/piece-intents.js';
+import { sellPiece, sellPieces, storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
+import { piecesOf } from '../../../session/piece-sections.js';
 import { sellPlan, storeSpent } from '../../bag-model.js';
 import { refusalText, runIntent } from '../../intent-words.js';
 import { offerForSale, tradingShut } from '../market-door.js';
@@ -56,6 +57,13 @@ async function vendRare(ctx, cs, piece) {
   if (piece.stored) { const out = await storePieces(ctx.account, cs, [piece], false); if (!out.ok) return out; }
   const r = await sellPiece(ctx.account, cs, piece);
   return r && r.ok ? { ok: true, gold: piece.sell } : r || FAIL;
+}
+/* several Rares: the stored ones out in one ask, then all of them in one sale */
+async function vendRares(ctx, cs, pieces) {
+  const stored = pieces.filter((p) => p.stored);
+  if (stored.length) { const out = await storePieces(ctx.account, cs, stored, false); if (!out.ok) return out; }
+  const r = await sellPieces(ctx.account, cs, pieces);
+  return r.ok ? { ok: true, gold: pieces.reduce((n, p) => n + p.sell, 0) } : r;
 }
 /* the hero in town that takes the most of `rows` at once, and what it takes: a stack it holds needs no space */
 function takerOf(ctx, rows) {
@@ -139,9 +147,9 @@ export function listIt(ctx, x) {
 }
 
 /* ── several at once ── */
-/** The sale of the things picked: { total, n, plans, rares, stored, locked }. Locked ones stay; what has no price stays. */
+/** The sale of the things picked: { total, n, plans, rares, stored, locked }. Locked ones stay; what has no price stays, and the cheapest Rares over the day's sales left. */
 export function salePlan(ctx, xs) {
-  const plans = [], rares = xs.filter((x) => x.piece && x.kind === 'p' && !x.locked && x.piece.sell !== null), stored = xs.filter((x) => x.kind === 's' && !x.locked && priceOf(ctx, x) !== null);
+  const plans = [], sec = piecesOf(ctx.character), rares = xs.filter((x) => x.piece && x.kind === 'p' && !x.locked && x.piece.sell !== null).sort((a, b) => b.piece.sell - a.piece.sell).slice(0, sec ? sec.sellLeft : 0), stored = xs.filter((x) => x.kind === 's' && !x.locked && priceOf(ctx, x) !== null);
   for (const cs of heroesOf(ctx)) {
     const mine = xs.filter((x) => x.kind === 'b' && x.cs === cs), shop = shopOf(cs);
     if (mine.length && shop) { const p = sellPlan(mine.map((x) => ({ id: x.id, qty: x.qty })), mine.map((x) => x.id), { locked: { has: (id) => lockedBy(cs, id) }, bids: shop.bids, store: shop.store }); if (p.lines.length) plans.push({ cs, ...p }); }
@@ -149,13 +157,15 @@ export function salePlan(ctx, xs) {
   return { plans, rares, stored, n: plans.reduce((n, p) => n + p.lines.length, 0) + rares.length + stored.length, locked: xs.filter((x) => x.locked).length,
     total: plans.reduce((n, p) => n + p.total, 0) + rares.reduce((n, x) => n + x.piece.sell, 0) + stored.reduce((n, x) => n + priceOf(ctx, x) * x.qty, 0) };
 }
+/* a stored Rare leaves Storage by a hero in town */
+const rareSeller = (ctx, rares) => { const x = rares.find((r) => r.piece.stored); return (x && sellerOf(ctx, x)) || ctx.character; };
 export function sellAll(ctx, sc, xs, repaint) {
   const plan = salePlan(ctx, xs);
   if (sc.pending || !plan.n) return;
   let paid = 0;
   sc.view = null; sc.undo = null;
   const go = plan.plans.map((p) => () => vend(p.cs, p.lines))
-    .concat(plan.stored.length ? [() => vendStored(ctx, plan.stored)] : [], plan.rares.map((x) => () => vendRare(ctx, sellerOf(ctx, x), x.piece)));
+    .concat(plan.stored.length ? [() => vendStored(ctx, plan.stored)] : [], plan.rares.length ? [() => vendRares(ctx, rareSeller(ctx, plan.rares), plan.rares.map((x) => x.piece))] : []);
   runIntent(sc, repaint, async () => {
     for (const f of go) { const r = await f(); if (!r.ok) { readSales(ctx, sc, repaint); return r; } paid += r.gold; }
     sc.sel.clear();

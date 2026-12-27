@@ -178,6 +178,11 @@ async function pure(base) {
   const r = await PI.sellPiece({ server: server({ ok: true, body: { ok: false, error: 'quote_changed', gold: 40000 } }) }, cs, pa);
   if (r.ok || resynced !== 1) out.push('PC-4 a refused sale answered ' + JSON.stringify(r) + ' after ' + resynced + ' re-read(s)');
   sent.length = 0;
+  const pb = Object.assign({}, pa, { id: D, sell: 500 }), many = await PI.sellPieces({ server: server({ ok: true, body: env }) }, cs, [pa, pb]);
+  const [mn, ma] = sent[0] || [];
+  if (!many.ok || sent.length !== 1 || mn !== 'hr_piece_sell_many' || ma.p_slot !== 2 || ma.p_pieces.join() !== [B, D].join() || ma.p_gold.join() !== '39276,500' || !ma.p_idem) out.push('PC-4 a sale of two sent ' + JSON.stringify(sent));
+  sent.length = 0;
+  for (const bad of [[], [pa, pa], [pa, Object.assign({}, pb, { sell: null })]]) if ((await PI.sellPieces({ server: server({ ok: true, body: env }) }, cs, bad)).ok || sent.length) out.push('PC-4 a sale of ' + bad.length + ' that cannot stand went to the store');
   const none = await PI.sellPiece({ server: server({ ok: true, body: env }) }, cs, Object.assign({}, pa, { sell: null }));
   if (none.ok || sent.length) out.push('PC-4 a piece with no price went to the store');
 
@@ -292,7 +297,7 @@ async function pure(base) {
       getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
     const doc = { documentElement: { classList: { contains: () => false } }, querySelector: (s) => (s === '.hw-tip' ? tip : null), createElement: () => tip,
       body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };
-    const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null };
+    const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null, classList: { contains: () => false } };
     DL.dollTip({ doc }, { cs: shopCs, eq: { body: 'steel_platebody' }, sc: { slot: 'body' } }, el, action);
     return (tip.innerHTML.match(/<small>Shop Pays<\/small>([^<]*)/) || [])[1] || null;
   };

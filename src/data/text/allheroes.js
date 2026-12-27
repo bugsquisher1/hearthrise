@@ -100,7 +100,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   locked_stay: Object.freeze({ one: '{count} locked item stays.', other: '{count} locked items stay.' }),
   lock_all: 'Lock',
   unlock_all: 'Unlock',
-  clear: 'Clear Selection',
   sell_ask: Object.freeze({ one: 'Sell {count} item for {gold}?', other: 'Sell {count} items for {gold}?' }),
   /* while something is dragged */
   drop_move: 'Move to {hero}',

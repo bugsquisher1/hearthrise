@@ -65,12 +65,13 @@ const FORMS = {
     after: '<p class="id-mid">' + link(t('entry.forgot'), { 'data-id-go': 'forgot' }) + '</p>' + back() }),
 };
 
-/* the two screens that end on an email */
+/* the two screens that end on an email. Change Email goes back to the form with the address in it: a mistyped one had no way back (the 50-party audit, 100) */
 function mailScreen(S, mode) {
   const sent = mode === 'sent', email = '<b>' + esc(shownEmail(S.typed.email)) + '</b>';
   return { title: t(sent ? 'entry.confirm_email' : 'entry.reset'),
     html: '<p class="id-para">' + t(sent ? 'entry.confirm_sent' : 'entry.reset_sent', { email }) + '</p>' + '<p class="id-para">' + t(sent ? 'entry.check_spam' : 'entry.reset_late') + '</p>' + '<div class="id-gap"></div>'
-      + (sent ? messageHtml() + wide(t('entry.resend'), { 'data-id-resend': '' }) + or(t('entry.have_account')) + wide(t('entry.sign_in'), { 'data-id-go': 'sign-in' }) : back()) };
+      + (sent ? messageHtml() + wide(t('entry.resend'), { 'data-id-resend': '' })
+        + '<p class="id-mid">' + link(t('entry.change_email'), { 'data-id-go': 'create' }) + '</p>' + or(t('entry.have_account')) + wide(t('entry.sign_in'), { 'data-id-go': 'sign-in' }) : back()) };
 }
 
 /* the press waits out the auth server's own pause between two emails to one address, counted on it */

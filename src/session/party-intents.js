@@ -50,7 +50,7 @@ import { trainingOf } from '../data/training.js';
 import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
-import { takeWhole } from './join-read.js';
+import { openSeats, takeWhole } from './join-read.js';
 import { t } from '../data/player-text.js';
 import { seatDone, forgetSeats } from './recruit-seats.js';
 
@@ -408,6 +408,7 @@ export async function setFallTogether(account, cs, on) {
 export async function leaveParty(account, cs) {
   if (!usable(account, cs)) return { ok: false, error: 'bad_intent' };
   const ids = new Set(Array.from(partyPeopleOf(cs).values()).map((x) => x.id));
+  if (ids.size > 1) await openSeats(account, cs);
   const peers = partyPeersOf(account, cs).filter((o) => o !== cs);
   const own = ids.size > 1 ? peers.filter((o) => o.status !== 'closed' && typeof o.leaveParty === 'function') : [];
   return afterLeave(account, cs, async () => {

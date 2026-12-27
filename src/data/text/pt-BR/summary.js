@@ -162,7 +162,7 @@ export const SUMMARY = {
   end_no_kills: 'Nenhum abate em {min} min, então tente uma área mais fácil',
   end_gold_out_why: 'Reserva de Ouro de {floor} atingida. Os suprimentos custaram {spent} e os monstros largaram {coins}.',
   end_gold_out_floor: 'Reserva de Ouro de {floor} atingida. As compras de suprimentos pararam.',
-  bless_ask: 'Abençoar por {price}? A Bênção é consumida na morte.',
+  bless_ask: 'Abençoar {name} por {price}? A Bênção é consumida na morte.',
   end_gold_gone_why: 'Seu ouro acabou. Os suprimentos custaram {spent} e os monstros renderam {coins}.',
   end_gold_gone_floor: 'Seu ouro acabou, então você parou de comprar suprimentos.',
   end_rule: 'Regra de parada cumprida',

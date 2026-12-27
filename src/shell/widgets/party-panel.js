@@ -42,6 +42,7 @@ import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { partyOf, liveHpOf, liveHeroOf, unitOfSeat } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
+import { nameOf } from '../../session/item-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
@@ -230,6 +231,14 @@ export function liveRoster(cs, r) {
   return Object.assign({}, r, { members, hold: holdView(Object.assign({}, r, { members }), turns) });
 }
 
+/** Leave Party, and who went: with another hero of the player's still seated (out hunting with the friend), the answer names the one that left (audit 92). */
+export async function leaveAndSay(account, cs) {
+  const seats = [...partyPeopleOf(cs).values()].filter((x) => x.id === account.userId).length, name = nameOf(cs);
+  const r = await leaveParty(account, cs);
+  if (!r || !r.ok) return r;
+  return { ...r, said: name && seats > 1 && seats > (r.left || []).length ? t('shell.left_the_party', { name }) : t('widgets.left_the_party') };
+}
+
 /**
  * LEAVE PARTY and DISBAND (leader): ONE intent each, the only path to either. This board and the Party window's
  * Your party tab (src/shell/windows/party-roster.js) both press it. True when `action` was one of the two.
@@ -239,7 +248,7 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   /* ...and asks first, as Disband and Remove do (friends playthrough 2026-12-13 F9: one press, no question, the hero out of a friend's party) */
   if (action === 'leave') {
     if (asksFirst(sc, { key: LEAVE_ASK, words: t('party.leave_ask') })) { repaint(); return true; }
-    runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'));
+    runIntent(sc, repaint, () => leaveAndSay(ctx.account, cs), t('widgets.leaving'), (r) => r.said);
   }
   else if (action === 'disband') {
     /* It asks twice, on every screen (panels 2026-11-01: one press, no question, party gone): the first press arms it, and its words say so. */

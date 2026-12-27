@@ -39,6 +39,7 @@ export const ENTRY_TEXT = Object.freeze({
   reset_sent: 'If an account uses {email}, a reset link is on its way.',
   reset_late: 'If the email does not arrive, check the spam folder, then try again in an hour.',
   check_spam: 'If the email does not arrive, check the spam folder.',
+  change_email: 'Change Email',
   resend: 'Resend Email',
   resend_in: 'Resend Email ({count}s)',
   expired: 'Link Expired',

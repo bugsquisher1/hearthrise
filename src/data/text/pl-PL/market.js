@@ -337,6 +337,7 @@ export const MARKET = {
   mi_send_offer: 'Wyślij ofertę',
   mi_offer_note: '* Bez zwrotu, nawet po odrzuceniu.',
   mi_goods: 'Towary',
+  mi_all_goods: 'Wszystkie towary',
   mi_left: 'Pozostała ilość',
   mi_listed_by: 'Wystawia: {name}',
   mi_bought_of: 'Kupiono {n} / {max}',

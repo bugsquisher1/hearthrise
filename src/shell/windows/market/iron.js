@@ -195,7 +195,7 @@ function pickFrom(o, drop, val) {
 export function actIron(o, action, ev, el) {
   const { ctx, cs, sc, repaint } = o, f = sc.offers;
   /* the hover card: a Rare's piece, an offer's item */
-  if (action === 'mi-rare' || action === 'mi-want' || action === 'mi-offer' || action === 'mi-offer-item') {
+  if (action === 'mi-rare' || action === 'mi-want' || action === 'mi-offer' || action === 'mi-offer-item' || action === 'mi-name') {
     if (ev.type === 'mouseover') {
       const l = action === 'mi-rare' ? (sc.rares.rows || []).find((x) => x.id === el.getAttribute('data-listing')) : null, id = l ? l.piece.base : el.getAttribute('data-item');
       if (id) showTip(ctx.doc, el, id, Object.assign({ ground: heroGroundOf(cs) }, l ? { piece: l.piece } : {}));
@@ -203,7 +203,7 @@ export function actIron(o, action, ev, el) {
     }
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   }
-  if (ev.type !== 'click') return false;
+  if (ev.type !== 'click' || action === 'mi-name') return false;
   hideTip(ctx.doc);
   if (actWantedList(o, action, el)) return true;
   if (action === 'mi-drop') { const d = el.getAttribute('data-drop'); sc.iron.drop = sc.iron.drop === d ? null : d; repaint(); return true; }

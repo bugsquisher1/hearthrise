@@ -29,6 +29,7 @@ export const ESTATE_TEXT = Object.freeze({
   tend_none: 'Nothing to Tend',
   previous: 'Previous Crop',
   growth: 'Growth Time',
+  grow_wet: '{hours}h, Watered {wet}h',
   hours: '{hours}h',
   yield_plot: 'Yield per Plot',
   yield: '{crop} ×{range}',

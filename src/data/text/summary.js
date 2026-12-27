@@ -235,7 +235,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_gold_out_floor: 'Gold Reserve of {floor} reached. Supply purchases stopped.',
   /* A RESERVE OF 0 IS NO RESERVE (QA pass 11 F6: "Gold reserve reached (0 gp) · Tip: lower the gold reserve"): the purse ran out */
   /* the end card's Bless, asked once when it costs gold (the Shop's Services asks the same) */
-  bless_ask: 'Bless for {price}? The Blessing is consumed on death.',
+  bless_ask: 'Bless {name} for {price}? The Blessing is consumed on death.',
   end_gold_gone_why: 'You ran out of gold. Supplies cost {spent} and monsters dropped {coins}.',
   end_gold_gone_floor: 'You ran out of gold, so you stopped buying supplies.',
   /* the bag's last space taken with Storage full too (2580-hunt-loot-to-storage.sql; the hunt ends bag_full): the card's Expand link sits beside it */

@@ -32,7 +32,7 @@ export const ALLHEROES = {
   rares_note: 'Dla każdego bohatera',
   rares_none: 'Brak rzadkich przedmiotów',
   storage_none: 'Pusty Magazyn',
-  sealed: 'Otwórz {count} [pieczęć|pieczęcie|pieczęci]',
+  sealed: 'Zobacz {count} [pieczęć|pieczęcie|pieczęci]',
   hint_head: 'Szczegóły przedmiotu',
   hint_pick: 'Wybierz przedmiot, aby porównać go u wszystkich bohaterów.',
   hint_drag: 'Przeciągaj przedmioty między bohaterami i Magazynem.',

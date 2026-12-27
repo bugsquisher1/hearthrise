@@ -13,7 +13,7 @@
 // THE BETA'S OPENING (src/data/beta-doors.js): while the door is shut for the wipe every account lands here, so the card names the hour
 // instead of an invite, shows no id to pass on, and from the hour on asks by itself, each tab at its own moment so a crowd is not one spike.
 // ════════════════════════════════════════════════════════════════════════
-import { escapeHtml as esc } from '../utils/dom.js';
+import { copyText, escapeHtml as esc } from '../utils/dom.js';
 import { AUTH_BRAND } from './sign-in.js';
 import { say, whenLocale } from '../data/lang.js';
 import { DOORS_OPEN_AT, DOORS_TEXT, doorsAt } from '../data/beta-doors.js';
@@ -25,14 +25,6 @@ const SAY = Object.freeze({
   copied: say('Copied'),
   selected: say('Couldn\'t copy the ID. It\'s selected so you can copy it manually.'),
 });
-
-/** Copy `value`: the clipboard, else the browser's copy of a selection. 'copied', or 'selected' with `el` left selected. */
-async function copyText(win, el, value) {
-  const select = () => { const s = win.getSelection(), r = win.document.createRange(); r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r); };
-  try { await win.navigator.clipboard.writeText(value); select(); return 'copied'; } catch (e) { /* no permission, or no clipboard here: next way */ }
-  select();
-  try { return win.document.execCommand('copy') ? 'copied' : 'selected'; } catch (e) { return 'selected'; }
-}
 
 /**
  * Draw the notice in `root`.

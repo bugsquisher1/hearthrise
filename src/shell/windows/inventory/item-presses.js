@@ -111,8 +111,10 @@ export function actsHtml(st, ctx, sub, o) {
   if (o.short && st.away) for (let i = rest.length; i--;) if (rest[i].includes('data-off-why="' + town + '"')) rest.splice(i, 1);
   const n = rest.length, long = o.price !== null && t('details.sell_for', { gold: gold(o.price * sub.qty) }).length > 18, three = !o.slim && rows.length && n !== 4 && n !== 2;
   const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
+  /* a friend's name in a press can be longer than a third of the row: each is then as wide as its words (audit 89) */
+  const named = rest.some((x) => x.includes('data-ask="friend"'));
   if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
-  return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + '">' + rest.join('') + '</div>' : '')
+  return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + (named ? ' is-flow' : '') + '">' + rest.join('') + '</div>' : '')
     + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 }
 

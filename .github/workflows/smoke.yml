@@ -4568,6 +4568,13 @@ jobs:
         background: true
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/audit-fixes.mjs
+      - name: What the week and sense audits found (friends' invites, plans, loot, Work, Farm, the report)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/audit-fixes.mjs
+          node tools/mutant-gate.mjs node tests/audit-fixes.mjs --mutate
       # tests/balance-readings.mjs
       - name: Balance readings - which kept measurements are out of date (a warning), and none without a date
         if: ${{ !cancelled() }}

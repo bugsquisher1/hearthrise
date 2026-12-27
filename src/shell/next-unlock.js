@@ -8,7 +8,7 @@
 // Never a step to press: Next Steps (src/data/hunt-tutorial.js nextGoal) names presses only. Display only: the Levels are the server's, the
 // unlocks the ground's, the Tower's and the ability's own data.
 //
-//   nextPlace(level) · placesOpened(from, to) · nextAbility(cs)
+//   nextPlace(level, here) · placesOpened(from, to) · nextAbility(cs)
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -20,14 +20,14 @@ import { skillsOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 
 const PLACES = Object.freeze([...new Set(Object.values(HUNT_GROUNDS).map((g) => g.hunt))].map((id) => HUNT_INDEX[id])
-  .filter((h) => h && h.staged !== true).map((h) => ({ name: () => h.name, level: h.band[0] }))
+  .filter((h) => h && h.staged !== true).map((h) => ({ hunt: h.id, name: () => h.name, level: h.band[0] }))
   .concat([{ name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }]).sort((a, b) => a.level - b.level));
 const said = (p) => ({ name: p.name(), level: p.level });
 
 /** The nearest place past hero Level `level`: { name, level }, or null past the last. Pure. */
-export function nextPlace(level) {
-  const p = Number.isInteger(level) ? PLACES.find((x) => x.level > level) : null;
-  return p ? said(p) : null;
+export function nextPlace(level, here = null) {
+  const p = Number.isInteger(level) ? PLACES.find((x) => x.level > level && (!here || x.hunt !== here)) : null;
+  return p ? { ...said(p), ground: !!p.hunt } : null;
 }
 
 /** The places a hero that rose from Level `from` to `to` may enter now, the highest first. Pure. */

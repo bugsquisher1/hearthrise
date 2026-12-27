@@ -27,7 +27,7 @@ import { showTip, hideTip } from '../item-tip.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
 import { SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
-import { heroHtml, patchHero, upgradesFor } from './heroes.js';
+import { heroHtml, patchHero, rollToUpgrades, upgradesFor } from './heroes.js';
 import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
@@ -56,7 +56,7 @@ export function renderAllHeroes() {
 renderAllHeroes.title = () => t('allheroes.title');
 
 /* the Gear tab as View Upgrades opens it: nothing searched, picked or asked */
-const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set() });
+const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set(), toUps: true });
 
 /* a hero this page has not opened yet (a new tab opens only what stood before) is opened with the screen, once a slot */
 const ASKED = new WeakMap();
@@ -105,6 +105,7 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
     rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs) });
     if (im) patchImbues(root.querySelector('.ah-ims'), ctx, sc); else patchShelf(root.querySelector('.ah-shelf'), ctx, sc);
   }
+  if (sc.toUps) { sc.toUps = false; rollToUpgrades(root); }
   if (sc.view === 'carry') { const x = resolve(ctx, sc.pick); if (x && x.piece && !upgrades(x.piece)) askAll(ctx, x.piece, false, () => ctx.refresh('all-heroes')); }
   patchAside(root.querySelector('.ah-aside'), ctx, sc, picked);
   markCells(root, (k) => (sc.many || sc.sel.size > 1 ? sc.sel.has(k) : sc.pick === k));

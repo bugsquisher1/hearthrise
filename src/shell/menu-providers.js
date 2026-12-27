@@ -124,8 +124,7 @@ function partyEntries(ctx, cs) {
         if (!r.ok) return { say: refusalText({ ...r, verb: 'party_invite' }) };
         if (r.cameHome) return { done: t('party.invite_from_hunt', { name: tg.name }) };
         if (r.pending) return { done: t('party.invite_coming_home', { name: tg.name }) };
-        const room = friendRoomOf(account, cs).names;
-        return { done: room.length ? t(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : t('shell.invite_sent_to', { name: tg.name }) };
+        return { done: roomWords(friendRoomOf(account, cs), tg.name) };
       },
     },
     'party-remove': {
@@ -145,6 +144,13 @@ function partyEntries(ctx, cs) {
       },
     },
   };
+}
+
+/** "Invite sent to Mira. H3 will leave the party when Mira joins. H2 may also leave.": `room` friendRoomOf's. A hero that goes only for a friend's second
+    hero may leave, never will (2026-12-27, 27). Pure. */
+export function roomWords(room, name) {
+  const go = room.names.slice(0, room.sure), may = room.names.slice(room.sure), v = { name, room: andWords(go), more: andWords(may) };
+  return !room.names.length ? t('shell.invite_sent_to', { name }) : !go.length ? t('party.invite_room_may', v) : t(may.length ? 'party.invite_room' : 'party.invite_room_one', v);
 }
 
 /** The providers for one shell (its character, its account). */

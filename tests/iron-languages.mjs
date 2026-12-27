@@ -476,7 +476,7 @@ const MUTANTS = [
   ['IL-8 a Shop service row cuts a long name again', 'src/styles/iron-shop.css', '.sp-hero b {', '.sp-hero b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 a long item is cut in the Sell list', 'src/styles/iron-market.css', '.mk-nm > b:only-child { white-space: normal; line-height: 1; }', '.mk-nm > b:only-child { line-height: 1; }'],
   ['IL-8 a long item is cut in Your Listings', 'src/styles/iron-market.css', '.mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { white-space: normal; line-height: 1.05; }', '.mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { line-height: 1.05; }'],
-  ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', '.is-staged > .rr-left { position: relative; contain: size;', '.is-staged > .rr-left { position: relative; height: 0; min-height: 100%;'],
+  ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', 'height: var(--rr-seen, 100%); contain: size;', 'height: 0; min-height: 100%;'],
 ];
 
 async function main() {

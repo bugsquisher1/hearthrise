@@ -2579,7 +2579,7 @@
   },
   "hr_name_blocklist": {
    "class": "seeded",
-   "replay": 94,
+   "replay": 138,
    "note": "The display/clan NAME content blocklist (2026-10-11-name-moderation.sql §1b, written in full on every apply). hr_name_blocked reads it on every claim, availability probe and clan found. A rebuild that came back EMPTY would let every slur through (fail OPEN, silent) - which is why the count is pinned here. Server-only reference data, rebuilt from repo, never restored."
   },
   "hr_name_holds": {

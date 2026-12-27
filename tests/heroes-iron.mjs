@@ -9,7 +9,7 @@
 //
 //   HI-1  one row a hero (name, Level, what it is doing), and every row stands whole in view at 1366×768 and 1920×1080, in town and in a
 //         hunt, with nothing to scroll; in a hunt the action bar stays uncovered
-//   HI-2  a press on a row opens that hero's page and changes nothing else: no ask is sent and the game keeps the hero on screen; View Hero shows it
+//   HI-2  a press on a row opens that hero's page and changes nothing else: no ask is sent and the game keeps the hero on screen; Switch shows it
 //         and keeps its words on every row, lit for the hero on screen
 //   HI-3  Rename: the tab is the picked hero's; the price is the server's; one ask, for that hero, at that price, after Yes
 //   HI-4  Alerts: the settings are the picked hero's own
@@ -126,7 +126,7 @@ async function checks(overrides, shots, opts) {
           const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here|chat_recent$)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
           if (!r) { fails.push('HI-2 a press on a row closed the window'); await ctx.close(); return; }
           if (r.rows.map((x) => +x.on).join('') !== '0010' || r.tab !== 'hero' || r.panes !== 'hero') fails.push('HI-2 a press on the third row opened ' + JSON.stringify([r.rows.map((x) => x.on), r.tab, r.panes]));
-          if (r.rows.some((x) => x.view !== 'View Hero') || r.rows.map((x) => +x.lit).join('') !== '1000') fails.push('HI-2 View Hero is not one button, lit for the hero on screen: ' + JSON.stringify(r.rows.map((x) => [x.view, x.lit])));
+          if (r.rows.some((x) => x.view !== 'Switch') || r.rows.map((x) => +x.lit).join('') !== '1000') fails.push('HI-2 Switch is not one button, lit for the hero on screen: ' + JSON.stringify(r.rows.map((x) => [x.view, x.lit])));
           if (now !== before || moved.length) fails.push('HI-2 picking a row changed the game: hero ' + before + ' to ' + now + ', asks ' + JSON.stringify(moved));
           await row(2).locator('.hw-char-show').click();
           if (!(await wait(page, () => { const b = document.querySelector('.char-tab.is-shown'); return !!b && b.getAttribute('data-slot') === '2'; }, null, 4000))) fails.push('HI-2 View does not put the hero on screen');

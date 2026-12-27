@@ -97,6 +97,7 @@ async function rules(root) {
       const o = { huntId: g.hunt, clips: CLIPS, frames, fights: false };
       const draw = (life, t, heroes, more, some = pack) => some.map((s, k) => life.of('m' + k, { x: s.x, y: s.y, moving: false }, t, { ...o, ...more, heroes }));
       const off = (d, s) => Math.hypot(d.dx, d.dy) > (s.what === 'pace' ? Math.hypot(s.dx, s.dy) : 0) + 1e-6;
+      if (bad.some((b) => b.startsWith('PK-ENGINE ' + at + ' '))) return;   // the page draws nothing of a pack it looks for elsewhere
       /* at rest */
       let life = createPackLife(), t = 100000;
       for (; t < 112000; t += 100) draw(life, t, AWAY).forEach((d, k) => {
@@ -159,7 +160,7 @@ const MUTANTS = [
   ['one stands in the wood (PK-FLOOR)', D, "meadowbrook_thicket: '93", "meadowbrook_thicket: '00"],
   ['every pack stands by its pull tile (PK-LOOSE)', S, 'x: pk.room[0] + parseInt(row[2 * i], 36), y: pk.room[1] + parseInt(row[2 * i + 1], 36)', 'x: s.x, y: s.y'],
   ['the page has another tile (PK-ENGINE)', L, 'spots = pk.pack.map((s, i) => ({ x: s.x,', 'spots = pk.pack.map((s, i) => ({ x: s.x + 1,'],
-  ['the Rat King stands at the south wall (PK-BOSS)', D, ' 1306582c', ' 1b06582c'],
+  ['the Rat King stands at the south wall (PK-BOSS)', D, ' 1358652c', ' 1b58652c'],
   ['one asleep lies as a dead one does (PK-REST)', L, 'low = falls - 3', 'low = falls - 2'],
   ['nobody sees them come (PK-WAKE)', L, 'SEES = 4.6', 'SEES = 0.1'],
   ['they pop back to their tiles (PK-WAKE)', L, 'BACK = 3,', 'BACK = 40,'],

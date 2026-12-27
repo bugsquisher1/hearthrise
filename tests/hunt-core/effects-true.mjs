@@ -283,7 +283,8 @@ function readMove(M, kit, ask, e, spanMs = 300000) {
     const aimed = w.A.get(c.t) || w.B.get(c.t);
     if (mv.share !== beside || (aimed && !ARMOR.includes((M.P.MONSTERS[aimed.kind] || {}).role))) casts.push(blows(w.b, c)); else return;
     if (landed(w.b, c)) stuns++;
-    if (twice(blows(w.a, c0))[2] || landed(w.a, c0)) plain++;
+    /* (only a pick that Stuns is asked about a Stun: another hero's can land at the same instant, and its event names no one) */
+    if (twice(blows(w.a, c0))[2] || (mv.stuns && landed(w.a, c0))) plain++;
   } });
   const basic = basics.reduce((a, x) => a + x, 0) / basics.length;
   for (const hits of casts) if (hits.length > 1) mv.share(hits, basic).forEach((x, i) => { sum[i] += x; });

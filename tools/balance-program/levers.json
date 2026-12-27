@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,24 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -7960,6 +7943,48 @@
    "authored": "5de64c415e032ae1"
   },
   {
+   "id": "spawn.pack-notice",
+   "category": "spawn",
+   "name": "How near a resting pack sees the leader",
+   "sites": [
+    {
+     "file": "src/data/hunt-tuning.js",
+     "text": "packNotice: 3,",
+     "binding": "HUNT_TUNING"
+    }
+   ],
+   "definition": "a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room's open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)",
+   "range": "whole tiles, 1 or more",
+   "touches": "how far the party walks into a room before its pull, so pulls an hour",
+   "outcomes": [
+    "killsPerH",
+    "levelXpPerH"
+   ],
+   "formulas": [
+    "E12"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/hunt-tuning.js: packNotice: 3,"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)",
+   "authored": "3a4b3df45d8cfeaf"
+  },
+  {
    "id": "danger.power-step",
    "category": "monster-stats",
    "name": "Danger power step",
@@ -11663,7 +11688,7 @@
       "trophy"
      ],
      "rows": 531,
-     "distinct": 166,
+     "distinct": 165,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -15996,6 +16021,7 @@
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
      "src/core/hunt/roles.js#ROOM_MAX",
+     "src/core/hunt/roles.js#WALK_ON",
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
      "src/core/hunt/roles.js#inBand",
@@ -16005,7 +16031,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "8d59b4ab39d41f14"
+   "authored": "f7bad45aad7d3d32"
   },
   {
    "id": "party.size",
@@ -20908,6 +20934,13 @@
    ],
    "typed": 2
   },
+  "src/core/hunt/roles.js#WALK_ON": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
   "src/core/hunt/roles.js#tankPos": {
    "pin": "count",
    "keys": [
@@ -21743,6 +21776,7 @@
     "followRepathMs",
     "liveSeeds",
     "oocRegenPermillePerS",
+    "packNotice",
     "partyShareRangePm",
     "passNotice",
     "pathNodeCap",
@@ -21751,7 +21785,7 @@
     "trailLen",
     "worldMaxBytes"
    ],
-   "typed": 15
+   "typed": 16
   },
   "src/core/vitals.js#REGEN_BASE_PM": {
    "pin": "count",

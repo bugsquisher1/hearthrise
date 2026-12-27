@@ -427,18 +427,20 @@ async function depthAtTheEnd(boot) {
       problems.push('DZ-10 ' + name + ': seat ' + x.seat + ' (' + x.why + ') ended at ' + x.risk_end + ' ' + x.danger_end + ' and keeps ' + x.held + ', the hunt stood at ' + risk + ' ' + step + ' (the save before: ' + saved + ')'); }
     if (x.record !== x.held_report) problems.push('DZ-10 ' + name + ': seat ' + x.seat + '\'s deepest step held is recorded as ' + x.record + ', its hunt held ' + x.held_report);
   };
-  /* the whole four ends on its stamina 240 s in, after a fall back in the window that ends it (no Talents learned: with a Level 60 hero's own it never falls) */
-  const END = 240, A = { held: four(760), talents: false, seq: [at(180), at(END)] };
+  /* the whole four ends on its stamina 240 s in, after a fall back in the window that ends it (no Talents learned: with a Level 60 hero's own it never falls;
+     from 740 since the packs stand round their rooms, 2026-12-27: falls 202 and 231 s in, none between 116 and 347 from 760) */
+  const END = 240, A = { held: four(740), talents: false, seq: [at(180), at(END)] };
   const open = await play('fire', A);
   /* No armor on anyone and no Talents learned: with a Level 60 hero's own nobody falls back or dies here (2026-12-24, the new Talents and the heavier plate
      beside a shield). With a combat skill worth 2 steps a level (2026-12-24)
      and no soft cap over the usual one (2026-12-25; this four holds every skill at 60, Defense 39 over with no shield) it falls back 11 s in, and the
      first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
      a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3195, 2026-12-26) the start is
-     780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 17 and 46 s in, so its
-     save is at 10. */
+     780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 12, 26 and 47 s in, so its
+     save is at 10. With the packs round their rooms (2026-12-27) the start is 740: the four falls back 11 and 26 s in, the first hero dies at 43 and the three fall
+     again at 66, so the window ends at 55. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(780), talents: false, gear: (i) => OURS[i], seq: [at(5), at(95)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(740), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });

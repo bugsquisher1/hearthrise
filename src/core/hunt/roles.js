@@ -592,6 +592,7 @@ function keepDistance(inst, h, mons, marked) {
     if (marked && marked(h.x, h.y)) return;
     const shootsFrom = (x, y) => standable(inst, h, pocket, x, y) && !inMelee(x, y) && !(marked && marked(x, y))
       && dist2({ x, y }, tgt) <= row.range * row.range && los(inst.grid, { x, y }, tgt);
+    const waits = h.aiMs > 0;
     /* it can't reach the leader it tends from here (leaderInReach): the nearest tile it shoots from and can, looked for once a re-aim */
     if (reaches && !reaches(h.x, h.y)) {
       if (!(h.aiMs > 0)) {
@@ -599,11 +600,17 @@ function keepDistance(inst, h, mons, marked) {
         const to = goToNearest(inst, h, (x, y) => reaches(x, y) && shootsFrom(x, y), (x, y) => inMelee(x, y) || !inArea(inst, pocket, x, y), SURROUND.wayRound);
         if (to && h.goal) { h.spot = [to[0], to[1]]; return; }
       }
-    } else h.aiMs = 0;
-    if (!heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }
-    /* another hero holds its tile: the nearest tile of its own it shoots from */
+    }
+    if (!heroHolds(inst, h, h.x, h.y)) {
+      if (!reaches || reaches(h.x, h.y)) h.aiMs = 0;
+      h.spot = [h.x, h.y]; clearGoal(h); return;
+    }
+    /* another hero holds its tile: the nearest tile of its own it shoots from. None a moment ago (or only by a way round the map): it shoots from where
+       it is and looks again at the re-aim, not every sub-step (security 2026-12-27: four Rangers cost the server up to three times as much) */
+    if (waits && !h.path.length) return;
     const at = goToNearest(inst, h, shootsFrom, (x, y) => inMelee(x, y), SURROUND.wayRound);
     h.spot = at && h.goal ? [at[0], at[1]] : null;
+    if (!h.spot) h.aiMs = AI_REPATH_MS.kite;
     return;
   }
   if (h.aiMs > 0 && h.path.length) return;

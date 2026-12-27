@@ -240,6 +240,14 @@ export const WORLD = [
     perturb: P(),
     ev: 'MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)' }),
 
+  L('spawn.pack-notice', 'spawn', 'global', 'How near a resting pack sees the leader', {
+    at: [at('src/data/hunt-tuning.js', 'packNotice: 3')],
+    def: 'a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room\'s open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)',
+    range: 'whole tiles, 1 or more',
+    touches: 'how far the party walks into a room before its pull, so pulls an hour', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
+    perturb: P(),
+    ev: 'CONFIRMED (read)' }),
+
   /* THE DANGER SCALE (lane/v1-climb: probe V1, V1.1 and wave 1; 02 package 3, 04 sections 1, 5, 7 to 9). One integer step in place of the
      three tiers, a climb and a fall back read off each pull's lowest HP, pulls on readiness, pay by depth from the hours table. It plays only
      where a plan names a stance on a ground of DANGER_GROUNDS (Muster Barrows); no matrix RUN names one, so every row below is played by the

@@ -15,6 +15,8 @@
 //   open-ground          the same four on the Thicket as it stands, its packs spread round their rooms: he rouses a pack where seven or more
 //                        can stand round him, never in a doorway (packs-at-rest.mjs PR7 places them for it)
 //   stays-with-the-fight four heroes with no tank at Wickstead: none walks round the map to reach a fight whose doorway the pack fills
+//   searches-bounded     four Rangers at the Lime Kilns: one whose tile another holds, with no way to its own, looks for it again at the re-aim, not at every
+//                        sub-step (security 2026-12-27: the server's cost of that party had risen up to three times)
 //   mutants              the rule planted back (tests/_mutant-batch.mjs, a batch a process)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -33,10 +35,14 @@ const WALKED_IN = 1.2;
 const TIGHT = 0.1;
 /* the farthest a hero may get from where it stood at the pull while that fight lasts: across the widest room */
 const STAYS = 20;
+/* searches for a tile four Rangers may make in 30 minutes */
+const SEARCHES = 700;
 
-/* THE OBSERVER, planted beside every run (never a rule): the travelling leader's blocked re-plan, movement.js tryNextStep's side-step */
+/* THE OBSERVER, planted beside every run (never a rule): the travelling leader's blocked re-plan, movement.js tryNextStep's side-step; and
+   every search for the nearest tile, movement.js goToNearest */
 const OBSERVE = [[MV, '    u.waitMs += sc.dtMs;\n', '    u.waitMs += sc.dtMs;\n'
-  + "    if (inst.world.leader === u.id && inst.world.phase === 'travel' && u.waitMs >= HUNT_TUNING.blockedRepathMs && u.goal) globalThis.__wayInSide = (globalThis.__wayInSide || 0) + 1;\n"]];
+  + "    if (inst.world.leader === u.id && inst.world.phase === 'travel' && u.waitMs >= HUNT_TUNING.blockedRepathMs && u.goal) globalThis.__wayInSide = (globalThis.__wayInSide || 0) + 1;\n"],
+  [MV, 'export function goToNearest(inst, u, goal, veto, slack) {\n', 'export function goToNearest(inst, u, goal, veto, slack) {\n  globalThis.__searches = (globalThis.__searches || 0) + 1;\n']];
 
 /* One hunt on the real settle at one cut: its pulls (each with the tile the hero leading it stood on and the living monsters' tiles, read off
    the track at that instant), kills and the leader's side-steps. */
@@ -125,13 +131,29 @@ const cases = {
     }
     return out.watched === out.closed ? null : 'the watched and the closed hunt kill at different times';
   },
+  'searches-bounded': async (root) => {
+    const P = await loadPlay(root), { DANGER_GROUNDS } = await import(pathToFileURL(join(root, 'src/data/danger.js')).href), row = DANGER_GROUNDS.lime_kilns, out = {};
+    for (const [cut, ms] of Object.entries(CUTS)) {
+      let kills = 0;
+      globalThis.__searches = 0;
+      P.run('lime_kilns', row.refLevel, ['ranger', 'ranger', 'ranger', 'ranger'], { spanMs: SPAN, windowMs: ms, plan: { risk: 'steady', danger: row.floorStep },
+        onWindow: (w) => { for (const e of w.events || []) if (e.type === 'kill') kills++; } });
+      out[cut] = [kills, globalThis.__searches];
+      if (process.env.WAY_IN_LOG) console.log('  searches-bounded ' + cut + ': ' + kills + ' kills, ' + globalThis.__searches + ' searches');
+      if (kills < 50 || !globalThis.__searches) return 'CONTROL: ' + cut + ', four Rangers killed ' + kills + ' in 30 min and searched ' + globalThis.__searches + ' times';
+      if (globalThis.__searches > SEARCHES) return cut + ': four Rangers searched for a tile ' + globalThis.__searches + ' times in 30 min (' + SEARCHES + ')';
+    }
+    return out.watched[0] === out.closed[0] ? null : 'the watched and the closed hunt killed ' + out.watched[0] + ' / ' + out.closed[0];
+  },
 };
 
 const MUTANTS = [
+  { name: 'a Ranger on a shared tile looks for its own at every sub-step', cases: ['searches-bounded'],
+    edits: [['src/core/hunt/roles.js', '    if (!h.spot) h.aiMs = AI_REPATH_MS.kite;\n', '']] },
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', cases: ['tank-way-in'],
     edits: [[PC, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) setGoal(inst, k, g[0], g[1]);']] },
   { name: 'a spread pack is pulled the moment it sees him, in the doorway too', cases: ['open-ground'],
-    edits: [[PC, 'if (near <= 1 || (near < Infinity && roomAt(inst, p, k.x, k.y) >= ROOM_MAX))', 'if (near < Infinity)']] },
+    edits: [[PC, 'if (near <= 1 || (near < Infinity && cheb(k, mid) <= HUNT_TUNING.packNotice && roomAt(inst, p, k.x, k.y) >= ROOM_MAX))', 'if (near < Infinity)']] },
   { name: 'the way that keeps out of melee is taken however long it is', cases: ['stays-with-the-fight'],
     edits: [['src/core/hunt/roles.js', 'inMelee, SURROUND.wayRound);', 'inMelee);'], [PC, '(!pk.spread || near <= 1 || roomAt(inst, p, k.x, k.y) >= ROOM_MAX)', 'true']] },
 ];

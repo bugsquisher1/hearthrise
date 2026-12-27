@@ -459,10 +459,11 @@ cases['harder-pays-more'] = async (M) => {
   };
   /* A CLOSE CALL IS READ ON ALL SIX SEEDS, whichever way the first one fell (2026-12-27): one half hour moves by about 3 in 100, and the Smelter to the
      Ford at 40 was decided by its seed (v0.3.55 on six of them: 237.4k to 234.2k, where the first alone said the Ford). Six leave the gap itself about
-     1 in 100 either way, so one under 2 in 100 is a tie, as a step of the table is at the hold (HOLD_GRAIN) */
+     1 in 100 either way, so one under 2 in 100 is a tie, as a step of the table is at the hold (HOLD_GRAIN).
+     Six are played up to 5 in 100 (3 until 2026-12-27): the Ford at 40 read 3.3 under on the first seed and 1.9 on six */
   const climb = (low, high, L, roles, fullSet) => {
     const one = [low, high].map((g) => hours(g, L, roles, fullSet));
-    if (Math.abs(one[1].xp / one[0].xp - 1) > 0.03) return one;
+    if (Math.abs(one[1].xp / one[0].xp - 1) > 0.05) return one;
     const [a, b] = [low, high].map((g) => hours(g, L, roles, fullSet, STARTER_SEEDS));
     return [a, { ...b, tie: b.xp <= a.xp && b.xp > 0.98 * a.xp }];
   };

@@ -268,10 +268,10 @@ export const REAL_KRELL_FOUR_SHIFTS = Object.freeze([
   Object.freeze({ why: 'each weapon type its own abilities, none shared (Tyler 2026-12-23)',
     mult: Object.freeze({ levelXp: 1, kills: 1, income: 1, store: 1 }) }),
   /* the packs stand round their rooms and run at whoever leads (2026-12-26): MEASURED on the two recorded Deadly fours' replay (tests/balance-calibration.mjs
-     DECLARED_SHIFTS (14), 2 h x 4 seeds, v0.3.55 against the change): Level XP x0.983, kills x0.983, coin x0.991, store x1.87 (127 and 398 gp an hour to
-     144 and 1,230). Not re-measured on K1's own cell */
+     DECLARED_SHIFTS (14), 2 h x 4 seeds, v0.3.55 against the change): Level XP x0.983, kills x0.983, coin x0.998, store x2.65 (127 and 398 gp an hour to
+     148 and 1,243). Not re-measured on K1's own cell */
   Object.freeze({ why: 'the packs stand round their rooms (Tyler 2026-12-26)',
-    mult: Object.freeze({ levelXp: 0.983, kills: 0.983, income: 0.991, store: 1.87 }) }),
+    mult: Object.freeze({ levelXp: 0.983, kills: 0.983, income: 0.998, store: 2.65 }) }),
 ]);
 
 /* WHERE THE HARNESS IS KNOWN TO DISAGREE WITH REAL PLAYERS (10-real-players.md section 1). A dive quotes these beside any number they touch. */

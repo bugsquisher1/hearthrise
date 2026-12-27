@@ -1,0 +1,25 @@
+{
+ "calls": {
+  "krell": {
+   "slots_n": 64,
+   "job": "bef829e0-506d-4fdb-a164-a9a9b8354e87",
+   "object": "ac7e190c-7f76-424f-95c0-929972fed429",
+   "styles": [
+    "heads/picks/pyre_priest.png",
+    "heads/picks/captain_hask.png",
+    "heads/picks/rat_king.png",
+    "heads/picks/gatekeeper.png"
+   ],
+   "ids": [
+    "lord_krell"
+   ],
+   "slots": "slot i = ids[i % 1] for i < 64, rest from the description",
+   "balance_before": 730,
+   "balance_after_submit": 730,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 720
+}

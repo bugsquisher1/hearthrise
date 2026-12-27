@@ -118,8 +118,8 @@ function castOf(doc, room, w, h, o) {
   const F = floorAt(h), cast = [], lamps = room.lamps.map((l) => ({ x: w * l.x, y: l.top === undefined ? F - l.up : -l.top, r: l.r * FIGURE.reach, c: l.c.map((v) => v * FIGURE.lamp) }));
   const put = (frames, x, y, dim) => {
     if (!frames) return;
-    /* a tall one steps forward in a low room, so its crown is never cut */
-    const wide = frames[0].width, high = frames[0].height, base = Math.max(y, Math.min(h - 2, high + 3)), X = Math.round(x - wide / 2) - 1, Y = base - high - 1;
+    /* a tall one steps forward in a low room, past its front edge if it must: its feet go out of the picture, never its head */
+    const wide = frames[0].width, high = frames[0].height, base = Math.max(y, high + 3), X = Math.round(x - wide / 2) - 1, Y = base - high - 1;
     cast.push({ x: X, y: Y, w: wide, base, dim, k: cast.length, f: frames.map((f) => {
       const c = canvasOf(doc, wide + 2, high + 2);
       pen(c).drawImage(f, 1, 1);

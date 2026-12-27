@@ -202,6 +202,9 @@ export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && 
    so a later named rule still judges exactly as before. The clean control and the plain run see every rule. */
 const STOP = Symbol('first red');
 
+/* a page test played with every hero in one look, each picture it takes read for what cuts a hero (tests/art-in-frames.mjs --stages) */
+const WORN = process.env.HR_WORN ? await import('./_heroes-whole.mjs') : null;
+
 /** One guard's page rules: its pure rules first when nothing is planted (a page mutant never runs them), then ONE stub
     server serving `overrides` in place of their files and ONE Chromium, and `body({ fails, open, shot, runs })` runs the rules in
     their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.touch: a touch screen, o.mutateEnv, o.residue);
@@ -243,12 +246,15 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     await stub(page, s);
     /* a case's own routes, set before the page asks for anything (a file held or lost from the first load on) */
     if (o.before) await o.before(page);
+    if (WORN) await WORN.wearing(page, process.env.HR_WORN);
     const up = await signInAndPlay(page, base);
     return { ctx, page, errors, s, up };
   };
-  const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name + '.png') }); };
+  const said = new Set(); let worn = 0;
+  const shot = async (page, name) => { if (WORN) for (const x of await page.evaluate(WORN.MEASURE).then((r) => { worn += r.read; return r.bad; })) if (!said.has(x) && said.add(x)) console.log(x.slice(0, 5) + name + ': ' + x.slice(5)); if (shots) await page.screenshot({ path: join(shots, name + '.png') }); };
   try {
     await body({ fails, open, shot, runs });
+    if (WORN) console.log('heroes read: ' + worn);
   } catch (e) {
     /* A step that threw is HARNESS, never a rule (2026-10-22: AW-8's disabled click "caught" every later
        mutant). A rule whose control a mutant can hide checks for the control and fails BY NAME. */

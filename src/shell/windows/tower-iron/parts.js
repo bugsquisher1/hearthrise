@@ -7,7 +7,8 @@
 // view. A page is built by its tab (./climb.js, ./catacombs.js) from the server's section; nothing here reads a section or sends anything.
 //
 //   page { cs, w (./words.js), down, name, rank, best, every, top, next, limitMin, starts, picked, party, run (the floor now, or null), gate,
-//          keeperAt(f), keyAt(f), tiers [key rows], nextKey (landing or null), gold(f), pays, facts (rows html), before [lines], block, seatsShort }
+//          keeperAt(f), keyAt(f), tiers [key rows], nextKey (landing or null), gold(f), pays, facts (rows html), before [lines], block,
+//          holds (what no Enter passes and the press that ends each), seatsShort }
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../../render/iron-kit.js';
 import { PIXEL_DIR } from '../../../data/item-art.js';
@@ -37,7 +38,7 @@ const lights = (s) => esc(s.replace(/(\p{L}+) \uE001(?=\d)/gu, '\uE001$1 ')).rep
 
 export const pageHtml = (down) => '<div class="bt-cols">' + shaftHtml() + '<div class="bt-side"><div class="bt-plates"></div><div class="bt-next"></div>'
   + '<div class="bt-unlock" hidden>' + IK.sec('') + '<p class="bt-need"></p><div class="bt-limits"></div></div><div class="bt-tiers"></div><div class="bt-facts"></div></div></div>'
-  + '<div class="bt-foot"><div class="bt-why" role="status"><ul class="bt-lines"></ul>' + IK.btn('', { act: 'stop-jobs', attrs: { hidden: true } }) + IK.btn(t('controls.leave_party'), { act: 'leave-party', attrs: { hidden: true } }) + '</div>'
+  + '<div class="bt-foot"><div class="bt-why" role="status"><ul class="bt-lines"></ul></div>'
   + '<div class="bt-door">' + afterHtml() + '<label class="bt-start"><span></span><select class="hh-select" data-hs-act="' + (down ? 'cat-door' : 'floor') + '"></select></label>'
   + IK.btn('', { act: down ? 'cat-enter' : 'tower-enter', primary: true, cls: 'bt-go' }) + '</div>'
   + '<div class="bt-run" hidden></div></div>';
@@ -113,16 +114,21 @@ function patchFoot(foot, ctx, p, sc) {
   const on = p.run !== null, doc = ctx.doc;
   prop(foot.querySelector('.bt-door'), 'hidden', on);
   prop(foot.querySelector('.bt-run'), 'hidden', !on);
-  /* why the press is off, each hero under the door's Level, a supply the bar is short of, then the last answer */
-  const lines = on ? [] : [p.block, ...p.seatsShort].filter(Boolean).concat(p.block ? [] : p.before.filter((l) => l.short).map((l) => l.text));
-  if (sc.msg && !lines.includes(sc.msg)) lines.push(sc.msg);
-  rows(foot.querySelector('.bt-lines'), lines, { key: (l) => l, build: () => doc.createElement('li'), patch: (li, l) => { text(li, l); } });
-  prop(foot.querySelector('[data-hs-act="leave-party"]'), 'hidden', on || !p.leaveParty);
-  /* a job holds the door: the press that ends it, beside the reason (it was said here and ended only in Work) */
-  const stop = foot.querySelector('[data-hs-act="stop-jobs"]');
-  prop(stop, 'hidden', on || !p.stopJob);
-  prop(stop, 'disabled', !!sc.pending);
-  text(stop, p.stopJob);
+  /* why the press is off, over the press itself: each reason its line with the press that ends it (../../stop-jobs.js doorHolds), else each hero under the
+     door's Level or a supply the bar is short of; then the last answer */
+  const say = (words) => ({ words }), lines = on ? [] : p.holds.length ? p.holds.slice() : [p.block, ...p.seatsShort].filter(Boolean).concat(p.block ? [] : p.before.filter((l) => l.short).map((l) => l.text)).map(say);
+  if (sc.msg && !lines.some((l) => l.words === sc.msg)) lines.push(say(sc.msg));
+  rows(foot.querySelector('.bt-lines'), lines, {
+    key: (l) => l.act || l.words,
+    build: (l) => element(doc, '<li><span></span>' + (l.act ? IK.btn('', { act: l.act }) + IK.btn(t('controls.leave_party'), { act: 'leave-party' }) : '') + '</li>'),
+    patch: (li, l) => {
+      const [words, end, leave] = li.children;
+      text(words, l.words);
+      if (!l.act) return;
+      text(end, l.press); prop(end, 'hidden', !l.press); prop(leave, 'hidden', !l.leave);
+      prop(end, 'disabled', !!sc.pending); prop(leave, 'disabled', !!sc.pending);
+    },
+  });
   prop(foot.querySelector('.bt-why'), 'hidden', !lines.length);
   if (on) {
     markup(foot.querySelector('.bt-run'), sc.leaveAsk

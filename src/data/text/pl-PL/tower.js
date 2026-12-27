@@ -61,6 +61,7 @@ export const TOWER = {
   run_ready: '{name} wchodzi na piętro {floor}.',
   started: '{name} zaczyna wspinaczkę.',
   off_hunting: 'Niedostępne podczas polowania',
+  hold_hunting: '{list} [poluje|polują|polują].',
   off_climbing: 'Wspinaczka już trwa',
   off_leader: 'Tylko przywódca drużyny',
   off_party_hunting: 'Ktoś z drużyny wciąż poluje',

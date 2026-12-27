@@ -309,6 +309,8 @@ export const IRONHUD_TEXT = Object.freeze({
   fx_deals_more: 'Deals {n}% more damage.',
   fx_deals_less: 'Deals {n}% less damage.',
   fx_heal_cut: 'Receives {n}% less healing.',
+  fx_quick: 'Basic attacks are {n}% faster.',
+  fx_unseen: 'Enemies target other heroes first.',
   fx_slow: 'Attacks {n}% slower.',
   fx_down: 'Can’t move, attack or use abilities.',
   fx_armor: 'Armor is reduced by {n}%.',

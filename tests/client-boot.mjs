@@ -1914,7 +1914,7 @@ const MUTANTS = [
   ['Enter town runs under the fold at 1366x768', 'src/styles/app.css', '.auth:has(.auth-card.is-create) .auth-brand { display: none; }\n', ''],
   ['the color strips are gone though the world draws them', 'src/data/outfits.js', 'export const HERO_DYES_SHOWN = true;', 'export const HERO_DYES_SHOWN = false;'],
   ['the characters screen draws no hero (B-11b)', 'src/app/boot.js', "G.drawRosterFaces(list, roster)", "Promise.resolve()"],
-  ['a hero is drawn at 1x on the list (B-11b)', 'src/styles/app.css', '.char-face { flex: none; display: block; width: calc(42 * var(--art-px));', '.char-face { flex: none; display: block; width: 42px;'],
+  ['a hero is drawn at 1x on the list (B-11b)', 'src/styles/app.css', '.char-face { flex: none; display: block; width: calc(64 * var(--art-px));', '.char-face { flex: none; display: block; width: 42px;'],
   ['the notice page boots the app', 'index.html', '</body>', '<script type="module" src="src/app/boot.js?v=1"></script></body>'],
   ['the strip\'s tools ride behind the hero tabs (B-4)', 'src/styles/app.css', '.char-strip-tools { display: flex; align-items: stretch; flex: none; margin-left: auto; }', '.char-strip-tools { display: flex; align-items: stretch; flex: none; }'],
   ['signing out shows the next hero (B-5)', 'src/session/account-session.js', 'this._chars.size && !this._ending ? this.characters()[0].slot : null;', 'this._chars.size ? this.characters()[0].slot : null;'],

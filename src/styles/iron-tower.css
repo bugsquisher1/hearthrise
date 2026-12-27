@@ -68,6 +68,7 @@
 :root[data-ui="iron"] .bt-keep.is-far > .bt-kp { filter: brightness(.62); }
 /* the heroes, each on its floor */
 :root[data-ui="iron"] .bt-face { flex: none; display: block; zoom: var(--art-z); width: 44px; height: 40px; background: url('../../assets/ui/tower/heads.png') calc(var(--bt-hi, 0) * -44px) 0 / auto 40px no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bt-face:has(> [data-drawn]) { background: none; }   /* its own head is on it */
 :root[data-ui="iron"] .bt-face > canvas { display: block; width: 44px; height: 40px; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-who { position: absolute; left: 228px; z-index: 5; display: flex; align-items: center; gap: 6px; max-width: 126px; padding-right: 6px; transform: translateY(-22px); background: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 72%, transparent), color-mix(in srgb, var(--k-void) 50%, transparent) 70%, transparent); white-space: nowrap; pointer-events: none; }
 :root[data-ui="iron"] .bt-who > span:last-child { min-width: 0; }
@@ -154,8 +155,10 @@
 
 /* ── THE FOOT ── */
 :root[data-ui="iron"] .bt-foot { flex: none; margin-top: calc(4 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }
-:root[data-ui="iron"] .bt-why { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin-bottom: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .bt-lines { display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-warn); }
+:root[data-ui="iron"] .bt-why { margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .bt-lines { display: flex; flex-direction: column; align-items: flex-end; gap: calc(2 * var(--m-ap)); text-align: right; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-warn); }   /* over Enter, where the eye is (Tyler 2026-12-27): on the far left it was not read */
+:root[data-ui="iron"] .bt-lines > li { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .bt-lines > li > .hh-tool { flex: none; margin: 0; }
 :root[data-ui="iron"] .bt-door { display: flex; align-items: flex-end; gap: calc(7 * var(--m-ap)); }
 :root[data-ui="iron"] .bt-door > .hh-tool, :root[data-ui="iron"] .bt-door > .bt-go { flex: none; margin: 0; }
 :root[data-ui="iron"] .bt-start { flex: none; display: block; margin-left: auto; }

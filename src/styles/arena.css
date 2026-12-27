@@ -21,7 +21,7 @@
 .ar-hero.is-sel { box-shadow: inset 0 calc(-1 * var(--m-ap)) var(--k-btn-sel); }
 .ar-hero:focus-visible, .ar-foe:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 .ar-stand { position: relative; display: block; width: 100%; height: calc(62 * var(--m-ap)); }
-.ar-stand > canvas { position: absolute; left: 50%; bottom: calc(10 * var(--m-ap)); z-index: 1; width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); transform: translateX(-50%); image-rendering: pixelated; }
+.ar-stand > canvas { position: absolute; left: 50%; bottom: calc(10 * var(--m-ap)); z-index: 1; width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin-left: calc(-34 * var(--m-ap)); image-rendering: pixelated; }
 .ar-stand > .ik-pedestal { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
 .ar-hero:not(.is-sel) .ar-stand { opacity: .78; }
 .ar-name { font: 700 var(--t-lead)/1.15 var(--f-display); color: var(--k-head); overflow-wrap: anywhere; }
@@ -78,6 +78,7 @@
   :root[data-ui="iron"] .ar-mine > .ik-sec { display: none; }
   :root[data-ui="iron"] .ar-hero { padding: 4px 4px 8px; }
   :root[data-ui="iron"] .ar-stand { height: calc(55 * var(--m-ap)); }
+  :root[data-ui="iron"] .ar-stand > canvas[data-wide] { bottom: calc(4 * var(--m-ap)); }   /* the scythe's blade stands whole */
 }
 
 /* the results, over the film once it has played */
@@ -126,7 +127,7 @@ html:not([data-ui]) .ar [hidden] { display: none; }
   .ar-page > section { flex: none; gap: 8px; overflow: visible; }
   .ar-hero { padding: 4px 2px 8px; }
   .ar-stand { height: 94px; }
-  .ar-stand > canvas { bottom: 0; width: 84px; height: 90px; }
+  .ar-stand > canvas { bottom: 0; width: 128px; height: 120px; margin-left: -68px; }
   .ar-name { font-size: var(--t-small); }
   .ar-arm > .ar-ico { display: none; }
   .ar-arm, .ar-aim { text-align: center; }

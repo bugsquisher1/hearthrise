@@ -22,6 +22,7 @@
 //   TI-6  a climb under way: its floor, Watch and Leave Climb in the foot; Leave asks first, Cancel sends nothing, the yes sends one Leave
 //   TI-7  off is said: not the leader, a seat under the Level by name; under the Level alone the page is what the door asks, with no press
 //   TI-12 a job holds the door: Stop Job stands beside the reason in both tabs, sends one end, and then Enter is on (2026-12-24)
+//   TI-21 heroes of the party in training and at a job: each reason, every name and its own Stop stand over Enter in both tabs and three languages (Tyler 2026-12-27)
 //   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
 //   TI-11 a display between two sizes (Windows at 125%, Interface Size at 140%): the shaft is drawn as one picture on whole device px, its labels, Keepers and
 //         heroes stand on it, and it opens with the viewed hero in view (2026-12-23: the walls ran out under them)
@@ -288,9 +289,45 @@ async function checks(overrides, shots, opts) {
       const was = await look();
       await shot(page, 'tower-iron-at-a-job-' + id);
       await page.click(W + '.bt-pane:not([hidden]) [data-hs-act="stop-jobs"]', { timeout: 4000 }).catch((e) => fails.push('TI-12 ' + id + ': ' + e.message.split('\n')[0]));
-      const free = await wait(page, (w) => { const p = document.querySelector(w + '.bt-pane:not([hidden])'), b = p.querySelector('.bt-go'); return !b.disabled && !p.querySelector('[data-hs-act="stop-jobs"]').getClientRects().length; }, W, 6000), n = sent(s, 'hr_trade_job_end').length;
+      const free = await wait(page, (w) => { const p = document.querySelector(w + '.bt-pane:not([hidden])'), b = p.querySelector('.bt-go'); return !b.disabled && !p.querySelector('[data-hs-act="stop-jobs"]'); }, W, 6000), n = sent(s, 'hr_trade_job_end').length;
       if (was.go !== 'off' || !free || n !== 1) fails.push('TI-12 ' + id + ' at a job ' + JSON.stringify([was.go, was.why, free, n]));
     });
+    /* TI-21 (Tyler 2026-12-27, "tower doesn't tell me why i can't join it"): two of the party train and one works. Both reasons stand right over Enter, every hero is
+       named, and the press beside each ends it for all of them */
+    if (runs('TI-21')) for (const [id, lang, viewport] of [['climb', 'en', SIZES[0]], ['climb', 'pl-PL', SIZES[SIZES.length - 1]], ['catacomb', 'pt-BR', SIZES[0]]]) {
+      const on = { train: true, job: true }, at = 'TI-21 ' + id + ' ' + lang + ' at ' + viewport.width + ': ';
+      const each = (e, slot) => {
+        world({ others: [31, 24] })(e);
+        Object.assign(e, { hero_slots: [0, 1, 2], account: { ...e.account, max_concurrent: 4 }, name: ['Tyler', NAMES[0], NAMES[1]][slot] });
+        e.party.self_seat = slot;
+        e.trade_jobs = tradeJobsFixture(e.now);
+        if (slot === 2 && on.job) e.trade_jobs.job = { id: '33333333-3333-4333-8333-333333333333', recipe: 'meal_b0', name: 'Cook Shrimp', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
+        if (slot < 2 && on.train) e.hunt = { session_id: '00000000-0000-4000-a000-0000000000b' + slot, hunt_id: 'training_yard_melee', ended: false, session: { id: '00000000-0000-4000-a000-0000000000b' + slot, hunt: 'training_yard_melee', phase: 'hunting' } };
+      };
+      const { ctx, page, s, up } = await open({ viewport, shippedFonts: true, each, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+      s.onCall = (name) => { if (name === 'hr_hunt_leave') on.train = false; if (name === 'hr_trade_job_end') on.job = false; };
+      if (!up || !(await openTower(page))) { fails.push(at + 'CONTROL: the Tower did not open'); await ctx.close(); continue; }
+      if (id !== 'climb') await tab(page, id);
+      const stands = (n) => wait(page, ([w, k]) => document.querySelectorAll(w + '.bt-pane:not([hidden]) .bt-lines button:not([hidden]):not([data-hs-act="leave-party"])').length === k, [W, n], 8000);
+      const read = () => page.evaluate((w) => {
+        const p = document.querySelector(w + '.bt-pane:not([hidden])'), go = p.querySelector('.bt-go'), g = go.getBoundingClientRect(), win = go.closest('.hs-win').getBoundingClientRect(), li = [...p.querySelectorAll('.bt-lines > li')], b = li.map((e) => e.getBoundingClientRect());
+        return { off: go.disabled, says: li.map((e) => e.innerText.replace(/\s+/g, ' ').trim()), side: b.length ? Math.round(Math.max(...b.map((x) => Math.abs(x.right - g.right)))) : 0, gap: b.length ? Math.round(g.top - b[b.length - 1].bottom) : 0,
+          out: b.some((x) => x.left < win.left || x.right > win.right) || g.bottom > win.bottom, cut: li.flatMap((e) => [...e.children]).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').length };
+      }, W);
+      const both = await stands(2), was = await read();
+      await shot(page, 'tower-iron-held-' + id + '-' + lang + '-' + viewport.width);
+      if (!both || !was.off || !was.says[0].includes('Tyler') || !was.says[0].includes(NAMES[0]) || !was.says[1].includes(NAMES[1]) || was.side > 6 || was.gap < 0 || was.gap > 40 || was.out || was.cut) fails.push(at + 'why Enter is off reads ' + JSON.stringify(was));
+      else {
+        const from = s.calls.length, press = (act) => page.click(W + '.bt-pane:not([hidden]) .bt-lines [data-hs-act="' + act + '"]', { timeout: 4000 });
+        await press('stop-training');
+        const one = await stands(1), left = await read();
+        await press('stop-jobs').catch(() => {});
+        const none = await stands(0), free = await read(), sentNow = s.calls.slice(from).filter((c) => /^hr_(hunt_leave|trade_job_end)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_slot);
+        if (!one || !left.off || !none || free.off) fails.push(at + 'the presses left ' + JSON.stringify([left, free]));
+        if (sentNow.join() !== 'hr_hunt_leave 0,hr_hunt_leave 1,hr_trade_job_end 2') fails.push(at + 'the presses sent ' + JSON.stringify(sentNow));
+      }
+      await ctx.close();
+    }
     if (runs('TI-8')) await play('TI-8', world(), null, async (page) => {
       await tab(page, 'chest');
       if (!(await wait(page, (w) => { const c = document.querySelector(w + '.bt-chest'); return c && c.hasAttribute('data-built') && c.textContent.length > 40; }, W, 5000))) fails.push('TI-8 the Hearth Chest did not load');
@@ -377,7 +414,9 @@ const MUTANTS = [
   ['TI-10 its report never says a reward waits', 'src/shell/windows/report-side.js', '(worldBossOf(cs) || {}).due > 0 ?', 'false ?'],
   ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
   ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
-  ['TI-12 the job is ended only in Work', PARTS, "prop(stop, 'hidden', on || !p.stopJob);", "prop(stop, 'hidden', true);"],
+  ['TI-12 the job is ended only in Work', PARTS, "prop(end, 'hidden', !l.press);", "prop(end, 'hidden', true);"],
+  ['TI-21 the reason stands far from Enter', 'src/styles/iron-tower.css', 'flex-direction: column; align-items: flex-end;', 'flex-direction: column; align-items: flex-start;'],
+  ['TI-21 Stop Training ends one hero\'s alone', 'src/shell/stop-jobs.js', 'Promise.all(heroes.map(stopTraining))', 'Promise.all(heroes.slice(0, 1).map(stopTraining))'],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) {', 'if (ctx) {'],
 ];
 

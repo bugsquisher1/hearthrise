@@ -107,7 +107,7 @@ export const SCENERY = Object.freeze([
      reads as worked in: each forge's quench trough (west of it) and bellows (east), a tool rack, charcoal sacks, crates
      and barrels between the units; the cook yard's
      barrels, flour and a bucket; hay, an armour stand and barrels round the training dummies; the quarry's spoil by the mine
-     mouth (a broken barrel, sacks, a wheel, rubble) and loose stone round the heaps; a woodpile and a chopping block at the Westwood's edge; hay,
+     mouth (a broken barrel, sacks, a wheel) and pebbles round the heaps; a woodpile and a chopping block at the Westwood's edge; hay,
      a basket, sacks and a trough among the farm plots */
   ['water_trough', 62, 37], ['bellows', 64, 37], ['water_trough', 67, 38], ['bellows', 69, 38], ['water_trough', 60, 42], ['bellows', 62, 42],
   ['water_trough', 65, 43], ['bellows', 67, 43], ['weapon_rack', 65, 37], ['crates', 70, 38], ['sack_pile', 59, 43], ['barrels', 64, 42],
@@ -126,9 +126,8 @@ export const SCENERY = Object.freeze([
   /* the gate sergeant, at the gatehouse's door where the heroes come back from a hunt */
   ['npc_gate_sergeant', 85, 15],
   ['barrel_broken', 137, 36], ['sack_tall', 136, 35], ['cart_wheel', 142, 38],
-  ['corner_rubble', 142, 36], ['pebbles', 147, 34], ['pebbles', 157, 37], ['havora_scree_b', 156, 43], ['havora_scree_a', 150, 36],
-  ['havora_scree_c', 146, 38], ['pebbles', 152, 33], ['havora_scree_d', 157, 35], ['corner_rubble', 151, 42], ['pebbles', 159, 41],
-  ['havora_scree_a', 154, 46], ['pebbles', 149, 47], ['havora_scree_b', 144, 40],
+  /* small loose stones only: a boulder on the floor is ore or it blocks, never one a hero walks through (Tyler 2026-12-26, "janky to walk through") */
+  ['pebbles', 147, 34], ['pebbles', 157, 37], ['pebbles', 152, 33], ['pebbles', 159, 41], ['pebbles', 149, 47],
   ['woodpile', -5, 45], ['chopping_block', -3, 44],
   ['hay_bale', 53, 83], ['basket', 30, 84], ['water_trough', 53, 87], ['sack_stack', 44, 84],
   /* THE ARRIVAL YARD south of the gatehouse (heroes back from a hunt stand at x78-89 y16-19, stations.js): lamps

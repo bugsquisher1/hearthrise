@@ -546,7 +546,7 @@ const MUTANTS = [
   ['CI-1 a long title is cut', 'src/styles/iron-character.css', '.ic-title { text-wrap: balance; }', '.ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
   ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
-  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
+  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', ':is(.ic-over .ik-row, .ik-row:has(> b > .ic-from)) {', '.ik-row:has(> b > .ic-from) {'],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: w.name", "kind: 'skill', name: w.name"],

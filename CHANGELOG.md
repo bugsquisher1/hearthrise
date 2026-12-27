@@ -24,6 +24,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Sell Spare Gear when full bags stop a hunt.** The button is right there and shows every hero's spare gear.
 
 **Smaller fixes.**
+- Bring All and Enter now always takes your party to the hunting ground you picked.
 - Buy and Equip All no longer stops for everyone when one hero's bag is full. The Shop names the hero with the full bag.
 - Equip Upgrades works with a nearly full bag. Old pieces go to Storage.
 - Rings, necklaces, earrings and capes from the Shop go to the hero on screen.

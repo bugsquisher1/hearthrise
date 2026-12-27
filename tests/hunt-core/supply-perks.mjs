@@ -83,7 +83,7 @@ const cases = {
     const T = under(M, SP, 'turnip_juice'), S = M.ST.STATUSES;
     if (SE.paceOf(T.h) !== Math.floor(3200 * (1 + S.quick_step.speedPm / 1000))) return 'Quick Step walks at ' + SE.paceOf(T.h);
     const G = under(M, SP, 'goldenroot_tea');
-    if (SE.coolOf(G.h, 8000) !== 8000 - (8000 * S.clear_head.coolPm) / 1000) return 'Clear Head cools 8 s in ' + SE.coolOf(G.h, 8000);
+    if (SE.coolOf(G.h, 8000) !== 8000 - (8000 * S.quick_wits.coolPm) / 1000) return 'Quick Wits cools 8 s in ' + SE.coolOf(G.h, 8000);
     if (SE.coolOf(T.h, 8000) !== 8000 || SE.paceOf(G.h) !== 3200) return 'an effect that is not worn moved a clock';
     const C = under(M, SP, 'carrot_juice');
     M.damage.restart(C.h, C.inst); M.damage.restart(T.h, T.inst);

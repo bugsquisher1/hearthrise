@@ -25,7 +25,7 @@ export const MEAL_PERKS = Object.freeze({
   carrot_juice: row('limber'),
   tomato_juice: row('high_color'),
   pumpkin_cider: row('good_cheer'),
-  goldenroot_tea: row('clear_head'),
+  goldenroot_tea: row('quick_wits'),
   emberfruit_cordial: row('fire_in_hand'),
   /* meals */
   cooked_shrimp: row('well_fed'),

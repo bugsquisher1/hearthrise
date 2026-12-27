@@ -40,8 +40,9 @@
 // ci-run: node tests/gear-cuts.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
-import { GEAR_CUTS, FINE } from '../src/data/gear-profiles.js';
-import { CUT_IDS, CUT_OF, baseOfCut } from '../src/data/gear-cuts.js';
+import { GEAR_CUTS, FINE, MASTERWORK } from '../src/data/gear-profiles.js';
+import { GEAR_STEPS } from '../src/data/gear-steps.js';
+import { CUT_IDS, CUT_OF, MASTERWORK_BASES, masterworkOf, baseOfCut } from '../src/data/gear-cuts.js';
 import { ITEMS } from '../src/data/items.js';
 import { rollDropTable } from '../src/core/drops.js';
 import { rngFrom, mulberry32 } from '../src/core/rng.js';
@@ -106,8 +107,10 @@ export function check(o) {
     if (a !== want) { out.push('GC-3 ' + id + ' sells for ' + a + ', its base ' + c.base + ' for ' + b + ', so it should sell for ' + want); if (++priced > 5) break; }
   }
   /* GC-8 */
-  const L = o.levers;
+  const L = o.levers, RARE = GEAR_STEPS.rarityLevels.rare;
   if (!(L.fine.levels >= 2 && L.fine.levels <= 4)) out.push('GC-8 Fine adds ' + L.fine.levels + ' item Levels, outside 2 to 4');
+  /* a Masterwork beats an old Fine piece and never a Rare */
+  if (!(L.masterwork.levels > L.fine.levels + 2 && L.masterwork.levels < RARE)) out.push('GC-8 a Masterwork adds ' + L.masterwork.levels + ' item Levels, outside Fine to under a Rare: ' + RARE);
   for (const [c, r] of Object.entries(L.cuts)) if (!(r.pm >= 200 && r.pm <= 400)) out.push('GC-8 cut ' + c + ' moves ' + r.pm + ' pm, outside 200 to 400');
   if (!(L.off >= 150 && L.off <= 500)) out.push('GC-8 another weight lands at ' + L.off + ' pm, outside 150 to 500');
   /* GC-9: a sword and plate hero over one table, seeded, beside the same table with no fit: the draws match, the plate line whole, the rest a share */
@@ -284,10 +287,12 @@ export function check(o) {
 }
 
 const live = () => ({ roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, rows: (m) => (MONSTERS[m] || {}).drops || [], groundRows: (g) => g.drops || [], levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
+  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, rows: (m) => (MONSTERS[m] || {}).drops || [], groundRows: (g) => g.drops || [], levers: { fine: FINE, masterwork: MASTERWORK, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
   ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
+  ['GC-8', 'a Masterwork no better than Fine', (o) => { o.levers = { ...o.levers, masterwork: { levels: FINE.levels } }; }],
+  ['GC-8', 'a Masterwork as good as a Rare', (o) => { o.levers = { ...o.levers, masterwork: { levels: 13 } }; }],
   ['GC-8', 'Fine a whole tier up', (o) => { o.levers = { ...o.levers, fine: { ...FINE, levels: 20 } }; }],
   ['GC-8', 'the cuts too small to feel again', (o) => { o.levers = { ...o.levers, cuts: { ...GEAR_CUTS, heavy: { ...GEAR_CUTS.heavy, pm: 150 } } }; }],
   ['GC-8', 'another weight as often as your own', (o) => { o.levers = { ...o.levers, off: 1000 }; }],

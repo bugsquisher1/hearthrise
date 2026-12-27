@@ -434,7 +434,7 @@ export const STATUSES = Object.freeze({
   limber: supply('limber', 'Limber', 'supply_quick', 'drink', { quickPm: 112 }),
   high_color: supply('high_color', 'High Color', 'supply_deals', 'drink', { dealtPm: 80 }),
   good_cheer: supply('good_cheer', 'Good Cheer', 'supply_heals', 'drink', { healPm: 150 }),
-  clear_head: supply('clear_head', 'Clear Head', 'supply_cools', 'drink', { coolPm: 150 }),
+  quick_wits: supply('quick_wits', 'Quick Wits', 'supply_cools', 'drink', { coolPm: 150 }),
   fire_in_hand: supply('fire_in_hand', 'Fire in Hand', 'supply_hits', 'drink', { onHit: 'cordial_burn' }),
   /* MEALS, a minute: */
   well_fed: supply('well_fed', 'Well Fed', 'supply_gains', 'meal', { gainPm: 150 }),

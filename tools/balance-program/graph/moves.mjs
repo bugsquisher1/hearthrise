@@ -233,6 +233,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.offline-cap': [['+stamina', 'the cap on the hours a hunt runs unwatched, and no formula in the register writes it']],
   /* GEAR IN STEPS (src/data/gear-steps.js, lane/g-gear-steps): no formula in the register writes the step model yet */
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],
+  'gear.masterwork': [['+gear.weapon', 'a finished piece is its plain base `levels` item Levels up, in every slot it is made for (src/data/gear-cuts.js cutRowsOf)']],
   'gear.rarity-levels': [['+gear.weapon', 'a worn piece counts as an item of its Level plus its rarity\'s, in every slot (src/core/gear-level.js)']],
   'gear.slot-weights': [['~gear.weapon', 'the weights split a kit\'s item Level between slots, summing to 1000 (GS-1): a raised slot takes share from the others'],
     ['~gear.armor', 'the same split, the armor slots\' side']],

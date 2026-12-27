@@ -11,6 +11,7 @@
 //   PR-3  NO SENTENCE: no row of any item's card holds a clause where its value belongs (plain-words.mjs valueSentence)
 //   PR-4  THE CARD shows them: a ring with Surge draws its name and its two rows
 //   PR-6  A CRAFTED SUPPLY'S OWN EFFECT stands on its card, name and numbers (src/shell/supply-says.js); the Shop's, a rune's and the free rung's has none
+//   PR-7  A PLAIN PIECE THAT BECOMES A MASTERWORK says so on the new interface's card; a piece with a Trait, or one no job takes, does not
 //   PR-5  A SKILL'S Trained By and Improves, in the Help pages, are the Book's own words: one short fact, never "Melee blows land more often..."
 // The new interface's Item Details draws the same rows in the real page: tests/iron-item-look.mjs IL-20.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -29,13 +30,15 @@ import { CHARGE_PERKS, MEAL_PERKS } from '../src/data/supply-perks.js';
 import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
 import { t } from '../src/render/player-text.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
+import { MASTERWORK_BASES, masterworkOf } from '../src/data/gear-cuts.js';
+import { itemName } from '../src/shell/widgets/bits.js';
 import { valueSentence } from './plain-words.mjs';
 
 const plain = (s) => s.replace(/<[^>]*>/g, ' ').replace(/&#39;/g, '\'').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const rowsIn = (html) => [...html.matchAll(/<dt[^>]*>([^<]*)<\/dt><dd>(.*?)<\/dd>/g)].map((m) => [plain(m[1]), plain(m[2])]);
 const pct = (pm) => Math.round(pm) / 10 + '%';
 
-function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: {}, worn: null, equipment: {} }), guide = SKILL_GUIDE) {
+function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: {}, worn: null, equipment: {} }), guide = SKILL_GUIDE, iron = tipHtml) {
   const fails = [], held = new Map(PERKS_PLAYED.map((p) => [p, JEWEL_PERKS[p].pm[2]]));
   for (const it of Object.values(ITEMS)) for (const [p, pm] of Object.entries(it.jewelPerks || {})) held.set(p, pm);
   for (const [p, pm] of held) {
@@ -58,13 +61,21 @@ function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: 
     else if (says.some((r) => !on.includes(r.join('|')))) fails.push('PR-6 ' + id + "'s card leaves out " + JSON.stringify(says.filter((r) => !on.includes(r.join('|')))));
   }
   for (const id of [...BASIC_SUPPLIES.map((b) => b.id), 'bronze_arrows', 'scored_fire_rune']) if (card(id).includes(t('perk.effect'))) fails.push('PR-6 ' + id + ' claims an effect of its own');
+  /* the new interface's card: the page's root says iron (src/shell/windows/inventory/iron-words.js ironOn) */
+  const doc = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' } } });
+  try {
+    for (const base of MASTERWORK_BASES) if (!iron(base, {}).includes(itemName(masterworkOf(base)))) fails.push('PR-7 ' + base + '\'s card never names ' + itemName(masterworkOf(base)));
+    if (iron(MASTERWORK_BASES[0], { piece: { id: 'p1', base: MASTERWORK_BASES[0], traits: [{ id: 'clear_head', rank: 1 }] } }).includes(itemName(masterworkOf(MASTERWORK_BASES[0])))) fails.push('PR-7 a piece with a Trait claims the job');
+    if (iron('iron_sword', {}).includes(t('panes.used_for'))) fails.push('PR-7 a piece no job takes has a Used In line');
+  } finally { if (doc) Object.defineProperty(globalThis, 'document', doc); else delete globalThis.document; }
   return { fails, read };
 }
 
 try {
   if (process.argv.includes('--mutate')) {
     const OLD = '6.7% of your spells, abilities and heals land half again as hard', real = (id) => tipHtml(id, {});
-    /** @type {[string, string, any, any?, any?][]} */
+    /** @type {[string, string, any, any?, any?, any?][]} */
     const MUTANTS = [
       ['PR-1', 'a perk with no row', (p, pm) => (p === 'focus' ? [] : perkRows(p, pm))],
       ['PR-2', 'the chance left out', (p, pm) => (p === 'surge' ? perkRows(p, pm).slice(1) : perkRows(p, pm))],
@@ -74,9 +85,11 @@ try {
       ['PR-6', 'a drink\'s card leaves its effect out', undefined, (id) => (id === 'tomato_juice' ? real(id).replace(t('perk.deals'), '') : real(id))],
       ['PR-6', 'a Shop drink claims one', undefined, (id) => real(id) + (id === 'thin_turnip_juice' ? t('perk.effect') : '')],
       ['PR-5', 'a skill\'s use as a sentence', undefined, undefined, { ...SKILL_GUIDE, melee: { ...SKILL_GUIDE.melee, use: 'Melee blows land more often and hit harder' } }],
+      ['PR-7', 'the card leaves the Masterwork out', undefined, undefined, undefined, (id, o) => tipHtml(id, o).replace(/Masterwork [A-Z][a-z]+ /g, '')],
+      ['PR-7', 'a Rare claims it too', undefined, undefined, undefined, (id) => tipHtml(id, {})],
     ];
     let bad = 0;
-    for (const [rule, what, rows, card, guide] of MUTANTS) { const hit = check(rows, card, guide).fails.some((f) => f.startsWith(rule)); console.log((hit ? '  ok    ' : '  FAILED ') + rule + ' ' + what); if (!hit) bad++; }
+    for (const [rule, what, rows, card, guide, iron] of MUTANTS) { const hit = check(rows, card, guide, iron).fails.some((f) => f.startsWith(rule)); console.log((hit ? '  ok    ' : '  FAILED ') + rule + ' ' + what); if (!hit) bad++; }
     console.log(bad ? 'perk-rows --mutate: ' + bad + ' FAILED' : 'perk-rows --mutate: every planted defect caught');
     process.exitCode = bad ? 1 : 0;
   } else {

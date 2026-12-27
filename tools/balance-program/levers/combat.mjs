@@ -436,7 +436,7 @@ export const COMBAT = [
       at('src/data/statuses.js', "  mending: Object.freeze({ id: 'mending'"), at('src/data/statuses.js', "  echo: Object.freeze({ id: 'echo'"),
       at('src/data/statuses.js', "  sapped: Object.freeze({ id: 'sapped'"), at('src/data/statuses.js', "  frozen_ground: Object.freeze({ id: 'frozen_ground'"),
       at('src/data/statuses.js', "  blunted: Object.freeze({ id: 'blunted'"), at('src/data/statuses.js', "  kindled: Object.freeze({ id: 'kindled'"),
-      at('src/data/statuses.js', "  steeped: Object.freeze({ id: 'steeped'"),
+      at('src/data/statuses.js', "  steeped: Object.freeze({ id: 'steeped'"), at('src/data/statuses.js', "durationMs: kind === 'drink' ? 20000 : 60000"),
       /* (lane/designer-sig-batch4) #24 Stoker's Ring: an Ice spell readies the next Fire spell +45% */
       at('src/data/statuses.js', "  stoked: Object.freeze({ id: 'stoked'"),
       /* (lane/signatures-batch-5) Troll Picker's Hooks' Whetted Rend +40%, #33 Teamster's Mitts' Braced: the next blow at the hero at half */

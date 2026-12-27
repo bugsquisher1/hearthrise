@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,24 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -903,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -3115,6 +3098,11 @@
     },
     {
      "file": "src/data/statuses.js",
+     "text": "const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidden: true, supply: kind, durationMs: kind === 'drink' ? 20000 : 60000, maxStacks: 1, ...fx });",
+     "binding": "supply"
+    },
+    {
+     "file": "src/data/statuses.js",
      "text": "stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,",
      "binding": "STATUSES"
     },
@@ -3202,7 +3190,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/status-effects.mjs)",
-   "authored": "8823e131d42c8386"
+   "authored": "516d4b187426367c"
   },
   {
    "id": "spell.status-keys",
@@ -12635,7 +12623,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12643,7 +12631,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12725,16 +12713,16 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
-      "carrying": 1267,
+      "rows": 1693,
+      "carrying": 1272,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
-      "carrying": 726,
+      "rows": 1693,
+      "carrying": 727,
       "distinct": 106,
       "low": -1,
       "high": 213
@@ -12917,6 +12905,71 @@
    "flags": [],
    "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)",
    "authored": "15490ed0330a7508"
+  },
+  {
+   "id": "gear.masterwork",
+   "category": "equipment",
+   "name": "Masterwork: how far a finished plain piece rises and the work it takes",
+   "sites": [
+    {
+     "file": "src/data/gear-profiles.js",
+     "text": "export const MASTERWORK = Object.freeze({ levels: 10, hours: 3 });",
+     "binding": "MASTERWORK"
+    }
+   ],
+   "definition": "a crafter makes a Masterwork from its plain piece and `hours` work-hours of bars or planks (src/data/trades.js FINISH_KINDS); it is its plain piece `levels` item Levels up, worn at the same Level, sold at the plain piece's price. OPEN: tools/real-parties settles both",
+   "range": "levels 6 to 12, hours 1 to 6 (tests/gear-cuts.mjs GC-8 holds it over Fine and under a Rare)",
+   "touches": "whether a trade past supplies pays, and how much a looted plain piece is worth keeping",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "archetype",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/gear-cuts.mjs",
+      "what": "GC-3 its sale, GC-8 its size",
+      "reads": [
+       "MASTERWORK",
+       "MASTERWORK_BASES"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "read by the item rows at load, as Fine is",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (owner 2026-12-25, \"make it all worth crafting\")",
+   "authored": "3b867ecbe17d7801"
   },
   {
    "id": "gear.slot-weights",
@@ -14550,7 +14603,12 @@
    "sites": [
     {
      "file": "src/data/temper.js",
-     "text": "rankEvery: 40,",
+     "text": "ilPerRank: 4,",
+     "binding": "TEMPER_STEPS"
+    },
+    {
+     "file": "src/data/temper.js",
+     "text": "rankEvery: 25,",
      "binding": "TEMPER_STEPS"
     },
     {
@@ -14574,9 +14632,9 @@
      "binding": "TEMPER_STEPS"
     }
    ],
-   "definition": "five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks",
-   "range": "rankEvery 30 to 50, firstAt 10 to rankEvery, hoursPm 2,000 to 4,000, kitSharePm 300 to 700, carryPm 250 to 500 (21 section 2.2)",
-   "touches": "Temper as a lifelong sink and its +5 steps at Level 200",
+   "definition": "five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +4 item Levels on the slot inside the gear part (slot-weighted, a whole kit at 5 = 20 steps; OPEN, tools/real-parties settles it); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks",
+   "range": "ilPerRank 2 to 6, rankEvery 15 to 50, firstAt 10 to rankEvery, hoursPm 500 to 4,000, kitSharePm 300 to 900, carryPm 250 to 500 (21 section 2.2)",
+   "touches": "Temper as a lifelong sink and its +20 steps at rank 5",
    "outcomes": [
     "dps",
     "dpsHero",
@@ -14627,7 +14685,7 @@
    },
    "flags": [],
    "evidence": "STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)",
-   "authored": "b1a34e4c244ea399"
+   "authored": "41cd1d0c97964c71"
   },
   {
    "id": "imbue.rules",
@@ -15033,6 +15091,11 @@
      "file": "src/data/ground-caches.js",
      "text": "kits: 3,              // Temper kits in a bench offer (TEMPER_STEPS.kitHoursPm: about a third of an hour's worth)",
      "binding": "CACHE"
+    },
+    {
+     "file": "src/data/ground-caches.js",
+     "text": "kitsFrom: 40,         // the ground Level a bench offer first holds Temper kits at",
+     "binding": "CACHE"
     }
    ],
    "definition": "each open ground drops its own sealed cache about once every everyHours hunted hours a hero; opening it in town burns feeHoursPm / 1000 hours of the ground's wage and shows `offers` finds of different kinds (a Fine piece the hero's seat wears, `parts` parts of the ground, a bench bundle of `kits` Temper kits or an imbuement, or coinHoursPm / 1000 hours of wage in coin); one is kept. Unopened it sells for saleHoursPm / 1000 hours",
@@ -15069,7 +15132,7 @@
    },
    "flags": [],
    "evidence": "STATED (lane/hunt-drops-3 2026-12-20: coin 0.333 -> 0.15 hours in the security review, every-cache coin about +2.5% of a hunt's coin)",
-   "authored": "d22b18e8b8f7ebb4"
+   "authored": "7259834650754cb7"
   },
   {
    "id": "loot.pity",
@@ -15683,18 +15746,18 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
-      "carrying": 9,
-      "distinct": 5,
-      "low": 1,
+      "rows": 1693,
+      "carrying": 7,
+      "distinct": 4,
+      "low": 2,
       "high": 5
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
-      "carrying": 9,
-      "distinct": 5,
-      "low": 120000,
+      "rows": 1693,
+      "carrying": 7,
+      "distinct": 4,
+      "low": 180000,
       "high": 420000
      }
     ]
@@ -17708,7 +17771,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
+     "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS, ...FINISH_KINDS });",
      "binding": "RUNE_KINDS"
     }
    ],
@@ -17750,7 +17813,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "a4b9e75455a408cc"
+   "authored": "f58bb9b42e40bb3c"
   },
   {
    "id": "econ.blessing-price",
@@ -19161,8 +19224,8 @@
    "why": "units: the last 6 hex digits (base 16) of a piece id pick its part (CARRY.partsBase is the lever of how many)"
   },
   {
-   "at": "src/data/gear-cuts.js#fineStatsOf",
-   "why": "a unit: a base-36 digit names the stat field (FINE.levels is the lever)"
+   "at": "src/data/gear-cuts.js#raisedStatsOf",
+   "why": "a unit: a base-36 digit names the stat field (FINE.levels and MASTERWORK.levels are the levers)"
   },
   {
    "at": "src/core/temper-steps.js#rankQuote",
@@ -21516,24 +21579,33 @@
     "blowPm",
     "burstPm",
     "castPm",
+    "coolPm",
+    "costPm",
     "dealtPm",
     "drinksPm",
     "durationMs",
     "everyMs",
     "feedsPm",
+    "gainPm",
+    "healPm",
     "hero",
     "keepPm",
+    "leechPm",
     "linkPm",
     "maxStacks",
+    "mendsPm",
     "monster",
+    "quickPm",
     "shellsPm",
     "slowPm",
+    "speedPm",
     "stallsMs",
     "takenPm",
     "tick",
-    "tierPermille"
+    "tierPermille",
+    "wardPm"
    ],
-   "typed": 155
+   "typed": 190
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21541,6 +21613,13 @@
     "·"
    ],
    "typed": 4
+  },
+  "src/data/statuses.js#supply": {
+   "pin": "count",
+   "keys": [
+    "durationMs"
+   ],
+   "typed": 2
   },
   "src/data/statuses.js#STATUS_KEYS": {
    "pin": "count",
@@ -22549,6 +22628,14 @@
    ],
    "typed": 4
   },
+  "src/data/gear-profiles.js#MASTERWORK": {
+   "pin": "count",
+   "keys": [
+    "hours",
+    "levels"
+   ],
+   "typed": 2
+  },
   "src/data/base-drops.js#EVERY_HOURS": {
    "pin": "count",
    "keys": [
@@ -22743,11 +22830,12 @@
     "carryPm",
     "firstAt",
     "hoursPm",
+    "ilPerRank",
     "kitSharePm",
     "rankEvery",
     "ranks"
    ],
-   "typed": 6
+   "typed": 7
   },
   "src/data/imbue-rules.js#IMBUE": {
    "pin": "count",
@@ -22822,13 +22910,14 @@
     "imbueAhead",
     "imbues",
     "kits",
+    "kitsFrom",
     "offers",
     "parts",
     "pressMax",
     "saleHoursPm",
     "traitOneIn"
    ],
-   "typed": 11
+   "typed": 12
   },
   "src/data/party.js#PERSONAL_LOOT": {
    "pin": "count",

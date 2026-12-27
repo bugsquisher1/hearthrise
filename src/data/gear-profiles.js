@@ -144,6 +144,14 @@ export const GEAR_CUTS = Object.freeze({
      levels  the item Levels it adds (3, a seventh of a tier; band 2 to 4)
      salePm  its sale over its base's (1500: one and a half times) */
 export const FINE = Object.freeze({ levels: 3, salePm: 1500 });
+/* MASTERWORK (owner 2026-12-25, "make it all worth crafting"): a plain piece a hunt brought home, finished by a crafter (src/data/trades.js
+   FINISH_KINDS). A plain piece and not a Fine one since 2026-12-27: Fine no longer drops, and plain pieces stack, so a spare has a use. The same
+   formula `levels` item Levels over the plain base, worn at the base's Level, and never dropped: loot stays the only source of the piece and its
+   Traits. It sells for what the plain piece does, so a job makes no gold.
+     levels  10: half a tier. Under a Rare (+13, and its Trait) and under the next tier's plain piece (+20), so loot still beats it
+             (band 6 to 12: over Fine, under a Rare)
+     hours   the work-hours one takes with its bars or planks gathered (the piece itself is the hunt's own work, counted in none of them) */
+export const MASTERWORK = Object.freeze({ levels: 10, hours: 3 });
 /** The stat delta cut `cut` puts on profile `profile`, in profile permille ({ field: +-pm }), or null where the cut does not fit the profile
     (a cut of the other kind, a shield, a spellbook, a cloak, a jewel, the hidden fists). */
 export function cutDelta(cut, profile) {

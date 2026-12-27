@@ -52,6 +52,7 @@
 //   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
 //         unlock, the trade's tool and a Party Supplies row show the item's card under the mouse, gone when it leaves; the keyboard opens it on a material; an imbuement
 //         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
+//   WK-23 A MASTERWORK (2026-12-25): its job stands on the board under its own name, takes the plain piece and the bars, makes one, its amount and time in sight, and Start sends its own order
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -65,7 +66,7 @@ import { tradeJobsFixture } from './_client-harness.mjs';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
 import { whole } from '../src/render/format.js';
 import { charXpForLevel } from '../src/core/xp.js';
-import { tradeXpTable, tradeLevel, xpPm } from '../src/core/trades.js';
+import { jobRecipes, tradeXpTable, tradeLevel, xpPm } from '../src/core/trades.js';
 
 const W = '[data-hs-win="skills-trade"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -765,6 +766,36 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-19 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('WK-23')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: SLIM.width, height: 768 }]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height;
+      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => {
+        account(e); e.inventory = { steel_sword: 1, steel_bar: 63 };
+        const tj = e.trade_jobs, r = jobRecipes().find((x) => x.id === 'finish_steel_sword_b2');
+        tj.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs,
+          quote: { ok: true, count: 1, fee: 0, made: 1, ends_at: new Date(Date.parse(e.now) + HOUR).toISOString() }, order: order(1, 1, 1, 1, r.inputs, e.now, 3240) });
+      } });
+      s.answer = { hr_trade_order_start: (b) => ({ ok: true, at: s.env.now, echo: b.p_recipe }) };
+      if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open' + at); await ctx.close(); continue; }
+      await click(page, '.wk-tool[data-trade="smithing"]', 300);
+      await click(page, '[data-id="finish_steel_sword_b2"]', 400);
+      await page.mouse.move(4, 400); await page.waitForTimeout(300);   // no item card over the board
+      const r = await page.evaluate(LOOK, W), ins = await page.$$eval(W + '.wk-ins > *', (l) => l.map((e) => e.textContent.trim().replace(/\s+/g, ' ')));
+      await shot(page, 'work-iron-masterwork-' + viewport.width);
+      if (!r || r.job !== 'finish_steel_sword_b2' || r.out !== '1 Masterwork Steel Sword' || !r.start || r.amount !== '1') fails.push('WK-23 the board' + at + ' reads ' + JSON.stringify(r));
+      if (!/(?<!Masterwork )Steel Sword/.test(ins.join('|')) || !/21 .*Steel Bar/.test(ins.join('|'))) fails.push('WK-23 it takes ' + JSON.stringify(ins) + at);
+      /* the amounts and the time stand on the board, over the foot: two long names once wrapped it a row taller and pushed them out (1366x768) */
+      const amt = await page.evaluate((w) => { const n = document.querySelector(w + '.wk-num'), d = document.querySelector(w + '[data-f="takes"]'), b = n.getBoundingClientRect(), c = d.getBoundingClientRect(), o = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2), p = document.elementFromPoint(c.x + 8, c.y + c.height / 2); return [n === o || n.contains(o), !!p && d.contains(p)]; }, W);
+      if (amt.join() !== 'true,true') fails.push('WK-23 the amount and the time in sight' + at + ': ' + amt.join());
+      /* the forge's name never runs into the goods beside it, and the plus button stands whole inside the board (both seen at 1920x1080) */
+      const fit = await page.evaluate((w) => { const box = (q) => document.querySelector(w + q).getBoundingClientRect(), wide = (q) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(w + q)); return g.getBoundingClientRect(); };
+        return [Math.round(box('.wk-out').left - wide('.wk-st-name').right), Math.round(box('.wk-amt').right - box('.wk-typed > button:last-child').right)]; }, W);
+      if (fit[0] < 0 || fit[1] < 0) fails.push('WK-23 the forge\'s name clears the goods and the plus button the edge' + at + ' by ' + fit.join(' and ') + ' px');
+      await click(page, '.wk-start', 400);
+      const sent = asked(s, 'hr_trade_order_start');
+      if (sent.length !== 1 || sent[0].p_recipe !== 'finish_steel_sword_b2' || sent[0].p_amount !== 1) fails.push('WK-23 Start sent ' + JSON.stringify(sent) + at);
+      if (errors.length) fails.push('WK-23 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-20')) for (const priced of [true, false]) {
       const at = priced ? '' : ' (unpriced)', MAX = 20878;
       const { ctx, page, s, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => {
@@ -946,6 +977,7 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-23 the plus button hangs over the edge', 'src/styles/iron-work.css', '.wk-typed > button { width: 30px; min-width: 0; }', '.wk-typed > button { width: 72px; min-width: 0; }'],
     ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
     ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],
     ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],

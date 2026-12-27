@@ -582,3 +582,4 @@
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
 {"id":"b457a439","on":"2026-12-27","move":{"town":{"gzipBytes":276}},"why":"the five closed grounds painted 2026-12-27: a light, a wind and a palette row each in the tables the World reads (hunt-light.js, hunt-wind.js, pool-light.js, tokens.css)"}
 {"id":"3e8a2397","on":"2026-12-25","move":{"town":{"gzipBytes":2492}},"why":"each crafted drink, meal, arrow, bolt and whetstone's own effect: its rows, its rules in the fight engine and its words (2.4 KB; every byte is read by the hunt the town opens on)"}
+{"id":"44246566","on":"2026-12-25","move":{"town":{"gzipBytes":395}},"why":"0.3 KB: five Masterwork pieces and their finishing jobs in the item and trade catalogues every page reads"}

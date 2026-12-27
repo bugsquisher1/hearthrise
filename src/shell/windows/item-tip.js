@@ -14,7 +14,7 @@ import { whole, gold, hoursWords } from '../../render/format.js';
 import { itemLevelOf } from '../../core/hunt/danger.js';
 import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
-import { kindWords, sourcesOf, usesOf, flavourOf, needOf, imbueNeed, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
+import { kindWords, sourcesOf, usesOf, usePlaces, flavourOf, needOf, imbueNeed, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { shownLevel, plusOf } from '../iron-stats.js';
@@ -125,7 +125,10 @@ export function tipHtml(id, o) {
   const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>' + t('panes.comes_from') + '</small>' + esc(src.join('. ')) + '</p>';
   if (opt.partType) h += '<p class="hw-tip-line"><small>' + t('item.part_type') + '</small>' + esc(opt.partType) + '</p>';
-  if (!worn) h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(usesOf(id).join('. ')) + '</p>';
+  /* a plain piece says the job that takes it (a Masterwork's: src/data/gear-cuts.js), the jobs leading usesOf; a piece with a Trait is never taken */
+  const jobs = worn && !opt.piece ? usePlaces(id).filter((p) => p.place && p.place.kind === 'job' && p.place.trade).length : 0;
+  const uses = worn ? usesOf(id).slice(0, jobs) : usesOf(id);
+  if (!worn || uses.length) h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(uses.join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
      item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what
      hr_piece_sell pays and the doll's Sell press sends, never the bid on a plain stack of its base (QA pass 18 P2-6: a Rare's card

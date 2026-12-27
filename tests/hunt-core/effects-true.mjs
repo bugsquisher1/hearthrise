@@ -41,9 +41,6 @@ const EXCEPTIONS = Object.freeze({
   'trait reciprocity': 'no percent on a blow; held: trait-acts.mjs give_back',
   'imbuement life_leech': 'a share of the damage back, no percent on a blow; held: amount.mjs leech',
   'imbuement thrift': 'uses fewer supplies, no percent on a blow; held: amount.mjs supply',
-  /* Gathering Speed (Cooked Shrimp, Cooked Pikeperch): town work is priced in the database (hr_trade_*), and no job there reads a meal, found 2026-12-25. Told to the
-     crafted supplies thread, whose meals each get an effect of their own (claude/project-thread-mnnutn) */
-  'meal gather_speed': 'does nothing: no town job reads a meal',
   /* two monsters by the same two heroes, the second of them winding up: seen in no quarter hour of hunting */
   'signature ledgehide_breeches parry': 'too rare to wait for; held: signature-rules.mjs guard-parry',
 });

@@ -11,7 +11,7 @@
 //                    come with the question, so Buy opens it whatever is short, and the yes is off with the reason
 // The new interface draws its own (work-iron/); this is today's window, which phones keep.
 // ════════════════════════════════════════════════════════════════════════
-import { TRADES, WORK_BENCHES, toolItemOf } from '../../data/trades.js';
+import { TRADES, KINDS, WORK_BENCHES, toolItemOf } from '../../data/trades.js';
 import { yieldPm } from '../../core/trades.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { tradeJobsOf } from '../../session/trade-sections.js';
@@ -63,7 +63,7 @@ export function toolWords(work, r) {
 
 /** How many of 1,000 batches of row `r` succeed at its trade's Level with no fitting, by the trades' one curve; null for a job that never fails. */
 export function rateOf(cs, r) {
-  const jobs = tradeJobsOf(cs), tr = jobs && jobs.trades[r.trade], pm = tr ? yieldPm(tr.level, r.rLevel) : null;
+  const jobs = tradeJobsOf(cs), tr = jobs && jobs.trades[r.trade], pm = tr && !(KINDS[r.kind] && KINDS[r.kind].sure) ? yieldPm(tr.level, r.rLevel) : null;
   return pm !== null && pm < 1000 ? pm : null;
 }
 

@@ -449,3 +449,4 @@
 {"id":"d24b2e66","on":"2026-12-27","fn":"hr-accrue","bytes":6743,"why":"Four more Ultimate Abilities (Turned to a Toad, Twice the Size, Reflection, Dead Weight): their rules in src/core/hunt/last-ultimates.js, their rows, statuses and three languages"}
 {"id":"8a092eb6","on":"2026-12-27","fn":"hr-accrue","bytes":2222,"why":"17 armor Masterworks (Steel, Boarhide, Scholar): their rows in the item, stat and recipe tables the engine reads"}
 {"id":"f52e7e8e","on":"2026-12-27","fn":"hr-accrue","bytes":1109,"why":"eight more Level 30 Masterworks (six weapons, a shield, a spellbook): their rows in the item, stat and recipe tables the engine reads"}
+{"id":"7ee6e0f2","on":"2026-12-27","fn":"hr-accrue","bytes":413,"why":"Capture the Flag: a party with nobody set to take the flag has a runner all the same (arenaJobs)"}

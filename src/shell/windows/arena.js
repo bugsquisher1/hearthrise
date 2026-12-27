@@ -9,7 +9,7 @@
 // ═══════════════════════════════════════════════════════════
 import '../../data/text/late/arena.js';
 import '../../data/text/late/ability.js';
-import { ARENA_AFTER, arenaDealt, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import { ARENA_AFTER, arenaDealt, arenaJobs, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
 import { ITEMS } from '../../data/items.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
@@ -49,6 +49,13 @@ function settle(p, heroes) {
   const kept = p.data && p.data.party;
   if (kept && kept.heroes.every(here)) { p.heroes = kept.heroes.map((h) => ({ ...h })); p.after = kept.after; return; }
   p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const weapon = startOf(equipmentOf(cs)); return { slot: cs.slot, weapon, target: 'leader', job: ARENA_JOB_OF(weapon) }; });
+}
+
+/* nobody set to run: who does all the same (data/arena.js arenaJobs) */
+function noRunner(p, heroes) {
+  if (!ARENA_MODES[p.tab].toFlags || p.heroes.some((h) => h.job === 'run')) return '';
+  const h = p.heroes[arenaJobs(p.heroes).indexOf('run')];
+  return t('arena.no_runner', { name: nameOf(heroes.find((cs) => cs.slot === h.slot)) });
 }
 
 async function ask(ctx, p) {
@@ -105,7 +112,7 @@ function patchParty(root, ctx, p, heroes) {
       text(b.querySelector('.ar-name'), nameOf(at(h.slot)));
       markup(b.querySelector('.ar-arm > .ar-ico'), weaponIcon(ctx.glyphs, h.weapon));
       text(b.querySelector('.ar-arm > :last-child'), t('ability.arm_' + h.weapon));
-      text(b.querySelector('.ar-aim'), t(ARENA_MODES[p.tab].toFlags ? 'arena.job_' + h.job : 'arena.target_' + h.target));
+      text(b.querySelector('.ar-aim'), t(ARENA_MODES[p.tab].toFlags ? 'arena.job_' + arenaJobs(mine)[i] : 'arena.target_' + h.target));
     } });
   const h = mine[p.sel], pick = root.querySelector('.ar-pick');
   prop(pick, 'hidden', !h);
@@ -179,7 +186,7 @@ renderArena.patch = function patchArena(body, ctx) {
   const ranked = ARENA_MODES[p.tab].ranked === true;
   prop(root.querySelector('.ar-foes'), 'hidden', ranked); prop(root.querySelector('.ar-ranks'), 'hidden', !ranked);
   if (ranked) patchRanks(root, ctx, p); else patchFoes(root, ctx, p, many);
-  text(root.querySelector('.ar-msg'), !p.heroes ? t('arena.need_four') : p.msg || (ARENA_MODES[p.tab].toFlags && !p.heroes.some((h) => h.job === 'run') ? t('arena.no_runner') : ''));
+  text(root.querySelector('.ar-msg'), !p.heroes ? t('arena.need_four') : p.msg || noRunner(p, heroes));
   const go = root.querySelector('[data-hs-act="ar-fight"]');
   text(go, t(p.pending ? 'arena.fighting' : 'arena.fight'));
   prop(go, 'disabled', p.pending || !p.heroes || (ranked && !!p.ranks && p.ranks.me.left < 1));

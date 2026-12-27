@@ -42,7 +42,7 @@ export const ARENA = {
   job_run: 'Zdobycie flagi',
   job_guard: 'Obrona flagi',
   job_fight: 'Walka',
-  no_runner: 'Żaden bohater nie idzie po flagę.',
+  no_runner: 'Żaden bohater nie ma celu „Zdobycie flagi”, więc po flagę ruszy {name}.',
   after: 'Wroga drużyna',
   after_nearest: 'Najbliższa',
   after_weakest: 'Poniżej 35% zdrowia',

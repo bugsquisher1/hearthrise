@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,24 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -10239,6 +10222,63 @@
    "flags": [],
    "evidence": "MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths",
    "authored": "cd5b410e7c95004d"
+  },
+  {
+   "id": "danger.deep-blows",
+   "category": "monster-stats",
+   "name": "Monster blows past Depth 25",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });",
+     "binding": "DEEP_BLOWS"
+    }
+   ],
+   "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
+   "range": "at most 40% at Depth 35: the owner's yes, 2026-12-27",
+   "touches": "how often a hero dies past Depth 25",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "blows: harder past Depth 25 from The Icehouse up, and nothing before it",
+      "reads": [
+       "DEEP_BLOWS",
+       "dangerDial",
+       "dmgPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt",
+   "authored": "c4271f1bc600d2a5"
   },
   {
    "id": "danger.power-skill",
@@ -22159,6 +22199,15 @@
     "pm"
    ],
    "typed": 2
+  },
+  "src/data/danger.js#DEEP_BLOWS": {
+   "pin": "count",
+   "keys": [
+    "fromDepth",
+    "fromLevel",
+    "perStep"
+   ],
+   "typed": 3
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

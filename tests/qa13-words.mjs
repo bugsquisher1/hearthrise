@@ -71,6 +71,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/cache.js': 'a Cache\'s rewards: gear names the hero it fits (loot-for.js lootForWords), and Equip shows only for one that can wear it',
   'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
   'src/shell/windows/shop-iron/sell.js': 'what the hero sells: a sale asks nothing of the hero',
+  'src/shell/windows/shop-iron/sell-rares.js': 'the Rares picked to sell in one go: a sale asks nothing of the hero',
   'src/shell/widgets/iron-tasks.js': 'the Tasks list: a pay chip and a suggested step\'s picture; Equip counts only what a hero can wear (upgrade-line.js), and its press opens the Inventory',
   'src/shell/windows/shop-iron/services.js': 'a worn piece\'s Temper slot: worn already, it asks nothing',
   'src/shell/windows/market/iron-offers.js': 'a new offer\'s sockets: what this account gives away from Storage asks nothing of the hero; an offer received says it in its terms (iron-parts.js needRow)',

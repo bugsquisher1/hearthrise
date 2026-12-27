@@ -95,7 +95,7 @@ async function pure(base) {
   const sales = Shop.pieceSales(world({ held: 1 }).cs).pieces;
   must(sales.length === 2 && !!sales.find((x) => x.piece.locked).why && !sales.find((x) => !x.piece.locked).why, 'LC-5 the Shop\'s reasons are ' + sales.map((x) => x.why).join());
   const cells = Sec.freePiecesOf(world({ held: 1 }).cs).map((p) => ({ kind: 'p', id: p.base, piece: p, locked: p.locked, qty: 1 }));
-  const gone = All.salePlan({ account: { characters: () => [] }, peers: () => [], character: null }, cells);
+  const gone = All.salePlan({ account: { characters: () => [] }, peers: () => [], character: world({ held: 1 }).cs }, cells);
   must(gone.rares.length === 1 && gone.total === 900 && gone.locked === 1, 'LC-5 All Heroes sells ' + gone.rares.length + ' for ' + gone.total);
   return out;
 }

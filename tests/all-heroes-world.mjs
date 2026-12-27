@@ -318,6 +318,8 @@ try {
 
   /* the browser snapped to half the screen with the window open (it opens from 1240 wide; the 50-party audit, 2026-12-26): the item panel ran off the window, and Levels, grounds and bag counts were cut */
   await part('half', async () => {
+    /* the two stacks AH-25 picks: earlier parts may have moved them */
+    for (const id of ['oak_log', 'iron_ore']) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 9) on conflict (user_id, slot, item_id) do update set qty = 9', [uid, id]);
     for (const lang of ['pl-PL@1', 'pt-BR@1', 'en@2']) {
       await page.evaluate((l) => localStorage.setItem('hr.lang', l), lang);
       await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
@@ -335,9 +337,9 @@ try {
       const presses = async (what, width, height, least) => {
         await page.setViewportSize({ width, height }); await page.waitForTimeout(500);
         const press = await page.evaluate((w) => [...document.querySelectorAll(w + '.ah-aside .ah-foot > button, ' + w + '.ah-aside .ah-mv > button')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return { says: e.textContent, out: t.left < b.left || t.right > b.right }; }), W);
-        step('AH-23 at ' + width + 'x' + height + ' in ' + lang.slice(0, 2) + ' every press for ' + what + ' holds its words', press.length >= least && !press.some((x) => x.out), press.filter((x) => x.out || press.length < least));
+        step('AH-25 at ' + width + 'x' + height + ' in ' + lang.slice(0, 2) + ' every press for ' + what + ' holds its words', press.length >= least && !press.some((x) => x.out), press.filter((x) => x.out || press.length < least));
       };
-      const SIZES = [[1920, 1080], [1366, 768], [955, 936]];
+      const SIZES = [[1920, 1080], [1366, 641], [1229, 584], [955, 936]];
       await cell('b:0:oak_log').click();
       for (const [w, h] of SIZES) await presses('one picked', w, h, 4);
       await cell('b:0:iron_ore').click({ modifiers: ['Control'] });

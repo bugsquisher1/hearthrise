@@ -41,8 +41,9 @@
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
 // mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
+import { UID } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
-import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, sent, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { blockPrice } from '../src/core/wage.js';
 import { ITEMS } from '../src/data/items.js';
@@ -294,13 +295,16 @@ async function manyRares(open, shot, fails) {
   }
   {
     /* a new tab opens one hero: the Shop opens the rest, for nothing is spare until each one's gear is known (played 2026-12-27: Select Rares stood for good) */
-    const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { collector(40)(e); e.hero_slots = [0, 1]; } });
-    if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open for two heroes');
+    const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { collector(40)(e); e.hero_slots = [0, 1]; } });
+    /* as a tab that had only the first hero open comes back */
+    if (up) await page.evaluate((uid) => window.HearthriseStorage.session.set('hr-open', JSON.stringify({ uid, slots: [0], viewed: 0 })), UID);
+    if (!up || !(await reloadAndPlay(page)) || !(await openShop(page))) fails.push('SI-18 the Shop did not open for two heroes');
     else {
-      const loads = () => s.calls.filter((c) => c.name === 'hr_load' && c.body.p_slot === 1).length, before = loads();
+      const opened = () => page.evaluate(() => { const k = Object.keys(sessionStorage).find((x) => x.endsWith('hr-open')); return k ? JSON.parse(sessionStorage.getItem(k)).slots.length : 0; }), before = await opened();
       await tab(page, 'sell');
       if (!(await wait(page, (q) => { const b = document.querySelector(q); return !!b && /^Select Spare Rares \(\d+\)$/.test(b.textContent); }, act('pick-rares'), 5000))) fails.push('SI-18 with a hero not opened yet the press reads ' + JSON.stringify((await look(page)).foot));
-      if (before || !loads()) fails.push('SI-18 CONTROL: the second hero was open before the Sell page asked (' + before + ', ' + loads() + ')');
+      const after = await opened();
+      if (before !== 1 || after !== 2) fails.push('SI-18 CONTROL: ' + before + ' heroes were open before the Sell page asked, and ' + after + ' after');
     }
     await ctx.close();
   }

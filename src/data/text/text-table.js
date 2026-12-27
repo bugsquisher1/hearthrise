@@ -30,6 +30,7 @@ import { MODERATION_TEXT } from './moderation.js';
 import { MONSTER_TEXT } from './monster.js';
 import { LOG_TEXT } from './log.js';
 import { PARTY_TEXT } from './party.js';
+import { PERK_TEXT } from './perk.js';
 import { PEOPLE_TEXT } from './people.js';
 import { PREP_TEXT } from './prep.js';
 import { REPORT_TEXT } from './report.js';
@@ -76,6 +77,7 @@ export const TEXT = Object.freeze({
   monster: MONSTER_TEXT,
   party: PARTY_TEXT,
   people: PEOPLE_TEXT,
+  perk: PERK_TEXT,
   prep: PREP_TEXT,
   report: REPORT_TEXT,
   share: SHARE_TEXT,

@@ -5,34 +5,74 @@
 //                          dmg     a blow BY the viewed hero on a monster: its weapon's or its element's (src/data/sounds.js
 //                                  blowSoundOf), or crit when it is heavy (r.heavy, which ./sound-cues.js reads with
 //                                  combat-juice.js weightOf); a blow ON the viewed hero: hurt.
-//                                  A status tick and a blow by someone else: none
-//                          cast    Topple and All Together, whoever makes one; the first blow of a Give It Back
+//                                  A status tick: none
+//                          miss    a blow the viewed hero took on its shield: block
+//                          cast    a Talent's big move, whoever makes one (BIG); a shield or a blade brought up: guard, a ward: ward; the first
+//                                  blow of a Give It Back
+//                          heal    a heal a hero's own ability gave (never a tick or a bite of food): mend
+//                          challenge   the tank's
+//                          spell   a monster draws a heavy attack back: warn. A big one broken off, or its Counter found: broken
 //                          kill    a boss falls: boss (one with a death of his own: boss_end, once he is gone); any other monster: kill; the viewed hero falls: death
 //                          level   the viewed hero's Level (a skill level is a log line, no sound)
 //                          boss_phase  a boss enrages: enrage
 //                          boss_fall  a beat of a boss's own death (boss-moments.js bossCues): its row
 //                          pillar  a find's column of light rises
 //                          rare_drop  any rare drop in the hunt (the party shares the moment)
+//   mateSoundOf(ev, r)   PURE: the sound of a blow by another of the party, or null: heard further off (src/data/sounds.js FAR). A fight of four
+//                        used to sound like one hero's
+//   cueDelayOf(ev)       PURE: ms from a big move's cast to the moment its sound belongs to
 //   cueDue(start, now, drawnAt)   PURE: whether an event sounds now: its scene drew a frame within ON_SCREEN_MS (it is on
 //                        screen) and it is not more than LATE_MS behind (a catch-up replay), so a reload or a switch back never
 //                        plays a burst of old blows
 //   edgeOf(detail, id)   the weapon's sound that plays with a heavy blow's
+//   farSoundOf(detail)   mateSoundOf's row when it is due, or null
 //   cueSoundOf(detail)   the row of a SOUND_CUE event's detail ({ ev, at, heavy }, ./sound-cues.js huntCue) when it is due, or null
 // Loaded only with the sound watch (src/shell/sound-watch.js, behind src/shell/watch-doors.js's import(), SITE-10): nothing on the
 // town stage imports it. Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { blowSoundOf } from '../data/sounds.js';
+import { ABILITIES } from '../data/abilities.js';
+import { isAttack } from '../data/foe-attacks.js';
+import { holdMs } from './big-moves.js';
+
+/* the big moves by the way each goes (its cast's `how`, src/hunt-view/big-moves.js); a leap, a wave and a gather are named apart below */
+const BIG = Object.freeze({ maul: 'topple', meet: 'together', loop: 'whirl', rip: 'whirl', dash: 'whirl', spit: 'whirl', toss: 'whirl', fling: 'blast', fuse: 'blast' });
+/* what a hero protects itself with, by the discipline of the move: a shield brought up, or a ward of air. A bandage or a grudge has no sound of its own */
+const GUARD_OF = Object.freeze({ shield: 'guard', sword: 'guard', javelin: 'guard', destruction: 'ward', restoration: 'ward' });
+/* what the hero beside the viewed one holds, by the role key its seat names (src/data/hunt-roles.js ROLE_KEYS), else by its role alone */
+const MATE_WEAPON = Object.freeze({ shield: 'sword', sword: 'sword', axe: 'axe', dual_axe: 'axe', scythe: 'axe', club: 'hammer', hammer: 'hammer', neutral: 'neutral', bow: 'ranged', crossbow: 'ranged', ranged: 'ranged', javelin: 'ranged',
+  staff: 'magic', wand: 'magic', grimoire: 'magic', tank: 'sword', melee_dps: 'sword', ranger: 'ranged', skirmisher: 'ranged', mage: 'magic', healer: 'magic' });
+/* the last of a Short Fuse's arrows goes off this long before its cast is over (big-moves.js fuseOf) */
+const FUSE_END_MS = 620;
+
+function castSoundOf(ev, r) {
+  if (!r.isHero(ev.u)) return null;
+  if (!ev.plain) {
+    if (ev.leap) return 'slam';
+    if (ev.wave) return 'wave';
+    if (ev.gather) return 'blast';
+    if (ev.loop && BIG[ev.how]) return BIG[ev.how];
+  }
+  const a = ABILITIES[ev.ability];
+  return a && (a.type === 'protection' || a.type === 'recovery') && !a.hitPm ? GUARD_OF[a.disciplines[0]] || null : null;
+}
 
 /**
  * @param {object} ev  a timeline event
- * @param {{viewed: number|null, heavy: boolean, isHero: (u: number) => boolean, isBoss: (u: number) => boolean, weapon?: string|null}} r
+ * @param {{viewed: number|null, heavy: boolean, isHero: (u: number) => boolean, isBoss: (u: number) => boolean, weapon?: string|null, shield?: boolean}} r
  * @returns {string|null}
  */
 export function huntSoundOf(ev, r) {
   if (!ev || !r) return null;
   const v = r.viewed;
   switch (ev.type) {
-    case 'cast': return ev.how === 'maul' ? 'topple' : ev.how === 'meet' ? 'together' : null;   // (its file holds the swing, then the blow as it lands)
+    case 'cast': return castSoundOf(ev, r);   // (Topple's and All Together's files hold the swing, then the blow as it lands)
+    case 'heal': return ev.amount > 0 && !ev.dot && r.isHero(ev.t) && r.isHero(ev.u) && ABILITIES[ev.ability] ? 'mend' : null;
+    case 'challenge': return 'challenge';
+    case 'miss': return v !== null && ev.t === v && r.shield && !ev.dodge && !ev.hidden && !r.isHero(ev.u) ? 'block' : null;
+    case 'spell': return !r.isHero(ev.u) && (r.isBoss(ev.u) || isAttack(ev.spell) || ev.ms >= WARN_MS) ? 'warn' : null;
+    case 'spell_end': return ev.why === 'interrupted' && !r.isHero(ev.u) ? 'broken' : null;
+    case 'counter': return ev.ok === true ? 'broken' : null;
     case 'dmg':
       if (ev.first && ev.ability === 'give_it_back') return 'give_back';
       if (ev.dot || !(ev.amount > 0) || v === null) return null;
@@ -51,6 +91,16 @@ export function huntSoundOf(ev, r) {
   }
 }
 
+export function mateSoundOf(ev, r, armOf) {
+  if (!ev || ev.type !== 'dmg' || ev.dot || !(ev.amount > 0) || r.viewed === null || ev.u === r.viewed || ev.t === r.viewed || !r.isHero(ev.u)) return null;
+  return blowSoundOf(ev.element, MATE_WEAPON[armOf(ev.u)]);
+}
+
+/** When a big move's one sound belongs, ms after its cast. */
+export const cueDelayOf = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap || ev.gather ? holdMs(ev) : ev.how === 'fuse' ? Math.max(0, holdMs(ev) - FUSE_END_MS) : 0);
+
+/* a wind-up this long is one the player can answer */
+const WARN_MS = 1500;
 export const ON_SCREEN_MS = 1000;
 export const LATE_MS = 400;
 
@@ -62,8 +112,15 @@ export function cueDue(start, now, drawnAt) {
 /** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null, worn?: {weapon?: string|null}}, isHero: (u: number) => boolean, isBoss: (u: number) => boolean}, heavy: boolean}} d */
 export function cueSoundOf(d) {
   if (!d || !d.at || !cueDue(d.at.start, d.at.now, d.at.drawnAt)) return null;
-  const read = d.at.read || {};
-  return huntSoundOf(d.ev, { viewed: read.viewed ?? null, heavy: !!d.heavy, isHero: d.at.isHero, isBoss: d.at.isBoss, weapon: read.worn && read.worn.weapon });
+  return huntSoundOf(d.ev, readOf(d));
+}
+const readOf = (d) => { const read = d.at.read || {}, worn = read.worn || {}; return { viewed: read.viewed ?? null, heavy: !!d.heavy, isHero: d.at.isHero, isBoss: d.at.isBoss, weapon: worn.weapon, shield: worn.shield === true }; };
+
+/** The row of another hero's blow, or null: asked for when cueSoundOf has none. */
+export function farSoundOf(d) {
+  if (!d || !d.at || !cueDue(d.at.start, d.at.now, d.at.drawnAt)) return null;
+  const heroes = (d.at.read || {}).heroes;
+  return mateSoundOf(d.ev, readOf(d), (u) => { const h = (heroes && heroes.get(u)) || {}; return h.weapon || h.role; });
 }
 
 /** The weapon's own sound, heard with the heavy blow's thump: the row for a detail whose sound is crit, else null. */

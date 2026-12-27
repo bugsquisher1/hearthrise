@@ -61,8 +61,10 @@ export async function boot(o) {
 
 async function arms({ db }) {
   const bad = [], need = (ok, why) => { if (!ok) bad.push(why); }, exec = makeExec(db);
-  const press = async (board, k, o = {}) => { await db.query('delete from public.hr_rate_counters'); return runTrialFight({ exec, user: A, slot: 0, board, intentId: key(k), ...o }); };
-  const film = async (board, user = A) => { await db.query('delete from public.hr_rate_counters'); return runTrialFilm({ exec, user, slot: 0, board }); };
+  /* as the page asks: a slow machine answers "busy" and the same press goes on (a worker given is that arm's own) */
+  const once = async (board, k, o) => { await db.query('delete from public.hr_rate_counters'); return runTrialFight({ exec, user: A, slot: 0, board, intentId: key(k), worker: workerMeter(), ...o }); };
+  const press = async (board, k, o = {}) => { let r = await once(board, k, o); for (let i = 0; i < 8 && !o.worker && r.body.error === 'test_busy'; i++) r = await once(board, k, o); return r; };
+  const film = async (board, user = A) => { await db.query('delete from public.hr_rate_counters'); return runTrialFilm({ exec, user, slot: 0, board, worker: workerMeter() }); };
   const tries = () => one(db, 'select count(*)::int from public.hr_trial_tries where user_id = $1', [A]);
   const why = (r) => r.body.error;
 
@@ -110,7 +112,7 @@ async function arms({ db }) {
   let tick = 0; const slow = { worker: workerMeter(), clock: () => (tick += 50) }, was = slow.worker.cpuMs;
   need(why(await press('healing', 21, { ...forB, ...slow })) === 'test_busy' && slow.worker.cpuMs - was >= TRIAL_MOST_MS && slow.worker.cpuMs - was < TRIAL_MOST_MS + 400 && (await open()) === 1, 'TS-ROOM a long try ran on: ' + (slow.worker.cpuMs - was) + ' ms charged');
   const part = (await one(db, 'select fights from public.hr_trial_tries where user_id = $1', [B])) || [];
-  const after = (await press('healing', 22, { ...forB, worker: workerMeter() })).body;
+  const after = (await press('healing', 22, forB)).body;
   need(part.length > 0 && part.length < TRIAL.fights && after.ok === true && JSON.stringify(after.fights.slice(0, part.length)) === JSON.stringify(part) && after.fights.length === TRIAL.fights && (await open()) === 1 && after.view.mine.healing.left === 2, 'TS-ROOM the stopped try kept ' + part.length + ' fights and answered ' + JSON.stringify({ ...after, film: undefined }).slice(0, 300));
 
   /* the hero that fought: the try opened with one, opened again with another, and scored by the first */

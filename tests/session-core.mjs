@@ -277,6 +277,8 @@ const ASKVIA_SITES = Object.freeze({
   /* 1562-world-boss.sql: Enter and Claim share one askVia on the one rule; both RPCs are driven */
   'src/session/world-boss.js': { rule: 1, rpcs: 2 },
   'src/session/carry-on-intents.js': { rule: 2, read: 1, own: 1 },
+  /* Boss Trials (3231-boss-trials.sql): the board and the fight to watch are reads; a try moves nothing of the hero but a title, and it re-reads that itself */
+  'src/session/boss-trials.js': { read: 2, own: 1 },
   'src/session/recruit-intents.js': { rule: 1 },
   'src/session/company-intents.js': { rule: 1 },
   'src/session/danger-intents.js': { rule: 1 },

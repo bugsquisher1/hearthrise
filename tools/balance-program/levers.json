@@ -61,24 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -19173,6 +19156,14 @@
    "why": "the pack builders' defaults (a box's full density 8, the gather slider's shares): structure, the levers are the packs' rows"
   },
   {
+   "at": "src/data/trials.js#*",
+   "why": "a boss trial: copies of heroes for a weekly title; no hunt, pay or XP reads it (held by tests/boss-trials.mjs on real parties)"
+  },
+  {
+   "at": "src/core/hunt/trial-rows.js#**",
+   "why": "a boss trial only: health nobody brings down, and a room of one boss who never comes back; its numbers are data/trials.js"
+  },
+  {
    "at": "src/data/arena.js#*",
    "why": "the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)"
   },
@@ -21925,7 +21916,7 @@
     "rampPm",
     "xpPpm"
    ],
-   "typed": 29
+   "typed": 34
   },
   "src/data/boss-halls.js#BOSS_HALL_RULES": {
    "pin": "count",

@@ -70,7 +70,7 @@ export function trialScores(events, id, fell) {
 /**
  * ONE FIGHT. `hero()` a fresh engine input with its `hero` set (key, equipment, skills, levelXp, huntSession...), `room` a TRIAL_BOSSES row, `group` a
  * TRIAL_GROUPS row, `board` a TRIAL_BOARDS id, `seed` any string; `keep`: also answer every step; `stop()`: asked before every
- * step, true ends it with no answer (null); `rules`: another boards row, for tools/trials/table.mjs. Answers { score, scores, ms, ended: 'time' | 'fell', fell (the hero itself), heroId, events?, track?, chunks? (a step each: trial-clip.js) }.
+ * step, true ends it with no answer (null); `rules`: another boards row, for tests/boss-trials.mjs. Answers { score, scores, ms, ended: 'time' | 'fell', fell (the hero itself), heroId, events?, track?, chunks? (a step each: trial-clip.js) }.
  */
 export function trialFight({ hero, room, group, board, seed, keep = false, stop = null, rules = TRIAL_BOARDS[board] }) {
   const b = rules, base = trialGround(room, group, board), grid = gridOfMap(room.map), monsters = huntPlayOf(base.id).monsters;

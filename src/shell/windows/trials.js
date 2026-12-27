@@ -86,11 +86,15 @@ export const allySeats = (board) => TRIAL_BOARDS[board].allies.map((w) => ({ out
 
 const factHtml = (label, value, tip = '') => '<div' + tip + '><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
 
+/* each board's name and what it counts */
+const BOARD_WORDS = Object.freeze({ damage: () => t('trials.damage'), absorbed: () => t('trials.absorbed'), healing: () => t('trials.healing') });
+const BOARD_TIPS = Object.freeze({ damage: () => t('trials.damage_tip'), absorbed: () => t('trials.absorbed_tip'), healing: () => t('trials.healing_tip') });
+
 function jobHtml(ctx, s, board, card) {
   const m = s.view ? s.view.mine[board] : null, heroes = heroesOf(ctx), on = board === s.board;
   const h = heroes.find((c) => c.slot === (m && m.best !== null ? m.slot : s.slot[board])) || heroFor(board, heroes, null, ctx.character);
   return '<button type="button" class="trl-job' + (on ? ' is-on' : '') + '" data-hs-act="trl-board" data-board="' + board + '" aria-pressed="' + on + '">'
-    + '<span class="trl-job-n"' + attrsHtml(Object.fromEntries(Object.entries(card('job' + board, { name: t('trials.' + board), lines: [t('trials.' + board + '_tip')] })).filter(([k]) => k === 'data-tip'))) + '>' + esc(t('trials.' + board)) + '</span>'
+    + '<span class="trl-job-n"' + attrsHtml(Object.fromEntries(Object.entries(card('job' + board, { name: BOARD_WORDS[board](), lines: [BOARD_TIPS[board]()] })).filter(([k]) => k === 'data-tip'))) + '>' + esc(BOARD_WORDS[board]()) + '</span>'
     + (h ? '<i class="trl-face">' + faceHtml(lookOf(h)) + '</i><span class="trl-job-w"><b>' + esc(nameOf(h)) + '</b>' : '<span class="trl-job-w">')
     + '<strong>' + esc(m && m.best !== null ? scoreWords(board, m.best) : t('trials.no_score')) + '</strong>' + (m && m.place ? '<small>' + esc(ordinal(m.place)) + '</small>' : '') + '</span></button>';
 }
@@ -150,7 +154,7 @@ renderTrials.patch = function patchTrials(body, ctx) {
     draw($('.trl-left-n'), s.msg ? '<b class="is-warn">' + esc(s.msg) + '</b>' : '<b>' + esc(left ? t('trials.tries', { count: left }) : t('trials.tries_none')) + '</b><span>' + esc(!left && v.dayEndsAt ? t('trials.new_tries', { time: shortTime(Math.max(60000, v.dayEndsAt - now)) }) : t('trials.average', { n: TRIAL.fights })) + '</span><span>' + esc(t('trials.no_cost')) + '</span>');
   } else text($('.trl-name > h3'), s.asking || !s.msg ? t('controls.loading') : s.msg);
   const group = s.group || (v && v.group), top = shown ? shown.top : [];
-  draw($('.trl-head'), IK.sec(t('trials.board', { board: t('trials.' + s.board) })));
+  draw($('.trl-head'), IK.sec(t('trials.board', { board: BOARD_WORDS[s.board]() })));
   draw($('.trl-tabs'), IK.tabs(TRIAL_GROUPS.slice().reverse().map((g) => IK.tab(t('trials.group_' + g.id), { on: g.id === group, act: 'trl-group', attrs: { 'data-group': g.id } })).join('')));
   draw($('.so-steps'), stepsHtml(top));
   draw($('.so-top3'), top3Html(s.board, top));

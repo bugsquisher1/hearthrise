@@ -566,3 +566,4 @@
 {"id":"55d8a250","on":"2026-12-26","move":{"town":{"gzipBytes":2639}},"why":"The arena (Tyler 2026-12-26): the engine's own rules for sides and the two pits' map rows, which the shared engine and the map index carry; its window, film and texts load on first open."}
 {"id":"90302cbb","on":"2026-12-26","move":{"town":{"gzipBytes":69}},"why":"the arena's English lines for the ranked ladder and team deathmatch (src/data/text/arena.js)"}
 {"id":"631aaeb3","on":"2026-12-27","move":{"town":{"gzipBytes":414}},"why":"the arena's Capture the Flag words, the flag ground's name and the engine's flag rules, which the hunt engine loads with it"}
+{"id":"fce13855","on":"2026-12-27","move":{"town":{"gzipBytes":1277}},"why":"Boss Trials: its door, two refusals' words, ten title names and the text table's rows; the window and the film load on need"}

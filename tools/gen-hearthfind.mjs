@@ -38,7 +38,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import {
   HEARTHFIND_TABLE, HEARTHFIND_ITEMS, HEARTHFIND_TROPHIES, HEARTHFIND_SOURCE_KINDS,
   HEARTHFIND_HOURS_MIN, HEARTHFIND_HOURS_MAX,
@@ -52,6 +52,7 @@ import { deriveOneIn, derivedHours, HEARTHFIND_ROLLED_KINDS } from '../src/core/
 import { ITEMS } from '../src/data/items.js';
 /* THE HELD TROPHIES (the bench cut, 09-crafting.md 4.18 call 2): a trophy no rolled source pays, typed by the designer in ONE list. */
 import { UNREACHABLE } from '../src/data/catalogue-coherence.js';
+import { guardLists } from './lib/whole-list.mjs';
 import { MONSTERS } from '../src/data/monsters.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -146,7 +147,7 @@ function rows() {
   return { items, sources };
 }
 
-export function render() {
+function renderRaw() {
   const { items, sources } = rows();
   const nI = items.length;
   const heldIds = items.filter((i) => i.held).map((i) => i.item);
@@ -341,6 +342,9 @@ end $$;
 export function isStale(have, wanted) {
   return have.replace(/\r\n/g, '\n') !== wanted.replace(/\r\n/g, '\n');
 }
+
+/* the file with the guard that keeps a whole list from erasing another branch's rows */
+export const render = () => guardLists(renderRaw(), basename(OUT));
 
 /* --selftest (2026-11-13, audit lane/a-audit-guards): each mutant is a hand edit of the COMMITTED
    catalogue — the clamp hr_apply reads — derived from its own rows rather than a typed id, so a data

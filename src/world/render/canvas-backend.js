@@ -86,6 +86,8 @@ export function createCanvasBackend(o) {
   const tone = (name) => css('--world-' + name);
   let edge = null;
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
+  let hands = null;   // heroes at a job with their weapons put away (bare-hands.js)
+  const bareHands = () => hands || (extras() ? hands = extras().createBareHands({ doc }) : null);
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), casts = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
@@ -106,6 +108,7 @@ export function createCanvasBackend(o) {
     page.veils.clear(); variants.clear(); stubs.clear(); dithers.clear();
     drawDrops = dropPaint();
     if (edge) edge.forget();
+    if (hands) hands.forget();
     if (glow) glow.forget();
   }
   function invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); }
@@ -161,6 +164,10 @@ export function createCanvasBackend(o) {
 
   /** The source to blit a draw-list entry from: its atlas image, or a stub box. */
   function source(d) {
+    if (d.bare && images[d.set] && bareHands()) return bareHands().of(drawnFrom(d), d.w, d.h, d.bare, book.sprite(d.id).anchor);
+    return drawnFrom(d);
+  }
+  function drawnFrom(d) {
     if (d.dye && dyes) { const dyed = dyes.source(d.id, d.dye, d.sx, d.sy); if (dyed) return dyed; }
     if (d.set && images[d.set]) return { img: images[d.set], sx: d.sx, sy: d.sy };
     let s = stubs.get(d.w + 'x' + d.h);
@@ -194,7 +201,7 @@ export function createCanvasBackend(o) {
     if (!s) return;
     drawEdge(g, d, view, s);
     drawCut(g, s.img, s.sx, s.sy, d, view);
-    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
+    if (d.glow && glow && !d.bare) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
 
   /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto the --world-corpse-0..4

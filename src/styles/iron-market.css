@@ -135,6 +135,7 @@
 :root[data-ui="iron"] .mk-tabx { width: calc(56 * var(--m-ap)); box-sizing: border-box; padding: 3px calc(3 * var(--m-ap)) 5px calc(3 * var(--m-ap)); border: var(--m-ap) solid var(--k-void); border-right: 0; background: var(--k-paper-e1); box-shadow: inset 2px 2px 0 var(--k-paper-e2), inset 0 -2px 0 var(--m-paper-4);
   font: 700 var(--t-micro)/1.2 var(--f-label); color: var(--k-mk-gutter); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 :root[data-ui="iron"]:not(:lang(en)) .mk-tabx { padding-inline: calc(2 * var(--m-ap)) var(--m-ap); letter-spacing: -.02em; }   /* "Amunicja i runy" and "Munição e Runas" whole */
+:root[data-ui="iron"]:lang(pl) .mk-tabx[data-cat="all"] { padding-inline: var(--m-ap) 0; letter-spacing: -.035em; }   /* "Wszystkie towary" (words audit 147) */
 :root[data-ui="iron"] .mk-tabx:is(:hover, :focus-visible) { background: var(--k-paper-e2); outline: none; }
 :root[data-ui="iron"] .mk-tabx[aria-pressed="true"] { width: calc(60 * var(--m-ap)); background: var(--k-paper); color: var(--k-map-wax); box-shadow: inset 2px 2px 0 var(--k-mk-tab-hi), inset 0 -2px 0 var(--k-paper-e1); }
 :root[data-ui="iron"] .mk-tabx.is-gap { margin-top: calc(4 * var(--m-ap)); }
@@ -227,6 +228,11 @@
 :root[data-ui="iron"] .mk-fl { flex: none; width: calc(44 * var(--m-ap)); color: var(--k-label); }
 :root[data-ui="iron"] .mk-fl.is-end { width: auto; margin-left: auto; }
 :root[data-ui="iron"] .hw-mk.is-iron :is(.mk-fr, .mk-traits) > .hh-tool:not(.is-link) { min-width: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool:not(.is-link, [data-chip], [data-want]) { min-width: max-content; }   /* a press keeps its words, the fields give the room (words audit 142) */
+@media (max-width: 1300px) {
+  :root[data-ui="iron"]:not(:lang(en)) .mk-fr:has(> .mk-drop) { flex-wrap: wrap; }
+  :root[data-ui="iron"]:not(:lang(en)) .hw-mk.is-iron .mk-fr > .mk-drop { flex: 1 0 70%; text-align: left; }
+}
 :root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool[data-want]:not(.is-link) { min-width: calc(20 * var(--m-ap)); }
 /* two prices offered beside the one asked: each stands whole, the well gives them its room, and with none left the words take a second line */
 :root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool[data-chip]:not(.is-link) { flex: 0 1 auto; box-sizing: border-box; min-width: min-content; min-height: calc(17 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)); letter-spacing: 0; line-height: .9; white-space: normal; }
@@ -241,7 +247,7 @@
 :root[data-ui="iron"] .mk-terms { min-height: calc(43 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-terms > .ik-row { line-height: 1.32; }
 :root[data-ui="iron"] .mk-terms > .ik-row > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .mk-terms > .ik-row > b:only-child { font-weight: 500; }
+:root[data-ui="iron"] .mk-terms > .ik-row > b:only-child { font-weight: 500; white-space: normal; }
 :root[data-ui="iron"] .mk-terms > :is(.mk-note, .ik-row:has(> b:only-child)) { width: 0; min-width: 100%; }   /* a sentence never widens the prices' column */
 :root[data-ui="iron"] .mk-terms > .is-warn > * { color: var(--k-loss); }
 :root[data-ui="iron"] .mk-note:is(p) { margin: 0; padding: var(--m-ap) 0 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }

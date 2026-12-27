@@ -82,6 +82,7 @@
 /* ── food, drink and ammunition: a table ── */
 :root[data-ui="iron"] .cfa .cfa-row, :root[data-ui="iron"] .cfa-head { grid-template-columns: 32px minmax(0, 1fr) 50px 52px 64px 58px; gap: 7px; padding: 0 5px 0 4px; }
 :root[data-ui="iron"] .cfa .cfa-row { height: 37px; border-bottom: 1px solid var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .cfa-row b { white-space: normal; }   /* "Rozwodniony Sok z Marchwi" lay on its Mana (words audit 138) */
 :root[data-ui="iron"] .cfa .is-ammo > .cfa-row, :root[data-ui="iron"] .cfa-head.is-ammo { grid-template-columns: 32px minmax(0, 1fr) 62px 96px 58px; }
 :root[data-ui="iron"] .cfa-n, :root[data-ui="iron"] .cfa-head > span { text-align: right; white-space: nowrap; }
 :root[data-ui="iron"] .cfa-row small { display: block; }
@@ -113,12 +114,13 @@
 :root[data-ui="iron"] .cfa .cfa-line.is-five { gap: 5px; }
 :root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px); padding-right: 14px; }
 :root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel.is-test { flex-basis: calc(var(--cfa-n, 10) * .56em + 20px); }
-:root[data-ui="iron"] .cfa-line.is-five > .cfa-val { width: 36px; }
+:root[data-ui="iron"] .cfa-line.is-five .cfa-val { width: 36px; }
 :root[data-ui="iron"] .cfa-line.is-five > .cfa-drop { width: 16px; }
 :root[data-ui="iron"] .cfa-line.is-five > .cfa-gauge { left: 31px; right: 21px; }
 :root[data-ui="iron"] .cfa-sel > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
 :root[data-ui="iron"] .cfa-line.is-bad .cfa-sel { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-loss); }
 :root[data-ui="iron"] .hs-win .cfa .hh-tool.cfa-step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; min-width: 0; height: 26px; min-height: 0; padding: 0; }
+:root[data-ui="iron"] .cfa-num { flex: none; display: flex; align-items: center; gap: inherit; }
 :root[data-ui="iron"] .cfa-val { flex: none; display: flex; align-items: baseline; justify-content: center; width: 46px; height: 26px; padding: 0 4px; box-sizing: border-box; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .cfa .cfa-val > input { width: 26px; min-width: 0; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; text-align: right; font: 700 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-btn-sel); }
 :root[data-ui="iron"] .cfa .cfa-val > input:only-child { width: 100%; text-align: center; }
@@ -194,8 +196,8 @@
 :root[data-ui="iron"] .cfa-line.is-five > .cfa-glue { width: 24px; }
 :root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel { flex-basis: calc(var(--cfa-n, 10) * .5em + 17px); padding: 0 12px 0 5px; background-position: right 3px center; }
 :root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel.is-test { flex-basis: calc(var(--cfa-n, 10) * .56em + 17px); }
-:root[data-ui="iron"] .hs-win .cfa .cfa-line.is-five > .hh-tool.cfa-step { width: 22px; }
-:root[data-ui="iron"] .cfa-line.is-five > .cfa-val { width: 28px; padding: 0 2px; }
+:root[data-ui="iron"] .hs-win .cfa .cfa-line.is-five .hh-tool.cfa-step { width: 22px; }
+:root[data-ui="iron"] .cfa-line.is-five .cfa-val { width: 28px; padding: 0 2px; }
 :root[data-ui="iron"] .cfa-line.is-five > .cfa-gauge { left: 28px; right: 20px; }
 }
 
@@ -265,4 +267,19 @@
 :root[data-ui="iron"] .cfa-runes > .cfa-out:has(.cfa-leave) { margin-top: -6px; }
 :root[data-ui="iron"] .cfa-grp > h4 { display: none; }
 :root[data-ui="iron"] .cfa-list:has(+ .cfa-when .cfa-line[data-cond="2"]) .cfa-head { display: none; }
+}
+
+/* ── a choice is as wide as its own words. A line whose words need more (Polish, Portuguese) takes a second row: no word is cut. (A browser that can't
+   size a choice by its words keeps the widths above.) ── */
+@supports (field-sizing: content) {
+:root[data-ui="iron"] .cfa .cfa-line:not(.is-add) { flex-wrap: wrap; row-gap: 3px; height: auto; min-height: 38px; padding-left: 30px; padding-right: 24px; }
+:root[data-ui="iron"] .cfa-line:not(.is-add) > .cfa-glue { position: absolute; left: 0; top: 9px; }
+:root[data-ui="iron"] .cfa .cfa-line:not(.is-add) > .cfa-sel.cfa-sel { field-sizing: content; flex: 1 0 auto; max-width: 100%; }
+:root[data-ui="iron"] .hs-win .cfa .cfa-line > .cfa-drop { position: absolute; right: 0; top: 0; }
+:root[data-ui="iron"] .cfa .cfa-line.is-five .cfa-val { width: 36px; }
+@container cfa (max-height: 450px) {
+:root[data-ui="iron"] .cfa .cfa-line:not(.is-add) { min-height: 28px; }
+:root[data-ui="iron"] .cfa-when { max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
+}
+@container cfa (max-height: 270px) { :root[data-ui="iron"] .cfa .cfa-line:not(.is-add) { min-height: 27px; } }
 }

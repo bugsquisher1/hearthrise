@@ -64,6 +64,10 @@
 :root[data-ui="iron"] .rdy-imbs > li[data-tone="warn"] > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rdy-sups .hh-opt { margin: calc(3 * var(--m-ap)) 0 0; }
 /* a half-width window: the Gold Reserve's name on its own line, the field and its gp whole under it */
+@media (max-width: 1300px) {
+  :root[data-ui="iron"]:not(:lang(en)) .rdy .hp-cells { grid-template-columns: repeat(3, minmax(min-content, 1fr)) max-content; }   /* "Amunicja" lay on "Błogosławieństwo" (words audit 144) */
+  :root[data-ui="iron"]:not(:lang(en)) .rdy .hp-cell > :is(i, small) { letter-spacing: -.04em; }
+}
 @media (max-width: 1180px) {
   :root[data-ui="iron"] .rdy-sups .hb-pl-row.is-gold { flex-wrap: wrap; row-gap: 0; }
   :root[data-ui="iron"] .rdy-sups .hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }

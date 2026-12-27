@@ -3,7 +3,7 @@ export const ALLHEROES = {
   title: 'Todos os Heróis',
   imbuements: 'Imbuições',
   search: 'Buscar nos heróis e no Depósito',
-  search_short: 'Buscar nos heróis',
+  search_short: 'Buscar item',
   search_imbue: 'Buscar nome ou efeito',
   search_imbue_short: 'Nome ou efeito',
   sort: 'Ordem: {sort}',

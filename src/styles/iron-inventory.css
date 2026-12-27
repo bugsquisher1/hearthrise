@@ -377,3 +377,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> .hs-pointer > .hs-coach-more[aria-expanded="true"]) { position: relative; z-index: 6; height: 32px; margin: calc(-14 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach > .hs-pointer:has(> .hs-coach-more[aria-expanded="true"]) { position: absolute; inset: 10px 16px auto; margin: 0; background-color: var(--k-void); }
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> .hs-pointer > .hs-coach-more[aria-expanded="true"]) ~ .hs-win-body { margin-top: 0; }
+/* the worn piece: its presses keep the width of their words and go under its name where all of it does not fit one line (words audit 141) */
+:root[data-ui="iron"] .iv .hw-worn.is-on { flex-wrap: wrap; justify-content: flex-end; padding-block: 3px; }
+:root[data-ui="iron"] .iv .hw-worn > .hw-worn-name { flex: 1 1 140px; }
+:root[data-ui="iron"] .iv .hw-worn > .hh-tool { flex: none; min-width: max-content; }

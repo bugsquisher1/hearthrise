@@ -149,6 +149,12 @@ export function paintHead(frame, ctx, renderers) {
   attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }
 
+/* the help lies over the body and scrolls inside it (iron.css), so it never takes the buttons' room: in a hunt at 1366 by 641 it stood the bag 269 px below its window (words audit 136) */
+function overBody(frame, help) {
+  const b = ownBody(frame), px = (n) => Math.max(0, n) + 'px';
+  for (const [k, v] of [['top', b.offsetTop], ['left', b.offsetLeft], ['right', frame.clientWidth - b.offsetLeft - b.offsetWidth], ['bottom', frame.clientHeight - b.offsetTop - b.offsetHeight]]) help.style.setProperty('--help-' + k, px(v));
+}
+
 /** A press on the band's Back (with no act of a renderer's own), its ?, or a glossary word: handled here. False for any other press. */
 export function pressHead(ctx, el) {
   if (!el) return false;
@@ -156,8 +162,10 @@ export function pressHead(ctx, el) {
   if (el.hasAttribute('data-hs-back')) { ctx.wm.back(el.getAttribute('data-hs-back')); return true; }
   if (el.hasAttribute('data-hs-help')) {
     const open = el.getAttribute('aria-expanded') !== 'true';
+    const frame = el.closest('.hs-win'), help = frame.querySelector(':scope > .hs-win-help');
     attr(el, 'aria-expanded', String(open));
-    attr(el.closest('.hs-win').querySelector(':scope > .hs-win-help'), 'hidden', !open);
+    if (open) overBody(frame, help);
+    attr(help, 'hidden', !open);
     return true;
   }
   return false;

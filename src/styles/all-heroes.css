@@ -14,6 +14,7 @@
 :root[data-ui="iron"] .ah-top { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 6px; }
 :root[data-ui="iron"] .ah-top > .ik-tabs { flex: none; border: 0; }
 :root[data-ui="iron"] .ah-top > .ik-search { flex: 0 1 260px; min-width: 90px; }
+:root[data-ui="iron"]:not(:lang(en)) .ah-top > .ik-search { flex-basis: 320px; }
 :root[data-ui="iron"] .ah-top > button { flex: none; }
 :root[data-ui="iron"] .ah-msg { flex: 1; min-width: 0; text-align: right; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .ah-gold { flex: none; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); font-variant-numeric: lining-nums tabular-nums; }
@@ -172,6 +173,8 @@
   /* an answer stands before the gold on two short lines, the search giving it the room: a line of its own pushed every hero down 25 px (UI audit 2026-12-27) */
   :root[data-ui="iron"] .ah-msg { flex: 1 1 0; min-width: 170px; max-height: 2.6em; white-space: normal; }
   :root[data-ui="iron"] .ah-msg:empty { display: none; }
+  :root[data-ui="iron"]:not(:lang(en)) .ah-top:has(> .ah-msg:not(:empty)) > .ik-search { max-width: 110px; }   /* a longer answer keeps its two lines (words audit 146) */
+  :root[data-ui="iron"]:not(:lang(en)) .ah-top:has(> .ah-msg:not(:empty)) > .ik-search input::placeholder { color: transparent; }
   :root[data-ui="iron"] .ah .ah-upw > .ah-up { font-size: var(--t-micro); letter-spacing: 0; padding-inline: 0; }
   :root[data-ui="iron"] .ah-nm > small { display: block; margin: 0; line-height: 1.2; }   /* beside the name it was cut: "Level 51 …" (audit 87) */
   :root[data-ui="iron"] .hs-win .ah :is(.ah-mv, .ah-foot, .ah-amt) > .hh-tool.hh-tool { font-size: var(--t-micro); padding-inline: 2px; }

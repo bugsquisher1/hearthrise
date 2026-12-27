@@ -98,3 +98,9 @@
 @media (max-height: 899px) {
   :root[data-ui="iron"] .dg > .dg-back { right: calc(8 * var(--m-ap)); }
 }
+
+/* a laptop at 125% (1229 wide; words audit 143): the longer languages' third tab lay under Back to Map, and two Depths' heads ran into each other */
+@container hunts (max-width: 1200px) {
+  :root[data-ui="iron"]:not(:lang(en)) .dg-tab { padding-inline: calc(3 * var(--m-ap)); font-size: var(--t-micro); letter-spacing: 0; }
+  :root[data-ui="iron"]:not(:lang(en)) .dg-tr > .is-h { font-family: var(--f-ui); letter-spacing: 0; }
+}

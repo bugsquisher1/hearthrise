@@ -17,6 +17,7 @@ export const ENTRY = {
   forgot: 'Nie pamiętasz hasła?',
   new_here: 'Pierwszy raz w Hearthrise?',
   have_account: 'Masz już konto?',
+  age: 'Aby grać, trzeba mieć co najmniej 13 lat.',
   agree: 'Zakładając konto, akceptujesz dokumenty: {terms} i {privacy}.',
   terms: 'Regulamin',
   privacy: 'Polityka prywatności',

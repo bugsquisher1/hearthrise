@@ -62,7 +62,7 @@ const FORMS = {
     side: '<p class="id-forgot">' + link(t('entry.forgot'), { 'data-id-go': 'forgot' }) + '</p>',
     after: or(t('entry.new_here')) + wide(t('entry.create_account'), { 'data-id-go': 'create' }) + footHtml() }),
   create: () => ({ title: t('entry.create_account'), fields: FIELDS.email('email') + FIELDS.fresh(t('entry.password')) + FIELDS.confirm(), submit: t('entry.create_account'),
-    after: '<p class="id-agree">' + t('entry.agree', { terms: legal('terms', t('entry.terms')), privacy: legal('privacy', t('entry.privacy')) }) + '</p>'
+    after: '<p class="id-agree">' + esc(t('entry.age')) + ' ' + t('entry.agree', { terms: legal('terms', t('entry.terms')), privacy: legal('privacy', t('entry.privacy')) }) + '</p>'
       + or(t('entry.have_account')) + wide(t('entry.sign_in'), { 'data-id-go': 'sign-in' }) + footHtml() }),
   forgot: () => ({ title: t('entry.reset'), lead: t('entry.reset_lead'), fields: FIELDS.email('username'), submit: t('entry.reset_go'), after: back() }),
   'set-password': () => ({ title: t('entry.new_password'), fields: FIELDS.fresh(t('entry.new_password')) + FIELDS.confirm(), submit: t('entry.save_password'), after: '' }),

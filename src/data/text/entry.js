@@ -21,6 +21,7 @@ export const ENTRY_TEXT = Object.freeze({
   forgot: 'Forgot Password?',
   new_here: 'New to Hearthrise?',
   have_account: 'Already have an account?',
+  age: 'Players must be at least 13 years old.',
   agree: 'By creating an account, you agree to the {terms} and {privacy}.',
   terms: 'Terms of Service',
   privacy: 'Privacy Policy',

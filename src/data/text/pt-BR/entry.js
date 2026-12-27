@@ -17,6 +17,7 @@ export const ENTRY = {
   forgot: 'Esqueceu a Senha?',
   new_here: 'Primeira vez no Hearthrise?',
   have_account: 'Já tem uma conta?',
+  age: 'Idade mínima: 13 anos.',
   agree: 'Ao criar uma conta, você aceita os {terms} e a {privacy}.',
   terms: 'Termos de Serviço',
   privacy: 'Política de Privacidade',

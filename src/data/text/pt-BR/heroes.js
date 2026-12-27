@@ -106,7 +106,7 @@ export const HEROES = {
   recruits_partied: 'Entraram no grupo: {names}',
   sheet_loading: 'Carregando os atributos de combate…',
   sheet_failed: 'Atributos de combate indisponíveis. Tente de novo.',
-  ready_short: 'Faltando: {what}',
+  ready_short: 'A Resolver: {what}',
   inspect_looking: 'Procurando…',
   inspect_bare: 'Nada equipado',
   inspect_worn: 'Em uso',

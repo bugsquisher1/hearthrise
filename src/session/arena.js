@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════════════════
 // src/session/arena.js — THE ARENA IN THE BROWSER: ONE READ AND ONE PRESS (supabase/migrations/3200-arena.sql, hr-accrue arena.js).
 //
-//   readArena(account)                ONE hr_arena: { ok, party, opponents, fights } or a refusal
+//   readArena(account)                ONE hr_arena: { ok, party, opponents, fights } or a refusal; `fights`: the last ten it began and the last ten ranked ones it was challenged to, newest first
 //   readRanks(account)                ONE hr_arena_ranked: { ok, endsAt, me, top } or a refusal
 //   sendFight(cs, { mode, party, foe })   ONE arena_fight: { ok, fight } or a refusal. The server draws the seed, plays it and keeps it
-//   matchOf(v)                        a fight as the server tells it, checked, or null for one this build can't read
+//   matchOf(v)                        a fight as the server tells it, checked, or null for one this build can't read; `side`: the reader's own party in it
 //
 // A fight is practice: nothing of a hero moves (a ranked one moves the account's rating, which readRanks reads again), so no envelope comes back and nothing here is a prediction.
 // ═══════════════════════════════════════════════════════════
@@ -31,7 +31,7 @@ export function matchOf(v) {
   if (!isObj(v) || !own(ARENA_MODES, v.mode) || typeof v.seed !== 'string' || !count(v.ms)) return null;
   const n = ARENA_MODES[v.mode].parties, parties = list(v.parties, n).map(sideOf), heroes = n * ARENA_HEROES;
   if (parties.length !== n || parties.includes(null) || !Array.isArray(v.places) || v.places.length !== n || !Array.isArray(v.tally) || v.tally.length !== heroes) return null;
-  return { id: String(v.id || ''), at: count(v.at), mode: v.mode, seed: v.seed, parties, ms: v.ms, winner: Number.isInteger(v.winner) && v.winner >= 0 && v.winner < n ? v.winner : null, places: v.places.map((p) => Math.min(n, Math.max(1, count(p)))),
+  return { id: String(v.id || ''), at: count(v.at), side: v.side === 1 ? 1 : 0, mode: v.mode, seed: v.seed, parties, ms: v.ms, winner: Number.isInteger(v.winner) && v.winner >= 0 && v.winner < n ? v.winner : null, places: v.places.map((p) => Math.min(n, Math.max(1, count(p)))),
     tally: v.tally.map((r) => ({ damage: count(r && r.damage), healing: count(r && r.healing), taken: count(r && r.taken), kills: count(r && r.kills), deaths: count(r && r.deaths), flags: count(r && r.flags) })), ranked: ARENA_MODES[v.mode].ranked && isObj(v.ranked) ? { was: count(v.ranked.was), now: count(v.ranked.now) } : null, score: ARENA_MODES[v.mode].backMs ? Array.from({ length: n }, (_, i) => count(list(v.score, n)[i])) : null, left: Array.from({ length: heroes }, (_, i) => Math.min(100, count(list(v.left, heroes)[i]))) };
 }
 
@@ -41,7 +41,7 @@ export async function readArena(account) {
   if (!ans || !ans.ok || !isObj(b) || b.ok !== true) return refusalOf(ans || {});
   const opponents = list(b.opponents, 7).filter((o) => isObj(o) && typeof o.id === 'string' && Array.isArray(o.weapons) && o.weapons.length === ARENA_HEROES && o.weapons.every((w) => own(ARENA_KITS, w)))
     .map((o) => ({ id: o.id, weapons: o.weapons, people: list(o.people, ARENA_HEROES).map(personOf) }));
-  return { ok: true, party: readParty(b.party), opponents, fights: list(b.fights, 10).map(matchOf).filter(Boolean) };
+  return { ok: true, party: readParty(b.party), opponents, fights: list(b.fights, 10).concat(list(b.met, 10)).map(matchOf).filter(Boolean).sort((x, y) => y.at - x.at) };
 }
 
 export async function readRanks(account) {

@@ -678,7 +678,7 @@ const MUTANTS = [
   /* 1912-party-told-before-bold.sql: the Risk a press carries, the wait for the friends told, a line that says a Level the hero is not under */
   ['Join Hunt says no Risk where none was told', 'src/shell/go-ask.js', "(leadPlays(account, c.slot, hunt) || {}).risk || 'none';", '(leadPlays(account, c.slot, hunt) || {}).risk || null;'],
   ['the Start gives up while its friends read', 'src/session/party-intents.js', "if (!b || b.error !== 'party_told' || i >= TOLD_ROUNDS) return ans;", 'return ans;'],
-  ['the page closes over a waiting Start', 'src/session/party-intents.js', "if (page) page.addEventListener('beforeunload', STAY);", ''],
+  ['the page closes over a waiting Start', 'src/session/party-intents.js', "if (page && !b.kept) page.addEventListener('beforeunload', STAY);", ''],
   ['the page asks before it closes ever after', 'src/session/party-intents.js', "if (page) page.removeEventListener('beforeunload', STAY);", ''],
   ['the Start asks for ever', 'src/session/party-intents.js', ' || i >= TOLD_ROUNDS) return ans;', ' || i >= 50) return ans;'],
   ['a hero planned into a friend\'s hunt is asked nothing', 'src/shell/go-ask.js', "const joins = own ? null : (companyPlanOf(cs) || {}).joins", 'const joins = null'],

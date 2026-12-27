@@ -101,6 +101,12 @@ export function outOf(account, cs) {
   return p && p.hunt && !roomOfHunt(p.hunt) ? { mate: null, party: p.id, hunt: p.hunt, seated: true, full: false } : null;
 }
 
+/** `cs` and every other hero of this account that its party `way` (outOf's) hunts on without: who one Rejoin takes back, `cs` first (audit 86). Never one at Work. */
+export const outTogether = (account, cs, way) => [cs, ...heroes(account).filter((o) => {
+  const w = o === cs || openJobOf(o) ? null : outOf(account, o);
+  return !!w && w.party === way.party && w.hunt === way.hunt;
+})];
+
 /** The fallen own heroes the panel of `cs` lists, `cs` first: { cs, slot, name, how, why, now, back } (`back`: the press goes). */
 export function fallenOf(account, cs) {
   const here = partyMembershipOf(cs), out = [];

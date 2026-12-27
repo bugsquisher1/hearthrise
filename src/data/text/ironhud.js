@@ -230,6 +230,7 @@ export const IRONHUD_TEXT = Object.freeze({
   xp_label: 'XP',
   next_level: 'Next Level',
   xp_pct: '{pct}% XP',
+  level_up: 'Level Up',
   show_second: 'Show Second Row',
   hide_second: 'Hide Second Row',
   show_controls: 'Show Combat Rules',

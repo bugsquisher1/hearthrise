@@ -16,6 +16,8 @@
 //   AD-REFUSE   off: feature_off, and the section is null; a slot with no hero; its own party's id; a party that is gone; the seventh press in a minute
 //   AD-RANK     a ranked duel (3201): the caller names nobody and no rating; the first meets a house party, another account near it is met by the next
 //               with both ratings moved once, never the same one again, ten a day, and no reader is told an account; the log follows every rating
+//   AD-MET      the one a ranked fight met reads it too (3300): from its own side, with its own rating, no account of the challenger; it outlives ten more fights of
+//               the challenger's, is never copied, and goes unsaid once the challenger is hidden; the browser's film has that party for the viewer's
 //   AD-ONCE     one press is one fight: the same key again is answered with that fight, and a ranked one is rated once, also when both were matched at once
 //   AD-HIDDEN   a hidden hero and a blocked name are 'Name hidden', a hidden account's party is offered to nobody, and neither it nor a Game Master
 //               moves another account's rating
@@ -40,6 +42,7 @@ const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q, makeExec, ROOT } = H;
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
 const A = '00000000-0000-4000-8000-0000007a3200', B = '00000000-0000-4000-8000-0000007a3201';
+const C = '00000000-0000-4000-8000-0000007a3202';   // plays no fight
 const NAMES = { [A]: ['Arn', 'Bet', 'Cyr', 'Dov'], [B]: ['Eld', 'Fay', 'Gus', 'Hew'] };
 
 async function load(root) {
@@ -95,6 +98,8 @@ async function boot(root = ROOT) {
   await H.pinDice(b.db);
   const edge = await H.loadEdge(ROOT);
   for (const u of [A, B]) await four(b.db, edge, u);
+  await b.db.query("insert into auth.users (id) values ($1) on conflict (id) do nothing", [C]);
+  await b.db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'arena-db') on conflict (user_id) do nothing", [C]);
   return { db: b.db, L: await load(root) };
 }
 
@@ -171,6 +176,26 @@ export async function arms({ db, L }) {
   else if (Math.sign(log[1].now_at - log[1].was) !== { won: 1, lost: -1, drawn: Math.sign(log[1].now_at - log[1].was) }[log[1].result] || Math.abs(log[1].foe_now - was) > 8) bad.push('AD-RANK the ratings moved the wrong way: ' + JSON.stringify(log[1]));
   const guard = await one(db, 'select guard from public.arena_ranks where user_id = $1', [A]);
   if (log[1] && (log[1].foe_guard !== was || Math.abs(guard - was) <= Math.abs(log[1].foe_now - was) || JSON.stringify(log[1].foe_heroes || '').indexOf('weapon') < 0)) bad.push('AD-RANK the party that was met is rated ' + guard + ' from ' + was + ', and the log holds ' + JSON.stringify(log[1]).slice(0, 200));
+  /* AD-MET */
+  const defended = async () => { const l = await look(db, L, A); return { raw: l.raw, all: l.fights || [], mine: (l.fights || []).filter((m) => m.side === 1) }; };
+  let d = await defended();
+  const hit = d.mine[0], played = hit && film(hit);
+  if (d.mine.length !== 1 || hit.seed !== second.match.seed || hit.parties[1].people[0].name !== 'Arn' || hit.ranked.was !== was || hit.ranked.now !== await rate(A) || d.all[0] !== hit) bad.push('AD-MET the one that was met reads ' + JSON.stringify((d.raw || {}).met).slice(0, 200));
+  else if (!L.FILM.sameFight(hit, played.fight) || played.film.character.read('party').foes.some(([u]) => played.fight.heroes.find((h) => h.id === u).party !== 0)) bad.push('AD-MET the film gives the viewer the challenger’s party');
+  if (JSON.stringify(d.raw).includes(B) || 'foe' in ((((d.raw || {}).met || [])[0] || {}).ranked || {})) bad.push('AD-MET the one that was met is told an account, or a rating not its own');
+  await openTo(db, [A, B, C]);
+  const aside = (await look(db, L, C)).raw;
+  if (!aside || aside.ok !== true || aside.met.length || aside.fights.length) bad.push('AD-MET an account in neither party reads ' + JSON.stringify(aside).slice(0, 200));
+  await openTo(db, [A, B]);
+  if ((await look(db, L, B)).fights.some((m) => m.side === 1) || JSON.stringify(second.body).includes('met')) bad.push('AD-MET the challenger is told it was challenged');
+  for (let i = 0; i < 12; i++) await one(db, 'select public.hr_arena_put($1::uuid, $2::text::jsonb, $3::text::jsonb)', [B, JSON.stringify(party()), JSON.stringify({ mode: 'duel', n: i })]);
+  d = await defended();
+  if (d.mine.length !== 1 || await one(db, 'select count(*)::int from public.arena_fights where user_id = $1', [B]) !== 11) bad.push('AD-MET ten more fights of the challenger’s took it away, or left more than it');
+  const back = (await look(db, L, B)).raw.fights;
+  if (back.length !== 10 || back[0].n !== 11) bad.push('AD-MET a challenger with eleven kept fights is sent ' + back.length);
+  await db.query("insert into public.hr_lb_hidden (user_id, slot, reason, note) values ($1, null, 'banned', 'arena-db')", [B]);
+  if ((await defended()).mine.length) bad.push('AD-MET a hidden challenger is told of');
+  await db.query('delete from public.hr_lb_hidden where user_id = $1', [B]);
   const third = await go(B);
   if (!third.match || !third.match.parties[1].house) bad.push('AD-RANK the last opponent was met again: ' + say(third));
   await db.query('update public.arena_ranks set fights = 9 where user_id = $1', [B]);
@@ -235,6 +260,13 @@ export async function arms({ db, L }) {
 
 const EDGE = 'supabase/functions/hr-accrue/arena.js', RPUT = 'hr_arena_ranked_put(uuid,jsonb,jsonb,jsonb,uuid)', RFOE = 'hr_arena_ranked_foe(uuid)';
 export const MUTANTS = [
+  { name: 'the challenger’s next ten fights take it from the one that was met', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', '(x.met is null or', '(true or'], want: 'AD-MET' },
+  { name: 'everybody reads every challenge', sql: ['hr_arena()', 'x.met = v_uid and', 'x.met is not null and'], want: 'AD-MET' },
+  { name: 'a challenger is sent every fight that is kept', sql: ['hr_arena()', 'x.user_id = v_uid order by x.at desc limit c_met', 'x.user_id = v_uid order by x.at desc'], want: 'AD-MET' },
+  { name: 'nobody is written down as met', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', 'v_at, p_idem, v_met,', 'v_at, p_idem, null,'], want: 'AD-MET' },
+  { name: 'a hidden challenger is told of', sql: ['hr_arena()', "x.met = v_uid and x.mode = 'ranked' and public.hr_arena_shown(x.user_id)", 'x.met = v_uid'], want: 'AD-MET' },
+  { name: 'the page drops the fights it was met in', file: 'src/session/arena.js', find: '.concat(list(b.met, 10))', put: '', want: 'AD-MET' },
+  { name: 'the film shows the challenger’s party as the viewer’s', file: 'src/hunt-view/arena-film.js', find: 'const side = match.side || 0,', put: 'const side = 0,', want: 'AD-MET' },
   { name: 'a ranked fight takes the opponent the press names', file: EDGE, find: 'foe = ranked ? null : o.arena.foe', put: 'foe = o.arena.foe', want: 'AD-RANK' },
   { name: 'a winner loses rating', sql: [RPUT, 'v_mine.rating + round(c_step * (v_score - v_expect))', 'v_mine.rating + round(c_step * (v_expect - v_score))'], want: 'AD-RANK' },
   { name: 'the one met loses as much as the one who came', sql: [RPUT, 'c_foe_step constant int := 8', 'c_foe_step constant int := 32'], want: 'AD-RANK' },
@@ -246,7 +278,7 @@ export const MUTANTS = [
   { name: 'a saved party goes out as it is stored', file: EDGE, find: 'heroes: f.heroes.map((x) => ({ weapon: x.weapon, target: x.target, ...(x.job ? { job: x.job } : {}) })), people: f.people })', put: 'heroes: f.heroes, people: f.people, id: f.id })', want: 'AD-PRIVATE' },
   { name: 'a saved party’s jobs are lost', file: EDGE, find: ', ...(x.job ? { job: x.job } : {}) })), people: f.people })', put: ' })), people: f.people })', want: 'AD-SAVED' },
   { name: 'an opponent’s id is any words', file: 'supabase/functions/hr-accrue/request.js', find: "(typeof foe !== 'string' || !(UUID_RE.test(foe) || ARENA_HOUSE.some((h) => h.id === foe)))", put: "typeof foe !== 'string'", want: 'AD-WIRE' },
-  { name: 'every fight is kept', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', 'offset c_keep', 'offset c_keep + 100'], want: 'AD-SAVED' },
+  { name: 'every fight is kept', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', 'o.user_id = x.user_id order by o.at desc limit c_keep', 'o.user_id = x.user_id order by o.at desc limit c_keep + 100'], want: 'AD-SAVED' },
   { name: 'an account may fight its own party', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', 'a.id = p_foe and a.user_id <> p_user', 'a.id = p_foe'], want: 'AD-REFUSE' },
   { name: 'the rate is not held', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', 'c_min constant int := 6', 'c_min constant int := 600'], want: 'AD-REFUSE' },
   { name: 'the page leaves out what each hero is to do', file: 'src/session/edge-intents.js', find: ', ...(h.job ? { job: h.job } : {}) })), after', put: ' })), after', want: 'AD-SAVED' },

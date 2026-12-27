@@ -22,9 +22,10 @@ const DRAFTS = new WeakMap();           // the CharacterSession -> { preset, was
 export const stepPct = (v, by) => Math.max(LEAST, Math.min(MOST, by < 0 ? Math.ceil(v / STEP) * STEP - STEP : Math.floor(v / STEP) * STEP + STEP));
 export const atLeast = (v) => v <= LEAST, atMost = (v) => v >= MOST;
 
-/** A fresh copy, as the window opens. */
+/** A fresh copy, as the window opens; the hero's unsaved one goes on while its bar is still the one it started from (UI audit 2026-12-27: a look at another hero lost it). */
 export function startDraft(cs) {
   const bar = serverBar(cs), set = settingsOf(cs);
+  if (bar && isChanged(cs) && JSON.stringify(bar) === held(cs).was) return;
   if (bar) DRAFTS.set(cs, { preset: set.preset, was: JSON.stringify(bar), bar }); else DRAFTS.delete(cs);
 }
 export const dropDraft = (cs) => { DRAFTS.delete(cs); };

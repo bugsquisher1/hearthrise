@@ -88,6 +88,7 @@ export const CLAN = {
   link_explain: 'Novos jogadores que se cadastrarem por este link entram como amigos.',
   link_copy: 'Copiar Link',
   link_copied: 'Link copiado',
+  link_select: 'Não foi possível copiar o link. Ele está selecionado para você copiar manualmente.',
   link_wait: 'Carregando link…',
   link_none: 'Nenhum link disponível',
   strip_count: { one: '1 outro grupo está caçando em {ground}', other: '{count} outros grupos estão caçando em {ground}' },

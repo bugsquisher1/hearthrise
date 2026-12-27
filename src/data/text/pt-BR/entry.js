@@ -33,6 +33,7 @@ export const ENTRY = {
   reset_sent: 'Se houver uma conta com {email}, um link de redefinição está a caminho.',
   reset_late: 'Se o e-mail não chegar, verifique a caixa de spam e tente de novo em uma hora.',
   check_spam: 'Se o e-mail não chegar, verifique a caixa de spam.',
+  change_email: 'Alterar E-mail',
   resend: 'Reenviar E-mail',
   resend_in: 'Reenviar E-mail ({count} s)',
   expired: 'Link Expirado',

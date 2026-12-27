@@ -119,7 +119,7 @@ export const HEROES = {
   recruits_partied: 'Dołączają do drużyny: {names}',
   sheet_loading: 'Wczytywanie statystyk bojowych…',
   sheet_failed: 'Statystyki bojowe niedostępne. Spróbuj ponownie.',
-  ready_short: 'Brakuje: {what}',
+  ready_short: 'Do poprawy: {what}',
   inspect_looking: 'Oglądanie…',
   inspect_bare: 'Nic nie ma na sobie',
   inspect_worn: 'Założone',

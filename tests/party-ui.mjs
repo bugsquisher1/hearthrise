@@ -1199,6 +1199,9 @@ async function pureRules(M, base) {
     const hankRoom = M.PS.friendRoomOf({ userId: UID }, heroOf(1, company(false)));
     if (hankRoom.steppable !== 2 || hankRoom.names.join() !== 'Ivo,Pell') return 'a seat that does not lead offers the leader to step out: ' + JSON.stringify(hankRoom);
     if (room.names.join() !== 'Ivo,Pell') return 'the friend\'s share steps out ' + JSON.stringify(room) + ' (want the two newest seats, never the leader or the inviter)';
+    /* the party's only tank steps out last and its only healer next to last (audit 83; the server's 3263-friend-joins.sql) */
+    const tankLast = { ...company(false), members: [seat(0, 'Eddie', 'bow'), seat(1, 'Hank', 'hammer'), seat(2, 'Pell', 'staff'), seat(3, 'Ivo', 'shield')] };
+    if (M.PS.friendRoomOf({ userId: UID }, heroOf(0, tankLast)).names.join() !== 'Hank,Pell') return 'a friend\'s share steps out the only tank: ' + JSON.stringify(M.PS.friendRoomOf({ userId: UID }, heroOf(0, tankLast)));
     /* the friend's Join: one rpc, the invite and the account's others in the join order (the healer first, the invited hero's own job last) */
     const calls = [];
     const role = (weapon) => ({ weapon });
@@ -1237,6 +1240,14 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-FELL-HOME (week audit 2026-12-27, 96): "14m of stamina left, then Kett comes home too", with Kett's death card open: a hero that is not hunting is home already */
+  await t('AL-FELL-HOME', async () => {
+    const E = await import(M.U('src/shell/party-end-lines.js')), st = (seat, name, hunting, low = null) => ({ seat, name, hunting, staminaLowMs: low });
+    const says = (kett) => E.staminaLines({ id: 'p', me: 0, leaveTogether: true, seats: [st(0, 'Bento', true), st(1, 'Ivo', true, 840000), st(2, 'Kett', kett)] }, 's', 'Bento', () => true).map((x) => x.text).join();
+    const got = [says(true), says(false)];
+    return got[0] === 'Ivo: 14m of stamina left, then Bento and Kett come home too' && got[1] === 'Ivo: 14m of stamina left, then Bento comes home too' || 'the notice reads ' + JSON.stringify(got);
+  });
+
   /* UI-FULL (first-hour audit 2026-12-18: the Party window's Invite by name said "Invite sent" from a full four and no more): a full party says
      before the invite that its own newest heroes make room, or that it can't now; the sent line names who steps out, as the menu's does. */
   await t('UI-FULL', async () => {
@@ -1246,9 +1257,10 @@ async function pureRules(M, base) {
       : k === 'party_people' ? Array.from({ length: n }, (_, i) => ({ seat: i, user: i ? uid : UID, slot: i, name: 'H' + i })) : undefined) });
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
-      W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Party full. When a friend joins, your newest heroes leave the party to make room.', 'The party is hunting. Invite after it returns to town.', 'Party full',
-      'Invite sent to Mira. H3 and H2 will leave the party when Mira joins.', 'Invite sent to Mira.'];
+      W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false),
+      W.invitedWords(acct, hero(3, false), 'Mira', false)];
+    const want = ['', 'Party full. One or two of your heroes leave when a friend joins.', 'The party is hunting. Invite after it returns to town.', 'Party full',
+      'Invite sent to Mira. H3 will leave the party when Mira joins. H2 may also leave.', 'Invite sent to Mira.', 'Invite sent to Mira. H2 may leave the party when Mira joins.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
 
@@ -1365,7 +1377,7 @@ async function pureRules(M, base) {
     if (log.join() !== 'leave:0,leave:1') return 'the second press sent ' + JSON.stringify(log);
     if (M.PL.leaveOwnAct({ account: macct }, mine[0], sc, repaint, 'rule-all-home') !== false) return 'the press answers for another control';
     /* THE HUNT BAR'S LEAVE (beta audit 2026-12-18: it took one of four home, the rest hunted on unsaid): all of an own party, by its word, on the
-       second press; beside a friend's seat the hero on screen alone, as ever */
+       second press; beside a friend's seats every own hero, never the friend's (the second sense audit 2026-12-27: they hunted on without their tank) */
     const bar = async (account, cs) => {
       log.length = 0;
       const dom = fakeDom(), btn = dom.el.querySelector('.is-leave'), ctx = { character: cs, account, now: () => 0, wm: { openIds: () => [], isOpen: () => false, rows: () => [] } };
@@ -1382,7 +1394,7 @@ async function pureRules(M, base) {
     /* ...and on the line "The rest hunt on" it takes its one hero, as the coach's "Send one to cook" teaches */
     const rest = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
     bars.push(await bar({ userId: UID, characters: () => rest }, rest[0]));
-    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
+    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== 'Leave Hunt (Both)|0|leave:0,leave:1' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
     return true;
   });
 
@@ -3467,12 +3479,12 @@ const PURE_MUTANTS = [
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
   ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],
-  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'const room = bare ? [] : friendRoomOf(account, cs).names;', 'const room = [];'],
+  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'return bare ? t(', 'return true ? t('],
   ['a refused Join whose invite is gone says nothing (AL-JOIN-SAID)', 'src/shell/widgets/alerts.js', 'up === false ? why && withNote(a.text, why) : ', ''],
   ['a full company reads Party Full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? t('shell.party_full') : room.hunting ?", "return true ? t('shell.party_full') : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? t('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
-  ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-sections.js', "own.sort((a, b) => b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
+  ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-sections.js', "own.sort((a, b) => rank.get(a) - rank.get(b) || b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
   ['the Join brings no one (UI-FRIEND)', 'src/session/party-intents.js', 'bring: bringOrder(cs, others).slice(0, 3).map((o) => o.slot) };', 'bring: [] };'],
   ['the Join brings by slot, not by job (UI-FRIEND)', 'src/session/party-sections.js', "return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };", "return 0; };"],
   ['the Join re-reads only the invited hero (UI-FRIEND)', 'src/session/party-intents.js', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs].concat(others)));', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs]));'],
@@ -3592,7 +3604,10 @@ const PURE_MUTANTS = [
   ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'covered ? { show: false, n: own.n } : own', 'own'],
   ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length)', 'leaveOwnWord(1)'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
-  ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
+  ['a fallen hero comes home a second time', 'src/shell/party-end-lines.js', 'o.hunting && (o.seat', '(o.seat'],
+  ['a hero that may stay is said to leave', 'src/shell/menu-providers.js', 'room.names.slice(0, room.sure)', 'room.names.slice(0)'],
+  ['an answered invitation still stands on the line', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', 'false'],
+  ['beside a friend the hunt bar leaves with one hero', 'src/session/party-home.js', '  return [cs, ...was.own.filter((o) => o !== cs)];', '  return was.others.length ? [] : [cs, ...was.own.filter((o) => o !== cs)];'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);\n', ''],
   /* PR-8b THE SECOND LINE (1913-party-fall-together.sql) */
   ['a press on the second line sets the first', 'src/shell/widgets/party-leave.js', "tip: 'party.down_tip', set: setFallTogether", "tip: 'party.down_tip', set: setLeaveTogether"],

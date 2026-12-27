@@ -342,14 +342,16 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }
-    if (runs('AW-143')) for (const [lang, beside, tip] of [['en', false, false], ['en', true, true], ['pt-BR', false, true], ['pl-PL', false, true], ['pl-PL', true, true], ['pt-BR', true, false]]) {
+    if (runs('AW-143')) for (const [lang, beside, tip] of [['en', false, false], ['en', false, 'own'], ['en', true, true], ['pt-BR', false, true], ['pl-PL', false, true], ['pl-PL', true, true], ['pt-BR', true, false]]) {
       const at = ' at 1366x641 in ' + lang + (beside ? ' beside Storage' : '') + (tip ? ' with a tip' : ''), I = '[data-hs-win="inventory"] ';
       const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang),
         mutateEnv: (e) => { e.state = Object.assign({}, e.state, { bank_cap: 100, gold: 2544708 }); e.gold = 2544708; e.bag_expand = { cap: 100, rung: 0, max: 30, next: { offer: 'bank.0', gold: 3000, adds: 20 } }; } });
       if (!up || !(await openWin(page, 'b', 'inventory')) || (beside && !(await openWin(page, 't', 'storage')))) { fails.push('AW-143 CONTROL: the windows did not open' + at); await ctx.close(); continue; }
       await wait(page, (w) => { const v = document.querySelector(w + '.iv-well'); return !!v && v.getBoundingClientRect().height > 0; }, I);
       /* a tip's room (the coach's strip over the page), one line in the wide window and a card in the folded one */
-      if (tip) await page.evaluate(([w, h]) => { const x = document.createElement('div'); x.style.cssText = 'flex:none;height:' + h + 'px'; document.querySelector(w.trim()).querySelector('.hs-win-coach').after(x); }, [I, beside ? 140 : 46]);
+      /* `own`: a folded tip as the shell draws it, in its slot (audit 88: the row it took pushed the foot under the frame, over the Level) */
+      if (tip === 'own') await page.evaluate((w) => { document.querySelector(w.trim()).querySelector('.hs-win-coach').innerHTML = '<p class="hs-pointer is-min has-close" role="note"><button type="button" class="hs-coach-tab">Sealed Loot Found</button><button type="button" class="hs-coach-close"></button></p>'; }, I);
+      else if (tip) await page.evaluate(([w, h]) => { const x = document.createElement('div'); x.style.cssText = 'flex:none;height:' + h + 'px'; document.querySelector(w.trim()).querySelector('.hs-win-coach').after(x); }, [I, beside ? 140 : 46]);
       await page.waitForTimeout(900);
       const read = () => page.evaluate((w) => {
         const out = [], shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', name = (e) => (e.textContent || e.getAttribute('aria-label') || e.className).trim().slice(0, 40);
@@ -367,6 +369,15 @@ async function checks(overrides, shots, opts) {
       if (shots) await shot(page, 'iron-hunt-inventory-641-' + lang + (beside ? '-storage' : '') + (tip ? '-tip' : ''));
       if (r.out.length) fails.push('AW-143 the foot stands outside its window' + at + ': ' + JSON.stringify(r));
       if (r.well < 44) fails.push('AW-143 the bag has no whole row' + at + ': ' + JSON.stringify(r));
+      if (tip === 'own') {
+        if (r.well < 180) fails.push('AW-143 a folded tip takes rows of the bag' + at + ': ' + JSON.stringify(r));
+        /* Item Details beside it narrows the window: the foot's one line stays inside (it ran 52 px past the frame), All Heroes in More */
+        await page.click(I + '.iv-cells .hw-pocket[data-item]'); await page.waitForTimeout(900);
+        const d = await read();
+        if (!(await page.$(I + '.iv.is-tight'))) fails.push('AW-143 CONTROL: Item Details did not narrow the window' + at);
+        if (d.out.length) fails.push('AW-143 beside Item Details the foot stands outside its window' + at + ': ' + JSON.stringify(d));
+        await ctx.close(); continue;
+      }
       const loot = await page.$(I + '[data-tab="hunt"]');
       if (!loot) fails.push('AW-143 CONTROL: no Hunt Loot tab' + at);
       else {
@@ -1280,6 +1291,8 @@ const MUTANTS = [
   ['AW-142 the first key goes, whichever was pressed', 'src/shell/windows/inventory/key-ring.js', "k.id === st.sc.ringKey", 'false'],
   /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
   ['AW-143 a page keeps its heading in one row\'s height', 'src/styles/iron-inventory.css', '.iv.is-low.is-folded .iv-page { display: none; }', '.iv.is-low.is-folded .iv-page { }'],
+  ['AW-143 a folded tip has a row of its own (audit 88)', 'src/styles/iron-inventory.css', ".hs-pointer:is(.is-line, .is-min) { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }", '.hs-pointer:is(.is-line, .is-min) { min-height: 90px; }'],
+  ['AW-143 All Heroes stays in the narrow foot (audit 88)', 'src/shell/windows/inventory/iron.js', '(low && twoLines) || tight', 'low && twoLines'],
   ['AW-143 four rows are the least the bag has', 'src/shell/windows/inventory/iron.js', 'else if (was === \'short\') fitLow(', 'else if (false) fitLow('],
   ['AW-143 Upgrade Bag stays under the frame', 'src/shell/windows/inventory/iron.js', "put(store, low && !", "put(store, false && !"],
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "want = need + low > room + 1 ? 'short' : 'full';", "want = 'full';"],

@@ -84,8 +84,8 @@
 :root[data-ui="iron"] .wk-prog-level { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .wk-prog-xp { font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-prog-bar { position: relative; margin: calc(2.5 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .wk-gain { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--k-gold) 0 3px, var(--k-bronze-d) 3px 5px); opacity: .85; animation: wk-gain 1.6s ease-in-out infinite; }
-@keyframes wk-gain { 0%, 100% { opacity: .85; } 50% { opacity: .45; } }
+:root[data-ui="iron"] .wk-gain { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1px solid var(--k-bronze-d); background: repeating-linear-gradient(135deg, var(--k-bronze-d) 0 1px, transparent 1px 5px); opacity: .9; animation: wk-gain 1.6s ease-in-out infinite; }   /* to come, so hollow: full gold beside "0 / 314 XP" read as done */
+@keyframes wk-gain { 0%, 100% { opacity: .9; } 50% { opacity: .5; } }
 :root[data-ui="iron"] .wk-prog :is(.wk-prog-next, .wk-prog-gain) { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-prog b { color: var(--k-ink); }
 :root[data-ui="iron"] .wk-prog .is-up, :root[data-ui="iron"] .wk .is-up { color: var(--k-gain); }

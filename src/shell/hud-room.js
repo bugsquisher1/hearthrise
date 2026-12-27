@@ -74,9 +74,10 @@ export const BAR_FOLD = '.hb-plaque.is-open .hb-pl-fold';
 /* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);
+/** Under this much room (1280x593) the Analyzer gives its two Next lines up, or its page has none (iron-hud.css .is-low-room). */
+const LOW_ROOM_PX = 380;
 /* the new HUD's loot feed with its six lines, its tabs and Show Loot (widgets/iron-feed.js, iron-hud.css) */
-const FEED_FULL_PX = 216, FEED_LOW_PX = 144;
-const FEED_MIN_PX = 150;
+const FEED_FULL_PX = 216, FEED_LOW_PX = 144, FEED_MIN_PX = 150;
 /** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Three are all
     a short, narrow screen shows: `doc` says so (shell-hud.js markSlim). */
 export const fullFeed = (q, doc) => { const height = Math.max(q.height, doc && doc.querySelector('[data-hud-slim="low"]') ? FEED_LOW_PX : FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
@@ -220,7 +221,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   function dockFloor(rel) {
     const doc = worldHud.ownerDocument;
     if (!uiIron(doc)) return [];
-    const out = dockBars(doc, rel);
+    const out = dockBars(doc, rel), line = hud.isMoved('events') ? null : worldHud.querySelector('[data-hs-widget="events"]');
+    if (line && line.offsetHeight) out.push(rel(line));   // the live event's line: the Analyzer's foot lay over half of it
     const feed = screenHud.querySelector('[data-hs-widget="chat-peek"] > .hi-feed:not(.is-town, [hidden])');
     if (!feed || !feed.offsetHeight) return out;
     const q = fullFeed(rel(feed), doc), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });
@@ -266,7 +268,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const chat = e.matches('.is-beside') && layer.querySelector('[data-hs-win="chat"]'), c = chat && rel(chat);
       take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));
     }
-    for (const [el, r] of room) setRoom(el, r);
+    for (const [el, r] of room) { setRoom(el, r); el.classList.toggle('is-low-room', r !== null && r < LOW_ROOM_PX); }
     holdSeats(phone);
   }
 
@@ -465,6 +467,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     return { ...r, top, height: r.top + r.height - top };
   };
   function tipBeside(host, box, card) {
+    if (card.classList.contains('is-min')) { standApart(host); return false; }   // folded, it is its title alone: in its column, never over what it names (audit 82: the leader's portrait and Level)
     const doc = worldHud.ownerDocument, at = isPhone() || !uiIron(doc) ? null : ringedOnHud(doc), rel = relTo(worldHud);
     if (!at && !card.classList.contains('is-door')) { standApart(host); return false; }
     const sup = worldHud.querySelector('.hi-supwin.is-open'), under = !!sup && !(at && sup.contains(at.ring));   // the Supplies window lies over it: it waits, unless it names a press in there

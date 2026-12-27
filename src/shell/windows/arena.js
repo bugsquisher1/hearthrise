@@ -9,7 +9,9 @@
 // ═══════════════════════════════════════════════════════════
 import '../../data/text/late/arena.js';
 import '../../data/text/late/ability.js';
-import { ARENA_AFTER, ARENA_DEALT, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import { ARENA_AFTER, arenaDealt, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import { ITEMS } from '../../data/items.js';
+import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { IK } from '../../render/iron-kit.js';
 import { drawOutfit, FIGURE, outfitArt } from '../../render/outfit-sprite.js';
@@ -20,15 +22,15 @@ import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { readArena, readRanks, sendFight } from '../../session/arena.js';
 import { outfitOf } from '../../session/character-sections.js';
-import { nameOf, roleOf } from '../../session/item-sections.js';
+import { equipmentOf, nameOf } from '../../session/item-sections.js';
 import { lengthWords, outcomeOf, partyTitle, watchFight, weaponIcon } from '../arena-watch.js';
 import { refusalText } from '../intent-words.js';
 
 const ID = 'arena';
 const MODES = Object.freeze(Object.keys(ARENA_MODES));
 const TARGETS = Object.freeze(Object.keys(ARENA_TARGETS));
-/* the weapon type a hero starts on: its own role's */
-const START = Object.freeze({ tank: 'shield', healer: 'restoration', mage: 'destruction', ranger: 'ranged', skirmisher: 'javelin', melee_dps: 'sword' });
+/** The weapon type a hero starts on: the one in its hands (fourth party audit 74), a sword when they are empty. */
+export const startOf = (equipment) => { const w = equipment && equipment.weapon ? disciplineOf(wornRoleKey(equipment, ITEMS)) : null; return w && ARENA_WEAPONS.includes(w) ? w : 'sword'; };
 
 /* the page's pick, one an account: { tab, sel, heroes, after, foe, data, asked, pending, msg } */
 const PICKS = new WeakMap();
@@ -40,19 +42,20 @@ function heroesOf(ctx) {
   return [...by.values()].sort((a, b) => a.slot - b.slot);
 }
 
-/* the party on the page: the one the server keeps while every hero of it is here, else the first four on their own roles' weapons */
+/* the party on the page: the one the server keeps while every hero of it is here, else the first four on their own weapons */
 function settle(p, heroes) {
   const here = (h) => heroes.some((cs) => cs.slot === h.slot);
   if (p.heroes && p.heroes.every(here)) return;
   const kept = p.data && p.data.party;
   if (kept && kept.heroes.every(here)) { p.heroes = kept.heroes.map((h) => ({ ...h })); p.after = kept.after; return; }
-  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const r = roleOf(cs); const weapon = (r && START[r.id]) || 'sword'; return { slot: cs.slot, weapon, target: 'leader', job: ARENA_JOB_OF(weapon) }; });
+  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const weapon = startOf(equipmentOf(cs)); return { slot: cs.slot, weapon, target: 'leader', job: ARENA_JOB_OF(weapon) }; });
 }
 
 async function ask(ctx, p) {
   p.asked = true;
   const r = /** @type {any} */ (await readArena(ctx.account));
-  if (r.ok) { p.data = r; if (r.party) p.heroes = null; } else p.msg = refusalText(r);
+  if (r.ok) { if (r.party && !p.data) p.heroes = null; p.data = r; }   // the first look opens on the kept party; a later one leaves the pick alone
+  else p.msg = refusalText(r);
   ctx.refresh(ID);
 }
 
@@ -113,7 +116,7 @@ function patchParty(root, ctx, p, heroes) {
   prop(pick.querySelector('.ar-jobs'), 'hidden', !ARENA_MODES[p.tab].toFlags);
   const said = pick.querySelectorAll('.ar-said b');
   text(said[0], t('ability.arm_' + h.weapon));
-  text(said[1], Math.round(ARENA_DEALT[h.weapon] / 10) + '%');
+  text(said[1], Math.round(arenaDealt(p.tab, mine, p.sel) / 10) + '%');
   const bench = heroes.filter((cs) => !mine.some((x) => x.slot === cs.slot)), swap = pick.querySelector('.ar-swap');
   prop(swap, 'hidden', !bench.length);
   markup(swap.querySelector('.ar-opts'), bench.map((cs) => press('ar-swap', cs.slot, t('arena.swap_in', { name: nameOf(cs) }))).join(''));
@@ -153,13 +156,15 @@ function patchLog(root, ctx, p) {
   const log = root.querySelector('.ar-log'), fights = p.data ? p.data.fights : [];
   rows(log, fights.length ? fights : [null], { key: (m) => (m ? m.id : 'none'),
     build: (m) => { if (!m) return element(ctx.doc, '<li class="ar-none">' + esc(t('arena.no_fights')) + '</li>');
-      const o = outcomeOf(m, 0);
-      return element(ctx.doc, '<li><b class="' + (o.won ? 'ik-gold' : '') + '">' + esc(o.word) + '</b><span>' + esc(t('arena.mode_' + m.mode)) + '</span><span class="ar-vs">' + esc(t('arena.versus', { names: m.parties.slice(1).map(partyTitle).join(', ') })) + '</span><span>' + lengthWords(m.ms) + '</span>'
+      const o = outcomeOf(m, m.side), others = m.parties.filter((_, n) => n !== m.side);
+      return element(ctx.doc, '<li><b class="' + (o.won ? 'ik-gold' : '') + '">' + esc(o.word) + '</b><span>' + esc(t('arena.mode_' + m.mode) + (m.side ? ' · ' + t('arena.defense') : '')) + '</span><span class="ar-vs">' + esc(t('arena.versus', { names: others.map(partyTitle).join(', ') })) + '</span><span>' + lengthWords(m.ms) + '</span>'
         + IK.btn(t('arena.watch'), { act: 'ar-watch', attrs: { 'data-id': m.id } }) + '</li>'); }, patch: () => {} });
 }
 
 renderArena.patch = function patchArena(body, ctx) {
   const root = body.querySelector('.ar'), p = pickOf(ctx), heroes = heroesOf(ctx);
+  /* read again each time the window opens: others fight this account's party while it is away (fourth party audit 75) */
+  if (p.root !== root) { p.root = root; p.asked = false; p.rankAsked = false; }
   if (!p.asked) ask(ctx, p);
   settle(p, heroes);
   const log = p.tab === 'fights', many = !log && ARENA_MODES[p.tab].parties > 2;
@@ -186,7 +191,7 @@ async function fight(ctx, p, el) {
   const r = await sendFight(ctx.character, { mode: p.tab, party: { heroes: p.heroes, after: p.after }, foe: drawn ? null : p.foe });
   p.pending = false;
   if (mode.ranked) p.rankAsked = false;   // the rating it left with, and the day's count
-  if (r.ok) { if (p.data) p.data.fights = [r.fight, ...p.data.fights].slice(0, 10); } else {
+  if (r.ok) { if (p.data) p.data.fights = [r.fight, ...p.data.fights].slice(0, 20); } else {
     p.msg = r.error === 'no_opponent' ? t('arena.bad_opponent') : r.error === 'arena_four' ? t('arena.need_four') : r.error === 'arena_day' ? t('arena.day_done') : refusalText(r);
     if (r.error === 'no_opponent') p.asked = false;   // who there is to fight is asked again
   }
@@ -201,7 +206,7 @@ renderArena.act = function actArena(ctx, body, action, ev, el) {
   if (action === 'ar-fight') { if (!p.pending && p.heroes) fight(ctx, p, el); return true; }
   if (p.pending) return true;
   p.msg = '';
-  if (action === 'ar-tab') { p.tab = id; if (id === 'fights' && !p.data) p.asked = false; } else if (action === 'ar-hero') p.sel = Number(id);
+  if (action === 'ar-tab') { p.tab = id; if (id === 'fights') p.asked = false; else if (ARENA_MODES[id].ranked) p.rankAsked = false; } else if (action === 'ar-hero') p.sel = Number(id);
   else if (action === 'ar-foe') p.foe = id;
   else if (action === 'ar-after') p.after = id;
   else if (h && action === 'ar-weapon') h.weapon = id;

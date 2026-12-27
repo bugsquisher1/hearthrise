@@ -30,7 +30,8 @@ export const PARTY = {
   join_coming_home: 'Powrót do miasta, aby dołączyć…',
   invite_from_hunt: 'Opuszczasz polowanie, a {name} dostaje zaproszenie.',
   invite_coming_home: 'Powrót do miasta, aby zaprosić: {name}…',
-  invite_room: 'Zaproszenie wysłane: {name}. Gdy dołączy, drużynę opuszczą: {room}.',
+  invite_room: 'Zaproszenie wysłane: {name}. Gdy dołączy, drużynę opuści {room}. Może też odejść {more}.',
+  invite_room_may: 'Zaproszenie wysłane: {name}. Gdy dołączy, drużynę może opuścić {more}.',
   invite_room_one: 'Zaproszenie wysłane: {name}. Gdy dołączy, drużynę opuści {room}.',
   invite_hunting: 'Drużyna jest na polowaniu',
   rule_read: 'Gdy skończy się wigor lub zapasy (ustawia {name})',
@@ -75,5 +76,5 @@ export const PARTY = {
   ask_cancel: 'Anuluj zaproszenie',
   ask_canceled: 'Zaproszenie anulowane.',
   targeted_why: 'Potwór atakuje tego bohatera. Będzie go bił, dopóki bohater nie padnie, ktoś nie trafi potwora albo tank nie użyje Wyzwania. Strzelające potwory celują w bohatera, który stoi najdalej.',
-  invite_full: 'Drużyna pełna. Gdy dołączy znajomy, twoi ostatnio dodani bohaterowie opuszczą drużynę, żeby zwolnić miejsce.',
+  invite_full: 'Drużyna pełna. Gdy dołączy znajomy, odejdzie jeden lub dwóch z twoich bohaterów.',
 };

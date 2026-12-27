@@ -215,7 +215,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'tower-iron-' + id + '-' + v.width);
         if (r.go !== (id === 'climb' ? 'Enter Tower' : 'Enter Catacombs') || r.seen.length || r.over || r.under.length) fails.push('TI-2 out of view' + at + JSON.stringify([r.go, r.seen, r.under, r.over]));
         if (r.small.length || r.cut.length || r.bare.length) fails.push('TI-2 small, cut or a head over nothing' + at + JSON.stringify([r.small, r.cut, r.bare]));
-        const want = id === 'climb' ? ['Personal Best / Floor 37 / Tyler, Rank #214', 'Party Checkpoint / Floor 20 / Party Starts at 21', 'Next Milestone / Floor 40 / 3 Floors to Go'] : ['Personal Best / Room 26 / Tyler, Rank #88', 'Party Checkpoint / Room 10 / Party Starts at 11', 'Next Milestone / Room 30 / 4 Rooms to Go'];
+        const want = id === 'climb' ? ['Personal Best / Floor 37 / Tyler, Rank #214', 'Party Checkpoint / Floor 20 / Max Start: Floor 21', 'Next Milestone / Floor 40 / 3 Floors to Go'] : ['Personal Best / Room 26 / Tyler, Rank #88', 'Party Checkpoint / Room 10 / Max Start: Room 11', 'Next Milestone / Room 30 / 4 Rooms to Go'];
         if (r.plates.join() !== want.join()) fails.push('TI-2 the plates' + at + r.plates.join());
         const line = id === 'climb' ? 'Tamsin must clear Floor 30. The party can then start at Floor 31.' : 'Tamsin must clear Room 20. The party can then start at Room 21.';
         if (r.need !== line || r.low.join() !== 'Tamsin') fails.push('TI-3 the unlock line' + at + JSON.stringify([r.need, r.low]));
@@ -354,7 +354,7 @@ const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tow
 const MUTANTS = [
   ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
   ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
-  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'display: flex; flex-wrap: nowrap; align-items: center;', 'display: flex; flex-direction: column; align-items: center;'],
+  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'grid-template-columns: max-content max-content; align-items: center;', 'grid-template-columns: max-content; align-items: center;'],
   ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
   ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
   ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],

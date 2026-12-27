@@ -33,6 +33,7 @@ export const ENTRY = {
   reset_sent: 'Jeśli istnieje konto z adresem {email}, link do resetu jest w drodze.',
   reset_late: 'Jeśli e-mail nie dotrze, sprawdź folder Spam i spróbuj ponownie za godzinę.',
   check_spam: 'Jeśli e-mail nie dotrze, sprawdź folder Spam.',
+  change_email: 'Zmień e-mail',
   resend: 'Wyślij e-mail ponownie',
   resend_in: 'Wyślij e-mail ponownie ({count} s)',
   expired: 'Link wygasł',

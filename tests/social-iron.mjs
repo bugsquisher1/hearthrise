@@ -267,6 +267,9 @@ async function friendRules(open, fails) {
     if (!same(marks, [{ p_target: S.ROOK, p_favorite: true, p_note: null }, { p_target: S.ROOK, p_favorite: null, p_note: 'Good tank' }])) fails.push('SO-3 a star and a note sent ' + JSON.stringify(marks));
     await r.click('[data-tab="requests"]');
     await r.act('fr-yes');
+    /* the last request taken leads on to the new friend, never to an empty list (the sense audit 2026-12-27, 35) */
+    if (!(await r.page.waitForSelector(w('friends') + '[data-tab="friends"].is-on', { timeout: 5000 }).catch(() => null))) fails.push('SO-3 the last request accepted leaves the player on an empty Requests tab');
+    await r.click('[data-tab="requests"]');
     await r.act('fr-back');
     await r.click('[data-tab="blocked"]');
     await r.act('fr-unblock');
@@ -768,6 +771,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['SO-13 the Clan window reads through Chat', 'src/shell/shell.js', '(at.max !== null && at.max < minH) || onWindow(w, layer)', 'at.max !== null && at.max < minH'],
+  ['SO-3 the last request leaves an empty list', 'src/shell/windows/friends-iron.js', "if (action === 'fr-yes' && r && r.ok !== false", "if (false && r"],
   ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
   ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
   ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],
@@ -810,8 +814,8 @@ const MUTANTS = [
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
   ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
   ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],
-  ['SO-12 "Invite sent" stands after a decline', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', 'false'],
-  ['SO-12 the answer goes with the next envelope', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', "sc.wasInvited.join() !== asked.join()"],
+  ['SO-12 "Invite sent" stands after a decline', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', 'false'],
+  ['SO-12 the answer goes with the next envelope', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', "was.join() !== asked.join()"],
   ['SO-12 Leave Hunt asks by another name', 'src/shell/windows/party-iron.js', "t('crew.leave_hunt'), () => runIntent", "t('hunts.return_town'), () => runIntent"],
   ['SO-12 a hero back in the party reads as gone', 'src/shell/windows/party-iron.js', "m.ended.why === 'left' ?", "m.ended.why === 'lefts' ?"],
   ['SO-11 the press does nothing', 'src/shell/windows/party-iron.js', "action === 'so-unask'", "action === 'so-unasked'"],

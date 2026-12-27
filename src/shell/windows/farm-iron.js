@@ -14,7 +14,7 @@ import { homeOf } from '../../session/home-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { CROPS } from '../../data/gathering.js';
 import { PROPERTY_TIERS } from '../../data/homestead-tiers.js';
-import { requiredPlotLevel, unlockedCrops, emptyPlotIndices, REGROW_LIMITS, MAX_PLOT_LEVEL } from '../../core/farm.js';
+import { requiredPlotLevel, unlockedCrops, emptyPlotIndices, REGROW_LIMITS, MAX_PLOT_LEVEL, WATER_WINDOW_H, WATER_RATE } from '../../core/farm.js';
 import { jobRecipes, cropXp } from '../../core/trades.js';
 import { DRINK_ITEMS } from '../../data/drinks.js';
 import { IK } from '../../render/iron-kit.js';
@@ -148,11 +148,14 @@ function soilHtml(st, sc) {
 }
 const opens = (up) => unlockedCrops(up.level).filter((c) => requiredPlotLevel(c) === up.level).map(cropName).join(', ');
 
+/** The hours a crop of `h` takes watered once, as it is planted: the press that plants it waters it (2026-12-27, 34: "Growth Time 4h", then the plots said 2h). Pure. */
+export const wetHours = (h) => (h <= WATER_WINDOW_H * WATER_RATE ? h / WATER_RATE : h - WATER_WINDOW_H * (WATER_RATE - 1));
+
 function tendPanel(ctx, st, sc) {
   if (!sc.tendCrop) sc.tendCrop = (firstCrop((billOf(st.cs, sc) || {}).all) || { crop: null }).crop;
   const b = billOf(st.cs, sc), bill = readBill(st, b), pick = sc.tendCrop && CROPS[sc.tendCrop] ? sc.tendCrop : null, next = nextRow(st);
   let pan = IK.sec(t('estate.tend')) + pickRow(ctx, st, sc, b);
-  if (pick) pan += IK.row(t('estate.growth'), t('estate.hours', { hours: CROPS[pick].hours })) + IK.row(t('estate.yield_plot'), t('estate.yield', { crop: cropName(pick), range: range(...yieldOf(pick)) }))
+  if (pick) pan += IK.row(t('estate.growth'), t('estate.grow_wet', { hours: CROPS[pick].hours, wet: wetHours(CROPS[pick].hours) })) + IK.row(t('estate.yield_plot'), t('estate.yield', { crop: cropName(pick), range: range(...yieldOf(pick)) }))
     + (vineRuns(pick) ? IK.row(t('estate.vine_harvests'), whole(vineRuns(pick))) : '');
   if (bill.harvest.length || next) pan += IK.sec(t('estate.sec_harvest'));
   if (bill.harvest.length) {

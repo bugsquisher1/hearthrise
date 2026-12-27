@@ -217,7 +217,8 @@
 :root[data-ui="iron"] .so-friends[data-short] { height: 423px; }
 :root[data-ui="iron"] .so-friends > .so-foot { height: 24px; }
 :root[data-ui="iron"] .so-friends > .so-foot > .so-say { white-space: nowrap; text-overflow: ellipsis; }
-:root[data-ui="iron"] .so-friends[data-short] > .so-foot { position: absolute; left: 236px; right: 326px; top: 6px; justify-content: center; pointer-events: none; }
+:root[data-ui="iron"] .so-friends[data-short] > .so-foot { position: absolute; left: 236px; right: 326px; top: 0; height: 36px; justify-content: center; pointer-events: none; }
+:root[data-ui="iron"] .so-friends[data-short] > .so-foot > .so-say { white-space: normal; font-size: var(--t-micro); line-height: 12px; }   /* who leaves the party for a friend is in the line's second half */
 :root[data-ui="iron"] .so-fr { flex: 1; display: grid; grid-template-columns: 310px 1fr; column-gap: 18px; min-height: 0; padding-top: 10px; }
 :root[data-ui="iron"] .so-post { overflow: hidden auto; padding-right: 4px; }
 :root[data-ui="iron"] .so-post-h, :root[data-ui="iron"] .so-lan { padding-left: 56px; background: url('../../assets/ui/iron/social/post.png') 6px 0 / 8px 8px repeat-y; }

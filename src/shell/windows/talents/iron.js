@@ -120,7 +120,9 @@ function fit(root, sc, v) {
   /* the picked press itself in the middle of what shows: an ability's place is its first stop, 48 px over its card, and its row's points stood under the foot at 1366x641 */
   const cur = place && view.querySelector('.itl-map [aria-pressed="true"]'), box = cur ? cur.getBoundingClientRect() : null;
   const mid = box && box.height ? box.top + box.height / 2 - view.getBoundingClientRect().top + view.scrollTop : place && place[1];
-  if (sc.shown !== at && short) view.scrollTop = place ? Math.max(0, mid - tall / 2) : PLACE.h;
+  /* The Hearth opens at its top, where Armor Expertise and Favored Enemy stand: opened at its first rank they were out of sight (the 50-party audit, 98) */
+  const opens = v.isHearth && !(sc.shown || '').startsWith(sc.view + '|');
+  if (sc.shown !== at && short) view.scrollTop = opens ? 0 : place ? Math.max(0, mid - tall / 2) : PLACE.h;
   if (sc.shown !== at && slim && place) view.scrollLeft = place[0] - wide / 2;
   sc.shown = at;
   const watched = STANDS.has(root);
@@ -148,7 +150,7 @@ function onPointer(ctx, root, ev) {
 const ARROWS = Object.freeze({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] });
 function onKey(ctx, root, sc, ev, repaint, v, act) {
   if (ev.key === 'Escape') {
-    if (!sc.pop && !sc.plan) return false;
+    if (!sc.pop && (!sc.plan || sc.plan.made)) return false;   // a plan worked on is kept: the window shuts, and opens on it again
     if (sc.pop) sc.pop = null; else sc.plan = null;
     ev.preventDefault();
     ev.stopPropagation();

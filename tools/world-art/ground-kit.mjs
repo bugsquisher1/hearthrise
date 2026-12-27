@@ -66,7 +66,7 @@ function pieceOf({ of, hues, stems = [[0, 0, false]] }) {
   return { width, height, data };
 }
 /** A piece the game has, given to a ground under a name of its own: `of` 'set/id', its colors moved by `hues` (a map, or a function of the color), its class by `kind`, stood on `anchor` over `footprint`; `turned` the other way round, half its loop on. The rest of it, its source too, is the first one's. */
-export function twin({ tool, place, set, id, of, hues = {}, kind, anchor, footprint, turned, what }) {
+export function twin({ tool, place, set, id, of, hues = {}, kind, material, anchor, footprint, turned, what }) {
   const at = (q) => join(ROOT, ART_DIR, q), from = JSON.parse(readFileSync(at(of + '.json'), 'utf8')), img = decodePNG(readFileSync(at(join(dirname(of), from.source))));
   for (let i = 0; i < img.data.length; i += 4) { const was = '#' + Buffer.from(img.data.subarray(i, i + 3)).toString('hex'), to = img.data[i + 3] && (typeof hues === 'function' ? hues(was) : hues[was]); if (to) img.data.set(rgb(to), i); }
   if (turned) {
@@ -74,7 +74,7 @@ export function twin({ tool, place, set, id, of, hues = {}, kind, anchor, footpr
     for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) { const f = (Math.floor(x / fw) + (many >> 1)) % many, o = (y * img.width + f * fw + fw - 1 - x % fw) * 4; was.copy(img.data, (y * img.width + x) * 4, o, o + 4); }
   }
   writeFileSync(at(join(set, id + '.png')), encodePNG(img));
-  writeFileSync(at(join(set, id + '.json')), JSON.stringify({ ...from, id, class: kind || from.class, anchor_px: anchor || from.anchor_px, footprint: footprint || from.footprint, source: id + '.png', drawn: 'tools/world-art/' + tool + '.mjs', of, notes: place + ': ' + what + ' (' + of + ', every line of it its own).' }, null, 2) + '\n');
+  writeFileSync(at(join(set, id + '.json')), JSON.stringify({ ...from, id, class: kind || from.class, material: material || from.material, anchor_px: anchor || from.anchor_px, footprint: footprint || from.footprint, source: id + '.png', drawn: 'tools/world-art/' + tool + '.mjs', of, notes: place + ': ' + what + ' (' + of + ', every line of it its own).' }, null, 2) + '\n');
 }
 /** A painter's run: writes its sheet and its pieces, or with --check says whether the committed sheet is this one's. `pieces`: { id, set, of, hues, stems, kind, what }. */
 export function runPainter({ tool, place, set, sheet, paint, pieces = [] }) {

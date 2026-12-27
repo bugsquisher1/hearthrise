@@ -98,4 +98,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.1, [14, -9], 6, 'flake', 'atmos-ember'), drift(0.5, [18, 5], 8, 'flake', 'atmos-ash-pale')),
     dust: box(dust('atmos-dust', 0, 20, 59, 2)),
   }),
+  /* the Wyvern Roost: nothing between here and the next mountain; sparks off the burn, and dust off everything */
+  wyvern_roost: row({
+    drift: box(drift(1.2, [38, 7], 5, 'flake', 'atmos-ash-pale', 'atmos-dust'), drift(0.6, [30, -12], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash', 44, 5, 13, 11), dust('atmos-dust', 0, 3, 60, 33)),
+  }),
 });

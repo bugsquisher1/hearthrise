@@ -75,6 +75,12 @@ export const HUNT_LIGHT = Object.freeze({
     ambient: 'gallowgate',
     shadow: 0.5,
   }),
+  /* the Wyvern Roost: the last of the sun, and it is all from one side */
+  wyvern_roost: row({
+    ambient: 'roost',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.9, 1.1, 1.3]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Ox Road: a clear night on a bare hill; the coals and the runners' lanterns are what there is to see by */
   ox_road: row({
     ambient: 'oxroad',

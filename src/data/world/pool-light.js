@@ -19,6 +19,8 @@ export const LIT_PROPS = Object.freeze({
   gs_vent: [2.5, 'greenfire'], gs_vent_low: [2, 'greenfire'], gs_crucible: [1.5, 'greenfire'], gs_crucible_split: [2, 'greenfire'], gs_moulds_hot: [1.5, 'ember'], gs_bars_hot: [1.5, 'ember'],
   /* the Icehouse: Krell's braziers along the sled road */
   ih_brazier: [4, 'brazier'],
+  /* the Wyvern Roost: the burn */
+  wr_hot_glass: [3, 'ember'],
   /* the Ox Road: what the runners dropped */
   ox_live_coals: [2, 'ember'],
   /* Carter's Rest: the hearth, the torches by the doors, and the lanterns down the yard */

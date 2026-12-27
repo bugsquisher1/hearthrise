@@ -89,7 +89,6 @@ export const DOCK_ROOM_PX = 490;
 /** Does a docked window with `cap` px above the bar and `need` px of content rise over the bar? A row with `rise` (shell-windows.js) does
     whenever its content needs more, whatever the World's height. Pure. */
 export function overBar(cap, need, rise = false) { return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap; }
-
 /* how long after a hunt's start closes the windows an Escape still means them */
 const CLEARED_MS = 3000;
 
@@ -119,6 +118,7 @@ function isTypingEvent(ev, gone, byHand) {
  * @param {() => boolean} [o.stack]  true: windows stay open side by side (MAX_OPEN, the dock); false (default): one at a time, a `beside` pair at most
  * @param {(id:string, tab:string) => boolean} [o.onTab]  does the open window show that tab now? Its tab's key then shuts it
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
+ * @param {() => (string|null)} [o.pressIn]  the window whose menu is answering a press now (windows/float-menu.js menuWindow)
  * @param {(row:object) => void} [o.keyShut]  told of a key pressed for such a window
  */
 export function createWindowManager(o) {

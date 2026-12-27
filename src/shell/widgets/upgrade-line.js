@@ -94,6 +94,7 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
  * Put the plan on: ONE `equip` intent, its slots and stacks marked until the server answers. Its words show on the
  * line (`sc.msgAt = 'upgrade'`) until it lands: a success's count moves to the window's own line (the plan is gone).
  * `account`: the signed-in account, whose link sends a hunt's press (hunt-equip-intents.js).
+ * @returns {Promise<{ ok: boolean, error?: string, storedLine?: string }>}
  */
 export function equipUpgrades(cs, sc, repaint, plan, account) {
   const slots = Object.keys(plan.ops || {});

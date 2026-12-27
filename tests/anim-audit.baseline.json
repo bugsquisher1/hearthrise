@@ -184,6 +184,16 @@
   "cellarfolk/grain_beetle/idle/se [feet]": "thin beetle legs a pixel or two wide are drawn again as it breathes, on the same ground line within 2 px (contact sheet read 2026-12-26)",
   "cellarfolk/grain_beetle/idle/sw [feet]": "thin beetle legs a pixel or two wide are drawn again as it breathes, on the same ground line within 2 px (contact sheet read 2026-12-26)",
   "cellarfolk/grain_beetle/idle/ne [feet]": "thin beetle legs a pixel or two wide are drawn again as it breathes, on the same ground line within 2 px (contact sheet read 2026-12-26)",
-  "cellarfolk/grain_beetle/idle/nw [feet]": "thin beetle legs a pixel or two wide are drawn again as it breathes, on the same ground line within 2 px (contact sheet read 2026-12-26)"
+  "cellarfolk/grain_beetle/idle/nw [feet]": "thin beetle legs a pixel or two wide are drawn again as it breathes, on the same ground line within 2 px (contact sheet read 2026-12-26)",
+  "townside/work_axe/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_hammer/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_hoe/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_knife/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_ladle/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_mallet/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_peel/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_pick/work/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_rod/river/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n",
+  "townside/work_rod/shore/sn [facing]": "drawn right: a hero at a job turns its tool with its hand, and at-work.js draws it facing e or w only (its tool's dir is the body's side), never s or n"
  }
 }

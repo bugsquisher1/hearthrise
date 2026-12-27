@@ -1,0 +1,32 @@
+# ============================================================
+# .github/workflows/nightly-sweep.yml — THE NIGHTLY FULL SWEEP OF MAIN, UNLESS THE REPOSITORY PAYS FOR ITS MINUTES (2026-12-27).
+#
+# It starts smoke.yml on main, where a run by hand is the full sweep (tools/mutant-gate.mjs decideMode), and ends. A sweep is about 2,700
+# machine-minutes: free in a public repository, most of a month's allowance in a private one.
+#
+# HR_SPARE_MINUTES is a repository variable. Unset, every check keeps its full pace, and that is how a public repository stays. `yes`, set
+# only once the repository is private, turns this sweep off, and makes the outside check three-hourly, the Safari walk and the test
+# database's build from nothing weekly, and the coverage bot once a release. A job it skips costs nothing.
+# Proof: tests/spare-minutes.mjs. The nightly line (tools/lib/nightly-health.mjs) reads the same variable.
+# ============================================================
+name: Nightly sweep
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # 21:17 Central, off the hour; GitHub may start it hours late
+
+# The one right it needs, to start a run. No checkout and no other code beside this token.
+permissions:
+  actions: write
+
+jobs:
+  start:
+    if: ${{ vars.HR_SPARE_MINUTES != 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the full sweep of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run smoke.yml --ref main

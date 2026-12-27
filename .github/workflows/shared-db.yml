@@ -2,7 +2,8 @@
 # .github/workflows/shared-db.yml — MAIN'S TEST DATABASE, BUILT ONCE FOR EVERY JOB (2026-12-23)
 #
 # smoke.yml's jobs restore these snapshots (.github/actions/db-cache, which says why and what keeps them honest). They are built again
-# when main's migrations change, on top of the last ones, and from nothing once a week (once a day until 2026-12-27: a private repository pays for its minutes). A red here costs
+# when main's migrations change, on top of the last ones, and from nothing once a day, 40 minutes before the nightly
+# (Mondays alone with HR_SPARE_MINUTES, nightly-sweep.yml). A red here costs
 # time and nothing else: every job then replays from an older snapshot, or from zero.
 # ============================================================
 name: Shared test database
@@ -24,6 +25,7 @@ on:
       - '.github/workflows/shared-db.yml'
   schedule:
     - cron: '37 2 * * 1'
+    - cron: '37 2 * * 0,2-6'
   workflow_dispatch: {}
 
 permissions:
@@ -35,6 +37,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ vars.HR_SPARE_MINUTES != 'yes' || github.event.schedule != '37 2 * * 0,2-6' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -53,7 +56,7 @@ jobs:
       - name: Install node modules (no browser)
         run: npm install --no-audit --no-fund
 
-      - name: The snapshots main saved last (not on the weekly build, which starts from nothing)
+      - name: The snapshots main saved last (not on the daily build, which starts from nothing)
         if: ${{ github.event_name != 'schedule' }}
         uses: ./.github/actions/db-cache
 

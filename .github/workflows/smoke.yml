@@ -33,9 +33,9 @@ on:
         description: 'iron = every page that picks no interface opens in the new one, as a computer does once status.json turns it on (tools/site-status.mjs testStatus). Empty = as today.'
         required: false
         default: ''
-  # NO SCHEDULE (2026-12-25): the nightly full sweep is off, because a private repository pays for its minutes. A release whose base no
-  # sweep has seen is still its own full sweep (tools/mutant-gate.mjs ownSweep), and `gh workflow run smoke.yml --ref main` is one by hand.
-  # To turn the nightly on again: `schedule:` with `- cron: '17 3 * * *'` here. On push and pull_request every proof command goes through
+  # THE NIGHTLY FULL SWEEP is started by nightly-sweep.yml, by hand as it were (`gh workflow run smoke.yml --ref main`), so it can be off in
+  # a private repository, which pays for its minutes. With it off, a release whose base no sweep has seen is still its own full sweep
+  # (tools/mutant-gate.mjs ownSweep). On push and pull_request every proof command goes through
   # tools/mutant-gate.mjs, which runs or skips it by HR_RELEASE_PROOFS (env, below) and prints why; plain guard runs always run, but for
   # the few listed in night-proofs.mjs NIGHT_RUNS.
 
@@ -5153,6 +5153,13 @@ jobs:
         background: true
         run: |
           node tests/sound.mjs
+      # tests/spare-minutes.mjs
+      - name: Checks run less often only when the repository spares its minutes
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/spare-minutes.mjs
+          node tools/mutant-gate.mjs node tests/spare-minutes.mjs --mutate
       # tests/stale-chunk-reload.mjs
       - name: Stale chunk - a window file lost to a release asks for the Reload banner
         if: ${{ !cancelled() }}

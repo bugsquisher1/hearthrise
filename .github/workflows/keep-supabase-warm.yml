@@ -1,5 +1,5 @@
 # ============================================================
-# .github/workflows/keep-supabase-warm.yml — EVERY THREE HOURS: THE SITE, THE SIGN-IN SERVER AND THE DATABASE ANSWER, OR DISCORD HEARS IT.
+# .github/workflows/keep-supabase-warm.yml — EVERY HOUR: THE SITE, THE SIGN-IN SERVER AND THE DATABASE ANSWER, OR DISCORD HEARS IT.
 #
 # THE GAP THIS FILLS (bad-day check, 2026-12-24). The database's own watch posts to Discord within minutes when the game is broken
 # (2027-02-22-alert-relay.sql), but it runs inside the database: when the database is the thing that is down, nothing speaks. This
@@ -19,8 +19,10 @@ name: Keep Supabase Warm
 
 on:
   schedule:
-    # Every three hours (hourly until 2026-12-27: a private repository pays a minute a run), off the busy top of the hour
+    # Hourly, off the busy top of the hour. Two lines, so the job can tell them apart: HR_SPARE_MINUTES (nightly-sweep.yml says what it
+    # is) keeps the first alone, every three hours.
     - cron: '23 */3 * * *'
+    - cron: '23 1,2,4,5,7,8,10,11,13,14,16,17,19,20,22,23 * * *'
   workflow_dispatch: {}  # also runnable manually from the Actions UI
 
 # Least privilege: read one file of this repository, then call three URLs. No write-capable token in a scheduled job.
@@ -29,6 +31,7 @@ permissions:
 
 jobs:
   ping:
+    if: ${{ vars.HR_SPARE_MINUTES != 'yes' || github.event.schedule != '23 1,2,4,5,7,8,10,11,13,14,16,17,19,20,22,23 * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

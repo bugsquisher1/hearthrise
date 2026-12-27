@@ -11,7 +11,7 @@
 #
 # WHO KEEPS IT HONEST. db-replay-16 restores nothing: `aside` puts the snapshots in a folder its tests do not read, Schema drift replays
 # from zero, and `node tools/shared-db.mjs --hold` replays the plain chain from zero and holds every shared snapshot to it. The nightly
-# proves the restore itself (pglite-template --verify), and shared-db.yml starts from nothing once a week.
+# proves the restore itself (pglite-template --verify), and shared-db.yml starts from nothing once a day.
 #
 # WHO CAN WRITE IT. GitHub gives a run the caches of its own branch and of main, and only a run on main writes main's.
 # ============================================================

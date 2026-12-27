@@ -253,6 +253,9 @@ export async function rules(base) {
     if (!((S.tutorialFactsOf(hero(3, null), { roster: away.roster }) || {}).roster || []).some((h) => h.slot === 3 && h.withFriend === true)) fails.push('TO-9 the coach\'s facts drop who is in a friend\'s party');
     const seat9 = (self) => { const e = Object.assign({}, env9(['a', 'b'])); e.party = Object.assign({}, e.party, { self_seat: self }); const h = hero(3, null); return S.tutorialFactsOf(Object.assign({}, h, { read: (k) => (k in e ? e[k] : h.read(k)) }), { roster: roster(1) }); };
     if ([seat9(0), seat9(1), f9].map((f) => f && f.follows).join() !== 'false,true,false') fails.push('TO-9 who leads reads ' + JSON.stringify([seat9(0), seat9(1), f9].map((f) => f && f.follows)));
+    /* ...and the ground each hero hunts: "Rejoin the Party" waits on it (work-discovery-world WD-7: dropped here, the card never showed) */
+    const away9 = { slot: 0, level: 6, name: 'Tilda', open: true, hunting: true, huntId: 'millrace_sewer' };
+    if (((S.tutorialFactsOf(hero(3, null), { roster: [away9] }) || {}).roster || [{}])[0].huntId !== 'millrace_sewer') fails.push('TO-9 the coach\'s facts drop the ground a hero hunts');
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
   /* TO-PARTY (friends playthrough 2026-12-13 F6: the first shared hunt gave two friends opposite advice): "Back for Level 5 · Press the Mill Cellar"
@@ -730,6 +733,7 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['the coach\'s facts drop the ground a hero hunts', 'src/session/tutorial-sections.js', "huntId: typeof h.huntId === 'string' && ID.test(h.huntId) ? h.huntId : null, joins", 'joins', 'TO-9'],
   ['the Mill Cellar speaks (TO-15)', 'src/data/hunt-tutorial.js', 'if (facts.huntId === CELLAR) return null;', '', 'TO-15'],
   ['a second ability is never asked for (TO-15)', 'src/data/hunt-tutorial.js', "crowd_ability: (f) => roomWords(f, 'crowd'),", 'crowd_ability: () => null,', 'TO-15'],
   ['the pick for the Rat King waits for nothing (TO-15)', 'src/shell/bar-draft.js', 'return taught && !!a', 'return false && !!a', 'TO-15'],

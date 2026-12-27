@@ -1,0 +1,32 @@
+{
+  "id": "work_ladle",
+  "class": "part",
+  "style": "s1",
+  "drawn": "tools/world-art/work-tools-2026-12-27.mjs",
+  "material": "native",
+  "source": "work_ladle.png",
+  "frame": [
+    35,
+    20
+  ],
+  "anchor_px": [
+    17,
+    15
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "stir",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "e": 4,
+        "w": 4
+      }
+    }
+  ],
+  "notes": "A tool, or what it throws up, for a hero at a job in town. Drawn by tools/world-art/work-tools-2026-12-27.mjs: hard pixels, palette colours, no generation. The anchor is the hand (a tool) or the blow (chips)."
+}

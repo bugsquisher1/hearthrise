@@ -9,12 +9,19 @@
 //   AW-1  every stand of every trade, bench and training kind, and of the stations they overflow to: the hero on screen and the same hero to
 //         another player never face the camera (s, se, sw), whichever way they walked up, and both draw the same facing
 //   AW-2  the hero on screen tells the server that facing, not its last step's
-//   AW-3  a hero in training swings at a dummy or a butt, facing it, and that very target shakes; one at a trade never swings
+//   AW-3  a hero in training swings at a dummy or a butt, facing it, and that very target shakes; one at a trade never swings its weapon
 //   AW-4  two players see a swing on the same frame at the same server time; with no clock nobody swings
 //   AW-5  each training skill has its own station: Ranged at the butts, Magic by the rune corner, the rest at the dummies
 //   AW-6  a hero whose job ended, or who walks, is not turned
+//   Tyler 2026-12-27: "we should probably get some things put in like mining actions/fishing etc", "just do all of them".
+//   AW-7  every hero at a trade holds its trade's tool, its weapon put away, and every stand a station hands out first really works: the tool
+//         lands on a thing of that station within reach, and a rock or a tree shivers. No two heroes stand in each other at it
+//   AW-8  two players see the same tool in the same place at the same server time
+//   AW-9  a fisher casts, waits, gets a bite and pulls up a catch, its bobber always on water; mostly fish
+//   AW-10 the weapon comes off every hero look by its shape: thin things go, the head and the feet stay
+//   AW-11 a hero's job ends and its weapon is back, and it stands on its stand again
 //
-// mutant-anchors: src/world/at-work.js src/data/world/town/at-work.js src/world/town-scene.js src/world/walk-scene.js src/world/core/compose.js src/data/world/stations.js
+// mutant-anchors: src/world/at-work.js src/world/render/bare-hands.js src/data/world/town/at-work.js src/world/town-scene.js src/world/walk-scene.js src/world/core/compose.js src/data/world/stations.js
 // ci-step: in-page-24 | At work - a hero at a job faces its work, and one in training strikes its target
 // ci-run: node tests/at-work.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/at-work.mjs --mutate
@@ -27,6 +34,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT } from './schema-replay.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
 import { isMain } from './_is-main.mjs';
+import { decodePNG } from '../tools/world-art/png.mjs';
 
 const T0 = Date.UTC(2026, 11, 26, 18, 0, 0), CAMERA = new Set(['s', 'se', 'sw']);
 
@@ -58,7 +66,7 @@ async function rules(root) {
     let swung = 0, shook = 0;
     for (let k = 0; k < (training ? 80 : 6); k++) {
       const clock = T0 + k * 50, f = scene.frame({ walkers: [], me, clock }, 1000 + k * 50), u = cast.frame([walker(p, id)], 1000 + k * 50, clock).find((x) => x.ref), h = f.hero;
-      if (h.x !== p[0] || h.y !== p[1]) continue;   // out with its goods: tests/town-trips.mjs
+      if (Math.hypot(h.x - p[0], h.y - p[1]) > 2.2) continue;   // out with its goods: tests/town-trips.mjs
       const looks = h.diag || h.dir;
       if (CAMERA.has(looks) || h.dir === 's') fail('AW-1', what + ': the hero on screen faces the camera (' + looks + ')');
       if (u.dir !== h.dir || u.diag !== h.diag) fail('AW-1', what + ': another player sees it face ' + (u.diag || u.dir) + ', its own player ' + looks);
@@ -76,6 +84,76 @@ async function rules(root) {
     if (training && (swung < 5 || !shook)) fail('AW-3', what + ' in training swings on ' + swung + ' frames of 80 and its target shakes on ' + shook);
     if (!training && swung) fail('AW-3', what + ' swings at its trade');
   }
+
+  /* AW-7, AW-8, AW-9: the trades, once each hero is home and has stepped up to its work */
+  const W = await import(pathToFileURL(join(root, 'src/data/world/town/at-work.js')).href), T = map.T;
+  const wet = ([x, y]) => /water/.test(map.ground[Math.floor(y) * map.w + Math.floor(x)]);
+  const catches = { fish: 0, boot: 0 };
+  for (const id of [...Object.keys(W.TRADES), ...Object.keys(W.FISHING.at)]) {
+    const st = by[id], props = new Set(st.props.map((q) => q.x + ',' + q.y)), homes = [], fishes = !!W.FISHING.at[id];
+    st.stands.forEach((p, i) => {
+      const what = id + ' stand ' + p, scene = mine(p), cast = m.createTownCast(map, { sprites }), me = { work: true, station: id, at: p }, first = i < st.primary, seen = new Set(), hit = new Set();
+      let at = null, held = 0, frames = 0, caught = null;
+      for (let k = 0; k < (fishes ? 520 : 200); k++) {
+        const clock = T0 + (i * 7919) % 90000 + k * 60, now = 1000 + k * 60, f = scene.frame({ walkers: [], me, clock }, now), all = cast.frame([walker(p, id)], now, clock), u = all.find((x) => x.ref), h = f.hero;
+        if (Math.hypot(h.x - p[0], h.y - p[1]) > 2.2 || k < 25 || h.anim === 'walk' || f.units.some((x) => /^load_/.test(x.id))) continue;
+        const parts = (list) => JSON.stringify(list.filter((x) => /^(work_|fx_)/.test(x.id)).map((x) => [x.id, x.x, x.y, x.hop, x.anim, x.dir, x.frame, x.age]));
+        const mineParts = f.units.filter((x) => /^(work_|fx_)/.test(x.id));
+        if (parts(f.units) !== parts(all)) fail('AW-8', what + ': two players see different work');
+        if (h.x !== u.x || h.y !== u.y) fail('AW-8', what + ': two players see it stand apart');
+        frames++;
+        const tool = mineParts.find((x) => /^work_(?!chips|catch)/.test(x.id));
+        if (tool && h.bare === true && u.bare === true) held++;
+        for (const x of mineParts) if (!sprites[x.id] || !sprites[x.id].anims[x.anim]) fail('AW-7', what + ' draws ' + x.id + ' ' + x.anim + ', which is not in the art');
+        at = [h.x, h.y];
+        if (tool) seen.add(tool.frame);
+        for (const q of Object.keys(f.struck || {})) hit.add(q);
+        const c = mineParts.find((x) => /catch/.test(x.id));
+        if (c) caught = c.id;
+        if (!c && caught) { catches[/boot/.test(caught) ? 'boot' : 'fish']++; caught = null; }
+        if (fishes && tool && tool.frame < 3) {
+          const [bx, down] = W.FISHING.bob[W.FISHING.at[id]], spot = [p[0] + 0.5 + ((h.dir === 'w' ? -1 : 1) * (W.HAND[0] + bx)) / T, p[1] + 1 + (down - W.HAND[1] - 1) / T];
+          if (!wet(spot)) fail('AW-9', what + ' has its bobber on dry land, at ' + spot);
+          if (map.objects.some((o) => /pier/.test(o.id) && spot[0] >= o.x && spot[0] < o.x + o.fw && spot[1] >= o.y && spot[1] < o.y + o.fh)) fail('AW-9', what + ' fishes in the planks of the pier');
+        }
+      }
+      if (!frames) return;   // out with its goods the whole time: tests/town-trips.mjs
+      if (held !== frames) fail('AW-7', what + ' has its tool in hand on ' + held + ' of ' + frames + ' frames');
+      if (fishes) { if (first && seen.size < 3 && frames > 400) fail('AW-9', what + ' only ever holds the rod one way'); return; }
+      if (first && frames > 60 && seen.size < 2) fail('AW-7', what + ' holds its tool and never uses it');
+      for (const q of hit) if (!props.has(q)) fail('AW-7', what + ' strikes ' + q + ', no part of its station');
+      if (first && W.TRADES[id].shake && frames > 120 && !hit.size) fail('AW-7', what + ': what it strikes never shivers');
+      if (first) { for (const q of homes) if (Math.hypot(q[0] - at[0], q[1] - at[1]) < 0.55) fail('AW-7', what + ' stands in the hero beside it, at ' + at); homes.push(at); }
+    });
+  }
+  if (!catches.fish || catches.boot * 4 > catches.fish) fail('AW-9', 'the catch is ' + JSON.stringify(catches));
+
+  /* AW-10 */
+  const { bareFrame } = await import(pathToFileURL(join(root, 'src/world/render/bare-hands.js')).href), pages = {}, kept = {};
+  for (const [id, s] of Object.entries(sprites)) {
+    if (!/^outfit_/.test(id) || /_(mask|weapon)$/.test(id) || !s.anims.idle) continue;
+    const set = book.frame(id, 'idle', 'e', 0).set, page = pages[set] || (pages[set] = decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png')))), [w, h] = s.frame;
+    for (const dir of ['ne', 'nw', 'e', 'w']) {
+      const list = s.anims.idle.dirs[dir];
+      if (!list) continue;
+      const px = new Uint8ClampedArray(w * h * 4), count = () => { let n = 0, top = h, low = 0; for (let i = 0; i < w * h; i++) if (px[4 * i + 3] > 40) { n++; const y = Math.floor(i / w); top = Math.min(top, y); low = Math.max(low, y); } return { n, top, low }; };
+      for (let y = 0; y < h; y++) for (let x = 0; x < 4 * w; x++) px[y * 4 * w + x] = page.data[((list[0][1] + y) * page.width + list[0][0]) * 4 + x];
+      const was = count();
+      bareFrame(px, w, h);
+      const now = count();
+      kept[id + '.' + dir] = now.n / was.n;
+      if (now.n < was.n * 0.5) fail('AW-10', id + ' ' + dir + ' keeps ' + now.n + ' of ' + was.n + ' pixels: more than a weapon is gone');
+      if (now.low < was.low - 3) fail('AW-10', id + ' ' + dir + ' loses its feet');
+    }
+  }
+  for (const id of ['outfit_sorcerer.ne', 'outfit_reaper.ne', 'outfit_santa_staff.ne']) if (!(kept[id] < 0.97)) fail('AW-10', id + ' still holds its weapon (' + kept[id] + ' kept)');
+
+  /* AW-11 */
+  { const p = by.mine.stands[0], cast = m.createTownCast(map, { sprites }), at = (work, now) => cast.frame([walker(p, 'mine', { work })], now, T0 + now).find((x) => x.ref);
+    for (let k = 0; k < 60; k++) at(true, 1000 + k * 50);
+    for (let k = 0; k < 60; k++) at(false, 4000 + k * 50);
+    const u = at(false, 7050);
+    if (u.bare || u.x !== p[0] || u.y !== p[1]) fail('AW-11', 'its job over, it still stands at ' + u.x + ',' + u.y + (u.bare ? ' with its weapon away' : '')); }
 
   /* AW-4: no clock, no swing */
   const y = by.training_yard.stands[0], still = mine(y);
@@ -101,7 +179,16 @@ const MUTANTS = [
   ['your own hero keeps its last step', 'AW-1', 'src/world/walk-scene.js', 'const face = works && !trip && atWork ?', 'const face = works && !trip && false ?'],
   ['another player sees the last step', 'AW-1', 'src/world/town-scene.js', 'face = cell && atWork.face(cell, p.w.station);', 'face = null;'],
   ['a thing behind it turns it round', 'AW-1', 'src/world/at-work.js', '(t[1] > y ? 1e6 : 0)', '0'],
-  ['a fisher looks at the camera', 'AW-1', 'src/data/world/town/at-work.js', "shore: Object.freeze({ ways: Object.freeze(['e', 'w'])", "shore: Object.freeze({ ways: Object.freeze(['e', 's'])"],
+  ['a fisher looks at the camera', 'AW-2', 'src/world/at-work.js', "? 'w' : 'e') : null", "? 'w' : 's') : null"],
+  ['a hero at a trade keeps its weapon out', 'AW-7', 'src/world/walk-scene.js', 'bare: !!pose,', 'bare: false,'],
+  ['two heroes on one side of a thing', 'AW-7', 'src/world/at-work.js', 'taken.add(best.slot);', ''],
+  ['a rock never shivers', 'AW-7', 'src/world/at-work.js', 'if (row.shake && off.there', 'if (false && off.there'],
+  ['a tool is timed by who watches', 'AW-8', 'src/world/at-work.js', 't = ((clock + (seedOf(at) % turn))', 't = ((clock + Math.floor(Math.random() * 900) + (seedOf(at) % turn))'],
+  ['a line lands on the pier', 'AW-9', 'src/data/world/town/at-work.js', 'westOf: 61 + WEST', 'westOf: 50 + WEST'],
+  ['every catch is a boot', 'AW-9', 'src/world/at-work.js', '% F.bootIn === 0', '% 1 === 0'],
+  ['a weapon stays in the hand', 'AW-10', 'src/world/render/bare-hands.js', 'if (!whole[i]) { px[4 * i + 3] = 0; continue; }', 'if (!whole[i]) continue;'],
+  ['the feet go with the sword', 'AW-10', 'src/world/render/bare-hands.js', 'if (near || head || legs)', 'if (near || head)'],
+  ['it never steps back', 'AW-11', 'src/world/town-scene.js', 'p.stance.to(null, now)', 'p.stance.to([9, 9], now)'],
   ['the server hears the last step', 'AW-2', 'src/world/walk-scene.js', 'gy: goal ? goal.y : here[1], dir }', 'gy: goal ? goal.y : here[1], dir: at.dir }'],
   ['nothing shakes', 'AW-3', 'src/world/core/compose.js', "anims.hit) { place(", "anims.nothing) { place("],
   ['a caster throws at the lectern', 'AW-3', 'src/data/world/town/at-work.js', '  training_runes: Object.freeze({ toward: Object.freeze(DUMMIES) }),\n', ''],

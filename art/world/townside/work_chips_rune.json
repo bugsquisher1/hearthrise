@@ -1,0 +1,31 @@
+{
+  "id": "work_chips_rune",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/work-tools-2026-12-27.mjs",
+  "material": "light",
+  "source": "work_chips_rune.png",
+  "frame": [
+    25,
+    24
+  ],
+  "anchor_px": [
+    12,
+    7
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "A tool, or what it throws up, for a hero at a job in town. Drawn by tools/world-art/work-tools-2026-12-27.mjs: hard pixels, palette colours, no generation. The anchor is the hand (a tool) or the blow (chips)."
+}

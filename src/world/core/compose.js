@@ -542,6 +542,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       /* ...and a training dummy shakes when it is struck (state.struck, src/world/at-work.js) */
       const shake = !swap && state.struck ? state.struck[o.x + ',' + o.y] : undefined;
       if (shake !== undefined && book.sprite(o.id).anims.hit) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'hit', dir: 's', i: clipFrame(book, o.id, 'hit', 's', shake) }); continue; }
+      if (shake !== undefined) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], dx: shake < 240 ? (Math.floor(shake / 60) % 2 ? -1 : 1) : 0 }); continue; }   // a rock or a tree shivers
       const sway = !swap && swayOf(book, o.id, o.x, o.y, state.t || 0);
       if (sway) place(sway.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
       else place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });
@@ -597,6 +598,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       const { shadow: own, anchor: at } = book.sprite(u.id);
       if (own && own.kind === 'ellipse' && !ride && !u.hop) { const e = ellipseShadow(own, d.x + at[0], d.y + at[1]); contacts.push({ cx: e.cx, cy: e.cy - 1, w: Math.round(own.w * 0.62), h: Math.max(3, Math.round(own.h * 0.55)) }); }
     }
+    if (u.bare) Object.assign(d, { bare: true });   // at a job: its weapon put away (render/bare-hands.js)
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
        A look still on the creation defaults may wear its own colors (data/outfits.js lookDyeKey). */

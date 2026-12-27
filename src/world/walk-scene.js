@@ -64,7 +64,7 @@ export function createWalkScene(map, o) {
   let propsKey = null, props = [];
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
-  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), atWork = late && late.createAtWork(map), feet = trips && late.createTripFeet(trips, map);
+  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), atWork = late && late.createAtWork(map), feet = trips && late.createTripFeet(trips, map), stance = late && late.createStance(), T = map.T || GRIDS.base.T;
   const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, atWork }) : null;
   /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
   const land = (now) => !!feet && feet.land(steer, now);
@@ -128,9 +128,12 @@ export function createWalkScene(map, o) {
       const heroId = (o.heroSprite && o.heroSprite()) || OUTFITS.knight;
       /* at its work it faces it (at-work.js), and in training it swings; `place` says the same facing to everyone else */
       const face = works && !trip && atWork ? atWork.face(on, me.station) : null, dir = face ? face.dir : at.dir;
-      const { anim, age } = (face && atWork.swing(on, me.station, env.clock, o.sprites[heroId])) || walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
+      const pose = face && atWork.pose(on, me.station, env.clock, stance, now), off = pose || !stance ? null : stance.to(null, now);
+      if (pose) units.push(...pose.units.filter((u) => o.sprites[u.id]));
+      const { anim, age } = (pose && pose.walk && { anim: 'walk', age: pose.walk }) || (face && atWork.swing(on, me.station, env.clock, o.sprites[heroId])) || walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
       return {
-        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir, diag: face ? face.diag : at.diag, anim, age,
+        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: pose ? pose.x : hx + (off ? off.x / T : 0), y: pose ? pose.y : hy + (off ? off.y / T : 0),
+          bare: !!pose, recoil: pose && pose.lean ? [pose.lean, 0] : null, dir: pose ? pose.dir : dir, diag: pose ? pose.diag : face ? face.diag : at.diag, anim, age,
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,

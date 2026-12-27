@@ -5122,6 +5122,13 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/signature-words.mjs
+      - name: A Signature's effect names the wearer's own abilities
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/signature-words.mjs
+          node tools/mutant-gate.mjs node tests/signature-words.mjs --mutate
       # tests/site-status.mjs
       - name: The deploy and outage notice says what is true (status.json)
         if: ${{ !cancelled() }}

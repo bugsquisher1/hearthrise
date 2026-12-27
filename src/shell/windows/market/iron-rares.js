@@ -15,7 +15,7 @@ import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { LEVEL_REQ } from '../../../data/gear-tiers.js';
 import { statLines } from '../../bag-model.js';
-import { signatureRuleOf } from '../../item-lore.js';
+import { playOf, signatureRuleOf } from '../../item-lore.js';
 import { pieceName, traitRules, traitWords, whereWords, pieceLevel, standingWord } from '../../piece-words.js';
 import { pileWords, recipeRows, fitsWords } from '../../mold-words.js';
 import { slotPicks, rarityPicks, slotWords, pieceAskStep } from '../../market-pieces.js';
@@ -89,18 +89,18 @@ export function pieceLeftHtml(p) {
   return IK.sec(t('market.mi_statistics')) + rowsHtml(stats.concat([il ? [t('market.mi_item_level'), whole(il)] : null, need ? [t('market.mi_req_level'), whole(need)] : null].filter(Boolean)));
 }
 /* what the piece does: beside the facts, so a Trait is never under the fold of a long statistics list */
-function pieceDoesHtml(p) {
-  const sig = p.signature ? signatureRuleOf(p.base, p) : '', traits = traitRules(p);
+function pieceDoesHtml(p, cs) {
+  const sig = p.signature ? signatureRuleOf(p.base, p, playOf(cs)) : '', traits = traitRules(p);
   if (p.mold) return IK.sec(t('forge.recipe')) + rowsHtml(recipeRows(p.mold));
   return (sig ? IK.sec(t('market.mi_signature')) + traitHtml('', sig) : '') + (traits.length ? IK.sec(t('market.mi_traits')) + traits.map((x) => traitHtml(x.head, x.text)).join('') : '');
 }
 export const pieceColsHtml = () => '<div class="mk-cols mk-piece"><div class="mk-scr" data-p="l"></div><div class="mk-scr" data-p="r"></div></div>';
-export function patchPieceCols(sheet, p, secs) {
+export function patchPieceCols(sheet, p, secs, cs) {
   const l = sheet.querySelector('[data-p="l"]'), r = sheet.querySelector('[data-p="r"]');
   attr(r, 'data-rarity', p.rarity);
   markup(l, pieceLeftHtml(p));
   const facts = secs.filter((s) => s && s[1].some(Boolean)).map(([h, list]) => IK.sec(h) + rowsHtml(list));
-  markup(r, pieceDoesHtml(p) + facts.join(''));
+  markup(r, pieceDoesHtml(p, cs) + facts.join(''));
 }
 export const originSec = (p) => [t('market.mi_origin'), [whereWords(p) ? [t('market.mi_found'), whereWords(p)] : null]];
 export function partySec(v, p) { const best = bestHero(p, heroesOf(v.ctx, v.cs), v.cs); return best ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), best.name]]] : null; }
@@ -113,7 +113,7 @@ export const rareMode = (sc) => (sc.wform.piece ? 'pwant' : picked(sc) ? 'rare' 
 export function patchRareSheet(v) {
   const { cs, sc, ctx, sheet } = v, l = picked(sc), p = l.piece, purse = goldOf(cs), now = Date.now();
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
-  patchPieceCols(sheet, p, [[t('market.mi_listing'), [[t('shop.piece_price'), gp(l.ask), 'gold'], [t('market.mi_expires'), leftShort(l.expiresAt, now)]]], originSec(p), l.mine ? null : partySec(v, p)]);
+  patchPieceCols(sheet, p, [[t('market.mi_listing'), [[t('shop.piece_price'), gp(l.ask), 'gold'], [t('market.mi_expires'), leftShort(l.expiresAt, now)]]], originSec(p), l.mine ? null : partySec(v, p)], cs);
   weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: l.ask, price: l.ask, typical: null });
   if (l.mine) {
     const asked = cancelAsked(sc, l.id);

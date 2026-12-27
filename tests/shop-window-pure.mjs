@@ -413,9 +413,9 @@ async function pure(base) {
 
   /* SH-14 A SIGNATURE SAYS WHAT IT DOES wherever a find or a fit is listed (played 2026-12-23: Quarry Chain's row named no effect) */
   {
-    const { ruleWords } = await imp('src/shell/piece-words.js'), chain = { id: 'p1', base: 'iron_belt', traits: [], signature: 'quarry_chain' };
+    const { ruleWords } = await imp('src/shell/item-lore.js'), chain = { id: 'p1', base: 'iron_belt', traits: [], signature: 'quarry_chain' };
     if (!/take 10% less damage/.test(ruleWords(chain)) || ruleWords({ id: 'p2', base: 'iron_belt', traits: [] }) !== '') fails.push('SH-14 the rule reads ' + JSON.stringify(ruleWords(chain)));
-    const says = [['src/shell/windows/hunt-summary-lines.js', 'ruleWords(x.p)'], ['src/shell/windows/away.js', 'ruleWords(p)'], ['src/shell/windows/inventory/doll.js', 'traitWords(p) || ruleWords(p)']];
+    const says = [['src/shell/windows/hunt-summary-lines.js', 'ruleWords(x.p, ctx.character)'], ['src/shell/windows/away.js', 'ruleWords(p, own(a))'], ['src/shell/windows/inventory/doll.js', 'traitWords(p) || ruleWords(p, st.cs)']];
     for (const [f, call] of says) if (!readFileSync(join(base, f), 'utf8').includes(call)) fails.push('SH-14 ' + f + ' lists a Signature with no effect');
   }
 
@@ -459,7 +459,7 @@ const MUTANTS = [
   ['the Shop sells a piece for a slot a free Rare takes', 'src/shell/next-buy.js', '.filter((p) => !taken.has(p.slot))', ''],
   ['the House is named before the party\'s gear', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (buy) return buy;'],
   ['the party\'s small change holds the line', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (!all) return buy;'],
-  ['a Signature names no effect', 'src/shell/piece-words.js', "SIGNATURES[p.signature].tip || ''", "''"],
+  ['a Signature names no effect', 'src/shell/item-lore.js', "=> signatureRuleOf('', p, playOf(cs)) || traitRules(p)", "=> traitRules(p)"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],

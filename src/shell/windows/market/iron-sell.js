@@ -158,7 +158,7 @@ export function patchSellRare(v) {
   const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null, best = rareWant(cs, p);
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
   patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('market.mi_nothing_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
-    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);
+    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)], cs);
   /* a Wanted at this price or over takes the Rare at once, at its own price and with no fee, as a stack's does (saleOf) */
   const ask = g ? g.ask : whole0(f.pask), sold = best !== null && ask > 0 && ask <= best, pays = sold ? best : ask, cut = r ? pays - netEachOf(r, pays) : 0, fee = r && ask && !sold ? feeOf(r, 1, ask) : 0;
   const shut = !!p.locked && !g, why = p.locked ? [t('market.mi_locked'), null, 'warn'] : p.sell === null ? [t('market.mi_untradeable'), null, 'warn'] : !ask ? [t('market.mi_enter_price'), null, 'warn'] : ask < p.sell ? [t('market.mi_min_price'), gp(p.sell), 'warn'] : top !== null && ask > top ? [t('market.mi_max_price'), gp(top), 'warn']

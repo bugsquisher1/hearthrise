@@ -150,8 +150,8 @@ async function pure(base) {
     if (!/^(Weapon|Armor|Jewelry), (Tier \d, )?Signature$/.test(L.kindWords(id)) || /Tier/.test(L.kindWords(id)) !== !!(IT.ITEMS[id] && IT.ITEMS[id].tier)) out.push('IS-2 the Signature ' + id + '\'s kind line is ' + JSON.stringify(L.kindWords(id)));
     /* its tooltip names its rule, and its "Used for" is the slot it is worn in, never unsellable stock (visual read 2026-11-26) */
     const tip = TIP.tipHtml(id, {});
-    const ruleEsc = SG.SIGNATURES[id].tip.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
-    if (!tip.includes('hw-tip-rule') || !(tip.includes(SG.SIGNATURES[id].tip) || tip.includes(ruleEsc))) out.push('IS-2 the Signature ' + id + '\'s tooltip names no rule: ' + tip.slice(0, 200));
+    const ruleEsc = L.signatureRuleOf(id).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+    if (!tip.includes('hw-tip-rule') || !ruleEsc || !tip.includes(ruleEsc)) out.push('IS-2 the Signature ' + id + '\'s tooltip names no rule: ' + tip.slice(0, 200));
     const uses = L.usesOf(id);
     if (uses.includes(TX.ITEM_TEXT.keep_only) || !uses.some((u) => /^Worn in the /.test(u))) out.push('IS-2 the Signature ' + id + ' is used for ' + JSON.stringify(uses));
   }
@@ -240,7 +240,7 @@ async function pure(base) {
     for (const [sid, s] of Object.entries(SG.SIGNATURES)) if ((s.move || s.family) && !/^[A-Z]/.test((L.signatureNeedOf(sid, null, null) || {}).text || '')) out.push('IS-6 ' + sid + ' names no need: ' + JSON.stringify(L.signatureNeedOf(sid, null, null)));
   }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
-  if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));
+  if (!pieceRule || pieceRule !== L.signatureRuleOf(sig)) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));
   if (L.signatureRuleOf('iron_sword', RARE) || /hw-tip-rule/.test(TIP.tipHtml('iron_sword', { piece: RARE })) || /hw-tip-rule/.test(TIP.tipHtml('steel_sword', {}))) {
     out.push('IS-2 a piece that is no Signature carries a Signature\'s rule');
   }

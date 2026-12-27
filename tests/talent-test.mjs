@@ -20,6 +20,8 @@
 //               same two builds hunting Bellstone Cut and within 10 points of it
 //   TT-REFUSE   off: feature_off; a draft past the points, off the rows, for another weapon type, unreadable: refused by name; another account's hero is never
 //               read; the seventh press in a minute is rate_limited; a machine too slow says so and never guesses
+//   TT-WORKER   a test's engine time goes on the worker's meter, a worker with no room answers test_busy before anything is read, and one with little
+//               left plays no longer than that
 //   TT-WIRE     the body carries a draft and nothing else; shapes past the bounds are refused
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -49,7 +51,7 @@ export async function load(root) {
     DM: await imp(root, 'src/core/hunt/damage.js'), RW: await imp(root, 'src/core/hunt-rewards.js'),
     RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), T: await imp(root, 'src/core/roads.js'), G: await imp(root, 'src/data/hunt-grounds.js'),
     HG: await imp(root, 'src/core/hunt-ground.js'), M: await imp(root, 'src/data/monsters.js'), AB: await imp(root, 'src/data/abilities.js'), I: await imp(root, 'src/data/items.js'), SIM: await imp(root, 'src/core/combat-sim.js'),
-    SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
+    HS: await imp(root, 'supabase/functions/hr-accrue/hunt-settle.js'), SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
 }
 
 /* AN ACCOUNT WITH A FOUR at LEVEL, geared by role, each on auto-spend's build */
@@ -82,7 +84,7 @@ const fresh = (db) => db.query('delete from public.hr_rate_counters');
 const still = () => 0;
 async function press(db, L, slot, draft, o = {}) {
   if (!o.keepRate) await fresh(db);
-  const r = await L.TT.runTalentTest({ exec: makeExec(db), user: o.user || A, slot, draft, clock: o.clock || still });
+  const r = await L.TT.runTalentTest({ exec: makeExec(db), user: o.user || A, slot, draft, clock: o.clock || still, worker: o.worker || L.HS.workerMeter() });
   return r;
 }
 async function shot(db) {
@@ -179,6 +181,17 @@ async function arms({ db, L }) {
   await want('another account, off for it', 2, BARE, 'feature_off', 409, { user: B });
   let c = 0;
   await want('a machine too slow', 2, BARE, 'test_busy', 503, { clock: () => (c += 900) });
+  /* TT-WORKER: the fights go on the worker's meter; a full worker reads nothing; one with little room left plays no more than that */
+  const { workerMeter, WORKER_SAFE_MS, WORKER_RUN_MS, HUNT_RUN_MIN_MS } = L.HS, meter = workerMeter(), at0 = meter.cpuMs;
+  await press(db, L, 2, BARE, { worker: meter });
+  if (!(meter.cpuMs > at0 + WORKER_RUN_MS)) bad.push('TT-WORKER a test left the worker\'s meter at ' + meter.cpuMs);
+  meter.cpuMs = WORKER_SAFE_MS;
+  const full = await press(db, L, 2, BARE, { worker: meter });
+  if (full.status !== 503 || full.body.error !== 'test_busy' || await one(db, 'select count(*)::int from public.hr_rate_counters') !== 0) bad.push('TT-WORKER a full worker answered ' + JSON.stringify(full).slice(0, 200));
+  const tight = { ...workerMeter(), cpuMs: WORKER_SAFE_MS - WORKER_RUN_MS - HUNT_RUN_MIN_MS };
+  let s = 0;
+  const little = await press(db, L, 2, BARE, { worker: tight, clock: () => (s += 200) });
+  if (little.body.error !== 'test_busy') bad.push('TT-WORKER a worker with ' + HUNT_RUN_MIN_MS + ' ms left played on: ' + JSON.stringify(little).slice(0, 160));
   if ((await one(db, 'select count(*)::int from jsonb_array_elements(public.hr_talent_test_read($1::uuid, 0, $2::text::jsonb)->$3) e where e->>$4 <> $1::text', [A, JSON.stringify(bare('shield')), 'members', 'user'])) !== 0) bad.push("TT-REFUSE the read answers another account's hero");
   await fresh(db);
   for (let i = 0; i < 6; i++) await makeExec(db)(L.TT.TEST_READ_SQL, [A, 0, JSON.stringify(bare('shield'))]);
@@ -254,6 +267,9 @@ const MUTANTS = [
   { name: 'the dice move with the clock', file: 'supabase/functions/hr-accrue/talent-test.js', find: "seederFor(PRACTICE_SECRET, 'practice:' + i)", put: "seederFor(PRACTICE_SECRET, 'practice:' + i + ':' + process.hrtime.bigint())", want: 'TT-SAME' },
   { name: 'a spread that says less than it is', file: 'src/core/practice-run.js', find: 'spread: (T95[', put: 'spread: 0.02 * (T95[', want: 'TT-SAME' },
   { name: 'too few fights still answer', file: 'src/core/practice-run.js', find: "  if (got.length < PRACTICE.minPairs) return { ok: false, why: 'too_slow' };\n", put: '', want: 'TT-REFUSE' },
+  { name: 'a test is not on the meter', file: 'supabase/functions/hr-accrue/talent-test.js', find: 'TEST_MOST_MS, worker);', put: 'TEST_MOST_MS, null);', want: 'TT-WORKER' },
+  { name: 'a full worker plays on', file: 'supabase/functions/hr-accrue/talent-test.js', find: '  if (!workerReady(o.worker)) return no(503, INTENT_ERRORS.TEST_BUSY);\n', put: '', want: 'TT-WORKER' },
+  { name: 'the room left is not heard', file: 'supabase/functions/hr-accrue/talent-test.js', find: 'mostMs: ms })', put: 'mostMs: TEST_MOST_MS })', want: 'TT-WORKER' },
   { name: 'the read heals the hero', sql: ["  v_party := public.hr_hunt_party_of(p_user, p_slot);\n", "  v_party := public.hr_hunt_party_of(p_user, p_slot);\n  update public.player_state set hp = hp - 1 where user_id = p_user and slot = p_slot;\n"], want: 'TT-NOTHING' },
   { name: 'no points check', sql: ["else public.hr_talent_problem(v_draft, public.hr_talent_hearth_of(p_draft->'hearth'), v_lv) end", 'else null end'], want: 'TT-REFUSE' },
   { name: 'no rate limit', sql: ["if not public.hr_rate_ok(p_user, 'talent_test', c_min, interval '1 minute')", 'if false'], want: 'TT-REFUSE' },

@@ -432,3 +432,4 @@
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"74d2b8f2","on":"2026-12-27","fn":"hr-accrue","bytes":547,"why":"boss attacks for one account: whether this hunt's fight plays with them, passed from the settle to the engine (hunt-settle.js, accrue-hunt.js, foe-attacks.js withAttacks)"}
+{"id":"e9cf1214","on":"2026-12-27","fn":"hr-accrue","bytes":166,"why":"a Talent build test goes on the worker's CPU meter, like an arena fight, so it can't stop a worker that is saving other players' hunts (talent-test.js, hunt-settle.js meteredRun)"}

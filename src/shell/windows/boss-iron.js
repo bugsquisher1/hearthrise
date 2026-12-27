@@ -388,7 +388,7 @@ export function patchBossPage(det, ctx, v) {
   prop(page.querySelector('.bf-advice'), 'hidden', F.kind !== 'hall');
   attr(page, 'aria-label', F.name);
   const side = (F.kind === 'call' ? callSide : hallSide)(det, ctx, F, read, all);
-  patchNeeds(det, needsOf({ F, seats, risk: all.risk, q: 'q' in read ? read.q : null, need: F.kind !== 'call' ? null : needNow(ctx, v.party, read.q, F.row), weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
+  patchNeeds(det, needsOf({ F, seats, risk: all.risk, q: 'q' in read ? read.q : null, need: F.kind !== 'call' ? null : needNow(ctx, v.party, 'q' in read ? read.q : null, F.row), weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
   patchFoot(det, ctx, F, read, all, side);
   patchRoom(det, ctx, F, v.hunt, seats);
 }

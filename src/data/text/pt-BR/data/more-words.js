@@ -186,6 +186,7 @@ export const MORE_WORDS = {
   '{name} is out hunting and stays behind': '{name} está em uma caçada e fica para trás',
   '{name} is in another party and stays behind': '{name} está em outro grupo e fica para trás',
   '{name} can die there.': '{name} pode morrer lá.',
+  '{names} can die there.': '{names} podem morrer lá.',
   'Steady': 'Firme',
   'Keen': 'Aguçado',
   'Surge': 'Surto',

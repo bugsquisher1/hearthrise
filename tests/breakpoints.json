@@ -71,7 +71,7 @@
     },
     {
       "query": "(max-height: 899px)",
-      "count": 21,
+      "count": 23,
       "files": {
         "boss-iron.css": 1,
         "depth-guide.css": 1,
@@ -89,8 +89,8 @@
         "iron-top.css": 1,
         "iron-tower.css": 1,
         "iron-town.css": 3,
-        "iron-work.css": 1,
-        "iron.css": 1,
+        "iron-work.css": 2,
+        "iron.css": 2,
         "report.css": 1
       },
       "spellings": [
@@ -98,15 +98,16 @@
       ]
     },
     {
-      "query": "(max-width: 1100px)",
-      "count": 3,
+      "query": "(max-width: 1180px)",
+      "count": 4,
       "files": {
         "hunt-ready.css": 1,
         "iron-door.css": 1,
-        "report.css": 1
+        "report.css": 1,
+        "shell.css": 1
       },
       "spellings": [
-        "(max-width: 1100px)"
+        "(max-width: 1180px)"
       ]
     },
     {
@@ -170,26 +171,6 @@
       },
       "spellings": [
         "(max-height: 620px)"
-      ]
-    },
-    {
-      "query": "(max-height: 700px)",
-      "count": 1,
-      "files": {
-        "iron.css": 1
-      },
-      "spellings": [
-        "(max-height: 700px)"
-      ]
-    },
-    {
-      "query": "(max-width: 1180px)",
-      "count": 1,
-      "files": {
-        "shell.css": 1
-      },
-      "spellings": [
-        "(max-width: 1180px)"
       ]
     },
     {

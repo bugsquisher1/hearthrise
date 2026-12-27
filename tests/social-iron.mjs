@@ -319,6 +319,10 @@ async function named(open, fails) {
     await c.act('cl-revoke', '[data-id="' + S.id(77) + '"]');
     const off = c.srv.sent(/^clan_invite_revoke/).map(([, b]) => b.p_user_id);
     if (!same(off, [S.id(77)])) fails.push('SO-13 Cancel Invitation sent ' + JSON.stringify(off));
+    /* Chat over the Clan window on a small laptop hides what it lies on: their words printed over each other (the second party audit, 2026-12-27) */
+    await c.page.setViewportSize({ width: 1366, height: 641 }); await pressBar(c.page, 'chat'); await c.page.waitForTimeout(800);
+    const lies = await c.page.evaluate((q) => { const chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), a = chat && chat.getBoundingClientRect(), b = document.querySelector(q.trim()).getBoundingClientRect(); return chat ? { over: a.right > b.left && a.top < b.bottom, plate: getComputedStyle(chat).backgroundColor } : null; }, w('clan'));
+    if (!lies || !lies.over || !/^rgb\(/.test(lies.plate)) fails.push('SO-13 Chat over the Clan window reads ' + JSON.stringify(lies));
   }
   await c.done();
 }
@@ -643,9 +647,16 @@ async function low(open, shot, fails) {
     if (r.ok) {
       await r.page.waitForTimeout(500);
       await shot(r.page, 'social-iron-party-low-' + width + '-' + lang);
-      const l = await r.page.evaluate(LOOK, w('hunt-party')), under = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button, ' + q + '.so-seat-a:not(.is-quiet) button')].filter((b) => b.getClientRects().length).filter((b) => { const x = b.getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText), w('hunt-party'));
+      const l = await r.page.evaluate(LOOK, w('hunt-party')), laid = () => r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button, ' + q + '.so-seat-a:not(.is-quiet) button')].filter((b) => b.getClientRects().length).filter((b) => { const x = b.getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText), w('hunt-party')), under = await laid();
       const cut = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot *')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText), w('hunt-party'));
       if (l.cut.length || l.out.length || !l.foot || under.length || cut.length) fails.push('SO-16 the Party window' + at + ' reads ' + JSON.stringify({ ...l, under, cut }));
+      /* Disband's own question: its two answers lay under the heroes (the second party audit, 2026-12-27) */
+      if (!hunt) {
+        await r.act('so-disband'); await r.page.waitForTimeout(300);
+        await shot(r.page, 'social-iron-disband-low-' + width + '-' + lang);
+        const asked = await laid(), two = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button')].filter((b) => b.getClientRects().length).length, w('hunt-party'));
+        if (asked.length || two < 2) fails.push('SO-16 Disband asks' + at + ' and its answers read ' + JSON.stringify({ asked, two }));
+      }
     }
     await r.done();
   }
@@ -756,6 +767,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SO-13 the Clan window reads through Chat', 'src/shell/shell.js', '(at.max !== null && at.max < minH) || onWindow(w, layer)', 'at.max !== null && at.max < minH'],
   ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
   ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
   ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],

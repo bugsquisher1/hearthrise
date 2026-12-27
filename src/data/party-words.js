@@ -68,13 +68,13 @@ export function cameHomeWords(reason, by, why, hero) {
 
 /** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground, room: the boss room `n.hunt` is (boss-halls.js roomOfHunt) or null }. Pure.
     @param {any} n
-    @param {{ name?: string, ground?: string|null, room?: { kind: string, boss: string }|null, under?: boolean }} [ctx] */
+    @param {{ name?: string, ground?: string|null, room?: { kind: string, boss: string }|null, under?: boolean, many?: boolean }} [ctx] */
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
   const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;
-  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : GROUND_WARN[ctx.under === false ? 'risk' : 'under']).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')
+  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : GROUND_WARN[ctx.under === false ? 'risk' : 'under']).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? '. ' + say(ctx.many ? '{names} can die there.' : '{name} can die there.') : '')
     : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
-  return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || say('the hero')).replaceAll('{ground}', ctx.ground || say('a hunt'));
+  return line.replaceAll('{who}', n ? n.who : '').replaceAll(/\{names?\}/g, () => ctx.name || say('the hero')).replaceAll('{ground}', ctx.ground || say('a hunt'));
 }
 
 /** "Oren", "Oren and Tibb", "Oren, Tibb and Mira". Pure. */

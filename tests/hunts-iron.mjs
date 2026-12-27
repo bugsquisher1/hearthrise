@@ -51,7 +51,7 @@
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-48 on half a screen (955x936) Hunt Preparation's Gold Reserve is whole in the three languages, a six-figure amount and its gp
-//   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, and no Risk's line is cut (the same audit)
+//   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, no Risk's line is cut (the same audit), and Bold's tooltip keeps its values inside
 //   HU-50 in a browser on a small laptop (1280x593) in Portuguese and Polish no region's tab lies on the ground's name and every tab of its page is whole (the same audit)
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
@@ -967,6 +967,10 @@ async function checks(overrides, shots, opts) {
         }, W.trim() + ' ');
         await shot(page, 'hunts-iron-bold-' + w + '-' + lang);
         if (r.page.length || r.foot.length || r.laid.length || r.cut.length || r.close) fails.push(at + ' reads ' + JSON.stringify(r));
+        await page.hover(W + '[data-risk="bold"]'); await page.waitForTimeout(200);
+        const tip = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'), edge = e && e.getBoundingClientRect().right; return e ? { rows: e.querySelectorAll('.is-row').length, past: [...e.querySelectorAll('.is-row')].filter((x) => { const k = document.createRange(); k.selectNodeContents(x); return k.getBoundingClientRect().right > edge - 4; }).map((x) => x.textContent) } : null; });
+        await shot(page, 'hunts-iron-bold-tip-' + w + '-' + lang);
+        if (!tip || tip.rows < 6 || tip.past.length) fails.push(at + ': a value of Bold\'s tooltip stands past its edge ' + JSON.stringify(tip));
       }
       await done('HU-51', it);
     }));
@@ -1240,6 +1244,7 @@ const MUTANTS = [
   ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-51 a long value leaves the tooltip', 'src/styles/iron.css', 'flex: 0 99 auto; text-align: left;', 'flex: none;'],
   ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0;', '.hf-pen:not([hidden]) { position: static;'],
   ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
   ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],

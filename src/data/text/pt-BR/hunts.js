@@ -94,7 +94,7 @@ export const HUNTS = {
   lead_rejoin: 'Seu grupo está caçando em {ground}. Volte para se juntar a ele.',
   lead_join: 'Seu grupo está caçando em {ground}. Entre para caçar junto.',
   lead_room: 'Seu grupo está em {ground}. Não dá para entrar até a luta acabar.',
-  rejoin: 'Voltar ao grupo',
+  rejoin: 'Voltar ao Grupo',
   alone_left: 'Fora do grupo: {names}.',
   bring_enter: 'Levar Todos e Entrar',
   bring_enter_one: 'Levar {name} e Entrar',

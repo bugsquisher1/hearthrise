@@ -53,7 +53,7 @@ import { readyKey } from './ready-marks.js';
 import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, createPlateTall, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
-import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
+import { fitDocked, dockedHeight, dropOf, trimEnds, onWindow } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
@@ -387,7 +387,7 @@ export function mountShell(root, o) {
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
       const v = at.max === null ? '' : Math.max(at.max, minH) + 'px';
-      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < minH);   // it lies on a panel: no panel's words read through it (hunt.css)
+      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', (at.max !== null && at.max < minH) || onWindow(w, layer));   // it lies on a panel or a window: no words read through it (hunt.css)
     }
   }
   /* A widget the dock moved -> its home left: the camera inset reads it there (windows never move the World). */

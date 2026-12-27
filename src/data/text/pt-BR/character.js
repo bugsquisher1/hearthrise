@@ -74,6 +74,7 @@ export const CHARACTER = {
   skill_dealt: 'Dano e Cura',
   skill_taken: 'Dano Sofrido',
   skill_unlock: 'Treine até {level} para Usar',
+  runes_1: 'Runas de Giz',
   runes_2: 'Runas Riscadas',
   runes_3: 'Runas Gravadas',
   runes_4: 'Runas Entalhadas',

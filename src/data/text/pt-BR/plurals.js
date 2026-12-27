@@ -1,5 +1,5 @@
 // src/data/text/pt-BR/plurals.js — THE NAME OF MORE THAN ONE IN PORTUGUESE ("Barra de Bronze" → "Barras de Bronze", "Camarão Cru" → "Camarões
-// Crus"): every word up to the first "de", "a", "com" takes its plural. English's is src/data/plurals.js, which asks this one (src/data/lang.js many()).
+// Crus"): every word up to the first "de", "a", "com" or a rank ("Barriga Cheia I") takes its plural. English's is src/data/plurals.js, which asks this one (src/data/lang.js many()).
 
 /* Counted by the stack, never in the plural. */
 const MASS = new Set(['Trigo', 'Couro', 'Pelo', 'Gel', 'Linha', 'Arame', 'Sebo', 'Lã', 'Quitina', 'Pó', 'Aço', 'Argamassa', 'Carvão', 'Douradura', 'Geleia', 'Icor', 'Lodo', 'Medula', 'Sal']);
@@ -28,7 +28,7 @@ export function manyName(name) {
   if (MASS.has(words[0])) return name;
   const out = [];
   for (let i = 0; i < words.length; i++) {
-    if (ENDS.has(words[i]) || /^[^A-ZÀ-Ý]/.test(words[i])) return out.concat(words.slice(i)).join(' ');
+    if (ENDS.has(words[i]) || /^[IVX]+$/.test(words[i]) || /^[^A-ZÀ-Ý]/.test(words[i])) return out.concat(words.slice(i)).join(' ');
     out.push(many(words[i]));
   }
   return out.join(' ');

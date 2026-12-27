@@ -76,6 +76,7 @@ export const CHARACTER_TEXT = Object.freeze({
   skill_dealt: 'Damage and Healing',
   skill_taken: 'Damage Taken',
   skill_unlock: 'Train to {level} to Use',
+  runes_1: 'Chalked Runes',
   runes_2: 'Scored Runes',
   runes_3: 'Etched Runes',
   runes_4: 'Carved Runes',

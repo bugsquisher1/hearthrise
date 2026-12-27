@@ -566,6 +566,8 @@
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
 {"id":"aaac2e13","on":"2026-12-26","move":{"town":{"gzipBytes":139}},"why":"the first players' popup: when it opens for an account that owns all three Christmas skins, and the What's New card's words for both groups"}
 {"id":"1f00ef7e","on":"2026-12-26","move":{"town":{"gzipBytes":242}},"why":"the 50-party audit's second set: Buy and Equip All serves the others beside a full bag and names it (party-outfit.js), Equip Upgrades' steps hand their refusal up (upgrade-line.js)"}
+{"id":"9cb98894","on":"2026-12-27","move":{"town":{"gzipBytes":301}},"why":"the second party audit's fixes: Chat over a window, the browser's own question while a Start waits, a party that keeps its picks"}
+{"id":"ace57e28","on":"2026-12-27","move":{"town":{"gzipBytes":144}},"why":"phone rules and the report's left-early line in three languages, the second party audit"}
 {"id":"96ddb4eb","on":"2026-12-26","move":{"town":{"gzipBytes":507}},"why":"the archers' and casters' stands in the yard, the bridges' railings and the way a hero at work faces (Tyler 2026-12-26)"}
 {"id":"c1d4d128","on":"2026-12-26","move":{"town":{"gzipBytes":894}},"why":"nine new townsfolk's rows and routes in town (0.4 KB; Tyler 2026-12-26: more npcs), and the Training Yard and workers' places merged under them (0.4 KB)"}
 {"id":"931c7ee7","on":"2026-12-26","move":{"town":{"gzipBytes":400}},"why":"idle-ring.js: Hunts glows while a new player stands idle in town, and The Sewer starts from its own tip"}

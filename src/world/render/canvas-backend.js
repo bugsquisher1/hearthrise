@@ -98,11 +98,18 @@ export function createCanvasBackend(o) {
   let floorGood = false, floorTurn = 0, paintedAt = -Infinity;
   const kept = { painted: 0, read: 0, held: 0, floorMade: 0, floorKept: 0 };
   const repaint = () => { frameSig.forget(); };
-  /* a canvas the browser lost and gave back is blank: draw its mask (and so the frame) again */
-  for (const l of [shade, casts]) l.c.addEventListener('contextrestored', () => { shadeSig = castSig = null; repaint(); });
-  rim.c.addEventListener('contextrestored', () => { rimSig = null; repaint(); });
-  floor.c.addEventListener('contextrestored', () => { floorGood = false; repaint(); });
-  comp.c.addEventListener('contextrestored', repaint);
+  /* THE GRAPHICS CARD STARTED AGAIN (a driver's crash or update, a computer waking; reports #81 and #82, "Black screened again while fishing"):
+     every picture kept on a canvas is blank, and only one a frame draws on is told so. Each kept picture is made again, or the ground stays black until the hero walks off it. */
+  function lost() {
+    invalidate();
+    ground.again(); hold = true; paintedAt = -Infinity;
+    page.veils.clear(); variants.clear(); stubs.clear(); dithers.clear();
+    drawDrops = dropPaint();
+    if (edge) edge.forget();
+    if (glow) glow.forget();
+  }
+  function invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); }
+  for (const l of [comp, floor, shade, casts, rim]) l.c.addEventListener('contextrestored', lost);
   const stubs = new Map();
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
   let map = null, mapKey = '', veils = null;
@@ -439,7 +446,8 @@ export function createCanvasBackend(o) {
   const floatSpots = new Map();    // the place each live float took (core/plates.js placeFloats)
   const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
   const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)
-  const drawDrops = createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
+  const dropPaint = () => createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
+  let drawDrops = dropPaint();
   const platesOf = (list) => list.plates.slice().sort((a, b) => plateRank(a) - plateRank(b));
 
   /* THE BLEED MARK (VW-08; owner 2026-12-23: "whatever this is x2? is hard to see. also idk what it means"): a drop of blood and the count of its stacks on one
@@ -916,7 +924,7 @@ export function createCanvasBackend(o) {
       host.appendChild(canvas);
       ctx = canvas.getContext('2d', OPAQUE);
       /* a canvas given back is blank; the names' letters change shape when the web font lands */
-      canvas.addEventListener('contextrestored', repaint);
+      canvas.addEventListener('contextrestored', lost);
       if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', repaint);
       dirty = true;
       if (typeof win.ResizeObserver === 'function') { ro = new win.ResizeObserver(() => { dirty = true; }); ro.observe(host); }
@@ -967,7 +975,7 @@ export function createCanvasBackend(o) {
       if (map && canvas && snowfall(state)) hold = true;   // baked a slice a frame, the picture before it standing meanwhile
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
-      const t0 = win.performance.now(), until = t0 + (kept.painted ? WARM_MS : DARK_MS);
+      const t0 = win.performance.now(), until = t0 + (paintedAt > -Infinity ? WARM_MS : DARK_MS);
       const shown = chunksOf(viewOf(state, t0).view, 0);
       if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < until); return !hold; }
       ground.bake(shown, until);
@@ -976,7 +984,7 @@ export function createCanvasBackend(o) {
     sync(state) { if (map && canvas) draw(state); },
     landed(set) { ground.refill(set); repaint(); floorGood = false; },   // a failed sheet arrived (atlas.js): bake again
     /** Something no draw list names changed (a colour token): every kept layer is made again on the next sync. */
-    invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); },
+    invalidate,
     /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. `own`: the viewer picked it, which ends the auto zoom's wide step. */
     setZoom(v, own = false) {
       const next = Number.isFinite(v) && v > 0 ? v : null, wide = own && wideStep() !== null;

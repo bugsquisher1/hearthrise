@@ -918,6 +918,14 @@ async function pureRules(M, base) {
     /* and one read a hero, after the last seat: one after each seat was most of what a new player's first Start cost the database (launch crowd test) */
     const read = srv.calls.map((c) => (c[0] === 'hr_load' ? c[1].p_slot : 'seat')).join();
     if (read !== 'seat,seat,seat,0,1') return 'Bring all read the heroes between its seats: ' + read;
+    /* a seat refused after another was taken: the answer is the refusal, and who did join is read */
+    srv.calls.length = 0;
+    { const was = srv.rpc;
+      srv.rpc = async (n, args) => (args && args.p_other_slot === 2 ? (srv.calls.push([n, args]), { ok: true, body: { ok: false, error: 'party_full' } }) : was(n, args));
+      const half = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+      srv.rpc = was;
+      if (half.ok || half.error !== 'party_full' || half.joined.join() !== '1' || invites() !== '1,2' || !srv.calls.some((c) => c[0] === 'hr_load' && c[1].p_slot === 1)) return 'a Bring all refused on its second seat answered ' + JSON.stringify([half, srv.calls]);
+    }
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'party_full' };
     const stop = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);

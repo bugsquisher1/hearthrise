@@ -148,8 +148,8 @@ declare
     'death_replays',
     /* Boss Trials (3231-boss-trials.sql): the tries and the week's best scores of heroes the wipe clears; both key on player_state */
     'hr_trial_tries', 'hr_trial_best', 'hr_trial_weeks',
-    /* the arena (3200-arena.sql, 3201-arena-ladder.sql): practice fights, saved parties, ratings and the ladder's log, all of heroes the wipe clears */
-    'arena_fights', 'arena_parties', 'arena_ranks', 'arena_rank_log',
+    /* the arena (3200-arena.sql, 3201-arena-ladder.sql): saved parties and fights name heroes the wipe clears by slot, and the ratings and their log are theirs */
+    'arena_parties', 'arena_fights', 'arena_ranks', 'arena_rank_log',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',

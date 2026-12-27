@@ -99,7 +99,8 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('arena_ranks', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
   ('arena_ranks', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('arena_rank_log', 'user_id', 'fk', 'own', '{}', '{foe_id,foe_heroes}', 'Theirs. Goes with the account by its foreign key.'),
-  ('arena_rank_log', 'foe_id', 'fk', 'no', '{}', '{}', 'Another account''s fight. The link is cleared when this account goes.')
+  ('arena_rank_log', 'foe_id', 'fk', 'no', '{}', '{}', 'Another account''s fight. The link is cleared when this account goes.'),
+  ('arena_rank_log', 'idem', 'none', 'no', '{}', '{}', 'The key of a press. Names no account.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 comment on table public.arena_ranks is '3201-arena-ladder.sql: an account''s arena rating, record and defending party, one row a season. Server-only.';
 comment on table public.arena_rank_log is '3201-arena-ladder.sql: every change of an arena rating, both sides in one row. Append-only, kept 90 days. Server-only.';

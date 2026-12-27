@@ -581,3 +581,4 @@
 {"id":"bd5a3d3c","on":"2026-12-26","move":{"town":{"gzipBytes":252}},"why":"Kiara, the Copper Tankard's owner in town: her row, her four lines and name, the bubble's evened rows"}
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
 {"id":"b457a439","on":"2026-12-27","move":{"town":{"gzipBytes":276}},"why":"the five closed grounds painted 2026-12-27: a light, a wind and a palette row each in the tables the World reads (hunt-light.js, hunt-wind.js, pool-light.js, tokens.css)"}
+{"id":"400dbcc2","on":"2026-12-27","move":{"sign-in":{"gzipBytes":71}},"why":"sign-in.js holds which of Create Account and Sign In a device opens on (third party audit 69)"}

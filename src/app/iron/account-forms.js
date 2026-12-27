@@ -15,14 +15,9 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { openLegal } from '../legal-reader.js';
-import { focusOffTouch } from '../sign-in.js';
+import { focusOffTouch, knownHere, rememberHere } from '../sign-in.js';
 import '../../data/text/late/entry.js';
 import { node, link, messageHtml } from './parts.js';
-
-const EYE_KEY = 'hr-signed-in-here';
-/** This device has signed in before: the window says Welcome Back. A greeting only. */
-export const knownHere = (win) => win.HearthriseStorage.get(EYE_KEY) === '1';
-export const rememberHere = (win) => win.HearthriseStorage.set(EYE_KEY, '1');
 
 /* auth.js answers in its own words; the same answer here is said in this screen's */
 const SAID = Object.freeze(['badEmail', 'signInFailed', 'notConfirmed', 'rateLimited', 'network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'mismatch',

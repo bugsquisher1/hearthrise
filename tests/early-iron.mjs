@@ -1424,13 +1424,15 @@ async function gearRule({ fails, open, shot }) {
     await shot(o.page, 'early-gear');
     /* four presses as long as Portuguese has them: the last ran out of the window at 1920x911 (the second party audit, 2026-12-27) */
     const size = o.page.viewportSize();
-    for (const [width, height] of [[1920, 911], [1280, 593]]) {
+    for (const [width, height] of [[1920, 911], [1366, 641], [1280, 593]]) {
       await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
       const r = await o.page.evaluate((w) => {
         const foot = document.querySelector(w + '.hsum-foot'), acts = foot.querySelector('.hsum-actions'), win = foot.closest('.hs-win').getBoundingClientRect(), pads = ['Vender Equipamento de Sobra por 11.106 gp', 'Voltar à Cidade', 'Caçar de Novo', 'Ir para o Labirinto dos Espinheiros'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x }));
         const was = [...acts.children]; acts.replaceChildren(...pads);
         const words = [...foot.children].find((e) => e !== acts && e.getClientRects().length), out = pads.filter((b) => { const x = b.getBoundingClientRect(); return x.right > win.right - 8 || x.left < win.left + 8 || x.bottom > win.bottom; }).map((b) => b.textContent), room = words ? Math.round(words.getBoundingClientRect().width) : null;
-        acts.replaceChildren(...was); return { out, room }; }, HS);
+        const lines = new Set(pads.map((b) => Math.round(b.getBoundingClientRect().top))).size, tall = Math.round(foot.getBoundingClientRect().height); acts.replaceChildren(...was); return { out, room, lines, tall }; }, HS);
+      /* ...on one line: two took the heroes' results off a low screen (third party audit 64) */
+      if (r.lines !== 1 || r.tall > 76) fails.push('EI-24 four presses at ' + width + 'x' + height + ' take ' + r.lines + ' lines, the foot ' + r.tall + ' px');
       /* ...and Loot Kept's two, as Polish has them, hold their own words */
       const loose = await o.page.evaluate((w) => { const m = document.querySelector(w + '.rp-more'), box = m.closest('details'), css = box.style.cssText, on = box.open, pads = ['Załóż wszystko', 'Zobacz ulepszenia'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x })), was = [...m.children]; m.replaceChildren(...pads); box.open = true; box.style.cssText = 'display: block; width: 290px;';   // this report kept no loot, so its section is opened for them
         const range = document.createRange(), bad = pads.filter((b) => { range.selectNodeContents(b); const t = range.getBoundingClientRect(), x = b.getBoundingClientRect(); return !x.width || t.left < x.left + 4 || t.right > x.right - 4 || x.right > m.getBoundingClientRect().right + 1; }).map((b) => b.textContent); m.replaceChildren(...was); box.open = on; box.style.cssText = css; return bad; }, HS);
@@ -1784,6 +1786,7 @@ const MUTANTS = [
   ['EI-4 the gray plates come back to the return card', 'src/styles/iron.css', '.haway :is(.ir-roster, .haway-rows) { border: 0; border-image: none; padding: 0; }', '.haway :is(.ir-roster, .haway-rows) { padding: 0; }'],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],
   ['EI-4 the old card tells a hunt that ended before the break (H177)', 'src/shell/return-report.js', '!a.facts || a.facts.tookOver', '!a.facts || a.facts.idle === true || a.facts.tookOver'],
+  ['EI-24 four presses take two lines', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px; margin: 2px; }', '{ }'],
   ['EI-8 the foot\'s facts sit on its rail', 'src/styles/report.css', '.hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }', '.hsum-foot:has(> .hh-intent-msg:empty) > .hsum-actions { }'],
   ['EI-5 the new death card is drawn for everyone', 'src/shell/windows/death.js', 'if (ctx && uiIron(ctx.doc)) return deathCardHtml();', 'if (ctx) return deathCardHtml();'],
   ['EI-6 the Town Tasks stand on the report again', 'src/shell/windows/hunt-summary-iron.js', 'list: [], primary:', 'list: town.steps, primary:'],

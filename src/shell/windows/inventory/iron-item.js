@@ -42,6 +42,7 @@ import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
+import { perkFacts } from '../../supply-says.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
 import { demandOf, pieceDemandOf, demandWords } from '../../market-demand.js';
@@ -114,8 +115,9 @@ const HALF_ROW = 24, HOLE = '\u0001';
 function factsHtml(st, sub, mine, rowsOf = []) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
-    const type = partTypeOf(id), rows = effectsOf(id).concat(type ? [[t('item.part_type'), type]] : []), words = flavourOf(id);
-    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1], { cls: r[1].length > HALF_ROW ? 'is-wide' : '' })).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
+    const type = partTypeOf(id), rows = effectsOf(id, true).concat(type ? [[t('item.part_type'), type]] : []), words = flavourOf(id), [head, ...does] = perkFacts(id);
+    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1], { cls: r[1].length > HALF_ROW ? 'is-wide' : '' })).join('') + '</div>' : '')
+      + (head ? sec(head[0], esc(head[1])) + does.map((r) => IK.row(r[0], r[1])).join('') : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
   }
   const own = statsOf(id, piece), worn = !slot && mine ? mine.worn : null, was = worn ? statsOf(worn.id, worn.rare) : new Map(), ammo = it.slot === 'ammo';
   const keys = [...new Set([...own.keys(), ...(ammo ? [] : was.keys())])];
@@ -125,7 +127,7 @@ function factsHtml(st, sub, mine, rowsOf = []) {
     const v = own.get(k) || 0, d = Math.round((v - (was.get(k) || 0)) * 1e4) / 1e4;
     return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true, cls: long(k) ? 'is-wide' : '', attrs: statTip(k) ? { title: statTip(k) } : undefined });
   });
-  if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'));
+  if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'), ...perkFacts(id).map(([k, v]) => IK.row(k, v)));
   /* what the viewed hero's hits become with it on: the least and most of a basic attack, or what a Healer's heals gain */
   const hits = slot || !mine ? null : hitsAfter(mine, itemOf(piece || id));
   if (hits && mine.role === 'healer' && hits.healsPm) rows.push(IK.row(t('details.hits_heals'), changePct(hits.healsPm), { tone: hits.healsPm > 0 ? 'gain' : 'loss' }));

@@ -10,6 +10,7 @@
 //   PR-2  THE NUMBERS are the engine's: a perk's size as the item holds it, and Surge's as SURGE_MULT_PM lands it
 //   PR-3  NO SENTENCE: no row of any item's card holds a clause where its value belongs (plain-words.mjs valueSentence)
 //   PR-4  THE CARD shows them: a ring with Surge draws its name and its two rows
+//   PR-6  A CRAFTED SUPPLY'S OWN EFFECT stands on its card, name and numbers (src/shell/supply-says.js); the Shop's, a rune's and the free rung's has none
 //   PR-5  A SKILL'S Trained By and Improves, in the Help pages, are the Book's own words: one short fact, never "Melee blows land more often..."
 // The new interface's Item Details draws the same rows in the real page: tests/iron-item-look.mjs IL-20.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -23,6 +24,10 @@ import { JEWEL_PERKS, PERKS_PLAYED, SURGE_MULT_PM } from '../src/data/jewelry.js
 import { SKILL_GUIDE } from '../src/data/skill-guide.js';
 import { BOOK_TEXT } from '../src/data/text/book.js';
 import { perkRows } from '../src/shell/perk-rows.js';
+import { perkFacts } from '../src/shell/supply-says.js';
+import { CHARGE_PERKS, MEAL_PERKS } from '../src/data/supply-perks.js';
+import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
+import { t } from '../src/render/player-text.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
 import { valueSentence } from './plain-words.mjs';
 
@@ -47,6 +52,12 @@ function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: 
   const html = card(ring), drawn = rowsIn(html).map((r) => r.join('|'));
   if (!html.includes('>' + JEWEL_PERKS.surge.name + '<') || perkRows('surge', ITEMS[ring].jewelPerks.surge).some((r) => !drawn.includes(r.join('|')))) fails.push('PR-4 ' + ring + ' draws ' + JSON.stringify(drawn));
   for (const id of ['melee', 'ranged', 'magic', 'defense']) if (guide[id].where !== BOOK_TEXT['trains_' + id] || guide[id].use !== BOOK_TEXT['feeds_' + id]) fails.push('PR-5 ' + id + ' reads ' + JSON.stringify([guide[id].where, guide[id].use]));
+  for (const id of [...Object.keys(MEAL_PERKS), ...Object.keys(CHARGE_PERKS)]) {
+    const says = perkFacts(id), on = rowsIn(card(id)).map((r) => r.join('|'));
+    if (says.length < 3 || says.some(([k, v]) => !k || !v || /[{}]|undefined|NaN/.test(k + v)) || !says.slice(1).some(([, v]) => /[1-9]/.test(v))) fails.push('PR-6 ' + id + ' reads ' + JSON.stringify(says));
+    else if (says.some((r) => !on.includes(r.join('|')))) fails.push('PR-6 ' + id + "'s card leaves out " + JSON.stringify(says.filter((r) => !on.includes(r.join('|')))));
+  }
+  for (const id of [...BASIC_SUPPLIES.map((b) => b.id), 'bronze_arrows', 'scored_fire_rune']) if (card(id).includes(t('perk.effect'))) fails.push('PR-6 ' + id + ' claims an effect of its own');
   return { fails, read };
 }
 
@@ -60,6 +71,8 @@ try {
       ['PR-2', 'the 50% left out', (p, pm) => (p === 'surge' ? perkRows(p, pm).slice(0, 1) : perkRows(p, pm))],
       ['PR-3', 'the owner\'s own row back on the card', undefined, (id) => real(id) + (id === 'bellows_ring' ? '<dl><dt>Surge</dt><dd>' + OLD + '</dd></dl>' : '')],
       ['PR-4', 'the card draws no perk', undefined, (id) => real(id).replace(/<dl class="hw-tip-stats hw-tip-perks">.*?<\/dl>/, '')],
+      ['PR-6', 'a drink\'s card leaves its effect out', undefined, (id) => (id === 'tomato_juice' ? real(id).replace(t('perk.deals'), '') : real(id))],
+      ['PR-6', 'a Shop drink claims one', undefined, (id) => real(id) + (id === 'thin_turnip_juice' ? t('perk.effect') : '')],
       ['PR-5', 'a skill\'s use as a sentence', undefined, undefined, { ...SKILL_GUIDE, melee: { ...SKILL_GUIDE.melee, use: 'Melee blows land more often and hit harder' } }],
     ];
     let bad = 0;

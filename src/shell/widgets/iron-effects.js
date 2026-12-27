@@ -26,6 +26,7 @@ import { listWords, short, whole } from '../../render/format.js';
 import { sourceName } from '../../render/source-names.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { supplyTells } from '../supply-says.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { abilitySays } from '../ability-says.js';
@@ -84,6 +85,8 @@ export function tellEffect(x, n, hero) {
   if (x.kind === 'shield') return t('ironhud.fx_shield', { n: whole(n) });
   if (x.kind === 'clock') return signatureRuleOf(x.id, null, hero) + '.';
   if (x.kind === 'free') return t('ironhud.fx_free');
+  const laid = supplyTells(x.id);   // a crafted meal's, drink's or charge's (../supply-says.js): its own row, never a sentence of its own
+  if (laid.length) return laid.map(([k, v]) => k + ' ' + v).join(', ');
   const r = STATUSES[x.id], pm = Number.isInteger(x.pw) ? x.pw : 1000, pct = (v) => dec(Math.round(Math.abs(v) * pm / 1000) / 10);
   const next = (ids) => listWords(ids.map(sourceName), 3, 'or'), own = Object.values(ABILITIES).filter((a) => a.disciplines.includes('scythe'));
   if (r.castPm) {

@@ -1,0 +1,9 @@
+{
+  "cuts": {
+    "hr_item_buffs": [
+      "cooked_pikeperch",
+      "cooked_shrimp"
+    ]
+  },
+  "note": "STAGED, NOT APPLIED (Gathering Speed off Cooked Shrimp and Cooked Pikeperch: no town job reads a meal, so it did nothing). The whole hr_item_buffs catalogue. EDGE-ORDER: after. Apply after the hr-accrue deploy that carries the change: an older engine still names a buff for these two and hr_apply would refuse the bite."
+}

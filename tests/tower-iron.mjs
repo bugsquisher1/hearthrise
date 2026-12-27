@@ -354,7 +354,7 @@ const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tow
 const MUTANTS = [
   ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
   ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
-  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'display: flex; flex-wrap: nowrap; align-items: center;', 'display: flex; align-items: center;'],
+  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'display: flex; flex-wrap: nowrap; align-items: center;', 'display: flex; flex-direction: column; align-items: center;'],
   ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
   ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
   ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],

@@ -10,6 +10,7 @@
 //   stopJobWords(cs, peers, party)          the Stop Job press's words for another door held by a job (Training, the Tower, the Catacombs), or '' with no own job to end. Pure
 //   doorHolds(cs, peers)                     the same for a door that takes every hero of the party or none (the Tower, the Catacombs): a line a reason, naming every own hero it holds. Pure
 //   actStopYard(ctx, sc, repaint)            its Stop Training: every one of them
+//   stopAtDoor(ctx, act, run)                a line's press by its `act`, through a window's own door `run(send, busy, done)` (the World Boss, the Clan Boss)
 //   actStopJobs(ctx, sc, repaint, party) / actStopTraining(ctx, sc, repaint)     the presses
 //   stopHeroJob(account, cs, run)            the same press for one hero, sent through a window's own door `run(send, busy, done)` (Carry Over)
 //   startsWithout(cs, heroes)                the heroes a leader's party can start without: at jobs, the leader free; else none. Pure
@@ -100,15 +101,20 @@ export function doorHolds(cs, peers) {
   if (job) holds.push({ words: job, act: 'stop-jobs', press: stopJobWords(cs, peers, true), leave: leaderJobHolds(cs, peers, job) });
   return holds;
 }
-export function actStopYard(ctx, sc, repaint) {
-  const cs = ctx.character, heroes = ownSeats(cs, ctx.peers()).filter((h) => trainsNow(h) && !leaves(h));
-  if (heroes.length) runIntent(sc, repaint, async () => { const all = await Promise.all(heroes.map(stopTraining)); return all.find((r) => !r.ok) || { ok: true }; }, t('training.busy_stop'), () => '', cs);
-}
+const endYard = (cs, peers, run) => {
+  const heroes = ownSeats(cs, peers).filter((h) => trainsNow(h) && !leaves(h));
+  if (heroes.length) run(async () => { const all = await Promise.all(heroes.map(stopTraining)); return all.find((r) => !r.ok) || { ok: true }; }, t('training.busy_stop'), () => '');
+};
+export const actStopYard = (ctx, sc, repaint) => endYard(ctx.character, ctx.peers(), (send, busy, done) => runIntent(sc, repaint, send, busy, done, ctx.character));
 
 const endJobs = (account, heroes, run) => {
   const done = allDone(heroes);
   run(() => stopTradeJobs(account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'));
 };
+export function stopAtDoor(ctx, act, run) {
+  const cs = ctx.character, peers = ctx.peers();
+  if (act === 'stop-training') endYard(cs, peers, run); else endJobs(ctx.account, jobHolders(cs, peers, true), run);
+}
 export const stopHeroJob = (account, cs, run) => { if (openJobOf(cs)) endJobs(account, [cs], run); };
 
 export function actStopJobs(ctx, sc, repaint, party) {

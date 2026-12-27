@@ -42,9 +42,9 @@ function piece(pack, key) {
   }
   return { w, h, data };
 }
-/** A hero as the town draws it: `look` is { outfit, role, colors } as the server holds it. */
+/** A hero as the town draws it: `look` is { outfit, role, weapon, colors } as the server holds it. */
 function figure(pack, look) {
-  const id = outfitSprite(look && look.outfit, look && look.role), hero = piece(pack, 'hero:' + id), mask = hero && piece(pack, 'mask:' + id);
+  const id = outfitSprite(look && look.outfit, look && look.role, look && look.weapon), hero = piece(pack, 'hero:' + id), mask = hero && piece(pack, 'mask:' + id);
   const colors = lookColors((look && look.outfit) || id, look && look.colors);
   if (mask && colors) recolourPixels(hero.data, mask.data, BASE_REGIONS.slice(0, MASK_COLOURS.length).map((r) => pack.dyes[colors[r]] || null));
   return hero;
@@ -76,7 +76,20 @@ function shade(s, cx, cy, rx, ry) {   // the flat shadow the game sets under a u
   for (let j = -ry; j <= ry; j++) { const half = Math.floor(rx * Math.sqrt(1 - (j * j) / (ry * ry + 1)));
     for (let Y = cy + j * PX; Y < cy + j * PX + PX; Y++) for (let X = cx - half * PX; X < cx + half * PX; X++) { if (X < 0 || Y < 0 || X >= s.w || Y >= s.h) continue; const p = (Y * s.w + X) * 3; for (let k = 0; k < 3; k++) s.data[p + k] *= 0.55; } }
 }
-const stand = (s, img, cx, feet, low) => { shade(s, cx, feet - PX, 13, 3); put(s, img, cx - Math.floor(img.w / 2) * PX, feet - (img.h - low) * PX, PX); };
+const HERO_X = 34;   // the column of a hero's frame its body stands on: hats, wings and blades reach to either side of it
+const stand = (s, img, cx, feet, low, mid = Math.floor(img.w / 2)) => { shade(s, cx, feet - PX, 13, 3); put(s, img, cx - mid * PX, feet - (img.h - low) * PX, PX); };
+/** How far a hero's art reaches left and right of its body, in the picture's px. */
+function reach(img) {
+  let l = img.w, r = 0;
+  for (let i = 0; i < img.w * img.h; i++) if (img.data[i * 4 + 3]) { l = Math.min(l, i % img.w); r = Math.max(r, i % img.w + 1); }
+  return [(HERO_X - l) * PX, (r - HERO_X) * PX];
+}
+/** Where each hero of a strip stands between `from` and `to`: 34 dots apart, closer where a blade at either end would leave the picture. */
+function places(heroes, from, to) {
+  const half = (heroes.length - 1) * 51, mid = (from + to) / 2;
+  const first = Math.max(mid - half, from + reach(heroes[0])[0]), last = Math.min(mid + half, to - reach(heroes[heroes.length - 1])[1]);
+  return heroes.map((_, i) => Math.round(heroes.length > 1 ? first + ((last - first) * i) / (heroes.length - 1) : mid));
+}
 
 /* the letters, opened once: every glyph's grays are packed two to a byte in the order of its face's list */
 let faces = null;
@@ -140,7 +153,7 @@ export async function heroCard(art, h) {
   if (!hero || !hearth) return null;
   const s = sheet(800, 360, GROUND), left = 292, right = 772;
   put(s, hearth, 0, 0, PX, [56, 0, 88, 120]);
-  stand(s, hero, 44 * PX, 345, 2);
+  stand(s, hero, 44 * PX, 345, 2, HERO_X);
   box(s, 264, 0, 2, 360, BRONZE);
   write(s, f.title, h.name, left, 50, TITLE, right - left);
   write(s, f.text, h.line, left, 82, INK, right - left);
@@ -167,10 +180,11 @@ export async function momentStrip(art, m) {
   const boss = m.boss && piece(pack, 'boss:' + m.boss), icon = m.item && piece(pack, 'item:' + m.item);
   if ((!heroes.length && !boss) || !hearth) return null;
   const s = sheet(600, 216, GROUND), feet = 198;
-  const all = heroes.length ? heroes : [boss], alone = !heroes.length;
+  const alone = !heroes.length;
   put(s, hearth, 0, 0, PX, alone ? [0, 48, 200, 72] : [28, 48, 144, 72]);
   if (!alone) box(s, 432, 0, 2, 216, BRONZE);
-  all.forEach((img, i) => stand(s, img, (alone ? 300 : 216) + Math.round((i - (all.length - 1) / 2) * 102), feet, img === boss ? 0 : 2));
+  if (alone) stand(s, boss, 300, feet, 0);
+  else places(heroes, 6, 426).forEach((x, i) => stand(s, heroes[i], x, feet, 2, HERO_X));
   const cx = 517;
   if (boss && heroes.length) { const k = Math.max(1, Math.min(PX, Math.floor(150 / boss.w), Math.floor(190 / boss.h))); put(s, boss, cx - Math.floor((boss.w * k) / 2), 108 - Math.floor((boss.h * k) / 2), k); }
   else if (icon) { box(s, cx - 60, 48, 120, 120, DEEP); frame(s, cx - 60, 48, 120, 120, RARITY[m.rarity] || GROOVE); frame(s, cx - 59, 49, 118, 118, RARITY[m.rarity] || GROOVE); put(s, icon, cx - Math.floor((icon.w * PX) / 2), 108 - Math.floor((icon.h * PX) / 2), PX); }

@@ -125,6 +125,12 @@ async function recruitLowRule({ fails, open, shot }) {
           const top = box(document.querySelector(r + '.rc-foot')).top, low = Math.max(...[...document.querySelectorAll(r + '.rc-fault')].map((e) => box(e).bottom));
           return { seen: m.height > 20 && m.top >= room.top && m.bottom <= Math.min(room.bottom, innerHeight) + 1 && b.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2)), under: Math.round(low - top) };
         }, R);
+        /* a recruit in a scythe look, by its mark alone: Name still over the buttons (it lay 32 px under them, 2026-12-27) */
+        if (!tip && height === 593) {
+          const under = await o.page.evaluate((r) => { const all = [...document.querySelectorAll(r + '.rc-stand > canvas')], had = all.map((c) => c.hasAttribute('data-wide')); all.forEach((c) => c.setAttribute('data-wide', ''));
+            const low = Math.max(...[...document.querySelectorAll(r + '.rc-name > input')].map((e) => e.getBoundingClientRect().bottom)) - document.querySelector(r + '.rc-foot').getBoundingClientRect().top; all.forEach((c, i) => { if (!had[i]) c.removeAttribute('data-wide'); }); return all.length === 3 ? Math.round(low) : 999; }, R);
+          if (under > 0) fails.push('EI-35 with a scythe at ' + width + 'x' + height + ' in ' + lang + ' Name lies ' + under + ' px under the buttons');
+        }
         if (!r.seen || (!tip && height > 560 && r.under > 0)) fails.push('EI-35 Start at ' + width + 'x' + height + ' in ' + lang + (tip ? ' under a tip ' : ' ') + JSON.stringify(r));
       }
     }
@@ -266,6 +272,14 @@ async function halfRule({ fails, open, shot }) {
           out: all('.rr-facts > section').flatMap((s) => [...s.querySelectorAll('*')].filter((e) => e.getClientRects().length && box(e).right > box(s).right + 1).map((e) => e.textContent.slice(0, 30))) }; }, HS);
       await shot(p.page, 'early-report-half-picked-' + lang);
       if (r.under.length || r.out.length) fails.push('EI-32 with a piece picked in ' + lang + ': ' + JSON.stringify(r));
+      /* the picked piece's words have the column's width, its press under them, and no pick moves what stands below (2026-12-27: "Brązowy Hełm" and "×4" on two lines beside Deposit) */
+      const picks = [];
+      for (const it of ['rat_tail', 'bronze_helm']) {
+        await p.page.click(HS + '.rp-loot [data-it="' + it + '"]'); await p.page.waitForTimeout(250);
+        picks.push(await p.page.evaluate((w) => { const act = document.querySelector(w + '.rp-act'), box = (e) => e.getBoundingClientRect(), b = [...act.querySelectorAll('button')].filter((e) => e.getClientRects().length), words = act.firstElementChild;
+          return { room: Math.round(box(words).width), of: Math.round(box(act).width), presses: b.length, beside: b.filter((e) => box(e).top < box(words).bottom - 1).length, out: b.filter((e) => box(e).right > box(act).right + 1).length, tall: Math.round(box(act).height) }; }, HS));
+      }
+      if (picks.some((x) => x.room < x.of - 1 || !x.presses || x.beside || x.out) || picks[0].tall !== picks[1].tall) fails.push('EI-32 the picked piece in ' + lang + ' has no room for its words: ' + JSON.stringify(picks));
     }
     await p.ctx.close();
   }
@@ -1767,6 +1781,8 @@ const MUTANTS = [
   ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
   ['EI-29 the rewards draw tall on a short laptop', 'src/styles/early.css', '.cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }', '.cb[data-step="open"] .cb-pic { height: calc(68 * var(--m-ap)); }'],
   ['EI-29 the empty foot keeps its height over the last line', 'src/styles/early.css', ':not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }', ':not(:has(> button:not([hidden]))) { padding: 0; }'],
+  ['EI-32 the picked piece\'s press stands beside its name on half a screen', 'src/styles/report.css', '.rp-loot > .rp-act { grid-template-columns: minmax(0, 1fr); align-content', '.rp-loot > .rp-act { align-content'],
+  ['EI-35 a scythe pushes Name under the buttons', 'src/styles/early.css', '.rc:has([data-wide]) .rc-title { display: none; }', '.rc:has([data-wide]) .rc-title { display: block; }'],
   ['EI-35 the first screen\'s press scrolls away with the page', 'src/styles/early.css', '.rc > .rc-foot { position: sticky;', '.rc > .rc-foot { position: static;'],
   ['EI-35 the figures push the names under the press', 'src/styles/early.css', 'clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)))', 'calc(62 * var(--m-ap))'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],

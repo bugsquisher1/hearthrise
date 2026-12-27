@@ -118,7 +118,7 @@ const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.clic
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
   if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
@@ -139,6 +139,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
     const at = (h) => new Date(Date.parse(e.now) + h * 3600e3).toISOString();
     e.live_events = [{ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(-6), ends: at(60), live: true, lit: true }];
     e.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };   // his panel carries "When the hunt ends", as in the game
+    if (busy) e.trade_jobs = { trades: {}, job: { id: '00000000-0000-4000-a000-0000000000b6', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: at(-1), ends_at: at(5) } };
     e.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, rehearsal: false, starts: at(-6), ends: at(60), next: at(500), pool: { size: 12000, left: 6480, fell: false }, points: 2400, due: 1, buff_until: null,
       marks: [2000, 6000, 12000].map((points, i) => ({ mark: i + 1, points, claimed: false })) };
   }
@@ -1267,6 +1268,15 @@ async function checks(overrides, shots, opts) {
         odds.push(await page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(w + '.hl-item')].map((e) => [e.dataset.item, ((x) => (/%/.test(x) ? parseFloat(x) / 100 : 1 / Number((x.match(/([\d,]+)\D*$/) || [])[1]?.replace(/,/g, ''))))(e.querySelector('small').textContent)])), W));
         await done('HU-23', it);
       }
+      /* a hero at a job: the reason, and Stop Job right under it, whole and inside the window (2026-12-27: the reason stood alone) */
+      const it = await show(SIZES[0], { events: true, busy: true }), { page } = it;
+      if (!it.ok || !(await page.waitForSelector(W + '.hw-boss-stops button:not([hidden])', { timeout: 20000 }).catch(() => null))) fails.push('HU-23 his door has no Stop Job for a hero at a job');
+      else {
+        const r = await page.evaluate((w) => { const at = (q) => document.querySelector(w + q).getBoundingClientRect(), stop = document.querySelector(w + '.hw-boss-stops button:not([hidden])'), b = stop.getBoundingClientRect(), why = at('.hw-boss-why'), win = at('.hw-boss-host'); return { says: document.querySelector(w + '.hw-boss-why').textContent, press: stop.textContent, under: Math.round(b.top - why.bottom), inside: b.left >= win.left && b.right <= win.right && b.bottom <= win.bottom + 1 }; }, W);
+        if (!/Mine Copper Ore/.test(r.says) || r.press !== 'Stop Job' || r.under < 0 || r.under > 12 || !r.inside) fails.push('HU-23 with a hero at a job his door reads ' + JSON.stringify(r));
+        await shot(page, 'hunts-iron-boss-held');
+      }
+      await done('HU-23', it);
       const up = Object.keys(odds[0] || {}).map((id) => (odds[1] || {})[id] / odds[0][id]).filter(Number.isFinite);
       if (!up.some((x) => Math.abs(x - 1.25) < 0.05) || up.some((x) => x < 0.99 || x > 1.35)) fails.push('HU-23 the weekend\'s Rares read ' + JSON.stringify(odds));
     }

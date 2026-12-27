@@ -131,6 +131,14 @@
 :root[data-ui="iron"] .rp-loot.is-cached > .rp-act { min-height: calc(39 * var(--m-ap)); }   /* a report with a cache keeps the room of its two presses for every pick, so nothing under it moves */
 :root[data-ui="iron"] .rp-loot.is-held > .rp-act { min-height: calc(28 * var(--m-ap)); }   /* so does one with a piece another hero holds, for the line that names them */
 :root[data-ui="iron"] .rp-loot.is-held.is-tall > .rp-act { min-height: calc(37 * var(--m-ap)); }   /* ...and three lines of a press that names a hero of a long name */
+/* half a screen: the column is as wide as a name, so the press stands under the words, and every pick keeps that room */
+@media (max-width: 1180px) {
+  :root[data-ui="iron"]:not([data-phone]) .rp-loot > .rp-act { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; min-height: calc(46 * var(--m-ap)); }
+  :root[data-ui="iron"]:not([data-phone]) .rp-loot > .rp-act > .rp-does { flex-wrap: wrap; }
+  :root[data-ui="iron"]:not([data-phone]) .rp-loot > .rp-act > .rp-does > [data-hs-act="rare-don"] { max-width: 100%; }
+  :root[data-ui="iron"]:not([data-phone]) .rp-loot:is(.is-long, .is-held) > .rp-act { min-height: calc(56 * var(--m-ap)); }
+  :root[data-ui="iron"]:not([data-phone]) .rp-loot.is-cached > .rp-act:not(.is-away) { min-height: calc(64 * var(--m-ap)); }
+}
 :root[data-ui="iron"] .rp-falls { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .rp-falls > li + li { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--k-groove); }
 :root[data-ui="iron"] .rp-falls p { display: flex; align-items: center; gap: 6px; margin: 0; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }

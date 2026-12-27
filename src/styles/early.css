@@ -54,10 +54,14 @@
 @media (max-height: 620px) {
   :root[data-ui="iron"] .rc-head { padding-bottom: calc(2 * var(--m-ap)); margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .rc-stand { height: calc(38 * var(--m-ap)); }
-  :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(54 * var(--m-ap)); }
   :root[data-ui="iron"] .rc-stand > canvas { bottom: 0; }
   :root[data-ui="iron"] .rc-stand > .ik-pedestal { display: none; }
   :root[data-ui="iron"] .rc-does { margin-bottom: calc(1 * var(--m-ap)); }
+  /* a scythe or wings here: the second heading under the window's own name gives its line, so Name is in view without a scroll (2026-12-27) */
+  :root[data-ui="iron"] .rc:has([data-wide]) .rc-title { display: none; }
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(53 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand > canvas[data-wide] { bottom: calc(-2 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc:has([data-wide]) .rc-ways { margin-bottom: calc(2 * var(--m-ap)); }
 }
 
 /* ── THE CACHE: every own hero's caches in a strip, then the sealed box on its stone, or three rewards a third of it each ── */

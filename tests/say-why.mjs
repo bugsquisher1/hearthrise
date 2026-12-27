@@ -916,17 +916,23 @@ async function pure(base = ROOT) {
   rawNote(hero2, { enabled: true });
   if (MD.tradingShut(hero3) || MD.tradingShut(hero2)) fails.push('SW-5 the market\'s reopening is not read for every hero');
   /* SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (played 2026-12-23: with Bryn at a job the server said "Bryn is not ready", with Hew at the yard
-     "Party still hunting"): the hero at a job, the hero in training, then a party still out; a member is told whose press it is; ready is '' */
-  const { offWhy } = await imp('src/shell/windows/world-boss-pane.js');
+     "Party still hunting"): the hero at a job, the hero in training, then a hero out hunting; a member is told whose press it is; ready is '' */
+  const { doorOf, worldBossHtml } = await imp('src/shell/windows/world-boss-pane.js');
   const PID = '00000000-0000-4000-a000-0000000000b6', NAMES = ['Bryn', 'Hew'];
   const seat = (i, o = {}) => ({ slot: i, serverNow: () => 0, read: (k) => ({ name: NAMES[i], level: { xp: 9000, level: o.lv || 20, into: 1, need: 99 },
     party: { id: PID, max: 4, leader_seat: o.leads === 1 ? 1 : 0, self_seat: i, members: [0, 1].map((n) => ({ seat: n, name: NAMES[n], hunting: o.out === n, level: o.mate && n === 1 ? o.mate : 20 })) },
     trade_jobs: { trades: {}, job: o.job ? { id: PID, recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: '2026-12-23T00:00:00Z', ends_at: '2026-12-23T05:00:00Z' } : null },
     hunt: o.hunt ? { session_id: PID, hunt_id: o.hunt, ended: false, session: {} } : null })[k] });
-  const why = (a, b) => { const me = seat(0, a); return offWhy(me, { minLevel: 13 }, [me, seat(1, b || a)]); };
+  const why = (a, b) => { const me = seat(0, a); return doorOf(me, { minLevel: 13 }, [me, seat(1, b || a)]).why; };
+  const ends = (a, b) => { const me = seat(0, a); return doorOf(me, { minLevel: 13 }, [me, seat(1, b || a)]).holds.map((x) => x.act + ': ' + x.press).join(', '); };
   const held = { ready: why({}, {}), job: why({}, { job: true }), yard: why({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), mine: why({ hunt: 'training_yard_melee', out: 0 }, { out: 0 }),
     out: why({ out: 1 }, { hunt: 'millrace_sewer', out: 1 }), member: why({ leads: 1 }, { leads: 1 }), low: why({ lv: 12 }, {}), mate: why({ mate: 12 }, { lv: 12, mate: 12 }) };
-  const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Party still hunting', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Hew is hunting.', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  /* ...with the press that ends it beside the reason, as at the Tower (2026-12-27); a member gets none */
+  const press = { ready: ends({}, {}), job: ends({}, { job: true }), yard: ends({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), both: ends({ hunt: 'training_yard_melee', out: 0 }, { job: true, out: 0 }), member: ends({ leads: 1 }, { leads: 1, job: true }) };
+  const want = { ready: '', job: 'stop-jobs: Stop Job', yard: 'stop-training: Stop Training', both: 'stop-training: Stop Training, stop-jobs: Stop Job', member: '' };
+  for (const k of Object.keys(want)) if (press[k] !== want[k]) fails.push('SW-6 with ' + k + ' his door offers ' + JSON.stringify(press[k]));
+  for (const act of ['stop-training', 'stop-jobs']) if (!worldBossHtml().includes('data-hs-act="boss-' + act + '"')) fails.push('SW-6 his panel has no place for ' + act);
   for (const k of Object.keys(said)) if (held[k] !== said[k]) fails.push('SW-6 Enter with ' + k + ' reads ' + JSON.stringify(held[k]));
   return fails;
 }
@@ -1077,9 +1083,10 @@ const MUTANTS = [
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
-  ['a hero in training reads as a party out hunting (Mossback)', 'src/shell/windows/world-boss-pane.js', "  if (yard.length) return", "  if (false) return"],
+  ['a hero in training reads as a party out hunting (Mossback)', 'src/shell/stop-jobs.js', "  if (yard.length) holds.push(", "  if (false) holds.push("],
   ['a hero under his Level is offered Enter (the reason read a Level bar as a number)', 'src/shell/windows/world-boss-pane.js', 'lv && lv.level < b.minLevel', 'Number.isInteger(lv) && lv < b.minLevel'],
-  ['a hero at a job is not named at Mossback\'s Enter', 'src/shell/windows/world-boss-pane.js', '  if (job) return job;\n', ''],
+  ['a hero at a job is not named at Mossback\'s Enter', 'src/shell/stop-jobs.js', '  if (job) holds.push(', '  if (false) holds.push('],
+  ['Mossback\'s door has no press for what holds it', 'src/shell/windows/world-boss-pane.js', ".join(' '), holds };", ".join(' '), holds: [] };"],
   ['the market watch never tells the bag', 'src/shell/windows/market-door.js', "typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);", "typeof raw.enabled === 'boolean') noteTrading(cs, true);"],
 ];
 

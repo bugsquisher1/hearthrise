@@ -9,7 +9,6 @@
 // or three drawImage calls. Reduced Motion (`still`) holds the fire on one step; Particles (`bits`) thins the tongues and the specks, or leaves them out.
 // A browser that hands back made-up pixels (true-pixels.js) cannot be read, so there the boss has its eyes and its blade, and fades away whole.
 // ════════════════════════════════════════════════════════════════════════
-import { BOSS_FALL, RAGE_BLADE, RAGE_LOOK } from '../../data/boss-look.js';
 import { BOSS_EYES } from '../../data/world/boss-eyes.js';
 import { bytesOf, readsTrue } from '../../render/true-pixels.js';
 
@@ -47,7 +46,7 @@ export function ringOf(solid, W, H) {
 }
 
 /** The tongues of fire on `tops` at `step`, as ringOf's columns; `big` 0..1: how much of its first flare is left. Pure. */
-export function fireOf(tops, step, big, share = 1) {
+export function fireOf(tops, step, big, share, RAGE_LOOK) {
   const out = [], tall = RAGE_LOOK.flames * (1 + (RAGE_LOOK.burst - 1) * big);
   if (share > 0) for (const [x, y] of tops) {
     const h = tongueAt(x, step, tall, share);
@@ -81,7 +80,7 @@ export function ashAt(cells, k, share = 1) {
 
 /** The frame's 2 x 2 cells and when each lets go: the edges first, the heart of it (its eyes' height) last, the blade after everything. Pure. */
 export function ashCells(solid, W, H, blade) {
-  const all = [];
+  const all = /** @type {{ x: number, y: number, pick: number, at?: number }[]} */ ([]);
   let l = W, r = 0, t = H, b = 0;
   for (let y = 0; y < H; y += ASH.cell) for (let x = 0; x < W; x += ASH.cell) {
     if (!(solid(x, y) || solid(x + 1, y) || solid(x, y + 1) || solid(x + 1, y + 1))) continue;
@@ -97,8 +96,8 @@ export function ashCells(solid, W, H, blade) {
   return all;
 }
 
-/** @param {{ doc: Document, tone: (name: string) => string }} o */
-export function createBossLook({ doc, tone }) {
+/** @param {{ doc: Document, tone: (name: string) => string, rows: { BOSS_FALL: any, RAGE_BLADE: any, RAGE_LOOK: any } }} o  rows: src/data/boss-look.js's, handed in by canvas-backend.js, so this file brings no second copy of its chunk */
+export function createBossLook({ doc, tone, rows: { BOSS_FALL, RAGE_BLADE, RAGE_LOOK } }) {
   const kept = new Map(), masks = new Map();   // key -> canvas, and frame -> its solid px and its cells, the oldest first
   let sheets = new WeakMap(), next = 0;
   const [PX, UP, DOWN] = PAD;
@@ -132,7 +131,7 @@ export function createBossLook({ doc, tone }) {
       if (!readsTrue(doc)) return;
       const r = d.rage, key = keyOf(s, d);
       put(g, keep(kept, 'u' + key + '|' + r.step + '|' + r.big + r.bits, () => {
-        const m = maskOf(s, d, key), { ring, tops } = m.ring || (m.ring = ringOf(m.solid, d.w, d.h)), list = ring.concat(fireOf(tops, r.step, r.big / 4, SHARE[r.bits] ?? 1));
+        const m = maskOf(s, d, key), { ring, tops } = m.ring || (m.ring = ringOf(m.solid, d.w, d.h)), list = ring.concat(fireOf(tops, r.step, r.big / 4, SHARE[r.bits] ?? 1, RAGE_LOOK));
         return page(d.w, d.h, (p) => RAGE_LOOK.tones.forEach((name, n) => { p.fillStyle = tone(name); p.globalAlpha = n === 0 ? 0.62 : n === 1 ? 0.8 : 0.95; for (const [x, y, h, t] of list) if (t === n) p.fillRect(x, y, 1, h); }));
       }, KEEP, freeUp), d, view);
     },

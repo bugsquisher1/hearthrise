@@ -23,7 +23,7 @@ export function lightAt(tone, age, { calm = false, bits = 'full' } = {}) {
     ring: !calm && r < 1 ? { reach: Math.round(l.ring * (0.3 + 0.7 * (1 - (1 - r) * (1 - r)))), alpha: r < 0.5 ? 0.9 : 0.45 } : null };
 }
 
-/** The box a tone's light can fill, in dots of `k` px about its foot: [x, y, w, h]. */
+/** The box a tone's light can fill, in dots of `k` px about its foot: [x, y, w, h]. @returns {[number, number, number, number]} */
 export function lightBox(tone, x, foot, k) {
   const l = MOMENT_LIGHT[tone], half = Math.max(l.ring, Math.ceil(l.wide * 1.3)) + 2, down = Math.ceil(l.ring * FLAT) + 2;
   return [x - half * k, foot - (l.tall + 2) * k, 2 * half * k, (l.tall + 2 + down) * k];

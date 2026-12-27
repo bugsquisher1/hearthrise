@@ -15,7 +15,6 @@
 // The hunt runs on behind the card, and nothing here gates, spends or grants.
 // ════════════════════════════════════════════════════════════════════════
 import { groundOfHunt } from '../data/hunt-grounds.js';
-import { BOSS_FALL } from '../data/boss-look.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_KILL_REPORTS } from '../data/play-switches.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -81,8 +80,10 @@ function watchFights(cs) {
 /** The last fight with `boss` this page showed from its first blow to his fall, or null. */
 export const fightOf = (cs, boss) => { const f = FIGHTS.get(cs); return f && f.boss === boss && f.to !== null ? f : null; };
 
+/** A sprite with a death of its own: ms from its last breath to its loot, as its row in src/data/boss-look.js has it (tests/boss-look.mjs BL-9), written here so the first load has no chunk more. */
+export const LOOT_LATE_MS = Object.freeze({ captain_hask: 3000 });
 /* his loot pops out, lies and lifts away first (hunt-vfx.js LOOT_FALL) */
-const LOOT_MS = 3600, lateOf = (boss) => (BOSS_FALL[HUNT_ART_ALIAS[boss] || boss] || {}).lootMs || 0;   // ...after a death of his own
+const LOOT_MS = 3600, lateOf = (boss) => LOOT_LATE_MS[HUNT_ART_ALIAS[boss] || boss] || 0;   // ...after a death of his own
 const justFell = (ctx, boss) => { const f = fightOf(ctx.character, boss); return !!f && ctx.character.now() - f.to < LOOT_MS + lateOf(boss); };
 
 /** @param {{ host: HTMLElement, open: () => void }} o  where the card hangs, and what opens the hunt's report */

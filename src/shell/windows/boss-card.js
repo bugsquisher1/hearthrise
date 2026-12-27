@@ -100,7 +100,7 @@ export function patchCard(el, ctx, up) {
   const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count })));
   prop($('.bc-drops'), 'hidden', !drops.length);
   const { gear, rest } = gearFirst(drops), build = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span></li>'), piece = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span><small></small></li>');
-  rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (li, [id, n]) => { li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id)); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
+  rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n]) => { li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id)); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
   rows($('.bc-rest'), rest, { key: (d) => d[0], build, patch: (li, [id, n]) => { text(li.lastElementChild, n === null ? itemName(id) : whole(n) + ' ' + itemNameFor(id, n)); } });
   prop($('.bc-gear'), 'hidden', !gear.length); prop($('.bc-rest'), 'hidden', !rest.length);
   rows($('dl'), rowsOf(ctx, up), { key: (r) => r[0], build: () => element(ctx.doc, '<div><dt></dt><dd><span></span><b></b></dd></div>'),

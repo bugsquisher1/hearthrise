@@ -37,7 +37,7 @@ import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
 import { createDropPaint } from './drop-paint.js';
 import { createLightPaint } from './light-paint.js';
-import { BOSS_VEIL } from '../../data/boss-look.js';
+import { BOSS_FALL, BOSS_VEIL, RAGE_BLADE, RAGE_LOOK } from '../../data/boss-look.js';
 import { bossLook } from '../boss-look-door.js';
 
 const FLOATS_DIM = 0.75;
@@ -91,7 +91,7 @@ export function createCanvasBackend(o) {
   let edge = null;
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
   let looks = null;
-  const boss = () => looks || (bossLook() ? looks = bossLook().createBossLook({ doc, tone }) : null);   // enraged, and Captain Hask's end (boss-look.js), fetched as the first boss is drawn
+  const boss = () => looks || (bossLook() ? looks = bossLook().createBossLook({ doc, tone, rows: { BOSS_FALL, RAGE_BLADE, RAGE_LOOK } }) : null);   // enraged, and Captain Hask's end (boss-look.js), fetched as the first boss is drawn
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), casts = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools

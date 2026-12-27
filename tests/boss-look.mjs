@@ -49,7 +49,7 @@ async function rules(base) {
   ok('BL-2', Object.keys(D.RAGE_BLADE).every((k) => EYES.BOSS_EYES[k].blade.idle.s[0].length === 4), 'a burning blade has no place');
 
   const W = 24, H = 30, solid = (x, y) => x >= 6 && x < 18 && y >= 8 && y < 28, { ring, tops } = L.ringOf(solid, W, H);
-  const f0 = (step, big, share) => L.fireOf(tops, step, big, share), high = (list) => Math.max(0, ...list.map(([, y]) => 8 - y));
+  const f0 = (step, big, share) => L.fireOf(tops, step, big, share ?? 1, D.RAGE_LOOK), high = (list) => Math.max(0, ...list.map(([, y]) => 8 - y));
   ok('BL-3', ring.length > 60 && ring.every(([x, y]) => !solid(x, y)) && tops.length === 12, 'the ring is ' + ring.length + ' px, the fire stands on ' + tops.length);
   const steps = [...Array(D.RAGE_LOOK.steps).keys()];
   ok('BL-3', Math.max(...steps.map((s) => high(f0(s, 0, 1)))) >= 8 && Math.max(...steps.map((s) => high(f0(s, 1, 1)))) > Math.max(...steps.map((s) => high(f0(s, 0, 1)))) && !f0(3, 1, 0).length, 'the fire is ' + high(f0(3, 0, 1)) + ' px high, or burns with Particles Off');
@@ -88,6 +88,8 @@ async function rules(base) {
   ok('BL-8', drops.map((d) => (d.beam ? d.rare : '-')).join() === 'rare,-,rare,epic,unique', 'the lights are ' + drops.map((d) => d.beam + d.rare));
   ok('BL-8', ['rare', 'epic', 'unique'].every((k) => T[k].gold) && !T.level.gold && T.rare.tall < T.epic.tall && T.epic.tall < T.unique.tall && T.rare.tall >= 100, 'a find has no pillar of gold, or a common one stands taller');
 
+  const BR9 = await u('src/shell/boss-reports.js');
+  ok('BL-9', JSON.stringify(BR9.LOOT_LATE_MS) === JSON.stringify(Object.fromEntries(Object.entries(D.BOSS_FALL).map(([k, r]) => [k, r.lootMs]))), 'the report waits for other falls than the World draws: ' + JSON.stringify(BR9.LOOT_LATE_MS));
   ok('BL-9', row.lootMs > row.heldMs && row.lootMs < row.allMs, 'his loot falls at ' + row.lootMs);
   const left9 = (late) => { const c = { read: (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'muster_barrows', ended: true, session: { end_reason: 'boss_felled' } } : null) }; HOLD.noteBossFell(c, 's', 1000, late); return HOLD.bossHoldLeft(c, 1000); };
   ok('BL-9', left9() > 0 && left9(row.lootMs) === left9() + row.lootMs, 'the report opens ' + left9() + ' ms after a boss, ' + left9(row.lootMs) + ' after Hask');

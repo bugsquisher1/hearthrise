@@ -384,7 +384,7 @@ export function createHuntScene(o) {
       aimed.set(u, side);
       if (stance.aim.includes(side)) { dir = side; diag = null; }
     }
-    let alpha = 1, grey = 0, under = false, corpse = null, x = p.x, y = p.y;
+    let alpha = 1, grey = 0, under = false, /** @type {any} */ corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
     if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;

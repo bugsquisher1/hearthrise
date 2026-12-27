@@ -2688,7 +2688,7 @@ const mutants = [
   { name: 'the bar ring stays on the slot while its Configure action is open', case: 'coach-ring',
     edits: [['src/shell/launcher-coach.js', "if (!(open('configure-action') && at.configuring === card.barSlot)) return", 'if (true) return']] },
   { name: 'the icon row draws no ring of its own (a repaint drops it)', case: 'coach-ring',
-    edits: [['src/shell/launcher.js', "data-key=\"' + esc(key) + '\"' + (ringed ? ' data-coach-ring=\"\"' : r.id === 'hunts'", "data-key=\"' + esc(key) + '\"' + (r.id === 'hunts'"]] },
+    edits: [['src/shell/launcher.js', "data-key=\"' + esc(key) + '\"' + (ringed ? ' data-coach-ring=\"\"' : idle ?", "data-key=\"' + esc(key) + '\"' + (idle ?"]] },
   /* lane/b-tutorial-cards (the 2026-10-25 curriculum) */
   { name: 'REGRESSION "Tell your hero when" never showed: any stored food slot with a condition finishes the food lesson (a Save restates the kit\'s 60%)', case: 'tutorial-bar-chain',
     edits: [['src/data/hunt-tutorial.js', ' && hpBelow(s) !== null && hpBelow(s) !== START_FOOD_PCT) : null),', ' && hpBelow(s) !== null) : null),']] },

@@ -210,10 +210,11 @@ begin
 end $fn$;
 
 create or replace function public.hr_arena_view(p_user uuid, p_slot integer)
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $fn$
-  -- ARENA (3200-arena.sql): open to this account, or null. The window asks hr_arena for the rest.
-  select case when public.hr_feature_on('arena', p_user) then jsonb_build_object('open', true) end
-$fn$;
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  -- ARENA (3200-arena.sql): open to this account, or null. The window asks hr_arena for the rest. plpgsql, so a watched settle keeps its plan.
+  return case when public.hr_feature_on('arena', p_user) then jsonb_build_object('open', true) end;
+end $fn$;
 insert into public.hr_state_sections (key, fn, note) values
   ('arena', 'hr_arena_view', '3200-arena.sql: { open: true } while the arena is open to the account, else null')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;

@@ -66,7 +66,7 @@ const keyOf = (cs) => { const r = roleOf(cs); return r ? r.id : null; };
 export function heroFor(board, heroes, best, viewed) {
   const held = heroes.find((h) => h.slot === best);
   if (held) return held;
-  for (const role of SUITS[board]) { const fit = heroes.filter((h) => keyOf(h) === role).sort((a, b) => (levelOf(b) || 0) - (levelOf(a) || 0))[0]; if (fit) return fit; }
+  for (const role of SUITS[board]) { const fit = heroes.filter((h) => keyOf(h) === role).sort((a, b) => Number(levelOf(b) || 0) - Number(levelOf(a) || 0))[0]; if (fit) return fit; }
   return heroes.find((h) => h === viewed) || heroes[0] || null;
 }
 const picked = (ctx, s) => {
@@ -76,7 +76,7 @@ const picked = (ctx, s) => {
 
 /* what more and less hurts the boss, by the engine's own rows */
 function sidesOf(boss) {
-  const row = MONSTERS[boss], by = ELEMENTS.map((e) => [e, elementPermille(row, e)]);
+  const row = MONSTERS[boss], by = ELEMENTS.map((e) => /** @type {[string, number]} */ ([e, elementPermille(row, e)]));
   return { weak: [row.weaponWeak && t('book.weapon_' + row.weaponWeak), ...by.filter(([, pm]) => pm > 1000).map(([e]) => elementName(e))].filter(Boolean),
     resists: [...(row.weaponResist || []).map((w) => t('book.weapon_' + w)), ...by.filter(([, pm]) => pm < 1000).map(([e]) => elementName(e))] };
 }

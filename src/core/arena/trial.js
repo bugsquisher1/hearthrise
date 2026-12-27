@@ -40,7 +40,7 @@ export const TRIAL_START_MS = 1800000000000;
 export const TRIAL_PLENTY = 1000000000;
 const SKILLS = Object.freeze(['melee', 'ranged', 'magic', 'defense']);
 /** The store's runes, shots, food and drink, free and without end. */
-export const TRIAL_STORE = Object.freeze(Object.fromEntries(BASIC_SUPPLIES.map((b) => [b.id, Object.freeze({ kind: b.kind, price: 1, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner, sheaf: sheafOf(b) })])));
+export const TRIAL_STORE = Object.freeze(Object.fromEntries(BASIC_SUPPLIES.map((/** @type {any} */ b) => [b.id, Object.freeze({ kind: b.kind, price: 1, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner, sheaf: sheafOf(b) })])));
 const SUGGESTED = Object.freeze({ auto: true, weapons: Object.freeze({}), hearth: Object.freeze({}), favored: null });
 
 /* a built-in ally as an engine input: its weapon type's loaned kit, suggested Talents and suggested abilities, at the group's Level */

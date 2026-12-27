@@ -425,3 +425,4 @@
 {"id":"e54b94f8","on":"2026-12-27","fn":"hr-accrue","bytes":633,"why":"Boss Trials: a bow with an empty quiver fights with the free arrows"}
 {"id":"136ce351","on":"2026-12-27","fn":"hr-accrue","bytes":6917,"why":"Capture the Flag: its rules (src/core/hunt/arena-flags.js), its yard's grid and the jobs (src/data/arena.js)"}
 {"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}
+{"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}

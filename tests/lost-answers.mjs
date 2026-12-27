@@ -50,6 +50,8 @@ const KEYLESS = Object.freeze({
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_gm_record: READ, hr_gm_account: READ, hr_gm_items: READ, hr_gm_switches: READ, hr_gm_find_state: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
   hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
   hr_friend_heroes: READ, hr_talent_builds: READ,
+  hr_boss_trials: READ,   // a try is the engine's, and takes a key (boss-trials-server TS-KEY)
+  hr_arena: READ, hr_arena_ranked: READ,   // the fight itself is the engine's, and takes a key (arena-db AD-ONCE)
   hr_buyback_view: READ,   // the last hour's sales (1992-store-buyback.sql): nothing but its rate counter is written, and the purchase itself takes a key
   hr_gm_deaths: READ,
   hr_scroll_use: 'one scroll, once (2380-death-scrolls.sql): used again it answers the hero as it stands and gives nothing (gm-scrolls DS-USE)',

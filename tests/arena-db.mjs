@@ -65,7 +65,10 @@ async function four(db, edge, uid) {
 async function press(db, L, user, arena, o = {}) {
   if (!o.keepRate) await fresh(db);
   const id = o.key || crypto.randomUUID(), body = L.I.edgeBody(0, 'arena_fight', { arena }, id);
-  const r = await L.E.runArenaFight({ exec: makeExec(db), user, slot: 0, intentId: id, arena: L.RQ.readArena(JSON.parse(JSON.stringify(body || { arena }))), seed: o.seed, worker: o.worker });
+  /* on a worker of its own, and asked again when a slow machine ran out of the fight's time: only AD-WORKER is about a full one */
+  const ask = () => L.E.runArenaFight({ exec: makeExec(db), user, slot: 0, intentId: id, arena: L.RQ.readArena(JSON.parse(JSON.stringify(body || { arena }))), seed: o.seed, worker: o.worker || L.HS.workerMeter() });
+  let r = await ask();
+  for (let i = 0; i < 4 && !o.worker && r.body.error === 'busy'; i++) r = await ask();
   return { ...r, match: r.body.ok ? L.S.matchOf(JSON.parse(JSON.stringify(r.body.fight))) : null };
 }
 async function look(db, L, uid) {

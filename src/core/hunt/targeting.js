@@ -83,7 +83,7 @@ const ORDER = Object.freeze({
   /* The monster the leader fights first (followed, TG-04), then nearest. */
   follow: (inst, u) => {
     const lt = followed(inst, u);
-    return (a, b) => (b.id === lt) - (a.id === lt);
+    return (a, b) => Number(b.id === lt) - Number(a.id === lt);
   },
 });
 /* THE KIND FIRST (the Krell's Hold design's engine piece 4: "Target set to take them first", remembered per ground, so it is set
@@ -101,8 +101,8 @@ const orderOf = (inst, u, mode, kind) => {
   const mark = inst.marks && isPlaced(u) ? inst.marks[sideOf(u)] : undefined;
   /* (and where flags are carried, the hero that carries this side's: arena-flags.js) */
   const prey = inst.prey && isPlaced(u) ? inst.prey[sideOf(u)] : undefined;
-  if (prey !== undefined) return (a, b) => (b.id === prey) - (a.id === prey) || own(a, b);
-  const cmp = mark === undefined ? own : (a, b) => (sideOf(b) === mark) - (sideOf(a) === mark) || own(a, b);
+  if (prey !== undefined) return (a, b) => Number(b.id === prey) - Number(a.id === prey) || own(a, b);
+  const cmp = mark === undefined ? own : (a, b) => Number(sideOf(b) === mark) - Number(sideOf(a) === mark) || own(a, b);
   return kind ? (a, b) => ((a.kind === kind ? 0 : 1) - (b.kind === kind ? 0 : 1)) || cmp(a, b) : cmp;
 };
 

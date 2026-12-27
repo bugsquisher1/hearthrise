@@ -175,7 +175,7 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
      pipeline lands it (base share, the step contest with every conditional step, one roll, the reference health), rounded once. The
      monster's flat defence, the armor chain and its cap, the steady cut's draw and the after-the-chain power step are not read there. */
   if (stepsOn(inst)) {
-    const c = pipedBlow(inst, target, amount, source, element, ability, el, rng);
+    const c = /** @type {any} */ (pipedBlow(inst, target, amount, source, element, ability, el, rng));
     const r = landOn(inst, target, source, blowAmount(inst, c));
     if (c.crit) Object.assign(r, { crit: true });
     if (c.raw) Object.assign(r, { raw: c.raw });
@@ -311,7 +311,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* ON THE SCALE a mark and a dealer's status are conditional steps (src/core/hunt/amount.js), never a multiplier */
   const tag = piped ? (markPm || dealtPm ? Object.assign({}, ability, { markPm, dealerPm: dealtPm }) : ability)
     : markPm || dealtPm ? Object.assign({}, ability, { mult }) : ability;
-  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[], crit?: boolean }} */
+  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, raw?: number, guard?: { u: any, n: number }, traits?: string[], crit?: boolean }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
   /* (on the scale the pipeline rolled it: amount.js critChancePm; a Surge, and the old chain's roll, come in as `crit`) */
   if (r.crit) crit = true;

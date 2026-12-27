@@ -74,7 +74,7 @@ import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { moveOf } from '../party-move.js';
-import { uiIron } from '../../render/ui-skin.js';
+import { uiIron } from '../../render/ui-skin.js'; import { phoneLook } from '../../render/phone-look.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
@@ -277,7 +277,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));
-  sc.opened = false; sc.door = false;
+  sc.paged = sc.paged || (sc.opened && phoneLook(ctx.doc)); sc.opened = false; sc.door = false;   // a phone opens on the recommended ground's page; Back leads to the others
   if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);

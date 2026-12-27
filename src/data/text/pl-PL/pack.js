@@ -95,6 +95,7 @@ import { CREW } from './crew.js';
 import { READY } from './ready.js';
 import { ARENA } from './arena.js';
 import { GEAR } from './gear.js';
+import { PHONE } from './phone.js';
 import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
@@ -225,6 +226,7 @@ const SURFACES = {
   ready: READY,
   arena: ARENA,
   gear: GEAR,
+  phone: PHONE,
   bossfight: BOSSFIGHT,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */

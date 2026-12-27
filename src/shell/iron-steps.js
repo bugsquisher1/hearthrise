@@ -51,8 +51,8 @@ export const prizeStep = (doc) => {
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
-/* the new phone look has no Tasks list: the menu's own line, or the hearth that raises the menu */
-const PHONE_BOARD = Object.freeze(['.ph-menu [data-hs-open="tally"]', '.ph-hearth']);
+/* the new phone look has no Tasks list: the Menu page's own picture, or the press that opens that page */
+const PHONE_BOARD = Object.freeze(['.ph-menu [data-hs-open="tally"]', '.ph-base [data-win="menu"]']);
 
 /* The first steps are a new party's: the first ground for four is still ahead. */
 export const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof Set && !seen.has(SEWER); };

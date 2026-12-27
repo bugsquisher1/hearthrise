@@ -24,6 +24,10 @@ import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
 import { underTarget } from './iron-place.js';
 import { topEdge } from './iron-sizes.js';
+import { phoneLook } from '../render/phone-look.js';
+
+/** The windows a phone draws as whole pages (src/shell/widgets/phone-hud.js, src/styles/phone-pages.css): their sheet places them, so no pass here does. */
+const PAGE = /^(character|inventory|chat|hunts|training|hunt-summary)$/, isPage = (w) => phoneLook(w.ownerDocument) && PAGE.test(w.dataset.hsWin);
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -128,6 +132,7 @@ function placeOf(w, layer, gap, groups, mode) {
   return mode + layer.clientWidth + 'x' + layer.clientHeight + groups.map((g) => '|' + (g || []).filter((q) => q && q.width > 0 && q.height > 0 && q.left < right && left < q.left + q.width).map((q) => Math.round(q.top) + '+' + Math.round(q.height)).join()).join('');
 }
 function fitOnce(w, layer, gap, groups, mode, fit) {
+  if (isPage(w)) { w.style.top = w.style.maxHeight = ''; clearTrims(w); return; }
   const was = lastFit.get(w);
   if (was && was.shape === shapeOf(w) && was.place === placeOf(w, layer, gap, groups, mode)) { trimEnds(w); return; }
   const view = w.ownerDocument.defaultView, rest = was && scrolled.has(w) ? scrolled.get(w) + WHEEL_MS - view.performance.now() : 0;

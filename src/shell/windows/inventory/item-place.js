@@ -12,6 +12,7 @@ import '../../../data/text/late/details.js';
 import { cls, markup, style } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
+import { phoneLook } from '../../../render/phone-look.js';
 
 const WANT = 484, TIGHT_UNDER = 440, SHORT_VIEW = 900, TINY_VIEW = 740, EDGE = 8, PLATE = 26, CARDS = 160, LAP = 40;
 const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
@@ -34,6 +35,7 @@ const moved = (f, by, rightHeld) => Object.assign({}, f, rightHeld ? { left: f.l
 export function placeItem(root, pane, ctx, on) {
   const frame = root.closest('.hs-win'), view = root.ownerDocument.defaultView;
   if (!on || !frame || !view || !frame.offsetWidth) { cls(root, 'is-tight', false); cls(pane, 'is-lapping', false); return { slim: false, short: false, tiny: false }; }
+  if (phoneLook(root.ownerDocument)) { for (const c of ['is-over', 'is-short', 'is-tiny']) cls(pane, c, false); return { slim: true, short: false, tiny: false }; }   // a phone's is a sheet from the foot (styles/phone-pages.css)
   const short = view.innerHeight < SHORT_VIEW, blocks = blocksOf(frame), was = root.classList.contains('is-tight'), held = !frame.classList.contains('is-floating');
   const col = root.querySelector('.iv-col'), set = col && col.parentElement;
   if (!was && col) COL.set(root, col.offsetWidth ? col.getBoundingClientRect().right - set.firstElementChild.getBoundingClientRect().right : 0);
@@ -72,7 +74,7 @@ export function chatPressAt(pane, chat, press, bar, high) {
 const HELD = new WeakMap();
 export function seatItem(root, pane, key) {
   const frame = root.closest('.hs-win'), doc = root.ownerDocument, view = doc.defaultView;
-  if (!frame || !view || !frame.offsetHeight) return;
+  if (!frame || !view || !frame.offsetHeight || phoneLook(doc)) return;
   const r = root.getBoundingClientRect(), scale = root.offsetWidth ? r.width / root.offsetWidth : 1, f = box(frame);
   /* over the Inventory it covers the whole of it, so no second frame shows under its foot */
   style(pane, 'min-height', pane.classList.contains('is-over') ? Math.round(f.height / scale) + 'px' : '');

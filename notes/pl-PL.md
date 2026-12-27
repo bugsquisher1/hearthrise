@@ -2,7 +2,7 @@
 
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
-**Zlecenia na mistrzowskie przedmioty pokazują przed startem, co zyska każdy bohater.** Zwykły przedmiot podpowiada też, kiedy jego mistrzowska wersja byłaby ulepszeniem.
+**Prace nad mistrzowskimi przedmiotami pokazują przed startem, co zyska każdy bohater.** Zwykły przedmiot podpowiada też, kiedy jego mistrzowska wersja byłaby ulepszeniem.
 
 **Każda zdolność, która trafia, ma teraz własny efekt.** 42 z nich są nowe, więc widać, która zdolność trafiła.
 

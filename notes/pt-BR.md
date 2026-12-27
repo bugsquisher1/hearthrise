@@ -2,7 +2,7 @@
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
-**Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Um item comum também avisa quando a Obra-Prima dele seria uma melhoria.
+**Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Uma peça comum também avisa quando a Obra-Prima dela seria uma melhoria.
 
 **Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
 

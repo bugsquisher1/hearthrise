@@ -142,7 +142,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.blessing-price': ['+blessing.price'],
   'econ.house': ['+sink.house', '~perk.permanent'],
   'gear.hearth-molds': [['+sink.other', 'a dearer forging takes more gold and parts for each Trait added (hearth-molds.js MOLD.rerolls)']],
-  'signature.upgrade': [['+sink.other', 'more steps a Signature weapon\'s upgrade is charged for take more gold (gear-steps.js SIGNATURE_UPGRADE)']],
+  'signature.upgrade': [['+sink.other', 'more steps a Signature\'s upgrade is charged for take more gold (carry-ranks.js SIGNATURE_UPGRADE)']],
   'econ.training': ['+hero.skillXp', '+sink.other'],
   'econ.town-work': ['~town.skill', '~hero.skillXp'],
   'econ.jewelry-crafting': ['+sink.other', '~gear.perk'],
@@ -266,7 +266,7 @@ export const LEVER_MOVES = Object.freeze({
   'temper.steps': [['+gear.special', 'each seated rank is +1 item Level on its slot inside the gear part (danger.js gearPartPm)'], ['+sink.temper', 'ranks and re-seats are priced in hours of wage, burned']],
   'imbue.rules': [['+gear.special', 'an imbuement is 2 steps on its cell in the consumable slice (power-ledger.js), once the fight reads its condition'], ['+sink.other', 'the apply fee and the parts are burned']],
   'carry.price': [['+sink.other', 'parts and a fee in hours of wage a Trait step, burned (carry-over.js carryQuote)']],
-  'signature.upgrade': [['+sink.other', 'a fee in gold on the weapon used up, burned (signature-upgrade.js upgradeFee, carry-over.js carryFee)']],
+  'signature.upgrade': [['+sink.other', 'a fee in gold on the item used up, burned (signature-upgrade.js upgradeFee, carry-over.js carryFee)']],
   'reroll.price': [['+sink.other', 'a flat price by the piece\'s item Level and the Trait\'s rank, burned (group-sinks.js rerollFee)']],
   /* (lane/hunt-drops-3) the ground caches: one about every everyHours a hero, opened in town for a fee, one of its offers kept */
   'cache.price': [['+sink.other', 'opening a cache burns feeHoursPm of the ground\'s wage (ground-caches.js CACHE, priced by the server from 1437)'],

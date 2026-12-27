@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// tests/signature-upgrade-db.mjs — A SIGNATURE WEAPON TAKES A BETTER WEAPON'S LEVEL AND STATS, FOR THAT WEAPON AND THE GOLD, ONCE
-// (2833-signature-upgrade.sql, src/core/signature-upgrade.js; Tyler, 2026-12-24; docs/design/redesign/13-security-list.md S-375).
+// tests/signature-upgrade-db.mjs — A SIGNATURE TAKES A BETTER ITEM'S LEVEL AND STATS, FOR THAT ITEM AND THE GOLD, ONCE
+// (2833-signature-upgrade.sql, 3330-signature-armor-upgrade.sql, src/core/signature-upgrade.js; Tyler, 2026-12-24 and 27; docs/design/redesign/13-security-list.md S-375, S-450).
 //
 //   node tests/signature-upgrade-db.mjs            the guard
 //   node tests/signature-upgrade-db.mjs --mutate   the proof: each planted defect turns its case red
 //
 // THE MEASURE: the replayed chain (PGlite), every press as the client role.
-//   SU-1 ONE RULE: for every Signature weapon that drops and every weapon in the catalogue, the server's answer (hr_signature_upgrade_target) is the
+//   SU-1 ONE RULE: for every Signature weapon, armor piece and shield that drops and every item worn in any slot, the server's answer (hr_signature_upgrade_target) is the
 //        core's (upgradeTo), which the screen shows before the press: the same yes or no and why, the same item Level, the same gold.
-//   SU-2 NEVER A RICHER SALE: no rise of the store's bid for the Signature reaches the gold the upgrade burned, over every pair of item Levels.
+//   SU-2 NEVER A RICHER SALE: no rise of the store's bid for the Signature reaches the gold the upgrade burned, over every pair of item Levels, at every slot's price.
 //   SU-3 THE PRESS: the piece keeps its id, Signature and name and takes the weapon's item and item Level; the weapon goes (the bag's first, then
 //        Storage's), the gold goes once, one ledger row says both; the same key again moves nothing; the same weapon again is no better.
 //   SU-4 REFUSED, AND NOTHING MOVES: a Rare, a worn, stored or listed Signature, another account's, a price that is not the server's, too little gold, a
@@ -19,10 +19,13 @@
 //   SU-8 THE MARKET TAKES THE SUGGESTED PRICE: a Klub goes up at the price the Sell sheet fills in (market-pieces.js pieceChips over the server's rules
 //        and `sell`) and sells at it; a gold under the store's price is refused, for the Klub and for a Signature at the rarity's hours; no Wanted
 //        meets a Signature, whatever it offers.
+//   SU-9 ARMOR AND SHIELDS: a body, a belt, a cape and a shield each take a better one of their weight or kind, a Fine and a named piece included, at their
+//        slot's price; another weight, a spellbook for a shield, another slot and jewelry are refused; worn, the hero plays the Signature on the new stats.
+//   SU-10 THE SAME DEAL IN EVERY SLOT: each slot's steps are the weapon's for its share of a hero's gear (GEAR_STEPS.slotPm).
 //   SU-6 TWO HEROES, ONE WEAPON: the second press of the account finds it gone and pays nothing.
 //
-// mutant-anchors: supabase/migrations/2833-signature-upgrade.sql supabase/migrations/2836-signature-own-price.sql src/core/signature-upgrade.js
-// ci-step: in-page-6 | Signature upgrade - a Signature weapon takes a better one's Level and stats, once, for that weapon and the server's gold (2833)
+// mutant-anchors: supabase/migrations/2833-signature-upgrade.sql supabase/migrations/3330-signature-armor-upgrade.sql supabase/migrations/2836-signature-own-price.sql src/core/signature-upgrade.js
+// ci-step: in-page-6 | Signature upgrade - a Signature takes a better item's Level and stats, once, for that item and the server's gold (2833, 3330)
 // ci-run: node tests/signature-upgrade-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-upgrade-db.mjs --mutate
 import { isMain } from './_is-main.mjs';
@@ -35,6 +38,8 @@ import { ITEMS } from '../src/data/items.js';
 import { pieceChips } from '../src/shell/market-pieces.js';
 import { rulesOf } from '../src/shell/market-model.js';
 import { DROP_HOURS } from '../src/data/drop-hours.js';
+import { SIGNATURE_UPGRADE } from '../src/data/carry-ranks.js';
+import { GEAR_STEPS } from '../src/data/danger.js';
 
 const idem = () => crypto.randomUUID();
 const js = (x) => JSON.stringify(x === undefined ? null : x).slice(0, 200);
@@ -56,14 +61,16 @@ async function asEdge(db, uid, sql, params) {
   try { const r = (await db.query(sql, [uid, ...params])).rows[0]; return r ? Object.values(r)[0] : undefined; } finally { await db.exec('reset role'); }
 }
 const press = (db, uid, piece, base, o = {}) => asClient(db, uid, 'select public.hr_signature_upgrade($1, $2::uuid, $3, $4, $5::uuid)',
-  [o.slot || 0, piece, base, o.fee === undefined ? upgradeFee(ITEMS[base].iL) : o.fee, o.key || idem()]);
+  [o.slot || 0, piece, base, o.fee === undefined ? upgradeFee(ITEMS[base].slot, ITEMS[base].iL) : o.fee, o.key || idem()]);
 const WEAPON_SIGNATURES = Object.keys(SIGNATURES).filter((id) => SIGNATURES[id].slot === 'weapon' && SIGNATURE_DROPS[id]);
 const WEAPONS = Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'weapon');
+const SLOTS = Object.keys(SIGNATURE_UPGRADE.steps), DROPPING = Object.keys(SIGNATURES).filter((id) => SLOTS.includes(SIGNATURES[id].slot) && SIGNATURE_DROPS[id]);
+const WORN = Object.keys(ITEMS).filter((id) => ITEMS[id].slot);
 
 let kill = 0;
 const plant = (db, uid, o = {}) => one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
-  values ($1, 0, $2, 'weapon', $3, $4, $5::jsonb, $6, 'muster_barrows', 600, 3, gen_random_uuid(), $7, $8) returning id`,
-[uid, o.base || 'klappas_club', ITEMS[o.base || 'klappas_club'].iL, o.rarity || 'signature', JSON.stringify(o.traits || []), o.rarity ? null : o.signature || 'klappas_club', ++kill, kill]);
+  values ($1, 0, $2, $9, $3, $4, $5::jsonb, $6, 'muster_barrows', 600, 3, gen_random_uuid(), $7, $8) returning id`,
+[uid, o.base || 'klappas_club', ITEMS[o.base || 'klappas_club'].iL, o.rarity || 'signature', JSON.stringify(o.traits || []), o.rarity ? null : o.signature || 'klappas_club', ++kill, kill, o.slot || ITEMS[o.base || 'klappas_club'].slot]);
 
 async function guard({ sql, core = upgradeTo } = {}) {
   const out = [];
@@ -86,27 +93,27 @@ async function guard({ sql, core = upgradeTo } = {}) {
   const purse = async (uid) => Number(await one(db, 'select public.hr_purse_of($1)', [uid]));
   const pieceOf = async (id) => (await db.query('select id, base, item_level, rarity, signature, worn_slot from public.trait_pieces where id = $1', [id])).rows[0];
 
-  /* SU-1: every Signature weapon by every weapon; `yes` counts the pairs that may go, so an answer of no to everything is no pass */
+  /* SU-1: every Signature by every item worn; `yes` counts the pairs that may go, so an answer of no to everything is no pass */
   /* (a closed ground's weapon is no item to the server yet, and nobody can hold one) */
-  const known = new Set((await db.query('select item_id from public.hr_items')).rows.map((x) => x.item_id)), weapons = WEAPONS.filter((w) => known.has(w));
-  if (weapons.length < WEAPONS.length * 0.9) out.push('SU-1 CONTROL: the server knows only ' + weapons.length + ' of ' + WEAPONS.length + ' weapons');
-  let yes = 0, no = 0;
-  const target = 'select public.hr_signature_upgrade_target(jsonb_populate_record(null::public.trait_pieces, $1::jsonb), $2)';
-  for (const id of WEAPON_SIGNATURES) {
+  const known = new Set((await db.query('select item_id from public.hr_items')).rows.map((x) => x.item_id)), worn = WORN.filter((w) => known.has(w));
+  if (worn.length < WORN.length * 0.9) out.push('SU-1 CONTROL: the server knows only ' + worn.length + ' of ' + WORN.length + ' items worn');
+  let no = 0; const yes = Object.fromEntries(SLOTS.map((s) => [s, 0]));
+  const target = 'select w.id, public.hr_signature_upgrade_target(jsonb_populate_record(null::public.trait_pieces, $1::jsonb), w.id) as a from unnest($2::text[]) w(id)';
+  for (const id of DROPPING) {
     const base = SIGNATURE_DROPS[id].base, il = ITEMS[base].iL;
-    for (const w of weapons) {
-      const s = await one(db, target, [JSON.stringify({ rarity: 'signature', signature: id, slot: 'weapon', base, item_level: il }), w]);
-      const c = core({ rarity: 'signature', slot: 'weapon', base, il }, w);
-      if (c.ok) yes++; else no++;
+    const slot = SIGNATURES[id].slot;
+    for (const { id: w, a: s } of (await db.query(target, [JSON.stringify({ rarity: 'signature', signature: id, slot, base, item_level: il }), worn])).rows) {
+      const c = core({ rarity: 'signature', slot, base, il }, w);
+      if (c.ok) yes[slot]++; else no++;
       if (!!s.ok !== c.ok || (c.ok ? s.il !== c.il || s.fee !== c.fee : s.error !== c.error)) { if (out.length < 6) out.push('SU-1 ' + id + ' with ' + w + ': the screen says ' + js(c) + ', the server ' + js(s)); }
     }
   }
-  if (yes < WEAPON_SIGNATURES.length * 5 || no < 100 || WEAPON_SIGNATURES.length < 6) out.push('SU-1 CONTROL: ' + WEAPON_SIGNATURES.length + ' Signatures, ' + yes + ' pairs may go, ' + no + ' may not');
+  if (yes.weapon < WEAPON_SIGNATURES.length * 5 || SLOTS.some((s) => yes[s] < 2) || no < 100 || DROPPING.length < 25) out.push('SU-1 CONTROL: ' + DROPPING.length + ' Signatures, ' + js(yes) + ' pairs may go, ' + no + ' may not');
 
   /* SU-2, on the server's own bid and fee */
-  const levels = [...new Set(WEAPONS.map((w) => ITEMS[w].iL).filter(Number.isInteger))];
-  const rich = (await db.query(`select a.il lo, b.il hi, public.hr_piece_store_bid('signature', b.il, null) - public.hr_piece_store_bid('signature', a.il, null) as rise, public.hr_signature_upgrade_fee(b.il) as fee
-                                  from unnest($1::int[]) a(il) join unnest($1::int[]) b(il) on b.il > a.il`, [levels])).rows;
+  const levels = [...new Set(WORN.map((w) => ITEMS[w].iL).filter(Number.isInteger))];
+  const rich = (await db.query(`select a.il lo, b.il hi, public.hr_piece_store_bid('signature', b.il, null) - public.hr_piece_store_bid('signature', a.il, null) as rise, (select min(public.hr_signature_upgrade_fee(s, b.il)) from unnest($2::text[]) s) as fee
+                                  from unnest($1::int[]) a(il) join unnest($1::int[]) b(il) on b.il > a.il`, [levels, SLOTS])).rows;
   for (const r of rich.filter((x) => !(Number(x.rise) < Number(x.fee))).slice(0, 3)) out.push('SU-2 item Level ' + r.lo + ' to ' + r.hi + ' raises the store\'s bid by ' + r.rise + ' for a fee of ' + r.fee);
   if (rich.length < 20 || !(pieceStoreBid({ rarity: 'signature', il: 160, traits: [] }) > pieceStoreBid({ rarity: 'signature', il: 5, traits: [] }))) out.push('SU-2 CONTROL: the bid does not rise with item Level, so nothing is read');
 
@@ -120,11 +127,11 @@ async function guard({ sql, core = upgradeTo } = {}) {
   if (!after || after.base !== UP || after.item_level !== ITEMS[UP].iL || after.signature !== 'klappas_club' || after.rarity !== 'signature') out.push('SU-3 the piece reads ' + js(after));
   if (!listed || listed.base !== UP || listed.il !== ITEMS[UP].iL) out.push('SU-3 the answer is no envelope with the upgraded piece: ' + js(listed));
   if (await bag(a, UP) !== 1 || await bank(a, UP) !== 1) out.push('SU-3 the weapon used came from ' + (await bag(a, UP)) + ' left in the bag and ' + (await bank(a, UP)) + ' in Storage, want 1 and 1');
-  if (await purse(a) !== GOLD - upgradeFee(ITEMS[UP].iL)) out.push('SU-3 the purse holds ' + (await purse(a)));
+  if (await purse(a) !== GOLD - upgradeFee('weapon', ITEMS[UP].iL)) out.push('SU-3 the purse holds ' + (await purse(a)));
   const rows = (await db.query("select gold, meta from public.player_ledger where user_id = $1 and intent = $2", [a, 'signature_upgrade:' + p + ':' + UP])).rows;
-  if (rows.length !== 1 || Number(rows[0].gold) !== -upgradeFee(ITEMS[UP].iL) || rows[0].meta.from.base !== 'klappas_club' || rows[0].meta.to.base !== UP) out.push('SU-3 the ledger says ' + js(rows));
+  if (rows.length !== 1 || Number(rows[0].gold) !== -upgradeFee('weapon', ITEMS[UP].iL) || rows[0].meta.from.base !== 'klappas_club' || rows[0].meta.to.base !== UP) out.push('SU-3 the ledger says ' + js(rows));
   const again = await press(db, a, p, UP, { key });
-  if (!again || again.replayed !== true || await purse(a) !== GOLD - upgradeFee(ITEMS[UP].iL) || await bag(a, UP) !== 1) out.push('SU-3 the same key again moved something, or answered ' + js(again));
+  if (!again || again.replayed !== true || await purse(a) !== GOLD - upgradeFee('weapon', ITEMS[UP].iL) || await bag(a, UP) !== 1) out.push('SU-3 the same key again moved something, or answered ' + js(again));
   const same = await press(db, a, p, UP);
   if (!same || same.error !== 'not_higher') out.push('SU-3 the same weapon a second time answered ' + js(same));
   const top = await press(db, a, p, TOP);
@@ -180,7 +187,7 @@ async function guard({ sql, core = upgradeTo } = {}) {
   const q2 = await plant(db, a), g0 = await purse(a);
   await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [a, UP]);
   const first = await press(db, a, q, UP), second = await press(db, a, q2, UP);
-  if (!first || first.ok !== true || !second || second.error !== 'no_base' || await purse(a) !== g0 - upgradeFee(ITEMS[UP].iL)) out.push('SU-6 one weapon answered ' + js(first && (first.error || first.ok)) + ' then ' + js(second && (second.error || second.ok)));
+  if (!first || first.ok !== true || !second || second.error !== 'no_base' || await purse(a) !== g0 - upgradeFee('weapon', ITEMS[UP].iL)) out.push('SU-6 one weapon answered ' + js(first && (first.error || first.ok)) + ' then ' + js(second && (second.error || second.ok)));
 
   /* SU-7: every Signature at five item Levels; then the section's `sell`, which the press must name */
   let own = 0;
@@ -222,6 +229,36 @@ async function guard({ sql, core = upgradeTo } = {}) {
   const floor = pieceStoreBid({ rarity: 'signature', signature: other, il: ITEMS[SIGNATURE_DROPS[other].base].iL, traits: [] }), low = await list(plain, floor - 1), fair = await list(plain, floor);
   if (!low || low.error !== 'price_below_shop' || Number(low.floor) !== floor || !fair || fair.ok !== true) out.push('SU-8 ' + other + ' answered ' + js(low) + ' under its price and ' + js(fair && (fair.error || fair.ok)) + ' at it');
 
+  /* SU-9: the armor and the shield, then each one's refusals; the price is the slot's */
+  await db.query('select public.hr_purse_move($1, $2 - public.hr_purse_of($1), 0)', [a, GOLD]);
+  const ARMOR = [['lamplighters_robe', 'warlock_body_fine', ['wrong_kind', 'mithril_platebody'], ['wrong_kind', 'warlock_pants']], ['quarry_chain', 'steel_belt', ['wrong_kind', 'scholar_belt'], ['not_higher', 'iron_belt']],
+    ['sergeants_sash', 'shadowsilk_cape', ['wrong_kind', 'mithril_belt'], ['not_higher', 'houndskin_cloak']], ['bannermans_pavise', 'mithril_faced_shield', ['wrong_kind', 'maple_spellbook'], ['wrong_kind', UP]],
+    ['slake_waders', 'mithril_boots', ['wrong_kind', 'warlock_boots'], ['not_plain', 'slake_waders']]];
+  for (const [sig, better, ...no2] of ARMOR) {
+    const id = await plant(db, a, { base: SIGNATURE_DROPS[sig].base, signature: sig });
+    for (const [code, item] of no2) if (known.has(item)) { await hold(a, item, 1); await refused(sig + ' with ' + item, code, id, item); }
+    await hold(a, better, 1);
+    const g = await purse(a), x = await press(db, a, id, better), now = await pieceOf(id);
+    if (!x || x.ok !== true || !now || now.base !== better || now.item_level !== ITEMS[better].iL || now.signature !== sig) out.push('SU-9 ' + sig + ' with ' + better + ' answered ' + js(x && (x.error || x.ok)) + ' and reads ' + js(now));
+    if (await bag(a, better) !== 0 || await purse(a) !== g - upgradeFee(ITEMS[better].slot, ITEMS[better].iL)) out.push('SU-9 ' + sig + ' left ' + (await bag(a, better)) + ' ' + better + ' in the bag and paid ' + (g - await purse(a)));
+    if (sig === 'slake_waders') {
+      const on = await asClient(db, a, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [id, idem()]), feet = await one(db, "select item_id from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'boots'", [a]);
+      if (!on || on.ok !== true || feet !== better || await one(db, 'select public.hr_worn_signature_of($1, 0)', [a]) !== sig) out.push('SU-9 worn, the feet hold ' + feet + ' (' + js(on && (on.error || on.ok)) + ')');
+      /* off again, so SU-5 reads the weapon's Signature */
+      await db.query('update public.trait_pieces set worn_slot = null, worn_equip_slot = null, worn_at = null where id = $1', [id]);
+      await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'boots'", [a]);
+    }
+  }
+  const jewel = Object.keys(SIGNATURE_DROPS).find((id) => SIGNATURES[id].slot === 'ring'), better = Object.keys(ITEMS).find((i) => ITEMS[i].slot === 'ring' && ITEMS[i].iL > ITEMS[SIGNATURE_DROPS[jewel].base].iL);
+  await hold(a, better, 1);
+  await refused('a Signature ring', 'wrong_slot', await plant(db, a, { base: SIGNATURE_DROPS[jewel].base, signature: jewel }), better, { fee: 1000 });
+
+  /* SU-10 */
+  for (const s of SLOTS) {
+    const want = Math.round((SIGNATURE_UPGRADE.steps.weapon * GEAR_STEPS.slotPm[s]) / GEAR_STEPS.slotPm.weapon);
+    if (SIGNATURE_UPGRADE.steps[s] !== want) out.push('SU-10 ' + s + ' pays ' + SIGNATURE_UPGRADE.steps[s] + ' steps, its share of the weapon\'s is ' + want);
+  }
+
   /* SU-5 */
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [a]);
   const wore = await asClient(db, a, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [q, idem()]);
@@ -231,11 +268,15 @@ async function guard({ sql, core = upgradeTo } = {}) {
 }
 
 const VERB = 'public.hr_signature_upgrade(integer,uuid,text,bigint,uuid)', TARGET = 'public.hr_signature_upgrade_target(public.trait_pieces,text)';
-const REFUSAL = 'public.hr_signature_upgrade_refusal(public.trait_pieces)', FEE = 'public.hr_signature_upgrade_fee(integer)';
+const REFUSAL = 'public.hr_signature_upgrade_refusal(public.trait_pieces)', FEE = 'public.hr_signature_upgrade_fee(text,integer)', KIND = 'public.hr_signature_upgrade_kind(text)';
 const MUTANTS = [
-  ['SU-1', 'the server charges for ten steps', { sql: { fn: FEE, find: 'hr_carry_fee(40,', repl: 'hr_carry_fee(10,' } }],
-  ['SU-1', 'the screen lets any weapon in', { core: (p, w) => { const x = upgradeTo(p, w); return x.error === 'wrong_kind' ? { ok: true, il: ITEMS[w].iL, fee: 1 } : x; } }],
+  ['SU-1', 'the server charges for ten steps', { sql: { fn: FEE, find: "when 'weapon' then 40", repl: "when 'weapon' then 10" } }],
+  ['SU-1', 'the screen lets any weapon in', { core: (p, w) => { const x = upgradeTo(p, w); return x.error === 'wrong_kind' ? { ok: true, il: ITEMS[w] && ITEMS[w].iL, fee: 1 } : x; } }],
   ['SU-1', 'the server takes a weapon no better', { sql: { fn: TARGET, find: 'v_il <= p_piece.item_level', repl: 'v_il < p_piece.item_level' } }],
+  ['SU-1', 'armor pays the weapon\'s price', { sql: { fn: FEE, find: "when 'body' then 11", repl: "when 'body' then 40" } }],
+  ['SU-1', 'any weight of armor goes in', { sql: { fn: KIND, find: "coalesce(i.armour_weight, '')", repl: "''" } }],
+  ['SU-1', 'a spellbook goes into a shield', { sql: { fn: KIND, find: "then 'shield' else 'spellbook' end", repl: "then 'shield' else 'shield' end" } }],
+  ['SU-4', 'a Signature ring goes in', { sql: { fn: REFUSAL, find: "'cape', 'belt')", repl: "'cape', 'belt', 'ring')" } }],
   ['SU-3', 'the weapon is kept', { sql: { fn: VERB, find: 'v_take := public.hr_materials_take(v_uid, p_slot, jsonb_build_object(p_base, 1), true);', repl: "v_take := '{\"ok\": true}'::jsonb;" } }],
   ['SU-3', 'the item Level stays the old one', { sql: { fn: VERB, find: "set base = p_base, item_level = (v_q->>'il')::int", repl: 'set base = p_base' } }],
   ['SU-3', 'the gold is not burned', { sql: { fn: VERB, find: "'gold', -v_fee,", repl: "'gold', -1," } }],
@@ -256,7 +297,7 @@ if (isMain(import.meta.url)) {
     const out = await guard();
     for (const x of out) console.error('  ✗ ' + x);
     bad = out.length;
-    if (!bad) console.log('signature-upgrade-db: ' + WEAPON_SIGNATURES.length + ' Signatures by ' + WEAPONS.length + ' weapons say what the server says; the press takes the weapon and the gold once, and every refusal moves nothing');
+    if (!bad) console.log('signature-upgrade-db: ' + DROPPING.length + ' Signatures by ' + WORN.length + ' items say what the server says; the press takes the item and the gold once, and every refusal moves nothing');
   } else {
     for (const [code, what, m] of MUTANTS) {
       const v = await judge(() => guard(m));

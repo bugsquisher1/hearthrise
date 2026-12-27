@@ -14928,17 +14928,17 @@
   {
    "id": "signature.upgrade",
    "category": "economy",
-   "name": "A Signature weapon's upgrade: its price",
+   "name": "A Signature's upgrade: its price",
    "sites": [
     {
      "file": "src/data/carry-ranks.js",
-     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
+     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: Object.freeze({ weapon: 40, body: 11, pants: 8, shield: 7, helmet: 6, boots: 5, gloves: 5, cape: 5, belt: 4 }) });",
      "binding": "SIGNATURE_UPGRADE"
     }
    ],
-   "definition": "a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours",
-   "range": "steps 20 to 60",
-   "touches": "how long a Signature weapon stays in use, and where a full purse goes",
+   "definition": "a better plain item of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying its slot's `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours. Every slot pays the weapon's price for its share of a hero's gear (slotPm)",
+   "range": "a weapon's steps 20 to 60, the rest by slotPm",
+   "touches": "how long a Signature stays in use, and where a full purse goes",
    "outcomes": [
     "netPerH",
     "storePerH"
@@ -14969,8 +14969,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
-   "authored": "1937140b3794ff15"
+   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price; 2026-12-27: armor and shields too, their prices proposed)",
+   "authored": "b74377a614929bef"
   },
   {
    "id": "reroll.price",
@@ -19139,6 +19139,26 @@
    "why": "how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number"
   },
   {
+   "at": "src/data/sounds.js#SOUND_VARY",
+   "why": "how much a repeated sound changes pitch and loudness: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#FAR",
+   "why": "how quiet and how often a far sound plays: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#DISTRICTS",
+   "why": "each town place's background sound levels: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/boss-look.js#*",
+   "why": "how a boss's rage, veil and death are drawn (frame times, flame counts, dimming): display, never a gameplay number"
+  },
+  {
+   "at": "src/data/boss-odds.js#*",
+   "why": "the Levels measured fights were won at, shown as a warning before a boss: it never refuses and the server reads none of it"
+  },
+  {
    "at": "src/data/sounds.js#SOUNDS",
    "why": "each sound's repeat spacing in ms and gain: audio mix only, display, never a gameplay number"
   },
@@ -22955,9 +22975,17 @@
   "src/data/carry-ranks.js#SIGNATURE_UPGRADE": {
    "pin": "count",
    "keys": [
-    "steps"
+    "belt",
+    "body",
+    "boots",
+    "cape",
+    "gloves",
+    "helmet",
+    "pants",
+    "shield",
+    "weapon"
    ],
-   "typed": 1
+   "typed": 9
   },
   "src/data/group-sinks.js#REROLL": {
    "pin": "count",

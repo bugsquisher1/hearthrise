@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const ALLHEROES_TEXT = Object.freeze({
-  title: 'All Heroes',
+  title: 'All Inventories',
   /* the row across the top */
   imbuements: 'Imbuements',
   search: 'Search all heroes and Storage',

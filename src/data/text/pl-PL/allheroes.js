@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/allheroes.js — src/data/text/allheroes.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const ALLHEROES = {
-  title: 'Wszyscy bohaterowie',
+  title: 'Wszystkie ekwipunki',
   imbuements: 'Nasycenia',
   search: 'Szukaj u bohaterów i w Magazynie',
   search_short: 'Szukaj u bohaterów',

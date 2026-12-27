@@ -182,7 +182,7 @@ Seals are named for their rarity: Rare Seal, Very Rare Seal, Signature Seal. The
 | Select Outgrown Gear | Select Outgrown | |
 | Sell for 200 gp | Sell to the Shop · 200 gp | |
 | List on Market | List on the Market, Post | |
-| Upgrade Bag (+20 Slots) | Expand Storage | gold buys bag slots, see 14.8 |
+| Expand Bag (+20 Slots) | Expand Storage, Upgrade Bag | gold buys bag slots, see 14.8; Upgrade is for gear |
 | Gold After Purchase, Gold After Donation | Remaining Gold, Gold After, Gold Left, Left After | Available Gold is what the player has now |
 
 **Verdicts,** the same words in every comparison:
@@ -599,7 +599,7 @@ These win over any older word in this guide.
 
 Not the owner's own words, but in the design they approved: the task groups are Suggested Actions, Hunting Tasks and Completed. A paid task and an opened Daily Cache read Claimed, an unopened cache Not Claimed.
 
-Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
+Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Expand Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
 ### Recruit Heroes, ground caches, Welcome Back and the death card (approved for building, 17:38 UTC)
 

@@ -1,5 +1,5 @@
 # THE FIFTEEN ABILITY TILES OF 2026-12-23 (each weapon type its own moves) AND THE LATE ONES, drawn by hand on the family frame and the game item sprites. No PixelLab.
-# python3 tools/world-art/weapon-ability-tiles.py <repo assets/icons-bundle/pixel> <out dir>
+# python3 tools/world-art/weapon-ability-tiles.py <repo assets/icons-bundle/pixel> <out dir> [name...]
 import sys, math
 from PIL import Image
 P, OUT = sys.argv[1], sys.argv[2]
@@ -636,7 +636,64 @@ def nothing_wasted(im):
         for u in range(-round(w), round(w) + 1): dot(g, 15.5 + u, 17 - v, 'f4ffd8' if abs(u) < w * 0.35 else '9fe86a' if abs(u) < w * 0.7 else '4fb83c')
     for x, y in ((8, 19), (8, 22), (23, 19), (23, 21), (23, 24)): dot(g, x, y, '9fe86a'); dot(g, x, y + 1, '4fb83c')
     put(im, outline(g)); plus(im, 7, 10); plus(im, 25, 9); sparks(im, ((5, 15), (27, 15), (10, 5), (21, 5)), 'f4ffd8')
-names = list(S)
+# THE LAST TREES' ULTIMATE ABILITIES (2026-12-27)
+def fill(im, x0, y0, x1, y1, c):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1): dot(im, x, y, c)
+@icon
+def turned_to_a_toad(im):
+    t = layer()
+    for v in range(-8, 9):
+        w = 11.5 * math.sqrt(max(0, 1 - (v / 8.4) ** 2))
+        for u in range(-round(w), round(w) + 1): dot(t, 15.5 + u, 19 + v, '9fd45a' if v < -4 else '73944c' if v < 2 else 'e6dcbc' if abs(u) < w - 2 else '557a3e')
+    for cx in (9, 22):
+        for u in range(-4, 5):
+            for v in range(-4, 5):
+                r = math.hypot(u, v)
+                if r <= 4.2: dot(t, cx + u, 10 + v, '73944c' if r > 3.1 else 'ffd36a')
+        fill(t, cx - 2, 10, cx + 2, 10, '1a120a'); dot(t, cx - 1, 8, 'fff3c4')
+    for u in range(-8, 9): dot(t, 15.5 + u, 19 + round(1.4 * (1 - (u / 8) ** 2)), '2c4a2c')
+    for x, y in ((12, 15), (18, 14), (15, 16), (7, 17), (25, 17)): dot(t, x, y, '3d6234'); dot(t, x + 1, y, '3d6234')
+    put(im, outline(t)); sparks(im, ((4, 5), (27, 5), (15, 5), (5, 26), (27, 26)), 'c8f08a')
+@icon
+def twice_the_size(im):
+    g = layer(); line(g, 3, 27, 28, 27, '6b5236', 2); put(im, g)
+    def body(x, y, s, c, d):
+        l = layer(); fill(l, x - s, y - 9 * s, x + s, y - 7 * s, 'f0c090'); fill(l, x - s, y - 10 * s, x + s, y - 9 * s, '6b3f1c')
+        fill(l, x - 2 * s, y - 6 * s, x + 2 * s, y - 3 * s, c); fill(l, x - 2 * s, y - 6 * s, x - 2 * s + s - 1, y - 3 * s, d)
+        fill(l, x - 2 * s, y - 2 * s, x - s, y, '4a3524'); fill(l, x + s, y - 2 * s, x + 2 * s, y, '4a3524'); return l
+    b = body(18, 26, 2, 'a02c24', 'c8483a'); line(b, 25, 4, 25, 22, '6b3f1c', 2); fill(b, 21, 3, 28, 8, '8a9aa8'); fill(b, 21, 3, 28, 4, 'dfe6ea'); put(im, outline(b))
+    put(im, outline(body(7, 26, 1, 'a02c24', 'c8483a')))
+    a = layer(); line(a, 7, 6, 7, 12, 'ffd75a', 2); line(a, 5, 8, 7, 6, 'ffd75a'); line(a, 10, 8, 8, 6, 'ffd75a'); put(im, outline(a))
+@icon
+def reflection(im):
+    def mage(l, x, hat, robe, lit, face, gem):
+        for v in range(7):
+            for u in range(-(v // 2) - 1, v // 2 + 2): dot(l, x + u, 6 + v, hat if u > -1 else lit)
+        fill(l, x - 5, 12, x + 5, 12, hat); fill(l, x - 2, 13, x + 2, 15, face)
+        for v in range(11):
+            w = 3 + v // 3
+            for u in range(-w, w + 1): dot(l, x + u, 16 + v, lit if u < -w + 2 else robe)
+        dot(l, x - 1, 14, '1a120a'); dot(l, x + 1, 14, '1a120a'); fill(l, x - 1, 19, x + 1, 20, gem)
+    r = layer(); mage(r, 22, '6fa8c8', '86c4e0', 'c8ecff', 'dff6ff', 'ffffff'); put(im, outline(r))
+    for y in range(4, 28, 4): 
+        q = layer(); line(q, 17, y, 27, y, 'dff3ff', 1); put(im, q)
+    m = layer(); mage(m, 9, '2e3f8a', '3a4fa8', '5f7ad0', 'f0c090', 'ffd36a'); put(im, outline(m))
+    g = layer(); line(g, 15, 4, 15, 27, 'ffffff', 1); line(g, 16, 4, 16, 27, 'a8e4ff', 1); put(im, g)
+@icon
+def dead_weight(im):
+    c = layer()
+    for i, t in enumerate(range(150, 381, 15)):
+        x, y = 15.5 + 10 * math.cos(math.radians(t)), 17 + 9 * math.sin(math.radians(t))
+        fill(c, round(x) - 1, round(y) - 1, round(x) + 1, round(y) + 1, 'c4ccd2' if i % 2 else '8a9aa8'); dot(c, round(x), round(y), '2a2f36')
+    put(im, outline(c)); b = layer()
+    for u in range(-6, 7):
+        for v in range(-6, 7):
+            if math.hypot(u, v) <= 6.2: dot(b, 21 + u, 21 + v, '7a8a5a' if v < -2 else '5f6f45' if v < 3 else '43502f')
+    fill(b, 17, 19, 19, 20, 'ffd36a'); fill(b, 23, 19, 25, 20, 'ffd36a'); dot(b, 18, 20, '1a120a'); dot(b, 24, 20, '1a120a'); fill(b, 18, 24, 24, 24, '2a1a12'); dot(b, 18, 23, 'fff3c4'); dot(b, 24, 23, 'fff3c4')
+    put(im, outline(b)); h = layer(); fill(h, 4, 19, 8, 23, 'f0c090'); fill(h, 3, 24, 8, 28, '6b3f1c'); put(im, outline(h))
+    a = layer(); arc(a, 15, 16, 13, 200, 250, 'ffffff', 1); arc(a, 15, 16, 11, 205, 240, 'c4ccd2', 1); put(im, a)
+names = sys.argv[3:] or list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')
 Z = 4; W = 8

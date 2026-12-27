@@ -511,7 +511,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    whole. The four Masterwork weapons get their role and the five pieces their Shop price. Before the jobs that make them (3318). EDGE-ORDER: either. */
 /* 3340-ultimate-abilities-hunt-sessions-catalogue (claude/project-thread-pohvtp, 2026-12-27): 3314 is staged before it and this forward file carries it, with Get Behind Me,
    Bleed Them Dry, White Out and Nothing Wasted in hr_hunt_abilities and hr_hunt_action_ids */
-export const OUT_NAME = '3340-ultimate-abilities-hunt-sessions-catalogue.generated.sql';
+/* 3370-last-ultimates-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3340 is staged before it and this forward file carries it, with the last trees'
+   Ultimate Abilities (src/core/hunt/last-ultimates.js) in hr_hunt_abilities and hr_hunt_action_ids */
+export const OUT_NAME = '3370-last-ultimates-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

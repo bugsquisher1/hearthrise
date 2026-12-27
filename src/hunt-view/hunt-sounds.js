@@ -21,7 +21,9 @@
 import { blowSoundOf } from '../data/sounds.js';
 
 /* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
-const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go' });
+const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight' });
+/* ...and one that throws nothing, by its name */
+const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror' });
 
 /**
  * @param {object} ev  a timeline event
@@ -32,7 +34,7 @@ export function huntSoundOf(ev, r) {
   if (!ev || !r) return null;
   const v = r.viewed;
   switch (ev.type) {
-    case 'cast': return ev.ability === 'white_out' ? 'white_out' : MOVE_SOUND[ev.how] || null;   // (its file holds the swing, then the blow as it lands)
+    case 'cast': return CAST_SOUND[ev.ability] || MOVE_SOUND[ev.how] || null;   // (its file holds the swing, then the blow as it lands)
     case 'dmg':
       if (ev.first && ev.ability === 'give_it_back') return 'give_back';
       if (ev.dot || !(ev.amount > 0) || v === null) return null;

@@ -409,6 +409,7 @@ body[data-theme="hearthlight"] {
   --world-drop-epic:     var(--rar-epic);   /* ...a Very Rare's, and the light it stands in */
   --world-drop-unique:   var(--rar-unique); /* ...and a Signature's */
   --world-float-ability: #e6dcbc;
+  --world-float-ultimate: #ffd25a;
   --world-bar-high:      #7ccf4a;
   --world-bar-mid:       #e8c547;
   --world-bar-low:       #c23a2a;
@@ -465,6 +466,8 @@ body[data-theme="hearthlight"] {
   --world-chip-ember:    #ffd36a;
   --world-chip-frost:    #a8e4ff;
   --world-chip-venom:    #7ccf4a;
+  --world-chip-toad:     #73944c;
+  --world-chip-toad-dark: #3d6234;
   --world-chip-snow:     #eef6fa;
   --world-chip-blood:    #8e1f1f;
   --world-chip-spark:    #e6dcbc;

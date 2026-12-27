@@ -41,12 +41,14 @@ function coveredBy(map, still = []) {
 }
 
 /* a small flame, `w` px across its foot and `h` tall, in four frames: three tones inside each other, a row of px at a time, leaning as it licks */
+/** @type {[string, number][]} a tone, and its share of the flame */
+const FLAME = [['atmos-glint', 1], ['atmos-ember', 0.72], ['atmos-ear', 0.42]];
 const flames = new Map();
 function flameOf(w, h) {
   const key = w * 100 + h;
   if (!flames.has(key)) flames.set(key, [0, 1, 2, 3].map((f) => {
-    const out = [], tall = h - ((f * 3) % 4);
-    for (const [tone, share] of [['atmos-glint', 1], ['atmos-ember', 0.72], ['atmos-ear', 0.42]]) for (let j = 0; j < Math.round(tall * share); j++) {
+    const out = /** @type {[number, number, number, number, string][]} */ ([]), tall = h - ((f * 3) % 4);
+    for (const [tone, share] of FLAME) for (let j = 0; j < Math.round(tall * share); j++) {
       const up = j / (tall * share), half = (w / 2) * share * (up < 0.25 ? 0.8 + up * 0.8 : Math.pow(1 - (up - 0.25) / 0.75, 0.8)), lean = Math.sin(j * 0.55 + f * 1.57) * 1.7 * (j / tall), x = Math.round(lean - half), wide = Math.max(1, Math.round(half * 2));
       const last = out[out.length - 1];
       if (last && last[4] === tone && last[0] === x && last[2] === wide) { last[1]--; last[3]++; } else out.push([x, -1 - j, wide, 1, tone]);   // rows alike are one piece
@@ -109,6 +111,7 @@ export function stirOf(map, T, rows = HUNT_STIR) {
 const SPARK = Object.freeze(['atmos-ear', 'atmos-ember', 'atmos-stain']);
 const TINT = Object.freeze({ steam: 'atmos-steam', smoke: 'atmos-smoke', vapor: 'atmos-vapor' });
 /* a puff by its age, 0 to 3: slabs [x, y, w, h] lying over each other about its middle, and how dense each is: thickest where they all lie, wider and thinner as it goes */
+/** @type {readonly [number[][], number][]} the slabs of a puff at each age, and how solid they are of 16 */
 const PUFF = Object.freeze([[[[-2, -1, 5, 2], [-1, -2, 3, 4]], 6], [[[-5, -1, 10, 3], [-4, -2, 7, 5], [-2, -4, 4, 8]], 4], [[[-7, -1, 14, 4], [-5, -3, 11, 7], [-3, -5, 6, 11]], 3], [[[-10, -1, 19, 4], [-7, -3, 14, 8], [-4, -6, 8, 13]], 2]]);
 
 /**

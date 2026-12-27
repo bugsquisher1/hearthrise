@@ -81,8 +81,8 @@ export const HUNT_STIR = all({
   /* the Cut: the flooded quarry, grit coming off the ledges, and the wind running it over the floor */
   bellstone_cut: {
     swell: { on: 'brook', amp: 1, slow: 14 },
-    flies: [[8.4, 4, 0.6, 1.6], [21, 4.6, 0.5, 1.4], [40.6, 3.4, 0.6, 1.6], [53, 5, 0.5, 1.5], [12.4, 24.6, 0.6, 1.4], [47.6, 25, 0.5, 1.5], [32.6, 25, 0.6, 1.6], [35.4, 26.6, 0.5, 1.4], [33.2, 4.2, 0.6, 1.5], [36.2, 5.4, 0.5, 1.5], [11.4, 5.4, 0.5, 1.5], [17.4, 4.3, 0.6, 1.5]].map((box) => ({ box, n: 20, sway: 1, v: 34, tone: 'atmos-ash-pale' }))
-      .concat([[4, 27, 13, 8], [22, 27, 13, 7], [43, 26, 12, 7], [23, 6, 14, 7], [42, 4, 13, 7], [8, 6, 14, 6]].map((box) => ({ box, n: 16, sway: 0, vx: 64, long: 14, tone: 'atmos-dust' }))),
+    flies: [...[[8.4, 4, 0.6, 1.6], [21, 4.6, 0.5, 1.4], [40.6, 3.4, 0.6, 1.6], [53, 5, 0.5, 1.5], [12.4, 24.6, 0.6, 1.4], [47.6, 25, 0.5, 1.5], [32.6, 25, 0.6, 1.6], [35.4, 26.6, 0.5, 1.4], [33.2, 4.2, 0.6, 1.5], [36.2, 5.4, 0.5, 1.5], [11.4, 5.4, 0.5, 1.5], [17.4, 4.3, 0.6, 1.5]].map((box) => ({ box, n: 20, sway: 1, v: 34, tone: 'atmos-ash-pale' })),
+      ...[[4, 27, 13, 8], [22, 27, 13, 7], [43, 26, 12, 7], [23, 6, 14, 7], [42, 4, 13, 7], [8, 6, 14, 6]].map((box) => ({ box, n: 16, sway: 0, vx: 64, long: 14, tone: 'atmos-dust' }))],
   },
   /* the Maze: the fountain, and petals off the hedge (hunt-wind.js) */
   quickthorn_maze: { flies: [[51.2, 15.14, 0.2, 0.36], [51.6, 15.14, 0.2, 0.36]].map((box) => ({ box, n: 9, sway: 1, v: 26, tone: 'atmos-spore' })), wink: [{ of: 'hm_stone_fountain', box: [-14, -34, 28, 26], n: 4, every: 30, tone: 'atmos-spore', soft: true }] },

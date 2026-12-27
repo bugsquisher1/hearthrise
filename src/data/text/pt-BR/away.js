@@ -203,7 +203,7 @@ export const AWAY = {
   line_wear: 'Equipar Melhorias',
   line_wear_tip: 'Equipa o que houver de melhor na bolsa antes de cada caçada.',
   line_keep: 'Continuar Caçando',
-  line_keep_tip: 'Quando uma caçada termina, a próxima começa na área Recomendada. Quando ela é mais difícil que qualquer área já caçada sem mortes no mesmo Risco, a próxima começa de novo na mesma área.',
+  line_keep_tip: 'Quando uma caçada termina, a próxima começa na área Recomendada. Se o grupo ainda não caçou sem mortes em uma área tão difícil no Risco atual, a próxima caçada repete a última área.',
   line_on: 'Ligado',
   line_off: 'Desligado',
   line_falls: 'Quando o Vigor ou os Suprimentos Acabarem',

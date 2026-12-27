@@ -292,7 +292,7 @@ export const AWAY_TEXT = Object.freeze({
   line_wear_tip: 'Equips better gear from the bag before each hunt.',
   /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
   line_keep: 'Continue Hunting',
-  line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground. If that is harder than any ground hunted without a death on the same Risk, it starts on the same ground again.',
+  line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground. If no ground that hard has been hunted without a death at the current Risk, the next hunt repeats the last ground.',
   line_on: 'On',
   line_off: 'Off',
   /* ONE label for the one rule, on the party's switch and the plan code's row (1093-party-rule.sql: the leader's line is the party's). It names

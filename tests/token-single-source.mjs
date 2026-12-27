@@ -93,6 +93,8 @@ const COMPONENT_SCOPED = {
   '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': 'the phone look: the Burning Tower\'s shaft drawn at five sixths, so the whole picture fits an upright page',
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
+  '--k-placeholder @ :root[data-ui="iron"]:not(:lang(en)) .ah-top:has(> .ah-msg:not(:empty)) > .ik-search': 'All Heroes: the search gives its room to an answer, and half a hint would be cut words, so it is not drawn then',
+  '--menu-off': 'the Town menu: the height the page keeps from its rows (iron.css), larger where the dock is the slim one (iron-hud.css)',
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   '--bt-small @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   ...Object.fromEntries(['--art-z', '--m-ap', '--t-micro', '--t-small'].map((k) => [k + ' @ :root[data-ui="iron"] .bt-in > *', TOWER_SHAFT])),

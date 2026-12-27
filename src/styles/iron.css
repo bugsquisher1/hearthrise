@@ -426,9 +426,10 @@
   border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/cell.png') 2 fill / calc(2 * var(--m-ap)) stretch;
   background: none; box-shadow: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head); cursor: help;
 }
-/* the help line under the plate: a groove under it, never a second band */
-:root[data-ui="iron"] .hs-win-help { background: none; border-bottom: 0; box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-void), 0 calc(3 * var(--m-ap)) 0 var(--k-groove);
-  margin-bottom: calc(3 * var(--m-ap)); color: var(--k-label); font-size: var(--t-small); }
+/* the help lies on the body as a plaque and scrolls inside it (window-head.js overBody), so nothing under it moves */
+:root[data-ui="iron"] .hs-win-help { position: absolute; z-index: 6; top: var(--help-top, 0); left: var(--help-left, 0); right: var(--help-right, 0); box-sizing: border-box; overflow: auto;
+  max-height: calc(100% - var(--help-top, 0px) - var(--help-bottom, 0px)); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; color: var(--k-label); font-size: var(--t-small); }
 
 /* ── THE CORNER FIRE (IK.fire(), drawn into every window by window-head.js): coals heaped into the two lower corners, thinning toward the
    middle, the centre dark; a light warm glow above. Each half is clipped to its own half of the rail, so the heaps never meet. One set of

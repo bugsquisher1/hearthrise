@@ -40,7 +40,7 @@ export const CREW = {
   promote_ask: 'Promover {name} a Líder do Grupo?',
   lead_now: '{name} agora lidera o grupo.',
   lead_was_reset: 'Líder do Grupo redefinido.',
-  lead_reset: 'Redefinir Líder do Grupo',
+  lead_reset: 'Redefinir Líder',
   lead_reset_tip: 'O herói à frente do grupo se torna o líder.',
   remove: 'Remover do Grupo',
   remove_go: 'Remover',

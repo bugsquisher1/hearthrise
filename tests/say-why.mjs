@@ -687,8 +687,8 @@ export const REASONS = Object.freeze({
     { cond: 'o.off', words: "esc(cur[1]) + '</button>'", where: 'a pick only while a press is being answered; what is picked stands on it' },
   ],
   'src/shell/windows/tower-iron/parts.js': [
-    { cond: 'sc.pending || !p.starts.length', words: "const lines = on ? [] : [p.block, ...p.seatsShort]", where: 'Start Floor with no start listed: the line over the foot says why Enter is off (tower.off_no_start)' },
-    { cond: 'sc.pending || !!p.block', words: "const lines = on ? [] : [p.block, ...p.seatsShort]", where: 'Enter Tower and Enter Catacombs: the line over the foot says why, each hero under the entrance Level under it' },
+    { cond: 'sc.pending || !p.starts.length', words: "lines = on ? [] : p.holds.length ? p.holds.slice() : [p.block, ...p.seatsShort]", where: 'Start Floor with no start listed: the line over the foot says why Enter is off (tower.off_no_start)' },
+    { cond: 'sc.pending || !!p.block', words: "lines = on ? [] : p.holds.length ? p.holds.slice() : [p.block, ...p.seatsShort]", where: 'Enter Tower and Enter Catacombs: the line over the foot says why, each hero under the entrance Level under it' },
   ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },

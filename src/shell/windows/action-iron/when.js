@@ -78,8 +78,8 @@ function lineHtml(c, i, bad, hit, a, discipline) {
     + select('metric', i, testsFor(a, m.id).map((x) => [x.id, t('configure.test_' + x.id)]), m.id, t('configure.test', { n: i + 1 }), 'is-test')
     + (m.subjectAfter ? '' : who)
     + (m.value === 'bool' ? '' : select('op', i, m.ops.map((o) => [o, opName(m, o)]), c.op, t('configure.compared'), 'is-op'))
-    + (num ? press('dec', i, '−', t('configure.less'), Number(c.value) <= lo, 'cfa-step') + '<label class="cfa-val"><input type="text" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" data-focus="value.' + i + '" aria-label="' + esc(t('configure.value')) + '" value="' + esc(c.value) + '">'
-      + (isShare(m) ? '<small>%</small>' : '') + '</label>' + press('inc', i, '+', t('configure.more'), Number(c.value) >= hi, 'cfa-step') : '')
+    + (num ? '<span class="cfa-num">' + press('dec', i, '−', t('configure.less'), Number(c.value) <= lo, 'cfa-step') + '<label class="cfa-val"><input type="text" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" data-focus="value.' + i + '" aria-label="' + esc(t('configure.value')) + '" value="' + esc(c.value) + '">'
+      + (isShare(m) ? '<small>%</small>' : '') + '</label>' + press('inc', i, '+', t('configure.more'), Number(c.value) >= hi, 'cfa-step') + '</span>' : '')
     + (m.subjectAfter ? who : '')
     + (ids ? select('effect', i, ids.map((id) => [id, valueName(m, id)]), String(c.value), t(m.value === 'move' ? 'configure.move' : 'configure.effect'), 'is-effect') : '')
     + (num || ids ? '' : '<span class="cfa-fill"></span>')

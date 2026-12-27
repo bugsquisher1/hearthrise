@@ -1,7 +1,7 @@
 // src/shell/coach-rest.js — HOW LONG A COACH CARD STAYS OPEN (split out of launcher-coach.js by job: when a card folds, not what it says).
 // launcher-coach.js re-exports both, so its readers and tests keep one door. Display scratch per character: gates, spends and stores nothing.
 import { huntOf } from '../session/hunt-sections.js';
-import { levelOf } from '../session/character-sections.js';
+import { gmOf, levelOf } from '../session/character-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { bossFought } from './widgets/boss-bar.js';
 
@@ -24,7 +24,7 @@ const FIRST_HOUR_BELOW = HUNT_INDEX.millrace_sewer.band[0];
 /** Is `cs` a hero in its first hour (under the Sewer's floor)? Display only. */
 export function firstHourOf(cs) {
   const lv = cs ? levelOf(cs) : null;
-  return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
+  return !!lv && !gmOf(cs) && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
 }
 /* THE FIRST THREE DAYS' TOWN ALWAYS SAYS WHAT IS NEXT (round 0, 2026-12-25: back in town at Level 7, one Got it left the screen with nothing to do until the
    next Level): under this Level a Got it in town quiets nothing. A goal's own Got it still ends that goal for good (hunt-tutorial.js nextGoal `read`). */
@@ -32,7 +32,7 @@ const FIRST_DAY_BELOW = 25;
 /** Is `cs` a hero of the first three days, standing in town? Display only. */
 export function firstTownOf(cs) {
   const lv = cs ? levelOf(cs) : null, h = cs ? huntOf(cs) : null;
-  return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW && !(h && !h.ended);
+  return !!lv && !gmOf(cs) && Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW && !(h && !h.ended);
 }
 /* A TIP LEFT ALONE GIVES WAY TO THE NEXT LESSON (played 2026-12-23: "Party Roles" folded unread, and Challenge, Distance and Equipment waited behind it for
    the whole first Sewer hunt). A card a read finishes that has had its open time under the hunt bar is passed by for the next PACED card, at that card's own

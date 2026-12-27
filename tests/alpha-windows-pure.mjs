@@ -613,7 +613,7 @@ async function planRules(base) {
     if (Object.keys(steady).some((k) => /hunting|est|net/.test(k))) bad('a ground\'s facts carry an estimate', Object.keys(steady));
     /* ...and each ground's plaque says the hero's best recorded hour (modeBest over the server's hunt_bests), never the server's estimate (depth-bits.js modeBest, of the kind the party hunts) */
     { const src = readFileSync(join(base, 'src/shell/windows/hunts-iron.js'), 'utf8');
-      if (/estimateOf/.test(src) || !src.includes("text(pay.firstElementChild, xp ? whole(best.xpH) : '')") || !src.includes('best = modeBest(v.bests && v.bests.grounds[r.hunt], v.size > 1).best')) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
+      if (/estimateOf/.test(src) || !src.includes("text(pay.lastElementChild, xp ? millions(best.xpH) : '')") || !src.includes('best = modeBest(v.bests && v.bests.grounds[r.hunt], v.size > 1).best')) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
     /* AW-FIN3-8 (final walkthrough 2026-12-22): the Blessings a death on Bold counts are a press that opens the Shop's Blessings */
     { const row = /<button[^>]*data-hs-act="hunt-bless"[^>]*data-k="blessed"/.test(HF.riskHtml()), acts = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8').includes("if (action === 'hunt-bless')");
       if (!row || !acts) bad('AW-FIN3-8 the Blessings count is no press', { row, acts }); }
@@ -2192,7 +2192,7 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchIronGround, patchTabs, homeWords, backWords } from', 'patchIronGround, homeWords, backWords } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
-  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "text(pay.firstElementChild, xp ? whole(best.xpH) : '');", "text(pay.firstElementChild, String(v.est || ''));"],
+  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "text(pay.lastElementChild, xp ? millions(best.xpH) : '');", "text(pay.lastElementChild, String(v.est || ''));"],
   ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  return { share, death };", "  return { share, death, hunting: v.est ? [['hunts.f_xp_h', String(v.est.xp), '']] : [] };"],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],

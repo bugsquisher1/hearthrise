@@ -575,13 +575,18 @@ async function checks(overrides, shots, opts) {
       await old.ctx.close();
     }
     if (runs('WK-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: SLIM.width, height: 800 }]) {
-      const { ctx, page, up, errors } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: trains });
+      const { ctx, page, s, up, errors } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: trains });
       if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
         await page.waitForTimeout(500);
         const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
           return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: !!document.querySelector(w + '.wk-goes').offsetWidth }; }, W);
         await shot(page, 'work-iron-while-training-' + viewport.width);
         if (r.strip === null || r.top < r.strip || r.foot > viewport.height || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains at ' + viewport.width + ' the window stands ' + JSON.stringify(r));
+        /* the reason over Start has the press that ends it, as the Tower's door has (Tyler, 2026-12-27) */
+        const free = () => page.$eval(W + '.wk-why', (e) => [e.querySelector('span').innerText, e.querySelector('.wk-free').getClientRects().length ? e.querySelector('.wk-free').innerText : ''].join('|')), said = await free(), asked = s.calls.length;
+        if (said !== 'Not available while training|Stop Training') fails.push('WK-8 over Start at ' + viewport.width + ' it reads ' + said);
+        await page.click(W + '.wk-free', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
+        if (!s.calls.slice(asked).some((c) => c.name === 'hr_hunt_leave')) fails.push('WK-8 Stop Training asks the server for nothing');
       }
       if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -895,6 +900,7 @@ const MUTANTS = [
   ['WK-22 the jobs keep one column', 'src/styles/iron-work.css', '.wk-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.wk-jobs { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['WK-22 four materials run over the wide board', 'src/styles/iron-work.css', '.wk-out) { min-width: 0; width: 88px; }', '.wk-out) { min-width: 130px; }'],
   ['WK-22 the conversion lies on Train After This Job', 'src/styles/iron-work.css', '.wk-train { grid-area: 7 / 1 / 9 / 2;', '.wk-train { grid-area: 6 / 1 / 7 / 2;'],
+  ['WK-8 a hero in training is told and left there', 'src/shell/windows/work-iron/order.js', "prop(free, 'hidden', !yard || going);", "prop(free, 'hidden', true);"],
   ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],
   ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 370px)', '@container wk-left (max-height: 5px)'],
   ['WK-10 the foot takes a second line on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-goes { display: none; }\n', ''],

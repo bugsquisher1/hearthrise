@@ -295,6 +295,8 @@ export const IRONHUD = {
   fx_deals_more: 'Zadaje o {n}% więcej obrażeń.',
   fx_deals_less: 'Zadaje o {n}% mniej obrażeń.',
   fx_heal_cut: 'Otrzymuje o {n}% mniej leczenia.',
+  fx_quick: 'Zwykłe ataki są szybsze o {n}%.',
+  fx_unseen: 'Wrogowie najpierw atakują innych bohaterów.',
   fx_slow: 'Atakuje o {n}% wolniej.',
   fx_down: 'Nie może się ruszać, atakować ani używać zdolności.',
   fx_armor: 'Pancerz zmniejszony o {n}%.',

@@ -500,7 +500,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env.hunt = clone(BASE_ENV.hunt);
       await replay(page); await openTower(page);
       v = await climbView(page);
-      if (!v || v.go !== 'off' || v.why !== 'Not available while hunting') fails.push('TW-3 out hunting Enter reads ' + JSON.stringify(v && [v.go, v.why]));
+      if (!v || v.go !== 'off' || v.why !== 'Tyler is hunting.') fails.push('TW-3 out hunting Enter reads ' + JSON.stringify(v && [v.go, v.why]));
       if (errors.length) fails.push('TW-3 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -1275,7 +1275,7 @@ const MUTANTS = [
   ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
   ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; transform: translateY(50px);'],
   ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
-  ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
+  ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (holds.length) return holds.map((x) => x.words).join(' ');\n", ''],
   ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
   ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: stokes, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],
   ['TW-4 the chance is the page\'s own', 'src/shell/windows/tower-chest.js', "k.chancePpm !== null ? ppmWords(k.chancePpm) : ''", "k.chancePpm !== null ? ppmWords(k.basePm * 1000) : ''"],

@@ -504,6 +504,8 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
 });
 const wholeTip = scene('AC-12', () => L.kits(), async (page, s, must) => {
   await press(page, slot(0)); await press(page, x('add')); await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemy_casting'); await settle(page);
+  /* a browser that can't size a choice by its words (field-sizing) keeps the narrow ones: there the whole line is the tooltip's */
+  await page.addStyleTag({ content: ':root[data-ui="iron"] .cfa .cfa-line > .cfa-sel.cfa-sel { field-sizing: fixed !important; flex: 1 1 0 !important; min-width: 0 !important; }' }); await settle(page);
   await page.hover(C + '[data-f="metric"][data-i="0"]'); await settle(page, 450);
   const v = await page.evaluate(() => [...document.querySelectorAll('.ik-tip, .hs-tip, .hw-tip, [role="tooltip"]')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
   must(/Wrogowie rzucający zaklęcie.*na tego bohatera.*Co najmniej 1/.test(v), 'a condition cut short does not read whole under the pointer', v);
@@ -676,7 +678,7 @@ const MUTANTS = [
   ['AC-15 the head lies over the lesson\'s presses', 'src/styles/iron-action.css', 'position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0;', 'margin: calc(-14 * var(--m-ap)) 0 0;'],
   ['AC-15 a minimized lesson draws its frame over the cells', 'src/styles/iron-action.css', '.hs-pointer.is-min { border: 0; }', '.hs-pointer.is-min { }'],
   ['AC-15 Minimize lies on the X', 'src/styles/iron-action.css', '> .hs-coach-min { top: calc(3 * var(--m-ap));', '> .hs-coach-min { top: -2px;'],
-  ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; }', '.cfa-when { overflow: visible; }'],
+  ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; max-height: none; }', '.cfa-when { overflow: visible; }'],
   ['AC-15 the lesson takes the page\'s room', 'src/styles/iron-action.css', '@media (max-height: 899px) {', '@media (max-height: 89px) {'],
   ['AC-13 an empty slot can be emptied', DIR + 'page.js', "prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);", ''],
 ];

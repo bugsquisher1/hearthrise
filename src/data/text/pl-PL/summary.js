@@ -244,7 +244,7 @@ export const SUMMARY = {
   rr_coming: 'Zakładanie',
   rr_coming_in: 'Zmiana za {time}',
   rp_next: 'Następna pieczęć',
-  rp_all_kind: 'Otwórz wszystkie: {rarity} ({count})',
+  rp_all_kind: 'Otwórz: {rarity} ({count})',
   rp_all: 'Otwórz wszystkie ({count})',
   rp_tab_res: 'Wyniki polowania',
   rp_in_town: 'Odłóż w mieście',

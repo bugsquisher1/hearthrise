@@ -13,7 +13,7 @@ import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
-import { levelOf } from '../session/character-sections.js';
+import { gmOf, levelOf } from '../session/character-sections.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
@@ -168,8 +168,8 @@ const heroesOf = (ctx) => {
   const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [];
   return !ctx.character || all.includes(ctx.character) ? all : all.concat(ctx.character);
 };
-/** Are the tips on for this player (the coach's cards here, the town criers in chat)? */
-export function tipsOn(ctx) { return switchOn(heroesOf(ctx), TIPS); }
+/** Are the tips on for this player (the coach's cards here, the town criers in chat)? Never for the Game Master. */
+export function tipsOn(ctx) { return !gmOf(ctx.character) && switchOn(heroesOf(ctx), TIPS); }
 /** The cards this character hid with Got it on this visit (ids), or null when this client cannot record one. */
 export function coachHidOf(cs) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return null;

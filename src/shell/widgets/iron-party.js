@@ -55,7 +55,7 @@ export function paintBust(doc, canvas, sprite, dye) {
   Promise.all([outfitArt(doc, v, [sprite]), outfitMasks(doc, v, [sprite])]).then(([art, masks]) => {
     const at = outfitHead(art, sprite, doc);
     if (canvas.getAttribute('data-face-of') !== sig || !at) return;
-    drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes, masks, crop: [Math.max(0, Math.round(at.cx) - FACE / 2), Math.max(0, Math.round(at.top)), FACE, FACE] });
+    drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes, masks, crop: [Math.max(0, Math.round(at.cx) - FACE / 2), Math.max(0, Math.round(at.top) - 1), FACE, FACE] });
   }).catch(() => {});   // the socket stays empty; the next card asks again
 }
 

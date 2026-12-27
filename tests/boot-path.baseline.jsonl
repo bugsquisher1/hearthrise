@@ -585,3 +585,6 @@
 {"id":"29e68eaf","on":"2026-12-27","move":{"sign-in":{"gzipBytes":190},"town":{"gzipBytes":714}},"why":"the Patch Notes door, the live event's line beside the action bar, the bar's own order after a weapon is tried, and the title's price words"}
 {"id":"310f4b84","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the Second Ability tip shown once more past the first week, and a House room's card above its row"}
 {"id":"2c33118f","on":"2026-12-27","move":{"town":{"gzipBytes":75}},"why":"the window fitter leaves a phone's whole-page windows to their own sheet, and Hunts opens there on the recommended ground"}
+{"id":"54d1e399","on":"2026-12-27","move":{"town":{"gzipBytes":67}},"why":"sellPieces, one ask for several Rares (3266), beside sellPiece in piece-intents.js"}
+{"id":"7d7a639d","on":"2026-12-27","move":{"town":{"gzipBytes":92}},"why":"a window's ? help lies over its page instead of pushing its buttons out (window-head.js overBody)"}
+{"id":"5d59e00e","on":"2026-12-27","move":{"town":{"gzipBytes":972}},"why":"Tyler's finds of 2026-12-27: whole hero pictures in every window, the Tower's reasons with their presses, Stepped Up's own words"}

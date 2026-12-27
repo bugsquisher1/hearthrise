@@ -26,6 +26,7 @@
 :root[data-ui="iron"] .so-field:is(:focus-within, :has(input:not(:placeholder-shown))) .so-field-says { visibility: visible; }
 :root[data-ui="iron"] .so-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .so-gap { flex: 1; }
+:root[data-ui="iron"]:not(:lang(en)) .so-party > .so-foot > :is(.hh-tool, .hw-primary) { min-width: 0; padding-inline: 5px; letter-spacing: 0; }   /* four long presses after a hunt (words audit 155) */
 :root[data-ui="iron"] .so-foot > :is(.hh-tool, .hw-primary) { flex: none; }
 :root[data-ui="iron"] .so-say { min-width: 0; max-height: 36px; overflow: hidden; line-height: 18px; white-space: normal; text-wrap: balance; color: var(--k-label); }
 :root[data-ui="iron"] .so-say.is-ask { font-weight: 700; color: var(--k-value); }
@@ -63,15 +64,17 @@
 @keyframes so-fire { to { background-position-x: -3840px; } }
 @keyframes so-flicker { 0% { opacity: 1; } 12.5% { opacity: .94; } 25% { opacity: .88; } 37.5% { opacity: .97; } 50% { opacity: .9; } 62.5% { opacity: 1; } 75% { opacity: .85; } 87.5% { opacity: .93; } }
 :root[data-ui="iron"] .so-fig { top: -38px; z-index: 3; width: 256px; height: 256px; }
+/* 3 px an art px: a blade over the head stands whole under the rail (Tyler, 2026-12-27; at 4 the camp cut it) */
+:root[data-ui="iron"] .so-fig > .so-hero { left: 32px; top: 58px; width: 192px; height: 192px; }
 :root[data-ui="iron"] .so-fig.is-dim .so-hero { filter: brightness(.42) saturate(.5); }
 :root[data-ui="iron"] .so-fig.is-ghost .so-hero { filter: brightness(0); opacity: .55; }
-:root[data-ui="iron"] .so-shade { left: 46px; top: 218px; width: 120px; height: 28px; background: url('../../assets/ui/iron/social/shadow-near.png') 0 0 / 100% 100%; }
-:root[data-ui="iron"] .so-shade:is([data-i="0"], [data-i="3"]) { left: 46px; background-image: url('../../assets/ui/iron/social/shadow-far.png'); }
-:root[data-ui="iron"] .so-shade[data-i="1"] { left: 52px; }
-:root[data-ui="iron"] .so-shade[data-i="2"] { left: 84px; }
-:root[data-ui="iron"] .so-shade[data-i="3"] { left: 90px; }
-/* a player's cloth, over that player's heroes: four colors, four widths, one sheet */
-:root[data-ui="iron"] .so-ban { position: absolute; top: 0; z-index: 4; height: 50px; background: url('../../assets/ui/iron/social/banners.png') 0 0 / 784px 800px no-repeat; }
+:root[data-ui="iron"] .so-shade { left: 66px; top: 221px; width: 90px; height: 21px; background: url('../../assets/ui/iron/social/shadow-near.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .so-shade:is([data-i="0"], [data-i="3"]) { left: 66px; background-image: url('../../assets/ui/iron/social/shadow-far.png'); }
+:root[data-ui="iron"] .so-shade[data-i="1"] { left: 71px; }
+:root[data-ui="iron"] .so-shade[data-i="2"] { left: 95px; }
+:root[data-ui="iron"] .so-shade[data-i="3"] { left: 99px; }
+/* a player's cloth hangs on the wall behind the heroes, its name in front of them (no z-index of its own, so the two can part); over that player's heroes: four colors, four widths, one sheet */
+:root[data-ui="iron"] .so-ban { position: absolute; top: 0; height: 50px; background: url('../../assets/ui/iron/social/banners.png') 0 0 / 784px 800px no-repeat; }
 :root[data-ui="iron"] .so-ban[data-n="1"] { width: 184px; }
 :root[data-ui="iron"] .so-ban[data-n="2"] { width: 384px; background-position-y: -50px; }
 :root[data-ui="iron"] .so-ban[data-n="3"] { width: 584px; background-position-y: -100px; }
@@ -89,7 +92,7 @@
 :root[data-ui="iron"] .so-ban[data-at="1"] { left: 208px; }
 :root[data-ui="iron"] .so-ban[data-at="2"] { left: 408px; }
 :root[data-ui="iron"] .so-ban[data-at="3"] { left: 608px; }
-:root[data-ui="iron"] .so-ban > b { position: absolute; left: 0; right: 0; top: 13px; display: flex; justify-content: center; align-items: center; gap: 9px; font: 700 var(--t-small)/1.12 var(--f-label); letter-spacing: .08em; color: var(--k-tab-on); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
+:root[data-ui="iron"] .so-ban > b { position: absolute; z-index: 4; left: 0; right: 0; top: 13px; display: flex; justify-content: center; align-items: center; gap: 9px; font: 700 var(--t-small)/1.12 var(--f-label); letter-spacing: .08em; color: var(--k-tab-on); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
 :root[data-ui="iron"] .so-ban[data-n="1"] > b.is-long { gap: 4px; font: 700 var(--t-micro)/1.24 var(--f-ui); letter-spacing: 0; white-space: nowrap; }
 :root[data-ui="iron"] .so-camp .so-sewn { position: static; flex: none; width: 26px; height: 18px; margin-top: -3px; background: url('../../assets/ui/iron/social/crown-sewn.png') 0 0 / 100% 100%; }
 /* the hired guide, back by the wall, named */
@@ -197,6 +200,7 @@
 :root[data-ui="iron"] .so-stand > .ic-niche { left: 30px; top: 0; width: 140px; height: 236px; background: url('../../assets/ui/iron/character/niche.png') 0 0 / 100% 100% no-repeat; }
 :root[data-ui="iron"] .so-stand > .ik-pedestal { left: 34px; top: 204px; width: 132px; height: 45px; background-size: 100% 100%; }
 :root[data-ui="iron"] .so-stand > .so-hero { left: -28px; top: -8px; }
+:root[data-ui="iron"] .so-stand > .so-hero[data-wide] { left: 4px; top: 50px; width: 192px; height: 192px; }   /* a blade, wings or a hat past the body's box (outfit-sprite.js FIGURE_WIDE): whole, a size smaller */
 :root[data-ui="iron"] .so-stand.is-dim > :is(.ic-niche, .ik-pedestal, .so-hero) { filter: brightness(.5) saturate(.45); }
 :root[data-ui="iron"] .so-stand > :is(.so-stand-n, .so-stand-t) { left: 36px; right: 36px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .so-stand-n { top: 26px; font: 700 var(--t-lead)/1.19 var(--f-display); color: var(--k-value); }
@@ -205,7 +209,7 @@
 :root[data-ui="iron"] .so[data-short] .so-stand { height: 200px; }
 :root[data-ui="iron"] .so[data-short] .so-stand > .ic-niche { top: -46px; }
 :root[data-ui="iron"] .so[data-short] .so-stand > .ik-pedestal { top: 152px; }
-:root[data-ui="iron"] .so[data-short] .so-stand > .so-hero { top: -58px; }
+:root[data-ui="iron"] .so[data-short] .so-stand > .so-hero { left: 4px; top: 0; width: 192px; height: 192px; }
 :root[data-ui="iron"] .so[data-short] .so-stand-n { top: 0; }
 :root[data-ui="iron"] .so[data-short] .so-stand-t { top: 20px; }
 :root[data-ui="iron"] .so-four { display: grid; grid-template-columns: repeat(4, 44px); gap: 8px; height: 48px; }
@@ -363,18 +367,20 @@
 :root[data-ui="iron"] .so-honor[data-short] .so-lb-b { height: 18px; line-height: 18px; }
 :root[data-ui="iron"] .so-lb-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 :root[data-ui="iron"] .so-lb-scroll { flex: 1; min-height: 0; overflow: hidden auto; }
-:root[data-ui="iron"] .so-steps { position: relative; width: 602px; height: 222px; overflow: hidden; background: url('../../assets/ui/iron/social/steps.png') 0 0 / 602px 222px no-repeat; box-shadow: inset 0 0 0 1px var(--k-void); }
-:root[data-ui="iron"] .so-steps > .so-torch { position: absolute; left: 28px; top: 40px; }
+:root[data-ui="iron"] .so-steps { position: relative; width: 602px; height: 234px; overflow: hidden; background: url('../../assets/ui/iron/social/steps.png') 0 -8px / 602px 242px no-repeat; box-shadow: inset 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .so-steps > .so-torch { position: absolute; left: 28px; top: 52px; }
 :root[data-ui="iron"] .so-steps > .so-torch.is-far { left: 542px; }
 :root[data-ui="iron"] .so-step { position: absolute; left: 173px; top: 0; width: 256px; height: 100%; }
 :root[data-ui="iron"] .so-step[data-i="1"] { left: 18px; }
 :root[data-ui="iron"] .so-step[data-i="2"] { left: 330px; }
-:root[data-ui="iron"] .so-step > b { position: absolute; left: 0; right: 0; top: 170px; font: 700 var(--t-h2)/1.16 var(--f-display); color: var(--k-void); text-align: center; text-shadow: 0 1px 0 var(--k-meta); }
-:root[data-ui="iron"] .so-step[data-i="1"] > b { top: 186px; font-size: var(--t-small); line-height: 18px; }
-:root[data-ui="iron"] .so-step[data-i="2"] > b { top: 190px; font-size: var(--t-small); line-height: 18px; }
-:root[data-ui="iron"] .so-step-f { position: absolute; left: 0; top: -72px; }
-:root[data-ui="iron"] .so-step[data-i="1"] > .so-step-f { top: -56px; }
-:root[data-ui="iron"] .so-step[data-i="2"] > .so-step-f { top: -48px; }
+:root[data-ui="iron"] .so-step > b { position: absolute; left: 0; right: 0; top: 182px; font: 700 var(--t-h2)/1.16 var(--f-display); color: var(--k-void); text-align: center; text-shadow: 0 1px 0 var(--k-meta); }
+:root[data-ui="iron"] .so-step[data-i="1"] > b { top: 198px; font-size: var(--t-small); line-height: 18px; }
+:root[data-ui="iron"] .so-step[data-i="2"] > b { top: 202px; font-size: var(--t-small); line-height: 18px; }
+/* 3 screen px an art px: the tallest look with the longest weapon (a Santa's scythe, 56 art px over the feet) stands whole on every step. At 4 its head was cut (Tyler 2026-12-27) */
+:root[data-ui="iron"] .so-step-f { position: absolute; left: 32px; top: -2px; }
+:root[data-ui="iron"] .so-step-f > .so-hero { width: 192px; height: 192px; }
+:root[data-ui="iron"] .so-step[data-i="1"] > .so-step-f { top: 14px; }
+:root[data-ui="iron"] .so-step[data-i="2"] > .so-step-f { top: 22px; }
 :root[data-ui="iron"] .so-step-f.is-ghost > .so-hero { filter: brightness(0); opacity: .5; }
 :root[data-ui="iron"] .so-top3 { display: grid; grid-template-columns: repeat(3, 1fr); width: 602px; height: 48px; padding-top: 6px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .so-top3 > div { min-width: 0; text-align: center; cursor: pointer; }
@@ -397,10 +403,8 @@
 :root[data-ui="iron"] .so-mine { flex: none; width: 602px; padding-top: 6px; }
 :root[data-ui="iron"] .so-mine .ik-sec { margin-top: 0; }
 :root[data-ui="iron"] .so-honor[data-short] .so-mine { padding-top: 2px; }
-/* what the board ranks by stands in the foot there, and the wall gives up its top courses */
+/* what the board ranks by stands in the foot there */
 :root[data-ui="iron"] .so-honor[data-short] .so-mine > .so-by, :root[data-ui="iron"] .so-honor:not([data-short]) .so-foot > .so-by { display: none; }
-:root[data-ui="iron"] .so-honor[data-short] .so-steps { height: 210px; background-position-y: -12px; }
-:root[data-ui="iron"] .so-honor[data-short] .so-steps > * { margin-top: -12px; }
 :root[data-ui="iron"] .so-foot.is-quiet { height: 24px; line-height: 24px; flex-wrap: wrap; row-gap: 0; overflow: hidden; padding: 0 8px 0 170px; color: var(--k-meta); }
 
 /* ══ CHARACTER PROFILE ══ */
@@ -425,8 +429,8 @@
 :root[data-ui="iron"] .so-gear b.is-hearthforged { color: var(--rar-legendary); }
 :root[data-ui="iron"] .so-gear b.is-signature { color: var(--rar-unique); }
 
-/* ══ IN A HUNT ON A SHORT SCREEN ══ the frame stands between the hunt's plate and the action bar: 86 px less than in town. The figures are seen to the
-   waist, and every fact, row and press keeps its place. */
+/* ══ IN A HUNT ON A SHORT SCREEN ══ the frame stands between the hunt's plate and the action bar: 86 px less than in town. The figures stand
+   smaller, whole, and every fact, row and press keeps its place. */
 :root[data-ui="iron"] .so[data-short="hunt"] { height: 337px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-camp { height: 130px; margin-top: 4px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-guide-at > span { top: 106px; }
@@ -434,7 +438,10 @@
 :root[data-ui="iron"] .so-party[data-low][data-tab="party"] { height: auto; }
 :root[data-ui="iron"] .so-party[data-low] .so-camp { display: none; }
 :root[data-ui="iron"] .so-party[data-low] .so-seats { margin-top: 6px; }
-:root[data-ui="iron"] .so-party[data-short="hunt"] .so-fire { margin-top: -36px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] :is(.so-hall, .so-light) { background-position-y: -84px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-fire { margin-top: -84px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-fig { top: -108px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-fig > .so-hero { left: 64px; top: 116px; width: 128px; height: 128px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"][data-tab="invites"] > .so-foot { height: 24px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-p-invites { padding-top: 6px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter { position: relative; isolation: isolate; height: 266px; padding: 14px 24px 12px; background: none; }
@@ -453,6 +460,9 @@
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter .so-l-names { margin-bottom: 2px; line-height: 15px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-hot::after { display: none; }
 :root[data-ui="iron"] .so[data-short="hunt"] .so-stand { height: 118px; }
+/* head and shoulders; one with something over the head stands whole and small */
+:root[data-ui="iron"] .so[data-short="hunt"] .so-stand > .so-hero:not([data-wide]) { left: -28px; top: -58px; width: 256px; height: 256px; }
+:root[data-ui="iron"] .so[data-short="hunt"] .so-stand > .so-hero[data-wide] { left: 36px; top: -3px; width: 128px; height: 128px; }
 :root[data-ui="iron"] .so[data-short="hunt"] .so-stand > .ik-pedestal { display: none; }
 :root[data-ui="iron"] .so-friends[data-short="hunt"] .so-fr { padding-top: 6px; }
 :root[data-ui="iron"] .so-friends[data-short="hunt"] :is(.so-name-h, .so-facts > .ik-sec) { display: none; }
@@ -462,8 +472,13 @@
 :root[data-ui="iron"] .so-clan[data-short="hunt"] .so-cl { padding-top: 6px; }
 :root[data-ui="iron"] .so-clan[data-short="hunt"] .so-wall { height: 126px; }
 :root[data-ui="iron"] .so-honor[data-short="hunt"] .so-lb-list { overflow: hidden auto; }
-:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-steps { height: 130px; }
-:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step > b { left: 34px; right: auto; top: auto; bottom: 6px; font-size: var(--t-h2); line-height: 1.16; color: var(--k-head); text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-steps { height: 142px; background-position-y: -66px; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] :is(.so-step, .so-torch) { margin-top: -58px; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step-f { left: 64px; margin-top: 58px; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step-f > .so-hero { width: 128px; height: 128px; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step > b { left: 34px; right: auto; top: auto; bottom: -52px; font-size: var(--t-h2); line-height: 1.16; color: var(--k-head); text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step[data-i="0"] > b { left: 0; right: 0; bottom: -54px; color: var(--k-void); text-shadow: 0 1px 0 var(--k-meta); }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step[data-i="2"] > b { left: auto; right: 34px; }
 :root[data-ui="iron"] .so-profile[data-short="hunt"] .ik-row { height: 20px; }
 
 @media (prefers-reduced-motion: reduce) {

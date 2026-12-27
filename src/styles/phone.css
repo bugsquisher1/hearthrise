@@ -198,7 +198,7 @@
 :root[data-phone] #panel-world .rr-row > .rr-ledge { display: none; }
 :root[data-phone] #panel-world .rr-heroes > li { grid-row: 1; }
 :root[data-phone] #panel-world .rr-heroes > li:nth-child(n + 3) { grid-row: 3; margin-top: 12px; }
-:root[data-phone] #panel-world .rr .rr-heroes canvas { width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); margin: 0; }
+:root[data-phone] #panel-world .rr .rr-heroes canvas { width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin: calc(-15 * var(--m-ap)) calc(-9 * var(--m-ap)) 0 calc(-13 * var(--m-ap)); }
 :root[data-phone] #panel-world .rr-heroes > li b { font-size: var(--t-body); }
 :root[data-phone] #panel-world .rr-heroes > li:not(.is-sel) b { color: var(--k-label); }
 :root[data-phone] #panel-world .rr-facts > section { display: block; grid-row: 2; padding: 4px 0 0; box-shadow: 0 -1px 0 var(--k-groove); font-size: var(--t-small); line-height: 1.35; }

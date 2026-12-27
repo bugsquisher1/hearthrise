@@ -79,7 +79,7 @@ export function slotChecks(o = {}) {
   const was = globalThis.document, hover = (skin) => {
     const tip = { innerHTML: '', at: {}, style: {}, offsetWidth: 90, offsetHeight: 30, classList: { add() {}, remove() {}, toggle() {} }, getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
     const doc = { documentElement: { dataset: skin ? { ui: 'iron' } : {}, getAttribute: (k) => (k === 'data-ui' && skin ? 'iron' : null), classList: { contains: () => false } }, querySelector: () => tip, defaultView: { innerWidth: 1366, innerHeight: 768 } };
-    const el = { getAttribute: (k) => (k === 'data-slot' ? 'earrings' : null), getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), closest: () => null };
+    const el = { getAttribute: (k) => (k === 'data-slot' ? 'earrings' : null), getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), closest: () => null, classList: { contains: () => false } };
     globalThis.document = doc;
     try { (o.dollTip || Doll.dollTip)({ doc }, { eq: {}, sc: {} }, el, 'slot'); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
     return tip.innerHTML;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/world-art/wardrobe-fit.mjs — A WARDROBE LOOK STANDS INSIDE THE FIGURE (lane/wardrobe-art 2026-12-14).
 //
-// The Character window draws a hero through FIGURE (src/render/outfit-sprite.js, 42 x 45 of the 64 px frame) and tests/character-window.mjs
+// The Character window draws a hero through FIGURE_BODY (src/render/outfit-sprite.js, 42 x 45 of the 64 px frame) and tests/character-window.mjs
 // CW-10 proves no idle px lies outside it. A generated look can carry a tip of a staff or a plume a px past it: this clears every idle px
 // outside FIGURE on the wardrobe sheets. A look in FIGURE_WIDE (wings, a drawn spread the portrait crops by design) is left whole.
 //
@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG } from './png.mjs';
-import { FIGURE, FIGURE_WIDE } from '../../src/render/outfit-sprite.js';
+import { FIGURE_BODY, FIGURE_WIDE } from '../../src/render/outfit-sprite.js';
 import { WARDROBE_SETS } from './wardrobe-looks.mjs';
 import { SKIN_SETS } from './skin-looks.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -22,7 +22,7 @@ const FACINGS = ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'];
 
 /** Clear the idle px of `sheet` (sidecar `sc`) outside FIGURE; returns how many it cleared. A breath's lifted head keeps its one row above (calm-breath.mjs): a portrait draws the still. */
 export function fitIdle(sheet, sc) {
-  const [fx, fy, fw, fh] = FIGURE;
+  const [fx, fy, fw, fh] = FIGURE_BODY;
   let cleared = 0, row = 0;
   for (const a of sc.anims) for (const d of FACINGS) {
     if (!a.dirs[d]) continue;

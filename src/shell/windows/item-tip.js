@@ -222,7 +222,7 @@ export function showHtml(doc, anchor, key, html, label = false, right = false) {
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
   /* a picture in a row of them, its window too wide for a card beside it (the House's rooms): over it, never on the next ones (week audit) */
-  const inRow = !fitsLeft && !fitsRight && anchor.classList.contains('ti-door');
+  const inRow = !fitsLeft && !fitsRight && anchor.classList?.contains('ti-door');
   if ((label || inRow) && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
   el.style.left = Math.round(x) + 'px';
   el.style.top = Math.round(y) + 'px';

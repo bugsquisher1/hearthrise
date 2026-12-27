@@ -318,6 +318,8 @@ try {
 
   /* the browser snapped to half the screen with the window open (it opens from 1240 wide; the 50-party audit, 2026-12-26): the item panel ran off the window, and Levels, grounds and bag counts were cut */
   await part('half', async () => {
+    /* the two stacks AH-25 picks: earlier parts may have moved them */
+    for (const id of ['oak_log', 'iron_ore']) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 9) on conflict (user_id, slot, item_id) do update set qty = 9', [uid, id]);
     for (const lang of ['pl-PL@1', 'pt-BR@1', 'en@2']) {
       await page.evaluate((l) => localStorage.setItem('hr.lang', l), lang);
       await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
@@ -331,6 +333,21 @@ try {
           cut: all('.ah-nm,.ah-st,.ah-bh,.ah-aside,.ah-bag,.ah-roll').filter((e) => e.scrollWidth > e.clientWidth + 1).map(says) };
       }, W);
       step('AH-22 at 955x936 in ' + lang.slice(0, 2) + ' the item panel, every Level, ground and bag count stand whole, and every bag is reached', cut.seen === 4 && cut.rolls === 4 && !cut.past.length && !cut.cut.length, cut);
+      /* several picked: every press under them holds its own words ("Clear Selection" ran out of its button, Tyler 2026-12-27) */
+      const presses = async (what, width, height, least) => {
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(500);
+        const press = await page.evaluate((w) => [...document.querySelectorAll(w + '.ah-aside .ah-foot > button, ' + w + '.ah-aside .ah-mv > button')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return { says: e.textContent, out: t.left < b.left || t.right > b.right }; }), W);
+        step('AH-25 at ' + width + 'x' + height + ' in ' + lang.slice(0, 2) + ' every press for ' + what + ' holds its words', press.length >= least && !press.some((x) => x.out), press.filter((x) => x.out || press.length < least));
+      };
+      const SIZES = [[1920, 1080], [1366, 641], [1229, 584], [955, 936]];
+      await cell('b:0:oak_log').click();
+      for (const [w, h] of SIZES) await presses('one picked', w, h, 4);
+      await cell('b:0:iron_ore').click({ modifiers: ['Control'] });
+      for (const [w, h] of SIZES) { await presses('several picked', w, h, 7); if (w === 1366) await a.shot('many-' + lang.slice(0, 2)); }
+      await page.locator(W + '[data-hs-act="ah-lock"]').click(); await idle();
+      await presses('several locked', 955, 936, 7);
+      await a.shot('many-half-' + lang.slice(0, 2));
+      await page.locator(W + '[data-hs-act="ah-lock"]').click(); await idle();
       await page.setViewportSize({ width: 1920, height: 1080 });
     }
   });

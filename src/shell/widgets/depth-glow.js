@@ -2,6 +2,7 @@
 // first advance and first retreat light it for a moment (owner 2026-12-22: "just make the depth thing glow for a little bit and when you click on
 // depth it brings you to the explanation"). Which two the account has seen is the coach's record (session/account-coach.js), so neither lights twice.
 import { coachOf } from '../../session/account-coach.js';
+import { gmOf } from '../../session/character-sections.js';
 import { attr } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 
@@ -24,7 +25,7 @@ export function glowDepth(el, cs, key, depth) {
   const now = key && depth ? { key, depth } : null, move = depthMove(held.at, now);
   if (!now || (held.at && held.at.key !== now.key)) { clearTimeout(held.timer); attr(el, 'data-glow', null); }
   held.at = now;
-  const coach = move ? coachOf(cs) : null;
+  const coach = move && !gmOf(cs) ? coachOf(cs) : null;
   if (!coach) return;
   /* the server's record first: a page that hasn't read it yet can't say this is the first time */
   Promise.resolve(coach.load()).then((ok) => {

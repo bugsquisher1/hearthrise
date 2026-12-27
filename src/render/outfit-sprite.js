@@ -21,16 +21,16 @@ import { BASE_REGIONS, DYE_COUNT } from '../data/outfits.js';
 /* every hero set asked for on this page: hero set -> Promise<{ manifest, image }> */
 const ART = new Map();
 
-/* THE FIGURE: the part of a 64 px hero frame a portrait shows, [x, y, w, h] (lane/b-ui-character 2026-11-18). Every style-1
-   outfit's idle, in every facing, stands inside x 15..53, y 17..58 (anchor 32,58; a sword held out to the east), so this 42 x 45
-   box holds the whole hero, the one facing a portrait shows (s, x 15..51) a px off its middle, and the empty px round it are never
-   drawn at twice their size. A portrait is the still, never a breath: a breath lifts the head one px, over the box on six looks.
-   tests/character-window.mjs CW-10 proves no outfit paints outside it. */
-export const FIGURE = Object.freeze([13, 15, 42, 45]);
+/* THE FIGURE: the part of a 64 px hero frame a portrait shows, [x, y, w, h]: the whole width and every row down to the feet (row 58). A hat, a blade
+   or a pair of wings reaches any of them (Tyler, 2026-12-27, a Santa with no head), so nothing is left out: a window's own stylesheet gives the
+   figure its room. A portrait is the still, never a breath. tests/art-in-frames.mjs holds the windows to it. */
+export const FIGURE = Object.freeze([0, 0, 64, 60]);
 
-/* THE WIDE LOOKS: wardrobe looks whose drawn idle is wider than FIGURE (the Roost Drakehide's wings span x 6..57), shown cropped to the body in a
-   portrait by design (lane/wardrobe-art 2026-12-14); so are three all-weapon versions whose two-handed axe or longbow is held out past it (2026-12-15), and the
-   Chain Scythe looks and the javelin, whose blade or point stands over the head (2026-12-24). So are the three Christmas looks with every weapon (2026-12-25): sword, bow, pole or book stands past the box. CW-10 skips them and refuses a listed look that no longer overflows. */
+/* THE BODY'S BOX: nearly every look's idle, in every facing, stands inside it, and a window's niche is measured for it. tests/character-window.mjs CW-10. */
+export const FIGURE_BODY = Object.freeze([13, 15, 42, 45]);
+
+/* THE WIDE LOOKS, which reach past that box: wings, a blade over the head, a bow or an axe held out, a Christmas hat. A portrait of one says so
+   (data-wide) and a tight niche draws it a size smaller, whole. CW-10 refuses a look missing here and a listed one that no longer overflows. */
 export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_mosslight_stalker_bow', 'outfit_pyre_sworn_twohand',
   'outfit_reaper', 'outfit_javelin', 'outfit_barrow_king_scythe', 'outfit_pyre_sworn_scythe', 'outfit_mosslight_stalker_scythe',
   ...['santa', 'krampus', 'snowman'].flatMap((k) => ['', '_twohand', '_bow', '_staff', '_javelin', '_scythe', '_grimoire'].map((v) => 'outfit_' + k + v))]);
@@ -81,6 +81,7 @@ export function drawOutfit(canvas, art, sprite, o) {
   const dir = opt.dir || 's';
   const at = idle && idle.dirs && (idle.dirs[dir] || idle.dirs.s);
   if (!at || !at.length) return false;
+  if (opt.crop === FIGURE) canvas.toggleAttribute('data-wide', FIGURE_WIDE.includes(sprite));
   const scale = Math.max(1, Math.floor(opt.scale || 1));
   const [fw, fh] = row.frame;
   const f = Number.isInteger(opt.frame) && opt.frame > 0 && !opt.crop ? opt.frame : 0;

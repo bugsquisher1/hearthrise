@@ -308,7 +308,7 @@ export const ITEM_DESCRIPTIONS = {
   'A Poison rune that needs a fair amount of skill. Wear gloves, because the etching stains your hands': 'Runa Trucizny, która wymaga sporej wprawy. Noś rękawice, bo wytrawiony znak brudzi dłonie',
   'A Poison rune for someone with a lot of skill. Moss won\'t grow anywhere near it': 'Runa Trucizny dla kogoś z dużą wprawą. Mech nie urośnie nigdzie w pobliżu',
   'The strongest Poison rune, and it takes the most skill to use. The deep cut smells like a swamp': 'Najsilniejsza runa Trucizny, wymaga największej wprawy. Głębokie nacięcie pachnie bagnem',
-  'Rend, Gash and Butcher’s Cut use one of these each time. The red chalk mark looks like a fresh scratch': 'Rozprucie, Rozpłatanie i Cięcie Rzeźnika za każdym razem zużywają po jednej. Znak z czerwonej kredy wygląda jak świeże zadrapanie',
+  'Your Rupture spells use one of these each cast. The red chalk mark looks like a fresh scratch': 'Twoje zaklęcia Rozdarcia zużywają jedną taką runę przy każdym rzuceniu. Znak z czerwonej kredy wygląda jak świeże zadrapanie',
   'A better Rupture rune that needs a bit more skill to use. The mark looks like a torn hide': 'Lepsza runa Rozdarcia, wymaga trochę więcej wprawy. Znak wygląda jak rozdarta skóra',
   'A Rupture rune that needs a fair amount of skill. The etched lines always look wet': 'Runa Rozdarcia, która wymaga sporej wprawy. Wytrawione linie zawsze wyglądają na mokre',
   'A Rupture rune for someone with a lot of skill. The carved tear snags on your clothes': 'Runa Rozdarcia dla kogoś z dużą wprawą. Wyrzeźbione rozdarcie zaczepia się o ubranie',

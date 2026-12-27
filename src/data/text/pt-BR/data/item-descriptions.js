@@ -308,7 +308,7 @@ export const ITEM_DESCRIPTIONS = {
   'A Poison rune that needs a fair amount of skill. Wear gloves, because the etching stains your hands': 'Uma runa de Veneno que exige uma boa dose de habilidade. Use luvas, porque a gravação mancha as mãos',
   'A Poison rune for someone with a lot of skill. Moss won\'t grow anywhere near it': 'Uma runa de Veneno para quem tem muita habilidade. Nenhum musgo cresce perto dela',
   'The strongest Poison rune, and it takes the most skill to use. The deep cut smells like a swamp': 'A runa de Veneno mais forte, e a que exige mais habilidade. O corte fundo cheira a pântano',
-  'Rend, Gash and Butcher’s Cut use one of these each time. The red chalk mark looks like a fresh scratch': 'Dilacerar, Talho e Corte de Açougueiro gastam uma destas a cada uso. A marca de giz vermelho parece um arranhão recente',
+  'Your Rupture spells use one of these each cast. The red chalk mark looks like a fresh scratch': 'Seus feitiços de Ruptura usam uma destas a cada conjuração. A marca de giz vermelho parece um arranhão recente',
   'A better Rupture rune that needs a bit more skill to use. The mark looks like a torn hide': 'Uma runa de Ruptura melhor, que exige um pouco mais de habilidade. A marca parece um couro rasgado',
   'A Rupture rune that needs a fair amount of skill. The etched lines always look wet': 'Uma runa de Ruptura que exige uma boa dose de habilidade. As linhas gravadas parecem sempre molhadas',
   'A Rupture rune for someone with a lot of skill. The carved tear snags on your clothes': 'Uma runa de Ruptura para quem tem muita habilidade. O rasgo entalhado agarra na roupa',

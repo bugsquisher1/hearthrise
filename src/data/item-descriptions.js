@@ -132,7 +132,7 @@ export const ITEM_DESC = {
   'etched_poison_rune': 'A Poison rune that needs a fair amount of skill. Wear gloves, because the etching stains your hands',
   'carved_poison_rune': 'A Poison rune for someone with a lot of skill. Moss won\'t grow anywhere near it',
   'graven_poison_rune': 'The strongest Poison rune, and it takes the most skill to use. The deep cut smells like a swamp',
-  'chalked_rupture_rune': 'Rend, Gash and Butcher’s Cut use one of these each time. The red chalk mark looks like a fresh scratch',
+  'chalked_rupture_rune': 'Your Rupture spells use one of these each cast. The red chalk mark looks like a fresh scratch',
   'scored_rupture_rune': 'A better Rupture rune that needs a bit more skill to use. The mark looks like a torn hide',
   'etched_rupture_rune': 'A Rupture rune that needs a fair amount of skill. The etched lines always look wet',
   'carved_rupture_rune': 'A Rupture rune for someone with a lot of skill. The carved tear snags on your clothes',

@@ -134,7 +134,8 @@ function manyHtml(ctx, sc, xs) {
   if (!xs.length) return '<h3 class="ah-h">' + esc(t('allheroes.select')) + '</h3><p class="ah-hint">' + esc(t('allheroes.picked_none')) + '</p>';
   const sale = salePlan(ctx, xs), stacks = xs.filter((x) => x.piece || x.kind !== 'w'), locked = stacks.filter((x) => x.locked).length, busy = sc.pending ? t('allheroes.moving') : '';
   const head = '<h3 class="ah-h">' + esc(t('allheroes.picked', { count: xs.length })) + '</h3><div class="ah-picked ik-grid">' + xs.slice(0, 40).map((x) => '<span class="ik-sock ' + (x.piece ? pieceGem(x.piece) : gemOf(x.id)) + '" title="' + esc(nameIt(x)) + '">' + itemIconHtml(ctx.glyphs, x.piece || x.id) + '</span>').join('') + '</div>'
-    + (sale.n ? IK.row(t('allheroes.worth'), gold(sale.total), { tone: 'gold' }) : '') + (locked ? '<p class="ah-hint">' + esc(t('allheroes.locked_stay', { count: locked })) + '</p>' : '');
+    + (sale.n ? IK.row(t('allheroes.worth'), gold(sale.total), { tone: 'gold' }) : '') + (locked ? '<p class="ah-hint">' + esc(t('allheroes.locked_stay', { count: locked })) + '</p>' : '')
+    + (sale.n && sale.unsold ? '<p class="ah-hint">' + esc(t('allheroes.unsold_stay', { count: sale.unsold })) + '</p>' : '');
   if (sc.view === 'sell' && sale.n) return backHtml(t('allheroes.sell_ask', { count: sale.n, gold: gold(sale.total) })) + head + '<div class="ah-col">' + btn(t('allheroes.sell_now_for', { gold: gold(sale.total) }), 'ah-sell', busy, {}, true) + '</div>';
   return head + '<div class="ah-end">' + placesHtml(ctx, sc, xs) + '<div class="ah-foot">' + btn(t('controls.sell'), 'ah-view', busy || (sale.n ? '' : t('details.why_no_sale')), { 'data-view': 'sell' })
     + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('controls.clear'), 'ah-clear', '') + '</div></div>';

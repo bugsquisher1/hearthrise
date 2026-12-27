@@ -86,6 +86,7 @@ export const ALLHEROES = {
   picked_none: 'Zaznacz przedmioty u bohaterów lub w Magazynie.',
   worth: 'Wartość w sklepie',
   locked_stay: '{count} [zablokowany przedmiot zostaje|zablokowane przedmioty zostają|zablokowanych przedmiotów zostaje].',
+  unsold_stay: '{count} [przedmiot nie ma|przedmioty nie mają|przedmiotów nie ma] ceny w sklepie.',
   lock_all: 'Zablokuj',
   unlock_all: 'Odblokuj',
   sell_ask: 'Sprzedać {count} [przedmiot|przedmioty|przedmiotów] za {gold}?',

@@ -209,7 +209,7 @@ export const BOOK = Object.freeze({
   help_javelin: 'Dardo',
   help_javelin_1: 'Por {secs} segundos, {pinning} força até {n} criaturas que atacam qualquer herói que não seja tanque a atacar quem arremessou. Depois, Atiradores e Conjuradores continuam em quem arremessou. Os Espreitadores ignoram o efeito.',
   help_set: 'Heróis Corpo a Corpo e de Dardo',
-  help_set_1: 'Um ataque configurado com Inimigo Atacando: Qualquer Herói de Ataque à Distância leva o herói até um aliado da linha de trás que ficou longe do grupo. Por {secs} segundos, até {n} criaturas atingidas passam a atacar esse herói. Não funciona com chefes, e Perseguir precisa estar ligado.',
+  help_set_1: 'Um ataque configurado com Inimigo Atacando: Qualquer Herói de Ataque à Distância leva o herói até um aliado da linha de trás que ficou longe do grupo. Por {secs} segundos, até {n} criaturas atingidas passam a atacar esse herói. Não funciona com chefes, e Perseguir precisa estar ligado. O ataque não é usado em outras lutas, a menos que também esteja em um segundo espaço.',
 
   trait_rank: 'Grau do Traço',
   rank_n: 'Grau {rank}',

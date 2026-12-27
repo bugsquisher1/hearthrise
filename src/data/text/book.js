@@ -217,7 +217,7 @@ export const BOOK_TEXT = Object.freeze({
   help_javelin: 'Javelin',
   help_javelin_1: '{pinning} forces up to {n} creatures attacking anyone but a tank to attack the thrower for {secs} seconds. Shooters and Casters then stay on the thrower. Stalkers ignore it.',
   help_set: 'Melee and Javelin Heroes',
-  help_set_1: 'An attack set to Enemy Attacking: Any Ranged Hero sends the hero to help a back-row hero who is cut off from the party. For {secs} seconds, up to {n} creatures hit by the attack will switch to the helping hero. Bosses ignore this. Chase must be on.',
+  help_set_1: 'An attack set to Enemy Attacking: Any Ranged Hero sends the hero to help a back-row hero who is cut off from the party. For {secs} seconds, up to {n} creatures hit by the attack will switch to the helping hero. Bosses ignore this. Chase must be on. The attack is not used in other fights unless it is also in a second slot.',
 
   /* TRAITS */
   trait_rank: 'Trait Rank',

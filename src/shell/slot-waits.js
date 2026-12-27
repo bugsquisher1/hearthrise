@@ -17,6 +17,7 @@
 // Display only: an answer is worth one frame, and nothing spends it.
 // ════════════════════════════════════════════════════════════════════════
 import { METRICS } from '../data/condition-metrics.js';
+import { ABILITIES, landsBlow } from '../data/abilities.js';
 import { areaTopOf } from '../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../session/hunt-sections.js';
 import { carriedOf, equipmentOf, skillsOf } from '../session/item-sections.js';
@@ -91,8 +92,15 @@ export function waitReason(sl, party, test) {
     hero's hunt role, a spell party only for some roles: abilities.js partyOnly). */
 export function setupNote(d, party, role) { return setupState(d, party, role).text; }
 
-/** The same with its kind: { k: 'alone' | 'never' | 'waits' | '', text, need? (the fewest monsters a wait takes) }. */
-export function setupState(d, party, role) {
+/* AN ATTACK KEPT FOR HELPING (../core/hunt/help.js): an attack set to Enemy Attacking stands unused in every other fight, and on a main attack that cost real
+   parties up to 13% of their kills (2026-12-27). A second slot of `bar` with the same attack and no such rule takes that away. */
+const waitsToHelp = (s) => (s.conditions || []).some((c) => c.metric === 'enemy_attacking');
+const keptToHelp = (d, bar) => d.action.type === 'ability' && landsBlow(ABILITIES[d.action.id]) && waitsToHelp(d)
+  && !bar.some((s) => s && !s.empty && s.action.id === d.action.id && !waitsToHelp(s));
+
+/** The same with its kind: { k: 'alone' | 'never' | 'waits' | 'kept' | '', text, need? (the fewest monsters a wait takes) }. `bar`: the whole bar's slots,
+    asked for 'kept' alone, whose words are Configure Action's own. */
+export function setupState(d, party, role, bar) {
   if (!d || !d.action || !d.action.id) return { k: '', text: '' };
   const alone = aloneNote(d.action, party, role);
   if (alone) return { k: 'alone', text: alone };
@@ -101,7 +109,7 @@ export function setupState(d, party, role) {
     const near = c.metric === 'enemies_in_range', need = near || c.metric === 'enemies_in_aoe' ? atLeast(c) : null;
     if (need >= 2) return { k: 'waits', need, text: near ? t('shell.waits_under_monsters_in_range', { need }) : need === 2 ? t('shell.waits_on_a_lone_monster') : t('shell.waits_under_monsters_in_its_area', { need }) };
   }
-  return { k: '', text: '' };
+  return { k: bar && keptToHelp(d, bar) ? 'kept' : '', text: '' };
 }
 
 /** The server's facts every slot of this character is judged on: read once for a whole bar. */

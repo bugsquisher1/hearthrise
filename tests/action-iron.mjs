@@ -23,6 +23,7 @@
 //   AC-7  in a hunt a supply can be carried in with one intent, and in town the line is not there
 //   AC-8  Use Earlier and Use Later move the action in the unsaved bar, the window stays on it, and Save sends the order
 //   AC-19 an ability that takes another's place on the bar says so in the list and first in its facts (a player's report, 2026-12-25)
+//   AC-20 an attack set to Enemy Attacking is said to stand unused in other fights, until a second slot holds the same attack
 //   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once; its narrower page stands whole on a low screen
 //   AC-10 a refusal opens the slot it names, says why, marks its condition and keeps every change; while a save is out every control is off
 //   AC-11 the switch off: today's window, and the new page, its sheet and its words never asked for
@@ -509,6 +510,23 @@ const wholeTip = scene('AC-12', () => L.kits(), async (page, s, must) => {
   must(/Wrogowie rzucający zaklęcie.*na tego bohatera.*Co najmniej 1/.test(v), 'a condition cut short does not read whole under the pointer', v);
 }, SIZES[0], { lang: 'pl-PL' });
 
+/* an attack set to Enemy Attacking is said to stand unused in other fights, and a second slot with the same attack takes that away */
+const kept = scene('AC-20', () => L.kits(), async (page, s, must) => {
+  const note = () => one(page, C + '[data-tip="note"]');
+  await press(page, slot(0)); must(await note() === null, 'an attack with no such rule has the note', await note());
+  await press(page, x('add')); await page.selectOption(C + '[data-f="metric"][data-i="' + (await page.locator(C + '.cfa-line[data-cond]').count() - 1) + '"]', 'enemy_attacking'); await settle(page);
+  must(await note() === 'Not Used in Other Fights', 'an attack set to Enemy Attacking has no note', await note());
+  await page.hover(C + '[data-tip="note"]'); await settle(page, 450);
+  if (process.env.AC_SHOT) await page.screenshot({ path: process.env.AC_SHOT });
+  const tip = (await texts(page, '.ik-tip, .hs-tip, .hw-tip, [role="tooltip"]')).join('|');
+  must(/add it to a second slot/.test(tip), 'the note does not say what to do', tip);
+  await press(page, x('slot', '.is-empty')); await press(page, pick('rend')); await press(page, slot(0));
+  must(await note() === null, 'the same attack in a second slot leaves the note', await note());
+  await press(page, foot('save')); await settle(page, 400);
+  const sentBar = (bars(s)[0] || []).filter((w) => w && w.action.id === 'rend').map((w) => (w.conditions || []).some((c) => c.metric === 'enemy_attacking'));
+  must(String(sentBar) === 'true,false', 'the bar sent does not hold both', sentBar);
+});
+
 /* the Save a lesson points at, as launcher-coach.js finds it */
 const RING = /inWin\('configure-action', '(\[data-x="save"\][^']*)'\)/.exec(readFileSync(new URL('../src/shell/launcher-coach.js', import.meta.url), 'utf8'))[1];
 const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
@@ -600,7 +618,7 @@ const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(
 }, size));
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
+const RULES = [['AC-20', kept], ['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);
@@ -654,6 +672,8 @@ const MUTANTS = [
   ['AC-17 Clear Slot forgets the priority', DIR + 'page.js', '    v.kept = s.open;\n', ''],
   ['AC-18 a drop stays inside its group', 'src/shell/bar-groups.js', '(to === null || plan.rank.has(to));', '(to === null || plan.groups.some((g) => g.at.includes(from) && g.at.includes(to)));'],
   ['AC-18 a drop only trades places', 'src/shell/bar-groups.js', 'order.splice(to, 0, order.splice(was, 1)[0]);', '[order[to], order[was]] = [order[was], order[to]];'],
+  ['AC-20 the note is never made', 'src/shell/slot-waits.js', "bar && keptToHelp(d, bar) ? 'kept' : ''", "''"],
+  ['AC-20 a second slot changes nothing', 'src/shell/slot-waits.js', '&& !waitsToHelp(s));', '&& false);'],
   ['AC-12 the moves say nothing', DIR + 'page.js', "if (kind === 'earlier' || kind === 'later') return", "if (kind === 'never') return"],
   ['AC-12 the warning does not say why', DIR + 'page.js', "if (kind === 'risk') return q.risk ?", "if (kind === 'risk') return false ?"],
   ['AC-8 a new order is not a change', DIR + 'copy.js', 'changed: () => bar.some((w, i) => keyOf(w) !== was[i])', 'changed: () => bar.some((w) => !was.includes(keyOf(w)))'],

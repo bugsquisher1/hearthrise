@@ -582,3 +582,4 @@
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
 {"id":"b457a439","on":"2026-12-27","move":{"town":{"gzipBytes":276}},"why":"the five closed grounds painted 2026-12-27: a light, a wind and a palette row each in the tables the World reads (hunt-light.js, hunt-wind.js, pool-light.js, tokens.css)"}
 {"id":"df110001","on":"2026-12-27","move":{"town":{"gzipBytes":457}},"why":"the tip for a back-row hero nobody is set to help, in three languages, and the read of the fight it stands on (back-row-watch.js, pack-hold.js)"}
+{"id":"ccc3918d","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the back-row tip names an empty slot, and the check that an attack kept for helping has no second slot (slot-waits.js)"}

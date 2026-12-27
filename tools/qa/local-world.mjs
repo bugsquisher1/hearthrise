@@ -1065,6 +1065,10 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');
+      /* a new player's first hunt is the four's: the press brings the first screen back (src/shell/coach-start.js), and its own press recruits them and starts the Cellar */
+      const go = '.hs-win:not([hidden], .is-leaving) :is([data-hs-act="recruit-go"], [data-hs-act="recruit-send"])', out = '[data-hs-act="leave"]:not([hidden])';
+      const next = await Promise.race([page.waitForSelector(out).then(() => ''), page.waitForSelector(go).then(() => go)]);
+      if (next) await page.click(go);
       await page.waitForSelector('[data-hs-act="leave"]');
     },
     async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]'); },

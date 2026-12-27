@@ -156,7 +156,7 @@
    "floorStep": 25,
    "topStep": 190,
    "refHeld": 140,
-   "print": "f1f434304c6ceaf6",
+   "print": "801aef7e4180a79d",
    "verdict": "OPEN",
    "levels": {
     "entry": 32,
@@ -171,7 +171,7 @@
     "tools/balance-program/redesign/grounds/coppercap_warrens-held.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-deep.json"
    ],
-   "hand": "2026-12-24 (the new Talents, the heavier plate beside a shield): refKillsHead 120 (the default) -> 125, by hand: the C7 four at Level 41 read 1.20x the hours, 1.16x now (3 seeds x 2 h). The steps and coinPm stand. coinPm 3650 -> 3150: the abilities clear it faster, and a company passing Level 40 sat on 1.02 days of pay with nothing to buy (econ-levers EL-STAGE, at most 1; at 3500, pay averaged over 3 dice sets). Green at 3150, measured on the same 3 sets."
+   "hand": "2026-12-24 (the new Talents, the heavier plate beside a shield): refKillsHead 120 (the default) -> 125, by hand: the C7 four at Level 41 read 1.20x the hours, 1.16x now (3 seeds x 2 h). The steps and coinPm stand. coinPm 3650 -> 3150: the abilities clear it faster, and a company passing Level 40 sat on 1.02 days of pay with nothing to buy (econ-levers EL-STAGE, at most 1; at 3500, pay averaged over 3 dice sets). Green at 3150, measured on the same 3 sets. 2026-12-27 (the Goblin Digger's Blasting Charge 40% weaker, Tyler): the row moved and the band stays by hand, not measured again. Parties hold deeper on purpose, and a new cut would make every Depth here a harder one and take the change back; gold a kill stays by his word (tools/ground-rates.mjs HELD)."
   },
   "the_slake": {
    "refStep": 100,

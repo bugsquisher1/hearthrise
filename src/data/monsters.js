@@ -828,7 +828,8 @@ export const MONSTERS = {
   goblin_digger: { name: 'Goblin Digger', icon: '👺', tier: 3, level: 40, cls: 'humanoid', family: 'Humanoid', formation: true,
     /* one override (weapon): the copper pot over its eyes turns a blade; a hammer rings it. */
     weaponWeak: 'hammer', weaponResist: ['sword'],
-    role: 'brute',
+    /* his blast hits all four: 40% weaker (Tyler 2026-12-26, tools/real-parties/warrens.txt) */
+    role: 'brute', roomPm: { hp: 1000, atk: 1000, windup: 600 },
     hp: 226, atk: 18, aim: 22, evasion: 27, def: 10, xp: 949, gp: [18, 52], formula: true, speed: 2600,
     spells: ['blasting_charge'],
     drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.768, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.384, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.48, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.0768, band: 'uncommon' },

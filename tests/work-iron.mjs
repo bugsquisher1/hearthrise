@@ -47,6 +47,8 @@
 //         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
 //   WK-20 FOOD OPENS ON ABOUT TWO HUNTING DAYS of the party's own use (played through 2026-12-24: 20,878 shrimp, enough for 1006 hours), its order the server's; Max is one press
 //         away and stays; the next visit to the job keeps the player's Max; a job that is no food opens on its max, and one the server will not price for two days opens on its max
+//   WK-22 WORK TAKES THE ROOM AT ITS SIDES (Tyler 2026-12-26: "take up more room so you don't have to scroll as much"): nine jobs in view at 1920 and 2560x911 and four at 1366x768, the
+//         order whole with no scroll, four materials named in full, no part on another, in a hunt and in town, in English, Portuguese and Polish; in a hunt above the action bar
 //   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
 //         unlock, the trade's tool and a Party Supplies row show the item's card under the mouse, gone when it leaves; the keyboard opens it on a material; an imbuement
 //         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
@@ -114,6 +116,8 @@ function account(e, { orders = true, lit = true } = {}) {
   if (lit) tj.work = WORK;
   e.trade_jobs = tj;
 }
+/* a window about 1000 wide, the narrow layout's (from 1280 up the window takes the room at its sides since 2026-12-26: WK-22): what a laptop's board reads there */
+const SLIM = { width: 1040, height: 745 };
 const openWork = async (page) => await openWin(page, 'g', 'skills-trade') && wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display === 'grid'; }, W + '.wk-rack', 8000)
   && wait(page, (q) => !!document.querySelector(q), W + '.wk-start', 8000);
 
@@ -280,6 +284,7 @@ async function checks(overrides, shots, opts) {
           await page.setViewportSize({ width: 1366, height: 768 });
           await page.waitForTimeout(1500);
           if (!(await page.$eval(W + '.wk', (e) => !e.classList.contains('is-after') && e.querySelector('.wk-board').getClientRects().length > 0 && !e.querySelector('.wk-after-go').getClientRects().length))) fails.push('WK-12 at 1366x768 in a hunt the order is gone');
+          await page.setViewportSize({ width: SLIM.width, height: 768 }); await page.waitForTimeout(500);   // the narrow board: the wide one's four are WK-22's
           /* four materials in the squeezed board (played 2026-12-25: an imbuement's first material and what it makes were cut) */
           const four = await page.evaluate((w) => {
             const ins = document.querySelector(w + '.wk-ins'), box = document.querySelector(w + '.wk-board').getBoundingClientRect();
@@ -569,21 +574,21 @@ async function checks(overrides, shots, opts) {
       }
       await old.ctx.close();
     }
-    if (runs('WK-8')) {
-      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: trains });
+    if (runs('WK-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: SLIM.width, height: 800 }]) {
+      const { ctx, page, up, errors } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: trains });
       if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
         await page.waitForTimeout(500);
         const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
           return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: !!document.querySelector(w + '.wk-goes').offsetWidth }; }, W);
-        await shot(page, 'work-iron-while-training');
-        if (r.strip === null || r.top < r.strip || r.foot > 768 || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains the window stands ' + JSON.stringify(r));
+        await shot(page, 'work-iron-while-training-' + viewport.width);
+        if (r.strip === null || r.top < r.strip || r.foot > viewport.height || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains at ' + viewport.width + ' the window stands ' + JSON.stringify(r));
       }
       if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('WK-9')) for (const code of ['pt-BR', 'pl-PL']) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
-      const say = (what) => fails.push('WK-9 in ' + code + ' ' + what);
+    if (runs('WK-9')) for (const [code, viewport] of [['pt-BR', { width: 1366, height: 768 }], ['pl-PL', { width: 1366, height: 768 }], ['pt-BR', SLIM], ['pl-PL', SLIM]]) {
+      const { ctx, page, up } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
+      const say = (what) => fails.push('WK-9 in ' + code + ' at ' + viewport.width + ' ' + what);
       if (!up || !(await openWork(page))) say('the Work window did not open'); else {
         await page.waitForTimeout(300);
         const at = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), pic = (e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1];
@@ -612,7 +617,7 @@ async function checks(overrides, shots, opts) {
           const cut = Math.max(...b.map((e) => Math.round(Math.max(e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - f.getBoundingClientRect().right)))); b.forEach((e, k) => { e.innerHTML = was[k]; }); return cut; }, W);
         if (rise > 1) say('a Level gain is cut by ' + rise + ' px');
         if (fs.past > 0 || fs.over > 0 || fs.tall > fs.press + 14) say('the foot stands ' + JSON.stringify(fs));
-        await shot(page, 'work-iron-' + code);
+        await shot(page, 'work-iron-' + code + '-' + viewport.width);
         await click(page, '[data-hs-act="wtiers"]', 500);
         const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));
         if (!tiers.includes('forge-1.png') || !tiers.includes('library-1.png') || !tiers.includes('workshop-1.png')) say('the workstations\' pictures are ' + tiers.join());
@@ -621,7 +626,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-10')) {
       const { ctx, page, up } = await open({ viewport: NARROW[0], shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
-      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of NARROW) {
+      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of [...NARROW, { width: 1024, height: 740 }]) {
         await page.setViewportSize(size); await page.waitForTimeout(500);
         const foot = await page.$eval(W + '.wk-foot', (e) => e.getBoundingClientRect().height);
         if (foot > 50) fails.push('WK-10 the last line at ' + size.width + ' is ' + Math.round(foot) + ' px tall, not one line: it takes the job\'s room');
@@ -790,6 +795,34 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-20 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    /* WK-22 the owner's screens over a hunt with both rows of the action bar open, an imbuement of four materials on the board, nine jobs in the list */
+    if (runs('WK-22')) for (const [viewport, lang, where] of [[{ width: 1920, height: 911 }], [{ width: 2560, height: 911 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pt-BR'], [{ width: 1366, height: 768 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pl-PL', 'in town'], [{ width: 1366, height: 768 }, null, 'in town']]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : '') + ' ' + (where || 'in a hunt'), wide = viewport.width >= 1920;
+      const nine = (e) => {
+        account(e);
+        const needs = { bones: 68, foremans_lash: 34, glowing_copper_fleck: 255, magic_essence: 170 }, each = { bones: 4, foremans_lash: 2, glowing_copper_fleck: 15, magic_essence: 10 };
+        e.inventory = { bones: 15691, foremans_lash: 120, glowing_copper_fleck: 900, magic_essence: 4000 };
+        e.job_then = { train: 'melee', last: null };
+        e.trade_jobs.recipes = ['elemental_slayer_1', 'fire_ward_1', 'full_belly_1', 'human_slayer_1', 'iron_ward_1', 'life_leech_1', 'might_1', 'thrift_1', 'undead_slayer_1'].map((k) => ({ id: k, name: k, trade: 'artificing', kind: 'imbue', band: 0, face: 'imbue_' + k, r_level: 1, inputs: each,
+          quote: { ok: true, count: 17, fee: 0, made: 17, ends_at: new Date(Date.parse(e.now) + 6 * HOUR).toISOString() }, order: order(17, 17, 1, 17, needs, e.now, 1200) }));
+      };
+      const { ctx, page, up, errors } = await open({ viewport, shippedFonts: true, residue: { hudFolds: { 'hb.second': true } }, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: where ? nine : inHunt(nine) });
+      if (!up || !(await openWork(page))) { fails.push('WK-22 the Work window did not open' + at); await ctx.close(); continue; }
+      await page.waitForTimeout(700);
+      const r = await page.evaluate((w) => {
+        const q = (s) => document.querySelector(w + s), box = (e) => e.getBoundingClientRect(), board = q('.wk-board'), b = box(board), left = box(q('.wk-left')), list = box(q('.wk-jobs'));
+        const parts = [...board.querySelectorAll('.wk-in, .wk-in > *, .wk-out, .wk-out > *, .wk-station, .wk-amt button, .wk-num, .wk-facts .ik-row, .wk-train > *, .wk-why, .wk-start')].filter((e) => e.getClientRects().length);
+        const out = parts.filter((e) => { const x = box(e); return x.left < b.left - 1 || x.right > b.right + 1 || x.top < b.top - 1 || x.bottom > b.bottom + 1; }).map((e) => e.className + ':' + e.textContent.slice(0, 16));
+        const blocks = [...board.querySelectorAll('.wk-conv, .wk-amt, .wk-supply, .wk-facts, .wk-train, .wk-why, .wk-start')].filter((e) => e.getClientRects().length), laps = [];
+        blocks.forEach((x, i) => { for (const y of blocks.slice(i + 1)) { const m = box(x), n = box(y); if (Math.min(m.right, n.right) - Math.max(m.left, n.left) > 1 && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > 1) laps.push(x.className + ' x ' + y.className); } });
+        const bar = document.querySelector('.hi-bar'), win = box(q('.wk').closest('.hs-win'));
+        return { jobs: [...document.querySelectorAll(w + '.wk-jobs .wk-job')].filter((e) => { const x = box(e); return x.top >= Math.max(left.top, list.top) - 1 && x.bottom <= Math.min(left.bottom, list.bottom) + 1; }).length, scroll: board.scrollHeight - board.clientHeight, out, laps, clear: !!bar && win.bottom <= box(bar).top };
+      }, W);
+      await shot(page, 'work-iron-wide-' + viewport.width + (lang ? '-' + lang : '') + (where ? '-town' : ''));
+      if (r.jobs < (wide ? 9 : 4) || r.scroll > 1 || r.out.length || r.laps.length || (!where && !r.clear)) fails.push('WK-22 Work' + at + ' reads ' + JSON.stringify(r));
+      if (errors.length) fails.push('WK-22 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-21')) for (const touch of [false, true]) {
       const at = touch ? ' on touch' : '';
       const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, touch, before: iron, shippedFonts: true, mutateEnv: (e) => {
@@ -857,11 +890,15 @@ const MUTANTS = [
     ['WK-13 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
     ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
+  ['WK-22 the window is as narrow as it was', 'src/data/shell-windows.js', "id: 'skills-trade', size: 'l', label", "id: 'skills-trade', size: 'l', ironWidth: 1000, label"],
+  ['WK-22 the jobs keep one column', 'src/styles/iron-work.css', '.wk-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.wk-jobs { display: grid; grid-template-columns: minmax(0, 1fr);'],
+  ['WK-22 four materials run over the wide board', 'src/styles/iron-work.css', '.wk-out) { min-width: 0; width: 88px; }', '.wk-out) { min-width: 130px; }'],
+  ['WK-22 the conversion lies on Train After This Job', 'src/styles/iron-work.css', '.wk-train { grid-area: 7 / 1 / 9 / 2;', '.wk-train { grid-area: 6 / 1 / 7 / 2;'],
   ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],
-  ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 345px)', '@container wk-left (max-height: 5px)'],
+  ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 370px)', '@container wk-left (max-height: 5px)'],
   ['WK-10 the foot takes a second line on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-goes { display: none; }\n', ''],
   ['WK-10 Start stands on the job\'s facts at 1024', 'src/styles/iron-work.css', ' or ((max-width: 640px) and (max-height: 380px)) {', ' {'],
-  ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', ''],
+  ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '@container work (max-width: 910px) {\n  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', '@container work (max-width: 910px) {\n'],
   ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
   ['WK-9 where goods go pushes Buy Job Time off the window', 'src/styles/iron-work.css', '.wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }', '.wk-goes { text-align: right; }'],
   ['WK-9 the note on where goods go takes a third line beside a name of twenty letters', 'src/styles/iron-work.css', '.wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }', '.wk-gap { flex: 1 0 calc(20 * var(--m-ap)); }'],
@@ -921,7 +958,7 @@ const MUTANTS = [
     ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],
     ['WK-21 a material has no card', 'src/shell/windows/work-iron/tips.js', "' data-wk-item=\"' + id + '\" tabindex=\"0\"'", "''"],
     ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"],
-    ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
+    ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none !important;'],
 ];
 
 async function main() {

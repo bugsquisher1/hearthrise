@@ -22,7 +22,7 @@
 // ring (`outline`) is drawn around the whole line, so the clear column between two letters reads as the ring's dark.
 // A face carries the letters the World's words use and no more (a glyph needs a word that shows it, as an item needs a use):
 // hero names are [A-Za-z0-9 _'’.-] (2026-10-11-name-moderation.sql), titles [A-Za-z' -], and the monster, item, ability, hunt,
-// deed and sign rows add ',', ':', '!', '(', ')' and '×'; the ellipsis ends a name too long for the hero preview. A data row
+// deed and sign rows add ',', ':', '!', '(', ')' and '×'; townsfolk lines add '?' and the marked letters of Portuguese and Polish; the ellipsis ends a name too long for the hero preview. A data row
 // that brings a new letter turns tests/world-type.mjs WT-COVER red until it is drawn here. A character a face lacks is never
 // guessed at: src/render/world-type.js typeCovers says so and the caller draws that text in its old face.
 // tests/world-type.mjs holds the shapes (widths, rows, every word the World can show covered); --sheet renders every glyph.
@@ -104,6 +104,19 @@ export const WORLD_TYPE = Object.freeze({
         ',': '.. .. .. .. .. .. .# #.',
         ':': '. . . # . . #',
         '!': '# # # # # . #',
+        '?': '.###. #...# ....# ...#. ..#.. ..... ..#..',
+        /* the letters a townsperson's lines bring in Portuguese and Polish (src/data/text people.say_*), each its plain letter with its mark on the top rows */
+        á: '..#. .#.. .##. ...# .### #..# .###',
+        ã: '.#.# #.#. .##. ...# .### #..# .###',
+        ç: '... ... .## #.. #.. #.. .## .#. #..',
+        é: '..#. .#.. .##. #..# #### #... .###',
+        ć: '..# .#. .## #.. #.. #.. .##',
+        ó: '..#. .#.. .##. #..# #..# #..# .##.',
+        ą: '.... .... .##. ...# .### #..# .### ..#. ..##',
+        ę: '.... .... .##. #..# #### #... .### ..#. ..##',
+        ł: '.#. .#. .## .#. ##. .#. .#.',
+        ś: '..#. .#.. .### #... .##. ...# ###.',
+        ż: '.#.. .... #### ...# .##. #... ####',
         "'": '# #',
         '’': '.# #.',
         '-': '... ... ... ... ###',

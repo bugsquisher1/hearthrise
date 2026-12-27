@@ -333,7 +333,8 @@ async function checks(overrides) {
       await page.waitForTimeout(120);
       await page.fill('[data-hs-win="hunt-prep"] .hw-preset-name', 'Refused');
       await page.click('[data-hs-win="hunt-prep"] [data-hs-act="save-new"]');
-      await page.waitForTimeout(500);
+      /* the answer itself, never a guess at how long it takes: 500 ms read "Saving…" on a busy runner (run 52001050397) */
+      await wait(page, () => { const m = document.querySelector('[data-hs-win="hunt-prep"] .hh-intent-msg'); return !!m && !!m.textContent && m.textContent !== 'Saving…'; });
       p = await prep();
       if (p.msg !== `Setup Limit Reached (${max} / ${max})`) fails.push('PN-11 a refused save says ' + JSON.stringify(p.msg));
       s.refuseSave = null;

@@ -46,7 +46,7 @@ const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that
 
 /** The abilities a new hero with `set` has at Level 1, the ones only its weapon casts first. Pure. */
 export function firstAbilities(set) {
-  const d = CASTS[set], all = Object.values(ABILITIES).filter((a) => a.active && !a.unlock && a.disciplines.includes(d));
+  const d = CASTS[set], all = Object.values(ABILITIES).filter((a) => a.active && !a.unlock && !a.tree && a.disciplines.includes(d));
   return all.filter((a) => !a.universal).concat(all.filter((a) => a.universal));
 }
 /** What a new hero with `set` wears and holds: item ids. Pure. */

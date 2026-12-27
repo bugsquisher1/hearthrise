@@ -645,6 +645,9 @@ function blow(inst, sc, u, h, t, price, sharePm, act) {
     vs ? Number(vs.critChance) || 0 : 0, undefined, undefined, act);
 }
 
+/** Hero `u` (its entry `h`) strikes monster `t` with one basic attack outside its own turn: nothing paid, no clock moved (All Together). */
+export const strikeWith = (inst, sc, u, h, t) => blow(inst, sc, u, h, t);
+
 /* Why a shot's line cannot pay, in rule_wait's `why` words (events.js). */
 const shotWait = (l) => (l.why === 'gold_short' || l.why === 'level' ? l.why : 'no_stock');
 

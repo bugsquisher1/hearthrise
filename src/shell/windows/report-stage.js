@@ -49,6 +49,7 @@ import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, lay
 import { actReportCache } from './report-cache.js';
 import { wearAll } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
+import { traitMark } from '../trait-tip.js';
 import { roomUnder } from './hunt-summary-iron.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
 import { allOwn, comingHome, counted, evenOf, readMates, toldOf } from './report-live.js';
@@ -206,7 +207,7 @@ export function foldStyles(list) {
   }
   return out;
 }
-const fact = (label, value, tone = '', trait = '') => ({ label, value, tone, trait });   // `trait`: a Trait's name, in its piece's rarity
+const fact = (label, value, tone = '', trait = '', mark = '') => ({ label, value, tone, trait, mark });   // `trait`: a Trait's name, in its piece's rarity; `mark`: what its hover card says (../trait-tip.js)
 /* THE HERO'S OWN PART (owner-approved report): what its role is there for leads, the damage it took for a Tank, the healing it did for a Healer, the
    damage it dealt for the rest. A card from before the server said them leads with its XP. */
 const WORDS = Object.freeze({ dealt: 'ironhud.dealt', healed: 'ironhud.healed', taken: 'ironhud.taken' });
@@ -239,13 +240,13 @@ const traitName = (tr) => (tr.signature ? '' : (traitRules({ base: '', traits: [
 export function swapFacts(cs, p, row) {
   if (!row || row.verdict === 'worn' || row.verdict === 'cannot') return [];
   if (row.verdict === 'build') return [fact(roleWords(row), '')];
-  const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity));
+  const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity, traitMark([tr])));
   return (row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [])
     .concat(row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss')), traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity || 'rare'), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
 }
 
 const factRows = (host, doc, list) => rows(host, list.map((f, i) => Object.assign({ i }, f)), { key: (f) => String(f.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),
-  patch: (el, f) => { const dt = el.querySelector('dt'); text(dt, f.label); cls(dt, 'rr-trait-name', !!f.trait); attr(dt, 'data-r', f.trait || null); attr(el, 'title', f.label); const dd = el.querySelector('dd'); text(dd, f.value); cls(dd, 'is-gain', f.tone === 'is-gain'); cls(dd, 'is-loss', f.tone === 'is-loss'); } });
+  patch: (el, f) => { const dt = el.querySelector('dt'); text(dt, f.label); cls(dt, 'rr-trait-name', !!f.trait); attr(dt, 'data-r', f.trait || null); attr(el, 'data-traits', f.mark || null); attr(el, 'title', f.mark ? null : f.label); const dd = el.querySelector('dd'); text(dd, f.value); cls(dd, 'is-gain', f.tone === 'is-gain'); cls(dd, 'is-loss', f.tone === 'is-loss'); } });
 
 /* the wax breaking and the sheet unrolling: its own frames for a second and a half, then the window's own tick moves the embers */
 function play(el, ctx, st, repaint) {
@@ -466,7 +467,8 @@ function patchGear(li, ctx, o, p, v, max) {
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');
-  attr(more, 'title', cut < all.length ? all.map((f) => f.label + '  ' + f.value).join('\n') : null);
+  const rest = all.slice(cut);   // the ones it stands for: a line each, and what each Trait does
+  attr(more, 'data-lines', rest.map((f) => f.label + '\t' + f.value).join('\n') || null); attr(more, 'data-traits', rest.map((f) => f.mark).filter(Boolean).join(' ') || null);
 }
 /* a hero's own hunt: the Level it went from and to, its way to the next, its XP, then the rest */
 function patchResult(li, ctx, o, cards, newest) {

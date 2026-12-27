@@ -197,6 +197,7 @@ export const BOOK_TEXT = Object.freeze({
   switching: 'Switching Targets',
   switch_death: 'When its target dies, a creature chooses again by its role.',
   switch_near: 'Creatures only consider heroes near the pack. A creature switches when a better target for its role comes close. Swarms do not switch this way.',
+  switch_down: 'A Brute’s heavy attack can knock the tank down for {secs}, at most once every {every}. The nearest other Tank, Melee DPS or Off-Tank then gains {name} for {long}: basic attacks {quick}% faster and {less}% less damage taken. Up to {n} creatures attacking the tank turn on that hero. {stand} prevents the knockdown.',
   challenge_1: 'Forces nearby creatures to attack the tank. Brutes, Warders and Swarms then stay on the tank. Shooters and Casters stay only while the tank keeps using {challenge}.',
   challenge_2: 'Stalkers break away early, and {challenge} cannot take them again until its full duration ends. The {creature} is the only Stalker that stays.',
   range: 'Range',

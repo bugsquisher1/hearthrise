@@ -90,6 +90,15 @@ async function pure(base) {
   if (C.clampStoke({ keep: 'hot' }) !== null || C.clampStoke(null) !== null) out.push('FR-5 an unknown keep was guessed');
   const s = C.clampStoke({ keep: 'two_thirds', buy_per_day: 1e9, cap_hours_pm: -4 });
   if (!s || s.buy_per_day !== D.FLAME.stokeBuyMax || s.cap_hours_pm !== 0 || s.own_first !== true) out.push('FR-5 the limits were not clamped: ' + JSON.stringify(s));
+  /* FR-8 THE SPARE BONES (burnSpare, hr_flame_spare_bones' twin): on unless turned off, 1,000 kept unless named, never under the amount, never past the mark */
+  if (!s || s.burn_bones !== true || s.keep_bones !== 1000 || C.clampStoke({ keep: 'full', keep_bones: -5, burn_bones: false }).keep_bones !== 0 || C.clampStoke({ keep: 'full', burn_bones: false }).burn_bones !== false) out.push('FR-8 the rule reads ' + JSON.stringify(s));
+  const bones = (rule, held, reach = held, height = 0) => C.burnSpare(height, 5, rule, held, reach, 24, 26).units;
+  const spareAll = { keep: 'full', keep_bones: 500 };
+  if ([bones(spareAll, 500), bones(spareAll, 700), bones(spareAll, 700, 120), bones({ ...spareAll, burn_bones: false }, 700), bones({ ...spareAll, keep: 'off' }, 700)].join() !== '0,200,120,0,0') out.push('FR-8 the spare Bones burned ' + [bones(spareAll, 500), bones(spareAll, 700), bones(spareAll, 700, 120)]);
+  for (const [k, pm] of [['full', 1000], ['two_thirds', 667]]) {
+    const mark = C.targetMpts(5, pm), one = C.burnSpare(0, 5, { ...spareAll, keep: k }, 1e6, 1e6, 24, 26);
+    if (!(one.units > 100) || one.height > mark || one.height < mark - 100 || bones({ ...spareAll, keep: k }, 1e6, 1e6, one.height) !== 0) out.push('FR-8 ' + k + ' stopped at ' + one.height + ' of ' + mark);
+  }
   /* FR-7 THE WALK */
   const bands = new Map(D.FLAME_FUEL.map((r) => [r.item, r.band]));
   const band = (i) => (bands.has(i) ? bands.get(i) : null);
@@ -160,6 +169,7 @@ const MUTANTS = [
   ['the burn passes the room', 'src/core/inner-flame.js', 'if (fuelWorthMpts(want, band, top) <= space)', 'if (true)'],
   ['every band is worth the same', 'src/core/inner-flame.js', 'const gap = Math.max(0, toInt(top) - toInt(band));', 'const gap = 0;'],
   ['an unknown keep is guessed full', 'src/core/inner-flame.js', "Object.prototype.hasOwnProperty.call(FLAME.stokeKeeps, r.keep) ? r.keep : null;", "Object.prototype.hasOwnProperty.call(FLAME.stokeKeeps, r.keep) ? r.keep : 'full';"],
+  ['the spare Bones forget the amount kept', 'src/core/inner-flame.js', 'toInt(held) - r.keep_bones', 'toInt(held)'],
   ['the top rank has no cap', 'src/core/inner-flame.js', 'return Math.min(FLAME.topRankMaxPm, Math.floor((FLAME.topRankPm * (1000 + l)) / 1000));', 'return Math.floor((FLAME.topRankPm * (1000 + l)) / 1000);'],
   ['the curve is flat', 'src/data/inner-flame.js', '  curvePm: 1045,', '  curvePm: 1001,'],
   /* FR-4 reads each Remains' band off the grounds (lane/v0312-fix-grounds): the highest home in place of the lowest, and a Remains left off */

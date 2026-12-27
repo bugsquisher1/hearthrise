@@ -50,6 +50,8 @@
 //   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
+//   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
+//         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
@@ -726,7 +728,7 @@ async function checks(overrides, shots, opts) {
           tag.hidden = false;   // the ground picked by now may carry no tag
           ['Recommended', 'Not Yet Hunted'].forEach((s, i) => { tag.children[i].textContent = s; });
           tag.style.width = Math.floor([...tag.children].reduce((n, e) => n + e.getBoundingClientRect().width, 0) - 10) + 'px';
-          const bad = [...tag.children].filter((e) => e.getClientRects().length > 1).map((e) => e.textContent);
+          const end = tag.getBoundingClientRect().right, bad = [...tag.children].filter((e) => e.offsetHeight > 24 || e.getClientRects().length > 1 || e.getBoundingClientRect().right > end + 1).map((e) => e.textContent);   // past the edge too (the audit's 1366x641, 2026-12-26)
           tag.style.width = ''; tag.hidden = off; was.forEach((s, i) => { tag.children[i].textContent = s; }); return bad; }, W);
         if (broken.length) fails.push('HU-41 a tag breaks across two lines' + size + ' ' + broken);
         if (open.over.length) fails.push('HU-41 a ground\'s Levels lie over its pay' + size + ' ' + JSON.stringify(open.over));
@@ -900,6 +902,29 @@ async function checks(overrides, shots, opts) {
         }
       }
       await done('HU-27', it);
+    }
+    if (runs('HU-47')) {
+      const it = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (p) => { await iron(p); }, mutateEnv: inHunt(account({ now: 'mosslight_glade', level: 60 })) }), { page } = it;
+      if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-47 CONTROL: the window did not open');
+      else {
+        await page.waitForTimeout(500);
+        const read = () => page.evaluate((w) => ({ map: !!document.querySelector(w + '.hmap-frame').getClientRects().length, name: document.querySelector(w + '.hw-hd-name').textContent,
+          pins: [...document.querySelectorAll(w + '.hmap-pin.is-picked')].map((e) => e.getAttribute('data-hunt')).join() }), W);
+        await page.click(W + '[data-hs-act="chart-region"][data-region="barrow_march"]');
+        for (const [hunt, name] of [['the_icehouse', 'The Icehouse'], ['the_slake', 'The Slake']]) {
+          await pick(page, hunt);
+          await page.waitForTimeout(300);
+          const r = await read();
+          if (r.map) fails.push('HU-47 CONTROL: the map is not hidden');
+          if (r.name !== name) fails.push('HU-47 ' + name + ' is pressed and the page reads ' + r.name);
+        }
+        await shot(page, 'hunts-iron-laptop-turned');
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await page.waitForTimeout(900);
+        const back = await read();
+        if (!back.map || back.pins !== 'the_slake') fails.push('HU-47 the map with room again reads ' + JSON.stringify(back));
+      }
+      await done('HU-47', it);
     }
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
       const it = await show(SIZES[1], said ? { both: true, answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
@@ -1125,6 +1150,7 @@ const MUTANTS = [
   ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-47 a hidden map keeps another region\'s grounds', 'src/shell/windows/hunt-map.js', 'if (!w || !h) { st.L = null; return; }', 'if (!w || !h) return;'],
   ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['HU-27 the page keeps one column', 'src/styles/hunts-iron.css', '[data-pane="overview"] > * { grid-column: 2; }', '[data-pane="overview"] > * { grid-column: 1 / 3; }'],
   ['HU-26 the Loot page is all head on a small laptop', 'src/styles/hunts-iron.css', '.is-iron.is-low .hl-head { position: static; }', '.is-iron.is-low .hl-head { position: sticky; }'],
@@ -1198,7 +1224,8 @@ const MUTANTS = [
   ['HU-24 the press puts nothing on the bar', 'src/shell/windows/hunts.js', ': addWeaponMoves(to))', ': Promise.resolve({ ok: true }))'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],
   ['HU-41 the list holds one region', 'src/shell/windows/hunts-iron.js', 'ledgerLines(list, low, rec), {', 'ledgerLines(inRegion(list, regionOf(sc.pick)), low, rec), {'],
-  ['HU-41 a tag breaks in the middle', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { white-space: nowrap; }', '.hw-hunt-tag > * { }'],
+  ['HU-41 a tag breaks in the middle', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { display: inline-block; white-space: nowrap; }', '.hw-hunt-tag > * { }'],
+  ['HU-41 two tags run past the card\'s edge', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { display: inline-block; white-space: nowrap; }', '.hw-hunt-tag > * { white-space: nowrap; }'],
   ['HU-41 the recommended ground opens at the list\'s edge', 'src/shell/windows/hunts.js', 'showLine(root, sc.pick, iron)', 'showLine(root, sc.pick, false)'],
   ['HU-45 a leaning ground says nothing of it', 'src/shell/windows/ground-pays.js', '  li.append(icon);', ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],

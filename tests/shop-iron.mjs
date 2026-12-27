@@ -23,6 +23,8 @@
 //   SI-10 Sell with nothing picked: today's limits stand in view under the spare gear at both sizes
 //   SI-12 the Services key (R) leaves no mark on the Shop's own: V after it opens the shelves
 //   SI-11 a food picked to sell says what it restores
+//   SI-16 over a hunt at 1920x911 and 2560x911, in three languages: 16 wares or more stand in view whole, no name is cut, the categories stand clear of the signs
+//         (mounts too), the party's gold is in view, all four heroes' comparisons are, and no room of Services stands wider than its drawing
 //   SI-13 a party of four at 1920×1080 and 1911×936: every hero's comparison with a piece that moves four numbers stands in view, none under the scroll
 //   SI-15 at 1366x641 in a hunt, in three languages: the four services are one row of tabs with their words whole, and all four heroes under Blessings and the press
 //         for the rest stand in view; at 1366x768 with both rows of the action bar open the rooms keep their pictures
@@ -32,7 +34,7 @@
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
+// mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { inHunt } from './_social-scenes.mjs';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -75,11 +77,22 @@ const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 
 /* as long as a name goes, on the row that also holds the most upgrades */
 const LONG = 'Bartholomew Ironwood';
 const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.name = LONG; e.shop = { offers: [...KIT, 'banded_platebody'].map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
-/* a first shelf of two rows and a second as tall, which the window's foot crosses */
-const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield', 'banded_helm', 'banded_platebody', 'banded_platelegs', 'banded_boots', 'banded_gauntlets', 'banded_belt'];
+/* a first shelf of one row or two and a second of three or more, which the window's foot crosses past its first row at every width */
+const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield'];
 /* four healers in robes and a plate body on the shelf: a Trade-off with numbers on two lines for each */
 const robed = (e) => { account(e); e.equipment = { weapon: 'oak_staff', body: 'banded_robe_body' }; e.gold = e.state.gold = 90000; e.shop = { offers: [gear('banded_platebody', 22000), gear('copper_ring', 180)], bids: {} }; };
-const shelved = (e) => { account(e); e.shop = { offers: SHELVES.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+const shelved = (e) => { account(e); e.shop = { offers: [...SHELVES.map((item, i) => gear(item, 100 + i * 10)), ...KIT.map((item) => ({ offer: 'seed.' + item, item, kind: 'seed', price: 90 }))], bids: {} }; };
+/* the Shop's own first shelves as live sells them, with a name of two boards in Portuguese (Grimório de Capa de Carvalho), and the mounts' category */
+const STALL = ['copper_studs', 'bronze_rimmed_shield', 'leather_gloves', 'bronze_belt', 'copper_ring', 'traveler_cape', 'hunter_necklace', 'fang_studs', 'banded_signet', 'wolfbone_necklace', 'iron_sword', 'iron_warhammer', 'iron_hatchets', 'iron_javelin', 'iron_scythe', 'oak_staff', 'oak_crossbow', 'oakboard_spellbook',
+  ...Object.keys(ITEMS).filter((id) => /^banded_/.test(id) && id !== 'banded_signet')].filter((id) => ITEMS[id]);
+const stalled = (e) => { mounted(e); e.gold = e.state.gold = 90000; e.shop = { offers: STALL.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+/* In the page: the wares whole in view, the boards that cut a name, the px between the last sign and the first category */
+const WIDE = (w) => {
+  const box = document.querySelector(w + '.sp-case').getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)], at = (e) => e.getBoundingClientRect();
+  const legend = document.querySelector(w + '.sp-legend'), pan = document.querySelector(w + '.sp-pan');
+  return { seen: all('.sp-ware:not(.is-blank)').filter((e) => at(e).top >= box.top - 1 && at(e).bottom <= box.bottom + 1).length, cut: all('.sp-bd').filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+    wide: all('.sp-ware.is-wide').length, gap: Math.round(at(all('.sp-cats > *')[0]).left - at(all('.sp-sign').pop()).right), oneLine: Math.abs(at(all('.sp-cats > *')[0]).top - at(all('.sp-sign')[0]).top) < 24, gold: !!legend && at(legend).bottom <= at(pan).bottom + 1 };
+};
 /* In the page: each upgrade row's icons as drawn against each other and the price beside them, and how many upgrades the row holds (its sockets and its
    "+N" count) */
 const CLEAR = (w) => {
@@ -237,7 +250,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('SI-14')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt(kitted) });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt((e) => { kitted(e); e.hero_slots = [0, 1, 2, 3]; }) });
       if (!up || !(await openShop(page))) fails.push('SI-14 the Shop did not open');
       else {
         /* the counter in a small laptop's hunt: every hero's upgrades, and on Sell the press that sells */
@@ -247,7 +260,7 @@ async function checks(overrides, shots, opts) {
         await tab(page, 'sell');
         const sell = await seen('[data-hs-act="sell-spare"]');
         await shot(page, 'shop-iron-laptop-sell');
-        if (rows.length !== 2 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
+        if (rows.length !== 4 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
       }
       await ctx.close();
     }
@@ -292,6 +305,31 @@ async function checks(overrides, shots, opts) {
         if (pair.heads.length !== 2 || pair.heads[1] !== 'Banded Platebody' || pair.lit !== 0 || /Trade-off/i.test(pair.words)) fails.push('SI-13 Compare at the counter' + at + ' reads ' + JSON.stringify(pair));
         await page.keyboard.press('Escape');
         if (!four || !r || r.fits.length !== 4 || r.fits.some((f) => !f.said || !f.seen) || !r.buy) fails.push('SI-13 the four comparisons' + at + ' read ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
+    /* `late`: the game's own faces come after the Shop is open, as on a first visit over a slow line; the shelves were measured in the stand-in face until then */
+    if (runs('SI-16')) for (const [lang, width, late] of [['en', 1920], ['en', 2560], ['pt-BR', 1920], ['pl-PL', 1920], ['pt-BR', 1920, true]]) {
+      const at = ' at ' + width + 'x911 in a hunt ' + lang + (late ? ' with its faces late' : '');
+      let go; const facesGo = new Promise((r) => { go = r; });
+      const { ctx, page, up } = await open({ viewport: { width, height: 911 }, residue: { hudFolds: { 'hb.second': true } }, mutateEnv: inHunt(stalled), shippedFonts: true,
+        before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+          if (late) await pg.route('**/*.woff2', async (r) => { await facesGo; await r.continue(); }); } });
+      if (!up || !(await openShop(page))) fails.push('SI-16 the Shop did not open' + at);
+      else {
+        await page.waitForTimeout(700);
+        go();
+        let r = await page.evaluate(WIDE, W);
+        for (let i = 0; i < 12 && r.seen < 16; i++) { await page.waitForTimeout(500); r = await page.evaluate(WIDE, W); }   // a busy runner lays the long names out later than 0.7 s (run 52004852527); a shelf that stays short is still red
+        await shot(page, 'si16-' + width + '-' + lang);
+        if (r.seen < 16 || r.cut.length || r.gap < 16 || !r.oneLine || !r.gold) fails.push('SI-16 the shelves' + at + ' read ' + JSON.stringify(r));
+        if (lang === 'pt-BR' && !r.wide) fails.push('SI-16 CONTROL: no name takes two boards' + at);
+        await page.click(W + ROW); await page.waitForTimeout(400);
+        const p = await page.evaluate(LOOK, W);
+        if (!p || p.fits.length !== 4 || p.fits.some((f) => !f.seen) || !p.buy) fails.push('SI-16 the picked piece' + at + ' reads ' + JSON.stringify(p));
+        await tab(page, 'services');
+        const rooms = await page.evaluate((w) => [...document.querySelectorAll(w + '.sp-niche')].map((e) => Math.round(e.getBoundingClientRect().width)), W);
+        if (rooms.length !== 4 || rooms.some((n) => n > 408)) fails.push('SI-16 a room stands wider than its drawing' + at + ': ' + rooms.join());
       }
       await ctx.close();
     }
@@ -426,6 +464,11 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['SI-13 Compare at the counter opens nothing', 'src/shell/windows/shop-iron.js', 'if (actPair(ctx, action, ev, el)) return false;', ''],
   ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],
+  ['SI-16 the Shop is as narrow as it was', 'src/data/shell-windows.js', "width: 480, object: 'ledger', help: 'windows.help_shop'", "width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop'"],
+  ['SI-16 one long name costs every shelf its wares', 'src/shell/windows/shop-iron/shelves.js', 'const FEW = 8;', 'const FEW = 999;'],
+  ['SI-16 what the stand-in face measured is kept', 'src/shell/windows/shop-iron/shelves.js', 'box.spCols = null; if (box.isConnected) again();', ''],
+  ['SI-16 a wide Shop leaves black beside the rooms', 'src/styles/iron-shop.css', 'grid-template-columns: 836px minmax(0, 1fr);', 'grid-template-columns: minmax(0, 1fr) 372px;'],
+  ['SI-16 the categories keep a line of their own', 'src/styles/iron-shop.css', 'height: 34px; margin: -36px 0 2px;', 'height: 34px; margin: 0 0 2px;'],
   ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],
   ['SI-15 every laptop loses the rooms\' pictures', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['SI-15 a hero a line', 'src/styles/iron-shop.css', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: minmax(0, 1fr);'],

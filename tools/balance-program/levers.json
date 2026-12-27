@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 92,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,9 +2356,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 60,
-     "distinct": 35,
+     "rows": 95,
+     "carrying": 62,
+     "distinct": 36,
      "low": 150,
      "high": 2400
     }
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,7 +2488,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 66,
      "distinct": 12,
      "low": 2,
@@ -2549,8 +2549,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 92,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 17,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2611,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
-      "carrying": 92,
-      "distinct": 14,
+      "rows": 95,
+      "carrying": 95,
+      "distinct": 16,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,7 +2679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,7 +2748,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 12,
       "distinct": 5,
       "low": 2,
@@ -2756,7 +2756,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 6,
       "distinct": 3,
       "low": 2,
@@ -2764,7 +2764,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 1,
       "low": 8,
@@ -3592,7 +3592,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3600,7 +3600,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3608,7 +3608,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3666,7 +3666,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 3,
      "distinct": 2,
      "low": 9,
@@ -4488,7 +4488,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4496,7 +4496,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 4,
       "low": 3,
@@ -4504,7 +4504,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4512,7 +4512,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4520,7 +4520,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4579,7 +4579,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 5,
       "low": 900,
@@ -4587,7 +4587,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4651,7 +4651,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5522,7 +5522,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5530,7 +5530,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5538,7 +5538,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -19376,6 +19376,22 @@
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
   },
   {
+   "at": "src/core/hunt/group-up.js#AROUND_TANK",
+   "why": "geometry: the eight tiles beside one tile"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#GROUP_TILES",
+   "why": "geometry: how near its mark a stray stands to be brought in; how many come is the ability row's and CHALLENGE_GROUPS"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#groupUp",
+   "why": "the order free tiles are picked in (beside the tank first, then beside the off-tank): ranks, no size reads them"
+  },
+  {
+   "at": "src/data/spare-bones.js#SPARE_BONES",
+   "why": "the bounds of a player's own setting (Bones to Keep), not a price or a rate: what a Bone feeds the fire is FLAME's"
+  },
+  {
    "at": "src/core/hunt/drag.js#hookAim",
    "why": "the order Far Hook picks its monster in (0 first to 4 last): ranks, no size reads them; its reach, blow and stun are its ability and status rows"
   },
@@ -19720,6 +19736,10 @@
    "why": "the last numbers of a move no weapon casts: its Talents and an old report word themselves from them, the engine reads none"
   },
   {
+   "at": "src/data/abilities.js#TREE_SKILL_STEP",
+   "why": "which step of a tree teaches its ability: where a choice stands, the ability's own row carries its numbers"
+  },
+  {
    "at": "src/core/hunt/abilities.js#effect",
    "why": "a percent to permille conversion (x10) for the mark"
   },
@@ -19867,7 +19887,9 @@
     "reach",
     "selfStacks",
     "shieldPm",
+    "shownMs",
     "stunMs",
+    "topplesMs",
     "tossMs",
     "turnsMs",
     "unlock",
@@ -21415,7 +21437,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 149
+   "typed": 155
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21998,6 +22020,7 @@
    "pin": "count",
    "keys": [
     "armor",
+    "everyMs",
     "everyS",
     "heldPm",
     "maxHitPm",
@@ -22010,7 +22033,7 @@
     "windupShare",
     "windupSize"
    ],
-   "typed": 35
+   "typed": 36
   },
   "src/data/monster-spells.js#MEND_CAP": {
    "pin": "count",

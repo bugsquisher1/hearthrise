@@ -59,7 +59,7 @@ export const FACTION_RULES = Object.freeze({
 
 /* THE SIDES (one row each, keyed by STANDING_SIDES). `face` names the src/data/text/people.js row who asks a company to join. */
 export const FACTIONS = Object.freeze({
-  first_flame: Object.freeze({ face: 'holly' }),
+  first_flame: Object.freeze({ face: 'hearth_hand' }),
   last_ember: Object.freeze({ face: 'venn' }),
 });
 
@@ -139,7 +139,7 @@ export function validateFactions(rules = FACTION_RULES, outfits = FACTION_OUTFIT
   const open = Object.fromEntries(STANDING_SIDES.map((s) => [s, 0]));
   for (const [id, p] of Object.entries(stock)) {
     if (!/^[a-z0-9_]{1,32}$/.test(id)) out.push(id + ' is not a piece id');
-    if (/holly|harry|venn|rowe/i.test(id)) out.push(id + ' spells a person\'s name, which lives in the text home only');
+    if (/elli?[ey]|harry|venn|rowe/i.test(id)) out.push(id + ' spells a person\'s name, which lives in the text home only');
     for (const k of Object.keys(p || {})) if (!STOCK_KEYS.has(k)) out.push(`${id} names ${k}: a piece gives no stat, step, modifier or rule (ledger row 17)`);
     if (!p || !STANDING_SIDES.includes(p.side)) { out.push(id + ' names no side'); continue; }
     if (!whole(p.mark, 1, 1000000)) out.push(id + ' unlocks at no whole number of hero-minutes');

@@ -266,13 +266,16 @@ function exitAction(exit, maps) {
  * @param {{tile: [number, number], hits: {id: string, tx: number, ty: number, ref: object|null}[]}} pick
  *   hits are the drawn things under the tap, top-most first
  * @param {{opens: object, sites?: object, maps: object}} o  TAP_OPENS, SITE_OPENS ('map:x,y' → the same shape), and map rows by id (for exits)
- * @returns {{kind: 'walk', to}|{kind: 'hunt', hunt}|{kind: 'skill', skill}|{kind: 'window', window, tab}|{kind: 'room', room}|{kind: 'house', room}|{kind: 'scene', choice}}
+ * @returns {{kind: 'walk', to}|{kind: 'folk', who}|{kind: 'hunt', hunt}|{kind: 'skill', skill}|{kind: 'window', window, tab}|{kind: 'room', room}|{kind: 'house', room}|{kind: 'scene', choice}}
  *   A sign naming a scene (ref.scene: the sandbox's signs, src/world/sandbox-scene.js) switches to it.
  */
 export function tapAction(map, pick, o) {
   const exitAt = (x, y) => map.exits.find((e) => e.x === x && e.y === y);
+  let hero = false;   // a hero drawn over what comes next: a townsperson behind one never takes its press
   for (const hit of pick.hits || []) {
     const ref = hit.ref;
+    if (ref && ref.player) hero = true;
+    if (ref && ref.says && !hero) return { kind: 'folk', who: ref.folk };
     if (ref && ref.room) return { kind: 'room', room: ref.room };
     if (ref && ref.sign) return { kind: 'house', room: ref.sign };
     if (ref && ref.scene) return { kind: 'scene', choice: ref.scene };

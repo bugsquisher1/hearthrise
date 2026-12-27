@@ -112,6 +112,7 @@
 :root[data-ui="iron"] .cb-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: calc(4 * var(--m-ap)); min-height: calc(18 * var(--m-ap)); margin-top: auto; padding-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > button { flex: none; height: calc(18 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > .cb-msg { flex: 1; min-width: 0; color: var(--k-label); }
+:root[data-ui="iron"] .cb-foot.is-ask > .cb-msg { flex: 1 0 100%; text-align: right; text-wrap: balance; color: var(--k-value); }
 :root[data-ui="iron"] .cb-foot > .cb-msg.is-short { font-weight: 700; color: var(--k-loss); }
 
 /* ── THE DEATH CARD: a light card beside the party panel, never a framed window over the fight ── */

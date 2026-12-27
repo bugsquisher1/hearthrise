@@ -24,6 +24,7 @@
 //   CC-4  WHO A PIECE IS FOR: a gear offer says who of the company it is an upgrade for (loot-for.js); coin and a Trait piece name none.
 //   CC-5  LIVE PLAY v0.3.36: Open is off during the hunt the server's section names; the panel stays to say a Keep's answer; a sealed cache's
 //         tooltip names opening it.
+//   CC-8  A PILE OPENED IN ONE PRESS (3190): the item and the held fee sent once; why it stopped, what was kept and what went to Storage come back.
 //   CC-6  AN OPENED CACHE'S PICK SURVIVES A RELOAD (blind player 2026-12-22): a session that never asked asks once from the bag's door and finds the
 //         offer the server holds; a refused read is not asked again at once by the bag's repaints.
 // ════════════════════════════════════════════════════════════════════════
@@ -95,6 +96,12 @@ async function pure(base) {
     await done7;
     if (!/^You kept .+\. Sent to Storage: .+\.$/.test(String(line))) out.push('CC-7 a pick sent to Storage reads ' + JSON.stringify(line));
   }
+  /* CC-8 A PILE (3190): one press sends the item and the held fee, and answers what was opened, why it stopped and what went to Storage */
+  sent.length = 0;
+  answers.push(ok({ ok: true, version: 10, cache: OPEN, opened: { item: C, n: 7, fee: 7 * 2060, items: { sluice_crust: 4 }, coin: 12360, left: 3, stop: 'upgrade', stored: { sluice_crust: 4 } } }));
+  const pile = await GC.openBest(account, cs, C, 7), a8 = (sent[0] || [])[1] || {};
+  if (!pile.ok || sent[0][0] !== 'hr_cache_open_best' || a8.p_item !== C || a8.p_fee !== 2060 || a8.p_most !== 7 || !same(Object.keys(a8).sort(), ['p_fee', 'p_idem', 'p_item', 'p_most', 'p_slot'])) out.push('CC-8 the pile sent ' + JSON.stringify(sent[0]));
+  if (!pile.opened || pile.opened.stop !== 'upgrade' || pile.opened.n !== 7 || !same(pile.stored, ['sluice_crust']) || GC.cachesOf(cs).q.offer?.id !== OID) out.push('CC-8 the pile reads ' + JSON.stringify(pile));
   sent.length = 0;
   answers.push(ok({ ok: false, error: 'quote_changed', fee: 2100, quote: { ...QUOTE, caches: { [C]: { fee: 2100, coin: 7000 } } } }));
   const no = await GC.openCache(account, cs, C);
@@ -175,6 +182,7 @@ async function pure(base) {
 const SG = 'src/session/ground-caches.js', CW = 'src/shell/windows/inventory/cache.js', LD = 'src/shell/loot-dispatch.js';
 const SD = 'src/shell/windows/inventory/slot-doors.js', IL = 'src/shell/item-lore.js';
 const MUTANTS = [
+  ['CC-8 a pile is asked at no fee', 'src/session/ground-caches.js', "rpc('hr_cache_open_best', { p_slot: cs.slot, p_item: item, p_fee: c.fee,", "rpc('hr_cache_open_best', { p_slot: cs.slot, p_item: item, p_fee: 0,"],
   ['a reload never asks for the standing offer', CW, 'if (!c.q && st.account)', 'if (!c.q && !c.loading && !c.off && st.account)'],
   ['Open sends its own fee', SG, "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee,", "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee + 1,"],
   ['an ok answer is read again', SG, 'await cs.load(b);', 'await cs.load();'],

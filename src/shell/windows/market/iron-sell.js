@@ -6,12 +6,13 @@
 // one that matches the Shop and the account's own last one. Everyone else's prices stand in the book beside it, as numbers.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/market.js';
-import { rows, text, prop } from '../../../render/paint.js';
+import { rows, text, attr, prop } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { kindWords } from '../../item-lore.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, nameWithTraits } from '../../piece-words.js';
+import { marksOf, traitMark } from '../../trait-tip.js';
 import { notListableWords } from '../../market-words.js';
 import { bagOf, bankOf, goldOf, rulesOf as bagRulesOf, nameOf } from '../../../session/item-sections.js';
 import { piecesOf } from '../../../session/piece-sections.js';
@@ -86,7 +87,7 @@ export function patchOwnRares(v) {
   rows(root.querySelector('[data-l="own"]'), free, {
     key: (p) => p.id,
     build: (p) => rowEl(ctx, 'sellp', p, { 'data-hs-act': 'mp-pick', 'data-piece': p.id }, [['lv', 'r'], ['shop', 'r g is-acct'], ['want', 'r g is-sub']], { two: true, rarity: p.rarity }),
-    patch: (li, p) => { setRow(li, pieceName(p), pieceSmall(p), f.piece === p.id); text(cell(li, 'lv'), levelCell(p)); text(cell(li, 'shop'), p.sell === null ? '–' : gp(p.sell)); const w = rareWant(cs, p); text(cell(li, 'want'), w === null ? '–' : gp(w)); },
+    patch: (li, p) => { attr(li, 'data-traits', traitMark(marksOf(p)) || null); setRow(li, pieceName(p), pieceSmall(p), f.piece === p.id); text(cell(li, 'lv'), levelCell(p)); text(cell(li, 'shop'), p.sell === null ? '–' : gp(p.sell)); const w = rareWant(cs, p); text(cell(li, 'want'), w === null ? '–' : gp(w)); },
   });
   noneIn(root, 'own', free.length ? '' : t('market.mi_no_rares'));
 }

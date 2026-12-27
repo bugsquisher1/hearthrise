@@ -27,6 +27,7 @@ import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
+import { abilitySays } from '../ability-says.js';
 import '../../data/text/late/ironhud.js';
 
 export const EFFECTS_SHOWN = 5;
@@ -92,12 +93,14 @@ export function tellEffect(x, n) {
   if (r.feedsPm || r.shellsPm) return t(r.feedsPm ? 'ironhud.fx_feeds' : 'ironhud.fx_shells', { moves: next(own.filter((a) => a.target === 'ring').map((a) => a.id)), n: pct(r.feedsPm || r.shellsPm) });
   if (r.stallsMs) return t('ironhud.fx_stalls', { moves: next(own.filter((a) => a.drags && a.counter).map((a) => a.id)), n: dec(r.stallsMs / 1000) });
   if (r.drinksPm) return t('ironhud.fx_drinks', { n: pct(r.drinksPm) });
+  if (r.releases) return abilitySays(Object.keys(ABILITIES).find((a) => ABILITIES[a].selfStatus === x.id));
   if (r.thorns) return t('ironhud.fx_thorns');
   if (r.heals) return x.amt ? t('ironhud.fx_heals', { n: whole(x.amt) }) : t('ironhud.fx_heals_some');
   if (r.tick) return t('ironhud.fx_hurts');
   if (r.takenPm) return t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) });
   if (r.dealtPm) return t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) });
   if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
+  if (r.stuns) return t('ironhud.fx_down');
   if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
   return r.armorPm ? t('ironhud.fx_armor', { n: pct(r.armorPm) }) : '';
 }

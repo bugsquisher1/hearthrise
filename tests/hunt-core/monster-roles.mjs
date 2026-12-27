@@ -364,7 +364,7 @@ const MUTANTS = [
   { name: 'every hero stands in front', case: 'rows', edits: [['src/core/hunt/monster-roles.js', "  return r && r.melee === false ? 'back' : 'front';", "  return 'front';"]] },
   { name: 'the row setting is ignored', case: 'rows', edits: [['src/core/hunt/monster-roles.js', '  if (u && ROWS.includes(u.row)) return u.row;\n', '']] },
   { name: 'the row setting never reaches the unit', case: 'play', edits: [['src/core/combat-sim.js', "  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;\n", '']] },
-  { name: 'a role never re-aims', case: 'redive', edits: [['src/core/hunt/targeting.js', '  for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }\n', '']] },
+  { name: 'a role never re-aims', case: 'redive', edits: [['src/core/hunt/targeting.js', ' ? tank.id : reaimOf(inst, m); if (id', ' ? tank.id : null; if (id']] },
   { name: 'a stalker turns off the hero in front on its way to him', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '(keepsTarget(inst, m) || runsIn(inst, m, cur, role))', 'keepsTarget(inst, m)']] },
   { name: 'a Challenge\'s hold is ignored', case: 'redive', edits: [['src/core/hunt/monster-roles.js', " || role.reach === 'spread' || held(role, m, inst)) return null;", " || role.reach === 'spread') return null;"]] },
   { name: 'a held shooter costs no Challenge', case: 'holds', edits: [['src/core/hunt/abilities.js', ' || renewable(inst, hero).length || strays', ' || strays']] },

@@ -380,8 +380,10 @@ export function chooseTargets(inst, sc) {
     if (Number.isInteger(m.target) || !(inst.world.packs[m.pocket] && inst.world.packs[m.pocket].aggro)) continue;
     retarget(inst, m, aimOf(inst, m, k ? k.id : null), sc); m.holdMs = 0;
   }
-  /* A ROLE KEEPS TO ITS REACH (monster-roles.js reaimOf; the Danger scale only, nothing off it): unheld, it turns to the hero its reach asks for */
-  for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }
+  /* A ROLE KEEPS TO ITS REACH (monster-roles.js reaimOf; the Danger scale only, nothing off it): unheld, it turns to the hero its reach asks for
+     (blinded, White Out, to the holding tank) */
+  const tank = holderTank(inst);
+  for (const m of engagedMonstersOf(inst)) { const id = hasEffect(m, 'blinds') && tank && !(m.holdMs > 0) ? tank.id : reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }
   const fighting = inst.world.phase === 'fight';
   const moving = !!k && k.path.length > 0;
   /* (only a hero has a role: the hero units, unit-index.js, in list order; nothing below changes who is one) */

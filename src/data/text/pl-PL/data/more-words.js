@@ -663,7 +663,6 @@ export const MORE_WORDS = {
   'Blinded': 'Oślepienie',
   'Burning': 'Podpalenie',
   'Burning Ground': 'Płonąca Ziemia',
-  'Blinded': 'Oślepienie',
   'Toad': 'Ropucha',
   Guarded: 'Ochrona',
   Emboldened: 'Śmiałość',

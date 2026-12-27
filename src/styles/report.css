@@ -418,7 +418,8 @@
    size beside its name, and no hearthstone, so the four's gear and verdicts stand right under the item */
 :root[data-ui="iron"] .rr.is-short .rr-heroes > li { flex-direction: row; justify-content: center; padding: 0 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-short .rr-heroes b { min-width: 0; letter-spacing: .02em; overflow-wrap: anywhere; text-align: left; }
-:root[data-ui="iron"] .rr.is-short .rr-heroes canvas { order: -1; flex: none; width: calc(31.5 * var(--m-ap)); height: calc(33.75 * var(--m-ap)); margin: calc(-4 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .rr.is-short .rr-heroes canvas { order: -1; flex: none; width: calc(48 * var(--m-ap)); height: calc(45 * var(--m-ap)); margin: calc(-15.25 * var(--m-ap)) calc(-6.75 * var(--m-ap)) 0 calc(-9.75 * var(--m-ap)); }   /* the 64x60 picture at three quarters, its empty edges off */
+:root[data-ui="iron"] .rr.is-short .rr-heroes canvas[data-wide] { width: calc(40 * var(--m-ap)); height: calc(37.5 * var(--m-ap)); margin: calc(-4 * var(--m-ap)) calc(-3 * var(--m-ap)) 0 calc(-4 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-short .rr-ledge { display: none; }
 :root[data-ui="iron"] .rr.is-short > .rr-row, :root[data-ui="iron"] .rr.is-short .is-inked ~ .rr-row, :root[data-ui="iron"] .rr.is-short .rr-sheet:not(.is-inked) ~ .rr-row { --rr-line: 0px; --rr-figs: calc(31.75 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-short.is-put { min-height: calc(197.75 * var(--m-ap)); }

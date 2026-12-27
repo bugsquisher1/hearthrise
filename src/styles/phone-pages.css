@@ -9,9 +9,10 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { position: relative; inset: auto; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > :is(.hs-close, .hs-help, .hs-key, .hs-back[hidden]) { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-back:not([hidden]) { order: -1; flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -12px; background-size: 33px 33px; background-position: center; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { margin-right: auto; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { flex: 0 1 auto; margin-right: auto; min-width: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { position: static; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head .hs-win-name { margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head.is-long > .hs-win-title { font-size: var(--t-body); letter-spacing: 0; }   /* Polish Hunt Preparation ran off the page */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head[data-hero]::after { content: attr(data-hero); order: 9; white-space: nowrap; font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-label); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-body { flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 0; margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] .ik-tabs { flex: none; padding: 0 6px; gap: 0; background: var(--k-void); border-bottom: 1px solid var(--k-groove); }
@@ -123,9 +124,10 @@
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on > .rr-cols { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
 /* whom it suits: the four side by side, each over its verdict, then the picked hero's own change */
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 4px; padding-top: 8px; }
-:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes > li { grid-row: 1; margin: 0; padding: 4px 0 2px; border: 0; }
-:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes > li b { font-size: var(--t-small); letter-spacing: 0; }
-:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes canvas { width: calc(21 * var(--m-ap)); height: calc(22.5 * var(--m-ap)); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes > li { grid-row: 1; flex-direction: column; justify-content: flex-end; margin: 0; padding: 4px 0 2px; border: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes > li b { font-size: var(--t-small); letter-spacing: 0; text-align: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes canvas { width: calc(32 * var(--m-ap)); height: calc(30 * var(--m-ap)); margin: calc(-7.5 * var(--m-ap)) calc(-4.5 * var(--m-ap)) 0 calc(-6.5 * var(--m-ap)); order: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes canvas[data-wide] { margin-top: 0; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-facts > section, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-cmp { display: contents; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-verdict { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--k-groove); text-align: center; line-height: 1.05; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .is-sel .rr-verdict { border-color: var(--k-ember-2); }
@@ -155,6 +157,7 @@
 
 /* ── the phone on its side: thinner rows, and the presses beside the page, not under it ── */
 @media (max-height: 420px) {
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four ran together in the narrow column */
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }

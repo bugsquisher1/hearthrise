@@ -609,3 +609,4 @@
 {"id":"2e516b90","on":"2026-12-27","move":{"town":{"gzipBytes":660}},"why":"25 Level 30 Masterworks, their rows, stats and words (Tyler, 2026-12-27: Monday)"}
 {"id":"5d59e00e","on":"2026-12-27","move":{"town":{"gzipBytes":972}},"why":"Tyler's finds of 2026-12-27: whole hero pictures in every window, the Tower's reasons with their presses, Stepped Up's own words"}
 {"id":"254f866d","on":"2026-12-27","move":{"sign-in":{"gzipBytes":129},"town":{"gzipBytes":8744}},"why":"the fight half of v0.3.57 with part 1: natural packs' idle scenes, water, steam and embers on every ground, the help rule and five Ultimate Abilities with their drawings; the town and a hunt share one world stage, so their code stands with it"}
+{"id":"0198d64d","on":"2026-12-27","move":{"sign-in":{"gzipBytes":-86},"town":{"gzipBytes":-7450}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -86; town gzipBytes -7450"}

@@ -199,6 +199,9 @@
 :root[data-phone] #panel-world .rr-heroes > li { grid-row: 1; }
 :root[data-phone] #panel-world .rr-heroes > li:nth-child(n + 3) { grid-row: 3; margin-top: 12px; }
 :root[data-phone] #panel-world .rr .rr-heroes canvas { width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin: calc(-15 * var(--m-ap)) calc(-9 * var(--m-ap)) 0 calc(-13 * var(--m-ap)); }
+/* a blade, wings or a hat over the head (outfit-sprite.js FIGURE_WIDE) keeps its room, and the feet of a row stand on one line */
+:root[data-phone] #panel-world .rr .rr-heroes canvas[data-wide] { margin-top: 0; }
+:root[data-phone] #panel-world .rr-heroes > li { justify-content: flex-end; }
 :root[data-phone] #panel-world .rr-heroes > li b { font-size: var(--t-body); }
 :root[data-phone] #panel-world .rr-heroes > li:not(.is-sel) b { color: var(--k-label); }
 :root[data-phone] #panel-world .rr-facts > section { display: block; grid-row: 2; padding: 4px 0 0; box-shadow: 0 -1px 0 var(--k-groove); font-size: var(--t-small); line-height: 1.35; }
@@ -607,6 +610,12 @@
 /* chat takes the page: nothing of the World reads through its lines */
 :root[data-phone] .hs-widget.is-chat, :root[data-phone] .hk-chat { background: var(--k-body); }
 
+/* the party to come, its words and press under it: the empty rows and columns round a figure lie outside its place, a blade over the head keeps its rows */
+:root[data-phone] #panel-world .rr > .rn-party:not([hidden]) { width: auto; grid-template-columns: minmax(0, 1fr); gap: 10px 0; margin: 0; }
+:root[data-phone] #panel-world .rn-stand { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 10px; }
+:root[data-phone] #panel-world .rn-stand > li { justify-content: flex-end; }
+:root[data-phone] #panel-world .rn-stand canvas { margin: calc(-15 * var(--m-ap)) calc(-9 * var(--m-ap)) 0 calc(-13 * var(--m-ap)); }
+:root[data-phone] #panel-world .rn-stand canvas[data-wide] { margin-top: 0; }
 /* ── a party's report: the roles to come under one another, the presses on their own line under the words */
 @media (orientation: portrait) {
   /* the whole report is one page to scroll, its presses at the foot: the head and the foot took 380 of 670 px */
@@ -616,9 +625,7 @@
   :root[data-phone] #panel-world .hsum-card > .hsum-foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; background: var(--k-body); }
   :root[data-phone] #panel-world .rr > .rn-next { width: auto; margin-inline: 0; }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot:not(:has(.hsum-actions > :not([hidden])), :has(> .rp-guide:not([hidden])), :has(> .hh-intent-msg:not(:empty))) { display: none; }
-  :root[data-phone] #panel-world .rr > .rn-party:not([hidden]) { width: auto; grid-template-columns: minmax(0, 1fr); gap: 10px 0; margin: 0; }
-  :root[data-phone] #panel-world .rn-stand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  :root[data-phone] #panel-world .rn-stand canvas { max-width: 100%; height: auto; }
+  :root[data-phone] #panel-world .rn-stand canvas[data-wide] { max-width: 100%; height: auto; margin-inline: 0; }
   :root[data-phone] #panel-world .rn-marks { flex-wrap: wrap; gap: 8px 0; }
   :root[data-phone] #panel-world .rn-marks > li { flex: 1 1 45%; box-shadow: none; padding: 0; }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot { flex: none; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }

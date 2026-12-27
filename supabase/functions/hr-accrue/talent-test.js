@@ -102,6 +102,7 @@ export function testFrom(read, slot, draft, clock, worker) {
   if (!me.hero.roads || me.hero.roads.weapon !== draft.weapon) return no(409, INTENT_ERRORS.BAD_DRAFT);
   const r = meteredRun((_cut, ms) => practiceTest({ lineup: (which) => practiceLineup(read, slot, which ? draft : null), key: me.key,
     ground, grid: where.grid, items: ITEMS, monsters: MONSTERS, seedOf: practiceSeeds, clock, budgetMs: Math.min(TEST_BUDGET_MS, ms), mostMs: ms }), TEST_MOST_MS, worker);
+  if (!r) return no(503, INTENT_ERRORS.TEST_BUSY);   // the worker filled up during the read
   if (!r.ok) return r.why === 'no_fight' ? no(409, INTENT_ERRORS.TEST_NO_FIGHT) : no(503, INTENT_ERRORS.TEST_BUSY);
   return { status: 200, body: { ok: true, verb: VERB, hunt: read.hunt, risk: read.risk, step: read.step, heroes: company.length, level: read.level,
     fights: r.pairs, seconds: r.seconds, metrics: r.metrics } };

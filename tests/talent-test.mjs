@@ -84,7 +84,8 @@ const fresh = (db) => db.query('delete from public.hr_rate_counters');
 const still = () => 0;
 async function press(db, L, slot, draft, o = {}) {
   if (!o.keepRate) await fresh(db);
-  const r = await L.TT.runTalentTest({ exec: makeExec(db), user: o.user || A, slot, draft, clock: o.clock || still, worker: o.worker || L.HS.workerMeter() });
+  const ex = makeExec(db), exec = o.after ? async (...a) => { const rows = await ex(...a); o.after(); return rows; } : ex;
+  const r = await L.TT.runTalentTest({ exec, user: o.user || A, slot, draft, clock: o.clock || still, worker: o.worker || L.HS.workerMeter() });
   return r;
 }
 async function shot(db) {
@@ -188,6 +189,8 @@ async function arms({ db, L }) {
   meter.cpuMs = WORKER_SAFE_MS;
   const full = await press(db, L, 2, BARE, { worker: meter });
   if (full.status !== 503 || full.body.error !== 'test_busy' || await one(db, 'select count(*)::int from public.hr_rate_counters') !== 0) bad.push('TT-WORKER a full worker answered ' + JSON.stringify(full).slice(0, 200));
+  const filling = workerMeter(), late = await press(db, L, 2, BARE, { worker: filling, after: () => { filling.cpuMs = WORKER_SAFE_MS; } }).catch((e) => ({ status: 0, body: { error: 'threw ' + e.message } }));
+  if (late.status !== 503 || late.body.error !== 'test_busy' || filling.cpuMs !== WORKER_SAFE_MS) bad.push('TT-WORKER a worker that filled up during the read answered ' + JSON.stringify(late).slice(0, 200));
   const tight = { ...workerMeter(), cpuMs: WORKER_SAFE_MS - WORKER_RUN_MS - HUNT_RUN_MIN_MS };
   let s = 0;
   const little = await press(db, L, 2, BARE, { worker: tight, clock: () => (s += 200) });
@@ -269,6 +272,7 @@ const MUTANTS = [
   { name: 'too few fights still answer', file: 'src/core/practice-run.js', find: "  if (got.length < PRACTICE.minPairs) return { ok: false, why: 'too_slow' };\n", put: '', want: 'TT-REFUSE' },
   { name: 'a test is not on the meter', file: 'supabase/functions/hr-accrue/talent-test.js', find: 'TEST_MOST_MS, worker);', put: 'TEST_MOST_MS, null);', want: 'TT-WORKER' },
   { name: 'a full worker plays on', file: 'supabase/functions/hr-accrue/talent-test.js', find: '  if (!workerReady(o.worker)) return no(503, INTENT_ERRORS.TEST_BUSY);\n', put: '', want: 'TT-WORKER' },
+  { name: 'a worker filled during the read fails the press', file: 'supabase/functions/hr-accrue/talent-test.js', find: '  if (!r) return no(503, INTENT_ERRORS.TEST_BUSY);', put: '', want: 'TT-WORKER' },
   { name: 'the room left is not heard', file: 'supabase/functions/hr-accrue/talent-test.js', find: 'mostMs: ms })', put: 'mostMs: TEST_MOST_MS })', want: 'TT-WORKER' },
   { name: 'the read heals the hero', sql: ["  v_party := public.hr_hunt_party_of(p_user, p_slot);\n", "  v_party := public.hr_hunt_party_of(p_user, p_slot);\n  update public.player_state set hp = hp - 1 where user_id = p_user and slot = p_slot;\n"], want: 'TT-NOTHING' },
   { name: 'no points check', sql: ["else public.hr_talent_problem(v_draft, public.hr_talent_hearth_of(p_draft->'hearth'), v_lv) end", 'else null end'], want: 'TT-REFUSE' },

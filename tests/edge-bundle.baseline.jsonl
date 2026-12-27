@@ -433,3 +433,4 @@
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"74d2b8f2","on":"2026-12-27","fn":"hr-accrue","bytes":547,"why":"boss attacks for one account: whether this hunt's fight plays with them, passed from the settle to the engine (hunt-settle.js, accrue-hunt.js, foe-attacks.js withAttacks)"}
 {"id":"e9cf1214","on":"2026-12-27","fn":"hr-accrue","bytes":166,"why":"a Talent build test goes on the worker's CPU meter, like an arena fight, so it can't stop a worker that is saving other players' hunts (talent-test.js, hunt-settle.js meteredRun)"}
+{"id":"d05c2fdf","on":"2026-12-27","fn":"hr-accrue","bytes":102,"why":"a Talent build test answers test_busy when the worker fills up during its read (talent-test.js, hunt-settle.js meteredRun, as v0.3.58's)"}

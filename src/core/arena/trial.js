@@ -69,9 +69,10 @@ export function trialScores(events, id, fell) {
 
 /**
  * ONE FIGHT. `hero()` a fresh engine input with its `hero` set (key, equipment, skills, levelXp, huntSession...), `room` a TRIAL_BOSSES row, `group` a
- * TRIAL_GROUPS row, `board` a TRIAL_BOARDS id, `seed` any string; `keep`: also answer every step; `rules`: another boards row, for tools/trials/table.mjs. Answers { score, scores, ms, ended: 'time' | 'fell', fell (the hero itself), heroId, events?, track?, chunks? (a step each: trial-clip.js) }.
+ * TRIAL_GROUPS row, `board` a TRIAL_BOARDS id, `seed` any string; `keep`: also answer every step; `stop()`: asked before every
+ * step, true ends it with no answer (null); `rules`: another boards row, for tools/trials/table.mjs. Answers { score, scores, ms, ended: 'time' | 'fell', fell (the hero itself), heroId, events?, track?, chunks? (a step each: trial-clip.js) }.
  */
-export function trialFight({ hero, room, group, board, seed, keep = false, rules = TRIAL_BOARDS[board] }) {
+export function trialFight({ hero, room, group, board, seed, keep = false, stop = null, rules = TRIAL_BOARDS[board] }) {
   const b = rules, base = trialGround(room, group, board), grid = gridOfMap(room.map), monsters = huntPlayOf(base.id).monsters;
   const mine = hero(), inputs = [{ ...mine, seat: 0 }, ...b.allies.map((w, i) => allyOf(w, group, i))];
   /* the hero leads where the boss is meant for it; elsewhere the ally with the shield does */
@@ -81,6 +82,7 @@ export function trialFight({ hero, room, group, board, seed, keep = false, rules
   const events = [], track = [], chunks = [];
   let world = null, at = TRIAL_START_MS, endMs = TRIAL_START_MS + TRIAL.fightMs, swing = 0, over = null;
   for (let step = 0; !over && step * TRIAL.stepMs < TRIAL.fightMs; step++) {
+    if (stop && stop()) return null;
     const ground = { ...base, risePm: Math.round(b.blowPm * powSquare(1 + b.growPm / 1000, step)) };
     const r = simulateHuntInstance({ world, worldSwing: swing, nextSwingAtMs: at, members: sides.map((s) => s.member) },
       { tickMs: COMBAT_BALANCE.tickMs, seed: seedOf, ground, grid, monsters, items: ITEMS, toMs: TRIAL_START_MS + (step + 1) * TRIAL.stepMs });
@@ -101,9 +103,9 @@ export function trialFight({ hero, room, group, board, seed, keep = false, rules
     ...(keep ? { events, track, chunks, startMs: TRIAL_START_MS, seats: Object.fromEntries(sides.map((s, i) => [s.member.unitId, [i, inputs[i]._weaponType || null, inputs[i].hero.role || null]])) } : {}) };
 }
 
-/** A TRY: TRIAL.fights fights from one seed, its score their mean, whole. Answers { score, fights: [{ score, ms, ended }] }. */
+/** A TRY: TRIAL.fights fights from one seed, its score their mean, whole. Answers { score, fights: [{ score, ms, ended }] }, or null for one stopped. */
 export function trialTry(o) {
   const fights = [];
-  for (let i = 0; i < TRIAL.fights; i++) { const f = trialFight({ ...o, seed: o.seed + ':' + i }); fights.push({ score: f.score, ms: f.ms, ended: f.ended }); }
+  for (let i = 0; i < TRIAL.fights; i++) { const f = trialFight({ ...o, seed: o.seed + ':' + i }); if (!f) return null; fights.push({ score: f.score, ms: f.ms, ended: f.ended }); }
   return { score: Math.round(fights.reduce((a, f) => a + f.score, 0) / fights.length), fights };
 }

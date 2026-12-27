@@ -3,7 +3,7 @@
 //
 //   readParty(v)     what a request may carry as a party, built afresh, or null: four of the account's heroes by slot, each with a weapon
 //                    type and whom it goes for, and the party they go for together. The page sends it, the server reads it with this.
-//   arenaTally(f)    a fight's (./fight.js) four numbers a hero: { damage, healing, taken, kills }, in the order of its heroes
+//   arenaTally(f)    a fight's (./fight.js) five numbers a hero, over all its lives: { damage, healing, taken, kills, deaths }, in the order of its heroes
 //
 // PURE ESM, dual-runtime.
 // ============================================================
@@ -23,10 +23,11 @@ export function readParty(v) {
 }
 
 export function arenaTally(fight) {
-  const by = new Map(fight.heroes.map((h) => [h.id, { damage: 0, healing: 0, taken: 0, kills: 0 }]));
+  const sum = fight.heroes.map(() => ({ damage: 0, healing: 0, taken: 0, kills: 0, deaths: 0 }));
+  const by = new Map((fight.lives || fight.heroes.map((h, hero) => ({ id: h.id, hero }))).map((l) => [l.id, sum[l.hero]]));
   for (const e of fight.events) {
     const from = by.get(e.u), to = by.get(e.t);
-    if (e.type === 'dmg') { if (from) from.damage += e.amount; if (to) to.taken += e.amount; } else if (e.type === 'heal') { if (from) from.healing += e.amount; } else if (e.type === 'kill' && from) from.kills++;
+    if (e.type === 'dmg') { if (from) from.damage += e.amount; if (to) to.taken += e.amount; } else if (e.type === 'heal') { if (from) from.healing += e.amount; } else if (e.type === 'kill') { if (from) from.kills++; if (to) to.deaths++; }
   }
-  return fight.heroes.map((h) => by.get(h.id));
+  return sum;
 }

@@ -31,7 +31,7 @@ export function trialHeroOf(m) {
     gold_floor: 0, stamina_ms: null, hours_limit: null, leave_at_ms: null, change_at_ms: null, carry_at_ms: null, enabled: true, options: { ...options, stop_rules: [], risk: null, danger: null } };
   const mi = memberInput({ ...m, session, live_xp: null, live_finds: null, round_bonus: null, unit_id: null, leads: false, leave_together: false, fall_together: false,
     state: { ...m.state, buffs: [], talents: talents && { ...talents, auto: false } },
-    worn_imbues: Array.isArray(m.worn_imbues) ? m.worn_imbues.map((w) => ({ ...w, msLeft: HOUR_MS })) : null }, { id: 'trial', hunt: 'trial' }, m.perks && m.perks.ok === true ? m.perks : null);
+    worn_imbues: Array.isArray(m.worn_imbues) ? m.worn_imbues.map((w) => ({ ...w, msLeft: HOUR_MS })) : null }, { id: 'trial', hunt: 'trial' }, m.perks && m.perks.ok === true ? { ...m.perks, worldBossBuff: false } : null);
   Object.assign(mi, { key: 'hero', hp: Number.MAX_SAFE_INTEGER, gold: TRIAL_PLENTY, bagCap: null });
   mi.huntSession.basics = TRIAL_STORE;
   mi.hero = heroOf(mi);

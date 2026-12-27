@@ -196,8 +196,11 @@ insert into public.hr_state_sections (key, fn, note) values
   ('arena', 'hr_arena_view', '3200-arena.sql: { open: true } while the arena is open to the account, else null')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
-revoke all on function public.hr_arena_people(uuid, jsonb), public.hr_arena_read(uuid, integer, text, uuid, jsonb, integer), public.hr_arena_put(uuid, jsonb, jsonb), public.hr_arena(),
-  public.hr_arena_view(uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_people(uuid, jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_read(uuid, integer, text, uuid, jsonb, integer) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_put(uuid, jsonb, jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena() from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_view(uuid, integer) from public, anon, authenticated, service_role;
 grant execute on function public.hr_arena() to authenticated;
 do $$
 begin

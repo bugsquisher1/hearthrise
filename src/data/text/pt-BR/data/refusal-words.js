@@ -658,6 +658,7 @@ export const REFUSAL_WORDS = {
   'Not a tool fitting': 'Não é um acessório de ferramenta',
   'No tries left today': 'Sem tentativas hoje',
   'This boss has left. The next trial has begun.': 'Este chefe já foi embora. A próxima prova começou.',
+  'The fight didn\'t finish. Fight again to finish it.': 'A luta não terminou. Lute de novo para terminá-la.',
   'No fight to watch': 'Nenhuma luta para assistir',
   'Equip a weapon first': 'Equipe uma arma primeiro',
   'Too many tries at once. Try again in a minute.': 'Tentativas demais de uma vez. Tente de novo em um minuto.',

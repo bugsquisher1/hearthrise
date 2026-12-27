@@ -796,6 +796,7 @@
     "node tools/mutant-gate.mjs node tests/boss-hall.mjs --mutate": "client-guards-4",
     "node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate": "in-page-45",
     "node tools/mutant-gate.mjs node tests/boss-trials-server.mjs --mutate": "db-replay-4",
+    "node tools/mutant-gate.mjs node tests/boss-trials.mjs --mutate": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/bounty-abandon-fee.mjs --mutate": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/bounty-gems-close.mjs --mutate": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/brand-art.mjs --mutate": "client-guards",

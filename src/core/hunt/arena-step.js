@@ -15,7 +15,7 @@
 //                    of the fight for being picked first.
 //   THE SPOILS       the party whose blow put another's last hero down gets part of its health back.
 //   HEALING FADES    from ARENA_FIGHT.fadeFromMs on every heal and shell is worth less (`fadePm` on every hero, heal-cut.js), so
-//                    sides that cannot kill each other still finish.
+//                    sides that cannot kill each other still finish. (Not in a fight that ends on a score: `ground.steady`.)
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. One draw a sub-step.
 // ============================================================
@@ -28,8 +28,8 @@ import { staleIndex } from './unit-index.js';
 
 /** The permille every heal and shell has lost `ms` into a fight. */
 export function fadeAt(ms) {
-  const f = ARENA_FIGHT;
-  return Math.min(f.fadeMostPm, Math.max(0, Math.floor(((ms - f.fadeFromMs) * f.fadePerSecPm) / 1000)));
+  const f = ARENA_FIGHT, off = 1000 - f.healPm;
+  return ms <= f.fadeFromMs ? off : Math.min(f.fadeMostPm, off + Math.floor(((ms - f.fadeFromMs) * f.fadePerSecPm) / 1000));
 }
 
 const mean = (list, k) => list.reduce((n, u) => n + u[k], 0) / list.length;
@@ -84,6 +84,6 @@ export function openStep(inst, sc) {
   for (let i = 0; i < Math.max(...all.map((l) => l.length)); i++) for (const l of turn) if (l[i]) units.push(l[i]);
   w.units = units; staleIndex(inst);
   inst.leads = leads;
-  const fade = fadeAt(sc.atMs - inst.ground.fromMs);
+  const fade = fadeAt(inst.ground.steady ? 0 : sc.atMs - inst.ground.fromMs);
   if (fade > 0) for (const u of units) u.fadePm = fade;
 }

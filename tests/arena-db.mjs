@@ -8,12 +8,14 @@
 //
 // mutant-anchors: supabase/functions/hr-accrue/arena.js supabase/functions/hr-accrue/request.js src/hunt-view/arena-film.js supabase/
 //
-//   AD-FIGHT    a duel and a four-party fight answer whole, the browser reads them, and the browser's own replay is the server's fight
+//   AD-FIGHT    a duel, a four-party fight and a deathmatch answer whole, the browser reads them, and the browser's own replay is the server's fight
 //   AD-SAVED    the party that fought is the account's own party on the next look, meets another account by an opaque id, and that account fights it;
 //               only the newest ten fights are kept
 //   AD-NOTHING  a fight moves no row of the database but the arena's two tables and the rate counter: no gold, item, XP, Health or stamina
 //   AD-PRIVATE  an account is told no user id, slot or account of the parties it meets, in the list, the fight and the kept fights
 //   AD-REFUSE   off: feature_off, and the section is null; a slot with no hero; its own party's id; a party that is gone; the seventh press in a minute
+//   AD-RANK     a ranked duel (3201): the caller names nobody and no rating; the first meets a house party, another account near it is met by the next
+//               with both ratings moved once, never the same one again, ten a day, and no reader is told an account; the log follows every rating
 //   AD-WIRE     the body carries a mode, a party and an opponent; unknown modes, weapons, slots and shapes are no fight
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -104,12 +106,15 @@ export async function arms({ db, L }) {
   const all = await press(db, L, A, { mode: 'last_party', party: party(['shield', 'javelin', 'destruction', 'restoration']), foe: null });
   if (!all.match || all.match.parties.length !== 4) bad.push('AD-FIGHT four parties answered ' + say(all));
   else if (!L.FILM.sameFight(all.match, film(all.match).fight)) bad.push('AD-FIGHT the browser’s four-party fight ended otherwise than the server’s');
+  const tdm = await press(db, L, A, { mode: 'deathmatch', party: party(['shield', 'javelin', 'destruction', 'restoration']), foe: 'tollkeepers' });
+  if (!tdm.match || !tdm.match.score) bad.push('AD-FIGHT a deathmatch answered ' + say(tdm));
+  else { const f = film(tdm.match); if (!L.FILM.sameFight(tdm.match, f.fight) || String(L.FILM.scoreAt(f.fight, f.film.length)) !== String(tdm.match.score)) bad.push('AD-FIGHT the browser’s deathmatch ended ' + f.fight.score + ', the server’s ' + tdm.match.score); }
   const after = await shot(db), moved = Object.keys(after).filter((t) => after[t] !== before[t]);
-  if (moved.length) bad.push('AD-NOTHING two fights moved ' + moved.join(', '));
+  if (moved.length) bad.push('AD-NOTHING three fights moved ' + moved.join(', '));
   /* AD-SAVED, AD-PRIVATE */
   const mine = await look(db, L, A), theirs = await look(db, L, B);
   if (!mine.ok || !mine.party || mine.party.heroes.map((h) => h.weapon).join() !== 'shield,javelin,destruction,restoration') bad.push('AD-SAVED the party kept is ' + JSON.stringify(mine.party));
-  if (!mine.ok || mine.fights.length !== 2 || mine.fights[0].mode !== 'last_party' || mine.opponents.length) bad.push('AD-SAVED the account reads ' + JSON.stringify(mine.raw).slice(0, 200));
+  if (!mine.ok || mine.fights.length !== 3 || mine.fights[0].mode !== 'deathmatch' || mine.opponents.length) bad.push('AD-SAVED the account reads ' + JSON.stringify(mine.raw).slice(0, 200));
   const foe = theirs.ok && theirs.opponents[0];
   if (!foe || foe.people.map((p) => p.name).join() !== NAMES[A].join()) return [...bad, 'AD-SAVED another account meets ' + JSON.stringify(theirs.raw).slice(0, 200)];
   const met = await press(db, L, B, { mode: 'duel', party: party(['sword', 'dual_axe', 'crossbow', 'restoration']), foe: foe.id });
@@ -128,6 +133,28 @@ export async function arms({ db, L }) {
   await fresh(db);
   for (let i = 0; i < 7; i++) r = await press(db, L, A, { ...duel, foe: own }, { keepRate: true });
   if (r.status !== 429 || r.body.error !== 'rate_limited') bad.push('AD-REFUSE the seventh press in a minute answered ' + say(r));
+  /* AD-RANK */
+  const go = (u, o) => press(db, L, u, { mode: 'ranked', party: party(), foe: null, ...o }), rate = (u) => one(db, 'select rating from public.arena_ranks where user_id = $1', [u]);
+  const first = await go(A, { foe: 'tollkeepers', ranked: { house: 'tollkeepers', rating: 1300 } });
+  if (!first.match || !first.match.ranked || first.match.ranked.was !== 1000 || first.match.parties[1].house === 'tollkeepers' || !['weighhouse', 'fletchers', 'ferrymen'].includes(first.match.parties[1].house)) bad.push('AD-RANK the first ranked fight answered ' + say(first));
+  else if (first.match.ranked.now !== await rate(A) || !L.FILM.sameFight(first.match, film(first.match).fight)) bad.push('AD-RANK the fight says ' + JSON.stringify(first.match.ranked) + ', the server holds ' + await rate(A));
+  const was = await rate(A), second = await go(B, { foe: 'tollkeepers' }), log = await q(db, 'select * from public.arena_rank_log order by id');
+  if (!second.match || second.match.parties[1].people[0].name !== 'Arn' || log.length !== 2 || log[1].foe_id !== A || log[1].foe_was !== was || log[1].foe_now !== await rate(A) || log[1].now_at !== await rate(B)) bad.push('AD-RANK the near account was not met: ' + say(second) + JSON.stringify(log[1] || null));
+  else if (Math.sign(log[1].now_at - log[1].was) !== { won: 1, lost: -1, drawn: Math.sign(log[1].now_at - log[1].was) }[log[1].result] || Math.abs(log[1].foe_now - was) > 8) bad.push('AD-RANK the ratings moved the wrong way: ' + JSON.stringify(log[1]));
+  const third = await go(B);
+  if (!third.match || !third.match.parties[1].house) bad.push('AD-RANK the last opponent was met again: ' + say(third));
+  await db.query('update public.arena_ranks set fights = 9 where user_id = $1', [B]);
+  const tenth = await go(B), over = await go(B);
+  if (tenth.status !== 200 || over.body.error !== 'arena_day' || over.status !== 409) bad.push('AD-RANK the eleventh fight of a day answered ' + say(over));
+  await fresh(db);
+  let board = null;
+  const ranks = await L.S.readRanks({ server: { rpc: async () => {
+    await db.query('begin'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [B]);
+    board = await one(db, 'select public.hr_arena_ranked()'); await db.query('commit');
+    return { ok: true, status: 200, body: board };
+  } } });
+  if (!ranks.ok || ranks.me.left !== 0 || ranks.me.rating !== await rate(B) || ranks.top.length !== 2 || ranks.top.filter((x) => x.mine).length !== 1 || !(ranks.top[0].rating >= ranks.top[1].rating) || !(ranks.endsAt > Date.now())) bad.push('AD-RANK the board reads ' + JSON.stringify(board).slice(0, 300));
+  if (JSON.stringify([board, second.body]).includes(A) || JSON.stringify(second.body).includes('foe_id')) bad.push('AD-PRIVATE the ladder tells an account');
   /* AD-WIRE */
   const p = party();
   for (const a of [undefined, null, [], 'x', {}, { ...duel, mode: 'constructor' }, { ...duel, mode: 'duels' }, { ...duel, foe: "x'; drop" }, { ...duel, foe: 7 }, { ...duel, party: null }, { ...duel, party: { ...p, heroes: p.heroes.slice(1) } }, { ...duel, party: { ...p, heroes: p.heroes.map((h) => ({ ...h, slot: 0 })) } }]) {
@@ -136,9 +163,15 @@ export async function arms({ db, L }) {
   return bad;
 }
 
-const EDGE = 'supabase/functions/hr-accrue/arena.js';
+const EDGE = 'supabase/functions/hr-accrue/arena.js', RPUT = 'hr_arena_ranked_put(uuid,jsonb,jsonb,jsonb)', RFOE = 'hr_arena_ranked_foe(uuid)';
 export const MUTANTS = [
-  { name: 'the server keeps another seed than it played', file: EDGE, find: 'const fight = { mode, seed, parties,', put: "const fight = { mode, seed: seed + '.', parties,", want: 'AD-FIGHT' },
+  { name: 'a ranked fight takes the opponent the press names', file: EDGE, find: 'foe = ranked ? null : o.arena.foe', put: 'foe = o.arena.foe', want: 'AD-RANK' },
+  { name: 'a winner loses rating', sql: [RPUT, 'c_step * (v_score - v_expect)', 'c_step * (v_expect - v_score)'], want: 'AD-RANK' },
+  { name: 'the one met loses as much as the one who came', sql: [RPUT, 'c_foe_step constant int := 8', 'c_foe_step constant int := 32'], want: 'AD-RANK' },
+  { name: 'a day has no end', sql: [RPUT, 'v_mine.fights >= c_day', 'v_mine.fights >= c_day + 90'], sql2: [RFOE, 'a.fights >= c_day', 'a.fights >= c_day + 90'], want: 'AD-RANK' },
+  { name: 'the same account is met again at once', sql: [RFOE, 'c_again constant int := 3', 'c_again constant int := 0'], want: 'AD-RANK' },
+  { name: 'the score is not sent', file: EDGE, find: '...(f.score ? { score: f.score } : {}), ', put: '', want: 'AD-FIGHT' },
+  { name: 'the server keeps another seed than it played', file: EDGE, find: ' : {}), seed, parties, winner:', put: " : {}), seed: seed + '.', parties, winner:", want: 'AD-FIGHT' },
   { name: 'the film plays the parties turned about', file: 'src/hunt-view/arena-film.js', find: 'parties: match.parties, seed: match.seed, keep: true', put: 'parties: match.parties.slice().reverse(), seed: match.seed, keep: true', want: 'AD-FIGHT' },
   { name: 'a saved party goes out as it is stored', file: EDGE, find: 'heroes: f.heroes.map((x) => ({ weapon: x.weapon, target: x.target })), people: f.people })', put: 'heroes: f.heroes, people: f.people, id: f.id })', want: 'AD-PRIVATE' },
   { name: 'an opponent’s id is any words', file: 'supabase/functions/hr-accrue/request.js', find: "(typeof foe !== 'string' || !(UUID_RE.test(foe) || ARENA_HOUSE.some((h) => h.id === foe)))", put: "typeof foe !== 'string'", want: 'AD-WIRE' },
@@ -161,8 +194,8 @@ async function mutate() {
       writeFileSync(p, s.replace(mu.find, () => mu.put)); root = dir;
     }
     const w = await boot(root);
-    if (mu.sql) {
-      const [fn, find, put] = mu.sql, d = await one(w.db, "select pg_get_functiondef(('public.' || $1)::regprocedure)", [fn]);
+    for (const [fn, find, put] of [mu.sql, mu.sql2].filter(Boolean)) {
+      const d = await one(w.db, "select pg_get_functiondef(('public.' || $1)::regprocedure)", [fn]);
       if (d.split(find).length !== 2) { console.error('✗ HARNESS: anchor of "' + mu.name + '"'); process.exit(2); }
       await w.db.query(d.replace(find, () => put));
     }

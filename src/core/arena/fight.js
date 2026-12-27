@@ -28,6 +28,7 @@ import { syncUnit } from '../combat-sim.js';
 import { heroSetup, heroUnit } from '../hunt-spawn.js';
 import { makeWorld } from '../hunt/world-state.js';
 import { gridOfMap } from '../hunt-ground.js';
+import { freeNear } from '../hunt/grid.js';
 import { stepSwing } from '../hunt/world-step.js';
 import { syncParty } from '../hunt/road-rows.js';
 
@@ -72,6 +73,17 @@ function memberOf(pick, side, i) {
   return s.member;
 }
 
+/* one hero's unit on the sand */
+function unitOf(m, id, { side, roles, pick, spot, atMs }) {
+  m.unitId = id;
+  const u = heroUnit(id, { ...m.hero, ...m.snapshot(m.state), maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm }, roles, spot);
+  Object.assign(u, { team: side, pocket: 0 });
+  syncUnit(u, m, roles, atMs, 0);
+  u.arenaPm = ARENA_DEALT[pick.weapon];
+  return u;
+}
+const whole = (u) => { u.hp = u.maxHp; u.mana = u.maxMana; };
+
 const share = (list) => list.reduce((n, u) => n + (u.alive ? u.hp / u.maxHp : 0), 0) / list.length;
 
 /** A party as the fight reads it: its picks and the party it goes for where there is a choice. */
@@ -79,47 +91,71 @@ const partyOf = (p) => ({ heroes: p.heroes.slice(0, ARENA_HEROES), after: ARENA_
 
 /**
  * PLAY IT. `mode`: an ARENA_MODES id. `parties`: as many as it takes, each { heroes: up to four picks { weapon, target?, roads?, bar? },
- * after? } (data/arena.js). `seed`: any string. `keep`: also answer every step. Answers { winner: the party's index | null (a draw), places:
- * each party's place, 1 the best, ms, why: 'fell' | 'time', fromMs, heroes, events, track? }.
+ * after? } (data/arena.js). `seed`: any string. `keep`: also answer every step, and every hero's Health at the start, whenever one comes back, and at the end (`snaps`). Answers { winner: the party's index | null (a draw), places:
+ * each party's place, 1 the best, ms, why: 'fell' | 'score' | 'time', fromMs, heroes, events, track?, lives?, score? }.
+ *
+ * WHERE THE FALLEN COME BACK (`rules.backMs`: team deathmatch) a hero returns at the first step that long after its fall, whole, by its party's gate, as a new unit:
+ * a unit falls once. `lives` tells which: [{ id, hero, atMs }], `hero` its place in `heroes`. `score` is the enemies each party has put down;
+ * the first to `rules.toKills` wins, or the higher when time is up. Healing never fades there.
  */
 export function arenaFight({ mode = 'duel', parties, seed, keep = false }) {
   const rules = ARENA_MODES[mode], field = ARENA_FIELDS[rules.field], sides = SIDES.slice(0, rules.parties), teams = parties.slice(0, rules.parties).map(partyOf);
   if (teams.length !== rules.parties) throw new Error('arena: ' + mode + ' takes ' + rules.parties + ' parties');
-  const ground = { id: 'arena', arena: true, sides, turns: Object.fromEntries(sides.map((s, i) => [s, field.turns[i]])), fromMs: START_MS, start: field.starts.flat(), pockets: [{ room: field.room, spawns: [] }], route: [0] };
+  const ground = { id: 'arena', arena: true, sides, turns: Object.fromEntries(sides.map((s, i) => [s, field.turns[i]])), fromMs: START_MS, start: field.starts.flat(), pockets: [{ room: field.room, spawns: [] }], route: [0], steady: !!rules.backMs };
   const members = [], units = [];
   teams.forEach(({ heroes: picks }, n) => {
     const side = sides[n], own = picks.map((p, i) => memberOf(p, side, i)), roles = own.map((m) => m.hero.role);
-    own.forEach((m, i) => {
-      const snap = m.snapshot(m.state);
-      m.unitId = members.length + 1;
-      const u = heroUnit(m.unitId, { ...m.hero, ...snap, maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm }, roles, field.starts[n][i]);
-      Object.assign(u, { team: side, pocket: 0 });
-      syncUnit(u, m, roles, START_MS, 0);
-      u.arenaPm = ARENA_DEALT[picks[i].weapon];
-      members.push(m); units.push(u);
-    });
+    own.forEach((m, i) => { members.push(m); units.push(unitOf(m, members.length, { side, roles, pick: picks[i], spot: field.starts[n][i], atMs: START_MS })); });
     syncParty({ units }, own);
   });
-  for (const u of units) { u.hp = u.maxHp; u.mana = u.maxMana; }
+  units.forEach(whole);
   const world = makeWorld({ ground: 'arena', swing: 0, leader: null, phase: 'fight', routeIdx: 0, nextId: units.length + 1, packs: [{ aggro: false, holder: null }], density: 0 });
   world.units = units;
   world.arena = { first: Object.fromEntries(sides.map((s, i) => [s, teams[i].after])), mark: {}, fell: {}, pressed: {}, whole: 0 };
   world.arena.whole = units.reduce((n, u) => n + u.maxHp, 0) / sides.length;
-  const heroes = Object.fromEntries(members.map((m) => [m.unitId, { hs: m.hs, slots: m.hero.slots, lead: false, build: m.hero.roads || null, stopRules: [], actionSet: m.hero.actionSet, range: m.hero.range,
-    rollsVs: m.rollsVs, shotRolls: m.shotRolls, ammo: m.hero.ammo, arm: m.hero.arm || null, items: ITEMS, skills: m.state.skills }]));
-  const rng = createRng(hashSeed('arena', seed)), events = [], track = [], tick = COMBAT_BALANCE.tickMs, grid = GRIDS[rules.field];
+  const seat = (m) => ({ hs: m.hs, slots: m.hero.slots, lead: false, build: m.hero.roads || null, stopRules: [], actionSet: m.hero.actionSet, range: m.hero.range,
+    rollsVs: m.rollsVs, shotRolls: m.shotRolls, ammo: m.hero.ammo, arm: m.hero.arm || null, items: ITEMS, skills: m.state.skills });
+  const heroes = Object.fromEntries(members.map((m) => [m.unitId, seat(m)]));
+  const rng = createRng(hashSeed('arena', seed)), events = [], track = [], snaps = [], tick = COMBAT_BALANCE.tickMs, grid = GRIDS[rules.field];
   const own = sides.map((s) => units.filter((u) => u.team === s)), standing = () => own.filter((l) => l.some((u) => u.alive)).length;
-  let ms = 0;
-  while (ms < rules.limitMs && standing() > 1) {
+  const now = units.slice(), lives = units.map((u, i) => ({ id: u.id, hero: i, atMs: 0 })), score = sides.map(() => 0), out = new Map();   // now: each hero's unit; out: the fallen and when each is back
+  let ms = 0, next = units.length + 1, came = false, wonMs = null;   // wonMs: when the last kill a party needs lands
+  const snap = () => { if (keep) snaps.push({ ms, units: Object.fromEntries(now.map((u) => [u.id, [u.role, u.hp, u.maxHp]])) }); };
+  snap();
+  /* the fallen counted for the party that put them down, and those whose time is up brought back */
+  const count = () => now.map((u, i) => [u, i]).filter(([u, i]) => !u.alive && !out.has(i)).sort((a, b) => a[0].fellAtMs - b[0].fellAtMs).forEach(([u, i]) => {
+    const at = u.fellAtMs - START_MS, by = sides.indexOf(u.fellTo);
+    out.set(i, at + rules.backMs);
+    if (by < 0 || by === Math.floor(i / ARENA_HEROES) || (wonMs !== null && at > wonMs)) return;
+    if (++score[by] >= rules.toKills && wonMs === null) wonMs = at;
+  });
+  const comeBack = () => now.forEach((u, i) => {
+    const n = Math.floor(i / ARENA_HEROES);
+    if (!out.has(i) || out.get(i) > ms) return;
+    out.delete(i);
+    const k = i % ARENA_HEROES, side = sides[n], m = memberOf(teams[n].heroes[k], side, k), mates = members.slice(n * ARENA_HEROES, (n + 1) * ARENA_HEROES), [x, y] = field.starts[n][k];
+    const spot = freeNear(grid, x, y, 4, (a, b) => world.units.some((o) => o.alive && o.x === a && o.y === b)) || field.starts[n][k];
+    const back = unitOf(m, next++, { side, roles: mates.map((o) => o.hero.role), pick: teams[n].heroes[k], spot, atMs: START_MS + ms });
+    members[i] = m; mates[k] = m; heroes[back.id] = seat(m); delete heroes[u.id];
+    world.units = world.units.filter((o) => o.id !== u.id).concat(back);
+    syncParty(world, mates); whole(back);
+    now[i] = back; lives.push({ id: back.id, hero: i, atMs: ms }); came = true;
+  });
+  const over = () => (rules.backMs ? wonMs !== null : standing() < 2);
+  while (ms < rules.limitMs && !over()) {
     const r = stepSwing(world, { atMs: START_MS + ms, swingMs: tick, rng, ground, grid, heroes });
     for (const e of r.events) events.push(e);
     if (keep) for (const t of r.track) track.push(t);
     ms += tick;
+    if (rules.backMs) { count(); if (wonMs !== null) break; came = false; comeBack(); if (came) snap(); }
   }
+  /* the kill that wins it ends it: what the rest of that step held never happened */
+  if (wonMs !== null) { ms = wonMs; for (const l of [events, track]) for (let i = l.length - 1; i >= 0; i--) if (l[i].atMs - START_MS > ms) l.splice(i, 1); }
+  snap();
   /* the standing by the health they have left, then the fallen, the last to fall first */
-  const mark = own.map((l) => (l.some((u) => u.alive) ? [1, share(l)] : [0, Math.max(...l.map((u) => u.fellAtMs))]));
+  const mark = rules.backMs ? score.map((s) => [1, s]) : own.map((l) => (l.some((u) => u.alive) ? [1, share(l)] : [0, Math.max(...l.map((u) => u.fellAtMs))]));
   const ahead = (a, b) => a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
   const places = mark.map((m) => 1 + mark.filter((o) => ahead(o, m)).length), best = places.flatMap((p, i) => (p === 1 ? [i] : []));
-  return { winner: best.length === 1 ? best[0] : null, places, ms, why: standing() > 1 ? 'time' : 'fell', fromMs: START_MS, events, ...(keep ? { track } : {}),
-    heroes: units.slice().sort((a, b) => a.id - b.id).map((u) => ({ id: u.id, party: sides.indexOf(u.team), role: u.role, hp: u.hp, maxHp: u.maxHp, alive: u.alive })) };
+  return { winner: best.length === 1 ? best[0] : null, places, ms, why: !over() ? 'time' : rules.backMs ? 'score' : 'fell', fromMs: START_MS, events, ...(keep ? { track, snaps } : {}), ...(rules.backMs ? { lives, score } : {}),
+    heroes: now.map((u) => ({ id: u.id, party: sides.indexOf(u.team), role: u.role, hp: u.hp, maxHp: u.maxHp, alive: u.alive })) };
 }

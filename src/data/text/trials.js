@@ -14,7 +14,7 @@ export const TRIALS_TEXT = Object.freeze({
   healing: 'Healing',
   damage_tip: 'Damage your hero deals, as damage per second over 3 minutes.',
   absorbed_tip: 'Damage your hero takes, counted before armor.',
-  healing_tip: 'Health your hero restores. Healing above full Health is not counted.',
+  healing_tip: 'Health your hero restores. Healing above full health is not counted.',
   ends_tip: 'The fight ends after 3 minutes, or when your hero or the Tank falls.',
   ends_lead_tip: 'Your hero is the Tank. The fight ends when your hero falls.',
   dps: '{n} DPS',

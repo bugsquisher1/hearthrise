@@ -564,3 +564,4 @@
 {"id":"bd5a3d3c","on":"2026-12-26","move":{"town":{"gzipBytes":252}},"why":"Kiara, the Copper Tankard's owner in town: her row, her four lines and name, the bubble's evened rows"}
 {"id":"719d4ccf","on":"2026-12-26","move":{"town":{"gzipBytes":90}},"why":"the join of Kiara, Quick Open, Burn Spare Bones and the 50-party audit's fixes on one page, each within its own line, over by a few bytes together"}
 {"id":"55d8a250","on":"2026-12-26","move":{"town":{"gzipBytes":2639}},"why":"The arena (Tyler 2026-12-26): the engine's own rules for sides and the two pits' map rows, which the shared engine and the map index carry; its window, film and texts load on first open."}
+{"id":"90302cbb","on":"2026-12-26","move":{"town":{"gzipBytes":69}},"why":"the arena's English lines for the ranked ladder and team deathmatch (src/data/text/arena.js)"}

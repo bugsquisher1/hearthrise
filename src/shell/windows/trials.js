@@ -199,7 +199,7 @@ async function watch(ctx, s, saved, opener) {
     const r = await filmTrial(cs, board);
     s.filming = false;
     if (!r.ok) { s.msg = refusalText(r, cs); ctx.refresh('trials'); return; }
-    s.last = { board, score: r.score, fights: r.fights, best: false, title: null, film: r.film, cs, saved: true, note: r.same ? '' : t('trials.changed', { score: scoreWords(board, Math.round(r.fights.reduce((a, f) => a + f, 0) / Math.max(1, r.fights.length))) }) };
+    s.last = { board, score: r.score, fights: r.fights, best: false, title: null, film: r.film, cs, saved: true, note: r.same ? '' : t('trials.changed', { score: scoreWords(board, r.film.score) }) };
     ctx.refresh('trials');
   }
   const l = s.last;

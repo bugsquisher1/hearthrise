@@ -6,7 +6,9 @@
 // the seed, plays the fight whole (src/core/arena/fight.js) and keeps it (hr_arena_put). The page plays the same fight again from what is
 // answered and shows it (src/hunt-view/arena-film.js).
 //
-// NOTHING IS AT STAKE. No gold, item, XP or rank is read or written; the heroes fight at one Level in loaned gear.
+// A RANKED FIGHT is a duel the database matches, by rating, and rates (3201-arena-ladder.sql): the caller names nobody, and neither rating is read from here.
+//
+// NOTHING ELSE IS AT STAKE. No gold, item or XP is read or written; the heroes fight at one Level in loaned gear.
 // THE SEED IS DRAWN AFTER THE PARTY IS SENT, so a fight can't be tried at home first. The other side fights as it was saved and need not be there.
 // THE COST: a duel is about 0.1 s of engine time, four parties about 0.3 s.
 //
@@ -42,6 +44,12 @@ export function rivalsFor(foes, foe, count, seed) {
   return out.slice(0, count);
 }
 
+/** The house party a ranked fight falls to where no saved one is near: one of the two nearest the rating, never the last one met. Pure. */
+export function houseNear(rating, last, seed) {
+  const near = ARENA_HOUSE.filter((h) => h.id !== last).sort((a, b) => Math.abs(a.rating - rating) - Math.abs(b.rating - rating));
+  return near[(parseInt(seed.slice(0, 8), 16) || 0) % 2];
+}
+
 /**
  * THE VERB.
  * @param o.exec   (text, params) => Promise<rows[]>
@@ -52,17 +60,18 @@ export function rivalsFor(foes, foe, count, seed) {
  */
 export async function runArenaFight(o) {
   if (!o.arena) return no(400, INTENT_ERRORS.BAD_ARENA);
-  const { mode, party, foe } = o.arena, count = ARENA_MODES[mode].parties - 1, house = ARENA_HOUSE.some((h) => h.id === foe);
+  const { mode, party } = o.arena, ranked = ARENA_MODES[mode].ranked === true, foe = ranked ? null : o.arena.foe, count = ARENA_MODES[mode].parties - 1, house = ARENA_HOUSE.some((h) => h.id === foe);
   /* one against one is against the one picked */
-  if (count === 1 && foe === null) return no(400, INTENT_ERRORS.BAD_ARENA);
+  if (count === 1 && foe === null && !ranked) return no(400, INTENT_ERRORS.BAD_ARENA);
   const [row] = await o.exec(ARENA_READ_SQL, [o.user, o.slot, mode, house ? null : foe, JSON.stringify(party.heroes), house || foe !== null ? 0 : count]);
   const read = row && row.r;
   if (!read || read.ok !== true) { const why = (read && read.error) || 'closed'; return no(STATUS[why] || 409, why); }
   const seed = o.seed || crypto.randomUUID();
-  const parties = [{ after: party.after, heroes: party.heroes.map((h) => ({ weapon: h.weapon, target: h.target })), people: read.me }, ...rivalsFor(read.foes, foe, count, seed)];
+  const drawn = ranked && !read.foes.length ? houseNear(read.rating, read.last, seed) : null;
+  const parties = [{ after: party.after, heroes: party.heroes.map((h) => ({ weapon: h.weapon, target: h.target })), people: read.me }, ...rivalsFor(read.foes, drawn ? drawn.id : foe, count, seed)];
   const f = arenaFight({ mode, parties, seed });
-  const fight = { mode, seed, parties, winner: f.winner, places: f.places, ms: f.ms, why: f.why, tally: arenaTally(f), left: f.heroes.map((h) => (h.alive ? Math.max(1, Math.round((h.hp / h.maxHp) * 100)) : 0)) };
+  const fight = { mode, ...(ranked ? { ranked: drawn ? { house: drawn.id, rating: drawn.rating } : { foe: read.foes[0].id } } : {}), seed, parties, winner: f.winner, places: f.places, ms: f.ms, why: f.why, tally: arenaTally(f), ...(f.score ? { score: f.score } : {}), left: f.heroes.map((h) => (h.alive ? Math.max(1, Math.round((h.hp / h.maxHp) * 100)) : 0)) };
   const [kept] = await o.exec(ARENA_PUT_SQL, [o.user, JSON.stringify(party), JSON.stringify(fight)]);
   if (!kept || !kept.r || kept.r.ok !== true) return no(409, (kept && kept.r && kept.r.error) || 'closed');
-  return { status: 200, body: { ok: true, verb: VERB, fight: { ...fight, id: kept.r.id, at: kept.r.at } } };
+  return { status: 200, body: { ok: true, verb: VERB, fight: { ...fight, ...(ranked ? { ranked: kept.r.ranked } : {}), id: kept.r.id, at: kept.r.at } } };
 }

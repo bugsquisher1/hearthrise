@@ -109,10 +109,12 @@ begin
   end loop;
 end $mig$;
 comment on table public.hr_trial_tries is '3231-boss-trials.sql: every Boss Trials try, its dice and its score. Kept eight weeks.';
-comment on table public.hr_trial_best is '3231-boss-trials.sql: an account''s best of the week on a board; member: the read that fought it, for its owner''s replay, emptied when the week is over.';
+comment on table public.hr_trial_best is '3231-boss-trials.sql: an account''s best of the week on a board; member: the read that fought it, for its owner''s replay; when the week is over it is kept a week for the first three alone.';
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
   ('hr_trial_tries', 'user_id', 'fk', 'own', '{}', '{seed}', 'Boss Trials tries and scores. Goes with the hero by its foreign key.'),
-  ('hr_trial_best', 'user_id', 'fk', 'own', '{}', '{seed,member}', 'The best score of a week on each Boss Trials board. Goes with the hero by its foreign key.')
+  ('hr_trial_best', 'user_id', 'fk', 'own', '{}', '{seed,member}', 'The best score of a week on each Boss Trials board. Goes with the hero by its foreign key.'),
+  ('hr_trial_tries', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hr_trial_tries', 'idem', 'none', 'no', '{}', '{}', 'The key of a press. Names no account.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
 -- ── §2 THE CLOCK AND THE GROUP ───────────────────────────────────────────────
@@ -128,8 +130,11 @@ $fn$;
 create or replace function public.hr_trial_group(p_user uuid, p_week integer)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
   select coalesce((select t.grp from public.hr_trial_tries t where t.user_id = p_user and t.week = p_week order by t.opened_at limit 1),
-    (select case when x.lv < 25 then 'low' when x.lv < 40 then 'mid' else 'high' end
-       from (select coalesce(max(public.hr_char_level(ps.level_xp)), 1) as lv from public.player_state ps where ps.user_id = p_user) x))
+    -- a Level lost to a death never drops an account under a group it has fought in
+    (select case when x.lv >= 40 or x.high then 'high' when x.lv >= 25 or x.mid then 'mid' else 'low' end
+       from (select coalesce((select max(public.hr_char_level(ps.level_xp)) from public.player_state ps where ps.user_id = p_user), 1) as lv,
+                    exists (select 1 from public.hr_trial_tries t where t.user_id = p_user and t.grp = 'high') as high,
+                    exists (select 1 from public.hr_trial_tries t where t.user_id = p_user and t.grp = 'mid') as mid) x))
 $fn$;
 
 -- ── §3 A BOARD, AS ANYONE ON IT SEES IT ──────────────────────────────────────
@@ -144,7 +149,7 @@ begin
      where b.week = v_week and b.board = p_board and b.grp = v_grp
        and not exists (select 1 from public.hr_lb_hidden h where h.user_id = b.user_id and (h.slot is null or h.slot = b.slot)))
   select count(*)::int,
-         jsonb_agg(jsonb_build_object('place', r.place, 'name', left(public.hr_character_name(r.user_id, r.slot), 24), 'score', r.score, 'look', public.hr_social_look(r.user_id, r.slot),
+         jsonb_agg(jsonb_build_object('place', r.place, 'name', case when public.hr_name_blocked(public.hr_character_name(r.user_id, r.slot)) then 'Name hidden' else left(public.hr_character_name(r.user_id, r.slot), 24) end, 'score', r.score, 'look', public.hr_social_look(r.user_id, r.slot),
                      'mine', r.user_id = p_user) order by r.n) filter (where r.n <= c_top or r.user_id = p_user)
     into v_all, v_top from r;
   select jsonb_object_agg(q.board, jsonb_build_object('left', greatest(0, c_tries - (select count(*) from public.hr_trial_tries t where t.user_id = p_user and t.day = (now() at time zone 'utc')::date and t.board = q.board and t.score is not null)),
@@ -194,7 +199,8 @@ begin
   -- a try that was opened and never scored is played before a new one is spent: the same dice, so nothing is won by dropping one
   if v_t.id is null then
     select * into v_t from public.hr_trial_tries t where t.user_id = p_user and t.week = v_week and t.day = v_day and t.board = p_board and t.score is null order by t.opened_at limit 1; end if;
-  if v_t.id is not null and v_t.week <> v_week then return jsonb_build_object('ok', false, 'error', 'trial_over'); end if;
+  -- ...and only on its own day (a press at midnight has ten minutes), so tries can't be saved up
+  if v_t.id is not null and (v_t.week <> v_week or (v_t.day <> v_day and v_t.opened_at < now() - interval '10 minutes')) then return jsonb_build_object('ok', false, 'error', 'trial_over'); end if;
   if v_t.id is null then
     if (select count(*) from public.hr_trial_tries t where t.user_id = p_user and t.day = v_day and t.board = p_board) >= c_tries then return jsonb_build_object('ok', false, 'error', 'no_tries'); end if;
     insert into public.hr_trial_tries (user_id, slot, week, day, board, grp, idem, seed)
@@ -227,11 +233,14 @@ begin
   if not found then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   if v_t.score is not null then return jsonb_build_object('ok', true, 'score', v_t.score, 'fights', v_t.fights, 'view', public.hr_trial_view(p_user, v_t.board, null)); end if;
   if v_t.week <> public.hr_trial_week(now()) then return jsonb_build_object('ok', false, 'error', 'trial_over'); end if;
-  update public.hr_trial_tries set score = p_score, fights = p_fights, closed_at = now() where id = v_t.id;
+  v_t.slot := coalesce((p_member->>'slot')::int, v_t.slot);   -- the hero that fought it, whichever one a later press moved the open try to
+  update public.hr_trial_tries set slot = v_t.slot, score = p_score, fights = p_fights, closed_at = now() where id = v_t.id;
   select b.score into v_was from public.hr_trial_best b where b.week = v_t.week and b.board = v_t.board and b.user_id = p_user;
   if p_score > coalesce(v_was, 0) then
     insert into public.hr_trial_best as b (week, board, user_id, slot, grp, score, seed, member) values (v_t.week, v_t.board, p_user, v_t.slot, v_t.grp, p_score, v_t.seed, p_member)
       on conflict (week, board, user_id) do update set slot = excluded.slot, score = excluded.score, at = now(), seed = excluded.seed, member = excluded.member;
+  end if;
+  if p_score > 0 then
     v_boss := public.hr_trial_boss(v_t.week);
     insert into public.player_titles (user_id, slot, title_id, paid) values (p_user, v_t.slot, v_boss.tried, 0) on conflict do nothing;
     if found then v_title := (select t.words from public.hr_titles t where t.title_id = v_boss.tried); end if;
@@ -241,20 +250,21 @@ end $fn$;
 
 create or replace function public.hr_trial_saved(p_user uuid, p_board text)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare c_min constant int := 10; v_b public.hr_trial_best%rowtype; v_over int;
+declare c_min constant int := 6; c_hour constant int := 40; v_b public.hr_trial_best%rowtype; v_over int;
 begin
   -- BOSS-TRIALS (3231-boss-trials.sql): the caller's own best of this week, to be played again. Never another account's.
   if p_user is null or not public.hr_admitted(p_user) then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
   if not public.hr_feature_on('boss_trials', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
-  if not public.hr_rate_ok(p_user, 'boss_trial_film', c_min, interval '1 minute') then
-    v_over := public.hr_rate_over(p_user, 'boss_trial_film') - c_min;
+  if not public.hr_rate_ok(p_user, 'boss_trial_film', c_min, interval '1 minute') or not public.hr_rate_ok(p_user, 'boss_trial_film_hour', c_hour, interval '1 hour') then
+    v_over := greatest(public.hr_rate_over(p_user, 'boss_trial_film') - c_min, public.hr_rate_over(p_user, 'boss_trial_film_hour') - c_hour);
     if public.hr_rate_sample_weight(v_over) > 0 then
-      perform public.hr_record_rejection(p_user, 0, 'boss_trial_film', 'rate_limited', jsonb_build_object('limit', c_min, 'per', '1 minute'), public.hr_rate_sample_weight(v_over)); end if;
+      perform public.hr_record_rejection(p_user, 0, 'boss_trial_film', 'rate_limited', jsonb_build_object('limit', c_min, 'hour', c_hour), public.hr_rate_sample_weight(v_over)); end if;
     return jsonb_build_object('ok', false, 'error', 'rate_limited');
   end if;
   select * into v_b from public.hr_trial_best b where b.week = public.hr_trial_week(now()) and b.board = p_board and b.user_id = p_user and b.member is not null;
   if not found then return jsonb_build_object('ok', false, 'error', 'no_replay'); end if;
   return jsonb_build_object('ok', true, 'week', v_b.week, 'boss', (public.hr_trial_boss(v_b.week)).boss, 'board', v_b.board, 'group', v_b.grp, 'seed', v_b.seed, 'score', v_b.score, 'member', v_b.member,
+    'fights', (select t.fights from public.hr_trial_tries t where t.user_id = p_user and t.week = v_b.week and t.seed = v_b.seed),
     'name', left(public.hr_character_name(p_user, v_b.slot), 24), 'look', public.hr_social_look(p_user, v_b.slot));
 end $fn$;
 
@@ -264,6 +274,8 @@ returns integer language plpgsql volatile security definer set search_path = pub
 declare v_week int := public.hr_trial_week(now()) - 1; v_best text; v_n int := 0;
 begin
   -- BOSS-TRIALS (3231-boss-trials.sql): the week just over gives its title to the first three of every board and group, and takes the last one back.
+  -- every hour: an account taken off the boards since does not keep the title
+  delete from public.player_titles p using public.hr_trial_bosses b, public.hr_lb_hidden h where p.title_id = b.best and h.user_id = p.user_id and (h.slot is null or h.slot = p.slot);
   insert into public.hr_trial_weeks (week) values (v_week) on conflict do nothing;
   if not found then return 0; end if;
   delete from public.player_titles p using public.hr_trial_bosses b where p.title_id = b.best;
@@ -272,10 +284,12 @@ begin
     select distinct r.user_id, r.slot, v_best, 0
       from (select b.user_id, b.slot, rank() over (partition by b.board, b.grp order by b.score desc) as place from public.hr_trial_best b
              where b.week = v_week and not exists (select 1 from public.hr_lb_hidden h where h.user_id = b.user_id and (h.slot is null or h.slot = b.slot))) r
-     where r.place <= 3
+     where r.place <= 3 and exists (select 1 from public.hr_feature_switches f where f.switch_id = 'boss_trials' and f.scope <> 'off')
     on conflict do nothing;
   get diagnostics v_n = row_count;
-  update public.hr_trial_best set member = null where week <= v_week and member is not null;
+  -- a placed hero's read is kept one more week, so a score that looks wrong can be fought again
+  update public.hr_trial_best b set member = null where b.week <= v_week and b.member is not null
+     and (b.week < v_week or 3 <= (select count(*) from public.hr_trial_best o where o.week = b.week and o.board = b.board and o.grp = b.grp and o.score > b.score));
   delete from public.hr_trial_tries where week < v_week - 7;
   delete from public.hr_trial_best where week < v_week - 7;
   delete from public.hr_trial_weeks where week < v_week - 7;
@@ -300,11 +314,12 @@ revoke all on function public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb) f
 revoke all on function public.hr_trial_saved(uuid, text) from public, anon, authenticated, service_role;
 revoke all on function public.hr_trial_turn() from public, anon, authenticated, service_role;
 do $grants$
-declare v_role text;
+declare v_role text; v_fn text;
 begin
   foreach v_role in array array['hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) then
-      execute format('revoke all on function %s from %I', $f$public.hr_trial_week(timestamptz), public.hr_trial_boss(integer), public.hr_trial_group(uuid, integer), public.hr_trial_view(uuid, text, text), public.hr_boss_trials(text, text), public.hr_trial_open(uuid, integer, text, uuid), public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb), public.hr_trial_saved(uuid, text), public.hr_trial_turn()$f$, v_role);
+      foreach v_fn in array array['public.hr_trial_week(timestamptz)', 'public.hr_trial_boss(integer)', 'public.hr_trial_group(uuid, integer)', 'public.hr_trial_view(uuid, text, text)', 'public.hr_boss_trials(text, text)', 'public.hr_trial_open(uuid, integer, text, uuid)', 'public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb)', 'public.hr_trial_saved(uuid, text)', 'public.hr_trial_turn()'] loop
+        execute format('revoke all on function %s from %I', v_fn, v_role); end loop;
     end if;
   end loop;
   if exists (select 1 from pg_roles where rolname = 'hr_engine') then
@@ -1352,10 +1367,11 @@ end $$;
 -- (a) no client role reaches a table or an engine door; the read is `authenticated`'s alone. (b) off, every door answers feature_off. (c) a try answers
 -- the caller's own hero; the same key is the same try; an unscored try is played before another is spent; the fourth of a day is refused; no gold,
 -- XP or item moves. (d) the best stands, a lower score leaves it, a second score for one try is refused; another account sees a name, a look and
--- a score, never an account, a slot or a hero. (e) an account's group is its highest hero's and holds for the week. (f) the week's turn gives
--- the title to the first three once, and the next turn takes it back. (g) a try of another week is not scored. (h) nobody else scores or replays it.
+-- a score, never an account, a slot or a hero. (e) an account's group is its highest hero's and holds for the week. (f) the week's turn reads every
+-- account, so it is played by tests/boss-trials-server.mjs TS-WEEK and never here. (g) a try of another week is not scored. (h) nobody else scores or replays it.
 do $chk$
 declare
+  c_top constant bigint := 999999937;   -- first on any board
   c_a constant uuid := '000000c0-0000-4000-a000-000003231001'; c_b constant uuid := '000000c0-0000-4000-a000-000003231002';
   v jsonb; w jsonb; v_t text; v_s text; v_u uuid; v_was text; v_try uuid; v_k uuid := gen_random_uuid(); v_week int := public.hr_trial_week(now()); i int;
 begin
@@ -1380,7 +1396,6 @@ begin
     if public.hr_trial_open(c_a, 0, 'damage', v_k)->>'error' is distinct from 'feature_off' or public.hr_trial_saved(c_a, 'damage')->>'error' is distinct from 'feature_off'
        or public.hr_boss_trials('damage')->>'error' is distinct from 'feature_off' or exists (select 1 from public.hr_trial_tries where user_id in (c_a, c_b)) then raise exception '3231 (b): a door is open with the switch off'; end if;
     update public.hr_feature_switches set scope = 'accounts', accounts = array[c_a, c_b] where switch_id = 'boss_trials';
-    delete from public.hr_trial_best where week = v_week;
     update public.player_state set level_xp = public.hr_char_xp_for_level(30) where user_id = c_a and slot = 0;
 
     -- (c)
@@ -1392,20 +1407,20 @@ begin
     -- (h)
     if public.hr_trial_close(c_b, v_try, 5, '[]', '{}')->>'ok' = 'true' then raise exception '3231 (h): another account scored it'; end if;
     -- (d)
-    v := public.hr_trial_close(c_a, v_try, 500, '[{"score": 500}]', v->'member');
-    if v->>'ok' is distinct from 'true' or v->>'title' is null or v->'view'->'mine'->'damage'->>'best' <> '500' or v->'view'->'mine'->'damage'->>'left' <> '2' or v->'view'->'mine'->'damage'->>'place' <> '1' then raise exception '3231 (d): a score answered %', left(v::text, 600); end if;
-    if public.hr_trial_close(c_a, v_try, 900, '[]', '{}')->>'score' <> '500' or public.hr_trial_open(c_a, 0, 'damage', v_k)->>'done' is distinct from 'true' then raise exception '3231 (d): a try was scored twice'; end if;
+    v := public.hr_trial_close(c_a, v_try, c_top, '[{"score": 999999937}]', v->'member');
+    if v->>'ok' is distinct from 'true' or v->>'title' is null or v->'view'->'mine'->'damage'->>'best' <> c_top::text or v->'view'->'mine'->'damage'->>'left' <> '2' or v->'view'->'mine'->'damage'->>'place' <> '1' then raise exception '3231 (d): a score answered %', left(v::text, 600); end if;
+    if public.hr_trial_close(c_a, v_try, 900, '[]', '{}')->>'score' <> c_top::text or public.hr_trial_open(c_a, 0, 'damage', v_k)->>'done' is distinct from 'true' then raise exception '3231 (d): a try was scored twice'; end if;
     for i in 1..2 loop
       delete from public.hr_rate_counters where user_id = c_a;
       v := public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid());
       w := public.hr_trial_close(c_a, (v->>'try')::uuid, 100 * i, '[]', '{}');
     end loop;
-    if w->'view'->'mine'->'damage'->>'best' <> '500' or w->>'title' is not null then raise exception '3231 (d): a lower score moved the best'; end if;
+    if w->'view'->'mine'->'damage'->>'best' <> c_top::text or w->>'title' is not null then raise exception '3231 (d): a lower score moved the best'; end if;
     if public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid())->>'error' is distinct from 'no_tries' then raise exception '3231 (c): a fourth try'; end if;
     if v_was is distinct from (select md5(coalesce((select w.gold from public.account_wallet w where w.user_id = c_a), 0)::text || ps.level_xp::text || (select count(*) from public.player_ledger l where l.user_id = c_a)::text) from public.player_state ps where ps.user_id = c_a and ps.slot = 0) then raise exception '3231 (c): a trial moved value'; end if;
     perform set_config('request.jwt.claim.sub', c_b::text, true);
     v := public.hr_boss_trials('damage', 'mid');
-    if jsonb_array_length(v->'top') <> 1 or v->'top'->0->>'score' <> '500' or v->'top'->0->>'mine' <> 'false' or v->>'my_group' <> 'low' or position(c_a::text in v::text) > 0 or v->'top'->0 ? 'slot' or v::text ~ 'member|seed' then raise exception '3231 (d): another account reads %', left(v::text, 500); end if;
+    if v->'top'->0->>'score' <> c_top::text or v->'top'->0->>'mine' <> 'false' or v->>'my_group' <> 'low' or position(c_a::text in v::text) > 0 or v->'top'->0 ? 'slot' or v::text ~ 'member|seed' then raise exception '3231 (d): another account reads %', left(v::text, 500); end if;
     if public.hr_trial_saved(c_b, 'damage')->>'error' is distinct from 'no_replay' then raise exception '3231 (h): another account replays it'; end if;
     -- (e)
     update public.player_state set level_xp = public.hr_char_xp_for_level(45) where user_id = c_a and slot = 0;
@@ -1415,19 +1430,9 @@ begin
     v := public.hr_trial_open(c_a, 0, 'healing', gen_random_uuid());
     update public.hr_trial_tries set week = v_week - 1 where id = (v->>'try')::uuid;
     if public.hr_trial_close(c_a, (v->>'try')::uuid, 50, '[]', '{}')->>'error' is distinct from 'trial_over' then raise exception '3231 (g): last week''s try was scored'; end if;
-    -- (f)
-    delete from public.hr_trial_best where week = v_week - 1; delete from public.hr_trial_weeks where week = v_week - 1;
-    update public.hr_trial_best set week = v_week - 1 where user_id = c_a;
-    if public.hr_trial_turn() <> 1 then raise exception '3231 (f): the week gave no title'; end if;
-    if public.hr_trial_turn() <> 0 then raise exception '3231 (f): the week turned twice'; end if;
-    if not exists (select 1 from public.player_titles p where p.user_id = c_a and p.title_id = (public.hr_trial_boss(v_week - 1)).best)
-       or exists (select 1 from public.hr_trial_best where week = v_week - 1 and member is not null) then raise exception '3231 (f): the week''s title was not given, or a stored fight outlived it'; end if;
-    delete from public.hr_trial_weeks where week = v_week - 1; delete from public.hr_trial_best where week = v_week - 1;
-    if public.hr_trial_turn() <> 0 then raise exception '3231 (f): a week with no score gave a title'; end if;
-    if exists (select 1 from public.player_titles p join public.hr_trial_bosses b on b.best = p.title_id where p.user_id = c_a) then raise exception '3231 (f): the title was kept past its week'; end if;
     raise exception 'BOSS-TRIALS-PROBE-ROLLBACK';
   exception when raise_exception then
     if sqlerrm <> 'BOSS-TRIALS-PROBE-ROLLBACK' then raise; end if;
   end;
-  raise notice '3231: a try is spent once, scored once and seen as a name, a look and a score; the week gives its titles once and takes them back; all green';
+  raise notice '3231: a try is spent once, scored once and seen as a name, a look and a score; all green';
 end $chk$;

@@ -12,6 +12,7 @@
 //
 // ci-step: db-replay-4 | Boss Trials - the fight and its scores
 // ci-run: node tests/boss-trials.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/boss-trials.mjs --mutate
 import { isMain } from './_is-main.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -2,11 +2,13 @@
 // src/data/text/arena.js — THE ARENA'S WORDS (?ui=iron; src/shell/windows/arena.js, src/shell/arena-watch.js).
 //
 // One row per label, read by t('arena.<key>'); it joins with the window (./late/arena.js), so the town's load never carries it. A weapon type's name
-// is ability.arm_*. mode_, target_, after_, house_ and place_ rows are picked by an id (src/data/arena.js).
+// is ability.arm_*. mode_, target_, after_, house_ and place_, rank_ rows are picked by an id (src/data/arena.js).
 // ═══════════════════════════════════════════════════════════
 
 export const ARENA_TEXT = Object.freeze({
   mode_duel: 'Duel',
+  mode_ranked: 'Ranked Duel',
+  mode_deathmatch: 'Team Deathmatch',
   mode_last_party: 'Last Party Standing',
   fights: 'Recent Fights',
   level: 'Level',
@@ -14,6 +16,20 @@ export const ARENA_TEXT = Object.freeze({
   gear_loaned: 'Loaned',
   cost: 'Cost',
   cost_none: 'None',
+  to_win: 'Kills to Win',
+  back: 'Respawn Time',
+  secs: '{from}–{to}s',
+  season: 'Season',
+  rank_place: 'Rank',
+  rank_rating: 'Rating',
+  rank_record: 'Record (W–L–D)',
+  rank_defense: 'Defenses (W–L)',
+  rank_left: 'Fights Left Today',
+  rank_ends: 'Season Ends In',
+  unranked: 'Unranked',
+  top: 'Top 50',
+  no_ranks: 'No Ranked Fights Yet',
+  day_done: 'No ranked fights left today.',
   party: 'Party',
   weapon: 'Weapon',
   damage_in: 'Arena Damage',
@@ -57,6 +73,8 @@ export const ARENA_TEXT = Object.freeze({
   healing: 'Healing',
   taken: 'Damage Taken',
   kills: 'Kills',
+  deaths: 'Deaths',
+  score: 'Kills {score}',
   no_replay: 'This replay is from an older version of the game.',
   bad_opponent: 'This party is no longer available.',
 });

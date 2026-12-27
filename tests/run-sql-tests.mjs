@@ -741,6 +741,8 @@ const ALSO_LINTED = [
   /* THE ARENA (claude/project-thread-nigdgf, 2026-12-26): link 34 of HR_GRANT_HYGIENE_CHAIN, two server-only tables, the engine's two doors and the
      client's read: their revokes. */
   '3200-arena.sql',
+  /* THE ARENA'S LADDER (the same thread): two server-only tables, 3200's engine doors restated and the client's read: their revokes. */
+  '3201-arena-ladder.sql',
   /* BOSS TRIALS (claude/project-thread-f658gq, 2026-12-26): a link of HR_GRANT_HYGIENE_CHAIN, four server-only tables, the engine's three doors and the
      client's read: their revokes. */
   '3231-boss-trials.sql',
@@ -1396,6 +1398,10 @@ const code = new Map([...sources].map(([f, sql]) => [f, stripComments(sql)]));
 // code BEFORE sign-up — and a single-role map could only express that by
 // weakening the anon rule for everybody.)
 const CLIENT_CALLABLE = new Map([
+  /* THE ARENA (3200-arena.sql, 3201-arena-ladder.sql; claude/project-thread-nigdgf, 2026-12-26): two reads. The caller's own arena party and last ten
+     fights with three other saved parties by an opaque id; its own rating and record with the fifty highest. No account named, nothing written. */
+  ['hr_arena', ['authenticated']],
+  ['hr_arena_ranked', ['authenticated']],
   ['hr_load', ['authenticated']],
   /* WHY A HERO DIED (2200-death-why.sql): a read of the caller's own hunt, on the hunt gate. */
   ['hr_death_facts', ['authenticated']],

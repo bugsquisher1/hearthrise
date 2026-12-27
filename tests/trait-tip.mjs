@@ -9,13 +9,15 @@
 //   TT-4  the Shop's comparison marks "+1 Trait" and "Lost: ..." with the Traits they stand for
 //   TT-5  the "+2 more" line's card says the lines it stands for, then their Traits
 //   TT-6  an id no Trait has says nothing, and a name with a tag in it is never markup
+//   TT-7  TWO TRAITS OF ONE KIND COUNT ONCE, and it is said where a Trait is read or picked (src/shell/trait-stack.js): its card and the item's hover card name
+//         the Traits it doesn't stack with, and a Trait offered to a hero who wears one of them names that one and its piece; the piece it replaces is no clash
 //
 //   node tests/trait-tip.mjs            the rules
 //   node tests/trait-tip.mjs --mutate   every planted defect must turn a rule RED
 // ci-step: client-guards | A Trait named alone says what it does under the pointer
 // ci-run: node tests/trait-tip.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/trait-tip.mjs --mutate
-// mutant-anchors: src/shell/trait-tip.js src/shell/windows/report-stage.js src/shell/windows/shop-iron/compare.js
+// mutant-anchors: src/shell/trait-tip.js src/shell/windows/report-stage.js src/shell/windows/shop-iron/compare.js src/shell/trait-stack.js src/shell/windows/item-tip.js
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -59,6 +61,19 @@ async function pure(base) {
   /* TT-6 */
   ok('TT-6', TT.traitCard('no_such_trait:1 sig:none') === '' && TT.traitMark([]) === '' && TT.traitAttr(null) === '', 'an unknown Trait has a card');
   ok('TT-6', !TT.traitCard('', '<b>x\t<i>y').includes('<b>x'), 'a line is markup');
+
+  /* TT-7: a ring of Banded Oath worn, Stand Between offered */
+  const ST = await imp('src/shell/trait-stack.js'), IT = await imp('src/shell/windows/item-tip.js'), { t } = await imp('src/render/player-text.js'), { traitName } = await imp('src/render/source-names.js');
+  const no = t('details.no_stack'), names = ST.stackNames('stand_between').split(', '), brief = ST.stackBrief('stand_between');
+  ok('TT-7', names.includes(traitName('banded_oath')) && !names.includes(traitName('stand_between')), 'Stand Between names ' + names);
+  const tip = plain(TT.traitCard('stand_between:1')), item = plain(IT.tipHtml('steel_boots', { piece: raw(3, 'steel_boots', { traits: [{ id: 'stand_between', rank: 1 }] }) }));
+  ok('TT-7', names.every((n) => tip.includes(n)) && tip.includes(no), 'its card reads ' + tip);
+  ok('TT-7', names.length > 3 && item.includes(no + ' ' + names[0] + ', ' + names[1] + ' · ' + t('ironhud.and_more', { n: names.length - 2 })) && brief.startsWith(names[0]), 'the item\'s card reads ' + item);
+  const wears = (n, base_, slot, at, id) => raw(n, base_, { slot, traits: [{ id, rank: 1 }], worn: { slot: 0, equip_slot: at } });
+  const on = Object.assign({}, sections, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring', boots: 'steel_boots' }, pieces: { ...sections.pieces, pieces: [wears(4, 'copper_ring', 'ring', 'ring1', 'banded_oath'), wears(5, 'steel_boots', 'boots', 'boots', 'first_bloom')] } });
+  const her = { slot: 0, status: 'open', read: (k) => on[k], serverNow: () => NOW }, offer = (id, base_, slot) => ST.hitOnPiece(id, raw(6, base_, { slot, traits: [{ id, rank: 1 }] }), [her], her);
+  ok('TT-7', offer('stand_between', 'steel_boots', 'boots').startsWith(traitName('banded_oath') + ' ('), 'an offered Stand Between reads ' + JSON.stringify(offer('stand_between', 'steel_boots', 'boots')));
+  ok('TT-7', offer('first_bloom', 'steel_boots', 'boots') === '' && offer('carters_flight', 'steel_boots', 'boots') === '', 'a Trait that counts there has a clash');
   return fails;
 }
 
@@ -68,6 +83,9 @@ const MUTANTS = [
   ['TT-3 the Hunt Report marks no Trait', 'src/shell/windows/report-stage.js', 'traitMark([tr])', "''"],
   ['TT-4 the Shop marks no Trait', 'src/shell/windows/shop-iron/compare.js', '+ traitAttr(d.traits)', ''],
   ['TT-5 the rest is not said', 'src/shell/trait-tip.js', "return lines.split('\\n')", "return ''.split('\\n')"],
+  ['TT-7 its card names none', 'src/shell/trait-tip.js', '+ stackLineHtml(x.not)', ''],
+  ['TT-7 the item says nothing', 'src/shell/windows/item-tip.js', '+ stackLine(tr.id)', ''],
+  ['TT-7 a worn one of its kind is not said', 'src/shell/trait-stack.js', "return row ? hitWords(", "return row ? '' && hitWords("],
 ];
 
 const mutate = process.argv.includes('--mutate');

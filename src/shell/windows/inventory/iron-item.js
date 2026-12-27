@@ -31,12 +31,12 @@ import { levelOf } from '../../../session/character-sections.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
-import { traitName, traitUse } from '../../../render/source-names.js';
 import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { traitAttr, traitAttrs } from '../../trait-tip.js';
-import { itemOf, ammoDamage, stackClash, stackMates } from '../../item-verdicts.js';
+import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { stackHit, hitWords as clashWords, stackBrief, stackNames } from '../../trait-stack.js';
 import { hitsAfter, changePct } from '../../hit-swap.js';
 import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
@@ -91,21 +91,22 @@ export function headHtml(st, ctx, sub, price, sold) {
 }
 
 /* ── what it gives: attributes against what is worn there, its Traits; a stack that is no gear, its effect ── */
-/* Traits of one kind count once on a hero, a party's once in the party: red with what takes its place on this hero, else the names, on the Trait's own tooltip */
+/* Traits of one kind count once on a hero, a party's once in the party (../../trait-stack.js): red with what takes its place on this hero, else the first
+   names, every one of them under the pointer */
 function stackHtml(tr, item, mine, rows) {
-  const hit = stackClash(tr.id, item, mine, rows);
-  return hit ? IK.row(t('details.no_stack'), traitName(hit.id) + ' (' + (hit.hero ? hit.hero.name : hit.item.piece ? pieceName({ base: hit.item.id, signature: hit.item.signature }) : itemName(hit.item.id)) + ')', { tone: 'loss', cls: 'it-needs', attrs: traitAttrs([hit]) }) : '';
+  const hit = stackHit(tr.id, item, mine, rows), brief = hit ? '' : stackBrief(tr.id);
+  return hit ? IK.row(t('details.no_stack'), clashWords(hit), { tone: 'loss', cls: 'it-needs', attrs: traitAttrs([hit]) })
+    : brief ? IK.row(t('details.no_stack'), brief, { sub: true, cls: 'it-needs it-mates', attrs: { title: stackNames(tr.id) } }) : '';
 }
-const stackTip = (id) => { const l = stackMates(id).map(traitName).concat(traitUse(id).party ? [t('details.no_stack_party')] : []); return l.length ? t('details.no_stack') + ': ' + l.join(', ') : ''; };
 function traitsHtml(st, id, piece, mine, rows) {
   const hero = { equipment: st.eq, bar: barAbilities(st.cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
-  const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : ''), tip = '') => '<p class="it-trait ' + c + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
+  const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
   const need = sig ? signatureNeedOf(id, piece, hero) : null;
   return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
-    + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text, undefined, stackTip(item.traits[i].id)) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
+    + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');

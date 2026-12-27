@@ -39,6 +39,7 @@ import { judgeFor, lootFor, lootForWords } from '../loot-for.js';
 import { betterOwned, countWords, isGear } from '../gear-use.js';
 import { markSquare, patchView } from '../widgets/gear-marks.js';
 import { rowsFor } from '../item-verdicts.js';
+import { hitOnPiece } from '../trait-stack.js';
 import { stacksOf, feeOf, offerOf, nextStack, stackAt, openAllOf, unlockedOf } from '../cache-queue.js';
 import { storedWords } from '../loot-dispatch.js';
 import { outHunting } from '../training-words.js';
@@ -124,9 +125,9 @@ function rewardOf(ctx, cs, o, item, fee) {
   }
   if (o.kind === 'trait') {
     const traits = [{ id: o.trait, rank: o.rank }], r = traitRules({ traits })[0], seat = traitSeat(o.trait), known = seat ? t('shell.role_' + seat) : '', piece = { base: o.base, rarity: 'rare', traits, signature: null };
-    const best = rowsFor(piece, heroes).find((x) => x.verdict === 'best'), who = best ? best.hero.cs : null, fits = who ? nameOf(who) : known;
+    const best = rowsFor(piece, heroes).find((x) => x.verdict === 'best'), who = best ? best.hero.cs : null, fits = who ? nameOf(who) : known, hit = hitOnPiece(o.trait, piece, heroes, who || cs);
     return { kind: t('early.cb_rare'), name: itemName(o.base), use: r.head, line: r.text || '', rare: true, icon: o.base, ups: who ? [who] : [],
-      facts: (fits ? [{ label: t('early.cb_best_for'), value: fits }] : []).concat(pieceRows(who || cs, o.base, { base: o.base, rarity: 'rare' })).slice(0, LINES) };
+      facts: (fits ? [{ label: t('early.cb_best_for'), value: fits }] : []).concat(hit ? [{ label: t('details.no_stack'), value: hit, tone: 'loss' }] : [], pieceRows(who || cs, o.base, { base: o.base, rarity: 'rare' })).slice(0, LINES) };
   }
   if (o.kind === 'gear') {
     const ups = upsOf(heroes, o.item), f = lootFor(heroes, o.item), who = ups[0] || (f && heroes.find((h) => nameOf(h) === f.name)) || cs, eq = equipmentOf(who) || {}, slot = equipSlotFor(o.item, eq);

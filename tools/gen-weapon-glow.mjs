@@ -34,7 +34,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1100-weapon-glow-catalogue.generated.sql';
+/* 1100-weapon-glow-catalogue.generated.sql is APPLIED history. 3295 (2026-12-27): Ember Glow 150 h to 20 h, Steel Glow 300 h to 430 h; two prices, no
+   function body, no row of any player. */
+export const OUT_NAME = '3361-glow-price-weapon-glow-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE DATA: the gold tiers, in order, and the scope */
 export const RULE_FILE = 'src/data/hall-works.js';
@@ -97,14 +99,14 @@ function buildSqlRaw(r) {
 --                          hours_pm milli-hours of the wage at the hero's own Level (${first.tier} ${first.hoursPm}, ${last.tier} ${last.hoursPm}).
 --                          A tier's name and color are the data's, keyed by the same id; the server never holds them. The Crowns
 --                          tiers are not here (Tyler 2026-11-30: "top glows for Crowns, base glow for gold"); the Crowns store holds them.
---   hr_weapon_glow_price   NEW, internal: tier t's gold at Level L, div(hours_pm x hr_wage(L) + 999, 1000) (src/data/wage.js wagePrice);
+--   hr_weapon_glow_price   internal, restated: tier t's gold at Level L, div(hours_pm x hr_wage(L) + 999, 1000) (src/data/wage.js wagePrice);
 --                          null for no such tier.
 -- READERS: 1101-weapon-glow.sql (hr_weapon_glow_quote: the section \`weapon_glow\` and the verb hr_weapon_glow_buy).
--- ORDER: 1100 in its name, before 1101-weapon-glow.sql. Idempotent: the table is made if missing and its rows rewritten whole, the
+-- ORDER: ${OUT_NAME.slice(0, 4)} in its name, after 1100 and 1101-weapon-glow.sql (a re-seed: the readers are in place). Idempotent: the table is made if missing and its rows rewritten whole, the
 -- function restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. A catalogue table, RLS on, no policy, no grant to any client role; the twin revoked from every
 -- client role. No row of any player is read or written.
--- REVERSIBLE: drop hr_weapon_glow_price and hr_weapon_glows (after 1101-weapon-glow.sql's readers).
+-- REVERSIBLE: apply 1100-weapon-glow-catalogue.generated.sql again.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

@@ -1054,12 +1054,14 @@ async function runTests(M) {
     const unbanded = { offers: offers.filter((x) => !/^banded_/.test(x.item)), bids: new Map() };
     const nx = goals({ ...day2, shop: unbanded });
     eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
+    ok(glow15.next.price < day2.purse, 'CONTROL: the purse covers the first glow, so nothing is left to save for');
+    eq(goals({ ...day2, purse: glow15.next.price - 1000, shop: unbanded }).map((g) => g.kind), ['room', 'next'], 'and in the look\'s place while the purse is short of it');
     eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next Weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
     eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
     /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
     const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
     eq([na.title, na.words, na.place], ['Next Armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
-    const two = goals({ ...day2, shop: unbanded, equipment: last });
+    const two = goals({ ...day2, purse: glow15.next.price - 1000, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next Purchase: Cellar Upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
     eq(two[1].title, 'Saving for: Weapon Glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
@@ -1075,7 +1077,7 @@ async function runTests(M) {
     const sk40 = { melee: { level: 40, xp: 0 }, defense: { level: 40, xp: 0 } };
     const works = { owned: 0, count: HW.HALL_WORKS.rows.length, open: true, missing: 0, level: 40, perDay: 1, boughtToday: 0, available: true, why: null,
       next: { work: 0, price: W.wagePrice(HW.HALL_WORKS.firstPm, 40) }, last: null, rule: null };
-    const glow40 = { ...glow15, level: 40, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 40) } };
+    const glow40 = { ...glow15, owned: ['ember'], shown: 'ember', level: 40, next: { tier: 'steel', price: W.wagePrice(HW.WEAPON_GLOW.gold[1].hoursPm, 40) } };
     const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', ...Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((s) => [s, 'boarhide_' + s])) };
     const geared40last = { ...geared40, weapon: 'wolfram_warhammer' };
     const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
@@ -1100,13 +1102,13 @@ async function runTests(M) {
       e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 60000 });
       e.inventory = {};
       e.equipment = last;
-      e.weapon_glow = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: glow15.next.price } };
+      e.weapon_glow = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', hours_pm: 20000, price: glow15.next.price } };
       return e;
     };
     const c = sessionOn([], env);
     ok(await c.load(), 'the envelope applied');
     const fromCs = NB.shopGoalsOf(c, null);
-    ok(fromCs.some((g) => /Weapon Glow \(2,051,100 gp\)/.test(g.title)), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
+    ok(fromCs.some((g) => g.title.includes('Weapon Glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)')), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
     /* a piece put on in a hunt left the bag and is on its way (hunt_equip): never the buy again */
     const bare = async (coming) => {
       const x = sessionOn([], () => { const e = env(); e.equipment = { ...geared, weapon: 'practice_club' }; e.shop = { offers, bids: {} }; if (coming) e.hunt_equip = { pending: coming }; return e; });

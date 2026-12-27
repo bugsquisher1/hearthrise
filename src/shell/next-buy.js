@@ -496,8 +496,10 @@ export function shopGoals(o) {
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
   /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
      as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
-  /* power before a look: the next weapon or armor step stands in a look's place; a weapon only when the Shop has none the hero is close to */
-  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) ? nextStep(shelf) : null;
+  /* power before a look: the next weapon or armor step stands in a look's place, and where the purse covers the whole shelf, a glow on it
+     (2026-12-27: the first glow is cheap enough to be covered); a weapon only when the Shop has none the hero is close to */
+  const goal = hall ? h : save ? ahead : null, look = goal ? LOOKS.includes(goal.kind) : !!buy && !Number.isSafeInteger(buy.short) && glowRows(shelf).length > 0;
+  const next = look ? nextStep(shelf) : null;
   return [ready(buy), next || hall || save, block].filter(Boolean);
 }
 

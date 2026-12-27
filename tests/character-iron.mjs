@@ -26,6 +26,7 @@
 //   CI-9  WHERE A NUMBER COMES FROM (a player, 2026-12-24: "base + items"): on the engine's own sheet (hr-accrue characterSheetOf) the parts add up to
 //         the server's total for every way to fight; the rows and cards name them and the next unlock, read off the skill's own level; a total the
 //         parts do not add up to stands alone
+//   CI-11 the pointer on a weapon glow's line draws that glow on the hero in the niche, bought or not; leaving takes it off; nothing is sent
 //   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits", and "these %'s should add up": every source's row multiplies to the total): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
 //         Offensive; every line is least to most; more of the skill never hits for less; the bar's ability cards name health in town too
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -41,6 +42,7 @@ import { ITEMS } from '../src/data/items.js';
 import { vitalsOf } from '../src/core/vitals.js';
 import { nextSkillUnlock, skillParts, statParts } from '../src/shell/stat-parts.js';
 import { characterSheetOf } from '../supabase/functions/hr-accrue/character-sheet.js';
+import { PALETTE_RGB } from '../src/data/world/palette.js';
 import { isMet } from '../src/shell/monster-facts.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
@@ -82,7 +84,7 @@ const hero = (town, o = {}) => (e) => {
   e.live_events = [{ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2020-01-01T00:00:00Z', ends: iso(Date.now() + 38 * HOUR), live: true, sized: 'fire', lit: true }];
   e.hunt_bests = { min_ms: 600000, grounds: { pyre_field: { solo: null, party: { xp_h: 184200, balance_h: 21400 } }, muster_barrows: { solo: { xp_h: 90100, balance_h: 9100 }, party: { xp_h: 151800, balance_h: 24900 } } } };
   e.outfit = { worn: 'knight', base: { head: 3, body: 6, legs: 13, feet: 0 }, owned: ['knight', 'berserker', 'ranger', 'sorcerer', 'druid'] };
-  e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: 1970850 } };
+  e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 20000, price: 262780 } };
   e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312],
     ['slayer_gray_wolf', 'the Gray Wolf Slayer', 0, 10000, 10000, true]]
     .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
@@ -399,6 +401,34 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('CI-11')) {
+      const { ctx, page, errors, s, up } = await start({ mutateEnv: hero(true), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('CI-11 CONTROL: the window did not open');
+      else {
+        await tab(page, 'outfit');
+        /* how many pixels of the hero in the niche are one of the tier's own two colors */
+        const lit = (tier) => page.evaluate(([w, rgb]) => {
+          const c = document.querySelector(w + 'canvas.ic-preview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] && rgb.some((x) => Math.abs(d[i] - (x >> 16)) + Math.abs(d[i + 1] - ((x >> 8) & 255)) + Math.abs(d[i + 2] - (x & 255)) < 12)) n++;
+          return n;
+        }, [W, PALETTE_RGB.weaponGlow[tier]]);
+        const settles = async (tier, want) => { for (let i = 0; i < 40; i++) { if (want(await lit(tier))) return true; await page.waitForTimeout(100); } return false; };
+        const line = (tier) => page.locator(W + '.gw-tier[data-tier="' + tier + '"]');
+        await line('ember').waitFor({ state: 'attached' });
+        const bare = { ember: await lit('ember'), steel: await lit('steel') };
+        for (const tier of ['ember', 'steel']) {
+          await line(tier).hover();
+          if (!(await settles(tier, (n) => n > bare[tier] + 20))) fails.push('CI-11 the pointer on the ' + tier + ' line draws no glow on the hero: ' + bare[tier] + ' px before, ' + (await lit(tier)) + ' after');
+          await shot(page, 'character-iron-glow-' + tier);
+        }
+        await page.mouse.move(2, 2);
+        if (!(await settles('steel', (n) => n === bare.steel)) || (await lit('ember')) !== bare.ember) fails.push('CI-11 the glow stays on the hero after the pointer leaves');
+        if (sent(s, 'hr_weapon_glow_buy').length + sent(s, 'hr_weapon_glow_pick').length) fails.push('CI-11 looking at a glow asks the server');
+      }
+      if (errors.length) fails.push('CI-11 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('CI-10')) for (const [style, pm] of [['balanced', 1000], ['offensive', 1100]]) {
       const [worn, levels] = FIGHTERS.tank;
       let sheet = null;
@@ -585,6 +615,7 @@ const MUTANTS = [
   ['CI-7 the open card outlives the press', DIR + 'iron-outfit.js', "if (ev.type === 'click' && action === 'mount-do') hideTip(ctx.doc);", ''],
   ['CI-7 Unequip does nothing', DIR + 'iron-outfit.js', "if (ev.type === 'click' && actMount(ctx, action, el, repaint, sc)) return true;", "if (ev.type === 'click' && el.dataset.mount && actMount(ctx, action, el, repaint, sc)) return true;"],
   ['CI-7 the equipped mount is not marked', DIR + 'iron-outfit.js', "cls(b, 'is-sel', l.on);", ''],
+  ['CI-11 a glow is only seen after the Buy', 'src/shell/windows/character/glow-body.js', 'sc.over !== undefined ? sc.over : w.shown', 'w.shown'],
   ['CI-6 the Faction tab shows with no faction', DIR + 'iron.js', "prop(b, 'hidden', id === 'faction' && !side);", ''],
 ];
 

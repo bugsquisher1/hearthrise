@@ -19,6 +19,7 @@ import '../../../data/text/late/glow.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
+import { createWeaponGlow } from '../../../world/weapon-glow.js';
 
 const NAMES = Object.freeze(Object.fromEntries(WEAPON_GLOW.gold.map((g) => [g.id, g.name])));
 const ORDER = Object.freeze(WEAPON_GLOW.gold.map((g) => g.id));
@@ -71,15 +72,35 @@ export function glowView(w, purse, pending) {
   };
 }
 
+/* the glow's own drawing, one a page */
+let art = null;
+
+/** The glow the hero in the niche wears, `{ tier, art }`, or null for none: the tier whose Buy is being asked, else the line under the pointer,
+    else the one equipped. A look tried on is only drawn: nothing is sent. */
+export function glowTried(ctx) {
+  const w = weaponGlowOf(ctx.character), sc = scratchOf(ctx.character);
+  const tier = !w ? null : sc.ask ? sc.ask.tier : sc.over !== undefined ? sc.over : w.shown;
+  if (!tier) return null;
+  if (!art) art = createWeaponGlow({ doc: ctx.doc, version: new URL(import.meta.url).searchParams.get('v') || '' });
+  return { tier, art };
+}
+
+/* a line under the pointer is tried on the hero in the niche until the pointer leaves the list */
+function tryOnHover(list, sc, repaint) {
+  const over = (tier) => { if (sc.over !== tier) { sc.over = tier; repaint(); } };
+  list.addEventListener('pointerover', (ev) => { const li = ev.target.closest('.gw-tier'); if (li) over(li.getAttribute('data-tier') || null); });
+  list.addEventListener('pointerleave', () => over(undefined));
+}
+
 /** Paint the row into the door's box from the server's section; hidden while the server sends none. */
-export function patchGlow(box, ctx) {
+export function patchGlow(box, ctx, repaint = () => {}) {
   const cs = ctx.character;
   const w = weaponGlowOf(cs);
   const sc = scratchOf(cs);
   const v = glowView(w, goldOf(cs), sc.pending);
   prop(box, 'hidden', !v.shown);
   if (!v.shown) return;
-  if (!box.querySelector('.gw-list')) box.innerHTML = SKELETON;
+  if (!box.querySelector('.gw-list')) { box.innerHTML = SKELETON; sc.over = undefined; tryOnHover(box.querySelector('.gw-list'), sc, repaint); }
   rows(box.querySelector('.gw-list'), v.lines, {
     key: (l) => l.id || '-',
     build: () => element(ctx.doc, '<li class="hw-line hw-estate gw-tier"><span class="hw-line-name"><b></b><small></small></span>'
@@ -89,6 +110,7 @@ export function patchGlow(box, ctx) {
       text(li.querySelector('small'), l.state === 'next' ? gold(w.next.price) : l.state === 'shown' ? t('glow.worn') : l.state === 'owned' && l.id ? t('glow.owned') : l.note || '');
       const btn = li.querySelector('[data-hs-act="glow-do"]');
       attr(btn, 'data-tier', l.id || '');
+      attr(li, 'data-tier', l.id || '');
       text(btn, l.state === 'next' || l.state === 'later' ? t('controls.buy') : t('controls.equip'));
       cls(btn, 'is-on', l.state === 'next' || l.state === 'owned');
       /* only the next tier's Buy and an owned tier's Equip show (is-on); Buy says why it is off on the line under the list */

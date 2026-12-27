@@ -187,10 +187,12 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(200);
         /* AW-13 a press on a docked window never reaches the World; a press on open map walks. */
         const c0 = await hero();
-        await page.click('[data-hs-win="inventory"] .hw-slot[data-slot="helmet"]');
-        await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="rat_tail"]');
-        await page.click('[data-hs-win="inventory"] .hw-inv-foot');
-        await page.waitForTimeout(900);
+        /* one press at a time: a press that did walk the hero is the find, and the next button may be under the page that followed */
+        for (const at13 of ['.hw-slot[data-slot="helmet"]', '.hw-pocket[data-item="rat_tail"]', '.hw-inv-foot']) {
+          await page.click('[data-hs-win="inventory"] ' + at13);
+          await page.waitForTimeout(900);
+          if ((await hero()) !== c0) break;
+        }
         if ((await hero()) !== c0) fails.push('AW-13 clicks inside the docked Inventory walked the hero from ' + c0 + ' to ' + (await hero()));
         const [hx, hy] = c0.split(',').map(Number);
         const p = await at(hx - 3, hy);

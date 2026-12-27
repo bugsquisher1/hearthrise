@@ -8069,7 +8069,8 @@
         "2783-clan-boss-danger-catalogue.generated.sql",
         "2804-open-hobbs-fell-danger-catalogue.generated.sql",
         "2865-deeper-bold-danger-catalogue.generated.sql",
-        "3123-first-adventure-danger-catalogue.generated.sql"
+        "3123-first-adventure-danger-catalogue.generated.sql",
+        "3232-party-start-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "23e1d6c6f3748f1756f92b69b1b1c326",
@@ -8078,11 +8079,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "23e1d6c6f3748f1756f92b69b1b1c326",
-        "norm_len": 1055,
+        "md5": "c59878a251de97fac3f61f018c903c65",
+        "norm_len": 1051,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3232-party-start-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3232-party-start-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -8118,7 +8120,8 @@
         "2783-clan-boss-danger-catalogue.generated.sql",
         "2804-open-hobbs-fell-danger-catalogue.generated.sql",
         "2865-deeper-bold-danger-catalogue.generated.sql",
-        "3123-first-adventure-danger-catalogue.generated.sql"
+        "3123-first-adventure-danger-catalogue.generated.sql",
+        "3232-party-start-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "cddd59ede90b086969a58b130de454f8",
@@ -8127,11 +8130,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cddd59ede90b086969a58b130de454f8",
-        "norm_len": 889,
+        "md5": "1137737027a3ab717ae8fae420567c6c",
+        "norm_len": 885,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3232-party-start-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3232-party-start-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -13446,7 +13450,8 @@
         "1944-weapon-abilities-gold-estimate.generated.sql",
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
-        "3011-past-last-level-gold-estimate.generated.sql"
+        "3011-past-last-level-gold-estimate.generated.sql",
+        "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "174fe66a14a2bc6f994373def52c0b74",
@@ -13455,11 +13460,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "174fe66a14a2bc6f994373def52c0b74",
-        "norm_len": 3067,
+        "md5": "7dac76eb3b168b26a4d0b6518d6bca68",
+        "norm_len": 3063,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3240-late-health-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3240-late-health-gold-estimate.generated.sql."
     },
     {
       "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -13563,7 +13569,8 @@
         "1944-weapon-abilities-gold-estimate.generated.sql",
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
-        "3011-past-last-level-gold-estimate.generated.sql"
+        "3011-past-last-level-gold-estimate.generated.sql",
+        "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "a6125adcdb4273faf31327c14dd2f7ad",
@@ -13572,11 +13579,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a6125adcdb4273faf31327c14dd2f7ad",
-        "norm_len": 3220,
+        "md5": "11d4dbf27011b0239964438b2da728e3",
+        "norm_len": 3216,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3240-late-health-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3240-late-health-gold-estimate.generated.sql."
     },
     {
       "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -13607,7 +13615,8 @@
         "1944-weapon-abilities-gold-estimate.generated.sql",
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
-        "3011-past-last-level-gold-estimate.generated.sql"
+        "3011-past-last-level-gold-estimate.generated.sql",
+        "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "76dff88d0dd742c72d23f9813f696531",
@@ -13616,11 +13625,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "76dff88d0dd742c72d23f9813f696531",
-        "norm_len": 94704,
+        "md5": "2650eebec8175e500005b5018af7d1ee",
+        "norm_len": 94375,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3240-late-health-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3240-late-health-gold-estimate.generated.sql."
     },
     {
       "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -21185,7 +21195,8 @@
         "1944-weapon-abilities-gold-estimate.generated.sql",
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
-        "3011-past-last-level-gold-estimate.generated.sql"
+        "3011-past-last-level-gold-estimate.generated.sql",
+        "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "6c9daf38331132506aee3aefb539dbbc",
@@ -27700,7 +27711,8 @@
         "1944-weapon-abilities-gold-estimate.generated.sql",
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
-        "3011-past-last-level-gold-estimate.generated.sql"
+        "3011-past-last-level-gold-estimate.generated.sql",
+        "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -30252,6 +30264,25 @@
       "agree": true
     },
     {
+      "sig": "hr_talent_expertise_set(p_slot integer, p_expertise text, p_idem uuid)",
+      "name": "hr_talent_expertise_set",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3195-armor-expertise.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "7572699d6a9ba14d6bbc39c30b827943",
+        "norm_len": 3002,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3195-armor-expertise.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 3195-armor-expertise.sql."
+    },
+    {
       "sig": "hr_talent_follow(p_weapon text, p_mine jsonb)",
       "name": "hr_talent_follow",
       "tracked_by": [
@@ -30820,7 +30851,8 @@
       ],
       "touched_by": [
         "1366-talents-in-hunt.sql",
-        "1946-talent-roads.sql"
+        "1946-talent-roads.sql",
+        "3195-armor-expertise.sql"
       ],
       "live": {
         "md5": "756d4108b991180e4c504acf5eea5372",
@@ -30829,11 +30861,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "756d4108b991180e4c504acf5eea5372",
-        "norm_len": 1048,
+        "md5": "7e5ab2f20e18686a482e23967b9bcbff",
+        "norm_len": 1074,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3195-armor-expertise.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3195-armor-expertise.sql."
     },
     {
       "sig": "hr_talents_view(p_user uuid, p_slot integer)",
@@ -30849,7 +30882,8 @@
         "1073-talents-plan-server.sql",
         "1141-talents-armed.sql",
         "1360-talents-one-route.sql",
-        "1946-talent-roads.sql"
+        "1946-talent-roads.sql",
+        "3195-armor-expertise.sql"
       ],
       "live": {
         "md5": "39d744e01e7c63a57848cd0c66f6121f",
@@ -30858,11 +30892,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "39d744e01e7c63a57848cd0c66f6121f",
-        "norm_len": 1582,
+        "md5": "874d4e00cb7d64a2b4d8f73cf75807ad",
+        "norm_len": 1689,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3195-armor-expertise.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3195-armor-expertise.sql."
     },
     {
       "sig": "hr_tally_accept(p_slot integer, p_task text, p_weight text, p_idem uuid)",
@@ -33263,7 +33298,8 @@
         "1183-presence-batch.sql",
         "1358-job-walk.sql",
         "2027-01-28-town-stands.sql",
-        "2221-town-bodies-read.sql"
+        "2221-town-bodies-read.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "a0ce7eb6ec6af50b81568977331864e2",
@@ -33272,11 +33308,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a0ce7eb6ec6af50b81568977331864e2",
-        "norm_len": 3277,
+        "md5": "c5be1f8eebde5c81161d23dd6442801c",
+        "norm_len": 3443,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_body_hid()",
@@ -33334,7 +33371,8 @@
       ],
       "touched_by": [
         "1358-job-walk.sql",
-        "2220-town-plan-cache.generated.sql"
+        "2220-town-plan-cache.generated.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "d8e41c4902edab5e6ff9b95ade75c7fd",
@@ -33343,11 +33381,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d8e41c4902edab5e6ff9b95ade75c7fd",
-        "norm_len": 749,
+        "md5": "d427aa008cbb74724fd3b6f675bd85af",
+        "norm_len": 915,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_errand()",
@@ -33403,10 +33442,12 @@
       "sig": "hr_town_go(p_slot integer, p_station text)",
       "name": "hr_town_go",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "2027-01-28-town-stands.sql"
+        "2027-01-28-town-stands.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "6ce84eb9eac49ba20e672a2b0397aa3d",
@@ -33415,11 +33456,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6ce84eb9eac49ba20e672a2b0397aa3d",
-        "norm_len": 2037,
+        "md5": "b3b35747c9515df40404cfb5ce21a850",
+        "norm_len": 2120,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_held(p_map text)",
@@ -33433,7 +33475,8 @@
         "1183-presence-batch.sql",
         "1358-job-walk.sql",
         "2027-01-28-town-stands.sql",
-        "2220-town-plan-cache.generated.sql"
+        "2220-town-plan-cache.generated.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "64caad9c23fa64642097125cea4ffe76",
@@ -33442,11 +33485,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "64caad9c23fa64642097125cea4ffe76",
-        "norm_len": 1306,
+        "md5": "3f4aed5fcd41c5f4490e67c68fb60173",
+        "norm_len": 1555,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_here(p_slots integer[], p_map text, p_away boolean)",
@@ -33457,7 +33501,8 @@
       ],
       "touched_by": [
         "1183-presence-batch.sql",
-        "2027-01-28-town-stands.sql"
+        "2027-01-28-town-stands.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "01cef442cb47b33498d60491173a0931",
@@ -33466,11 +33511,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "01cef442cb47b33498d60491173a0931",
-        "norm_len": 3524,
+        "md5": "998c7e97001fda7e0dd1f1255561e347",
+        "norm_len": 3607,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_hp_whole()",
@@ -33675,7 +33721,8 @@
         "1358-job-walk.sql",
         "2026-10-25-town-walk.sql",
         "2026-10-31-town-bodies-per-character.sql",
-        "2027-01-28-town-stands.sql"
+        "2027-01-28-town-stands.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "6263f917dc1c1b7f4079e53ed995dda9",
@@ -33684,11 +33731,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6263f917dc1c1b7f4079e53ed995dda9",
-        "norm_len": 3898,
+        "md5": "198605ecada2e965dc414132a6f3d6b7",
+        "norm_len": 3981,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_moves_settle(p_map text, p_limit integer, p_user uuid, p_slot integer)",
@@ -33703,7 +33751,8 @@
         "1514-death-hearth.sql",
         "2027-01-28-town-stands.sql",
         "2027-03-23-town-visit-hold.sql",
-        "2027-04-27-hearth-errand.sql"
+        "2027-04-27-hearth-errand.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "7d66cc29fd52daf70e16160650a76ba7",
@@ -33712,11 +33761,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7d66cc29fd52daf70e16160650a76ba7",
-        "norm_len": 6060,
+        "md5": "009a6444396dc18031072af9940a15eb",
+        "norm_len": 6226,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_note_job()",
@@ -33750,7 +33800,8 @@
       ],
       "touched_by": [
         "2027-01-28-town-stands.sql",
-        "2027-04-27-hearth-errand.sql"
+        "2027-04-27-hearth-errand.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "b4009a1e7287492d5bea0dff6d78f528",
@@ -33759,11 +33810,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b4009a1e7287492d5bea0dff6d78f528",
-        "norm_len": 892,
+        "md5": "2b57daee1e7dc3cf3123f4851be88bb0",
+        "norm_len": 1001,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_notice(p_from text, p_body text)",
@@ -34164,7 +34216,8 @@
         "2027-01-31-town-stations.generated.sql",
         "2027-02-09-town-stations.generated.sql",
         "2027-02-23-town-stations.generated.sql",
-        "2220-town-plan-cache.generated.sql"
+        "2220-town-plan-cache.generated.sql",
+        "3225-training-stands-town-stations.generated.sql"
       ],
       "live": {
         "md5": "5c65282d139ed816d8e7612600084d17",
@@ -34193,7 +34246,8 @@
         "2027-01-31-inner-flame.sql",
         "2027-02-27-gold-sinks-seams.sql",
         "2124-who-is-shown.sql",
-        "3130-town-work-walks.sql"
+        "3130-town-work-walks.sql",
+        "3226-training-in-its-yard.sql"
       ],
       "live": {
         "md5": "e602d098628e5eb38a8fbd547f1c76cb",
@@ -34202,11 +34256,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e602d098628e5eb38a8fbd547f1c76cb",
-        "norm_len": 10399,
+        "md5": "66348dabae2efce1502c87b0c6ba5974",
+        "norm_len": 10565,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
     },
     {
       "sig": "hr_town_visit_hold(p_tiles double precision)",

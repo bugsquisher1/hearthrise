@@ -199,9 +199,10 @@ function rightGear(V, must) {
   const lead = (eq, bag = []) => { const h = Object.assign(hero(0, eq, 21), { bag: bag.map((id) => ({ id, qty: 1 })) }); const r = V.verdictFor(V.itemOf(robe), h); return V.ledTo(r) || r.verdict === 'upgrade'; };
   must('ID-9', !lead({ ...apollo, pants: 'bronze_platelegs_fine' }), 'a tank is led to a Rare robe over Fine Bronze Platelegs');
   must('ID-9', !lead(apollo, ['iron_platelegs_fitted']), 'a tank with bare legs is led to a Rare robe with platelegs in the bag');
-  /* the +Skill a role fights with is never given away at one item Level; a Rare whose Trait is idle gives way to better numbers at as many steps */
-  const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = on(plan({ ...apollo, helmet: 'iron_helm' }, ['banded_helm'], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
-  must('ID-9', cloak === null && helm === 'banded_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm);
+  /* the +Skill a role fights with is never given away at one item Level; a Rare whose Trait is idle gives way to the first
+     plain piece whose Item Level passes its own (33 for Iron: a Banded Helm at 30 no longer does, a Steel one at 40 does) */
+  const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = (id) => on(plan({ ...apollo, helmet: 'iron_helm' }, [id], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
+  must('ID-9', cloak === null && helm('banded_helm') === null && helm('steel_helm') === 'steel_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm('banded_helm') + ' and ' + helm('steel_helm'));
   /* every role, every armor slot, every piece of its own weight against every piece of another */
   let n = 0, outgrown = 0;
   for (const [role, hands] of Object.entries(WAYS)) {

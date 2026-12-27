@@ -41,6 +41,7 @@ import { spawnSync } from 'node:child_process';
 import { getHeapStatistics } from 'node:v8';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { paysFor, sectionFor } from './_ground-pays.mjs';
+import { LONE_TANK_TO } from './ground-advice.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SELFTEST = process.argv.includes('--selftest');
@@ -127,7 +128,7 @@ async function run(base) {
       const bestRow = HL.bestPaid(may, a.pays), later = lv > bestRow.band[1] ? may.filter((r) => r.band[1] > bestRow.band[1] && (r.band[0] >= bestRow.band[0] || r.band[1] >= lv) && a.pays[r.hunt] * 1000 >= top * HL.NEXT_BAND_PM) : [];
       if (later.length ? a.row.band[0] !== Math.max(...later.map((r) => r.band[0])) : a.row.hunt !== bestRow.hunt) sent.push(who + ' is sent to ' + a.row.hunt + ', the road says ' + (later.map((r) => r.hunt).join() || bestRow.hunt));
       if (!may.some((r) => r.hunt === a.row.hunt) || (!later.length && a.pays[a.row.hunt] < top - HL.TIE_PM)) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
-      if (lv > a.row.band[1] + GEAR_STEPS.tierSteps) sent.push(who + ' is sent to ' + a.row.hunt + ', ' + (lv - a.row.band[1]) + ' Levels past its band');
+      if (lv > a.row.band[1] + GEAR_STEPS.tierSteps && !(role === 'tank' && lv > LONE_TANK_TO)) sent.push(who + ' is sent to ' + a.row.hunt + ', ' + (lv - a.row.band[1]) + ' Levels past its band');
       /* a party of two or more is never "Recommended" beside its own "Below level" (critic 2026-12-13 C2-F15, audit 12-13 P1 #1: the Sewer at 20) */
       if (size > 1 && lv > a.row.band[1]) sent.push(who + ' is recommended ' + a.row.hunt + ', below its Level (band to ' + a.row.band[1] + ')');
       for (const was of rows) {

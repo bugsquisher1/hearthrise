@@ -5,7 +5,7 @@
 // WHAT. Every open ground drops its own named cache about every `everyHours` hunted hours a hero (personal loot: each hero rolls its own), as
 // one of the ground's OWN drop rows (src/data/hunt-grounds.js folds CACHE_DROPS last, so no earlier draw on the seeded stream moves). Opening
 // one in town burns `feeHoursPm` of the ground's wage and shows `offers` things of different kinds; the hero keeps one:
-//   gear   a Fine plain piece the ground drops, of the kind the opener wears (src/data/gear-cuts.js)
+//   gear   a plain piece the ground drops, of the kind the opener wears
 //   parts  `parts` of one of the ground's own parts (src/data/carry-parts.js)
 //   bench  a Temper kit, an imbuement or Remains for the hearth flame (src/core/ground-caches.js benchOf)
 //   coin   `coinHoursPm` of the ground's wage

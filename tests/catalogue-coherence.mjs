@@ -131,6 +131,7 @@ import { isMain as isEntryModule } from './_is-main.mjs';
 import { strip } from './_js-strip.mjs';
 import { plant as plantTree } from './hunt-core/fixtures/h1.js';
 import { GEAR_ITEMS } from '../src/data/gear-tiers.js';
+import { CUT_OF } from '../src/data/gear-cuts.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../src/data/signatures.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
@@ -164,6 +165,8 @@ const TALLY_TASKS = tallyRows();
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 /* RETIRED IMBUEMENTS: nobody makes them any more, the made ones players own still go on and still work */
+/* no drop lands Fine or cut since 2026-12-26 (Tyler: plain pieces stack); a hero may still wear one */
+const RETIRED_GEAR = Object.keys(CUT_OF);
 const RETIRED_IMBUES = Object.keys(IMBUE_RULES).filter((id) => !imbueMade(id)).map(imbueItemOf);
 /* the module C11 judges: the shipped one, or a planted copy of the tree's (mutate() only: the bench cut's lists are frozen at load) */
 const LIVE = Object.freeze({ ITEMS, reachableSources, plannedDoors, UNREACHABLE_FATES, UNREACHABLE_CEILING });
@@ -473,10 +476,10 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   const awaiting = new Set(AWAITING_ROSTER);
   const staleAwait = AWAITING_ROSTER.filter((id) => !ITEMS[id] || src.has(id));
   if (staleAwait.length) fails.push(`C1 stale AWAITING_ROSTER row(s) — the id gained a source or left ITEMS, delete the row: ${staleAwait.join(', ')}`);
-  /* RETIRED_DROPS and RETIRED_IMBUES: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
-  const retired = new Set([...RETIRED_DROPS, ...RETIRED_IMBUES]);
+  /* RETIRED_DROPS, RETIRED_IMBUES and RETIRED_GEAR: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
+  const retired = new Set([...RETIRED_DROPS, ...RETIRED_IMBUES, ...RETIRED_GEAR]);
   const staleRetired = [...retired].filter((id) => !ITEMS[id] || src.has(id));
-  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS or RETIRED_IMBUES row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
+  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS, RETIRED_IMBUES or RETIRED_GEAR row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
   const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !retired.has(id) && !PENDING_SOURCE[id]);
   const stalePendingSource = Object.keys(PENDING_SOURCE).filter((id) => !ITEMS[id] || src.has(id));
   if (stalePendingSource.length) fails.push(`C1 stale PENDING_SOURCE row(s) — the id gained a source or left ITEMS, delete the row: ${stalePendingSource.join(', ')}`);

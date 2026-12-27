@@ -33,6 +33,9 @@
 // staying with something). Never typed: 21 grounds carried a hand's number, 3 to 75, until 2026-12-25.
 // THE START GROUND (a row with openStep) is hunted in minutes and has its own clock (Tyler 2026-12-19, "3-5 minutes ish"): a kill there pays the most a
 // kill may (PAY.refKillsHead) and its gold keeps pace with its Level XP.
+// MORE MONSTER HEALTH IS NEVER PAID BACK (Tyler 2026-12-26, "monsters should get more health from lvl 50", so that leveling does not speed up): a kill on a
+// later ground pays what it paid, and takes longer. A reading carries the Health it was played at (`played.healthPm`, src/data/danger.js lateHealthPm; absent,
+// 1000), and the rule asks that much less of its hour. Without it a ground whose gold fell more than the band would be solved back to the old hour.
 // PARTIES ARE PLAYED WITH NO LEARNED TALENTS, as the hours table and the wage were cut: Talents lift every ground of a Level alike (2026-12-24: x1.2
 // at 10, x1.6 from 40 on), so they change what a Level pays and not which ground pays it.
 // Pure: no I/O, no engine.
@@ -42,6 +45,13 @@ export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xp
   parties: Object.freeze([Object.freeze(['tank', 'bow', 'mage', 'healer']), Object.freeze(['hammer', 'bow', 'mage', 'healer'])]) });
 
 const COIN_TO = 10;
+/* the share of the rule's hour a reading is held to: monsters with a quarter more Health are asked four fifths of it */
+const healthShare = (reading) => 1000 / ((reading.played && reading.played.healthPm) || 1000);
+/**
+ * What ground `next` is asked to pay of `g`, permille of what it would be on monsters of one Health: the next ground's are tougher by design, so an hour there is asked
+ * that much less of the step up. `rows`: DANGER_GROUNDS, `health`: danger.js lateHealthPm. The next ground must still pay more than staying (tests/ground-advice.mjs GA-STEP).
+ */
+export const tougherPm = (g, next, rows, health) => Math.round((1000 * health(rows[g].refLevel)) / health(rows[next].refLevel));
 export const isStart = (row) => Number.isInteger(row.openStep);
 
 /** Which way each ground leans: { ground: 1 to gold, -1 to Level XP, 0 even }. `hunts`: id -> { band, spawns: [{ monster, w }] }, `open`: the ids players can hunt. */
@@ -58,22 +68,22 @@ export function leansOf(rows, hunts, open, monsters, rule = RATE_RULE) {
 
 /** What a reading pays against the rule and the ground's lean: { xp, gold }, 1 where it is met. `wage`: the gold an hour at the ground's reference Level. */
 export function againstRule(reading, row, wage, lean = 0, rule = RATE_RULE) {
-  const xp = reading.xp / rule.xp;
-  return { xp: isStart(row) ? 1 : xp / (1 - rule.lean * lean), gold: (reading.coinH + reading.lootH) / (wage * rule.gold * (isStart(row) ? xp : 1 + rule.lean * lean)) };
+  const xp = reading.xp / (rule.xp * healthShare(reading));
+  return { xp: isStart(row) ? 1 : xp / (1 - rule.lean * lean), gold: (reading.coinH + reading.lootH) / (wage * rule.gold * healthShare(reading) * (isStart(row) ? xp : 1 + rule.lean * lean)) };
 }
 
 /**
  * The ground's two numbers from one reading. `reading`: { xp (Level XP over the hours table), coinH, lootH (gold a head an hour), played: { refKillsHead,
- * coinPm, xpPm (absent: 1000) } }, the mean of the rule's parties. `floor`: PAY.refKillsHead, the server's one ceiling a kill, which no ground's kill rate goes under.
+ * coinPm, xpPm (absent: 1000), healthPm (absent: 1000) } }, the mean of the rule's parties. `floor`: PAY.refKillsHead, the server's one ceiling a kill, which no ground's kill rate goes under.
  * `lean`: the ground's side (leansOf).
  */
 export function solveRates(reading, row, wage, floor, lean = 0, rule = RATE_RULE) {
   const { xp, coinH, lootH, played } = reading;
   if (![xp, coinH, played.refKillsHead, played.coinPm, wage].every((n) => Number.isFinite(n) && n > 0) || !(lootH >= 0)) throw new Error('ground-rates: not a reading: ' + JSON.stringify(reading));
-  const off = xp / rule.xp / ((played.xpPm ?? 1000) / 1000), xpPm = Math.round(1000 * (1 - rule.lean * lean));
+  const off = xp / (rule.xp * healthShare(reading)) / ((played.xpPm ?? 1000) / 1000), xpPm = Math.round(1000 * (1 - rule.lean * lean));
   const refKillsHead = isStart(row) ? floor : Math.abs(off - 1) <= rule.xpBand ? played.refKillsHead : Math.max(floor, Math.round(played.refKillsHead * off));
   /* the start ground's gold keeps pace with the Level XP it pays at its NEW kill rate */
-  const want = wage * rule.gold * (isStart(row) ? (off * played.refKillsHead) / refKillsHead : 1 + rule.lean * lean), loot = (lootH * played.refKillsHead) / refKillsHead;
+  const want = wage * rule.gold * healthShare(reading) * (isStart(row) ? (off * played.refKillsHead) / refKillsHead : 1 + rule.lean * lean), loot = (lootH * played.refKillsHead) / refKillsHead;
   if (!(want > loot)) throw new Error('ground-rates: the loot alone is worth ' + Math.round(loot) + ' an hour, over the ' + Math.round(want) + ' the ground pays');
   return { refKillsHead, coinPm: Math.max(COIN_TO, Math.round((played.coinPm * (want - loot)) / coinH / COIN_TO) * COIN_TO), ...(xpPm === 1000 ? {} : { xpPm }) };
 }

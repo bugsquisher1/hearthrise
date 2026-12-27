@@ -120,33 +120,30 @@ export const GEAR_PROFILES = Object.freeze({
   jewel: Object.freeze({ curve: 'jewel', atkB: 1000, strB: 1000, rangeAtkB: 1000, rangeStrB: 1000, magicAtkB: 1000, magicStrB: 1000 }),
 });
 
-/* THE CUTS (loot sidegrades, 2026-12-13; docs/design/redesign/30-gear-cuts.md). A plain armor piece or weapon drops in one of three cuts: the
-   standard piece, or one of two cuts that move part of the piece's own budget from one stat to another, so the same slot and item Level
-   comes in a shape that suits one seat of a four better and another worse. A cut never adds budget: what one stat gains the other loses,
-   in the profile's own permille on the profile's own curve (the triangle already prices aim on armor on the defense curve).
+/* THE CUTS (loot sidegrades, 2026-12-13; docs/design/redesign/30-gear-cuts.md). None drops since Tyler's ruling of 2026-12-26 (a plain piece is
+   itself, so it stacks); a cut or a Fine piece a hero still owns keeps its numbers. A cut moves part of the piece's own budget from one stat to
+   another: what one stat gains the other loses, in the profile's own permille on the profile's own curve.
      armor  reinforced  armor up, the weight's own aim down (plate melee, leather ranged, cloth magic)
             fitted      the weight's own aim up, armor down
      weapon true        its style's accuracy up, its damage down
             heavy       its style's damage up, its accuracy down
    STARTING VALUES, NOT RULINGS (the designer's levers; 30-gear-cuts.md section 4 measures them on a four):
      pm      the permille of the profile moved (300, band 200 to 400: a plate body's armor 30% up or down. It was 150 until lane/hunt-drops
-             2026-12-20: a cut moved one number a point or two, too small to feel)
-     dropPm  the share of a plain drop that lands as each cut (250 each; FINE below takes its own share, the standard piece the rest) */
+             2026-12-20: a cut moved one number a point or two, too small to feel) */
 export const CUT_AIM = Object.freeze({ plate: 'atkB', leather: 'rangeAtkB', cloth: 'magicAtkB',
   sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', scythe: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', javelin: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB', grimoire: 'magicAtkB' });
 export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', scythe: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', javelin: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB', grimoire: 'magicStrB' });
 export const GEAR_CUTS = Object.freeze({
-  reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),
-  fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),
-  true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),
-  heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),
+  reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300 }),
+  fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300 }),
+  true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300 }),
+  heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300 }),
 });
-/* FINE (lane/hunt-drops 2026-12-20, the approved drops redesign): the one shape of a plain piece that is BETTER, not traded. Every stat by the
+/* FINE (lane/hunt-drops 2026-12-20; owned pieces only, as the cuts): the one shape of a plain piece that is BETTER, not traded. Every stat by the
    same formula `levels` item Levels up, worn at its base's Level, never cut as well. STARTING VALUES, in bands tests/gear-cuts.mjs GC-8 holds:
-     dropPm  the share of a plain drop that lands Fine (200: one in five; band one in eight to one in three)
      levels  the item Levels it adds (3, a seventh of a tier; band 2 to 4)
      salePm  its sale over its base's (1500: one and a half times) */
-export const FINE = Object.freeze({ dropPm: 200, levels: 3, salePm: 1500 });
+export const FINE = Object.freeze({ levels: 3, salePm: 1500 });
 /** The stat delta cut `cut` puts on profile `profile`, in profile permille ({ field: +-pm }), or null where the cut does not fit the profile
     (a cut of the other kind, a shield, a spellbook, a cloak, a jewel, the hidden fists). */
 export function cutDelta(cut, profile) {

@@ -55,6 +55,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict } from './_mutant-verdict.mjs';
+import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';
 import { depthAt } from '../src/core/bands.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
 
@@ -677,24 +678,28 @@ async function main() {
     console.log(fails.length ? `hunt-report: ${fails.length} RED` : `hunt-report: green (${Object.keys(ARMS).join(', ')})`);
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await runAll(await load(ROOT));
+  const clean = inMutantBatch() ? [] : await runAll(await load(ROOT));
   if (clean.length) { console.error('hunt-report --mutate: the clean tree is red: ' + clean.join(' | ')); process.exit(2); }
   let escaped = 0, harness = 0;
-  for (const [name, arm, file, find, repl] of MUTANTS) {
+  /* in batches (tests/_mutant-batch.mjs): 94 planted copies of src in one process took 3 GB, over Node 20's heap on GitHub (run 52086270521) */
+  const said = await judgeMutants(MUTANTS, async ([, arm, file, find, repl]) => {
     const dir = mkdtempSync(join(tmpdir(), 'hr-rep-'));
     try {
       cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true, filter: (s) => !/\.(png|webp|jpg|ogg|mp3)$/.test(s) });
       const f = join(dir, file);
       const src = readFileSync(f, 'utf8').split(String.fromCharCode(13)).join('');
-      if (src.split(find).length !== 2) { console.error(`HARNESS: ${file} has no single ${JSON.stringify(find.slice(0, 60))}`); process.exit(2); }
+      if (src.split(find).length !== 2) return { kind: 'harness', why: `${file} has no single ${JSON.stringify(find.slice(0, 60))}` };
       writeFileSync(f, src.replace(find, () => repl));
       /* caught only by a line its arm named; a throw is HARNESS (exit 2), nothing at all an escape */
-      const v = verdict(await runAll(await load(dir), arm));
-      if (v.kind === 'caught') console.log(`  caught  ${name} (${v.rule}): ${v.line.slice(0, 140)}`);
-      else if (v.kind === 'harness') { console.log(`  HARNESS ${name} (${arm}): ${v.why.slice(0, 140)}`); harness++; }
-      else { console.log(`  ESCAPED ${name} (${arm})`); escaped++; }
+      return verdict(await runAll(await load(dir), arm));
     } finally { rmSync(dir, { recursive: true, force: true }); }
-  }
+  });
+  MUTANTS.forEach(([name, arm], i) => {
+    const v = said[i];
+    if (v && v.kind === 'caught') console.log(`  caught  ${name} (${v.rule}): ${v.line.slice(0, 140)}`);
+    else if (!v || typeof v === 'string' || v.kind === 'harness') { console.log(`  HARNESS ${name} (${arm}): ${String((v && v.why) || v).slice(0, 140)}`); harness++; }
+    else { console.log(`  ESCAPED ${name} (${arm})`); escaped++; }
+  });
   console.log(escaped || harness ? `hunt-report --mutate: ${escaped} ESCAPED, ${harness} HARNESS`
     : `hunt-report --mutate: ${MUTANTS.length}/${MUTANTS.length} caught, each by its named arm`);
   process.exit(escaped ? 1 : harness ? 2 : 0);

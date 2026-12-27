@@ -83,7 +83,7 @@ const ORDER = Object.freeze({
   /* The monster the leader fights first (followed, TG-04), then nearest. (In an arena the leader itself goes for the lowest HP: its nearest is always the
      other side's shield hero, and a party that followed it there lost to every one that went past.) */
   follow: (inst, u) => {
-    if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest(inst, u);
+    if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest();
     const lt = followed(inst, u);
     return (a, b) => Number(b.id === lt) - Number(a.id === lt);
   },

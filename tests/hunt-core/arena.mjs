@@ -158,7 +158,7 @@ const cases = {
 const STEP = 'src/core/hunt/arena-step.js', FLAGS = 'src/core/hunt/arena-flags.js', PARTY = 'src/core/arena/party.js', FIGHT = 'src/core/arena/fight.js';
 const mutants = [
   { name: 'the first party always acts first, whole', case: 'AF-EVEN', edits: [[STEP, '  w.units = units; staleIndex(inst);', '  w.units = all.flat(); staleIndex(inst);']] },
-  { name: 'the leader goes for its nearest', case: 'AF-LEAD', edits: [['src/core/hunt/targeting.js', 'if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest(inst, u);', '']] },
+  { name: 'the leader goes for its nearest', case: 'AF-LEAD', edits: [['src/core/hunt/targeting.js', 'if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest();', '']] },
   { name: 'four alike deal as one', case: 'AF-LEAD', edits: [['src/data/arena.js', '1000, 1000, 1000, 950, 850', '1000, 1000, 1000, 1000, 1000']] },
   { name: 'a kept fight draws other dice', case: 'AF-SAME', edits: [[FIGHT, "hashSeed('arena', seed)", "hashSeed('arena', seed + keep)"]] },
   { name: 'the winner is the first of the best', case: 'AF-ENDS', edits: [[FIGHT, 'winner: best.length === 1 ? best[0] : null', 'winner: 0']] },

@@ -46,6 +46,9 @@ export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
    tutorial"): the tutorial's slower Cellar solves to 150,980 and keeps what it paid before. Its Level XP too (Tyler, 2026-12-26: "Party of four fights
    first"): one walk of its five rooms takes a new party of four from Level 1 to the Sewer's Level 5, whatever its weapons. */
 export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900, xpPm: 2000 }) });
+/** What a played hour says against a ground: null inside the band, or where the gold is ruled (HELD). The Mill Cellar's is one two-minute walk in a hero's
+    life, about 480 gp a hero, so an hour of it is no hunt anyone plays; its walk's whole purse is pinned instead (tests/hunt-core/drop-tables.mjs). */
+export const strays = (g, gold, held = HELD) => (held[g]?.coinPm !== undefined || Math.abs(gold - 1) <= PLAY_BAND ? null : `${g} pays ${gold.toFixed(2)} of the gold every ground pays: node tools/ground-rates.mjs --write`);
 const solved = (g, reading) => {
   const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY, RATE_RULE, FADE_MOST[g]);
   return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...HELD[g], ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };
@@ -169,7 +172,8 @@ async function main() {
     for (const g of mine) {
       const a = against(g, got[g]);
       console.log('  ' + line(g, got[g]));
-      if (Math.abs(a.gold - 1) > PLAY_BAND) red.push(`${g} pays ${a.gold.toFixed(2)} of the gold every ground pays: node tools/ground-rates.mjs --write`);
+      const off = strays(g, a.gold);
+      if (off) red.push(off);
     }
   }
   for (const p of red) console.log('  ✗ ' + p);

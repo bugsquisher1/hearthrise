@@ -104,14 +104,14 @@ export function createHuntScene(o) {
   const lootFall = createLootFall(); let bossBody = null;   // { kind, spot, start, owed }: the last boss to fall here, `owed` until his loot has (loot-fall.js boss)
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
-  const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => isHero(u) !== isHero(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null, clip: (ev) => (isHero(ev.u) && ABILITY_CLIP[ev.ability]) || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
+  const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => teamOf(u) !== teamOf(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null, clip: (ev) => (isHero(ev.u) && ABILITY_CLIP[ev.ability]) || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
   const fresh = () => roster(readNow());
   let read = fresh();
-
   const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
+  const ours = (u) => isHero(u) && !(read.foes && read.foes.has(u)), teamOf = (u) => (read.foes && read.foes.get(u)) || (isHero(u) ? 0 : -1);   // the viewer's side: an arena's other parties are not (scene-read.js foes)
   /* a boss is one by the pose's flag or by his row: the pose does not list him when he came after the last save */
   const isBoss = (u) => !!((read.units.get(u) || {}).boss || MONSTERS[kindOf(u)]?.boss);
   /* S9: the server instant the frame being drawn shows (null before the timeline has a clock), and whether the
@@ -233,7 +233,7 @@ export function createHuntScene(o) {
     const start = tl.clientAt(ev.atMs) ?? now;
     const num = (u, n, land) => {
       const heavy = weightOf(ev, isHero(u), (read.units.get(u) || {}).hpMax);
-      addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, heavy, ev.u);
+      addFloat(u, ours(u) ? 'taken' : 'dealt', String(n), ours(u) ? 'hurt' : 'hit', land, false, heavy, ev.u);
       /* a heavy blow on or by the viewed hero kicks the World (SCREEN_KICK); a status tick never does */
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
@@ -448,7 +448,7 @@ export function createHuntScene(o) {
       const mpPct = Number.isFinite(mana) && manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : null;
       /* VW-07: shown only when not full. */
       if (hpPct !== null && (hpPct < 1 || (mpPct !== null && mpPct < 1))) { out.bar = hpPct; out.barKind = 'pct'; if (mpPct !== null) out.mana = mpPct; }
-      if (hero) out.plate = { text: (m && m.name) || (u === read.viewed ? t('battle.hero') : null), title: u === read.viewed ? read.title : null, kind: u === read.viewed ? 'self' : 'peer' };
+      if (hero) out.plate = { text: (m && m.name) || (u === read.viewed ? t('battle.hero') : null), title: u === read.viewed ? read.title : null, kind: read.foes ? (ours(u) ? 'peer' : 'rival' + read.foes.get(u)) : u === read.viewed ? 'self' : 'peer' };
       /* WHO THIS IS, for the player menu (a right-click on the sprite): the server's party_people by seat. */
       if (hero && m && u !== read.viewed) {
         const who = Number.isInteger(m.seat) ? read.people.get(m.seat) : null;

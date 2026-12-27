@@ -273,7 +273,7 @@ function paintSheet(el, ctx, st) {
 const rulesOfPiece = (p, cs) => (p.rarity === 'signature' ? [{ head: '', text: signatureRuleOf('', p, playOf(cs)) || (traitRules(p)[0] || { text: '' }).text }].filter((r) => r.text) : traitRules(p));
 /* a name and its Traits end above the buttons (report.css .rr-presses): else the name is smaller, then each Trait runs on from its own name, then
    they take the whole sheet and the item's stats are left to the heroes' columns under it. Measured once a piece and a width */
-const PRESS_TOP = 78 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight', 'is-wide']);
+const PRESS_TOP = 78 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight', 'is-wide', 'is-least']);
 export function fitWords(ink, p) {
   const name = ink.querySelector('.rr-name'), key = p.id + ' ' + ink.offsetWidth;
   if (!ink.offsetHeight || ink.getAttribute('data-fit') === key) return;
@@ -457,7 +457,7 @@ function patchGear(li, ctx, o, p, v, max) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v && row.verdict !== 'tradeoff' ? v.words : '');
   cls(line, 'is-bare', !coming && !!row && row.verdict === 'tradeoff');
-  cls(line, 'is-long', pair && !coming && v.words.length > 9);   // four columns: a long word and Compare fill the line without its arrow
+  cls(line, 'is-long', pair && !coming && v.words.length > 8);   // four columns: a long word and Compare fill the line without its arrow
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
   const all = coming ? [] : swapFacts(o, p, row);
   /* a low window keeps to three where it can: the Item Level gives way first (four others sit closer: report.css, EI-23) */

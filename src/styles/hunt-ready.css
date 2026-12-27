@@ -10,6 +10,7 @@
 :root[data-ui="iron"] .rdy-page { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .rdy-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(18 * var(--m-ap)); }
 :root[data-ui="iron"] .rdy-at { position: relative; min-width: 0; }
+:root[data-ui="iron"] .rdy-of { display: none; }   /* whose part of the list it is: the new phone look's, where the columns wrap (phone.css) */
 /* a groove between two heroes, through every line of facts */
 :root[data-ui="iron"] :is(.rdy-loads, .rdy-sups, .rdy-afters) > .rdy-at + .rdy-at::before { content: ''; position: absolute; left: calc(-9 * var(--m-ap)); top: 0; bottom: 0; width: 1px; background: var(--k-rule-dark); }
 :root[data-ui="iron"] .is-iron.rdy .hl-sec { margin: calc(3.5 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }

@@ -32,7 +32,8 @@ import { makeUnit } from './world-state.js';
 import { holderOutside, resetPack } from './leash.js';
 import { chooseTargets } from './targeting.js';
 import { positionHeroes } from './roles.js';
-import { respawnPacks, runPhase, clearCorpses } from './pull-cycle.js';
+import { respawnPacks, runPhase, clearCorpses, tickHeroes } from './pull-cycle.js';
+import { openStep } from './arena-step.js';
 import { resolveAttacks } from './damage.js';
 import { castSpells, dropCasts } from './monster-spells.js';
 import { castAbilities } from './abilities.js';
@@ -68,6 +69,10 @@ const SUBSTEP = Object.freeze([
   flushXpGroup,
 ]);
 
+/* AN ARENA'S SUB-STEP (`arena: true` on the ground; src/core/arena/fight.js): the same fight with no hunt round it. No pull cycle, packs,
+   leash, food, stop rule or XP: heroes regenerate, pick targets, move, strike, cast and tick. */
+const ARENA_SUBSTEP = Object.freeze([openStep, tickHeroes, chooseTargets, positionHeroes, moveAll, resolveAttacks, castAbilities, tickStatuses]);
+
 /* Run the world's sub-steps for one swing starting at `atMs`. */
 function stepWorld(world, swingCtx, track, events) {
   if (!swingCtx.ground || !swingCtx.grid) throw new Error('world-step: a world needs its ground row and grid');
@@ -97,7 +102,9 @@ function stepWorld(world, swingCtx, track, events) {
      or fights on alone for the rest of the swing (live v0.2.23, Andy: "2nd char starts to run away after
      death") nor dies a second death the first one already ended. A survivor waits out the rest of that one
      swing (at most one swing interval) and hunts on from the next, one Risk safer (danger.js afterDeath). */
-  const heroes = world.units.filter((u) => isHero(u) && u.alive);
+  const arena = inst.ground.arena === true;
+  /* (an arena fights on: its fallen stay down and the rest finish the swing) */
+  const heroes = arena ? [] : world.units.filter((u) => isHero(u) && u.alive);
   for (let i = 0; i < n; i++) {
     sc.atMs = atMs + i * HUNT_TUNING.stepMs;
     /* the sub-step's clock on the instance too, for a reader handed no context (talent-rows.js: a Roads row held "for 4 s" after a cast) */
@@ -105,7 +112,7 @@ function stepWorld(world, swingCtx, track, events) {
     inst.ix = null;
     occupancy(inst);
     /* a hook's moments set off the heroes' reactions (react-queue.js), drained before the next hook (reactions.js): none queued, none run */
-    for (const hook of SUBSTEP) { hook(inst, sc); if (inst.reactQ) drainReactions(inst, sc); if (inst.fell) break; }
+    for (const hook of (arena ? ARENA_SUBSTEP : SUBSTEP)) { hook(inst, sc); if (inst.reactQ) drainReactions(inst, sc); if (inst.fell) break; }
     if (heroes.some((u) => !u.alive)) break;
     if (inst.fell) break;
   }

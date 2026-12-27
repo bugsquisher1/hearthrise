@@ -164,6 +164,7 @@ function createEnvReader(homeNow, town, character) {
  * @param {(() => void)|null} [opts.onFirst]  the first frame was just drawn (src/app/boot.js: the sign-in picture goes)
  * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
  * @param {object|null} [opts.held]  a switch of the hero on screen: the town view the last one's World stood on (its runtime's viewNow)
+ * @param {(stage: HTMLElement, cast?: any) => {zoom: number, x: number, y: number}} [opts.frame]  a still picture in place of the hero's and the viewer's zoom (an arena's film shows the whole pit; `cast`: what stands on it this frame): the tile in the middle, CSS px per art px
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
@@ -273,7 +274,8 @@ export async function bootWorld(panel, opts) {
 
   const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
-  const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
+  const townZoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
+  const zoom = opts.frame ? { ...townZoom, zoomOf: () => opts.frame(stage).zoom, own: () => true } : townZoom;
   const edges = createHeroEdges({ character, peers: opts.peers });   // whose edge stands out, and how strongly
   const idleMotion = createIdleMotion({ win, character, peers: opts.peers });   // the player's Idle animations switch, read each frame
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
@@ -334,6 +336,7 @@ export async function bootWorld(panel, opts) {
       sheets.ensure([set]).then(() => { if (!running) sync(); });
       return false;
     });
+    if (character.stands) units.unshift(...character.stands(now, [f.hero, ...units].filter(Boolean)));   // an arena's flags (hunt-view/arena-film.js)
     lastHunt = { live: true, units: units.map((u) => ({ id: u.id, unit: u.unit, x: u.x, y: u.y, anim: u.anim, frame: u.frame, dir: u.dir, diag: u.diag })),
       hero: f.hero, floats: f.floats.length, fx: f.fx.map((e) => e.id), marks: f.marks.map((m) => m.kind + ':' + m.fill), stats: scene.stats() };
     return { hero: f.hero, units, fight: f.fight, foes: f.foes, mates: f.mates, way: f.way, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick, bits: f.bits };
@@ -511,7 +514,8 @@ export async function bootWorld(panel, opts) {
       cast = walkState(G, map, now);
     }
     heroNow = cast.hero;
-    if (qaAt) cast = Object.assign({}, cast, { camera: qaAt, qaFrame: true });   // the QA camera (local world only)
+    const still = qaAt || (opts.frame ? opts.frame(stage, cast) : null);
+    if (still) cast = Object.assign({}, cast, { camera: { x: still.x, y: still.y }, framed: true });   // the QA camera (local world only), or this pane's own still picture
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];
     cast.seeThrough = seeThrough.step(map, cast.hero, dt);

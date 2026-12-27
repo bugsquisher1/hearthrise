@@ -47,12 +47,13 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { SIDE, sideOf, isPlaced, isHero, isMonster } from './sides.js';
+import { SIDE, sideOf, isPlaced, isHero, isMonster, isRival, inFight } from './sides.js';
 import { hiding } from './marks.js';
 
 const EMPTY = Object.freeze([]);
-const engagedIn = (list) => list.filter((u) => Number.isInteger(u.target));
-const targetedIn = (list) => list.filter((u) => u.target !== null && u.target !== undefined);
+/* (an arena's hero is in the fight from its first moment, whether it has picked a target yet or not: sides.js inFight) */
+const engagedIn = (list) => list.filter(inFight);
+const targetedIn = (list) => list.filter((u) => isRival(u) || (u.target !== null && u.target !== undefined));
 /* A group: some living units (one side, or one side's foes) in list order, with their engaged and targeted lists, which are KEPT
    only while no hero is among them (header): `add` each unit, then `seal`. */
 const openGroup = () => ({ living: [], engaged: [], targeted: [], byId: null, heroIn: false });
@@ -187,13 +188,13 @@ function targetedOf(g) {
 /** The living units not on `side` that hold a target (Number.isInteger), in list order: what `side` can fight now. */
 export function engagedFoesOf(inst, side) {
   if (inst.indexed === true) return engagedOf(foeGroup(current(inst), side));
-  return seen(Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && Number.isInteger(u.target))));
+  return seen(Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && inFight(u))));
 }
 
 /** The living units not on `side` whose target is set at all (neither null nor undefined), in list order. */
 export function targetedFoesOf(inst, side) {
   if (inst.indexed === true) return targetedOf(foeGroup(current(inst), side));
-  return seen(Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && u.target !== null && u.target !== undefined)));
+  return seen(Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && (isRival(u) || (u.target !== null && u.target !== undefined)))));
 }
 
 /* ── BY KIND (the machinery only one kind runs) ──────────────────────── */

@@ -112,6 +112,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
   hr_death_facts: 'a read: what a death in one of this account\'s own hunts was made of, for the hunt report\'s button; a session id; writes nothing (src/shell/why-died.js, 2200)',
   hr_death_replay: 'a read: the last half minute before each death of a hunt the caller could read, for Watch Replay on the hunt report; writes nothing (src/shell/death-replay.js, 2700)',
+  hr_arena_ranked: 'a read: this account\'s arena rating, rank and record this season, and the fifty highest; writes nothing (src/session/arena.js, 3201)',
+  hr_arena: 'a read: this account\'s arena party and last ten practice fights, and three other saved parties to fight; writes nothing (src/session/arena.js, 3200)',
   hr_hunt_log: 'a read: this account\'s kills a monster and items obtained a ground, for the Hunts window; writes nothing (src/session/hunt-records.js, 1647)',
   hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
@@ -433,6 +435,8 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   gm_stop: ['gm'],
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out by slot; the server picks every piece. */
   company_wear: ['slots'],
+  /* an arena practice fight (hr-accrue arena.js, 3200-arena.sql): slots, weapon types, targets and an opponent's id; nothing is paid or spent */
+  arena_fight: ['arena'],
 });
 
 /* The `market` object's subfields per verb (edge-intents.js MARKET_FIELDS = hr-accrue request.js readMarket). */

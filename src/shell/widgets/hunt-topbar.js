@@ -205,6 +205,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);
   if (ask) prop(ask, 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
+  /* ...and the line under the plate says what the next press does: the "?" alone read as nothing at all (the third party audit, 2026-12-27) */
+  if (iron) { const again = t('hud.leave_again'); if (sure && !train) { if (!msg.textContent) text(msg, again); } else if (msg.textContent === again) text(msg, ''); }
   /* LEAVING (the leave pends until the server's leave_at, 2026-10-31-live-horizon.sql): from the press
      until the hunt is over the button is off, and the line beside it says how long is left, counted
      to the SERVER's leave_at on the server's clock (CharacterSession.leaveCountdown), never a device

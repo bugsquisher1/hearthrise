@@ -12,6 +12,10 @@
 
 **Nove novas pessoas moram em Havora.** Entre elas, um acendedor de lampiões, um minerador e um pescador. A pedreira tem um chão novo, e a rocha que você não pode atravessar agora tem uma borda elevada.
 
+**Mais nove áreas de caça redesenhadas.** Os Túmulos da Companhia, a Derrubada do Hobb, o Campo das Piras, a Fortaleza do Krell, os Fornos de Cal, o Charco do Salgueiro, a Mata Carbonizada, as Minas de Cobalto e o Portão da Forca têm novo chão, novas paredes e nova luz. Os cinco monstros dos Fornos de Cal também foram redesenhados. Os caminhos, os lugares dos monstros e os espólios continuam iguais.
+
+**Quem jogou desde cedo tem os três visuais de Natal.** Se você criou sua conta até 26 de dezembro, Papai Noel, Krampus e Boneco de Neve são seus para sempre.
+
 **Os Efeitos Exclusivos ficaram mais fáceis de ler.** Cada um agora cita as habilidades que o seu herói usa.
 
 **Venda Equipamento de Sobra quando bolsas cheias pararem uma caçada.** O botão aparece ali mesmo e mostra o equipamento de sobra de cada herói.
@@ -28,6 +32,10 @@
 - Comida e bebidas que você adiciona durante uma caçada agora aparecem na Barra de Ação com a quantidade.
 - O Relatório da Caçada diz no topo quando heróis saíram antes da hora, e por quê.
 - Trabalho mostra todos os materiais e quantidades em notebooks pequenos, e a janela do Baú mantém os botões à vista.
+- Caçadas avisa antes de começar quando a bolsa de um herói e o Depósito estão quase cheios.
+- Transferir avisa quando o herói está em um serviço, e você pode parar o serviço ali mesmo.
+- O Relatório da Caçada não fica mais embolado quando a tela ou o navegador está em 125%.
+- Um herói que sai de uma caçada em grupo agora recebe a dica Volte ao Grupo.
 - A dica Sem Vigor só aparece quando o Vigor está baixo.
 - O navegador pergunta antes de fechar a página enquanto uma caçada em grupo Ousada espera para começar.
 - Os botões do Relatório da Caçada cabem em português e polonês.

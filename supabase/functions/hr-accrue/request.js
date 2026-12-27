@@ -80,6 +80,8 @@
 //
 // PURE ESM, no I/O, no globals. Runs in Node and Deno unchanged.
 // ============================================================================
+import { ARENA_HOUSE, ARENA_MODES } from '../../../src/data/arena.js';
+import { readParty } from '../../../src/core/arena/party.js';
 
 /** The character slot bound. 0..5 inclusive — SIX slots.
     This constant exists because the previous shell's comment said "0…4" while
@@ -165,7 +167,10 @@ export const VERBS = Object.freeze(
     'company_wear',
     /* TEST A TALENT BUILD (./talent-test.js; 1565-talent-test.sql). The wire carries `draft` (readDraft: talents by node id) and NOTHING ELSE:
        the hero, its company, its ground and every number are the server's. A read: nothing is spent, saved or paid. */
-    'talent_test']);
+    'talent_test',
+    /* AN ARENA PRACTICE FIGHT (./arena.js; 3200-arena.sql). The wire carries `arena` (readArena: a mode, four of the account's hero slots each with a
+       weapon type and a target, and an opponent's id) and NOTHING ELSE: the seed, the fight and its result are the server's. Nothing is at stake. */
+    'arena_fight']);
 export const DEFAULT_VERB = 'accrue';
 
 /* THE BODY CAP (Security, reopen review 2026-10-19). A player intent is read through the ONE bounded
@@ -267,7 +272,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
     which is the direction that matters. */
 export const INTENT_KEYS = Object.freeze(
   ['slot', 'verb', 'intentId', 'activity', 'offer', 'item', 'qty',
-    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft'],
+    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft', 'arena'],
 );
 
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
@@ -367,6 +372,7 @@ export function parseIntent(body) {
   out.confirm = readConfirm(body);
   out.shown = readShown(body);
   out.draft = readDraft(body);
+  out.arena = readArena(body);
   return out;
 }
 
@@ -417,6 +423,22 @@ export function readDraft(body) {
   out.build = { steps, picks, both: both.slice(), bonus };
   out.hearth = hearth;
   out.favored = d.favored || null;
+  return out;
+}
+
+/**
+ * AN ARENA FIGHT (./arena.js): `arena: { mode, party, foe }`. `party` as src/core/arena/party.js readParty takes it; `foe` a saved party's id, a house
+ * party's name, or null where the mode takes any who are there. Whole-object: one unreadable field and it is null. Freshly built, null-prototype.
+ */
+export function readArena(body) {
+  const a = body && typeof body === 'object' && !Array.isArray(body) && Object.prototype.hasOwnProperty.call(body, 'arena') ? body.arena : null;
+  if (!a || typeof a !== 'object' || Array.isArray(a) || typeof a.mode !== 'string' || !Object.prototype.hasOwnProperty.call(ARENA_MODES, a.mode)) return null;
+  const party = readParty(a.party), foe = a.foe === undefined ? null : a.foe;
+  if (!party || (foe !== null && (typeof foe !== 'string' || !(UUID_RE.test(foe) || ARENA_HOUSE.some((h) => h.id === foe))))) return null;
+  const out = Object.create(null);
+  out.mode = a.mode;
+  out.party = party;
+  out.foe = foe;
   return out;
 }
 

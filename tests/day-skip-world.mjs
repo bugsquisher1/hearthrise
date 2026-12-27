@@ -59,6 +59,9 @@ try {
     extract(timezone from now())::int as zone_s, extract(timezone from timestamptz '2026-07-01 00:00+00')::int as july_s`))[0];
   const pageNow = () => p.page.evaluate(() => Date.now());
 
+  /* the four's first hunt is about two minutes, so the hunt that crosses midnight is their second: The Sewer */
+  await p.firstHunt();
+
   /* TEN MINUTES BEFORE THE NEXT UTC MIDNIGHT, on the server's clock, so the hunt below runs across it whatever the wall says */
   let lead = Math.ceil(Date.now() / DAY) * DAY - Date.now() - 10 * 60000;
   if (lead < 5 * 60000) lead += DAY;
@@ -82,9 +85,9 @@ try {
   step('DS-2 day D: a gift of 100 counts on the day (given 100, per_day less 100 left)',
     gaveD && gaveD.ok === true && Number(viewD.given_today) === 100 && Number(viewD.left_today) === perDay - 100 && perDay > 100, JSON.stringify({ gaveD, viewD }));
 
-  // ── DS-3 (enter) ── the Cellar, entered with the two presses a player makes, ten minutes before midnight
-  await p.enterHunt('mill_cellar');
-  const session = (await sql(`select id from public.hunt_sessions where user_id = $1 and ended_at is null`, [uid]))[0];
+  // ── DS-3 (enter) ── The Sewer, entered with the two presses a player makes, ten minutes before midnight
+  await p.enterHunt('millrace_sewer');
+  const session = (await sql(`select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null`, [uid]))[0];
   await p.shot('hunting-before-midnight');
 
   // ── DS-1 ── one day on, for everyone

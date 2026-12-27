@@ -30,10 +30,13 @@ import { glyphSvg, itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pipsHtml, rankWord, RANKS } from '../../widgets/rank-pips.js';
 import { refusalWords, purseShort } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
+import { jobBlock } from '../../job-words.js';
+import { stopJobWords, stopHeroJob } from '../../stop-jobs.js';
 import { CARRY_RANK_FROM } from '../../../data/carry-ranks.js';
 import { huntName } from '../../../session/party-sections.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
+import { openJobOf } from '../../../session/trade-sections.js';
 import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
 import { pieceName, pieceLevel } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
@@ -49,7 +52,7 @@ export function carryPageHtml() {
     + '<h3 class="hw-hd-h hw-co-h" id="hw-co-onto">' + esc(t('carry.onto')) + '</h3><ul class="hw-fits hw-co-list" role="radiogroup" aria-labelledby="hw-co-onto"></ul>'
     + '<details class="hw-co-cant"><summary></summary><ul class="hw-fits"></ul></details></div>'
     + '<div class="hw-co-foot"><p class="hw-why" role="status" aria-live="polite"></p><dl class="mf-facts hw-co-costs"></dl>'
-    + '<button type="button" class="hh-tool is-primary" data-hs-act="carry-to"></button></div>';
+    + '<button type="button" class="hh-tool is-primary" data-hs-act="carry-to"></button><button type="button" class="hh-tool hw-co-stop" data-hs-act="carry-stop-job" hidden></button></div>';
 }
 
 const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || null;
@@ -70,8 +73,14 @@ export function carryRows(st, c) {
   return { go, cant: c.targets.filter((x) => !canTake(x.quote)) };
 }
 
+/** The job that holds this hero's carry (1144: the hour of Work is the hero's own, so it goes between jobs), or ''. `named`: the page speaks for another hero. Pure. */
+export function jobHold(cs, named) {
+  const job = openJobOf(cs);
+  return !job ? '' : job.due ? t('work.doing_due', { name: job.name }) : jobBlock(cs, named ? null : cs);
+}
+
 /** WHY THE PRESS IS OFF for the picked target, in one sentence, or '' when it may go (the server judges the press): `c` the held answer
-    (carryOf), `q` the target's quote, `o` the slot line's lock. Every input is the server's: the answer, the purse it last stated. */
+    (carryOf), `q` the target's quote, `o` the slot line's lock (`named`: jobHold's). Every input is the server's: the answer, the purse it last stated. */
 export function carryOffWhy(st, c, q, o) {
   if (o.locked) return o.lockWhy;
   if (c.loading) return t('carry.asking');
@@ -79,6 +88,8 @@ export function carryOffWhy(st, c, q, o) {
   if (c.pieceWhy) return refusalWords(c.pieceWhy);
   if (!q.ok) return q.error === 'short_parts' && q.short ? t('carry.short_parts', { count: q.short.need - q.short.have }) : refusalWords(q.error);
   if (c.day.max !== null && c.day.done >= c.day.max) return refusalWords('carry_day_cap');
+  const job = jobHold(st.cs, o.named);
+  if (job) return job;
   if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return t('carry.no_work');
   if (purseShort(st.cs, q.fee)) return t('carry.short_gold', { gold: gold(q.fee - (goldOf(st.cs) || 0)) });
   return '';
@@ -128,6 +139,8 @@ export const pressWords = ({ done, asking, row }) => (done ? t('controls.equip')
 
 /** Draw the page for the piece it is open on (st.sc.carry), asking the server when an answer is owed. */
 export function patchCarry(page, st, ctx, o) {
+  const stop = page.querySelector('.hw-co-stop');
+  prop(stop, 'hidden', true);
   if (upgrades(freePiece(st, st.sc.carry))) { patchUpgrade(page, st, ctx, o, freePiece(st, st.sc.carry)); return; }
   const sc = st.sc, p = freePiece(st, sc.carry), done = sc.carryDone && sc.carryDone.id === sc.carry ? sc.carryDone : null;
   if (!done) askCarry(st.account, st.cs, p.id, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
@@ -162,6 +175,12 @@ export function patchCarry(page, st, ctx, o) {
   const poor = !!row && row.state === 'gold';   // the press says the gold is short, so the price stands with the other costs
   prop(page.querySelector('.hw-co-foot'), 'hidden', empty);
   markup(page.querySelector('.hw-co-costs'), row ? costsHtml(c, row.quote, poor) : '');
+  /* held by the hero's job alone: the press that ends it stands beside Carry Over, as beside Start (../../stop-jobs.js) */
+  const byJob = !!off && !!row && !o.locked && off === jobHold(st.cs, false);
+  prop(stop, 'hidden', !byJob);
+  text(stop, byJob ? stopJobWords(st.cs, [], false) : '');
+  prop(stop, 'disabled', !!sc.pending);
+  cls(page.querySelector('.hw-co-foot'), 'is-held', byJob);
   const b = page.querySelector('.hw-co-foot > button');
   attr(b, 'data-hs-act', done ? 'wear-piece' : 'carry-to');
   attr(b, 'data-piece', done ? p.id : null);
@@ -202,6 +221,10 @@ export function actCarry(st, action, el, repaint, send) {
     sc.carryTo = el.getAttribute('data-base');
     if (sc.msgAt === 'carry') sc.msg = '';
     repaint();
+    return true;
+  }
+  if (action === 'carry-stop-job') {
+    if (p && !sc.pending) stopHeroJob(st.account, st.cs, (fn, busy, done) => send(fn, busy, done, 'carry'));
     return true;
   }
   if (action !== 'carry-to') return false;

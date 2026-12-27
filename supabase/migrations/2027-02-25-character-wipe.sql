@@ -146,6 +146,8 @@ declare
     'hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck',
     /* the half minute before each death (2700-death-replay.sql): each row keys on a hunt the wipe clears */
     'death_replays',
+    /* the arena (3200-arena.sql, 3201-arena-ladder.sql): saved parties and fights name heroes the wipe clears by slot, and the ratings and their log are theirs */
+    'arena_parties', 'arena_fights', 'arena_ranks', 'arena_rank_log',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',

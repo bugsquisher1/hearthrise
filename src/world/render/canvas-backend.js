@@ -627,7 +627,7 @@ export function createCanvasBackend(o) {
        stage the docked windows leave uncovered, clear of the keep-only cover (Chat at its home), which centres nothing */
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
-    const hunt = map.kind === 'hunt' && !state.qaFrame;
+    const hunt = map.kind === 'hunt' && !state.framed;
     frameBy(hunt, state.hero);
     const ins = Object.assign(art(framed), ...INSET_PARTS.map((q) => (framed[q] ? { [q]: art(framed[q]) } : null)));
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
@@ -635,7 +635,7 @@ export function createCanvasBackend(o) {
     /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */
     const unit = state.hero ? state.hero.unit : null, lead = lastCam && unit === leadOf ? camLead : null;
     const fv = frameView(hunt ? fightLook(state.hero, state.fight, state.way) : state.camera || state.hero, W / z, H / z, map, z, T,
-      { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
+      { inset: ins, keep: state.framed ? state.camera : state.hero,   // framed: a still picture (world-boot.js opts.frame, or the QA camera)
         foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, way: state.way, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: (t0 - insetSince) / (hunt ? 1 : 3) });
     camSide = fv.side; camLead = fv.lead; leadOf = unit;
     if (hunt) autoZoom(state, t0);
@@ -967,7 +967,7 @@ export function createCanvasBackend(o) {
     },
     /** May the next sync draw? A new map's (or zoom's) view first bakes its ground, WARM_MS a frame; the frame after draws. So does a view over a chunk its sheet just filled. */
     ready(state) {
-      if (!zoomSettled && map && canvas && map.kind === 'hunt' && !state.qaFrame) {
+      if (!zoomSettled && map && canvas && map.kind === 'hunt' && !state.framed) {
         zoomSettled = true;
         if (dirty) measure();
         autoZoom(state, win.performance.now(), true);

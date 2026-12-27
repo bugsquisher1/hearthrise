@@ -17,7 +17,7 @@
 //                                passed by, so the next card shows (hunt-tutorial.js currentCard)
 //   taught      string[] | Set   the cards another hero of the account moved past (account-coach.js taughtElsewhere): passed by
 //                                the same way, so an account lesson is taught once (chapter 08 section 2.6)
-//   roster      [{ slot, level, name, open, hunting }]  the account's heroes (AccountSession.roster rows, `open`: a
+//   roster      [{ slot, level, name, open, hunting, huntId }]  the account's heroes (AccountSession.roster rows, `open`: a
 //                                CharacterSession is playing it, `hunting`: its own huntOf is open)
 //   slotsOwned  number           the hero slots the account owns (the roster's length)
 //   playLimit   number           how many heroes may play at once (AccountSession.limit(), the server's)
@@ -84,7 +84,7 @@ function shellFacts(sh) {
   const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;
   const roster = Array.isArray(o.roster) ? o.roster.slice(0, 8).filter((h) => isObj(h) && Number.isInteger(h.slot))
     .map((h) => ({ slot: h.slot, level: Number.isInteger(h.level) ? h.level : null, name: typeof h.name === 'string' ? h.name.slice(0, 40) : null,
-      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, joins: Number.isInteger(h.joins) ? h.joins : null, withFriend: h.withFriend === true })) : null;
+      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, huntId: typeof h.huntId === 'string' && ID.test(h.huntId) ? h.huntId : null, joins: Number.isInteger(h.joins) ? h.joins : null, withFriend: h.withFriend === true })) : null;
   return {
     read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,
     hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,

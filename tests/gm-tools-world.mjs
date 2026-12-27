@@ -133,7 +133,8 @@ async function main() {
       await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
       await saidIs(gm.page, /leaving the hunt/);
     };
-    await p.enterHunt('mill_cellar');
+    await p.firstHunt();   // the four's Mill Cellar ends itself in about two minutes: the hunt to stop is their next
+    await p.enterHunt('millrace_sewer');
     await world.skip(2);
     await stopByWindow('Marlow');
     await world.skip(2);
@@ -142,7 +143,7 @@ async function main() {
     const closed = await world.play({ account: 'sorrel', viewport: { width: 1280, height: 720 } });
     await closed.createHero('Sorrel');
     const closedId = (await sql(`select id from auth.users where email like 'sorrel@%'`)).id;
-    await closed.enterHunt('mill_cellar');
+    await closed.enterHunt('millrace_sewer');
     await world.skip(2);
     await closed.close();
     await stopByWindow('Sorrel');

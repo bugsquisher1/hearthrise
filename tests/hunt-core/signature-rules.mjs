@@ -2096,7 +2096,7 @@ const mutants = [
   { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['tests/hunt-core/fixtures/react-check.mjs', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
   { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
-  { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },
+  { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) if (isEnemy(h, target)) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },
   { name: 'a Mark moves onto a marked monster', case: 'pass-on-death', edits: [[RX, '(o) => !(int(o.markUntil) > sc.atMs)', '() => true']] },
   { name: 'a passed Mark starts its time again', case: 'pass-on-death', edits: [[RX, 'm.markPm = ctx.markPm; m.markUntil = ctx.markUntil;', 'm.markPm = ctx.markPm; m.markUntil = ctx.markUntil + 1000;']] },
   { name: 'a passed status loses its scale', case: 'pass-on-death', edits: [[RX, 'st.left = was.left; st.scale = was.scale;', 'st.left = was.left;']] },
@@ -2129,7 +2129,7 @@ const mutants = [
   { name: 'Kindled is never spent', case: 'break-kindle', edits: [[ST, '  unit.statuses = list.filter((s) => s !== spent && !(all && s.s === spent.s));\n', '']] },
   { name: 'a heal reads its line after the heal', case: 'heal-guard', edits: [[HRL, '{ t, ability: row.id, was, dmg: landed }', '{ t, ability: row.id, dmg: landed }']] },
   { name: 'a boon ignores its strength', case: 'heal-guard', edits: [[RX, '  if (row.pw) for (const s of t.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.pw = row.pw;\n', '']] },
-  { name: 'a shell\'s blow queues nothing', case: 'absorb-reflect', edits: [[DM, "  if (Number.isInteger(shellBy) && r.absorbed > 0 && isHero(target) && isMonster(source)) queueOn(inst, unitById(inst, shellBy), 'absorb', { t: target, src: source, dmg: r.absorbed });\n", '']] },
+  { name: 'a shell\'s blow queues nothing', case: 'absorb-reflect', edits: [[DM, "  if (Number.isInteger(shellBy) && r.absorbed > 0 && isHero(target) && isFoeOf(target, source)) queueOn(inst, unitById(inst, shellBy), 'absorb', { t: target, src: source, dmg: r.absorbed });\n", '']] },
   /* (lane/designer-sig-metric) the Hat at the 50% that read 19.6 pace steps, over the band */
   { name: 'the Hat sends back half', case: 'absorb-reflect', edits: [[SG, "reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }]", "reacts: [{ on: 'absorb', do: 'reflect', pm: 500 }]"]] },
   { name: 'a status ignores its reach', case: 'low-mend-blunt', edits: [[RX, 'const list = Number.isInteger(row.r) ?', 'const list = false ?']] },
@@ -2169,7 +2169,7 @@ const mutants = [
   { name: 'the Claw reads any cast', case: 'bleed-one-more', edits: [[SG, "reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }", "reacts: [{ on: 'cast', do: 'status', status: 'bleed' }"]] },
   { name: 'every is never counted', case: 'every-fifth-death', edits: [[RX, '    if (c !== 0) return;\n', '']] },
   { name: 'a party heal lands on the wearer only', case: 'every-fifth-death', edits: [[RX, "for (const t of row.to === 'party' ? partyOf(inst, u) : [ctx.t]) {", 'for (const t of [u]) {']] },
-  { name: 'the Key heals the wearer\'s own hits too', case: 'ally-low-heal', edits: [[DM, '  if (blow && isMonster(source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(', '  if (blow && isMonster(source)) for (const h of rs) if (isAlly(h, target) || h === target) queueOn(']] },
+  { name: 'the Key heals the wearer\'s own hits too', case: 'ally-low-heal', edits: [[DM, '  if (blow && isFoeOf(target, source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(', '  if (blow && isFoeOf(target, source)) for (const h of rs) if (isAlly(h, target) || h === target) queueOn(']] },
   /* (lane/designer-sig-batch4) the Key at the 40% line and 8% that read 84.2 pace steps on Carter's Rest, over the band */
   { name: 'the Key at 40% and 8%', case: 'ally-low-heal', edits: [[SG, "{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000,", "{ on: 'ally_hit', belowPm: 400, do: 'heal', to: 'target', pm: 80, clockMs: 20000,"]] },
   { name: 'the Key has no clock', case: 'ally-low-heal', edits: [[SG, "pm: 30, clockMs: 20000, per: 'target' }", "pm: 30 }"]] },
@@ -2193,7 +2193,7 @@ const mutants = [
      under on five shapes. The seam stays for a future pull row, which brings its real-settle case back: HANDOFFS 2026-11-28 designer-sig-batch4) */
   /* (lane/signatures-batch-4, P9: a blow at a hero reads its striker's role; the stalker Boots a planted row since lane/signatures-batch-5,
      their three data mutants retired with the row: the Boots' own are windup-blunt's) */
-  { name: 'role reads the moment\'s hero, never its striker', case: 'ally-low-blunt', edits: [[RX, 'const monsterOf = (ctx) => (ctx.src && isMonster(ctx.src) ? ctx.src : ctx.t && isMonster(ctx.t) ? ctx.t : null);', 'const monsterOf = (ctx) => (ctx.t && isMonster(ctx.t) ? ctx.t : null);']] },
+  { name: 'role reads the moment\'s hero, never its striker', case: 'ally-low-blunt', edits: [[RX, 'const monsterOf = (ctx) => (ctx.src && isFoe(ctx.src) ? ctx.src : ctx.t && isFoe(ctx.t) ? ctx.t : null);', 'const monsterOf = (ctx) => (ctx.t && isFoe(ctx.t) ? ctx.t : null);']] },
   { name: 'single is never read', case: 'single-carry', edits: [[RQ, '(row.single !== true || singleOf(ctx.ability))', 'true']] },
   /* ── batch 4 (lane/signatures-batch-4): each row's case, each engine piece's mutant ── */
   { name: 'a broken shell names no breaker', case: 'shell-break-blunt', edits: [[DM, "'shield_break', { t: target, src: source });", "'shield_break', { t: target });"]] },
@@ -2299,8 +2299,8 @@ const mutants = [
   { name: 'the Chain Guards at two', case: 'chain-pack-guard', edits: [[SG, "{ on: 'hit_taken', min: 3,", "{ on: 'hit_taken', min: 2,"]] },
   { name: 'the Chain Guards the party', case: 'chain-pack-guard', edits: [[SG, "to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }", "to: 'party', status: 'guarded', ms: 4000, clockMs: 6000 }"]] },
   { name: 'the Chain has no clock', case: 'chain-pack-guard', edits: [[SG, "ms: 4000, clockMs: 6000 }", "ms: 4000 }"]] },
-  { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isMonster(m) && m.target === t.id', 'isMonster(m) && m.target === t.id']] },
-  { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isMonster(m) && m.target === t.id ? 1', 'isMonster(m) ? 1']] },
+  { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isFoeOf(t, m) && m.target === t.id', 'isFoeOf(t, m) && m.target === t.id']] },
+  { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isFoeOf(t, m) && m.target === t.id ? 1', 'isFoeOf(t, m) ? 1']] },
 ];
 
 const R = makeReport('signature-rules');

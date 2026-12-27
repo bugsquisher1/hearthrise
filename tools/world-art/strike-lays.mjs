@@ -40,9 +40,7 @@ export const LAYS = Object.freeze({
   /* monsters */
   ...reskin(['dead_collier', 'dead_teamster'], { ne: '023500', n: '023500', nw: '023500' }),
   ...reskin(['pan_fire'], { s: '001234', se: '001234', e: '002145', nw: '002120', w: '001230', sw: '001230' }),
-  the_burnmaster: { s: '123450', se: '123450', e: '034150', ne: '034150', n: '123450', w: '024150', sw: '023150' },
   tanyard_flesher: { s: '123450', se: '123450', e: '023450', ne: '023450', n: '123450', nw: '023150', w: '023450', sw: '023140' },
-  lime_burner: { s: '034210', nw: '032105', w: '044150', sw: '032005', se: '012045' },
   bog_soldier: { ne: '011340', w: '122010' },
   gaffer_nibb: { sw: '033210', ne: '023100' },
   wagonmaster: { e: '023450', sw: '013510', w: '012435' },
@@ -61,13 +59,9 @@ export const LAYS = Object.freeze({
 export const FLINCHES = Object.freeze({
   resurrection_woman: { s: '04440', se: '01110', e: '01110', ne: '03344', n: '00000', nw: '03344', sw: '03344' },
   body_taker: { s: '01441', se: '01441', e: '01110', ne: '04440', n: '01221', nw: '01441', w: '04440', sw: '01441' },
-  lime_burner: { s: '00000', se: '01110', nw: '01221', sw: '02220' },
-  quicklime_wight: { se: '01110', e: '01110', ne: '01441', n: '01441', nw: '01110', w: '01110', sw: '01110' },
-  the_burnmaster: { s: '01221', ne: '01221', n: '01221', sw: '01221' },
   tanyard_flesher: { s: '04440', se: '01221', e: '01110', ne: '00000', n: '01221', nw: '01221', w: '01441', sw: '01441' },
   peat_brute: { s: '00000', se: '04440', e: '00000', n: '01110', w: '01441', sw: '04440' },
   bog_soldier: { s: '04440', se: '04440', ne: '01221', nw: '04440', w: '04440', sw: '04440' },
-  ...reskin(['chalk_golem'], { s: '00000', se: '01110', e: '01110', sw: '01110' }),
   ...reskin(['yard_bull'], { w: '03443' }),
   char_oak: { n: '00000' },
   gaffer_nibb: { s: '04440', sw: '03330', e: '01110', w: '01110', nw: '01110', ne: '01220' },

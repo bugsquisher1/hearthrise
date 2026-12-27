@@ -36,12 +36,12 @@ import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/ru
 import { MONSTERS } from '../../data/monsters.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
-import { atRest, unitById, leaderOf, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
+import { atRest, unitById, leaderOf, leaderFor, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { standByTank } from './group-up.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
-import { sideOf, isHero } from './sides.js';
+import { sideOf, isHero, isAlly, isPlaced, turnOf } from './sides.js';
 import { rangeOf, placeShooter } from './shooters.js';
 import { pinsOf, closeHolds, rowOf } from './monster-roles.js';
 
@@ -57,7 +57,7 @@ export const PERSISTED = Object.freeze({
 export const kites = (u) => !u.chase && u.dist > 1;
 
 /** Does hero `h`, no tank, stand in front now: a role that `leads` (hunt-roles.js), pulling for a party with no tank. */
-export const standsFront = (inst, h) => { const r = roleOf(h); return !!r && r.leads === true && inst.world.leader === h.id; };
+export const standsFront = (inst, h) => { const r = roleOf(h); return !!r && r.leads === true && (isPlaced(h) ? leaderFor(inst, h) === h : inst.world.leader === h.id); };
 
 /** The pull leader: the first hero by role order, ties by id (spec §3.2 #3). Null with no hero that has a role. */
 export function pickLeader(units) {
@@ -242,7 +242,7 @@ function tankPos(inst, h, mons) {
   if (4 * dist2(near, h) <= zone || h.aiMs > 0) return;
   h.aiMs = AI_REPATH_MS.melee;
   h.spot = null;   // walking out to meet the pack gives up the open ground he claimed
-  const t = ringFree(inst.grid, near, 1, h, (x, y) => !standable(inst, h, near.pocket, x, y));
+  const t = ringFree(inst.grid, near, 1, h, (x, y) => !standable(inst, h, near.pocket, x, y), turnOf(inst, h));
   if (t) setGoal(inst, h, t[0], t[1]);
 }
 
@@ -400,7 +400,7 @@ const heldInMelee = (h, mons, by) => mons.some((m) => m.target === h.id && cheb(
 /* IS A HERO UP IN THE FRONT ROW? Both rules of 2026-12-23 below (the leader kept in reach, the way round his ring) are for a party whose front
    holds the pack. With nobody in front the pack catches whom it reaches (THE CLOSE), and three Mages and a healer must not walk clear of it
    (tests/lineup-v4.mjs V4-3: they out-earned every party with a front on two grounds). */
-const fronted = (inst) => livingHeroesOf(inst).some((x) => rowOf(x) === 'front');
+const fronted = (inst, h) => livingHeroesOf(inst).some((x) => rowOf(x) === 'front' && isAlly(x, h));
 
 /*
  * KEEPS THE LEADER IN REACH (2026-12-23, the outside combat review section 3.4). A healer chose its tile by the monster it attacks alone, so
@@ -414,7 +414,7 @@ const fronted = (inst) => livingHeroesOf(inst).some((x) => rowOf(x) === 'front')
  */
 function leaderInReach(inst, h) {
   const row = roleOf(h);
-  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;
+  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;
   if (!k || k === h || !k.alive) return null;
   return (x, y) => dist2({ x, y }, k) <= row.range * row.range && los(inst.grid, { x, y }, k);
 }
@@ -439,7 +439,7 @@ function rangedPos(inst, h, mons, marked) {
      walked back as the pack ran to the tank). One that tends the leader and can't reach him from there looks, once a re-aim, for a tile
      it can. */
   const far = want * 10 + SPOT.bandAboveTenths;
-  const front = fronted(inst);
+  const front = fronted(inst, h);
   const reaches = leaderInReach(inst, h);
   const shoots = !walkingToSpot(h) && inRange(inst, h, tgt) && 100 * dist2(h, tgt) <= far * far && !living.some((m) => cheb(m, h) <= 1)
     && !(marked && marked(h.x, h.y)) && !heroHolds(inst, h, h.x, h.y);
@@ -684,6 +684,8 @@ export function positionHeroes(inst, sc) {
   for (const h of livingHeroesOf(inst)) {
     const row = roleOf(h);
     if (!row || !h.alive) continue;
+    /* (an arena's hero with a flag to reach or bring home: arena-flags.js) */
+    if (h.errand) { h.spot = null; setGoal(inst, h, h.errand[0], h.errand[1]); continue; }
     /* (what it fights: its foes in the fight, sides.js; in a hunt the engaged monsters, one list for every hero) */
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }

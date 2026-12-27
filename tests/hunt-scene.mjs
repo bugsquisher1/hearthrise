@@ -1254,13 +1254,13 @@ async function rules(M) {
   { // SC-44: THE WIND (src/data/world/hunt-wind.js, src/world/core/wind.js), over every ground that has a row
     const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
     for (const [id, row] of Object.entries(M.WID.HUNT_WIND)) {
-      const src = M.MAPS.WORLD_MAPS.find((m) => m.id === id);
+      const src = [...M.MAPS.WORLD_MAPS, ...M.MAPS.STAGED_MAPS].find((m) => m.id === id);   // a ground painted before it opens has its wind waiting for it
       ok('SC-44', !!src && src.kind === 'hunt', id + ' must be a hunting ground');
       const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 };
       const at = (t, o) => M.WI.windDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o), all = (d) => d.floor.concat(d.air, d.glow);
       const brook = (x, y) => map.ground[y * map.w + x] === 'brook', beat = M.WID.WIND_BEAT_MS;
       const water = all(at(9000, { bits: 'off' }));
-      ok('SC-44', water.length > 0 && water.every((r) => brook(Math.floor(r.x / 32), Math.floor(r.y / 32)) && brook(Math.floor((r.x + r.w - 1) / 32), Math.floor((r.y + r.h - 1) / 32))),
+      ok('SC-44', (row.stream ? water.length > 0 : !water.length) && water.every((r) => brook(Math.floor(r.x / 32), Math.floor(r.y / 32)) && brook(Math.floor((r.x + r.w - 1) / 32), Math.floor((r.y + r.h - 1) / 32))),
         id + ': with Particles off only ripples are left, each on the open brook');
       const some = all(at(9000)), less = all(at(9000, { bits: 'less' }));
       ok('SC-44', some.length > less.length && less.length > water.length, id + ': Fewer particles draws fewer');

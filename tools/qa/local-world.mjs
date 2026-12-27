@@ -1025,7 +1025,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       await page.screenshot({ path: file });
       return file;
     },
-    /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the recruit press at Level 5, in All characters) */
+    /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the first screen's one press, which starts the Mill Cellar: enterHunt) */
     /* A NEW HERO STANDS AT THE HEARTH WITH ITS FIRST TASK TAKEN (src/app/first-entry.js): `{ task: true }` plays that, the first entry as a
        player meets it, and `{ hunt: true }` goes on into the Mill Cellar by the presses the coach names. The default refuses the page's
        one take (the server never sees it), for the walks that start with no task: the game's own refusal path. Harness only. */
@@ -1045,6 +1045,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     /** Settings -> Show every window, as a player turns it on: a window the Path opens later (Work, at Level 5) then answers its key at once. */
     async showEveryWindow() {
       const box = '[data-hs-win="settings"] [data-sid="ui.showEveryWindow"]';
+      await this.shutFirstScreen();   // Escape shuts it before it opens Settings
       await page.keyboard.press('Escape');
       await page.waitForSelector(box, { state: 'attached' });
       await page.$eval(box, (e) => { if (!e.checked) e.click(); });
@@ -1070,6 +1071,12 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       const next = await Promise.race([page.waitForSelector(out).then(() => ''), page.waitForSelector(go).then(() => go)]);
       if (next) await page.click(go);
       await page.waitForSelector('[data-hs-act="leave"]');
+    },
+    /** The four's first hunt, played to its own end: about two minutes, home at Level 5. */
+    async firstHunt() {
+      await this.enterHunt('mill_cellar');
+      for (let i = 0; i < 6 && !await page.$('.hsum-card .hsum-title'); i++) { await world.skip(2); await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 15000 }).catch(() => null); }
+      await page.waitForSelector('[data-hs-win="hunt-summary"] .hsum-card.is-on');
     },
     async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]'); },
     close: async () => { driver.contexts.delete(ctx); await ctx.close(); },

@@ -253,6 +253,9 @@ export async function rules(base) {
     if (!((S.tutorialFactsOf(hero(3, null), { roster: away.roster }) || {}).roster || []).some((h) => h.slot === 3 && h.withFriend === true)) fails.push('TO-9 the coach\'s facts drop who is in a friend\'s party');
     const seat9 = (self) => { const e = Object.assign({}, env9(['a', 'b'])); e.party = Object.assign({}, e.party, { self_seat: self }); const h = hero(3, null); return S.tutorialFactsOf(Object.assign({}, h, { read: (k) => (k in e ? e[k] : h.read(k)) }), { roster: roster(1) }); };
     if ([seat9(0), seat9(1), f9].map((f) => f && f.follows).join() !== 'false,true,false') fails.push('TO-9 who leads reads ' + JSON.stringify([seat9(0), seat9(1), f9].map((f) => f && f.follows)));
+    /* ...and the ground each hero hunts: "Rejoin the Party" waits on it (work-discovery-world WD-7: dropped here, the card never showed) */
+    const away9 = { slot: 0, level: 6, name: 'Tilda', open: true, hunting: true, huntId: 'millrace_sewer' };
+    if (((S.tutorialFactsOf(hero(3, null), { roster: [away9] }) || {}).roster || [{}])[0].huntId !== 'millrace_sewer') fails.push('TO-9 the coach\'s facts drop the ground a hero hunts');
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
   /* TO-PARTY (friends playthrough 2026-12-13 F6: the first shared hunt gave two friends opposite advice): "Back for Level 5 · Press the Mill Cellar"
@@ -327,6 +330,8 @@ export async function rules(base) {
     /* an interrupt that waits for nothing is no answer; picked while the card is up it takes the wind-up rule by itself, and nowhere else */
     const half = lesson(200, { ...LATER, huntId: 'millrace_sewer', unitKinds: new Set(['rat_king']), tally: { held: 0, paid: 0, weight: true, tasks: {}, paidTasks: [] }, slots: [strike, food, own('turning_cut'), own('stagger')] });
     if (!half || half.id !== 'king_ahead' || !/Target Is Winding Up/.test(half.textIn || '')) fails.push('TO-15 an interrupt that waits for nothing is taken as the answer: ' + JSON.stringify(half && [half.id, half.textIn]));
+    /* and the words outside its window name the press for the ability that is there, never adding it again (the third party audit, 2026-12-27) */
+    if (half && !/Press Stagger and set Use When to Target Is Winding Up\.$/.test(half.text)) fails.push('TO-15 with Stagger on the bar the lesson says ' + half.text);
     /* opened for its rule, the ring goes to the condition at once, not back to the ability already picked */
     const inEdit = (c, tests, edited = false) => L.ringPlan(c, { open: () => true, configuring: c.barSlot, edited, cond0: null, tests }).join();
     if (half && (!/data-cond="0"/.test(inEdit(half, ['enemies_in_aoe'])) || !/data-x="add"/.test(inEdit(half, [])) || !/save/.test(inEdit(half, ['target_winding_up'], true)))) fails.push('TO-15 an interrupt opened for its rule rings ' + inEdit(half, ['enemies_in_aoe']) + ' | ' + inEdit(half, []));
@@ -730,8 +735,10 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['the coach\'s facts drop the ground a hero hunts', 'src/session/tutorial-sections.js', "huntId: typeof h.huntId === 'string' && ID.test(h.huntId) ? h.huntId : null, joins", 'joins', 'TO-9'],
   ['the Mill Cellar speaks (TO-15)', 'src/data/hunt-tutorial.js', 'if (facts.huntId === CELLAR) return null;', '', 'TO-15'],
   ['a second ability is never asked for (TO-15)', 'src/data/hunt-tutorial.js', "crowd_ability: (f) => roomWords(f, 'crowd'),", 'crowd_ability: () => null,', 'TO-15'],
+  ['an ability on the bar is asked for again (TO-15)', 'src/data/hunt-tutorial.js', "t(held < 0 ? 'coach.king_ahead_add' : 'coach.king_ahead_held', v)", "t('coach.king_ahead_add', v)", 'TO-15'],
   ['the pick for the Rat King waits for nothing (TO-15)', 'src/shell/bar-draft.js', 'return taught && !!a', 'return false && !!a', 'TO-15'],
   ['on a phone the ability lessons ring the bar under the sheet (TO-20)', 'src/shell/phone-steps.js', "c.id === 'crowd_ability' || c.id === 'king_ahead'", 'false', 'TO-20'],
   ['on a phone the meal is never asked for beside an open sheet (TO-20)', 'src/shell/phone-steps.js', "new Set(['cook_first', 'sewer_task', 'roast_wait', 'first_roast'])", "new Set(['cook_first', 'sewer_task'])", 'TO-20'],

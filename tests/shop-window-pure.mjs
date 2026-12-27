@@ -208,7 +208,7 @@ async function pure(base) {
   if (!tight || tight.buys.map((b) => b.id).join() !== 'longbow,copper_studs' || tight.left !== 610) fails.push('SH-8 a purse for one weapon buys ' + JSON.stringify(tight));
   if (O.outfitPlan(party, 600) !== null || O.outfitPlan(party, null) !== null) fails.push('SH-8 one piece, or an unread purse, still offers a party buy');
   const many = O.outfitPlan([{ slot: 0, name: 'A', picks: Array.from({ length: 40 }, (_, k) => piece('p' + k, 's' + k, 1)) }], 2000);
-  if (!many || many.buys.length > 24) fails.push('SH-8 one press sends ' + (many && many.buys.length) + ' buys, past the server\'s 30 a minute');
+  if (!many || many.buys.length !== 28) fails.push('SH-8 one press sends ' + (many && many.buys.length) + ' buys: a full Shop set for four is 28, and the server takes 30 a minute');
   /* ...the picks are the plan every Equip press uses, at the server's price and offer, never one the bag holds */
   const kit = { purse: 1000, level: 5, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [],
     shop: { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }, { offer: 'equip.copper_studs', item: 'copper_studs', kind: 'gear', price: 90 }, CARROT] } };
@@ -394,6 +394,21 @@ async function pure(base) {
     globalThis.document = skin(null);
     const live = words(offerCardHtml(offered('hunt')));
     if (!/Hunting block: \+2h for 218,000 gp Enough gold for the House\./.test(live)) fails.push('SH-11 with the switch off the tip reads "' + live + '"');
+    /* SH-15 A PARTY OUT OF STAMINA IS SENT TO WORK BEFORE THE PURSE (third party audit 67: its one tip was "238,032 gp" with 10h of Work Time unsaid);
+       Open Work answers nothing, Not Now answers the offer and reads the tip that says the same; a job running, or no Work Time, is the offer again */
+    globalThis.document = skin('iron');
+    const { actTimeOffer } = await imp('src/shell/time-offer-card.js'), H = 3600000;
+    const spent = (ms, leftH, more) => { const o = offered('hunt', four); return { read: (k) => ({ stamina: { ms, max_ms: 12 * H, hunting: false }, work_day: { cap_ms: 10 * H, today_ms: 0, left_ms: leftH * H }, ...more })[k] ?? o.read(k) }; };
+    const rest = 'Work Time: 10h Stamina refills in town, one hour for every hour of rest. Town jobs use Work Time instead. Gold can buy extra hunting time each day. Open Work Not Now';
+    const reads = [spent(180000, 10), spent(H, 10)].map((x) => words(offerCardHtml(x)));
+    if (reads[0] !== 'Out of Stamina ' + rest || reads[1] !== 'Low Stamina ' + rest) fails.push('SH-15 a party out of Stamina reads ' + JSON.stringify(reads));
+    const job = { trade_jobs: { trades: {}, job: { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: '2026-12-27T00:00:00Z', ends_at: '2026-12-27T01:00:00Z' } } };
+    if (![spent(180000, 0), spent(180000, 10, job)].every((x) => words(offerCardHtml(x)).startsWith('Extra Hunting Time'))) fails.push('SH-15 (CONTROL) with no Work Time, or a job running, the extra time is not offered');
+    const did = [], rpc = async (n) => { did.push(n); return { ok: true, body: { ok: true } }; };
+    const press = (go) => { const cs = Object.assign(spent(180000, 10), { slot: 0, status: 'ready', load: async () => true, resync: async () => true }), b = { hasAttribute: (k) => k === go };
+      did.length = 0; actTimeOffer({ character: cs, account: { server: { rpc } }, wm: { goTo: (win, at) => { did.push(win + ':' + at.tab); return true; } } }, null, 'time-offer', { type: 'click', target: { closest: () => b } }, (id) => did.push('read:' + id)); return did.join(); };
+    const work = press('data-work'), no = press(null);
+    if (work !== 'skills-trade:jobs' || no !== 'read:stamina_out,hr_time_offer_answer') fails.push('SH-15 Open Work, then Not Now, did ' + JSON.stringify([work, no]));
   } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
 
   /* SH-13 THE PARTY'S GEAR BEFORE THE HOUSE (played 2026-12-23: "Next buy: House (26,000 gp)" at 755,952 gp with 24 upgrades on the shelf, each
@@ -432,6 +447,8 @@ const MUTANTS = [
   ['the counter says None beside the shelves\' arrows', 'src/shell/windows/shop-iron/counter.js', "n ? whole(n) : t(marked.length || next ?", "t(next ?"],
   ['the second bare finger waits for another round', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1", 'qty: 1'],
   /* SH-11 */
+  ['a party out of Stamina is asked for gold with Work Time left', 'src/shell/time-offer-card.js', 'st && day && day.leftMs >= WORK_MS ?', 'st && day && false ?'],
+  ['Open Work turns the offer down', 'src/shell/time-offer-card.js', "b.hasAttribute('data-work')", "b.hasAttribute('data-x')"],
   ['the tip names a dearer Hall Work over the House', 'src/shell/time-offer-card.js', 'if (inIron() && deed && deed.need <= home.tier && deed.gold <= purse && wp && deed.gold <= wp)', 'if (false)'],
   ['the tip says "Hunting block" under the new interface', 'src/shell/time-offer-card.js', "(iron ? t(!priced", "(false ? t(!priced"],
   ['the tip never says what the House costs', 'src/shell/time-offer-card.js', "inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) })", "false ? ''"],
@@ -462,7 +479,8 @@ const MUTANTS = [
   ['a Signature names no effect', 'src/shell/item-lore.js', "=> signatureRuleOf('', p, playOf(cs)) || traitRules(p)", "=> traitRules(p)"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
-  ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
+  ['a full Shop set for four waits for a second press', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 28', 'BUYS_PER_PRESS = 24'],
+  ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 28', 'BUYS_PER_PRESS = 99'],
   ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(slot);', 'const h = cs;'],
   ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "    if (r.no) return Object.assign({}, r.no, { bought });\n", ''],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
@@ -502,5 +520,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-14)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-15)' })
   .then((code) => process.exit(code));

@@ -19,6 +19,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Nine new people live in Havora.** They include a lamplighter, a miner and a fisherman. The quarry has a new floor, and rock you can't cross now has a raised edge.
 
+**Nine more hunting grounds redrawn.** The Muster Barrows, Hobb's Fell, The Pyre Field, Krell's Hold, Lime Kilns, Sallow Moss, Charwood, Cobalt Delvings and Gallowgate have new ground, walls and light. The Lime Kilns' five monsters are redrawn too. Paths, monster spots and loot are the same as before.
+
+**Every early player owns all three Christmas skins.** If you made your account by December 26, Santa, Krampus and Snowman are yours for good.
+
 **Signature Effects are easier to read.** Each one now names the abilities your hero uses.
 
 **Sell Spare Gear when full bags stop a hunt.** The button is right there and shows every hero's spare gear.
@@ -35,6 +39,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Food and drinks you add during a hunt now show on the Action Bar with their count.
 - The Hunt Report says at the top when heroes left early, and why.
 - Work shows every material and amount on small laptops, and the Cache window keeps its buttons in view.
+- Hunts tells you before you start when a hero's bag and Storage are both nearly full.
+- Carry Over tells you when the hero is at a job, and you can stop the job right there.
+- The Hunt Report no longer runs together when your screen or browser is scaled to 125%.
+- A hero who leaves a party hunt now gets the Rejoin the Party tip.
 - The Out of Stamina tip only shows when Stamina is low.
 - Your browser asks before it closes the page while a Bold party hunt waits to start.
 - Hunt Report buttons fit in Portuguese and Polish.

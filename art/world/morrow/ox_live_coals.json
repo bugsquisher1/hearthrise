@@ -1,0 +1,37 @@
+{
+  "id": "ox_live_coals",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "ox_live_coals.png",
+  "frame": [
+    52,
+    52
+  ],
+  "anchor_px": [
+    26,
+    51
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "89224b83-03a4-4a1b-ac24-dfc43f35d9da",
+    "name": "S1 pf_ember_pile (gen 12-07)"
+  },
+  "notes": "The Ox Road: what falls out of the runners' baskets (pyre/pf_ember_pile, every line of it its own).",
+  "drawn": "tools/world-art/ox-ground.mjs",
+  "of": "pyre/pf_ember_pile"
+}

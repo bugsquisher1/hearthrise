@@ -92,7 +92,7 @@ export const ARENA_KITS = Object.freeze({
 });
 /** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own.
     Set by tools/arena/table.mjs --weapons: every damage weapon wins about half its fights. The page shows it beside the weapon. */
-export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, spirit_blades: 1150, restoration: 500 });
+export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, spirit_blades: 1235, restoration: 500 });
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 
 /** WHO A HERO GOES FOR FIRST: `tmode` the Target setting it plays (rule-subjects.js TARGET_MODES), `first` the role it takes before any other. */

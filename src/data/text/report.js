@@ -83,6 +83,9 @@ export const REPORT_TEXT = Object.freeze({
   move_give_it_back: '{n} damage reflected',
   move_all_together: '{n} damage by allies',
   move_topple: { one: '{n} dangerous attack prevented', other: '{n} dangerous attacks prevented' },
+  move_every_blade: '{n} damage',
+  move_dead_center: '{n} damage',
+  move_one_for_each: '{n} damage dealt beside allies',
   ledger_heal: 'Healing Done: {list}',
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */
   ledger_heal_party: 'Party Healing Done: {list}',

@@ -50,7 +50,7 @@ export function stageOf(row) {
     stages a long hunt on when the ground itself is not its subject. No exit Level. */
 export function loopCellar(row) {
   const pack = (room, ...spawns) => Object.freeze({ room, spawns: spawns.map(([monster, x, y]) => ({ monster, x, y })) });
-  const { rooms, partyRoom, partyEndsAtLevel, ...rest } = stageOf(row);   // eslint-disable-line no-unused-vars
+  const { rooms, partyEndsAtLevel, ...rest } = stageOf(row);   // eslint-disable-line no-unused-vars
   return Object.freeze({ ...rest, route: [0, 1], pockets: [pack([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]), pack([4, 5, 10, 10], ['rat', 7, 8], ['slime', 8, 6], ['hive_wasp', 5, 6])] });
 }
 

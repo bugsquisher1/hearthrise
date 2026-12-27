@@ -133,8 +133,8 @@ export const HEROES = {
   name_short: 'O nome precisa ter de 3 a 20 caracteres.',
   name_long: 'O nome precisa ter de 3 a 20 caracteres.',
   recruits_work: 'Entre as caçadas, cada herói também pode exercer um ofício na cidade, como mineração, pesca, agricultura ou culinária. Abra Trabalho para começar. Os Níveis de Ofício valem para todos os seus heróis.',
-  recruits_why: 'Um grupo de quatro caça junto e enfrenta áreas que um herói só não consegue. A próxima área, o Esgoto, foi feita para um grupo.',
+  recruits_why: 'Até quatro heróis caçam juntos. Toda área de caça foi feita para um grupo.',
   recruits_change: 'A arma define como o herói luta. Você pode mudar depois, equipando outra arma na cidade.',
-  recruits_next: 'Depois abra Caçadas e leve seu grupo ao Esgoto.',
+  recruits_next: 'Abra Caçadas para escolher uma área de caça para o grupo.',
   recruits_roles: 'Grupo recomendado: 1 Tanque (Espada e Escudo), 1 Curandeiro (Cajado), 2 DPS.',
 };

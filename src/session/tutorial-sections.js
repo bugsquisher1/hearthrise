@@ -93,7 +93,8 @@ function shellFacts(sh) {
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
     outfit: isObj(o.outfit) && Number.isInteger(o.outfit.pieces) && Number.isSafeInteger(o.outfit.total) ? { pieces: o.outfit.pieces, total: o.outfit.total } : null,
     back: typeof o.back === 'string' ? o.back : null,
-    /* the lesson the player stepped Back to (launcher-coach.js PIN, display scratch), or null */
+    /* the lesson this trip to town already had up (src/shell/coach-trips.js), or null */
+    lesson: typeof o.lesson === 'string' && ID.test(o.lesson) ? o.lesson : null,
     /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
     roomWaits: o.roomWaits === true,
     advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
@@ -235,8 +236,6 @@ export function tutorialFactsOf(cs, sh) {
     /* THE BAR: what the server SHOWS (the start kit's until one is stored; v0.2.42 put the role's spells first) and
        what the player STORED. Any Save restates the whole bar, so a stored fact is about what a slot now says. */
     slots: st ? st.slots.map(shownSlot) : null,
-    /* the lesson the heroes stand at a Mill Cellar door for, in the live view's own world, or null */
-    door: open && cs.live && typeof cs.live.lessonDoor === 'function' ? cs.live.lessonDoor() : null,
     stored: st ? st.storedBar.map(storedSlot) : null,
     discipline: st ? st.discipline : null, role: st ? st.role : null, stance: st ? st.stance : null,
     /* the Target and Distance the server holds (the first Sewer hunt's lessons name them, lane/teach-first-hunt) */

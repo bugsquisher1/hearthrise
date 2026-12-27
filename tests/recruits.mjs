@@ -90,11 +90,14 @@ export async function rules(db) {
   await account(db, A, 'recruits play');
   const made = await first(db, A, 'club', 'Recruitguard Ana');
   arm('RC-PLAY', made && made.ok === true, 'the first hero answered ' + JSON.stringify(made));
+  /* the press waits for its Level, whatever that is: the rule is held at 5 for these two reads, then put back (the game opens it at Level 1) */
+  await db.query('update public.hr_recruit_rules set at_level = 5');
   const s1 = await section(db, A);
-  arm('RC-PLAY', s1 && s1.ready === false && s1.at === RECRUITS.atLevel && JSON.stringify(s1.slots) === '[1,2,3]', 'a Level 1 hero\'s section reads ' + JSON.stringify(s1));
+  arm('RC-PLAY', s1 && s1.ready === false && s1.at === 5 && JSON.stringify(s1.slots) === '[1,2,3]', 'a Level 1 hero\'s section reads ' + JSON.stringify(s1));
   const early = await press(db, A, null, '00000000-0000-4000-8000-00000000c001');
-  arm('RC-PLAY', early && early.error === 'recruits_not_ready' && early.at === RECRUITS.atLevel && (await heroes(db, A)).length === 1,
+  arm('RC-PLAY', early && early.error === 'recruits_not_ready' && early.at === 5 && (await heroes(db, A)).length === 1,
     'a press under the Level answered ' + JSON.stringify(early));
+  await db.query('update public.hr_recruit_rules set at_level = $1', [RECRUITS.atLevel]);
   await atLevel(db, A, RECRUITS.atLevel);
   const s2 = await section(db, A);
   const want = Math.min(RECRUITS.maxLevel, RECRUITS.atLevel - RECRUITS.levelsUnder);

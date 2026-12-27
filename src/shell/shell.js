@@ -77,7 +77,7 @@ import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
 import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
-import { placeInWindows, ringAndStand } from './coach-ring.js';
+import { placeInWindows, ringAndStand, noteIdle } from './coach-ring.js';
 import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
@@ -318,7 +318,7 @@ export function mountShell(root, o) {
   function roomForCoach() {
     const bar = worldHud.querySelector('[data-hs-widget="action-bar"]');
     const floor = bar && bar.offsetWidth ? bar.getBoundingClientRect().top : worldHud.getBoundingClientRect().bottom;
-    const alert = phoneMq.matches && screenHud.querySelector('.hw-alerts:not(.is-empty)');
+    const alert = phoneMq.matches && !worldHud.querySelector('.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)') && screenHud.querySelector('.hw-alerts:not(.is-empty)');   // the Cellar waits for its tip: a notice waits behind it (windows.css)
     const at = alert && alert.getBoundingClientRect();
     for (const w of [worldHud, screenHud].flatMap((b) => Array.from(b.querySelectorAll(COACH_HOSTS)))) {
       const card = alert && w.querySelector('.hs-pointer');
@@ -449,7 +449,7 @@ export function mountShell(root, o) {
     if (tick && id !== coachShown) paintWidgets(); coachShown = id;
     const ring = ringAndStand(ctx, card, ringRoots, layer, !!card && card.near === true && uiIron(doc) && !phoneMq.matches);
     if (card && ring !== doorRing) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
-    doorRing = ring;
+    doorRing = ring; if (noteIdle(ctx, card, ring)) paintWidgets();   // nothing lit and nobody out: Hunts glows (idle-ring.js)
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
     if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
   }

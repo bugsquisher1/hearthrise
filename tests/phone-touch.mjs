@@ -2322,6 +2322,14 @@ async function cardComesBack(o, tag, fails) {
   const up = await look();
   if (!up.alert || !up.card || up.min) { fails.push('PH-39 [' + tag + '] CONTROL: no alert over an open coach card: ' + JSON.stringify(up)); return; }
   if (up.up) { fails.push('PH-39 [' + tag + '] CONTROL: the alert hides no card here: ' + JSON.stringify(up)); return; }
+  /* ...but never the Mill Cellar's: the fight waits for that tip, so the notice waits behind it (played 2026-12-26: a Talent notice left a paused fight with nothing to press) */
+  const wear = (id) => page.evaluate((x) => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), was = c.getAttribute('data-tutorial'); c.setAttribute('data-tutorial', x); window.dispatchEvent(new Event('resize')); return was; }, id);
+  const was = await wear('cellar_food');
+  await page.waitForTimeout(700);
+  const cellar = await look(), over = await page.evaluate(() => { const l = document.querySelector('.hw-alert'); return !!l && getComputedStyle(l).visibility === 'visible'; });
+  if (!cellar.up || !cellar.words || over) fails.push('PH-39 [' + tag + '] a notice stands where the Mill Cellar waits for its tip: ' + JSON.stringify({ ...cellar, over }));
+  await wear(was);
+  await page.waitForTimeout(700);
   await page.click('.hw-alert-x', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => !Array.from(document.querySelectorAll('.hw-alert')).some((e) => e.getClientRects().length), null, 4000))) { fails.push('PH-39 [' + tag + '] CONTROL: the alert did not go'); return; }
   await page.waitForTimeout(900);
@@ -3483,6 +3491,8 @@ const MUTANTS = [
   ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }\n', ''],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
+  ['PH-39 a notice takes the room of the Mill Cellar\'s tip', 'src/shell/shell.js', ' && !worldHud.querySelector(\'.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)\')', ''],
+  ['PH-39 a notice lies over the Mill Cellar\'s tip', 'src/styles/windows.css', '  .app:has(.is-hunt-topbar > .hs-pointer[data-tutorial^="cellar_"]:not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }\n', ''],
   ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
   ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],
   ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],

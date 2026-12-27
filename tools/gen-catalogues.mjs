@@ -2342,7 +2342,7 @@ end $$;
    hr_recruit_company (1053-recruits.sql) reads all three. */
 const { RECRUITS, RECRUIT_GIVEN, RECRUIT_FAMILY, validateRecruits } = await imp('src/data/recruits.js');
 const { HERO_SLOTS } = await imp('src/data/shops.js');
-const OUT_RECRUITS = join(ROOT, 'supabase', 'migrations', '1052-recruits-catalogue.generated.sql');
+const OUT_RECRUITS = join(ROOT, 'supabase', 'migrations', '3230-party-start-recruits-catalogue.generated.sql');
 {
   const bad = validateRecruits(RECRUITS, Object.keys(STARTER_SETS), HERO_SLOTS.count);
   if (bad.length) { console.error('recruits: ' + bad.join('; ')); process.exit(1); }
@@ -2375,6 +2375,9 @@ create table if not exists public.hr_recruit_rules (
   max_level     integer  not null check (max_level >= 1),
   recruit_count integer  not null check (recruit_count between 1 and 5)
 );
+-- the press may open at Level 1: a new player's four heroes start together (Tyler, 2026-12-26)
+alter table public.hr_recruit_rules drop constraint if exists hr_recruit_rules_at_level_check;
+alter table public.hr_recruit_rules add constraint hr_recruit_rules_at_level_check check (at_level >= 1);
 create table if not exists public.hr_recruit_jobs (
   rank   smallint primary key check (rank >= 1),
   set_id text     not null unique check (set_id ~ '^[a-z][a-z0-9_]{0,31}$')
@@ -2386,9 +2389,9 @@ create table if not exists public.hr_recruit_names (
 alter table public.hr_recruit_rules enable row level security;
 alter table public.hr_recruit_jobs enable row level security;
 alter table public.hr_recruit_names enable row level security;
-comment on table public.hr_recruit_rules is '1052-recruits-catalogue.generated.sql: when the recruits come and at what Level, generated from src/data/recruits.js RECRUITS. Read by hr_recruit_offer. Server-only.';
-comment on table public.hr_recruit_jobs is '1052-recruits-catalogue.generated.sql: the STARTER_SETS ids a recruit may wear, in the order the company needs them (src/data/recruits.js RECRUITS.jobs). Server-only.';
-comment on table public.hr_recruit_names is '1052-recruits-catalogue.generated.sql: the given and family names an unnamed recruit is named from (src/data/recruits.js). Server-only.';
+comment on table public.hr_recruit_rules is '3230-party-start-recruits-catalogue.generated.sql: when the recruits come and at what Level, generated from src/data/recruits.js RECRUITS. Read by hr_recruit_offer. Server-only.';
+comment on table public.hr_recruit_jobs is '3230-party-start-recruits-catalogue.generated.sql: the STARTER_SETS ids a recruit may wear, in the order the company needs them (src/data/recruits.js RECRUITS.jobs). Server-only.';
+comment on table public.hr_recruit_names is '3230-party-start-recruits-catalogue.generated.sql: the given and family names an unnamed recruit is named from (src/data/recruits.js). Server-only.';
 
 delete from public.hr_recruit_rules;
 insert into public.hr_recruit_rules (only_row, at_level, levels_under, max_level, recruit_count) values

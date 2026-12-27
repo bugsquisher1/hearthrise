@@ -6,7 +6,7 @@
 //   section 3.3; supabase/migrations/1038-start-kits.sql THE SHOT, 1053-recruits.sql, 1946-talent-roads.sql; CLAUDE.md §4 both paths).
 //
 // On the replayed chain with the SHIPPED edge, through the client's own doors: a brand-new account makes ONE Club hero (hr_create_hero),
-// reaches Level 5 (its level_xp set as its hunts would leave it, the one fixture shortcut), presses for its recruits (hr_recruit_company),
+// stands at Level 5 (its level_xp set as its hunts would leave it, the one fixture shortcut: recruits come at Level 1 since the party starts together, and a Level 1 hero has no Talent point to place), presses for its recruits (hr_recruit_company),
 // seats them (hr_hunt_party_invite_own) and starts the company's hunt on the Sewer (hr_hunt_party_start). The hunt is settled by the world
 // tick (tick.js runTick: the browser closed) and by the player's own settle watching the bow (hunt-settle.js settleHunt: the hunt viewed).
 //   RCO-HUNT      the switch off (as shipped): through each door, ten minutes on the Sewer, the bow recruit lands blows (its Ranged XP
@@ -92,7 +92,7 @@ async function company(db, uid, name) {
   await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'recruit-company') on conflict do nothing", [uid]);
   const made = await as(db, uid, `select public.hr_create_hero(0, $1, '${COLORS}'::jsonb, $2::uuid, 'club')`, [name, idem()]);
   if (!made || made.ok !== true) return { err: 'the first hero answered ' + JSON.stringify(made) };
-  await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level((select at_level from public.hr_recruit_rules)) where user_id = $1 and slot = 0', [uid]);
+  await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = $1 and slot = 0', [uid]);
   const r = await as(db, uid, 'select public.hr_recruit_company(null::text[], $1::uuid)', [idem()]);
   if (!r || r.ok !== true) return { err: 'the press answered ' + JSON.stringify(r && { ok: r.ok, error: r.error }) };
   /* the first hero is asked how its points are spent; a recruit is not. This company's leader follows the first Road of its weapon type */

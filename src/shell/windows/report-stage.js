@@ -320,7 +320,7 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
  * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks, `climb` what a climb came
  * to (../tower-words.js climbEnd; ./report-ends.js draws it and a training session).
  */
-export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null, room = null }) {
+export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null }) {
   dressReport(root, ctx);
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
@@ -359,14 +359,13 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
   if (inked) patchInk(ink, ctx, p, st.fresh === p.id, heroes.find((o) => o.slot === st.hero) || cs);   // its Signature is told to the hero picked, whose abilities it names
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
-  /** @type {{ ground: any, offer: any, lead: boolean, room?: any }} */
+  /** @type {{ ground: any, offer: any, lead: boolean }} */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
-  /* a boss's room left for the party (../last-room.js) stands there instead, and no step leads home before his fight; a boss called out, a climb or a training
+  /* a boss called out, a climb or a training
      session leads nowhere (tests/tower-iron.mjs TI-10) */
-  const step = newest && cur && !cur.live && !end && !p && !room && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  const step = newest && cur && !cur.live && !end && !p && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
   if (step) { way.lead = false; way.ground = null; }
-  if (room) { way.lead = false; way.ground = null; way.room = room; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);

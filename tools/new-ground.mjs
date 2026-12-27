@@ -26,8 +26,8 @@
 // THE DEPTH FOUR (the designer, lane/v0313-depth, 2026-12-15; src/data/danger.js DEPTH_FOUR): the reading's middle and its top are where the four
 // the game hands every account holds (a shield tank, a bow, a mage, a healer), so two more cells play it: `held` (MID at the refLevel, the
 // middle) and `deep` (BIS at the top Level, the top). The floor (LOW at the entry, its margin one depth of the mixed four's own band, `top`) and
-// the pay's reference (`ref`: refStep) stay on the mixed four the hours table is read on. A ground whose band ends under
-// src/data/recruits.js RECRUITS.atLevel is hunted by the first hero alone (the Mill Cellar): it plays the three mixed cells only. v0.3.12 cut all four from the mixed four, which holds 40 to 60 steps shallower than a four with a shield: the given four stood at
+// the pay's reference (`ref`: refStep) stay on the mixed four the hours table is read on. A ground walked
+// room by room to its boss (hunt-grounds.js `rooms`: the Mill Cellar) ends in minutes, holds no Depth, and plays the three mixed cells only. v0.3.12 cut all four from the mixed four, which holds 40 to 60 steps shallower than a four with a shield: the given four stood at
 // Depth 20 of 20 on Hask's Ford and Wickstead in its first sitting at the entry Level (12-targets C-10 asks 1 to 3 days at the top Level).
 // THE CLIMB IS MEASURED FREE (lane/designer-bd9, 12-targets 8.10): on a ground with a row every cell plays a scratch copy whose climb
 // stops only at DANGER.stepMax (tools/lib/danger-band.mjs topFreeCandidate, v1-climb --candidate; the row and its depth reading as they
@@ -57,7 +57,6 @@ if (!G) die('usage: node tools/new-ground.mjs <ground> --entry L --top L [--mid 
 
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const { DANGER_GROUNDS, DANGER, PAY, DEPTHS, BAND_RULE, OPENING_MOVES, DEPTH_FOUR } = await imp('src/data/danger.js');
-const { RECRUITS } = await imp('src/data/recruits.js');
 /* THE ABSOLUTE BAND (lane/foundations-block): the band is a formula of the row (src/core/bands.js bandAbs); the cells measure its bridge */
 const { bandAbs, absPmOf, depthAt, insideOneTier } = await imp('src/core/bands.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
@@ -87,13 +86,15 @@ if (MOVES) console.log('opening moves (src/data/danger.js OPENING_MOVES, applied
 
 const OUT = join(ROOT, 'tools', 'balance-program', 'redesign', 'grounds');
 const readJson = (p) => JSON.parse(readFileSync(resolve(p), 'utf8'));
+/* a ground walked room by room to its boss (the Mill Cellar) ends in minutes and holds no Depth: its row keeps the band its three mixed cells read */
+const SHORT = ground.rooms === true;
 let reports, levels;
 if (arg('ref')) {
   if (!arg('top-report') || !arg('floor')) die('--ref needs --top-report and --floor (the floor is where the fresh LOW four holds, danger.js BAND_RULE)');
   if (!arg('held') !== !arg('deep')) die('--held and --deep come together (the depth four\'s MID and BIS cells, danger.js DEPTH_FOUR)');
   reports = { ref: readJson(arg('ref')), top: readJson(arg('top-report')), floor: readJson(arg('floor')), ...(arg('held') ? { held: readJson(arg('held')), deep: readJson(arg('deep')) } : {}) };
   levels = { entry: reports.floor.levels[0], top: reports.top.levels[0], mid: reports.ref.levels[0] };
-  if (levels.top >= RECRUITS.atLevel && !reports.held) die('a ground whose band reaches Level ' + RECRUITS.atLevel + ' is hunted by the given four: --held and --deep (danger.js DEPTH_FOUR)');
+  if (!SHORT && !reports.held) die(G + ' is hunted by the given four: --held and --deep (danger.js DEPTH_FOUR)');
 } else {
   const entry = Number(arg('entry')), top = Number(arg('top'));
   if (!(entry > 0 && top > entry)) die('--entry and --top are the ground\'s Level band (entry < top)');
@@ -125,7 +126,7 @@ if (arg('ref')) {
     return readJson(json);
   };
   reports = { floor: run('floor', entry, 'low'), top: run('top', top, 'bis'), ref: run('ref', mid, 'mid'),
-    ...(top >= RECRUITS.atLevel ? { held: run('held', mid, 'mid', DEPTH_FOUR), deep: run('deep', top, 'bis', DEPTH_FOUR) } : {}) };
+    ...(!SHORT ? { held: run('held', mid, 'mid', DEPTH_FOUR), deep: run('deep', top, 'bis', DEPTH_FOUR) } : {}) };
 }
 
 /* the scale grounds that hand over to this one, a tier under it or earlier on its own tier (danger-band.mjs feedersOf; 27 K-6: the highest top must reach this floor; tests/bands.mjs BD-7), by the rows' gear base, the

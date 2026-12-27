@@ -150,7 +150,7 @@ export const ENTRY_TEXT = Object.freeze({
   use_shrimp: 'Cook it in town for more food',
   use_turnip_seed: 'Grows Turnips at the Farm',
   party: 'Party',
-  party_grow: 'Start with one hero. Reach Level {level} to recruit three more and build your own party of four.',
+  party_grow: 'Three more heroes join before the first hunt.',
   name_first: 'Name this hero to continue.',
   name_required: 'Name Required',
   enter: 'Enter Hearthrise',

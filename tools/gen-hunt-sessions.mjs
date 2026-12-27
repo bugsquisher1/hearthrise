@@ -499,10 +499,15 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 3124-first-adventure-hunt-sessions-catalogue (The First Adventure, 2026-12-25): 2934 is history by then and this forward file carries it whole. */
 /* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3124 is staged before it and this
    forward file carries it whole. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
+/* 3180-tree-abilities-hunt-sessions-catalogue (claude/project-thread-pohvtp, 2026-12-26): 3150 is staged before it and this forward file carries it whole. hr_hunt_abilities
+   and hr_hunt_action_ids gain the three abilities a Talent Tree teaches (Give It Back, All Together, Topple), each beside a pair as its third, and the world shape moves with
+   their status. EDGE: this file FIRST, then the engine. */
 /* 3197-plain-gear-hunt-sessions-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: "an Iron Platebody is just an Iron Platebody, so they stack"): 3180 is
    history by then and this forward file carries it whole. A boss call's page lists each piece once, where it listed its cuts; the drop needs already name the base. The cuts keep their
    price for the pieces heroes own. EDGE-ORDER: either. */
-export const OUT_NAME = '3197-plain-gear-hunt-sessions-catalogue.generated.sql';
+/* 3233-party-start-hunt-sessions-catalogue (claude/project-thread-8xbuj5, 2026-12-26; Tyler's yes to "Party of four fights first"): 3197 is staged before it and this forward file
+   carries it whole, with the Mill Cellar as the party of four plays it. EDGE: this file FIRST, then the engine. */
+export const OUT_NAME = '3233-party-start-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

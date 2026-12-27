@@ -92,6 +92,7 @@
   .hw-co-list .hw-fit { padding: 2px 8px; }
   .hw-co .hw-co-foot > .hw-why:empty { display: none; }
   .hw-co .hw-co-foot > .hh-tool.is-primary { min-width: 196px; padding: 0 4px; font-size: var(--t-micro); letter-spacing: 0; }
+  .hw-co .hw-co-foot.is-held > .hh-tool.is-primary { display: none; }   /* a job holds the hero: Stop Job takes the place of Carry Over until it ends, so the Parts and the Work keep their width */
   .hw-co-lead { font-size: var(--t-small); margin-bottom: 3px; }
   .hw-co-stage { gap: 6px 8px; padding: 5px 8px 5px; }
   .hw-co-card { column-gap: 8px; min-height: 0; }

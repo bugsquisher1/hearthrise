@@ -22,7 +22,7 @@
 - Pierścienie, naszyjniki, kolczyki i peleryny ze Sklepu trafiają do bohatera na ekranie.
 - Na Targu sugerowana cena nigdy nie daje mniej niż Sklep.
 - „Witaj ponownie” pozostaje zamknięte, gdy je zamkniesz.
-- W oknie Polowania na małym laptopie liczby Głębi pozostają widoczne po wybraniu ryzyka „Śmiało”.
+- W oknie Polowania na małym laptopie liczby Głębi pozostają widoczne po wybraniu ryzyka „Śmiałe”.
 - Wiele okien mieści się teraz na małych laptopach i na połowie ekranu.
 
 ## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)

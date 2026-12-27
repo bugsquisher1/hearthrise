@@ -662,7 +662,9 @@ const OPS_PINS = { '2841-slow-job-alarm.sql': 'alert_run' };   // §1 checks the
 /* A REGPROCEDURE CONSTANT (2392, 2980-hunt-again-worn-bar.sql): `c_fn constant regprocedure := 'public.x(integer)'::regprocedure`, read back
    as `pg_get_functiondef(c_fn)` or `where oid = c_fn`. */
 const DEF_OF_VAR = /pg_get_functiondef\(\s*([a-z_][a-z0-9_]*)\s*\)/g;
-const regConsts = (sql, name) => [...sql.matchAll(new RegExp(`\\b${name}\\s+constant\\s+regprocedure\\s*:=\\s*'([^']+)'\\s*::\\s*regprocedure`, 'g'))].filter((m) => SIGLIT.test(m[1]));
+/* ...or an oid looked up by a literal and never set again (`v_oid oid := to_regprocedure('public.x(integer)')`, 3390-work-time-while-working.sql). */
+const regConsts = (sql, name) => [...sql.matchAll(new RegExp(`\\b${name}\\s+constant\\s+regprocedure\\s*:=\\s*'([^']+)'\\s*::\\s*regprocedure`, 'g')),
+  ...((sql.match(new RegExp(`\\b${name}\\s*:=|\\binto\\s+(?:strict\\s+)?${name}\\b`, 'gi')) || []).length ? [] : sql.matchAll(new RegExp(`\\b${name}\\s+oid\\s*:=\\s*to_regprocedure\\(\\s*'([^']+)'\\s*\\)`, 'g')))].filter((m) => SIGLIT.test(m[1]));
 /* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`; `kept` is the file's settings. */
 function anchoredPatchesIn(raw, kept = new Map(), values = true) {
   /* A VALUES list of literals is data (above): its cells are blanked, newlines kept, so no taint pass reads them as code. */
@@ -2289,6 +2291,7 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     + `  if to_regprocedure('${ASIG}') is null then raise exception 'A first'; end if;\n`
     + "  if md5((select p.prosrc from pg_proc p where p.oid = c_fn)) <> 'x' then raise exception 'moved'; end if;\n"
     + "  execute replace(v_def, 'select 1', 'select 2');\nend $mig$;\n";
+  const OID_VAR = REG_CONST.replace(`c_fn constant regprocedure := '${BSIG}'::regprocedure`, `c_fn oid := to_regprocedure('${BSIG}')`);
   const COPY = `do $mig$\ndeclare v_def text := pg_get_functiondef('${ASIG}'::regprocedure); v_e jsonb;\nbegin\n`
     + `  for v_e in select e.value from jsonb_array_elements(jsonb_build_array(jsonb_build_array('${ASIG.slice(0, -1)}', '${BSIG.slice(0, -1)}'))) e loop\n`
     + "    v_def := replace(v_def, v_e->>0, v_e->>1);\n  end loop;\n  execute v_def;\nend $mig$;\n";
@@ -2300,6 +2303,8 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
       what: 'the same file restating A outright is A\'s toucher (the narrowing never hides a real install)' },
     regprocedure_constant_patcher: { files: filesOf(REG_CONST), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'a body read and spliced through a regprocedure constant is that constant\'s body, and no other the file names' },
+    oid_variable_patcher: { files: filesOf(OID_VAR), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'a body read and spliced through an oid looked up once by a literal is that body, and no other the file names' },
     body_copied_under_another_name: { files: filesOf(COPY), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'A\'s body read, its header turned into B\'s and executed: the file installs B, and A stays as it was (3266-sell-many-rares.sql)' },
     loop_patcher_in_one_block: { files: filesOf(ONE_BLOCK_LOOP), a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],

@@ -8,7 +8,10 @@
 // PURE ESM. No `?v=`.
 // ============================================================================
 
+import { ITEMS } from '../../../src/data/items.js';
 import { SUPPLIES } from '../../../src/data/supplies.js';
+import { FREE_RUNGS } from '../../../src/data/supply-basics.js';
+import { shootsItem, shotArmOf } from '../../../src/data/hunt-roles.js';
 import { TRIAL_START_MS, TRIAL_PLENTY, TRIAL_STORE } from '../../../src/core/arena/trial.js';
 import { memberInput, heroOf } from './hunt-settle.js';
 
@@ -24,8 +27,21 @@ function plentyOf(...lists) {
   return bag;
 }
 
+/* a bow or crossbow with nothing it can shoot takes the free arrows or bolts, as a hunt gives them: a try is never spent on an empty quiver */
+function armed(m, role) {
+  const worn = (m.state && m.state.equipment) || {}, arm = shotArmOf(ITEMS[worn.weapon]);
+  if (!arm || shootsItem(role, ITEMS[worn.ammo], arm)) return m;
+  const free = FREE_RUNGS.find((id) => shootsItem(role, ITEMS[id], arm));
+  return free ? { ...m, state: { ...m.state, equipment: { ...worn, ammo: free } } } : m;
+}
+
 /** The hero of read row `m` as trialFight's `hero()` answers it, built afresh each call (a fight moves its copy); null for a hero with no weapon type. */
-export function trialHeroOf(m) {
+export function trialHeroOf(row) {
+  const bare = heroIn(row);
+  return bare && heroIn(armed(row, bare.hero.role));
+}
+
+function heroIn(m) {
   const s = m.session || {}, talents = m.state && m.state.talents, options = s.options || {};
   const session = { ...s, hunt_from_ms: TRIAL_START_MS, settled_to_ms: TRIAL_START_MS, next_swing_at_ms: TRIAL_START_MS, swing_index: 0, bag: plentyOf(s.bar, m.state && m.state.equipment), carry: {}, cover: {},
     gold_floor: 0, stamina_ms: null, hours_limit: null, leave_at_ms: null, change_at_ms: null, carry_at_ms: null, enabled: true, options: { ...options, stop_rules: [], risk: null, danger: null } };

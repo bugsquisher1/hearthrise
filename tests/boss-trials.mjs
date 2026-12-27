@@ -9,6 +9,7 @@
 //   BT-4 the blow that fells a hero scores nothing, and nothing scores past the end
 //   BT-5 every group's allies wear pieces the game has and every Level has one group
 //   BT-6 an ordinary hero stands on the Damage board to the end; no hero outlasts the other two
+//   BT-7 a bow with nothing it can shoot fights with the free arrows
 //
 // ci-step: db-replay-4 | Boss Trials - the fight and its scores
 // ci-run: node tests/boss-trials.mjs
@@ -65,6 +66,9 @@ export function check({ fight = trialFight, scores = trialScores, boards = TRIAL
   for (let l = 1; l <= 300; l++) need(TRIAL_GROUPS.filter((g) => l >= g.from && (g.to === null || l <= g.to)).length === 1, 'BT-5 Level ' + l);
 
   need(go(dps, 'damage').ended === 'time' && go(seatOf('P1', 'melee_dps'), 'damage').ended === 'time', 'BT-6 Damage ended early');
+  /* an empty quiver, or the wrong shots in it: the free arrows */
+  const archer = parties.find((p) => p.id === 'P1').read.members.find((m) => m.state.equipment.weapon === 'practice_bow'), full = go(archer, 'damage').score;
+  for (const ammo of [null, 'bronze_bolts', 'coarse_whetstone']) need(go(worn(archer, { ammo }), 'damage').score === full, 'BT-7 a bow with ' + ammo + ' scored ' + go(worn(archer, { ammo }), 'damage').score + ' of ' + full);
   need(one.ended === 'fell' && go(healer, 'healing').ended === 'fell', 'BT-6 a hero outlasted the boss');
   return bad;
 }

@@ -1006,6 +1006,8 @@
    "hr_friend_remove(p_target text)",
    "hr_friend_request(p_target text)",
    "hr_game_events_guard()",
+   "hr_gift_all(p_user uuid)",
+   "hr_gift_all_before()",
    "hr_gift_look_pick(p_slot integer, p_look text)",
    "hr_gift_looks_open(p_user uuid)",
    "hr_gm_account(p_target uuid)",

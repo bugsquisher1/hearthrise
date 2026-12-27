@@ -1,6 +1,8 @@
 // src/data/text/pt-BR/gift.js — src/data/text/gift.js in Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const GIFT = {
   note: 'Obrigado por jogar Hearthrise, isso significa muito para mim. Escolha um visual, é por minha conta. Ele é seu para sempre, e só quem está jogando neste Natal vai ter um desses.',
+  note_all: 'Obrigado por jogar Hearthrise desde tão cedo, isso significa muito para mim. Os três visuais de Natal são seus para sempre, e só quem está jogando neste Natal vai ter algum deles.',
+  per_hero: 'Cada herói pode usar um diferente',
   skins: 'Visuais de Natal',
   preview_on: 'Ver em',
   limit: 'Um visual por conta',

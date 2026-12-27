@@ -3,7 +3,7 @@
 // A Trait piece falls as its wax seal at that picture's own size (40 x 48; compose.js puts it last), in the light of its rarity (moment-light.js), which a hero gaining a Level stands in too (`light:level`).
 import { heldImage } from '../../render/images.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
-import { LOOT_FALL, SEAL_FALL } from '../../data/hunt-vfx.js';
+import { LOOT_FALL, MOMENT_LIGHT, SEAL_FALL } from '../../data/hunt-vfx.js';
 import { lightAt, lightBox, paintLight } from './moment-light.js';
 
 const SPARKS = 6;
@@ -42,7 +42,7 @@ export function createDropPaint(o) {
     const lit = d.beam ? lightAt(d.rare, d.beam, d) : null, dot = 2 * k;
     if (!lit) return;
     ctx.globalAlpha = d.alpha;
-    layUnder(ctx, lightBox(d.rare, x, foot, dot), (g) => paintLight(g, lit, o.tone('drop-' + d.rare), x, foot, dot, d.turn), stand, o.doc);
+    layUnder(ctx, lightBox(d.rare, x, foot, dot), (g) => paintLight(g, lit, o.tone('drop-' + d.rare), x, foot, dot, d.turn, MOMENT_LIGHT[d.rare].gold ? [o.tone('drop-' + d.rare), o.tone('pillar'), o.tone('pillar-core')] : null), stand, o.doc);
   }
   const iconOf = (id, rare) => {
     if (!icons.has(id)) {

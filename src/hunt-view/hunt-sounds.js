@@ -9,6 +9,8 @@
 //                          cast    Topple and All Together, whoever makes one; the first blow of a Give It Back
 //                          kill    a boss falls: boss; any other monster: kill; the viewed hero falls: death
 //                          level   the viewed hero's Level (a skill level is a log line, no sound)
+//                          boss_phase  a boss enrages: enrage
+//                          boss_fall  a beat of a boss's own death (boss-moments.js bossCues): its row
 //                          rare_drop  any rare drop in the hunt (the party shares the moment)
 //   cueDue(start, now, drawnAt)   PURE: whether an event sounds now: its scene drew a frame within ON_SCREEN_MS (it is on
 //                        screen) and it is not more than LATE_MS behind (a catch-up replay), so a reload or a switch back never
@@ -41,6 +43,8 @@ export function huntSoundOf(ev, r) {
       return r.isBoss(ev.t) ? 'boss' : 'kill';
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
+    case 'boss_phase': return ev.phase === 'enrage' ? 'enrage' : null;
+    case 'boss_fall': return ev.sound;
     default: return null;
   }
 }

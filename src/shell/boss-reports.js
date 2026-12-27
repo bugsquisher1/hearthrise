@@ -15,6 +15,8 @@
 // The hunt runs on behind the card, and nothing here gates, spends or grants.
 // ════════════════════════════════════════════════════════════════════════
 import { groundOfHunt } from '../data/hunt-grounds.js';
+import { BOSS_FALL } from '../data/boss-look.js';
+import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_KILL_REPORTS } from '../data/play-switches.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SOUND_CUE } from '../data/sound-switches.js';
@@ -80,8 +82,8 @@ function watchFights(cs) {
 export const fightOf = (cs, boss) => { const f = FIGHTS.get(cs); return f && f.boss === boss && f.to !== null ? f : null; };
 
 /* his loot pops out, lies and lifts away first (hunt-vfx.js LOOT_FALL) */
-const LOOT_MS = 3600;
-const justFell = (ctx, boss) => { const f = fightOf(ctx.character, boss); return !!f && ctx.character.now() - f.to < LOOT_MS; };
+const LOOT_MS = 3600, lateOf = (boss) => (BOSS_FALL[HUNT_ART_ALIAS[boss] || boss] || {}).lootMs || 0;   // ...after a death of his own
+const justFell = (ctx, boss) => { const f = fightOf(ctx.character, boss); return !!f && ctx.character.now() - f.to < LOOT_MS + lateOf(boss); };
 
 /** @param {{ host: HTMLElement, open: () => void }} o  where the card hangs, and what opens the hunt's report */
 export function createBossMoment({ host, open }) {

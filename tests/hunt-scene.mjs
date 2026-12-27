@@ -327,6 +327,7 @@ async function rules(M) {
   { // SC-37: EVERY BOSS'S FALL IS SAID (Tyler 2026-12-20: "All bosses should get a kill moment you can see right?"): his name, big, for 3 s, whether or not the
     // pose flags him a boss (one that came after the last save is not listed); a regular monster's fall is not said
     const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href + V);
+    const LOOK = await import(pathToFileURL(join(ROOT, 'src/data/boss-look.js')).href + V), { HUNT_ART_ALIAS: ALIAS } = await import(pathToFileURL(join(ROOT, 'src/data/monster-art.js')).href + V);
     const bosses = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), bad = [];
     ok('SC-37', bosses.length >= 20, 'CONTROL: the bestiary lists its bosses, got ' + bosses.length);
     for (const kind of [...bosses, 'rat']) {
@@ -338,7 +339,8 @@ async function rules(M) {
       const died = clock.t = C0 + DELAY + 60000; v.at(died);
       v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
       const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated.'); };
-      const got = [said(600), said(2800), said(3600)].join();
+      const late = (LOOK.BOSS_FALL[ALIAS[kind] || kind] || {}).lootMs || 0;   // Captain Hask breaks up first (SC-46)
+      const got = [said(late + 600), said(late + 2800), said(late + 3600)].join();
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }
     ok('SC-37', !bad.length, 'a boss falls unsaid, or a rat is announced (at 0.6, 2.8 and 3.6 s): ' + bad.join('; '));

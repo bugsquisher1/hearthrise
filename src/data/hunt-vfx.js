@@ -101,13 +101,14 @@ export const SEAL_FALL = Object.freeze({
 /* THE LIGHT A FIND OR A LEVEL STANDS IN (src/world/render/moment-light.js), by its tone, in art px and ms: how tall and how wide the column, how
    long it takes to rise and how long it stands, its motes, and the ring that runs out on the ground as it lands. The rarer the find, the taller
    and the longer: a Rare's is gone before the seal is, so a long hunt stays calm (owner 2026-12-26: a Rare seal went by unseen). It lies behind
-   whoever stands there, so it never covers the fight. */
+   whoever stands there, so it never covers the fight. `gold`: a find's column is a pillar of gold in its rarity's color (Tyler 2026-12-27: "a brief golden
+   pillar of light rising from the dropped item"): a Rare item or seal's is over in two seconds. */
 const light = (o) => Object.freeze(o);
 export const MOMENT_LIGHT = Object.freeze({
-  rare: light({ tall: 58, wide: 9, riseMs: 260, holdMs: 1700, motes: 4, ring: 22 }),
+  rare: light({ tall: 118, wide: 9, riseMs: 340, holdMs: 1200, motes: 6, ring: 26, gold: true }),
   level: light({ tall: 88, wide: 17, riseMs: 320, holdMs: 1500, motes: 8, ring: 34 }),
-  epic: light({ tall: 84, wide: 12, riseMs: 420, holdMs: 4600, motes: 5, ring: 26 }),
-  unique: light({ tall: 112, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36 }),
+  epic: light({ tall: 132, wide: 12, riseMs: 440, holdMs: 4600, motes: 6, ring: 30, gold: true }),
+  unique: light({ tall: 150, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36, gold: true }),
 });
 export const MOMENT_FADE_MS = 500, MOMENT_RING_MS = 560;
 

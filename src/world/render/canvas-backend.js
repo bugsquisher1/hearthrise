@@ -37,7 +37,9 @@ import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
 import { createDropPaint } from './drop-paint.js';
 import { createLightPaint } from './light-paint.js';
+import { bossLook } from '../boss-look-door.js';
 
+const BEHIND = 0.45;   // how much of a hero's edge shows through the monster in front of it (hero-rim.js behindFoes)
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
 const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
 const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
@@ -86,6 +88,8 @@ export function createCanvasBackend(o) {
   const tone = (name) => css('--world-' + name);
   let edge = null;
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
+  let looks = null;
+  const boss = () => looks || (bossLook() ? looks = bossLook().createBossLook({ doc, tone }) : null);   // enraged, and Captain Hask's end (boss-look.js), fetched as the first boss is drawn
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), casts = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
@@ -106,6 +110,7 @@ export function createCanvasBackend(o) {
     page.veils.clear(); variants.clear(); stubs.clear(); dithers.clear();
     drawDrops = dropPaint();
     if (edge) edge.forget();
+    if (looks) looks.forget();
     if (glow) glow.forget();
   }
   function invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); }
@@ -192,8 +197,11 @@ export function createCanvasBackend(o) {
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
+    const own = d.cls === 'boss' || d.rage || d.ash ? boss() : null;
     drawEdge(g, d, view, s);
-    drawCut(g, s.img, s.sx, s.sy, d, view);
+    if (own && d.rage) own.under(g, d, s, view);
+    if (own && d.ash) own.ash(g, d, s, view, 'body'); else drawCut(g, s.img, s.sx, s.sy, d, view);
+    if (own && d.rage) own.over(g, d, s, view);
     if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
 
@@ -893,11 +901,14 @@ export function createCanvasBackend(o) {
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
       paint.panes(g, d, view, L.dusk);
     }
+    g.globalAlpha = BEHIND;
+    if (heroRim() && map.kind === 'hunt') for (const d of heroRim().behindFoes(list.sprites)) drawEdge(g, d, view);
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
     g.globalAlpha = 1;
     if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
+    if (looks) for (const d of list.sprites) if (d.rage || d.ash) { const s = source(d); if (d.rage) looks.eyes(g, d, s, view); else looks.ash(g, d, s, view, 'specks'); }   // over the ground's light: they are lights
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
     pixels(g, (/** @type {any[]} */ (list.chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);

@@ -28,8 +28,8 @@ export function lightBox(tone, x, foot, k) {
   return [x - half * k, foot - (l.tall + 2) * k, 2 * half * k, (l.tall + 2 + down) * k];
 }
 
-/** Draws `lit` (lightAt's) on `g` with its foot at x, foot; `k` px a dot, `turn` 0..1 where the motes are. */
-export function paintLight(g, lit, color, x, foot, k, turn) {
+/** Draws `lit` (lightAt's) on `g` with its foot at x, foot; `k` px a dot, `turn` 0..1 where the motes are; `gold`: the three bands' own colors, a find's pillar. */
+export function paintLight(g, lit, color, x, foot, k, turn, gold = null) {
   const base = g.globalAlpha;
   g.fillStyle = color;
   if (lit.ring) {
@@ -39,13 +39,15 @@ export function paintLight(g, lit, color, x, foot, k, turn) {
       g.fillRect(x + Math.round(Math.cos(a) * lit.ring.reach) * k - k, foot + Math.round(Math.sin(a) * lit.ring.reach * FLAT) * k - k, 2 * k, k);
     }
   }
-  for (const [share, alpha, high] of BANDS) {
+  for (const [n, [share, alpha, high]] of BANDS.entries()) {
+    if (gold) g.fillStyle = gold[n];
     const half = Math.max(1, Math.round(lit.wide * share)), h = Math.round(lit.tall * high), top = Math.round(h / 4);
     g.globalAlpha = base * lit.alpha * alpha;
     g.fillRect(x - half * k, foot - (h - top) * k, 2 * half * k, (h - top) * k);
     g.globalAlpha = base * lit.alpha * alpha * 0.45;   // its last quarter thins out in one step
     g.fillRect(x - half * k, foot - h * k, 2 * half * k, top * k);
   }
+  if (gold) g.fillStyle = gold[2];
   g.globalAlpha = base * lit.alpha;
   for (const [at, from, pace] of MOTES.slice(0, lit.motes)) g.fillRect(x + Math.round(at * lit.wide) * k, foot - Math.round(((from + turn * pace * 2) % 1) * lit.tall) * k, k, k);
   g.globalAlpha = base;

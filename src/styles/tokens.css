@@ -318,6 +318,7 @@ body[data-theme="hearthlight"] {
   --world-shadow:        #000000;
   --world-shadow-alpha:  .38;
   --world-rim-self:      #ffd36a9e;
+  --world-rim-foe:       #0b0a0c;
   --world-rim-peer:      #e6dcbc61;
   --world-vignette:      rgba(0, 0, 0, .4);
   /* ambient, multiplied over the frame (the W2 stills: cellar .56, cottage .96) */
@@ -408,6 +409,8 @@ body[data-theme="hearthlight"] {
   --world-drop-rare:     var(--rar-rare);   /* the sparks round a Rare as it falls (src/world/render/drop-paint.js) */
   --world-drop-epic:     var(--rar-epic);   /* ...a Very Rare's, and the light it stands in */
   --world-drop-unique:   var(--rar-unique); /* ...and a Signature's */
+  --world-pillar:        #ffd36a;   /* the gold of a find's pillar of light, and its middle (src/world/render/moment-light.js) */
+  --world-pillar-core:   #fff3c4;
   --world-drop-level:    var(--world-float-xp);   /* the light a hero stands in as a Level is gained */
   --world-float-ability: #e6dcbc;
   --world-bar-high:      #7ccf4a;
@@ -463,6 +466,15 @@ body[data-theme="hearthlight"] {
   --world-atmos-stream:    #4f7a80;
   --world-atmos-ear:       #ffd36a;
   --world-atmos-spore:     #c8e6e0;
+  /* a boss enraged, and Captain Hask's blade and ashes (src/data/boss-look.js) */
+  --world-rage-dark:     #5e1a1f;
+  --world-rage:          #8e1f1f;
+  --world-rage-lit:      #c23a2a;
+  --world-rage-eye:      #ffd36a;
+  --world-ghost-dark:    #4f7a80;
+  --world-ghost-mid:     #86b4b4;
+  --world-ghost:         #a8e4ff;
+  --world-ghost-lit:     #c8e6e0;
   --world-chip-ember:    #ffd36a;
   --world-chip-frost:    #a8e4ff;
   --world-chip-venom:    #7ccf4a;

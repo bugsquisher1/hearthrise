@@ -232,8 +232,9 @@ export async function cancelInvite(account, cs, invite) {
     async () => settled(cs, await account.server.rpc('hr_hunt_party_invite_cancel', { p_slot: cs.slot, p_invite: String(invite), p_idem: newIdem() }), peers));
 }
 
-/** One of this account's own characters joins `cs`'s party at once (the party is made if `cs` has none). */
-export async function inviteOwn(account, cs, otherSlot) {
+/** One of this account's own characters joins `cs`'s party at once (the party is made if `cs` has none). `later`: a set the press fills with the
+    heroes this seat touched instead of reading them now, for a press that seats several and reads them all once (readSeated). */
+export async function inviteOwn(account, cs, otherSlot, later) {
   if (!usable(account, cs) || !Number.isInteger(otherSlot) || otherSlot < 0 || otherSlot > MAX_SLOT || otherSlot === cs.slot) {
     return { ok: false, error: 'bad_intent', seats: [] };
   }
@@ -241,25 +242,34 @@ export async function inviteOwn(account, cs, otherSlot) {
   /* the joiner and, when Bring moves it out of another party of this account's own (1238), the heroes it leaves there */
   const peers = partyPeersOf(account, cs).concat(other ? partyPeersOf(account, other) : []);
   return askVia(cs, 'hunt_party_invite_own', async () => {
-    const r = await settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), peers);
+    const r = await settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), later ? [] : peers);
     if (r.ok) seatDone(account.userId, otherSlot);
+    if (r.ok && later) for (const o of peers) later.add(o);
     return r;
   });
+}
+
+/** The one read of every hero a several-seat press touched (`later`, inviteOwn): once each, when its last seat is answered. */
+export async function readSeated(touched) {
+  await Promise.all(Array.from(touched).filter((o) => o.status !== 'closed').map((o) => o.load()));
+  touched.clear();
 }
 
 /**
  * BRING THE PARTY IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): each of `slots` joins `cs`'s party, one server intent
  * (hr_hunt_party_invite_own) after another, in order. The first refusal stops it and is the answer, with the names already seated
- * counted in `joined`. No new server verb: every seat is the server's own answer to its own intent.
+ * counted in `joined`. No new server verb: every seat is the server's own answer to its own intent. The heroes are read once, after the last
+ * seat: a read a hero after each seat was nine for a new player's four, the largest part of what a first Start asks of the database.
  * @returns {Promise<{ok:boolean, error?:string, joined:number[]}>}
  */
 export async function bringOwnHeroes(account, cs, slots) {
-  const joined = [];
+  const joined = [], touched = new Set();
   for (const slot of Array.isArray(slots) ? slots : []) {
-    const r = await inviteOwn(account, cs, slot);
-    if (!r || !r.ok) return { ...(r || {}), ok: false, error: (r && r.error) || 'refused', joined };
+    const r = await inviteOwn(account, cs, slot, touched);
+    if (!r || !r.ok) { await readSeated(touched); return { ...(r || {}), ok: false, error: (r && r.error) || 'refused', joined }; }
     joined.push(slot);
   }
+  await readSeated(touched);
   return { ok: joined.length > 0, joined, ...(joined.length ? {} : { error: 'bad_intent' }) };
 }
 

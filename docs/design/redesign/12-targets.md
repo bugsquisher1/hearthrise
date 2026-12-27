@@ -879,7 +879,7 @@ At day 180 the reference burns, as shares of what it mints: bought blocks 70.6%,
 
 **Why the works pass the purpose test.** Problem solved: a light company's gold has nothing to buy. Decision added: which work next, and whether to spend on a work or save for a market buy. Plugs into: the hall, the shared town (visitors see it), and later the castle. Priced at the top hero's Level, so a work is the same weeks of saving at Level 30 and Level 200. The 1.25 climb leaves a purse that is a share of what was spent, so 2 h and 6 h companies land near each other without a second dial.
 
-**Measured on the ledger (MEASURED by `ledger.mjs` on this set, kept in `sinks/ledger.txt`; behavior ASSUMED as before).**
+**Measured on the ledger at 150 h and 300 h; at 20 h and 430 h `tests/econ-levers.mjs` EL-SINK stays in its bands (MEASURED by `ledger.mjs` on this set, kept in `sinks/ledger.txt`; behavior ASSUMED as before).**
 
 | Candidate | 6 h at day 180 | 2 h at day 180 | Full day + hall | Verdict |
 |---|---|---|---|---|
@@ -904,11 +904,11 @@ The reference (full day, no hall) reads 85.5% and is untouched. Day 30: 6 h 90.4
 
 **Ruled (Tyler, 2026-11-30, verbatim):** "top glows for Crowns, base glow for gold".
 
-**How it plays.** Your hero's weapon can glow. You buy the glow once for that hero and it shows on whatever weapon the hero holds, in the hunt and in town, so a new weapon never asks for it again. Two glows are bought with gold, in order: Ember, then Steel. Each costs a lot (150 and 300 hours of that hero's wage, a few weeks of a light company's saving). The brighter colors and effects are Crowns looks. A glow gives no power.
+**How it plays.** Your hero's weapon can glow. You buy the glow once for that hero and it shows on whatever weapon the hero holds, in the hunt and in town, so a new weapon never asks for it again. Two glows are bought with gold, in order: Ember, then Steel. Ember is an early goal (20 hours of that hero's wage), Steel the long one (430 hours). The pointer on a glow shows it on the hero before the buy. The brighter colors and effects are Crowns looks. A glow gives no power.
 
 **The shape, decided.**
 - **Per hero, carried across every weapon.** Per weapon would make a player buy the same choice again on every upgrade (a repeated decision, the first principle) and would punish upgrading. Per account would be one buy for four heroes and too small a sink.
-- **Gold tiers are colors in order.** `WEAPON_GLOW.gold`: Ember Glow 150 h, Steel Glow 300 h of the hero's own Level wage (`wagePrice(hoursPm, heroLevel)`). Owned colors stay owned. The hero picks one or none on the Character window, a choice saved once.
+- **Gold tiers are colors in order.** `WEAPON_GLOW.gold`: Ember Glow 20 h, Steel Glow 430 h (150 h and 300 h until 2026-12-27: no active player owned one; waits for Tyler's yes) of the hero's own Level wage (`wagePrice(hoursPm, heroLevel)`). Owned colors stay owned. The hero picks one or none on the Character window, a choice saved once.
 - **The top tiers are Crowns only** (Tyler 2026-11-30): more colors and effects (a trail of sparks, a pulse on a crit), bound to the account, never sold for gold, listed in `10-premium.md` section 4 sink 2 and shown in gold at the guide price. They are not on the gold ledger.
 - **Purpose test.** Problem: a rich hero has no way to show it in the hunt, where players spend their time watching, and a light company's gold wants a second long goal beside the hall. Decision: which hero glows first, which color, a work or a glow next. Plugs into: the hunt view, the town, the return card and the Crowns book (the Crowns glows give rich players a reason to bid).
 
@@ -1776,7 +1776,7 @@ The server's price at the Level (`tools/balance-program/redesign/sinks/stages.mj
 | Key Ring, each hero | 1 | 25,000 | keys off the bag |
 | Homestead deed | 1 | 26,000, gold alone | the House, 4 plots, the dummy's home |
 | Garden 1-3, Millrace Crate, Thicketwood Chest | 1 | 13,000 to 78,000, with wheat, pumpkins, logs or planks | plots, Storage |
-| Weapon glow, each hero | 1 | Ember 150 h of the hero's wage (2.05M at 15, 2.27M at 40), then Steel at 300 h | a look |
+| Weapon glow, each hero | 1 | Ember 20 h of the hero's wage (about 0.3M), then Steel at 430 h (about 6M) | a look |
 | Companions | their skill gates | 5,000 to 25,000 | a companion |
 | Farm plot tiers, a plot | Farming 5, 15, 25, 45 | 510, 5,000, 25,000, 100,000 | bigger harvests |
 | Town shows, crier, titles, colors, rename | 1 to 10 | 1,000 to 40,000 | looks and lines |

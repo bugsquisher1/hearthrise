@@ -40,7 +40,7 @@ import { sheetHtml, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 import { leftOf, talentsOf } from '../../../session/talent-sections.js';
-import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
+import { GLOW_HTML, patchGlow, actGlow, glowTried } from './glow.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
 import { bodyLoader } from '../../body-loader.js';
@@ -104,13 +104,13 @@ export function renderCharacter(ctx) {
 
 /* Draw `sprite` into a canvas once per (sprite, facing, dyes, art landed): the canvas keeps its signature. `doc` is the window's own
    document: a card just built is still in its template's inert one, whose base URL reaches no atlas. */
-function paintCanvas(doc, canvas, sprite, dir, scale, dyes, crop) {
+function paintCanvas(doc, canvas, sprite, dir, scale, dyes, crop, glow) {
   if (!canvas) return;
   wantArt(doc, [sprite]);
   if (!ART) return;
-  const sig = sprite + '|' + dir + '|' + scale + '|' + dyes.join(',') + '|' + gen + '|' + !!crop;
+  const sig = sprite + '|' + dir + '|' + scale + '|' + dyes.join(',') + '|' + gen + '|' + !!crop + (glow ? '|' + glow.tier + '|' + glow.art.ready(sprite) : '');
   if (canvas.getAttribute('data-sig') === sig) return;
-  if (drawOutfit(canvas, ART, sprite, { dir, scale, dyes, masks: MASKS, crop })) attr(canvas, 'data-sig', sig);
+  if (drawOutfit(canvas, ART, sprite, { dir, scale, dyes, masks: MASKS, crop, glow })) attr(canvas, 'data-sig', sig);
 }
 
 /* The new interface's painter: the hero as it stands, a wardrobe card, and the look tried on, each in the colors the try-on shows. */
@@ -120,7 +120,7 @@ function artOf(ctx, cs, sc) {
     masks: MASKS,
     portrait: (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyes(heroSprite(cs), base), FIGURE),
     tile: (canvas, id) => paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', PORTRAIT_SCALE, dyes(id, tried()), FIGURE),
-    preview: (canvas, id, dir) => paintCanvas(ctx.doc, canvas, OUTFITS[id], dir, PORTRAIT_SCALE, dyes(id, tried()), FIGURE),
+    preview: (canvas, id, dir) => paintCanvas(ctx.doc, canvas, OUTFITS[id], dir, PORTRAIT_SCALE, dyes(id, tried()), FIGURE, glowTried(ctx)),
   };
 }
 

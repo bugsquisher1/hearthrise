@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,24 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -16555,17 +16538,17 @@
    "sites": [
     {
      "file": "src/data/hall-works.js",
-     "text": "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 150000 }),",
+     "text": "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 20000 }),",
      "binding": "WEAPON_GLOW"
     },
     {
      "file": "src/data/hall-works.js",
-     "text": "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 300000 }),",
+     "text": "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 430000 }),",
      "binding": "WEAPON_GLOW"
     }
    ],
-   "definition": "a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero's Level)): Ember 150 hours of the hero's wage, Steel 300, bought in order",
-   "range": "10-premium section 4 (sink 2): a long per-hero chase; Ember 100 to 200 hours of wage, Steel about twice Ember. The Crowns tiers above are never gold rows",
+   "definition": "a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero's Level)): Ember 20 hours of the hero's wage, Steel 430, bought in order",
+   "range": "10-premium section 4 (sink 2): a first look on the way, then a long per-hero chase; Ember 15 to 40 hours of wage, the two together about 450 (EL-SINK). The Crowns tiers above are never gold rows",
    "touches": "a per-hero gold sink; a visible mark on the hero in the shared world",
    "outcomes": [],
    "formulas": [],
@@ -16595,7 +16578,7 @@
    },
    "flags": [],
    "evidence": "ASSUMED (10-premium section 4 starting value)",
-   "authored": "ebab7c8191adff95"
+   "authored": "8151458980f687cf"
   },
   {
    "id": "econ.wage-base",
@@ -21171,7 +21154,7 @@
    "keys": [
     "qty"
    ],
-   "typed": 47
+   "typed": 83
   },
   "src/data/tally-tasks.js#BOARD_HOURS": {
    "pin": "count",
@@ -23416,7 +23399,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 40
+   "typed": 59
   },
   "src/data/companions.js#COMPANIONS": {
    "pin": "count",

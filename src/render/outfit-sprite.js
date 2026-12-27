@@ -68,8 +68,9 @@ const setsOf = (a) => (!a ? [] : Array.isArray(a.sets) ? a.sets : [a]);
  * @param {HTMLCanvasElement} canvas
  * @param {{sets: {manifest: object, image: HTMLImageElement}[]}|{manifest: object, image: HTMLImageElement}} art  outfitArt's answer (or one atlas)
  * @param {string} sprite
- * @param {{dir?: string, scale?: number, dyes?: (string|null)[], masks?: object|null, crop?: readonly number[], frame?: number}} [o]
+ * @param {{dir?: string, scale?: number, dyes?: (string|null)[], masks?: object|null, crop?: readonly number[], frame?: number, glow?: {tier: string, art: object}|null}} [o]
  *   dyes: per BASE_REGIONS index, a colour or null; masks: outfitMasks' answer, when it has landed;
+ *   glow: { tier, art } (src/world/weapon-glow.js), the weapon glow at its brightest, drawn once its art has landed;
  *   crop: [x, y, w, h] of the frame to draw (FIGURE for a portrait), else the whole frame; frame: which idle frame of a whole frame, the first when not said (a crop is the still)
  * @returns {boolean} false when the sprite or facing is not in the art set
  */
@@ -96,7 +97,12 @@ export function drawOutfit(canvas, art, sprite, o) {
   const masks = dyes.some(Boolean) ? setsOf(opt.masks).find((a) => a && a.manifest && a.manifest.sprites && a.manifest.sprites[sprite + '_mask']) || null : null;
   const maskRow = masks ? masks.manifest.sprites[sprite + '_mask'] : null;
   const mAt = maskRow && maskRow.anims && maskRow.anims.idle && (maskRow.anims.idle.dirs[dir] || maskRow.anims.idle.dirs.s);
-  if (!mAt) { g.drawImage(set.image, sx + cx, sy + cy, cw, ch, 0, 0, cw * scale, ch * scale); return true; }
+  const lit = () => {
+    const ring = opt.glow ? opt.glow.art.ring(sprite, row, set.image, sx, sy, fw, fh, { tier: opt.glow.tier, phase: 1 }) : null;
+    if (ring) g.drawImage(ring, cx, cy, cw, ch, 0, 0, cw * scale, ch * scale);
+    return true;
+  };
+  if (!mAt) { g.drawImage(set.image, sx + cx, sy + cy, cw, ch, 0, 0, cw * scale, ch * scale); return lit(); }
   /* Recolour at art size, then scale the result up by whole pixels. */
   const doc = canvas.ownerDocument;
   const tmp = doc.createElement('canvas');
@@ -111,7 +117,7 @@ export function drawOutfit(canvas, art, sprite, o) {
   recolourPixels(pix.data, mask, dyes);
   t.putImageData(pix, 0, 0);
   g.drawImage(tmp, cx, cy, cw, ch, 0, 0, cw * scale, ch * scale);
-  return true;
+  return lit();
 }
 
 /**

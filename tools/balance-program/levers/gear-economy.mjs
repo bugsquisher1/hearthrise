@@ -598,9 +598,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a purchase in town, never read by a cell'),
     ev: 'ASSUMED (10-premium section 4 starting value)' }),
   L('econ.weapon-glow', 'economy', 'global', 'Gold weapon glow prices', {
-    at: [at('src/data/hall-works.js', "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 150000 }),"), at('src/data/hall-works.js', "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 300000 }),")],
-    def: 'a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero\'s Level)): Ember 150 hours of the hero\'s wage, Steel 300, bought in order',
-    range: '10-premium section 4 (sink 2): a long per-hero chase; Ember 100 to 200 hours of wage, Steel about twice Ember. The Crowns tiers above are never gold rows',
+    at: [at('src/data/hall-works.js', "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 20000 }),"), at('src/data/hall-works.js', "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 430000 }),")],
+    def: 'a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero\'s Level)): Ember 20 hours of the hero\'s wage, Steel 430, bought in order',
+    range: '10-premium section 4 (sink 2): a first look on the way, then a long per-hero chase; Ember 15 to 40 hours of wage, the two together about 450 (EL-SINK). The Crowns tiers above are never gold rows',
     touches: 'a per-hero gold sink; a visible mark on the hero in the shared world', out: [], f: [],
     tests: [['tests/weapon-glow-buy.mjs', 'WG-TWIN: the server\'s tiers and prices are the data\'s at every Level']], testReads: ['WEAPON_GLOW'],
     perturb: NP('outside-hunt', 'a purchase in town, never read by a cell'),

@@ -17,6 +17,7 @@
 //   TOWN, TOWN_NIGHT, HOME, TOWER, HALL    the places that are not hunting grounds
 //   DISTRICTS   a part of the town (src/data/world/town/plan.js DISTRICTS) -> what is heard there on top of the town's own air. One not here has nothing more
 //   AMBIENT_GAIN  the whole bed against the sound effects: under a routine hit, which is the fight's quietest sound (docs/ART_DIRECTION.md §13)
+//                 (3 dB down from its first loudness: "the background sound could be a bit quieter", Tyler, 2026-12-27)
 // Loaded only with the sound watch, behind src/shell/watch-doors.js's import(). Display only (CLAUDE.md §6). PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 const layer = (file, sec, wide = 0.7) => Object.freeze({ file: file + '.mp3', sec, wide, cuts: null, rest: null, gain: 1 });
@@ -25,7 +26,7 @@ const mix = (o) => Object.freeze(o);
 
 export const AMBIENCE_DIR = 'assets/audio/ambience/';
 export const LOOP_LEAD_S = 0.5;
-export const AMBIENT_GAIN = 0.4;
+export const AMBIENT_GAIN = 0.28;
 /** Seconds one place's sound takes to give way to the next. */
 export const FADE_S = 2.5;
 

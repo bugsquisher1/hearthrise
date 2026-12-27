@@ -26,7 +26,7 @@ import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { LIMITS } from '../../data/roads.js';
 import { holderTank } from './targeting.js';
 import { rowOf as standsIn } from './monster-roles.js';
-import { isHero, isAlly, isMonster } from './sides.js';
+import { isHero, isAlly, isMonster, isFoeOf } from './sides.js';
 import { skewered } from './signature-moves.js';
 
 const STEP = HUNT_TUNING.stepMs;
@@ -108,7 +108,7 @@ export function holds(inst, u, when) {
     case 'solo': return !units.some((x) => x !== u && isAlly(u, x) && x.alive === true);
     case 'near_fall': return nearFall(inst, u, u.hp);
     case 'shielded': return (u.shield | 0) > 0;
-    case 'taunting': return units.some((m) => isMonster(m) && heldOn(m, u));
+    case 'taunting': return units.some((m) => isFoeOf(u, m) && heldOn(m, u));
     default: break;
   }
   if (when.startsWith('cast:')) {

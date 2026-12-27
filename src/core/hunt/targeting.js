@@ -23,13 +23,14 @@
 
 import { HUNT_ROLES, CHALLENGE } from '../../data/hunt-roles.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { ARENA_FIGHT } from '../../data/arena.js';
 import { DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { elementPermille, heroElementPermille } from '../elements.js';
 import { cheb, dist2, los } from './grid.js';
-import { unitById, leaderOf } from './movement.js';
+import { unitById, leaderOf, leaderFor } from './movement.js';
 import { makeEvent } from './events.js';
 import { engagedFoesOf, engagedMonstersOf, livingMonstersOf, livingHeroesOf, heroUnitsOf, staleIndex } from './unit-index.js';
-import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
+import { sideOf, isEnemy, isAlly, isHero, isMonster, isPlaced, inFight } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf, wanders } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
@@ -82,7 +83,7 @@ const ORDER = Object.freeze({
   /* The monster the leader fights first (followed, TG-04), then nearest. */
   follow: (inst, u) => {
     const lt = followed(inst, u);
-    return (a, b) => (b.id === lt) - (a.id === lt);
+    return (a, b) => Number(b.id === lt) - Number(a.id === lt);
   },
 });
 /* THE KIND FIRST (the Krell's Hold design's engine piece 4: "Target set to take them first", remembered per ground, so it is set
@@ -95,7 +96,13 @@ const kindOf = (u, settings) => {
   return typeof k === 'string' && k ? k : null;
 };
 const orderOf = (inst, u, mode, kind) => {
-  const cmp = (ORDER[mode] || ORDER[DEFAULT_TARGET_MODE])(inst, u);
+  const own = (ORDER[mode] || ORDER[DEFAULT_TARGET_MODE])(inst, u);
+  /* (an arena of three parties or more: the party this one is after, before every other hero: arena-step.js) */
+  const mark = inst.marks && isPlaced(u) ? inst.marks[sideOf(u)] : undefined;
+  /* (and where flags are carried, the hero that carries this side's: arena-flags.js) */
+  const prey = inst.prey && isPlaced(u) ? inst.prey[sideOf(u)] : undefined;
+  if (prey !== undefined) return (a, b) => Number(b.id === prey) - Number(a.id === prey) || own(a, b);
+  const cmp = mark === undefined ? own : (a, b) => Number(sideOf(b) === mark) - Number(sideOf(a) === mark) || own(a, b);
   return kind ? (a, b) => ((a.kind === kind ? 0 : 1) - (b.kind === kind ? 0 : 1)) || cmp(a, b) : cmp;
 };
 
@@ -111,10 +118,10 @@ const STEADY_MODES = Object.freeze(['strongest', 'follow']);
  * melee follower kept it until it fell (Andy a08: "Follow seems to just target the first creature").
  */
 export function followed(inst, u) {
-  if (inst.world.leader === u.id) return null;
-  const k = unitById(inst, inst.world.leader);
+  const k = isPlaced(u) ? leaderFor(inst, u) : unitById(inst, inst.world.leader);
+  if (k === u || (!isPlaced(u) && inst.world.leader === u.id)) return null;
   const on = k && Number.isInteger(k.target) ? unitById(inst, k.target) : null;
-  return on && on.alive && isEnemy(u, on) ? on.id : inst.world.leaderLast;
+  return on && on.alive && isEnemy(u, on) ? on.id : isPlaced(u) ? null : inst.world.leaderLast;
 }
 
 /* HOW FAR monster `m` counts from `u` when a Target setting ties: the squared distance, but A SHIELDED BOSS STANDS BEHIND HIS ADDS
@@ -184,7 +191,7 @@ export function retarget(inst, m, id, sc) {
  */
 export function peel(inst, sc, hero) {
   const row = roleOf(hero);
-  const k = leaderOf(inst);
+  const k = leaderFor(inst, hero);
   if (!row || !row.peel || !k || k === hero || hasEffect(hero, 'unseen')) return null;
   const free = engaged(inst, hero).filter((m) => m.target === k.id && m.queued && !(m.holdMs > 0) && cheb(m, k) > 1);
   if (!free.length || sc.rng.int(1, 1000) > row.peel) return null;
@@ -233,9 +240,9 @@ export function pickInForce(inst) {
 }
 
 /** THE TANKS THAT TAKE TURNS: the living tanks in seat (unit id) order, less any under the floor (underHoldFloor). */
-export function turnTanks(inst) {
+export function turnTanks(inst, u) {
   /* (a tank is a hero: the living heroes, unit-index.js, in list order; the party's own by kind, hunt structure: sides.js) */
-  const living = livingHeroesOf(inst).filter(isTank);
+  const living = livingHeroesOf(inst).filter((h) => isTank(h) && (!u || !isPlaced(u) || isAlly(u, h)));
   return living.filter((u) => !underHoldFloor(u, living)).sort((a, b) => a.id - b.id);
 }
 
@@ -245,11 +252,12 @@ export function turnTanks(inst) {
  * read from the pull leader (that one follows the holder: pull-cycle.js pullLeader). Null with
  * no tank. (A tank joining mid-lap, or levelling past the floor, changes the turns' length and
  * can move the holder at once: rare, and the next lap settles it.)
+ * `u`: in an arena each side has its own, so the hero asking says whose; a hunt has one, whoever asks.
  */
-export function holderTank(inst) {
+export function holderTank(inst, u) {
   const pick = pickInForce(inst);
   if (pick) return pick;
-  const tanks = turnTanks(inst);
+  const tanks = turnTanks(inst, u);
   if (!tanks.length) return null;
   const runs = Number.isInteger(inst.world.runs) && inst.world.runs > 0 ? inst.world.runs : 0;
   return tanks[runs % tanks.length];
@@ -263,12 +271,12 @@ export function challengeable(inst, k) {
     away then (monster-roles.js wanders: a Shooter, a Caster). The Challenge renews them, so what it holds never leaves for a moment and comes back.
     The Talents of v0.3.44 dropped the old Hold Fast, and one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway,
     and only the holding tank renews: what a second tank picked up goes to the holder when its hold ends. */
-export const renewable = (inst, k) => (!isTank(k) || !k.alive || holderTank(inst) !== k ? []
+export const renewable = (inst, k) => (!isTank(k) || !k.alive || holderTank(inst, k) !== k ? []
   : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && CHALLENGE.radius >= cheb(m, k) && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
   if (!isTank(k) || !k.alive) return [];
-  const holds = holderTank(inst) === k;
+  const holds = holderTank(inst, k) === k;
   /* a non-holder takes only what is on a hero that is not a tank */
   const onNonTank = (m) => { const t = unitById(inst, m.target); return !!t && isAlly(k, t) && !isTank(t); };
   /* the holding tank also takes what a hero that is no tank holds: what a leap or Pinning Throw pulled off a shooter is waiting for it. (A Stalker that broke
@@ -286,7 +294,8 @@ function inReachOf(inst, k) {
 export function challengeFrom(inst, sc, k) {
   const took = challengeable(inst, k);
   const hold = CHALLENGE.holdMs;
-  for (const m of took) { retarget(inst, m, k.id, sc); m.queued = false; m.holdMs = hold; }
+  /* (an enemy hero is held for less, data/arena.js) */
+  for (const m of took) { retarget(inst, m, k.id, sc); m.queued = false; m.holdMs = isPlaced(m) ? ARENA_FIGHT.challengeMs : hold; }
   for (const m of renewable(inst, k)) m.holdMs = hold;
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });
@@ -300,7 +309,7 @@ export function challengeFrom(inst, sc, k) {
 export function shedFrom(inst, sc, u) {
   const others = livingHeroesOf(inst).filter((h) => h !== u && isAlly(u, h));
   if (!others.length) return 0;
-  const tank = holderTank(inst);
+  const tank = holderTank(inst, u);
   let n = 0;
   for (const m of engaged(inst, u)) {
     if (m.target !== u.id || m.holdMs > 0) continue;
@@ -335,13 +344,13 @@ export function turnFrom(inst, sc, u, m, ms, n) {
   const loose = (o) => o.alive && looseOnAlly(inst, u, o);
   const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
   const took = [...(loose(m) ? [m] : []), ...more].slice(0, n || 1);
-  for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
+  for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = isPlaced(o) ? Math.min(ms, ARENA_FIGHT.challengeMs) : ms; }
   return took;
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots
    from where it stands (shooters.js), so a Melee hero it shoots still walks to its mark. */
-const holding = (inst, u) => engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));
+const holding = (inst, u) => !isPlaced(u) && engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));
 
 /**
  * Phase-AI hook, every sub-step: holds run down, monsters whose target fell turn
@@ -372,16 +381,19 @@ export function chooseTargets(inst, sc) {
   /* A ROLE KEEPS TO ITS REACH (monster-roles.js reaimOf; the Danger scale only, nothing off it): unheld, it turns to the hero its reach asks for */
   for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }
   const fighting = inst.world.phase === 'fight';
-  const leaderMoving = !!k && k.path.length > 0;
+  const moving = !!k && k.path.length > 0;
   /* (only a hero has a role: the hero units, unit-index.js, in list order; nothing below changes who is one) */
   for (const u of heroUnitsOf(inst)) {
     if (!roleOf(u)) continue;
     if (!u.alive || !fighting) { u.target = null; continue; }
+    /* (an arena: a hero a Challenge or a throw turned stays on who turned it while the hold runs) */
+    if (isPlaced(u) && u.holdMs > 0) { const on = unitById(inst, u.target); if (on && on.alive && isEnemy(u, on)) continue; u.holdMs = 0; }
+    const leaderMoving = !isPlaced(u) && moving;
     const marks = roleOf(u).melee && u.chase && !holding(inst, u);
     const cur = marks ? unitById(inst, u.target) : null;
     /* Kept while it stands beside it or walks a path that ends beside it (roles.js closeIn's pick). */
     const enRoute = !!cur && !!u.goal && u.path.length > 0 && cheb({ x: u.goal[0], y: u.goal[1] }, cur) <= 1;
-    if (cur && cur.alive && Number.isInteger(cur.target) && (inRange(inst, u, cur) || enRoute) && !outranked(inst, u, cur)) continue;
+    if (cur && cur.alive && inFight(cur) && (inRange(inst, u, cur) || enRoute) && !outranked(inst, u, cur)) continue;
     const b = marks ? null : basicTarget(inst, u);
     const all = !b && (u === k || !leaderMoving) ? pickTargets(inst, u) : [];
     const first = b || all[0] || null;

@@ -34,7 +34,7 @@ export const CHALLENGE_GROUPS = 2;
 export function tankFor(inst, u) {
   const r = roleOf(u);
   if (!r || !(r.tank || r.leads)) return null;
-  const k = holderTank(inst);
+  const k = holderTank(inst, u);
   return k && k !== u ? k : null;
 }
 

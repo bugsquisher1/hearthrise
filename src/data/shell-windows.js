@@ -153,6 +153,9 @@ export const SHELL_WINDOWS = Object.freeze([
      opening the window on its Chest tab */
   Object.freeze({ id: 'tower', place: 'town', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', section: 'tower', orElse: 'inventory',
     glyph: 'uiFlame', size: 'm', ironWidth: 880, width: 660, object: 'ledger', menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })]) }),
+  /* THE ARENA (Tyler 2026-12-26: "LETS GET THE PVP ARENA IN ASAP"): four heroes in loaned gear against saved parties, nothing at stake. Shown only while the
+     server sends the `arena` section (its switch). Not a place of the town: a hero on a hunt may fight, since the arena reads names and looks alone. */
+  Object.freeze({ id: 'arena', size: 'l', ironWidth: 1180, label: 'Arena', key: null, noShortcut: true, group: 'town', section: 'arena', glyph: 'uiTrophy', width: 960, object: 'plain', over: true }),
   /* The setup builder (Tyler 2026-11-11): the setups column beside the HUD's own 2 x 10 slot grid, so it is as wide as Hunts. No icon of its
      own since the bar's groups (2026-11-16): the door beside the bar's setup name opens it (action-bar.js, drawn from this row: the
      glyph, the name, the key), so does Hunt prep under a ground's Go as, and P. Its glyph is a written plan (Tyler 2026-11-17: the

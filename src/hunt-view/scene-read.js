@@ -54,7 +54,9 @@ export function readHunt(cs, peers) {
   const viewed = h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null);
   /* Show Text From (src/data/play-switches.js TEXT_FROM): with Viewed Hero Only, a number shows when it is on the viewed hero or by it */
   const mine = (u, by) => ((cs && cs.record && cs.record.residue) || {}).textFrom !== 'me' || u === viewed || by === viewed;
+  const other = ((cs && cs.read && cs.read('party')) || {}).foes;   // an arena fight's other parties, [unit, 1 to 3] (arena-film.js); no hunt has one
   return {
+    foes: Array.isArray(other) ? new Map(other) : null,
     units: h ? h.units : new Map(),
     heroes,
     people,

@@ -2,6 +2,7 @@
   "projection": {
     "top": [
       "account",
+      "arena",
       "bag_expand",
       "bag_rules",
       "bank",
@@ -127,5 +128,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-25"
+  "generatedAt": "2026-12-27"
 }

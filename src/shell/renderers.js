@@ -83,6 +83,7 @@ const renderDeath = windowDoor('death', new URL('./windows/death.js', import.met
 const renderRecruit = windowDoor('recruit', new URL('./windows/recruit.js', import.meta.url).href + stamp, (m) => m.renderRecruit, earlySheet);
 const heroesSheet = lazySheet(new URL('../styles/all-heroes.css', import.meta.url).href + stamp, 'all-heroes');
 const renderAllHeroes = windowDoor('all-heroes', new URL('./windows/all-heroes/index.js', import.meta.url).href + stamp, (m) => m.renderAllHeroes, heroesSheet);
+const renderArena = windowDoor('arena', new URL('./windows/arena.js', import.meta.url).href + stamp, (m) => m.renderArena, lazySheet(new URL('../styles/arena.css', import.meta.url).href + stamp, 'arena'));
 const renderCache = windowDoor('cache', new URL('./windows/cache.js', import.meta.url).href + stamp, (m) => m.renderCache, earlySheet);
 const renderHuntReady = windowDoor('hunt-ready', new URL('./windows/hunt-ready.js', import.meta.url).href + stamp, (m) => m.renderHuntReady, lazySheet(new URL('../styles/hunt-ready.css', import.meta.url).href + stamp, 'hunt-ready'));
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
@@ -123,6 +124,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   house: renderHouse,
   training: renderTraining,
   tower: renderTower,
+  arena: renderArena,
   talents: renderTalents,
   'hunt-ready': renderHuntReady,
   'hunt-prep': renderHuntPrep,

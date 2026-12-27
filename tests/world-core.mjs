@@ -72,6 +72,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+const PITS = new Set(['arena', 'arena_flags', 'arena_great']);   // the arena's maps: no hunt stands on them (src/data/arena.js)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -175,7 +176,8 @@ async function check(M) {
     for (const id of Object.keys(rows)) {
       /* the map's middle: a hunt camera is the hero's middle at every edge (camera.js), so a start in a corner shows a quarter of the map */
       const cm = compiled(id), f = frame(id, { x: Math.floor(cm.w / 2), y: Math.floor(cm.h / 2) }, {}, wide);
-      ok('Z3', f.sprites.length > 10 && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
+      /* the arena's pits are bare sand (their fighters are what is drawn), so they are only held to the order */
+      ok('Z3', (f.sprites.length > 10 || PITS.has(id)) && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
     }
   });
 
@@ -599,7 +601,7 @@ async function check(M) {
     ok('L0', new Set(ids).size === ids.length, 'two maps share an id');
     for (const m of M.maps.WORLD_MAPS) for (const p of M.mapc.lintMap(m, tables)) ok('L0', false, p.code + ' ' + p.msg);
     for (const [kind, id] of Object.entries(M.maps.SCENE_MAPS)) ok('L0', rows[id] && rows[id].kind === kind, 'SCENE_MAPS.' + kind + ' is not a ' + kind + ' map');
-    for (const m of M.maps.WORLD_MAPS) for (const h of m.hunts) ok('L0', !!M.hunts.HUNT_INDEX[h], m.id + ' renders unknown hunt ' + h);
+    for (const m of M.maps.WORLD_MAPS) for (const h of m.hunts) ok('L0', !!M.hunts.HUNT_INDEX[h] || (PITS.has(m.id) && h === m.id), m.id + ' renders unknown hunt ' + h);
     /* A STAGED map (maps/index.js STAGED_MAPS: a staged hunt's, its painted ground still to come) passes every
        rule but the ground art's: lintMap without `terrains`. Opening it is tests/hunt-core/forest-cave.mjs staged-until-art. */
     const stagedTables = Object.assign({}, tables, { terrains: null });

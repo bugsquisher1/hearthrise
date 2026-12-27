@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,7 +61,24 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -19218,6 +19235,22 @@
   {
    "at": "src/data/grounds/shape.js#*",
    "why": "the pack builders' defaults (a box's full density 8, the gather slider's shares): structure, the levers are the packs' rows"
+  },
+  {
+   "at": "src/data/arena.js#*",
+   "why": "the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)"
+  },
+  {
+   "at": "src/core/arena/**",
+   "why": "the arena's fight: its start time, endless supplies, how often a time limit is asked about, a slot's range; its numbers are data/arena.js"
+  },
+  {
+   "at": "src/core/hunt/amount.js#rivalBlow",
+   "why": "the arena only: a hundredth of a percent in a blow at a hero"
+  },
+  {
+   "at": "src/core/hunt/arena-step.js#countFallen",
+   "why": "the arena only: how many of a party have fallen (a list's place)"
   },
   {
    "at": "src/data/alerts.js#*",

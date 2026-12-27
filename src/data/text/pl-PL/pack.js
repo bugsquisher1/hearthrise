@@ -93,6 +93,7 @@ import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { CREW } from './crew.js';
 import { READY } from './ready.js';
+import { ARENA } from './arena.js';
 import { GEAR } from './gear.js';
 import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
@@ -222,6 +223,7 @@ const SURFACES = {
   jewel: JEWEL,
   crew: CREW,
   ready: READY,
+  arena: ARENA,
   gear: GEAR,
   bossfight: BOSSFIGHT,
 };

@@ -418,6 +418,9 @@ body[data-theme="hearthlight"] {
   /* the town and the home (src/world/{town,home}-scene.js): other players
      (dimmer when away), room signposts, the crier's bubble, the walk mark */
   --world-plate-peer:    #a6e39a;
+  --world-plate-rival1:  #f08a7a;   /* an arena's other parties: red, blue, gold */
+  --world-plate-rival2:  #8cc6f2;
+  --world-plate-rival3:  #f0cf5a;
   --world-plate-gm:      #e8c547;
   --world-plate-folk:    #a9cfe8;   /* a named townsperson: neither you, another player nor a Game Master */
   --world-plate-away:    #8fa489;

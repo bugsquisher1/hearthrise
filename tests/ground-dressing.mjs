@@ -59,6 +59,8 @@ async function pure(base) {
   /* a staged ground is read from the day it has dressing rows, so its opening finds nothing new (Quickthorn Maze, 2026-12-23) */
   const hunts = [...maps.WORLD_MAPS, ...maps.STAGED_MAPS.filter((m) => dressing.DRESSING[m.id]).map(dressing.dressed)].filter((m) => m.kind === 'hunt');
 
+  /* an arena's swept sand is bare on purpose, painted whole (tools/world-art/arena-ground.mjs): nothing lies where two parties fight */
+  const ARENAS = new Set(Object.values((await imp('src/data/arena.js')).ARENA_FIELDS).map((f) => f.map));
   for (const row of hunts) {
     const m = mapc.compileMap(row, tables);
     const walk = new Set();
@@ -78,6 +80,7 @@ async function pure(base) {
     const authoredRow = { ...row, objects: row.objects.filter((o) => !laid.includes(o)) };
     const own = laid;
     const per100 = (100 * own.length) / walk.size;
+    if (!rules && ARENAS.has(row.id)) continue;
     if (!rules) out.push('DR-2 ' + row.id + ' has no dressing rows');
     else if (per100 < MIN_PIECES_PER_100 || new Set(own.map((o) => o.id)).size < MIN_KINDS) {
       out.push('DR-2 ' + row.id + ': ' + own.length + ' pieces of ' + new Set(own.map((o) => o.id)).size + ' kinds on ' + walk.size + ' walkable cells (want ' + MIN_PIECES_PER_100 + ' a hundred, ' + MIN_KINDS + '+ kinds)');

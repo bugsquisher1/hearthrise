@@ -78,6 +78,7 @@ async function arms({ db }) {
 
   const before = await shot(db), r = await press('damage', 1), b = r.body;
   if (r.status !== 200) return [...bad, 'TS-FIGHT a press answered ' + JSON.stringify(r)];
+  if (!b.film) b.film = (await film('damage')).body.film;   // a worker left with no room answers the score alone, and the page asks for the fight
   need(b.score > 0 && b.fights.length === TRIAL.fights && b.view.top.length === 1 && b.view.top[0].score === b.score && b.view.top[0].place === 1 && b.view.top[0].mine === true && b.view.mine.damage.left === TRIAL.triesADay - 1 && typeof b.title === 'string',
     'TS-FIGHT the answer is ' + JSON.stringify({ ...b, film: undefined }).slice(0, 600));
   need(!JSON.stringify(b).includes(A), 'TS-FIGHT the answer names the account');

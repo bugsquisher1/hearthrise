@@ -134,11 +134,11 @@ async function load(root) {
 const cases = {
   'every-row-field-has-a-reader': (M) => {
     /* The engine copy under test (a planted root has src/core + src/data; the edge is read from the repo). */
-    /* (Boss Trials' boards carry a `blowPm` of their own, data/trials.js: its two readers read no ability or status row) */
-    const engine = textOf(M.root, ['src/core'], /src\/core\/(arena\/trial|hunt\/trial-rows)\.js$/) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
+    const engine = textOf(M.root, ['src/core'], null) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
     const client = textOf(ROOT, CLIENT_DIRS, null);
-    /* A condition that asks whether a monster holds a boost (conditions.js enemy_raised) is no reader of the boost: something must apply it */
-    const applied = textOf(M.root, ['src/core'], /src\/core\/hunt\/conditions\.js$/) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
+    /* A condition that asks whether a monster holds a boost (conditions.js enemy_raised) is no reader of the boost: something must apply it.
+       Nor are Boss Trials' two files, whose boards carry a `blowPm` of their own (data/trials.js) */
+    const applied = textOf(M.root, ['src/core'], /src\/core\/(hunt\/(conditions|trial-rows)|arena\/trial)\.js$/) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
     const suggest = suggestText(M.root);
     const versioned = versionText(M.root);
     const calls = /\bversionOf\(/.test(engine) && /\babilitySkill\(/.test(engine) && /\bownHitSkill\(/.test(engine);

@@ -160,7 +160,7 @@ export function paintSlake() {
   const kinds = [[drawing(TS + 'town_willow.png', WITHERED), 0.5, 190], [drawing(TS + 'town_dead_oak.png', STRAW), 0.9, 150], [drawing(TS + 'town_cattails.png', STRAW), 5, 24], [drawing(HF + 'c05.png', STRAW), 4, 26], [drawing(TS + 'town_reeds.png'), 6, 24]];
   sow(sheet, (x, y) => solid(x, y) && !taken(x, y), kinds, { step: 21, seed: 291, wild: 9, shade: '#17141a' });
   for (const [x, y, w] of HUTS) hut(sheet, Math.round(x * T), Math.round(y * T), w, 80 + Math.round(x), (a, b) => cell(a, b) === '#');
-  const men = [drawing('world/slake/greened_pikeman.png', GREENED, [0, 0, 96, 72]), drawing('world/holdkeep/lord_krell.png', GREENED, [0, 0, 64, 64]), drawing('world/slake/greened_pikeman.png', GREENED, [0, 4 * 72, 96, 72])];
+  const men = [drawing('world/slake/greened_pikeman.png', GREENED, [0, 0, 96, 72]), drawing('world-src/gen-2026-12-27-krell/old-krell-still.png', GREENED, [0, 0, 64, 64]), drawing('world/slake/greened_pikeman.png', GREENED, [0, 4 * 72, 96, 72])];
   for (const [x, y, n] of DEAD) plant(sheet, men[n], Math.round(x * T), Math.round(y * T), { solid: (a, b) => cell(a, b) === '#', shade: '#0b0a0c' });
   /* boats that will not float again */
   for (const [x, y, t] of [[6.8, 13.4, 0], [31.8, 13.5, 1], [57.9, 13.2, 1], [41.6, 28.8, 0], [12.8, 28.6, 1]]) plant(sheet, drawing(TS + 'town_rowboat.png', (c) => ({ '#8a6440': '#6a6865', '#6e4c30': '#4f4e52', '#a88457': '#8a867d', '#c49a5c': '#8a867d', '#553a26': '#3a3a3e' })[c] || c), Math.round(x * T), Math.round(y * T), { turned: !!t, solid: (a, b) => cell(a, b) === '~' });

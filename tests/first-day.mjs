@@ -21,6 +21,8 @@
 //   FD-BOSS    a boss whose death ends the hunt: the browser looks for that end at once, his loot is seen before the report, and no tip stands over it
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
+//   FD-AWAY    a party's first real hunt says early that it runs on with the game closed, and the Hunt Analyzer says until when: the first hero out of stamina
+//              when all come home together, and nothing in the Mill Cellar, on the way home, in the Tower or in town (2026-12-27)
 //   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
 //
 //   node tests/first-day.mjs            the guard
@@ -29,7 +31,7 @@
 // ci-step: client-guards-4 | First day - what a new hero is told on days one to three, and when
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
-// mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
+// mutant-anchors: src/shell/widgets/iron-stamina.js src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
 // mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
@@ -256,6 +258,23 @@ export async function rules(base) {
     is('FD-UNLOCK', 'the highest place first', many, [...many].sort((a, b) => b - a));
   }
 
+  /* FD-AWAY */
+  {
+    const { offlineUntil } = await imp('src/shell/widgets/iron-stamina.js'), T0 = Date.parse('2026-12-27T22:00:00Z'), H = 3600000;
+    const cs = (hunt, ms, together, others = []) => { const iso = new Date(T0).toISOString(), env = {
+      hunt: { session_id: 's', hunt_id: 'millrace_sewer', ended: false, session: {}, ...hunt }, stamina: { ms, at: iso, max_ms: 12 * H, hunting: hunt.ended !== true },
+      party: { id: '00000000-0000-4000-8000-000000000010', self_seat: 0, leader_seat: 0, hunt: 'millrace_sewer', max: 4, leave_together: together,
+        members: [{ seat: 0, name: 'Wren', weapon: 'club', stamina_ms: ms }, ...others.map((m, i) => ({ seat: i + 1, name: 'Cade', weapon: 'shield', stamina_ms: m }))] } };
+      return { read: (k) => env[k], record: { data: env, residue: {} } }; };
+    const until = (...a) => { const at = offlineUntil(cs(...a), T0); return at === null ? null : (at - T0) / H; };
+    is('FD-AWAY', 'twelve hours of stamina, each hero on its own', until({}, 12 * H, false, [2 * H]), 12);
+    is('FD-AWAY', 'the party comes home together with its first hero out', until({}, 12 * H, true, [2 * H, 9 * H]), 2);
+    is('FD-AWAY', 'the Mill Cellar, a hunt over, one on its way home, a Tower wing, no stamina left', [until({ hunt_id: 'mill_cellar' }, 12 * H, false), until({ ended: true }, 12 * H, false),
+      until({ session: { leave_at: new Date(T0 + 5000).toISOString() } }, 12 * H, false), until({ hunt_id: 'unmarked_bone_wing' }, 12 * H, false), until({}, 0, false)], [null, null, null, null, null]);
+    const at = (s, read) => (T.currentCard({ charLevel: 5, levelXp: 5000, huntId: 'millrace_sewer', sessionId: 'fd', inParty: true, self: 0, slots: [], huntMs: s * 1000, visited: new Set(['mill_cellar']), read: new Set(read) }) || {}).id;
+    is('FD-AWAY', 'the second thing the first real hunt says', at(40, ['help_page', 'sewer_party']), 'sewer_away');
+  }
+
   /* FD-CARDS */
   {
     const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
@@ -311,6 +330,9 @@ const MUTANTS = [
   ['the next place is one the hero can enter already', 'src/shell/next-unlock.js', 'PLACES.find((x) => x.level > level &&', 'PLACES.find((x) => x.level >= level &&', 'FD-UNLOCK'],
   ['the hunted ground is named as the next', 'src/shell/next-unlock.js', ' && (!here || x.hunt !== here)', '', 'FD-UNLOCK'],
   ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ hunt: null, name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
+  ['the hour is the hero\'s own, though all come home together', 'src/shell/widgets/iron-stamina.js', 'party.leaveTogether === true', 'party.leaveTogether === null', 'FD-AWAY'],
+  ['the Mill Cellar is said to hunt all night', 'src/shell/widgets/iron-stamina.js', ' || Number.isInteger(ground.endsAtLevel)', '', 'FD-AWAY'],
+  ['Offline Hunting waits for minute twelve', 'src/data/hunt-tutorial.js', 'when: SEWER_AT(15)', 'when: SEWER_AT(720)', 'FD-AWAY'],
   ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
   ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
   ['Bold is offered to a party on Bold', 'src/data/hunt-tutorial.js', " && !!f.danger && f.danger.risk !== 'bold'", '', 'FD-CARDS'],

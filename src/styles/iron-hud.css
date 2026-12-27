@@ -726,6 +726,9 @@
   :root[data-ui="iron"] .hi-analyzer .ha-tabs { margin-inline: -4px; }
   :root[data-ui="iron"] .hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: 0; }   /* at --t-small the five words read as one line (H62) */
   :root[data-ui="iron"] .hi-analyzer .ha-tabs > .hi-an-fold { min-width: 14px; }
+  :root[data-ui="iron"] .hi-analyzer .ha-then { gap: 2px; margin-top: 2px; }
+  /* it ends above the event line, which it lay over at 1366x641 */
+  :root[data-ui="iron"] .hs-hud:has(.hs-events > *) .hi-analyzer.ha-analyzer { max-height: calc(var(--hs-room, 100vh) - 22px); }
   /* a hunt's tip of three lines fits under the Analyzer (../shell/iron-tip.js) */
   :root[data-ui="iron"] .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min, .is-offer) { padding-block: 2px; line-height: 1.2; }
   :root[data-ui="iron"] .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-foot { margin-top: 2px; }

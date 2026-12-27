@@ -426,7 +426,7 @@ export async function rules(base) {
       targetMode: 'follow', partySeats: seats, roster, read, huntMs: sec * 1000, visited: new Set(['mill_cellar']), ...more });
     const lessonAt = (sec, more) => { const c = T.currentCard(at(sec, more)); return c && c.id.startsWith('sewer_') ? T.cardFor(c, at(sec, more)) : null; };
     const walked = [];
-    for (const sec of [0, 10, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
+    for (const sec of [0, 10, 16, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
       /* the moments: the Target pressed at 31 s, the Distance at 61 s, the first fall back at 241 s */
       const c = lessonAt(sec, { ...(sec >= 31 ? { targetMode: 'nearest' } : {}), ...(sec >= 61 ? { distance: 2 } : {}), ...(sec >= 241 ? { falls: 1 } : {}) });
       if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'Melee DPS (Wren), Tank (Cade), Healer (Tess) and Ranged DPS (Wyn).') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
@@ -435,7 +435,7 @@ export async function rules(base) {
         if (c.id === 'sewer_challenge' && (!/^Challenge forces nearby enemies to attack Cade /.test(c.text) || !c.hooks.includes('.char-tab[data-slot="1"]') || c.who !== 'Cade')) fails.push('TO-10 the tank\'s job reads ' + JSON.stringify(c) + ', want its Challenge and its tab rung'); }
     }
     /* one beat a step of the hunt's clock: nothing at 10 s or 5 min, the analyzer once its per-hour rows show (10 min) */
-    const want = ['0:sewer_party', '31:sewer_challenge', '61:sewer_target', '121:sewer_distance', '181:sewer_bar', '241:sewer_gear', '300:sewer_bars', '601:sewer_aggro', '721:sewer_analyzer', '900:sewer_away'];
+    const want = ['0:sewer_party', '16:sewer_away', '31:sewer_challenge', '61:sewer_target', '121:sewer_distance', '181:sewer_bar', '241:sewer_gear', '300:sewer_bars', '601:sewer_aggro', '721:sewer_analyzer'];
     if (walked.join() !== want.join()) fails.push('TO-10 the first Sewer hunt teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
     /* QA mid 12-11: "Kobolds shoot the farthest hero" stood over the party's first fall back in Wickstead, where no kobold lives: the card speaks in the Sewer only */
     read.clear();
@@ -446,7 +446,7 @@ export async function rules(base) {
     const solo = lessonAt(900, { inParty: false, partySeats: [] });
     if (solo) fails.push('TO-10 a lone hero in the Sewer is taught ' + solo.id);
     /* nobody pressed Target: no Target card however long the hunt runs; pressed to Nearest, it never says the hero follows the tank */
-    read.add('sewer_party');
+    read.add('sewer_party'); read.add('sewer_away');
     /* WHAT THE OWNER ASKED FOR ON 2026-12-23: Challenge on the tank's own screen rings its slot, and none is taught with no tank; Distance is taught with no press on it; Equipment as soon as the bag holds a better piece */
     const bar = [{ type: 'ability', id: 'power_strike' }, { type: 'ability', id: 'challenge' }], tank = lessonAt(45, { name: 'Cade', self: 1, role: 'tank', slots: bar });
     if (!tank || tank.id !== 'sewer_challenge' || tank.barSlot !== 1 || tank.anchor !== 'action_bar' || tank.who) fails.push('TO-10 on the tank\'s own screen Challenge reads ' + JSON.stringify(tank));

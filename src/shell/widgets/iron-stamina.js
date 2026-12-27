@@ -4,12 +4,16 @@
 // Stamina is on one piece of the HUD at a time (owner 2026-12-21). Every value is the server's `stamina` section, drawn, never kept.
 // Under it in town, THE WORK TIME ROW (owner 2026-12-24: "make work hours more visible on the UI when in town ... below it"): what the viewed
 // hero has left of the day's town jobs, the Work window's own reading (trade-sections.js workDayAt).
+// Under it in a hunt, THE OFFLINE HUNTING ROW (2026-12-27: new players closed the game with nothing on screen saying the party hunts on, or when to look
+// in again): the hour the hero's hunt runs out of stamina, in the player's own clock.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { staminaOf, serverNowOf } from '../../session/hunt-sections.js';
+import { huntOf, leaveAtOf, partyOf, staminaOf, serverNowOf } from '../../session/hunt-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
+import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { workDayAt } from '../../session/trade-sections.js';
 import { text, attr, prop, style } from '../../render/paint.js';
-import { shortTime, dayLeft } from '../../render/format.js';
+import { shortTime, dayLeft, localWhen } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { staminaPlusHtml, staminaBuyHtml, patchStaminaBuy } from './stamina-buy.js';
@@ -44,4 +48,26 @@ export function patchWorkRow(el, ctx) {
   text(row.querySelector('b'), shortTime(day.leftMs));
   style(row.querySelector('.ik-bar > i'), 'width', (day.capMs > 0 ? Math.min(1, day.leftMs / day.capMs) * 100 : 0).toFixed(1) + '%');
   attr(row, 'title', t('ironhud.work_time_tip', { left: shortTime(day.leftMs), cap: shortTime(day.capMs), reset: dayLeft(now) }));
+}
+
+const STEP_MS = 5 * 60000;
+/** When the viewed hero's hunt runs out of stamina, a server instant to the nearest five minutes, or null: no hunt, one on its way home, or a ground that
+    ends itself (the Mill Cellar) or is no hunting ground (the Tower, the Training Yard). A party that comes home together ends with its lowest stamina.
+    Display only. Pure. */
+export function offlineUntil(cs, nowMs) {
+  const h = huntOf(cs), ground = h && Object.values(HUNT_GROUNDS).find((g) => g.hunt === h.huntId), st = staminaOf(cs);
+  if (!ground || ground.tower || ground.call || h.ended || Number.isInteger(ground.endsAtLevel) || leaveAtOf(cs.read('hunt')) !== null || !st || !(st.shownMs > 0) || !Number.isFinite(nowMs)) return null;
+  const party = partyMembershipOf(cs), crew = party && party.leaveTogether === true ? partyOf(cs) : null;
+  const left = Math.min(st.shownMs, ...(crew ? crew.members.map((m) => m.staminaMs).filter((n) => n > 0) : []));
+  return Math.round((nowMs + left) / STEP_MS) * STEP_MS;
+}
+
+/** The Offline Hunting row, and its value. */
+export function offlineRowHtml() {
+  return '<p class="ha-then hi-an-away" data-coach-hook="away" title="' + t('coach.sewer_away') + '" hidden><small>' + t('coach.sewer_away_title') + '</small><b></b></p>';
+}
+export function patchOfflineRow(el, ctx) {
+  const row = el.querySelector('.hi-an-away'), srv = serverNowOf(ctx.character), now = Number.isFinite(srv) ? srv : Date.now(), at = offlineUntil(ctx.character, now);
+  prop(row, 'hidden', at === null);
+  if (at !== null) text(row.querySelector('b'), t('ironhud.until', { time: localWhen(at, now) }));
 }

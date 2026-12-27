@@ -20,7 +20,7 @@ import { analyzerOf, huntOf, partyOf } from '../../session/hunt-sections.js';
 import { partyNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { foldButtonHtml } from '../widget-move.js';
-import { staminaRowHtml, patchStaminaRow } from './iron-stamina.js';
+import { staminaRowHtml, patchStaminaRow, offlineRowHtml, patchOfflineRow } from './iron-stamina.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nextAbility, nextPlace } from '../next-unlock.js';
 import { skillWord } from '../training-words.js';
@@ -52,7 +52,7 @@ export function ironAnalyzerHtml(ctx, p) {
     + '<div class="ha-scroll">' + p.train + p.sections.filter((s) => s.id !== 'supplies').map(sec).join('') + '</div>'
     + '<div class="hi-an-stock">' + foldHtml('an.stock', t('hud.an_stock'), 'is-stock') + staminaRowHtml()
     + '<div class="hi-an-more">' + p.sections.filter((s) => s.id === 'supplies').map(sec).join('') + '<p class="ha-then" hidden><small>' + t('hud.an_after') + '</small><b></b></p></div>'
-    + ['place', 'ability'].map((k) => '<p class="ha-then hi-an-next" data-next="' + k + '" hidden><small>' + t('early.nu_' + k) + '</small><b></b></p>').join('') + '</div>'
+    + offlineRowHtml() + ['place', 'ability'].map((k) => '<p class="ha-then hi-an-next" data-next="' + k + '" hidden><small>' + t('early.nu_' + k) + '</small><b></b></p>').join('') + '</div>'
     + '<p class="hs-note ha-more" hidden>' + t('hud.an_more') + '</p></div></div></section>';
 }
 
@@ -79,6 +79,7 @@ export function patchIronAnalyzer(el, ctx) {
     if (k === 'place') text(p.firstElementChild, t(place && place.ground ? 'early.nu_ground' : 'early.nu_place'));   // a hunting ground is open before its Levels; the Tower is not
   }
   patchStaminaRow(el, ctx);
+  patchOfflineRow(el, ctx);
 }
 
 /** Its own presses; true when one was handled (the caller paints again). */

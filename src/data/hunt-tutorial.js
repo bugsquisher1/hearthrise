@@ -399,6 +399,9 @@ export const HUNT_TUTORIAL = Object.freeze([
      (SAY). Reactive, so they interrupt the chain only while the party hunts the Sewer; the chain's own cards wait behind them. ── */
   step('sewer_party', t('coach.sewer_party_title'), t('coach.sewer_party_any'),
     'world', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(0), hooks: ['[data-hs-widget="party"]'] }),
+  /* THE GAME MAY BE CLOSED, said second (2026-12-27: it waited for minute 12, and new players left after 6 to 20 with nothing said). It rings the hour the hunt runs to */
+  step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(15), hooks: ['[data-coach-hook="stamina"]', '[data-coach-hook="away"]'] }),
   /* WHAT THE TANK IS FOR (owner 2026-12-23): half a minute in, its Challenge has taken the first pack. The ring stands on the tank's tab, then on the slot itself */
   step('sewer_challenge', t('coach.sewer_challenge_title'), t('coach.sewer_challenge_any'),
     'strip', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(30), hooks: ['.char-tab[data-slot="{other}"]'] }),
@@ -428,8 +431,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* the per-hour rows wait 10 minutes (hud.an_later), so the card does too: it speaks once the numbers it names are on screen */
   step('sewer_analyzer', t('coach.sewer_analyzer_title'), t('coach.sewer_analyzer'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
-  step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
-    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(720), hooks: ['[data-coach-hook="stamina"]'] }),
   /* TOWN WORK IN THE FIRST HOUR (blind audit 2026-12-07: a party's Sewer day left no hero idle to work). Twenty minutes in it is said, on the Town
      menu that holds it. It never points at Leave Hunt: that press takes all four home (outside audit 2026-12-25). A hero who does come home is
      walked through Cook Food, Job Done and back. */

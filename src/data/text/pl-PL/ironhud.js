@@ -303,4 +303,5 @@ export const IRONHUD = {
   fx_shells: 'Następne użycie ({moves}): daje drużynie tarczę równą {n}% maksymalnego zdrowia za każdego trafionego wroga.',
   fx_stalls: 'Następne użycie ({moves}): opóźnia o {n} s następny atak każdego przyciągniętego wroga.',
   fx_thorns: 'Atakujący sami otrzymują obrażenia.',
+  until: 'Do {time}',
 };

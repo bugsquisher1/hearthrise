@@ -11,6 +11,7 @@
 **Correções menores.**
 - As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
 - A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
+- Agora você pode comprar Tempo de Serviço durante um serviço. Se você ativou as Compras Diárias de Tempo de Serviço, elas agora também compram durante um serviço.
 - Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
 - Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
 - Uma caçada em Ousado com um amigo agora começa mesmo se você fechar o jogo logo depois de iniciá-la.

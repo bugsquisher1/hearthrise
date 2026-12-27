@@ -18,6 +18,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Smaller fixes.**
 - Hunts start faster and the town shows up sooner, most of all on slower computers.
 - The Market's Browse list now updates by itself when an item is sold.
+- You can now buy Work Time during a job. If you turned on Daily Work Time Purchases, those now buy during a job too.
 - Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
 - Equip from Storage works with a full bag in town. The old piece goes to Storage.
 - A hunt you start on Bold with a friend now begins even if you close the game right after pressing Start Hunt.

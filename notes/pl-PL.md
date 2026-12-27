@@ -11,6 +11,7 @@
 **Mniejsze poprawki.**
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
 - Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
+- Czas pracy można teraz kupić także w trakcie pracy. Jeśli masz włączony Codzienny zakup czasu pracy, on też działa teraz w trakcie pracy.
 - Ulepszenia polecają zbroję, której bohater dobrze używa, nawet gdy jej Cecha lepiej pasuje do innego bohatera.
 - Zakładanie z Magazynu działa w mieście przy pełnej torbie. Stara część trafia do Magazynu.
 - Polowanie z przyjacielem na „Śmiałe” rozpoczyna się teraz także wtedy, gdy zamkniesz grę zaraz po naciśnięciu startu.

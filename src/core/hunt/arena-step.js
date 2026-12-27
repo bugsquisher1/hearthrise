@@ -40,9 +40,9 @@ const health = (list) => list.reduce((n, u) => n + u.hp, 0);
    fight (ARENA_FIGHT.markTiles), else the nearer. (Chosen across the whole field, a party after the weakest left its fight, was struck from
    behind all the way and came last in 60 fights of 60.) */
 function markFor(own, others, first, whole) {
-  const x = mean(own, 'x'), y = mean(own, 'y'), far = (l) => (mean(l, 'x') - x) ** 2 + (mean(l, 'y') - y) ** 2;
+  const x = mean(own, 'x'), y = mean(own, 'y'), far = (l) => { const dx = mean(l, 'x') - x, dy = mean(l, 'y') - y; return dx * dx + dy * dy; };
   const key = first === 'weakest' ? (l) => (health(l) * 1000 <= whole * ARENA_FIGHT.weakPm ? health(l) : whole) : () => 0;
-  const all = others.map((l) => ({ side: sideOf(l[0]), key: key(l), far: far(l) })), near = all.filter((o) => o.far <= ARENA_FIGHT.markTiles ** 2);
+  const all = others.map((l) => ({ side: sideOf(l[0]), key: key(l), far: far(l) })), near = all.filter((o) => o.far <= ARENA_FIGHT.markTiles * ARENA_FIGHT.markTiles);
   return (near.length ? near : all.map((o) => ({ ...o, key: 0 }))).sort((a, b) => a.key - b.key || a.far - b.far)[0].side;
 }
 
@@ -68,7 +68,7 @@ export function openStep(inst, sc) {
   all.forEach((list, i) => {
     const id = pickLeader(up[i]), lead = list.find((u) => u.id === id) || null;
     leads[sides[i]] = lead;
-    list.sort((x, y) => (y === lead) - (x === lead) || x.id - y.id);
+    list.sort((x, y) => Number(y === lead) - Number(x === lead) || x.id - y.id);
   });
   if (sides.length > 2) {
     const after = {}, again = (sc.atMs - inst.ground.fromMs) % ARENA_FIGHT.markMs === 0;

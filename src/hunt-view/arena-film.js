@@ -34,7 +34,7 @@ export function filmOf(match, o) {
   const foes = lives.filter((l) => fight.heroes[l.hero].party > 0).map((l) => [l.id, fight.heroes[l.hero].party]);
   const film = createPlayback({ hunt: ARENA_FIELDS[ARENA_MODES[match.mode].field].map, whole: true, died_ms: clips[clips.length - 1].toMs, seats, foes }, clips, o);
   /* the flags stand among the heroes (world-boot.js asks for them with each frame) */
-  if (fight.flags) film.character.stands = (now, drawn) => flagsDrawn(fight, now, drawn);
+  if (fight.flags) Object.assign(film.character, { stands: (now, drawn) => flagsDrawn(fight, now, drawn) });
   return { fight, film };
 }
 

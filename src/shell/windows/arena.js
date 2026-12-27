@@ -51,7 +51,7 @@ function settle(p, heroes) {
 
 async function ask(ctx, p) {
   p.asked = true;
-  const r = await readArena(ctx.account);
+  const r = /** @type {any} */ (await readArena(ctx.account));
   if (r.ok) { p.data = r; if (r.party) p.heroes = null; } else p.msg = refusalText(r);
   ctx.refresh(ID);
 }
@@ -96,7 +96,7 @@ function patchParty(root, ctx, p, heroes) {
   p.sel = Math.min(p.sel, Math.max(0, mine.length - 1));
   rows(root.querySelector('.ar-heroes'), mine.map((h, i) => ({ h, i })), { key: (r) => String(r.i), build: (r) => element(ctx.doc, heroHtml(r.i)),
     patch: (li, { h, i }) => {
-      const b = li.firstElementChild, canvas = b.querySelector('canvas'), s = sprite(h);
+      const b = li.firstElementChild, canvas = /** @type {HTMLCanvasElement} */ (/** @type {unknown} */ (b.querySelector('canvas'))), s = sprite(h);
       cls(b, 'is-sel', i === p.sel); attr(b, 'aria-pressed', String(i === p.sel)); prop(b, 'disabled', p.pending);
       if (ART && canvas.getAttribute('data-set') !== s && drawOutfit(canvas, ART, s, { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-set', s);
       text(b.querySelector('.ar-name'), nameOf(at(h.slot)));

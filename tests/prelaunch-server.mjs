@@ -220,7 +220,9 @@ const ARMS = {
         if (arg === 'interval') continue;   // a signature in a list, not a call
         calls++;
         const found = /^interval\s+'/.test(arg) ? [arg]
-          : /^\w+$/.test(arg) ? [...src.matchAll(new RegExp('\\b' + arg + "\\b[^;\\n]{0,40}?:=\\s*(interval\\s+'[^']+')", 'g'))].map((x) => x[1]) : [];
+          : /^\w+$/.test(arg) ? [...src.matchAll(new RegExp('\\b' + arg + "\\b[^;\\n]{0,40}?:=\\s*(interval\\s+'[^']+')", 'g'))].map((x) => x[1])
+            /* or the last name of a loop over rows: `for bucket, most, per in values ('a', 6, interval '1 minute'), ... loop` (3200-arena.sql): every window in it */
+            .concat([...src.matchAll(new RegExp('\\bfor\\b[^;\\n]*\\b' + arg + '\\s+in\\s+values\\b([^;\\n]*)\\bloop\\b', 'g'))].flatMap((x) => x[1].match(/interval\s+'[^']+'/g) || [])) : [];
         if (!found.length) { bad.push(`${f.proname} reads a window this test cannot read: ${arg.slice(0, 80)}`); continue; }
         for (const w of found) {
           const s = Number(await one(db, `select extract(epoch from ${w})`));
@@ -358,6 +360,8 @@ const MUTANTS = [
   { arm: 'PS-PRUNE', name: 'a counter is deleted after an hour', sql: () => bodyOf('1343-rate-counters-prune.sql', 'hr_rate_counters_prune', "interval '2 days'", "interval '1 hour'") },
   { arm: 'PS-PRUNE', name: 'a run is not bounded', sql: () => bodyOf('1343-rate-counters-prune.sql', 'hr_rate_counters_prune', '     limit greatest(0, least(coalesce(p_limit, 20000), 100000))\n', '') },
   { arm: 'PS-PRUNE', name: 'a gate starts counting over a week', sql: `create function public.ps_week_gate(u uuid) returns boolean language plpgsql as $$ begin return public.hr_rate_ok(u, 'week', 5, interval '7 days'); end $$` },
+  { arm: 'PS-PRUNE', name: 'a gate in a loop starts counting over a week', sql: `create function public.ps_week_loop(u uuid) returns boolean language plpgsql as $$ declare b text; n int; per interval; begin
+  for b, n, per in values ('day', 5, interval '1 day'), ('week', 5, interval '7 days') loop if not public.hr_rate_ok(u, b, n, per) then return false; end if; end loop; return true; end $$` },
   { arm: 'PS-PRUNE', name: 'the job is gone', sql: `delete from cron.job where jobname = 'hr-rate-counters-prune'` },
   { arm: 'PS-AVATARS', name: 'the upload policies stay', sql: 'PS-NO-1344' },
   { arm: 'PS-HERO', name: 'the door without a name is the player\'s again', sql: 'grant execute on function public.hr_create_character(int) to authenticated' },

@@ -8,6 +8,7 @@
 // Plays src/core/arena/fight.js itself, the fight the server judges.
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isMain } from '../../tests/_is-main.mjs';
 import { arenaFight } from '../../src/core/arena/fight.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -77,4 +78,4 @@ async function main() {
 }
 
 if (process.argv.includes('--worker')) process.on('message', ([a, b, n]) => process.send(pairing(a, b, n)));
-else if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+else if (isMain(import.meta.url)) await main();

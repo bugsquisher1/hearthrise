@@ -25,5 +25,5 @@ export default Object.freeze({
   start: Object.freeze([17, 14]),
   /* the whole yard, the stand and the walls */
   frame: Object.freeze([10, 4, 33, 18]),
-  maskHash: '321e8909',
+  maskHash: 'cbd879b0',
 });

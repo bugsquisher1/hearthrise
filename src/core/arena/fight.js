@@ -41,7 +41,7 @@ const CUT_EVERY_MS = 4000;   // how often `cut` is asked
 const SKILLS = Object.freeze(['melee', 'ranged', 'magic', 'defense']);
 
 /* the store's runes and shots, free and without end: every hero casts at the same strength */
-const STORE = Object.freeze(Object.fromEntries(BASIC_SUPPLIES.map((b) => [b.id, Object.freeze({ kind: b.kind, price: 1, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner, sheaf: sheafOf(b) })])));
+const STORE = Object.freeze(Object.fromEntries(BASIC_SUPPLIES.map((/** @type {any} */ b) => [b.id, Object.freeze({ kind: b.kind, price: 1, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner, sheaf: sheafOf(b) })])));
 
 const GRIDS = Object.freeze(Object.fromEntries(Object.entries(ARENA_FIELDS).map(([k, f]) => [k, gridOfMap(f.map)])));
 
@@ -68,10 +68,10 @@ function memberOf(pick, side, i) {
   const kit = ARENA_KITS[pick.weapon], target = ARENA_TARGETS[pick.target] || ARENA_TARGETS.leader;
   const skills = Object.fromEntries(SKILLS.map((k) => [k, skillXpForLevel(k, ARENA_LEVEL)]));
   const hero = heroSetup({ weaponType: wornRoleKey(kit.equipment, ITEMS), options: {}, bar: barOf(pick, kit), roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });
-  hero.settings = { ...hero.settings, tmode: target.tmode, ...(target.first ? { tkind: target.first } : {}) };
+  hero.settings = /** @type {any} */ ({ ...hero.settings, tmode: target.tmode, ...(target.first ? { tkind: target.first } : {}) });
   const s = memberSide({ key: side + ':' + i, seat: i, equipment: kit.equipment, skills, levelXp: charXpForLevel(ARENA_LEVEL), gold: 0, perks: null, hero, hp: PLENTY,
     huntSession: { id: 'arena', huntFromMs: START_MS, bag: kit.equipment.ammo ? { [kit.equipment.ammo]: { loaded: PLENTY } } : {}, basics: STORE, purse: 0 } }, { items: ITEMS });
-  s.hs.purse = PLENTY; s.hs.free = true;
+  Object.assign(s.hs, { purse: PLENTY, free: true });
   return s.member;
 }
 

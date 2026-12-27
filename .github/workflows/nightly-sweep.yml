@@ -14,6 +14,7 @@ name: Nightly sweep
 on:
   schedule:
     - cron: '17 3 * * *'   # 21:17 Central, off the hour; GitHub may start it hours late
+  workflow_dispatch: {}  # to see once that GitHub accepts the start
 
 # The one right it needs, to start a run. No checkout and no other code beside this token.
 permissions:

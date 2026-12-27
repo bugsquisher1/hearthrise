@@ -339,7 +339,7 @@ jobs:
         with:
           name: lineup-part-1
           path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ${{ (github.event_name == 'schedule' || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
+          if-no-files-found: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
           overwrite: true
           retention-days: 3
 
@@ -379,7 +379,7 @@ jobs:
         with:
           name: lineup-part-2
           path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ${{ (github.event_name == 'schedule' || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
+          if-no-files-found: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
           overwrite: true
           retention-days: 3
 
@@ -419,7 +419,7 @@ jobs:
         with:
           name: lineup-part-3
           path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ${{ (github.event_name == 'schedule' || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
+          if-no-files-found: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
           overwrite: true
           retention-days: 3
 

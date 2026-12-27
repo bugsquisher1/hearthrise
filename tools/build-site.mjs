@@ -131,9 +131,9 @@ export const PUBLISH = Object.freeze([
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-icon.png',                        // the tab icon (64 px; SITE-13)
   'assets/brand/hearthrise-icon-16.png',                     // the same at 16 px, drawn for that size
-  'assets/brand/share-hunt.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
+  'assets/brand/share-party.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
   'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
-  'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
+  'assets/brand/front-party.jpg',                            // the front page's one screenshot of the game (index.html)
   'assets/ui/iron/*.png',                                    // the new interface's materials (?ui=iron, src/render/ui-skin.js; windows.css IRON · foundation)
   'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
   'assets/icons/gold.svg',                                   // the coin beside the gold in the new interface's Inventory (iron-inventory.css)
@@ -880,7 +880,7 @@ async function selftest() {
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
     ['a policy page served with its notes', served('legal/PRIVACY_POLICY.md', () => raw('legal/PRIVACY_POLICY.md')), facts, undefined, 'SITE-14', 'legal/PRIVACY_POLICY.md'],
     ['the changelog served with every old release', served(NOTES, () => raw(NOTES)), facts, undefined, 'SITE-14', NOTES],
-    ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/share-hunt.jpg')), facts, undefined, 'SITE-13', 'share-hunt.jpg'],
+    ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/share-party.jpg')), facts, undefined, 'SITE-13', 'share-party.jpg'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],
     ['CONTROL a comment that names the new file', grown(host, "\n// the horn is '" + HORN + "'\n/* under `assets/sfx/` */\n", withHorn), facts, undefined, null],

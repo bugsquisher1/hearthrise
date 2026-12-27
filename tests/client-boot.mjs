@@ -353,6 +353,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!/© \d{4} Hearthrise\. All rights reserved\./.test(n.text)) fails.push('N-1 the front page lost its rights line');
       if (!fp.shot) fails.push('N-1 the front page\'s screenshot of the game did not load');
       if (!fp.legal) fails.push('N-1 the front page has no Privacy Policy or Terms link');
+      /* the picture is the party of four a new player starts with, said so in every language (2026-12-27: it showed one hero in the old interface) */
+      const alts = await page.evaluate(() => ['alt', 'data-pt-alt', 'data-pl-alt'].map((k) => (document.querySelector('img.front-shot') || document.body).getAttribute(k) || ''));
+      if (![/party of four/, /quatro heróis/, /czterech bohaterów/].every((want, i) => want.test(alts[i]))) fails.push('N-1 the front page\'s picture is not described as a party of four: ' + JSON.stringify(alts));
       const nf = await page.request.get(base + '/404.html');
       const nfText = nf.status() === 200 ? await nf.text() : '';
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
@@ -1950,6 +1953,7 @@ const MUTANTS = [
   ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') { if (account)", "else if (ev === 'signed-out') { if (account)"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
   ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html" data-pt="Jogar" data-pl="Graj">Play</a>', ''],
+  ['the front page\'s picture is one lone hero again (N-1)', 'index.html', 'A party of four heroes fighting', 'A new hero fighting'],
   ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
   ['the closed notice shows no account id (B-7)', 'src/app/closed-notice.js', "esc(o.id || '')", "''"],
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],

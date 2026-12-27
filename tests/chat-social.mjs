@@ -1794,13 +1794,13 @@ async function startOpen(browser, base) {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(250);
       /* Chat is part of the screen: Esc passes it by, so with only Chat open Esc still opens Settings, and closing Settings leaves Chat */
-      await page.mouse.click(vp.width / 2, 120);
+      await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
       await page.keyboard.press('Escape');
       const esc = await wait(page, () => document.querySelector('[data-hs-win="settings"]:not(.is-leaving)'), null, 3000);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
       if (!esc || !(await look(page)).open || picks(s).length !== 1) fails.push('CW-12 [' + tag + '] Esc with only Chat open must open Settings and leave Chat (and its pick) alone: ' + JSON.stringify({ settings: esc, chat: (await look(page)).open, picks: picks(s) }));
-      await page.mouse.click(vp.width / 2, 120);
+      await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
       await page.keyboard.press('Enter');
       await page.waitForTimeout(300);
       const typing = await look(page);
@@ -1813,7 +1813,7 @@ async function startOpen(browser, base) {
       await page.reload({ waitUntil: 'load' });
       await enter(page);
       if ((await look(page)).open || (await plate()) === null) fails.push('CW-12 [' + tag + '] after the player closed it a reload opened Chat again, or left no plate');
-      await page.mouse.click(vp.width / 2, 120);
+      await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
       await page.keyboard.press('Enter');
       if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-field') === document.activeElement, null, 3000)) fails.push('CW-12 [' + tag + '] Enter did not open Chat with the caret');
       const again = await picksBy(page, s, 3);
@@ -1874,14 +1874,14 @@ async function asideInHunt(browser, base) {
         if (vp.asked) {
           await page.click('[data-hs-win="chat"] .hs-close');
           await page.waitForTimeout(300);
-          await page.mouse.click(vp.width / 2, 120);
+          await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
           await page.keyboard.press('Enter');
           await page.waitForTimeout(SESSION_CONFIG.residueDebounceMs + 200);
           if (!(await look()).chat) { fails.push('CW-8d [' + tag + '] CONTROL: Enter in town did not open Chat again'); continue; }
           await page.keyboard.press('Escape');   // its field's caret back to the window
           s.calls.length = 0;
         }
-        await page.mouse.click(vp.width / 2, 120);
+        await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
         await page.keyboard.press('h');
         await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hw-hunt-enter'));
         await page.waitForTimeout(300);

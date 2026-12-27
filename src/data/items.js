@@ -284,8 +284,7 @@ export const ITEMS={
        ~40% above the buyback (90 / 275 / 1200): raising `v` past 30 / 90
        turns the counter into an infinite gold faucet, and
        cooked_lobster.v must stay < 400 (price 2000/5). The b526 smoke
-       regression asserts price > buyback as a rule rather than as literals,
-       so it bites whichever side moves.
+       regression asserts price > buyback, so it bites whichever side moves.
        Buying is also deliberately worse than cooking — you forgo the Fishing
        and Cooking XP — which is what keeps the fire the standard answer and
        the counter the emergency one. */

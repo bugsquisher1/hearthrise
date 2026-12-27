@@ -132,7 +132,7 @@ declare
     'hr_ledger_hours_state',
     /* the company's plan lines and each hero's plan (1051-company-start.sql): no row is the defaults, which a wiped account starts on;
        hero_plans keys on player_state, so it goes in the same TRUNCATE */
-    'company_plans', 'hero_plans',
+    'company_plans', 'hero_plans', 'hunt_start_kept',
     /* each company's trade XP (1059-company-trades.sql): the one copy every hero's trade rows project; it goes with player_skills */
     'company_trades',
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes

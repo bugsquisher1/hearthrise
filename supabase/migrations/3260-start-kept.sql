@@ -41,6 +41,8 @@ create table if not exists public.hunt_start_kept (
 alter table public.hunt_start_kept enable row level security;
 revoke all on table public.hunt_start_kept from public, anon, authenticated, service_role;
 comment on table public.hunt_start_kept is '3260-start-kept.sql: a party Start on Bold that waits for its friends to be told, finished by hr_start_kept_sweep when the leader''s page does not press again. Server only.';
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('hunt_start_kept', 'user_id', 'fk', 'own', '{}', '{}', 'A hero''s kept Start. Goes with the hero by its foreign key.') on conflict do nothing;
 
 -- ── §2 THE START KEEPS IT, AND TAKES IT ──
 do $mig$

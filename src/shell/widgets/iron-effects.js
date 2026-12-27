@@ -102,6 +102,7 @@ export function tellEffect(x, n, hero) {
   if (r.heals) return x.amt ? t('ironhud.fx_heals', { n: whole(x.amt) }) : t('ironhud.fx_heals_some');
   if (r.tick) return t('ironhud.fx_hurts');
   if (r.takenPm) return t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) });
+  if (r.coversPm) return t('ironhud.fx_takes_less', { n: pct(r.coversPm) });   // (Get Behind Me: that share of each monster attack hits whoever cast it)
   if (r.dealtPm) return t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) });
   if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
   if (r.stuns) return t('ironhud.fx_down');

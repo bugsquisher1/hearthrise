@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,24 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -15992,6 +15975,7 @@
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
      "src/data/hunt-roles.js#BOSS_FRONT",
+     "src/data/hunt-roles.js#HELP",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
@@ -16005,7 +15989,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "8d59b4ab39d41f14"
+   "authored": "19d73a702cc26558"
   },
   {
    "id": "party.size",
@@ -20877,6 +20861,18 @@
     "step"
    ],
    "typed": 1
+  },
+  "src/data/hunt-roles.js#HELP": {
+   "pin": "count",
+   "keys": [
+    "far",
+    "gather",
+    "holdMs",
+    "stray",
+    "takes",
+    "weightStray"
+   ],
+   "typed": 6
   },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",

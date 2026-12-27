@@ -449,7 +449,7 @@ const mutants = [
   { name: 'the Stun runs out in the air', case: 'leap-lands', edits: [[BM, '    stretchStatus(m, id, u.id, landMs);\n', '']] },
   { name: 'the thrown shield knocks nobody down', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', 'if (row.stunMs && movable(inst, t))', 'if (false)']] },
   { name: 'the thrown shield knocks a boss down', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', 'if (row.stunMs && movable(inst, t))', 'if (row.stunMs)']] },
-  { name: 'the first hero who turned an enemy keeps it', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', "    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');\n", '']] },
+  { name: 'the first hero who turned an enemy keeps it', case: 'shield-throw', edits: [['src/core/hunt/status.js', "    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');\n", '']] },
   { name: 'what a throw turned breaks off halfway', case: 'kept-stays', edits: [['src/core/hunt/monster-roles.js', '  if (keptOn(m)) return null;\n', '']] },
   { name: 'the leap peels nobody', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) { const ms', 'if (false) { const ms']] },
   { name: 'the Stun eats the hold', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'row.leap.turnsMs + stunLeft(t)', 'row.leap.turnsMs']] },

@@ -27,7 +27,6 @@ import { rowOf } from './monster-roles.js';
 import { goToNearest, leaderFor, standable } from './movement.js';
 import { rangeOf } from './shooters.js';
 import { isAlly, isPlaced } from './sides.js';
-import { keepOn } from './status.js';
 import { hasEffect } from './status-effects.js';
 import { engaged, holderTank, roleOf, turnFrom } from './targeting.js';
 import { livingHeroesOf } from './unit-index.js';
@@ -88,7 +87,8 @@ export function helpFor(inst, u) {
   return best ? best.m : null;
 }
 
-/** HE-4: helper `u` beside enemy `m` turns it, and the ones by it, onto itself. */
+/** HE-4: helper `u` beside enemy `m` turns it, and the ones by it, onto itself. What it turned waits on the sub-step (`sc.helped`) for status.js keepHelped,
+    the next hook: this file is read by targeting.js, and status.js reads far more than a target needs. */
 export function stepIn(inst, sc, u, m) {
-  if (roleOf(u).melee && cheb(u, m) <= 1) keepOn(inst, sc, u, turnFrom(inst, sc, u, m, HELP.holdMs, HELP.takes), HELP.holdMs);
+  if (roleOf(u).melee && cheb(u, m) <= 1) (sc.helped || (sc.helped = [])).push({ u, turned: turnFrom(inst, sc, u, m, HELP.holdMs, HELP.takes) });
 }

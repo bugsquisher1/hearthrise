@@ -392,7 +392,12 @@ export function chooseTargets(inst, sc) {
     const leaderMoving = !isPlaced(u) && moving;
     /* (a back-row hero with enemies on it, away from the front: the front hero that is free goes to them: help.js) */
     const at = helpFor(inst, u);
-    if (at) { if (u.target !== at.id) { u.target = at.id; u.aiMs = 0; } stepIn(inst, sc, u, at); continue; }
+    if (at) {
+      if (u.target !== at.id) u.aiMs = 0;
+      u.target = at.id;
+      stepIn(inst, sc, u, at);
+      continue;
+    }
     const marks = roleOf(u).melee && u.chase && !holding(inst, u);
     const cur = marks ? unitById(inst, u.target) : null;
     /* Kept while it stands beside it or walks a path that ends beside it (roles.js closeIn's pick). */

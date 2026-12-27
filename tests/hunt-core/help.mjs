@@ -38,8 +38,8 @@ const scene = (M, on, { role = 'melee_dps', chase = true, row, mage = [13, 5], m
 };
 /* targets, places and steps for `ms`; `each` sees every sub-step */
 const play = async (M, x, ms, each) => {
-  const T = await of(M, 'src/core/hunt/targeting.js'), R = await of(M, 'src/core/hunt/roles.js'), V = await of(M, 'src/core/hunt/movement.js');
-  for (let t = 0; t < ms; t += 100) { x.sc.atMs += 100; T.chooseTargets(x.inst, x.sc); V.occupancy(x.inst); R.positionHeroes(x.inst, x.sc); V.moveAll(x.inst, x.sc); if (each) each(); }
+  const T = await of(M, 'src/core/hunt/targeting.js'), R = await of(M, 'src/core/hunt/roles.js'), V = await of(M, 'src/core/hunt/movement.js'), S = await of(M, 'src/core/hunt/status.js');
+  for (let t = 0; t < ms; t += 100) { x.sc.atMs += 100; T.chooseTargets(x.inst, x.sc); S.keepHelped(x.inst, x.sc); V.occupancy(x.inst); R.positionHeroes(x.inst, x.sc); V.moveAll(x.inst, x.sc); if (each) each(); }
   return x;
 };
 const goesTo = async (M, x, id = 1) => { await play(M, x, 100); return x.w.units.find((u) => u.id === id).target; };
@@ -105,7 +105,7 @@ const cases = {
 const HE = 'src/core/hunt/help.js', RO = 'src/core/hunt/roles.js', TA = 'src/core/hunt/targeting.js';
 const mutants = [
   { name: 'nobody goes', case: 'goes', edits: [[TA, 'const at = helpFor(inst, u);', 'const at = null;']] },
-  { name: 'it turns nothing', case: 'goes', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) keepOn', 'if (false) keepOn']] },
+  { name: 'it turns nothing', case: 'goes', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) (sc', 'if (false) (sc']] },
   { name: 'it leaves the tank for anybody', case: 'near', edits: [[HE, ' || cheb(t, k) <= HELP.far', '']] },
   { name: 'it leaves its own enemy', case: 'busy', edits: [[HE, '&& !engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));', ';']] },
   { name: 'both go', case: 'one-helper', edits: [[HE, '&& isAlly(o, u) && mayHelp(inst, o, k)', '&& false']] },
@@ -113,7 +113,7 @@ const mutants = [
   { name: 'it backs off alone', case: 'backs-up', edits: [[RO, 'const home = keepsTo(inst, h);', 'const home = null;']] },
   { name: 'a pin lets go', case: 'pinned', edits: [[RO, 'if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h))', 'if (false)']] },
   { name: 'a boss moves the party', case: 'left-alone', edits: [[HE, '\n  && !isBossRow((inst.monsters || MONSTERS)[m.kind]));', ');']] },
-  { name: 'nobody helps in a real hunt', case: 'both-paths', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) keepOn', 'if (false) keepOn']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
+  { name: 'nobody helps in a real hunt', case: 'both-paths', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) (sc', 'if (false) (sc']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
 ];
 
 await suiteH4('hunt-core/help', cases, mutants);

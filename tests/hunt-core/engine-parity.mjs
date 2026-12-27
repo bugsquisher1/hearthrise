@@ -565,6 +565,7 @@ const WRITERS = [
   ['src/core/hunt/roles.js', 'if (m) h.target = m.id;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/targeting.js', 'm.target = id;', 'retarget drops the index'],
   ['src/core/hunt/targeting.js', 'if (!u.alive || !fighting) { u.target = null; continue; }', 'a hero\'s target, in no kept list'],
+  ['src/core/hunt/targeting.js', 'u.target = at.id;', 'a hero\'s target, in no kept list (help.js)'],
   ['src/core/hunt/targeting.js', 'u.target = id;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/world-state.js', 'w.units = ((o && o.units) || []).map(makeUnit);', 'a new world, between swings'],
   ['src/core/hunt/world-state.js', "w.units = enc.u.map((r) => unrow('unit', r));", 'a decoded world, between swings'],

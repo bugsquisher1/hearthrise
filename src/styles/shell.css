@@ -315,7 +315,7 @@
 :root[data-ui="iron"] .hs-launch[data-idle-ring] { outline-color: var(--k-ember-3); outline-offset: 3px; animation-name: hs-coach-beat; }
 :root .hs-launchers .hs-launch.hs-launch[data-idle-ring]::before { display: none; }   /* its name gives way to the words */
 .hs-idle-word {
-  position: absolute; top: calc(100% + 6px); right: 0; z-index: 11; padding: 3px 8px; white-space: pre; pointer-events: none;
+  position: absolute; z-index: 11; top: calc(100% + 6px); right: 0; padding: 3px 8px; white-space: pre; pointer-events: none;
   font: 700 var(--t-micro) var(--f-ui); color: var(--ink); background: var(--bg-2); border: 1px solid var(--steel-btn);
 }
 :root[data-ui="iron"] .hs-idle-word { top: auto; bottom: calc(100% + 12px + var(--dock-up, 0px)); right: calc(-1 * var(--dock-over, 0px)); font-size: var(--t-small); color: var(--m-bone-1); background: var(--k-body); border-color: var(--k-bronze-d); }

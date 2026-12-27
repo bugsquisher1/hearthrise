@@ -19,6 +19,8 @@ import { diagonalOf } from './core/facing.js';
 
 /* a target shakes for at most this long: its longest `hit` clip and a beat */
 const SHAKE_MS = 500;
+/* two heroes at work stand at least this far apart, tiles */
+const ROOM = 0.85;
 
 /** The cardinal and diagonal of the way from `at` to `to`. */
 function toward([x, y], [tx, ty]) {
@@ -36,7 +38,7 @@ function nearest([x, y], things) {
   return best;
 }
 
-/** A stand's own number, the same in every browser. */
+/** A stand's own number, the same in every browser. @param {number[]} at */
 const seedOf = ([x, y]) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 /* where a tool worked against a thing beside the hero lands (its `side` clip), art px from its feet */
 const BESIDE = Object.freeze([22, 14]);
@@ -82,10 +84,10 @@ export function createAtWork(map) {
     return faces.get(station + ':' + at[0] + ',' + at[1]) || null;
   }
 
-  /** How every stand of a station works, made once, in stand order: two heroes to a thing at most, one a side of it. A hero whose work is out of
+  /** How every stand of a station works, made once, in stand order: never a hero in one already placed. A hero whose work is out of
       reach, or taken, stands with its tool in its hands. */
   function planJobs(station) {
-    const base = TRADES[station], s = STATION_BY_ID[station], taken = new Set();
+    const base = TRADES[station], s = STATION_BY_ID[station], spots = [];
     if (!base || !s || s.map !== map.id) return;
     const things = map.objects.filter((o) => s.props.some((p) => p.x === o.x && p.y === o.y && p.id === o.id && (!base.only || p.id === base.only)));
     s.stands.forEach((at) => {
@@ -98,19 +100,21 @@ export function createAtWork(map) {
         if (dy > T / 2) continue;   // behind it: it would turn to the camera
         const clip = beside ? 'side' : row.clip, tip = beside ? BESIDE : row.tip;
         for (const side of dx > 4 ? [1] : dx < -4 ? [-1] : base.left || at[0] & 1 ? [1, -1] : [-1, 1]) {
-          const want = [dx - side * tip[0], beside ? 0 : dy + tip[1] - row.reach], far = Math.hypot(...want), slot = o.x + ',' + o.y + ',' + side, cost = far + Math.abs(dx) / 2;   // the thing ahead of it before its neighbor's
-          if ((beside && base.clip !== 'up') || (beside && station !== 'smithy_forges') || taken.has(slot) || far > row.far + SHUFFLE.short || (best && best.cost <= cost)) continue;
-          best = { row, side, shift: want.map((v) => Math.round(v * Math.min(1, row.far / (far || 1)))), clip, tip, hit: [o.x, o.y], beside, cost, slot };
+          const want = [dx - side * tip[0], beside ? 0 : dy + tip[1] - row.reach], far = Math.hypot(...want), spot = [at[0] + want[0] / T, at[1] + want[1] / T],
+            cost = far + Math.abs(dx) / 2;   // the thing ahead of it before its neighbor's
+          if ((beside && base.clip !== 'up') || (beside && station !== 'smithy_forges') || spots.some((q) => Math.hypot(q[0] - spot[0], q[1] - spot[1]) < ROOM) || far > row.far + SHUFFLE.short || (best && best.cost <= cost)) continue;
+          best = { row, side, shift: want.map((v) => Math.round(v * Math.min(1, row.far / (far || 1)))), clip, tip, hit: [o.x, o.y], beside, cost, spot };
         }
       }
-      if (best) { taken.add(best.slot); jobs.set(key, best); return; }
+      if (best) { spots.push(best.spot); jobs.set(key, best); return; }
       const f = faces.get(key), side = f && /w/.test(f.diag || f.dir) ? -1 : 1;
       if (f) jobs.set(key, { row: { ...base, strokes: 0 }, side, shift: [0, 0], clip: base.clip, tip: base.tip, hit: null, beside: false, face: f });
     });
   }
   const jobOf = (at, station) => { ready(station); return jobs.get(station + ':' + at[0] + ',' + at[1]) || null; };
 
-  /** A part of a hero's work, a unit of its own: `x`, `y` art px from the hero's feet (x to its right, up), drawn over it by `over` art px. */
+  /** A part of a hero's work, a unit of its own, [across, up] art px from the hero's feet and drawn over it by `over` art px.
+   * @param {string} id @param {number[]} at @param {{x: number, y: number}} off @param {number[]} spot @param {number} over @param {object} more @returns {any} */
   const part = (id, at, off, [x, up], over, more) => ({ id, x: at[0] + (off.x + x) / T, y: at[1] + (off.y + over) / T, dir: 's', hop: up + over, ...more });
 
   function trade(at, clock, off, job) {

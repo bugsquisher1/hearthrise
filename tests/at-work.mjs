@@ -123,7 +123,7 @@ async function rules(root) {
       if (first && frames > 60 && seen.size < 2) fail('AW-7', what + ' holds its tool and never uses it');
       for (const q of hit) if (!props.has(q)) fail('AW-7', what + ' strikes ' + q + ', no part of its station');
       if (first && W.TRADES[id].shake && frames > 120 && !hit.size) fail('AW-7', what + ': what it strikes never shivers');
-      if (first) { for (const q of homes) if (Math.hypot(q[0] - at[0], q[1] - at[1]) < 0.55) fail('AW-7', what + ' stands in the hero beside it, at ' + at); homes.push(at); }
+      if (first) { for (const q of homes) if (Math.hypot(q[0] - at[0], q[1] - at[1]) < 0.8) fail('AW-7', what + ' stands in the hero beside it, at ' + at); homes.push(at); }
     });
   }
   if (!catches.fish || catches.boot * 4 > catches.fish) fail('AW-9', 'the catch is ' + JSON.stringify(catches));
@@ -181,7 +181,7 @@ const MUTANTS = [
   ['a thing behind it turns it round', 'AW-1', 'src/world/at-work.js', '(t[1] > y ? 1e6 : 0)', '0'],
   ['a fisher looks at the camera', 'AW-2', 'src/world/at-work.js', "? 'w' : 'e') : null", "? 'w' : 's') : null"],
   ['a hero at a trade keeps its weapon out', 'AW-7', 'src/world/walk-scene.js', 'bare: !!pose,', 'bare: false,'],
-  ['two heroes on one side of a thing', 'AW-7', 'src/world/at-work.js', 'taken.add(best.slot);', ''],
+  ['a hero steps into the one beside it', 'AW-7', 'src/world/at-work.js', 'const ROOM = 0.85;', 'const ROOM = 0;'],
   ['a rock never shivers', 'AW-7', 'src/world/at-work.js', 'if (row.shake && off.there', 'if (false && off.there'],
   ['a tool is timed by who watches', 'AW-8', 'src/world/at-work.js', 't = ((clock + (seedOf(at) % turn))', 't = ((clock + Math.floor(Math.random() * 900) + (seedOf(at) % turn))'],
   ['a line lands on the pier', 'AW-9', 'src/data/world/town/at-work.js', 'westOf: 61 + WEST', 'westOf: 50 + WEST'],

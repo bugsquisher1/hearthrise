@@ -627,6 +627,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         exec,
         user,                       // the VERIFIED subject, never a body field
         slot,
+        intentId: intent.intentId,
         arena: intent.arena,
       });
       return await reply(out.body, out.status);

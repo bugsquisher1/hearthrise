@@ -587,6 +587,7 @@ export const MORE_WORDS = {
   Strongest: 'Najsilniejszy',
   'Arena': 'Arena',
   'Great Arena': 'Wielka arena',
+  'Flag Yard': 'Dziedziniec Flag',
   'Follow the Leader': 'Za przywódcą',
   'Melee accuracy and damage': 'Celność i obrażenia wręcz',
   'Ranged accuracy and damage': 'Celność i obrażenia dystansowe',

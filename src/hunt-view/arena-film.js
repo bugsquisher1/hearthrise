@@ -32,11 +32,29 @@ export function filmOf(match, o) {
   });
   const seats = lives.map((l, i) => { const p = people[l.hero]; return { seat: i, name: p.name, outfit: p.outfit, colors: p.colors || null, glow: p.glow || null, viewed: i === 0, mine: fight.heroes[l.hero].party === 0 }; });
   const foes = lives.filter((l) => fight.heroes[l.hero].party > 0).map((l) => [l.id, fight.heroes[l.hero].party]);
-  return { fight, film: createPlayback({ hunt: ARENA_FIELDS[ARENA_MODES[match.mode].field].map, whole: true, died_ms: clips[clips.length - 1].toMs, seats, foes }, clips, o) };
+  const film = createPlayback({ hunt: ARENA_FIELDS[ARENA_MODES[match.mode].field].map, whole: true, died_ms: clips[clips.length - 1].toMs, seats, foes }, clips, o);
+  /* the flags stand among the heroes (world-boot.js asks for them with each frame) */
+  if (fight.flags) film.character.stands = (now, drawn) => flagsDrawn(fight, now, drawn);
+  return { fight, film };
 }
 
-/** What each party had put down `ms` into the film of a fight that keeps a score. */
+const FLAG_ART = Object.freeze({ a: 'arena_flag_green', b: 'arena_flag_red' });
+/* a carried flag rides this high, art px: its cloth flies over the carrier's name */
+const CARRIED_PX = 32;
+/** WHERE EACH FLAG IS `ms` into the film (core/hunt/arena-flags.js `told`): on its stand, lying where it was dropped, or on its carrier as `drawn` has it now. */
+export function flagsDrawn(fight, ms, drawn) {
+  return ARENA_FIELDS.flag_yard.stands.map(([x, y], i) => {
+    const side = 'ab'[i], last = fight.flags.filter((e) => e.side === side && e.atMs - fight.fromMs <= ms).pop(), out = { id: FLAG_ART[side], unit: null, dir: 's', anim: 'idle', x, y };
+    if (!last || last.what === 'home' || last.what === 'score') return out;
+    if (last.what === 'drop') return { ...out, x: last.x, y: last.y };
+    const by = drawn.find((d) => d.unit === last.u && !d.under);
+    return by ? { ...out, x: by.x, y: by.y - 1 / 32, hop: CARRIED_PX } : { ...out, x: last.x, y: last.y };
+  });
+}
+
+/** What each party had put down (or, where flags are carried, brought in) `ms` into the film of a fight that keeps a score. */
 export function scoreAt(fight, ms) {
+  if (fight.flags) return ['b', 'a'].map((side) => fight.flags.filter((e) => e.side === side && e.what === 'score' && e.atMs - fight.fromMs <= ms).length);
   const party = new Map(fight.lives.map((l) => [l.id, fight.heroes[l.hero].party])), out = fight.score.map(() => 0);
   for (const e of fight.events) if (e.type === 'kill' && e.atMs - fight.fromMs <= ms) { const by = party.get(e.u); if (by !== undefined && by !== party.get(e.t)) out[by]++; }
   return out;

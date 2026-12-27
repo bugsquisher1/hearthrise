@@ -420,3 +420,5 @@
 {"id":"b412c89b","on":"2026-12-26","fn":"hr-accrue","bytes":9,"why":"The arena's word on the list of what a request carries."}
 {"id":"7ec8ef23","on":"2026-12-26","fn":"hr-accrue","bytes":2615,"why":"Team Deathmatch in the arena: heroes that come back, a score, and the first to 15 (src/core/arena/fight.js, party.js, data/arena.js)"}
 {"id":"75755f05","on":"2026-12-26","fn":"hr-accrue","bytes":751,"why":"the arena's ranked duel: a house party by rating, the ladder's two answers (supabase/functions/hr-accrue/arena.js, src/data/arena.js)"}
+{"id":"136ce351","on":"2026-12-27","fn":"hr-accrue","bytes":6917,"why":"Capture the Flag: its rules (src/core/hunt/arena-flags.js), its yard's grid and the jobs (src/data/arena.js)"}
+{"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}

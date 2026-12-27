@@ -8,7 +8,8 @@
 //
 // A fight is practice: nothing of a hero moves (a ranked one moves the account's rating, which readRanks reads again), so no envelope comes back and nothing here is a prediction.
 // ═══════════════════════════════════════════════════════════
-import { ARENA_AFTER, ARENA_HEROES, ARENA_HOUSE, ARENA_KITS, ARENA_MODES, ARENA_TARGETS } from '../data/arena.js';
+import { ARENA_AFTER, ARENA_HEROES, ARENA_HOUSE, ARENA_JOB_OF, ARENA_JOBS, ARENA_KITS, ARENA_MODES, ARENA_TARGETS } from '../data/arena.js';
+import { shownName } from '../data/server-words.js';
 import { readParty } from '../core/arena/party.js';
 import { refusalOf } from './refusal.js';
 
@@ -17,13 +18,13 @@ const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.c
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
 const list = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
 
-const personOf = (p) => ({ name: isObj(p) && typeof p.name === 'string' ? p.name.slice(0, 40) : '', outfit: isObj(p) && typeof p.outfit === 'string' ? p.outfit : null, colors: isObj(p) && isObj(p.colors) ? p.colors : {},
+const personOf = (p) => ({ name: isObj(p) && typeof p.name === 'string' ? shownName(p.name).slice(0, 40) : '', outfit: isObj(p) && typeof p.outfit === 'string' ? p.outfit : null, colors: isObj(p) && isObj(p.colors) ? p.colors : {},
   glow: isObj(p) && (typeof p.glow === 'string' || typeof p.glow === 'number') ? p.glow : null });
 
 function sideOf(p) {
   if (!isObj(p) || !Array.isArray(p.heroes) || p.heroes.length !== ARENA_HEROES || !Array.isArray(p.people) || p.people.length !== ARENA_HEROES) return null;
   if (!p.heroes.every((h) => isObj(h) && own(ARENA_KITS, h.weapon) && own(ARENA_TARGETS, h.target)) || !ARENA_AFTER.includes(p.after)) return null;
-  return { heroes: p.heroes.map((h) => ({ weapon: h.weapon, target: h.target })), after: p.after, people: p.people.map(personOf), house: ARENA_HOUSE.some((h) => h.id === p.house) ? p.house : null };
+  return { heroes: p.heroes.map((h) => ({ weapon: h.weapon, target: h.target, job: ARENA_JOBS.includes(h.job) ? h.job : ARENA_JOB_OF(h.weapon) })), after: p.after, people: p.people.map(personOf), house: ARENA_HOUSE.some((h) => h.id === p.house) ? p.house : null };
 }
 
 export function matchOf(v) {
@@ -31,7 +32,7 @@ export function matchOf(v) {
   const n = ARENA_MODES[v.mode].parties, parties = list(v.parties, n).map(sideOf), heroes = n * ARENA_HEROES;
   if (parties.length !== n || parties.includes(null) || !Array.isArray(v.places) || v.places.length !== n || !Array.isArray(v.tally) || v.tally.length !== heroes) return null;
   return { id: String(v.id || ''), at: count(v.at), mode: v.mode, seed: v.seed, parties, ms: v.ms, winner: Number.isInteger(v.winner) && v.winner >= 0 && v.winner < n ? v.winner : null, places: v.places.map((p) => Math.min(n, Math.max(1, count(p)))),
-    tally: v.tally.map((r) => ({ damage: count(r && r.damage), healing: count(r && r.healing), taken: count(r && r.taken), kills: count(r && r.kills), deaths: count(r && r.deaths) })), ranked: ARENA_MODES[v.mode].ranked && isObj(v.ranked) ? { was: count(v.ranked.was), now: count(v.ranked.now) } : null, score: ARENA_MODES[v.mode].toKills ? Array.from({ length: n }, (_, i) => count(list(v.score, n)[i])) : null, left: Array.from({ length: heroes }, (_, i) => Math.min(100, count(list(v.left, heroes)[i]))) };
+    tally: v.tally.map((r) => ({ damage: count(r && r.damage), healing: count(r && r.healing), taken: count(r && r.taken), kills: count(r && r.kills), deaths: count(r && r.deaths), flags: count(r && r.flags) })), ranked: ARENA_MODES[v.mode].ranked && isObj(v.ranked) ? { was: count(v.ranked.was), now: count(v.ranked.now) } : null, score: ARENA_MODES[v.mode].backMs ? Array.from({ length: n }, (_, i) => count(list(v.score, n)[i])) : null, left: Array.from({ length: heroes }, (_, i) => Math.min(100, count(list(v.left, heroes)[i]))) };
 }
 
 export async function readArena(account) {
@@ -50,7 +51,7 @@ export async function readRanks(account) {
   const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, count(o[k])]));
   return { ok: true, endsAt: count(b.ends), me: { ...nums(b.me, ['rating', 'won', 'lost', 'drawn', 'held', 'beaten', 'left']), rank: count(b.me.rank) || null },
     top: list(b.top, 50).filter((r) => isObj(r) && Array.isArray(r.weapons) && r.weapons.length === ARENA_HEROES && r.weapons.every((w) => own(ARENA_KITS, w)))
-      .map((r) => ({ ...nums(r, ['rank', 'rating', 'won', 'lost']), name: typeof r.name === 'string' ? r.name.slice(0, 40) : '', weapons: r.weapons, mine: r.mine === true })) };
+      .map((r) => ({ ...nums(r, ['rank', 'rating', 'won', 'lost']), name: typeof r.name === 'string' ? shownName(r.name).slice(0, 40) : '', weapons: r.weapons, mine: r.mine === true })) };
 }
 
 export async function sendFight(cs, arena) {

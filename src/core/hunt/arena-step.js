@@ -23,6 +23,7 @@
 import { ARENA_FIGHT } from '../../data/arena.js';
 import { makeEvent } from './events.js';
 import { pickLeader } from './roles.js';
+import { flagStep } from './arena-flags.js';
 import { sideOf } from './sides.js';
 import { staleIndex } from './unit-index.js';
 
@@ -84,6 +85,7 @@ export function openStep(inst, sc) {
   for (let i = 0; i < Math.max(...all.map((l) => l.length)); i++) for (const l of turn) if (l[i]) units.push(l[i]);
   w.units = units; staleIndex(inst);
   inst.leads = leads;
+  if (a.flags) flagStep(inst, sc, Object.fromEntries(sides.map((s, i) => [s, up[i]])));
   const fade = fadeAt(inst.ground.steady ? 0 : sc.atMs - inst.ground.fromMs);
   if (fade > 0) for (const u of units) u.fadePm = fade;
 }

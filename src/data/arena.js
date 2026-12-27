@@ -38,6 +38,8 @@ const field = (map, room, first, turns) => Object.freeze({ map, room: Object.fre
     starts on the first one's spots turned round, so no start is better than another. */
 export const ARENA_FIELDS = Object.freeze({
   pit: field('arena', [11, 8, 29, 18], [[15, 13], [14, 11], [14, 15], [13, 13]], [0, 1]),
+  /* (`stands`: where each party's flag flies) */
+  flag_yard: Object.freeze({ ...field('arena_flags', [11, 8, 41, 20], [[17, 14], [16, 11], [16, 17], [15, 14]], [0, 1]), stands: spots([[13, 14], [39, 14]]) }),
   great_pit: field('arena_great', [11, 8, 31, 20], [[15, 12], [13, 11], [15, 10], [13, 9]], [0, 3, 1, 2]),
 });
 
@@ -48,8 +50,20 @@ export const ARENA_MODES = Object.freeze({
   /* a duel the server matches, for a rating (3201-arena-ladder.sql) */
   ranked: Object.freeze({ parties: 2, field: 'pit', limitMs: 180000, ranked: true }),
   deathmatch: Object.freeze({ parties: 2, field: 'pit', limitMs: 240000, backMs: 7000, toKills: 15 }),
+  /* the first party to carry the enemy's flag home `toFlags` times wins, or the one with more when time is up */
+  flag: Object.freeze({ parties: 2, field: 'flag_yard', limitMs: 300000, backMs: 7000, toFlags: 3 }),
   last_party: Object.freeze({ parties: 4, field: 'great_pit', limitMs: 300000 }),
 });
+
+/** WHAT A HERO DOES WHERE FLAGS ARE CARRIED (core/hunt/arena-flags.js). A pick that names no job has its weapon type's (ARENA_JOB_OF). */
+export const ARENA_JOBS = Object.freeze(['run', 'guard', 'fight']);
+const JOBS = Object.freeze({ shield: 'run', javelin: 'run', ranged: 'guard', crossbow: 'guard' });
+export const ARENA_JOB_OF = (weapon) => JOBS[weapon] || 'fight';
+/** A FIGHT NOBODY IS HAVING ENDS after this long without a blow, a cast or a flag moved, as if its time were up. The longest lull of a real one is about 5 s. */
+export const ARENA_QUIET_MS = 30000;
+/** THE FLAGS: how fast a carrier runs beside its own pace, how long a dropped flag lies before it goes home by itself, how far a hero leaves its fight to
+    send its own home, and how far from its stand a guard follows. */
+export const ARENA_FLAG = Object.freeze({ carryPm: 800, lieMs: 12000, saveTiles: 6, guardTiles: 6 });
 
 /** WHICH PARTY A PARTY GOES FOR when there is more than one to choose (arena-step.js). */
 export const ARENA_AFTER = Object.freeze(['nearest', 'weakest']);

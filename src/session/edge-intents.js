@@ -176,12 +176,12 @@ const FIELD = Object.freeze({
     if (!Array.isArray(v) || !v.length || v.length > 6 || !v.every((s) => Number.isInteger(s) && s >= 0 && s <= 5) || new Set(v).size !== v.length) return null;
     return v.slice().sort((a, b) => a - b);
   },
-  /* { mode, party: { heroes: [{ slot, weapon, target } x 4], after }, foe }: names and slots; the server knows which are real (src/core/arena/party.js) */
+  /* { mode, party: { heroes: [{ slot, weapon, target, job } x 4], after }, foe }: names and slots; the server knows which are real (src/core/arena/party.js) */
   arena(v) {
     const p = v && v.party, word = (x) => typeof x === 'string' && SLOT.test(x);
     if (!p || !word(v.mode) || !word(p.after) || !Array.isArray(p.heroes) || p.heroes.length !== 4 || !(v.foe === null || word(v.foe) || UUID.test(v.foe))) return null;
-    if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target))) return null;
-    return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target })), after: p.after }, foe: v.foe };
+    if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target) && (h.job === undefined || word(h.job)))) return null;
+    return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target, ...(h.job ? { job: h.job } : {}) })), after: p.after }, foe: v.foe };
   },
   gm(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.target !== 'string' || !UUID.test(v.target)

@@ -588,6 +588,7 @@ export const MORE_WORDS = {
   'Strongest': 'Mais Forte',
   'Arena': 'Arena',
   'Great Arena': 'Grande Arena',
+  'Flag Yard': 'Pátio das Bandeiras',
   'Follow the Leader': 'Seguir o Líder',
   'Melee accuracy and damage': 'Precisão e dano corpo a corpo',
   'Ranged accuracy and damage': 'Precisão e dano à distância',

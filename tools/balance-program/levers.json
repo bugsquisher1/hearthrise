@@ -64,26 +64,6 @@
  "problems": [
   {
    "kind": "unclaimed",
-   "what": "src/core/arena/fight.js#START_MS:36 holds 1 typed number(s) [1800000000000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/arena/fight.js#PLENTY:37 holds 1 typed number(s) [1000000000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/arena/party.js#MAX_SLOT:13 holds 1 typed number(s) [5] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/amount.js#rivalBlow:301 holds 1 typed number(s) [10000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/arena-step.js#countFallen:49 holds 1 typed number(s) [3] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
    "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
   },
   {
@@ -19195,6 +19175,18 @@
   {
    "at": "src/data/arena.js#*",
    "why": "the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)"
+  },
+  {
+   "at": "src/core/arena/**",
+   "why": "the arena's fight: its start time, endless supplies, how often a time limit is asked about, a slot's range; its numbers are data/arena.js"
+  },
+  {
+   "at": "src/core/hunt/amount.js#rivalBlow",
+   "why": "the arena only: a hundredth of a percent in a blow at a hero"
+  },
+  {
+   "at": "src/core/hunt/arena-step.js#countFallen",
+   "why": "the arena only: how many of a party have fallen (a list's place)"
   },
   {
    "at": "src/data/alerts.js#*",

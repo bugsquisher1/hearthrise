@@ -89,6 +89,7 @@
 .ar-res thead td { width: 24%; }
 .ar-res thead th:nth-child(3) { width: 16%; }
 .ar-res thead th:nth-child(4) { width: 23%; }
+.ar-res.is-flags thead th:nth-child(4) { width: auto; }
 .ar-res td { font-weight: 700; color: var(--k-value); }
 .ar-res tbody th { padding-left: 0; text-align: left; color: var(--k-ink); }
 .ar-res tbody th > .ar-ico { margin-right: 8px; vertical-align: middle; }
@@ -108,6 +109,9 @@ html:not([data-ui]) .ar [hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .ar { min-height: 0; gap: 8px; }
   html:not([data-ui]) .ar .ik-tabs { flex-wrap: wrap; gap: 0; }
+  html:not([data-ui]) .ar .ik-tab { padding: 0 7px; font-size: var(--t-micro); }
+  .ar-facts { flex-wrap: wrap; gap: 2px 14px; }
+  .ar-facts > div { white-space: nowrap; }
   .ar-page { display: flex; flex-direction: column; gap: 12px; }
   .ar-page > section { flex: none; gap: 8px; overflow: visible; }
   .ar-hero { padding: 4px 2px 8px; }
@@ -125,6 +129,7 @@ html:not([data-ui]) .ar [hidden] { display: none; }
   .ar-log > li > span:nth-child(2) { display: none; }
   .dr-win.is-wide { width: 100vw; height: 100dvh; margin: 0; }
   .ar-results { padding: 8px; }
+  .ar-results > .ik-row { display: flex; gap: 8px; }
   .ar-tables { gap: 12px 16px; }
   .ar-res :is(th, td) { height: 24px; font-size: var(--t-micro); }
 }

@@ -74,6 +74,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
 - Hunts labels your Best XP/h.
 - Stepped Up has its own icon and lists both of its effects.
+- Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
 
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 

@@ -67,6 +67,7 @@
 - As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
 - Caçadas identifica o seu Melhor XP/h.
 - Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
+- Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
 
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 

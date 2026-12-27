@@ -67,6 +67,7 @@
 - Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
 - Polowania podpisują twoje Najlepsze XP/h.
 - „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
+- Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
 
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 

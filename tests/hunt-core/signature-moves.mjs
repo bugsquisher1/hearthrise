@@ -65,6 +65,8 @@ const cases = {
     if (part.some((n) => Math.abs(n - 0.75) > 0.02)) return 'the swing hits for ' + part + ' of a Full Circle on a crafted rune, want 0.75';
     if (x.mons.some((m) => holds(m, 'bleed'))) return 'the free swing inflicts Bleed';
     if (c[0].mana !== 0 || c[0].gold !== 0 || x.h.mana < 40) return 'the swing cost ' + c[0].mana + ' mana and ' + c[0].gold + ' gold';
+    const paid = x.inst.heroes[1].hs.purse;
+    if (paid !== 100000 || c[0].supply) return 'the free swing spent a rune: ' + (c[0].supply || paid);
     if (x.h.cds.full_circle !== undefined || JSON.stringify(x.h.lanes) !== lanes) return 'the swing started a cooldown';
     if (casts(x.run(2000)).length) return 'it swings again';
     x.h.cds = { full_circle: x.sc.atMs + 8000 }; x.mons.forEach((m, i) => { m.x = pack[i].x; m.y = pack[i].y; }); x.inst.world.units = x.inst.world.units.slice();
@@ -225,6 +227,7 @@ const SM = 'src/core/hunt/signature-moves.js', AB = 'src/core/hunt/abilities.js'
 const mutants = [
   { name: 'the swing never comes', case: 'swing-follows', edits: [[AB, '    if (after) castExtra(inst, u, after.move, after.pm, sc);\n', '']] },
   { name: 'the swing starts its own cooldown', case: 'swing-follows', edits: [[AB, "  if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]", "  u.cds = Object.assign({}, u.cds || {}, { [row.id]"]] },
+  { name: 'the swing spends a rune', case: 'swing-follows', edits: [[AB, 'target: t, lines: [], version, mana: 0, train: 0', 'target: t, lines: suppliesFor(h, R.full_circle, { type: \'ability\', id: \'full_circle\', store: \'plain_rupture_rune\' }, null).lines, version, mana: 0, train: 0']] },
   { name: 'the swing hits at a fixed strength', case: 'swing-follows', edits: [[AB, ' * share) / 1000 / 1000)', ' * 600) / 1000 / 1000)']] },
   { name: 'the swing spends a raised next cast', case: 'swing-follows', edits: [[AB, '(pick.extra ? 0 : spendCastPm(u, row.id, sc))', 'spendCastPm(u, row.id, sc)']] },
   { name: 'a move not unlocked yet is sent', case: 'swing-follows', edits: [[AB, 'const open = (r) => !!r && !(r.unlock && h.skills && skillLevel(h, r) < r.unlock);', 'const open = (r) => !!r;']] },

@@ -70,6 +70,16 @@
 .ar-msg { margin: 0; color: var(--k-warn); }
 .ar .ar-foot > button { min-width: 200px; }
 
+/* A LOW SCREEN: the party, its weapon and its target stand whole over Fight's line (the target was under the edge at 1366x641, fourth party audit 73) */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .ar-page > section { gap: 8px; }
+  :root[data-ui="iron"] .ar-mine { margin-bottom: -44px; }   /* down beside Fight, which stands under the other side alone */
+  :root[data-ui="iron"] .ar-foot { align-self: flex-end; width: 320px; }
+  :root[data-ui="iron"] .ar-mine > .ik-sec { display: none; }
+  :root[data-ui="iron"] .ar-hero { padding: 4px 4px 8px; }
+  :root[data-ui="iron"] .ar-stand { height: calc(55 * var(--m-ap)); }
+}
+
 /* the results, over the film once it has played */
 .dr-win.is-wide { width: min(1500px, 100vw - 32px); height: calc(100vh - 20px); margin-top: 12px; }
 .dr-win.is-wide .dr-mark { display: none; }   /* no death to mark: the line's end is the fight's */

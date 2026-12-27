@@ -152,8 +152,8 @@ const TOLD_WAIT_MAX_MS = 15000, TOLD_ROUNDS = 3;
 /**
  * A FRIEND HEARS OF A HUNT THAT CAN KILL ITS HERO BEFORE IT GOES (1912-party-told-before-bold.sql): the server starts nothing, tells the seats that
  * have not been told and answers `party_told` with the ms they get (`wait_ms`). The same press goes again after that, `onWait(seconds)` said each
- * second. Any other answer is the start's. `ask` sends one start (its own key each time); `pause(ms)` is a test's clock. The page closed or reloaded
- * in that wait sent no second press and the night's hunt never began (the second party audit, 2026-12-27): the browser asks first.
+ * second. Any other answer is the start's. `ask` sends one start (its own key each time); `pause(ms)` is a test's clock. A hunting ground's Start is
+ * `kept`: the server presses for a page that closed in that wait (3260-start-kept.sql). A door that charges is not: the browser asks before it closes.
  */
 const STAY = (e) => { e.preventDefault(); e.returnValue = true; };
 export async function toldFirst(ask, onWait, pause = (ms) => new Promise((res) => setTimeout(res, ms))) {
@@ -161,7 +161,7 @@ export async function toldFirst(ask, onWait, pause = (ms) => new Promise((res) =
   try { for (let i = 1; ; i++) {
     const ans = await ask(), b = ans && ans.body;
     if (!b || b.error !== 'party_told' || i >= TOLD_ROUNDS) return ans;
-    if (page) page.addEventListener('beforeunload', STAY);
+    if (page && !b.kept) page.addEventListener('beforeunload', STAY);
     let left = Math.min(TOLD_WAIT_MAX_MS, Number.isFinite(b.wait_ms) && b.wait_ms > 0 ? b.wait_ms : 1000);
     for (; left > 0; left -= 1000) {
       if (typeof onWait === 'function') onWait(Math.ceil(left / 1000));

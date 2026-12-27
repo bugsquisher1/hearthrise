@@ -185,7 +185,7 @@ export function patchIronBar(el, ctx, b) {
   const hp = share(v.hp, v.hpMax), mana = share(v.mana, v.manaMax);
   n.lines = set ? useLines(supplies, hero ? riskOn(cs, h.huntId) : null, role) : null;   // its tooltip says them always, the rings draw them when asked
   const lines = switchOn(ctx.peers(), USE_LINES) ? n.lines : null;
-  patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, level: v.level, name: nameOf(cs), lines }, b.now);
+  patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, due: v.due, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
   if (!hero) patchWorkRow(el, ctx);

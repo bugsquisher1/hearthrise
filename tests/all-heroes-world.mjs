@@ -299,6 +299,16 @@ try {
     step('AH-21 with one place left every piece goes on, the old ones to Storage', !on.some((id) => /^(iron|bronze)_/.test(id)) && put.every((n) => n >= 1), { on, put, says: await msg() });
     const line = await page.evaluate((w) => { const e = document.querySelector(w + '.ah-msg'), r = e.getBoundingClientRect(); return { text: e.textContent, whole: e.scrollWidth <= e.clientWidth + 1 && r.height > 8 }; }, W);
     step('AH-21 the answer is read whole', line.whole && /4/.test(line.text), line);
+    /* every space taken: a stored piece dropped on the worn set goes on, and what it replaces lies in Storage (3261-wear-from-storage.sql) */
+    await sql("insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 3, 'gloves', 'studded_gloves') on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [uid]);
+    await sql("insert into public.account_bank (user_id, item_id, qty) values ($1, 'steel_gauntlets', 1) on conflict (user_id, item_id) do update set qty = 1", [uid]);
+    await sql('update public.player_state set bank_cap = (select count(*) from public.player_inventory where user_id = $1 and slot = 3) where user_id = $1 and slot = 3', [uid]);
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    await cell('s:steel_gauntlets').dragTo(page.locator(W + '.ah-hero[data-slot="3"] .ah-worn'));
+    await idle();
+    await a.shot('worn-from-storage-with-a-full-bag');
+    step('AH-23 with no place left a stored piece goes on and the old one lies in Storage', await worn(3, 'gloves') === 'steel_gauntlets' && await bank('studded_gloves') === 1 && await bank('steel_gauntlets') === 0, [await worn(3, 'gloves'), await bank('studded_gloves'), await msg()]);
     await sql('update public.player_state set bank_cap = $2 where user_id = $1 and slot = 3', [uid, cap]);
     await page.evaluate(() => localStorage.setItem('hr.lang', 'en@2'));
     await page.setViewportSize({ width: 1920, height: 1080 });

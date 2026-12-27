@@ -160,6 +160,8 @@ try {
   const short = await says();
   step('EW-3 a short name is said and sends nothing', !!short && (await heroes()).length === 0, short);
   await shot('create-hero');
+  const food = await page.evaluate(() => document.querySelector('.id-kit dd').textContent);
+  step('EW-3 the food you start with reads as an item and a count (third party audit 72)', /^Cooked Shrimp ×\d+$/.test(food), food);
 
   const lost12 = [];
   for (const lang of ['pt-BR', 'pl-PL', 'en']) {

@@ -220,7 +220,7 @@
 :root[data-phone] #panel-world .is-iron .hw-hd-page { flex: 1 1 0; max-height: none; }
 :root[data-phone] #panel-world .is-iron .hw-hd-foot { flex: none; flex-flow: row wrap; }
 :root[data-phone] #panel-world .is-iron .hw-hd-foot > .hw-stance { flex: 1 0 100%; width: 100%; min-width: 0; }
-:root[data-phone] #panel-world .is-iron .hw-hd-foot > :is(.hh-tool, .hw-primary) { flex: 1 1 0; min-height: 44px; }
+:root[data-phone] #panel-world .is-iron :is(.hw-hd-foot > :is(.hh-tool, .hw-primary), .bf-go) { flex: 1 1 0; min-height: 44px; }
 :root[data-phone] #panel-world .is-iron .hf-pen:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; padding: 5px 6px 5px 10px; }
 :root[data-phone] #panel-world .is-iron .hf-pen > * { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
 :root[data-phone] #panel-world .is-iron .hf-pen b { flex: none; font-size: var(--t-small); }
@@ -229,7 +229,7 @@
 :root[data-phone] #panel-world .is-iron .hf-risk-go { min-width: 0; padding: 4px 2px; height: auto; min-height: 44px; }
 :root[data-phone] #panel-world .is-iron .hf-risk-go > span { overflow: visible; white-space: normal; line-height: 1.15; }
 :root[data-phone] #panel-world .is-iron .hf-risk-go > span:not(:last-child) { display: none; }
-:root[data-phone] #panel-world .is-iron .hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }
+:root[data-phone] #panel-world .is-iron :is(.hw-hd-foot > :is(.hh-tool, .hw-primary), .bf-go) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }
 
 :root[data-phone] #panel-world .is-iron .hd-head { flex-wrap: wrap; row-gap: 4px; }
 :root[data-phone] #panel-world .is-iron .hd-trip { font-size: var(--t-micro); }
@@ -639,6 +639,17 @@
 
 /* ── a job's amounts and a deal's quantities fold onto a second line ── */
 :root[data-phone] #panel-world .wk .wk-amt { flex-wrap: wrap; gap: 6px; }
+/* three materials and more: two to a line, the count beside its picture, then what they make */
+:root[data-phone] #panel-world .wk .wk-conv:has(.wk-in:nth-child(3)) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; padding: 10px 8px; }
+:root[data-phone] #panel-world .wk .wk-conv:has(.wk-in:nth-child(3)) > .wk-mid { display: none; }
+:root[data-phone] #panel-world .wk .wk-conv:has(.wk-in:nth-child(3)) > .wk-ins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+:root[data-phone] #panel-world .wk .wk-conv:has(.wk-in:nth-child(3)) :is(.wk-in, .wk-out) { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-content: center; justify-items: start; gap: 0 8px; width: auto; min-width: 0; max-width: none; text-align: left; }
+:root[data-phone] #panel-world .wk .wk-conv:has(.wk-in:nth-child(3)) .wk-sock { grid-row: 1 / span 2; width: 40px; height: 40px; }
+:root[data-phone] #panel-world .wk .wk-conv:has(.wk-in:nth-child(3)) .wk-sock .hh-icon { width: 32px; height: 32px; }
+:root[data-phone] #panel-world .wk .wk-in > small > span { display: inline-block; margin: 0 .6em 0 0; }
+@media (orientation: portrait) and (max-height: 600px) {   /* the smallest phone: the heroes by name alone, so the materials have room */
+  :root[data-phone] #panel-world .wk .wk-cw > .wk-cw-face { display: none; }
+}
 :root[data-phone] #panel-world .wk-amt > :is(.wk-presets, .wk-typed) { flex: 1 0 100%; }
 :root[data-phone] #panel-world :is(.wk-presets, .wk-typed) > * { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
 :root[data-phone] #panel-world .mk-deal .mk-fr { flex-wrap: wrap; row-gap: 4px; }

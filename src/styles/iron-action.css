@@ -18,7 +18,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach:not(:empty) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; pointer-events: none; }   /* over the head, whose box reaches down to here (T164) */
 :root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-coach:not(:empty) ~ .hs-win-body { padding-block: 0; }
 /* a longer one (Polish) takes a line more: the conditions scroll before they lie on the presses */
-:root[data-ui="iron"] .hs-win > .hs-win-coach:not(:empty) ~ .hs-win-body .cfa-when { flex: 0 1 auto; overflow-y: auto; }
+:root[data-ui="iron"] .hs-win > .hs-win-coach:not(:empty) ~ .hs-win-body .cfa-when { flex: 0 1 auto; overflow-y: auto; max-height: none; }
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-min { border: 0; }   /* no frame of its own over the cells of the rail */
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line > .hs-coach-min { top: calc(3 * var(--m-ap)); height: calc(11 * var(--m-ap)); }
@@ -277,9 +277,9 @@
 :root[data-ui="iron"] .cfa .cfa-line:not(.is-add) > .cfa-sel.cfa-sel { field-sizing: content; flex: 1 0 auto; max-width: 100%; }
 :root[data-ui="iron"] .hs-win .cfa .cfa-line > .cfa-drop { position: absolute; right: 0; top: 0; }
 :root[data-ui="iron"] .cfa .cfa-line.is-five .cfa-val { width: 36px; }
-@container cfa (max-height: 450px) {
+@container cfa (height <= 450px) {
 :root[data-ui="iron"] .cfa .cfa-line:not(.is-add) { min-height: 28px; }
 :root[data-ui="iron"] .cfa-when { max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
 }
-@container cfa (max-height: 270px) { :root[data-ui="iron"] .cfa .cfa-line:not(.is-add) { min-height: 27px; } }
+@container cfa (height <= 270px) { :root[data-ui="iron"] .cfa .cfa-line:not(.is-add) { min-height: 27px; } }
 }

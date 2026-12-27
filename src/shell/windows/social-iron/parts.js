@@ -122,13 +122,13 @@ export function settle(root, ctx, tab) {
 }
 /** The form a window takes, by the room its frame leaves it: 'tall', 'short' (1366×768 in town, 1600×900 in a hunt) or 'hunt' (1366×768 in a hunt, where
     the frame also starts under the hunt's plate). The frame's cap is ./window-fit.js's; until it has one the screen says it (the same arithmetic). */
-const FORM = new WeakMap(), TALL_PX = 540, SHORT_PX = 425, BARS_PX = 337, PLATE_PX = 86, LOW_PX = 330;   // LOW_PX: a browser on a small laptop (1280×593) has no room for the camp over the plates
+const FORM = new WeakMap(), TALL_PX = 540, PARTY_PX = 578, SHORT_PX = 425, BARS_PX = 337, PLATE_PX = 86, LOW_PX = 330;   // LOW_PX: a browser on a small laptop (1280×593) has no room for the camp over the plates; PARTY_PX: the Party's settings, bonus and Risk under its plates (at 540 they lay over Leave Party, words audit 152)
 export function formOf(root, ctx) {
   const v = ctx.doc && ctx.doc.defaultView, w = root.closest('.hs-win'), cap = w ? w.style.maxHeight : '', was = FORM.get(root);
   if (!v || !v.innerHeight) return 'tall';
   if (was && was.cap === cap) return was.form;
   const body = cap && w.offsetHeight ? w.querySelector('.hs-win-body') : null, h = huntOf(ctx.character);
-  const room = body ? parseFloat(cap) - (w.offsetHeight - body.clientHeight) : v.innerHeight - BARS_PX - (h && !h.ended ? PLATE_PX : 0), form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt';
+  const room = body ? parseFloat(cap) - (w.offsetHeight - body.clientHeight) : v.innerHeight - BARS_PX - (h && !h.ended ? PLATE_PX : 0), tall = w && w.getAttribute('data-hs-win') === 'hunt-party' ? PARTY_PX : TALL_PX, form = room >= tall ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt';
   if (body) FORM.set(root, { cap, form, room });
   return form;
 }

@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .bk .bk-tabs > .bk-tab:hover { color: var(--k-mk-glint); }
 :root[data-ui="iron"] .bk .bk-tabs > .bk-tab[aria-selected="true"] { height: calc(21 * var(--m-ap)); margin-bottom: calc(-5 * var(--m-ap)); padding-bottom: calc(6 * var(--m-ap)); border-image-source: var(--bk-paper, none); color: var(--k-map-wax); }
 :root[data-ui="iron"] .bk-top > .hh-tool { flex: none; }
-:root[data-ui="iron"] .bk-top > .ik-search { flex: 0 1 calc(105 * var(--m-ap)); min-width: calc(70 * var(--m-ap)); }
+:root[data-ui="iron"] .bk-top > .ik-search { flex: 0 1 max(calc(105 * var(--m-ap)), 210px); min-width: calc(70 * var(--m-ap)); }
 :root[data-ui="iron"] .is-narrow .bk-tabs { gap: calc(1 * var(--m-ap)); padding-left: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .bk.is-narrow .bk-tabs > .bk-tab { padding-inline: calc(3 * var(--m-ap)); letter-spacing: .02em; }
 
@@ -128,7 +128,7 @@
 :root[data-ui="iron"] .bk-scene > canvas + canvas { position: absolute; left: calc(-5 * var(--m-ap)); top: calc(-3 * var(--m-ap)); }
 :root[data-ui="iron"] .bk-mastery { margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-short .bk-mastery { margin-top: 0; }
-:root[data-ui="iron"] .bk-next { display: grid; grid-template-columns: calc(26 * var(--m-ap)) minmax(0, 1fr) auto; column-gap: calc(5 * var(--m-ap)); align-items: center; margin: calc(1 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .bk-next { display: grid; grid-template-columns: calc(26 * var(--m-ap)) minmax(min-content, 1fr) auto; column-gap: calc(5 * var(--m-ap)); align-items: center; margin: calc(1 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .bk-next > canvas { grid-row: 1 / 3; width: calc(32 * var(--m-ap)); height: calc(34 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) calc(-3 * var(--m-ap)) calc(-4 * var(--m-ap)); }
 :root[data-ui="iron"] .bk-next small { display: block; font-size: var(--t-micro); line-height: 1.05; color: var(--k-map-mark); }
 :root[data-ui="iron"] .bk-next > div > b { font: 700 var(--t-lead)/1.15 var(--f-display); color: var(--k-map-wax); }

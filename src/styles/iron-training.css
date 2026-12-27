@@ -126,6 +126,7 @@
 :root[data-ui="iron"] .tr-tile.is-cut { opacity: .62; }
 :root[data-ui="iron"] .tr-tile > em { display: block; font: 700 var(--t-micro)/1.15 var(--f-ui); font-style: normal; color: var(--k-gold); }
 :root[data-ui="iron"] .tr-tile > b { display: block; font: 700 var(--t-micro)/1.4 var(--f-display); letter-spacing: -.03em; color: var(--k-value); }
+:root[data-ui="iron"]:lang(pl) .tr-tile > b { letter-spacing: -.07em; }   /* "Strzelectwo" (words audit 160) */
 :root[data-ui="iron"] .tr-tile > u { display: block; text-decoration: none; font-weight: 700; color: var(--k-new); }
 :root[data-ui="iron"] .tr-bar { display: block; height: 8px; margin: 2px calc(4 * var(--m-ap)) 3px; padding: 2px; box-sizing: border-box; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .tr-bar > i { display: block; height: 4px; background: linear-gradient(var(--k-new) 25%, var(--k-ember-3) 25% 50%, var(--k-ember-1) 50%); }

@@ -98,7 +98,7 @@ const partyWords = (f) => { const lo = Math.min(...f.levels), hi = Math.max(...f
 function rewardsLeaf(L, R, o) {
   const { f } = o.v, art = Math.max(68, Math.min(o.big ? 230 : 120, Math.floor((o.h - (o.h > 620 ? 345 : 268)) / 2))) * 2, three = [1, 10, f.of];
   L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: DEPTHS })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
-    + table([[[''], ...three.map((d) => [t('depth.at_short', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
+    + table([[[t('hud.depth')], ...three.map((d) => [d])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   const cv = L.querySelector('.dg-scene');
   /* a picture of another size comes after its page is drawn (a browser window made larger): it is painted as it comes, the page itself has nothing new */
   const paint = () => {
@@ -120,7 +120,7 @@ function compare(R, o) {
   const { f } = o.v, { sc } = o, [a, b] = (sc.cmp || (sc.cmp = [1, f.of])).map((d) => Math.min(d, f.of)), stat = ROWS.some((r) => r[1] === sc.stat) ? sc.stat : 'xp', row = ROWS.find((r) => r[1] === stat);
   const go = (cmp, next) => { sc.cmp = cmp; sc.stat = next; o.again(); };
   R.innerHTML = head(t('depth.compare'), t('depth.preview_only')) + [a, b].map((d) => '<b class="dg-at">' + esc(t('depth.at_of', { n: d, of: f.of })) + '</b>' + barHtml('is-paper')).join('')
-    + table([[[''], [t('depth.at_short', { n: a })], [t('depth.at_short', { n: b })], [t('depth.change')]], ...ROWS.map(([label, k]) => {
+    + table([[[t('hud.depth')], [a], [b], [t('depth.change')]], ...ROWS.map(([label, k]) => {
       const x = f.factors[k][a - 1], y = f.factors[k][b - 1], pct = Math.round((y / x - 1) * 100);
       return [[t(label)], [times(x)], [times(y)], [(pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%', tone(k, pct)]];
     })], 'is-pick') + head(t('depth.by_depth', { what: t(row[0]) }), t('depth.select_row')) + '<div class="dg-curve"><canvas aria-hidden="true"></canvas><div class="dg-axis"></div></div>';

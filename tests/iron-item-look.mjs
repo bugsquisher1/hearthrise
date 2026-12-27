@@ -483,6 +483,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
       else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]']]) {
         const at = ' for ' + what + ' in ' + lang;
+        if (what === 'a Rare') { await page.setViewportSize({ width: 1366, height: 562 }); await page.waitForTimeout(400); }   // a Rare's card is short enough to show every hero at 641
         await go(page, B + sel);
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();

@@ -26,6 +26,7 @@
 :root[data-ui="iron"] .so-field:is(:focus-within, :has(input:not(:placeholder-shown))) .so-field-says { visibility: visible; }
 :root[data-ui="iron"] .so-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .so-gap { flex: 1; }
+:root[data-ui="iron"]:not(:lang(en)) .so-party > .so-foot > :is(.hh-tool, .hw-primary) { min-width: 0; padding-inline: 5px; letter-spacing: 0; }   /* four long presses after a hunt (words audit 155) */
 :root[data-ui="iron"] .so-foot > :is(.hh-tool, .hw-primary) { flex: none; }
 :root[data-ui="iron"] .so-say { min-width: 0; max-height: 36px; overflow: hidden; line-height: 18px; white-space: normal; text-wrap: balance; color: var(--k-label); }
 :root[data-ui="iron"] .so-say.is-ask { font-weight: 700; color: var(--k-value); }

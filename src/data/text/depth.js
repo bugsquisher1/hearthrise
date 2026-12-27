@@ -25,7 +25,6 @@ export const DEPTH_TEXT = Object.freeze({
   previewing: 'Previewing',
   multipliers: 'Multipliers',
   at: 'Depth {n}',
-  at_short: 'Depth {n}',
   at_of: 'Depth {n}/{of}',
   of: '{n}/{of}',
   times: '{n}×',

@@ -162,6 +162,7 @@
 :root[data-ui="iron"] .is-iron .hw-hd-name { font: 700 var(--t-h2)/1.15 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
 :root[data-ui="iron"] .hw-hd-tabs { flex: none; display: flex; gap: var(--m-ap); margin: 0 0 calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-hd-tab { position: relative; padding: var(--m-ap) calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); background: none; border: 0; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-tab); white-space: nowrap; }
+@container hunts (min-width: 1301px) { :root[data-ui="iron"]:not(:lang(en)) .hw-hd-tabs:has(> :nth-child(5)) > .hw-hd-tab { padding-inline: calc(3 * var(--m-ap)); letter-spacing: .02em; } }   /* a ground with a boss has a fifth tab */
 :root[data-ui="iron"] .hw-hd-tab:first-child { padding-left: var(--m-ap); }
 :root[data-ui="iron"] .hw-hd-tab:hover { color: var(--k-tab-on); }
 :root[data-ui="iron"] .hw-hd-tab[aria-selected="true"] { color: var(--k-tab-on); }

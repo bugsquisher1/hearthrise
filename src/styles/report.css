@@ -154,6 +154,8 @@
 :root[data-ui="iron"] .rr-stacks b { font: 700 var(--t-lead)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-title); }
 :root[data-ui="iron"] .rr-presses { position: absolute; left: 0; right: 0; top: calc(78 * var(--m-ap)); display: flex; justify-content: center; gap: calc(4 * var(--m-ap)); pointer-events: none; }
 :root[data-ui="iron"] .rr-presses > * { pointer-events: auto; }
+:root[data-ui="iron"]:not(:lang(en)) .rr-presses { gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .hs-win .rr-presses > .hh-tool { flex: none; min-width: max-content; padding-inline: 5px; letter-spacing: 0; }   /* three long presses under the seals (words audit 157) */
 :root[data-ui="iron"] .is-inked > .rr-presses { left: auto; right: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .is-inked > .rr-presses.is-next { left: calc(17 * var(--m-ap)); right: auto; }
 /* what the open sheet says, in ink: the item in its arch, its name and Traits, its figures */
@@ -312,7 +314,7 @@
    five figures ran into "% of Party Total") */
 :root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }
-:root[data-ui="iron"] .rr-lead em { flex: none; margin-left: auto; white-space: nowrap; }
+:root[data-ui="iron"] .rr-lead em { flex: 0 1 auto; margin-left: auto; text-align: right; }
 :root[data-ui="iron"] .rr-lead em { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .rr-lead b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-title); }
 :root[data-ui="iron"] .rr-worn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: center; min-height: calc(22 * var(--m-ap)); }

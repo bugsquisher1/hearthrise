@@ -21,7 +21,6 @@ export const DEPTH = Object.freeze({
   previewing: 'Prévia',
   multipliers: 'Multiplicadores',
   at: 'Profundidade {n}',
-  at_short: 'Prof. {n}',
   at_of: 'Profundidade {n}/{of}',
   of: '{n}/{of}',
   times: '{n}×',

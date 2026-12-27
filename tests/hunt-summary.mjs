@@ -2081,6 +2081,7 @@ const MUTANTS = [
   /* the look holds the line over the next weapon; a piece on its way in a hunt is named again */
   { test: 'T13', file: NEXT, from: 'goal ? LOOKS.includes(goal.kind) : ', to: 'goal ? false : ' },
   { test: 'T13', file: NEXT, from: ' && glowRows(shelf).length > 0;', to: ' && false;' },
+  { test: 'T12d', file: NEXT, from: 'p.gains.filter((g) => g.perk).concat(p.gains.filter((g) => !g.perk))', to: 'p.gains' },
   { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },

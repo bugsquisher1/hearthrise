@@ -479,7 +479,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
-  /* Boss Trials (3231-boss-trials.sql; hr-accrue trial.js) */
+  /* Boss Trials (3281-boss-trials.sql; hr-accrue trial.js) */
   boss_trials: Object.freeze({ no_tries: 'No tries left today', trial_over: 'This boss has left. The next trial has begun.', no_replay: 'No fight to watch', no_role: 'Equip a weapon first', feature_off: 'Not open yet', test_busy: 'The fight didn\'t finish. Fight again to finish it.',
     rate_limited: 'Too many tries at once. Try again in a minute.' }),
   /* A Scroll of Wrongful Death (2380-death-scrolls.sql). */

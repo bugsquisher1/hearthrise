@@ -848,8 +848,8 @@
   "arena_rank_log": "The arena ladder's fights by rating (3201-arena-ladder.sql), kept 90 days, append-only. The ladder pays nothing: losing it costs only who was met lately.",
   "arena_ranks": "An account's arena rating and record for a month (3201-arena-ladder.sql). It pays nothing and starts over every month: losing it costs the standings until the month ends.",
   "arena_parties": "The party an account last fought with in the arena (3200-arena.sql): slots, loaned weapon types and targets. Saved again by the next fight.",
-  "hr_trial_best": "An account's best Boss Trials score of the week on a board (3231-boss-trials.sql). Emptied of its fight when the week is over; the title a place won is in player_titles, which is a player-value table.",
-  "hr_trial_tries": "The day's Boss Trials tries (3231-boss-trials.sql), three a board. Losing them gives the day's tries back.",
+  "hr_trial_best": "An account's best Boss Trials score of the week on a board (3281-boss-trials.sql). Emptied of its fight when the week is over; the title a place won is in player_titles, which is a player-value table.",
+  "hr_trial_tries": "The day's Boss Trials tries (3281-boss-trials.sql), three a board. Losing them gives the day's tries back.",
   "beta_signup_log": "Append-only signup audit: outcome, normalised code, salted network hash, email domain. Enforced append-only like player_ledger. It carries no player VALUE — a lost row costs a player nothing — but it is the abuse-forensics record behind the invite gate, so losing it costs the ability to answer 'who burned this code and from where'. Diagnostic, not restorative.",
   "bug_reports": "51 rows of player-submitted support history with screenshots. Real diagnostic value, zero player value: nothing a player earned is in here, and a lost report costs a triage thread rather than progression.",
   "clan_bans": "Clan moderation state — who a clan has barred. Officer-recreatable in one action, and empty in production. Losing it un-bans someone, which is a moderation redo rather than a value loss.",
@@ -3112,22 +3112,22 @@
   "hr_trial_best": {
    "class": "operational",
    "wiped_at_cutover": true,
-   "note": "3231-boss-trials.sql, ships EMPTY. An account's best score of a week on each of the three boards. No gold, item or XP derives from it; a week's first three get a title, a row of player_titles. Coming back EMPTY costs the week under way its scores. RLS enabled, zero policies, zero grants."
+   "note": "3281-boss-trials.sql, ships EMPTY. An account's best score of a week on each of the three boards. No gold, item or XP derives from it; a week's first three get a title, a row of player_titles. Coming back EMPTY costs the week under way its scores. RLS enabled, zero policies, zero grants."
   },
   "hr_trial_bosses": {
    "class": "seeded",
    "replay": 3,
-   "note": "3231-boss-trials.sql, held to src/data/trials.js by tests/boss-trials-server.mjs TS-ROWS: the bosses in turn and the two titles of each. Rebuilt from repo, never restored."
+   "note": "3281-boss-trials.sql, held to src/data/trials.js by tests/boss-trials-server.mjs TS-ROWS: the bosses in turn and the two titles of each. Rebuilt from repo, never restored."
   },
   "hr_trial_tries": {
    "class": "operational",
    "wiped_at_cutover": true,
-   "note": "3231-boss-trials.sql, ships EMPTY. The tries an account opened, three a board a day, each with its dice and its score. Coming back EMPTY gives the day's tries back. RLS enabled, zero policies, zero grants."
+   "note": "3281-boss-trials.sql, ships EMPTY. The tries an account opened, three a board a day, each with its dice and its score. Coming back EMPTY gives the day's tries back. RLS enabled, zero policies, zero grants."
   },
   "hr_trial_weeks": {
    "class": "operational",
    "wiped_at_cutover": true,
-   "note": "3231-boss-trials.sql, ships EMPTY. The weeks whose titles were given, so the hourly job gives each once. Coming back EMPTY, the job gives last week's again from hr_trial_best to the same heroes."
+   "note": "3281-boss-trials.sql, ships EMPTY. The weeks whose titles were given, so the hourly job gives each once. Coming back EMPTY, the job gives last week's again from hr_trial_best to the same heroes."
   },
   "hr_unlock_offers": {
    "class": "seeded",

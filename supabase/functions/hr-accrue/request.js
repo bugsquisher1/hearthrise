@@ -171,7 +171,7 @@ export const VERBS = Object.freeze(
     /* AN ARENA PRACTICE FIGHT (./arena.js; 3200-arena.sql). The wire carries `arena` (readArena: a mode, four of the account's hero slots each with a
        weapon type and a target, and an opponent's id) and NOTHING ELSE: the seed, the fight and its result are the server's. Nothing is at stake. */
     'arena_fight',
-    /* BOSS TRIALS (./trial.js; 3231-boss-trials.sql). The wire carries `board` (readBoard) and NOTHING ELSE: the hero, the boss, the dice and the
+    /* BOSS TRIALS (./trial.js; 3281-boss-trials.sql). The wire carries `board` (readBoard) and NOTHING ELSE: the hero, the boss, the dice and the
        score are the server's. `trial_fight` spends one of the day's tries; `trial_film` reads the caller's own best again. */
     'trial_fight', 'trial_film']);
 export const DEFAULT_VERB = 'accrue';

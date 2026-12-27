@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3231-boss-trials.sql — BOSS TRIALS: ONE HERO AGAINST A BOSS THAT KEEPS HITTING HARDER, AND THREE WEEKLY BOARDS
+-- supabase/migrations/3281-boss-trials.sql — BOSS TRIALS: ONE HERO AGAINST A BOSS THAT KEEPS HITTING HARDER, AND THREE WEEKLY BOARDS
 --
--- STATUS: supabase/migration-notes/3231-boss-trials.sql.json (STAGED until the Coordinator applies it). One transaction by the apply tool.
+-- STATUS: supabase/migration-notes/3281-boss-trials.sql.json (STAGED until the Coordinator applies it). One transaction by the apply tool.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): a ranked surface.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
@@ -34,11 +34,11 @@ begin
      or to_regprocedure('public.hr_social_look(uuid,integer)') is null or to_regclass('public.hr_account_data_map') is null or to_regclass('public.hr_lb_hidden') is null then
     raise exception 'PRECONDITION: apply 1946-talent-roads.sql, 1077-worn-imbues.sql and 2633-weapon-looks.sql first'; end if;
   if position('ord < 10000' in (select coalesce(obj_description('public.hr_titles'::regclass), ''))) = 0 then
-    raise exception 'PRECONDITION: apply 3230-boss-trial-titles-catalogue.generated.sql first (a refill that keeps these titles)'; end if;
+    raise exception 'PRECONDITION: apply 3280-boss-trial-titles-catalogue.generated.sql first (a refill that keeps these titles)'; end if;
 end $mig$;
 
 insert into public.hr_feature_switches (switch_id, scope, note) values
-  ('boss_trials', 'off', '3231-boss-trials.sql: Boss Trials (hr-accrue trial_fight, trial_film; hr_boss_trials). Off: every door answers feature_off and the page shows nothing')
+  ('boss_trials', 'off', '3281-boss-trials.sql: Boss Trials (hr-accrue trial_fight, trial_film; hr_boss_trials). Off: every door answers feature_off and the page shows nothing')
   on conflict (switch_id) do nothing;
 
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
@@ -75,6 +75,7 @@ create table if not exists public.hr_trial_tries (
   opened_at timestamptz not null default now(),
   score     bigint check (score between 0 and 1000000000),
   fights    jsonb,
+  member    jsonb,   -- the hero its finished fights were fought with, while the try is open
   closed_at timestamptz,
   unique (user_id, idem),
   foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade
@@ -108,10 +109,10 @@ begin
     end loop;
   end loop;
 end $mig$;
-comment on table public.hr_trial_tries is '3231-boss-trials.sql: every Boss Trials try, its dice and its score. Kept eight weeks.';
-comment on table public.hr_trial_best is '3231-boss-trials.sql: an account''s best of the week on a board; member: the read that fought it, for its owner''s replay; when the week is over it is kept a week for the first three alone.';
+comment on table public.hr_trial_tries is '3281-boss-trials.sql: every Boss Trials try, its dice and its score. Kept eight weeks.';
+comment on table public.hr_trial_best is '3281-boss-trials.sql: an account''s best of the week on a board; member: the read that fought it, for its owner''s replay; when the week is over it is kept a week for the first three alone.';
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
-  ('hr_trial_tries', 'user_id', 'fk', 'own', '{}', '{seed}', 'Boss Trials tries and scores. Goes with the hero by its foreign key.'),
+  ('hr_trial_tries', 'user_id', 'fk', 'own', '{}', '{seed,fights,member}', 'Boss Trials tries and scores. Goes with the hero by its foreign key.'),
   ('hr_trial_best', 'user_id', 'fk', 'own', '{}', '{seed,member}', 'The best score of a week on each Boss Trials board. Goes with the hero by its foreign key.'),
   ('hr_trial_tries', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('hr_trial_tries', 'idem', 'none', 'no', '{}', '{}', 'The key of a press. Names no account.')
@@ -142,7 +143,7 @@ create or replace function public.hr_trial_view(p_user uuid, p_board text, p_gro
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare c_tries constant int := 3; c_top constant int := 25; v_week int := public.hr_trial_week(now()); v_grp text := coalesce(p_group, public.hr_trial_group(p_user, v_week)); v_top jsonb; v_all int; v_me jsonb;
 begin
-  -- BOSS-TRIALS (3231-boss-trials.sql)
+  -- BOSS-TRIALS (3281-boss-trials.sql)
   with r as (
     select b.*, row_number() over (order by b.score desc, b.at, b.user_id) as n, rank() over (order by b.score desc) as place
       from public.hr_trial_best b
@@ -181,7 +182,7 @@ declare
   c_tries constant int := 3; c_min constant int := 12; c_hour constant int := 60;   -- a try may take a few calls (hr-accrue trial.js, a busy worker)
   v_week int := public.hr_trial_week(now()); v_day date := (now() at time zone 'utc')::date; v_t public.hr_trial_tries%rowtype; v_s public.hunt_sessions%rowtype; v_m jsonb; v_over int;
 begin
-  -- BOSS-TRIALS (3231-boss-trials.sql): spends one of the day's tries on a board and answers the hero it is fought with.
+  -- BOSS-TRIALS (3281-boss-trials.sql): spends one of the day's tries on a board and answers the hero it is fought with.
   if p_user is null or p_slot is null or not public.hr_admitted(p_user) then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
   if not public.hr_feature_on('boss_trials', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
   if p_board is null or p_board not in ('damage', 'absorbed', 'healing') or p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
@@ -206,8 +207,11 @@ begin
     insert into public.hr_trial_tries (user_id, slot, week, day, board, grp, idem, seed)
       values (p_user, p_slot, v_week, v_day, p_board, public.hr_trial_group(p_user, v_week), p_idem, replace(gen_random_uuid()::text, '-', '')) returning * into v_t;
   elsif v_t.slot <> p_slot then
-    update public.hr_trial_tries set slot = p_slot, fights = null where id = v_t.id returning * into v_t;   -- another hero starts it over, on the same dice
+    update public.hr_trial_tries set slot = p_slot, fights = null, member = null where id = v_t.id returning * into v_t;   -- another hero starts it over, on the same dice
   end if;
+
+  -- a try part played goes on with the hero its first fights were fought with
+  if v_t.member is not null then v_m := v_t.member; else
 
   -- THE HERO, as hr_talent_test_read answers one: a session that is never stored, by the hunt read's own functions
   v_s := null;
@@ -218,6 +222,7 @@ begin
   v_m := jsonb_build_object('user', p_user, 'slot', p_slot, 'seat', 0, 'session', public.hr_hunt_member_read(v_s), 'perks', public.hr_perks_of(p_user, p_slot),
     'state', public.hr_hunt_member_state(p_user, p_slot) || jsonb_build_object('talents', public.hr_talents_live_of(p_user, p_slot)),
     'worn_traits', public.hr_worn_traits_of(p_user, p_slot), 'worn_signature', public.hr_worn_signature_of(p_user, p_slot), 'worn_imbues', public.hr_worn_imbues_of(p_user, p_slot));
+  end if;
   return jsonb_build_object('ok', true, 'try', v_t.id, 'week', v_week, 'boss', (public.hr_trial_boss(v_week)).boss, 'board', v_t.board, 'group', v_t.grp, 'seed', v_t.seed, 'fights', coalesce(v_t.fights, '[]'::jsonb), 'member', v_m);
 end $fn$;
 
@@ -225,7 +230,7 @@ create or replace function public.hr_trial_close(p_user uuid, p_try uuid, p_scor
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare v_t public.hr_trial_tries%rowtype; v_was bigint; v_boss public.hr_trial_bosses; v_title text;
 begin
-  -- BOSS-TRIALS (3231-boss-trials.sql): the engine's score for a try it opened, once. No score: the fights played so far, for the next call to go on from.
+  -- BOSS-TRIALS (3281-boss-trials.sql): the engine's score for a try it opened, once. No score: the fights played so far, for the next call to go on from.
   if p_score < 0 or p_score > 1000000000 or jsonb_typeof(p_fights) is distinct from 'array' or jsonb_array_length(p_fights) > 20 or length(p_member::text) > 200000 then
     return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   perform pg_advisory_xact_lock(hashtextextended('boss_trial:' || p_user::text, 0));
@@ -234,10 +239,10 @@ begin
   if v_t.score is not null then return jsonb_build_object('ok', true, 'score', v_t.score, 'fights', v_t.fights, 'view', public.hr_trial_view(p_user, v_t.board, null)); end if;
   if v_t.week <> public.hr_trial_week(now()) then return jsonb_build_object('ok', false, 'error', 'trial_over'); end if;
   if p_score is null then
-    update public.hr_trial_tries t set fights = p_fights where t.id = v_t.id and t.slot = (p_member->>'slot')::int and jsonb_array_length(p_fights) > coalesce(jsonb_array_length(t.fights), 0);
+    update public.hr_trial_tries t set fights = p_fights, member = p_member where t.id = v_t.id and t.slot = (p_member->>'slot')::int and jsonb_array_length(p_fights) > coalesce(jsonb_array_length(t.fights), 0);
     return jsonb_build_object('ok', true, 'score', null); end if;
   v_t.slot := coalesce((p_member->>'slot')::int, v_t.slot);   -- the hero that fought it, whichever one a later press moved the open try to
-  update public.hr_trial_tries set slot = v_t.slot, score = p_score, fights = p_fights, closed_at = now() where id = v_t.id;
+  update public.hr_trial_tries set slot = v_t.slot, score = p_score, fights = p_fights, member = null, closed_at = now() where id = v_t.id;
   select b.score into v_was from public.hr_trial_best b where b.week = v_t.week and b.board = v_t.board and b.user_id = p_user;
   if p_score > coalesce(v_was, 0) then
     insert into public.hr_trial_best as b (week, board, user_id, slot, grp, score, seed, member) values (v_t.week, v_t.board, p_user, v_t.slot, v_t.grp, p_score, v_t.seed, p_member)
@@ -255,7 +260,7 @@ create or replace function public.hr_trial_saved(p_user uuid, p_board text)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare c_min constant int := 6; c_hour constant int := 40; v_b public.hr_trial_best%rowtype; v_over int;
 begin
-  -- BOSS-TRIALS (3231-boss-trials.sql): the caller's own best of this week, to be played again. Never another account's.
+  -- BOSS-TRIALS (3281-boss-trials.sql): the caller's own best of this week, to be played again. Never another account's.
   if p_user is null or not public.hr_admitted(p_user) then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
   if not public.hr_feature_on('boss_trials', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
   if not public.hr_rate_ok(p_user, 'boss_trial_film', c_min, interval '1 minute') or not public.hr_rate_ok(p_user, 'boss_trial_film_hour', c_hour, interval '1 hour') then
@@ -276,7 +281,7 @@ create or replace function public.hr_trial_turn()
 returns integer language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare v_week int := public.hr_trial_week(now()) - 1; v_best text; v_n int := 0;
 begin
-  -- BOSS-TRIALS (3231-boss-trials.sql): the week just over gives its title to the first three of every board and group, and takes the last one back.
+  -- BOSS-TRIALS (3281-boss-trials.sql): the week just over gives its title to the first three of every board and group, and takes the last one back.
   -- every hour: an account taken off the boards since does not keep the title
   delete from public.player_titles p using public.hr_trial_bosses b, public.hr_lb_hidden h where p.title_id = b.best and h.user_id = p.user_id and (h.slot is null or h.slot = p.slot);
   insert into public.hr_trial_weeks (week) values (v_week) on conflict do nothing;
@@ -302,7 +307,7 @@ end $fn$;
 do $mig$
 begin
   if to_regprocedure('cron.schedule(text,text,text)') is null or to_regprocedure('public.hr_cron_ensure(text,text,text)') is null then
-    raise notice '3231 §5: pg_cron absent here; hr-boss-trials is not scheduled'; return; end if;
+    raise notice '3281 §5: pg_cron absent here; hr-boss-trials is not scheduled'; return; end if;
   perform public.hr_cron_ensure('hr-boss-trials', '1 * * * *', 'select public.hr_trial_turn()');
 end $mig$;
 
@@ -332,7 +337,7 @@ end $grants$;
 grant execute on function public.hr_boss_trials(text, text) to authenticated;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_boss_trials';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_boss_trials', 'p_board text, p_group text', 'authenticated', 'added 3231-boss-trials: one Boss Trials board, its week, and the caller''s own tries and best; a read, on the hunt_read gate, behind boss_trials');
+  ('hr_boss_trials', 'p_board text, p_group text', 'authenticated', 'added 3281-boss-trials: one Boss Trials board, its week, and the caller''s own tries and best; a read, on the hunt_read gate, behind boss_trials');
 
 -- ── §7 THE DETECTOR: tools/derive-grant-hygiene.mjs extracts the last link's body and INSERTS the engine's three doors at the head of its allowlist. ──
 revoke execute on function public.hr_assert_grant_hygiene(boolean) from public, anon, authenticated;
@@ -378,7 +383,7 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
-    -- ── ADDED 2026-12-26 — BOSS-TRIALS (3231-boss-trials.sql) ────────────
+    -- ── ADDED 2026-12-26 — BOSS-TRIALS (3281-boss-trials.sql) ────────────
     -- At the HEAD, an INSERTION. NO VALUE MOVES. SELF-VALIDATING: the first
     -- spends the named account's own try and answers its own hero, the second
     -- scores a try that account opened, once, inside its week, and the third
@@ -1380,62 +1385,62 @@ declare
 begin
   foreach v_s in array array['anon', 'authenticated', 'service_role'] loop
     foreach v_t in array array['hr_trial_bosses', 'hr_trial_tries', 'hr_trial_best', 'hr_trial_weeks'] loop
-      if has_table_privilege(v_s, ('public.' || v_t)::regclass, 'select,insert,update,delete') then raise exception '3231 (a): % reaches %', v_s, v_t; end if; end loop;
+      if has_table_privilege(v_s, ('public.' || v_t)::regclass, 'select,insert,update,delete') then raise exception '3281 (a): % reaches %', v_s, v_t; end if; end loop;
     foreach v_t in array array['public.hr_trial_open(uuid,integer,text,uuid)', 'public.hr_trial_close(uuid,uuid,bigint,jsonb,jsonb)', 'public.hr_trial_saved(uuid,text)', 'public.hr_trial_turn()', 'public.hr_trial_view(uuid,text,text)'] loop
-      if has_function_privilege(v_s, v_t::regprocedure, 'execute') then raise exception '3231 (a): % runs %', v_s, v_t; end if; end loop;
+      if has_function_privilege(v_s, v_t::regprocedure, 'execute') then raise exception '3281 (a): % runs %', v_s, v_t; end if; end loop;
   end loop;
-  if has_function_privilege('anon', 'public.hr_boss_trials(text,text)', 'execute') or not has_function_privilege('authenticated', 'public.hr_boss_trials(text,text)', 'execute') then raise exception '3231 (a): the read is not the signed-in player''s alone'; end if;
+  if has_function_privilege('anon', 'public.hr_boss_trials(text,text)', 'execute') or not has_function_privilege('authenticated', 'public.hr_boss_trials(text,text)', 'execute') then raise exception '3281 (a): the read is not the signed-in player''s alone'; end if;
   perform public.hr_assert_grant_hygiene(true);
-  if public.hr_trial_week('2026-12-28 00:00+00') <> public.hr_trial_week('2026-12-27 23:59:59+00') + 1 then raise exception '3231 (a): the week does not turn on Monday'; end if;
+  if public.hr_trial_week('2026-12-28 00:00+00') <> public.hr_trial_week('2026-12-27 23:59:59+00') + 1 then raise exception '3281 (a): the week does not turn on Monday'; end if;
   begin
     foreach v_u in array array[c_a, c_b] loop
       insert into auth.users (id) values (v_u) on conflict (id) do nothing;
-      insert into public.hr_access_allowlist (user_id, note) values (v_u, '3231 probe') on conflict (user_id) do nothing;
+      insert into public.hr_access_allowlist (user_id, note) values (v_u, '3281 probe') on conflict (user_id) do nothing;
       perform set_config('request.jwt.claim.sub', v_u::text, true);
       v := public.hr_create_character(0);
-      if coalesce(v->>'ok', '') <> 'true' then raise exception '3231 harness: hr_create_character refused: %', v - 'envelope'; end if;
+      if coalesce(v->>'ok', '') <> 'true' then raise exception '3281 harness: hr_create_character refused: %', v - 'envelope'; end if;
     end loop;
     update public.hr_feature_switches set scope = 'off', accounts = '{}' where switch_id = 'boss_trials';
     if public.hr_trial_open(c_a, 0, 'damage', v_k)->>'error' is distinct from 'feature_off' or public.hr_trial_saved(c_a, 'damage')->>'error' is distinct from 'feature_off'
-       or public.hr_boss_trials('damage')->>'error' is distinct from 'feature_off' or exists (select 1 from public.hr_trial_tries where user_id in (c_a, c_b)) then raise exception '3231 (b): a door is open with the switch off'; end if;
+       or public.hr_boss_trials('damage')->>'error' is distinct from 'feature_off' or exists (select 1 from public.hr_trial_tries where user_id in (c_a, c_b)) then raise exception '3281 (b): a door is open with the switch off'; end if;
     update public.hr_feature_switches set scope = 'accounts', accounts = array[c_a, c_b] where switch_id = 'boss_trials';
     update public.player_state set level_xp = public.hr_char_xp_for_level(30) where user_id = c_a and slot = 0;
 
     -- (c)
     select md5(coalesce((select w.gold from public.account_wallet w where w.user_id = c_a), 0)::text || ps.level_xp::text || (select count(*) from public.player_ledger l where l.user_id = c_a)::text) into v_was from public.player_state ps where ps.user_id = c_a and ps.slot = 0;
     v := public.hr_trial_open(c_a, 0, 'damage', v_k);
-    if v->>'ok' is distinct from 'true' or v->'member'->>'user' <> c_a::text or v->'member'->'state'->>'ok' <> 'true' or v->>'group' <> 'mid' or v->>'boss' <> (public.hr_trial_boss(v_week)).boss then raise exception '3231 (c): a try answered %', left(v::text, 400); end if;
+    if v->>'ok' is distinct from 'true' or v->'member'->>'user' <> c_a::text or v->'member'->'state'->>'ok' <> 'true' or v->>'group' <> 'mid' or v->>'boss' <> (public.hr_trial_boss(v_week)).boss then raise exception '3281 (c): a try answered %', left(v::text, 400); end if;
     v_try := (v->>'try')::uuid;
-    if (public.hr_trial_open(c_a, 0, 'damage', v_k)->>'try')::uuid <> v_try or (public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid())->>'try')::uuid <> v_try then raise exception '3231 (c): an unscored try was dropped'; end if;
+    if (public.hr_trial_open(c_a, 0, 'damage', v_k)->>'try')::uuid <> v_try or (public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid())->>'try')::uuid <> v_try then raise exception '3281 (c): an unscored try was dropped'; end if;
     -- (h)
-    if public.hr_trial_close(c_b, v_try, 5, '[]', '{}')->>'ok' = 'true' then raise exception '3231 (h): another account scored it'; end if;
+    if public.hr_trial_close(c_b, v_try, 5, '[]', '{}')->>'ok' = 'true' then raise exception '3281 (h): another account scored it'; end if;
     -- (d)
     v := public.hr_trial_close(c_a, v_try, c_top, '[{"score": 999999937}]', v->'member');
-    if v->>'ok' is distinct from 'true' or v->>'title' is null or v->'view'->'mine'->'damage'->>'best' <> c_top::text or v->'view'->'mine'->'damage'->>'left' <> '2' or v->'view'->'mine'->'damage'->>'place' <> '1' then raise exception '3231 (d): a score answered %', left(v::text, 600); end if;
-    if public.hr_trial_close(c_a, v_try, 900, '[]', '{}')->>'score' <> c_top::text or public.hr_trial_open(c_a, 0, 'damage', v_k)->>'done' is distinct from 'true' then raise exception '3231 (d): a try was scored twice'; end if;
+    if v->>'ok' is distinct from 'true' or v->>'title' is null or v->'view'->'mine'->'damage'->>'best' <> c_top::text or v->'view'->'mine'->'damage'->>'left' <> '2' or v->'view'->'mine'->'damage'->>'place' <> '1' then raise exception '3281 (d): a score answered %', left(v::text, 600); end if;
+    if public.hr_trial_close(c_a, v_try, 900, '[]', '{}')->>'score' <> c_top::text or public.hr_trial_open(c_a, 0, 'damage', v_k)->>'done' is distinct from 'true' then raise exception '3281 (d): a try was scored twice'; end if;
     for i in 1..2 loop
       delete from public.hr_rate_counters where user_id = c_a;
       v := public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid());
       w := public.hr_trial_close(c_a, (v->>'try')::uuid, 100 * i, '[]', '{}');
     end loop;
-    if w->'view'->'mine'->'damage'->>'best' <> c_top::text or w->>'title' is not null then raise exception '3231 (d): a lower score moved the best'; end if;
-    if public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid())->>'error' is distinct from 'no_tries' then raise exception '3231 (c): a fourth try'; end if;
-    if v_was is distinct from (select md5(coalesce((select w.gold from public.account_wallet w where w.user_id = c_a), 0)::text || ps.level_xp::text || (select count(*) from public.player_ledger l where l.user_id = c_a)::text) from public.player_state ps where ps.user_id = c_a and ps.slot = 0) then raise exception '3231 (c): a trial moved value'; end if;
+    if w->'view'->'mine'->'damage'->>'best' <> c_top::text or w->>'title' is not null then raise exception '3281 (d): a lower score moved the best'; end if;
+    if public.hr_trial_open(c_a, 0, 'damage', gen_random_uuid())->>'error' is distinct from 'no_tries' then raise exception '3281 (c): a fourth try'; end if;
+    if v_was is distinct from (select md5(coalesce((select w.gold from public.account_wallet w where w.user_id = c_a), 0)::text || ps.level_xp::text || (select count(*) from public.player_ledger l where l.user_id = c_a)::text) from public.player_state ps where ps.user_id = c_a and ps.slot = 0) then raise exception '3281 (c): a trial moved value'; end if;
     perform set_config('request.jwt.claim.sub', c_b::text, true);
     v := public.hr_boss_trials('damage', 'mid');
-    if v->'top'->0->>'score' <> c_top::text or v->'top'->0->>'mine' <> 'false' or v->>'my_group' <> 'low' or position(c_a::text in v::text) > 0 or v->'top'->0 ? 'slot' or v::text ~ 'member|seed' then raise exception '3231 (d): another account reads %', left(v::text, 500); end if;
-    if public.hr_trial_saved(c_b, 'damage')->>'error' is distinct from 'no_replay' then raise exception '3231 (h): another account replays it'; end if;
+    if v->'top'->0->>'score' <> c_top::text or v->'top'->0->>'mine' <> 'false' or v->>'my_group' <> 'low' or position(c_a::text in v::text) > 0 or v->'top'->0 ? 'slot' or v::text ~ 'member|seed' then raise exception '3281 (d): another account reads %', left(v::text, 500); end if;
+    if public.hr_trial_saved(c_b, 'damage')->>'error' is distinct from 'no_replay' then raise exception '3281 (h): another account replays it'; end if;
     -- (e)
     update public.player_state set level_xp = public.hr_char_xp_for_level(45) where user_id = c_a and slot = 0;
-    if public.hr_trial_group(c_a, v_week) <> 'mid' or public.hr_trial_group(c_a, v_week + 1) <> 'high' then raise exception '3231 (e): the group moved inside the week'; end if;
+    if public.hr_trial_group(c_a, v_week) <> 'mid' or public.hr_trial_group(c_a, v_week + 1) <> 'high' then raise exception '3281 (e): the group moved inside the week'; end if;
     -- (g)
     delete from public.hr_rate_counters where user_id = c_a;
     v := public.hr_trial_open(c_a, 0, 'healing', gen_random_uuid());
     update public.hr_trial_tries set week = v_week - 1 where id = (v->>'try')::uuid;
-    if public.hr_trial_close(c_a, (v->>'try')::uuid, 50, '[]', '{}')->>'error' is distinct from 'trial_over' then raise exception '3231 (g): last week''s try was scored'; end if;
+    if public.hr_trial_close(c_a, (v->>'try')::uuid, 50, '[]', '{}')->>'error' is distinct from 'trial_over' then raise exception '3281 (g): last week''s try was scored'; end if;
     raise exception 'BOSS-TRIALS-PROBE-ROLLBACK';
   exception when raise_exception then
     if sqlerrm <> 'BOSS-TRIALS-PROBE-ROLLBACK' then raise; end if;
   end;
-  raise notice '3231: a try is spent once, scored once and seen as a name, a look and a score; all green';
+  raise notice '3281: a try is spent once, scored once and seen as a name, a look and a score; all green';
 end $chk$;

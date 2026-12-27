@@ -2459,7 +2459,7 @@ jobs:
           node tests/arena-db.mjs
           node tools/mutant-gate.mjs node tests/arena-db.mjs --mutate
       # tests/boss-trials-server.mjs
-      - name: Boss Trials - a try from the press to the board (3231)
+      - name: Boss Trials - a try from the press to the board (3281)
         if: ${{ !cancelled() }}
         background: true
         run: |

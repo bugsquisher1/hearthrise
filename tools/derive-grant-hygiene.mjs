@@ -527,7 +527,7 @@ export const LINKS = [
      declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is the link above's TARGET. It is the new last toucher. */
   {
     base: '3200-arena.sql',
-    target: '3231-boss-trials.sql',
+    target: '3281-boss-trials.sql',
     patchIds: ['boss_trials'],
   },
 ];
@@ -671,7 +671,7 @@ export const PATCHES = [
     id: 'boss_trials',
     name: 'the c_engine_allow array head (Boss Trials)',
     find: '  c_engine_allow constant text[] := array[\n',
-    add: `    -- ── ADDED 2026-12-26 — BOSS-TRIALS (3231-boss-trials.sql) ────────────
+    add: `    -- ── ADDED 2026-12-26 — BOSS-TRIALS (3281-boss-trials.sql) ────────────
     -- At the HEAD, an INSERTION. NO VALUE MOVES. SELF-VALIDATING: the first
     -- spends the named account's own try and answers its own hero, the second
     -- scores a try that account opened, once, inside its week, and the third

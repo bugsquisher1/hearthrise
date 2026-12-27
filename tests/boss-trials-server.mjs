@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/boss-trials-server.mjs — A BOSS TRIAL FROM THE PRESS TO THE BOARD (supabase/functions/hr-accrue/trial.js, 3231-boss-trials.sql), on the
+// tests/boss-trials-server.mjs — A BOSS TRIAL FROM THE PRESS TO THE BOARD (supabase/functions/hr-accrue/trial.js, 3281-boss-trials.sql), on the
 // replayed chain with the shipped edge.
 //
 //   node tests/boss-trials-server.mjs            plain
@@ -12,7 +12,7 @@
 //   TS-FILM    the caller's best plays again to the same score; another account has nothing to play
 //   TS-REFUSE  off, open to another account only, a board that is not one, no key, a hero the account does not have, a fourth try: refused by name
 //   TS-ROWS    the database's bosses, tries and groups are src/data/trials.js's
-//   TS-ROOM    a worker with no room plays nothing; a try too long for one is stopped and charged, its finished fights kept, the rest played by the next press; a film plays one fight
+//   TS-ROOM    a worker with no room plays nothing; a try too long for one is stopped and charged, its finished fights and its hero kept, the rest played by the next press; a film plays one fight
 //   TS-SLOT    the board names the hero that fought, whichever hero a later press opened the try with
 //   TS-DAY     a try left open is not kept for another day
 //   TS-WEEK    the week's end titles the top three once and takes it back a week later; nobody hidden keeps one, and none is given while switched off
@@ -20,7 +20,7 @@
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-// ci-step: db-replay-4 | Boss Trials - a try from the press to the board (3231)
+// ci-step: db-replay-4 | Boss Trials - a try from the press to the board (3281)
 // ci-run: node tests/boss-trials-server.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/boss-trials-server.mjs --mutate
 import { gunzipSync } from 'node:zlib';
@@ -113,7 +113,17 @@ async function arms({ db }) {
   let tick = 0; const slow = { worker: workerMeter(), clock: () => (tick += 50) }, was = slow.worker.cpuMs;
   need(why(await press('healing', 21, { ...forB, ...slow })) === 'test_busy' && slow.worker.cpuMs - was >= TRIAL_MOST_MS && slow.worker.cpuMs - was < TRIAL_MOST_MS + 400 && (await open()) === 1, 'TS-ROOM a long try ran on: ' + (slow.worker.cpuMs - was) + ' ms charged');
   const part = (await one(db, 'select fights from public.hr_trial_tries where user_id = $1', [B])) || [];
+  /* a hero changed since goes on as it was */
+  const xp = await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [B]), hero = () => one(db, 'select member from public.hr_trial_tries where user_id = $1', [B]);
+  const first = await hero();
+  await db.query('update public.player_state set level_xp = level_xp * 2 where user_id = $1 and slot = 0', [B]);
+  await db.query('delete from public.hr_rate_counters');
+  const on = (await db.query(TRIAL_OPEN_SQL, [B, 0, 'healing', key(22)])).rows[0].r;
+  need((await one(db, "select redact from public.hr_account_data_map where tbl = 'hr_trial_tries' and col = 'user_id'")).join() === 'seed,fights,member', 'TS-ROWS the columns of a try that are the server\'s own');
+  need(first && JSON.stringify(on.member) === JSON.stringify(first), 'TS-ROOM the rest of a try is fought by another hero than its first fights');
+  await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [B, xp]);
   const after = (await press('healing', 22, forB)).body;
+  need((await hero()) === null, 'TS-ROOM a finished try keeps its hero');
   need(part.length > 0 && part.length < TRIAL.fights && after.ok === true && JSON.stringify(after.fights.slice(0, part.length)) === JSON.stringify(part) && after.fights.length === TRIAL.fights && (await open()) === 1 && after.view.mine.healing.left === 2, 'TS-ROOM the stopped try kept ' + part.length + ' fights and answered ' + JSON.stringify({ ...after, film: undefined }).slice(0, 300));
 
   /* the hero that fought: the try opened with one, opened again with another, and scored by the first */
@@ -157,7 +167,8 @@ const FN = 'public.hr_trial_open(uuid,integer,text,uuid)', CLOSE = 'public.hr_tr
 const TURN = 'public.hr_trial_turn()';
 export const MUTANTS = [
   { name: 'a later press moves the score to another hero', fn: CLOSE, from: "v_t.slot := coalesce((p_member->>'slot')::int, v_t.slot);", to: '', want: 'TS-SLOT' },
-  { name: 'a stopped try starts over', fn: CLOSE, from: 'set fights = p_fights where t.id', to: 'set fights = t.fights where t.id', want: 'TS-ROOM' },
+  { name: 'a stopped try starts over', fn: CLOSE, from: 'set fights = p_fights, member', to: 'set fights = t.fights, member', want: 'TS-ROOM' },
+  { name: 'a stopped try goes on with the hero as it is now', fn: FN, from: 'if v_t.member is not null then', to: 'if false then', want: 'TS-ROOM' },
   { name: 'tries are saved up', fn: FN, from: "(v_t.day <> v_day and v_t.opened_at < now() - interval '10 minutes')", to: 'false', want: 'TS-DAY' },
   { name: 'a hidden account keeps its title', fn: TURN, from: 'h.user_id = p.user_id and', to: 'false and', want: 'TS-WEEK' },
   { name: 'titles while switched off', fn: TURN, from: "f.scope <> 'off'", to: 'true', want: 'TS-WEEK' },

@@ -1,5 +1,5 @@
 // ============================================================================
-// supabase/functions/hr-accrue/trial.js — VERBS: A BOSS TRIAL TRY, AND THE CALLER'S BEST PLAYED AGAIN (3231-boss-trials.sql)
+// supabase/functions/hr-accrue/trial.js — VERBS: A BOSS TRIAL TRY, AND THE CALLER'S BEST PLAYED AGAIN (3281-boss-trials.sql)
 //
 //   trial_fight  { board } + slot + intentId   hr_trial_open spends a try and answers the hero as the server holds it; five fights on the one
 //                engine (src/core/arena/trial.js); hr_trial_close keeps their mean, once. The answer carries the best of the five to watch.

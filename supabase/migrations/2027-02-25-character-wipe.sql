@@ -146,7 +146,7 @@ declare
     'hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck',
     /* the half minute before each death (2700-death-replay.sql): each row keys on a hunt the wipe clears */
     'death_replays',
-    /* Boss Trials (3231-boss-trials.sql): the tries and the week's best scores of heroes the wipe clears; both key on player_state */
+    /* Boss Trials (3281-boss-trials.sql): the tries and the week's best scores of heroes the wipe clears; both key on player_state */
     'hr_trial_tries', 'hr_trial_best', 'hr_trial_weeks',
     /* the arena (3200-arena.sql, 3201-arena-ladder.sql): saved parties and fights name heroes the wipe clears by slot, and the ratings and their log are theirs */
     'arena_parties', 'arena_fights', 'arena_ranks', 'arena_rank_log',
@@ -308,7 +308,7 @@ declare
     'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
     /* the Clan Boss's numbers and his attacks (2785-clan-boss.sql) */
     'hr_clan_boss_rule', 'hr_clan_boss_attacks',
-    /* Boss Trials' bosses and the titles each gives (3231-boss-trials.sql) */
+    /* Boss Trials' bosses and the titles each gives (3281-boss-trials.sql) */
     'hr_trial_bosses',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',

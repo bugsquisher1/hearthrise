@@ -58,7 +58,7 @@ const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')
 const CATALOGUE = OUT_FILE;   // the generator's current forward file: an older catalogue file is applied history and re-running it after its successor would roll the words back
 const OLD_CATALOGUE = WAS_FILE;   // the one in force where TT-AGAIN stands
 const SLAYER_FILE = '1678-slayer-titles.sql';
-/* THE TITLES NOTHING BUYS, by their order from 10000 up: the Game Master finder's (2075-gm-find.sql) and Boss Trials' (3231-boss-trials.sql). Marked with
+/* THE TITLES NOTHING BUYS, by their order from 10000 up: the Game Master finder's (2075-gm-find.sql) and Boss Trials' (3281-boss-trials.sql). Marked with
    the Slayer's so each is sent only to who holds it; tests/gm-find.mjs and tests/boss-trials-server.mjs are their guards */
 const prize = (words, monster) => Object.freeze({ words, price: 0, kills: 1, monsters: [monster] });
 const WON = Object.freeze({ keen_eyed: prize(FINDERS_TITLE, 'game_master'), ...Object.fromEntries(TRIAL_BOSSES.flatMap((b) => [['trial_tried_' + b.boss, prize(b.tried, 'boss_trial')], ['trial_best_' + b.boss, prize(b.best, 'boss_trial')]])) });

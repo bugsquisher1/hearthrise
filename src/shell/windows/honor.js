@@ -122,7 +122,7 @@ function standing(b, roll, slot) {
   return { line, next, near: inTop ? [] : me.near };
 }
 
-/* BOSS TRIALS' PRESS: shown once the server answers for them (its switch, 3231-boss-trials.sql); asked once an account while they are closed */
+/* BOSS TRIALS' PRESS: shown once the server answers for them (its switch, 3281-boss-trials.sql); asked once an account while they are closed */
 const TRIALS = new WeakMap();   // the account -> 'asking' | 'closed' | 'open' | 'failed' (asked again on the next opening)
 function trialsOpen(ctx) {
   const a = ctx.account;

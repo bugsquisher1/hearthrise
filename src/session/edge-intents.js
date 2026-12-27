@@ -71,7 +71,7 @@ export const EDGE_INTENTS = Object.freeze({
   company_wear: Object.freeze(['slots']),
   /* An arena practice fight (hr-accrue arena.js): a mode, four hero slots each with a weapon type and a target, and an opponent's id. A read here: nothing of a hero moves. */
   arena_fight: Object.freeze(['arena']),
-  /* Boss Trials (hr-accrue trial.js, 3231-boss-trials.sql): a try, and the account's best played again. The board and the hero; the fight and its score are the server's. */
+  /* Boss Trials (hr-accrue trial.js, 3281-boss-trials.sql): a try, and the account's best played again. The board and the hero; the fight and its score are the server's. */
   trial_fight: Object.freeze(['board']),
   trial_film: Object.freeze(['board']),
 });

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/boss-trials.js — BOSS TRIALS: THE READ, THE TRY AND THE FIGHT TO WATCH (3231-boss-trials.sql, supabase/functions/hr-accrue/trial.js)
+// src/session/boss-trials.js — BOSS TRIALS: THE READ, THE TRY AND THE FIGHT TO WATCH (3281-boss-trials.sql, supabase/functions/hr-accrue/trial.js)
 //
 //   readTrials(account, cs, board, group)  ONE hr_boss_trials read: the week's boss, a board's best heroes, this account's best and its tries left
 //   tryTrial(cs, board)                    a try with the hero `cs`: the server plays five fights and keeps the score

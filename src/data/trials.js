@@ -51,7 +51,7 @@ export function trialKitOf(weapon, gear) {
 }
 
 /** THE BOSSES, a new one each week in this order: whose room it is, his ground (its name is the ground's own), and his two titles: `tried` for any score,
-    kept, and `best` for the first three on a board until the next boss's week is over. The server keeps the same list (3231-boss-trials.sql). */
+    kept, and `best` for the first three on a board until the next boss's week is over. The server keeps the same list (3281-boss-trials.sql). */
 const ROOM = (boss, ground, g, tried, best) => Object.freeze({ boss, ground, hunt: g.id, tried, best, map: g.map, start: g.start, room: g.pockets[0].room, at: Object.freeze([g.pockets[0].spawns[0].x, g.pockets[0].spawns[0].y]) });
 export const TRIAL_BOSSES = Object.freeze([
   ROOM('chief_coppercap', 'coppercap_warrens', CALLED_GROUNDS.coppercap_warrens_called, 'the Kettle-Tested', 'the Kettlebreaker'),

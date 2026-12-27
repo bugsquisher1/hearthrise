@@ -184,7 +184,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_action_set_rename: 'name the action set the bar shows (preset-intents.js renameActionSet)',
   hr_account_items: 'where an item is across this account, a read (AccountSession.findItems)',
   /* The Roll of Honor (2027-02-12-leaderboard-heroes.sql): a board id and a row count; places, names and numbers are the server’s. */
-  hr_boss_trials: 'one Boss Trials board of the week, its best heroes, this account\'s own best and tries left: a read (boss-trials.js readTrials, 3231)',
+  hr_boss_trials: 'one Boss Trials board of the week, its best heroes, this account\'s own best and tries left: a read (boss-trials.js readTrials, 3281)',
   hr_leaderboard: 'one board of the Roll of Honor: its top heroes and this account\'s own heroes on it, a read (honor-roll.js readBoard)',
   /* The party (S1, 2026-10-23-hunt-party.sql): slot + party id or seat only; no user id crosses. */
   hr_hunt_party_leave: 'leave this character’s party (CharacterSession.leaveParty)',

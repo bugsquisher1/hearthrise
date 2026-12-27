@@ -8233,6 +8233,7 @@
    "hr_trial_tries.grp text NOT NULL",
    "hr_trial_tries.id uuid NOT NULL",
    "hr_trial_tries.idem uuid NOT NULL",
+   "hr_trial_tries.member jsonb",
    "hr_trial_tries.opened_at timestamp with time zone NOT NULL",
    "hr_trial_tries.score bigint",
    "hr_trial_tries.seed text NOT NULL",

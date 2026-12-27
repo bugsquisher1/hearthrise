@@ -216,7 +216,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Leaderboards (lane/b-leaderboards, 2026-10-31; named by Tyler 2026-11-01): Havora's heroes in order, one board at a
      time, every place and number the server's (src/data/honor-roll.js names the boards). */
   Object.freeze({ id: 'honor', size: 'm', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, ironWidth: 860, object: 'book' }),
-  /* BOSS TRIALS (3231-boss-trials.sql; src/data/trials.js): one hero against the week's boss, three boards. No icon and no key: Leaderboards shows its press
+  /* BOSS TRIALS (3281-boss-trials.sql; src/data/trials.js): one hero against the week's boss, three boards. No icon and no key: Leaderboards shows its press
      once the server answers for it (its switch, boss_trials). */
   Object.freeze({ id: 'trials', size: 'l', label: 'Boss Trials', key: null, noShortcut: true, launcher: false, glyph: 'uiTrophy', width: 460, ironWidth: 1114, object: 'book' }),
   /* beside Character: another hero's gear read against your own (one window at a time, Tyler 2026-12-20) */

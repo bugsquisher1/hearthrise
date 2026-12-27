@@ -24,7 +24,7 @@ import { trialPm } from '../src/core/hunt/trial-rows.js';
 import { charLevelFromXp } from '../src/core/xp.js';
 import { trialHeroOf } from '../supabase/functions/hr-accrue/trial-hero.js';
 
-/* what the database must also say (3231-boss-trials.sql hr_trial_group, hr_trial_week; TS-ROWS holds the two together): a Level's group, and the week an
+/* what the database must also say (3281-boss-trials.sql hr_trial_group, hr_trial_week; TS-ROWS holds the two together): a Level's group, and the week an
    instant falls in, Monday to Monday 00:00 UTC, with its boss */
 export const trialGroupOf = (level) => TRIAL_GROUPS.find((g) => level >= g.from && (g.to === null || level <= g.to)) || null;
 export function trialWeekOf(ms) {

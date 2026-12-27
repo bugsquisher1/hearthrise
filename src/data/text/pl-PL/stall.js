@@ -115,7 +115,7 @@ export const STALL = {
   pick_spare: 'Zaznacz zbędne Rzadkie ({n})',
   pick_spare_tip: 'Rzadkie przedmioty niepotrzebne żadnemu bohaterowi ani teraz, ani na wyższym Poziomie, także nadmiarowe sztuki. Bez przedmiotów zapisanych w zestawach, Unikatowych i Bardzo Rzadkich.',
   pick_rares: 'Zaznacz Rzadkie',
-  buyback_keeps: 'Odkup w oknie Wszyscy bohaterowie obejmuje tylko {n} ostatnio sprzedanych przedmiotów, przez 1 godzinę.',
+  buyback_keeps: 'Odkup w oknie Wszystkie ekwipunki obejmuje tylko {n} ostatnio sprzedanych przedmiotów, przez 1 godzinę.',
   rares_picked: 'Zaznaczone Rzadkie',
   over_day: 'Ponad dzienny limit',
   sell_n_for: 'Sprzedaj {n} za {price}',

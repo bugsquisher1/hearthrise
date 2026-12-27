@@ -115,7 +115,7 @@ export const STALL = {
   pick_spare: 'Selecionar Raros de Sobra ({n})',
   pick_spare_tip: 'Raros de que nenhum herói precisa, nem agora nem em um Nível mais alto, incluindo cópias extras. Raros em predefinições, Exclusivos e Muito Raros ficam de fora.',
   pick_rares: 'Selecionar Raros',
-  buyback_keeps: 'Recomprar, em Todos os Heróis, guarda apenas os últimos {n} itens vendidos, por 1 hora.',
+  buyback_keeps: 'Recomprar, em Todos os Inventários, guarda apenas os últimos {n} itens vendidos, por 1 hora.',
   rares_picked: 'Raros Selecionados',
   over_day: 'Acima do Limite Diário',
   sell_n_for: 'Vender {n} por {price}',

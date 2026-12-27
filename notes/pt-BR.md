@@ -1,3 +1,32 @@
+## v0.3.58 — 2026-12-28 (Novas Tarefas e Joias do Nível 30)
+
+**Dezenove novas tarefas da Tamsin.** Todo campo de caça aberto agora tem pelo menos uma. As últimas ficam no Portão da Forca.
+
+**Anéis e brincos do Nível 30.** A Loja vende três novos anéis e dois novos pares de brincos por cerca de 45.000 gp cada.
+
+**Melhorar Item Exclusivo funciona com mais equipamentos.** Agora aceita armaduras, escudos, cintos e capas. O item Exclusivo recebe o Nível e os atributos de um item melhor e mantém o próprio efeito. O item melhor é destruído.
+
+**Ponto de Ignição está mais forte.** Este Talento da Varinha agora causa 15% mais dano a inimigos acima de 80% de Vida. Antes eram 11%.
+
+**Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem sua própria morte, e os espólios dele surgem das cinzas. A primeira vitória sobre um chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.
+
+**Os grandes momentos ficaram mais visíveis.** Um pilar dourado marca um item raro no chão, um novo Nível ilumina o herói, e as habilidades mais fortes têm mais impacto na tela.
+
+**Brilho de Brasa está mais barato.** Custa cerca de 300.000 gp. Antes eram cerca de 2 milhões. Brilho de Aço agora custa cerca de 6 milhões de gp. Antes eram cerca de 4 milhões. Os brilhos só mudam a aparência da arma.
+
+**Cada trabalho na cidade tem seu próprio som.** Dá para ouvir a picareta, a bigorna e a linha de pesca enquanto seus heróis trabalham.
+
+**Mudanças menores.**
+- O Analisador de Caçada mostra até quando a caçada continua com o jogo fechado.
+- Todos os Heróis, no Inventário, agora se chama Todos os Inventários. O botão Equipar Tudo equipa todos os heróis de uma vez.
+- Fechar uma janela não traz mais de volta a que estava aberta antes dela.
+- Em notebooks pequenos, o Relatório da Caçada mostra para quem um Raro é melhor sem precisar rolar a tela.
+- Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.
+- Ver Herói, na janela Heróis, agora se chama Trocar.
+- As tarefas mostram o que cada herói recebe e o que o grupo todo recebe.
+- Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
+- Um cachorro brinca na ponte da cidade. Olhe por onde anda.
+
 ## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.

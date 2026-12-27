@@ -5,6 +5,36 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.58 — 2026-12-28 (New Tasks and Level 30 Jewelry)
+
+**Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last are at Gallowgate.
+
+**Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for about 45,000 gp each.
+
+**Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
+
+**Flashpoint is stronger.** This Wand Talent now adds 15% damage to enemies above 80% Health, up from 11%.
+
+**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death, and his loot rises from the ashes. Your first win over a boss shows a card with its drops and the most damage dealt and taken. You can turn the Hunt Report after a boss win on or off in Settings.
+
+**Big moments are easier to see.** A golden pillar marks a rare drop, a new Level puts the hero in light, and the strongest abilities hit harder on screen.
+
+**Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
+
+**Every job in town has its own sound.** You can hear the pickaxe, the anvil and the fishing line as your heroes work.
+
+**Smaller changes.**
+- The Hunt Analyzer shows how long the hunt goes on with the game closed.
+- All Heroes in the Inventory is now called All Inventories. Its Equip All button gears up every hero in one press.
+- Upgrade Bag is now called Expand Bag.
+- Closing a window no longer brings back the one you had open before it.
+- On small laptops, the Hunt Report shows who a Rare is better for without scrolling.
+- Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
+- View Hero in the Heroes window is now called Switch.
+- Tasks show what each hero gets and what the whole party gets.
+- A boss that is too strong for your party shows Low Chance to Win before you start.
+- A dog plays on the bridge in town. Watch your step.
+
 ## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
 
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.

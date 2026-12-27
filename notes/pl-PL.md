@@ -1,3 +1,32 @@
+## v0.3.58 — 2026-12-28 (Nowe zlecenia i biżuteria na 30. Poziom)
+
+**Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
+
+**Pierścienie i kolczyki na 30. Poziom.** Sklep sprzedaje trzy nowe pierścienie i dwie nowe pary kolczyków po około 45 000 gp.
+
+**„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
+
+**Punkt Zapłonu jest silniejszy.** Ten Talent różdżki zadaje teraz o 15% więcej obrażeń wrogom, którzy mają ponad 80% Zdrowia. Wcześniej było to 11%.
+
+**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem otwiera się raport z polowania.
+
+**Ważne chwile lepiej widać.** Złoty słup światła wskazuje rzadki łup, nowy Poziom rozświetla bohatera, a najsilniejsze umiejętności uderzają na ekranie mocniej.
+
+**Blask Żaru jest tańszy.** Kosztuje około 300 000 gp zamiast około 2 milionów. Blask Stali kosztuje teraz około 6 milionów gp zamiast około 4 milionów. Blaski zmieniają tylko wygląd broni.
+
+**Każda praca w mieście ma własny dźwięk.** Gdy bohaterowie pracują, słychać kilof, kowadło i żyłkę wędki.
+
+**Mniejsze zmiany.**
+- Analiza polowania pokazuje, do której godziny polowanie trwa przy zamkniętej grze.
+- „Wszyscy bohaterowie” w Ekwipunku nazywa się teraz „Wszystkie ekwipunki”. Przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
+- Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
+- Na małych laptopach raport z polowania bez przewijania pokazuje, komu Rzadki przedmiot przyda się bardziej.
+- Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
+- „Pokaż bohatera” w oknie Bohaterowie nazywa się teraz „Przełącz”.
+- Zlecenia pokazują, co dostaje każdy bohater, a co cała drużyna.
+- Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
+- Po moście w mieście biega pies. Patrz pod nogi.
+
 ## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.

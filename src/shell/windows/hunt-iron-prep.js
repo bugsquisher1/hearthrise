@@ -17,6 +17,7 @@ import { dec } from '../../data/lang.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
+import { cellarPmOf } from '../../session/home-sections.js';
 import { restoresOn } from '../../hunt-view/cast-view.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
@@ -72,7 +73,7 @@ export const anyShort = (cs, going, hunt, other) => needsOf(cs, going, hunt, oth
 /* what one food or drink restores to hero `h` on the picked ground, the number the hunt gives and the action bar shows there (next-copy review
    2026-12-23 H149: +96 here, +74 in the hunt): on its cell, its line and in its tooltip; '' for ammunition, a rune, or a row the server has not sent */
 const UNIT = Object.freeze({ food: 'hud.hp_k', drink: 'hud.mana_k' });
-export const onGround = (h, hunt, kind, n) => { const lv = levelOf(h); return n > 0 && lv ? restoresOn(hunt, lv.level, kind === 'food' ? 'hp' : 'mana', n) : n; };
+export const onGround = (h, hunt, kind, n) => { const lv = levelOf(h); return n > 0 && lv ? restoresOn(hunt, lv.level, kind === 'food' ? 'hp' : 'mana', n, cellarPmOf(h)) : n; };
 const amountFor = (h, id, kind, hunt) => { const set = settingsOf(h); return onGround(h, hunt, kind, (set && id && amountOf(set, id)) || 0); };
 export const givesWords = (kind, n) => (n > 0 && UNIT[kind] ? t('ironhud.gives', { n: whole(n), what: t(UNIT[kind]) }) : '');
 const givesTip = (kind, n) => { const s = splitOf(n); return givesWords(kind, n) ? tipRow(t('ironhud.restores'), whole(n) + ' ' + t(UNIT[kind])) + tipRow(t('ironhud.at_once'), whole(s.now)) + tipRow(t('ironhud.over_time', { secs: OVER_S }), whole(s.rest)) : ''; };

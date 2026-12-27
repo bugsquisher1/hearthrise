@@ -16,7 +16,7 @@ export const HOUSE = {
   perk_craft_save: '{pct}% de chance de poupar os materiais',
   perk_flame_speed: 'alimentar a Grande Fogueira {pct}% mais rápido',
   perk_rune_speed: 'entalhar runas {pct}% mais rápido',
-  perk_buff_duration: 'efeitos de comida e bebida duram {pct}% mais',
+  perk_restore: 'comidas e bebidas restauram {pct}% mais nas caçadas',
   perk_farm_plots: { one: 'mais {count} canteiro compartilhado na fazenda', other: 'mais {count} canteiros compartilhados na fazenda' },
   deed_beds: { one: 'Canteiros: +{count}', other: 'Canteiros: +{count}' },
   perk_trophy_mounts: 'uma parede de troféus com lugar para {count} troféus do bestiário',

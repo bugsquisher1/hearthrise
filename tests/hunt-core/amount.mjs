@@ -25,6 +25,8 @@
 //   imbue        worn imbuements on the blow: Undead Slayer on an Undead and no other, Fire Ward on a Fire blow, each its card's percent, a meal beside them
 //   helmet       Thrift, Full Belly and what the Hunt Report counts of each worn imbuement
 //   leech        a worn Leech through damage.js landHit, a status tick and a hero with none
+//   cellar       the account's Cellar on what a food and a drink restore, from the room's rung to the hero, its peer and the fight, beside Full Belly
+//   cellar-paths   both paths: the same Cellar through the real settle: fewer foods and drinks, and one hunt closed or viewed
 //   temper-paths, imbue-paths   both paths: Temper 5 on every slot and three imbuements each change Muster's four through the real settle,
 //                and 10-minute and 100-second windows play one hunt (a closed hunt and a viewed one)
 //
@@ -642,6 +644,24 @@ cases.helmet = (M) => {
   M.damage.landHit(inst, sc, h, m, 100000, null, { id: 'basic' }, false);
   return h.hp === was ? null : 'a blow a Trait set off leeched';
 };
+/* THE CELLAR (Tyler 2026-12-27; src/data/perks.js `restore`, amount.js supplyOn): each level adds 10% to what a food and a drink restore, on the
+   scale and off it, beside Full Belly and not instead of it; a hero with none carries no field, and the browser's peer carries the same number. */
+cases.cellar = (M) => {
+  const inst = instOn('bold', M), off = { ...inst, ground: { id: 'no_scale' } }, h = { heroLv: 200 }, on = (i, u, stat) => M.amount.supplyOn(i, { ...h, ...u }, stat, 100000);
+  for (const [what, i] of [['the scale', inst], ['a ground off it', off]]) for (const stat of ['hp', 'mana']) {
+    const x = on(i, { foodPm: 300 }, stat) / on(i, {}, stat);
+    if (Math.abs(x - 1.3) > 0.001) return 'a level 3 Cellar on ' + what + ' restores ' + x + ' of the ' + stat;
+  }
+  const belly = { imbues: [{ id: 'full_belly_3', band: 100, kind: 'leech' }] }, both = on(inst, { ...belly, foodPm: 500 }, 'hp') / on(inst, belly, 'hp');
+  if (Math.abs(both - 1.5) > 0.001) return 'a full Cellar beside Full Belly III adds ' + both;
+  const side = (perks) => M.member.memberSide({ key: 'a', seat: 0, equipment: {}, skills: {}, levelXp: 0, hp: 100, gold: 0, perks, hero: { role: 'melee_dps', slots: [] } }, { items: M.ITEMS });
+  for (let lv = 0; lv <= 5; lv++) {
+    const s = side(lv ? { rooms: { cellar: lv } } : null), want = lv ? lv * 100 : undefined, got = s.member.snapshot(s.member.state).foodPm;
+    const peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: M.member.frozenOf(s, [], 0, M.MONSTERS) }).member.snapshot().foodPm;
+    if (got !== want || peer !== want) return 'a level ' + lv + ' Cellar gives its hero ' + got + ' and the browser\'s peer ' + peer + ', want ' + want;
+  }
+  return null;
+};
 /* THE LEECH IN THE FIGHT (21 D-18, lane/imbue-engine; src/core/hunt/imbue-leech.js through damage.js landHit, the one door every blow takes):
    a Level 60 Life Leech II hero's (45 permille) five 30 HP swings at a monster heal 1 or 2 each and carry the rest, each a `heal` from the hero to itself naming the imbuement, after its `dmg`; a status tick (a `dot` piece) heals nothing and moves no carry; a Mana Leech's mana rides
    the blow's `dmg` as `back` and fills no HP; the same hero with nothing worn (imbuements dark) writes no heal and keeps a carry of 0. */
@@ -714,6 +734,12 @@ const pathCases = {
     if (p.plain === p.closed) return 'three imbuements on Muster\'s Undead played the hunt of no imbuement: the worn set never reached the fight';
     return p.closed === p.viewed ? null : 'imbuements settled in 10-minute and 100-second windows played two hunts';
   },
+  'cellar-paths': async (M) => {
+    const p = await pathsOf(M, { rooms: { cellar: 5 } }), eaten = (s) => Object.values(JSON.parse(s).t.buys).flatMap((x) => Object.entries(x)).reduce((n, [id, x]) => (/_rune$/.test(id) ? n : n + x), 0);
+    if (!(eaten(p.plain) > 0)) return 'CONTROL: Muster\'s four bought no food or drink in ten minutes';
+    if (!(eaten(p.closed) < eaten(p.plain))) return 'a full Cellar\'s four bought ' + eaten(p.closed) + ' foods and drinks, ' + eaten(p.plain) + ' without it';
+    return p.closed === p.viewed ? null : 'a Cellar settled in 10-minute and 100-second windows played two hunts';
+  },
   'might-paths': async (M) => {
     const HELM = { tank: 'cranemans_helm', melee_dps: 'cranemans_helm', mage: 'bakers_cap', healer: 'bakers_cap' };
     /* the plain twin counts the Catacombs' own item Levels too (core/gear-level.js ownLevels 10, a Rare's), so only the worn bonus parts them */
@@ -747,6 +773,10 @@ const mutants = [
   { name: 'Thrift keeps no shot', case: 'helmet', edits: [['src/core/hunt/abilities.js', 'if (hero.imbues && thriftUse(inst, hero, h.hs)) return l;', '']] },
   { name: 'a practice counts kept shots', case: 'helmet', edits: [['src/core/hunt/abilities.js', 'hs && hs.free !== true ? thriftPm', 'hs ? thriftPm']] },
   { name: 'Full Belly restores nothing more', case: 'helmet', edits: [[A, '1 + bellyPm(u.imbues, u.heroLv) / 1000', '1']] },
+  { name: 'a food restores the same with a Cellar', case: 'cellar', edits: [[A, ' * (u.foodPm ? 1 + u.foodPm / 1000 : 1);', ';']] },
+  { name: 'the Cellar never reaches the snapshot', case: 'cellar', edits: [['src/core/member.js', "c.bonus('restore')", "c.bonus('buffDuration')"]] },
+  { name: 'the peer forgets the Cellar', case: 'cellar', edits: [['src/core/member.js', ' ...(snap.foodPm ? { foodPm: snap.foodPm } : {}),', '']] },
+  { name: 'the settle never puts the Cellar on the unit', case: 'cellar-paths', edits: [['src/core/combat-sim.js', '  if (snap.foodPm) u.foodPm = snap.foodPm;', '  if (false) u.foodPm = snap.foodPm;']] },
   { name: 'the report counts the whole blow', case: 'helmet', edits: [['src/core/hunt/imbue-tally.js', '(took * r.pm * 1000) / (1000 + r.pm));\n    }\n  }\n  if (target', 'took * 1000);\n    }\n  }\n  if (target']] },
   { name: 'a blow a Trait set off leeches', case: 'helmet', edits: [['src/core/hunt/damage.js', 'plain && !inst.reacting && r.dmg > 0 ?', 'plain && r.dmg > 0 ?']] },
   { name: 'the leech never reaches the blow', case: 'leech', edits: [['src/core/hunt/damage.js', '&& r.dmg > 0 ? leechOn(source, target, r.dmg) : null;', '&& r.dmg > 0 ? null : null;']] },

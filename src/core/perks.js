@@ -95,7 +95,9 @@ export const PERMANENT_CAP = 0.20;
      farmYield      capacity — a COUNT of extra crops, not a multiplier
      noBurn         reliability — burn-proof is burn-proof; it cannot stack
                     into a faucet, and burnChance() already floors at 0
-     buffDuration   duration — lengthens a window, never raises a magnitude
+     restore        the Cellar — how much more a food or a drink restores in a hunt
+                    (hunt/amount.js supplyOn, by the snapshot's foodPm). It saves supplies,
+                    never pays XP or loot, and its own ladder tops out at +50%
      craftSave, yield_cooking, yield_smithing
                     output procs, inside the 4/8% grammar and an order of
                     magnitude below any cap */

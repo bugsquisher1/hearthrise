@@ -19,6 +19,7 @@
 // no window, hint or bulk-sale rule can offer it.
 // ════════════════════════════════════════════════════════════════════════
 import { HELD_HOME_ROOMS } from '../data/homestead-tiers.js';
+import { ROOM_PERKS } from '../data/perks.js';
 import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -67,6 +68,13 @@ export function homeOf(cs) {
     rooms.push({ room: r.room, name: say(r.name.trim()), level: r.level, rungs: r.rungs, opens: r.opens, rungName: named(r.rung_name, 60), next, held });
   }
   return { tier: h.tier, tiers, rooms };
+}
+
+/** What the account's Cellar adds to a food's or a drink's restore in a hunt, permille: the server's level of it (0 with none). */
+export function cellarPmOf(cs) {
+  const h = read(cs, 'home'), r = isObj(h) && Array.isArray(h.rooms) ? h.rooms.find((x) => isObj(x) && x.room === 'cellar') : null;
+  const level = r && count(r.level) ? Math.min(r.level, ROOM_PERKS.cellar.length) : 0;
+  return level ? Math.round(ROOM_PERKS.cellar[level - 1].restore * 1000) : 0;
 }
 
 /** `depot`'s chest ladder: { used, cap, chests: [{ chest, name, stacks, tier, built, gold, items }], next }, or null. */

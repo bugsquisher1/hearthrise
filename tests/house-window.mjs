@@ -172,7 +172,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const upBtn = await txt(page, '.hw-deed [data-hs-act="house-ask"]');
         const roomBtns = await page.evaluate((q) => [...document.querySelectorAll(q)].map((b) => b.textContent), W + '.hw-rooms [data-hs-act="house-ask"].is-on');
         if (deed.length !== 1 || upBtn !== 'Upgrade House' || roomBtns.some((b) => /House/.test(b)) || !roomBtns.includes('Upgrade Room')
-          || !/Farmstead/.test(deed[0].t) || !/Farm Plots: \+2\nExtra Hunting Time Price: −10%/.test(deed[0].t) || /Opens:/.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
+          || !/Farmstead/.test(deed[0].t) || !/Farm Plots: \+2\nOpens: Cellar\nExtra Hunting Time Price: −10%/.test(deed[0].t) || /Kitchen|Trophy/.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
           || deed[0].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[0].t)) {
           fails.push('HW-2 the deed reads ' + JSON.stringify(deed));
         }
@@ -182,8 +182,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const rooms = await lines(page, '.hw-rooms');
         const by = (n) => rooms.find((r) => r.t.startsWith(n)) || { t: '', btn: '?' };
         if (!/Hearthstone, 1 of 5\nNothing to Build/.test(by('Kitchen').t) || /cooking|Iron Stove|gp/.test(by('Kitchen').t) || by('Kitchen').btn !== 'none') fails.push('HW-3 the held Kitchen reads ' + JSON.stringify(by('Kitchen')));
-        /* the Cellar is held (systems audit item 9: no hunt reads a longer food effect), so it says no perk and names no price */
-        if (!/^CellarNothing to Build/.test(by('Cellar').t) || /longer|gp/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
+        /* the Cellar sells again (Tyler 2026-12-27): it says what its first level gives, and waits on the house it needs */
+        if (!/Effect: food and drinks restore 10% more on hunts/.test(by('Cellar').t) || !/Requires Farmstead/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
         // The Garden has a purpose (game-designer ruling 2026-10-22): its rung is offered and says what it builds,
         // on the ONE field the account's heroes share (Tyler 2026-10-23, 2026-12-14-shared-farm.sql).
         if (!/Kitchen Garden, 1 of 5: 1 more shared farm plot\nNext: Herb Rows, 2 more shared farm plots/.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
@@ -245,7 +245,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const deed = await lines(page, '.hw-deed');
         const held = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Trophy Room')) || { t: '', btn: '?' };
-        if (!deed[0] || /Opens:|Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
+        if (!deed[0] || !/Opens: Cellar\n/.test(deed[0].t) || /Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
         if (!/^Trophy RoomNothing to Build/.test(held.t) || held.btn !== 'none') fails.push('HW-9 the unopened held Trophy Room reads ' + JSON.stringify(held));
       }
       await ctx.close();

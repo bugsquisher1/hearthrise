@@ -20,7 +20,7 @@
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
 //   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
 //         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
-//   TI-9  a room that sells nothing and holds nothing (the held Cellar) has no door, no sign and no word in a deed; one the account bought into stays; every door leads somewhere
+//   TI-9  a room that sells nothing and holds nothing (the held Cellar) has no door, no sign and no word in a deed; one the account bought into stays; every door leads somewhere; the Cellar on sale has its door, what the next level gives and its price
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 //   TI-8  the switch off, the shared wording: each fact is said once, a label and its value stand apart, and two facts never run together on one line
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -255,7 +255,8 @@ const served = (edit) => (e) => { edit(e); e.training = { skills: ['melee', 'ran
   e.hall_works = { owned: 0, count: 10, open: true, missing: 0, level: 31, per_day: 1, bought_today: 0, available: true, why: null, next: { work: 0, price: 50000 }, last: null, rule: false }; };
 const OWNED = { room: 'cellar', name: 'Cellar', level: 2, rungs: 5, opens: 3, rung_name: 'Shelves', next: null, held: true };
 async function heldRoomRule(open, shot, fails) {
-  for (const [kind, edit, doors] of [['a House', account, 'deed,store,dummy,garden,works'], ['a Manor', manor([]), 'deed,store,dummy,garden,works'], ['a Cellar bought into', manor([OWNED]), 'deed,store,dummy,cellar,garden,works']]) {
+  for (const [kind, edit, doors] of [['a House', account, 'deed,store,dummy,garden,works'], ['a Manor', manor([]), 'deed,store,dummy,garden,works'], ['a Cellar bought into', manor([OWNED]), 'deed,store,dummy,cellar,garden,works'],
+    ['a Cellar on sale', manor([rung('cellar', 2, 3)]), 'deed,store,dummy,cellar,garden,works']]) {
     const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: served(edit), shippedFonts: true });
     if (!up || !(await show(page, 'house'))) fails.push('TI-9 CONTROL: the House did not open (' + kind + ')');
     else {
@@ -268,6 +269,18 @@ async function heldRoomRule(open, shot, fails) {
         const [rows, acts, says] = await page.evaluate((e) => [document.querySelectorAll(e + '.ti-pan > *').length, document.querySelectorAll(e + '.ti-counter :is(.ti-pan, .ti-foot) button').length, document.querySelector(e + '.ti-pan').innerText.replace(/\s+/g, ' ')], w('house'));
         if (rows < 2 && !acts) fails.push('TI-9 ' + kind + ', ' + k + ' says only ' + JSON.stringify(says));
         if (k === 'deed' && !has && /Cellar/.test(says)) fails.push('TI-9 ' + kind + ' is sold a Cellar: ' + says);
+      }
+      /* THE CELLAR SELLS (Tyler 2026-12-27): the door says what it gives, the panel what the next level gives and its price, and Build is there to press */
+      if (kind === 'a Cellar on sale') {
+        const door = await page.$eval(w('house') + '.ti-room[data-id="cellar"]', (e) => e.textContent.replace(/\s+/g, ' '));
+        await page.click(w('house') + '.ti-door[data-id="cellar"]');
+        await page.waitForTimeout(250);
+        const [says, foot] = await page.evaluate((e) => [document.querySelector(e + '.ti-counter .ti-pan'), document.querySelector(e + '.ti-counter .ti-foot')].map((x) => (x ? x.innerText.replace(/\s+/g, ' ') : '')), w('house'));
+        if (!/\+20%/.test(door) || !/Health and Mana Restored \+20% → \+30%/i.test(says) || !/Build/i.test(foot) || !(says + foot).includes(ROOM_RUNGS.cellar[2].cost.gold.toLocaleString('en-US')))
+          fails.push('TI-9 the Cellar on sale reads ' + JSON.stringify([door, says, foot]));
+        await page.mouse.move(5, 300);
+        await page.waitForTimeout(600);
+        await shot(page, 'town-iron-house-cellar');
       }
       if (kind === 'a Manor') { await page.click(w('house') + '.ti-door[data-id="garden"]'); await page.mouse.move(5, 300); await page.waitForTimeout(600); await shot(page, 'town-iron-house-manor'); }
     }

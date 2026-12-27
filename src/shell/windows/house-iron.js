@@ -52,7 +52,7 @@ const roomName = (k) => t('estate.room_' + k);
 const rungOf = (full) => { const s = String(full || ''), at = s.indexOf(' — '); return at < 0 ? s : s.slice(at + 3); };
 const perk = (room, level, key) => (level > 0 ? ((ROOM_PERKS[room] || [])[level - 1] || {})[key] || 0 : 0);
 const beds = (level) => perk('garden', level, 'farmPlots');
-const lasts = (level) => Math.round(perk('cellar', level, 'buffDuration') * 100);
+const restores = (level) => Math.round(perk('cellar', level, 'restore') * 100);
 const change = (a, b) => t('estate.from_to', { from: a, to: b });
 
 /* a held room (homestead-tiers.js HELD_HOME_ROOMS) nobody bought into sells nothing and does nothing: no door, no sign, no line in what a property unlocks */
@@ -85,7 +85,7 @@ export function boughtWords(cs, offer, label) {
 /* ── THE HOME ── */
 
 const plateValue = (st, k) => (k === 'deed' ? t('estate.property_n', { n: st.home.tier + 1, total: TOP + 1 }) : k === 'store' ? (st.chests ? t('estate.slots', { n: whole(st.chests.cap) }) : '')
-  : k === 'dummy' ? (st.dummy ? t('estate.skills_of', { n: st.dummy.owned.length, total: st.tr.skills.length }) : '') : k === 'cellar' ? (st.cellar.level ? t('estate.plus_pct', { pct: lasts(st.cellar.level) }) : t('house.room_not_built'))
+  : k === 'dummy' ? (st.dummy ? t('estate.skills_of', { n: st.dummy.owned.length, total: st.tr.skills.length }) : '') : k === 'cellar' ? (st.cellar.level ? t('estate.plus_pct', { pct: restores(st.cellar.level) }) : t('house.room_not_built'))
     : k === 'garden' ? t('estate.plots_more', { count: st.garden ? beds(st.garden.level) : 0 }) : st.w ? t('estate.works_of', { n: st.w.owned, total: st.w.count }) : '');
 
 function platesHtml(st, view, boxes) {
@@ -222,8 +222,8 @@ function panelOf(ctx, st, view, sc, ds, ws) {
   if (view.room === 'trophies') return { pan: wallHtml(st.trophies), foot: '' };
   if (view.room === 'garden') return rungPanel(ctx, st, sc, 'garden', [t('estate.farm_plots'), whole(PROPERTY_TIERS[st.home.tier].plots + (st.garden ? beds(st.garden.level) : 0))],
     { one: (n) => t('estate.plots_more', { count: beds(n) - beds(n - 1) }), row: (a, b) => [t('estate.farm_plots'), change(PROPERTY_TIERS[st.home.tier].plots + beds(a), PROPERTY_TIERS[st.home.tier].plots + beds(b))] });
-  if (view.room === 'cellar') return rungPanel(ctx, st, sc, 'cellar', [t('estate.food_lasts'), t('estate.plus_pct', { pct: lasts(st.cellar.level) })],
-    { one: (n) => t('estate.plus_pct', { pct: lasts(n) }), row: (a, b) => [t('estate.food_lasts'), change(t('estate.plus_pct', { pct: lasts(a) }), t('estate.plus_pct', { pct: lasts(b) }))] });
+  if (view.room === 'cellar') return rungPanel(ctx, st, sc, 'cellar', [t('estate.food_restores'), t('estate.plus_pct', { pct: restores(st.cellar.level) })],
+    { one: (n) => t('estate.plus_pct', { pct: restores(n) - restores(n - 1) }), row: (a, b) => [t('estate.food_restores'), change(t('estate.plus_pct', { pct: restores(a) }), t('estate.plus_pct', { pct: restores(b) }))] });
   return deedPanel(ctx, st, view, sc);
 }
 

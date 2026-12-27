@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (House Cellar, claude/project-thread-u5ual1, 2026-12-27): what each Cellar rung pays, the new key restore (+10% to +50% on what food and drinks restore in a hunt) in place of buffDuration, which nothing in a hunt read. A whole catalogue, generated from src/data/perks.js; the other rooms are unchanged. EDGE-ORDER: either. Undo: run the 2027-01-31 room perks file again."
+}

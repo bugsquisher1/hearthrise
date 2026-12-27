@@ -273,7 +273,7 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
   '3310-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two
-   JS runtimes, so hr_apply can price the Cellar's buffDuration under the
+   JS runtimes, so SQL can read a rung (the Garden's farmPlots) under the
    character lock without a second hand-typed copy of a balance ladder. Same
    operational reason as OUT_ITEM_BUFFS for being its own LAST-registered file
    rather than folded into OUT (which is already applied and is the chain's
@@ -285,8 +285,9 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
    the Garden's farmPlots and the Trophy Room's trophyMounts; again a NEW,
    LAST-registered file, the applied 2026-10-23 one stays in the chain. */
 /* INNER FLAME (lane b-inner-flame, 2026-10-27): 2026-11-30 is APPLIED history; the Shrine's key prayerSpeed -> flameSpeed. */
+/* THE CELLAR BACK (2026-12-27): 2027-01-31 is APPLIED history; the Cellar's buffDuration -> restore. */
 const OUT_ROOM_PERKS = join(ROOT, 'supabase', 'migrations',
-  '2027-01-31-room-perks-catalogue.generated.sql');
+  '3350-room-perks-cellar-restore-catalogue.generated.sql');
 
 const imp = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
 
@@ -1627,11 +1628,9 @@ end $$;
 // perks.js ROOM_PERKS → hr_room_perks. A designer still changes exactly one
 // number in exactly one place, and two guards fail if any link goes stale.
 const { ROOM_PERKS, ROOM_PERK_KEYS } = await imp('src/data/perks.js');
-/* The server's fuse on how far a perk stack may stretch a buff, mirrored from
-   hr_apply's c_buff_scale_max (2026-09-13-buff-cellar-scale.sql): scale =
-   1 + bonus, capped at 2×. A rung that SOLD more duration than the server will
-   ever pay is a tooltip lie, so it fails generation rather than shipping. */
-const BUFF_SCALE_MAX_BONUS = 1;
+/* The most a Cellar rung may add to what food and drinks restore in a hunt (Tyler 2026-12-27: +10% a rung, +50% at the fifth). A rung past
+   it is a balance change nobody ruled, so it fails generation. */
+const CELLAR_RESTORE_MAX = 0.5;
 const roomPerkKeys = new Set(ROOM_PERK_KEYS);
 const roomPerks = [];
 for (const room of Object.keys(ROOM_PERKS).sort()) {
@@ -1657,33 +1656,18 @@ for (const room of Object.keys(ROOM_PERKS).sort()) {
     roomPerks.push({ room_id: room, level: i + 1, perks: canonicalRung });
   });
 }
-// THE ONE KEY POSTGRES ACTUALLY READS TODAY, checked as such. The table carries
-// every room because a filtered copy is the shape that goes stale in silence,
-// but buffDuration is the only key hr_apply prices, so it is the only one whose
-// absence or excess is fatal here.
+// THE CELLAR (src/data/perks.js): every rung raises what food and drinks restore in a hunt. The engine reads it from the JS table by the rung
+// hr_perks_of answers; the table here is its server copy, held to the same ladder.
 const cellarRungs = roomPerks.filter((r) => r.room_id === 'cellar');
-if (cellarRungs.length === 0) {
-  die('no `cellar` room in src/data/perks.js — hr_apply would price every buff at scale 1.0 while the '
-    + 'shop sold five rungs of "Food buffs last longer". A catalogue that is silently empty is the '
-    + 'always-null probe this repo has been bitten by nine times.');
-}
-let prevBuffDuration = -Infinity;
+if (cellarRungs.length === 0) die('no `cellar` room in src/data/perks.js: the House would sell five rungs that pay nothing');
+let prevRestore = 0;
 for (const r of cellarRungs) {
-  const bd = r.perks.buffDuration;
-  if (!Number.isFinite(bd) || bd <= 0) {
-    die(`cellar rung ${r.level} has buffDuration ${JSON.stringify(bd)} — every Cellar rung must sell a `
-      + 'positive amount of duration, or a player pays gold for a rung the server prices at nothing');
+  const v = r.perks.restore;
+  if (!Number.isFinite(v) || v <= prevRestore || v > CELLAR_RESTORE_MAX) {
+    die(`cellar rung ${r.level} has restore ${JSON.stringify(v)}: every rung must pay more than the one below it (${prevRestore}) and at most `
+      + `${CELLAR_RESTORE_MAX}, or a player pays gold for a rung that gives nothing`);
   }
-  if (bd > BUFF_SCALE_MAX_BONUS) {
-    die(`cellar rung ${r.level} sells buffDuration ${bd}, above the server's ${BUFF_SCALE_MAX_BONUS} `
-      + 'cap — hr_apply would clamp it and the shop line would promise minutes the server refuses to '
-      + `hold. Author it at or below ${BUFF_SCALE_MAX_BONUS}, or raise c_buff_scale_max first.`);
-  }
-  if (bd < prevBuffDuration) {
-    die(`cellar rung ${r.level} sells LESS duration (${bd}) than the rung below it (${prevBuffDuration}) `
-      + '— a rung payload REPLACES the one below it, so upgrading would take the bonus away');
-  }
-  prevBuffDuration = bd;
+  prevRestore = v;
 }
 const ROOM_PERK_DIGEST = createHash('sha256').update(JSON.stringify(roomPerks)).digest('hex');
 const ROOM_IDS = [...new Set(roomPerks.map((r) => r.room_id))];
@@ -1701,19 +1685,18 @@ const sqlRoomPerks = `-- ══════════════════�
 --
 -- WHAT THIS IS FOR. hr_farm_plot_cap reads the GARDEN's \`farmPlots\` (the extra
 -- farm beds every character of the account may plant; 2026-12-01-garden-beds.sql).
--- hr_apply prices the CELLAR's \`buffDuration\` when it stamps a
--- buff segment's \`until\` (2026-09-13-buff-cellar-scale.sql): the scale is read
--- HERE, under the character lock, from the server's own row — never from the
--- delta, which has no key for it and is refused \`bad_buff_shape\` if it invents
--- one. The other rooms are carried because a FILTERED copy of a balance table is
+-- The CELLAR's \`restore\` (what food and drinks restore more in a hunt) is read by
+-- the engine from src/data/perks.js, by the rung hr_perks_of answers; this is its
+-- server copy. Its old key, \`buffDuration\`, is gone: hr_apply reads an absent one as
+-- 0, so a timed effect lasts its own time (no account ever bought a rung of it).
+-- The other rooms are carried because a FILTERED copy of a balance table is
 -- the shape that goes stale in silence; the JS engines still read
 -- src/data/perks.js directly, and both sides therefore move together.
 --
 -- A RUNG PAYLOAD REPLACES THE RUNG BELOW IT (getBonus reads \`levels[lv-1]\`,
 -- never a sum), so each row restates every key it keeps. Read it that way.
 --
--- APPLY ORDER: anywhere after supabase/schema.sql; BEFORE
---              2026-09-13-buff-cellar-scale.sql, which FAILS CLOSED without it.
+-- APPLY ORDER: anywhere after supabase/schema.sql.
 --
 -- SAFE TO RE-RUN. Rows are replaced wholesale in one statement pair, so a
 -- DELETED room really disappears — an upsert-only generator leaves a ghost row
@@ -1751,7 +1734,7 @@ end $$;
 
 -- ── Self-verification ────────────────────────────────────────────────────
 do $$
-declare v_n int; v_bad int; v_top numeric;
+declare v_n int; v_bad int;
 begin
   select count(*) into v_n from public.hr_room_perks;
   if v_n <> ${roomPerks.length} then
@@ -1766,23 +1749,17 @@ begin
    where t.lo <> 1 or t.hi <> t.n;
   if v_bad > 0 then raise exception '% rooms have a non-contiguous rung ladder', v_bad; end if;
 
-  -- THE CELLAR, the one room a SQL body prices. Its absence is not a smaller
-  -- bonus, it is a perk the player bought and the server never pays.
-  select count(*) into v_bad from public.hr_room_perks
-   where room_id = 'cellar' and (perks->>'buffDuration') is null;
-  if v_bad > 0 then
-    raise exception '% cellar rungs carry no buffDuration — the shop sells duration the server '
-                    'would price at nothing', v_bad;
-  end if;
-  select max((perks->>'buffDuration')::numeric) into v_top
-    from public.hr_room_perks where room_id = 'cellar';
-  if v_top is null then raise exception 'no cellar rungs in hr_room_perks'; end if;
-  if v_top > ${BUFF_SCALE_MAX_BONUS} then
-    raise exception 'the top cellar rung sells % duration, above the server cap of ${BUFF_SCALE_MAX_BONUS} '
-                    '— hr_apply would clamp it and the shop line would be a lie', v_top;
-  end if;
+  -- THE CELLAR: every rung restores more than the one below it, and the top one no
+  -- more than was ruled. A rung that adds nothing is gold taken for nothing.
+  select count(*) into v_bad from public.hr_room_perks c
+   where c.room_id = 'cellar'
+     and (jsonb_typeof(c.perks->'restore') is distinct from 'number'
+          or (c.perks->>'restore')::numeric > ${CELLAR_RESTORE_MAX}
+          or (c.perks->>'restore')::numeric <= coalesce((select (b.perks->>'restore')::numeric
+               from public.hr_room_perks b where b.room_id = 'cellar' and b.level = c.level - 1), 0));
+  if v_bad > 0 then raise exception '% cellar rungs do not restore more than the rung below, up to ${CELLAR_RESTORE_MAX}', v_bad; end if;
 
-  -- THE GARDEN, the second room a SQL body reads (hr_farm_plot_cap): every rung
+  -- THE GARDEN, the room a SQL body reads (hr_farm_plot_cap): every rung
   -- sells a whole, positive number of beds, never fewer than the rung below.
   select count(*) into v_bad from public.hr_room_perks g
    where g.room_id = 'garden'

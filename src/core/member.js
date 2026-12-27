@@ -144,6 +144,8 @@ export function heroSnapshot(state, c) {
   const selfHealPm = c.eq && c.eq.selfHealPm > 0 ? c.eq.selfHealPm : 0;
   /* DAMAGE AND HEALING ON WORN GEAR (combat.js equipmentStats mightPm, a Catacombs helmet's), the same (src/core/hunt/amount.js mightSteps). */
   const mightPm = c.eq && c.eq.mightPm > 0 ? c.eq.mightPm : 0;
+  /* THE CELLAR (src/data/perks.js `restore`): how much more a food or a drink restores, permille, only on an account that built one (amount.js supplyOn) */
+  const foodPm = Math.round((Number(typeof c.bonus === 'function' ? c.bonus('restore') : 0) || 0) * 1000);
   /* THE GEAR PART (src/core/hunt/danger.js gearPartPm, the gear table's): what the power step reads on the Danger scale, only there, with what its Strength adds
      (strength-part.js; added once the Level is known) */
   const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);
@@ -185,7 +187,7 @@ export function heroSnapshot(state, c) {
     ...(ammoSt ? { ammoSt } : {}), ...(temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
     ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
-    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}) };
+    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}), ...(foodPm > 0 ? { foodPm } : {}) };
 }
 
 /* THE SET A FIGHT IS PRICED BY (Tyler 2026-10-23: runes fuel SPELLS only, caster basics cost mana): the
@@ -569,8 +571,8 @@ function shotItemsOf(hero) {
 }
 
 /* A peer's jewelry perks, as numbers like its rungs (combat-sim.js syncUnit), so the browser lands its blows and casts as the server does;
-   its own heal (selfHealPm), so its HP climbs in the browser as on the server, and what its gear adds to every blow and heal (mightPm). */
-const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),
+   its own heal (selfHealPm), so its HP climbs in the browser as on the server, and what its gear adds to every blow and heal (mightPm), and its account's Cellar (foodPm). */
+const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}), ...(snap.foodPm ? { foodPm: snap.foodPm } : {}),
   ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}),
   ...(snap.resistPm ? { resistPm: snap.resistPm } : {}), ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });
 

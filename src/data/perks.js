@@ -4,16 +4,16 @@
 // Hand-authored since the old client (src/legacy.js ROOMS, tools/gen-perks.mjs)
 // was deleted on 2026-10-17. Change a rung HERE, then regenerate the server's
 // copy: `node tools/gen-catalogues.mjs` re-emits hr_room_perks (the table SQL
-// reads, e.g. the Cellar's buffDuration in hr_apply and the Garden's farmPlots
-// in hr_farm_plot_cap). Both JS runtimes read this file through
+// reads, e.g. the Garden's farmPlots in hr_farm_plot_cap). Both JS runtimes read this file through
 // src/core/perks.js; `node tools/gen-catalogues.mjs --check` fails when the
 // SQL copy is stale.
 //
 // ONE PURPOSE PER ROOM (game-designer ruling 2026-10-22, PRIORITY_BOARD
 // Decisions). A home never grants XP or a resource advantage (Master Design
 // Reference §9); a room is a BENCH that makes one activity faster, or CAPACITY
-// bought with gold, or a SHOWCASE:
-//   kitchen   cooking speed + burn-proofing      cellar    food/drink last longer
+// bought with gold, or a SHOWCASE. THE ONE EXCEPTION is the Cellar (Tyler 2026-12-27): it
+// helps every hunt of the account, by what food and drinks restore, never by XP or loot:
+//   kitchen   cooking speed + burn-proofing      cellar    food/drink restore more in a hunt (restore)
 //   forge     smithing speed                     workshop  crafting speed + saves
 //   shrine    hearth fuelling speed              library   runecrafting speed (runeSpeed)
 //   garden    farm beds for every character (farmPlots, capacity)
@@ -29,11 +29,11 @@
 
 export const ROOM_PERKS = Object.freeze({
   cellar: [
-    {"buffDuration":0.2},
-    {"buffDuration":0.4},
-    {"buffDuration":0.6},
-    {"buffDuration":0.8},
-    {"buffDuration":1},
+    {"restore":0.1},
+    {"restore":0.2},
+    {"restore":0.3},
+    {"restore":0.4},
+    {"restore":0.5},
   ],
   forge: [
     {"smithSpeed":0.02},
@@ -88,4 +88,4 @@ export const ROOM_PERKS = Object.freeze({
 
 /* Every bonus key any rung can pay, sorted. Exported so a consumer can assert
    it knows what each one MEANS rather than silently forwarding a new one. */
-export const ROOM_PERK_KEYS = Object.freeze(["buffDuration","cookSpeed","craftSave","craftSpeed","farmPlots","noBurn","flameSpeed","runeSpeed","smithSpeed","trophyMounts"]);
+export const ROOM_PERK_KEYS = Object.freeze(["cookSpeed","craftSave","craftSpeed","farmPlots","flameSpeed","noBurn","restore","runeSpeed","smithSpeed","trophyMounts"]);

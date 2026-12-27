@@ -16,7 +16,7 @@ export const HOUSE = {
   perk_craft_save: '{pct}% szans na zachowanie materiałów',
   perk_flame_speed: 'dokładanie do Wielkiego Paleniska szybsze o {pct}%',
   perk_rune_speed: 'wiązanie run szybsze o {pct}%',
-  perk_buff_duration: 'efekty jedzenia i napojów trwają o {pct}% dłużej',
+  perk_restore: 'jedzenie i napoje przywracają o {pct}% więcej zdrowia i many na polowaniach',
   perk_farm_plots: '{count} [wspólna grządka|wspólne grządki|wspólnych grządek] na farmie więcej',
   perk_trophy_mounts: 'ściana z miejscem na {count} [trofeum|trofea|trofeów] z bestiariusza',
   held_none: 'brak w torbie',

@@ -18240,7 +18240,7 @@
      "binding": "ROOM_PERKS"
     }
    ],
-   "definition": "rungs and chests in milli-hours of wage at their property tier's step (PROPERTY_TIERS step 1 / 1 / 10 / 30 / 55 / 90), list prices (property 26k / 270k / 440k / 600k / 2.5M, 12-targets 23.1); room rungs cost gold and materials and grant perks (buffDuration 0.2..0.8, smithSpeed 2..8%, XP ...) under the 20% permanent cap",
+   "definition": "rungs and chests in milli-hours of wage at their property tier's step (PROPERTY_TIERS step 1 / 1 / 10 / 30 / 55 / 90), list prices (property 26k / 270k / 440k / 600k / 2.5M, 12-targets 23.1); room rungs cost gold and materials and grant perks (restore 0.1..0.5, smithSpeed 2..8%, XP ...) under the 20% permanent cap",
    "range": "whole; the cap PERMANENT_CAP",
    "touches": "gold out; town work speed; permanent perks",
    "outcomes": [],
@@ -18283,7 +18283,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "1cc8f1f7540fb4d8"
+   "authored": "da91e9d2a21792d6"
   },
   {
    "id": "econ.bank",

@@ -410,8 +410,8 @@ export function manaOn(inst, u, n, full, plain) {
 }
 /** A FOOD'S OR A DRINK'S RESTORE as a share of the reference (D-5): HP of the ground's Level's health, mana of its mana, read at the hero's. */
 export function supplyOn(inst, u, stat, n) {
-  /* (and a worn Full Belly's share, src/core/imbue.js bellyPm) */
-  const k = (u.roads && u.roads.food ? roadShare(u, 'food') : 1) * (u.imbues ? 1 + bellyPm(u.imbues, u.heroLv) / 1000 : 1);
+  /* (and a worn Full Belly's share, src/core/imbue.js bellyPm, and the account's Cellar, member.js heroSnapshot foodPm) */
+  const k = (u.roads && u.roads.food ? roadShare(u, 'food') : 1) * (u.imbues ? 1 + bellyPm(u.imbues, u.heroLv) / 1000 : 1) * (u.foodPm ? 1 + u.foodPm / 1000 : 1);
   if (!(n > 0) || !onScale(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground), L = lvOf(u);
   return Math.max(1, Math.round((stat === 'mana' ? (n * refMana(L)) / refMana(L0) : (n * refHealth(L)) / refHealth(L0)) * k));

@@ -60,9 +60,8 @@ export const HELD_HOME_OFFERS = Object.freeze([]);
     speed a bench that is gone (cookSpeed, noBurn, smithSpeed, runeSpeed, craftSpeed, craftSave: nothing reads them once Cooking,
     Smithing, Runecrafting and Crafting left), so none of their rungs sells. tests/catalogue-coherence.mjs C20 holds that every key
     a sold rung pays has a live reader.
-    THE CELLAR (systems audit item 9, 2026-12-22): its rungs make food and drink effects last longer, and no hunt reads such an effect, so all
-    five rungs (117,944 gold and goods) bought nothing. Held until the Cellar helps in a hunt. */
-export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop', 'cellar']);
+    THE CELLAR was held from 2026-12-22 (its longer food effects did nothing in a hunt) to 2026-12-27: now food and drinks restore more in one. */
+export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop']);
 
 /** LEVER (econ.house-block-off): what a house of each size takes off every bought hunting block of the account, in permille of its price
     (12-targets 37; src/core/wage.js houseBlockPrice; the server's twin is hr_property_perks, 1596-house-hunting-blocks.sql). At most 250: the
@@ -192,9 +191,9 @@ export const ROOM_RUNGS = Object.freeze({
   cellar: roomLadder('cellar', [
     rung("Cellar — Root Cellar", 6000, { normal_log: 60 }),
     rung("Cellar — Stone Cellar", 12000, { oak_log: 60 }),
-    rung("Cellar — The Vault", 30000, { willow_log: 50 }),
-    rung("Cellar — The Cask Room", 32000, { maple_plank: 30, oak_plank: 60, pumpkin_cider: 30 }, 3),
-    rung("Cellar — The Deep Cellar", 37944, { barrow_nail: 20, goldenroot_tea: 20, yew_plank: 30 }, 5),
+    rung("Cellar — The Vault", 18000, { willow_log: 50 }),
+    rung("Cellar — The Cask Room", 22000, { maple_plank: 30, oak_plank: 60, pumpkin_cider: 30 }, 3),
+    rung("Cellar — The Deep Cellar", 21700, { barrow_nail: 20, goldenroot_tea: 20, yew_plank: 30 }, 5),
   ]),
   workshop: roomLadder('workshop', [
     rung("Workshop — Work Bench", 5595, { bronze_bar: 20, normal_plank: 250 }),

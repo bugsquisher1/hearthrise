@@ -68,7 +68,8 @@ export const LEVERS = Object.freeze([
   /* Booked 2026-11-20 by the balance guard's lever scan (G14, lane/c-balance-guard): levers the data carries that had no row. A class marked
      PROPOSED is the guard lane's reading of 30-plan section B for the designer to confirm; nothing in the game moved. */
   { id: 'food-xp-buffs', cls: 'cut', on: 'level_xp', size: 'a meal: +2 to +3% Level, combat XP or drops for minutes', label: 'READ FROM DATA; cut RULED-pending (23-6, C6, C14)', system: 'cooking' },
-  { id: 'food-combat-buffs', cls: 'add', on: 'power', size: 'a meal: +2 to +5 damage, crit or Defense for minutes; the Cellar lengthens them', label: 'READ FROM DATA; class PROPOSED (C6 keeps them)', system: 'cooking' },
+  { id: 'food-combat-buffs', cls: 'add', on: 'power', size: 'a meal: +2 to +5 damage, crit or Defense for minutes', label: 'READ FROM DATA; class PROPOSED (C6 keeps them)', system: 'cooking' },
+  { id: 'cellar-restore', cls: 'add', on: 'gold', size: 'a food or a drink restores +10 to +50% in a hunt: fewer are used, no more XP or loot', label: 'READ FROM DATA (Tyler 2026-12-27)', system: 'rooms' },
   { id: 'town-speed', cls: 'add', on: 'town_hours', size: 'room rungs and meals: +2 to +10% a bench, plots, no-burn, materials saved', label: 'READ FROM DATA; class PROPOSED', system: 'rooms' },
   { id: 'charms', cls: 'cut', on: 'items', size: 'x1.01 to x1.03 drops, x1.01 to x1.03 damage a creature', label: 'READ FROM DATA; cut (C14, 30-9)', system: 'bestiary' },
   { id: 'trophy-multipliers', cls: 'cut', on: 'items', size: 'trophy x1.03 drops, x1.01 damage; memory x1.07 drops', label: 'READ FROM DATA; cut (27-3, L20)', system: 'bestiary' },
@@ -99,7 +100,7 @@ export const LEVER_KEYS = Object.freeze({
   'buff:all_xp': 'food-xp-buffs', 'buff:combat_xp': 'food-xp-buffs', 'buff:drop_rate': 'food-xp-buffs',
   'buff:damage': 'food-combat-buffs', 'buff:damage_crit': 'food-combat-buffs', 'buff:defense': 'food-combat-buffs',
   'buff:gather_speed': 'town-speed', 'buff:farm_yield': 'town-speed',
-  'room-perk:buffDuration': 'food-combat-buffs', 'room-perk:cookSpeed': 'town-speed', 'room-perk:craftSave': 'town-speed', 'room-perk:craftSpeed': 'town-speed',
+  'room-perk:restore': 'cellar-restore', 'room-perk:cookSpeed': 'town-speed', 'room-perk:craftSave': 'town-speed', 'room-perk:craftSpeed': 'town-speed',
   'room-perk:farmPlots': 'town-speed', 'room-perk:noBurn': 'town-speed', 'room-perk:flameSpeed': 'town-speed', 'room-perk:runeSpeed': 'town-speed',
   'room-perk:smithSpeed': 'town-speed',
   'jewel-perk:keen': 'perks-worn-in', 'jewel-perk:surge': 'perks-worn-in', 'jewel-perk:follow': 'perks-worn-in', 'jewel-perk:thrift': 'perks-worn-in',

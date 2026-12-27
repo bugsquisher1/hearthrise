@@ -154,6 +154,7 @@ import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { CROPS } from '../src/data/gathering.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS, HELD_HOME_OFFERS, HELD_HOME_ROOMS } from '../src/data/homestead-tiers.js';
 import { ROOM_PERKS } from '../src/data/perks.js';
+import { supplyOn } from '../src/core/hunt/amount.js';
 import { SPEED_KEYS, speedKeyFor } from '../src/core/pacing.js';
 import { GEAR_STEPS } from '../src/data/danger.js';
 import { ITEM_DESC } from '../src/data/item-descriptions.js';
@@ -191,6 +192,8 @@ let READ_PLANT = null;
 /* C20's held rooms and rung perks: the shipped ones, or planted ones (mutate() only; the data is frozen). */
 let ROOMS_HELD_PLANT = null;
 let PERKS_PLANT = null;
+/* C20's hunt rule for a food or a drink: the engine's, or a planted one (mutate() only). */
+let FOOD_RULE = supplyOn;
 /* C13's reached server bodies and debt list: the repo's, or planted ones (mutate() only). */
 let BODIES_PLANT = null;
 let DEBT_PLANT = null;
@@ -235,8 +238,10 @@ export function serverItemFails({ bodies = BODIES_PLANT || reached(), debt = DEB
    pays ROOM_PERKS[room][rung - 1]. A speed key is live while a live skill acts at it (SKILLS_DEF through speedKeyFor); any other key
    is live by its reader's own test below. A key with no row here is red: a new perk names its reader before a rung may sell it. */
 export const PERK_READERS = Object.freeze({
-  /* hr_apply lengthens the buff, and nothing in a hunt reads one (systems audit item 9, 2026-12-22): turn this on with the hunt's reader */
-  buffDuration: { reader: 'a food buff, which no hunt reads (the Cellar)', live: () => false },
+  /* read off the engine itself: a hero with foodPm restores more by the hunt's own rule (hunt-core/amount.mjs cellar-paths plays it whole) */
+  restore: { reader: 'what a food or a drink restores in a hunt (the Cellar)', live: () => FOOD_RULE({ world: { risk: 'bold' }, ground: { id: 'no_scale' } }, { foodPm: 500 }, 'hp', 100) === 150 },
+  /* hr_apply lengthens the buff, and nothing in a hunt reads one (systems audit item 9, 2026-12-22): the Cellar paid this until 2026-12-27 */
+  buffDuration: { reader: 'a food buff, which no hunt reads', live: () => false },
   farmPlots: { reader: 'hr_farm_plot_cap adds farm beds (the Garden)', live: () => Object.keys(CROPS).length > 0 },
   trophyMounts: { reader: 'the home wall, which hangs nothing (world-boot.js trophies: null)', live: () => false },
   noBurn: { reader: 'the cooking burn', live: (skills) => !!skills.cooking },
@@ -1126,9 +1131,13 @@ async function mutate() {
     ROOMS_HELD_PLANT = HELD_HOME_ROOMS.filter((r) => r !== 'kitchen');
     return { restore: () => { ROOMS_HELD_PLANT = null; } };
   });
-  run('the Cellar sells its rungs again (no hunt reads a food buff)', 'C20', () => {
-    ROOMS_HELD_PLANT = HELD_HOME_ROOMS.filter((r) => r !== 'cellar');
-    return { restore: () => { ROOMS_HELD_PLANT = null; } };
+  run('the Cellar pays longer food effects again (no hunt reads a food buff)', 'C20', () => {
+    PERKS_PLANT = { ...ROOM_PERKS, cellar: ROOM_PERKS.cellar.map((r, i) => ({ buffDuration: 0.2 * (i + 1) })) };
+    return { restore: () => { PERKS_PLANT = null; } };
+  });
+  run('the hunt stops reading the Cellar', 'C20', () => {
+    FOOD_RULE = (inst, u, stat, n) => n;
+    return { restore: () => { FOOD_RULE = supplyOn; } };
   });
   run('a sold Garden rung pays a bench speed', 'C20', () => {
     PERKS_PLANT = { ...ROOM_PERKS, garden: ROOM_PERKS.garden.map((r, i) => (i ? r : { ...r, smithSpeed: 0.02 })) };

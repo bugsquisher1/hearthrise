@@ -1683,6 +1683,12 @@ async function run(mutate, blind) {
       ok(Math.abs(base - Number(food.duration_ms)) < 5000,
         `[21] the unperked duration is ${base} ms, the catalogue says ${food.duration_ms}`);
 
+      /* THE LADDER THE SCALE READS IS A PLANTED ONE since 2026-12-27: the Cellar pays `restore` now (what food and drinks give back in a hunt), so no
+         shipped rung pays buffDuration. hr_apply still reads the key, so its scale is held here on the ladder the Cellar had. */
+      ok((await db.query("select count(*)::int as n from public.hr_room_perks where perks ? 'buffDuration'")).rows[0].n === 0,
+        '[21] a shipped room pays buffDuration again: read it here instead of planting the ladder');
+      await db.exec("update public.hr_room_perks set perks = jsonb_build_object('buffDuration', level * 0.2) where room_id = 'cellar'");
+
       /* (c) EVERY RUNG PAYS ITS OWN PAYLOAD — ascending, because hr_unlock_guard
          refuses a level unlock that decreases (nothing takes a room away). */
       const rungs = (await db.query(

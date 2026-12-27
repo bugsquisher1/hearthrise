@@ -62,7 +62,7 @@ const PERK_WORDS = Object.freeze({
   craftSave: (v) => t('house.perk_craft_save', { pct: pc(v) }),
   flameSpeed: (v) => t('house.perk_flame_speed', { pct: pc(v) }),
   runeSpeed: (v) => t('house.perk_rune_speed', { pct: pc(v) }),
-  buffDuration: (v) => t('house.perk_buff_duration', { pct: pc(v) }),
+  restore: (v) => t('house.perk_restore', { pct: pc(v) }),
   farmPlots: (v) => t('house.perk_farm_plots', { count: v }),
   trophyMounts: (v) => t('house.perk_trophy_mounts', { count: v }),
 });

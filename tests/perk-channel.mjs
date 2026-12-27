@@ -533,7 +533,10 @@ async function run(patch) {
   // 0 moved. RE-PINNED 2026-11-07 (6d5c58d6 -> c6b52418) for the plot buildings' cut ONLY (lane/c-dead-plot-deed):
   // the grid loses its 16 plot states, the max state its plots and each row its n.plots column (the Tool Shed's
   // gatherSpeed was the one number they priced, and its unlock was unreachable). Old (39d937577 perks.js) vs new
-  // makeBonus over the new grid, every key: 65 inputs x 16 keys = 1040 cells, 0 moved.
+  // makeBonus over the new grid, every key: 65 inputs x 16 keys = 1040 cells, 0 moved. RE-PINNED 2026-12-27 (c6b52418 ->
+  // a221f25c) for the Cellar ONLY (Tyler: it helps in a hunt now): its rungs pay `restore`, no longer buffDuration. Old
+  // (bb88014004 perks.js) vs new makeBonus, every key of either: 65 inputs x 17 keys = 1105 cells, 14 moved, all of them
+  // those two keys on the seven inputs with a Cellar.
   // ⚠ A FUTURE re-pin needs the same old-vs-new proof in its commit, never just the new hash.
   {
     const KEYS = [...new Set([...ALL_KEYS.filter((k) => k !== 'raidPower'),
@@ -552,7 +555,7 @@ async function run(patch) {
       return [JSON.stringify(st), KEYS.map((k) => b(k)), n.rooms, n.propertyTier];
     });
     const hash = createHash('sha256').update(JSON.stringify(rows)).digest('hex');
-    ok(hash === 'c6b52418e4d414a5ab80f6c0e7beba1c1c3937504983540336f60c7a93278c17',
+    ok(hash === 'a221f25c9997a899531707ccc6b87daffb0f981fe87e4aba57c6ad26861ec475',
       `P10: makeBonus over ${states.length} kept inputs x ${KEYS.length} keys hashed ${hash} — `
       + 'a kept perk number moved');
     const base = { rooms: maxRooms, propertyTier: 5 };

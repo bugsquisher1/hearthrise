@@ -570,3 +570,4 @@
 {"id":"c1d4d128","on":"2026-12-26","move":{"town":{"gzipBytes":894}},"why":"nine new townsfolk's rows and routes in town (0.4 KB; Tyler 2026-12-26: more npcs), and the Training Yard and workers' places merged under them (0.4 KB)"}
 {"id":"931c7ee7","on":"2026-12-26","move":{"town":{"gzipBytes":400}},"why":"idle-ring.js: Hunts glows while a new player stands idle in town, and The Sewer starts from its own tip"}
 {"id":"ed08b289","on":"2026-12-27","move":{"sign-in":{"gzipBytes":150}},"why":"v0.3.55's join: the new opening's first screen, heroes in the Training Yard, nine townsfolk and the audit fixes summed a few bytes over"}
+{"id":"688eebf1","on":"2026-12-27","move":{"town":{"gzipBytes":65}},"why":"monster Health past Level 48 (LATE_HEALTH, src/data/danger.js, Tyler 2026-12-26) and its longer pay rows: read by the Hunts list and the fight"}

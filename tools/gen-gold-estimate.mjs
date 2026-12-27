@@ -139,7 +139,7 @@ export function buildSql(r) {
 -- COST: per envelope, the party's seats (at most 5: a Level, a role and a set each), one pass of hr_danger_grounds and one array read a ground (a second, the own bar's,
 -- on a ground its Level is measured on and only where a hero plays a bar of its own). Every function is plpgsql: PostgreSQL 17 re-plans a SET-clause SQL body on every call
 -- (tests/settle-budget.mjs SB-3). No row written.
--- REVERSIBLE: re-apply 1944-weapon-abilities-gold-estimate.generated.sql, before anything 1995-full-party-start.sql made is dropped.
+-- REVERSIBLE: re-apply 3011-past-last-level-gold-estimate.generated.sql.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

@@ -520,6 +520,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/amount.mjs', 'ground-gear: the second count, and a Level gained in the same gear'], ['tests/hunt-core/danger.mjs', 'power: a tier moves the blow by both counts']], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
     ev: 'MEASURED (tools/real-parties 2026-12-25, seven parties, Bold at Depth 25, an hour x 4 seeds): a tier up +11.6% Level XP (5 to 13), +5.5% before; a tier down -8.2%' }),
+  L('danger.late-health', 'monster-stats', 'global', 'Monster Health past Level 48', {
+    at: [at(DZ, 'LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 })')],
+    def: 'a ground whose reference Level is past `from` gives every monster more Health, in a straight line to pm permille more at `to` and no more after (src/core/hunt/monster-formula.js derivedRow); a blow and what a kill pays stay',
+    range: 'pm at most 250: the owner\'s yes, 2026-12-26 ("up to 25% at Level 100")',
+    touches: 'how fast a company levels past Level 50', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/hunt-core/monster-formula.mjs', 'late: the Health past Level 48, and nothing before it'], ['tests/ground-rates.mjs', 'GR-11: the pay never gives the slowdown back']], testReads: ['LATE_HEALTH', 'lateHealthPm', 'healthPm'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties/leveling)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

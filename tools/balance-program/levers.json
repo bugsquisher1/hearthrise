@@ -61,20 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -10172,6 +10159,69 @@
    "flags": [],
    "evidence": "MEASURED (tools/real-parties 2026-12-25, seven parties, Bold at Depth 25, an hour x 4 seeds): a tier up +11.6% Level XP (5 to 13), +5.5% before; a tier down -8.2%",
    "authored": "2f91467cacdd0167"
+  },
+  {
+   "id": "danger.late-health",
+   "category": "monster-stats",
+   "name": "Monster Health past Level 48",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 });",
+     "binding": "LATE_HEALTH"
+    }
+   ],
+   "definition": "a ground whose reference Level is past `from` gives every monster more Health, in a straight line to pm permille more at `to` and no more after (src/core/hunt/monster-formula.js derivedRow); a blow and what a kill pays stay",
+   "range": "pm at most 250: the owner's yes, 2026-12-26 (\"up to 25% at Level 100\")",
+   "touches": "how fast a company levels past Level 50",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/monster-formula.mjs",
+      "what": "late: the Health past Level 48, and nothing before it",
+      "reads": [
+       "LATE_HEALTH",
+       "lateHealthPm"
+      ]
+     },
+     {
+      "file": "tests/ground-rates.mjs",
+      "what": "GR-11: the pay never gives the slowdown back",
+      "reads": [
+       "healthPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties/leveling)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths",
+   "authored": "cd5b410e7c95004d"
   },
   {
    "id": "danger.power-skill",
@@ -22073,6 +22123,14 @@
     "takePm"
    ],
    "typed": 13
+  },
+  "src/data/danger.js#LATE_HEALTH": {
+   "pin": "count",
+   "keys": [
+    "from",
+    "pm"
+   ],
+   "typed": 2
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

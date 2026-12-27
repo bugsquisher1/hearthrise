@@ -144,7 +144,7 @@ const FAR_WORDS = t('hunts.far_above_level');
    Every ground from the Icehouse on measured again with the late monsters' Health (2026-12-27, the same tool, no death). */
 export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 13], coppercap_warrens: [16, 27, 10], hasks_ford: [23, 0, 11], the_slake: [23, 25, 23],
   muster_barrows: [23, 0, 10], pyre_field: [18, 25, 10], krells_hold: [18, 27, 16], the_icehouse: [16, 30, 11], ash_gardens: [23, 35, 10],
-  the_tanyards: [23, 35, 10], lime_kilns: [23, 35, 10], sallow_moss: [25, 35, 10], cobalt_delvings: [27, 45, 10], charwood: [23, 35, 10], gallowgate: [25, 45, 10],
+  the_tanyards: [23, 35, 10], lime_kilns: [23, 35, 10], sallow_moss: [25, 35, 10], cobalt_delvings: [30, 60, 10], charwood: [27, 35, 10], gallowgate: [27, 45, 10],
   bellstone_cut: [0, 0, 18], wickstead: [0, 0, 0],
   quickthorn_maze: [0, 0, 0], greenfire_smelter: [20, 27, 10],
   hobbs_fell: [23, 0, 10] });

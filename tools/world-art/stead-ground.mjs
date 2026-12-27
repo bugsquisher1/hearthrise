@@ -19,6 +19,7 @@ import { rockMask, farFrom } from './cavework.mjs';
 import { drawing, turf, water, sow, plant } from './woodwork.mjs';
 import { T, lanesOf, calmOf, cellAt, keepDry, stoneFord, runPainter } from './ground-kit.mjs';
 import GRID from '../../src/data/world/maps/wickstead.grid.js';
+import { LOOK_BOX } from '../../src/data/world/ground-looks.js';
 
 const ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
 
@@ -118,22 +119,48 @@ const APPLES = [[42.5, 14.95], [45.5, 14.95], [51.5, 14.95], [54.5, 14.95], [37.
 /* the great oaks, whole, by the foot: [x, y, turned] */
 const OAKS = [[2.2, 14.4, 0], [3.8, 16.8, 1], [2, 26.6, 0], [1.9, 38.6, 1], [33.9, 25.6, 0], [34, 14.8, 1], [25.6, 38.8, 0], [34.2, 38.7, 0], [57.9, 14.6, 1], [58.2, 28.9, 0], [1.9, 3.6, 1], [58, 4.2, 0], [57.9, 38.9, 1], [25.8, 4.4, 1], [53.8, 28.95, 1], [34, 4.4, 0]];
 
-/** The whole paint: { width, height, data }. */
-export function paintStead() {
+/* THE FIELD'S OTHER LOOKS (src/data/world/ground-looks.js): the same field, painted again and laid over it on some hunts. The part of the sheet that differs, in tiles: x, y, width, height */
+const FIELD_BOX = LOOK_BOX.wickstead;
+/* a farm nobody came back to: the wheat gone grey on its stalk */
+const GREY = { '#c49a5c': '#8a867d', '#cfa25c': '#a88457', '#a88457': '#6a6865', '#8a6440': '#553a26', '#7a4f26': '#4f4e52', '#6e4c30': '#3d2a1d', '#dcae86': '#8a867d', '#a8743a': '#553a26' };
+const greyOf = (lit) => { const out = { ...GREY }; for (const [a, b] of Object.entries(lit)) out[a] = GREY[b] || b; return out; };
+/* burning: small patches, in tiles, [x, y, reach across, reach down] */
+const BURNT = [[23.5, 18.3, 0.95, 0.75], [25.75, 17.45, 0.62, 0.5], [25.2, 20.15, 1.02, 0.6], [22.95, 20.95, 0.4, 0.32], [25.95, 21.4, 0.34, 0.24], [22.8, 14.2, 0.42, 0.3]];
+const CHAR = ['#0b0a0c', '#17141a', '#231d1f', '#2a1c14', '#3d2a1d', '#4a2e18', '#553a26'];
+/** The burned patches: the paint keeps its own stalks and falls toward black, stalk by stalk, so a patch has no line round it. */
+function scorch({ data, w }) {
+  for (const [bx, by, rx, ry] of BURNT) for (let y = Math.floor((by - ry * 2) * T); y < (by + ry * 2) * T; y++) for (let x = Math.floor((bx - rx * 2) * T); x < (bx + rx * 2) * T; x++) {
+    if (Math.abs(x - CROW[0] * T) < 34 && y > (CROW[1] - 2.6) * T && y < CROW[1] * T + 27) continue;
+    /* how far in: broken up wide, then by the row, then by the stalk */
+    const stalk = hash2(x >> 1, Math.floor((y + (hash2(x >> 1, 4, 611) * 9)) / 9), 612), f = 1 - Math.hypot((x / T - bx) / rx, (y / T - by) / ry) + (noise(x, y, 26, 613) - 0.5) * 1.1 + (noise(x, y, 9, 614) - 0.5) * 0.5 + (stalk - 0.5) * 0.55;
+    const i = (y * w + x) * 4, lum = (data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11) / 210, grit = hash2(x, y, 615);
+    if (f < 0) continue;
+    let c;
+    if (f < 0.26) c = lum > 0.62 ? '#8a6440' : lum > 0.42 ? '#6e4c30' : lum > 0.24 ? '#4a2e18' : '#2a1c14';   // browned
+    else if (f < 0.62) c = CHAR[Math.min(6, Math.floor(lum * 8))];   // black stalks still standing
+    else c = grit > 0.94 ? '#4f4e52' : grit > 0.86 ? '#3a3a3e' : (x + Math.floor(y / 7) * 3) % 5 === 0 && y % 7 < 4 && stalk > 0.45 ? '#3d2a1d' : noise(x, y, 5, 616) > 0.5 ? '#231d1f' : '#17141a';   // ash, and the stubs
+    if (f > 0.2 && f < 0.9 && grit < 0.035) c = grit < 0.012 ? '#f2a03a' : '#c23a2a';
+    data.set(rgb(c), i);
+  }
+}
+
+/** The whole paint: { width, height, data }. `look`: the field burning, harvested or abandoned; then only the part that differs, FIELD_BOX. */
+export function paintStead(look = '') {
+  const [bx, by, bw, bh] = look ? FIELD_BOX.map((v) => v * T) : [0, 0, W, H];
   const { mask: wood } = rockMask(ROWS, (c) => c === '#', { soft: 11, stray: 0.4, seed: 361 }), { mask: brook } = rockMask(ROWS, (c) => c === '~' || c === '=', { soft: 13, stray: 0.36, scale: 40, seed: 362 }), { mask: ford } = rockMask(ROWS, (c) => c === ':', { soft: 8, stray: 0.5, scale: 26, seed: 363 });
   const cell = cellAt(ROWS);
   for (let i = 0; i < brook.length; i++) { if (ford[i]) brook[i] = 0; if (brook[i]) wood[i] = 0; }
   keepDry(ROWS, brook);
   const toWood = farFrom(wood, W, H, 1), toBrook = farFrom(brook, W, H, 1), inBrook = farFrom(brook, W, H, 0);
   const data = Buffer.alloc(W * H * 4, 255), sheet = { data, w: W, h: H };
-  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+  for (let py = by; py < by + bh; py++) for (let px = bx; px < bx + bw; px++) {
     const i = py * W + px, blot = noise(px, py, 15, 17), grain = noise(px, py, 6, 18);
     let c;
     if (brook[i]) c = water(py, px, inBrook[i], (noise(px, py, 220, 65) - 0.5) * 0.4, 371, py > 27 * T && py < 36 * T ? 0.8 : 0.34);
     else if (ford[i]) c = fordAt(px, py);
     else if (!wood[i]) c = groundAt(px, py, toWood[i], toBrook[i]);
     else if (toBrook[i] < 20 + blot * 16) { const s = stone(px, py, 11, 8, 66, 3), p = hash2(s.id, 1, 67); c = toBrook[i] < 3 ? VOID : p > 0.42 ? (s.edge < 1 ? VOID : s.lit && s.edge < 2.6 ? '#8a867d' : p > 0.72 ? '#6a6865' : '#4f4e52') : turf(px, py, DIMGRASS, 27, 0.8); }
-    else c = inWheat(px, py) ? (isCut(px, py) ? stubble(px, py, grain) : grain > 0.5 ? '#553a26' : '#3d2a1d') : grain > 0.72 ? '#1f3322' : grain > 0.3 ? '#16241a' : '#17141a';
+    else c = inWheat(px, py) ? (look === 'harvested' || isCut(px, py) ? stubble(px, py, grain) : grain > 0.5 ? '#553a26' : '#3d2a1d') : grain > 0.72 ? '#1f3322' : grain > 0.3 ? '#16241a' : '#17141a';
     data.set(rgb(c), i * 4);
   }
   stoneFord(ROWS, brook, data, (px, py) => fordAt(px, py, true));
@@ -148,23 +175,32 @@ export function paintStead() {
   const apple = drawing('world/stead/wk_apple_tree.png');
   for (const [i, [x, y]] of APPLES.entries()) plant(sheet, apple, Math.round(x * T), Math.round(y * T + 26), { turned: (i & 1) === 1, solid: (a, b) => cell(a, b) === '#', shade: '#0b0a0c' });
   /* the wheat, ear over ear, and what was left in it */
+  const weeds = ['town_fern', 'town_shrub_low', 'town_reeds'].map((n) => drawing(TS + n + '.png', DIM));
   const LIT = { '#17141a': '#2a1c14', '#2a1c14': '#3d2a1d', '#231d1f': '#3d2a1d', '#3d2a1d': '#553a26', '#4a2e18': '#6e4c30', '#553a26': '#7a4f26', '#7a4f26': '#a8743a', '#ffd36a': '#cfa25c', '#e8c547': '#cfa25c', '#f2a03a': '#c49a5c', '#dcae86': '#cfa25c' };
-  const ripe = [drawing(PO + 'wheat.png', { ...LIT, '#cfa25c': '#c49a5c' }), drawing(PO + 'wheat.png', LIT), drawing(PO + 'wheat.png', { ...LIT, '#7a4f26': '#8a6440', '#cfa25c': '#a88457', '#c49a5c': '#a88457', '#dcae86': '#c49a5c' })], stands = [];
+  const ripe = [drawing(PO + 'wheat.png', { ...LIT, '#cfa25c': '#c49a5c' }), drawing(PO + 'wheat.png', LIT), drawing(PO + 'wheat.png', { ...LIT, '#7a4f26': '#8a6440', '#cfa25c': '#a88457', '#c49a5c': '#a88457', '#dcae86': '#c49a5c' })].map((d, i) => (look === 'abandoned' ? drawing(PO + 'wheat.png', greyOf(i ? LIT : { ...LIT, '#cfa25c': '#c49a5c' })) : d)), stands = [];
   for (let y = WHEAT[1] * T + 36, j = 0; y < WHEAT[3] * T; y += 12, j++) for (let x = WHEAT[0] * T + 16; x < WHEAT[2] * T + 20; x += 27) {
     const fx = x + ((j * 17) % 27) - 10 + (hash2(x, j, 72) - 0.5) * 10, fy = y + (hash2(x, j, 73) - 0.5) * 7, sway = noise(fx * 0.7, fy, 58, 76);
-    if (!isCut(fx, fy)) stands.push([ripe[sway > 0.6 ? 1 : sway > 0.38 ? 0 : 2], fx, fy, hash2(x, j, 74) > 0.5, (a, b) => cell(a, b) === '#' && a > WHEAT[0] * T + (noise(1, b, 13, 77) - 0.4) * 9 && (inWheat(a, b) || b < y)]);
+    const gone = look === 'abandoned' && noise(fx, fy, 40, 78) > 0.47;   // where it fell, weeds came up
+    if (gone && !isCut(fx, fy) && hash2(x, j, 79) > 0.34) stands.push([weeds[Math.floor(hash2(j, x, 80) * 3)], fx, fy, hash2(x, j, 74) > 0.5, (a, b) => cell(a, b) === '#' && inWheat(a, b)]);
+    if (look !== 'harvested' && !gone && !isCut(fx, fy)) stands.push([ripe[sway > 0.6 ? 1 : sway > 0.38 ? 0 : 2], fx, fy, hash2(x, j, 74) > 0.5, (a, b) => cell(a, b) === '#' && a > WHEAT[0] * T + (noise(1, b, 13, 77) - 0.4) * 9 && (inWheat(a, b) || b < y)]);
   }
+  if (look === 'harvested') for (const [x, y, turned] of [[22.9, 14.6, 0], [25.7, 15.4, 1], [23.2, 19.4, 1], [25.5, 20.2, 0], [23.4, 22.4, 0]]) stands.push([drawing('world/stead/wk_stook.png'), x * T, y * T, !!turned, (a, b) => cell(a, b) === '#']);
   stands.push([drawing(PO + 'scarecrow.png'), CROW[0] * T, CROW[1] * T + 26, false, (a, b) => cell(a, b) === '#'], [drawing(PO + 'wagon.png'), 24.5 * T, 26.2 * T, false, (a, b) => cell(a, b) === '#']);
   for (const [p, x, y, turned, on] of stands.sort((a, b) => a[2] - b[2])) plant(sheet, p, Math.round(x), Math.round(y), { turned, solid: on });
   /* the trunk that came down on the orchard hedge, and the rails the cattle went through */
   plant(sheet, drawing(PO + 'fallen.png'), Math.round(17.8 * T), Math.round(12.3 * T), { solid: (a, b) => cell(a, b) === '#' });
   plant(sheet, drawing(PO + 'fence.png'), Math.round(8.2 * T), Math.round(12.5 * T), { solid: (a, b) => cell(a, b) === '#' });
   plant(sheet, drawing(PO + 'fence.png'), Math.round(52.6 * T), Math.round(27.4 * T), { turned: true, solid: (a, b) => cell(a, b) === '#' });
-  return { width: W, height: H, data };
+  if (!look) return { width: W, height: H, data };
+  if (look === 'burning') scorch(sheet);
+  const part = Buffer.alloc(bw * bh * 4);
+  for (let y = 0; y < bh; y++) data.copy(part, y * bw * 4, ((by + y) * W + bx) * 4, ((by + y) * W + bx + bw) * 4);
+  return { width: bw, height: bh, data: part };
 }
 const DIMGRASS = ['#16241a', '#1f3322', '#2c4a2c', '#4a5a2a', '#6b7a38'];
 
-if (isMain(import.meta.url)) runPainter({ tool: 'stead-ground', place: 'Wickstead', set: 'stead-floor', sheet: 'wickstead_ground', paint: paintStead, pieces: [
+const LOOKS = { burning: 'the wheat on fire in small patches', harvested: 'the wheat cut and stood in stooks', abandoned: 'the wheat gone grey, weeds where it fell' };
+if (isMain(import.meta.url)) runPainter({ tool: 'stead-ground', place: 'Wickstead', set: 'stead-floor', sheet: 'wickstead_ground', paint: () => paintStead(), also: Object.fromEntries(Object.entries(LOOKS).map(([l, what]) => ['wickstead_' + l, { of: PO + 'wheat', what, paint: () => paintStead(l) }])), pieces: [
   { id: 'wk_birch', set: 'stead', of: PO + 'birch', hues: GOLD, stems: [[13, 0, true], [0, 5, false]], kind: 'tree', what: 'two birches from one root, turning gold' },
   { id: 'wk_hawthorn', set: 'stead', of: PO + 'hawthorn', hues: PALE, kind: 'fixture', what: 'a hawthorn gone over' },
 ] });

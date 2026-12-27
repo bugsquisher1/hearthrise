@@ -429,11 +429,16 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-25 (Tyler, "Deeper limit, stronger gear"), A NUMBER MEANT TO MOVE IT: muster-steps-4 alone, 205 kills to 196: its four wear kits under
    the Barrows' own item Level, and gear counts twice on a hunting ground (danger.js POWER.groundGearPm). Proved: at groundGearPm 1000 it kills 208
    (the rolled critical hits), and the four tier hunts hold every kill, world and timeline either way. */
+/* RE-PINNED 2026-12-27 (Tyler, "ray hold kinda stuck over here"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone. A back-row hero with enemies on it backs up
+   toward the tank (help.js HE-2). No bar there is set to help, so nobody goes. The four tier hunts hold. */
 /* RE-PINNED 2026-12-26 (Tyler, "all these %'s should add up"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone, 199 kills to 203: marks, statuses and
    meals no longer share one limit (amount.js, power-ledger.js), so each adds what its card says. The four tier hunts stand on no Danger scale and hold. */
 /* RE-PINNED 2026-12-26 (Tyler, "the boss is facing the camera ... for all bosses"), A RULE CHANGE MEANT TO MOVE IT: sewer-2 alone. The Rat King's pack
    stands level with him, so a Melee leader now pulls him from the south (roles.js metInFront). warrens-4 holds to the hash: Chief Coppercap was met from
    the south already. So do glade-4, glade-1-kite and muster-steps-4 (Captain Hask, not turned). */
+/* RE-PINNED 2026-12-27 (Tyler, "lets have them doing something around the maps", "the initial target is the 'first one in line'"), A RULE CHANGE MEANT TO MOVE
+   IT: every scenario. A pack stands spread round its room (src/data/grounds/dens.js), is roused when the leader comes near and runs at him before its roles
+   choose (pull-cycle.js, monster-roles.js runsIn), and a ranged hero waits out a full doorway (roles.js, movement.js setGoal). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -554,7 +559,7 @@ const WRITERS = [
   ['src/core/hunt/drag.js', 'setDown(inst, u, best.x, best.y); u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
   ['src/core/hunt/big-moves.js', 'u.target = m.id;', 'a hero\'s target, in no kept list (leapTo)'],
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
-  ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
+  ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],
   ['src/core/hunt/pull-cycle.js', 'if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }',
     'a pack\'s alive, not a unit\'s (travel clears a pack emptied outside its pull, NK-1)'],
@@ -565,6 +570,7 @@ const WRITERS = [
   ['src/core/hunt/roles.js', 'if (m) h.target = m.id;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/targeting.js', 'm.target = id;', 'retarget drops the index'],
   ['src/core/hunt/targeting.js', 'if (!u.alive || !fighting) { u.target = null; continue; }', 'a hero\'s target, in no kept list'],
+  ['src/core/hunt/targeting.js', 'u.target = at.id;', 'a hero\'s target, in no kept list (help.js)'],
   ['src/core/hunt/targeting.js', 'u.target = id;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/world-state.js', 'w.units = ((o && o.units) || []).map(makeUnit);', 'a new world, between swings'],
   ['src/core/hunt/world-state.js', "w.units = enc.u.map((r) => unrow('unit', r));", 'a decoded world, between swings'],
@@ -677,7 +683,7 @@ const mutants = [
   { name: 'a death leaves the index standing (pull-cycle.js fallen)', only: ['warrens-4'],
     edits: [AUDIT, ['src/core/hunt/pull-cycle.js', '  u.target = null;\n  staleIndex(inst);\n', '  u.target = null;\n']] },
   { name: 'a pull leaves the index standing, past the sub-step (pull-cycle.js startPull)', only: ['warrens-4'],
-    edits: [AUDIT, ['src/core/hunt/pull-cycle.js', '  for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);\n  staleIndex(inst);\n', '  for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);\n'],
+    edits: [AUDIT, ['src/core/hunt/pull-cycle.js', '  for (const m of packMonsters(inst, p)) m.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);\n  staleIndex(inst);\n', '  for (const m of packMonsters(inst, p)) m.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);\n'],
       ['src/core/hunt/world-step.js', '    inst.ix = null;\n', '']] },
   { name: 'the cast order is the list\'s, not the ids\' (abilities.js castOrder)', only: ['warrens-4', 'glade-4'],
     edits: [['src/core/hunt/abilities.js', '  return k ? [k, ...heroes.filter((u) => u !== k)] : heroes;', '  return k ? [...heroes.filter((u) => u !== k), k] : heroes;']] },

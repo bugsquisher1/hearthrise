@@ -189,7 +189,8 @@ async function sewer(root) {
 function haskFights(P, G, DG, windowMs) {
   const id = 'muster_barrows';
   const pocket = G.HUNT_GROUNDS[id].pockets.findIndex((p) => p.spawns.some((s) => s.monster === 'captain_hask'));
-  const start = DG.DANGER_GROUNDS[id].floorStep - DG.DANGER.startMargin;
+  /* (80 steps on since a pack comes from all round its barrow, 2026-12-27: at the floor he held all five fights; there two of five break off) */
+  const start = DG.DANGER_GROUNDS[id].floorStep - DG.DANGER.startMargin + 80;
   const fights = []; let open = null;
   /* (Balanced: on a tank's default, Defensive since 2026-12-22, he holds every fight and nothing breaks off) */
   P.run(id, 55, ['tank'], { spanMs: 3 * 3600000, windowMs, options: () => ({ stance: 'balanced' }), plan: { risk: 'steady', danger: start }, bag: () => ({ cooked_shrimp: { loaded: 5000 } }),

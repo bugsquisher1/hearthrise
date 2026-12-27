@@ -208,6 +208,8 @@ export const BOOK = Object.freeze({
   help_scythe_1: '{reap} przyciąga do bohatera maksymalnie {n} stworzenia z odległości do {tiles} pól, najpierw Strzelców i Czarowników. Zachowują swój cel, ale dosięgają ich ataki wręcz i obszarowe.',
   help_javelin: 'Oszczep',
   help_javelin_1: '{pinning} zmusza maksymalnie {n} stworzenia atakujące kogokolwiek poza tankiem, by przez {secs} s atakowały miotającego. Strzelcy i Czarownicy potem przy nim zostają. Tropiciele to ignorują.',
+  help_set: 'Bohaterowie walczący wręcz i oszczepem',
+  help_set_1: 'Atak z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego posyła bohatera do sojusznika z tylnego rzędu, który został odcięty od drużyny. Przez {secs} s trafione stworzenia (maksymalnie {n}) atakują tego bohatera. Nie działa na bossów i wymaga włączonej opcji Pościg. Atak nie jest używany w innych walkach, chyba że jest też w drugim miejscu.',
 
   trait_rank: 'Ranga Cechy',
   rank_n: 'Ranga {rank}',

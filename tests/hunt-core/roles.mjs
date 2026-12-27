@@ -33,8 +33,12 @@ const NOTCH = Object.freeze([
  * Answers the occupied neighbours (the pack's monsters beside him) from 10 to 30 s after the pull (mean, min), his
  * tile and its room (roles.js roomAt) at the pull and at 30 s, and whether the pack ever reset (a leash break).
  */
+/* a ground whose packs stand in the ring round their pull tile, not round the room (grounds/dens.js, 2026-12-27): the corners below are read against one
+   (the channel room's round (30, 28), where its two bats stood when its corner was measured) */
+const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+const ringed = (g) => ({ ...g, pockets: g.pockets.map((pk, p) => { const at0 = g.id === 'millrace_sewer' && p === 2 ? [30, 28] : pk.pull, at = (l) => l && l.map((s, i) => ({ ...s, x: at0[0] + RING[i][0], y: at0[1] + RING[i][1] })); return pk.spread ? { ...pk, spread: false, pack: at(pk.pack), spawns: at(pk.spawns) } : pk; }) });
 function boxFight(M, gid, p, at, o = {}) {
-  const { ground: row, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt), ground = row.rooms === true ? loopCellar(row) : row;   // (its corners, with packs that stand from the start)
+  const { ground: row, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt), ground = row.rooms === true ? loopCellar(row) : o.asPlaced ? row : ringed(row);   // (the cellar's corners, with packs that stand from the start)
   const hero = { role: 'tank', maxHp: 1e9, hp: 1e9, acc: 0, maxHit: 0, def: 1e6, element: '' };
   if (o.chase === false) hero.settings = { chase: false, dist: 1 };
   const w = M.hs.newHuntWorld(ground, grid, [hero], { density: o.density || 8 });
@@ -94,8 +98,9 @@ function hiddenTank(M, gid, p, roles, density, dist) {
     out.n++;
     const sees = (u) => M.abilities.inReach({ grid }, u, M.roleData.HUNT_ROLES.healer.range, tank);
     /* (one read on its way to a tile that reaches him is a walk, not a wall: at Distance 3 it comes 2 tiles farther in from the Pyre
-       Field's P5 door. Two reads in a row are hidden, walking or not; from 5, where no ground asks for the walk, one is) */
-    const walks = dist < 5 && !!heal.goal && heal.path.length > 0 && sees({ x: heal.goal[0], y: heal.goal[1] });
+       Field's P5 door. Two reads in a row are hidden, walking or not. From 5 too since 2026-12-27: the tank steps to open ground
+       as a pack comes at him from round its room) */
+    const walks = !!heal.goal && heal.path.length > 0 && sees({ x: heal.goal[0], y: heal.goal[1] });
     if (sees(heal)) { walked = false; continue; }
     if (walks && !walked) { walked = true; continue; }
     out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]];
@@ -196,6 +201,13 @@ const cases = {
       if (r.roomTo < r.roomFrom) return where + ': he walked into worse ground: room ' + r.roomFrom + ' at ' + r.from + ', ' + r.roomTo + ' at ' + r.to;
     }
     console.log('    open ground, occupied of 8 (before -> after): ' + line.join(' | '));
+    /* as they are placed, met where the route brings him in: a pack from round its room still makes its box, never in the doorway (tools/packs-at-rest.mjs PR7).
+       (Krell's Hold's first two and its fifth hold shooters, who come no nearer than they shoot) */
+    for (const g of Object.values(M.grounds.OPEN_GROUNDS)) for (const [p, pk] of g.pockets.entries()) {
+      if (!pk.spread || (g.id === 'krells_hold' && [0, 1, 4].includes(p))) continue;
+      const r = boxFight(M, g.id, p, null, { asPlaced: true });
+      if (r.error || r.reset || r.mean < 7) return g.id + ' P' + p + ' as placed: ' + (r.error || (r.reset ? 'the pack reset' : 'a box of ' + r.mean.toFixed(1) + ', met at ' + r.from + ', standing at ' + r.to));
+    }
     const best = boxFight(M, 'coppercap_warrens', 1, null);
     if (best.error) return best.error;
     if (String(best.to) !== String(best.from) || best.min < 7) return 'the Copper Face (the best in reach is his own tile): engaged at ' + best.from + ', stood at ' + best.to + ', box ' + best.mean.toFixed(1) + ' (min ' + best.min + ')';

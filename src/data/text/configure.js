@@ -87,6 +87,8 @@ export const CONFIGURE_TEXT = Object.freeze({
   risk_tip: 'A single hit can kill before this is used.',
   never: 'Never Used',
   waits: 'Not Used Below {n} Targets',
+  kept: 'Not Used in Other Fights',
+  kept_tip: 'The hero deals less damage while this attack waits. To use it in every fight too, add it to a second slot.',
   /* THE SLOT AND THE LISTS */
   slots: 'Action Bar',
   list: 'Actions',

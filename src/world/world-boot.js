@@ -55,7 +55,7 @@ import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
 import { folkExtras } from './town-folk.js';
 import { createCanvasBackend } from './render/canvas-backend.js';
 import { createGlowDoor, devGlowOf } from './weapon-glow-door.js';
-import { createHuntDoor, huntOfMap, openHunt, ROW_OF } from './hunt-door.js';
+import { createHuntDoor, huntOfMap, lookOf, openHunt, ROW_OF } from './hunt-door.js';
 import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
@@ -442,7 +442,7 @@ export async function bootWorld(panel, opts) {
   const turn = createSceneTurn({ panel, name: paintChrome, onScene: opts.onScene });
   const waiting = new Set();   // the maps whose sheets are being asked for
   const monsterName = (id) => (MONSTERS[id] && MONSTERS[id].name) || id;
-  const sceneNow = () => readScene(view(), homeMapFor(homeNow().tier));
+  const sceneNow = () => { const sc = readScene(view(), homeMapFor(homeNow().tier)), at = character && serverNowOf(character); return { map: lookOf(sc.map, at || Date.now()), kind: sc.kind }; };
   function route() {
     const G = view();
     if (!hunts.ready() && activityOf(G)) { hunts.load(); turn.aim('hunt'); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in

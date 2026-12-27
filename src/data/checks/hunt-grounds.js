@@ -3,6 +3,7 @@
 import { HUNT_TUNING } from '../hunt-tuning.js';
 import { HUNT_INDEX } from '../hunts.js';
 import { MONSTERS } from '../monsters.js';
+import { CHALLENGE } from '../hunt-roles.js';
 import { FULL_BOX } from '../grounds/shape.js';
 import { sessionModeOf } from '../session-modes.js';
 import { RUN_GROUNDS, runRulesOf } from '../tower.js';
@@ -100,7 +101,9 @@ export function validateGround(row, refs) {
     });
     for (const e of pk.pack) {
       if (!monsters[e.monster]) bad('pocket ' + i + ' pack holds unknown monster ' + e.monster);
-      else if (Math.max(Math.abs(e.x - pk.pull[0]), Math.abs(e.y - pk.pull[1])) !== 1) bad('pocket ' + i + ' pack ' + e.monster + ' is not on the ring round the pull tile');
+      /* round the pull tile; one SPREAD ROUND ITS ROOM (grounds/shape.js spreadOut) in that room, each on a tile of its own, and near enough that one Challenge from there takes all eight */
+      const off = Math.max(Math.abs(e.x - pk.pull[0]), Math.abs(e.y - pk.pull[1]));
+      if (pk.spread ? !off || off > CHALLENGE.radius || !inRect(pk.room, e.x, e.y) || pk.pack.some((o) => o !== e && o.x === e.x && o.y === e.y) : off !== 1) bad('pocket ' + i + ' pack ' + e.monster + ' is not round the pull tile');
     }
   });
   /* THE GROUND'S OWN DROP ROWS (src/data/catacomb-wings.js; the engine appends them to every kill's table here, combat-sim.js huntPlayOf):

@@ -34,7 +34,7 @@ export const TRIALS = {
   title_got: 'Zdobyty tytuł',
   watch: 'Obejrzyj walkę',
   watch_best: 'Obejrzyj najlepszą',
-  changed: 'Od uzyskania tego wyniku zmieniły się zasady walki. Teraz ta walka daje {score}.',
+  changed: 'System walki zmienił się od czasu tego wyniku. Teraz ta walka daje wynik {score}.',
   film: '{hero} kontra {boss}',
   board: 'Ranking: {board}',
   group_low: 'Poniżej Poziomu 25',

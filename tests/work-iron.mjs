@@ -116,6 +116,8 @@ function account(e, { orders = true, lit = true } = {}) {
   if (lit) tj.work = WORK;
   e.trade_jobs = tj;
 }
+/* a window about 1000 wide, the narrow layout's (from 1280 up the window takes the room at its sides since 2026-12-26: WK-22): what a laptop's board reads there */
+const SLIM = { width: 1040, height: 745 };
 const openWork = async (page) => await openWin(page, 'g', 'skills-trade') && wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display === 'grid'; }, W + '.wk-rack', 8000)
   && wait(page, (q) => !!document.querySelector(q), W + '.wk-start', 8000);
 
@@ -282,6 +284,7 @@ async function checks(overrides, shots, opts) {
           await page.setViewportSize({ width: 1366, height: 768 });
           await page.waitForTimeout(1500);
           if (!(await page.$eval(W + '.wk', (e) => !e.classList.contains('is-after') && e.querySelector('.wk-board').getClientRects().length > 0 && !e.querySelector('.wk-after-go').getClientRects().length))) fails.push('WK-12 at 1366x768 in a hunt the order is gone');
+          await page.setViewportSize({ width: SLIM.width, height: 768 }); await page.waitForTimeout(500);   // the narrow board: the wide one's four are WK-22's
           /* four materials in the squeezed board (played 2026-12-25: an imbuement's first material and what it makes were cut) */
           const four = await page.evaluate((w) => {
             const ins = document.querySelector(w + '.wk-ins'), box = document.querySelector(w + '.wk-board').getBoundingClientRect();
@@ -571,21 +574,21 @@ async function checks(overrides, shots, opts) {
       }
       await old.ctx.close();
     }
-    if (runs('WK-8')) {
-      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: trains });
+    if (runs('WK-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: SLIM.width, height: 800 }]) {
+      const { ctx, page, up, errors } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: trains });
       if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
         await page.waitForTimeout(500);
         const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
           return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: !!document.querySelector(w + '.wk-goes').offsetWidth }; }, W);
-        await shot(page, 'work-iron-while-training');
-        if (r.strip === null || r.top < r.strip || r.foot > 768 || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains the window stands ' + JSON.stringify(r));
+        await shot(page, 'work-iron-while-training-' + viewport.width);
+        if (r.strip === null || r.top < r.strip || r.foot > viewport.height || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains at ' + viewport.width + ' the window stands ' + JSON.stringify(r));
       }
       if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('WK-9')) for (const code of ['pt-BR', 'pl-PL']) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
-      const say = (what) => fails.push('WK-9 in ' + code + ' ' + what);
+    if (runs('WK-9')) for (const [code, viewport] of [['pt-BR', { width: 1366, height: 768 }], ['pl-PL', { width: 1366, height: 768 }], ['pt-BR', SLIM], ['pl-PL', SLIM]]) {
+      const { ctx, page, up } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
+      const say = (what) => fails.push('WK-9 in ' + code + ' at ' + viewport.width + ' ' + what);
       if (!up || !(await openWork(page))) say('the Work window did not open'); else {
         await page.waitForTimeout(300);
         const at = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), pic = (e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1];
@@ -614,7 +617,7 @@ async function checks(overrides, shots, opts) {
           const cut = Math.max(...b.map((e) => Math.round(Math.max(e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - f.getBoundingClientRect().right)))); b.forEach((e, k) => { e.innerHTML = was[k]; }); return cut; }, W);
         if (rise > 1) say('a Level gain is cut by ' + rise + ' px');
         if (fs.past > 0 || fs.over > 0 || fs.tall > fs.press + 14) say('the foot stands ' + JSON.stringify(fs));
-        await shot(page, 'work-iron-' + code);
+        await shot(page, 'work-iron-' + code + '-' + viewport.width);
         await click(page, '[data-hs-act="wtiers"]', 500);
         const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));
         if (!tiers.includes('forge-1.png') || !tiers.includes('library-1.png') || !tiers.includes('workshop-1.png')) say('the workstations\' pictures are ' + tiers.join());
@@ -623,7 +626,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-10')) {
       const { ctx, page, up } = await open({ viewport: NARROW[0], shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
-      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of NARROW) {
+      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of [...NARROW, { width: 1024, height: 740 }]) {
         await page.setViewportSize(size); await page.waitForTimeout(500);
         const foot = await page.$eval(W + '.wk-foot', (e) => e.getBoundingClientRect().height);
         if (foot > 50) fails.push('WK-10 the last line at ' + size.width + ' is ' + Math.round(foot) + ' px tall, not one line: it takes the job\'s room');
@@ -955,7 +958,7 @@ const MUTANTS = [
     ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],
     ['WK-21 a material has no card', 'src/shell/windows/work-iron/tips.js', "' data-wk-item=\"' + id + '\" tabindex=\"0\"'", "''"],
     ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"],
-    ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
+    ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none !important;'],
 ];
 
 async function main() {

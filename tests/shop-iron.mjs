@@ -308,13 +308,19 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('SI-16')) for (const [lang, width] of [['en', 1920], ['en', 2560], ['pt-BR', 1920], ['pl-PL', 1920]]) {
-      const at = ' at ' + width + 'x911 in a hunt ' + lang, { ctx, page, up } = await open({ viewport: { width, height: 911 }, residue: { hudFolds: { 'hb.second': true } }, mutateEnv: inHunt(stalled), shippedFonts: true,
-        before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    /* `late`: the game's own faces come after the Shop is open, as on a first visit over a slow line; the shelves were measured in the stand-in face until then */
+    if (runs('SI-16')) for (const [lang, width, late] of [['en', 1920], ['en', 2560], ['pt-BR', 1920], ['pl-PL', 1920], ['pt-BR', 1920, true]]) {
+      const at = ' at ' + width + 'x911 in a hunt ' + lang + (late ? ' with its faces late' : '');
+      let go; const facesGo = new Promise((r) => { go = r; });
+      const { ctx, page, up } = await open({ viewport: { width, height: 911 }, residue: { hudFolds: { 'hb.second': true } }, mutateEnv: inHunt(stalled), shippedFonts: true,
+        before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+          if (late) await pg.route('**/*.woff2', async (r) => { await facesGo; await r.continue(); }); } });
       if (!up || !(await openShop(page))) fails.push('SI-16 the Shop did not open' + at);
       else {
         await page.waitForTimeout(700);
-        const r = await page.evaluate(WIDE, W);
+        go();
+        let r = await page.evaluate(WIDE, W);
+        for (let i = 0; i < 12 && r.seen < 16; i++) { await page.waitForTimeout(500); r = await page.evaluate(WIDE, W); }   // a busy runner lays the long names out later than 0.7 s (run 52004852527); a shelf that stays short is still red
         await shot(page, 'si16-' + width + '-' + lang);
         if (r.seen < 16 || r.cut.length || r.gap < 16 || !r.oneLine || !r.gold) fails.push('SI-16 the shelves' + at + ' read ' + JSON.stringify(r));
         if (lang === 'pt-BR' && !r.wide) fails.push('SI-16 CONTROL: no name takes two boards' + at);
@@ -460,6 +466,7 @@ const MUTANTS = [
   ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],
   ['SI-16 the Shop is as narrow as it was', 'src/data/shell-windows.js', "width: 480, object: 'ledger', help: 'windows.help_shop'", "width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop'"],
   ['SI-16 one long name costs every shelf its wares', 'src/shell/windows/shop-iron/shelves.js', 'const FEW = 8;', 'const FEW = 999;'],
+  ['SI-16 what the stand-in face measured is kept', 'src/shell/windows/shop-iron/shelves.js', 'box.spCols = null; if (box.isConnected) again();', ''],
   ['SI-16 a wide Shop leaves black beside the rooms', 'src/styles/iron-shop.css', 'grid-template-columns: 836px minmax(0, 1fr);', 'grid-template-columns: minmax(0, 1fr) 372px;'],
   ['SI-16 the categories keep a line of their own', 'src/styles/iron-shop.css', 'height: 34px; margin: -36px 0 2px;', 'height: 34px; margin: 0 0 2px;'],
   ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],

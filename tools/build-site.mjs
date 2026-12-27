@@ -214,8 +214,9 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-26 to 58 MB: 56.93 MB as copied with the last nine open grounds painted, the Muster Barrows to Gallowgate (about 0.4 MB each, every
    atlas squeezed, a sheet fetched only on a hunt there); v0.3.53's deploy step took 8 s (run 51994621609). The closed grounds' sheets stay home.
    Raised 2026-12-27 to 59 MB: 58.1 MB as copied, 55.8 MB as served, with the party's sounds and the boss moments (their sounds, Captain Hask's death,
-   the first win's card: about 0.4 MB); the same 8 s step carries it. */
-export const SITE_BUDGET_BYTES = 59 * 1024 * 1024;
+   the first win's card: about 0.4 MB); the same 8 s step carries it.
+   Raised 2026-12-27 to 60 MB: 59.07 MB as copied, with v0.3.57's Ultimate Abilities, four more in v0.3.58 (sounds, tiles, texts) and the moving grounds */
+export const SITE_BUDGET_BYTES = 60 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

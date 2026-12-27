@@ -43,7 +43,7 @@ import { FLAME } from '../src/data/inner-flame.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
-const MUSTER = 'muster_barrows', ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0), WINDOWS = 4, HOURS = 0.02;
+const MUSTER = 'muster_barrows', ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0), WINDOWS = 4, HOURS = 0.01;
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' });
 const STEP = pityStep({ MOLD: { ...MOLD, everyHours: HOURS }, dh: DH, dr: DR, party: PARTY, FLAME, DANGER: DANGER_GROUNDS }, HUNT_GROUNDS[MUSTER]);
 const idem = () => crypto.randomUUID();

@@ -63,7 +63,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    to-hit ratio move their one_in (hours as ruled). */
 /* 1030-spell-rule-hearthfind-catalogue (lane/c-spell-rule, 2026-11-21): 1022 (STAGED) is carried; three boss kill rates re-measured under the spell rule
    move their one_in (hours as ruled). */
-const OUT = join(ROOT, 'supabase', 'migrations', '1030-spell-rule-hearthfind-catalogue.generated.sql');
+const OUT = join(ROOT, 'supabase', 'migrations', '3319-tempered-boss-hearthfind-catalogue.generated.sql');
 const ID_RE = /^[a-z0-9_]+$/;
 
 const die = (msg) => { throw new Error(`gen-hearthfind: ${msg}`); };

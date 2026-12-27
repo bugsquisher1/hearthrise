@@ -78,7 +78,7 @@
       "deps": ["E01", "E02", "E10", "E11", "E12", "combat: DPS, mitigation"], "consumers": ["E15", "E46", "E56", "progression: hours a Level"], "overlap": ["combat", "progression"] },
     { "id": "E15", "name": "hearthfind.one_in", "status": "live", "placement": "authoring + kill", "random": "r (the instance loot stream), last draw of a kill",
       "computes": "A trophy find's odds: oneIn = round(actions an hour x authored hours). Nothing scales it",
-      "impl": ["src/core/hearthfind.js:120-123 (deriveOneIn)", "src/core/hearthfind.js:201-209 (rollHearthfind)", "tools/gen-hearthfind.mjs", "generated hearthfind catalogue (1030-spell-rule-hearthfind-catalogue.generated.sql)"],
+      "impl": ["src/core/hearthfind.js:120-123 (deriveOneIn)", "src/core/hearthfind.js:201-209 (rollHearthfind)", "tools/gen-hearthfind.mjs", "generated hearthfind catalogue (3319-tempered-boss-hearthfind-catalogue.generated.sql)"],
       "params": { "hours band": "100 to 400", "row.killsPerHour": "a MEASURED constant typed on each row (src/data/hearthfind.js)", "per-day clamp": "3 finds a character a UTC day (SQL)" },
       "deps": ["E14"], "consumers": ["hunt-rewards.js payKill", "hr_apply grant"], "overlap": [] },
     { "id": "E16", "name": "stamina.bar", "status": "live", "placement": "settle", "random": null,

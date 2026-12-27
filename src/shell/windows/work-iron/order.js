@@ -298,6 +298,9 @@ function makerOf(st, r, need) {
   return st.list.rows.find((x) => x.face === id && x.trade !== r.trade) || st.list.rows.find((x) => x.face === id) || null;
 }
 
+/* how many Masterworks what is held makes, 1 at the least: it is made one at a time, so "100 Masterwork Steel Swords, 83h" spoke of nobody's order (played 2026-12-27) */
+const canFinish = (r, held) => Math.max(1, Math.min(...Object.entries(r.inputs || {}).map(([id, n]) => Math.floor((held[id] || 0) / n))));
+
 /** Draw the board for row `r` (null: no job to show). `v`: { job, trade, block, goods, what } from the body. */
 export function patchBoard(board, ctx, st, view, r, v) {
   const cs = st.cs, sc = st.sc;
@@ -318,14 +321,16 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const conv = board.querySelector('.wk-conv');
   style(conv, 'background-image', 'url(' + art('surface-' + (SURFACE[r.trade] || 'wood')) + ')');
   const count = running ? v.job.count : f.order ? f.order.count : f.quote ? f.quote.count : Math.ceil(f.amount / Math.max(1, perTryOf(r.id)));
+  /* a Masterwork's piece the hero has locked: that is the one reason, whatever else runs short */
+  const lockedIn = !!r.quote && r.quote.error === 'item_locked';
   /* A JOB THAT CANNOT START YET (1686 `each`; the owner: keep its output, time and XP in view): what an amount of it would take and give, the
-     amount pressed or 100 in whole lots, its time the server's lot time scaled to it, its materials the lot's, against what is held */
+     amount pressed or 100 in whole lots (a Masterwork: the pieces in hand can become, or 1), its time the server's lot time scaled to it, its materials the lot's, against what is held */
   const ea = !running && !f.ok && !f.asking && r.each ? r.each : null;
-  const pv = ea ? (() => { const asked = view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : 100, n = lotAmount({ lot: ea.lot, max: Infinity }, asked) || ea.lot;
+  const pv = ea ? (() => { const asked = view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : (KINDS[r.kind] || {}).sure ? canFinish(r, st.held) : 100, n = lotAmount({ lot: ea.lot, max: Infinity }, asked) || ea.lot;
     return { amount: n, ms: Math.round((ea.ms * n) / ea.lot), times: n / ea.lot }; })() : null;
   const need = {};
   for (const [id, n] of Object.entries(r.inputs || {})) need[id] = pv && ea.needs && ea.needs[id] !== undefined ? Math.ceil(ea.needs[id] * pv.times) : f.order && f.order.needs && f.order.needs[id] !== undefined && !running ? f.order.needs[id] : n * Math.max(1, count);
-  const shortNow = !running && !f.ok && !f.asking && (((r.order && !r.order.ok && r.order.error === 'short_inputs') || (r.quote && !r.quote.ok && r.quote.error === 'short_inputs'))
+  const shortNow = !running && !f.ok && !f.asking && !lockedIn && (((r.order && !r.order.ok && r.order.error === 'short_inputs') || (r.quote && !r.quote.ok && r.quote.error === 'short_inputs'))
     || (!!pv && Object.entries(need).some(([id, n]) => (st.held[id] || 0) < n)));
   const hasIns = Object.keys(r.inputs || {}).length > 0;
   markup(board.querySelector('.wk-ins'), hasIns ? insHtml(ctx.glyphs, r, need, st.held, running ? 'taken' : shortNow ? 'short' : 'held') : toolInHtml(ctx.glyphs, st, r.trade, running ? null : f.lenMs));

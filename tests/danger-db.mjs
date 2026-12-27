@@ -436,9 +436,10 @@ async function depthAtTheEnd(boot) {
      first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
      a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3195, 2026-12-26) the start is
      780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 17 and 46 s in, so its
-     save is at 10. */
+     save is at 10. With a Tempering rank at 4 item Levels (2026-12-27) the start is 800: falls 23 and 41 s in, the first hero dead at 41, the next fall at 65, so the
+     window ends at 55. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(780), talents: false, gear: (i) => OURS[i], seq: [at(5), at(95)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(800), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });

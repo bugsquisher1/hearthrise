@@ -19,7 +19,7 @@
 //   GR-10 a gentler drop never lowers an estimate past a ground's last Level where a kill pays no less (ground-pay.mjs refaded), and one lower play still shows where it pays less
 //   GR-11 more monster Health on a later ground is never paid back: an hour that fell by it reads as the rule's, and solves to the numbers it was paid by
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
-//         moved a ground's pay is refused here, and one command sets it right. A ground whose gold is ruled (HELD: the Mill Cellar alone) is not judged by it
+//         moved a ground's pay is refused here (one unlucky hour is played again over the rule's own hours first), and one command sets it right. A ground whose gold is ruled (HELD: the Mill Cellar alone) is not judged by it
 //   node tests/ground-rates.mjs             GR-1 to GR-4
 //   node tests/ground-rates.mjs --play --shard=K/N   GR-5 on every Nth ground
 //   node tests/ground-rates.mjs --mutate    every fault planted, each must be refused

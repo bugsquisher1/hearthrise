@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_hammer.png",
   "frame": [
-    31,
-    20
+    29,
+    27
   ],
   "anchor_px": [
-    15,
-    14
+    14,
+    15
   ],
   "footprint": [
     1,
@@ -19,21 +19,12 @@
   ],
   "anims": [
     {
-      "name": "up",
+      "name": "work",
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 5,
-        "w": 5
-      }
-    },
-    {
-      "name": "side",
-      "fps": 0,
-      "loop": false,
-      "dirs": {
-        "e": 5,
-        "w": 5
+        "e": 8,
+        "w": 8
       }
     }
   ],

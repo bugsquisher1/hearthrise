@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_ladle.png",
   "frame": [
-    27,
-    19
+    31,
+    10
   ],
   "anchor_px": [
-    13,
-    14
+    15,
+    6
   ],
   "footprint": [
     1,
@@ -19,12 +19,12 @@
   ],
   "anims": [
     {
-      "name": "stir",
+      "name": "work",
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 4,
-        "w": 4
+        "e": 3,
+        "w": 3
       }
     }
   ],

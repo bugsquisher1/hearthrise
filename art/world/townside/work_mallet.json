@@ -7,7 +7,7 @@
   "source": "work_mallet.png",
   "frame": [
     27,
-    19
+    24
   ],
   "anchor_px": [
     13,
@@ -19,12 +19,12 @@
   ],
   "anims": [
     {
-      "name": "up",
+      "name": "work",
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 5,
-        "w": 5
+        "e": 8,
+        "w": 8
       }
     }
   ],

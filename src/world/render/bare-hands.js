@@ -6,12 +6,12 @@
 // or a shield and nowhere inside a sword, a staff, a bow or a scythe. What the disc can reach is the body; what stands out over it (a plume, a
 // horn, a hat) and under it (the legs) belongs to it as long as it is joined on and no wider than the body; the rest is the weapon, and where
 // it was cut the outline is closed. A weapon held across the chest stays: it is inside the body's shape, and a tool covers it.
-// THE ARMS (Tyler 2026-12-27: "the pickaxes are not in their hands lol", "all the tools are floating"): the arms on a sheet never leave the
-// side, so a hero at a job gets arms of its own, drawn from its shoulder to the very place its tool is held (town/at-work.js GRIPS), bent at
-// the elbow and in the color of its own sleeve. What still stuck out in front of the body (the hand that held the weapon) is cut back first.
+// AT ITS WORK (Tyler 2026-12-27: "the pickaxes are not in their hands lol", "The arms look fake af hahaha"): the whole body swings. It is a
+// frame of the look's own attack clip, its weapon rubbed out by the look's own row (town/work-bodies.js), leaning from the waist.
 // PURE but for the canvas createBareHands keeps each frame on. In the World's late half (extras.js).
 // ════════════════════════════════════════════════════════════════════════
 import { PALETTE_RGB } from '../../data/world/palette.js';
+import { sway, FEET } from '../../data/world/town/work-bodies.js';
 import { readsTrue } from '../../render/true-pixels.js';
 
 const BRUSH = 6, OPAQUE = 40, KEEP = 480;
@@ -85,49 +85,41 @@ export function bareFrame(px, w, h) {
   return px;
 }
 
-/* the shoulder of a hero, art px over its feet; one bone of its arm; rows the front of its hips and of its chest are read at */
-const SHOULDER = 21, BONE = 6.5, HIPS = [5, 9], CHEST = [12, 20], DARK = 34;
-const luma = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-
-/** A hero's arms to its tool, in place on a bared frame. `arms`: { hand, far: [across, up] art px from the feet facing right, side: 1|-1,
- *  up: how much taller than the rest it is, back: it is seen from behind }. PURE.
- * @param {Uint8ClampedArray} px @param {number} w @param {number} h @param {number[]} anchor @param {any} arms */
-export function armFrame(px, w, h, [ax, ay], { hand, far, side, up = 0, back = false }) {
-  const line = PALETTE_RGB.outline, INK = [line >> 16, (line >> 8) & 255, line & 255], at = (x, u) => (ay - u) * w + ax + side * x, inside = (x, u) => ax + side * x >= 0 && ax + side * x < w && ay - u >= 0 && ay - u < h;
-  const front = (u) => { for (let x = side > 0 ? w - 1 - ax : ax; x > -w && inside(x, u); x--) if (px[4 * at(x, u) + 3] > OPAQUE) return x; return null; };
-  const middle = (rows) => { const [a, b] = rows; const list = []; for (let u = a; u <= b; u++) { const x = front(u); if (x !== null) list.push(x); } return list.length ? list.sort((p, q) => p - q)[list.length >> 1] : 6; };
-  const paint = (i, c) => { px[4 * i] = c[0]; px[4 * i + 1] = c[1]; px[4 * i + 2] = c[2]; px[4 * i + 3] = 255; };
-  /* the hand that held the weapon goes */
-  const lim = Math.max(5, middle(HIPS)) + 1 + (up ? 2 : 0);
-  for (let u = HIPS[1]; u < CHEST[1] + up; u++) {
-    const x1 = front(u);
-    if (x1 === null || x1 <= lim) continue;
-    for (let x = lim + 1; x <= x1; x++) px[4 * at(x, u) + 3] = 0;
-    paint(at(lim, u), INK);
-  }
-  const edge = middle([CHEST[0] + up, CHEST[1] + up]), sx = back ? edge - 3 : Math.min(1, edge - 5), su = SHOULDER + up - (back ? 0 : 1);
-  /* its sleeve: the three colors there is most of round the shoulder */
-  const seen = new Map();
-  for (let u = su - 6; u <= su + 1; u++) for (let x = sx - 3; x <= sx + 2; x++) {
-    if (!inside(x, u)) continue;
-    const i = 4 * at(x, u), c = [px[i], px[i + 1], px[i + 2]], k = (c[0] << 16) | (c[1] << 8) | c[2];
-    if (px[i + 3] > OPAQUE && luma(c) >= DARK) seen.set(k, { c, n: (seen.get(k) || { n: 0 }).n + 1 });
-  }
-  const [lit, mid = lit, dark = mid] = [...seen.values()].sort((a, b) => b.n - a.n).slice(0, 3).map((x) => x.c).sort((a, b) => luma(b) - luma(a));
-  const sleeve = lit ? [lit, mid, dark] : [INK, INK, INK], was = px.slice();
-  const limb = (from, to, tones, over) => {
-    const dx = to[0] - from[0], du = to[1] - from[1], d = Math.hypot(dx, du) || 1, bone = Math.max(BONE, d / 2), drop = Math.sqrt(Math.max(0, bone * bone - (d * d) / 4));
-    const elbow = [(from[0] + to[0]) / 2 + (drop * du) / d, (from[1] + to[1]) / 2 - (drop * dx) / d], arm = new Map();
-    for (const [p, q] of [[from, elbow], [elbow, to]]) for (let t = 0; t <= 20; t++) {
-      const x = Math.round(p[0] + ((q[0] - p[0]) * t) / 20), u = Math.round(p[1] + ((q[1] - p[1]) * t) / 20);
-      for (const [a, b] of [[0, 1], [-1, 0], [1, 0], [0, -1], [0, 0]]) if (inside(x + a, u + b)) { const i = at(x + a, u + b); if (b === 0 || !arm.has(i)) arm.set(i, tones[1 - b]); }
-    }
-    const free = (i) => i >= 0 && i < w * h && (over || was[4 * i + 3] <= OPAQUE);
-    for (const i of arm.keys()) for (const o of [1, -1, w, -w]) if (!arm.has(i + o) && free(i + o)) paint(i + o, INK);
-    for (const [i, c] of arm) if (free(i)) paint(i, c);
+/** A frame of an attack clip, facing east, as the body of a hero at its work, in place: `part` is its row (town/work-bodies.js), `side` -1
+ *  turns it over its feet. PURE.
+ * @param {Uint8ClampedArray} px @param {number} w @param {number} h @param {number[]} anchor @param {{part: any, lean: number, down: number, side: number}} o */
+export function workFrame(px, w, h, [ax, ay], { part, lean, down, side }) {
+  const was = px.slice(), dx = ax - FEET[0], dy = ay - FEET[1], line = PALETTE_RGB.outline, at = (x, y) => (y + dy) * w + x + dx, has = (x, y) => x + dx >= 0 && y + dy >= 0 && x + dx < w && y + dy < h;
+  const box = ([x0, y0, x1, y1], f) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (has(x, y) && was[4 * at(x, y) + 3] > OPAQUE) f(x, y); };
+  const slant = ([x0, y0, x1, y1, wide], f) => {
+    const lx = x1 - x0, ly = y1 - y0, n = Math.hypot(lx, ly), m = Math.ceil(wide);
+    box([Math.min(x0, x1) - m, Math.min(y0, y1) - m, Math.max(x0, x1) + m, Math.max(y0, y1) + m], (x, y) => {
+      const t = ((x - x0) * lx + (y - y0) * ly) / (n * n);
+      if (t >= 0 && t <= 1 && Math.abs((x - x0) * ly - (y - y0) * lx) / n <= wide) f(x, y);
+    });
   };
-  if (far) limb([sx - (back ? 1 : -1), su + 1], far, [sleeve[1], sleeve[2], sleeve[2]], false);   // the far arm, behind the body
-  limb([sx, su], hand, sleeve, true);
+  const from = (mx, my) => (x, y) => { if (has(x + mx, y + my) && was[4 * at(x + mx, y + my) + 3] > OPAQUE) for (let k = 0; k < 4; k++) px[4 * at(x, y) + k] = was[4 * at(x + mx, y + my) + k]; };
+  for (const m of part.mend || []) box(m, from(m[4], m[5]));
+  for (const m of part.mendLine || []) slant(m, from(m[5], m[6]));
+  const gone = new Set(), rub = (x, y) => { if (!(part.keep || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) gone.add(at(x, y)); };
+  for (const c of part.cut || []) box(c, rub);
+  for (const c of part.cutLine || []) slant(c, rub);
+  for (const i of gone) px[4 * i + 3] = 0;
+  for (const i of gone) for (const [nx, ny] of NEXT) {
+    const x = (i % w) + nx, y = Math.floor(i / w) + ny, n = 4 * (y * w + x);
+    if (x >= 0 && y >= 0 && x < w && y < h && px[n + 3] > OPAQUE) { px[n] = line >> 16; px[n + 1] = (line >> 8) & 255; px[n + 2] = line & 255; }
+  }
+  /* from the feet up, so a body that dips folds over its own waist */
+  const body = px.slice();
+  px.fill(0);
+  for (let y = h - 1; y >= 0; y--) {
+    const [mx, my] = sway(y - dy, lean, down);
+    for (let x = 0; x < w; x++) {
+      const i = 4 * (y * w + x), to = side < 0 ? 2 * ax - x - mx : x + mx;
+      if (body[i + 3] <= OPAQUE || to < 0 || to >= w || y + my >= h) continue;
+      for (let k = 0; k < 4; k++) px[4 * ((y + my) * w + to) + k] = body[i + k];
+    }
+  }
   return px;
 }
 
@@ -137,12 +129,12 @@ export function createBareHands({ doc }) {
   const kept = new Map();   // sheet|sx|sy -> canvas, oldest first
   const free = (c) => { c.width = c.height = 0; };
   return {
-    /** One frame with the weapon put away: { img, sx, sy }, as the backend's own source. */
-    of(s, w, h, arms, anchor) {
+    /** One frame with the weapon put away, as the backend's own source: { img, sx, sy }. `bare`: true, or the body of a hero at its work (workFrame). */
+    of(s, w, h, bare, anchor) {
       if (!readsTrue(doc)) return s;   // a browser that hands back made-up pixels keeps the weapon
       let sheet = sheets.get(s.img);
       if (sheet === undefined) sheets.set(s.img, sheet = next++);
-      const key = sheet + '|' + s.sx + '|' + s.sy + (arms && arms.hand ? '|' + arms.hand + '|' + arms.far + '|' + arms.side + (arms.back ? 'b' : '') + (arms.over ? 'o' : '') : '');
+      const key = sheet + '|' + s.sx + '|' + s.sy + (bare.part ? '|' + bare.lean + '|' + bare.down + '|' + bare.side : '');
       let c = kept.get(key);
       if (c) kept.delete(key);
       else {
@@ -150,11 +142,9 @@ export function createBareHands({ doc }) {
         c.width = w; c.height = h;
         const g = c.getContext('2d', { willReadFrequently: true });
         g.imageSmoothingEnabled = false;
-        if (arms && arms.over) g.setTransform(-1, 0, 0, 1, 2 * anchor[0] + 1, 0);   // the frame of the other side, turned over its feet
         g.drawImage(s.img, s.sx, s.sy, w, h, 0, 0, w, h);
         const f = g.getImageData(0, 0, w, h);
-        bareFrame(f.data, w, h);
-        if (arms && arms.hand) armFrame(f.data, w, h, anchor, arms);
+        if (bare.part) workFrame(f.data, w, h, anchor, bare); else bareFrame(f.data, w, h);
         g.putImageData(f, 0, 0);
         if (kept.size >= KEEP) { const old = kept.keys().next().value; free(kept.get(old)); kept.delete(old); }
       }

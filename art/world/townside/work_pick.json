@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_pick.png",
   "frame": [
-    37,
-    25
+    33,
+    29
   ],
   "anchor_px": [
-    18,
-    18
+    16,
+    16
   ],
   "footprint": [
     1,
@@ -19,12 +19,12 @@
   ],
   "anims": [
     {
-      "name": "up",
+      "name": "work",
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 5,
-        "w": 5
+        "e": 10,
+        "w": 10
       }
     }
   ],

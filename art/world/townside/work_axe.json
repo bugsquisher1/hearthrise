@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_axe.png",
   "frame": [
-    43,
-    25
+    39,
+    33
   ],
   "anchor_px": [
-    21,
-    20
+    19,
+    18
   ],
   "footprint": [
     1,
@@ -19,12 +19,12 @@
   ],
   "anims": [
     {
-      "name": "up",
+      "name": "work",
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 5,
-        "w": 5
+        "e": 10,
+        "w": 10
       }
     }
   ],

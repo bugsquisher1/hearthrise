@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_hoe.png",
   "frame": [
-    41,
-    30
+    31,
+    33
   ],
   "anchor_px": [
-    20,
-    20
+    15,
+    16
   ],
   "footprint": [
     1,
@@ -19,12 +19,12 @@
   ],
   "anims": [
     {
-      "name": "up",
+      "name": "work",
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 5,
-        "w": 5
+        "e": 10,
+        "w": 10
       }
     }
   ],

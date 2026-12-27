@@ -2,23 +2,23 @@
 // src/data/world/town/at-work.js — WHAT A HERO AT WORK FACES, AND WHAT ONE IN TRAINING STRIKES (src/world/at-work.js, display only).
 //
 // Tyler 2026-12-26: "people need to not face the camera while they're doing jobs". A hero at work faces the nearest of its station's own
-// things (stations.js `props`: a tree, a rock, a forge, a fire), one north of it or level with it first. A station whose work is not one of
+// things (stations.js `props`: a tree, a rock, a forge, a fire). A station whose work is not one of
 // its props says so here:
 //   way      every stand faces this way: the river east of its bank, a plot north of its row
 //   ways     the stands take these in turn, west to east
 //   westOf   the stands west of this map x look west and the rest east: a fisher on the shore looks along the water, never at the camera
 //   toward   the things it works on, [x, y]
 // TRADES (Tyler 2026-12-27: "mining actions/fishing etc", "just the animations for idle gathering / crafting"): how the heroes of a station
-// work with a tool. The tool is a sprite of its own (tools/world-art/work-tools-2026-12-27.mjs), held in the hero's hands while its weapon is
-// put away and its arms reach for it (src/world/render/bare-hands.js).
-//   tool, clip   the tool's sprite and its clip
-//   moves        MOTIONS: what the hands do; `strokes` of them, then `restMs` with the tool at rest
-//   tip          where the tool lands (GRIPS' blow), art px from the hero's feet when it faces right: [across, up]. A hero shuffles up until that point is on
-//                its work, `reach` art px over the work's own foot
+// work with a tool. The tool is a sprite of its own (tools/world-art/work-tools-2026-12-27.mjs), held in the hero's hand while its whole
+// body swings: its own attack clip from the side, its weapon rubbed out (town/work-bodies.js, src/world/render/bare-hands.js).
+//   tool         the tool's sprite (TOOLS)
+//   moves        MOTIONS: what the body does; `strokes` of them, then `restMs` with the tool at rest
+//   reach        how high over the work's own foot the tool lands, art px. A hero shuffles up beside its work until it does
 //   chips        what flies off where it lands, gone after `chipsMs`; shake: the thing it strikes shivers
 //   only         works at things of this sprite alone (a smith between two anvils)
-//   far, shift   how far it may step from its stand; a fixed step, where the work is the ground before it (a plot)
-//   left         a hero straight ahead of its work takes the left side of it (else its stands take turns)
+//   wide         a broad thing's worker stands this much further to the side, clear of it, art px
+//   far, shifts  how far it may step from its stand; fixed steps its stands take in turn, west to east, where the work is the ground before it (a plot)
+//   left         a hero straight below its work takes the left side of it (else its stands take turns)
 //   by           a row for some of the station's things, by sprite: what is not said is the station's own
 // STRIKES: a station whose heroes swing: `everyMs` between two swings, `reachMs` from the blow to the target's shake for each tile between.
 // PURE ESM DATA.
@@ -44,61 +44,64 @@ export const STRIKES = Object.freeze({
 /* the frame of an attack clip the blow lands on when its clip names none (src/hunt-view/clip-hook.js CLIP_RULES.hitFrame) */
 export const BLOW_FRAME = 3;
 
-const move = (steps, lands = null) => Object.freeze({ steps: Object.freeze(steps.map((s) => Object.freeze(s))), lands, ms: steps.reduce((n, [, ms]) => n + ms, 0) });
-/** What the hands do: [the tool's frame, ms, how far the body leans into it (art px)], and the ms the tool lands at. */
+/* THE SWING. A step: [the body (town/work-bodies.js), the tool's angle by name (ANGLES), ms, how far the body leans into it, how far it dips], art px. */
+const step = (body, at, ms, lean = 0, down = 0) => Object.freeze({ body, at, ms, lean, down });
+/* `lands`: ms into the motion the blow falls, the start of its `blow` step. The one number the picture, the shake and the sound of a job go by. */
+const move = (...steps) => {
+  let lands = null, ms = 0;
+  for (const s of steps) { if (s.at === 'blow' && lands === null) lands = ms; ms += s.ms; }
+  return Object.freeze({ steps: Object.freeze(steps), lands, ms });
+};
 export const MOTIONS = Object.freeze({
-  heave: move([[1, 160, 0], [2, 260, -1], [1, 50, 0], [3, 170, 1], [4, 160, 1], [0, 200, 0]], 470),
-  tap: move([[1, 90, 0], [2, 130, 0], [3, 120, 1], [4, 110, 0], [0, 130, 0]], 220),
-  stir: move([[0, 260, 0], [1, 260, 0], [2, 260, 0], [3, 260, 0]], 0),
-  slide: move([[0, 900, 0], [1, 160, 0], [2, 700, 1], [3, 160, 0]], 1060),
-  grind: move([[0, 130, 0], [1, 130, 0]], 0),
+  heave: move(step('hit', 'rest', 130), step('up', 'high', 110, -1), step('up', 'back', 190, -2), step('up', 'fall', 50, 1), step('hit', 'blow', 130, 2, 1), step('hit', 'after', 170, 1)),
+  tap: move(step('hit', 'rest', 110), step('up', 'high', 150, -1), step('up', 'fall', 40, 1), step('hit', 'blow', 130, 1, 1), step('hit', 'after', 150)),
+  chop: move(step('hit', 'rest', 150), step('hit', 'blow', 120, 1, 1), step('hit', 'after', 60)),
+  stir: move(step('hit', 'blow', 260), step('hit', 'after', 260, 1), step('hit', 'rest', 260, 1), step('hit', 'after', 260)),
+  slide: move(step('hit', 'rest', 700, -1), step('hit', 'rest', 140), step('hit', 'blow', 700, 2), step('hit', 'rest', 140)),
+  grind: move(step('hit', 'blow', 130), step('hit', 'blow', 130, 1)),
 });
 
 /* a hero steps at most `far` art px from its stand to reach its work, at `perS` art px a second; work it can't reach it only faces */
-export const SHUFFLE = Object.freeze({ far: 30, short: 6, perS: 60 });
-const trade = (row) => Object.freeze({ clip: 'up', moves: 'heave', strokes: 5, restMs: 450, reach: 10, chips: null, chipsMs: 420, shake: false, only: null, shift: null, far: SHUFFLE.far, left: false, ...row, by: Object.freeze(row.by || {}) });
+export const SHUFFLE = Object.freeze({ far: 54, short: 6, perS: 60 });
+const trade = (row) => Object.freeze({ moves: 'heave', strokes: 3, restMs: 420, reach: 10, chips: null, chipsMs: 420, shake: false, only: null, shifts: null, wide: 0, far: SHUFFLE.far, left: false, ...row, by: Object.freeze(row.by || {}) });
 export const TRADES = Object.freeze({
-  mine: trade({ tool: 'work_pick', tip: [25, 13], far: 40, chips: 'work_chips_rock', shake: true }),
-  westwood: trade({ tool: 'work_axe', tip: [26, 20], chips: 'work_chips_wood', shake: true, strokes: 6 }),
-  farm: trade({ tool: 'work_hoe', tip: [28, 8], chips: 'work_chips_dirt', shift: [-16, -20] }),
-  smithy_forges: trade({ tool: 'work_hammer', tip: [22, 16], chips: 'work_chips_spark', moves: 'tap', strokes: 6, reach: 12, only: 'anvil' }),
-  smithy_benches: trade({ tool: 'work_hammer', far: 40, tip: [22, 16], chips: 'work_chips_wood', moves: 'tap', strokes: 5, restMs: 600, reach: 16,
-    by: { grindstone: { tool: 'work_knife', clip: 'hold', moves: 'grind', strokes: 14, tip: [20, 19], chips: 'work_chips_spark', reach: 14 } } }),
-  tavern_kitchen: trade({ tool: 'work_ladle', clip: 'stir', moves: 'stir', strokes: 6, left: true, tip: [20, 26], chips: 'work_chips_steam', chipsMs: 750, reach: 22,
-    by: { havora_prep_table: { tool: 'work_knife', clip: 'up', moves: 'tap', strokes: 9, tip: [20, 16], chips: null, reach: 18 },
-      havora_bread_oven: { tool: 'work_peel', clip: 'up', moves: 'slide', strokes: 3, tip: [25, 36], chips: null, reach: 18 } } }),
-  rune_block: trade({ tool: 'work_mallet', tip: [22, 17], chips: 'work_chips_rune', moves: 'tap', strokes: 4, restMs: 600, reach: 14, far: 64, left: true }),
+  mine: trade({ tool: 'work_pick', chips: 'work_chips_rock', shake: true }),
+  westwood: trade({ tool: 'work_axe', chips: 'work_chips_wood', shake: true }),
+  farm: trade({ tool: 'work_hoe', chips: 'work_chips_dirt', shifts: Object.freeze([[-16, -20], [-16, -32]]) }),
+  smithy_forges: trade({ tool: 'work_hammer', chips: 'work_chips_spark', moves: 'tap', strokes: 4, reach: 14, only: 'anvil' }),
+  smithy_benches: trade({ tool: 'work_hammer', chips: 'work_chips_wood', moves: 'tap', strokes: 4, reach: 22, wide: 10,
+    by: { grindstone: { tool: 'work_knife', moves: 'grind', strokes: 14, chips: 'work_chips_spark', reach: 16, wide: 0 } } }),
+  tavern_kitchen: trade({ tool: 'work_ladle', moves: 'stir', strokes: 6, left: true, chips: 'work_chips_steam', chipsMs: 750, reach: 24, wide: 6,
+    by: { havora_cook_spit: { reach: 22, wide: 8 }, havora_prep_table: { tool: 'work_knife', moves: 'chop', strokes: 7, chips: null, reach: 23, wide: 14 },
+      havora_bread_oven: { tool: 'work_peel', moves: 'slide', strokes: 3, chips: null, reach: 18, wide: 6 } } }),
+  rune_block: trade({ tool: 'work_mallet', chips: 'work_chips_rune', moves: 'tap', strokes: 4, reach: 20, far: 84, left: true }),
 });
-/* GRIPS: how a tool is held, a row for each frame of its clip: [its angle, up from straight ahead, then the hand's place, art px from the feet
-   when the hero faces right: across, up]. The tool is drawn at that angle round that hand (tools/world-art/work-tools-2026-12-27.mjs), and the
-   hero's arms are drawn to the same hand, so neither is ever without the other. */
-const grips = (rows) => Object.freeze(rows.map((r) => Object.freeze(r)));
-const swing = (hit, after) => grips([[72, 9, 14], [104, 9, 22], [138, 5, 30], hit, after]);
-const tapping = (hit, after) => grips([[62, 10, 15], [98, 10, 20], [128, 7, 26], hit, after]);
-const ROD = grips([[38, 9, 15], [38, 9, 15], [32, 10, 15], [122, 6, 23], [46, 13, 19], [74, 7, 20], [84, 8, 20], [66, 9, 17]]);
-export const GRIPS = Object.freeze({
-  work_pick: Object.freeze({ up: swing([18, 12, 18], [34, 11, 17]) }),
-  work_axe: Object.freeze({ up: swing([18, 12, 19], [32, 11, 18]) }),
-  work_hoe: Object.freeze({ up: swing([-6, 11, 15], [10, 11, 15]) }),
-  work_hammer: Object.freeze({ up: tapping([15, 11, 17], [32, 11, 18]), side: tapping([5, 12, 16], [24, 12, 17]) }),
-  work_mallet: Object.freeze({ up: tapping([15, 12, 18], [32, 11, 19]) }),
-  work_knife: Object.freeze({ up: grips([[40, 11, 18], [40, 11, 20], [44, 11, 22], [10, 12, 16], [20, 12, 17]]), hold: grips([[20, 11, 16], [20, 12, 15]]) }),
-  work_ladle: Object.freeze({ stir: grips([[52, 9, 17], [40, 11, 16], [46, 14, 17], [60, 12, 18]]) }),
-  work_peel: Object.freeze({ up: grips([[52, 8, 15], [52, 10, 18], [52, 12, 20], [52, 10, 18]]) }),
-  /* wait, wait, bite, back, cast, pull, lift, bare: the same at either bank */
-  work_rod: Object.freeze({ river: ROD, shore: ROD }),
+/* ANGLES: a tool's own way at each named moment, degrees up from straight ahead when the hero faces right; the art script draws a frame for each
+   (tools/world-art/work-tools-2026-12-27.mjs), turned round the hand. Over 90 the tool goes behind the body. A hero whose hands stay low in its raised
+   frame takes the `Low` row, so the tool isn't lost behind its back, and one whose hands stay high at the blow the `High` row, so it still
+   comes down onto the work (src/world/at-work.js). `len`: from the hand to the part that strikes. */
+const tool = (len, angles) => Object.freeze({ len, angles: Object.freeze(angles), at: Object.freeze(Object.keys(angles)) });
+const swung = (len, blow, after) => tool(len, { rest: 38, high: 100, back: 114, highLow: 80, backLow: 97, fall: 58, blow, after, blowHigh: blow - 26, afterHigh: after - 20 });
+const tapped = (len) => tool(len, { rest: 45, high: 98, highLow: 76, fall: 52, blow: -4, after: 20, blowHigh: -30, afterHigh: -4 });
+export const TOOLS = Object.freeze({
+  work_pick: swung(14, -4, 14),
+  work_axe: swung(14, 0, 18),
+  work_hoe: swung(13, -30, -10),
+  work_hammer: tapped(11),
+  work_mallet: tapped(10),
+  work_knife: tool(8, { rest: 38, blow: -8, after: 10 }),
+  work_ladle: tool(12, { rest: 14, blow: 2, after: 8 }),
+  work_peel: tool(20, { rest: 6, blow: 0 }),
 });
-/* the tools held in both hands, and how far up the shaft the second hand is */
-export const BOTH = Object.freeze(['work_pick', 'work_axe', 'work_hoe', 'work_peel', 'work_rod']);
-export const SECOND = 6;
-/* the looks whose north-west view shows the face: its north-east one is turned over for it, so no worker looks at the camera */
-export const TURNED = Object.freeze(['outfit_ranger']);
-/* the looks that are wider and taller than the rest: how much further out and higher their arms are */
-export const BIG = Object.freeze({ looks: /^outfit_(santa|krampus|snowman)(_|$)/, out: 3, up: 5 });
-export const HAND = Object.freeze([5, 14]);
+/* a hand this many art px over the feet or more is a high one: raised, at the blow */
+export const HIGH = Object.freeze({ up: 21, hit: 21 });
+/* the hand the works are laid out for, art px from the feet; a look whose hand is further out at the blow stands that much further back */
+export const HAND = Object.freeze([6, 15]);
 
 /* FISHING. A hero in the row behind the bank's first holds its rod and waits. The rod's clip at each bank (`river`: water beside it, `shore`: water below it), its bobber, art px from the feet: [across, down], and its catch.
-   beats  [the rod's frame, ms]: back, cast, wait (bobber up, down, up, down...), the bite, the pull, the lift */
+   ROD: its frames in order, each with its body and the rod's angle. The line hangs from the hand, so a bobber is that far from HAND whoever fishes */
+const beat = (body, deg, lean = 0) => Object.freeze({ body, deg, lean });
+export const ROD = Object.freeze({ wait: beat('hit', 38), dip: beat('hit', 38), bite: beat('hit', 32), back: beat('up', 118, -1), cast: beat('hit', 40, 1), pull: beat('hit', 70, -1), lift: beat('up', 80, -1), hold: beat('hit', 62) });
 export const FISHING = Object.freeze({
   at: Object.freeze({ river_bank: 'river', shore: 'shore' }),
   tool: 'work_rod', bob: Object.freeze({ river: Object.freeze([49, 0]), shore: Object.freeze([32, 34]) }),

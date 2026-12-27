@@ -4,13 +4,11 @@
 //
 // Tyler 2026-12-27: "we should probably get some things put in like mining actions/fishing etc", "just the animations for idle gathering /
 // crafting", "just do all of them". A hero's own sheet holds its weapon, so a tool is a unit of its own, laid over the hero's hands by
-// src/world/at-work.js. Every frame's anchor is the HAND that holds it,
-// and its angle is that hand's in the game's own table (GRIPS), so the arms the game draws (render/bare-hands.js) end where the gloves are.
+// src/world/at-work.js. Every frame's anchor is the HAND that holds it, at the angle of its row in the game's own table (TOOLS, ROD). In front of
+// the body the shaft is left open where the hand is, so the hero's own fist closes round it.
 //
-//   work_<tool>     dirs e and w (its mirror). `up`: worked against a thing north of the hero, five frames: rest, half way, back, hit, bounce.
-//                   `side` (the hammer): against a thing beside it, the same five. `stir`: four frames round a pot. `hold`: two
-//   work_rod        the rod, its line and its bobber, `river` (water level with the feet) and `shore` (water below them), eight frames:
-//                   wait, wait, bite, back, cast, pull, lift, bare
+//   work_<tool>     dirs e and w (its mirror), clip `work`: a frame for each named moment of its row (rest, high, back, fall, blow, after...)
+//   work_rod        the rod, its line and its bobber, `river` (water level with the feet) and `shore` (water below them): a frame a row of ROD
 //   work_catch_*    what comes up: a fish (two frames of wriggle) or an old boot
 //   work_chips_*    what flies off: rock, wood, dirt, spark, rune, steam
 //
@@ -25,13 +23,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createImage, decodePNG, encodePNG, pixelHash } from './png.mjs';
-import { GRIPS, SECOND, FISHING } from '../../src/data/world/town/at-work.js';
+import { TOOLS, ROD, HAND, FISHING } from '../../src/data/world/town/at-work.js';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = join(ROOT, 'art', 'world', 'townside');
 const { ramps: R } = JSON.parse(readFileSync(join(ROOT, 'art', 'world', 'palette.json'), 'utf8'));
-const INK = R.shadow[0], GLOVE = R.earth[5], GLOVE_LIT = R.earth[6];
+const INK = R.shadow[0];
 
 /* ── a frame: a grid of colours round the hand ───────────────────────────── */
 const frame = (w, h, ax, ay) => ({ w, h, ax, ay, px: Array(w * h).fill(null) });
@@ -60,29 +58,29 @@ function turned(f, deg, colorAt, at = [0, 0]) {
 }
 
 /* ── the tools ──────────────────────────────────────────────────────────── */
-const shaft = (len, both, [dark, lit] = [R.earth[1], R.earth[3]]) => (u, v) => {
-  for (const hand of both ? [0, SECOND] : [0]) if (Math.abs(u - hand) < 1.8 && Math.abs(v) < 1.6) return v < -0.4 ? GLOVE_LIT : GLOVE;
-  return u >= -4 && u <= len && Math.abs(v) < 0.95 ? (v < 0 ? lit : dark) : null;
-};
+const shaft = (len, [dark, lit] = [R.earth[2], R.earth[4]]) => (u, v) => (u >= -4 && u <= len && Math.abs(v) < 0.95 ? (v < 0 ? lit : dark) : null);
 const over = (...parts) => (u, v) => { for (const p of parts) { const c = p(u, v); if (c) return c; } return null; };
 
 const pick = over((u, v) => {
-  const bend = 16.5 - (v * v) / 17, thick = 1.75 - Math.abs(v) * 0.11;
-  return Math.abs(v) <= 9.2 && Math.abs(u - bend) < thick ? (u - bend > 0.3 ? R.iron[3] : Math.abs(v) > 7 ? R.steel[3] : R.iron[1]) : null;
-}, shaft(16.5, true));
+  const bend = 13.5 - (v * v) / 14, thick = 1.7 - Math.abs(v) * 0.13;
+  return Math.abs(v) <= 7.2 && Math.abs(u - bend) < thick ? (u - bend > 0.3 ? R.iron[3] : Math.abs(v) > 5.4 ? R.steel[3] : R.iron[1]) : null;
+}, shaft(13.5));
 const axe = over((u, v) => {
-  if (v >= -2.4 && v < 1 && u > 11.5 && u < 16.5) return R.iron[1];
-  return v >= 1 && v <= 6.6 && Math.abs(u - 14) < 2 + v * 0.5 ? (v > 5.2 ? R.steel[3] : v > 3.4 ? R.steel[2] : R.steel[1]) : null;
-}, shaft(16, true));
+  if (v >= -2.4 && v < 1 && u > 10 && u < 15) return R.iron[1];
+  return v >= 1 && v <= 6 && Math.abs(u - 12.5) < 2 + v * 0.5 ? (v > 5.2 ? R.steel[3] : v > 3.4 ? R.steel[2] : R.steel[1]) : null;
+}, shaft(14.5));
 const hammer = over((u, v) => (u >= 9 && u <= 13.4 && Math.abs(v) <= 4.6 ? (v > 3.2 ? R.iron[3] : u > 11.8 ? R.iron[2] : R.iron[1]) : null), shaft(11));
-const hoe = over((u, v) => (v >= -1 && v <= 7 && u > 16.6 - v * 0.12 && u < 19.2 - v * 0.12 ? (v > 5.4 ? R.steel[3] : R.iron[2]) : null), shaft(18, true));
+const hoe = over((u, v) => (v >= -1 && v <= 6 && u > 12.4 - v * 0.12 && u < 15 - v * 0.12 ? (v > 4.4 ? R.steel[3] : R.iron[2]) : null), shaft(14));
 const mallet = over((u, v) => (u >= 7.4 && u <= 12.4 && Math.abs(v) <= 3.8 ? (u > 11 ? R.earth[6] : v > 2.4 ? R.earth[4] : R.earth[5]) : null), shaft(9));
 const knife = over((u, v) => (u > 2 && u < 10 && v > -1.2 && v < 1.7 - Math.max(0, u - 7) * 0.5 ? (v > 0.4 ? R.steel[3] : R.steel[1]) : null), shaft(2));
-const ladle = over((u, v) => (Math.hypot(u - 12.5, v) < 2.5 ? (v < 0 ? R.iron[3] : R.iron[1]) : null), shaft(11, false, [R.iron[1], R.iron[3]]));
-const peel = over((u, v) => (u > 17 && u < 24.5 && Math.abs(v) < 3.4 ? (v < -1 ? R.earth[6] : R.earth[5]) : null), shaft(18, true, [R.earth[3], R.earth[5]]));
+const ladle = over((u, v) => (Math.hypot(u - 12.5, v) < 2.5 ? (v < 0 ? R.iron[3] : R.iron[1]) : null), shaft(11, [R.iron[1], R.iron[3]]));
+const peel = over((u, v) => (u > 17 && u < 24.5 && Math.abs(v) < 3.4 ? (v < -1 ? R.earth[6] : R.earth[5]) : null), shaft(18, [R.earth[3], R.earth[5]]));
 
-/** One tool's clip: a frame a grip. */
-const clip = (tool, grips, n = 64) => grips.map(([deg]) => outline(turned(frame(n, n, n / 2, n / 2), deg, tool)));
+/* the hand's own pixels, left open */
+const FIST = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+const open = (f, deg) => { if (deg <= 90) for (const [x, y] of FIST) f.px[(f.ay + y) * f.w + f.ax + x] = null; return f; };
+/** One tool's clip: a frame an angle. */
+const clip = (tool, angles, n = 64) => Object.values(angles).map((deg) => open(outline(turned(frame(n, n, n / 2, n / 2), deg, tool)), deg));
 
 /* ── the rod: its line hangs from the tip to the bobber ─────────────────── */
 const ROD_W = 96, ROD_H = 112, ROD_AT = [30, 40];
@@ -91,9 +89,8 @@ function rodFrame(water, { deg, bend = 0, to = null, sag = 0, bob = null }) {
   const f = frame(ROD_W, ROD_H, ...ROD_AT), a = (deg * Math.PI) / 180, L = 24, pts = [];
   for (let i = -4; i <= L; i += 0.5) { const t = Math.max(0, i / L), b = a - bend * t * t; pts.push([Math.cos(b) * i, -Math.sin(b) * i, i]); }
   for (const [x, y, i] of pts) { put(f, x, y, i > 16 ? R.earth[5] : R.earth[4]); if (i < 11) put(f, x, y + 1, R.earth[2]); }
-  for (const hand of [0, SECOND]) { const [hx, hy] = pts.find((q) => q[2] >= hand); for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) put(f, hx + x, hy + y, y < 0 ? GLOVE_LIT : GLOVE); }
   for (const [x, y] of [[1, 2], [2, 2], [1, 3], [2, 3]]) put(f, x, y, y < 3 ? R.iron[3] : R.iron[1]);   // its reel
-  outline(f);
+  open(outline(f), deg);
   const [tx, ty] = pts[pts.length - 1];
   if (to) {
     const n = Math.ceil(Math.max(Math.abs(to[0] - tx), Math.abs(to[1] - ty))) * 2;
@@ -106,14 +103,14 @@ function rodFrame(water, { deg, bend = 0, to = null, sag = 0, bob = null }) {
   }
   return f;
 }
-const rod = (bank) => {
-  const at = (i, dy = 0) => [FISHING.bob[bank][0] - GRIPS.work_rod[bank][i][1], FISHING.bob[bank][1] + GRIPS.work_rod[bank][i][2] + dy];   // the bobber from that frame's hand
-  return [
-    { to: at(0, -2), sag: 5, bob: 'up' }, { to: at(1, -1), sag: 5, bob: 'low' }, { bend: 0.25, to: at(2), sag: 1, bob: 'under' },
-    { to: [-24, -2], sag: -3 }, { to: at(4, -30), sag: -4 }, { bend: 0.75, to: at(5), bob: 'under' },
-    { bend: 0.35, to: [15, -10], sag: 0 }, {},
-  ].map((p, i) => rodFrame(at(i), { deg: GRIPS.work_rod[bank][i][0], ...p }));
-};
+const rod = (bank) => Object.entries(ROD).map(([beat, { deg, lean }]) => {
+  const at = [FISHING.bob[bank][0] - HAND[0] - lean, FISHING.bob[bank][1] + HAND[1]];   // the bobber from the hand
+  const to = (dy = 0) => [at[0], at[1] + dy];
+  return rodFrame(at, { deg, ...{
+    wait: { to: to(-2), sag: 5, bob: 'up' }, dip: { to: to(-1), sag: 5, bob: 'low' }, bite: { bend: 0.25, to: to(), sag: 1, bob: 'under' }, back: { to: [-24, -2], sag: -3 },
+    cast: { to: to(-30), sag: -4 }, pull: { bend: 0.75, to: to(), bob: 'under' }, lift: { bend: 0.35, to: [15, -10] }, hold: {},
+  }[beat] });
+});
 
 /* ── what comes up, and what flies off ──────────────────────────────────── */
 const KEY = { B: R.frost[0], L: R.frost[1], D: R.water[1], W: R.bone[1], G: R.iron[3], K: INK, E: R.earth[2], F: R.earth[4], S: R.earth[1] };
@@ -167,7 +164,7 @@ export function sprites() {
   const fly = (frames, fps = 14) => ({ anims: { play: { fps, loop: false, dirs: { s: frames } } } });
   return {
     ...Object.fromEntries(Object.entries({ work_pick: pick, work_axe: axe, work_hoe: hoe, work_hammer: hammer, work_mallet: mallet, work_knife: knife, work_ladle: ladle, work_peel: peel })
-      .map(([id, t]) => [id, tool(Object.fromEntries(Object.entries(GRIPS[id]).map(([name, rows]) => [name, clip(t, rows)])))])),
+      .map(([id, t]) => [id, tool({ work: clip(t, TOOLS[id].angles) })])),
     work_rod: tool({ river: rod('river'), shore: rod('shore') }),
     work_catch_fish: fly(FISH, 7), work_catch_boot: fly(BOOT, 0),
     ...Object.fromEntries(Object.entries(CHIPS).map(([k, c]) => ['work_chips_' + k, fly(chips(c))])),

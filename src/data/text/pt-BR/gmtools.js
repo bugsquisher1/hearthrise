@@ -5,7 +5,7 @@ export const GMTOOLS = {
   code: 'Código de Duas Etapas',
   unlock: 'Desbloquear',
   unlocks_for: 'Desbloqueia Por',
-  minutes: '{n}min',
+  hours: '{n} h',
   code_from: 'Origem do Código',
   app: 'Aplicativo autenticador',
   locks_in: 'Bloqueia em {time}',

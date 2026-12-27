@@ -4,7 +4,7 @@
 // The lock is the server's: this file only carries a code to the auth server and asks to be let in. A page that skipped all of it would be answered
 // `gm_locked` by every tool.
 //   gmLockState(account)          { tools_on, until, now, two_step }
-//   gmUnlock(account, code)       a code from an authenticator app, checked by the auth server, then this session opened for 15 minutes
+//   gmUnlock(account, code)       a code from an authenticator app, checked by the auth server, then this session opened for 2 hours (3320-gm-unlock-two-hours.sql)
 //   gmRelock(account)             every session of this account locked
 //   gmShutOff(account)            every tool off (only the database's switch turns them on), then this account signed out everywhere
 //   gmDevices(account)            the authenticators set up: [{ id, name, at }], or null when the auth server was not reached

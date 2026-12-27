@@ -11,7 +11,7 @@ export const GMTOOLS_TEXT = Object.freeze({
   code: 'Two-Step Code',
   unlock: 'Unlock',
   unlocks_for: 'Unlocks For',
-  minutes: '{n}m',
+  hours: '{n}h',
   code_from: 'Code From',
   app: 'Authenticator app',
   locks_in: 'Locks in {time}',

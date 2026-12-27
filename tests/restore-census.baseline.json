@@ -903,7 +903,7 @@
   "rare_rounds": "Which Rares an account's hunts found last on each ground (2320-rare-rounds.sql). No goods, gold or claim: a rebuild returning it EMPTY starts each ground's round again.",
   "hr_gm_finders": "A place in a round of Find the Game Master (2075-gm-find.sql). The title it won is in player_titles, which is a player-value table; a lost row costs nobody anything.",
   "hr_gm_returns": "What a Game Master gave back (2073-gm-return.sql). The item, the gold and the ledger rows are the value and are restored with their own tables; this row only refuses a second return of the same line.",
-  "hr_gm_unlocks": "The Game Master account's open sign-ins (2070-gm-lock.sql), fifteen minutes each. No player has a row.",
+  "hr_gm_unlocks": "The Game Master account's open sign-ins (2070-gm-lock.sql), two hours each. No player has a row.",
   "hr_bot_feed": "Moments already told in Discord (2241): copies, 30 days. A lost row costs a line in a channel.",
   "hr_bot_level": "The last Level told in Discord a hero (2241), written again when the feed is switched on.",
   "hr_discord_code": "A ten-minute one-time code (2242). A lost row is asked for again.",

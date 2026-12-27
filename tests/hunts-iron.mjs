@@ -51,11 +51,13 @@
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-48 on half a screen (955x936) Hunt Preparation's Gold Reserve is whole in the three languages, a six-figure amount and its gp
-//   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, and no Risk's line is cut (the same audit)
+//   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, no Risk's line is cut (the same audit), and Bold's tooltip keeps its values inside
 //   HU-50 in a browser on a small laptop (1280x593) in Portuguese and Polish no region's tab lies on the ground's name and every tab of its page is whole (the same audit)
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
+//   HU-54 in town, a party with the bag and Storage nearly full: the line over Start Hunt names who, before any press and in Hunt Preparation too, whole and in view on small
+//         screens in three languages, with Sell Spare Gear; a full hero reads full; with room in Storage, or in a hunt, no such line (the second party audit, 2026-12-27)
 //   HU-53 no party yet, a ground picked that is neither the last hunted nor the recommended one: Bring All and Enter goes to that ground, on a computer, a small laptop and the new phone
 //         look (the second party audit, 2026-12-27: it went into another)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
@@ -821,6 +823,43 @@ async function checks(overrides, shots, opts) {
       await done('HU-5', it);
     }));
     /* no party yet, a ground picked by hand that is neither the last hunted nor the recommended one, then Bring All and Enter: a safe ground is entered, a dangerous one still asks about itself */
+    if (runs('HU-54')) for (const two of [[[null, 1280, 593], ['pt-BR', 1280, 593]], [['pl-PL', 1280, 593], [null, 1920, 1080]], [['pl-PL', 393, 659], ['pt-BR', 1366, 641]]]) await Promise.all(two.map(async ([lang, width, height]) => {
+      const at = 'HU-54 ' + (lang || 'en') + ' at ' + width + 'x' + height + ': ', st = { bag: [40, 95, 90, 20], store: 97 }, kinds = Object.keys(CONSUMABLES);
+      const each = (e, slot) => {
+        heldParty({ all: true })(e, slot);
+        e.inventory = Object.fromEntries(Array.from({ length: st.bag[slot] || 1 }, (_, i) => ['spare_' + i, 1]));
+        e.state = { ...e.state, bank_cap: 100 }; e.depot = { used: st.store, cap: 100, reserved: 0, next: null }; e.bank = { [kinds[0]]: 1 };
+      };
+      const it = await show({ width, height }, { lang, each, ...(width < 500 ? { phone: true } : {}) }), { page } = it;
+      const line = (w) => page.evaluate((q) => {
+        const e = [...document.querySelectorAll(q + ' .hw-hd-foot > .hh-intent-msg')].find((x) => x.getClientRects().length), b = e && e.querySelector('.hw-make-room'), go = e && e.parentElement.querySelector('.hw-hunt-enter');
+        const inView = (x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+        return !e ? null : { says: e.firstChild ? e.firstChild.textContent : '', press: !!b && inView(b), go: inView(go), cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1 };
+      }, w);
+      const want = { null: 'Bag and Storage Nearly Full: Brannoc', 'pt-BR': 'Bolsa e Depósito quase cheios: Brannoc', 'pl-PL': 'Torba i Magazyn prawie pełne: Brannoc' }[lang];
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
+      else {
+        await wait(page, (q) => !!document.querySelector(q + '.hw-make-room'), W, 6000);
+        const a = await line(W + '.hw-hunts');
+        await shot(page, 'hunts-iron-tight-' + (lang || 'en') + '-' + width);
+        if (!a || !a.says.startsWith(want) || !a.says.includes('Maela') || a.says.includes('Aldric') || !a.press || !a.go || a.cut) fails.push(at + 'Hunts reads ' + JSON.stringify(a));
+        await ready(page); await page.waitForTimeout(400);
+        const b = await line(R);
+        await shot(page, 'hunts-iron-tight-prep-' + (lang || 'en') + '-' + width);
+        if (!b || !b.says.startsWith(want) || !b.press || !b.go || b.cut) fails.push(at + 'Hunt Preparation reads ' + JSON.stringify(b));
+      }
+      await done('HU-54', it);
+      if (lang || width < 1900) return;
+      for (const [name, bag, store, says] of [['a full hero', [40, 100, 90, 20], 100, /^Bag and Storage Full: Brannoc /], ['room in Storage', [40, 100, 90, 20], 50, /^$/]]) {
+        Object.assign(st, { bag, store });
+        const two = await show({ width, height }, { each });
+        if (!two.ok || !(await pick(two.page, 'bellstone_cut'))) fails.push(at + 'CONTROL: ' + name);
+        await two.page.waitForTimeout(1200);
+        const got = await two.page.$eval(W + '.hw-hd-foot > .hh-intent-msg', (e) => e.textContent);
+        if (!says.test(got)) fails.push(at + name + ' reads ' + JSON.stringify(got));
+        await done('HU-54', two);
+      }
+    }));
     if (runs('HU-53')) for (const viewport of [SIZES[1], { width: 1280, height: 593 }, { width: 393, height: 659 }]) await Promise.all(['wickstead', 'coppercap_warrens'].map(async (ground) => {
       const at = 'HU-53 ' + ground + ' at ' + viewport.width + 'x' + viewport.height, seats = [0];
       const it = await show(viewport, { phone: viewport.width < 500, each: (e, slot) => { Object.assign(e, { hero_slots: [0, 1, 2, 3], account: { ...e.account, max_concurrent: 4 }, name: ['Aldric', 'Brannoc', 'Maela', 'Tamsin'][slot] }); if (seats.length < 2 || !seats.includes(slot)) delete e.party; else Object.assign(e.party, { self_seat: slot, members: e.party.members.filter((m) => seats.includes(m.seat)) }); },
@@ -967,6 +1006,10 @@ async function checks(overrides, shots, opts) {
         }, W.trim() + ' ');
         await shot(page, 'hunts-iron-bold-' + w + '-' + lang);
         if (r.page.length || r.foot.length || r.laid.length || r.cut.length || r.close) fails.push(at + ' reads ' + JSON.stringify(r));
+        await page.hover(W + '[data-risk="bold"]'); await page.waitForTimeout(200);
+        const tip = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'), edge = e && e.getBoundingClientRect().right; return e ? { rows: e.querySelectorAll('.is-row').length, past: [...e.querySelectorAll('.is-row')].filter((x) => { const k = document.createRange(); k.selectNodeContents(x); return k.getBoundingClientRect().right > edge - 4; }).map((x) => x.textContent) } : null; });
+        await shot(page, 'hunts-iron-bold-tip-' + w + '-' + lang);
+        if (!tip || tip.rows < 6 || tip.past.length) fails.push(at + ': a value of Bold\'s tooltip stands past its edge ' + JSON.stringify(tip));
       }
       await done('HU-51', it);
     }));
@@ -1230,6 +1273,8 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-54 a party goes with no room, unsaid', 'src/shell/windows/hunts.js', "sc.going = page && !now && !follower ?", "sc.going = false ?"],
+  ['HU-54 room in Storage is not counted', 'src/shell/windows/company-pane.js', "(lootRoomOf(h) || {}).near", "(lootRoomOf(h) || {}).used > 80"],
   ['HU-53 a party just formed starts on the advice', 'src/shell/windows/hunt-scratch.js', 'if (own && !PARTY_SCRATCH.has(party.id))', 'if (false)'],
   ['HU-16 the longest ground is cut beside a wide scrollbar', 'src/styles/hunts-iron.css', 'letter-spacing: .02em; color: var(--k-value); white-space: normal;', 'letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['HU-30 the party waits for its heroes at jobs', 'src/shell/stop-jobs.js', "!heroes.includes(cs) ? heroes : [];", "false ? heroes : [];"],
@@ -1240,6 +1285,7 @@ const MUTANTS = [
   ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-51 a long value leaves the tooltip', 'src/styles/iron.css', 'flex: 0 99 auto; text-align: left;', 'flex: none;'],
   ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0;', '.hf-pen:not([hidden]) { position: static;'],
   ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
   ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],

@@ -796,8 +796,8 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     /* WK-22 the owner's screens over a hunt with both rows of the action bar open, an imbuement of four materials on the board, nine jobs in the list */
-    if (runs('WK-22')) for (const [viewport, lang, where] of [[{ width: 1920, height: 911 }], [{ width: 2560, height: 911 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pt-BR'], [{ width: 1366, height: 768 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pl-PL', 'in town'], [{ width: 1366, height: 768 }, null, 'in town']]) {
-      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : '') + ' ' + (where || 'in a hunt'), wide = viewport.width >= 1920;
+    if (runs('WK-22')) for (const [viewport, lang, where] of [[{ width: 1920, height: 911 }], [{ width: 2560, height: 911 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pt-BR'], [{ width: 1366, height: 768 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pl-PL', 'in town'], [{ width: 1366, height: 768 }, null, 'in town'], [{ width: 1366, height: 641 }, null, 'in town'], [{ width: 1280, height: 593 }, null, 'in town']]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : '') + ' ' + (where || 'in a hunt'), wide = viewport.width >= 1920, low = viewport.height < 700;
       const nine = (e) => {
         account(e);
         const needs = { bones: 68, foremans_lash: 34, glowing_copper_fleck: 255, magic_essence: 170 }, each = { bones: 4, foremans_lash: 2, glowing_copper_fleck: 15, magic_essence: 10 };
@@ -816,10 +816,10 @@ async function checks(overrides, shots, opts) {
         const blocks = [...board.querySelectorAll('.wk-conv, .wk-amt, .wk-supply, .wk-facts, .wk-train, .wk-why, .wk-start')].filter((e) => e.getClientRects().length), laps = [];
         blocks.forEach((x, i) => { for (const y of blocks.slice(i + 1)) { const m = box(x), n = box(y); if (Math.min(m.right, n.right) - Math.max(m.left, n.left) > 1 && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > 1) laps.push(x.className + ' x ' + y.className); } });
         const bar = document.querySelector('.hi-bar'), win = box(q('.wk').closest('.hs-win'));
-        return { jobs: [...document.querySelectorAll(w + '.wk-jobs .wk-job')].filter((e) => { const x = box(e); return x.top >= Math.max(left.top, list.top) - 1 && x.bottom <= Math.min(left.bottom, list.bottom) + 1; }).length, scroll: board.scrollHeight - board.clientHeight, out, laps, clear: !!bar && win.bottom <= box(bar).top };
+        return { jobs: [...document.querySelectorAll(w + '.wk-jobs .wk-job')].filter((e) => { const x = box(e); return x.top >= Math.max(left.top, list.top) - 1 && x.bottom <= Math.min(left.bottom, list.bottom) + 1; }).length, scroll: board.scrollHeight - board.clientHeight, out, laps, counts: [...board.querySelectorAll('.wk-in')].filter((e) => /\d/.test(e.innerText) && e.querySelector('small').getClientRects().length).length, clear: !!bar && win.bottom <= box(bar).top };
       }, W);
       await shot(page, 'work-iron-wide-' + viewport.width + (lang ? '-' + lang : '') + (where ? '-town' : ''));
-      if (r.jobs < (wide ? 9 : 4) || r.scroll > 1 || r.out.length || r.laps.length || (!where && !r.clear)) fails.push('WK-22 Work' + at + ' reads ' + JSON.stringify(r));
+      if (r.jobs < (wide ? 9 : low ? 1 : 4) || r.counts !== 4 || r.scroll > 1 || r.out.length || r.laps.length || (!where && !r.clear)) fails.push('WK-22 Work' + at + ' reads ' + JSON.stringify(r));
       if (errors.length) fails.push('WK-22 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
@@ -890,6 +890,7 @@ const MUTANTS = [
     ['WK-13 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
     ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
+  ['WK-22 a low laptop hides the amounts', 'src/styles/iron-work.css', '@container wk-board (max-height: 300px)', '@container wk-board (max-height: 3px)'],
   ['WK-22 the window is as narrow as it was', 'src/data/shell-windows.js', "id: 'skills-trade', size: 'l', label", "id: 'skills-trade', size: 'l', ironWidth: 1000, label"],
   ['WK-22 the jobs keep one column', 'src/styles/iron-work.css', '.wk-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.wk-jobs { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['WK-22 four materials run over the wide board', 'src/styles/iron-work.css', '.wk-out) { min-width: 0; width: 88px; }', '.wk-out) { min-width: 130px; }'],

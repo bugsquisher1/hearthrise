@@ -74,6 +74,7 @@ export const CHARACTER = {
   skill_dealt: 'Obrażenia i leczenie',
   skill_taken: 'Otrzymywane obrażenia',
   skill_unlock: 'Wymagany trening: {level}',
+  runes_1: 'Kredowe Runy',
   runes_2: 'Nacięte Runy',
   runes_3: 'Wytrawione Runy',
   runes_4: 'Rzeźbione Runy',

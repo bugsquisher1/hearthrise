@@ -127,6 +127,7 @@ export const MARKET = {
   nothing: 'Sem Oferta da Loja',
   each_for_sale: '{lowest} gp cada ({forSale} anunciados)',
   never_yet: 'Nenhuma',
+  never_priced: 'Nenhum',
   each_2: '{lastEach} gp cada, {lastAt}{line}',
   suggested: 'Sugerido',
   suggested_2: 'Sugerido {sug}',

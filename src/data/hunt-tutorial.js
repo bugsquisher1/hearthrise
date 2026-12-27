@@ -473,9 +473,9 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('stamina_low', 'Low Stamina',
     t('coach.stamina_low'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [HUNTING, { kind: 'stamina_low' }], hooks: ['[data-coach-hook="stamina"]'] }),
-  /* THE FIRST HUNT THAT ENDS ON STAMINA: what it is and what to do meanwhile; the purchase is named only after it is read */
+  /* THE FIRST HUNT THAT ENDS ON STAMINA, while it is still low (a party back after days had 12h: second party audit): what it is and what to do meanwhile; the purchase is named only after it is read */
   step('stamina_out', t('coach.stamina_out_title'), t('coach.stamina_out'),
-    'crafting', orGotIt({ kind: 'job_open' }), { reactive: true, gotIt: true, paced: true, inWindow: t('coach.stamina_out_in'), when: [IN_TOWN, { kind: 'stamina_ended' }] }),
+    'crafting', orGotIt({ kind: 'job_open' }), { reactive: true, gotIt: true, paced: true, inWindow: t('coach.stamina_out_in'), when: [IN_TOWN, { kind: 'stamina_ended' }, { kind: 'stamina_low' }] }),
   step('stamina_buy', t('coach.stamina_buy_title'), t('coach.stamina_buy'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [IN_TOWN, { kind: 'stamina_low' }, { kind: 'card_read', card: 'stamina_out' }], hooks: ['[data-coach-hook="stamina-buy"]'] }),
   /* ...and right after the first long hunt's lessons: three of three newcomers who climbed it called it the best of their second and third days (2026-12-25) */

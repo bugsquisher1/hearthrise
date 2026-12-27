@@ -51,7 +51,7 @@ function places(root, ctx, v, name, html, own) {
   rows(root.querySelector(name), v.seats, {
     key: (s) => s.key + (s.cs ? '' : '-'),
     build: (s) => element(ctx.doc, '<div class="rdy-at">' + (s.cs ? html : '') + '</div>'),
-    patch: (el, s) => { if (!s.cs) return; attr(el, 'data-slot', String(s.cs.slot)); own(el, s.cs, s); },
+    patch: (el, s) => { if (!s.cs) return; attr(el, 'data-slot', String(s.cs.slot)); attr(el, 'data-hero', s.name); own(el, s.cs, s); },
   });
 }
 

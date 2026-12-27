@@ -11,7 +11,7 @@
 // The window's presses edit a copy of the bar and Save sends it (iron-draft.js); this file only draws.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
+import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { ITEMS } from '../../data/items.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
@@ -103,7 +103,10 @@ function stockOf(sl, kind, set, count, worn) {
   }
   const c = CONSUMABLES[sl.action.id];
   if (c && c.source === 'store') {
-    const row = set.store.find((r) => r.id === sl.action.id) || null;
+    const row = set.store.find((r) => r.id === sl.action.id) || null, own = ownVersionOf(c.id, set.slots);
+    /* the engine spends the hero's own version first (report #76), unless a slot of its own names it */
+    const n = own !== c.id && !set.slots.some((x) => x.action && x.action.id === own) ? count(sl, own) || 0 : 0;
+    if (n > 0) return { id: own, n, price: null, sheaf: 1, some: true, stored: storeOn && !!row };
     return { id: sl.action.id, n: null, price: row ? row.price : null, sheaf: 1, some: storeOn && !!row };
   }
   const n = count(sl, sl.action.id) || 0;
@@ -199,7 +202,7 @@ export function supplyTipHtml(ctx, p, restores, now) {
   body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
   body += r.sl && (r.sl.conditions.length || p.kind !== 'ammo') ? whenRows(r.sl) : r.hone ? '' : IK.row(t('ironhud.use_when'), t('ironhud.every_shot'));
   if (p.kind !== 'ammo') body += IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 }));
-  const rest = p.rules.filter((x) => x.slot !== r.slot && x.on && x.id);
+  const rest = (r.stored && r.sl && p.kind !== 'ammo' ? [{ id: r.sl.action.id, some: true }] : []).concat(p.rules.filter((x) => x.slot !== r.slot && x.on && x.id));
   const foot = rest.map((x, i) => IK.row(i ? '' : t('ironhud.backup'), itemName(x.id) + (x.some ? '' : ', ' + t('ironhud.none_left')))).join('');
   return IK.tip({ name: itemName(r.id), sub: planName(p) }, body, foot);
 }

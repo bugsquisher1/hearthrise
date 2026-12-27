@@ -710,8 +710,8 @@
 :root[data-ui="iron"] .hw-tip-line { margin-top: calc(3 * var(--m-ap)); color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-line small { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
 
-:root[data-ui="iron"] .hw-tip-line.is-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(6 * var(--m-ap)); font-weight: 700; color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: none; }
+:root[data-ui="iron"] .hw-tip-line.is-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(6 * var(--m-ap)); font-weight: 700; color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+:root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: 0 99 auto; text-align: left; }   /* a long label takes a second line, never its value the card's edge (Polish, 2026-12-27) */
 :root[data-ui="iron"] .hw-tip-line.is-row + .hw-tip-line.is-row { margin-top: var(--m-ap); }
 
 /* ══ IRON · menus and alerts (town review T17): what opens beside a press, and the lines over Chat. ══ */
@@ -785,7 +785,7 @@
 :root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):disabled { opacity: .5; cursor: default; }
 /* Report a Problem: its foot lies on the window's own stone */
 :root[data-ui="iron"] .rp-foot { background: none; }
-@media (max-height: 700px) { :root[data-ui="iron"] .rp-text { min-height: 84px; height: 84px; } }   /* so Send stands under what else is sent, never on it (Polish at 1366x641) */
+@media (max-height: 899px) { :root[data-ui="iron"] .rp-text { min-height: 84px; height: 84px; } }   /* so Send stands under what else is sent, never on it (Polish at 1366x641) */
 
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 

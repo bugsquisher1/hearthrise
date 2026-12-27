@@ -377,7 +377,7 @@ export function patchPage(det, ctx, sc, v) {
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
   const going = goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt);
   const before = now || page ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null, going });
-  const free = freeHeroes(cs, ctx.peers()), split = splitHere(ctx.account, cs, r.hunt);
+  const free = freeHeroes(cs, ctx.peers()), split = splitHere(ctx.account, cs, r.hunt); sc.going = page && !now && !follower ? going.concat(party ? [] : ctx.peers().filter((o) => free.some((f) => f.slot === o.slot && !f.job))) : [];   // sayFoot's
   if (!page) patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,
     /* Withdraw is this hero's own bag, never the party's plan: a member's is on as the leader's is (QA pass 9 F3) */

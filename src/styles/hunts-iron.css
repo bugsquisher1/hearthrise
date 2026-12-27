@@ -278,6 +278,8 @@
 :root[data-ui="iron"] .is-iron .hf-more:is(:hover, :focus-visible) > i { filter: brightness(1.4); }
 /* a Risk's own answer (company-pane.js sayFoot) stands on the head's line: the plates stay under the pointer */
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="risk"] { position: absolute; right: 0; top: calc(4 * var(--m-ap)); bottom: auto; border: 0; box-shadow: none; padding: 0 0 0 calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); background: var(--k-body); }
+/* who would go with the bag and Storage nearly full (company-pane.js sayFoot) */
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="room"] { color: var(--k-warn); }
 /* "Press again to go.": the press says it by its new words (Enter Anyway, Return to Town?), so the line is for a screen reader alone */
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="ask"], :root[data-ui="iron"] .is-iron.is-asked .hw-hd-foot > .hh-intent-msg { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 :root[data-ui="iron"] .is-iron .hf-risks { display: grid; grid-template-columns: repeat(3, auto); gap: calc(3 * var(--m-ap)); }

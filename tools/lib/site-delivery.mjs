@@ -73,7 +73,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Talents window of a phone by URL on its first open',
   'src/shell/death-replay-view.js': 'the hunt report imports a death\'s replay by URL on Watch Replay\'s first press',
   'src/shell/wear-room.js': 'src/shell/widgets/upgrade-line.js imports it by URL when Equip Upgrades meets a full bag (the 50-party audit, 2026-12-26)',
-  'src/shell/make-room.js': 'src/shell/windows/company-pane.js imports it by URL when a start is refused for a full bag (the 50-party audit, 2026-12-26)',
+  'src/shell/make-room.js': 'src/shell/windows/company-pane.js imports it by URL when a start is refused for a full bag or would go with one nearly full (the 50-party audit, 2026-12-26)',
   'src/shell/item-menu.js': 'src/shell/watch-doors.js imports the item menu by URL on the first right-click no window took',
   'src/shell/party-outfit.js': 'src/shell/coach-outfit.js imports the Shop\'s own plan by URL the first time a tip asks if the party has pieces to buy',
   'src/shell/windows/hearth-forge.js': 'the Great Hearth imports the Hearthforge tab by URL on its first open, while its switch is on',

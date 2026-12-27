@@ -485,6 +485,16 @@ export function check(M) {
   const onFoe33 = new Set(['pulled', 'hauled', 'steady', 'kept', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status), ...Object.values(STATUSES).filter((r) => r.ground && r.blowPm && r.lays).map((r) => r.lays)]);
   const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
+  /* Tyler 2026-12-27, on Stepped Up: a shared shield, and its faster attacks left out. An effect of several parts tells each */
+  const told33 = (id, o = {}) => M.tellEffect({ kind: 'status', id, amt: null, pw: null, n: 1, ...o }, null), PARTS33 = ['quickPm', 'takenPm', 'unseen', 'dealtPm', 'healCutPm', 'slowPm', 'armorPm'];
+  const half33 = Object.keys(STATUSES).filter((id) => { const n = PARTS33.filter((k) => STATUSES[id][k]).length; return n > 1 && told33(id).split('. ').length !== n; });
+  ok('IH-33', !half33.length, 'an effect tells one of its parts alone: ' + half33.join());
+  ok('IH-33', told33('stepped_up') === 'Basic attacks are 100% faster. Takes 7% less damage.', 'Stepped Up says ' + told33('stepped_up'));
+  ok('IH-33', told33('hasks_price', { pw: 700 }) === 'Takes 7% more damage. Receives 25% less healing.', "Hask's Price says " + told33('hasks_price', { pw: 700 }));
+  ok('IH-33', told33('grudge', { n: 3 }).includes('90%'), 'three of Grudge say ' + told33('grudge', { n: 3 }));
+  const lone33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 1, src: null, pw: null, n: 1 }], signature: null }, { unit: 1, at: 100 }).good[0];
+  ok('IH-33', lone33('stepped_up').icon.endsWith('/fx_stepped_up.png'), 'Stepped Up is drawn as ' + lone33('stepped_up').icon);
+  ok('IH-33', lone33('dug_in').icon.endsWith('/dug_in.png') && tip33(lone33('dug_in')).includes('Source|Dug In'), 'Dug In met mid-hunt is drawn as ' + lone33('dug_in').icon + ' and says ' + tip33(lone33('dug_in')));
   const cover33 = M.tellEffect({ kind: 'status', id: 'behind_me', amt: null, pw: null }, null);
   ok('IH-33', cover33 === 'Takes 50% less damage.', 'a hero behind Get Behind Me reads ' + cover33);
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
@@ -613,6 +623,8 @@ const MUTANTS = [
   ['IH-33', 'a bad effect stands with the good', { effectCells: (f, o) => { const c = effectCells(f, o); return { good: c.good.concat(c.bad), bad: [] }; } }],
   ['IH-33', 'a shield shows what it began with', { effectCells: (f, o) => effectCells(f, { ...o, shield: null }) }],
   ['IH-33', 'an effect names no source', { effectTipHtml: (c, n, u) => effectTipHtml({ ...c, x: { ...c.x, src: null } }, n, u) }],
+  ['IH-33', 'an effect of two parts tells the last alone', { tellEffect: (...a) => tellEffect(...a).split('. ').pop() }],
+  ['IH-33', 'Stepped Up wears the shared shield', { effectCells: (f, o) => { const c = effectCells(f, o); for (const x of c.good) x.icon = x.icon.replace('fx_stepped_up', 'fx_shield'); return c; } }],
   ['IH-33', 'an effect says nothing of what it does', { tellEffect: () => '' }],
   ['IH-33', 'the switch stands on the bar again', { effectsHtml: () => effectsHtml() + '<button type="button" role="switch"></button>' }],
   ['IH-33', 'the switch is lost from Combat Rules', { barHtml: () => REAL.barHtml().replace('hi-fx-switch', '') }],

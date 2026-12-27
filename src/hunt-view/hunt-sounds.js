@@ -59,8 +59,8 @@ function castSoundOf(ev, r) {
   return a && (a.type === 'protection' || a.type === 'recovery') && !a.hitPm ? GUARD_OF[a.disciplines[0]] || null : null;
 }
 
-/* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
-const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight' });
+/* an Ultimate Ability by how its cast is drawn (big-moves.js, ultimate-fx.js) */
+const MOVE_SOUND = Object.freeze({ cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight' });
 /* ...and one that throws nothing, by its name */
 const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror' });
 
@@ -73,7 +73,7 @@ export function huntSoundOf(ev, r) {
   if (!ev || !r) return null;
   const v = r.viewed;
   switch (ev.type) {
-    case 'cast': return castSoundOf(ev, r);   // (a Talent Tree's big move holds the swing, then the blow as it lands)
+    case 'cast': return castSoundOf(ev, r);   // (Topple's and All Together's files hold the swing, then the blow as it lands)
     case 'heal': return ev.amount > 0 && !ev.dot && r.isHero(ev.t) && r.isHero(ev.u) && ABILITIES[ev.ability] ? 'mend' : null;
     case 'challenge': return 'challenge';
     case 'miss': return v !== null && ev.t === v && r.shield && !ev.dodge && !ev.hidden && !r.isHero(ev.u) ? 'block' : null;

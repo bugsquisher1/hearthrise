@@ -52,6 +52,12 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
+**Masterwork jobs show what each hero would gain before you start.** A plain item also tells you when its Masterwork would be an upgrade.
+
+**Every ability that hits has its own effect now.** 42 of them are new, so you can see which ability landed.
+
+**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
+
 **The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
 
 **Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
@@ -71,6 +77,9 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
 
 **Smaller fixes.**
+- Hunts start faster and the town shows up sooner, most of all on slower computers.
+- The Market's Browse list now updates by itself when an item is sold.
+- You can now buy Work Time during a job. If you turned on Daily Work Time Purchases, those now buy during a job too.
 - Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
 - Equip from Storage works with a full bag in town. The old piece goes to Storage.
 - A hunt you start on Bold with a friend now begins even if you close the game right after pressing Start Hunt.
@@ -96,6 +105,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Opening the second row of abilities no longer moves the Action Bar over Loot and Chat.
 - Trying another weapon and going back keeps your abilities in order.
 - Heroes past Level 26 with only one ability get the Second Ability tip again.
+- The Christmas window no longer shakes on smaller screens.
+- The Burning Tower, the Catacombs and Work say which heroes are busy, with Stop Training or Stop Job beside it.
+- Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
+- Hunts labels your Best XP/h.
+- Stepped Up has its own icon and lists both of its effects.
 
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 

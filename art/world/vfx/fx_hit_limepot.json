@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_limepot",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_limepot.png",
+  "frame": [
+    58,
+    27
+  ],
+  "anchor_px": [
+    28,
+    8
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 13,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Limepot: the pot breaks in a low, burning pale green powder."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_topple",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_topple.png",
+  "frame": [
+    52,
+    45
+  ],
+  "anchor_px": [
+    26,
+    23
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Topple: the ground jumps under the target and stars go round over its head (the hero and the maul are drawn by src/hunt-view/big-moves.js)."
+}

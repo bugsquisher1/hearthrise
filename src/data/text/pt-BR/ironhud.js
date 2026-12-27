@@ -295,6 +295,8 @@ export const IRONHUD = {
   fx_deals_more: 'Causa {n}% mais dano.',
   fx_deals_less: 'Causa {n}% menos dano.',
   fx_heal_cut: 'Recebe {n}% menos cura.',
+  fx_quick: 'Ataques básicos {n}% mais rápidos.',
+  fx_unseen: 'Os inimigos atacam outros heróis primeiro.',
   fx_slow: 'Ataca {n}% mais devagar.',
   fx_down: 'Não se move, não ataca e não usa habilidades.',
   fx_armor: 'Armadura reduzida em {n}%.',

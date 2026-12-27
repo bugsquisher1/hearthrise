@@ -27,12 +27,12 @@ export function showLine(root, hunt, beside) {
      2026-12-27). It is put right as the window settles, until the player touches it */
   const view = root.ownerDocument && root.ownerDocument.defaultView, list = root.querySelector('.hw-hunt-list');
   if (!view || !list || HELD.has(list)) return;
-  const off = () => { HELD.delete(list); for (const k of TOUCH) root.removeEventListener(k, off, true); };
-  HELD.add(list);
+  const mine = {}, off = () => { if (HELD.get(list) === mine) HELD.delete(list); for (const k of TOUCH) root.removeEventListener(k, off, true); };
+  HELD.set(list, mine);   // a later line (a region's tab, pressed at once) takes over from this one
   for (const k of TOUCH) root.addEventListener(k, off, true);
-  for (const ms of SETTLES) view.setTimeout(() => { if (HELD.has(list) && list.isConnected) reveal(root, hunt, beside); if (ms === SETTLES[SETTLES.length - 1]) off(); }, ms);
+  for (const ms of SETTLES) view.setTimeout(() => { if (HELD.get(list) === mine && list.isConnected) reveal(root, hunt, beside); if (ms === SETTLES[SETTLES.length - 1]) off(); }, ms);
 }
-const HELD = new WeakSet(), TOUCH = Object.freeze(['wheel', 'pointerdown', 'keydown', 'touchstart']), SETTLES = Object.freeze([50, 200, 500, 1000]);
+const HELD = new WeakMap(), TOUCH = Object.freeze(['wheel', 'pointerdown', 'keydown', 'touchstart']), SETTLES = Object.freeze([50, 200, 500, 1000]);
 function reveal(root, hunt, beside) {
   const lines = [...root.querySelectorAll('.hw-hunt[data-hunt]:not([hidden])')].filter((e) => e.closest('.hw-hunt-list')), i = lines.findIndex((e) => e.getAttribute('data-hunt') === hunt);
   if (i < 0) return;

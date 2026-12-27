@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_far_hook",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_far_hook.png",
+  "frame": [
+    52,
+    25
+  ],
+  "anchor_px": [
+    28,
+    10
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Far Hook: a hook bites and the chain pulls it back."
+}

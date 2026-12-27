@@ -488,17 +488,18 @@ export function plpgsqlScopes(sql) {
  *   apply-order guard LOUD rather than quiet. Each block is its own scope (above).
  */
 export function anchoredPatches(sql, { oneScope = false, settings = true, values = true } = {}) {
-  const names = new Set();
+  const names = new Set(), copied = new Set();
   let all = false;
   const kept = settings ? settingStashes(sql) : new Map();   // file-wide: a setting outlives the block that set it
   const unread = [];
   for (const scope of oneScope ? [sql] : plpgsqlScopes(sql)) {
     const r = anchoredPatchesIn(scope, kept, values);
     for (const n of r.names) names.add(n);
+    for (const n of r.copied) copied.add(n);
     all = all || r.all;
     unread.push(...r.unread);
   }
-  return { names, all, unread };
+  return { names, all, unread, copied };
 }
 
 /* ── A BODY KEPT IN A SETTING (the retry keep, 2026-12-03) ────────────────────────────────────────────────────────────
@@ -661,7 +662,9 @@ const OPS_PINS = { '2841-slow-job-alarm.sql': 'alert_run' };   // §1 checks the
 /* A REGPROCEDURE CONSTANT (2392, 2980-hunt-again-worn-bar.sql): `c_fn constant regprocedure := 'public.x(integer)'::regprocedure`, read back
    as `pg_get_functiondef(c_fn)` or `where oid = c_fn`. */
 const DEF_OF_VAR = /pg_get_functiondef\(\s*([a-z_][a-z0-9_]*)\s*\)/g;
-const regConsts = (sql, name) => [...sql.matchAll(new RegExp(`\\b${name}\\s+constant\\s+regprocedure\\s*:=\\s*'([^']+)'\\s*::\\s*regprocedure`, 'g'))].filter((m) => SIGLIT.test(m[1]));
+/* ...or an oid looked up by a literal and never set again (`v_oid oid := to_regprocedure('public.x(integer)')`, 3390-work-time-while-working.sql). */
+const regConsts = (sql, name) => [...sql.matchAll(new RegExp(`\\b${name}\\s+constant\\s+regprocedure\\s*:=\\s*'([^']+)'\\s*::\\s*regprocedure`, 'g')),
+  ...((sql.match(new RegExp(`\\b${name}\\s*:=|\\binto\\s+(?:strict\\s+)?${name}\\b`, 'gi')) || []).length ? [] : sql.matchAll(new RegExp(`\\b${name}\\s+oid\\s*:=\\s*to_regprocedure\\(\\s*'([^']+)'\\s*\\)`, 'g')))].filter((m) => SIGLIT.test(m[1]));
 /* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`; `kept` is the file's settings. */
 function anchoredPatchesIn(raw, kept = new Map(), values = true) {
   /* A VALUES list of literals is data (above): its cells are blanked, newlines kept, so no taint pass reads them as code. */
@@ -736,6 +739,9 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
 
   // (3) EXECUTE — only now is a body actually reinstalled.
   const names = new Set();
+  /* A BODY COPIED UNDER ANOTHER NAME (3266-sell-many-rares.sql): the splice list turns the header 'public.a(…' into 'public.b(…', so the execute
+     installs b and a stays as it was. Only the pair of the body that was read counts, side by side as two whole literals. */
+  const copies = new Map([...sql.matchAll(/'public\.([a-z_][a-z0-9_]*)\([^']*'\s*,\s*'public\.([a-z_][a-z0-9_]*)\([^']*'\s*\)/g)].filter((m) => m[1] !== m[2]).map((m) => [m[1], m[2]])), copied = new Set();
   let all = false;
   const unread = [];   // why `all`: each execute the reader cannot name, with its kind
   const said = (m, kind) => unread.push(`${kind}: execute ${m[1].replace(/\s+/g, ' ').trim().slice(0, 90)}`);
@@ -758,12 +764,12 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
     for (const [v, ns] of taint) {
       if (!mentions(v, m[1])) continue;
       hit += 1;
-      for (const n of ns) { if (n === null) open = true; else names.add(n); }
+      for (const n of ns) { if (n === null) open = true; else if (copies.has(n)) { names.add(copies.get(n)); copied.add(copies.get(n)); } else names.add(n); }
     }
     if (open) { all = true; said(m, 'a definition read it cannot name'); }
     if (!hit) { all = true; said(m, 'SQL no definition read it follows'); }
   }
-  return { names, all, unread };
+  return { names, all, unread, copied };
 }
 
 /* ── NAMING IS NOT TOUCHING: THE CENSUS OF UNREAD PATCHERS (2026-12-04) ───────────────────────────────────────────────────
@@ -847,8 +853,6 @@ export const UNREAD_PATCHERS = {
     why: 'one anchored line held in a variable, md5-pinned before, so the reader sees `execute replace(v_def, v_was, ...)` and no name' },
   '3263-friend-joins.sql': { patches: ['hr_party_invites_view'],
     why: 'two anchored lines held in a variable, md5-pinned before; hr_party_room_seats is a plain create or replace' },
-  '3265-stored-bids.sql': { patches: ['hr_shop_view'],
-    why: 'one anchored line held in a variable, md5-pinned before, so the reader sees `execute replace(v_def, v_was, ...)` and no name' },
   '3186-hearth-spare-bones.sql': { patches: ['hr_flame_stoke_set'],
     why: 'its splice takes the body by a regprocedure held in a variable (v_sig), which the reader cannot follow; the other bodies it writes are created literally' },
   '3110-offer-names.sql': { patches: ['hr_market_place', 'hr_offer_send', 'hr_offer_view', 'hr_market_mine'],
@@ -948,6 +952,7 @@ export async function sweep(sources, patches, plant = {}) {
     /* the attribution reader reads comments as a lexer does (sqlCode): a comment-looking line inside a string is the string's */
     const patched = anchoredPatches(plant.lineComments ? sql : sqlCode(raw),
       { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
+    if (ord.has(f)) for (const n of patched.copied) note(n, 'restate', f);   // a body made from another's: this file creates it
     /* `create [or replace] aggregate public.<name>(` installs a body too (measured since 2026-11-21: hr_ledger_meta_fold, 1047).
        Attributed only: the tracking rules above stay as they were. Until 2026-12-03 1047 was credited only by the `all` its
        VALUES splice made, so reading that splice would have dropped the file that really creates the aggregate. */
@@ -2286,6 +2291,10 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     + `  if to_regprocedure('${ASIG}') is null then raise exception 'A first'; end if;\n`
     + "  if md5((select p.prosrc from pg_proc p where p.oid = c_fn)) <> 'x' then raise exception 'moved'; end if;\n"
     + "  execute replace(v_def, 'select 1', 'select 2');\nend $mig$;\n";
+  const OID_VAR = REG_CONST.replace(`c_fn constant regprocedure := '${BSIG}'::regprocedure`, `c_fn oid := to_regprocedure('${BSIG}')`);
+  const COPY = `do $mig$\ndeclare v_def text := pg_get_functiondef('${ASIG}'::regprocedure); v_e jsonb;\nbegin\n`
+    + `  for v_e in select e.value from jsonb_array_elements(jsonb_build_array(jsonb_build_array('${ASIG.slice(0, -1)}', '${BSIG.slice(0, -1)}'))) e loop\n`
+    + "    v_def := replace(v_def, v_e->>0, v_e->>1);\n  end loop;\n  execute v_def;\nend $mig$;\n";
   const filesOf = (third) => [['9100-01-make-a.sql', A_MAKE], ['9100-02-make-b.sql', B_MAKE], ['9100-03-last.sql', third]];
   const SCOPE = {
     existence_check_beside_a_patch_block: { files: filesOf(SCOPED), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
@@ -2294,6 +2303,10 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
       what: 'the same file restating A outright is A\'s toucher (the narrowing never hides a real install)' },
     regprocedure_constant_patcher: { files: filesOf(REG_CONST), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'a body read and spliced through a regprocedure constant is that constant\'s body, and no other the file names' },
+    oid_variable_patcher: { files: filesOf(OID_VAR), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'a body read and spliced through an oid looked up once by a literal is that body, and no other the file names' },
+    body_copied_under_another_name: { files: filesOf(COPY), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'A\'s body read, its header turned into B\'s and executed: the file installs B, and A stays as it was (3266-sell-many-rares.sql)' },
     loop_patcher_in_one_block: { files: filesOf(ONE_BLOCK_LOOP), a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'a loop-driven patcher that reads and executes in one block cannot name its target, so every literal it names is attributed (the loud direction stays)' },
   };

@@ -21,7 +21,7 @@ import { refusalText } from './intent-words.js';
 import { jobHolders } from './job-words.js';
 
 const GOING = new WeakSet();
-const FIRST_HUNT = 'mill_cellar';
+export const FIRST_HUNT = 'mill_cellar';
 
 export const startFirstHunt = (ctx, el) => startTutorial(ctx, { start: FIRST_HUNT }, el);
 

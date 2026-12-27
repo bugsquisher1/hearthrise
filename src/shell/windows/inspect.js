@@ -33,7 +33,7 @@ export const placeOf = (g) => { const i = ORDER.indexOf(g.slot); return i < 0 ? 
 
 export function renderInspect(ctx) {
   if (IRON.on(ctx && ctx.doc)) return HOST;
-  return '<div class="hi-inspect"><div class="hi-top"><canvas class="hi-portrait" width="42" height="45" aria-hidden="true"></canvas>'
+  return '<div class="hi-inspect"><div class="hi-top"><canvas class="hi-portrait" width="64" height="60" aria-hidden="true"></canvas>'
     + '<div class="hi-id"><h3 class="hs-sub hi-who"></h3><p class="hi-line"></p><dl class="hi-stats"></dl></div></div>'
     + '<h3 class="hs-sub hi-worn" hidden>' + esc(t('heroes.inspect_worn')) + '</h3><ul class="hi-gear"></ul><p class="hh-empty hi-msg" role="status"></p>'
     + '<button type="button" class="hh-tool hi-act" data-hs-act="more" aria-haspopup="menu" hidden>' + esc(t('heroes.inspect_actions')) + '</button></div>';

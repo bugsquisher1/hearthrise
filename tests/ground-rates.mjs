@@ -20,7 +20,7 @@
 //   GR-11 more monster Health on a later ground is never paid back: an hour that fell by it reads as the rule's, and solves to the numbers it was paid by
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
 //         moved a ground's pay is refused here (one unlucky hour is played again over the rule's own hours first), and one command sets it right. A ground whose gold is ruled (HELD) is not judged by it: the Mill Cellar's never,
-//         Coppercap Warrens' inside its own ceiling (HELD_MOST), and Cobalt Delvings' (Tyler, 2026-12-27) round what it paid when it was ruled (RULED_HOUR),
+//         Coppercap Warrens' and The Slake's inside their own ceilings (HELD_MOST), and Cobalt Delvings' (Tyler, 2026-12-27) round what it paid when it was ruled (RULED_HOUR),
 //         so a later loss there is refused too
 //   node tests/ground-rates.mjs             GR-1 to GR-4
 //   node tests/ground-rates.mjs --play --shard=K/N   GR-5 on every Nth ground
@@ -150,7 +150,7 @@ if (argv.includes('--play')) {
   process.exit(r.status === null ? 2 : r.status);
 }
 /* GR-5's own verdict, with no hunt played: a ground over or under the band is refused, the Cellar is not, a ruled ground with an hour is held to it, and no other ground is ruled */
-const RULED = 'mill_cellar,coppercap_warrens,cobalt_delvings';
+const RULED = 'mill_cellar,coppercap_warrens,cobalt_delvings,the_slake';
 const playedHolds = (strays_ = strays, held = HELD, hours = RULED_HOUR) => {
   const out = [], warrens = 'coppercap_warrens', other = Object.keys(DANGER_GROUNDS).find((g) => !HELD[g]), cobalt = (gold) => strays_('cobalt_delvings', gold, held, hours);
   if (Object.keys(held).join() !== RULED) out.push('GR-5 the grounds with ruled pay are ' + Object.keys(held).join(', ') + ': only ' + RULED + ' are');
@@ -158,6 +158,7 @@ const playedHolds = (strays_ = strays, held = HELD, hours = RULED_HOUR) => {
   if (!strays_(other, 1.68, held, hours) || !strays_(other, 0.5, held, hours) || !strays_(other, 0.76, held, hours) || strays_(other, 1.1, held, hours)) out.push('GR-5 a ground that strays from the rule is not told from one that keeps it');
   if (strays_('mill_cellar', 1.68, held, hours)) out.push('GR-5 the Mill Cellar\'s ruled gold is refused');
   if (strays_(warrens, 1.24, held, hours) || !strays_(warrens, HELD_MOST[warrens] + 0.01, held, hours) || !strays_(warrens, 0.5, held, hours)) out.push('GR-5 Coppercap Warrens\' ruled gold is not held between its own ceiling and the band');
+  if (strays_('the_slake', 1.23, held, hours) || !strays_('the_slake', 1.26, held, hours) || !strays_('the_slake', 0.79, held, hours)) out.push('GR-5 The Slake\'s ruled gold is not held between its own ceiling and the band');
   if (cobalt(0.76)) out.push('GR-5 Cobalt Delvings is refused at what it paid when Tyler ruled');
   if (!cobalt(0.55) || !cobalt(1)) out.push('GR-5 Cobalt Delvings strays from what it paid when Tyler ruled and nothing says so');
   return out;

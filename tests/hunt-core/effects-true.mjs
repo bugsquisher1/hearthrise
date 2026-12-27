@@ -186,6 +186,8 @@ const BARS = { raised_shield: ['iron_wall'], hot_iron: ['flame_strike'], ready_g
 
 /** WHAT ONE CHANGE OF BUILD SAYS, an entry an effect: { k, type, sum, f, always, mine(ability) }. `was`, `now`: effectsOf the two builds. */
 function talentClaims(M, was, now, bar) {
+  /* (Living Flame comes with Wildfire's step 8, beside the pick made there, and is no percent on a blow; held: ultimates.mjs) */
+  [was, now] = [was, now].map((l) => l.filter((e) => e.k !== 'flame'));
   const worth = (e) => (e.k === 'crit' ? e.bp * (M.COMBAT_BALANCE.critMult - 1) : e.bp) / 10000;
   const add = (list, ok) => list.filter(ok).reduce((a, e) => a + worth(e), 0);
   const onBlow = (e) => !WHERE[e.k];
@@ -280,8 +282,8 @@ function readMove(M, kit, ask, e, spanMs = 300000) {
     const aimed = w.A.get(c.t) || w.B.get(c.t);
     if (mv.share !== beside || (aimed && !ARMOR.includes((M.P.MONSTERS[aimed.kind] || {}).role))) casts.push(blows(w.b, c)); else return;
     if (landed(w.b, c)) stuns++;
-    /* (only a pick that Stuns is asked about a Stun: another hero's can land at the same instant, and its event names no one) */
-    if (twice(blows(w.a, c0))[2] || (mv.stuns && landed(w.a, c0))) plain++;
+    /* (only a pick that Stuns is asked about a Stun: another hero's can land at the same instant, and its event names no one: a Stun at another hero's cast is no witness, a tank's Shield Throw, 2026-12-27) */
+    if (twice(blows(w.a, c0))[2] || (mv.stuns && landed(w.a, c0) && !w.a.some((x) => x.type === 'cast' && x.u !== w.me && x.atMs === c0.atMs))) plain++;
   } });
   const basic = basics.reduce((a, x) => a + x, 0) / basics.length;
   for (const hits of casts) if (hits.length > 1) mv.share(hits, basic).forEach((x, i) => { sum[i] += x; });

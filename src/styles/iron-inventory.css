@@ -44,11 +44,16 @@
 :root[data-ui="iron"] .iv .hw-stand > * { position: absolute; left: 50%; transform: translateX(-50%); }
 :root[data-ui="iron"] .iv .hw-stand-name { top: 0; z-index: 2; width: calc(72 * var(--m-ap)); text-align: center; text-wrap: balance; overflow-wrap: anywhere;
   font: 700 var(--t-body)/1.2 var(--f-display); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void); }
-:root[data-ui="iron"] .iv .hw-stand-fig { top: calc(9 * var(--m-ap)); z-index: 1; width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin: 0; image-rendering: pixelated; }
+:root[data-ui="iron"] .iv .hw-stand-fig { top: calc(-21 * var(--m-ap)); z-index: 1; width: calc(128 * var(--m-ap)); height: calc(120 * var(--m-ap)); margin: 0 0 0 calc(-4 * var(--m-ap)); image-rendering: pixelated; }
+/* a look with a blade, wings or a hat past the body's box (outfit-sprite.js FIGURE_WIDE): a size smaller, whole between the slots and under the name */
+:root[data-ui="iron"] .iv:not([data-form="short"]) .hw-stand-fig[data-wide] { top: calc(9 * var(--m-ap)); width: calc(96 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin-left: calc(-3 * var(--m-ap)); }
 :root[data-ui="iron"] .iv .hw-stand > .ik-pedestal { top: calc(85 * var(--m-ap)); }
 :root[data-ui="iron"] .iv .hw-stand-name.is-long { font-size: var(--t-small); letter-spacing: 0; }
 :root[data-ui="iron"] .iv[data-form="short"] .hw-stand-name { top: auto; bottom: 100%; left: auto; right: 0; transform: none; padding: 0 0 calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); background: var(--k-body); }
-:root[data-ui="iron"] .iv[data-form="short"] .hw-stand-fig { top: calc(-1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .iv[data-form="short"] .hw-stand-fig { top: calc(-16 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin-left: calc(-2 * var(--m-ap)); }
+/* ...and a blade over the head has air of its own under that line */
+:root[data-ui="iron"] .iv[data-form="short"] .hw-doll:has(.hw-stand-fig[data-wide]) { margin-top: calc(13 * var(--m-ap)); }
+:root[data-ui="iron"] .iv[data-form="short"] .hw-stand-name:has(~ .hw-stand-fig[data-wide]) { bottom: calc(100% + 13 * var(--m-ap)); }
 :root[data-ui="iron"] .iv[data-form="short"] .hw-stand > .ik-pedestal { top: calc(37 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
 
 /* ── THE SOCKETS: the kit's (.ik-sock); an item's own marks inside it ── */

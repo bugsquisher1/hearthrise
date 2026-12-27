@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_anvil_drop",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_anvil_drop.png",
+  "frame": [
+    56,
+    50
+  ],
+  "anchor_px": [
+    28,
+    32
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Anvil Drop: an anvil falls on the target and throws up dust."
+}

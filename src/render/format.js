@@ -41,6 +41,11 @@ export function whole(v) {
   return n < 0 ? MINUS + NUM().format(-n) : NUM().format(n || 0);   // (a -0 reads 0)
 }
 
+/* "1.09M", as each language writes it ("1,09 mi", "1,09 mln") */
+const MILLIONS = inLang(() => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 2 }));
+/** 94,203 whole, from a million "1.09M": a row with no room for seven digits, whose tooltip has them all. */
+export const millions = (v) => (ok(v) && v >= 1e6 ? unbroken(MILLIONS().format(v)) : whole(v));
+
 /** 950 / 1.2k / 34.5k / 1.2kk (the Tibia-style million mark players read on hunts). */
 export function short(v) {
   if (!ok(v)) return DASH;

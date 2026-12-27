@@ -11,7 +11,7 @@
 // A read of the envelope only: nothing here is a gate the server trusts, and a missing section offers nothing (never a default).
 // ════════════════════════════════════════════════════════════════════════
 
-import { levelOf } from './character-sections.js';
+import { gmOf, levelOf } from './character-sections.js';
 
 const SET = /^[a-z][a-z0-9_]{0,31}$/;
 const MAX_SLOT = 5;
@@ -31,5 +31,5 @@ export function recruitsOf(cs) {
 
 export function firstPartyOf(cs) {
   const o = recruitsOf(cs), lv = o && o.ready ? levelOf(cs) : null;
-  return lv && lv.xp === 0 ? o : null;
+  return lv && lv.xp === 0 && !gmOf(cs) ? o : null;   // the Game Master recruits from Heroes, never on a new player's screen (Tyler 2026-12-27)
 }

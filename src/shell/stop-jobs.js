@@ -8,14 +8,16 @@
 //   yardHold(cs, hunt)                       "Fingerguns is training. Stop the training first.", or ''; with `hunt` set as its next hunt, that it starts after. Pure
 //   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
 //   stopJobWords(cs, peers, party)          the Stop Job press's words for another door held by a job (Training, the Tower, the Catacombs), or '' with no own job to end. Pure
+//   doorHolds(cs, peers)                     the same for a door that takes every hero of the party or none (the Tower, the Catacombs): a line a reason, naming every own hero it holds. Pure
+//   actStopYard(ctx, sc, repaint)            its Stop Training: every one of them
 //   actStopJobs(ctx, sc, repaint, party) / actStopTraining(ctx, sc, repaint)     the presses
 //   stopHeroJob(account, cs, run)            the same press for one hero, sent through a window's own door `run(send, busy, done)` (Carry Over)
 //   startsWithout(cs, heroes)                the heroes a leader's party can start without: at jobs, the leader free; else none. Pure
 //   actStartWithout(ctx, sc, repaint, go)    THE OTHER WAY OUT (four-hero review 2026-12-24: two at work kept two from hunting unless each left the party by hand, ten presses):
 //                           those heroes leave the party, their jobs run on, and `go` presses Start for the rest, with its own asks. Invite All forms the party again
 // ════════════════════════════════════════════════════════════════════════
-import { jobHolders } from './job-words.js';
-import { trainsNow } from './training-words.js';
+import { jobHolders, leaderJobHolds, ownSeats, partyJobBlock } from './job-words.js';
+import { outHunting, trainsNow } from './training-words.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
@@ -26,6 +28,7 @@ import { text, prop, attr, cls } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { trainingOf } from '../data/training.js';
 import { stopTradeJobs } from '../session/trade-intents.js';
+import { stopTraining } from '../session/training-intents.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { leaveAtJobs } from '../session/party-intents.js';
 
@@ -86,6 +89,20 @@ function keepRoom(det, box, px) {
 
 function actStopTraining(ctx, sc, repaint) {
   runIntent(sc, repaint, () => ctx.character.leaveHunt(), t('training.busy_stop'), () => '', ctx.character);
+}
+
+/* Tyler 2026-12-27, "tower doesn't tell me why i can't join it": the door read the hero on screen alone and named nobody. */
+const names = (heroes) => andWords(heroes.map((h) => nameOf(h) || t('away.your_hero')));
+export function doorHolds(cs, peers) {
+  const own = ownSeats(cs, peers), out = own.filter(outHunting), yard = own.filter(trainsNow), stay = yard.filter((h) => !leaves(h)), job = partyJobBlock(cs, peers), holds = [];
+  if (out.length) holds.push({ words: t('tower.hold_hunting', { count: out.length, list: names(out) }) });
+  if (yard.length) holds.push(stay.length ? { words: t('training.hold', { count: stay.length, list: names(stay) }), act: 'stop-training', press: t('training.press_stop') } : { words: t('training.busy_stop') });
+  if (job) holds.push({ words: job, act: 'stop-jobs', press: stopJobWords(cs, peers, true), leave: leaderJobHolds(cs, peers, job) });
+  return holds;
+}
+export function actStopYard(ctx, sc, repaint) {
+  const cs = ctx.character, heroes = ownSeats(cs, ctx.peers()).filter((h) => trainsNow(h) && !leaves(h));
+  if (heroes.length) runIntent(sc, repaint, async () => { const all = await Promise.all(heroes.map(stopTraining)); return all.find((r) => !r.ok) || { ok: true }; }, t('training.busy_stop'), () => '', cs);
 }
 
 const endJobs = (account, heroes, run) => {

@@ -29,6 +29,7 @@ import { GLOW_HTML, patchGlow } from './glow.js';
 import { actMount, mountLines } from './mount.js';
 import { mountsOf } from '../../../session/mount-sections.js';
 import { mountPicture, paintMounts } from '../../mount-picture.js';
+import { FIGURE_WIDE } from '../../../render/outfit-sprite.js';
 import { draw, nicheHtml, span } from './iron-parts.js';
 
 /* the facings a turn walks (outfit.js TURN): one back is all but one forward */
@@ -102,11 +103,12 @@ export function patchOutfitTab(root, ctx, sc, book, art, again) {
   const q = fold(sc.query).trim(), ids = wardrobeIds(o, f).filter((id) => (!q || fold(OUTFIT_ROWS[id].label).includes(q)) && (!sc.ownedOnly || (o && o.owned.has(id))));
   rows(root.querySelector('.ic-looks'), ids, {
     key: (id) => id,
-    build: (id) => element(ctx.doc, '<li><button type="button" class="ik-panel ic-card" data-hs-act="of-pick" data-outfit="' + esc(id) + '" aria-label="' + esc(OUTFIT_ROWS[id].label) + '"><canvas width="42" height="45" aria-hidden="true"></canvas></button></li>'),
+    build: (id) => element(ctx.doc, '<li><button type="button" class="ik-panel ic-card" data-hs-act="of-pick" data-outfit="' + esc(id) + '" aria-label="' + esc(OUTFIT_ROWS[id].label) + '"><canvas width="64" height="60" aria-hidden="true"></canvas></button></li>'),
     patch: (li, id) => {
       const b = li.firstChild, have = !!o && o.owned.has(id), nv = versionWhy(id, role), src = have ? '' : sourceOf(id, f);
       attr(b, 'aria-pressed', String(id === base));
       cls(b, 'is-sel', id === base);
+      cls(b, 'is-wide', FIGURE_WIDE.includes(OUTFITS[id]));
       cls(b, 'is-locked', (!!o && !have) || !!nv);
       attr(b, 'data-ic-tip', book.add('look:' + id, { name: OUTFIT_ROWS[id].label, sub: statusOf(o, id, wornLook(cs)), lines: [nv], rows: src ? [[t('character.source'), src]] : [] })['data-ic-tip']);
       art.tile(b.querySelector('canvas'), id);

@@ -48,10 +48,11 @@ export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
    tutorial"): the tutorial's slower Cellar solves to 150,980 and keeps what it paid before. Its Level XP too (Tyler, 2026-12-26: "Party of four fights
     first"): one walk of its five rooms takes a new party of four from Level 1 to the Sewer's Level 5, whatever its weapons. Coppercap Warrens' gold (Tyler,
     2026-12-27): the Goblin Digger's weaker blast lets a party stand deeper, so it solves to 4,080; a hunt held at Depth 25 earns what it did before, and a cut would be its loss.
-    Cobalt Delvings' gold and Level XP (Tyler, 2026-12-27, on packs that rest about their rooms: "Yes, and leave gold and XP as they are"): a four with no tank kills slower there now. */
-export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900, xpPm: 2000 }), coppercap_warrens: Object.freeze({ coinPm: 5160 }), cobalt_delvings: Object.freeze({ coinPm: 4700, xpPm: 850 }) });
-/** The most of the rule's gold a ruled ground that is hunted by the hour may pay as played: 1.24 in twelve hunts, and the play's own band over it. */
-export const HELD_MOST = Object.freeze({ coppercap_warrens: 1.45 });
+    Cobalt Delvings' gold and Level XP (Tyler, 2026-12-27, on packs that rest about their rooms: "Yes, and leave gold and XP as they are"): a four with no tank kills slower there now.
+    The Slake's gold (the same ruling): stronger Tempering and those packs together read 1.23 there, 1.10 before the packs. Real parties on Bold at Depth 25 net 2 to 8% more gold there than on v0.3.56. */
+export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900, xpPm: 2000 }), coppercap_warrens: Object.freeze({ coinPm: 5160 }), cobalt_delvings: Object.freeze({ coinPm: 4700, xpPm: 850 }), the_slake: Object.freeze({ coinPm: 4330 }) });
+/** The most of the rule's gold a ruled ground that is hunted by the hour may pay as played: the Warrens' 1.24 in twelve hunts and the play's own band over it, The Slake's 1.23 and no more than its dice. */
+export const HELD_MOST = Object.freeze({ coppercap_warrens: 1.45, the_slake: 1.25 });
 /* What a played hour of a ruled ground gave of the rule's gold when Tyler ruled: it is judged round that instead of round 1, so a later loss still shows. */
 export const RULED_HOUR = Object.freeze({ cobalt_delvings: 0.76 });
 /** What a played hour says against a ground: null inside the band, or where the gold is ruled with neither a ceiling (HELD_MOST) nor an hour of its own (RULED_HOUR). The Mill Cellar's

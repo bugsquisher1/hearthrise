@@ -6,7 +6,6 @@
 // it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
 //   jobBlock(cs, shown)      why this hero can't go anywhere: its job, or ''; by name when another hero is on screen
 //   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
-//   partyYardBlock(cs, peers) the same for a climb's or a descent's door: the own heroes beside it that train, by name
 //   jobHolders(cs, peers, party) the own heroes whose jobs hold that press, this one first: Hunts' one press stops them
 //   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
@@ -106,12 +105,14 @@ export function jobBlock(cs, shown = cs) {
 
 const memberJobWords = (h, job) => t(job.due ? 'work.block_member_done' : 'work.block_member', { who: nameOf(h) || t('away.your_hero'), name: job.name });
 
-/** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
-export function jobHolders(cs, peers, party) {
-  const mine = party ? partyMembershipOf(cs) : null;
-  const beside = mine ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id) : [];
-  return [cs, ...beside].filter((h) => openJobOf(h));
+/** This hero and the own heroes in its party, this one first. Pure. */
+export function ownSeats(cs, peers) {
+  const mine = partyMembershipOf(cs);
+  return [cs, ...(mine ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id) : [])];
 }
+
+/** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
+export const jobHolders = (cs, peers, party) => (party ? ownSeats(cs, peers) : [cs]).filter((h) => openJobOf(h));
 
 /** The same for a party's start: this hero's job, else the job of the own hero beside it (another account's is the server's to say); a leader
     held by two or more reads all their names. `shown`: jobBlock's. */
@@ -126,15 +127,8 @@ export function partyJobBlock(cs, peers, shown = cs) {
 /** Is `block`, why a door is off, the party's job holding a MEMBER there ("Leave party to go alone")? Both run doors offer Leave party beside it. */
 export function leaderJobHolds(cs, peers, block) {
   const mine = partyMembershipOf(cs);
-  return !!mine && !mine.isLeader && !!block && block === partyJobBlock(cs, peers);
-}
-
-/** The same for a climb or a descent, whose door takes every seat or none: the own heroes in its party that train, "Oriane is training.", or '' (played
-    2026-12-23: the server's refusal read "Party member still hunting" over a party with nobody in a hunt). Pure. */
-export function partyYardBlock(cs, peers) {
-  const mine = partyMembershipOf(cs);
-  return !mine ? '' : (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id && trainsNow(p))
-    .map((p) => t('away.carry_training', { name: nameOf(p) || t('away.your_hero') })).join(' ');
+  const job = mine && !mine.isLeader && block ? partyJobBlock(cs, peers) : '';
+  return !!job && block.includes(job);
 }
 
 /** The job that holds ONE press: a party Start (`party`: the leader's press walks every seat in) by any own seat's job (partyJobBlock); a

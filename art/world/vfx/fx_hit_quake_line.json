@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_quake_line",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_quake_line.png",
+  "frame": [
+    43,
+    28
+  ],
+  "anchor_px": [
+    21,
+    3
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Quake Line: the ground breaks into brown stone teeth."
+}

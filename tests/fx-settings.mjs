@@ -118,9 +118,9 @@ async function rules(M) {
 
   { const f = await fight(M, { fxParty: on('strong') }), l = await fight(M, { fxParty: on('strong') }, 260);
     ok('FS-3', f.ids.filter((i) => i === 'fx_crossbow_bolt_projectile').length === 3, 'another hero\'s arrows went, so their hits land out of nowhere: ' + f.ids.join());
-    const bolts = (r) => r.ids.filter((i) => i === 'fx_crossbow_bolt_impact').length;
-    ok('FS-3', bolts(landed) === 3 && bolts(l) === 1, 'the ranger\'s three hits leave ' + bolts(landed) + ' marks at All and ' + bolts(l) + ' at Strong Abilities Only, want 3 and Arrowfall\'s alone');
-    ok('FS-3', f.on(rat).length === full.on(rat).length && f.ids.filter((i) => i === 'fx_power_strike').length === 2 && f.on(me).length === full.on(me).length, 'the viewed hero\'s own effects or the monsters\' went with the party\'s: ' + f.ids.join() + ' of ' + full.ids.join()); }
+    const marks = ['fx_crossbow_bolt_impact', 'fx_hit_barbed_arrow', 'fx_hit_arrowfall'], bolts = (r) => r.ids.filter((i) => marks.includes(i)).length;   // the plain shot's, Barbed Arrow's, Arrowfall's: each its own (hunt-vfx.js)
+    ok('FS-3', bolts(landed) === 3 && bolts(l) === 1 && l.ids.includes('fx_hit_arrowfall'), 'the ranger\'s three hits leave ' + bolts(landed) + ' marks at All and ' + bolts(l) + ' at Strong Abilities Only, want 3 and Arrowfall\'s alone');
+    ok('FS-3', f.on(rat).length === full.on(rat).length && ['fx_power_strike', 'fx_hit_stagger'].every((x) => f.ids.filter((i) => i === x).length === 1) && f.on(me).length === full.on(me).length, 'the viewed hero\'s own effects or the monsters\' went with the party\'s: ' + f.ids.join() + ' of ' + full.ids.join()); }
 
   { const f = await fight(M, { fxBasic: flip(false) });
     ok('FS-4', f.on(rat).length === 1 && f.on(rat)[0].id === 'fx_target_lock' && !f.ids.includes('fx_hit_physical'), 'plain blows still leave ' + JSON.stringify([f.on(rat).map((e) => e.id), f.on(me).map((e) => e.id)]));

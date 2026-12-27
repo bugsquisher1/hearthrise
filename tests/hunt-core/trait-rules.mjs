@@ -520,14 +520,16 @@ const cases = {
   /* THE ITEM POWERS THAT ALMOST NEVER FIRED (counted over 2,600 test hunts, 2026-12-23): thirteen more, each at home. Liquor Soak, Den Watch and
      Covering Shot waited for a cast or a hurt healer on grounds with neither, so they wait for Challenge, for two hurt heroes and for a hurt
      tank; Ash Walker's wind-ups were 3% of the blows; Floodmark was the ranger's, whom nothing casts at, and Tarred Through took its place there.
-     Keeper's Carry alone is read on Hask's Ford: a Level 3 healer in the Mill Cellar has hardly a heal to count. */
+     Keeper's Carry alone is read on Hask's Ford: a Level 3 healer in the Mill Cellar has hardly a heal to count.
+     Barred Door too (2026-12-27): the Goblin Digger's weaker blast (Tyler's yes) leaves a Coppercap four healthier, and two hurt at once there fell from 16% of the tank's hits
+     to 4.9% (8 hunts). It reads 9.7% on Hask's Ford and 18.5% at The Slake, 8.9% and 16.8% before. */
   home: async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down',
       'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'soft_scale',
       'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
-      const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
+      const t = M.GS.TRAITS[id], home = id === 'keepers_carry' || id === 'barred_door' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
       const play = (secret) => P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(), ...(secret ? { secret } : {}),
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],

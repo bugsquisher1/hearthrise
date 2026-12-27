@@ -44,6 +44,12 @@
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
+**Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Uma peça comum também avisa quando a Obra-Prima dela seria uma melhoria.
+
+**Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
+
+**As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
+
 **A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
 
 **Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
@@ -63,6 +69,9 @@
 **Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
 
 **Correções menores.**
+- As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
+- Agora você pode comprar Tempo de Serviço durante um serviço. Se você ativou as Compras Diárias de Tempo de Serviço, elas agora também compram durante um serviço.
 - Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
 - Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
 - Uma caçada em Ousado com um amigo agora começa mesmo se você fechar o jogo logo depois de iniciá-la.
@@ -88,6 +97,11 @@
 - Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
 - Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
 - Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
+- A janela de Natal não treme mais em telas menores.
+- A Torre Ardente, as Catacumbas e o Trabalho dizem quais heróis estão ocupados, com o botão Parar o Treino ou Parar Serviço ao lado.
+- As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
+- Caçadas identifica o seu Melhor XP/h.
+- Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
 
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 

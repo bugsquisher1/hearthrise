@@ -53,7 +53,7 @@ try {
   const press = (sel) => p.page.click(WIN + ' ' + sel);
 
   await p.enterHunt('mill_cellar');
-  const last = 'select id, instance_id, end_reason, ended_at from public.hunt_sessions where user_id = $1 order by entered_at desc limit 1';
+  const last = 'select id, instance_id, end_reason, ended_at from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1';   // the party's four each have one: a find is its finder's own
   let s = (await sql(last, [uid]))[0];
   for (let i = 0; i < 12 && !s.ended_at; i++) { await world.skip(5); s = (await sql(last, [uid]))[0]; }
   step('CONTROL the first hunt ended', !!s.ended_at, JSON.stringify(s));

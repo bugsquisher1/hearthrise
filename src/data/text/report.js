@@ -95,6 +95,13 @@ export const REPORT_TEXT = Object.freeze({
   move_straight_through: '{n} damage past the first enemy',
   move_sentry_turret: '{n} damage dealt by the turret',
   move_not_yet: '{n} health restored',
+  move_dont_let_go: { one: '{n} enemy pulled off an ally', other: '{n} enemies pulled off allies' },
+  move_scarecrow: '{n} damage dealt by the scarecrow',
+  move_powder_keg: '{n} explosion damage dealt',
+  move_crossed_out: { one: '{n} enemy crossed out', other: '{n} enemies crossed out' },
+  move_back_from_the_page: '{n} damage dealt by the copy',
+  move_thrown_back: '{n} damage thrown back',
+  move_harvest_supper: '{n} health restored',
   move_living_flame: { one: 'Spread to {n} enemy', other: 'Spread to {n} enemies' },
   ledger_heal: 'Healing Done: {list}',
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */

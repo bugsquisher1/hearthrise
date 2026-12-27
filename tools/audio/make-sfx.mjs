@@ -169,6 +169,22 @@ const SOUNDS = {
   'crossbow-set': () => { const o = buf(1.1); take(o, 0.08, 'wood-2', { v: 0.8, p: 0.8, len: 0.3 }); weight(o, 0.08, 0.4, 0.9, 0.04); take(o, 0.36, 'creak-1', { v: 0.4, p: 1.1, len: 0.3 }); take(o, 0.6, 'latch', { v: 0.7, len: 0.2 }); return space(o, 0.25, 0.25, 3000); },
   /* Not Yet: one heavy heartbeat, and everything catches fire again */
   'not-yet': () => { const o = buf(1.8); weight(o, 0.06, 0.9, 0.55, 0.06); weight(o, 0.3, 1, 0.6, 0.08); take(o, 0.52, 'metal-hit', { v: 0.45, p: 0.6, len: 0.7, lp: 3000 }); take(o, 0.54, 'fire-2', { v: 0.8, p: 0.75, len: 0.9 }); grit(o, 0.4, { lo: 200, hi: 1800, v: 0.35, a: 0.14, d: 0.12, rough: 0.5 }); return space(press(o, 1.4), 0.45, 0.35, 2600); },
+  /* Don't Let Go: a javelin thrown hard, wind past the ears, both feet into a body */
+  ride: () => { const o = buf(1.7); take(o, 0.03, 'heavy-swing-2', { v: 0.8, p: 0.9, len: 0.35 }); grit(o, 0.05, { lo: 300, hi: 3600, v: 0.45, a: 0.3, d: 0.05, rough: 0.2 }); take(o, 0.4, 'body-hit-4', { v: 1, p: 0.7, len: 0.4 }); take(o, 0.41, 'leather', { v: 0.6, p: 0.8, len: 0.2 }); take(o, 0.55, 'fall-1', { v: 0.6, p: 0.8, len: 0.5 }); weight(o, 0.4, 0.9, 0.8, 0.07); take(o, 1.05, 'leather', { v: 0.4, len: 0.2 }); return space(press(o, 1.4), 0.35, 0.3, 2800); },
+  /* Scarecrow: a pole driven in, cloth and straw */
+  scarecrow: () => { const o = buf(1.2); take(o, 0.18, 'wood-1', { v: 1, p: 0.7, len: 0.35 }); weight(o, 0.18, 0.7, 0.8, 0.05); take(o, 0.2, 'stones', { v: 0.35, len: 0.4 }); take(o, 0.3, 'cloth-1', { v: 0.7, p: 0.8, len: 0.4 }); take(o, 0.5, 'branch', { v: 0.4, p: 1.2, len: 0.4 }); return space(o, 0.25, 0.25, 3000); },
+  /* Powder Keg: a barrel buckled on, and a fuse that takes */
+  'keg-set': () => { const o = buf(1.6); take(o, 0.06, 'wood-2', { v: 0.9, p: 0.65, len: 0.35 }); take(o, 0.22, 'buckle', { v: 0.6, len: 0.2 }); grit(o, 0.42, { lo: 2600, hi: 9000, v: 0.5, a: 0.05, d: 0.16, rough: 0.7 }); take(o, 0.5, 'fire-3', { v: 0.35, p: 1.5, len: 0.8 }); return space(o, 0.25, 0.2, 4200); },
+  /* ...and all of it at once */
+  'keg-blow': () => { const o = buf(2.4); weight(o, 0.04, 1, 0.45, 0.16); take(o, 0.04, 'rock-hit', { v: 1, p: 0.45, len: 0.8 }); take(o, 0.05, 'fire-2', { v: 0.9, p: 0.6, len: 1.1 }); grit(o, 0.03, { lo: 80, hi: 2600, v: 0.8, a: 0.004, d: 0.13, rough: 0.4 }); take(o, 0.3, 'rubble', { v: 0.6, p: 0.8, len: 0.9 }); take(o, 0.4, 'wood-1', { v: 0.35, p: 1.2, len: 0.3 }); return space(press(o, 1.7), 0.6, 0.4, 2200); },
+  /* Crossed Out: two strokes of a hard pen */
+  crossed: () => { const o = buf(1.1); for (const [t, p] of [[0.04, 1], [0.22, 0.85]]) { grit(o, t, { lo: 1200, hi: 7000, v: 0.7, a: 0.07, d: 0.025, rough: 0.6 }); take(o, t + 0.07, 'slice-1', { v: 0.6, p, len: 0.25 }); } take(o, 0.4, 'slime-1', { v: 0.35, p: 1.3, len: 0.3 }); weight(o, 0.3, 0.5, 0.9, 0.04); return space(o, 0.3, 0.3, 4000); },
+  /* Back From the Page: leaves torn and blown about, and something wet that gets up */
+  page: () => { const o = buf(1.8); for (const [t, p] of [[0.05, 1.5], [0.2, 1.3], [0.33, 1.6]]) take(o, t, 'cloth-2', { v: 0.6, p, len: 0.25 }); grit(o, 0.1, { lo: 900, hi: 5200, v: 0.35, a: 0.2, d: 0.08, rough: 0.6 }); take(o, 0.62, 'slime-2', { v: 0.8, p: 0.7, len: 0.6 }); weight(o, 0.7, 0.7, 0.6, 0.07); return space(press(o, 1.2), 0.5, 0.4, 3000); },
+  /* Thrown Back: a shaft that meets a shaft, and it whistles home */
+  'turned-back': () => { const o = buf(0.9); take(o, 0.03, 'wood-2', { v: 0.8, p: 1.3, len: 0.15 }); take(o, 0.04, 'metal-hit', { v: 0.4, p: 1.3, len: 0.3 }); take(o, 0.12, 'sword-swing-1', { v: 0.6, p: 1.3, len: 0.25 }); take(o, 0.3, 'arrow-target-1', { v: 0.6, len: 0.2 }); return space(o, 0.2, 0.25, 4200); },
+  /* Harvest Supper: mugs knocked together, a table struck once */
+  supper: () => { const o = buf(1.3); take(o, 0.06, 'wood-1', { v: 0.9, p: 0.9, len: 0.25 }); take(o, 0.08, 'wood-2', { v: 0.7, p: 1.15, len: 0.25 }); take(o, 0.3, 'wood-2', { v: 0.8, p: 0.9, len: 0.25 }); take(o, 0.34, 'drop-2', { v: 0.4, p: 0.9 }); take(o, 0.56, 'wood-1', { v: 1, p: 0.6, len: 0.4 }); weight(o, 0.56, 0.5, 0.9, 0.05); return space(o, 0.3, 0.3, 3000); },
   /* town work starts: a hammer on a nail, twice */
   work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
   /* the server said no: a latch that will not lift */
@@ -178,7 +194,7 @@ const SOUNDS = {
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21, ride: -22, scarecrow: -24, 'keg-set': -25, 'keg-blow': -20, crossed: -23, page: -24, 'turned-back': -27, supper: -24 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

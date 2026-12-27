@@ -86,6 +86,7 @@ import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-ru
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
 import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { emptyKeg, lateDue, openPage, plant, rideAim, unlured } from './late-ultimates.js';
 import { bleedsFor, comeAtMe, drain, kindle, savedOf, spendSaved } from './ultimates.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
 import { CHALLENGE_GROUPS, groupUp, strays } from './group-up.js';
@@ -161,6 +162,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       if (row.drags && cx && cx.foe && cx.foe.alive) return cx.foe;
       if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); return p[0] || null; }
       if (row.hexes) return hexAim(inst, hero, h.range, (m) => ignores(cx && cx.slot, m));
+      if (row.rides) return rideAim(inst, hero, row.reach, (m) => ignores(cx && cx.slot, m));
       if (row.slams) return weightAim(inst, hero, row.reach, (m) => ignores(cx && cx.slot, m));
       if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
@@ -553,7 +555,7 @@ function situationPm(inst, u, row, m) {
 }
 
 /* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes || !!r.shotMs;
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes || !!r.shotMs || !!r.throwsPm || !!r.fightsMs;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -631,7 +633,7 @@ function effect(inst, u, row, t, sc, v) {
      ticking status's tick is a share of it: statuses.js blowPm, the spell rule) and the version's rune tier. A marking status (Green
      Sickness) reads neither. */
   const afflict = (m) => {
-    if (!row.status) return;
+    if (!row.status || unlured(inst, row, m)) return;
     const own = blow;
     const hit = Number.isInteger(own) && own > 0 ? own : 1;
     applyStatus(inst, m, statusRow(row.status), { u: u.id, maxHit: hit, runeTier: (v && v.version) || 1 }, sc);
@@ -758,9 +760,11 @@ function effect(inst, u, row, t, sc, v) {
       }
       if (row.spreads) copyAfflictions(inst, t, engaged(inst, u).filter((o) => o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= row.spreads).sort((a, b) => a.id - b.id), u.id, sc, row.spreadPm);
       /* (DEAD WEIGHT PEELS: what it took off an ally who is no tank is after the hero, held from the end of its Stun) */
-      if (row.slams && t.alive === true && !isBoss(inst, t) && looseOnAlly(inst, u, t)) { const ms = row.slams.turnsMs + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
+      const peels = row.slams ? !isBoss(inst, t) && row.slams.turnsMs : row.rides;
+      if (peels && t.alive === true && looseOnAlly(inst, u, t)) { if (row.rides) noteMove(inst, u, row.id, 1); const ms = peels + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
       answer(t);
-      if (row.topplesMs && !row.slams) noteMove(inst, u, row.id, ended);
+      if (row.kegs) emptyKeg(u);
+      if (row.topplesMs && !row.slams && !row.rides) noteMove(inst, u, row.id, ended);
       if (row.hexes && holds(t, row.status)) noteMove(inst, u, row.id, 1);
       break;
     /* AN AREA: every engaged monster the row's shape covers (shapes.js, areaSpec: the 3x3 on its aim, a line from the hero
@@ -790,6 +794,7 @@ function effect(inst, u, row, t, sc, v) {
         for (const m of reached) if (m.alive === true && stunFrom(inst, sc, u, m, row.topplesMs - statusRow('stunned').durationMs)) noteMove(inst, u, row.id, 1);
         ramThrough(inst, u, s, covers, row.len, t.pocket, sc);
       }
+      if (row.lures) plant(inst, sc, u, t);
       for (const m of reached) answer(m);
       /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast
          (a shape that lands only its status, Hush, strikes nothing and has no hit to share) */
@@ -814,6 +819,7 @@ function effect(inst, u, row, t, sc, v) {
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
       if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) lay(row.selfStatus, u);
       if (row.selfStatus && statusRow(row.selfStatus).shotMs) setCrossbow(u);
+      if (row.selfStatus && statusRow(row.selfStatus).fightsMs) openPage(inst, sc, u);
       /* (the hero's Talents on a guard: its strength, and the same guard on the ally with the lowest Health, `coverPm`: talent-rows.js moddedRow) */
       if (row.guardPm !== undefined) tuneStacks(u, row.selfStatus, u.id, row.guardPm);
       if (row.coverPm) { const o = weakestAlly(inst, u); if (o) { lay(row.selfStatus, o); tuneStacks(o, row.selfStatus, u.id, row.coverPm); } }
@@ -988,7 +994,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}), ...(pick.echo ? { echo: true } : {}), ...(row.spendsSaved ? { poured: savedOf(u) } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : row.slams ? 'slam' : row.rams ? 'ram' : row.carries ? 'pierce' : row.topplesMs ? 'maul' : row.rescues ? 'cover' : row.drains ? 'dry' : 'pour' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : row.slams ? 'slam' : row.rides ? 'ride' : row.kegs ? 'keg' : row.lures ? 'plant' : row.rams ? 'ram' : row.carries ? 'pierce' : row.topplesMs ? 'maul' : row.rescues ? 'cover' : row.drains ? 'dry' : 'pour' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);
@@ -1122,6 +1128,7 @@ export function castAbilities(inst, sc) {
     const after = typeof u.signature === 'string' ? followDue(u, sc.atMs) : null;
     if (after) castExtra(inst, u, after.move, after.pm, sc);
     const again = u.roads ? echoDue(u, sc.atMs) : null;
+    lateDue(inst, sc, u);
     if (again) castExtra(inst, u, again.move, again.pm, sc, true);
     const shot = u.roads && inst.heroes[u.id] ? crossbowShot(inst, u, inst.heroes[u.id].range) : null;
     if (shot) {

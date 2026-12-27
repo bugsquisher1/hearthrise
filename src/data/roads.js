@@ -96,6 +96,8 @@ export const EFFECTS = Object.freeze({
   pages: eff('self', 1),
   /* the wand's fire that moves on (FLAME below): the permille of the hero's own burn the next enemy catches */
   flame: eff('self', 1),
+  /* the scythe's supper (SUPPER below): on, or not */
+  supper: eff('self', 1),
   /* the staff's wave (WAVE below): the share of the hero's Attack it strikes with */
   wave: eff('self', 1),
 });
@@ -132,6 +134,10 @@ export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 2000
    sets alight at most `most` others within `r` tiles. Fire that has moved on `steps` times goes no farther */
 export const FLAME = Object.freeze({ status: 'living_flame', r: 2, most: 3, steps: 3 });
 
+/* THE SUPPER (Harvest Supper, src/core/hunt/late-ultimates.js): every `kills` enemies the party brings down, each of its heroes is healed `healPm` of its Health and
+   holds `status` */
+export const SUPPER = Object.freeze({ status: 'supper', kills: 5, healPm: 150 });
+
 /* NOTHING WASTED (abilities.js `spendsSaved`): the most healing it holds, permille of a full Health bar. GET BEHIND ME (`rescues`): how many enemies turn */
 export const SAVED = Object.freeze({ most: 2000 }), COVER = Object.freeze({ turns: 3 });
 
@@ -140,6 +146,7 @@ export const SAVED = Object.freeze({ most: 2000 }), COVER = Object.freeze({ turn
 const always = (id, effects) => Object.freeze({ id, fx: Object.freeze(effects) });
 export const ALWAYS_ON = Object.freeze({
   wildfire: always('living_flame', [Object.freeze({ k: 'flame', bp: 10000 })]),
+  full_barn: always('harvest_supper', [Object.freeze({ k: 'supper', bp: 10000 })]),
 });
 
 /* WHICH ABILITY TYPES AN EFFECT'S `type` READS, and the lasting damage that counts as its caster's type: a burn (the Sword's Kindled

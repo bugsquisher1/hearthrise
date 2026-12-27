@@ -289,7 +289,7 @@ export function createHuntScene(o) {
       case 'boss_phase': say(ev.u, BOSS_CALL_WORDS.shout[ev.phase], 'hurt', start, SCENE_TIMING.levelMs); break;
       case 'eat': case 'drink': addFloat(ev.u, 'supply', itemName(ev.item), 'supply', start); break;
       case 'rare_drop': { const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
-      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); else if (STATUS_FX[ev.status]) addFx(STATUS_FX[ev.status].fx, start, at(ev.t), STATUS_FX[ev.status].lift, undefined, undefined, Number.isInteger(ev.u) ? ev.u : read.viewed, FX_TIER.strong); shellSeen(shells, ev, start); if (ev.status === 'not_yet' && ev.from) addFloat(ev.t, 'ability', abilityName('not_yet'), 'ultimate', start, true, false, ev.t); if (ev.status === 'not_yet') say(ev.t, t('battle.cannot_die'), 'xp', start, SCENE_TIMING.levelMs); if (ev.status === 'knocked_down') say(ev.t, STATUSES[ev.status].name, 'hurt', start, STATUSES[ev.status].durationMs); break;
+      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); else if (STATUS_FX[ev.status]) addFx(STATUS_FX[ev.status].fx, start, at(ev.t), STATUS_FX[ev.status].lift, undefined, undefined, Number.isInteger(ev.u) ? ev.u : read.viewed, FX_TIER.strong); shellSeen(shells, ev, start); if ((ev.status === 'not_yet' && ev.from) || (ev.status === 'supper' && ev.from === ev.t)) addFloat(ev.t, 'ability', STATUSES[ev.status].name, 'ultimate', start, true, false, ev.t); if (ev.status === 'not_yet') say(ev.t, t('battle.cannot_die'), 'xp', start, SCENE_TIMING.levelMs); if (ev.status === 'knocked_down') say(ev.t, STATUSES[ev.status].name, 'hurt', start, STATUSES[ev.status].durationMs); break;
       case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); shellSeen(shells, ev, start); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
@@ -435,7 +435,7 @@ export function createHuntScene(o) {
     /* in the Burning Tower a monster stands in the fire's pour, its landing's Keeper burning (towerLookOf) */
     if (read.tower && !hero) out.pour = kindOf(u) && kindOf(u) === read.tower.keeper ? 'keeper' : 'char';
     const gives = under || hero ? null : melee.giveAt(u, now); if (gives || (shot && shot.recoil)) out.recoil = gives || shot.recoil;
-    looks.dress(out, u, now); if (!under) {
+    looks.dress(out, u, now, (a, d) => book.frames(id, a, d)); if (!under) {
       /* Every bar is the HP AT THE INSTANT SHOWN (timeline.js T6: heroes too, so it moves live), the snapshot's only as a fallback. */
       const played = tl.hpAt?.(u, now);
       const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;
@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
     const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
     const { fight, foes, mates, way } = fightOf(hero, units, isHero, life.ahead(hero, now));
-    units.push(...looks.twins([...drawn.values()], now)); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    units.push(...looks.twins([...drawn.values()], now, isHero)); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

@@ -744,6 +744,72 @@ def not_yet(im):
         for x in (10, 21): dot(s, x, y + 1, '2a2f36')
         put(im, outline(s))
     for args in ((6, 28, 9, 2.4), (25, 28, 9, 2.4), (11, 28, 5, 2), (20, 28, 5, 2)): l = layer(); flame(l, *args); put(im, outline(l))
+@icon
+def dont_let_go(im):
+    a = layer(); line(a, 3, 22, 12, 17, '5c6c7a', 1); line(a, 3, 26, 11, 22, '5c6c7a', 1); line(a, 5, 18, 12, 13, '5c6c7a', 1); put(im, a)
+    j = layer(); line(j, 4, 27, 23, 9, '9a6c3c', 2)
+    for k in range(6): line(j, 22 + k, 10 - k - (3 - k // 2), 22 + k, 10 - k + (3 - k // 2), 'dfe6ea' if k % 2 else 'c4ccd2', 1)
+    put(im, outline(j)); h = layer()
+    blob(h, ["..hh......", ".hhhh.....", ".fffk.....", "..ff......", ".gggaaa...", ".ggggaaf..", ".gGgg.....", "..gGbb....", "...bbbbb..", "....bb.bbb", ".......bkk"], 9, 5, {'h': '8e1f1f', 'f': 'f0c090', 'k': '3a2010', 'g': '557a3e', 'G': '3d6234', 'a': '73944c', 'b': '6b3f1c'})
+    put(im, outline(h))
+@icon
+def scarecrow(im):
+    f = layer()
+    for args in ((7, 28, 8, 2.4), (25, 28, 8, 2.4), (12, 28, 5, 2), (20, 28, 5, 2)): flame(f, *args)
+    put(im, outline(f)); p = layer(); fill(p, 15, 12, 16, 28, '6b3f1c'); fill(p, 6, 15, 25, 16, '9a6c3c'); put(im, outline(p)); s = layer()
+    fill(s, 9, 14, 22, 17, 'a02c24'); fill(s, 12, 17, 19, 22, '8e1f1f'); fill(s, 14, 18, 15, 19, 'c49a5c')
+    for x, y in ((6, 13), (5, 15), (6, 18), (25, 13), (26, 15), (25, 18), (12, 24), (14, 25), (17, 25), (19, 24)): line(s, x, y, x, y + 1, 'ffd36a', 1)
+    fill(s, 12, 8, 19, 13, 'e6dcbc'); fill(s, 13, 9, 14, 10, '1a0a0a'); fill(s, 17, 9, 18, 10, '1a0a0a'); line(s, 13, 12, 18, 12, '1a0a0a', 1)
+    fill(s, 9, 7, 22, 7, 'c49a5c'); fill(s, 13, 4, 18, 6, '9a6c3c'); fill(s, 13, 6, 18, 6, 'a02c24'); put(im, outline(s))
+@icon
+def powder_keg(im):
+    b = layer()
+    for y in range(9, 28):
+        w = 8 + round(2 * math.sin((y - 9) / 18 * math.pi))
+        for x in range(-w, w + 1): dot(b, 14 + x, y, ('8a9aa8' if x < 0 else '5c6c7a') if y in (11, 12, 24, 25) else '6b3f1c' if (x + 12) % 5 == 0 else 'c49a5c' if x < -4 else '9a6c3c' if x < 4 else '7a4f26')
+    for u in range(-3, 4):
+        for v in range(-3, 4):
+            if abs(u) + abs(v) < 5: dot(b, 14 + u, 18 + v, 'a02c24' if u + v < 1 else '7a1f1a')
+    put(im, outline(b)); l = layer(); line(l, 15, 9, 19, 5, 'e6dcbc', 1); line(l, 19, 5, 24, 7, 'e6dcbc', 1); put(im, outline(l))
+    s = layer()
+    for r, c in ((3, 'f08a2c'), (2, 'ffd36a'), (1, 'ffffff')):
+        for u in range(-r, r + 1): dot(s, 25 + u, 8, c); dot(s, 25, 8 + u, c)
+        for u in range(-r + 1, r): dot(s, 25 + u, 8 + u, c); dot(s, 25 + u, 8 - u, c)
+    put(im, s); sparks(im, ((28, 4), (21, 11), (28, 13), (22, 3)), 'ffd36a')
+@icon
+def crossed_out(im):
+    g = layer(); fill(g, 6, 4, 25, 27, 'e6dcbc'); fill(g, 6, 25, 25, 27, 'c9bfa0'); fill(g, 24, 4, 25, 27, 'c9bfa0')
+    for y in (7, 23): line(g, 9, y, 21, y, '8a7a5c', 1)
+    put(im, outline(g)); h = layer()
+    blob(h, ["..kkkkkk..", ".kkkkkkkk.", "kkkkkkkkkk", "kk..kk..kk", "kk..kk..kk", "kkkkkkkkkk", ".kkk..kkk.", "..kkkkkk..", "..k.kk.k.."], 11, 10, {'k': '3a3038'})
+    put(im, h); c = layer()
+    line(c, 5, 6, 26, 25, 'd8321e', 3); line(c, 26, 6, 5, 25, 'b02418', 3); line(c, 8, 25, 8, 28, 'b02418', 1); line(c, 23, 24, 23, 27, 'd8321e', 1); put(im, outline(c))
+@icon
+def back_from_the_page(im):
+    b = layer()
+    for x in range(-12, 13):
+        y = 21 + round(1.5 * math.cos(x / 12 * math.pi)); line(b, 16 + x, y, 16 + x, y + 5, 'e6dcbc' if x else '8a7a5c', 1); dot(b, 16 + x, y + 6, '8e1f1f')
+    put(im, outline(b)); h = layer()
+    blob(h, [".r......r.", ".rr....rr.", ".rrrrrrrr.", "rrRrrrrRrr", "rrwRrrRwrr", "rrrrrrrrrr", ".rrkkkkrr.", "..rrrrrr..", "rrrrrrrrrr", "rr.rrrr.rr", "rr.rrrr.rr", "k..rrrr..k", "...rrrr...", "....rr...."], 11, 6, {'r': 'a02c24', 'R': '5e1a1f', 'w': 'fff3c4', 'k': '3e1216'})
+    put(im, outline(h)); sparks(im, ((6, 9), (25, 11), (7, 16), (26, 17), (24, 5)), 'c23a2a')
+@icon
+def thrown_back(im):
+    a = layer(); arc(a, 13, 16, 9, 270, 450, 'ffd36a', 2); line(a, 13, 7, 4, 7, 'f08a2c', 2); put(im, outline(a))
+    j = layer(); line(j, 23, 4, 23, 27, '9a6c3c', 2)
+    for k in range(5): line(j, 23 - (k // 2), 3 + k, 24 + (k // 2), 3 + k, 'dfe6ea', 1)
+    fill(j, 22, 9, 25, 10, 'a02c24'); put(im, outline(j)); r = layer(); line(r, 13, 25, 7, 25, 'ffd36a', 2)
+    for k in range(5): line(r, 4 + k, 25 - k + (k == 4), 4 + k, 26 + k - (k == 4), 'fff3c4', 1)
+    put(im, outline(r)); sparks(im, ((20, 13), (19, 19), (21, 16)), 'ffffff')
+@icon
+def harvest_supper(im):
+    t = layer(); fill(t, 3, 23, 28, 25, '9a6c3c'); fill(t, 3, 26, 28, 28, '6b3f1c'); put(im, outline(t)); b = layer()
+    for x in range(-8, 9):
+        h = round(7 * math.sqrt(1 - (x / 8.6) ** 2)); line(b, 13 + x, 22 - h, 13 + x, 22, 'c47a22' if x < 4 else '9a5418', 1); dot(b, 13 + x, 22 - h, 'ffd36a')
+    for x in (8, 12, 16): line(b, x, 18, x + 2, 16, 'fff3c4', 1)
+    put(im, outline(b)); m = layer(); fill(m, 21, 14, 26, 22, '9a6c3c'); fill(m, 21, 16, 26, 16, '8a9aa8'); fill(m, 21, 20, 26, 20, '8a9aa8'); fill(m, 27, 16, 27, 20, '6b3f1c'); fill(m, 20, 12, 26, 14, 'ffffff'); put(im, outline(m))
+    s = layer()
+    for x, h in ((8, 5), (13, 4), (18, 5)): line(s, x, 12 - h, x + 1, 10 - h // 2, 'fff3c4', 1)
+    put(im, s)
 names = sys.argv[3:] or list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

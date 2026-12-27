@@ -10,33 +10,10 @@
 //   not-yet        a hit that would kill the hero leaves it at 1 HP and starts six seconds: nothing kills it, it attacks twice as fast and its attacks heal it; a hit that leaves
 //                  it under a quarter starts them too; not again for a minute, when a hit kills as ever; a hero without it dies
 //   tree-slot      each plays from step 8 of its tree in the place of the one it blocks, and none blocks a Counter
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { hero } from './fixtures/h1.js';
-import { suiteH4, oneHero, supplySession } from './fixtures/h4.js';
-import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { suiteH4 } from './fixtures/h4.js';
+import { casts, cheb, facing, holds, lost, of } from './fixtures/ultimates.js';
 
-const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
-const LU = 'src/core/hunt/last-ultimates.js', AB = 'src/core/hunt/abilities.js', DM = 'src/core/hunt/damage.js', HP = 50000;
-const KINDS = Object.freeze({ swarm: { role: 'swarm', xp: 10 }, brute: { role: 'brute', xp: 10 }, caster: { role: 'caster', xp: 10 }, boss: { role: 'swarm', boss: true } });
-const holds = (u, id) => (u.statuses || []).some((st) => st.s === id && st.left > 0);
-const lost = (m) => HP - m.hp, cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-/* a hero at (12, 3) with `mons` in its fight, every roll the highest it can be */
-const facing = async (M, mons, over = {}, range = 1) => {
-  const x = oneHero(M, { maxHit: 1000, hp: 5000, maxHp: 5000, mana: 100, maxMana: 100, ...over }, { range, hs: supplySession(M, {}) }, mons.map((m) => ({ hp: HP, maxHp: HP, kind: 'swarm', ...m })));
-  x.inst.monsters = KINDS; x.sc.rng = { int: (lo, hi) => hi, chance: () => true }; const [RR, R] = [await of(M, 'src/core/hunt/road-rows.js'), await of(M, 'src/core/roads.js')];
-  RR.syncRoads(x.h, RR.partyRoads([R.grantsOf(R.cleanBuild({ weapon: 'club', steps: { anvil: 1 } }))])[0], x.h.maxHp);
-  x.mons = x.w.units.filter((u) => u.side === 'mon');
-  x.step = (ms, each) => { for (let t = 0; t < ms; t += 100) { x.sc.atMs += 100; M.status.tickStatuses(x.inst, x.sc); if (each) each(); } };
-  x.mate = (id, px, o = {}) => { const u = hero(M, id, px, 4, { hp: 5000, maxHp: 5000, mana: 100, maxMana: 100, maxHit: 1000, role: 'mage', ...o }); x.w.units.push(u); x.inst.heroes[id] = { hs: supplySession(M), actionSet: 'hunt', range: 6, slots: [] }; return u; };
-  x.fire = (id, target) => { const n = x.sc.events.length; x.h.mana = 100; M.abilities.fire(x.inst, x.h, { row: M.AD.ABILITIES[id], target, lines: [] }, x.sc); return x.sc.events.slice(n); };
-  /* (a monster has a role on the scale alone: read there, every blow is off it) */
-  x.aim = (id) => { const was = x.inst.ground; x.inst.ground = { ...(was || {}), tower: true }; const t = M.abilities.targetFor(x.inst, x.h, x.inst.heroes[1], M.AD.ABILITIES[id], x.sc, null); x.inst.ground = was; return t; };
-  x.counts = (id) => Math.floor((((x.inst.heroes[1].hs.tally || {}).imb || {})[id] || 0) / 1000);
-  x.hit = (m, n = 1000) => { const was = m.hp; M.damage.landHit(x.inst, x.sc, x.h, m, n, null, { id: 'basic' }); return was - m.hp; };
-  return x;
-};
-const casts = (M, x) => () => M.abilities.castAbilities(x.inst, x.sc);
+const LU = 'src/core/hunt/last-ultimates.js', AB = 'src/core/hunt/abilities.js', DM = 'src/core/hunt/damage.js';
 
 const cases = {
   toad: async (M) => {
@@ -146,7 +123,7 @@ const cases = {
   'no-pages': async (M) => {
     const { bigFx } = await of(M, 'src/hunt-view/big-moves.js'), fly = (status) => (bigFx({ type: 'status_on', atMs: 0, t: 1, from: 2, status }, 0, () => ({ x: 1, y: 1 }), () => true) || []).length;
     if (!fly('bleed')) return 'no pages fly for a curse passed on';
-    const wrong = ['not_yet'].filter(fly); return wrong.length ? 'loose pages fly for ' + wrong.join() : null;
+    const wrong = ['not_yet', 'supper'].filter(fly); return wrong.length ? 'loose pages fly for ' + wrong.join() : null;
   },
   'tree-slot': async (M) => {
     for (const id of ['turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through', 'sentry_turret', 'not_yet']) {
@@ -179,7 +156,7 @@ const mutants = [
   { name: 'it shoots twice as often', case: 'crossbow', edits: [[LU, 'stood % row.shotMs) return null;', 'stood % (row.shotMs / 2)) return null;']] },
   { name: 'it lands on the side it came from', case: 'dead-weight', edits: [['src/core/hunt/drag.js', 'from ? -dist2({ x, y }, from) :', '']] },
   { name: 'the scythe leaves the back line to itself', case: 'dead-weight', edits: [[LU, '(loose(b) - loose(a)) || ', '']] },
-  { name: 'what it took off the mage goes back to it', case: 'dead-weight', edits: [['src/core/hunt/abilities.js', 'if (row.slams && t.alive === true && !isBoss(inst, t) && looseOnAlly', 'if (false && looseOnAlly']] },
+  { name: 'what it took off the mage goes back to it', case: 'dead-weight', edits: [['src/core/hunt/abilities.js', 'if (peels && t.alive === true && looseOnAlly', 'if (false && looseOnAlly']] },
   { name: 'the arrow starts with whoever is nearest', case: 'straight', edits: [[LU, 'mons.filter((m) => int(m.hp) <= roll &&', 'mons.filter((m) => int(m.hp) < 0 &&']] },
   { name: 'a hero falls inside the six seconds', case: 'not-yet', edits: [[LU, "  const st = stackWith(t, 'undying'), on = !!st && STATUSES[st.s].undying === true;", '  const on = false;']] },
   { name: 'a hit it stopped looks like any other', case: 'not-yet', edits: [['src/core/hunt/damage.js', ': r.kept ? { saved: r.kept } : {}', ': {}']] },

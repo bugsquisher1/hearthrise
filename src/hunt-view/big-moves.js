@@ -275,11 +275,11 @@ export function hopOf(hop, now) {
 }
 
 /* conditions that name who gave them and are drawn by another file: no pages fly for them */
-const OWN_LOOK = Object.freeze(['living_flame', 'not_yet']);
+const OWN_LOOK = Object.freeze(['living_flame', 'not_yet', 'supper']);
 /** What a leap's or a gather's cast draws of its own; `spot(u, at)` is where unit `u` is drawn at client time `at`. */
 export function bigFx(ev, start, spot, open) {
   const own = ultimateFx(ev, start, spot);
-  if (own || /^(slam|ram|pierce)$/.test(ev.how || '')) return own || [];   // (those three are last-ultimates-fx.js's)
+  if (own || /^(slam|ram|pierce|ride)$/.test(ev.how || '')) return own || [];   // (those three are last-ultimates-fx.js's)
   const wait = holdMs(ev), by = ev.u;
   if (ev.type === 'dmg' && ev.ability === 'gatekeepers_answer') {
     const a = spot(ev.u, start), b = spot(ev.t, start);

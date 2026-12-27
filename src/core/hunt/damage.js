@@ -78,6 +78,7 @@ import { roomSave, roomHurt } from './room-fall.js';
 import { turnPages } from './big-moves.js';
 import { biteBack, notYet, sweptBy } from './last-ultimates.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
+import { blowKeg, crossOut, fillKeg, sentBack, supperOn } from './late-ultimates.js';
 import { coverOf, spreadFlame } from './ultimates.js';
 
 /* what a meal takes off a blow with an element at its hero (statuses.js wardPm, under 0) */
@@ -292,6 +293,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (!(ability && ability.dot)) sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, hidden: true }));
     return { dmg: 0, absorbed: 0, killed: false };
   }
+  if (isHero(target) && isMonster(source) && sentBack(inst, sc, source, target, ability)) return { dmg: 0, absorbed: 0, killed: false };
   if (isMonster(target) && thrownBack(inst, sc, source, target, element, ability)) return { dmg: 0, absorbed: 0, killed: false };
   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
@@ -324,6 +326,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* (on the scale the pipeline rolled it: amount.js critChancePm; a Surge, and the old chain's roll, come in as `crit`) */
   if (r.crit) crit = true;
   roomSave(inst, target, r);
+  /* POWDER KEG, CROSSED OUT (late-ultimates.js): what a monster just lost, and what it had left */
+  if (isMonster(target) && r.dmg > 0 && Array.isArray(target.statuses) && target.statuses.length) { fillKeg(inst, target, r.dmg); crossOut(inst, target, r); }
   /* NOT YET (last-ultimates.js), before a stance's own save: that hero fights on */
   const refuses = isHero(target) && notYet(inst, sc, target, r);
   /* (Careful and Steady: a hero never dies, it falls back at 1 HP. Before a worn save, whose clock it leaves alone) */
@@ -384,7 +388,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) { target.fellAtMs = sc.atMs; target.fellTo = source ? sideOf(source) : null; focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
-  if ((r.killed || r.felled) && isFoe(target)) { burstOf(inst, sc, target); turnPages(inst, sc, target); spreadFlame(inst, sc, target, source, element); }
+  if ((r.killed || r.felled) && isFoe(target)) { blowKeg(inst, sc, target); burstOf(inst, sc, target); turnPages(inst, sc, target); spreadFlame(inst, sc, target, source, element); supperOn(inst, sc, target); }
   if (r.dmg > 0 && isFoe(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */

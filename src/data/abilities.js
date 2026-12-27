@@ -417,6 +417,9 @@ export const ABILITIES = Object.freeze([
   /* SENTRY TURRET, the Long Watch's (`tree`, last-ultimates.js): it needs no bolts and nobody to hold it. */
   ab({ id: 'sentry_turret', n: 'Sentry Turret', type: 'area', pair: 'skewer', tree: 'long_watch', disciplines: ['crossbow'], lane: 'support', cdMs: 24000, mana: 12,
     target: 'self', selfStatus: 'sentry_turret', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* POWDER KEG, the Breach's (`tree`, late-ultimates.js): what the party does to it goes in, and all of it comes out at once. */
+  ab({ id: 'powder_keg', n: 'Powder Keg', type: 'primary', pair: 'firepot', tree: 'breach', disciplines: ['crossbow'], lane: 'offense', cdMs: 20000, mana: 16, ammo: 1,
+    target: 'enemy', hitPm: 600, status: 'keg', kegs: Object.freeze({ r: 2, hitPm: 900 }), shownMs: 420, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it at the same moment. */
   ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: 15000, mana: 20, ammo: 1,
     target: 'enemy', hitPm: 2400, calls: true, shownMs: 460, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
@@ -449,6 +452,12 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 620, status: 'spear_barb' }),
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
+  /* DON'T LET GO, the Long Throw's (`tree`, late-ultimates.js; Tyler, 2026-12-27: "a good peel ability to stop mobs from chasing backline"). */
+  ab({ id: 'dont_let_go', n: 'Don\u2019t Let Go', type: 'primary', pair: 'impale', tree: 'long_throw', disciplines: ['javelin'], lane: 'offense', cdMs: 18000, mana: 14,
+    target: 'enemy', reach: 8, hitPm: 2200, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* THROWN BACK, the Rear Guard's (`tree`, late-ultimates.js): they shoot at the party and hit themselves. */
+  ab({ id: 'thrown_back', n: 'Thrown Back', type: 'protection', pair: 'shield_brace', tree: 'rear_guard', disciplines: ['javelin'], lane: 'support', cdMs: 24000, mana: 14,
+    target: 'self', selfStatus: 'thrown_back', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the chain scythe: a melee weapon that brings the fight to it (owner 2026-12-24: "a melee weapon that has a skill that pulls in archers/ranged
      enemies"). ── REAP, ITS COUNTER, drags up to three monsters to the hero, those that shoot and cast first; LONG CUT reaches three tiles; FULL
      CIRCLE hits all that stand close, harder what was just pulled; SHACKLE chains two, and what one takes the other shares; GATHER IN makes the
@@ -475,11 +484,20 @@ export const ABILITIES = Object.freeze([
   /* DEAD WEIGHT, the Short Chain's (`tree`, last-ultimates.js): whoever is on the back line, or a big one, on the end of the chain, and everyone else in the way. */
   ab({ id: 'dead_weight', n: 'Dead Weight', type: 'primary', pair: 'long_cut', tree: 'short_chain', disciplines: ['scythe'], lane: 'offense', cdMs: 18000, mana: 14,
     target: 'enemy', reach: 6, hitPm: 1500, slams: Object.freeze({ r: 2, restPm: 450, turnsMs: 4000 }), topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* SCARECROW, the Harvest's (`tree`, late-ultimates.js): they hack at the straw instead of the party, and then it goes up. */
+  ab({ id: 'scarecrow', n: 'Scarecrow', type: 'area', pair: 'full_circle', tree: 'harvest', disciplines: ['scythe'], lane: 'offense', cdMs: 22000, mana: 16,
+    target: 'area', side: 2, maxHits: 8, hitPm: 300, status: 'lured', lures: Object.freeze({ r: 2, hitPm: 1400 }), shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
   ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 9000, mana: 20, target: 'enemy', hitPm: 1000, base: [12, 18],
     magicXpMult: 1600 }),
+  /* CROSSED OUT, the Broken Seals' (`tree`, late-ultimates.js): a name with a line through it, and the one it belonged to. */
+  ab({ id: 'crossed_out', n: 'Crossed Out', type: 'primary', pair: 'ink_lash', tree: 'broken_seals', disciplines: ['grimoire'], lane: 'offense', cdMs: 14000, mana: 22,
+    target: 'enemy', hitPm: 1000, base: [12, 18], status: 'crossed', magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* BACK FROM THE PAGE, the Red Ledger's (`tree`, late-ultimates.js): the last enemy that fell gets up again, in ink, on the other side. */
+  ab({ id: 'back_from_the_page', n: 'Back From the Page', type: 'area', pair: 'turn_the_page', tree: 'red_ledger', disciplines: ['grimoire'], lane: 'support', cdMs: 24000, mana: 18,
+    target: 'self', selfStatus: 'paged', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
     hitPm: 500, base: [5, 9], interrupts: true, status: 'unwritten', magicXpMult: 1600 }),
   ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
@@ -708,10 +726,12 @@ export function moveOf(d, id) {
   return own(id) ? id : movesNamed((ABILITIES[base] && ABILITIES[base].takes) || base).find(own) || null;
 }
 /** THE PAIR ability `id` stands in: the early row's id for both of the two (abilities.js `pair`), or null for a move that competes with none. */
-export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (PAIRED[id] ? id : null) : null);
+export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (HEADS.has(id) ? id : null) : null);
 /** The other of `id`'s pair, or null. */
 export const pairedWith = (id) => (ABILITIES[id] && ABILITIES[id].pair) || PAIRED[id] || null;
 const PAIRED = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => r.pair && !r.tree).map((r) => [r.pair, r.id])));
+/* the early rows that stand in a pair or have a big move beside them */
+const HEADS = new Set(Object.values(ABILITIES).map((r) => r.pair).filter(Boolean));
 /** EVERY MOVE ability `id` shares its place with: the other of its pair, and the big move a Talent Tree teaches beside the two (`tree`). A bar plays one of them. */
 export const rivalsOf = (id) => RIVALS[id] || NO_RIVALS;
 const NO_RIVALS = Object.freeze([]);

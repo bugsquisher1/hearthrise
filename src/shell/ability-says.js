@@ -13,7 +13,7 @@ import '../data/text/late/ironhud.js';
 import { ABILITIES, ABILITY_RULES, alonePmOf } from '../data/abilities.js';
 import { dec } from '../data/lang.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
-import { ALWAYS_ON, COVER, FLAME, SAVED } from '../data/roads.js';
+import { ALWAYS_ON, COVER, FLAME, SAVED, SUPPER } from '../data/roads.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { heldLessPct, heldMorePct } from '../core/hunt/amount.js';
 import { MINUS } from '../render/format.js';
@@ -63,6 +63,11 @@ export function abilityNumbers(id) {
   if (self && self.sweeps) out.tiles = self.sweeps;
   if (r.slams) { out.tiles = r.slams.r; out.hold = secs(r.slams.turnsMs); }
   if (r.carries) out.tiles = r.carries;
+  if (r.rides) out.hold = secs(r.rides);
+  if (r.lures) { out.tiles = r.lures.r; out.secs = secs(STATUSES.scarecrow.burstsMs); }
+  if (r.kegs) { out.tiles = r.kegs.r; out.share = left.storesPm / 10; out.secs = secs(left.burstsMs); }
+  if (left && left.endsPm) out.low = left.endsPm / 10;
+  if (self && self.fightsMs) out.every = secs(self.fightsMs);
   if (self && self.shotMs) out.every = secs(self.shotMs);
   if (self && self.bitesPm) out.back = self.bitesPm / 10;
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
@@ -78,8 +83,9 @@ function selfNumbers(s, out) {
 }
 /* (every interrupt says the boss's limit: monster-spells.js interrupt) */
 /** What an Ultimate Ability that takes no slot does (roads.js ALWAYS_ON). */
-export const alwaysSays = () => t('ability.does_living_flame', { secs: secs(STATUSES[FLAME.status].durationMs), most: FLAME.most, tiles: FLAME.r, steps: FLAME.steps });
-export const abilitySays = (id) => (Object.values(ALWAYS_ON).some((a) => a.id === id) ? alwaysSays() : t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : ''));
+export const alwaysSays = (id) => t('ability.does_' + id, id === 'harvest_supper' ? { secs: secs(STATUSES[SUPPER.status].durationMs), kills: SUPPER.kills, back: SUPPER.healPm / 10, faster: STATUSES[SUPPER.status].quickPm / 10 }
+  : { secs: secs(STATUSES[FLAME.status].durationMs), most: FLAME.most, tiles: FLAME.r, steps: FLAME.steps });
+export const abilitySays = (id) => (Object.values(ALWAYS_ON).some((a) => a.id === id) ? alwaysSays(id) : t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : ''));
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');
 export const abilitySub = (id) => t('ability.type_' + ABILITIES[id].type) + ' · ' + ABILITIES[id].disciplines.map((d) => t('ability.arm_' + d)).join(', ');
 

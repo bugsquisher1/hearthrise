@@ -177,7 +177,7 @@ export const FIRST_FX = Object.freeze({ k: 'dealt', bp: ROAD_RULES.firstStepBp }
 export function totalsOf(b) {
   const out = new Map();
   for (const e of effectsOf(b)) {
-    if (e.k === 'flame') continue;   // (an Ultimate Ability, no number of the build's: skillOf says it)
+    if (e.k === 'flame' || e.k === 'supper') continue;   // (an Ultimate Ability that is always on, no number of the build's: skillOf says it)
     const key = keyOf(e), x = out.get(key) || { key, bp: 0, src: [] };
     x.bp += e.bp;
     x.src.push([sourceName(b, e.from), e.bp, e.from]);

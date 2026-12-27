@@ -9,6 +9,7 @@
 //   LF-6 STRAIGHT THROUGH: one arrow flies on from each enemy it kills to the next.
 //   LF-7 SENTRY TURRET: it stands where it was put down for its whole time and shoots from there.
 //   LF-8 NOT YET: the hero stands in a burning ring that runs out with the time (`Cannot Die`); a blow that would kill is death's scythe, which breaks on it (`Death Prevented`).
+import { createLateLooks, rideHops, rideOf } from './late-ultimates-fx.js';
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
 import { boltPixels, dustPixels, glassPixels, reapPixels, standPixels, streakPixels, toadPixels, wardPixels } from '../render/last-ultimate-marks.js';
@@ -38,6 +39,7 @@ export const LAST_PASS = Object.freeze({
       return { t, out: Math.round(ms * k), back: Math.round(ms * k) };
     });
   },
+  ride: (foes, _by, place, ms) => rideOf(foes, place, ms),
   ram: (foes, by, place, ms) => { const row = placed(foes, place), far = Math.max(...row.map((f) => off(f.p, by)), 0) + 1; return row.map(({ t, p }) => { const out = Math.round(ms * 0.9 * (off(p, by) / far)); return { t, out, back: out }; }); },
   pierce: (foes, by, place, ms) => {
     const row = placed(foes, place), legs = row.map((f, i) => off(f.p, i ? row[i - 1].p : by)), all = legs.reduce((n, d) => n + d, 0) || 1;
@@ -73,18 +75,20 @@ export function lastHops(ev, start, spot) {
       return [[p.t, { at: start + p.out, push: { x: nx * side * ASIDE.far, y: ny * side * ASIDE.far }, ms: ASIDE.airMs + ASIDE.stayMs + ASIDE.backMs, up: ASIDE.up, airMs: ASIDE.airMs, stayMs: ASIDE.stayMs }]];
     });
   }
+  if (ev.how === 'ride') return rideHops(ev, start, spot);
   return ev.how === 'pierce' ? [] : null;
 }
 
 /** What a hunt's scene keeps of these: who is a toad, twice its size or reflected, and where a crossbow stands. One a scene. */
 export function createLooks() {
   /** status -> unit -> { from, to, side?, x?, y?, shot?, flip? } */
-  const on = { toad: new Map(), giant: new Map(), reflected: new Map(), sentry_turret: new Map() }, echoes = new Map(), kept = new Map();
+  const on = { toad: new Map(), giant: new Map(), reflected: new Map(), sentry_turret: new Map() }, echoes = new Map(), kept = new Map(), late = createLateLooks();
   const held = (s, u, now) => { const h = on[s].get(u); return h && now >= h.from && now < h.to ? h : null; };
 
   /** Take event `ev`, playing at client time `start`, and answer what it draws: a list for the scene's effects. */
   function play(ev, start, spot) {
-    const by = ev.u;
+    const by = ev.u, more = late.play(ev, start, spot);
+    if (more.length) return more;
     if (ev.type === 'cast' && ev.echo) echoes.set(ev.u, ev.atMs);
     if ((ev.type === 'status_off') && Object.hasOwn(on, ev.status)) { const h = on[ev.status].get(ev.t); if (h) h.to = Math.min(h.to, start); return []; }
     if (ev.type === 'status_on' && Object.hasOwn(on, ev.status)) {
@@ -151,10 +155,10 @@ export function createLooks() {
     /** Where the blow of `ev` leaves from: beside its mage when it is the reflection's, else null. */
     handOf(ev, p) { return p && echoes.get(ev.u) === (ev.hitMs === undefined ? ev.atMs : ev.hitMs) ? { x: p.x + BESIDE, y: p.y } : null; },
     /** Write what unit `u`'s drawing `d` wears at `now`: `gone` (a toad sits there), `big` (two for one). */
-    dress(d, u, now) { if (d.under) return; if (held('toad', u, now)) d.gone = true; if (held('giant', u, now)) d.big = true; },
+    dress(d, u, now, frames) { if (d.under) return; late.hack(d, u, now, frames); if (held('toad', u, now)) d.gone = true; if (held('giant', u, now)) d.big = true; },
     /** The reflections of the heroes among `drawn` at `now`: the hero's own drawing a step aside, in the water's colors, nobody's name on it. */
-    twins(drawn, now) {
-      return drawn.flatMap((d) => { const h = d && !d.under ? held('reflected', d.unit, now) : null; return h && now - h.from > GLASS_MS * 0.4 && h.to - now > GLASS_MS * 0.25 ? [{ id: d.id, x: d.x + BESIDE, y: d.y, anim: d.anim, dir: d.dir, diag: d.diag, frame: d.frame, alpha: 0.8 * d.alpha, grey: 0, under: false, pour: 'smoke_marsh', ...(d.hop ? { hop: d.hop } : {}) }] : []; });
+    twins(drawn, now, isHero) {
+      return late.copies(drawn, now, isHero).concat(drawn.flatMap((d) => { const h = d && !d.under ? held('reflected', d.unit, now) : null; return h && now - h.from > GLASS_MS * 0.4 && h.to - now > GLASS_MS * 0.25 ? [{ id: d.id, x: d.x + BESIDE, y: d.y, anim: d.anim, dir: d.dir, diag: d.diag, frame: d.frame, alpha: 0.8 * d.alpha, grey: 0, under: false, pour: 'smoke_marsh', ...(d.hop ? { hop: d.hop } : {}) }] : []; }));
     },
   };
 }

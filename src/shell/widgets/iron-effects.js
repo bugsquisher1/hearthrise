@@ -17,6 +17,7 @@ import { SIGNATURES } from '../../data/signatures.js';
 import { playOf, signatureRuleOf } from '../item-lore.js';
 import { ABILITIES, heals } from '../../data/abilities.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { SUPPER } from '../../data/roads.js';
 import { ABILITY_ART, ABILITY_DIR, PIXEL_DIR, SIGN_DIR } from '../../data/item-art.js';
 import { STATUS_FX } from '../../data/play-switches.js';
 import { clockOf } from '../../hunt-view/effect-ledger.js';
@@ -29,7 +30,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { supplyTells } from '../supply-says.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
-import { abilitySays } from '../ability-says.js';
+import { abilitySays, alwaysSays } from '../ability-says.js';
 import '../../data/text/late/ironhud.js';
 
 export const EFFECTS_SHOWN = 5;
@@ -107,9 +108,9 @@ export function tellEffect(x, n, hero) {
   if (r.stuns) return t('ironhud.fx_down');
   if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
   if (r.armorPm) return t('ironhud.fx_armor', { n: pct(r.armorPm) });
-  /* (an Ultimate Ability's own) */
+  /* (an Ultimate Ability's own, and what one that is always on gives) */
   const big = Object.values(ABILITIES).find((a) => a.tree && (a.selfStatus === x.id || a.id === x.id));
-  return big ? abilitySays(big.id) : '';
+  return big ? abilitySays(big.id) : x.id === SUPPER.status ? alwaysSays('harvest_supper') : '';
 }
 
 const secs = (ms) => { const s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? t('ironhud.secs', { n: s }) : t('ironhud.fx_mins', { n: Math.ceil(s / 60) }); };

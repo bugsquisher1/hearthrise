@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/3375-turret-and-not-yet-conditions.sql';
+const METRICS_MIGRATION = 'supabase/migrations/3377-last-seven-ultimates-conditions.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -1432,7 +1432,7 @@ const cases = {
     }
     /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another
        (never one that `spreads`: no saved move is ever played as Turn the Page) */
-    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/3341-ultimate-abilities-conditions.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/3373-two-more-ultimates-conditions.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql, 2635-late-area-counts.sql, 3341-ultimate-abilities-conditions.sql or 3373-two-more-ultimates-conditions.sql is missing'; }
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/3341-ultimate-abilities-conditions.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/3373-two-more-ultimates-conditions.sql'), 'utf8') + readFileSync(join(M.root, METRICS_MIGRATION), 'utf8').replace(/\$o\$.*?\$o\$/gs, ''); } catch { return '2000-bar-counts-fit.sql, 2635-late-area-counts.sql, 3341-ultimate-abilities-conditions.sql or 3373-two-more-ultimates-conditions.sql is missing'; }
     const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([id, n]) => n > 1 && !M.AD.ABILITIES[id].spreads).sort(([a], [b]) => (a < b ? -1 : 1)));
     /* the last whole list written is the one that runs, and what a later file adds behind it (|| '{ ... }') */
     const lists = [...fit.matchAll(/(\|\| )?'(\{"[a-z_]+": \d[^']*)'::jsonb/g)], whole = lists.findLastIndex((m) => !m[1]);

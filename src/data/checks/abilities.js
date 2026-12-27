@@ -55,6 +55,9 @@ export function validate(rows = ABILITIES) {
     if (r.hexes !== undefined && !(r.hexes === true && r.target === 'enemy' && r.status !== undefined && !landsBlow(r))) bad('hexes is true, on a status laid on one enemy');
     if (r.slams !== undefined && !(r.slams && r.target === 'enemy' && permille(r.slams.r, 1, 3) && permille(r.slams.restPm, 1, 1000) && permille(r.slams.turnsMs, 1, 10000) && r.reach && r.topplesMs)) bad('slams is { r: 1..3 tiles, restPm, turnsMs }, on a blow with a reach and topplesMs');
     if (r.rams !== undefined && !(r.rams === true && r.target === 'line' && r.topplesMs)) bad('rams is true, on a line with topplesMs');
+    if (r.rides !== undefined && !(permille(r.rides, 1, 10000) && r.target === 'enemy' && r.reach && r.topplesMs && r.shownMs)) bad('rides is the ms its target turns on the caster, on a blow at one enemy with a reach, topplesMs and shownMs');
+    if (r.lures !== undefined && !(r.lures && permille(r.lures.r, 1, 4) && permille(r.lures.hitPm, 1, 5000) && r.target === 'area' && r.status === 'lured')) bad('lures is { r: 1..4 tiles, hitPm }, on an area that lays lured');
+    if (r.kegs !== undefined && !(r.kegs && permille(r.kegs.r, 1, 4) && permille(r.kegs.hitPm, 1, 5000) && r.target === 'enemy' && r.status === 'keg')) bad('kegs is { r: 1..4 tiles, hitPm }, on a blow at one enemy that lays keg');
     if (r.carries !== undefined && !(permille(r.carries, 1, 8) && r.target === 'enemy' && landsBlow(r))) bad('carries is 1..8 tiles, on a blow at one enemy');
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {

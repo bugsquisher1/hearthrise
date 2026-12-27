@@ -105,7 +105,7 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
     harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
-    shield_bash: 'fx_shield_blow', shield_throw: 'fx_shield_blow', give_it_back: 'fx_shield_blow', topple: 'fx_power_strike', dead_weight: 'fx_power_strike', battering_ram: 'fx_shield_blow', straight_through: 'fx_crossbow_bolt_impact', sentry_turret: 'fx_hit_pierce', all_together: 'fx_crossbow_bolt_impact', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
+    shield_bash: 'fx_shield_blow', shield_throw: 'fx_shield_blow', give_it_back: 'fx_shield_blow', topple: 'fx_power_strike', dead_weight: 'fx_power_strike', battering_ram: 'fx_shield_blow', straight_through: 'fx_crossbow_bolt_impact', sentry_turret: 'fx_hit_pierce', dont_let_go: 'fx_shield_blow', scarecrow: 'fx_scythe_cut', powder_keg: 'fx_crossbow_bolt_impact', crossed_out: 'fx_ink_lash', back_from_the_page: 'fx_ink_lash', thrown_back: 'fx_hit_pierce', all_together: 'fx_crossbow_bolt_impact', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
     anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
     press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
@@ -144,7 +144,7 @@ export const HIT_FX = Object.freeze({
    spells land where they are aimed; their burst is the hit. */
 const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', skirmisher: 'fx_thrown_spear', mage: 'fx_wand_bolt', healer: 'fx_staff_bolt' });
 export const PROJECTILE = Object.freeze({
-  ability: Object.freeze({ fireball: null, green_sickness: null, all_together: null, sentry_turret: null,   // (its arrow is drawn by big-moves.js, held until the party's blows land with it)
+  ability: Object.freeze({ fireball: null, green_sickness: null, all_together: null, sentry_turret: null, powder_keg: null, crossed_out: null, back_from_the_page: null, thrown_back: null,   // (its arrow is drawn by big-moves.js, held until the party's blows land with it)
    
     ink_lash: null, unwrite: null, slow_rot: null, turn_the_page: null, kindling_page: null, last_page: null }),   // a Grimoire writes on its target: no wand orb flies
   role: BOLT,

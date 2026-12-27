@@ -16,3 +16,5 @@ The change: roomPm.windup 600 on his row in src/data/monsters.js. Tried and not 
 
 THE GOLD RULE. Parties that pick their own Depth now stand deeper, so tools/ground-rates.mjs reads the ground at 1.24 of the gold every ground pays (1.11 before;
 two parties, twelve hunts of two hours each, Steady, Level 41) where 1.10 is the band.
+Tyler, 2026-12-27: "Yes, keep the gold as it is". A cut to the rule would take about a fifth off every kill, from hunts at Depth 25 too, where the blast change earns nobody more.
+Held in tools/ground-rates.mjs (HELD), up to the ceiling in HELD_MOST.

@@ -7765,7 +7765,7 @@
       "table": "src/data/hunt-grounds.js HUNT_GROUNDS",
       "rows": 30,
       "carrying": 30,
-      "values": 390
+      "values": 402
      },
      {
       "table": "src/data/hunts.js HUNTS",
@@ -11439,7 +11439,7 @@
       "uncommon"
      ],
      "rows": 381,
-     "distinct": 169,
+     "distinct": 168,
      "low": 0.0508,
      "high": 1
     }
@@ -11646,7 +11646,7 @@
       "trophy"
      ],
      "rows": 531,
-     "distinct": 167,
+     "distinct": 166,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -19784,10 +19784,6 @@
    "why": "the tutorial ground's last rest, long enough to read its last page: no hunting ground has rooms"
   },
   {
-   "at": "src/data/cellar-lessons.js#LESSON_WAIT_MS",
-   "why": "how long a tutorial door waits for its lesson: no fight, no pay, no hunting ground"
-  },
-  {
    "at": "src/data/bosses.js#bossRole",
    "why": "a ppm to share conversion (/ 1e6)"
   },
@@ -20212,7 +20208,6 @@
     "densityMax",
     "endsAtLevel",
     "partyEndsAtLevel",
-    "partyRoom",
     "pockets",
     "pullDist",
     "respawnMs",
@@ -23239,11 +23234,10 @@
   "src/data/recruits.js#RECRUITS": {
    "pin": "count",
    "keys": [
-    "atLevel",
     "count",
     "maxLevel"
    ],
-   "typed": 3
+   "typed": 2
   },
   "src/data/shops.js#SHOP_OFFERS": {
    "pin": "count",

@@ -935,6 +935,7 @@ async function checks(overrides, shots, opts) {
       {
         if (!(await wait(page, (q) => { const e = document.querySelector(q + '.hf-pen'); return !!e && !e.hidden; }, W, 6000))) fails.push('HU-51 CONTROL: Bold shows no cost ' + lang);
         await page.waitForTimeout(600);
+        await page.evaluate(() => document.fonts.ready.then(() => 0));   // a slow machine still draws the wider stand-in letters here
         const r = await page.evaluate((q) => {
           const one = (s) => document.querySelector(q + s), box = (e) => e.getBoundingClientRect(), v = box(one('.hw-hd-page')), win = box(one('.hw-hunt-detail'));
           const inside = (e, o) => { const b = box(e); return b.height > 8 && b.top >= o.top - 1 && b.bottom <= o.bottom + 1 && b.left >= o.left - 1 && b.right <= o.right + 1; };

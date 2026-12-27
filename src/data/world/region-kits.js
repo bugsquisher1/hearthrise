@@ -92,7 +92,7 @@ export const REGION_KITS = Object.freeze({
     }),
     props: ids(`
       wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
-      mg_offering_stone mg_pilgrim_staff mg_spring_pool_stones mg_glowing_moss_rock mg_copper_trickle mg_carved_stump mg_herb_basket mg_frog_rock mg_fallen_cairn mg_reed_mat mc_flour_bin mc_poison_jars mc_spare_gear mc_sack_hook mc_millers_lantern uc_pauper_shroud uc_carters_barrow uc_candle_stubs uc_bone_basket uc_grave_goods uc_skull_shelf uc_broken_coffin uc_incense_bowl uc_keepers_stool uc_iron_gate_fallen
+      mg_offering_stone mg_pilgrim_staff mg_spring_pool_stones mg_glowing_moss_rock mg_copper_trickle mg_carved_stump mg_herb_basket mg_frog_rock mg_fallen_cairn mg_reed_mat mc_flour_bin mc_poison_jars mc_spare_gear mc_sack_hook mc_millers_lantern uc_keeper_fire uc_pauper_shroud uc_carters_barrow uc_candle_stubs uc_bone_basket uc_grave_goods uc_skull_shelf uc_broken_coffin uc_incense_bowl uc_keepers_stool uc_iron_gate_fallen
       tc_flower_tubs tc_notice_board tc_market_baskets tc_street_lamp tc_bench_stone tc_firewood_cart tc_well_bucket tc_crate_stack_market tc_flag_post tc_cobbler_stall tc_hearth_tinder_bin tc_ember_bucket tc_soot_broom tc_warm_stones tc_hay_bale_seat tc_child_toys tc_herb_drying_rack tc_water_butt tc_pottery_stack tc_smith_quench_tub tc_grain_scale tc_pie_cart tc_lost_hat tc_rope_coils_dock
       sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
       sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse

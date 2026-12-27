@@ -75,6 +75,12 @@ export const HUNT_LIGHT = Object.freeze({
     ambient: 'gallowgate',
     shadow: 0.5,
   }),
+  /* the Unmarked Catacombs: cold stone, and wax; dim but not the Sewer's dark, there are too many candles for that */
+  unmarked_catacombs: row({
+    ambient: 'catacombs',
+    shadow: 0.55,
+    rim: row({ at: Object.freeze([0.84, 1.04, 1.24]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Wyvern Roost: the last of the sun, and it is all from one side */
   wyvern_roost: row({
     ambient: 'roost',

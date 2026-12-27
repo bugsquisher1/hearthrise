@@ -25,6 +25,8 @@
 //   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
 //         (town review T109: the window ended above the bar and the order was cut in half); the jobs list shows nearly three rows (T117: one and a half)
 //   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
+//   WK-24 Buy stands beside the time left with what it gives and its price, an answer that ran out while the hero worked is read again, one press asks and the yes
+//         sends one hr_time_buy at that price (Tyler 2026-12-27: "buying work time doesn't seem to work at all")
 //   WK-12 at 1366x641, in town, in a hunt and while the hero trains (review T162): three jobs (two outside town) and Start in view, the workstation reached by a scroll that shows its bar.
 //         A hunt opens on the jobs the server quotes open, each in view with today's Buy Job Time, whose press opens its pane; a job pressed opens its order, After the
 //         Hunt comes back, All Jobs opens the trades; at 1366x768 in a hunt the order stands as ever
@@ -62,7 +64,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { inHunt } from './_social-scenes.mjs';
-import { tradeJobsFixture } from './_client-harness.mjs';
+import { tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
 import { whole } from '../src/render/format.js';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -605,15 +607,15 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
         await page.waitForTimeout(500);
         const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
-          return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: !!document.querySelector(w + '.wk-goes').offsetWidth }; }, W);
+          return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: document.querySelector(w + '.wk').closest('.hs-win-body').clientWidth > 910 }; }, W);
         await shot(page, 'work-iron-while-training-' + viewport.width);
         if (r.strip === null || r.top < r.strip || r.foot > viewport.height || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains at ' + viewport.width + ' the window stands ' + JSON.stringify(r));
       }
       if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('WK-9')) for (const [code, viewport] of [['pt-BR', { width: 1366, height: 768 }], ['pl-PL', { width: 1366, height: 768 }], ['pt-BR', SLIM], ['pl-PL', SLIM]]) {
-      const { ctx, page, up } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
+    if (runs('WK-9')) for (const [code, viewport] of [['pt-BR', { width: 1366, height: 768 }], ['pl-PL', { width: 1366, height: 768 }], ['pt-BR', { width: 1240, height: 768 }], ['pt-BR', SLIM], ['pl-PL', SLIM]]) {
+      const { ctx, page, up } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; e.time_blocks = { work: { at: new Date().toISOString(), available: true, block_ms: 2 * HOUR, price: 229919, bought: 2, per_day: 4 } }; } });
       const say = (what) => fails.push('WK-9 in ' + code + ' at ' + viewport.width + ' ' + what);
       if (!up || !(await openWork(page))) say('the Work window did not open'); else {
         await page.waitForTimeout(300);
@@ -817,6 +819,29 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     /* ...and one that can't start yet reads what the pieces in hand make, or one, never a hundred (played 2026-12-27: "100 Masterwork Steel Swords, 83h"); a locked piece is the only reason said */
+    if (runs('WK-24')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, ...NARROW]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height, block = (o) => ({ work: Object.assign({ at: new Date().toISOString(), available: true, block_ms: 60000, price: 1300, bought: 0, per_day: 4 }, o) });
+      /* a one-minute block fits any day but its last two minutes, so the held "too short" is an answer that ran out */
+      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => { account(e); Object.assign(e.work_day, { today_ms: 10 * HOUR, left_ms: 0 }); e.time_blocks = block({ available: false, why: 'day_ending', price: null }); } });
+      if (!up) { fails.push('WK-24 the page did not open' + at); await ctx.close(); continue; }
+      s.env.time_blocks = block({});
+      /* the jobs list names no newer hero, as on live while one only works: a newer one has the page read it for its own sake (job-quotes.js) */
+      s.answer = { hr_trade_job_quotes: () => quotesAnswer(s.env.trade_jobs, s.env.now, 1), hr_time_buy: () => { s.env.time_blocks = block({ price: 1950, bought: 1 }); return { ok: true, at: s.env.now, envelope: s.next() }; } };
+      const bought = () => asked(s, 'hr_time_buy');
+      if (!(await openWork(page)) || !(await wait(page, (q) => /1,300 gp/.test(document.querySelector(q).textContent), W + '.wk-buytime', 5000))) { fails.push('WK-24 Buy' + at + ' keeps an answer that ran out: ' + await page.$eval(W + '.wk-buytime', (e) => e.textContent).catch(() => 'no button')); await ctx.close(); continue; }
+      const gap = await page.evaluate((w) => { const l = document.querySelector(w + '.wk-dayw').getBoundingClientRect(), b = document.querySelector(w + '.wk-buytime').getBoundingClientRect(); return [Math.round(b.left - l.right), Math.round(Math.abs((b.top + b.bottom - l.top - l.bottom) / 2))]; }, W);
+      if (gap[0] < 0 || gap[0] > 40 || gap[1] > 8) fails.push('WK-24 Buy' + at + ' stands ' + gap + ' px from the time left');
+      const over = await page.$eval(W + '.wk-foot', (f) => Math.round(Math.max(f.scrollWidth - f.clientWidth, ...[...f.children].map((e) => e.getBoundingClientRect().right - f.getBoundingClientRect().right))));
+      if (over > 1) fails.push('WK-24 the foot' + at + ' runs ' + over + ' px over');
+      await click(page, '.wk-buytime', 300);
+      const ask = await page.$eval(W + '.wk-blocks .hw-confirm', (e) => (e.getClientRects().length ? e.innerText : null)).catch(() => null);
+      await shot(page, 'work-iron-buy-' + viewport.width);
+      if (!ask || !/1,300 gp/.test(ask) || bought().length) fails.push('WK-24 the first press' + at + ' asked ' + JSON.stringify(ask) + ' and sent ' + bought().length);
+      await click(page, '[data-hs-act="wblock-yes"]', 700);
+      if (bought().length !== 1 || bought()[0].p_kind !== 'work' || bought()[0].p_price !== 1300 || !/1,950 gp/.test(await page.$eval(W + '.wk-buytime', (e) => e.textContent))) fails.push('WK-24 the yes' + at + ' sent ' + JSON.stringify(bought()));
+      if (errors.length) fails.push('WK-24 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-23')) for (const [what, held, error, out, why, red] of [['three swords, the hero hunting', { steel_sword: 3, steel_bar: 500 }, 'busy', '3 Masterwork Steel Swords', null, false],
       ['a locked sword and few bars', { steel_sword: 1, steel_bar: 4 }, 'item_locked', '1 Masterwork Steel Sword', 'Item locked', false], ['a sword and few bars', { steel_sword: 1, steel_bar: 4 }, 'short_inputs', '1 Masterwork Steel Sword', null, true]]) {
       const shut = { ok: false, error }, { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
@@ -943,6 +968,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+  ['WK-24 an answer that ran out stays', 'src/shell/windows/time-rule-pane.js', '  freshWorkBlock(cs);\n', ''],
+  ['WK-24 Buy asks nothing', 'src/shell/windows/work-iron/body.js', "askWorkBlock(cs, sc); }", '}'],
   ['WK-1 a hero with no Work Time left reads Available', 'src/shell/windows/work-iron/body.js', "daySpent(h, now) ? t('ironhud.work_time') + ' 0m' : t('bench.crew_free')", "t('bench.crew_free')"],
   ['WK-20 the box keeps the amount typed', 'src/shell/windows/work-iron/order.js', 'if (now.max > 0) el.value = whole(now.amount);', ''],
   ['WK-17 a job\'s link opens Work on whatever stood there', 'src/shell/windows/work-iron/body.js', 'view.trade = found.trade; view.pick = found.id;', ''],
@@ -965,8 +992,7 @@ const MUTANTS = [
   ['WK-10 Start stands on the job\'s facts at 1024', 'src/styles/iron-work.css', ' or ((max-width: 640px) and (max-height: 380px)) {', ' {'],
   ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '@container work (max-width: 910px) {\n  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', '@container work (max-width: 910px) {\n'],
   ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
-  ['WK-9 where goods go pushes Buy Job Time off the window', 'src/styles/iron-work.css', '.wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }', '.wk-goes { text-align: right; }'],
-  ['WK-9 the note on where goods go takes a third line beside a name of twenty letters', 'src/styles/iron-work.css', '.wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }', '.wk-gap { flex: 1 0 calc(20 * var(--m-ap)); }'],
+  ['WK-9 where goods go stands beside the priced Buy on half a screen', 'src/styles/iron-work.css', '@container work (max-width: 1100px) { :root[data-ui="iron"] .wk-goes { display: none; } }', ''],
   ['WK-9 a long Level gain is cut', 'src/styles/iron-work.css', '.wk-facts .ik-row > b { white-space: normal; text-align: right; }', '.wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }'],
     ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
     ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],

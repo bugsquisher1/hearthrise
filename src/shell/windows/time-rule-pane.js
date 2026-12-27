@@ -8,14 +8,15 @@
 //   the rule        (the Work window for town work, the Shop's Services for hunting) "Blocks to buy daily: Off 1 2 ..." up to the kind's cap: one
 //                   press sends ONE hr_time_auto_set. Off by default; the server's sweep buys the blocks, never this window
 // ════════════════════════════════════════════════════════════════════════
-import { workBlockOf, timeRuleOf } from '../../session/time-sections.js';
+import { workBlockOf, timeRuleOf, freshWorkBlock } from '../../session/time-sections.js';
 import { goldOf } from '../../session/item-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { setTimeRule } from '../../session/time-intents.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
-import { whole, gold, dayLeft, hoursWords } from '../../render/format.js';
+import { whole, gold, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
+import { workAskWords, workQuoteWords } from '../widgets/work-time-buy.js';
 import { t } from '../../render/player-text.js';
 
 /* The most blocks any kind sells a day (src/data/time-blocks.js: work 4): the rule's buttons past a kind's own cap stay hidden. */
@@ -72,19 +73,15 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   const q = workBlockOf(cs);
   attr(pane, 'hidden', q ? null : '');
   if (!q) return;
+  freshWorkBlock(cs);
   const purse = goldOf(cs);
   const quote = pane.querySelector('.hw-wblock-quote');
   const ask = pane.querySelector('[data-hs-act="wblock-ask"]');
-  const left = dayLeft(serverNowOf(cs));
-  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs), left }) : t('work.block_used', { max: whole(q.perDay), left }));
-  else {
-    text(quote, t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote', { hours: hoursWords(q.blockMs), price: gold(q.price),
-      n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) }));
-  }
+  text(quote, workQuoteWords(q, purse, serverNowOf(cs)));
   text(ask, q.available ? t('work.block_buy', { hours: hoursWords(q.blockMs), price: gold(q.price) }) : t('work.block_buy_off'));
   const can = q.available && !sc.pending && (purse === null || purse >= q.price);
   /* the question is the one asked (armed-ask.js): another price takes it back */
-  if (sc.wblockConfirm && (!can || blockAskWords(q) !== sc.wblockConfirm)) sc.wblockConfirm = null;
+  if (sc.wblockConfirm && (!can || workAskWords(q) !== sc.wblockConfirm)) sc.wblockConfirm = null;
   prop(ask, 'disabled', !can || !!sc.wblockConfirm);
   /* NO DEAD BUY (audit 2026-11-29 R-10): a block the server will not sell today shows its reason line alone, never a button that does nothing */
   attr(ask, 'hidden', q.available ? null : '');
@@ -101,18 +98,28 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   patchTimeRule(pane, cs, sc, 'work');
 }
 
-const blockAskWords = (q) => t('work.block_ask', { hours: hoursWords(q.blockMs), price: gold(q.price) });
+/** Ask the block's question at once, when it can be bought (the new Work window's one Buy: work-iron/body.js). */
+export function askWorkBlock(cs, sc) {
+  const q = workBlockOf(cs), purse = goldOf(cs);
+  sc.wblockConfirm = q && q.available && (purse === null || purse >= q.price) ? workAskWords(q) : null;
+}
+
+/** That Buy's own words: what it gives and its price, or its plain name while there is none to buy. */
+export function workBuyLabel(cs) {
+  const q = workBlockOf(cs);
+  return q && q.available ? t('work.block_buy', { hours: hoursWords(q.blockMs), price: gold(q.price) }) : t('work.block_buy_off');
+}
 
 /** A press on the work block or a rule line (the window routes its clicks here first); true when handled. */
 export function actTimeRule(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
-  if (action === 'wblock-ask') { const q = workBlockOf(cs); if (q && q.available) { sc.wblockConfirm = blockAskWords(q); sc.msg = ''; repaint(); } return true; }
+  if (action === 'wblock-ask') { const q = workBlockOf(cs); if (q && q.available) { sc.wblockConfirm = workAskWords(q); sc.msg = ''; repaint(); } return true; }
   if (action === 'wblock-no') { sc.wblockConfirm = null; repaint(); return true; }
   if (action === 'wblock-yes') {
     const q = workBlockOf(cs);
     const was = sc.wblockConfirm;
     sc.wblockConfirm = null;
-    if (!was || !q || !q.available || blockAskWords(q) !== was) { repaint(); return true; }
+    if (!was || !q || !q.available || workAskWords(q) !== was) { repaint(); return true; }
     runIntent(sc, repaint, () => cs.buyTime('work', q.price), t('work.block_buying'), () => t('work.block_done'), cs);
     return true;
   }

@@ -24,6 +24,13 @@
 - No Mercado, o preço Sugerido nunca paga menos do que a Loja.
 - Boas-vindas de Volta continua fechada depois que você a fecha.
 - Em Caçadas, em um notebook pequeno, os números de Profundidade continuam à vista quando você escolhe Ousado.
+- O mundo não fica mais preto quando a placa de vídeo reinicia, por exemplo quando o computador volta da suspensão.
+- Comida e bebidas que você adiciona durante uma caçada agora aparecem na Barra de Ação com a quantidade.
+- O Relatório da Caçada diz no topo quando heróis saíram antes da hora, e por quê.
+- Trabalho mostra todos os materiais e quantidades em notebooks pequenos, e a janela do Baú mantém os botões à vista.
+- A dica Sem Vigor só aparece quando o Vigor está baixo.
+- O navegador pergunta antes de fechar a página enquanto uma caçada em grupo Ousada espera para começar.
+- Os botões do Relatório da Caçada cabem em português e polonês.
 - Muitas janelas agora cabem em notebooks pequenos e em metade da tela.
 
 ## v0.3.54 — 2026-12-26 (Janelas maiores e lutas mais intensas)

@@ -24,6 +24,13 @@
 - Na Targu sugerowana cena nigdy nie daje mniej niż Sklep.
 - „Witaj ponownie” pozostaje zamknięte, gdy je zamkniesz.
 - W oknie Polowania na małym laptopie liczby Głębi pozostają widoczne po wybraniu ryzyka „Śmiałe”.
+- Świat nie robi się już czarny po restarcie karty graficznej, na przykład gdy komputer się wybudza.
+- Jedzenie i napoje dodane podczas polowania są teraz widoczne na Pasku akcji wraz z liczbą sztuk.
+- Raport z polowania podaje na górze, że bohaterowie odeszli wcześniej i dlaczego.
+- Praca pokazuje wszystkie materiały i ilości na małych laptopach, a okno Skrzynki ma przyciski zawsze na widoku.
+- Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało.
+- Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
+- Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.
 - Wiele okien mieści się teraz na małych laptopach i na połowie ekranu.
 
 ## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)

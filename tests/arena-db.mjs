@@ -191,6 +191,8 @@ export async function arms({ db, L }) {
   for (let i = 0; i < 12; i++) await one(db, 'select public.hr_arena_put($1::uuid, $2::text::jsonb, $3::text::jsonb)', [B, JSON.stringify(party()), JSON.stringify({ mode: 'duel', n: i })]);
   d = await defended();
   if (d.mine.length !== 1 || await one(db, 'select count(*)::int from public.arena_fights where user_id = $1', [B]) !== 11) bad.push('AD-MET ten more fights of the challenger’s took it away, or left more than it');
+  const back = (await look(db, L, B)).raw.fights;
+  if (back.length !== 10 || back[0].n !== 11) bad.push('AD-MET a challenger with eleven kept fights is sent ' + back.length);
   await db.query("insert into public.hr_lb_hidden (user_id, slot, reason, note) values ($1, null, 'banned', 'arena-db')", [B]);
   if ((await defended()).mine.length) bad.push('AD-MET a hidden challenger is told of');
   await db.query('delete from public.hr_lb_hidden where user_id = $1', [B]);
@@ -260,6 +262,7 @@ const EDGE = 'supabase/functions/hr-accrue/arena.js', RPUT = 'hr_arena_ranked_pu
 export const MUTANTS = [
   { name: 'the challenger’s next ten fights take it from the one that was met', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', '(x.met is null or', '(true or'], want: 'AD-MET' },
   { name: 'everybody reads every challenge', sql: ['hr_arena()', 'x.met = v_uid and', 'x.met is not null and'], want: 'AD-MET' },
+  { name: 'a challenger is sent every fight that is kept', sql: ['hr_arena()', 'x.user_id = v_uid order by x.at desc limit c_met', 'x.user_id = v_uid order by x.at desc'], want: 'AD-MET' },
   { name: 'nobody is written down as met', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', 'v_at, p_idem, v_met,', 'v_at, p_idem, null,'], want: 'AD-MET' },
   { name: 'a hidden challenger is told of', sql: ['hr_arena()', "x.met = v_uid and x.mode = 'ranked' and public.hr_arena_shown(x.user_id)", 'x.met = v_uid'], want: 'AD-MET' },
   { name: 'the page drops the fights it was met in', file: 'src/session/arena.js', find: '.concat(list(b.met, 10))', put: '', want: 'AD-MET' },

@@ -89,7 +89,7 @@ begin
     end if;
   end loop;
   select coalesce(jsonb_agg(f.fight || jsonb_build_object('id', f.id, 'at', round(extract(epoch from f.at) * 1000)::bigint) order by f.at desc), '[]'::jsonb) into v_fights
-    from public.arena_fights f where f.user_id = v_uid;
+    from (select x.* from public.arena_fights x where x.user_id = v_uid order by x.at desc limit c_met) f;   -- (older ones may be kept for the account they met)
   -- 3300-arena-defenses.sql: the ranked fights others brought to this account's party, with this account's own rating in them; its party is side 1
   select coalesce(jsonb_agg(f.fight || jsonb_build_object('id', f.id, 'at', round(extract(epoch from f.at) * 1000)::bigint, 'side', 1, 'ranked', jsonb_build_object('was', f.met_was, 'now', f.met_now)) order by f.at desc), '[]'::jsonb) into v_met
     from (select x.* from public.arena_fights x where x.met = v_uid and x.mode = 'ranked' and public.hr_arena_shown(x.user_id) order by x.at desc limit c_met) f;

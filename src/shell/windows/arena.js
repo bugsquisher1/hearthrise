@@ -156,8 +156,8 @@ function patchLog(root, ctx, p) {
   const log = root.querySelector('.ar-log'), fights = p.data ? p.data.fights : [];
   rows(log, fights.length ? fights : [null], { key: (m) => (m ? m.id : 'none'),
     build: (m) => { if (!m) return element(ctx.doc, '<li class="ar-none">' + esc(t('arena.no_fights')) + '</li>');
-      const o = outcomeOf(m, 0);
-      return element(ctx.doc, '<li><b class="' + (o.won ? 'ik-gold' : '') + '">' + esc(o.word) + '</b><span>' + esc(t('arena.mode_' + m.mode)) + '</span><span class="ar-vs">' + esc(t('arena.versus', { names: m.parties.slice(1).map(partyTitle).join(', ') })) + '</span><span>' + lengthWords(m.ms) + '</span>'
+      const o = outcomeOf(m, m.side), others = m.parties.filter((_, n) => n !== m.side);
+      return element(ctx.doc, '<li><b class="' + (o.won ? 'ik-gold' : '') + '">' + esc(o.word) + '</b><span>' + esc(t('arena.mode_' + m.mode) + (m.side ? ' · ' + t('arena.defense') : '')) + '</span><span class="ar-vs">' + esc(t('arena.versus', { names: others.map(partyTitle).join(', ') })) + '</span><span>' + lengthWords(m.ms) + '</span>'
         + IK.btn(t('arena.watch'), { act: 'ar-watch', attrs: { 'data-id': m.id } }) + '</li>'); }, patch: () => {} });
 }
 
@@ -191,7 +191,7 @@ async function fight(ctx, p, el) {
   const r = await sendFight(ctx.character, { mode: p.tab, party: { heroes: p.heroes, after: p.after }, foe: drawn ? null : p.foe });
   p.pending = false;
   if (mode.ranked) p.rankAsked = false;   // the rating it left with, and the day's count
-  if (r.ok) { if (p.data) p.data.fights = [r.fight, ...p.data.fights].slice(0, 10); } else {
+  if (r.ok) { if (p.data) p.data.fights = [r.fight, ...p.data.fights].slice(0, 20); } else {
     p.msg = r.error === 'no_opponent' ? t('arena.bad_opponent') : r.error === 'arena_four' ? t('arena.need_four') : r.error === 'arena_day' ? t('arena.day_done') : refusalText(r);
     if (r.error === 'no_opponent') p.asked = false;   // who there is to fight is asked again
   }

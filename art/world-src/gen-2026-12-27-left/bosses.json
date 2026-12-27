@@ -1,0 +1,11 @@
+{
+ "size": 96,
+ "style": "../gen-2026-12-25-icons/bosses/captain_hask-101.png",
+ "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, light from the upper left, no blur, no ground, no shadow, nothing else in the picture.",
+ "jobs": {
+  "smolder": { "seeds": [301, 302, 303], "style": "../gen-2026-12-25-icons/bosses/captain_hask-101.png", "of": 96,
+   "description": "Smolder, the demon of a burning charcoal mound, a hunched giant far wider than he is tall. His huge round back is a whole smoking charcoal kiln: split black logs stacked in a dome and packed with dark turf, bright orange fire glowing through every gap between the logs. A small heavy black coal head without horns sunk low between his shoulders, two burning orange eyes, a wide open mouth full of fire. Two enormous arms of charred logs reaching the ground, thick knuckles, one hand holding a long black iron fire poker with a glowing hook. Short thick legs. Facing the viewer, seen slightly from above, full body." },
+  "hangman_crale": { "seeds": [311, 312, 313], "style": "../gen-2026-12-25-icons/bosses/captain_hask-101.png", "of": 96,
+   "description": "Hangman Crale, the last hangman of a frozen town, a very tall gaunt man bent under a real wooden gallows beam that he carries across his shoulders like a yoke, two rope nooses hanging down from its ends on both sides of him. A black leather executioner hood with two pale eye holes, a long torn black leather coat with a dark red lining, thick coils of pale rope around his chest. He holds a huge heavy black crossbow in both hands in front of him. Facing the viewer, seen slightly from above, full body." }
+ }
+}

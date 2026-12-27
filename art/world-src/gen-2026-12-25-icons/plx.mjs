@@ -8,7 +8,7 @@ import { decodePNG, encodePNG, crop, createImage } from '../../../tools/world-ar
 const API = 'https://api.pixellab.ai/v2';
 const KEY = process.env.PIXELLAB_API_KEY_2;
 if (!KEY) throw new Error('PIXELLAB_API_KEY_2 is not set');
-const FLOOR = 60;   // Dec 25, 3:03 PM Central, the owner: "check how many generations we have left and start using them up". Never credits.
+const FLOOR = 300;   // Tyler's floor for the plan's drawings since Dec 26. Never credits.
 const H = () => ({ Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' });
 
 export async function get(path) {

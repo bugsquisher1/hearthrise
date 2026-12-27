@@ -1,0 +1,15 @@
+{
+ "groups": {
+  "left": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on dark ground, an unusual body shape that nobody would confuse with another creature, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": ["../gen-2026-12-25-icons/styles/brook_bear.png", "../gen-2026-12-25-icons/styles/chief_coppercap.png", "../gen-2026-12-25-icons/styles/rat.png"],
+   "items": {
+    "reek": "a living column of thick rolling pale gray smoke with no legs, narrow at the bottom and swelling into a big billowing hunched head and shoulders, one single very long arm of smoke hanging down to the ground with spread fingers, a hollow dark face with two glowing dull red eyes and a gaping black mouth, small orange sparks inside the smoke",
+    "dead_collier": "a dead charcoal burner bent almost double under a towering stack of burned black logs roped to his back, taller than he is, a few logs still glowing orange, a soot black skull face with pale eyes under a flat cap, a leather apron, thin bone arms, a short handled broad axe in one hand",
+    "kobold_delver": "a small hunched lizard kobold miner with bright blue scales and a long snout, a leather cap with a lit candle stub on top, both of its forearms strapped into huge iron digging claws bigger than its head, a sack of glowing blue ore on its back, a thick tail",
+    "gibbet_crow": "a big ragged black crow standing inside a small broken iron hanging cage that it wears around its body like armor, its black wings and legs pushed out between the bent rusty bars, a snapped chain on top of the cage, one pale white eye, a long gray beak"
+   }
+  }
+ }
+}

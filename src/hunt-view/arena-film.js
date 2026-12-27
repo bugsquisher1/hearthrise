@@ -8,7 +8,7 @@
 //   filmOf(match, o)  -> { film, fight }   film: death-playback.js createPlayback, the whole fight
 //
 // `match`: { mode, parties, seed, winner, ms }, a party as the fight takes it with `people`, one a hero: { name, outfit, colors, glow }.
-// The first party is the viewer's: its names are green, the others' red, blue and gold (scene.js `rival`).
+// Party `side` (the first where it is not said) is the viewer's: its names are green, the others' red, blue and gold (scene.js `rival`).
 // ═══════════════════════════════════════════════════════════
 import { ARENA_FIELDS, ARENA_MODES } from '../data/arena.js';
 import { arenaFight } from '../core/arena/fight.js';
@@ -30,8 +30,9 @@ export function filmOf(match, o) {
     return { track: within(fight.track, from, to), events: within(fight.events, from, to), units: s.units, endUnits: Object.fromEntries(Object.entries(next.units).filter(([u]) => s.units[u])), fromMs: from, toMs: to, deaths: [],
       heroes: Object.fromEntries(lives.flatMap((l, seat) => (s.units[l.id] ? [[l.id, [seat, picks[l.hero].weapon, fight.heroes[l.hero].role]]] : []))) };
   });
-  const seats = lives.map((l, i) => { const p = people[l.hero]; return { seat: i, name: p.name, outfit: p.outfit, colors: p.colors || null, glow: p.glow || null, viewed: i === 0, mine: fight.heroes[l.hero].party === 0 }; });
-  const foes = lives.filter((l) => fight.heroes[l.hero].party > 0).map((l) => [l.id, fight.heroes[l.hero].party]);
+  const side = match.side || 0, own = lives.findIndex((l) => fight.heroes[l.hero].party === side);
+  const seats = lives.map((l, i) => { const p = people[l.hero]; return { seat: i, name: p.name, outfit: p.outfit, colors: p.colors || null, glow: p.glow || null, viewed: i === own, mine: fight.heroes[l.hero].party === side }; });
+  const foes = lives.filter((l) => fight.heroes[l.hero].party !== side).map((l) => [l.id, fight.heroes[l.hero].party || side]);
   const film = createPlayback({ hunt: ARENA_FIELDS[ARENA_MODES[match.mode].field].map, whole: true, died_ms: clips[clips.length - 1].toMs, seats, foes }, clips, o);
   /* the flags stand among the heroes (world-boot.js asks for them with each frame) */
   if (fight.flags) Object.assign(film.character, { stands: (now, drawn) => flagsDrawn(fight, now, drawn) });

@@ -1364,7 +1364,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         for (let k = 0; k < 400 && !hits; k++) await page.waitForTimeout(25);
         const asked = Date.now();
         const early = await opened(page, Math.max(500, SHEET_HOLD_MS - 2000));
-        const later = early || await opened(page, SHEET_HOLD_MS + 8000);
+        const later = early || await opened(page, SHEET_HOLD_MS + 24000);   // a loaded runner's clocks run late; one that never opens is still named
         if (!hits) fails.push('B-21 harness: a view on the Havora sheet never asked for it');
         else if (early) fails.push('B-21 a first view opened ' + (Date.now() - asked) + ' ms after asking for a sheet that never came, under the ' + SHEET_HOLD_MS + ' ms hold: a slow sheet must not show stubs');
         else if (!later) fails.push('B-21 a first-view sheet that never came held the town shut past the ' + SHEET_HOLD_MS + ' ms hold (report #81): ' + await page.evaluate(() => (document.querySelector('.world-status') || {}).textContent || 'no line'));

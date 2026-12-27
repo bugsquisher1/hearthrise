@@ -139,3 +139,24 @@ export function leftDockOf(shell, hud, edge, gap) {
   const bar = hud.querySelector('[data-hs-widget="hunt-topbar"]');
   return leftDock(edge, gap, Array.from(hud.querySelectorAll('[data-hs-widget="party"]'), box), bar && box(clearPart(bar)));
 }
+
+/* the least room the live event's line is folded into beside the action bar, and what it leaves between them */
+const LINE_MIN = 120, LINE_GAP = 4;
+
+/** THE LIVE EVENT'S LINE NEVER MOVES THE ACTION BAR (the third party audit, 133: at 1366x768 "Next: Harvest Week in 3 days" stood in the row of the bar's
+ *  second row, and the bar slid 150 px left, over Loot, Combat and Chat): where `line` stands in the bar's row it takes the room beside it, its words
+ *  on two lines, its right end and its foot where they were. True when the bar owes it no room; false for any other widget, and where that room is
+ *  too small. */
+export function besideBar(line, bar) {
+  if (line.getAttribute('data-hs-widget') !== 'events') return false;
+  const q = line.getBoundingClientRect(), b = bar.getBoundingClientRect(), level = q.width > 0 && q.top < b.bottom && b.top < q.bottom;
+  const room = Math.floor(q.right - b.right - LINE_GAP), fits = !level || room >= LINE_MIN, w = level && fits ? room + 'px' : '';
+  if (line.style.maxWidth !== w) {
+    line.style.maxWidth = w;
+    line.classList.toggle('is-narrow', !!w);
+    const now = line.getBoundingClientRect();
+    line.style.left = Math.round(line.offsetLeft + q.right - now.right) + 'px';
+    line.style.top = Math.round(line.offsetTop + q.bottom - now.bottom) + 'px';
+  }
+  return fits;
+}

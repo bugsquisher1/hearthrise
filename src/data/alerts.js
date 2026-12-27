@@ -89,6 +89,8 @@ export const ALERT_KINDS = Object.freeze([
   Object.freeze({ id: 'crops', label: 'Crops Ready', glyph: 'uiSprout', action: 'farm', button: 'Open Farm', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */
   Object.freeze({ id: 'title', label: 'Titles earned', glyph: 'navCharacter', action: 'titles', button: 'Open Titles', fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),
+  /* The game was updated since this account last played (src/shell/release-news.js): once a release. */
+  Object.freeze({ id: 'release', label: 'Game Updates', glyph: 'uiQuests', action: 'notes', button: 'View Patch Notes', fadeMs: 120000 }),
   /* A Game Master took a hero's name back (town-news.js renameNewsOf, 1325-mod-force-rename-heroes.sql): the Characters window on it. It waits. */
   Object.freeze({ id: 'rename', label: 'Name resets', glyph: 'navProfile', action: 'rename', button: 'Choose a name' }),
 ]);

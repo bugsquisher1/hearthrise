@@ -94,6 +94,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/all-heroes/index.js': 'src/shell/renderers.js imports All Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/cache.js': 'src/shell/renderers.js imports the Cache by URL on the window\'s first open (?ui=iron)',
+  'src/shell/windows/patch-notes.js': 'src/shell/windows/patch-notes-door.js imports Patch Notes by URL on the window\'s first open',
   'src/shell/windows/report-parchment.js': 'src/shell/rare-square.js imports the parchment and the wax by URL when the first unopened Rare waits; the stage shares it',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
   'src/shell/windows/boss-call-pane.js': 'src/shell/windows/boss-door.js imports Call out by URL on the first ground whose boss can be called (lane/qa11-design)',

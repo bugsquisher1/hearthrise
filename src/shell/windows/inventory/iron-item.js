@@ -70,11 +70,12 @@ export function headHtml(st, ctx, sub, price, sold) {
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
   const il = piece ? pieceLevel(piece) : sub.itemLevel;
   if (il) out.push(IK.row(t('item.item_level'), esc(whole(il)) + (sub.levels ? '<i class="it-dx ' + tone(sub.levels) + '">(' + levelStep(sub.levels) + ')</i>' : ''), { html: true }));
-  if (piece && plusOf(id, piece)) out.push(IK.row(t('item.rarity_bonus'), t('item.rarity_bonus_of', { n: plusOf(id, piece) }), { sub: true }));
   if (it.slot && it.reqLv > 0) {
     const short = sub.unmet;
     out.push(IK.row(!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) }), whole(it.reqLv), { tone: short ? 'loss' : 'gain' }));
   }
+  /* a line of its own: in half a narrow window its two words stood on two (audit 89) */
+  if (piece && plusOf(id, piece)) out.push(IK.row(t('item.rarity_bonus'), t('item.rarity_bonus_of', { n: plusOf(id, piece) }), { sub: true, cls: 'is-wide' }));
   if (sub.qty > 1) out.push(IK.row(t('details.quantity'), whole(sub.qty)));
   /* `sold`: the Sell press under it says this sum, so a very short screen keeps the row for the heroes */
   if (price !== null && !(sold && sub.qty === 1)) out.push(IK.row(t('details.shop_value'), gold(price), { tone: 'gold' }));
@@ -104,10 +105,11 @@ function traitsHtml(st, id, piece, mine, rows) {
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : ''), tip = '') => '<p class="it-trait ' + c + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
   const need = sig ? signatureNeedOf(id, piece, hero) : null;
-  return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
+  const html = (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
     + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text, undefined, stackTip(item.traits[i].id)) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
+  return html && '<div class="it-traits">' + html + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 const hitWords = (h, gap = ' ') => esc(whole(h.basic[0]) + '–' + whole(h.basic[1])) + gap + '<i class="it-dx ' + tone(h.basicPm) + '">(' + changePct(h.basicPm) + ')</i>';

@@ -19,7 +19,7 @@ const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + 
 const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
 
 /* one of the Talents of a choice, with its own press on its card; of three, the press stands beside the name */
-const withLearn = (p, card) => (p.learn ? '<div class="itl-pick' + (p.three ? ' is-three' : '') + '">' + card + IK.btn(p.learn.label, { act: 'tl-take', primary: p.on && !p.learn.off, off: p.learn.off, attrs: { 'data-pick': p.id } }) + '</div>' : card);
+const withLearn = (p, card) => (p.learn ? '<div class="itl-pick' + (p.three ? ' is-three' : p.beside ? ' is-beside' : '') + '">' + card + IK.btn(p.learn.label, { act: 'tl-take', primary: p.on && !p.learn.off, off: p.learn.off, attrs: { 'data-pick': p.id } }) + '</div>' : card);
 /* one part: panel.js and pops.js name them */
 const DRAW = {
   head: (p, ctx) => '<div class="itl-head"><span class="ik-sock v0' + (p.eq ? ' is-eq' : '') + '">' + pic(ctx, p.icon, 'itl-art') + '</span><div><h3>' + esc(p.name) + '</h3><p class="itl-kind"><span>' + esc(p.kind) + '</span><b class="is-' + p.tone + '">' + esc(p.state) + '</b></p></div></div>',

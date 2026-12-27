@@ -77,7 +77,7 @@ export const PREP = {
   basic_for: 'Podstawowy zestaw: {weapon}',
   basic_weapon_shield: 'Miecz i tarcza',
   basic_weapon_sword: 'Miecz',
-  basic_weapon_dual_axe: 'Topory',
+  basic_weapon_dual_axe: 'Toporki',
   basic_weapon_club: 'Maczuga lub młot',
   basic_weapon_bare: 'Gołe ręce',
   basic_weapon_ranged: 'Łuk',

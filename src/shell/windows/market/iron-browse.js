@@ -21,11 +21,11 @@ import { viewOf, readItem } from './state.js';
 import { listOf, wantedCount, buyStep, emptyOf } from './browse.js';
 import { wantShown, wantFill } from './wanted.js';
 import { RARES_KIND } from './rares.js';
-import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, needRow, lostRows, purseRows } from './iron-parts.js';
+import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, nameCard, marketHtml, patchMarket, weigh, gateRow, needRow, lostRows, purseRows } from './iron-parts.js';
 
 /** The fore-edge's index: the bag's kinds, then the single pieces.
  * @returns {{ act: string, attr: string, id: string, l: string, gap?: boolean }[]} */
-export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l: id === 'ammo' ? t('market.mi_ammo') : l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }, { act: 'mk-cat', attr: 'data-cat', id: WANTED_KIND, l: t('market.want_head') }];
+export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l: id === 'ammo' ? t('market.mi_ammo') : id === 'all' ? t('market.mi_all_goods') : l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }, { act: 'mk-cat', attr: 'data-cat', id: WANTED_KIND, l: t('market.want_head') }];
 
 export const goodsLeaf = () => leafHtml('browse', [[t('market.mi_item')], [t('market.for_sale'), 'r'], [t('market.mi_last_sold'), 'r'], [t('market.mi_lowest'), 'r is-acct']], 'goods',
   { pick: true, label: t('market.items'), more: '<button type="button" class="hh-tool mk-empty" data-hs-act="mk-to-sell" hidden>' + esc(t('market.mi_list_item')) + '</button>' });
@@ -71,7 +71,7 @@ export function patchGoods(v) {
 const face = (on, act, word, open) => '<button type="button" class="mk-face" role="tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + (open ? ' data-face="' + open + '"' : '') + '>' + esc(word) + '</button>';
 const faces = (want) => '<span class="mk-st mk-faces" role="tablist">' + face(!want, 'mw-back', t('controls.buy'), 'buy') + face(want, 'mw-open', t('market.want_head'), 'want') + '</span>';
 export const buyHtml = () => headHtml().replace('</div>', faces(false) + '</div>') + marketHtml() + dealHtml(
-  field(t('market.how_many'), BUY_CHIPS.map(([n, l]) => press(n === 'afford' ? t('market.mi_max') : l, 'mk-want', { 'data-want': n })).join('') + well('mk-count', { label: t('market.how_many'), cls: 'is-end' }))
+  field(t('market.how_many'), BUY_CHIPS.filter(([n]) => n !== 'all').map(([n, l]) => press(n === 'afford' ? t('market.mi_max') : l, 'mk-want', { 'data-want': n })).join('') + well('mk-count', { label: t('market.how_many'), cls: 'is-end' }))
   + field(t('market.mi_send_to'), press(t('market.storage'), 'mi-deliver', { 'data-v': 'storage' }) + press(t('market.s_bag'), 'mi-deliver', { 'data-v': 'bag' })));
 export const wantHtml = () => headHtml().replace('</div>', faces(true) + '</div>') + marketHtml() + dealHtml(field(t('market.how_many'), well('mw-qty', { label: t('market.how_many') })) + field(t('market.want_most_each'), well('mw-each', { label: t('market.want_most_each') })));
 
@@ -89,6 +89,7 @@ const pageOf = (sc) => (sc.page && sc.page.id === sc.pick ? sc.page : null);
 export function patchGoodsSheet(v, mode) {
   const { sc, sheet } = v, page = pageOf(sc), id = sc.pick, s = page ? page.item : sc.known.get(id) || null;
   patchHead(sheet, nameWithTraits(id), kindWords(id));
+  nameCard(sheet, id);
   const others = !!page && planBuy(page.asks, Infinity).available > 0, holding = !!sc.gesture && (sc.gesture.kind === 'buy' || sc.gesture.kind === 'want');
   prop(sheet.querySelector('[data-face="buy"]'), 'disabled', holding || (mode === 'want' && !others));
   prop(sheet.querySelector('[data-face="want"]'), 'disabled', holding || !s || !s.listable);

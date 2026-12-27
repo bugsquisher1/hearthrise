@@ -90,7 +90,7 @@ export const ABILITY_TEXT = Object.freeze({
   arm_shield: 'Sword & Shield',
   arm_sword: 'Sword',
   arm_club: 'Club or Hammer',
-  arm_dual_axe: 'Axes',
+  arm_dual_axe: 'Hatchets',
   arm_ranged: 'Bow',
   arm_crossbow: 'Crossbow',
   arm_restoration: 'Staff',

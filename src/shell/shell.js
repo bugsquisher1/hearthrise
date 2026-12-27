@@ -64,7 +64,7 @@ import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } fro
 import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
-import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, framesUnder, PLATE_RISE, cornersOf, slideBar } from './iron-place.js';
+import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, framesUnder, PLATE_RISE, cornersOf, slideBar, besideBar } from './iron-place.js';
 import { settleDoneJob, settleNewDay, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
@@ -297,7 +297,7 @@ export function mountShell(root, o) {
       }
       if (uiIron(doc)) for (const e of edgeEls) e.classList.toggle('is-beside', dockHome.has(e));   // the small top bar takes the room it left (iron-top.css)
       for (const e of els.filter(centred)) {
-        const at = clearOfEdges(rel(e), edgeEls.map(rel), b.width, DOCK_EDGE, fixed);
+        const at = clearOfEdges(rel(e), (uiIron(doc) && anchorOf(e)[0] === 'b' ? edgeEls.filter((o) => hud.isMoved('events') || !besideBar(o, e)) : edgeEls).map(rel), b.width, DOCK_EDGE, fixed);
         e.style.left = at.left + 'px';
         /* Only a bar over the panels steps them down. Under a bottom bar a panel would leave the window: it ends above it instead (roomForStack). */
         if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;
@@ -371,7 +371,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(corner), corner, soft, calm: uiIron(doc) && calmOn(opts) } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel)); platesUnder();   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(corner), corner, soft, calm: uiIron(doc) && calmOn(opts) } : corner.length && layer.closest('[data-scene="hunt"]') ? { tops: corner, corner, calm: true } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel)); platesUnder();   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */

@@ -178,7 +178,7 @@ export const BAG_TEXT = Object.freeze({
   not_worn_heroes: 'Items not equipped on {count} heroes. The hunt ended first.',
   hunt_weapon_only: 'Only another {type} can be equipped during a hunt.',
   hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
-  hunt_type_axe: 'pair of axes',
+  hunt_type_axe: 'pair of hatchets',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
   hunt_type_bow: 'bow',

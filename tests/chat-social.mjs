@@ -2828,7 +2828,7 @@ const PAGE_MUTANTS = [
   ['a slot\'s tip stays under Chat at home (CW-12)', 'src/styles/hunt.css', '.hs-shell:not(:has(.hs-win:not(.is-leaving):is(:not(.is-home), .is-over))) > .hs-hud:has(', '.hs-shell:not(:has(.hs-win:not(.is-leaving))) > .hs-hud:has('],
   ['the menu is drawn inside the World', 'src/shell/windows/float-menu.js', "  doc.body.appendChild(el);\n  return el;", "  (doc.querySelector('.world-stage') || doc.body).appendChild(el);\n  return el;"],
   /* QA pass 16: an action against another player asks once */
-  ['a menu question nobody answers stands for good (CW-4)', 'src/shell/context-menu.js', 'if (line) line.hidden = true; }, ASK_STANDS_MS);', 'if (line) line.hidden = true; }, 2147483647);'],
+  ['a menu question nobody answers stands for good (CW-4)', 'src/shell/context-menu.js', 'unask(); say(null); }, ASK_STANDS_MS);', 'unask(); say(null); }, 2147483647);'],
   ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],
   ['the menu\'s rows carry no question (CW-4, QA pass 16)', 'src/data/social-menu.js', "ask: 'Block {name}?' }", '}'],
 ];

@@ -173,10 +173,11 @@ export function gainsFigures(g) {
   return Object.assign(f, { crew: g.crew ? gainsFigures({ lx: g.crew.lx, kills: g.kills, coin: g.crew.coin }) : null, gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
 }
 
-/* The hub's vitals with the XP ring filled by the gains (heroVitalsOf's into / need); never a whole ring before the save says the Level. */
+/* The hub's vitals with the XP ring filled by the gains (heroVitalsOf's into / need); never a whole ring before the save says the Level.
+   `due`: they reach it, so the words under the ring say Level Up while the save is on its way (third party audit 71: "99% XP" for 20 seconds of the first fight). */
 function ringWith(v, f) {
   if (!v || !(v.need > 0) || v.into === null) return v;
-  return { ...v, xpPct: Math.max(0, Math.min(0.999, (v.into + f.levelXp) / v.need)) };
+  return { ...v, xpPct: Math.max(0, Math.min(0.999, (v.into + f.levelXp) / v.need)), due: v.into + f.levelXp >= v.need };
 }
 
 /* The analyzer's hero view with the gains added to the saved totals (a new object; balance moves with the coin). */

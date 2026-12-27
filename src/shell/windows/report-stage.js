@@ -14,7 +14,7 @@ import '../../data/text/late/ironhud.js';
 import { ITEMS } from '../../data/items.js';
 import { SOUND_CUE } from '../../data/sound-switches.js';
 import { rows, text, prop, cls, attr, style, element } from '../../render/paint.js';
-import { whole, gold, shortTime } from '../../render/format.js';
+import { whole, gold, listWords, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../render/outfit-sprite.js';
 import { lookColors } from '../../data/outfits.js';
@@ -167,11 +167,13 @@ const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' 
 
 /**
  * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it is Recommended for, else one it is a Trade-off for (the hero on
- * screen first), else the hero on screen (final walkthrough 2026-12-22 #5: "Equip on Brannoch" under Una's Upgrade). A slot. Pure.
+ * screen first), else one of its role though it gains nothing (2026-12-27, 32: a mage's robe said "Equip on Aldric", the knight), else the hero on
+ * screen (final walkthrough 2026-12-22 #5: "Equip on Brannoch" under Una's Upgrade). A slot. Pure.
  */
 export function heroFor(heroes, verdicts, viewed) {
-  const by = (k) => [viewed].concat(heroes.filter((o) => o !== viewed)).find((o) => o && heroes.includes(o) && leads(verdicts.get(o.slot), k));
-  return (by('best') || by('side') || viewed).slot;
+  const order = [viewed].concat(heroes.filter((o) => o !== viewed)).filter((o) => o && heroes.includes(o));
+  const by = (k) => order.find((o) => leads(verdicts.get(o.slot), k)), suits = (v) => !!v && (v.key === 'down' || v.key === 'same') && !!v.row && !v.row.offRole;
+  return (by('best') || by('side') || order.find((o) => suits(verdicts.get(o.slot))) || viewed).slot;
 }
 
 /* the hero art this page has asked for, one ask a set of sprites */
@@ -561,7 +563,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     const all = action === 'rare-don-all', p = st.wear, left = all ? st.plans : () => (p ? [p] : []), first = left()[0];
     const given = (/** @type {any} */ g) => st.given.set(g.item, [...(st.given.get(g.item) || []), g.hero.slot]);
     /* worn, the next find that waits is picked (report-side.js lootPick) */
-    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; const r = /** @type {any} */ (await wearAll(ctx, left, given)); if (r && r.ok) st.loot = null; return r; }, t('bag.equipping'), () => '', first.hero);
+    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; const r = /** @type {any} */ (await wearAll(ctx, left, given)); if (r && r.ok) st.loot = null; return r; }, t('bag.equipping'), (r) => (r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''), first.hero);
     return true;
   }
   if (action === 'rare-wear') {

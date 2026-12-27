@@ -32,7 +32,7 @@ const FULL_AT = 5;   // the bag says it is nearly full from this many free space
 export function heroHtml() {
   return '<section class="ah-hero ik-panel"><header class="ah-hh"><canvas class="ah-face" width="44" height="44" aria-hidden="true"></canvas><div class="ah-who"><p class="ah-nm"><b></b><small></small></p><p class="ah-st"></p></div>'
     + '</header>'
-    + '<div class="ah-roll"><div class="ah-worn ik-grid" data-drop="worn"></div><ul class="ah-imb"></ul>'
+    + '<div class="ah-upw" hidden></div><div class="ah-roll"><div class="ah-worn ik-grid" data-drop="worn"></div><ul class="ah-imb"></ul>'
     + '<div class="ah-body"><p class="ah-bh"><b>' + esc(t('allheroes.bag')) + '</b><span></span></p><p class="ah-held"></p><div class="ah-bag"><div class="ik-grid"></div><p class="ah-none"></p></div></div></div><p class="ah-say" aria-hidden="true"></p></section>';
 }
 
@@ -43,9 +43,9 @@ export const upgradesFor = (ctx, cs) => gearRead(ctx).plans.get(cs) || null;
 
 const wornHtml = (ctx, sc, cs) => {
   const eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs);
-  return WORN_ORDER.map((k) => (eq[k] ? cellHtml(ctx, cs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k))).join('') + upHtml(ctx, sc, cs);
+  return WORN_ORDER.map((k) => (eq[k] ? cellHtml(ctx, cs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k))).join('');
 };
-/* Equip Upgrades stands at the end of the worn set, in the places left over there */
+/* Equip Upgrades stands over the worn set, outside what scrolls: under it, a low screen showed neither it nor the upgrades (audit 87) */
 function upHtml(ctx, sc, cs) {
   const plan = upgradesFor(ctx, cs), n = plan ? plan.picks.length : 0;
   return !n ? '' : IK.btn(t(sc.narrow ? 'allheroes.equip_all_short' : 'allheroes.equip_all_n', { n: whole(n) }), { act: 'ah-upgrades', cls: 'ah-up', off: !!sc.pending, attrs: { 'data-slot': cs.slot } });
@@ -61,7 +61,7 @@ function imbHtml(ctx, cs) {
    exactly the squares under it, and asks first */
 function groupsHtml(ctx, sc, cs, list, cell) {
   const g = gearGroups(ctx, cs, sc.sort === 'type' ? bySlot(list) : list), sale = spareSaleOf(cs, g.spare), asks = sc.ask === spareAsk(cs, sale);
-  const head = (word, n, press = '') => '<p class="ah-gh"><b>' + esc(t(word)) + '</b><span>' + whole(n) + '</span>' + press + '</p>', part = (word, rows) => (rows.length ? head(word, rows.length) + rows.map(cell).join('') : '');
+  const head = (word, n, press = '') => '<p class="ah-gh"' + (word === 'gear.upgrades' || word === 'gear.others' ? ' data-up' : '') + '><b>' + esc(t(word)) + '</b><span>' + whole(n) + '</span>' + press + '</p>', part = (word, rows) => (rows.length ? head(word, rows.length) + rows.map(cell).join('') : '');
   const n = g.spare.reduce((sum, r) => sum + r.qty, 0), off = !!sc.pending || outHunting(cs) || !sale.lines.length;
   const sell = IK.btn(asks ? t('allheroes.sell_ask', { count: n, gold: gold(sale.total) }) : t('gear.sell_all'), { act: 'ah-spare', cls: 'ah-gsell', off, attrs: { 'data-slot': cs.slot, title: sale.lines.length ? gold(sale.total) : null } });
   return part('gear.upgrades', g.up) + part('gear.others', g.who) + part('gear.compare', g.keep.map((r) => ({ ...r, spare: false })))
@@ -85,6 +85,9 @@ export function patchHero(el, ctx, sc, cs) {
   const dressed = sc.tab === 'all' || sc.tab === 'gear';
   prop(el.querySelector('.ah-worn'), 'hidden', !dressed);
   if (dressed) markup(el.querySelector('.ah-worn'), wornHtml(ctx, sc, cs));
+  const press = dressed ? upHtml(ctx, sc, cs) : '', at = el.querySelector('.ah-upw');
+  prop(at, 'hidden', !press);
+  markup(at, press);
   prop(el.querySelector('.ah-imb'), 'hidden', !im);
   prop(el.querySelector('.ah-body'), 'hidden', im);
   if (im) { markup(el.querySelector('.ah-imb'), imbHtml(ctx, cs)); return; }
@@ -97,4 +100,12 @@ export function patchHero(el, ctx, sc, cs) {
   markup(box, (sc.tab === 'gear' ? groupsHtml(ctx, sc, cs, bag.list, cell) : bag.list.map(cell).join('')) + (all ? spaces(free || 0) : ''));
   paintFaces(box, ctx);
   text(el.querySelector('.ah-none'), bag.list.length ? '' : t(bag.used ? 'allheroes.no_match' : 'allheroes.bag_empty'));
+}
+
+/** View Upgrades opens each hero's list at its upgrades: on a low screen the worn set fills the room they stand under. A bag with none stays at its worn set. */
+export function rollToUpgrades(root) {
+  for (const el of root.querySelectorAll('.ah-hero')) {
+    const roll = el.querySelector('.ah-roll'), first = el.querySelector('.ah-gh[data-up]');
+    if (first && roll.scrollHeight > roll.clientHeight) roll.scrollTop += first.getBoundingClientRect().top - roll.getBoundingClientRect().top;
+  }
 }

@@ -22,6 +22,7 @@ import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
+import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords } from '../back-in-town.js';
 import { kindOf } from './report-kind.js';
@@ -64,7 +65,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
-  prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
+  prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sell') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
   const room = now && !live ? lootRoomOf(ctx.character) : null, full = !!room && room.full;
   const bag = q('.hsum-actions > [data-hs-act="bag"]');
   cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);
@@ -72,6 +73,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
-  prop(home, 'hidden', !now || live || first || full || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
-  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', !!lead && !full);   // Return to Town closes the report, and so does Continue Hunting
+  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && summaryDone(ctx.character, cur.id);   // opened again from town: there is nowhere to return to
+  prop(home, 'hidden', !goes || seen); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
+  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', (!!lead && !full) || (seen && home.classList.contains('is-primary')));   // Return to Town closes the report, and so does Continue Hunting
 }

@@ -586,3 +586,9 @@
 {"id":"33f17077","on":"2026-12-27","move":{"town":{"gzipBytes":763}},"why":"every pack's resting tiles (src/data/grounds/dens.js, 22 grounds) are read by the hunt grounds themselves, natural packs 2026-12-27"}
 {"id":"df110001","on":"2026-12-27","move":{"town":{"gzipBytes":457}},"why":"the tip for a back-row hero nobody is set to help, in three languages, and the read of the fight it stands on (back-row-watch.js, pack-hold.js)"}
 {"id":"ccc3918d","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the back-row tip names an empty slot, and the check that an attack kept for helping has no second slot (slot-waits.js)"}
+{"id":"400dbcc2","on":"2026-12-27","move":{"sign-in":{"gzipBytes":71}},"why":"sign-in.js holds which of Create Account and Sign In a device opens on (third party audit 69)"}
+{"id":"29e68eaf","on":"2026-12-27","move":{"sign-in":{"gzipBytes":190},"town":{"gzipBytes":714}},"why":"the Patch Notes door, the live event's line beside the action bar, the bar's own order after a weapon is tried, and the title's price words"}
+{"id":"310f4b84","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the Second Ability tip shown once more past the first week, and a House room's card above its row"}
+{"id":"54d1e399","on":"2026-12-27","move":{"town":{"gzipBytes":67}},"why":"sellPieces, one ask for several Rares (3266), beside sellPiece in piece-intents.js"}
+{"id":"7d7a639d","on":"2026-12-27","move":{"town":{"gzipBytes":92}},"why":"a window's ? help lies over its page instead of pushing its buttons out (window-head.js overBody)"}
+{"id":"1e51101f","on":"2026-12-27","move":{"town":{"gzipBytes":244}},"why":"selling many Rares and the words audit's fitting presses join crafting's lines (part 1 of v0.3.57)"}

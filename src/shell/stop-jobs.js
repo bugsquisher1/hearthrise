@@ -57,7 +57,7 @@ function line(box, words, press) {
 }
 
 export function patchHolds(det, ctx, v) {
-  const box = det.querySelector('.hw-enter-holds'), [first, second] = box.children, cs = ctx.character;
+  const box = det.querySelector('.hw-enter-holds'), [first, second] = box.children, cs = ctx.character, stood = box.hidden ? 0 : box.offsetHeight;
   const yard = v.only ? '' : v.yard, heroes = !v.only && v.job ? jobHolders(cs, ctx.peers(), v.party) : [];
   /* every one of them finished: the press collects (town review: "Stop job" offered on a job already done) */
   const done = allDone(heroes);
@@ -71,7 +71,17 @@ export function patchHolds(det, ctx, v) {
   /* the yard's hour is paid up front, the house dummy's is free */
   attr(first.children[1], 'title', yard && (trainingOf(huntOf(cs).huntId) || {}).place === 'yard' ? t('training.stop_tip') : null);
   for (const b of box.querySelectorAll('button')) prop(b, 'disabled', !!v.pending || (b === without && !!yard));   // training is ended first
-  prop(box, 'hidden', first.hidden && second.hidden);
+  const none = first.hidden && second.hidden;
+  if (none && stood && !box.style.minHeight) keepRoom(det, box, stood);
+  if (!none && box.style.minHeight) box.style.minHeight = '';
+  prop(box, 'hidden', none && !box.style.minHeight);
+}
+
+/* The press went and Bold came up under the pointer (2026-12-27, 23): its row keeps its room until the pointer leaves the ground's side. */
+function keepRoom(det, box, px) {
+  if (!det.matches(':hover')) return;
+  box.style.minHeight = px + 'px';
+  det.addEventListener('pointerleave', () => { box.style.minHeight = ''; prop(box, 'hidden', Array.from(box.children).every((e) => e.hidden)); }, { once: true });
 }
 
 function actStopTraining(ctx, sc, repaint) {

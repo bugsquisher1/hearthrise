@@ -54,8 +54,8 @@ export function shelvesOf(offers) {
   const out = [];
   for (const level of levels) {
     const here = plain.filter((o) => levelNeeded(o.item) === level), suits = banded.filter((o) => levelNeeded(o.item) === level);
-    out.push({ head: t(suits.length && here.every((o) => catOf(o) === 'weapon') ? 'stall.shelf_weapons' : 'stall.shelf_gear', { level }), note: '', offers: here });
-    for (const [w, head] of WEIGHTS) out.push({ head: t(head), note: t('stall.level', { level }), offers: suits.filter((o) => weightOf(ITEMS[o.item]) === w) });
+    out.push({ head: t(suits.length && here.every((o) => catOf(o) === 'weapon') ? 'stall.shelf_weapons' : 'stall.shelf_gear', { level }), note: '', offers: here, level });
+    for (const [w, head] of WEIGHTS) out.push({ head: t(head), note: t('stall.level', { level }), offers: suits.filter((o) => weightOf(ITEMS[o.item]) === w), level });
   }
   out.push({ head: t('town.tools'), note: '', offers: offers.filter((o) => o.kind === 'tool') }, { head: t('town.seeds'), note: '', offers: offers.filter((o) => o.kind === 'seed') });
   return out.filter((s) => s.offers.length);
@@ -119,7 +119,7 @@ export function boardsOf(cols, wares, wide = []) {
 
 /** One shelf: its board's heading and note, the wares, blank boards to its end. `kind`: a class for wares of another height; `wide`: boardsOf. */
 export function shelfHtml(cols, s, wares, kind = '', wide = []) {
-  return '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><' + SHELF + ' class="sp-shelf' + (kind ? ' ' + kind : '') + '" style="--sp-cols:' + cols + '">'
+  return '<h3 class="sp-head"' + (s.level ? ' data-level="' + s.level + '"' : '') + '>' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><' + SHELF + ' class="sp-shelf' + (kind ? ' ' + kind : '') + '" style="--sp-cols:' + cols + '">'
     + boardsOf(cols, wares, wide) + '</' + SHELF + '>';
 }
 
@@ -171,4 +171,18 @@ export function patchShelves(host, ctx, st, view) {
   }, true, () => ctx.refresh('shop'));
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
   paintMounts(box, ctx.doc);
+  if (view.cat !== 'all' || view.pick) view.home = null;
+  if (view.home) openAt(box, view, Math.max(...heroes.map((h) => (levelOf(h) || {}).level || 1)));
+}
+
+/* THE BUY SHELVES OPEN AT THE PARTY'S OWN GEAR: the highest Level its best hero has reached (week audit 104: a Level 34 party opened on Level 1). Asked again
+   while the window still finds its size, until the player scrolls. `view.home`: { top } what it was last scrolled to, on a fresh window alone. */
+export function openAt(box, view, level) {
+  if (!box.clientHeight) return;
+  const most = box.scrollHeight - box.clientHeight;   // wider shelves are fewer: the browser holds the scroll to what is left
+  if (view.home.top !== undefined && Math.abs(box.scrollTop - Math.min(most, view.home.top)) > 2) { view.home = null; return; }
+  const heads = [...box.querySelectorAll('.sp-head')], levelAt = (h) => Number(h.getAttribute('data-level')), own = heads.map(levelAt).filter((n) => n > 0 && n <= level);
+  if (!own.length) return;
+  box.scrollTop = heads.find((h) => levelAt(h) === Math.max(...own)).offsetTop - heads[0].offsetTop;
+  view.home.top = box.scrollTop;
 }

@@ -131,7 +131,7 @@ export const BAG = {
   not_worn_heroes: 'Itens não equipados em {count} heróis. A caçada terminou antes da troca de equipamento.',
   hunt_weapon_only: 'Durante a caçada, só é possível equipar outra arma do tipo {type}.',
   hunt_weapon_town: 'Heróis desarmados só podem equipar uma arma na cidade.',
-  hunt_type_axe: 'par de machados',
+  hunt_type_axe: 'par de machadinhas',
   hunt_type_hammer: 'clava ou martelo',
   hunt_type_bow: 'arco',
   hunt_type_crossbow: 'besta',

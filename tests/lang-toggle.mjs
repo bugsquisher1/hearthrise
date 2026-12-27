@@ -34,7 +34,7 @@ import { switchWord } from '../src/session/player-switch.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: src('src/session/language-pick.js'), auth: src('src/net/auth.js'), mail: src('tools/lang/mail.mjs'), status: src('src/net/site-status.js'), sign: src('src/app/sign-in.js'), notices: src('src/app/iron/notices.js'), elsewhere: src('src/shell/windows/inventory/elsewhere.js') });
+const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: src('src/session/language-pick.js'), auth: src('src/net/auth.js'), mail: src('tools/lang/mail.mjs'), status: src('src/net/site-status.js'), sign: src('src/app/sign-in.js'), notices: src('src/shell/release-notes.js'), elsewhere: src('src/shell/windows/inventory/elsewhere.js') });
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ── LT-1 ── */

@@ -1,3 +1,34 @@
+## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
+
+**Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
+
+**Correções menores.**
+- Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
+- Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
+- Uma caçada em Ousado com um amigo agora começa mesmo se você fechar o jogo logo depois de iniciá-la.
+- O Relatório da Caçada não abre mais embaixo da barra do topo, e os botões dele cabem em uma linha em todos os idiomas.
+- A Barra de Ação mostra Subiu de Nível em vez de parar em 99% de XP.
+- A dica dos Talentos espera a cidade em vez de cobrir uma caçada.
+- Ao dar nome aos primeiros heróis, você vê com quanta comida começa.
+- A lista do clã mostra o Nível do herói principal de cada membro.
+- Jogar, na página inicial, abre Criar Conta na primeira vez, e Entrar depois que você já entrou naquele aparelho.
+- O convite de um amigo diz qual dos seus heróis sai do grupo e qual pode sair.
+- Um plano de Talentos em andamento continua lá depois que você fecha a janela.
+- Talentos abre a página da Fogueira do começo, com a Especialidade em Armadura à vista.
+- O Relatório da Caçada tem uma só barra de rolagem, e Equipar Melhorias fica sempre à vista na Torre Ardente.
+- Digitou o e-mail errado? A tela de confirmação agora tem Alterar E-mail.
+- Trabalho mostra primeiro os trabalhos que você pode começar.
+- As janelas não cobrem mais os botões da Barra de Ação em notebooks pequenos.
+- As Notas de Atualização podem ser lidas no jogo: abra o Menu e escolha Notas de Atualização.
+- Todos os Heróis vende de uma vez o Equipamento de Sobra do Depósito.
+- Em Todos os Heróis, os itens do Depósito agora são vendidos quando você escolhe vários de uma vez, inclusive os itens de treino.
+- Botões e textos não saem mais de suas caixas, em todos os idiomas e em tamanhos maiores de interface.
+- Quando todas as bolsas estão cheias e não há nada para vender, Caçadas oferece Ampliar Bolsa.
+- Em notebooks pequenos, um baú mostra as três recompensas por inteiro.
+- Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
+- Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
+- Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
+
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 
 **Comidas, bebidas e munição fabricadas têm efeitos próprios.** O Suco de Cenoura dá 11% de Velocidade de Ataque por 20 segundos. A Lagosta Cozida reduz em 10% o dano que você recebe por um minuto. Monstros atingidos por Flechas de Aço causam 7% menos dano por 4 segundos. Virotes e pedras de amolar fabricados também têm efeitos. As versões da Loja não têm. O cartão de cada item mostra o efeito e os números.

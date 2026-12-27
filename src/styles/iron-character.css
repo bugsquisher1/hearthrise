@@ -217,9 +217,11 @@
 :root[data-ui="iron"] .ic-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 :root[data-ui="iron"] .ic-two > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink); }
 :root[data-ui="iron"] .ic-two > small { font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; }
-:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-tp)) minmax(0, 1fr) calc(48 * var(--m-tp)) calc(70 * var(--m-tp)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-tp)) minmax(0, 1fr) calc(66 * var(--m-tp)) calc(70 * var(--m-tp)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.ic-titles, .ic-deaths) > .ik-panel + .ik-panel { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-title-row > b { text-align: right; white-space: nowrap; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+/* the price names itself: alone beside Claim it read as what the title pays (the third party audit, 128) */
+:root[data-ui="iron"] .ic-title-row > b > small { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .ic-title-row > b.ik-gold { color: var(--k-gold); }
 :root[data-ui="iron"] .ic-title-row > b.is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .ic-title-row > button { justify-self: end; }

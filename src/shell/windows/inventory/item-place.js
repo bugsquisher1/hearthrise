@@ -67,7 +67,8 @@ export function chatPressAt(pane, chat, press, bar, high) {
   return under + press.h <= high && !(bar && chat.left + press.w > bar.left && chat.left < bar.right && under + press.h > bar.top) ? under : home;
 }
 
-/** Its top is the Inventory's, higher when it is too tall to end over the action bar there, and it scrolls only when neither is enough. */
+/** Its top is the Inventory's, higher when it is too tall to end over the action bar there, and it scrolls only when neither is enough. An Inventory that rose
+    over the bar (../../window-fit.js) put it away, so the World's foot is the floor: 150 px stood empty under a Trait out of view (week audit 89). */
 const HELD = new WeakMap();
 export function seatItem(root, pane, key) {
   const frame = root.closest('.hs-win'), doc = root.ownerDocument, view = doc.defaultView;
@@ -76,7 +77,7 @@ export function seatItem(root, pane, key) {
   /* over the Inventory it covers the whole of it, so no second frame shows under its foot */
   style(pane, 'min-height', pane.classList.contains('is-over') ? Math.round(f.height / scale) + 'px' : '');
   const p = box(pane);
-  const layer = frame.closest('.hs-layer'), bar = doc.querySelector('[data-hs-widget="action-bar"]'), top = doc.querySelector('[data-hs-widget="hunt-topbar"]'), b = bar && box(bar), h = top && box(top.querySelector('.ht-bar.is-iron') || top);
+  const layer = frame.closest('.hs-layer'), bar = frame.hasAttribute('data-hs-over') ? null : doc.querySelector('[data-hs-widget="action-bar"]'), top = doc.querySelector('[data-hs-widget="hunt-topbar"]'), b = bar && box(bar), h = top && box(top.querySelector('.ht-bar.is-iron') || top);
   const roof = (h && drawn(h) && h.right > p.left && h.left < p.right ? h.bottom + PANE.gap : layer ? box(layer).top : EDGE) + PLATE / 2;
   const body = pane.querySelector('.it-body'), own = p.height - body.getBoundingClientRect().height + body.scrollHeight * scale;
   /* as tall as it has been for this item at this width: a question, a Loot Rule or Show Summary leaves the presses where they were (H45) */
@@ -84,7 +85,8 @@ export function seatItem(root, pane, key) {
   HELD.set(pane, { key, width: p.width, tall });
   /* it ends over Chat where it fits there, else over the action bar, and Chat folds to one press until it closes (`is-lapping`, iron-inventory.css) */
   const chat = doc.querySelector(CHAT), c = chat && box(chat), meets = !!c && drawn(c) && c.right > p.left && c.left < p.right, laps = pane.classList.contains('is-lapping'), clear = meets && !laps && c.top - PANE.gap - Math.min(f.top, roof) >= tall;
-  const floor = (clear ? c.top : b && drawn(b) ? b.top : view.innerHeight) - PANE.gap;
+  const chatPress = meets ? pane.querySelector('.it-chat').offsetHeight * scale + PANE.gap : 0;   // with no bar to stand over, Open Chat keeps its row under it
+  const floor = (clear ? c.top : b && drawn(b) ? b.top : view.innerHeight - chatPress) - PANE.gap;
   const y = Math.max(Math.min(f.top, roof), Math.min(f.top, floor - tall));
   style(pane, 'top', Math.round((y - r.top) / scale) + 'px');
   style(pane, 'max-height', Math.floor((floor - y) / scale) + 'px');

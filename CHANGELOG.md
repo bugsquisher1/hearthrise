@@ -5,6 +5,37 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
+
+**Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
+
+**Smaller fixes.**
+- Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
+- Equip from Storage works with a full bag in town. The old piece goes to Storage.
+- A hunt you start on Bold with a friend now begins even if you close the game right after pressing Start Hunt.
+- The Hunt Report no longer opens under the top bar, and its buttons fit on one line in every language.
+- The Action Bar says Level Up instead of stopping at 99% XP.
+- The Talents tip waits for town instead of covering a hunt.
+- Naming your first heroes shows how much food you start with.
+- The clan list shows the Level of each member's main hero.
+- Play on the front page opens Create Account the first time, and Sign In once you've signed in on that device.
+- A friend's invite says which of your heroes leaves the party and which may.
+- A Talent plan you're working on is still there after you close the window.
+- Talents opens The Hearth at the top, with Armor Expertise in view.
+- The Hunt Report has one scroll bar, and Equip Upgrades stays in view in The Burning Tower.
+- Entered the wrong email? Confirm Email now has Change Email.
+- Work lists the jobs you can start first.
+- Windows no longer cover the Action Bar's buttons on small laptops.
+- Patch Notes can be read in the game: open the Menu and pick Patch Notes.
+- All Heroes can sell the spare gear in Storage in one press.
+- In All Heroes, items in Storage now sell when you pick several at once, practice items included.
+- Buttons and words no longer run out of their boxes, in every language and at larger Interface Sizes.
+- When every bag is full and there is nothing to sell, Hunts offers Upgrade Bag.
+- On small laptops, a Cache shows its three rewards in full.
+- Opening the second row of abilities no longer moves the Action Bar over Loot and Chat.
+- Trying another weapon and going back keeps your abilities in order.
+- Heroes past Level 26 with only one ability get the Second Ability tip again.
+
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 
 **Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.

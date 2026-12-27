@@ -2072,7 +2072,7 @@ async function runTests(mods) {
       cs.env = env([row('ratcatcher', 'the Ratcatcher', 2500, 2500, 1500), row('wolfer', 'the Wolfslayer', 10, 5000, 3000)]);
       for (const fn of cs.subs) fn(cs, 'changed');
       const line = centre.list().find((a) => a.kind === 'title');
-      ok(line && line.text === 'Cass earned the title Ratcatcher. Claim it for 1,500 gp.' && line.action === 'titles' && line.button === 'Open Titles',
+      ok(line && line.text === 'Cass earned the title Ratcatcher. Cost to claim: 1,500 gp.' && line.action === 'titles' && line.button === 'Open Titles',
         'the title earned: ' + JSON.stringify(line));
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(centre.list().filter((a) => a.kind === 'title').length === 1, 'told once');
@@ -2080,7 +2080,7 @@ async function runTests(mods) {
       cs.env = env([row('ratcatcher', 'the Ratcatcher', 2600, 2500, 1500), row('wolfer', 'the Wolfslayer', 5000, 5000, 3000), row('gamekeeper', 'the Warden', 3000, 2500, 10000, true)]);
       for (const fn of cs.subs) fn(cs, 'changed');
       const lines = centre.list().filter((a) => a.kind === 'title').map((a) => a.text);
-      ok(lines.length === 2 && lines[0] === 'Cass earned the title Wolfslayer. Claim it for 3,000 gp.', 'the next title: ' + JSON.stringify(lines));
+      ok(lines.length === 2 && lines[0] === 'Cass earned the title Wolfslayer. Cost to claim: 3,000 gp.', 'the next title: ' + JSON.stringify(lines));
       centre.destroy();
       /* a new page: what was told stays told (the saved list) */
       const again = centreOf(cs, 1);

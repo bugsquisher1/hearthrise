@@ -135,6 +135,7 @@ export const SHELL_TEXT = Object.freeze({
   resists: 'Resists {weaponwords}.',
   party_full: 'Party Full',
   joined_the_party: '{name} joined the party.',
+  updated_to: 'Updated to v{version}',
   invite_sent_to: 'Invite sent to {name}.',
   left_the_party: '{name} left the party.',
   setup_limit_reached: 'Setup Limit Reached ({vcount} / {vcount})',

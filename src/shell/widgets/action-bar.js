@@ -284,7 +284,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
     cls(li, 'is-next', i === next);
     patchCooldown(li, sl, casts, now);
   }
-  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now });
+  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now, repaint: () => renderActionBar.patch(el, ctx) });
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   const setName = set && iron ? iron.loadoutName(set.name) : set ? set.name : '';   // one nobody named is Loadout 1 in its menu too, as on the press that opens it (played through 2026-12-24)

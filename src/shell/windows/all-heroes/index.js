@@ -19,16 +19,16 @@ import { goldOf } from '../../../session/item-sections.js';
 import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
-import { equipUpgrades, withStored } from '../../widgets/upgrade-line.js';
-import { runIntent } from '../../intent-words.js';
+import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { runIntent, withStored } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
-import { SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
-import { heroHtml, patchHero, upgradesFor } from './heroes.js';
-import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
+import { storeView, SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
+import { heroHtml, patchHero, rollToUpgrades, upgradesFor } from './heroes.js';
+import { gearGroups, storedSpare, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
@@ -40,7 +40,8 @@ import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
-import { listIt, sellAll, sellOne, sellSpare, spareSaleOf } from './sell.js';
+import { openRest } from '../../open-rest.js';
+import { listIt, sellAll, sellOne, sellSpare, sellStored, spareSaleOf, storedSale } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
 const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
@@ -56,21 +57,12 @@ export function renderAllHeroes() {
 renderAllHeroes.title = () => t('allheroes.title');
 
 /* the Gear tab as View Upgrades opens it: nothing searched, picked or asked */
-const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set() });
-
-/* a hero this page has not opened yet (a new tab opens only what stood before) is opened with the screen, once a slot */
-const ASKED = new WeakMap();
-function openAll(ctx) {
-  const a = ctx.account;
-  if (!a || typeof a.notOpen !== 'function') return;
-  if (!ASKED.has(a)) ASKED.set(a, new Set());
-  for (const r of a.notOpen()) if (!ASKED.get(a).has(r.slot)) { ASKED.get(a).add(r.slot); a.open(r.slot).then((x) => { if (!x || !x.ok) return; ASKED.get(a).delete(r.slot); ctx.refresh('all-heroes'); }, () => {}); }
-}
+const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set(), toUps: true });
 
 renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   const root = body.querySelector('.ah');
   if (!root) return;
-  openAll(ctx);
+  openRest(ctx, 'all-heroes');
   if (!root.hasAttribute('data-sales')) { root.setAttribute('data-sales', ''); readSales(ctx, scratchOf(ctx), () => ctx.refresh('all-heroes')); }
   const sc = scratchOf(ctx);
   if (takeUpgradesAsked()) toGear(sc);
@@ -105,6 +97,7 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
     rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs) });
     if (im) patchImbues(root.querySelector('.ah-ims'), ctx, sc); else patchShelf(root.querySelector('.ah-shelf'), ctx, sc);
   }
+  if (sc.toUps) { sc.toUps = false; rollToUpgrades(root); }
   if (sc.view === 'carry') { const x = resolve(ctx, sc.pick); if (x && x.piece && !upgrades(x.piece)) askAll(ctx, x.piece, false, () => ctx.refresh('all-heroes')); }
   patchAside(root.querySelector('.ah-aside'), ctx, sc, picked);
   markCells(root, (k) => (sc.many || sc.sel.size > 1 ? sc.sel.has(k) : sc.pick === k));
@@ -228,6 +221,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-tab': Object.assign(sc, { tab: el.getAttribute('data-tab'), query: '', view: null, ask: null }); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
     case 'ah-view-up': toGear(sc); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
     case 'ah-spare': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) sellSpare(ctx, sc, cs, spareSaleOf(cs, gearGroups(ctx, cs, bagView(cs, sc).list).spare), repaint); return true; }
+    case 'ah-stored': sellStored(ctx, sc, storedSale(ctx, storedSpare(ctx, storeView(ctx, sc).list)), repaint); return true;
     case 'ah-search': case 'ah-amount': return false;
     case 'ah-sort': { const im = sc.tab === 'imbue', list = im ? SORTS_IM : SORTS, k = im ? 'imSort' : 'sort'; sc[k] = list[(list.indexOf(sc[k]) + 1) % list.length]; repaint(); return true; }
     case 'ah-many': sc.many = !sc.many; sc.sel.clear(); sc.view = null; if (sc.many && sc.pick) sc.sel.add(sc.pick); repaint(); return true;

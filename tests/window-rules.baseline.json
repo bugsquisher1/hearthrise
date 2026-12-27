@@ -79,7 +79,8 @@
   "account": 134,
   "plan-share": 18,
   "monster": 12,
-  "game-master": 5
+  "game-master": 5,
+  "patch-notes": 241
  },
  "phone": {
   "hunts": 48,
@@ -161,6 +162,7 @@
   "account": 79,
   "plan-share": 18,
   "monster": 12,
-  "game-master": 5
+  "game-master": 5,
+  "patch-notes": 152
  }
 }

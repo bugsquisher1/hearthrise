@@ -426,9 +426,10 @@
   border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/cell.png') 2 fill / calc(2 * var(--m-ap)) stretch;
   background: none; box-shadow: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head); cursor: help;
 }
-/* the help line under the plate: a groove under it, never a second band */
-:root[data-ui="iron"] .hs-win-help { background: none; border-bottom: 0; box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-void), 0 calc(3 * var(--m-ap)) 0 var(--k-groove);
-  margin-bottom: calc(3 * var(--m-ap)); color: var(--k-label); font-size: var(--t-small); }
+/* the help lies on the body as a plaque and scrolls inside it (window-head.js overBody), so nothing under it moves */
+:root[data-ui="iron"] .hs-win-help { position: absolute; z-index: 6; top: var(--help-top, 0); left: var(--help-left, 0); right: var(--help-right, 0); box-sizing: border-box; overflow: auto;
+  max-height: calc(100% - var(--help-top, 0px) - var(--help-bottom, 0px)); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; color: var(--k-label); font-size: var(--t-small); }
 
 /* ── THE CORNER FIRE (IK.fire(), drawn into every window by window-head.js): coals heaped into the two lower corners, thinning toward the
    middle, the centre dark; a light warm glow above. Each half is clipped to its own half of the rail, so the heaps never meet. One set of
@@ -703,8 +704,9 @@
 :root[data-ui="iron"] .hw-tip-stats > .is-name { color: var(--k-gold); }
 :root[data-ui="iron"] .hw-tip-stats dd { color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-tip-cmp { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-tip-delta .is-gain { color: var(--k-gain); }
-:root[data-ui="iron"] .hw-tip-delta .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .hw-tip-stats dd > i { font-style: normal; }
+:root[data-ui="iron"] :is(.hw-tip-delta, .hw-tip-stats) .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] :is(.hw-tip-delta, .hw-tip-stats) .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-need { color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-need.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-line { margin-top: calc(3 * var(--m-ap)); color: var(--m-bone-0); }
@@ -725,7 +727,7 @@
 :root[data-ui="iron"] .hw-menu { max-width: calc(180 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-launch-menu { min-width: calc(116 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hw-mi, .hs-launch-item) { min-height: calc(15 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .hs-launch-item { min-height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-launch-item { min-height: clamp(26px, (100vh - var(--menu-off, 314px)) / 12, 17 * var(--m-ap)); }   /* the Town menu's twelve rows stand whole on a low screen: Hearth Chest and Work lay under its edge with no sign of them (week audit 114) */
 :root[data-ui="iron"] :is(.hw-mi, .hs-launch-item):is(:hover, :focus-visible):not(:disabled) { color: var(--k-btn-hover); background: var(--k-rule-dark); }
 :root[data-ui="iron"] .hw-mi:focus-visible { outline: 0; box-shadow: inset calc(1.5 * var(--m-ap)) 0 0 var(--k-bronze); }
 :root[data-ui="iron"] .hw-mi:disabled { color: var(--k-btn-off); }

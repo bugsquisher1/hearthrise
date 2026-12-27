@@ -773,7 +773,7 @@ async function footRule({ fails, open, shot }) {
     const inv = o.s.env.inventory, more = Object.fromEntries(Object.keys(ITEMS).filter((id) => !(inv || {})[id]).slice(0, 92 - Object.keys(inv || {}).length).map((id) => [id, 1]));
     o.s.env.inventory = Object.assign({}, inv, more); o.s.env.state = Object.assign({}, o.s.env.state, { bank_cap: 100 });
     await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
-    if (!/Bag Space 92 \/ 100/.test(await text(o.page, HS + '.hsum-foot')) || /Upgrade Bag|Deposit/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 a nearly full bag: the foot reads ' + (await text(o.page, HS + '.hsum-foot')));
+    if (!/Bag Space 92 \/ 100/.test(await text(o.page, HS + '.hsum-foot')) || /Expand Bag|Deposit/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 a nearly full bag: the foot reads ' + (await text(o.page, HS + '.hsum-foot')));
     await shot(o.page, 'early-foot-bag');
   }
   if (o.errors.length) fails.push('EI-8 console errors with no Stamina: ' + o.errors.slice(0, 2).join(' | '));
@@ -859,14 +859,16 @@ async function bestFindRule({ fails, open, shot }) {
    columns lies under the foot ("Cracked Ore I" was cut in two there) */
 const PAIR = '.pv-over ';
 async function pairRule({ fails, open, shot }) {
-  for (const [w, h] of [[1366, 768], [1600, 905]]) {
+  for (const [w, h] of [[1366, 768], [1366, 641], [1600, 905]]) {
     const [on, got] = h > 899 ? ['Banded Robe Top', 'Banded Platebody'] : ['Iron Helm', 'Steel Helm'], base = homeReport(false, 15120000), o = await open({ ...base, viewport: { width: w, height: h }, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); if (h > 899) { e.equipment = { weapon: 'oak_staff', body: 'banded_robe_body' }; e.pieces.pieces[0].slot = 'body'; } Object.assign(e.pieces.pieces[0], { base: h > 899 ? 'banded_platebody' : 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }] }); e.level = Object.assign({}, e.level, { level: 60 }); } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'); if (s && !document.querySelector(q + '.rr-verdict')?.getClientRects().length) s.click(); const b = document.querySelector(q + '.rr-verdict > button'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-26 no Compare under an open Rare at ' + w + 'x' + h + ': ' + (await text(o.page, HS + '.rr-facts'))); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(500);
     await shot(o.page, 'early-compare-columns-' + h);
     const at = await o.page.evaluate((q) => { const all = (x) => [...document.querySelectorAll(q + x)].filter((e) => e.getClientRects().length), foot = document.querySelector(q + '.hsum-foot').getBoundingClientRect().top, body = document.querySelector(q + '.hs-win-body');
-      return { words: all('.rr-verdict').map((v) => v.textContent.replace(/\s+/g, ' ').trim()), under: all('.rr-facts dl > div, .rr-more').filter((e) => e.getBoundingClientRect().bottom > foot + 1).length, over: body.scrollHeight - body.clientHeight, lines: Math.max(...all('.rr-facts dl').map((d) => d.children.length)) }; }, HS);
+      return { words: all('.rr-verdict').map((v) => v.textContent.replace(/\s+/g, ' ').trim()), hid: all('.rr-verdict').filter((e) => e.getBoundingClientRect().bottom > foot + 1).length, under: all('.rr-facts dl > div, .rr-more').filter((e) => e.getBoundingClientRect().bottom > foot + 1).length, over: body.scrollHeight - body.clientHeight, lines: Math.max(...all('.rr-facts dl').map((d) => d.children.length)) }; }, HS);
     if (at.words.length !== 4 || at.words.some((x) => (h > 899 ? x !== 'Compare' : !/^(Recommended|Upgrade)Compare$/.test(x)))) fails.push('EI-26 the heroes read ' + JSON.stringify(at.words));
+    /* a small laptop with its browser's bars on: who the item suits stands under it, no scroll first (logic audit 2026-12-27) */
+    if (h === 641 && at.hid) fails.push('EI-26 ' + at.hid + ' heroes\' verdicts lie under the foot at 1366x641');
     if (h > 899 && (at.under || at.over > 1)) fails.push('EI-26 ' + at.under + ' lines lie under the foot at ' + w + 'x' + h + ', ' + JSON.stringify(at));
     await o.page.hover(HS + '.rr-worn');
     if (!(await wait(o.page, (l) => { const c = document.querySelector('.hw-tip.is-on .pv'); return !!c && c.innerText.includes(l[0]) && c.innerText.includes(l[1]); }, [on, got], 4000))) fails.push('EI-26 the pointer over the worn item shows no comparison');
@@ -1671,6 +1673,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
+  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'innerHeight < SHORT_PX', 'innerHeight < 0'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],

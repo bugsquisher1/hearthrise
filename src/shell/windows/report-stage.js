@@ -379,6 +379,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
+  cls(el, 'is-short', ctx.doc.defaultView.innerHeight < SHORT_PX);
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
@@ -436,6 +437,7 @@ const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : 
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };
 const lowOf = (ctx) => ctx.doc.defaultView.innerHeight < TALL_PX;
+const SHORT_PX = 700;   // a small laptop with its browser's bars on (1366x641): the heroes stand as one short row, so what each wears and the verdict show without a scroll
 const onTwo = (b) => b.offsetHeight > 1.5 * (parseFloat(b.ownerDocument.defaultView.getComputedStyle(b).lineHeight) || Infinity);
 /* a hero under the open Rare: `max` the lines it has for changes, what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
 function patchGear(li, ctx, o, p, v, max) {

@@ -28,6 +28,8 @@
 //   --late now.json --against was.json   no careers: a change that moved only the later grounds. Each Level whose recommended ground was sampled (ground-pay.mjs --measure --sample, the
 //            starter four at its hold, in this checkout and in one without the change, on the same dice) takes its measured rate times what that ground now pays over what it paid; the hours to
 //            a Level follow. A Level on any other ground stands. With --write. (An hour a company at each Level instead read half its pace: a company climbs to its hold over many hours)
+//   --early DIR   a change that moved only the start (the Mill Cellar, the recruits): the careers of `sim.mjs --plan paceearly` in DIR give the Levels under
+//            EARLY_JOIN, and every later total moves by the hours they save or add. A later ground that moved too needs --late or the whole plan. With --write
 //   --write  the committed snapshot tools/balance-sim/level-pace.json that tests/level-curve.mjs judges the curve with
 //   --dash   the Balance Dashboard's level data (level-pace.json, findings.json, balance-cells.csv) into DIR
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -287,6 +289,27 @@ export function lateSnapshot(old, lift, { D, XP, BUILD, LEVEL_PACE, BLESSING }) 
   return { snap, was };
 }
 
+/** The Level the first Levels' own careers (sim.mjs --plan paceearly) meet the snapshot's long ones. */
+export const EARLY_JOIN = 10;
+/** `old` with the Levels under EARLY_JOIN read from `careers`, the first Levels played alone: { snap, was, saved }. */
+export function earlySnapshot(old, careers, { D, XP, BUILD, LEVEL_PACE }) {
+  const missing = old.styles.filter((s) => !careers.some((c) => c.id === 'P:pace:' + s + ':s0' && Number.isFinite(c.milestones['0:' + EARLY_JOIN])));
+  if (missing.length) throw new Error('pace --early: no career to Level ' + EARLY_JOIN + ' for ' + missing.join(', '));
+  const fresh = ratesOf(careers), was = old.rate, rate = { ...was };
+  for (let L = 1; L < EARLY_JOIN; L++) if (fresh[L] !== undefined) rate[L] = fresh[L];
+  const at = (L) => median(careers.map((c) => c.milestones['0:' + L] ?? null)), saved = at(EARLY_JOIN) - old.measuredHours[EARLY_JOIN];
+  const moved = (o, own, by, dp) => Object.fromEntries(Object.entries(o).map(([M, h]) => [M, h === null ? h : Math.round((Number(M) <= EARLY_JOIN ? own(M) ?? h : h + by) * dp) / dp]));
+  const now = referenceRate({ ...old, rate }, LEVEL_PACE.contract), ref = hoursTo(XP.charXpForLevel, now, LEVEL_PACE.targets.map((t) => t[0]));
+  const measuredHours = moved(old.measuredHours, at, saved, 1000);
+  const snap = { ...old, generated: new Date().toISOString(), commit: (() => { try { return execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch { return null; } })(), version: BUILD.version,
+    fingerprint: paceFingerprint(D, old.ceiling), rate, measuredHours,
+    reference: old.reference.replace(/its three recruits from Level \d+/, 'its three recruits from Level ' + RECRUITS.atLevel).replace(/; Levels under \d+: [^;]*/, '') + '; Levels under ' + EARLY_JOIN + ': played alone (pace.mjs --early)',
+    careers: Object.fromEntries(Object.entries(old.careers).map(([s, c]) => { const e = careers.find((x) => x.id === 'P:pace:' + s + ':s0'), by = e.milestones['0:' + EARLY_JOIN] - c.hoursTo[EARLY_JOIN];
+      return [s, { ...c, hours: Math.round((c.hours + by) * 100) / 100, hoursTo: moved(c.hoursTo, (M) => e.milestones['0:' + M], by, 100) }]; })),
+    table: Object.fromEntries(LEVEL_PACE.targets.map(([L, T]) => [L, { ...old.table[L], target: T, hours: Math.round(ref[L] * 10) / 10, err: Math.round((ref[L] / T - 1) * 1000) / 1000, measured: measuredHours[L] != null ? Math.round(measuredHours[L] * 10) / 10 : null }])) };
+  return { snap, was, saved };
+}
+
 async function main() {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
   const flag = (k) => process.argv.includes('--' + k);
@@ -301,6 +324,11 @@ async function main() {
   if (arg('late', null)) { const s = lateSnapshot(JSON.parse(readFileSync(SNAPSHOT, 'utf8')), pairedLift(...['late', 'against'].map((k) => JSON.parse(readFileSync(resolve(arg(k)), 'utf8')))), { D, XP, BUILD, LEVEL_PACE, BLESSING });
     for (const L of [50, 60, 80, 100, 120, 140, 160]) console.log('Level ' + L + ': ' + s.was[L] + ' -> ' + s.snap.rate[L]);
     console.log('hours to a Level: ' + JSON.stringify(s.snap.measuredHours) + '\n' + JSON.stringify(s.snap.table));
+    if (flag('write')) { writeFileSync(SNAPSHOT, JSON.stringify(s.snap, null, 1) + '\n'); console.log('pace: wrote ' + SNAPSHOT.replace(ROOT, '.')); }
+    return; }
+  if (arg('early', null)) { const s = earlySnapshot(JSON.parse(readFileSync(SNAPSHOT, 'utf8')), readRows(resolve(arg('early'))).filter((r) => r.kind === 'career'), { D, XP, BUILD, LEVEL_PACE });
+    for (let L = 1; L <= EARLY_JOIN; L++) console.log('Level ' + L + ': ' + s.was[L] + ' -> ' + s.snap.rate[L]);
+    console.log('Level ' + EARLY_JOIN + ' comes ' + Math.round(s.saved * 60) + ' minutes later than it did\nhours to a Level: ' + JSON.stringify(s.snap.measuredHours) + '\n' + JSON.stringify(s.snap.table));
     if (flag('write')) { writeFileSync(SNAPSHOT, JSON.stringify(s.snap, null, 1) + '\n'); console.log('pace: wrote ' + SNAPSHOT.replace(ROOT, '.')); }
     return; }
   /* THE FOUR'S PACE (one kind of hunt, Tyler 2026-12-12): each career is a company as an account grows one (plans.mjs companyOf: the first

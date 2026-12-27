@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3320-work-time-while-working.sql — WORK TIME CAN BE BOUGHT WHILE A LONG JOB RUNS (claude/project-thread-2omotv, 2026-12-27;
+-- supabase/migrations/3390-work-time-while-working.sql — WORK TIME CAN BE BOUGHT WHILE A LONG JOB RUNS (claude/project-thread-2omotv, 2026-12-27;
 --   Tyler, on live: "buying work time doesn't seem to work at all").
 --
--- STATUS: supabase/migration-notes/3320-work-time-while-working.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3390-work-time-while-working.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in its name. It splices one body no later file of its base writes, pinned by md5. EDGE: none, either side of a deploy.
 --   No begin/commit (CLAUDE.md §2).
 -- THE FAULT. A job is charged to the hero's work day when it ENDS (hr_trade_job_close), and hr_work_block_quote (1071) read only that charge. Nine
@@ -26,7 +26,7 @@ end $mig$;
 
 do $mig$
 declare
-  c_mark constant text := 'WORK-WHILE-WORKING (3320-work-time-while-working.sql)';
+  c_mark constant text := 'WORK-WHILE-WORKING (3390-work-time-while-working.sql)';
   v_oid oid := to_regprocedure('public.hr_work_block_quote(uuid,integer)');
   v_edits constant jsonb := jsonb_build_array(
     jsonb_build_array($o$v_why text; v_up int; v_max bigint;
@@ -37,7 +37,7 @@ begin$n$),
     jsonb_build_array($o$  v_cap := v_base + v_bought * v_block;
 $o$,
 $n$  v_cap := v_base + v_bought * v_block;
-  -- WORK-WHILE-WORKING (3320-work-time-while-working.sql): a job is charged when it ends, so what the open one has worked so far is folded on here,
+  -- WORK-WHILE-WORKING (3390-work-time-while-working.sql): a job is charged when it ends, so what the open one has worked so far is folded on here,
   -- as its settle would charge it this instant (hr_trade_job_close): from its start to now, never past its own end or the day's stop.
   select * into j from public.trade_jobs t where t.user_id = p_user and t.slot = p_slot and t.settled_at is null;
   if found then

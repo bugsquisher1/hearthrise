@@ -28,7 +28,7 @@
 //              the work day's cap reads 8 h more
 //   WB-DAY-END A BLOCK IS TODAY'S: at 21:00 UTC a spent day buys one block (2 h fit in the 3 h left) and the next is day_ending, quoted
 //              and refused; at 23:00 the first is day_ending
-//   WB-MID-JOB A JOB THAT RUNS COUNTS (3320; Tyler on live, 2026-12-27: Work Time could not be bought): at 20:50 a hero nine hours into a job, with
+//   WB-MID-JOB A JOB THAT RUNS COUNTS (3390; Tyler on live, 2026-12-27: Work Time could not be bought): at 20:50 a hero nine hours into a job, with
 //              22 minutes of its day left, is quoted a block, buys it through CharacterSession.buyTime and its job runs on into it; the standing rule
 //              buys for it with no press once 8 minutes are left; a hero 50 minutes into a job still reads day_ending
 //   WB-RULE-WORK THE DONE LINE (rule), BOTH DOORS: a hero on the hearth's fuel run (the one town run the bench cut keeps) with "up to 1 a day" and 8 minutes of its day left is bought ONE work
@@ -565,7 +565,7 @@ const MUTANTS = [
     find: "'time_blocks', public.hr_time_blocks_view(v_uid, p_slot), 'envelope', v_a);", repl: "'time_blocks', public.hr_time_blocks_view(v_uid, p_slot), 'envelope', null);" },
   { arm: 'WB-DAY-END', name: 'a work block sold whatever is left of the day', fn: 'public.hr_work_block_quote(uuid,integer)',
     find: "when greatest(0, v_cap - v_used) + v_block > v_room then 'day_ending'", repl: "when false then 'day_ending'" },
-  { arm: 'WB-MID-JOB', name: 'the job that runs is not counted (live before 3320)', fn: 'public.hr_work_block_quote(uuid,integer)',
+  { arm: 'WB-MID-JOB', name: 'the job that runs is not counted (live before 3390)', fn: 'public.hr_work_block_quote(uuid,integer)',
     find: "if (v_fold->>'day')::date = v_today then", repl: 'if false then' },
   { arm: 'WB-RULE-WORK', name: 'the rule buys past its count', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: "if (v_q->>'bought')::int >= v_up then return", repl: "if false then return" },

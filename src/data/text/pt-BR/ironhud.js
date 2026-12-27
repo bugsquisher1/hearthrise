@@ -302,4 +302,5 @@ export const IRONHUD = {
   fx_shells: 'Próximo uso de {moves}: concede ao grupo um escudo de {n}% da vida máxima por inimigo atingido.',
   fx_stalls: 'Próximo uso de {moves}: atrasa em {n} segundos o próximo ataque de cada inimigo puxado.',
   fx_thorns: 'Quem ataca também sofre dano.',
+  until: 'Até {time}',
 };

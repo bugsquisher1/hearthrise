@@ -316,4 +316,6 @@ export const IRONHUD_TEXT = Object.freeze({
   fx_shells: 'The next {moves} shields the party for {n}% of maximum health per enemy hit.',
   fx_stalls: 'The next {moves} delays each pulled enemy\'s next attack by {n} seconds.',
   fx_thorns: 'Attackers take damage in return.',
+  /* the Hunt Analyzer's Offline Hunting row: {time} when stamina runs out, "5:20 AM", or "Mon 5:20 AM" on another day */
+  until: 'Until {time}',
 });

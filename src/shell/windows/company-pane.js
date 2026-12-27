@@ -30,6 +30,7 @@ import { dangerOf, onScale, depthOf, depthNow, STANCE_IDS } from '../../session/
 import { setRisk, setDepthLimit } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
+import { lootRoomOf } from '../../session/item-sections.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
 import { deeper, limitHtml, limitNow, limitStep, pastTop, patchLimit } from './depth-limit.js';
 import { asksFirst } from '../armed-ask.js';
@@ -117,9 +118,10 @@ let room = null;
     alone, which its press says by its new words: the new page keeps it for a screen reader (hunts-iron.css). */
 export function sayFoot(line, sc, ctx) {
   /* a start refused for a full bag carries the way out (../make-room.js, asked for by the first such answer) */
-  if (!room && sc.refused && sc.refused.said === sc.msg && /"bag_full"/.test(JSON.stringify(sc.refused.r))) lateImport(ROOM_URL).then((m) => { room = m; if (line.isConnected) m.sayWithRoom(line, sc, ctx); }, () => {});
-  if (room) room.sayWithRoom(line, sc, ctx); else text(line, sc.msg);
-  attr(line, 'data-of', !sc.msg ? null : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
+  const tight = sc.msg ? [] : (sc.going || []).filter((h) => (lootRoomOf(h) || {}).near);   // ...and so does a start with no room for its loot, before it is pressed
+  if (!room && (tight.length || (sc.refused && sc.refused.said === sc.msg && /"bag_full"/.test(JSON.stringify(sc.refused.r))))) lateImport(ROOM_URL).then((m) => { room = m; if (line.isConnected) ctx.refresh(line.closest('.hs-win').getAttribute('data-hs-win')); }, () => {});
+  if (room) room.sayWithRoom(line, sc, ctx, tight); else text(line, sc.msg);
+  attr(line, 'data-of', !sc.msg ? (tight.length ? 'room' : null) : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
 }
 
 /** The press (built once). */

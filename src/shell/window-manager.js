@@ -8,7 +8,7 @@
 //            it closes the oldest docked window. At most MAX_OPEN open in all.
 //   one      ONE WINDOW AT A TIME (Tyler 2026-12-20): opening a window closes the others but its newest `beside` partner;
 //            Chat (startsOpen) and the modals are never closed by it. The way back (back) returns to the window it replaced,
-//            and the player's shut (dismiss: Esc, the X, the key again) brings back the windows it took the place of.
+//            and the player's shut (dismiss: Esc, the X, the key again) brings that one back too. One opened by its key or icon just closes; the Hunt Report the game opened (`interrupts`) gives back what it covered.
 //            The player's switch (o.stack, Settings Keep several windows open) turns it off: the dock rules below then hold.
 //   slots    a docked window keeps its SLOT (its offset from the right edge) for
 //            as long as it is open: focusing, opening or closing another window
@@ -141,7 +141,7 @@ export function createWindowManager(o) {
   const findWanted = new Map();  // id -> the row a link asked it to bring into view (goTo), until the shell finds it
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
-  const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
+  const tookPlace = new Map();   // id -> the windows it closed as it opened from inside one of them (dismiss brings them back)
   const cameAlong = new Map();   // id -> the window its opening opened with it (openWith): one press opened both, so its next press shuts both
   const cameBack = new Set();    // the windows that stand again after the one in their place was shut
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
@@ -153,6 +153,7 @@ export function createWindowManager(o) {
   const mine = new Set();        // startsOpen rows the player opened: Esc closes them
   let starting = false;          // openAtStart is opening: no pick, no caret
   let opener = null;             // the window a press is being handled inside (from), or null
+  let byHandNow = false;         // the player's key or icon is opening one (toggle), never the game
   let returning = false;         // back() is reopening a window: its own way back is kept
 
   const isModal = (id) => rows.get(id).modal === true || (iron() && !isPhone() && sizeClass(id) === 'r');   /* the iron Hunt Report stands centred */
@@ -291,7 +292,8 @@ export function createWindowManager(o) {
       const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();
       const gone = gave.concat(others.filter((x) => x !== partner));   // an L that gave way comes back too (town review T140: B over the Shop, Esc, and the next Esc opened Settings)
       for (const x of gone) close(x);
-      if (gone.length && !returning) tookPlace.set(id, gone);
+      const returns = by || (rows.get(id).interrupts && !byHandNow);   // one opened by its key or icon just closes: only a press inside another window, or the game itself (the Hunt Report), leads back
+      if (returns && gone.length && !returning) tookPlace.set(id, gone);
     }
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
@@ -339,8 +341,8 @@ export function createWindowManager(o) {
     return live().filter((x) => x !== id && isOver(x) && close(x));
   }
 
-  /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
-     would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
+  /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): it closes. One opened from inside another returns to it (All Heroes to the
+     Inventory). Bringing back every window looked at before it took four presses to clear four windows (logic audit 2026-12-27). */
   const dismiss = (id) => once(() => dismissNow(id));
   function dismissNow(id) {
     if (o.mayShut && live().includes(id) && !o.mayShut(id)) return false;   // unsaved changes: the window asks, and stays
@@ -365,7 +367,7 @@ export function createWindowManager(o) {
   /* A window's icon and key SHOW it: shut, it opens; under another window, it comes to the front; only one in plain view closes
      (Tyler 2026-12-18: with Hunts under Character, one press on Hunts closed the window he could not see). */
   function toggle(id) {
-    if (!isOpen(id)) return openWindow(id);
+    if (!isOpen(id)) { byHandNow = true; try { return openWindow(id); } finally { byHandNow = false; } }
     const seen = !covered(hostOf(id) || id);
     if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
     const along = cameAlong.get(id), done = seen ? dismiss(id) : focus(id);

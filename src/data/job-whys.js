@@ -47,7 +47,8 @@ export const JOB_WHYS = Object.freeze({
   fit_quick: 'Tool Fitting',
   fit_precise: 'Tool Fitting',
   fit_keen: 'Tool Fitting',
+  finish: 'Stronger Gear',
 });
 
-/** The row for a job (a recipe row from src/core/trades.js jobRecipes or the server's list): its kind's, the imbuements' for an imbuement. */
-export const jobWhyKey = (r) => (r && (r.imbue || /^imbuement_/.test(String(r.id || ''))) ? 'imbue' : r && r.kind) || null;
+/** The row for a job (a recipe row from src/core/trades.js jobRecipes or the server's list): its kind's, the imbuements' for an imbuement, the Masterworks' for a Masterwork. */
+export const jobWhyKey = (r) => (r && (r.imbue || /^imbuement_/.test(String(r.id || ''))) ? 'imbue' : r && /^finish_/.test(String(r.kind || '')) ? 'finish' : r && r.kind) || null;

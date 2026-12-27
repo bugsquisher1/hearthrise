@@ -609,7 +609,7 @@ async function checks(overrides, shots, opts) {
       const PANEL = (w) => {
         const box = (e) => e.getBoundingClientRect(), root = document.querySelector(w + '.itl'), over = root.querySelector('.itl-over-foot'), a = box(root), b = box(over), last = [...over.querySelectorAll('button')].filter((e) => e.closest('.itl-act'));
         over.scrollTop = 0;
-        return { tabs: over.dataset.pop === 'auto' && b.top < box(root.querySelector('.itl-tabs')).bottom - 1, up: Math.round(a.top - box(over.querySelector('h3')).top), down: Math.round(b.bottom - a.bottom), hid: last.filter((e) => box(e).bottom > b.bottom + 1 || box(e).bottom > a.bottom + 1).map((e) => e.textContent), n: last.length, wide: over.scrollWidth - over.clientWidth };
+        return { tabs: over.dataset.pop === 'auto' && b.top < box(root.querySelector('.itl-tabs')).bottom - 1, foot: Math.round(b.bottom - box(root.querySelector('.itl-foot')).top), up: Math.round(a.top - box(over.querySelector('h3')).top), down: Math.round(b.bottom - a.bottom), hid: last.filter((e) => box(e).bottom > b.bottom + 1 || box(e).bottom > a.bottom + 1).map((e) => e.textContent), n: last.length, wide: over.scrollWidth - over.clientWidth };
       };
       await Promise.all([[1366, 768, {}], [1366, 641, {}], [1366, 768, { asks: true, refunded: 21, weapons: {}, hearth: {} }]].map(async ([width, height, more]) => {
         const { ctx, page, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(64, { ...AT64, builds: 6, active: 1, ...more }, { town: false }), shippedFonts: true }), where = ' in a hunt at ' + width + 'x' + height;
@@ -621,7 +621,7 @@ async function checks(overrides, shots, opts) {
           if (id === 'saved') await press(page, act('tl-build', '[data-build="2"]'));
           await shot(page, 'talents-iron-hunt-' + height + '-' + id);
           const p = await page.evaluate(PANEL, W).catch((e) => ({ why: String(e).slice(0, 120) }));
-          if (p.why || p.tabs || p.up > 0 || p.down > 0 || p.hid.length || !p.n || p.wide > 1) fails.push('TI-10 the ' + id + ' panel is cut' + where + ': ' + JSON.stringify(p));
+          if (p.why || p.tabs || p.foot > 1 || p.up > 0 || p.down > 0 || p.hid.length || !p.n || p.wide > 1) fails.push('TI-10 the ' + id + ' panel is cut' + where + ': ' + JSON.stringify(p));
         }
         await ctx.close();
       }));
@@ -905,7 +905,8 @@ const MUTANTS = [
   ['TI-10 a panel over the foot runs off the top', 'src/styles/iron-talents.css', 'max-height: calc(100% - 44px); overflow: hidden auto; }', '}'],
   ['TI-10 a panel\'s presses scroll away', 'src/styles/iron-talents.css', '.itl-over-foot .itl-act { position: sticky; bottom: 0;', '.itl-over-foot .itl-act {'],
   ['TI-10 the foot is too wide in Portuguese', 'src/styles/iron-talents.css', '.itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }', '.itl-foot > .hh-tool { }'],
-  ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],
+  ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px;', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 4px;'],
+  ['TI-10 the Road picker lies over the foot', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],
   ['TI-7 a notice lies over a phone\'s Talents', 'src/styles/roads.css', '.hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
   ['TI-10 a phone\'s presses hang over the Road list', 'src/styles/roads.css', '.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0;', '.rw .rw-acts > .hh-tool { flex: none;'],
   ['TI-11 the first Talent is chosen for the player', DIR + 'panel.js', '? sc.pick : held;', '? sc.pick : held || r[c][0].id;'],

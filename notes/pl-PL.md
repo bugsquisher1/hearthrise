@@ -12,6 +12,10 @@
 
 **W Havorze mieszka dziewięć nowych osób.** Są wśród nich latarnik, górnik i rybak. Kamieniołom ma nowe podłoże, a skała, przez którą nie przejdziesz, ma teraz uniesioną krawędź.
 
+**Dziewięć kolejnych łowisk narysowanych od nowa.** Kurhany Kompanii, Poręba Hobba, Pole Stosów, Twierdza Krella, Wapienniki, Mszar Sallowa, Charwood, Kobaltowe Sztolnie i Gallowgate mają nowe podłoże, ściany i światło. Pięć potworów z Wapienników też jest narysowanych od nowa. Ścieżki, miejsca potworów i łupy są takie same jak wcześniej.
+
+**Pierwsi gracze mają wszystkie trzy świąteczne skórki.** Jeśli twoje konto powstało do 26 grudnia, Święty Mikołaj, Krampus i Bałwan są twoje na zawsze.
+
 **Unikatowe efekty łatwiej przeczytać.** Każdy wymienia teraz zdolności, których używa twój bohater.
 
 **Sprzedaj zbędny sprzęt, gdy pełne torby zatrzymają polowanie.** Przycisk jest od razu pod ręką i pokazuje zbędny sprzęt każdego bohatera.
@@ -29,6 +33,9 @@
 - Raport z polowania podaje na górze, że bohaterowie odeszli wcześniej i dlaczego.
 - Praca pokazuje wszystkie materiały i ilości na małych laptopach, a okno Skrzynki ma przyciski zawsze na widoku.
 - Okno Polowania ostrzega przed startem, gdy torba bohatera i Magazyn są prawie pełne.
+- „Przenieś Cechy” informuje, że bohater pracuje, i pozwala od razu zatrzymać pracę.
+- Raport z polowania nie zlewa się już, gdy ekran lub przeglądarka ma skalę 125%.
+- Bohater, który opuści polowanie drużyny, dostaje teraz wskazówkę „Wróć do drużyny”.
 - Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało.
 - Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
 - Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.

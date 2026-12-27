@@ -19,6 +19,8 @@ export const LIT_PROPS = Object.freeze({
   gs_vent: [2.5, 'greenfire'], gs_vent_low: [2, 'greenfire'], gs_crucible: [1.5, 'greenfire'], gs_crucible_split: [2, 'greenfire'], gs_moulds_hot: [1.5, 'ember'], gs_bars_hot: [1.5, 'ember'],
   /* the Icehouse: Krell's braziers along the sled road */
   ih_brazier: [4, 'brazier'],
+  /* the Saltings: the chapel's torches, and the fire under the boiling shed's pan */
+  salt_wall_torch: [5, 'torch'], salt_boiling_shed: [4, 'hearth'],
   /* the Muster Barrows: the lanterns left on the graves burn cold */
   mu_grave_lantern: [5, 'gravelight'],
   /* Hobb's Fell: lanterns down the yards, and the pitch on the boil */

@@ -75,6 +75,12 @@ export const HUNT_LIGHT = Object.freeze({
     ambient: 'gallowgate',
     shadow: 0.5,
   }),
+  /* the Saltings: a clear night, and the salt is as bright as the moon */
+  the_saltings: row({
+    ambient: 'saltings',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Cobalt Delvings: deep under, lit by the seam */
   cobalt_delvings: row({
     ambient: 'cobalt',

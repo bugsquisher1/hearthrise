@@ -83,4 +83,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(2.8, [15, 20], 9, 'flake', 'atmos-ash-pale', 'atmos-ash-pale', 'atmos-stream')),
     dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
   }),
+  /* the Saltings: a dry wind over the flat, with the top of the salt in it */
+  the_saltings: row({
+    drift: box(drift(1.4, [24, 5], 6, 'flake', 'atmos-ash-pale', 'atmos-stream')),
+    dust: box(dust('atmos-ash-pale', 2, 3, 56, 35)),
+  }),
 });

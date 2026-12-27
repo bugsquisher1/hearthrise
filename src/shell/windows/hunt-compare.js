@@ -13,7 +13,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
-import { dangerOf, depthsOn, nextOpen, riskOn, depthOf } from '../../session/danger-sections.js';
+import { dangerOf, depthNow, depthsOn, nextOpen, riskOn, depthOf } from '../../session/danger-sections.js';
 import { analyzerOf, sessionClockMs, serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -68,11 +68,11 @@ export function patchCompare(root, ctx, sc, v) {
   const now = at(on.hunt, on.step), began = at(on.hunt, on.start), next = depthFacts(cs, hunt, v), { best } = modeBest(v.bests && v.bests.grounds[hunt], party.seats.length > 1);
   /* the hunt they are on, begun again with everyone: the server's step where a hero left it early, else a margin under where it stands */
   const plan = dangerOf(cs), back = nextOpen(plan, on.hunt), of = depthsOn(risk, plan && plan.limit), again0 = back && back.held !== null ? Math.min(of, at(on.hunt, back.open)) : startOf(on.hunt, on.step, of);
-  const depth = (n) => (Number.isInteger(n) ? ofDepths(n) : '–'), death = (r) => (r === 'bold' ? [t('depth.possible'), '', 'loss'] : [t('depth.risk_none'), '', '']);
+  const here = depthNow(on), depth = (n, most) => (Number.isInteger(n) ? ofDepths(n, most) : '–'), death = (r) => (r === 'bold' ? [t('depth.possible'), '', 'loss'] : [t('depth.risk_none'), '', '']);
   const rate = (n, say, under) => (Number.isFinite(n) ? [say(n), t(under), ''] : [t(under === 'depth.this_hunt' ? 'depth.measuring' : 'depth.no_record'), '', 'none']);
   const table = [
-    ['depth.start', [depth(began)], [depth(move.same ? again0 : next && next.start)]],
-    ['depth.now', [depth(now)], ['–']],
+    ['depth.start', [depth(began, here && here.of)], [move.same ? depth(again0, of) : depth(next && next.start, next && next.of)]],
+    ['depth.now', [depth(now, here && here.of)], ['–']],
     ['depth.xp_hour', rate(rates && rates.levelXp, whole, 'depth.this_hunt'), rate(best && best.xpH > 0 ? best.xpH : NaN, whole, 'depth.best_record')],
     ['depth.profit_hour', rate(rates && rates.balance, gold, 'depth.this_hunt'), rate(best && best.balanceH > 0 ? best.balanceH : NaN, gold, 'depth.best_record')],
     ['depth.risk', [stanceName(on.risk)], [stanceName(risk)]],

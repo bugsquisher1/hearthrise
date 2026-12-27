@@ -41,12 +41,14 @@ function coveredBy(map, still = []) {
 }
 
 /* a small flame, `w` px across its foot and `h` tall, in four frames: three tones inside each other, a row of px at a time, leaning as it licks */
+/** @type {[string, number][]} a tone, and its share of the flame */
+const FLAME = [['atmos-glint', 1], ['atmos-ember', 0.72], ['atmos-ear', 0.42]];
 const flames = new Map();
 function flameOf(w, h) {
   const key = w * 100 + h;
   if (!flames.has(key)) flames.set(key, [0, 1, 2, 3].map((f) => {
-    const out = [], tall = h - ((f * 3) % 4);
-    for (const [tone, share] of [['atmos-glint', 1], ['atmos-ember', 0.72], ['atmos-ear', 0.42]]) for (let j = 0; j < Math.round(tall * share); j++) {
+    const out = /** @type {[number, number, number, number, string][]} */ ([]), tall = h - ((f * 3) % 4);
+    for (const [tone, share] of FLAME) for (let j = 0; j < Math.round(tall * share); j++) {
       const up = j / (tall * share), half = (w / 2) * share * (up < 0.25 ? 0.8 + up * 0.8 : Math.pow(1 - (up - 0.25) / 0.75, 0.8)), lean = Math.sin(j * 0.55 + f * 1.57) * 1.7 * (j / tall), x = Math.round(lean - half), wide = Math.max(1, Math.round(half * 2));
       const last = out[out.length - 1];
       if (last && last[4] === tone && last[0] === x && last[2] === wide) { last[1]--; last[3]++; } else out.push([x, -1 - j, wide, 1, tone]);   // rows alike are one piece
@@ -108,8 +110,9 @@ export function stirOf(map, T, rows = HUNT_STIR) {
 
 const SPARK = Object.freeze(['atmos-ear', 'atmos-ember', 'atmos-stain']);
 const TINT = Object.freeze({ steam: 'atmos-steam', smoke: 'atmos-smoke', vapor: 'atmos-vapor' });
-/* a puff by its age, 0 to 3: its rects [x, y, w, h] about its middle, and its density: thin as it opens out */
-const PUFF = Object.freeze([[[[-1, -1, 3, 3]], 13], [[[-3, -1, 6, 3], [-1, -3, 4, 2]], 11], [[[-4, -1, 9, 4], [-2, -3, 5, 2]], 8], [[[-5, -1, 11, 4], [-3, -3, 6, 2]], 4]]);
+/* a puff by its age, 0 to 3: slabs [x, y, w, h] lying over each other about its middle, and how dense each is: thickest where they all lie, wider and thinner as it goes */
+/** @type {readonly [number[][], number][]} the slabs of a puff at each age, and how solid they are of 16 */
+const PUFF = Object.freeze([[[[-2, -1, 5, 2], [-1, -2, 3, 4]], 6], [[[-5, -1, 10, 3], [-4, -2, 7, 5], [-2, -4, 4, 8]], 4], [[[-7, -1, 14, 4], [-5, -3, 11, 7], [-3, -5, 6, 11]], 3], [[[-10, -1, 19, 4], [-7, -3, 14, 8], [-4, -6, 8, 13]], 2]]);
 
 /**
  * The stir in view at clock `t` (ms), added to `out` ({ floor, air, glow }).
@@ -126,6 +129,7 @@ export function stirDraws(map, t, view, T, out, o = {}) {
   const beat = Math.floor(Math.max(0, t) / WIND_BEAT_MS), now = (beat * WIND_BEAT_MS) / 1000, r = a.row;
   const near = (x, y, w = 1, h = 1) => x + w > view.ox && y + h > view.oy && x < view.ox + view.w && y < view.oy + view.h;
   const put = (to, x, y, w, h, tone, n = 16) => { if (near(x, y, w, h)) to.push({ x, y, w, h, tone, n }); };
+  const haze = (to, x, y, w, h, tone, n) => { if (near(x, y, w, h)) to.push({ x, y, w, h, tone, n, soft: true }); };   // steam, smoke and mist thin out as they would: in a dither they read as dots
   const take = (x, y, w, h, by) => { if (near(x, y, w, h)) out.floor.push({ x, y, w, h, tone: 'atmos-stream', n: 16, take: by }); };
   /* the water: each strip slides a px or two and back, the swing running down the river */
   if (r.swell) for (const s of a.water) { const by = Math.round(r.swell.amp * 1.3 * Math.sin(s.p - (beat * 6.283) / r.swell.slow)); if (by) take(s.x, s.y, s.w, STRIP, by); }
@@ -181,7 +185,7 @@ export function stirDraws(map, t, view, T, out, o = {}) {
       const h = hash3(i * 7 + j, k, 71), L = bw * T, at = (((h % L) + now * q.v * (0.7 + ((h >>> 9) % 7) / 10)) % L + L) % L, thin = Math.min(1, Math.min(at, L - at) / (L * 0.3)), n = Math.round(q.dense * thin);
       if (n < 1) continue;
       const w = 26 + (h >>> 5) % 30, x = Math.round(bx * T + at - w / 2), y = Math.round(by * T + ((h >>> 12) % Math.max(1, Math.round(bh * T))));
-      put(out.floor, x, y, w, 3, q.tone, n); put(out.floor, x + 5, y - 2, w - 14, 2, q.tone, n); put(out.floor, x + 9, y + 3, w - 16, 2, q.tone, Math.max(1, n - 2));
+      haze(out.floor, x, y, w, 3, q.tone, n); haze(out.floor, x + 5, y - 2, w - 14, 2, q.tone, n); haze(out.floor, x + 9, y + 3, w - 16, 2, q.tone, Math.max(1, n - 2));
     }
   }
   /* rain: streaks that belong to the ground, not the screen, so a camera that moves does not drag them; and where drops break on the floor */
@@ -228,7 +232,7 @@ export function stirDraws(map, t, view, T, out, o = {}) {
         continue;
       }
       const X = x + side + Math.round(age * age * 14 + Math.sin(age * 6 + (g % 7)) * 2), Y = y - Math.round(q.up * age), [rects, n] = PUFF[Math.min(3, Math.floor(age * 4))];
-      for (const [i, j, w, d] of rects) if (clear(X + i, Y + j, w, d)) put(out.air, X + i, Y + j, w, d, TINT[q.kind], n);
+      for (const [i, j, w, d] of rects) if (clear(X + i, Y + j, w, d)) haze(out.air, X + i, Y + j, w, d, TINT[q.kind], n);
     }
   }
   return out;

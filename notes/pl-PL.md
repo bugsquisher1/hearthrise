@@ -22,7 +22,7 @@
 
 **Mniejsze poprawki.**
 - „Weź wszystkich i wejdź” zawsze zabiera teraz drużynę na wybrany teren łowiecki.
-- „Kup i załóż wszystko” nie zatrzymuje się już dla wszystkich, gdy jeden bohater ma pełną torbę. Sklep podaje, który to bohater.
+- „Kup i załóż wszystko” nie zatrzymuje się już dla wszystkich, gdy jeden bohater ma pełną torbę. Sklep podaje, który to bohater, a jedno kliknięcie kupuje cały zestaw.
 - „Załóż ulepszenia” działa przy prawie pełnej torbie. Stare części trafiają do Magazynu.
 - Pierścienie, naszyjniki, kolczyki i peleryny ze Sklepu trafiają do bohatera na ekranie.
 - Na Targu sugerowana cena nigdy nie daje mniej niż Sklep.
@@ -35,8 +35,10 @@
 - Okno Polowania ostrzega przed startem, gdy torba bohatera i Magazyn są prawie pełne.
 - „Przenieś Cechy” informuje, że bohater pracuje, i pozwala od razu zatrzymać pracę.
 - Raport z polowania nie zlewa się już, gdy ekran lub przeglądarka ma skalę 125%.
+- „Opuść polowanie” po pierwszym kliknięciu pokazuje „Kliknij znowu, aby wyjść”.
+- Trzy drzewka talentów mieszczą się obok siebie w każdym języku.
 - Bohater, który opuści polowanie drużyny, dostaje teraz wskazówkę „Wróć do drużyny”.
-- Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało.
+- Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało, i najpierw kieruje do Pracy, a dopiero potem do dodatkowego czasu polowania.
 - Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
 - Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.
 - Wiele okien mieści się teraz na małych laptopach i na połowie ekranu.

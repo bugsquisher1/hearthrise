@@ -111,6 +111,7 @@
 //  plants a floated chest, a 50 px hero, an off-palette pixel, a baked shadow,
 //  an iso-corner chest and a hand-edited atlas pixel into real sprites.
 // ════════════════════════════════════════════════════════════════════════
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -145,7 +146,7 @@ import { OPEN_GROUNDS as HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { REGION_KITS, SIGNATURE_MAX } from '../src/data/world/region-kits.js';
 import { kitFindings } from '../tools/world-art/region-kit.mjs';
 /* NOBODY WADES (Tyler 2026-11-14): an open tile is never painted water with no bridge or stone under the feet */
-import { wetFootFindings, FOOTHOLD_IDS } from '../tools/world-art/crossings.mjs';
+import { wetFootFindings, SEES_WATER } from '../tools/world-art/crossings.mjs';
 import { MATERIALS } from '../src/data/world/terrain.js';
 import { lock, regradeFinding, paletteLocked, rimLight } from '../tools/world-art/lock.mjs';
 import { importTileset, wangTiles, tileRows, keyOf } from '../tools/world-art/tileset.mjs';
@@ -339,6 +340,16 @@ function ringFindings(monsters, sprites, atlasOf, floorOf, worn = wornBy(), kits
 }
 /* [kit] and [wet] read a CLOSED ground too (2026-12-23): read only once open, the Greenfire Smelter's paint faults showed on its opening day */
 const GROUND_MAPS = Object.freeze([...WORLD_MAPS, ...STAGED_MAPS]);
+
+/* [wet] on the grounds whose floor shares its water's colours (crossings.mjs BLIND): the pixels can't tell a wade there, so the water of the
+   walk mask is pinned to the painting it was drawn with. A repainted ground is looked at, then pinned again with the hash the finding prints. */
+const POOLS = Object.freeze({ millrace_sewer: '410e02b15b46591e', cobalt_delvings: '0bb3fbef39b52228', sallow_moss: '0bb3fbef39b52228', unmarked_catacombs: 'c84f39aecdfbe5ff' });   // the zone grounds share one layout
+const poolOf = (m) => createHash('sha256').update(m.rows.map((r) => [...r].map((c) => { const t = MATERIALS[m.legend[c]] || {}; return t.solid && t.flat ? '~' : '.'; }).join('')).join('\n')).digest('hex').slice(0, 16);
+function wetFindings(maps, atlases, pools = POOLS) {
+  const seen = new Map(), out = wetFootFindings({ maps, atlases, materials: MATERIALS, seen });
+  for (const m of maps) if (seen.has(m.id) && seen.get(m.id) < SEES_WATER && pools[m.id] !== poolOf(m)) out.push({ rule: 'wet', id: m.id, x: 'pool', y: 'mask', detail: `${m.id}: its floor is painted in its water's colours, and its walk mask's water (${poolOf(m)}) is not the pool it was painted with (${pools[m.id] || 'no pin'})` });
+  return out;
+}
 /** groundId → the median luminance of its map's painted floor under its spawn tiles, from the shipped atlases. */
 function floorsOf(atlases, maps = WORLD_MAPS) {
   const terrains = new Map();
@@ -588,7 +599,7 @@ function guard() {
   }
   for (const f of style1Findings(style1Input())) fails.push(`style-1: [${f.rule}] ${f.detail}`);
   for (const f of kitFindings(kitInput(atlases))) fails.push(`kit: [${f.kind}] ${f.detail}`);
-  for (const f of wetFootFindings({ maps: GROUND_MAPS, atlases, materials: MATERIALS })) fails.push(`map: [wet] ${f.detail}`);
+  for (const f of wetFindings(GROUND_MAPS, atlases)) fails.push(`map: [wet] ${f.detail}`);
   for (const f of proTilesetFindings()) fails.push(f);
   const { findings, drift } = checkAll(ROOT);
   for (const f of findings) fails.push(`source: [${f.rule}] ${f.id}: ${f.detail}`);
@@ -783,12 +794,12 @@ function selftest(atlases) {
   const KIT_MUTANTS = 10;
 
   // NOBODY WADES: the shipped grounds are dry underfoot; each crossing put back the way it shipped before 2026-11-14 is named by [wet].
-  const wetOf = (maps) => wetFootFindings({ maps, atlases, materials: MATERIALS });
+  const wetOf = (maps, pools) => wetFindings(maps, atlases, pools);
   const wetClean = wetOf(GROUND_MAPS);
   if (wetClean.length) { console.error('world-assets --selftest: harness — a shipped ground already wades: ' + wetClean.slice(0, 3).map((f) => f.detail).join('; ')); process.exit(2); }
   const reworked = (map, fn) => GROUND_MAPS.map((m) => (m.id === map ? { ...m, objects: fn(m.objects.slice()) } : m));
-  const wetCase = (name, at, maps) => {
-    const hit = wetOf(maps).some((f) => `${f.id} ${f.x},${f.y}` === at);
+  const wetCase = (name, at, maps, pools) => {
+    const hit = wetOf(maps, pools).some((f) => `${f.id} ${f.x},${f.y}` === at);
     if (hit) console.log(`  ✓ ${name}: caught by [wet] at ${at}`);
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [wet] at ${at}`); }
   };
@@ -798,11 +809,12 @@ function selftest(atlases) {
   wetCase("a tile of the Glade's brook opened to walking", 'mosslight_glade 28,19', opened('mosslight_glade', 28, 19));
   wetCase("Wickstead's footbridge taken up", 'wickstead 29,8', reworked('wickstead', (o) => o.filter((x) => x.id !== 'wk_footbridge')));
   wetCase("a tile of Wickstead's brook opened to walking", 'wickstead 31,12', opened('wickstead', 31, 12));
-  wetCase("the stone taken out of the Sallow Moss's pool", 'sallow_moss 22,22', reworked('sallow_moss', (o) => o.filter((x) => !(FOOTHOLD_IDS.includes(x.id) && x.x === 22 && x.y === 22))));
+  wetCase("a tile of the Sallow Moss's pool opened to walking", 'sallow_moss pool,mask', opened('sallow_moss', 21, 20));
+  wetCase('a ground the pixels cannot judge, with no pool pinned', 'sallow_moss pool,mask', GROUND_MAPS, { ...POOLS, sallow_moss: undefined });
   wetCase("the Thicket's raft taken up", 'meadowbrook_thicket 30,5', reworked('meadowbrook_thicket', (o) => o.filter((x) => !(x.id === 'mb_log_bridge_long' && x.x === 30 && x.y === 5))));
   wetCase("the Warrens' Drop on one span", 'coppercap_warrens 51,21', reworked('coppercap_warrens', (o) => o.filter((x) => !(x.id === 'cw_plank_bridge_wide' && x.y === 23))));
   wetCase("a hot slag tile of the Greenfire Smelter opened to walking", 'greenfire_smelter 36,15', opened('greenfire_smelter', 36, 15));
-  const WET_MUTANTS = 8;
+  const WET_MUTANTS = 9;
 
   // PIXELLAB 2026-11-11: the real pro sets read clean; a grade on palette-locked art and each bad tileset is named.
   const proClean = proTilesetFindings();

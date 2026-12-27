@@ -29,7 +29,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Smaller fixes.**
 - Bring All and Enter now always takes your party to the hunting ground you picked.
-- Buy and Equip All no longer stops for everyone when one hero's bag is full. The Shop names the hero with the full bag.
+- Buy and Equip All no longer stops for everyone when one hero's bag is full. The Shop names the hero with the full bag, and one press buys the whole set.
 - Equip Upgrades works with a nearly full bag. Old pieces go to Storage.
 - Rings, necklaces, earrings and capes from the Shop go to the hero on screen.
 - In the Market, the Suggested price never pays you less than the Shop does.
@@ -42,8 +42,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Hunts tells you before you start when a hero's bag and Storage are both nearly full.
 - Carry Over tells you when the hero is at a job, and you can stop the job right there.
 - The Hunt Report no longer runs together when your screen or browser is scaled to 125%.
+- Leave Hunt says "Press again to leave" after the first press.
+- The three Talent Trees fit side by side in every language.
 - A hero who leaves a party hunt now gets the Rejoin the Party tip.
-- The Out of Stamina tip only shows when Stamina is low.
+- The Out of Stamina tip only shows when Stamina is low, and it points to Work before extra hunting time.
 - Your browser asks before it closes the page while a Bold party hunt waits to start.
 - Hunt Report buttons fit in Portuguese and Polish.
 - Many windows now fit small laptops and half a screen.

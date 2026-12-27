@@ -89,6 +89,8 @@
 //         stays on open water inside one square of the canvas and off whatever lies on it; steam and smoke never cross a body; Particles off leaves the water alone
 //   SC-46 A GROUND'S OTHER LOOKS (src/data/world/ground-looks.js): picked from the server's clock, so every party there sees the same one, and kept while it is on screen; most of the time the ground is as it is; a look changes no tile a
 //         hero walks, no monster and nothing that stands there, and its paint covers its own part of the ground only
+//   SC-47 NO FIGHT STANDS IN A STILL PICTURE (a real hunt filmed 2026-12-27: nothing moved at the Tanyards' first fight): round every pack of every ground, in the part of the picture
+//         no window covers, the ground itself moves
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
 //         client_state holds it) draws each effect at its OWNER's opacity: the viewed hero's, another hero's, a monster's (0 draws
@@ -171,6 +173,7 @@ async function load(base) {
     WI: await u('src/world/core/wind.js'),
     WID: await u('src/data/world/hunt-wind.js'),
     ST: await u('src/world/core/stir.js'),
+    GR: await u('src/data/hunt-grounds.js'),
     STD: await u('src/data/world/hunt-stir.js'),
     GL: await u('src/data/world/ground-looks.js'),
     HD: await u('src/world/hunt-door.js'),
@@ -1341,6 +1344,29 @@ async function rules(M) {
     ok('SC-46', first !== 'wickstead' && !!ROW_OF[first] && later === first && hereNow('wickstead', even) === 'wickstead', 'a ground must keep the look it opened with while it is on screen, and look again the next time: ' + [first, later]);
   }
 
+  { // SC-47: NO FIGHT STANDS IN A STILL PICTURE: the ground's own movement (wind, stir, air) seen from every pack, 1440 by 810 at two px a px, the windows of a hunt left out
+    const { HUNT_GROUNDS } = M.GR, W = 360, H = 202.5, hold = (v, half, tiles) => Math.min(tiles * 32 - half, Math.max(half, v)), still = [];
+    for (const src of M.MAPS.WORLD_MAPS.filter((m) => m.kind === 'hunt' && HUNT_GROUNDS[m.id])) {
+      const map = M.MC.compileMap(src, M.tables);
+      for (const [n, p] of Object.values(HUNT_GROUNDS[src.id].pockets).entries()) {
+        const [px, py] = p.pull || [p.spawns[0].x, p.spawns[0].y], cx = hold((px + 0.5) * 32, W, map.w), cy = hold((py + 0.5) * 32, H, map.h), view = { ox: cx - W, oy: cy - H, w: 2 * W, h: 2 * H }, moved = new Set();
+        for (let k = 0; k < 16; k++) {
+          const t = 30000 + k * 375, d = M.AT.atmosDraws(map, t, view, 32, {});
+          M.ST.stirDraws(map, t, view, 32, M.WI.windDraws(map, t, view, 32, d, {}), {});
+          for (const r of d.floor.concat(d.air, d.glow)) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+            const u = x - cx, v = y - cy;   // off the party's frames, the analyzer and the bars below
+            if (Math.abs(u) < W && v > -H && v < 127 && !(u < -195 && v < 27) && !(u > 215 && v < -88)) moved.add(y * 8192 + x);
+          }
+        }
+        /* a flame or a wheel that turns by itself, or a light that flickers, is movement too */
+        const open = (x, y) => { const u = (x + 0.5) * 32 - cx, v = (y + 0.5) * 32 - cy; return Math.abs(u) < W && v > -H && v < 127 && !(u < -195 && v < 27) && !(u > 215 && v < -88); };
+        const turns = map.lights.some((l) => open(l.x - 0.5, l.y - 0.5)) || map.objects.some((o) => open(o.x, o.y) && (!!M.PL.LIT_PROPS[o.id] || !!M.TER.LIGHTS[o.id]) || open(o.x, o.y) && Object.values((M.book.sprite(o.id) || {}).anims || {}).some((a) => a.fps > 0));
+        if (moved.size < 250 && !turns) still.push(src.id + ' ' + n + ' at ' + [px, py] + ': ' + moved.size);
+      }
+    }
+    ok('SC-47', still.length === 0, 'fights where nothing moves round the party (art px in six seconds, 250 at least): ' + still.join('; '));
+  }
+
   { // SC-17: the Effects sliders, set in Settings, put with the residue, back on a reload, drawn by owner
     const clock = { t: C0 };
     const e = envelope(7, S0);
@@ -1689,12 +1715,13 @@ const MUTANTS = [
   ['the wheat never stands up again (SC-44)', 'src/world/core/wind.js', 'into < long ? Math.sin((Math.PI * into) / long) : 0', '1'],
   ['painted water is dragged over what lies on it (SC-45)', 'src/world/core/stir.js', ' && !covered.has(y * map.w + x), out = []', ', out = []'],
   ['painted water is dragged up the bank (SC-45)', 'src/world/core/stir.js', 'is(x, y) && is(x - 1, y) && is(x + 1, y) && is(x, y - 1) && is(x, y + 1) &&', 'is(x + 1, y) &&'],
-  ['steam hides a hero (SC-45)', 'src/world/core/stir.js', 'if (clear(X + i, Y + j, w, d)) put(', 'put('],
+  ['steam hides a hero (SC-45)', 'src/world/core/stir.js', 'if (clear(X + i, Y + j, w, d)) haze(', 'haze('],
   ['each party finds a look of its own (SC-46)', 'src/data/world/ground-looks.js', 'let n = (h >>> 0) % 100;', 'let n = Math.random() * 100;'],
   ['the field changes under a fight (SC-46)', 'src/world/hunt-door.js', 'if (!here || here.map !== map) here', 'here'],
   ['a look paints past its own field (SC-46)', 'src/world/core/compose.js', 'x < r.x + r.w && y < r.y + r.h) : null', 'y < r.y + r.h) : null'],
   ['a look moves what stands there (SC-46)', 'src/data/world/ground-looks.js', 'Object.freeze({ ...row, look:', 'Object.freeze({ ...row, objects: row.objects.slice(1), look:'],
   ['the World never asks for the look (SC-46)', 'src/world/world-boot.js', 'map: lookOf(sc.map, at || Date.now())', 'map: sc.map'],
+  ['the Tanyards\' first fight stands still (SC-47)', 'src/data/world/hunt-stir.js', "kind: 'steam', n: 7, up: 46, wide: 22", "kind: 'steam', n: 0, up: 46, wide: 22"],
   ['the fires burn on with Particles off (SC-45)', 'src/world/core/stir.js', 'less: 3, off: 0', 'less: 3, off: 1'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],

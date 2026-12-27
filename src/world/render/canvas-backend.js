@@ -288,7 +288,7 @@ export function createCanvasBackend(o) {
         continue;
       }
       const col = tone(r.tone);
-      if (soft && r.n < 16) {
+      if ((soft || r.soft) && r.n < 16) {
         const was = g.globalAlpha;
         g.globalAlpha = was * (r.n / 16);
         g.fillStyle = col;

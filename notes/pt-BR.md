@@ -22,7 +22,7 @@
 
 **Correções menores.**
 - Levar Todos e Entrar agora sempre leva o seu grupo para a área de caça que você escolheu.
-- Comprar e Equipar Tudo não para mais para todos quando a bolsa de um herói está cheia. A Loja diz qual herói está com a bolsa cheia.
+- Comprar e Equipar Tudo não para mais para todos quando a bolsa de um herói está cheia. A Loja diz qual herói está com a bolsa cheia, e um só clique compra o conjunto inteiro.
 - Equipar Melhorias funciona com a bolsa quase cheia. As peças antigas vão para o Depósito.
 - Anéis, colares, brincos e capas da Loja vão para o herói na tela.
 - No Mercado, o preço Sugerido nunca paga menos do que a Loja.
@@ -35,8 +35,10 @@
 - Caçadas avisa antes de começar quando a bolsa de um herói e o Depósito estão quase cheios.
 - Transferir avisa quando o herói está em um serviço, e você pode parar o serviço ali mesmo.
 - O Relatório da Caçada não fica mais embolado quando a tela ou o navegador está em 125%.
+- Sair da Caçada diz “Pressione de novo para sair” depois do primeiro clique.
+- As três Árvores de Talentos cabem lado a lado em todos os idiomas.
 - Um herói que sai de uma caçada em grupo agora recebe a dica Volte ao Grupo.
-- A dica Sem Vigor só aparece quando o Vigor está baixo.
+- A dica Sem Vigor só aparece quando o Vigor está baixo, e indica Trabalho antes de mais tempo de caça.
 - O navegador pergunta antes de fechar a página enquanto uma caçada em grupo Ousada espera para começar.
 - Os botões do Relatório da Caçada cabem em português e polonês.
 - Muitas janelas agora cabem em notebooks pequenos e em metade da tela.

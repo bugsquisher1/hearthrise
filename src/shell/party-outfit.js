@@ -24,8 +24,9 @@ import { upgradePlan } from './upgrade-plan.js';
 import { gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
-/* The server takes 30 shop calls a minute from one account (hr_rate_limit 'shop'): one press stays well under it, the next press buys on. */
-export const BUYS_PER_PRESS = 24;
+/* The server takes 30 shop calls a minute from one account (hr_rate_limit 'shop'): one press stays under it, the next press buys on.
+   28 is a full Shop set for four, seven pieces each: at 24 three necklaces waited for a second press (the third party audit, 2026-12-27) */
+export const BUYS_PER_PRESS = 28;
 /* What it leaves in the purse: a hunt buys its food, drink and runes from the same gold */
 export const KEEP_GP = 500;
 

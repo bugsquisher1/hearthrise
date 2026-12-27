@@ -76,7 +76,7 @@ const kit = (role, armor, held) => Object.freeze({ role, equipment: Object.freez
 /** THE LOANED KITS, one a weapon type (abilities.js DISCIPLINES): steel and what goes with it, no Trait, no Rare. */
 export const ARENA_KITS = Object.freeze({
   shield: kit('tank', HEAVY, { weapon: 'steel_sword', shield: 'coppercap_shield' }),
-  sword: kit('melee_dps', HEAVY, { weapon: 'steel_sword' }),
+  spirit_blades: kit('melee_dps', LIGHT, { weapon: 'steel_spirit_blades' }),
   club: kit('melee_dps', HEAVY, { weapon: 'steel_warhammer' }),
   dual_axe: kit('melee_dps', HEAVY, { weapon: 'steel_hatchets' }),
   scythe: kit('melee_dps', HEAVY, { weapon: 'steel_scythe' }),
@@ -89,7 +89,7 @@ export const ARENA_KITS = Object.freeze({
 });
 /** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own.
     Set by tools/arena/table.mjs --weapons: every damage weapon wins about half its fights. The page shows it beside the weapon. */
-export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, restoration: 500 });
+export const ARENA_DEALT = Object.freeze({ shield: 1000, spirit_blades: 1000, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, restoration: 500 });
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 
 /** WHO A HERO GOES FOR FIRST: `tmode` the Target setting it plays (rule-subjects.js TARGET_MODES), `first` the role it takes before any other. */
@@ -106,7 +106,7 @@ const foe = (id, rating, list, after = 'nearest') => Object.freeze({ id, rating,
 export const ARENA_HOUSE = Object.freeze([
   /* no healer: the one to beat first */
   foe('tollkeepers', 800, [['shield', 'Stannard'], ['club', 'Merrick'], ['crossbow', 'Isolt', 'weakest'], ['destruction', 'Quill']], 'weakest'),
-  foe('weighhouse', 950, [['shield', 'Osk'], ['sword', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
+  foe('weighhouse', 950, [['shield', 'Osk'], ['spirit_blades', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
   foe('fletchers', 1000, [['shield', 'Garrow'], ['ranged', 'Linnet', 'healer'], ['ranged', 'Tamsel', 'healer'], ['restoration', 'Hob']]),
   foe('ferrymen', 1050, [['javelin', 'Marl'], ['club', 'Bracken'], ['javelin', 'Reed'], ['restoration', 'Sedge']], 'weakest'),
   foe('chandlers', 1150, [['shield', 'Tallow'], ['destruction', 'Wick'], ['grimoire', 'Ashby'], ['restoration', 'Cerys']]),

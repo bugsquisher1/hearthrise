@@ -52,6 +52,8 @@ export const OUTFITS = Object.freeze({
   reaper: 'outfit_reaper',
   javelin: 'outfit_javelin',
   grimoire: 'outfit_grimoire',
+  /* Spirit Blades' own hero (2026-12-27, tools/world-art/bladecaller.mjs): empty hands, the blades are drawn round it (src/hunt-view/blade-dance.js); hero set `wardrobe18` */
+  bladecaller: 'outfit_bladecaller',
   /* the Christmas gift (owner 2026-12-25): the sword-and-shield version; the other six are OUTFIT_VERSIONS'; hero sets `wardrobe12`..`wardrobe17` */
   santa: 'outfit_santa',
   krampus: 'outfit_krampus',
@@ -109,6 +111,7 @@ export const OUTFIT_VERSIONS = Object.freeze({
   reaper: drawn('reaper', 'scythe'),
   javelin: drawn('javelin', 'skirmisher'),
   grimoire: drawn('grimoire', 'grimoire'),
+  bladecaller: drawn('bladecaller', 'spirit_blades'),
   santa: everyWeapon('santa'),
   krampus: everyWeapon('krampus'),
   snowman: everyWeapon('snowman'),
@@ -117,8 +120,8 @@ export const OUTFIT_VERSIONS = Object.freeze({
 /* A WEAPON WITH A LOOK OF ITS OWN: role key (src/data/hunt-roles.js ROLE_KEYS) -> the outfit its hero wears when it chose none, or chose a look with no
    version for that weapon. Such a look is drawn under that key in OUTFIT_VERSIONS, beside the roles. A javelin needs no row: its role
    is its own (ROLE_OUTFIT). WEAPON_ROLE: the role each of these weapons plays, for the server, which keys a look by role (outfits.js versionRoles). */
-export const WEAPON_OUTFIT = Object.freeze({ scythe: 'reaper', grimoire: 'grimoire' });
-export const WEAPON_ROLE = Object.freeze({ scythe: 'melee_dps', grimoire: 'mage' });
+export const WEAPON_OUTFIT = Object.freeze({ scythe: 'reaper', grimoire: 'grimoire', spirit_blades: 'bladecaller' });
+export const WEAPON_ROLE = Object.freeze({ scythe: 'melee_dps', grimoire: 'mage', spirit_blades: 'melee_dps' });
 
 /** Does outfit `outfit` have a version for role `role`, or for the weapon `weapon` where that weapon has a look of its own (WEAPON_OUTFIT)? An
  *  outfit with no versions is every role's. Pure.

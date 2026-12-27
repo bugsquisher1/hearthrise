@@ -29,11 +29,18 @@ export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', 
 const turns = (f, r) => row(Object.assign({ file: f + '.mp3', more: [f + '-2.mp3', f + '-3.mp3'] }, r));
 const BLOW_FILES = Object.freeze({ hit_blade: 'hit-blade', hit_axe: 'hit-axe', hit_blunt: 'hit-blunt', hit_fist: 'hit-fist', hit_arrow: 'hit-arrow', hit_magic: 'hit-magic',
   hit_fire: 'hit-fire', hit_frost: 'hit-frost', hit_poison: 'hit-poison' });
-const BLOW_OF = Object.freeze({ weapon: Object.freeze({ sword: 'hit_blade', axe: 'hit_axe', hammer: 'hit_blunt', ranged: 'hit_arrow', magic: 'hit_magic', neutral: 'hit_fist' }),
-  element: Object.freeze({ ember: 'hit_fire', frost: 'hit_frost', poison: 'hit_poison' }) });
+const BLOW_OF = Object.freeze({ weapon: Object.freeze({ sword: 'hit_blade', axe: 'hit_axe', hammer: 'hit_blunt', ranged: 'hit_arrow', magic: 'hit_magic', neutral: 'hit_fist', spirit_blades: 'hit_blade' }),
+  element: Object.freeze({ ember: 'hit_fire', frost: 'hit_frost', poison: 'hit_poison' }),
+  /* Spirit Blades' strikes, by how the blades strike: thrown, driven in, swung wide, called back (src/data/spirit-blades.js) */
+  ability: Object.freeze({ there_and_back: 'hit_arrow', three_ways: 'hit_arrow', stuck_fast: 'hit_axe', wide_orbit: 'hit_blade', called_home: 'hit_magic', every_blade: 'hit_blade' }),
+  /* and the casts that sound themselves: Dead Center's is the swing and the blow, 420 ms in, for the whole party */
+  cast: Object.freeze({ burning_blades: 'hit_fire', frozen_blades: 'hit_frost', closed_circle: 'hit_magic', every_blade: 'hit_magic', one_for_each: 'hit_magic', crossed_blades: 'hit_blade', dead_center: 'together' }) });
 
-/** The sound of a blow by the viewed hero: `element` the blow's own (src/data/elements.js), `weapon` the worn weapon's items.js weaponType. Pure. */
-export const blowSoundOf = (element, weapon) => BLOW_OF.element[element] || BLOW_OF.weapon[weapon] || 'hit';
+/** The sound of a blow by the viewed hero: `element` the blow's own (src/data/elements.js), `weapon` the worn weapon's items.js weaponType ('spirit_blades' for those),
+    `ability` the one it was struck with. Pure. */
+export const blowSoundOf = (element, weapon, ability) => BLOW_OF.element[element] || BLOW_OF.ability[ability] || BLOW_OF.weapon[weapon] || 'hit';
+/** The sound of a cast that has one of its own, or null. */
+export const castSoundOf = (ability) => (Object.hasOwn(BLOW_OF.cast, ability) ? BLOW_OF.cast[ability] : null);
 
 export const SOUNDS = Object.freeze({
   click: row({ file: 'click.mp3', gapMs: 50 }),

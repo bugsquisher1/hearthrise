@@ -6,7 +6,7 @@
 //                                  blowSoundOf), or crit when it is heavy (r.heavy, which ./sound-cues.js reads with
 //                                  combat-juice.js weightOf); a blow ON the viewed hero: hurt.
 //                                  A status tick and a blow by someone else: none
-//                          cast    Topple and All Together, whoever makes one; the first blow of a Give It Back
+//                          cast    Topple, All Together and Dead Center, whoever makes one; the first blow of a Give It Back; the viewed hero's Spirit Blades casts
 //                          kill    a boss falls: boss; any other monster: kill; the viewed hero falls: death
 //                          level   the viewed hero's Level (a skill level is a log line, no sound)
 //                          rare_drop  any rare drop in the hunt (the party shares the moment)
@@ -18,7 +18,7 @@
 // Loaded only with the sound watch (src/shell/sound-watch.js, behind src/shell/watch-doors.js's import(), SITE-10): nothing on the
 // town stage imports it. Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { blowSoundOf } from '../data/sounds.js';
+import { blowSoundOf, castSoundOf } from '../data/sounds.js';
 
 /**
  * @param {object} ev  a timeline event
@@ -29,11 +29,11 @@ export function huntSoundOf(ev, r) {
   if (!ev || !r) return null;
   const v = r.viewed;
   switch (ev.type) {
-    case 'cast': return ev.how === 'maul' ? 'topple' : ev.how === 'meet' ? 'together' : null;   // (its file holds the swing, then the blow as it lands)
+    case 'cast': return ev.how === 'maul' ? 'topple' : ev.how === 'meet' || ev.ability === 'dead_center' ? 'together' : v !== null && ev.u === v ? castSoundOf(ev.ability) : null;   // (its file holds the swing, then the blow as it lands)
     case 'dmg':
       if (ev.first && ev.ability === 'give_it_back') return 'give_back';
-      if (ev.dot || !(ev.amount > 0) || v === null) return null;
-      if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon);
+      if (ev.dot || ev.ability === 'dead_center' || !(ev.amount > 0) || v === null) return null;
+      if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon, ev.ability);
       return ev.t === v ? 'hurt' : null;
     case 'kill':
       if (v !== null && ev.t === v) return 'death';
@@ -53,12 +53,15 @@ export function cueDue(start, now, drawnAt) {
     && now - drawnAt <= ON_SCREEN_MS && start >= now - LATE_MS;
 }
 
-/** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null, worn?: {weapon?: string|null}}, isHero: (u: number) => boolean, isBoss: (u: number) => boolean}, heavy: boolean}} d */
+/* the viewed hero's weapon: Spirit Blades are Magic by their row, and sound as blades */
+const weaponOf = (read) => (read.blades ? 'spirit_blades' : read.worn && read.worn.weapon);
+
+/** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null, worn?: {weapon?: string|null}, blades?: object|null}, isHero: (u: number) => boolean, isBoss: (u: number) => boolean}, heavy: boolean}} d */
 export function cueSoundOf(d) {
   if (!d || !d.at || !cueDue(d.at.start, d.at.now, d.at.drawnAt)) return null;
   const read = d.at.read || {};
-  return huntSoundOf(d.ev, { viewed: read.viewed ?? null, heavy: !!d.heavy, isHero: d.at.isHero, isBoss: d.at.isBoss, weapon: read.worn && read.worn.weapon });
+  return huntSoundOf(d.ev, { viewed: read.viewed ?? null, heavy: !!d.heavy, isHero: d.at.isHero, isBoss: d.at.isBoss, weapon: weaponOf(read) });
 }
 
 /** The weapon's own sound, heard with the heavy blow's thump: the row for a detail whose sound is crit, else null. */
-export const edgeOf = (d, id) => (id === 'crit' ? blowSoundOf(d.ev.element, ((d.at.read || {}).worn || {}).weapon) : null);
+export const edgeOf = (d, id) => (id === 'crit' ? blowSoundOf(d.ev.element, weaponOf(d.at.read || {}), d.ev.ability) : null);

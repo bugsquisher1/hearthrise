@@ -83,7 +83,7 @@ function pickOf(id) {
 }
 
 /* The three weapon types of 2026-12-23 were drawn apart from these picks (tests/pixel-icons.mjs holds their pixels: art/world/weapon-looks.json). */
-const DRAWN_APART = ['javelin', 'scythe', 'grimoire'];
+const DRAWN_APART = ['javelin', 'scythe', 'grimoire', 'spirit_blades'];
 /** Every Tower id drawn here: the four keys, the Cinders and each key's weapons (chests.js CHEST_KEYS, tower-weapons.js) but those three types'. */
 export const TOWER_ICON_IDS = Object.freeze([...CHEST_KEYS.map((k) => k.item), CINDERS,
   ...CHEST_KEYS.flatMap((k) => Object.entries(k.weapons).filter(([type]) => !DRAWN_APART.includes(type)).map(([, id]) => id))]);

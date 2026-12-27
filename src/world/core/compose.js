@@ -710,7 +710,7 @@ export function composeFrame(map, book, state, view, tables, T) {
      `lift` x the art height of sprite `on` (a flier's hover added) above the tile's foot row;
      a one-shot past its last frame is not drawn. A still (a sprite with only an `idle` frame: a fuel
      chunk thrown into the Great Hearth) is drawn as itself, wherever its x and y put it. */
-  const chips = [], drops = [];
+  const chips = [], drops = [], stands = [];   // stands: lights that stand among the bodies, each hidden by what is in front of it (Spirit Blades: blade-dance.js)
   for (const e of state.fx || []) {
     /* A BLOW'S CHIPS (hunt-vfx.js IMPACT_CHIPS): single palette pixels thrown out from the chest, falling, each on its own hashed line */
     if (e.chip) {
@@ -722,6 +722,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       }
       continue;
     }
+    if (e.stands) { stands.push(...e.stands((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1)])); continue; }
     if (e.pixels) {   // an effect drawn by its own rule, from the chest (the Chain Scythe's pull and circle: reap-marks.js, loaded with the hunt and never with the town)
       chips.push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
       continue;
@@ -749,7 +750,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
-    plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
+    plates, bars, floats, target, aims, chips, stands, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits, units: state.units }) : null };
 }

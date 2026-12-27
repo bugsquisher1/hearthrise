@@ -15,6 +15,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { heroSprite } from '../session/hero-look.js';
 import { outfitSprite, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
+import { equipmentOf } from '../session/item-sections.js';
+import { bladesIn } from './blade-dance.js';
 
 /**
  * YOUR OWN OTHER HEROES IN THE PARTY (seat -> sprite id): each wears what its own session holds from
@@ -24,7 +26,7 @@ import { outfitSprite, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
  * @param {(() => any[]) | undefined} peers  the account's open CharacterSessions
  * @param {Map<any, any>} people  partyPeopleOf(cs): seat -> { id, slot }
  */
-function ownLooks(cs, peers, people) {
+function ownLooks(cs, peers, people, blades) {
   const out = new Map();
   if (typeof peers !== 'function' || !cs || typeof cs.uid !== 'string' || !people.size) return out;
   const me = cs.uid.toLowerCase();
@@ -32,7 +34,7 @@ function ownLooks(cs, peers, people) {
   for (const [seat, who] of people) {
     if (String(who.id).toLowerCase() !== me || who.slot === cs.slot) continue;
     const peer = open.find((x) => x && x !== cs && x.slot === who.slot);
-    if (peer) out.set(seat, heroSprite(peer));
+    if (peer) { out.set(seat, heroSprite(peer)); const b = bladesIn(equipmentOf(peer)); if (b) blades.set(seat, b); }
   }
   return out;
 }
@@ -43,22 +45,22 @@ function ownLooks(cs, peers, people) {
  * reading is marked `seated`: the member its seat holds now, with no name when the seat holds nobody.
  */
 export function heroesOf(cs, p, people, live, peers) {
-  const looks = ownLooks(cs, peers, people);
+  const blades = new Map(), looks = ownLooks(cs, peers, people, blades);   // blades: which Spirit Blades an own hero wears (blade-dance.js)
   /* a member whose weapon has a look of its own (hunt-outfits.js WEAPON_OUTFIT: the scythe) is drawn holding it, as its own player sees it */
   for (const m of p ? p.members : []) if (!looks.has(m.seat) && m.weapon && Object.hasOwn(WEAPON_OUTFIT, m.weapon)) looks.set(m.seat, outfitSprite(m.outfit, m.role, m.weapon));
   const heroes = new Map();
-  for (const m of p ? p.members : []) if (m.unit !== null) heroes.set(m.unit, looks.has(m.seat) ? Object.assign({}, m, { look: looks.get(m.seat) }) : m);
+  for (const m of p ? p.members : []) if (m.unit !== null) heroes.set(m.unit, looks.has(m.seat) ? Object.assign({}, m, { look: looks.get(m.seat) }, blades.has(m.seat) ? { blades: blades.get(m.seat) } : null) : m);
   for (const x of live) {
     if (x.unit === null || heroes.has(x.unit)) continue;
     const m = p ? p.members.find((y) => y.seat === x.seat) : null;
     heroes.set(x.unit, Object.assign({}, m || { name: null, seat: x.seat }, { unit: x.unit, role: (m && m.role) || x.role, seated: true },
-      looks.has(x.seat) ? { look: looks.get(x.seat) } : null));
+      looks.has(x.seat) ? { look: looks.get(x.seat) } : null, blades.has(x.seat) ? { blades: blades.get(x.seat) } : null));
   }
   return heroes;
 }
 
 /* What a member is drawn as: its name, role and outfit (its numbers are only ever the newest read's). */
-const asOf = (m) => Object.assign({ name: m.name, role: m.role, outfit: m.outfit }, m.look ? { look: m.look } : null);
+const asOf = (m) => Object.assign({ name: m.name, role: m.role, outfit: m.outfit, weapon: m.weapon }, m.look ? { look: m.look } : null, m.blades ? { blades: m.blades } : null);
 
 /** One scene's memory of its hero units (R1, R2): the read it is given, with every unit it was ever told of named. */
 export function createRoster() {

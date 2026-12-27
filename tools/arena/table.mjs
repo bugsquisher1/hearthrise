@@ -15,26 +15,26 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
 const P = (s) => s.split(' ').map((x) => { const [weapon, target] = x.split(':'); return { weapon, target: target || 'leader' }; });
 /** The parties: one a way to play, and the ones that must not win (four of a kind, no front, no healer). */
 export const PARTIES = Object.freeze({
-  classic: P('shield sword ranged restoration'),
+  classic: P('shield spirit_blades ranged restoration'),
   casters: P('shield destruction grimoire restoration'),
   bows: P('shield ranged crossbow restoration'),
   brawl: P('shield club dual_axe restoration'),
-  reapers: P('shield scythe sword restoration'),
+  reapers: P('shield scythe spirit_blades restoration'),
   javelin: P('javelin club destruction restoration'),
   throwers: P('javelin ranged crossbow restoration'),
-  divers: P('shield:healer sword:healer dual_axe:healer restoration'),
+  divers: P('shield:healer spirit_blades:healer dual_axe:healer restoration'),
   no_healer: P('shield club ranged destruction'),
-  no_front: P('sword ranged destruction restoration'),
-  two_healers: P('shield sword restoration restoration'),
+  no_front: P('spirit_blades ranged destruction restoration'),
+  two_healers: P('shield spirit_blades restoration restoration'),
   four_healers: P('restoration restoration restoration restoration'),
   three_mages: P('destruction destruction grimoire restoration'),
-  four_melee: P('sword club dual_axe scythe'),
+  four_melee: P('spirit_blades club dual_axe scythe'),
   four_bows: P('ranged ranged crossbow crossbow'),
   two_tanks: P('shield shield destruction restoration'),
 });
 
-/** Every pair of damage weapons beside the same shield and healer (--weapons), by name `sword+club`. */
-const DAMAGE = ['sword', 'club', 'dual_axe', 'scythe', 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire'];
+/** Every pair of damage weapons beside the same shield and healer (--weapons), by name `spirit_blades+club`. */
+const DAMAGE = ['spirit_blades', 'club', 'dual_axe', 'scythe', 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire'];
 const PAIRS = Object.fromEntries(DAMAGE.flatMap((a, i) => DAMAGE.slice(i).map((b) => [a + '+' + b, P('shield ' + a + ' ' + b + ' restoration')])));
 const FIELD = process.argv.includes('--weapons') ? PAIRS : PARTIES;
 

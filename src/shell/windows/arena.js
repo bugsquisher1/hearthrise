@@ -28,7 +28,7 @@ const ID = 'arena';
 const MODES = Object.freeze(Object.keys(ARENA_MODES));
 const TARGETS = Object.freeze(Object.keys(ARENA_TARGETS));
 /* the weapon type a hero starts on: its own role's */
-const START = Object.freeze({ tank: 'shield', healer: 'restoration', mage: 'destruction', ranger: 'ranged', skirmisher: 'javelin', melee_dps: 'sword' });
+const START = Object.freeze({ tank: 'shield', healer: 'restoration', mage: 'destruction', ranger: 'ranged', skirmisher: 'javelin', melee_dps: 'spirit_blades' });
 
 /* the page's pick, one an account: { tab, sel, heroes, after, foe, data, asked, pending, msg } */
 const PICKS = new WeakMap();
@@ -46,7 +46,7 @@ function settle(p, heroes) {
   if (p.heroes && p.heroes.every(here)) return;
   const kept = p.data && p.data.party;
   if (kept && kept.heroes.every(here)) { p.heroes = kept.heroes.map((h) => ({ ...h })); p.after = kept.after; return; }
-  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const r = roleOf(cs); const weapon = (r && START[r.id]) || 'sword'; return { slot: cs.slot, weapon, target: 'leader', job: ARENA_JOB_OF(weapon) }; });
+  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const r = roleOf(cs); const weapon = (r && START[r.id]) || 'spirit_blades'; return { slot: cs.slot, weapon, target: 'leader', job: ARENA_JOB_OF(weapon) }; });
 }
 
 async function ask(ctx, p) {

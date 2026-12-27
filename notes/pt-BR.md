@@ -17,6 +17,7 @@
 **Venda Equipamento de Sobra quando bolsas cheias pararem uma caçada.** O botão aparece ali mesmo e mostra o equipamento de sobra de cada herói.
 
 **Correções menores.**
+- Levar Todos e Entrar agora sempre leva o seu grupo para a área de caça que você escolheu.
 - Comprar e Equipar Tudo não para mais para todos quando a bolsa de um herói está cheia. A Loja diz qual herói está com a bolsa cheia.
 - Equipar Melhorias funciona com a bolsa quase cheia. As peças antigas vão para o Depósito.
 - Anéis, colares, brincos e capas da Loja vão para o herói na tela.

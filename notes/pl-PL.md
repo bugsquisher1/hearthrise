@@ -17,6 +17,7 @@
 **Sprzedaj zbędny sprzęt, gdy pełne torby zatrzymają polowanie.** Przycisk jest od razu pod ręką i pokazuje zbędny sprzęt każdego bohatera.
 
 **Mniejsze poprawki.**
+- „Weź wszystkich i wejdź” zawsze zabiera teraz drużynę na wybrany teren łowiecki.
 - „Kup i załóż wszystko” nie zatrzymuje się już dla wszystkich, gdy jeden bohater ma pełną torbę. Sklep podaje, który to bohater.
 - „Załóż ulepszenia” działa przy prawie pełnej torbie. Stare części trafiają do Magazynu.
 - Pierścienie, naszyjniki, kolczyki i peleryny ze Sklepu trafiają do bohatera na ekranie.

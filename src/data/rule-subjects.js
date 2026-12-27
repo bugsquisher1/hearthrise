@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { ABILITIES, suggestedTrigger } from './abilities.js';
+import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
 import { BASIC_SUPPLIES } from './supply-basics.js';
 
 /* WHICH FOE A HERO TAKES FIRST (spec §3.2 #11; src/core/hunt/targeting.js
@@ -110,7 +111,14 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
 /* Raking Shot spends two shots, so a default bar looses it only at 3+ in its line (designer 2026-11-13, measured: at 2+ the
    crossbow + shield Ranger at the Sewer floor read +18.2% over its bill, under drop-tables' +25%, and a Thicket full mix
    32% over alone against the Party window's 45%; at 3+ +27.5% and both green). */
-const RAKING_WHEN =Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
+/* SPIRIT BLADES' OWN (Tyler, 2026-12-27: "make blade management a combat rule"): the Counter first, so blades are kept for it; every blade home once two are out or
+   Health is under 45%; the wide sweep at four enemies; and one blade is sent out only while another stays home to guard. */
+const BLADE_BAR = Object.freeze(SPIRIT_BLADES.live ? [slot('crossed_blades'),
+  slot('called_home', [{ metric: 'blades_away', op: 'gte', value: 2 }, { metric: 'self_hp_pct', op: 'lt', value: 45 }], 'or'),
+  slot('wide_orbit', [{ metric: 'enemies_in_aoe', op: 'gte', value: 4 }]), slot('burning_blades'), slot('there_and_back', [{ metric: 'blades_home', op: 'gte', value: 2 }])] : []);
+/* A SWORD WITH NO SHIELD: its own three, or while they are archived Sword and Shield's, less the Challenge that makes a tank */
+const ALONE = Object.freeze(SWORD_ALONE.archived ? [slot('power_strike'), slot('shield_throw'), slot('stand_fast')] : [slot('lunge'), slot('cross_cut'), slot('parry')]);
+const RAKING_WHEN = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
 export const ROLE_RULES = Object.freeze({
   /* EVERY DEFAULT BAR HOLDS ITS WEAPON'S COUNTER (abilities.js `counter`, owner 2026-12-23), last, so a boss's one answer is on a bar nobody edited:
      Stand Fast, Parry and Purifying Spring joined the five that stood here. A four on default bars, Steady, 5 grounds from Level 12 to 80, with a
@@ -123,8 +131,9 @@ export const ROLE_RULES = Object.freeze({
      Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Endure, Red Harvest, Stagger), each
      starting on its own condition (abilities.js `trigger`, or the area rule).
      Gash is on the axes' since 2026-12-25 (weapon-seats.mjs). */
-  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('gash'), slot('parry'),
-    slot('long_cut'), slot('full_circle'), slot('shackle'), slot('gather_in'), slot('reap')]),   // the chain scythe's own five
+  melee_dps: Object.freeze([...ALONE.slice(0, 1), slot('crack_plate'), ...ALONE.slice(1, 2), slot('turning_cut'), slot('harrow'), slot('rend'), slot('gash'), ...ALONE.slice(2),
+    slot('long_cut'), slot('full_circle'), slot('shackle'), slot('gather_in'), slot('reap'),   // the chain scythe's own five
+    ...(SPIRIT_BLADES.live ? BLADE_BAR : [])]),
   /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
   ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),
     slot('siege_bolt'), slot('skewer'), slot('firepot')]),

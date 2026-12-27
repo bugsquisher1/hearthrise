@@ -191,6 +191,7 @@ export const ROADS = {
   weapon_restoration: 'Cajado',
   weapon_destruction: 'Varinha',
   weapon_grimoire: 'Tomo',
+  weapon_spirit_blades: 'Lâminas Espirituais',
   weapon_scythe: 'Foice de Corrente',
   points_n: { one: '{count} Ponto', other: '{count} Pontos' },
   map_label: 'Mapa de Talentos',

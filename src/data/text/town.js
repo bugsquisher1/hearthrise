@@ -162,6 +162,7 @@ export const TOWN_TEXT = Object.freeze({
     family_staff: 'Staff',
     family_wand: 'Wand',
     family_grimoire: 'Grimoire',
+    family_spirit_blades: 'Spirit Blades',
     family_scythe: 'Scythe',
     family_hatchets: 'Hatchets',
     family_crossbow: 'Crossbow',

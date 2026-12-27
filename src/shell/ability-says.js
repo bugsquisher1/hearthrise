@@ -49,12 +49,22 @@ export function abilityNumbers(id) {
   if (r.costHpPm) out.pay = r.costHpPm / 10;
   if (r.spreads) out.tiles = r.spreads;
   if (r.drags) out.pulls = r.drags;
-  if (r.reach) out.reach = r.reach;
+  if (r.reach || r.len) out.reach = r.reach || r.len;
   if (r.hastens) out.sooner = secs(r.hastens.ms);
   if (r.stunMs || r.topplesMs) out.down = secs(r.stunMs || r.topplesMs);
+  if (Number.isInteger(r.blades) || r.recalls) bladeNumbers(r, self, left, out);
   if (self && self.releases) { out.cap = self.maxStacks; out.tiles = self.releases; }
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
+}
+/* Spirit Blades (data/spirit-blades.js): how wide the blades go, how many enemies or allies get one, the health it waits for, and what the status one leaves is worth */
+function bladeNumbers(r, self, left, out) {
+  const round = r.r || (self && self.circles && self.circles.r);
+  if (round) out.radius = round;
+  if (r.darts || r.lends) out.darts = r.darts || r.blades;
+  if (r.whenBelowPct) out.below = r.whenBelowPct;
+  if (self && self.fallsPm) out.last = self.fallsPm / 1000;
+  if (!self && left && left.takenPm > 0) out.worse = heldMorePct(left.takenPm);
 }
 /* what the status a cast leaves on its own hero is worth: a faster attack, a stronger next cast, health or a shield off each enemy hit, a slower enemy */
 function selfNumbers(s, out) {
@@ -85,6 +95,7 @@ export function statusRows(r, tier) {
   return (r.element ? row('ability.damage_type', elementName(r.element)) : '')
     + (r.target === 'mark' ? row('ability.damage_taken', t('ability.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '') + left
     + (r.interrupts === true ? row('ability.interrupts', t('ability.wind_up')) : '')
+    + (r.blades ? row('ability.blades_sent', t('ability.blades_for', { n: r.blades, secs: secs(r.awayMs) })) : '')
     + (r.pushMs > 0 ? row('ability.delays', t('ironhud.secs', { n: secs(r.pushMs) })) : '')
     + (Array.isArray(r.prefers) ? row('ability.prefers', r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ')) : '')
     + (Number.isInteger(r.aloneHitPm) ? row('ability.alone', '+' + (alonePmOf(r, true) - 1000) / 10 + '%') : '');

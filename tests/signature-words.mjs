@@ -23,7 +23,7 @@ import { pathToFileURL } from 'node:url';
 import { runPureGuard } from './_pure-guard.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
-const HAND = { shield: { weapon: 'mithril_sword', shield: 'practice_shield' }, sword: { weapon: 'mithril_sword' }, dual_axe: { weapon: 'practice_hatchets' }, club: { weapon: 'mithril_warhammer' },
+const HAND = { shield: { weapon: 'mithril_sword', shield: 'practice_shield' }, spirit_blades: { weapon: 'mithril_spirit_blades' }, dual_axe: { weapon: 'practice_hatchets' }, club: { weapon: 'mithril_warhammer' },
   ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, javelin: { weapon: 'practice_javelin', shield: 'practice_shield' }, scythe: { weapon: 'practice_scythe' },
   grimoire: { weapon: 'practice_grimoire' }, destruction: { weapon: 'maple_wand' }, restoration: { weapon: 'maple_staff' } };
 /* the screens that hold a hero, and how each hands it to the words */
@@ -45,9 +45,9 @@ async function pure(base) {
   /* SW-1 */
   const PIKE = 'pikemans_gauntlets', want = (what, got, w) => ok('SW-1', got === w, what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));
   want('a sword and shield with Flame Strike', says(PIKE, 'shield', ['challenge', 'flame_strike', 'power_strike']), 'When Flame Strike hits, the cooldown of Power Strike resets');
-  want('a sword with the late halves', says(PIKE, 'sword', ['rimed_edge', 'press_on']), 'When Rimed Edge hits, the cooldown of Press On resets');
-  want('a sword before the server said the bar', says(PIKE, 'sword'), 'When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets');
-  const both = 'Sword and Shield: When Flame Strike or Rime Strike hits, the cooldown of Power Strike or Shield Bash resets. Sword: When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets';
+  want('blades with the late halves', says(PIKE, 'spirit_blades', ['frozen_blades', 'stuck_fast']), 'When Frozen Blades hits, the cooldown of Stuck Fast resets');
+  want('blades before the server said the bar', says(PIKE, 'spirit_blades'), 'When Burning Blades or Frozen Blades hits, the cooldown of There and Back or Stuck Fast resets');
+  const both = 'Sword and Shield: When Flame Strike or Rime Strike hits, the cooldown of Power Strike or Shield Bash resets. Spirit Blades: When Burning Blades or Frozen Blades hits, the cooldown of There and Back or Stuck Fast resets';
   want('no hero', says(PIKE, null), both); want('a staff, which can\'t start it', says(PIKE, 'restoration', ['greater_mend']), both);
   ok('SW-1', L.signatureRuleOf('iron_sword', { base: 'iron_sword', traits: [] }, null) === '', 'a plain piece has a Signature\'s words');
 
@@ -79,11 +79,11 @@ async function pure(base) {
     }
   }
   ok('SW-3', told > 40, 'CONTROL: ' + told + ' abilities read (want over 40)');
-  ok('SW-4', namedIn('Flame Strike or Kindled Edge').length === 2, 'CONTROL: two abilities of two weapons were not found in a line');
+  ok('SW-4', namedIn('Flame Strike or Burning Blades').length === 2, 'CONTROL: two abilities of two weapons were not found in a line');
 
   /* SW-5 */
   ok('SW-5', says('ledgehide_breeches', 'javelin', ['shield_brace']) === 'When you use Shield Brace, heal for 8% of your max health', 'a javelin\'s Breeches read ' + says('ledgehide_breeches', 'javelin', ['shield_brace']));
-  ok('SW-5', !says('ledgehide_breeches', 'sword').includes('Shield Brace') && says('ledgehide_breeches', null).includes('Shield Brace'), 'the Breeches read ' + says('ledgehide_breeches', null));
+  ok('SW-5', !says('ledgehide_breeches', 'spirit_blades').includes('Shield Brace') && says('ledgehide_breeches', null).includes('Shield Brace'), 'the Breeches read ' + says('ledgehide_breeches', null));
   ok('SW-5', /^When you are hit.*\. When you use Reap,/.test(says('quarry_chain', 'scythe')) && !says('quarry_chain', 'shield').includes('Reap'), 'the Chain reads ' + says('quarry_chain', 'scythe'));
 
   /* SW-6 */
@@ -106,7 +106,7 @@ const MUTANTS = [
   ['SW-1 two weapons in one sentence', LORE, "(ds.length > 1 && tip.includes('{by}')", "(ds.length > 99 && tip.includes('{by}')"],
   ['SW-2 every weapon is named to every hero', LORE, 'const mine = seats.includes(then) ? then : null', 'const mine = null'],
   ['SW-3 what a Signature raises is not named', LORE, "(r.do === 'boon' && STATUSES[r.status].castOf) || []", '[]'],
-  ['SW-4 a line types two weapons\' abilities', 'src/data/signatures.js', "tip: 'When you use {by}, the target\\'s next attack deals half damage'", "tip: 'When you use Flame Strike or Kindled Edge, the target\\'s next attack deals half damage'"],
+  ['SW-4 a line types two weapons\' abilities', 'src/data/signatures.js', "tip: 'When you use {by}, the target\\'s next attack deals half damage'", "tip: 'When you use Flame Strike or Burning Blades, the target\\'s next attack deals half damage'"],
   ['SW-5 a weapon\'s own sentence is dropped', 'src/data/signatures.js', "    tipFor: { javelin: 'When you use {by}, heal for 8% of your max health' },\n", ''],
   ['SW-6 the Hunt Report tells it to nobody', 'src/shell/windows/report-stage.js', "signatureRuleOf('', p, playOf(cs))", "signatureRuleOf('', p)"],
 ];

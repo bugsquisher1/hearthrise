@@ -88,7 +88,7 @@ export const SIGNATURES = {
   'Stable Troll\'s Maul': 'Malho do Troll do Estábulo',
   'When Stagger interrupts an attack, gain a shield equal to #% of your max health': 'Quando Desequilibrar interrompe um ataque, você ganha um escudo de #% da vida máxima',
   'Ledgehide Breeches': 'Calções de Couro da Escarpa',
-  'Parry can also counter an attack that an adjacent enemy aims at an ally': 'Aparar também pode responder a um ataque que um inimigo adjacente prepara contra um aliado',
+  '{by} can also counter an attack that an adjacent enemy aims at an ally': '{by} também pode responder a um ataque que um inimigo adjacente prepara contra um aliado',
   'When you use {by}, heal for #% of your max health': 'Ao usar {by}, recupera #% da sua vida máxima',
   'Troll Picker\'s Hooks': 'Ganchos do Catador de Trolls',
   'When Gash hits # or more enemies, your next Rend deals #% more damage': 'Quando Talho acerta # ou mais inimigos, seu próximo Dilacerar causa #% mais dano',

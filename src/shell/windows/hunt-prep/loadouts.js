@@ -22,6 +22,7 @@ import { settingsOf } from '../../../session/hunt-sections.js';
 import { openJobOf } from '../../../session/trade-sections.js';
 import { lootRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { levelOf, outfitOf } from '../../../session/character-sections.js';
+import { SPIRIT_BLADES, SWORD_ALONE } from '../../../data/spirit-blades.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { IK } from '../../../render/iron-kit.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
@@ -58,7 +59,7 @@ const TALL = Object.freeze([56, 45, 45, 45]);
 /** @type {ReadonlyArray<[string, () => string]>} */
 const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['skirmisher', () => t('annex.ld_arm_javelin')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_casts')],
   ['healer', () => t('annex.ld_arm_restoration')]]);
-const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'scythe', 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire', 'restoration']);
+const ARMS = Object.freeze(['shield', ...(SWORD_ALONE.archived ? [] : ['sword']), 'dual_axe', 'club', 'scythe', SPIRIT_BLADES.key, 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire', 'restoration']);
 const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: () => t('annex.ld_rd_weapon'), ammo: () => t('annex.ld_rd_ammo'), stamina: () => t('annex.ld_rd_stamina'),
   food_weak: () => t('annex.ld_rd_food_weak') });
 

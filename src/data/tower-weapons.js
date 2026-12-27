@@ -35,7 +35,7 @@
 
 const row = (key, family, id, name, line) => Object.freeze({ key, family, id, name, line });
 
-/* In key order, then the families' order (gear-tiers.js WEAPON_FAMILIES: sword, warhammer, bow, staff, wand, hatchets, crossbow, javelin, scythe, grimoire). */
+/* In key order, then the families' order (gear-tiers.js WEAPON_FAMILIES: sword, warhammer, bow, staff, wand, hatchets, crossbow, javelin, scythe, grimoire, spirit_blades). */
 export const TOWER_WEAPONS = Object.freeze([
   /* BRONZE (worn as iron is, from Level 10 since 12-targets 8.3, the Iron or Oak numbers, +1): the second batch (14 rows with Gold), after the sample's audit. */
   row('bronze', 'sword', 'palisade_sword', 'Palisade Sword', 'The night watch on Havora\'s palisade carried this one. He walked that wall for thirty years'),
@@ -48,6 +48,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('bronze', 'javelin', 'eelwater_javelin', 'Eelwater Javelin', 'It speared eels off Havora\'s shore. The point is bent, and nobody ever straightened it'),
   row('bronze', 'scythe', 'thatchers_scythe', 'Thatcher\'s Scythe', 'The thatcher cut reeds for every roof in Havora with it, and pulled them up the ladder on the chain'),
   row('bronze', 'grimoire', 'ratcatchers_grimoire', 'Ratcatcher\'s Grimoire', 'The ratcatcher read from it at the granary door every autumn. The granary never had rats'),
+  row('bronze', 'spirit_blades', 'knife_grinders_blades', 'Knife-Grinder\'s Blades', 'The knife grinder walked every street in Havora with these over his cart. The children followed him for the show'),
   /* SILVER (worn from Level 50, the Mithril or Maple numbers, +2): THE SAMPLE (CLAUDE.md §10), the design's five named on
      lane/d-burning-tower and the two it left (the hatchets and the crossbow). The audit moved two lines: the Meadowbrook and "the old
      crossing" each came up twice in seven. */
@@ -61,6 +62,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('silver', 'javelin', 'fordmark_javelin', 'Fordmark Javelin', 'It stood in the river to show where the old crossing was shallow'),
   row('silver', 'scythe', 'weir_scythe', 'Weir Scythe', 'It kept the weed off the old weir. The chain is long because nobody wanted to stand in the water'),
   row('silver', 'grimoire', 'well_wardens_grimoire', 'Well-Warden\'s Grimoire', 'It says what will happen to anybody who fouls the town well. Nobody ever has'),
+  row('silver', 'spirit_blades', 'ford_lantern_blades', 'Ford-Lantern Blades', 'They circled the lamp at the old crossing, so nobody missed the stones in the fog'),
   /* GOLD (worn from Level 90, the Emberforged or Runewood numbers, +3): the second batch, with Bronze. */
   row('gold', 'sword', 'bierguard_sword', 'Bierguard Sword', 'The guard who walked beside every bier on its way to the Hearth wore this'),
   row('gold', 'warhammer', 'passing_bell_hammer', 'Passing-Bell Hammer', 'It rang the passing bell every time somebody in Havora died'),
@@ -72,6 +74,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('gold', 'javelin', 'last_bearer_javelin', 'Last-Bearer Javelin', 'The last bearer in the line carried it all the way to the Hearth, and never once had to throw it'),
   row('gold', 'scythe', 'churchyard_scythe', 'Churchyard Scythe', 'It cut the grass where the dead waited for their burning. Everybody walked around whoever held it'),
   row('gold', 'grimoire', 'death_roll_grimoire', 'Death-Roll Grimoire', 'Everybody burned at the Hearth is named in it. There are still blank pages'),
+  row('gold', 'spirit_blades', 'candle_bearers_blades', 'Candle-Bearer\'s Blades', 'They went ahead of the bier on winter nights, when no candle would stay lit'),
   /* PLATINUM (worn from Level 110, the Dawnsteel or Duskwood numbers, +4): the third batch. "First" is the lock's theme, so it is said in two
      names and one line, not in every line. */
   row('platinum', 'sword', 'coalbearers_sword', 'Coalbearer\'s Sword', 'She carried the coal that lit the Hearth, and this sword kept her alive on the road'),
@@ -84,6 +87,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('platinum', 'javelin', 'plumb_line_javelin', 'Plumb-Line Javelin', 'The builders hung a cord from it to keep the Hearth\'s walls straight. They still are'),
   row('platinum', 'scythe', 'first_harvest_scythe', 'First-Harvest Scythe', 'It cut the straw that lit the Hearth. The chain came off the well they used to put the straw out'),
   row('platinum', 'grimoire', 'sootbound_grimoire', 'Sootbound Grimoire', 'A sweep found it in the chimney the winter after the Hearth was lit, shut tight and not burned at all'),
+  row('platinum', 'spirit_blades', 'first_spark_blades', 'First-Spark Blades', 'Three sparks flew out of the Hearth the night it was lit and never went out. A smith put an edge on them'),
 ]);
 
 /* One line an item (src/data/item-descriptions.js spreads it). */

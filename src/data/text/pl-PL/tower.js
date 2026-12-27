@@ -20,6 +20,7 @@ export const TOWER = {
   family_sword: 'Miecz',
   family_wand: 'Różdżka',
   family_grimoire: 'Grymuar',
+  family_spirit_blades: 'Duchowe Ostrza',
   family_scythe: 'Kosa',
   family_staff: 'Kostur',
   end_start: 'Start',

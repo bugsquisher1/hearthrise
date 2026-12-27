@@ -73,7 +73,8 @@ export default definePack({
       /* the common majority: a cut block of river ice walking on stubby legs, straw stuck to it. Slow and many. The boots */
       role: 'swarm',
       drops: [{ id: 'magic_essence', everyHours: 0.0635, ch: 0.3, band: 'common' }, { id: 'ice_shard', everyHours: 0.2, ch: 0.0952, band: 'uncommon' },
-        { id: 'steel_boots', everyHours: 2.7, ch: 0.00705, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 2.7, ch: 0.00705, band: 'scarce' }, { id: 'scholar_boots', everyHours: 2.7, ch: 0.00705, band: 'scarce' }],
+        { id: 'steel_boots', everyHours: 2.7, ch: 0.00705, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 2.7, ch: 0.00705, band: 'scarce' }, { id: 'scholar_boots', everyHours: 2.7, ch: 0.00705, band: 'scarce' },
+        { id: 'steel_spirit_blades', everyHours: 2.7, ch: 0.00705, band: 'scarce' }],
       hp: 67, atk: 28, aim: 57, evasion: 19, def: 2, xp: 441, gp: [10, 29], formula: true },
     ice_cutter: {
       name: 'Ice Cutter', icon: '🪚', tier: 4, level: 47, cls: 'undead', family: 'Undead', speed: 4000,

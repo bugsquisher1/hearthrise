@@ -334,4 +334,6 @@ export const BAR_TEXT = Object.freeze({
   cond_n_allies_below: { one: '{count} hero under {who}', other: '{count} heroes under {who}' },
   cond_n_enemy_casting: { one: '{count} monster casting at {who}', other: '{count} monsters casting at {who}' },
   cond_n_target_stacks: { one: '{count} {name} stack', other: '{count} {name} stacks' },
+  cond_n_blades_home: { one: '{count} blade home', other: '{count} blades home' },
+  cond_n_blades_away: { one: '{count} blade away', other: '{count} blades away' },
 });

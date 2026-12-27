@@ -27,7 +27,7 @@ import { loc, say } from './lang.js';
 const AMMO_USE = loc(Object.freeze({ arrows: 'arrows for bows', bolts: 'bolts for crossbows', rune: 'rune for staves', whetstone: 'whetstone for blades' }));
 /* items.js weaponType → the weapon in words. */
 const WEAPON_WORD = loc(Object.freeze({ sword: 'sword', hammer: 'hammer', axe: 'axes', ranged: 'bow', wand: 'wand', staff: 'staff',
-  crossbow: 'crossbow', javelin: 'javelin', scythe: 'scythe', grimoire: 'grimoire', neutral: 'weapon' }));
+  crossbow: 'crossbow', javelin: 'javelin', scythe: 'scythe', grimoire: 'grimoire', spirit_blades: 'spirit blades', neutral: 'weapon' }));
 /* items.js slot → the worn piece in words. */
 const SLOT_WORD = loc(Object.freeze({ helmet: 'helmet', body: 'body armor', pants: 'leg armor', boots: 'boots', gloves: 'gloves',
   cape: 'cape', shield: 'offhand', necklace: 'amulet', earrings: 'earrings', ring: 'ring', ring1: 'ring', ring2: 'ring', belt: 'belt' }));

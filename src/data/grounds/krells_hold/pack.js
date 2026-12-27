@@ -141,7 +141,7 @@ export default definePack({
       spells: ['pyre_rite'],
       drops: [{ id: 'bones', everyHours: 0.1333, ch: 0.411, band: 'common' }, { id: 'coal', everyHours: 0.1333, ch: 0.411, band: 'common' }, { id: 'priests_cord', everyHours: 0.833, ch: 0.0658, band: 'uncommon' },
         { id: 'yew_staff', everyHours: 1.43, ch: 0.0383, band: 'scarce' }, // 0.045 -> 0.049 and the two Rares 0.0035 -> 0.0037 (lane/d-harder-monsters 2026-11-19: a tenth more HP, fewer Priests met an hour: 1.59 h and 20.4 h)
-        { id: 'yew_wand', everyHours: 12.4, ch: 0.00442, band: 'rare' }, { id: 'yew_spellbook', everyHours: 12.4, ch: 0.00442, band: 'rare' }],
+        { id: 'yew_wand', everyHours: 12.4, ch: 0.00442, band: 'rare' }, { id: 'yew_spellbook', everyHours: 12.4, ch: 0.00442, band: 'rare' }, { id: 'rune_spirit_blades', everyHours: 12.4, ch: 0.00442, band: 'rare' }],
       hp: 172, atk: 110, aim: 108, evasion: 40, def: 8, xp: 1496, gp: [25, 76], formula: true },
     gatekeeper: {
       name: 'Gatekeeper', icon: '🗝️', tier: 6, level: 100, cls: 'human', family: 'Human', speed: 2800,
@@ -308,7 +308,7 @@ export default definePack({
            A HERO'S FIRST WIN ALWAYS PAYS A PIECE (the QA audit's F21, 2026-11-15: "I beat the last boss and got 174 gold"): the rows marked
            `first` (the 17 standard pieces) share the empty 54% of a hero's first roll ever, 94% / 17 a row (about 5.5%), and the two unique
            pieces keep their 3% (drops.js prizeSlices; the server says which roll is the first, player_boss_loot_day.first). */
-        drops: [...['dawn_sword', 'dawn_warhammer', 'duskwood_bow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_hatchets', 'duskwood_crossbow', 'dawn_javelin', 'dawn_scythe', 'duskwood_grimoire',
+        drops: [...['dawn_sword', 'dawn_warhammer', 'duskwood_bow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_hatchets', 'duskwood_crossbow', 'dawn_javelin', 'dawn_scythe', 'duskwood_grimoire', 'dawn_spirit_blades',
           'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet'].map((id) => ({ id, ch: 0.4 / 17, band: 'rare', first: true })),
           ...UNIQUES.map((id) => ({ id, ch: SPECIAL_SAMPLE[id].source.pm / 1000, band: 'rare' }))],
         /* HIS OWN LINE (18,000 HP, atk 247, to-hit 0.95), played only with the hall's formula switch off (src/core/hunt/hall-formula.js): fitted four

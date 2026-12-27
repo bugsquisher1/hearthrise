@@ -608,7 +608,7 @@ const cases = {
   'saved-bar-untouched': (M) => {
     const sword = (id) => M.AD.moveOf('sword', id);
     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
-    if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'lunge,cross_cut,parry') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+    if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'power_strike,shield_throw,stand_fast') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
     /* a slot saved with Mend, which no weapon holds now: each weapon type's own recovery, a Staff's Purifying Spring (safety read 25); a Wand has none
        and keeps the slot, crossed out with its reason (bar.gone_ability) */
     const mend = M.AD.DISCIPLINE_IDS.filter((d) => M.AD.moveOf(d, 'mend') === null), staff = M.cond.heroSlots([ab('mend')], 'healer', (id) => M.AD.moveOf('restoration', id));
@@ -1575,8 +1575,8 @@ const mutants = [
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
-  { name: 'a sword alone casts Kindled Edge by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('lunge'),", "  melee_dps: Object.freeze([NO_STORE('kindled_edge'), slot('lunge'),"], NO_STORE_ROW] },
+  { name: 'Spirit Blades cast Burning Blades by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',
+    edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([...ALONE.slice(0, 1),", "  melee_dps: Object.freeze([NO_STORE('burning_blades'),"], NO_STORE_ROW] },
   /* Rend stands on the axes' default set since the spell rule (lane/c-spell-rule 2026-11-21: the axes lost Power Strike and Cleave, Tyler 32-2 and 32-3) */
   { name: 'Rend on the axes\' default set names no store rune', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('harrow'), slot('rend'), ", "slot('harrow'), NO_STORE('rend'), "], NO_STORE_ROW] },

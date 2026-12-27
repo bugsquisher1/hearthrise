@@ -240,6 +240,8 @@ export const BAR = {
   cond_n_allies_below: '{count} [bohatera|bohaterów|bohaterów] poniżej {who}',
   cond_n_enemy_casting: '{count} [potwora rzucającego|potwory rzucające|potworów rzucających] zaklęcie na {who}',
   cond_n_target_stacks: '{count} [ładunek|ładunki|ładunków] efektu {name}',
+  cond_n_blades_home: '{count} [ostrze|ostrza|ostrzy] przy bohaterze',
+  cond_n_blades_away: '{count} [ostrze wysłane|ostrza wysłane|ostrzy wysłanych]',
   cond_is_not: 'nie {is}',
   tip_setup: 'Zestaw',
   tip_setup_line: 'Zapisany pasek i ustawienia walki. Kliknij, aby zmienić nazwę.',

@@ -133,6 +133,7 @@ import { SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
 import { SOCIAL_SETTINGS as data_social_settings_SOCIAL_SETTINGS } from '../data/social-settings.js';
 import { SPECIAL_SAMPLE as data_special_attributes_SPECIAL_SAMPLE } from '../data/special-attributes.js';
+import { BLADE_ABILITIES as data_spirit_blades_BLADE_ABILITIES, BLADE_STATUSES as data_spirit_blades_BLADE_STATUSES } from '../data/spirit-blades.js';
 import { STATUSES as data_statuses_STATUSES } from '../data/statuses.js';
 import { STONECRAFT_ITEMS as data_stonecraft_STONECRAFT_ITEMS } from '../data/stonecraft.js';
 import { STYLE_GEAR_DESC as data_style_gear_STYLE_GEAR_DESC } from '../data/style-gear.js';
@@ -309,6 +310,7 @@ export const WORD_TABLES = [
   data_social_menu_MENU_ENTRIES,
   data_social_settings_SOCIAL_SETTINGS,
   data_special_attributes_SPECIAL_SAMPLE,
+  data_spirit_blades_BLADE_ABILITIES, data_spirit_blades_BLADE_STATUSES,
   data_statuses_STATUSES,
   data_stonecraft_STONECRAFT_ITEMS,
   data_style_gear_STYLE_GEAR_DESC,

@@ -40,6 +40,7 @@ export const STYLE_LADDER = Object.freeze({
   javelin:   Object.freeze({ practice: 'practice_javelin',   rungs: Object.freeze(['iron_javelin', 'steel_javelin', 'mithril_javelin']),  next: '' }),
   scythe:    Object.freeze({ practice: 'practice_scythe',    rungs: Object.freeze(['iron_scythe', 'steel_scythe', 'mithril_scythe']),  next: '' }),
   grimoire:  Object.freeze({ practice: 'practice_grimoire',  rungs: Object.freeze(['oak_grimoire', 'willow_grimoire', 'maple_grimoire']),  next: '' }),
+  spirit_blades: Object.freeze({ practice: 'practice_spirit_blades', rungs: Object.freeze(['iron_spirit_blades', 'steel_spirit_blades', 'mithril_spirit_blades']), next: '' }),
   wand:      Object.freeze({ practice: 'practice_wand',      rungs: Object.freeze(['oak_wand', 'willow_wand']),          next: '' }),
   spellbook: Object.freeze({ practice: 'practice_spellbook', rungs: Object.freeze(['oak_spellbook', 'willow_spellbook']), next: '' }),
   staff:     Object.freeze({ practice: 'practice_staff',     rungs: Object.freeze(['oak_staff', 'willow_staff']),        next: '' }),
@@ -84,4 +85,10 @@ export const STYLE_GEAR_DESC = Object.freeze({
   yew_grimoire: 'A yew-boarded grimoire the ash sowers read aloud over the beds',
   runewood_grimoire: 'A runewood-boarded grimoire with half its pages cut out. Nobody has said who kept them',
   duskwood_grimoire: "A duskwood grimoire from Lord Krell's hall. Everybody who ever crossed him is written down in it",
+  iron_spirit_blades: 'Three iron blades that a hedge witch taught to follow her home',
+  steel_spirit_blades: 'Three steel blades that hung over the ford after their owner drowned. They were still waiting',
+  mithril_spirit_blades: 'Three mithril blades, so light that they never touch the ground',
+  rune_spirit_blades: 'Three blades with a rune cut in each. Read together, they spell a name nobody in the March will say out loud',
+  ember_spirit_blades: 'Three emberforged blades. They light the road at night and burn anything that stands too near',
+  dawn_spirit_blades: "Three dawnsteel blades from Lord Krell's hall. He had them circle his chair at dinner",
 });

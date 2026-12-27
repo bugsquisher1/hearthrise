@@ -87,6 +87,7 @@ export const IRONHUD = {
   arm_destruction: 'Varinha',
   arm_grimoire: 'Tomo',
   arm_scythe: 'Foice',
+  arm_spirit_blades: 'Lâminas',
   arm_restoration: 'Cajado',
   sk_melee: 'Corpo a Corpo',
   sk_ranged: 'Pontaria',

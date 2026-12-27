@@ -76,7 +76,7 @@ import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
 import { turnPages } from './big-moves.js';
-import { sweptBy } from './last-ultimates.js';
+import { biteBack, notYet, sweptBy } from './last-ultimates.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
 import { coverOf, spreadFlame } from './ultimates.js';
 
@@ -324,6 +324,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* (on the scale the pipeline rolled it: amount.js critChancePm; a Surge, and the old chain's roll, come in as `crit`) */
   if (r.crit) crit = true;
   roomSave(inst, target, r);
+  /* NOT YET (last-ultimates.js), before a stance's own save: that hero fights on */
+  const refuses = isHero(target) && notYet(inst, sc, target, r);
   /* (Careful and Steady: a hero never dies, it falls back at 1 HP. Before a worn save, whose clock it leaves alone) */
   stanceSave(inst, target, r);
   /* A FALL-BACK SAVE (fall-save.js, lane/signatures-batch-4: Hearth Mason's Cloak): a blow that would kill a hero, with a worn save ready on
@@ -334,7 +336,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (isMonster(target)) inst.world.fightAt = sc.atMs;
   /* THE DANGER SCALE'S MARGIN (danger.js): the lowest HP a hero reached in this pull and the monster whose blow took it there, read where
      HP falls (a hunt off the scale reads nothing) */
-  if (!isMonster(target) && r.dmg > 0) noteHurt(inst, target, source);
+  if (!isMonster(target) && r.dmg > 0 && !refuses) noteHurt(inst, target, source);
   /* AN ELEMENT'S FIXED RULE ON A HERO (data/elements.js ELEMENT_ON_HERO, itemization plan Appendix B1), when the blow took HP: a storm
      blow also burns half the HP it took from the hero's mana (`burn` on the dmg event, never past what it holds), a necrotic one
      Withers the hero (statuses.js: every heal it takes is cut for 6 s; status.js applyStatus emits it). Nothing else has a rule, so
@@ -611,6 +613,7 @@ export function resolveAttacks(inst, sc) {
     for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (line) grantShot(inst, u, m, line, stepsOn(inst) ? PIPE_TOP : u.maxHit, sc); }
     /* (TWICE THE SIZE, last-ultimates.js: the same swing on everything near) */
     const wide = row.melee && u.roads ? sweptBy(inst, u, aim) : null;
+    if (landed && u.roads) biteBack(inst, u, sc);
     if (wide) for (const m of wide.foes) if (m.alive) { const r = blow(inst, sc, u, h, m, shot.pick.price, sharePm); if (r) noteMove(inst, u, 'twice_the_size', r.dmg); }
     /* (the saved shot's count: a shot that spent the credit back to 0, a shot of an arrow that landed one more) */
     if (cost && cost.ammo && typeof u.signature === 'string') noteShot(u, paid !== true && 'saved' in paid && paid.saved === true, landed);

@@ -54,6 +54,8 @@ export function validate(rows = ABILITIES) {
     if (r.drains !== undefined && !(Number.isInteger(r.drains) && r.drains > 0 && landsBlow(r) && AREA_TARGETS.includes(r.target))) bad('drains is a permille on a shape that lands blows');
     if (r.hexes !== undefined && !(r.hexes === true && r.target === 'enemy' && r.status !== undefined && !landsBlow(r))) bad('hexes is true, on a status laid on one enemy');
     if (r.slams !== undefined && !(r.slams && r.target === 'enemy' && permille(r.slams.r, 1, 3) && permille(r.slams.restPm, 1, 1000) && permille(r.slams.turnsMs, 1, 10000) && r.reach && r.topplesMs)) bad('slams is { r: 1..3 tiles, restPm, turnsMs }, on a blow with a reach and topplesMs');
+    if (r.rams !== undefined && !(r.rams === true && r.target === 'line' && r.topplesMs)) bad('rams is true, on a line with topplesMs');
+    if (r.carries !== undefined && !(permille(r.carries, 1, 8) && r.target === 'enemy' && landsBlow(r))) bad('carries is 1..8 tiles, on a blow at one enemy');
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
       bad('takes names a move its weapon no longer holds, each taken over once a weapon');

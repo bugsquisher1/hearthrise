@@ -257,6 +257,9 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'shield_throw', n: 'Shield Throw', type: 'control', disciplines: ['shield'], party: true, lane: 'support', cdMs: 15000, mana: 10, unlock: 30,
     target: 'enemy', reach: 7, hitPm: 700, base: [7, 13], interrupts: true, stunMs: 2000, turnsMs: 10000, keeps: true, tossMs: 640,
     trigger: [{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }] }),
+  /* BATTERING RAM, the Vanguard's (`tree`, last-ultimates.js): through all of them, and what it ran into is on the ground. */
+  ab({ id: 'battering_ram', n: 'Battering Ram', type: 'primary', pair: 'power_strike', tree: 'vanguard', disciplines: ['shield'], lane: 'offense', cdMs: 16000, mana: 14,
+    target: 'line', len: 4, wide: 1, maxHits: 8, hitPm: 1300, rams: true, topplesMs: 2000, shownMs: 700, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
   /* GIVE IT BACK, the Gatehouse's (`tree`): the shield takes hits for five seconds, then everything round the tank takes them back (statuses.js
      `releases`: each blow taken is one more share, up to its limit). */
   ab({ id: 'give_it_back', n: 'Give It Back', type: 'rune', pair: 'flame_strike', tree: 'gatehouse', disciplines: ['shield'], party: true, lane: 'support', cdMs: 20000, mana: 14,
@@ -352,6 +355,9 @@ export const ABILITIES = Object.freeze([
   /* BLEED THEM DRY, the Bloodletting's (`tree`): every wound the hero has open gives what it had left, now. */
   ab({ id: 'bleed_them_dry', n: 'Bleed Them Dry', type: 'area', pair: 'harrow', tree: 'bloodletting', disciplines: ['dual_axe'], lane: 'offense', cdMs: 14000, mana: 14,
     target: 'ring', r: 2, maxHits: 8, hitPm: 600, drains: 1700, shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
+  /* NOT YET, the Old Scars' (`tree`, last-ultimates.js): six seconds in which the hero will not fall, and one that would fall while it is ready starts it itself. */
+  ab({ id: 'not_yet', n: 'Not Yet', type: 'recovery', pair: 'red_harvest', tree: 'old_scars', disciplines: ['dual_axe'], lane: 'support', cdMs: 20000, mana: 14,
+    target: 'self', selfStatus: 'not_yet', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 2 }] }),
   ab({ id: 'red_wager', n: 'Red Wager', type: 'recovery', pair: 'red_harvest', disciplines: ['dual_axe'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'wagered', costHpPm: 100, trigger: [{ metric: 'self_hp_pct', op: 'gt', value: 60 }, { metric: 'in_fight', op: 'eq', value: true }] }),
   /* STAGGER, THE HAMMER'S ANSWER TO A WIND-UP (23-spell-audit.md sections 4 and 7, wave 3: Quarry Blow, a copy of Flame Strike with its
@@ -405,6 +411,12 @@ export const ABILITIES = Object.freeze([
     rune: 'chalked_fire_rune', ammo: 1, target: 'area', hitPm: 300, base: [3, 5], element: 'ember', patch: 'pot_fire', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'take_cover', n: 'Take Cover', type: 'recovery', takes: 'mend', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, target: 'self',
     shieldPm: 2200, base: 30, whenBelowPct: 60 }),
+  /* STRAIGHT THROUGH, the Long Shot's (`tree`, last-ultimates.js): one arrow, and what a kill left of it flies on. */
+  ab({ id: 'straight_through', n: 'Straight Through', type: 'area', pair: 'raking_shot', tree: 'long_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 14000, mana: 18, ammo: 1,
+    target: 'enemy', hitPm: 3600, carries: 5, shownMs: 500, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* SPARE CROSSBOW, the Long Watch's (`tree`, last-ultimates.js): it needs no bolts and nobody to hold it. */
+  ab({ id: 'spare_crossbow', n: 'Spare Crossbow', type: 'area', pair: 'skewer', tree: 'long_watch', disciplines: ['crossbow'], lane: 'support', cdMs: 24000, mana: 12,
+    target: 'self', selfStatus: 'spare_crossbow', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it at the same moment. */
   ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: 15000, mana: 20, ammo: 1,
     target: 'enemy', hitPm: 2400, calls: true, shownMs: 460, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
@@ -675,7 +687,7 @@ export function areaSpec(row) {
   if (!row) return null;
   /* (a wider square: the row's own `side`, Hailfall's 5x5, or a modded row's fx.side, src/core/hunt/talent-rows.js, Wide Sickness) */
   if (row.target === 'area') return { shape: 'square', n: Math.min(SHAPE_BOUNDS.n[1], ABILITY_RULES.areaSide + (row.side || 0) + (row.fx && Number.isInteger(row.fx.side) ? row.fx.side : 0)) };
-  if (row.target === 'line') return { shape: 'line', len: row.len };
+  if (row.target === 'line') return { shape: 'line', len: row.len, ...(row.wide ? { wide: row.wide } : {}) };
   if (row.target === 'ring') return { shape: 'ring', r: Number.isInteger(row.r) ? row.r : 1 };
   return null;
 }

@@ -7,16 +7,26 @@
 // REFLECTION (Still Water, statuses.js `echoes`): each attack spell cast under it comes again ECHO_MS later, for no mana and no rune.
 // DEAD WEIGHT (Short Chain, `slams`): an enemy on the back line (Tyler, 2026-12-27: a peel), else a Brute or a Warder, is hooked, swung through what stands
 //   round the hero, then knocked down beside it, and it is after the hero when it gets up.
+// BATTERING RAM (Vanguard, `rams`): the hero runs down its own line and stands at the far end of it.
+// STRAIGHT THROUGH (Long Shot, `carries`): what the arrow had left after a kill lands on the next enemy, and on.
+// SPARE CROSSBOW (Long Watch, statuses.js `shotMs`): it stands where it was put down and shoots what is nearest to it.
+// NOT YET (Old Scars, statuses.js `undying`): six seconds in which nothing can finish the hero; the hit that would, while it is ready, starts them itself.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ════════════════════════════════════════════════════════════════════════
+import { ABILITIES, hitRange, rivalsOf } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { isBossRow } from '../../data/bosses.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { makeEvent, trackStep } from './events.js';
 import { cheb, dist2, los } from './grid.js';
 import { roleIdOf } from './monster-roles.js';
+import { occupancy, setDown, standable } from './movement.js';
 import { engaged, looseOnAlly } from './targeting.js';
 import { hasEffect } from './status-effects.js';
+import { applyStatus, statusRow } from './status.js';
+import { healTaken } from './heal-cut.js';
+import { noteMove } from './imbue-tally.js';
 
 const int = (v) => Math.floor(Number(v) || 0);
 export const isBoss = (inst, m) => isBossRow((inst.monsters || MONSTERS)[m.kind]);
@@ -68,4 +78,67 @@ export function echoDue(u, atMs) {
   delete u.cds[ECHO];
   const move = u.lastMove && u.lastMove.offense;
   return move ? { move, pm: STATUSES.reflected.echoes } : null;
+}
+
+/** Battering Ram: hero `u` stands on the free tile farthest along its path `s` (shapes.js place), the one nearest the middle of it. */
+export function ramThrough(inst, u, s, covers, len, pocket, sc) {
+  occupancy(inst);
+  let best = null;
+  for (let y = u.y - len; y <= u.y + len; y++) for (let x = u.x - len; x <= u.x + len; x++) {
+    if (!covers(s, x, y) || !standable(inst, u, pocket, x, y) || !los(inst.grid, u, { x, y })) continue;
+    const rx = x - u.x, ry = y - u.y, d = rx * s.dx + ry * s.dy, past = Math.abs(rx * s.dy - ry * s.dx);
+    if (!best || d > best.d || (d === best.d && past < best.past)) best = { x, y, d, past };
+  }
+  if (!best) return;
+  setDown(inst, u, best.x, best.y);
+  sc.track(trackStep(u.id, u.x, u.y, sc.atMs));
+}
+
+/** The enemy the arrow of hero `u` starts with: of `mons`, the healthiest one an average roll of `row` fells while another stands within `reach` tiles
+    of it to fly on to. Undefined for none: the hero's own target then. */
+export function pierceAim(inst, u, mons, row, reach) {
+  const [low, top] = hitRange(u.maxHit, row), roll = Math.floor((low + top) / 2);
+  return mons.filter((m) => int(m.hp) <= roll && carriesTo(inst, u, m, reach, new Set([m.id]))).sort((a, b) => (int(b.hp) - int(a.hp)) || (a.id - b.id))[0];
+}
+
+/** The enemy an arrow that felled `from` flies on to: the nearest within `reach` tiles of it, never one it has struck (`hit`). */
+export const carriesTo = (inst, u, from, reach, hit) => engaged(inst, u).filter((m) => m.alive && !hit.has(m.id) && inSight(inst, from, m, reach))
+  .sort((a, b) => (dist2(a, from) - dist2(b, from)) || (a.id - b.id))[0] || null;
+
+/** Hero `u` puts its spare crossbow down where it stands. */
+export const setCrossbow = (u) => { u.cds = Object.assign({}, u.cds || {}, { '~xbow': u.y * 65536 + u.x }); };
+/** The shot hero `u`'s spare crossbow looses this sub-step ({ row, t, at }), or null: every `shotMs`, at what stands nearest to it within `reach` tiles. */
+export function crossbowShot(inst, u, reach) {
+  const st = stackWith(u, 'shotMs');
+  if (!st || !u.cds || !Number.isInteger(u.cds['~xbow'])) return null;
+  const row = STATUSES[st.s], stood = row.durationMs - st.left, k = u.cds['~xbow'], at = { x: k % 65536, y: Math.floor(k / 65536) };
+  if (stood <= 0 || stood % row.shotMs) return null;
+  const t = engaged(inst, u).filter((m) => m.alive && inSight(inst, at, m, reach)).sort((a, b) => (dist2(a, at) - dist2(b, at)) || (a.id - b.id))[0];
+  return t ? { row, t, at } : null;
+}
+
+const NOT_YET = ABILITIES.not_yet;
+/* whether hero `t` has it on its bar and ready (a hero that has not learned it plays another move in that slot: played-slot.js) */
+const holdsOut = (inst, t, atMs) => !!(inst.heroes[t.id] && (inst.heroes[t.id].slots || []).some((s) => s && s.action && s.action.id === NOT_YET.id))
+  && [NOT_YET.id, ...rivalsOf(NOT_YET.id)].every((id) => !(t.cds && t.cds[id] > atMs));
+/** NOT YET: blow `r` (damage.js landHit) has just left hero `t` where it is. While it runs the hero stays at 1 HP at the least; a blow that would kill one that
+    has it ready starts it. Answers whether it runs: the pull is not broken off for a hero that will not fall. */
+export function notYet(inst, sc, t, r) {
+  if (!t.roads || !(r.dmg > 0)) return false;
+  const st = stackWith(t, 'undying'), on = !!st && STATUSES[st.s].undying === true;
+  if (!on && !(r.killed && holdsOut(inst, t, sc.atMs))) return false;
+  if (r.killed) { t.hp = 1; r.dmg = Math.max(0, r.dmg - 1); r.killed = false; }
+  if (on) return true;
+  t.cds = Object.assign({}, t.cds || {}, { [NOT_YET.id]: sc.atMs + NOT_YET.cdMs });
+  /* (`from`: it went off by itself, with no cast to say its name) */
+  const emit = sc.emit; sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: t.id }) : ev);
+  try { applyStatus(inst, t, statusRow(NOT_YET.selfStatus), { u: t.id }, sc); } finally { sc.emit = emit; }
+  return true;
+}
+/** What hero `u`'s basic attack gives it back while it will not fall. */
+export function biteBack(inst, u, sc) {
+  const st = stackWith(u, 'bitesPm');
+  if (!st || u.alive !== true) return;
+  const got = Math.min(healTaken(u, Math.floor((int(u.maxHp) * STATUSES[st.s].bitesPm) / 1000)), int(u.maxHp) - int(u.hp));
+  if (got > 0) { noteMove(inst, u, NOT_YET.id, got); u.hp = int(u.hp) + got; sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: st.s })); }
 }

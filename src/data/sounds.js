@@ -23,7 +23,7 @@
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
 export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
-  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', flame_jump: 'fight', behind_me: 'fight', bleed_dry: 'fight', white_out: 'fight', let_go: 'fight', toad: 'fight', giant: 'fight', mirror: 'fight', dead_weight: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', flame_jump: 'fight', behind_me: 'fight', bleed_dry: 'fight', white_out: 'fight', let_go: 'fight', toad: 'fight', giant: 'fight', mirror: 'fight', dead_weight: 'fight', ram: 'fight', straight_through: 'fight', crossbow_set: 'fight', not_yet: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
 
 /* a row with three versions */
 const turns = (f, r) => row(Object.assign({ file: f + '.mp3', more: [f + '-2.mp3', f + '-3.mp3'] }, r));
@@ -54,6 +54,7 @@ export const SOUNDS = Object.freeze({
   flame_jump: row({ file: 'flame-jump.mp3', gapMs: 600 }), behind_me: row({ file: 'behind-me.mp3', gapMs: 900 }), bleed_dry: row({ file: 'bleed-dry.mp3', gapMs: 900 }),
   white_out: row({ file: 'white-out.mp3', gapMs: 900 }), let_go: row({ file: 'let-go.mp3', gapMs: 900 }),
   toad: row({ file: 'toad.mp3', gapMs: 900 }), giant: row({ file: 'giant.mp3', gapMs: 900 }), mirror: row({ file: 'mirror.mp3', gapMs: 900 }), dead_weight: row({ file: 'dead-weight.mp3', gapMs: 900 }),
+  ram: row({ file: 'ram.mp3', gapMs: 900 }), straight_through: row({ file: 'straight-through.mp3', gapMs: 900 }), crossbow_set: row({ file: 'crossbow-set.mp3', gapMs: 900 }), not_yet: row({ file: 'not-yet.mp3', gapMs: 900 }),
   boss: row({ file: 'boss.mp3', gapMs: 1500 }),
   work: row({ file: 'work.mp3', gapMs: 300 }),
   refuse: row({ file: 'refuse.mp3', gapMs: 300 }),

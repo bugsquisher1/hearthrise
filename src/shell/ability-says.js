@@ -42,6 +42,7 @@ export function abilityNumbers(id) {
   if (left && left.linkPm) out.share = left.linkPm / 10;
   if (left && left.burstPm) { out.burst = left.burstPm / 10; out.tiles = BURST_TILES; }
   if (r.maxHits) out.max = r.maxHits;
+  if (r.rams) out.len = r.len;
   if (r.few) out.few = r.few.n;
   if (r.leechPm) out.leech = r.leechPm / 10;
   if (r.vsStatus) { out.more = (r.vsStatus.pm - 1000) / 10; out.window = secs(STATUSES[r.vsStatus.status].durationMs); }
@@ -61,6 +62,9 @@ export function abilityNumbers(id) {
   if (r.hexes) out.worse = heldMorePct(left.takenPm);
   if (self && self.sweeps) out.tiles = self.sweeps;
   if (r.slams) { out.tiles = r.slams.r; out.hold = secs(r.slams.turnsMs); }
+  if (r.carries) out.tiles = r.carries;
+  if (self && self.shotMs) out.every = secs(self.shotMs);
+  if (self && self.bitesPm) out.back = self.bitesPm / 10;
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }

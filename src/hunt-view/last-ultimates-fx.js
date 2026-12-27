@@ -5,17 +5,24 @@
 //   LF-2 TWICE THE SIZE: the hero is drawn two for one (`big`, src/world/core/compose.js), its name and bar over its head; each swing shakes the ground.
 //   LF-3 REFLECTION: a pane of water opens beside the mage and its reflection stands there, moving as the mage does; the spells that come again leave from it.
 //   LF-4 DEAD WEIGHT: the enemy is taken on the chain, swung once round the hero, each enemy struck as it is swung past, and slammed down beside it.
+//   LF-5 BATTERING RAM: the hero runs the whole line, what it passes thrown aside.
+//   LF-6 STRAIGHT THROUGH: one arrow flies on from each enemy it kills to the next.
+//   LF-7 SPARE CROSSBOW: it stands where it was put down for its whole time and shoots from there.
+//   LF-8 NOT YET: fire breaks out round the hero and stands round its feet for as long as it cannot fall.
 import { STATUSES } from '../data/statuses.js';
-import { BIG_MOVE_LOOK, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
-import { dustPixels, glassPixels, toadPixels } from '../render/last-ultimate-marks.js';
+import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
+import { boltPixels, dustPixels, glassPixels, standPixels, streakPixels, toadPixels } from '../render/last-ultimate-marks.js';
 import { chainPixels } from '../render/reap-marks.js';
+import { lickPixels } from '../render/ultimate-marks.js';
 
 const TAU = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
-const PUFF = Object.freeze(['flame-hot', 'venom', 'venom', 'toad', 'toad-dark']), GLASS_MS = 520;
+const PUFF = Object.freeze(['flame-hot', 'venom', 'venom', 'toad', 'toad-dark']), GLASS_MS = 520, BOLT_MS = 150;
 /* how far beside the mage its reflection stands, tiles */
 const BESIDE = 1.05;
 /* one swing (LF-4), shares of its time: the enemy comes in, goes round, comes down; how far out and how high it is swung, tiles and art px */
 const SWING = Object.freeze({ in: 0.2, down: 0.84, r: 1.7, flat: 0.72, up: 16, top: 40 });
+/* what a ram throws aside (LF-5): tiles, art px, ms */
+const ASIDE = Object.freeze({ far: 0.8, up: 18, airMs: 280, stayMs: 900, backMs: 420 });
 
 const placed = (foes, place) => foes.map((t) => ({ t, p: place(t) })).filter((f) => f.p);
 const off = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -31,6 +38,12 @@ export const LAST_PASS = Object.freeze({
       let k = SWING.in; while (k < SWING.down && roundAt(k) < turn) k += 0.01;
       return { t, out: Math.round(ms * k), back: Math.round(ms * k) };
     });
+  },
+  ram: (foes, by, place, ms) => { const row = placed(foes, place), far = Math.max(...row.map((f) => off(f.p, by)), 0) + 1; return row.map(({ t, p }) => { const out = Math.round(ms * 0.9 * (off(p, by) / far)); return { t, out, back: out }; }); },
+  pierce: (foes, by, place, ms) => {
+    const row = placed(foes, place), legs = row.map((f, i) => off(f.p, i ? row[i - 1].p : by)), all = legs.reduce((n, d) => n + d, 0) || 1;
+    let run = 0;
+    return row.map(({ t }, i) => { run += legs[i]; const out = Math.round((ms * run) / all); return { t, out, back: out }; });
   },
 });
 
@@ -51,13 +64,23 @@ export function lastHops(ev, start, spot) {
     const at = (t) => swungAt(t, ev.loop, spot(ev.u, start + t) || h, from, to);
     return [[ev.t, { at: start, ms: ev.loop, path: (t) => { const p = at(t), s = spot(ev.t, start + t) || to; return t < 0 || t >= ev.loop ? { x: 0, y: 0 } : { x: p.x - s.x, y: p.y - s.y }; }, rise: (t) => (t < 0 || t >= ev.loop ? 0 : Math.round(at(t).up)) }]];
   }
-  return null;
+  if (ev.how === 'ram') {
+    const by = spot(ev.u, start), end = spot(ev.u, start + ev.loop);
+    if (!by || !end || !ev.passes) return [];
+    const d = off(by, end) || 1, nx = -(end.y - by.y) / d, ny = (end.x - by.x) / d;
+    return ev.passes.filter((p) => p.shoved).flatMap((p, i) => {
+      const at = spot(p.t, start + p.out); if (!at) return [];
+      const lean = (at.x - by.x) * nx + (at.y - by.y) * ny, side = Math.abs(lean) > 0.2 ? Math.sign(lean) : i % 2 ? 1 : -1;
+      return [[p.t, { at: start + p.out, push: { x: nx * side * ASIDE.far, y: ny * side * ASIDE.far }, ms: ASIDE.airMs + ASIDE.stayMs + ASIDE.backMs, up: ASIDE.up, airMs: ASIDE.airMs, stayMs: ASIDE.stayMs }]];
+    });
+  }
+  return ev.how === 'pierce' ? [] : null;
 }
 
-/** What a hunt's scene keeps of these: who is a toad, twice its size or reflected. One a scene. */
+/** What a hunt's scene keeps of these: who is a toad, twice its size or reflected, and where a crossbow stands. One a scene. */
 export function createLooks() {
-  /** status -> unit -> { from, to, flip } */
-  const on = { toad: new Map(), giant: new Map(), reflected: new Map() }, echoes = new Map();
+  /** status -> unit -> { from, to, side?, x?, y?, shot?, flip? } */
+  const on = { toad: new Map(), giant: new Map(), reflected: new Map(), spare_crossbow: new Map() }, echoes = new Map();
   const held = (s, u, now) => { const h = on[s].get(u); return h && now >= h.from && now < h.to ? h : null; };
 
   /** Take event `ev`, playing at client time `start`, and answer what it draws: a list for the scene's effects. */
@@ -66,15 +89,27 @@ export function createLooks() {
     if (ev.type === 'cast' && ev.echo) echoes.set(ev.u, ev.atMs);
     if ((ev.type === 'status_off') && Object.hasOwn(on, ev.status)) { const h = on[ev.status].get(ev.t); if (h) h.to = Math.min(h.to, start); return []; }
     if (ev.type === 'status_on' && Object.hasOwn(on, ev.status)) {
-      const ms = STATUSES[ev.status].durationMs, at = spot(ev.t, start), book = on[ev.status], h = { from: start, to: start + ms, flip: false };
+      const ms = STATUSES[ev.status].durationMs, at = spot(ev.t, start), book = on[ev.status], h = { from: start, to: start + ms, side: 1, x: at ? at.x : 0, y: at ? at.y : 0, shot: -Infinity, flip: false };
       if (book.size > 64) for (const [u, o] of book) if (o.to < start) book.delete(u);
       book.set(ev.t, h);
       if (!at) return [];
       const puff = (when, size, tones) => ({ start: when, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, tones, alpha, size) });
       if (ev.status === 'toad') { const foe = Number.isInteger(ev.u) && spot(ev.u, start); h.flip = !!foe && foe.x < at.x; return [puff(start, 0.55, PUFF), { start, life: ms, lift: 0, by, follow: ev.t, ends: ev.t, solo: 'toad:' + ev.t, paint: ([x, y], age, alpha) => (start + age < h.to ? toadPixels(x, y, age, ms, h.flip, alpha) : []) }]; }
       if (ev.status === 'giant') return [{ start, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.3) }, puff(start, 0.7, GRIT)];
-      return [{ start, life: GLASS_MS, lift: 0, by, x: at.x + BESIDE, y: at.y, paint: ([x, y], age, alpha) => glassPixels(x, y, age, GLASS_MS, alpha) },
+      if (ev.status === 'reflected') return [{ start, life: GLASS_MS, lift: 0, by, x: at.x + BESIDE, y: at.y, paint: ([x, y], age, alpha) => glassPixels(x, y, age, GLASS_MS, alpha) },
         { start: start + ms - GLASS_MS / 2, life: GLASS_MS, lift: 0, by, follow: ev.t, ends: ev.t, paint: (_, age, alpha, mid) => { const p = spot(ev.t, start + ms - GLASS_MS / 2 + age); return p ? glassPixels(...mid(p.x + BESIDE, p.y), age, GLASS_MS, alpha) : []; } }];
+      return [{ start, life: ms, lift: 0, by, x: at.x, y: at.y, solo: 'xbow:' + ev.t, paint: ([x, y], age, alpha) => standPixels(x, y, age, ms, start + age - h.shot, h.flip, alpha) }];
+    }
+    if (ev.type === 'status_on' && ev.status === 'not_yet') {
+      const ms = STATUSES.not_yet.durationMs, at = spot(ev.t, start);
+      return at ? [{ start, life: BIG_MOVE_LOOK.blastMs, lift: 0.5, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, FIRE, alpha, 0.8) },
+        { start, life: ms, lift: 0, by, follow: ev.t, ends: ev.t, solo: 'notyet:' + ev.t, paint: ([x, y], age, alpha) => lickPixels(x, y, age, ms, alpha) }] : [];
+    }
+    if (ev.type === 'dmg' && ev.ability === 'spare_crossbow') {
+      const h = on.spare_crossbow.get(ev.u), to = spot(ev.t, start);
+      if (!h || !to) return [];
+      h.shot = start; h.flip = to.x < h.x;
+      return [{ start: start - BOLT_MS, life: BOLT_MS, lift: 0.45, by, x: h.x, y: h.y, paint: (_, age, alpha, mid) => boltPixels(Array.from({ length: 12 }, (_x, i) => clamp((age - i * 5) / BOLT_MS)).map((k) => mid(h.x + (to.x - h.x) * k, h.y + (to.y - h.y) * k)), alpha) }];
     }
     if (ev.type === 'dmg' && ev.ability === 'basic' && !ev.follow && !ev.dot && held('giant', ev.u, start)) {
       const at = spot(ev.t, start);
@@ -91,6 +126,17 @@ export function createLooks() {
         ...ev.passes.filter((p) => p.t !== ev.t).flatMap((p) => { const at = spot(p.t, start + p.out); return at ? [{ start: start + p.out, life: 360, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => dustPixels(x, y, age / 360, from.x - at.x, from.y - at.y, alpha) }] : []; }),
         { start: start + ev.loop, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: to.x, y: to.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.25) },
         { start: start + ev.loop, life: BIG_MOVE_LOOK.blastMs, lift: 0.3, by, x: to.x, y: to.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, GRIT, alpha, 0.85) }];
+    }
+    if (ev.how === 'ram') {
+      const end = spot(ev.u, start + ev.loop) || from, dx = end.x - from.x, dy = end.y - from.y;
+      return [...Array.from({ length: 7 }, (_x, i) => { const when = start + (ev.loop * i) / 7, p = spot(ev.u, when) || from; return { start: when, life: 420, lift: 0, by, x: p.x, y: p.y, paint: ([x, y], age, alpha) => dustPixels(x, y, age / 420, dx, dy, alpha) }; }),
+        ...ev.passes.flatMap((p) => { const at = spot(p.t, start + p.out); return at ? [{ start: start + p.out, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 0.6) }] : []; })];
+    }
+    if (ev.how === 'pierce') {
+      const legs = [], stops = ev.passes.map((p) => ({ ...p, p: spot(p.t, start + p.out) })).filter((p) => p.p);
+      stops.forEach((s, i) => { const a = i ? stops[i - 1].p : from, t0 = i ? stops[i - 1].out : 0, life = Math.max(40, s.out - t0); legs.push({ start: start + t0, life, lift: 0.6, by, x: a.x, y: a.y, paint: (_, age, alpha, mid) => { const k = age / life; return streakPixels(...mid(a.x, a.y), ...mid(a.x + (s.p.x - a.x) * k, a.y + (s.p.y - a.y) * k), alpha); } });
+        legs.push({ start: start + s.out, life: BIG_MOVE_LOOK.blastMs, lift: 0.5, by, x: s.p.x, y: s.p.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, GRIT, alpha, i ? 0.35 : 0.5) }); });
+      return legs;
     }
     return [];
   }

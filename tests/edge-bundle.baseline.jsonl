@@ -433,3 +433,4 @@
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"dedfda80","on":"2026-12-27","fn":"hr-accrue","bytes":9888,"why":"Five more Ultimate Abilities (Living Flame, Get Behind Me, White Out, Bleed Them Dry, Nothing Wasted): src/core/hunt/ultimates.js and their rows; hr-accrue measures 1995697 bytes"}
 {"id":"d24b2e66","on":"2026-12-27","fn":"hr-accrue","bytes":6743,"why":"Four more Ultimate Abilities (Turned to a Toad, Twice the Size, Reflection, Dead Weight): their rules in src/core/hunt/last-ultimates.js, their rows, statuses and three languages"}
+{"id":"0cea9d32","on":"2026-12-27","fn":"hr-accrue","bytes":7314,"why":"Battering Ram, Straight Through, Spare Crossbow and Not Yet: rules, rows, statuses and three languages"}

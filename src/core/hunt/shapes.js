@@ -16,7 +16,7 @@
 //   ring     every tile within r of the origin, the origin's own tile excluded: the tiles round a caster
 //            (Sweeping Blow at 1, a spider's spray at 1, a king's squeal at 2)
 //   cone     every tile 1..len from the origin inside the 90-degree wedge round (dx, dy)
-//   line     len tiles from the origin along the ray through (dx, dy), one tile wide
+//   line     len tiles from the origin along the ray through (dx, dy), one tile wide (`wide`: and that many on each side of it)
 //   group    EVERY tile: the whole party is struck wherever it stands (Tyler 2026-11-08: "some of the monster area
 //            spells ... for the full group to take some damage"). No step-off answers it; its warning marks the heroes, not
 //            the ground (tilesOf: none), and only the hero's own armour and resistances do (damage.js, the element step)
@@ -64,7 +64,7 @@ export function place(spec, caster, aim) {
     dx = aim.x - caster.x; dy = aim.y - caster.y;
     if (!dx && !dy) dy = 1;
   }
-  return { kind: spec.shape, ox: o.x, oy: o.y, dx, dy, n: int(spec.n), r: int(spec.r), len: int(spec.len) };
+  return { kind: spec.shape, ox: o.x, oy: o.y, dx, dy, n: int(spec.n), r: int(spec.r), len: int(spec.len), ...(spec.wide ? { wide: int(spec.wide) } : {}) };
 }
 
 /* The ray's k-th tile, rounded half up on both axes (exact: the quotient of two small integers). */
@@ -90,6 +90,8 @@ export function covers(s, x, y) {
     }
     case 'line': {
       if (d < 1 || d > s.len) return false;
+      /* `wide`: every tile whose middle is within that many of the ray (its distance squared and cross-multiplied, exact) */
+      if (s.wide) { const past = rx * s.dy - ry * s.dx; return rx * s.dx + ry * s.dy > 0 && past * past <= s.wide * s.wide * (s.dx * s.dx + s.dy * s.dy); }
       const [tx, ty] = rayTile(s, d);
       return tx === x && ty === y;
     }
@@ -126,7 +128,7 @@ export function tilesMax(spec) {
     case 'square': return v * v;
     case 'blast': return (2 * v + 1) * (2 * v + 1);
     case 'ring': return (2 * v + 1) * (2 * v + 1) - 1;
-    case 'line': return v;
+    case 'line': return spec.wide ? tilesOf(place(spec, { x: 0, y: 0 }, { x: 1, y: 0 })).length : v;
     case 'cone': return tilesOf(place(spec, { x: 0, y: 0 }, { x: 1, y: 0 })).length;
     default: return 1;
   }

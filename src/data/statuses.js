@@ -162,8 +162,10 @@ export const STATUS_KEYS = Object.freeze({
   snow_blind: Object.freeze({ combine: 'strongest' }),
   thorned: Object.freeze({ combine: 'strongest' }),
   toad: Object.freeze({ combine: 'strongest' }),
+  not_yet: Object.freeze({ combine: 'strongest' }),
   giant: Object.freeze({ combine: 'strongest' }),
   reflected: Object.freeze({ combine: 'strongest' }),
+  spare_crossbow: Object.freeze({ combine: 'strongest' }),
   nettles: Object.freeze({ combine: 'strongest' }),
   held_breath: Object.freeze({ combine: 'strongest' }),
   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
@@ -316,11 +318,13 @@ export const STATUSES = Object.freeze({
   snow_blind: Object.freeze({ id: 'snow_blind', name: 'Blinded', key: 'snow_blind', hidden: true, durationMs: 1500, maxStacks: 1, blinds: true }),
   living_flame: Object.freeze({ id: 'living_flame', name: 'Living Flame', key: 'burning', hidden: true,
     tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 50, tierPermille: ONE_TIER, damageType: 'ember' }),
-  /* THE LAST TREES' ULTIMATE ABILITIES (src/core/hunt/last-ultimates.js): an enemy that is a toad, a hero twice its size and a mage whose spells
-     come twice */
+  /* THE LAST TREES' ULTIMATE ABILITIES (src/core/hunt/last-ultimates.js): an enemy that is a toad, a hero twice its size, a mage whose spells come twice, a crossbow
+     that shoots by itself, a hero that will not fall */
   toad: Object.freeze({ id: 'toad', name: 'Toad', key: 'toad', hidden: true, durationMs: 8000, maxStacks: 1, stuns: true, takenPm: 250 }),
   giant: Object.freeze({ id: 'giant', name: 'Twice the Size', key: 'giant', hidden: true, durationMs: 9000, maxStacks: 1, takenPm: -200, sweeps: 2 }),
   reflected: Object.freeze({ id: 'reflected', name: 'Reflection', key: 'reflected', hidden: true, durationMs: 12000, maxStacks: 1, echoes: 1000 }),
+  spare_crossbow: Object.freeze({ id: 'spare_crossbow', name: 'Spare Crossbow', key: 'spare_crossbow', hidden: true, durationMs: 12000, maxStacks: 1, shotMs: 1200, shotPm: 600 }),
+  not_yet: Object.freeze({ id: 'not_yet', name: 'Not Yet', key: 'not_yet', hidden: true, durationMs: 6000, maxStacks: 1, quickPm: 1000, undying: true, bitesPm: 80 }),
   caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 36,
     tierPermille: TIERS, damageType: 'physical', lays: 'hobbled' }),
@@ -524,12 +528,13 @@ const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 /* the Chain Scythe's (the header) */
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 /* the crafted supplies' (the header) */
-/* the last trees' (src/core/hunt/last-ultimates.js): `sweeps` tiles round a hero its basic attack also lands on; `echoes` permille of each attack spell cast again */
-const ULTIMATE = Object.freeze(['sweeps', 'echoes']);
+/* the last trees' (src/core/hunt/ultimates.js): `sweeps` tiles round a hero its basic attack also lands on; `echoes` permille of each attack spell cast again; `shotMs` how
+   often a spare crossbow shoots, `shotPm` of the hero's blow a shot; `undying` no blow takes its hero under 1 HP; `bitesPm` of its Health back a basic attack that lands */
+const ULTIMATE = Object.freeze(['sweeps', 'echoes', 'shotMs', 'undying', 'bitesPm']);
 const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, 'shotPm', ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];
@@ -582,6 +587,7 @@ export function validateStatus(row) {
   if (row.affliction !== undefined && !(row.affliction === true && row.tick && !row.heals && !row.ground)) out.push(at + 'affliction is true on a status that ticks its holder, or absent');
   if (row.sweeps !== undefined && !(Number.isInteger(row.sweeps) && row.sweeps >= 1 && row.sweeps <= 3)) out.push(at + 'sweeps is 1..3 tiles');
   if (row.echoes !== undefined && !(Number.isInteger(row.echoes) && row.echoes >= 1 && row.echoes <= 1000)) out.push(at + 'echoes is a whole permille 1..1000');
+  if (row.shotMs !== undefined && !(Number.isInteger(row.shotMs) && row.shotMs > 0 && row.shotMs % HUNT_TUNING.stepMs === 0 && Number.isInteger(row.shotPm) && row.shotPm > 0)) out.push(at + 'shotMs is whole sub-steps, beside a shotPm');
   if (row.unseen !== undefined && row.unseen !== true) out.push(at + 'unseen is true or absent');
   if (row.pierces !== undefined && !(row.pierces === true && row.tick && !row.heals && !row.ground)) out.push(at + 'pierces is true on a status that ticks its holder, or absent');
   if (row.each !== undefined && !(row.each === true && row.once === true)) out.push(at + 'each is true on a once status, or absent');

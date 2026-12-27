@@ -693,6 +693,57 @@ def dead_weight(im):
     fill(b, 17, 19, 19, 20, 'ffd36a'); fill(b, 23, 19, 25, 20, 'ffd36a'); dot(b, 18, 20, '1a120a'); dot(b, 24, 20, '1a120a'); fill(b, 18, 24, 24, 24, '2a1a12'); dot(b, 18, 23, 'fff3c4'); dot(b, 24, 23, 'fff3c4')
     put(im, outline(b)); h = layer(); fill(h, 4, 19, 8, 23, 'f0c090'); fill(h, 3, 24, 8, 28, '6b3f1c'); put(im, outline(h))
     a = layer(); arc(a, 15, 16, 13, 200, 250, 'ffffff', 1); arc(a, 15, 16, 11, 205, 240, 'c4ccd2', 1); put(im, a)
+@icon
+def battering_ram(im):
+    r = layer()
+    for y, w in ((8, 9), (13, 12), (18, 12), (23, 9)): line(r, 3, y, 3 + w, y, 'ffd75a' if y in (13, 18) else 'c47a22', 1)
+    put(im, r); s = layer()
+    for v in range(-10, 11):
+        w = 6.5 * math.sqrt(1 - (v / 10.6) ** 2)
+        for u in range(-round(w), round(w) + 1): e = abs(u) >= round(w) - 1 or abs(v) == 10; dot(s, 17 + u, 16 + v, ('dfe6ea' if u < 0 else '5c6c7a') if e else 'a02c24' if u < 1 else '7a1f1a')
+    for u in range(-3, 4):
+        for v in range(-3, 4):
+            if abs(u) + abs(v) < 5: dot(s, 17 + u, 16 + v, 'ffd75a' if u + v < 0 else 'c47a22')
+    put(im, outline(s)); b = layer()
+    for x, y in ((26, 7), (27, 12), (28, 16), (27, 20), (26, 25)): line(b, x - 1, y, x + 1, round(y + (y - 16) * 0.25), 'fff3c4', 2)
+    put(im, outline(b))
+@icon
+def straight_through(im):
+    for i, x in enumerate((9, 16, 23)):
+        f = layer(); c = ('8e1f1f', '6e2430', '4d2a38')[i]
+        for v in range(-9, 10):
+            w = 3.2 * math.sqrt(1 - (v / 9.6) ** 2)
+            for u in range(-round(w), round(w) + 1): dot(f, x + u, 16 + v, 'e6dcbc' if abs(v) < 2 else c if u < 1 else '3a1820')
+        put(im, outline(f))
+    a = layer(); line(a, 3, 15, 24, 15, 'ffd36a', 1); line(a, 3, 16, 24, 16, 'f08a2c', 1)
+    for k in range(5): line(a, 24 + k, 12 + k - (k > 3), 24 + k, 19 - k + (k > 3), 'ffffff' if k < 2 else 'c4ccd2', 1)
+    for y in (13, 18): line(a, 3, y, 6, y, 'fff3c4', 1)
+    put(im, outline(a)); sparks(im, ((12, 8), (19, 23), (26, 8), (13, 24)), 'ffd36a')
+@icon
+def spare_crossbow(im):
+    g = layer(); line(g, 3, 27, 28, 27, '6b5236', 2); put(im, g)
+    l = layer()
+    for x in (7, 15, 23): line(l, 15, 17, x, 26, '6b3f1c' if x != 15 else '9a6c3c', 2)
+    put(im, outline(l)); b = layer(); fill(b, 5, 13, 22, 16, '9a6c3c'); fill(b, 5, 13, 22, 13, 'c49a5c'); fill(b, 5, 16, 22, 16, '6b3f1c'); fill(b, 8, 17, 9, 19, '5c6c7a')
+    for t in range(-9, 10):
+        x = 23 - round((abs(t) / 9) ** 2 * 5); fill(b, x, 14 + t, x + 1, 14 + t, 'dfe6ea' if t < 0 else '8a9aa8')
+    line(b, 18, 5, 12, 14, 'e6dcbc', 1); line(b, 12, 14, 18, 23, 'e6dcbc', 1); line(b, 12, 12, 27, 12, 'ffd36a', 1); fill(b, 26, 11, 28, 13, 'dfe6ea')
+    put(im, outline(b))
+@icon
+def not_yet(im):
+    b = layer()
+    for u in range(-9, 10):
+        for v in range(-9, 10):
+            x, y = u / 9.0, -(v - 1) / 9.0
+            if (x * x + y * y - 0.62) ** 3 - x * x * y ** 3 * 1.5 <= 0: dot(b, 15.5 + u, 14 + v, 'ff7a5a' if u < -3 and v < -2 else 'd8321e' if u < 2 else '9c1c18')
+    put(im, outline(b)); c = layer()
+    for x, y in ((16, 6), (15, 8), (17, 10), (14, 12), (16, 14), (15, 16), (17, 18), (15, 20)): dot(c, x, y, '1a0a0a'); dot(c, x, y + 1, '1a0a0a')
+    put(im, c)
+    for y in (12,):
+        s = layer(); line(s, 9, y, 22, y + 1, 'dfe6ea', 2); line(s, 9, y + 2, 22, y + 3, '8a9aa8', 1)
+        for x in (10, 21): dot(s, x, y + 1, '2a2f36')
+        put(im, outline(s))
+    for args in ((6, 28, 9, 2.4), (25, 28, 9, 2.4), (11, 28, 5, 2), (20, 28, 5, 2)): l = layer(); flame(l, *args); put(im, outline(l))
 names = sys.argv[3:] or list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

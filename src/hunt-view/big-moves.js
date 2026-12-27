@@ -28,7 +28,7 @@
 //   HM-19 A TANK ON THE GROUND (a Brute's heavy hit, src/core/hunt/knockdown.js): it falls by its own death clip, lies there and gets up the same
 //        way (layAt), out of its `status_on`.
 //   THE NEXT FIVE ULTIMATE ABILITIES are ultimate-fx.js's (UF-1 to UF-6).
-//   THE LAST TREES' are last-ultimates-fx.js's (LF-1 to LF-4).
+//   THE LAST TREES' are last-ultimates-fx.js's (LF-1 to LF-7).
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { ABILITIES } from '../data/abilities.js';
 import { GATHER_MOTION } from '../data/world/motion.js';
@@ -195,7 +195,7 @@ export function bigSteps(events) {
   const out = new Map(), lifted = new Set(events.filter((e) => e.type === 'status_on' && e.status === 'stunned').map((e) => e.u + ':' + e.atMs));
   const gathers = new Set(events.filter((e) => e.type === 'cast' && e.gather).map((e) => e.u + ':' + e.atMs).filter((k) => lifted.has(k)));
   for (const e of events) {
-    if (e.type === 'cast' && e.leap) out.set(e.u + ':' + e.atMs, { dur: e.leap });
+    if (e.type === 'cast' && (e.leap || e.how === 'ram')) out.set(e.u + ':' + e.atMs, { dur: e.leap || e.loop });
     if (e.type === 'status_on' && e.status === 'pulled' && gathers.has(e.u + ':' + e.atMs)) out.set(e.t + ':' + e.atMs, { dur: slideMs, wait: flyMs });
   }
   return out;
@@ -277,7 +277,7 @@ export function hopOf(hop, now) {
 /** What a leap's or a gather's cast draws of its own; `spot(u, at)` is where unit `u` is drawn at client time `at`. */
 export function bigFx(ev, start, spot, open) {
   const own = ultimateFx(ev, start, spot);
-  if (own || ev.how === 'slam') return own || [];   // (that one is last-ultimates-fx.js's)
+  if (own || /^(slam|ram|pierce)$/.test(ev.how || '')) return own || [];   // (those three are last-ultimates-fx.js's)
   const wait = holdMs(ev), by = ev.u;
   if (ev.type === 'dmg' && ev.ability === 'gatekeepers_answer') {
     const a = spot(ev.u, start), b = spot(ev.t, start);

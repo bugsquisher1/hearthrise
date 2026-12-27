@@ -81,11 +81,11 @@ function waitingOf(ctx, r, marks) {
 /* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
 const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
 const iconHtml = (ctx, r, on, ringed, marks) => {
-  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r, marks);
+  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r, marks), idle = !ringed && r.id === 'hunts' && idleLit(ctx.character);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(words) : '') + '"'
-    + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : r.id === 'hunts' && idleLit(ctx.character) ? ' data-idle-ring="' + esc(t('coach.start_sewer_go')) + '"' : '') + '>'
-    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
+    + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : idle ? ' data-idle-ring=""' : '') + '>'
+    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (idle ? '<span class="hs-idle-word" aria-hidden="true">' + esc(t('coach.start_sewer_go')) + '</span>' : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
 };
 const readyAttrs = (label, ready) => (ready.length ? ' title="' + esc(markWords(ready)) + '" aria-label="' + esc(label + ', ' + markWords(ready)) + '"' : '');
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */

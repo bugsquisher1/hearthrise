@@ -213,6 +213,20 @@ const cases = {
       })();
   },
 
+  /* A CHOICE BETWEEN FRESH AND FALLING TARGETS (Andy's report, 2026-12-27): an enemy's last 35% of Health is more of the fight than its first 20%, so the
+     Talent for the first pays more. Real parties, Bold, Depth 25: even at about 1.4 for a Wand and 2.2 for a Hammer (Flashpoint stood at 1). */
+  'an-opening-talent-pays-for-its-shorter-window': (M) => {
+    let pairs = 0;
+    for (const r of M.D.ROADS) for (const c of ['c1', 'c2']) {
+      const of = (k) => r[c].flatMap((o) => o.fx).find((e) => e.k === k), low = of('exec'), first = of('fresh');
+      if (!low || !first) continue;
+      pairs++;
+      const x = first.bp / low.bp;
+      if (x < 1.2 || x > 2.3) return r.id + ' pays ' + first.bp / 100 + '% above 80% Health and ' + low.bp / 100 + '% below 35%';
+    }
+    return pairs === 5 ? null : pairs + ' Roads offer the choice, not 5';
+  },
+
   /* THE PARTY'S SHARES go to the others and never back to their giver, add up, stop at their limit, and count what a status already does */
   'the-party-shares': (M) => {
     const wall = build(M, 'shield', { shieldwall: 12 }), path = build(M, 'ranged', { pathfinder: 12 });
@@ -362,6 +376,7 @@ const mutants = [
   { name: 'Dodge turns no blow aside', case: 'armor-expertise', edits: [[RR, "const PLAIN = ['dodge', ", 'const PLAIN = [']] },
   { name: 'Dodge is dead on the scale', case: 'armor-expertise', edits: [[DM, '(target.roads ? target.roads.dodge / 10 : 0)', '(target.roads && !piped ? target.roads.dodge / 10 : 0)']] },
   { name: 'a hero that never chose has no bonus', case: 'armor-expertise', edits: [[C, ': expertiseFor(weapon), follow', ': null, follow']] },
+  { name: 'Flashpoint pays what Burn Out does', case: 'an-opening-talent-pays-for-its-shorter-window', edits: [[D, "'Flashpoint', [fx('fresh', 1500)]", "'Flashpoint', [fx('fresh', 1100)]"]] },
   { name: 'the first steps add nothing', case: 'the-first-steps', edits: [[RR, 'first: g ? firstOf(g) : 0', 'first: 0']] },
   { name: 'a Vow with no cost', case: 'the-rows-are-whole', edits: [[D, "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', -500)])", "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', 500)])"]] },
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },

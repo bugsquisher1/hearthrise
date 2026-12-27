@@ -6,6 +6,7 @@
 //   startTutorial(ctx, card, el)   the press: the same intents Hunts sends (a lone hero's enter, a party's start); a refusal is said on the card,
 //                                  and one for a hero still at a job opens Hunts, where Stop Job is. While the first party is still to come it opens
 //                                  that screen instead: the first hunt is fought by four (Tyler 2026-12-26)
+//   firstPartyFirst(ctx, hunt)    that rule for Hunts' own Start too: true when the first screen opened in the Mill Cellar's place
 //   startFirstHunt(ctx, el)        the first screen's own start, once its heroes are seated
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf } from '../session/item-sections.js';
@@ -24,14 +25,20 @@ const FIRST_HUNT = 'mill_cellar';
 
 export const startFirstHunt = (ctx, el) => startTutorial(ctx, { start: FIRST_HUNT }, el);
 
+export function firstPartyFirst(ctx, hunt) {
+  if (hunt !== FIRST_HUNT || ![ctx.character, ...ctx.peers()].some((c) => firstPartyOf(c))) return false;
+  ctx.wm.open(uiIron(ctx.doc) ? 'recruit' : 'characters');
+  return true;
+}
+
 export async function startTutorial(ctx, card, el) {
   const cs = ctx.character;
   if (!cs || !card || !card.start || GOING.has(cs)) return;
-  if ([cs, ...ctx.peers()].some((c) => firstPartyOf(c))) { ctx.wm.open(uiIron(ctx.doc) ? 'recruit' : 'characters'); return; }
+  if (firstPartyFirst(ctx, FIRST_HUNT)) return;
   GOING.add(cs);
   const b = el.querySelector('[data-hs-act="coach-start"]'), party = partyMembershipOf(cs), s = settingsOf(cs);
   if (b) b.disabled = true;
-  let r;
+  let r, words = '';
   const says = (x) => (x && !x.ok ? refusalText(x, cs) : '');
   try {
     if (party && party.seats.length > 1) {
@@ -39,17 +46,16 @@ export async function startTutorial(ctx, card, el) {
       const own = ctx.peers().filter((o) => (partyMembershipOf(o) || {}).id === party.id), lead = own.find((o) => partyMembershipOf(o).isLeader) || cs;
       await wearForStart(ctx.account, lead, own);
       r = await startPartyHunt(ctx.account, lead, card.start, () => {});
-    }
-    else {
-      await settleTownActivity(cs);
-      await wearForStart(ctx.account, cs, [cs]);
+    } else {
+      await settleTownActivity(cs); await wearForStart(ctx.account, cs, [cs]);
       r = await cs.enterHunt(card.start, packFor(bagOf(cs)), s ? s.preset : 0);
     }
-  } catch { r = { ok: false, error: 'network' }; }
+    words = says(r);
+  } catch { r = { ok: false, error: 'network' }; words = says(r); }
   GOING.delete(cs);
   if (b) b.disabled = false;
   /* a hero still at a job (the meal the tutorial asked for): Hunts holds the press that ends it, so the player lands beside it */
   if (r && !r.ok && jobHolders(cs, ctx.peers(), !!party && party.seats.length > 1).length) { ctx.wm.open('hunts'); return; }
-  const words = says(r), at = el.querySelector('.hs-coach-text');
+  const at = el.querySelector('.hs-coach-text');
   if (words && at) at.textContent = words;
 }

@@ -1365,8 +1365,9 @@ async function newestRule({ fails, open }) {
     const now = await (async () => { await shut(); await openReport(o); return title(); })();
     if (/Meadowbrook Thicket/.test(now)) fails.push('EI-14 opened again, the report still tells ' + now);
     if (/Meadowbrook Thicket/.test(now) || (await readOld())) {
-      await o.page.keyboard.press('b');   // the player's own key: openWin shuts what is open first
-      await wait(o.page, (w) => !document.querySelector(w), HS, 4000);
+      /* from a press inside the report (its Open Inventory, drawn on a full bag): by its key the Inventory just closes (tests/shell-core.mjs W45) */
+      await o.page.evaluate((w) => { const b = document.createElement('button'); b.setAttribute('data-hs-act', 'bag'); document.querySelector(w + '.hsum-foot').append(b); b.click(); b.remove(); }, HS);
+      if (!(await wait(o.page, (w) => !document.querySelector(w) && !!document.querySelector('[data-hs-win="inventory"]'), HS, 4000))) fails.push('EI-14 CONTROL: the Inventory did not take the report\'s place');
       await o.page.keyboard.press('Escape');
       if (!(await wait(o.page, (w) => !!document.querySelector(w + '.hsum-title'), HS, 4000)) || !/Meadowbrook Thicket/.test(await title())) fails.push('EI-14 back from the Inventory, the older hunt being read is gone: ' + (await title()));
     }

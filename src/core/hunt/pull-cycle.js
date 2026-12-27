@@ -514,7 +514,8 @@ export function runPhase(inst, sc) {
     return;
   }
   if (w.phase === PHASE.REGROUP) {
-    w.phaseMs = Math.max(0, w.phaseMs - sc.dtMs);
+    /* never longer than this rest's own length: a hunt saved at a Cellar door, by the engine that waited there, walks on */
+    w.phaseMs = Math.max(0, Math.min(w.phaseMs, restMs(inst)) - sc.dtMs);
     const together = heroes(inst).every((h) => h.alive && cheb(h, k) <= HUNT_TUNING.regroupRadius);
     /* PULLS ON READINESS (danger.js readyToPull): on the Danger scale the next pull waits for the party's HP; off it, always ready */
     if (w.phaseMs === 0 && together && readyToPull(inst, heroes(inst))) {

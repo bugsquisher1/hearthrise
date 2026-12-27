@@ -404,9 +404,9 @@ async function pureRules(M) {
   // TC-7
   {
     const L = M.launcher;
-    /* the two cards read are the ACCOUNT's (src/session/account-coach.js, 1039): every hero of it, and every reload, holds the same coach */
+    /* the cards read are the ACCOUNT's (src/session/account-coach.js, 1039): every hero of it, and every reload, holds the same coach */
     const coach = {};
-    const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_rats'] });
+    const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_task'] });
     const ctxOf = (cs, peers) => { if (!cs.accountCoach) cs.accountCoach = taught; for (const x of peers || []) if (!x.accountCoach) x.accountCoach = taught;
       return { character: cs, account: { characters: () => peers || [cs] }, wm: { openIds: () => [], rows: () => [], isOpen: () => false }, now: () => 1000 }; };
     /* past the first three days (src/shell/coach-rest.js firstTownOf: under Level 25 a Got it in town quiets nothing, 2026-12-25): the quiet

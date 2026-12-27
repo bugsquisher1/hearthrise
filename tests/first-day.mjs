@@ -191,6 +191,9 @@ export async function rules(base) {
     const out = [], doc = { documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) }, querySelector: () => null };
     await C.startTutorial({ character: hero(0), peers: () => [], doc, wm: { open: (id) => out.push(id) } }, { start: 'mill_cellar' }, { querySelector: () => null });
     is('FD-FIRST', 'the tutorial\'s Start while the recruits wait', out, ['recruit']);
+    const { renderHunts } = await imp('src/shell/windows/hunts.js'), went = [], one = hero(0);
+    renderHunts.act({ character: one, peers: () => [one], doc, wm: { open: (id) => went.push(id) } }, { querySelector: () => null }, 'enter', { type: 'click' }, { getAttribute: () => 'mill_cellar', hasAttribute: () => false, classList: { contains: () => false } }, () => {});
+    is('FD-FIRST', 'Hunts\' Start on the Mill Cellar while the recruits wait', went, ['recruit']);
   }
 
   /* FD-TRIPS */
@@ -276,7 +279,8 @@ const MUTANTS = [
   ['a second ability is asked for before The Sewer', 'src/data/hunt-tutorial.js', "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK, FIRST_BEHIND]", "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK]", 'FD-ROOMS'],
   ['the first hunt pays the four too little for Level 5', 'src/data/ground-rates.js', 'xpPm: 2000', 'xpPm: 700', 'FD-FOUR'],
   ['the first screen opens over a hero who has hunted', 'src/session/recruit-sections.js', 'lv && lv.xp === 0', 'lv', 'FD-FIRST'],
-  ['the tutorial sends one hero in alone', 'src/shell/coach-start.js', 'if ([cs, ...ctx.peers()].some((c) => firstPartyOf(c)))', 'if (false)', 'FD-FIRST'],
+  ['the tutorial sends one hero in alone', 'src/shell/coach-start.js', 'if (firstPartyFirst(ctx, FIRST_HUNT)) return;', '', 'FD-FIRST'],
+  ['Hunts sends one hero into the Mill Cellar alone', 'src/shell/windows/hunts.js', "if (action === 'enter' && firstPartyFirst(ctx, hunt)) return true;", '', 'FD-FIRST'],
   ['a second lesson on the same trip', 'src/data/hunt-tutorial.js', 'if (r.lesson && !facts.huntId && facts.lesson && facts.lesson !== r.lesson) continue;', '', 'FD-TRIPS'],
   ['FD-TRIPS the trip\'s lesson never reaches the card', 'src/session/tutorial-sections.js', "lesson: typeof o.lesson === 'string' && ID.test(o.lesson) ? o.lesson : null,", '', 'FD-TRIPS'],
   ['every hero teaches its own lesson', 'src/shell/coach-trips.js', 'for (const c of [cs, ...open]) {', 'for (const c of [cs]) {', 'FD-TRIPS'],

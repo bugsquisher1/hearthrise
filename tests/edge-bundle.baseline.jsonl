@@ -419,3 +419,4 @@
 {"id":"13fd424c","on":"2026-12-26","fn":"hr-accrue","bytes":325,"why":"More monster Health from Level 50 (Tyler 2026-12-26): LATE_HEALTH, its curve and why, in danger.js, read by monster-formula.js"}
 {"id":"5dcb0bd7","on":"2026-12-27","fn":"hr-accrue","bytes":-4433,"why":"cut locked in (4433 bytes)"}
 {"id":"f14a6634","on":"2026-12-27","fn":"hr-accrue","bytes":865,"why":"The action bar's walk keeps the elements a bar strikes with and the ammo its shots loose, so each is worked out once a bar or once a walk."}
+{"id":"e15b9470","on":"2026-12-27","fn":"hr-accrue","bytes":-3867,"why":"cut locked in (3867 bytes)"}

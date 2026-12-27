@@ -1450,7 +1450,7 @@
    ],
    "class": 3,
    "status": "CONFIRMED",
-   "what": "His attack is held at 6 where the formula says 8, so his Tail Lash stays under 35% of the floor hero's HP",
+   "what": "His attack is held at 6 where the formula says 8, so his Mace Swing stays under 35% of the floor hero's HP",
    "where": "src/data/balance-sheet.js:336 FORMULA_EXCEPTIONS.rat_king",
    "fix": "better at the formula layer: the boss cap should bound his SPELL, not his attack. Then the row is the formula's",
    "decided": null

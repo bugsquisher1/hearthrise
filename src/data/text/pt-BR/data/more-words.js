@@ -535,7 +535,7 @@ export const MORE_WORDS = {
   'Squeal': 'Guincho',
   'Slag Rain': 'Chuva de Escória',
   'Venom Spray': 'Jato de Veneno',
-  'Tail Lash': 'Chicotada de Cauda',
+  'Mace Swing': 'Golpe de Maça',
   'Slag Toss': 'Arremesso de Escória',
   'Muck Fling': 'Arremesso de Lama',
   'Poacher\'s Volley': 'Saraivada do Caçador Furtivo',

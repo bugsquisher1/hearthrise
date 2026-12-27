@@ -391,7 +391,7 @@ async function bossRules(open, fails, shot) {
   const l = await at('live', {}, { min_level: 1 });
   if (l.ok) {
     const page = await l.words('.so-cb');
-    for (const re of [/Broken by Wren/, /310 \/ 500/, /Tail Lash Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
+    for (const re of [/Broken by Wren/, /310 \/ 500/, /Mace Swing Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
     await shot(l.page, 'social-iron-clan-boss-send');
     await one(l, () => l.act('cb-enter'), /^hr_clan_boss_enter$/, (b) => b.p_slot === 0 && !!b.p_idem, 'Send');
   }

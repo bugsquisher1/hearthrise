@@ -129,7 +129,7 @@ export default definePack({
     stolen_fleece: 'Brood Wyverns line their nests with wool. This came off one of Morrow\'s sheep',
     burnt_crag_leg_plates: 'They came off the Burnt Crag black, and the wyverns\' fire never got through them',
   },
-  /* THE ROOST'S TWO (src/data/monster-spells.js rows; numbers start from rows that already play: the Rat King's Tail Lash at Lash Sweep's
+  /* THE ROOST'S TWO (src/data/monster-spells.js rows; numbers start from rows that already play: the Rat King's Mace Swing at Lash Sweep's
      strength as a ring, and Rake the Coals' cone). Measured with the ground on the grade, not tuned one at a time. */
   spells: {
     tail_sweep: { n: 'Tail Sweep', shape: 'ring', r: 1, range: 1, windupMs: 1600, cdMs: 16000, hitPm: 1000, element: null },

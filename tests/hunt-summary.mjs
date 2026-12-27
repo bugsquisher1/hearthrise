@@ -152,7 +152,7 @@ async function runTests(M) {
   await t('D1b a killing blow from a monster spell names the spell (lane/b-area-client)', () => {
     const spellStream = STREAM.map((e) => (e.atMs === T - 2000 ? Object.assign({}, e, { ability: 'tail_lash' }) : e));
     const f = EX.explainDeaths(recorded(spellStream, MD).events(), { whoOf }).deaths[0];
-    ok(f.lines[1] === 'The killing blow was 51 from Rat King’s Tail Lash.', 'the spell\'s killing blow: ' + f.lines[1]);
+    ok(f.lines[1] === 'The killing blow was 51 from Rat King’s Mace Swing.', 'the spell\'s killing blow: ' + f.lines[1]);
   });
 
   await t('D2 an event id counts once', () => {

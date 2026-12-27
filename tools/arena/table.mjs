@@ -3,7 +3,8 @@
 //   node tools/arena/table.mjs                  every party of PARTIES against every other, both ways round
 //   node tools/arena/table.mjs --mirror         each party against itself: the left side must win 45 to 55% of the fights
 //   node tools/arena/table.mjs --weapons        every pair of damage weapons beside a shield and a healer, against every other pair: what each weapon wins
-//   options: --n 20 (fights a pairing, half from each side)  --jobs 4  --only a,b (parties by name)
+//   node tools/arena/table.mjs --best           the best of a wide sample in the mode (the audit of 2026-12-27), against each other
+//   options: --mode duel|deathmatch|flag  --n 20 (fights a pairing, half from each side)  --jobs 4  --only a,b (parties by name)
 //
 // Plays src/core/arena/fight.js itself, the fight the server judges.
 import { fork } from 'node:child_process';
@@ -36,12 +37,43 @@ export const PARTIES = Object.freeze({
 /** Every pair of damage weapons beside the same shield and healer (--weapons), by name `sword+club`. */
 const DAMAGE = ['sword', 'club', 'dual_axe', 'scythe', 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire'];
 const PAIRS = Object.fromEntries(DAMAGE.flatMap((a, i) => DAMAGE.slice(i).map((b) => [a + '+' + b, P('shield ' + a + ' ' + b + ' restoration')])));
-const FIELD = process.argv.includes('--weapons') ? PAIRS : PARTIES;
+/* what won in each mode when a wide sample of parties was played (the audit of 2026-12-27), and the ways a new player starts */
+const BEST = Object.freeze({
+  duel: [
+    'shield:weakest destruction:weakest grimoire:weakest restoration', 'shield sword grimoire restoration', 'shield shield crossbow grimoire', 'shield crossbow grimoire restoration',
+    'shield javelin javelin restoration', 'shield destruction grimoire restoration', 'shield shield destruction grimoire', 'shield shield ranged destruction',
+    'shield scythe destruction destruction', 'shield dual_axe javelin restoration', 'shield shield javelin destruction', 'shield club javelin restoration',
+    'shield shield crossbow crossbow', 'shield:healer destruction:healer grimoire:healer restoration', 'shield dual_axe javelin ranged', 'shield scythe crossbow crossbow',
+    'shield ranged ranged ranged', 'shield sword javelin grimoire', 'shield shield destruction:healer grimoire:healer', 'shield dual_axe ranged crossbow',
+    'shield club destruction restoration', 'ranged destruction destruction restoration', 'ranged crossbow crossbow destruction', 'shield:healer sword:healer ranged:healer restoration',
+    'shield sword ranged restoration', 'shield club crossbow crossbow', 'shield club ranged destruction', 'shield club dual_axe restoration',
+    'javelin club destruction restoration',],
+  deathmatch: [
+    'shield:weakest destruction:weakest grimoire:weakest restoration', 'ranged ranged ranged ranged', 'shield:healer destruction:healer grimoire:healer restoration', 'shield destruction grimoire restoration',
+    'shield shield destruction:healer grimoire:healer', 'ranged crossbow destruction restoration', 'shield javelin ranged destruction', 'shield scythe destruction destruction',
+    'shield javelin destruction destruction', 'crossbow destruction grimoire restoration', 'shield dual_axe destruction destruction', 'shield javelin javelin ranged',
+    'crossbow crossbow crossbow crossbow', 'shield ranged ranged crossbow', 'shield crossbow crossbow crossbow', 'shield scythe ranged destruction',
+    'shield dual_axe ranged destruction', 'shield club ranged destruction', 'shield club ranged grimoire', 'shield ranged crossbow restoration',
+    'javelin ranged ranged ranged', 'shield scythe javelin ranged', 'shield crossbow grimoire grimoire', 'shield shield crossbow crossbow',
+    'shield:healer sword:healer ranged:healer restoration', 'club ranged ranged crossbow', 'shield sword ranged restoration', 'javelin club destruction restoration',
+    'shield club dual_axe restoration',],
+  flag: [
+    'scythe javelin javelin javelin', 'shield shield club club', 'shield shield dual_axe destruction', 'shield shield sword scythe',
+    'shield club ranged grimoire', 'scythe scythe javelin javelin', 'shield dual_axe scythe javelin', 'shield club scythe ranged',
+    'shield sword club dual_axe', 'shield sword dual_axe grimoire', 'shield dual_axe dual_axe javelin', 'shield sword sword javelin',
+    'shield sword scythe grimoire', 'shield club club crossbow', 'shield club destruction grimoire', 'shield scythe scythe javelin',
+    'shield club dual_axe restoration', 'shield sword club restoration', 'shield scythe ranged destruction', 'shield club ranged destruction',
+    'shield sword ranged restoration', 'shield:healer sword:healer ranged:healer restoration', 'shield shield destruction:healer grimoire:healer', 'shield shield crossbow crossbow',
+    'shield shield shield crossbow', 'shield:healer destruction:healer grimoire:healer restoration', 'shield destruction grimoire restoration', 'shield:weakest destruction:weakest grimoire:weakest restoration',
+    'javelin club destruction restoration',],
+});
+const MODE = arg('mode', 'duel');
+const FIELD = process.argv.includes('--weapons') ? PAIRS : process.argv.includes('--best') ? Object.fromEntries(BEST[MODE].map((k) => [k, P(k)])) : PARTIES;
 
 function pairing(a, b, n) {
   const out = { a, b, n, a_won: 0, left: 0, ms: 0, time: 0 };
   for (let i = 0; i < n; i++) {
-    const flip = a !== b && i % 2 === 1, r = arenaFight({ parties: [{ heroes: FIELD[flip ? b : a] }, { heroes: FIELD[flip ? a : b] }], seed: a + '|' + b + '|' + i });
+    const flip = a !== b && i % 2 === 1, r = arenaFight({ mode: MODE, parties: [{ heroes: FIELD[flip ? b : a] }, { heroes: FIELD[flip ? a : b] }], seed: a + '|' + b + '|' + i });
     if (r.winner === 0) out.left++;
     if (r.winner === (flip ? 1 : 0)) out.a_won++;
     out.ms += r.ms / n; if (r.why === 'time') out.time++;
@@ -53,7 +85,7 @@ async function main() {
   const names = Object.keys(FIELD).filter((k) => !arg('only', null) || arg('only').split(',').includes(k)), n = Number(arg('n', 20)), mirror = process.argv.includes('--mirror');
   const jobs = mirror ? names.map((a) => [a, a]) : names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b])), done = [];
   await Promise.all(Array.from({ length: Number(arg('jobs', 4)) }, () => new Promise((ok, bad) => {
-    const w = fork(fileURLToPath(import.meta.url), ['--worker', ...(FIELD === PAIRS ? ['--weapons'] : [])]), feed = () => { const j = jobs.shift(); if (j) w.send([...j, n]); else w.disconnect(); };
+    const w = fork(fileURLToPath(import.meta.url), ['--worker', ...process.argv.slice(2)]), feed = () => { const j = jobs.shift(); if (j) w.send([...j, n]); else w.disconnect(); };
     w.on('message', (m) => { done.push(m); feed(); });
     w.on('exit', (c) => (c ? bad(new Error('a worker stopped with ' + c)) : ok(null)));
     feed();
@@ -71,7 +103,7 @@ async function main() {
   } else {
     const rate = (a, b) => { const r = done.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a)); return r.a === a ? r.a_won / r.n : 1 - r.a_won / r.n; };
     const all = names.map((a) => [a, names.filter((b) => b !== a).map((b) => rate(a, b)).reduce((x, y) => x + y, 0) / (names.length - 1)]).sort((x, y) => y[1] - x[1]);
-    for (const [a, v] of all) console.log(a.padEnd(14), pct(v), ' ', all.map(([b]) => (a === b ? '   .' : (100 * rate(a, b)).toFixed(0).padStart(4))).join(''));
+    for (const [a, v] of all) console.log(a.padEnd(FIELD === PARTIES ? 14 : 78), pct(v), ' ', FIELD !== PARTIES ? '' : all.map(([b]) => (a === b ? '   .' : (100 * rate(a, b)).toFixed(0).padStart(4))).join(''));
   }
   const total = done.reduce((s, r) => s + r.n, 0);
   console.log('left side', pct(done.reduce((s, r) => s + r.left, 0) / total), 'of', total, 'fights, mean', Math.round(done.reduce((s, r) => s + r.ms * r.n, 0) / total / 1000) + ' s');

@@ -90,6 +90,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/grounds/*/map.js#default', why: 'a ground\'s tile map (pathing and art); its rooms\' monsters are the pack\'s' },
   { at: 'src/data/grounds/*/grid.js#default', why: 'the grid the engine walks, generated from the ground\'s map.js (its tiles and the props that block): pathing, never a balance number' },
   { at: 'src/data/grounds/shape.js#*', why: 'the pack builders\' defaults (a box\'s full density 8, the gather slider\'s shares): structure, the levers are the packs\' rows' },
+  { at: 'src/data/trials.js#*', why: 'a boss trial: copies of heroes for a weekly title; no hunt, pay or XP reads it (held by tests/boss-trials.mjs on real parties)' },
+  { at: 'src/core/hunt/trial-rows.js#**', why: 'a boss trial only: health nobody brings down, and a room of one boss who never comes back; its numbers are data/trials.js' },
   { at: 'src/data/arena.js#*', why: 'the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)' },
   { at: 'src/core/arena/**', why: 'the arena\'s fight: its start time, endless supplies, how often a time limit is asked about, a slot\'s range; its numbers are data/arena.js' },
   { at: 'src/core/hunt/amount.js#rivalBlow', why: 'the arena only: a hundredth of a percent in a blow at a hero' }, { at: 'src/core/hunt/arena-step.js#countFallen', why: 'the arena only: how many of a party have fallen (a list\'s place)' },

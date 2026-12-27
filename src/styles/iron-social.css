@@ -356,6 +356,7 @@
 :root[data-ui="iron"] .so-lb-list > .ik-sec { height: 22px; margin: 5px 0 0; }
 :root[data-ui="iron"] .so-lb-list > .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .so-lb-b { display: block; width: 100%; height: 22px; padding: 0 8px; border: 0; background: none; font: 500 var(--t-small)/1.38 var(--f-ui); color: var(--k-label); text-align: left; white-space: nowrap; cursor: pointer; }
+:root[data-ui="iron"] .so-lb-b.is-door { color: var(--k-title); font-weight: 700; }
 :root[data-ui="iron"] .so-lb-b:hover { background: color-mix(in srgb, var(--k-groove) 22%, transparent); color: var(--k-value); }
 :root[data-ui="iron"] .so-lb-b.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 16%, transparent), transparent); box-shadow: inset 2px 0 0 var(--k-ember-2); font-weight: 700; color: var(--k-btn-sel); }
 /* a short screen: the boards' list runs down beside the foot */

@@ -71,6 +71,9 @@ export const EDGE_INTENTS = Object.freeze({
   company_wear: Object.freeze(['slots']),
   /* An arena practice fight (hr-accrue arena.js): a mode, four hero slots each with a weapon type and a target, and an opponent's id. A read here: nothing of a hero moves. */
   arena_fight: Object.freeze(['arena']),
+  /* Boss Trials (hr-accrue trial.js, 3281-boss-trials.sql): a try, and the account's best played again. The board and the hero; the fight and its score are the server's. */
+  trial_fight: Object.freeze(['board']),
+  trial_film: Object.freeze(['board']),
 });
 
 /* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional, and the Wanted read's (no item named: everything wanted). */
@@ -183,6 +186,7 @@ const FIELD = Object.freeze({
     if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target) && (h.job === undefined || word(h.job)))) return null;
     return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target, ...(h.job ? { job: h.job } : {}) })), after: p.after }, foe: v.foe };
   },
+  board: (v) => (typeof v === 'string' && /^[a-z]{1,16}$/.test(v) ? v : null),
   gm(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.target !== 'string' || !UUID.test(v.target)
         || !Number.isInteger(v.slot) || typeof v.reason !== 'string') return null;

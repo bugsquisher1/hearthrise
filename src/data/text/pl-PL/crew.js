@@ -226,6 +226,7 @@ export const CREW = {
   cl_found_ask: 'Założyć klan {clan} za {price}?',
   cl_found_verb: 'Załóż klan',
   cl_founded: 'Założono klan {clan}.',
+  lb_trials: 'Próby bossów',
   lb_total: 'Łączny Poziom',
   lb_trades: 'Łączny Poziom profesji',
   lb_by: 'Ranking według',

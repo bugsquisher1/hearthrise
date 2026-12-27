@@ -22,6 +22,7 @@ export const ARENA = {
   rank_rating: 'Pontuação',
   rank_record: 'Histórico (V–D–E)',
   rank_defense: 'Defesas (V–D)',
+  defense: 'Defesa',
   rank_left: 'Lutas Restantes Hoje',
   rank_ends: 'Temporada Termina em',
   unranked: 'Sem Posição',

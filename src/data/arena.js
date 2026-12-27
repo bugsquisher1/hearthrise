@@ -87,9 +87,18 @@ export const ARENA_KITS = Object.freeze({
   grimoire: kit('mage', LIGHT, { weapon: 'willow_grimoire' }),
   restoration: kit('healer', LIGHT, { weapon: 'willow_staff' }),
 });
-/** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own.
-    Set by tools/arena/table.mjs --weapons: every damage weapon wins about half its fights. The page shows it beside the weapon. */
-export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, restoration: 500 });
+/** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own, and
+    each mode its own row (where the fallen come back a Bow never stops shooting; where flags are carried a melee hero meets every carrier).
+    Set by tools/arena/table.mjs --best and --weapons with each mode: every damage weapon wins about half its fights. The page shows it beside the weapon. */
+const DEALT = Object.freeze({
+  duel: Object.freeze({ shield: 1000, sword: 1190, club: 1340, dual_axe: 1250, scythe: 1050, javelin: 1065, ranged: 1015, crossbow: 835, destruction: 690, grimoire: 790, restoration: 500 }),
+  deathmatch: Object.freeze({ shield: 1000, sword: 1185, club: 1405, dual_axe: 1260, scythe: 1095, javelin: 1070, ranged: 930, crossbow: 830, destruction: 615, grimoire: 785, restoration: 500 }),
+  flag: Object.freeze({ shield: 1000, sword: 1080, club: 1195, dual_axe: 1100, scythe: 970, javelin: 1120, ranged: 1055, crossbow: 915, destruction: 790, grimoire: 860, restoration: 500 }),
+});
+/** THREE OR FOUR OF ONE WEAPON deal less, permille by how many the party brings: four Bows won nine deathmatches in ten. */
+const ALIKE = Object.freeze([1000, 1000, 1000, 950, 850]);
+/** What the hero at `i` of the party `heroes` ({ weapon }) deals in `mode`, permille. */
+export const arenaDealt = (mode, heroes, i) => Math.round((DEALT[mode] || DEALT.duel)[heroes[i].weapon] * ALIKE[heroes.filter((h) => h.weapon === heroes[i].weapon).length] / 1000);
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 
 /** WHO A HERO GOES FOR FIRST: `tmode` the Target setting it plays (rule-subjects.js TARGET_MODES), `first` the role it takes before any other. */

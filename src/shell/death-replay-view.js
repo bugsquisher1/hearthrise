@@ -17,8 +17,8 @@ import { readClips, createPlayback } from '../hunt-view/death-playback.js';
 const SHEET = lazySheet(new URL('../styles/death-replay.css', import.meta.url).href + new URL(import.meta.url).search, 'death-replay');
 const SLOW = 0.5;
 const STEP_MS = 100;
-/* "0:12" of whole seconds */
-const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+/** "0:12" of whole seconds */
+export const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 const bodyHtml = (o) => '<div class="dr-world"><div class="world-stage"><p class="world-status" role="status">' + t('controls.loading') + '</p></div>'
   + (o.end ? '<div class="dr-end" hidden>' + o.end.html + '</div>' : '') + '</div>'
@@ -43,8 +43,8 @@ export const openReplay = (ctx, answer, opener) => openFilm(ctx, {
 
 /**
  * Play a film over the page. `o`: title; make({ clock, like }) -> createPlayback's film; left(film, ms to its marked moment) -> the words beside the line;
- * end: { label, html } what stands over the picture once it is over, and the press that goes there; frame: world-boot.js opts.frame; lost: said when it can't play.
- * @param {any} ctx @param {{title: string, make: (o: any) => Promise<any>, left: (film: any, to: number) => string, end?: {label: string, html: string}, frame?: (stage: HTMLElement) => {zoom: number, x: number, y: number}, lost?: string}} o @param {any} opener
+ * end: { label, html } what stands over the picture once it is over, and the press that goes there; frame: world-boot.js opts.frame; mark: false when the line marks no moment; lost: said when it can't play.
+ * @param {any} ctx @param {{title: string, make: (o: any) => Promise<any>, left: (film: any, to: number) => string, end?: {label: string, html: string}, frame?: (stage: HTMLElement) => {zoom: number, x: number, y: number}, mark?: boolean, lost?: string}} o @param {any} opener
  */
 export async function openFilm(ctx, o, opener) {
   if (open) return;
@@ -112,6 +112,7 @@ export async function openFilm(ctx, o, opener) {
     if (!gone) { if (status.isConnected) text(status, o.lost || t('early.watch_lost')); else world.replaceChildren(Object.assign(doc.createElement('p'), { className: 'world-status', textContent: o.lost || t('early.watch_lost') }), ...(end ? [end] : [])); if (end) prop(end, 'hidden', false); }
     return;
   }
+  prop($('.dr-mark'), 'hidden', o.mark === false);
   prop(line, 'max', String(Math.floor(film.length)));
   host.style.setProperty('--dr-died-n', (film.diedAt / film.length).toFixed(4));
   for (const x of [play, line, slow]) prop(x, 'disabled', false);

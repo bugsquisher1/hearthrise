@@ -10,7 +10,7 @@ import { dbCodeOf } from './edge-faults.js';
 
 export const DEATH_REPLAY_SQL = 'select public.hr_death_replay_put($1::uuid, $2::text::jsonb) as n';
 
-async function pack(data) {
+export async function pack(data) {
   const zip = new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'));
   const bytes = new Uint8Array(await new Response(zip).arrayBuffer());
   let s = '';

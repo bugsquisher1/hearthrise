@@ -170,7 +170,10 @@ export const VERBS = Object.freeze(
     'talent_test',
     /* AN ARENA PRACTICE FIGHT (./arena.js; 3200-arena.sql). The wire carries `arena` (readArena: a mode, four of the account's hero slots each with a
        weapon type and a target, and an opponent's id) and NOTHING ELSE: the seed, the fight and its result are the server's. Nothing is at stake. */
-    'arena_fight']);
+    'arena_fight',
+    /* BOSS TRIALS (./trial.js; 3281-boss-trials.sql). The wire carries `board` (readBoard) and NOTHING ELSE: the hero, the boss, the dice and the
+       score are the server's. `trial_fight` spends one of the day's tries; `trial_film` reads the caller's own best again. */
+    'trial_fight', 'trial_film']);
 export const DEFAULT_VERB = 'accrue';
 
 /* THE BODY CAP (Security, reopen review 2026-10-19). A player intent is read through the ONE bounded
@@ -272,7 +275,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
     which is the direction that matters. */
 export const INTENT_KEYS = Object.freeze(
   ['slot', 'verb', 'intentId', 'activity', 'offer', 'item', 'qty',
-    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft', 'arena'],
+    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft', 'arena', 'board'],
 );
 
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
@@ -373,6 +376,7 @@ export function parseIntent(body) {
   out.shown = readShown(body);
   out.draft = readDraft(body);
   out.arena = readArena(body);
+  out.board = readBoard(body);
   return out;
 }
 
@@ -393,6 +397,12 @@ export function readHave(body) {
   if (!Object.prototype.hasOwnProperty.call(body, 'have')) return null;
   const n = body.have;
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/** A BOSS TRIAL'S BOARD (./trial.js, which holds the list): a short plain name, else null. */
+export function readBoard(body) {
+  const b = !!body && typeof body === 'object' && !Array.isArray(body) && Object.prototype.hasOwnProperty.call(body, 'board') ? body.board : null;
+  return typeof b === 'string' && /^[a-z]{1,16}$/.test(b) ? b : null;
 }
 
 /** A Talent row's id ('gatehouse', 'health'), and a pick's ('gatehouse.c1'). */

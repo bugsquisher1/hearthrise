@@ -19355,6 +19355,14 @@
    "why": "the pack builders' defaults (a box's full density 8, the gather slider's shares): structure, the levers are the packs' rows"
   },
   {
+   "at": "src/data/trials.js#*",
+   "why": "a boss trial: copies of heroes for a weekly title; no hunt, pay or XP reads it (held by tests/boss-trials.mjs on real parties)"
+  },
+  {
+   "at": "src/core/hunt/trial-rows.js#**",
+   "why": "a boss trial only: health nobody brings down, and a room of one boss who never comes back; its numbers are data/trials.js"
+  },
+  {
    "at": "src/data/arena.js#*",
    "why": "the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)"
   },
@@ -22126,7 +22134,7 @@
     "rampPm",
     "xpPpm"
    ],
-   "typed": 29
+   "typed": 34
   },
   "src/data/boss-halls.js#BOSS_HALL_RULES": {
    "pin": "count",

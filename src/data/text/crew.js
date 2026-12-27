@@ -239,6 +239,7 @@ export const CREW_TEXT = Object.freeze({
   cl_found_verb: 'Found Clan',
   cl_founded: '{clan} has been founded.',
   /* LEADERBOARDS */
+  lb_trials: 'Boss Trials',
   lb_total: 'Total Level',
   lb_trades: 'Total Trade Level',
   lb_by: 'Ranked By',

@@ -70,8 +70,8 @@ function partyHtml(glyphs, m, n) {
       return '<tr' + (left || m.score ? '' : ' class="is-down"') + '><th scope="row"><span class="ar-ico" title="' + esc(t('ability.arm_' + h.weapon)) + '">' + weaponIcon(glyphs, h.weapon) + '</span>' + esc(p.people[i].name) + '</th>'
         + Object.keys(cols).map((c) => '<td>' + whole(r[c]) + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table>';
 }
-const resultsHtml = (glyphs, m) => '<div class="ar-results" data-parties="' + m.parties.length + '"><h3 class="' + (m.winner === 0 ? 'is-won' : '') + '">' + esc(outcomeOf(m, 0).word) + '</h3>'
-  + '<div class="ar-tables">' + m.parties.map((_, n) => partyHtml(glyphs, m, n)).join('') + '</div>' + (m.ranked ? IK.row(t('arena.rank_rating'), whole(m.ranked.now) + ' (' + (m.ranked.now < m.ranked.was ? '−' : '+') + whole(Math.abs(m.ranked.now - m.ranked.was)) + ')') : '') + IK.row(t('arena.length'), lengthWords(m.ms)) + '</div>';
+const resultsHtml = (glyphs, m) => '<div class="ar-results" data-parties="' + m.parties.length + '"><h3 class="' + (m.winner === m.side ? 'is-won' : '') + '">' + esc(outcomeOf(m, m.side).word) + '</h3>'
+  + '<div class="ar-tables">' + m.parties.map((_, n) => n).sort((a, b) => Number(b === m.side) - Number(a === m.side)).map((n) => partyHtml(glyphs, m, n)).join('') + '</div>' + (m.ranked ? IK.row(t('arena.rank_rating'), whole(m.ranked.now) + ' (' + (m.ranked.now < m.ranked.was ? '−' : '+') + whole(Math.abs(m.ranked.now - m.ranked.was)) + ')') : '') + IK.row(t('arena.length'), lengthWords(m.ms)) + '</div>';
 
 export function watchFight(ctx, match, opener) {
   let played = null;

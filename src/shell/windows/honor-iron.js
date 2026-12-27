@@ -63,11 +63,11 @@ function mineHtml(b, roll, card) {
 const byWords = (b) => (BY[b.id] ? t(BY[b.id]) : t('crew.lb_by_skill', { skill: b.label }));
 const byHtml = (b) => IK.row(t('crew.lb_by'), byWords(b), { cls: 'so-by' });
 
-/** Draw the window into its host. `v`: { b the board picked, roll the server's answer for it or null, wait its loading or refusal line, note a later refusal }. */
+/** Draw the window into its host. `v`: { b the board picked, roll the server's answer for it or null, wait its loading or refusal line, note a later refusal, trials the server offers Boss Trials }. */
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-lb')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), { b, roll } = v, card = cardsOf(root), top = roll ? roll.top : [];
-  draw($('.so-lb-list'), honorGroups().map((g) => IK.sec(g.boards[0].id === 'skill:melee' ? t('crew.combat') : g.group) + g.boards.map((x) => '<button type="button" class="so-lb-b" data-hs-act="lb-board" data-board="' + esc(x.id) + '">' + esc(labelOf(x)) + '</button>').join('')).join(''));
+  draw($('.so-lb-list'), (v.trials ? '<button type="button" class="so-lb-b is-door" data-hs-act="lb-trials">' + esc(t('crew.lb_trials')) + '</button>' : '') + honorGroups().map((g) => IK.sec(g.boards[0].id === 'skill:melee' ? t('crew.combat') : g.group) + g.boards.map((x) => '<button type="button" class="so-lb-b" data-hs-act="lb-board" data-board="' + esc(x.id) + '">' + esc(labelOf(x)) + '</button>').join('')).join(''));
   /* the picked board is marked where it stands: a list drawn afresh would jump back to its top (it scrolls in a hunt on a short screen) */
   root.querySelectorAll('.so-lb-b').forEach((el) => { const on = el.getAttribute('data-board') === b.id; cls(el, 'is-on', on); attr(el, 'aria-current', on ? 'true' : null); });
   draw($('.so-steps'), stepsHtml(top));
@@ -87,6 +87,7 @@ export function actIron(ctx, root, action, ev, el, pick) {
   if (hoverAct(ctx, root, ev, el)) return true;
   if (ev.type !== 'click') return false;
   if (action === 'lb-board') { pick(el.getAttribute('data-board')); return true; }
+  if (action === 'lb-trials') { ctx.wm.open('trials'); return true; }
   if (action === 'who') { const p = playerTargetOf(el); return !!p && ctx.menu.run('inspect', p); }
   return action === 'so-tip';
 }

@@ -656,4 +656,10 @@ export const REFUSAL_WORDS = {
   "Tool fittings aren't available yet": 'Dodatki do narzędzi nie są jeszcze dostępne',
   "This trade doesn't use tool fittings": 'Ta profesja nie używa dodatków',
   'Not a tool fitting': 'To nie jest dodatek do narzędzia',
+  'No tries left today': 'Brak prób na dziś',
+  'This boss has left. The next trial has begun.': 'Ten boss już odszedł. Zaczęła się następna próba.',
+  'The fight didn\'t finish. Fight again to finish it.': 'Walka nie dobiegła końca. Walcz ponownie, aby ją dokończyć.',
+  'No fight to watch': 'Brak walki do obejrzenia',
+  'Equip a weapon first': 'Najpierw załóż broń',
+  'Too many tries at once. Try again in a minute.': 'Za dużo prób naraz. Spróbuj ponownie za minutę.',
 };

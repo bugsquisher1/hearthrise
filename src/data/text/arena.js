@@ -28,6 +28,7 @@ export const ARENA_TEXT = Object.freeze({
   rank_rating: 'Rating',
   rank_record: 'Record (W–L–D)',
   rank_defense: 'Defenses (W–L)',
+  defense: 'Defense',
   rank_left: 'Fights Left Today',
   rank_ends: 'Season Ends In',
   unranked: 'Unranked',

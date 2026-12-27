@@ -14,6 +14,7 @@
 //   AI-SIZE    a fight is drawn at full size or more in every window a computer has, the pit whole where it fits, the sand's near edge on screen where not
 //   AI-WEAPON  a hero starts on the weapon in its hands, whatever its role
 //   AI-FITS    at 1366x641 nothing of the party's side is under the edge, in a duel and with the flags' extra row, and Fight covers none of it
+//   AI-MET     a ranked fight somebody brought to this account's party says so, with the result and the opponent from this side, here and in its results
 //   AI-AGAIN   the window opened again, and its Ranked Duel and Recent Fights tabs pressed, read the server again and show its newest numbers; the pick stays
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -51,13 +52,16 @@ async function planted(over) {
 
 const OPEN = () => { const b = document.querySelector('[data-hs-open="inventory"]'), c = b.cloneNode(true); c.setAttribute('data-hs-open', 'arena'); b.after(c); c.click(); c.remove(); };
 const tab = (page, id) => page.evaluate((x) => document.querySelector('[data-hs-act="ar-tab"][data-id="' + x + '"]').click(), id);
+/* 'Eld' came to this account's party and lost: side 1 won */
+const SIDE = (names) => ({ after: 'nearest', heroes: ['shield', 'sword', 'ranged', 'restoration'].map((weapon) => ({ weapon, target: 'leader' })), people: names.map((name) => ({ name, outfit: null, colors: {}, glow: null })) });
+const MET = { id: 'met-1', at: Date.now(), mode: 'ranked', seed: 'met', side: 1, ms: 52000, winner: 1, places: [2, 1], why: 'fell', left: [0, 0, 0, 0, 0, 40, 0, 0], ranked: { was: 1014, now: 1018 }, tally: Array.from({ length: 8 }, () => ({ damage: 10, healing: 0, taken: 10, kills: 0, deaths: 0 })), parties: [SIDE(['Eld', 'Fay', 'Gus', 'Hew']), SIDE(['Bram', 'Mira', 'Wren', 'Cass'])] };
 const RANKED = { me: { rating: 1014, won: 1, lost: 0, drawn: 0, held: 0, beaten: 0, left: 9, rank: 1 }, top: [], ends: Date.now() + 8.64e7, ok: true };
 
 async function checks(overrides, shots, opts = {}) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
-    const live = { rating: 1014 };
+    const live = { rating: 1014, met: [] };
     const o = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: iron, mutateEnv: (e) => { e.arena = { open: true }; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: ['Bram', 'Mira', 'Wren', 'Cass'], each: (e, slot) => { e.arena = { open: true }; e.equipment = { ...WORN[slot] }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_loot']) delete e[k]; e.party = null; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); },
-      answer: { hr_arena: () => ({ ok: true, party: null, opponents: [], fights: [] }), hr_arena_ranked: () => ({ ...RANKED, me: { ...RANKED.me, rating: live.rating } }) } });
+      answer: { hr_arena: () => ({ ok: true, party: null, opponents: [], fights: [], met: live.met }), hr_arena_ranked: () => ({ ...RANKED, me: { ...RANKED.me, rating: live.rating } }) } });
     const { page } = o, show = async () => { await page.evaluate(OPEN); return wait(page, () => document.querySelectorAll('.ar-hero').length === 4, null, 8000); };
     if (!o.up || !(await show())) { fails.push('AI-FITS CONTROL: the Arena did not open with four heroes: ' + JSON.stringify([o.up, o.errors.slice(0, 2), await page.evaluate(() => [document.querySelectorAll('.ar-hero').length, [...document.querySelectorAll('[data-hs-win]')].map((w) => w.getAttribute('data-hs-win')).join(), (document.querySelector('.ar-msg') || {}).textContent])])); await shot(page, 'arena-lost'); await o.ctx.close(); return; }
     await page.waitForTimeout(500);
@@ -86,7 +90,10 @@ async function checks(overrides, shots, opts = {}) {
     if (reads('hr_arena') !== had + 1) fails.push('AI-AGAIN the window opened again asked for its fights ' + (reads('hr_arena') - had) + ' times');
     if (await page.evaluate(() => document.querySelector('[data-hs-act="ar-weapon"].is-sel').getAttribute('data-id')) !== 'crossbow') fails.push('AI-AGAIN the window opened again put another weapon in the hero\'s hands than the one picked');
     const before = reads('hr_arena');
-    await tab(page, 'fights'); await page.waitForTimeout(400);
+    live.met = [MET];
+    await tab(page, 'fights'); await page.waitForTimeout(400); await shot(page, 'arena-fights');
+    const row = await page.evaluate(() => [...document.querySelectorAll('.ar-log > li > *')].slice(0, 3).map((x) => x.textContent).join('|'));
+    if (row !== 'Victory|Ranked Duel · Defense|vs. Eld’s Party') fails.push('AI-MET the fight reads ' + row);
     if (reads('hr_arena') !== before + 1) fails.push('AI-AGAIN Recent Fights shows the list it had');
     if (o.errors.length) fails.push('AI-FITS console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
@@ -98,6 +105,7 @@ const MUTANTS = [
   ['AI-SIZE a low window draws the pit at half', 'src/shell/arena-watch.js', 'if (z >= 1 && !small()) return { zoom: Math.floor(z / STEP) * STEP', 'if (!small()) return { zoom: Math.max(STEP, Math.floor(z / STEP) * STEP)'],
   ['AI-WEAPON a hero starts on a sword', WIN, "return w && ARENA_WEAPONS.includes(w) ? w : 'sword';", "return 'sword';"],
   ['AI-FITS the target is under the edge', CSS, '  :root[data-ui="iron"] .ar-mine { margin-bottom: -44px; }', '  :root[data-ui="iron"] .ar-mine { margin-bottom: 0; }'],
+  ['AI-MET a challenge reads as the challenger’s', WIN, 'outcomeOf(m, m.side), others = m.parties.filter((_, n) => n !== m.side)', 'outcomeOf(m, 0), others = m.parties.slice(1)'],
   ['AI-AGAIN the window keeps its first numbers', WIN, 'p.root = root; p.asked = false; p.rankAsked = false;', 'p.root = root;'],
   ['AI-AGAIN the tab keeps its first numbers', WIN, 'else if (ARENA_MODES[id].ranked) p.rankAsked = false;', ''],
   ['AI-AGAIN Recent Fights keeps its first list', WIN, "if (id === 'fights') p.asked = false;", "if (id === 'fights' && !p.data) p.asked = false;"],

@@ -94,6 +94,7 @@ import { runCompanyWear } from './company-wear.js';
 import { runSheet } from './character-sheet.js';
 import { runTalentTest } from './talent-test.js';
 import { runArenaFight } from './arena.js';
+import { runTrialFight, runTrialFilm } from './trial.js';
 import { runEquip } from './equip.js';
 import { runEat } from './eat.js';
 import {
@@ -629,6 +630,20 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         slot,
         intentId: intent.intentId,
         arena: intent.arena,
+      });
+      return await reply(out.body, out.status);
+    }
+
+    /* ── BOSS TRIALS (./trial.js) ───────────────────────────────────────────
+       A copy of the hero fights on the one combat engine; the database spends the try and keeps the score. */
+    if (intent.verb === 'trial_fight' || intent.verb === 'trial_film') {
+      const run = intent.verb === 'trial_fight' ? runTrialFight : runTrialFilm;
+      const out = await run({
+        exec,
+        user,                       // the VERIFIED subject, never a body field
+        slot,
+        board: intent.board,
+        intentId: intent.intentId,
       });
       return await reply(out.body, out.status);
     }

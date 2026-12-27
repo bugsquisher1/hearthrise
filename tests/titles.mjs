@@ -47,6 +47,7 @@ import { SLAYER_TITLES, slayerTitleId } from '../src/data/slayer-titles.js';
 import { MASTERY, masteryKills } from '../src/data/mastery.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { FINDERS_TITLE } from '../src/data/titles.js';
+import { TRIAL_BOSSES } from '../src/data/trials.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,8 +58,10 @@ const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')
 const CATALOGUE = OUT_FILE;   // the generator's current forward file: an older catalogue file is applied history and re-running it after its successor would roll the words back
 const OLD_CATALOGUE = WAS_FILE;   // the one in force where TT-AGAIN stands
 const SLAYER_FILE = '1678-slayer-titles.sql';
-/* THE ONE TITLE NOTHING BUYS (2075-gm-find.sql): marked with the Slayer's so it is sent only to who holds it; tests/gm-find.mjs is its guard */
-const WON = Object.freeze({ keen_eyed: Object.freeze({ words: FINDERS_TITLE, price: 0, kills: 1, monsters: ['game_master'] }) });
+/* THE TITLES NOTHING BUYS, by their order from 10000 up: the Game Master finder's (2075-gm-find.sql) and Boss Trials' (3281-boss-trials.sql). Marked with
+   the Slayer's so each is sent only to who holds it; tests/gm-find.mjs and tests/boss-trials-server.mjs are their guards */
+const prize = (words, monster) => Object.freeze({ words, price: 0, kills: 1, monsters: [monster] });
+const WON = Object.freeze({ keen_eyed: prize(FINDERS_TITLE, 'game_master'), ...Object.fromEntries(TRIAL_BOSSES.flatMap((b) => [['trial_tried_' + b.boss, prize(b.tried, 'boss_trial')], ['trial_best_' + b.boss, prize(b.best, 'boss_trial')]])) });
 const FILE = '2027-02-28-titles.sql';
 const COLORS = '2027-03-05-hero-colors.sql';   // restates hr_title_wear: a second apply of this file is followed by that one's, as the chain orders them
 const BUY = 'public.hr_title_buy(integer,text,bigint,uuid)';
@@ -449,16 +452,16 @@ const ARMS = {
     if ((await section(db, 0, B)).rows.some((x) => x.id === wolf)) out.push('another account\'s hero is sent it');
     r = await wear(db, 0, wolf);
     if (!r || r.ok !== true || (await one(db, `select public.hr_title_of($1::uuid, 0)`, [A])) !== 'the Gray Wolf Slayer' || (await section(db, 0)).worn !== wolf) out.push('wearing it answered ' + JSON.stringify(r).slice(0, 300));
-    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section. The catalogue file leaves 2075's own
-       row be (since 2510: an opening's refill took the Game Master finder's title with it). The Slayer file is older than that row and refuses it,
-       so it is applied without it */
-    const now = async () => JSON.stringify([await q(db, "select * from public.hr_titles where title_id <> 'keen_eyed' order by title_id"), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
+    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section. The catalogue file leaves the
+       prizes' rows be (since 2510: an opening's refill took the Game Master finder's title with it). The Slayer file is older than those rows and
+       refuses them, so it is applied without them */
+    const now = async () => JSON.stringify([await q(db, "select * from public.hr_titles where ord < 10000 order by title_id"), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
     const before = await now();
     await db.exec('savepoint slayer');
     try {
       await db.exec(MIG(CATALOGUE));
-      if (!(await one(db, "select count(*)::int from public.hr_titles where title_id = 'keen_eyed'"))) out.push('a second apply of the catalogue took the Game Master finder\'s title');
-      await db.exec("delete from public.hr_titles where title_id = 'keen_eyed'");
+      if ((await one(db, 'select count(*)::int from public.hr_titles where ord >= 10000')) !== Object.keys(WON).length) out.push('a second apply of the catalogue took a title nothing buys');
+      await db.exec("delete from public.hr_titles where ord >= 10000");
       await db.exec(mutant && mutant.sql ? plantSql(MIG(SLAYER_FILE), mutant.sql) : MIG(SLAYER_FILE));
       if (await now() !== before) out.push('a second apply of 1677 and 1678 moved something');
     } catch (e) { out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180)); await db.exec('rollback to savepoint slayer'); }

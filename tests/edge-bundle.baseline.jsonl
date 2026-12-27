@@ -425,10 +425,14 @@
 {"id":"b583ae43","on":"2026-12-27","fn":"hr-accrue","bytes":3896,"why":"Two joined branches each wrote down the same 3867 byte cut, so the ceiling counted it twice; the rest is a note beside the new party's pace."}
 {"id":"0d465321","on":"2026-12-26","fn":"hr-accrue","bytes":27275,"why":"The arena's practice fights (arena.js, src/core/arena, src/data/arena.js, two pit walk grids): a new verb that plays a whole fight, +27 KB. One engine, so nothing is a second copy."}
 {"id":"b412c89b","on":"2026-12-26","fn":"hr-accrue","bytes":9,"why":"The arena's word on the list of what a request carries."}
+{"id":"e90f69cc","on":"2026-12-26","fn":"hr-accrue","bytes":18097,"why":"Boss Trials: a try, its three scores, the allies and boss at each Level group, and the recorded fight (trial.js, trial-hero.js, core/arena/trial.js, trial-clip.js, data/trials.js)"}
 {"id":"7ec8ef23","on":"2026-12-26","fn":"hr-accrue","bytes":2615,"why":"Team Deathmatch in the arena: heroes that come back, a score, and the first to 15 (src/core/arena/fight.js, party.js, data/arena.js)"}
 {"id":"75755f05","on":"2026-12-26","fn":"hr-accrue","bytes":751,"why":"the arena's ranked duel: a house party by rating, the ladder's two answers (supabase/functions/hr-accrue/arena.js, src/data/arena.js)"}
+{"id":"1cb64fe6","on":"2026-12-27","fn":"hr-accrue","bytes":960,"why":"Boss Trials: a try stays inside the worker's engine room, is stopped when it runs long, and a film plays one fight; merged with the arena's ladder"}
+{"id":"e54b94f8","on":"2026-12-27","fn":"hr-accrue","bytes":633,"why":"Boss Trials: a bow with an empty quiver fights with the free arrows"}
 {"id":"136ce351","on":"2026-12-27","fn":"hr-accrue","bytes":6917,"why":"Capture the Flag: its rules (src/core/hunt/arena-flags.js), its yard's grid and the jobs (src/data/arena.js)"}
 {"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"f96a5071","on":"2026-12-27","fn":"hr-accrue","bytes":2528,"why":"Five Level 30 rings and earrings (src/data/master-pieces.js): their rows, lines and stats, read by the engine as the Level 15 step is"}
+{"id":"9f17af39","on":"2026-12-27","fn":"hr-accrue","bytes":792,"why":"the arena's weapon damage by mode, less for three or four alike, and a leader that goes for the lowest HP"}

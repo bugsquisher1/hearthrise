@@ -1923,6 +1923,224 @@
       "agree": true
     },
     {
+      "sig": "hr_arena()",
+      "name": "hr_arena",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "8c17e5a6aad1a6c480fd40a08a06376a",
+        "norm_len": 1759,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_name(p_user uuid, p_slot integer)",
+      "name": "hr_arena_name",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2b2ada957c91a9d3fd5330928e316985",
+        "norm_len": 444,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_people(p_user uuid, p_heroes jsonb)",
+      "name": "hr_arena_people",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "ec311c31352b1f5493bd30dc44032059",
+        "norm_len": 870,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_put(p_user uuid, p_party jsonb, p_fight jsonb, p_idem uuid)",
+      "name": "hr_arena_put",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql",
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "3a9a27296b12df6094ff7e244534fb9e",
+        "norm_len": 2808,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_ranked()",
+      "name": "hr_arena_ranked",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "94113cd5e199dea7d804d99664cba7cf",
+        "norm_len": 2401,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_ranked_foe(p_user uuid)",
+      "name": "hr_arena_ranked_foe",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "a66c89b7820be02e652c22b016197ec0",
+        "norm_len": 2263,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_ranked_put(p_user uuid, p_party jsonb, p_fight jsonb, p_foe jsonb, p_idem uuid)",
+      "name": "hr_arena_ranked_put",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "44a5137a948db4be3792aa6a66c7e225",
+        "norm_len": 3801,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_read(p_user uuid, p_slot integer, p_mode text, p_foe uuid, p_heroes jsonb, p_count integer, p_idem uuid)",
+      "name": "hr_arena_read",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql",
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "df25f02e3cee94801d3c27219733f7c4",
+        "norm_len": 3364,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_season()",
+      "name": "hr_arena_season",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "aa6fa4ce7b65efdf7818f1f59d255ea1",
+        "norm_len": 244,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_shown(p_user uuid)",
+      "name": "hr_arena_shown",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "486bac678a0e041e24b68ab55cc6ca25",
+        "norm_len": 327,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_start_rating(p_user uuid)",
+      "name": "hr_arena_start_rating",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3201-arena-ladder.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "8e72057d8dc80dd291a4e7ccb54f20ff",
+        "norm_len": 470,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
+      "sig": "hr_arena_view(p_user uuid, p_slot integer)",
+      "name": "hr_arena_view",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3200-arena.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "f8df77191b2e82e4e20668fbd3086f3b",
+        "norm_len": 449,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+    },
+    {
       "sig": "hr_assert_grant_hygiene(p_strict boolean)",
       "name": "hr_assert_grant_hygiene",
       "tracked_by": [
@@ -1964,7 +2182,8 @@
         "2027-02-10-settle-reads.sql",
         "2027-03-13-gm-tools.sql",
         "2180-claude-spend.sql",
-        "2700-death-replay.sql"
+        "2700-death-replay.sql",
+        "3200-arena.sql"
       ],
       "live": {
         "md5": "9af99b0ad896ce9213a257211164716a",
@@ -1973,11 +2192,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9af99b0ad896ce9213a257211164716a",
-        "norm_len": 62000,
+        "md5": "809c9799cfa56fc2f765ef5c277f8e8a",
+        "norm_len": 62501,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3200-arena.sql."
     },
     {
       "sig": "hr_backfill_lifetime_facts(p_user uuid)",
@@ -19184,7 +19404,8 @@
       "touched_by": [
         "1611-keep-30-days.sql",
         "2261-hunts-nobody-keeps.sql",
-        "2700-death-replay.sql"
+        "2700-death-replay.sql",
+        "3200-arena.sql"
       ],
       "live": {
         "md5": "82da3cea37b1874eb690fb848008be81",
@@ -19193,11 +19414,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "82da3cea37b1874eb690fb848008be81",
-        "norm_len": 1686,
+        "md5": "3b322a92d1a4c4d8d082b0d03bc6e052",
+        "norm_len": 1787,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3200-arena.sql."
     },
     {
       "sig": "hr_hunt_target_kind_set(p_slot integer, p_hunt text, p_kind text, p_idem uuid)",
@@ -30280,7 +30502,7 @@
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3195-armor-expertise.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 3195-armor-expertise.sql."
+      "why": "REVIEW 2026-12-27: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
     },
     {
       "sig": "hr_talent_follow(p_weapon text, p_mine jsonb)",

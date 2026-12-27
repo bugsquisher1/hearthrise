@@ -906,7 +906,11 @@
   "hr_bot_feed": "Moments already told in Discord (2241): copies, 30 days. A lost row costs a line in a channel.",
   "hr_bot_level": "The last Level told in Discord a hero (2241), written again when the feed is switched on.",
   "hr_discord_code": "A ten-minute one-time code (2242). A lost row is asked for again.",
-  "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles."
+  "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles.",
+  "arena_fights": "An account's newest ten arena practice fights, kept 14 days (3200-arena.sql). Nothing is won or lost in one: losing them costs the Recent Fights list.",
+  "arena_rank_log": "The arena ladder's fights by rating (3201-arena-ladder.sql), kept 90 days, append-only. The ladder pays nothing: losing it costs only who was met lately.",
+  "arena_ranks": "An account's arena rating and record for a month (3201-arena-ladder.sql). It pays nothing and starts over every month: losing it costs the standings until the month ends.",
+  "arena_parties": "The party an account last fought with in the arena (3200-arena.sql): slots, loaned weapon types and targets. Saved again by the next fight."
  },
  "tables": {
   "account_bank": {
@@ -1043,19 +1047,27 @@
    "note": "PLAYER VALUE. The bounty a character has ACCEPTED, with its target, required count, baseline, tier and the gold/marks/XP it will pay on completion — one row per character, 10 in production. Losing it does not merely reset a task: `baseline` is the kill count progress is measured FROM, so a player mid-bounty loses the work already done and the reward they were owed. Written only by the bounty RPCs (SECURITY DEFINER); no client write policy."
   },
   "arena_fights": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3200-arena.sql, ships EMPTY. An account's newest ten arena practice fights (parties, seed, result), kept 14 days, for Recent Fights and Watch. No gold, item, XP or ranking derives from it. Coming back EMPTY costs the list and nothing else. RLS enabled, zero policies, zero grants.",
    "replay": 0
   },
   "arena_parties": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3200-arena.sql, ships EMPTY. The party an account last fought with in the arena: four slots, a weapon type and a target each. Coming back EMPTY means the next fight saves it again, and until then other accounts meet the built-in parties. RLS enabled, zero policies, zero grants.",
    "replay": 0
   },
   "arena_rank_log": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3201-arena-ladder.sql, ships EMPTY. Append-only: each ranked arena fight's two accounts and ratings before and after, 90 days. Read to count the day's fights and to skip the last opponents. Coming back EMPTY gives today's ten fights back and nothing else. RLS enabled, zero policies, zero grants.",
    "replay": 0
   },
   "arena_ranks": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3201-arena-ladder.sql, ships EMPTY. An account's arena rating, wins, losses, draws and defenses for one month. Pays nothing (no gold, item, XP, title or look reads it). Coming back EMPTY starts the month's ladder again. If a reward is ever tied to it, reclassify it restore_only. RLS enabled, zero policies, zero grants.",
    "replay": 0
   },
   "beta_invites": {

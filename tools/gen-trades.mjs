@@ -62,8 +62,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2753-imbuements-trade-formulas-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): the 25 recipes; the ten retired leave the list (a job
    already running lands from its own row). ORDER: after 2750. */
 /* 3121-rat-meat-trade-formulas-catalogue (The First Adventure, Tyler 2026-12-25): 2753 is history; Cook Rat Meat joins the list. */
-/* 3325-masterwork-armor-trade-formulas-catalogue (2026-12-27): 3318 is history and this forward file carries it whole, with the 17 armor Masterwork jobs. */
-export const OUT_NAME = '3325-masterwork-armor-trade-formulas-catalogue.generated.sql';
+/* 3326-masterwork-level-30-trade-formulas-catalogue (2026-12-27): 3318 is history and this forward file carries it whole, with the 25 Level 30 Masterwork jobs. */
+export const OUT_NAME = '3326-masterwork-level-30-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

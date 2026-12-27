@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 2e185eee15b2bc93e32f043c848780c67511967b21030408ce972680710aa40f
+--   digest: 369ed75a353567b9117f3c660e5357553ff2fc6cef45603412dca81bba8c8798
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
---   1596 vendor values, 53 store supplies paid per use, 5 target modes,
+--   1604 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 95 abilities, 10 action-set options, 39 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
@@ -1959,14 +1959,17 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('steel_hatchets', 'axe'),
   ('steel_hatchets_fine', 'axe'),
   ('steel_hatchets_heavy', 'axe'),
+  ('steel_hatchets_masterwork', 'axe'),
   ('steel_hatchets_true', 'axe'),
   ('steel_javelin', 'javelin'),
   ('steel_javelin_fine', 'javelin'),
   ('steel_javelin_heavy', 'javelin'),
+  ('steel_javelin_masterwork', 'javelin'),
   ('steel_javelin_true', 'javelin'),
   ('steel_scythe', 'scythe'),
   ('steel_scythe_fine', 'scythe'),
   ('steel_scythe_heavy', 'scythe'),
+  ('steel_scythe_masterwork', 'scythe'),
   ('steel_scythe_true', 'scythe'),
   ('steel_sword', 'sword'),
   ('steel_sword_fine', 'sword'),
@@ -1992,10 +1995,12 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('willow_crossbow', 'crossbow'),
   ('willow_crossbow_fine', 'crossbow'),
   ('willow_crossbow_heavy', 'crossbow'),
+  ('willow_crossbow_masterwork', 'crossbow'),
   ('willow_crossbow_true', 'crossbow'),
   ('willow_grimoire', 'grimoire'),
   ('willow_grimoire_fine', 'grimoire'),
   ('willow_grimoire_heavy', 'grimoire'),
+  ('willow_grimoire_masterwork', 'grimoire'),
   ('willow_grimoire_true', 'grimoire'),
   ('willow_longbow', 'ranged'),
   ('willow_longbow_fine', 'ranged'),
@@ -2010,6 +2015,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('willow_wand', 'wand'),
   ('willow_wand_fine', 'wand'),
   ('willow_wand_heavy', 'wand'),
+  ('willow_wand_masterwork', 'wand'),
   ('willow_wand_true', 'wand'),
   ('wolfram_hatchets', 'axe'),
   ('wolfram_hatchets_fine', 'axe'),
@@ -2074,6 +2080,7 @@ insert into public.hr_hunt_shields (item_id) values
   ('cauldron_lid'),
   ('cobalt_shield'),
   ('coppercap_shield'),
+  ('coppercap_shield_masterwork'),
   ('dawn_shield'),
   ('ember_tower_shield'),
   ('ironbound_shield'),
@@ -2784,6 +2791,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('copper_ring', 60),
   ('copper_studs', 30),
   ('coppercap_shield', 58),
+  ('coppercap_shield_masterwork', 58),
   ('coppercaps_cauldron', 5250),
   ('coppercaps_tallow', 14),
   ('cordwood_hatchets', 195),
@@ -3751,6 +3759,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('steel_hatchets', 49),
   ('steel_hatchets_fine', 73),
   ('steel_hatchets_heavy', 49),
+  ('steel_hatchets_masterwork', 49),
   ('steel_hatchets_true', 49),
   ('steel_helm', 58),
   ('steel_helm_fine', 87),
@@ -3760,6 +3769,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('steel_javelin', 46),
   ('steel_javelin_fine', 69),
   ('steel_javelin_heavy', 46),
+  ('steel_javelin_masterwork', 46),
   ('steel_javelin_true', 46),
   ('steel_platebody', 147),
   ('steel_platebody_fine', 220),
@@ -3774,6 +3784,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('steel_scythe', 51),
   ('steel_scythe_fine', 76),
   ('steel_scythe_heavy', 51),
+  ('steel_scythe_masterwork', 51),
   ('steel_scythe_true', 51),
   ('steel_sword', 78),
   ('steel_sword_fine', 117),
@@ -3904,10 +3915,12 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('willow_crossbow', 49),
   ('willow_crossbow_fine', 73),
   ('willow_crossbow_heavy', 49),
+  ('willow_crossbow_masterwork', 49),
   ('willow_crossbow_true', 49),
   ('willow_grimoire', 49),
   ('willow_grimoire_fine', 73),
   ('willow_grimoire_heavy', 49),
+  ('willow_grimoire_masterwork', 49),
   ('willow_grimoire_true', 49),
   ('willow_log', 3),
   ('willow_longbow', 51),
@@ -3917,6 +3930,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('willow_longbow_true', 51),
   ('willow_plank', 10),
   ('willow_spellbook', 39),
+  ('willow_spellbook_masterwork', 39),
   ('willow_staff', 49),
   ('willow_staff_fine', 73),
   ('willow_staff_heavy', 49),
@@ -3925,6 +3939,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('willow_wand', 44),
   ('willow_wand_fine', 66),
   ('willow_wand_heavy', 44),
+  ('willow_wand_masterwork', 44),
   ('willow_wand_true', 44),
   ('wisp_glass', 33),
   ('wolf_pelt', 7),
@@ -4102,7 +4117,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 246
      or (select count(*) from public.hr_hunt_limits) <> 46
      or (select count(*) from public.hr_hunt_end_reasons) <> 23
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1596
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1604
      or (select count(*) from public.hr_hunt_basic_supplies) <> 53
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -4120,10 +4135,10 @@ begin
      or (select count(*) from public.hr_hunt_roster) <> 123
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
-     or (select count(*) from public.hr_hunt_weapons) <> 412
+     or (select count(*) from public.hr_hunt_weapons) <> 418
      or (select count(*) from public.hr_hunt_weapon_roles) <> 15
      or (select count(*) from public.hr_hunt_roles) <> 0
-     or (select count(*) from public.hr_hunt_shields) <> 14
+     or (select count(*) from public.hr_hunt_shields) <> 15
      or (select count(*) from public.hr_boss_calls) <> 2
      or (select count(*) from public.hr_training_rules) <> 1
      or (select count(*) from public.hr_training_grounds) <> 8

@@ -34,11 +34,11 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const kindOfLadder = (key) => (key.startsWith('weapon:') ? 'weapon' : /^(plate|leather|cloth):/.test(key) ? 'armor' : null);
 
 /* base id -> its ladder's gear profile (the ladder key's head for armor, its tail for a weapon: 'plate:body' plate, 'weapon:bow' bow) */
-const PROFILE_OF = {};
+const PROFILE_OF = { willow_spellbook: 'spellbook', coppercap_shield: 'shield' };   // the off-hands with a Masterwork: neither has a cut (cutDelta)
 /** The gear profile of base piece `id` ('plate', 'leather', 'cloth', 'sword', 'bow'...), or undefined. */
 export const profileOf = (id) => (own(PROFILE_OF, id) ? PROFILE_OF[id] : undefined);
 /* base id -> its slot, off the same key ('plate:body' body; every weapon's is weapon) */
-const SLOT_OF = {};
+const SLOT_OF = { willow_spellbook: 'shield', coppercap_shield: 'shield' };
 export const slotOfBase = (id) => (own(SLOT_OF, id) ? SLOT_OF[id] : undefined);
 /** base id -> { cut: cut id }, for every plain ladder piece a cut fits (every rung of every armor line, and every weapon family's rung past the practice kit's). */
 export const CUT_IDS = Object.freeze((() => {
@@ -57,12 +57,13 @@ export const CUT_IDS = Object.freeze((() => {
   return out;
 })());
 
-/* THE MASTERWORK PIECES (base ids): the sample of five, then the rest of the Level 30 armor in its three weights (owner 2026-12-27: "Are we just doing
+/* THE MASTERWORK PIECES (base ids): the sample of five, then the rest of the Level 30 armor in its three weights, then its other weapons and the two off-hands (owner 2026-12-27: "Are we just doing
    weapons?"). A new one is a row here and its trade recipe (src/data/trades.js KIT_BATCHES), 20 or fewer at a time (CLAUDE.md section 10). */
 export const MASTERWORK_BASES = Object.freeze(['steel_sword', 'steel_warhammer', 'steel_platebody', 'willow_staff', 'willow_longbow',
   'steel_helm', 'steel_platelegs', 'steel_boots', 'steel_gauntlets', 'steel_belt',
   'boarhide_helmet', 'boarhide_body', 'boarhide_pants', 'boarhide_boots', 'boarhide_gloves', 'boarhide_belt',
-  'scholar_helmet', 'scholar_body', 'scholar_pants', 'scholar_boots', 'scholar_gloves', 'scholar_belt']);
+  'scholar_helmet', 'scholar_body', 'scholar_pants', 'scholar_boots', 'scholar_gloves', 'scholar_belt',
+  'steel_scythe', 'steel_hatchets', 'steel_javelin', 'willow_crossbow', 'willow_wand', 'willow_grimoire', 'coppercap_shield', 'willow_spellbook']);
 export const masterworkOf = (base) => base + '_masterwork';
 
 /** cut id -> { base, cut }: the shapes a drop lands in, and the Masterwork pieces a crafter makes. */

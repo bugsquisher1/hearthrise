@@ -8,18 +8,18 @@
 -- WHAT (lane/trade-formulas, backend-architect, 2026-11-22; 09-crafting.md section 4, built in 4.8; 13-market.md section 3.2): the trades'
 -- catalogue and every formula the server needs to price, check and settle town work, so no number is typed twice.
 --   hr_trade_levers   1 row: the levers as whole numbers.
---   hr_trade_kinds    64 kinds (48 ship in v0.3.0, 16 later), upserted: work in micro-hours (V's) and an attempt's own
+--   hr_trade_kinds    72 kinds (56 ship in v0.3.0, 16 later), upserted: work in micro-hours (V's) and an attempt's own
 --                     work, inputs { kind: n } and hunted inputs { stream: permille of an hour-unit }. A RECIPE is (kind, rung): rung r opens
---                     at trade Level 1 + (r - 1) x 10 (618 recipes); its band is the job's.
+--                     at trade Level 1 + (r - 1) x 10 (698 recipes); its band is the job's.
 --   hr_trade_xp       99 rows: XP (seconds of work) to reach each trade Level; 918 hours to 99.
 --   twins (internal)  the curve (yield, Fine, Master, speed, XP factor), the Level from XP, V and the job fee, the store's step, ask and bid,
 --                     the contest curve behind a band, a tool's speed, life and rent, and the job's bound; each pinned to the JS (§4).
 --   THE JOB SLICE (lane/k1-job-slice, 2026-11-26; 09 sections 4.9 and 6):
---   hr_trade_recipes  190 recipes a job may run (src/core/trades.js jobRecipes: the named kit recipes and the imbuement jobs): kind,
+--   hr_trade_recipes  198 recipes a job may run (src/core/trades.js jobRecipes: the named kit recipes and the imbuement jobs): kind,
 --                     trade, band, rung, opening Level, face, and inputs as whole goods a set. A recipe not here is refused bad_recipe.
 --   hr_trade_ground_bands  29 Danger scale grounds and their band (gearLevel / tierSteps): a depth record there opens its band.
 --   twins (internal)  hr_trade_band_rung (bandRung), hr_trade_mulberry (src/core/rng.js mulberry32's draw) and hr_trade_roll (settleJob, line
---                     for line), pinned EXACTLY at 775 jobs, so the server settles a job from its stored seed itself.
+--                     for line), pinned EXACTLY at 807 jobs, so the server settles a job from its stored seed itself.
 -- READERS: 1073-k1-job-slice.sql (hr_trade_job_start, its settle and the `trade_jobs` section). The live town work (hr_activities, the old
 -- rows) is untouched.
 -- ORDER: 1063 in its name, after 1058-hunting-blocks-catalogue.generated.sql (hr_wage, which V reads). Idempotent: the tables are made if
@@ -127,11 +127,11 @@ alter table public.hr_trade_xp enable row level security;
 alter table public.hr_trade_recipes enable row level security;
 alter table public.hr_trade_ground_bands enable row level security;
 revoke all on public.hr_trade_levers, public.hr_trade_kinds, public.hr_trade_xp, public.hr_trade_recipes, public.hr_trade_ground_bands from public, anon, authenticated, service_role;
-comment on table public.hr_trade_levers is '3325-masterwork-armor-trade-formulas-catalogue.generated.sql: the trades'' levers as whole numbers (src/data/trades.js through tools/gen-trades.mjs).';
-comment on table public.hr_trade_kinds is '3325-masterwork-armor-trade-formulas-catalogue.generated.sql: one row a kind of good, its work and inputs derived by src/core/trades.js tradeCatalogue.';
-comment on table public.hr_trade_xp is '3325-masterwork-armor-trade-formulas-catalogue.generated.sql: the XP (seconds of work) to reach each trade Level (src/core/trades.js tradeXpTable).';
-comment on table public.hr_trade_recipes is '3325-masterwork-armor-trade-formulas-catalogue.generated.sql: the recipes a job may run (src/core/trades.js jobRecipes), inputs as whole goods a set.';
-comment on table public.hr_trade_ground_bands is '3325-masterwork-armor-trade-formulas-catalogue.generated.sql: each Danger scale ground''s band (src/data/danger.js DANGER_GROUNDS gearLevel / tierSteps).';
+comment on table public.hr_trade_levers is '3326-masterwork-level-30-trade-formulas-catalogue.generated.sql: the trades'' levers as whole numbers (src/data/trades.js through tools/gen-trades.mjs).';
+comment on table public.hr_trade_kinds is '3326-masterwork-level-30-trade-formulas-catalogue.generated.sql: one row a kind of good, its work and inputs derived by src/core/trades.js tradeCatalogue.';
+comment on table public.hr_trade_xp is '3326-masterwork-level-30-trade-formulas-catalogue.generated.sql: the XP (seconds of work) to reach each trade Level (src/core/trades.js tradeXpTable).';
+comment on table public.hr_trade_recipes is '3326-masterwork-level-30-trade-formulas-catalogue.generated.sql: the recipes a job may run (src/core/trades.js jobRecipes), inputs as whole goods a set.';
+comment on table public.hr_trade_ground_bands is '3326-masterwork-level-30-trade-formulas-catalogue.generated.sql: each Danger scale ground''s band (src/data/danger.js DANGER_GROUNDS gearLevel / tierSteps).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 -- Upserted, never deleted and re-made: once the job slice points a row at a kind (a job, a stack), a catalogue change rewrites the kind
@@ -203,7 +203,15 @@ insert into public.hr_trade_kinds (kind, trade, stage, line, opens, ships, rolls
   ('finish_scholar_pants', 'artificing', 'make', null, 1, 'v030', null, 0, true, true, 2107500, 637500, '{"bar":15}'::jsonb, '{}'::jsonb),
   ('finish_scholar_boots', 'artificing', 'make', null, 1, 'v030', null, 0, true, true, 986000, 300000, '{"bar":7}'::jsonb, '{}'::jsonb),
   ('finish_scholar_gloves', 'artificing', 'make', null, 1, 'v030', null, 0, true, true, 819250, 231250, '{"bar":6}'::jsonb, '{}'::jsonb),
-  ('finish_scholar_belt', 'artificing', 'make', null, 1, 'v030', null, 0, true, true, 986000, 300000, '{"bar":7}'::jsonb, '{}'::jsonb)
+  ('finish_scholar_belt', 'artificing', 'make', null, 1, 'v030', null, 0, true, true, 986000, 300000, '{"bar":7}'::jsonb, '{}'::jsonb),
+  ('finish_steel_scythe', 'smithing', 'make', null, 1, 'v030', null, 0, true, true, 2958000, 900000, '{"bar":21}'::jsonb, '{}'::jsonb),
+  ('finish_steel_hatchets', 'smithing', 'make', null, 1, 'v030', null, 0, true, true, 2958000, 900000, '{"bar":21}'::jsonb, '{}'::jsonb),
+  ('finish_steel_javelin', 'smithing', 'make', null, 1, 'v030', null, 0, true, true, 2958000, 900000, '{"bar":21}'::jsonb, '{}'::jsonb),
+  ('finish_willow_crossbow', 'woodcrafting', 'make', null, 1, 'v030', null, 0, true, true, 2958000, 900000, '{"shaft":21}'::jsonb, '{}'::jsonb),
+  ('finish_willow_wand', 'woodcrafting', 'make', null, 1, 'v030', null, 0, true, true, 2958000, 900000, '{"shaft":21}'::jsonb, '{}'::jsonb),
+  ('finish_willow_grimoire', 'woodcrafting', 'make', null, 1, 'v030', null, 0, true, true, 2958000, 900000, '{"shaft":21}'::jsonb, '{}'::jsonb),
+  ('finish_coppercap_shield', 'smithing', 'make', null, 1, 'v030', null, 0, true, true, 1676000, 500000, '{"bar":12}'::jsonb, '{}'::jsonb),
+  ('finish_willow_spellbook', 'woodcrafting', 'make', null, 1, 'v030', null, 0, true, true, 1676000, 500000, '{"shaft":12}'::jsonb, '{}'::jsonb)
 on conflict (kind) do update set trade = excluded.trade, stage = excluded.stage, line = excluded.line, opens = excluded.opens,
   ships = excluded.ships, rolls = excluded.rolls, life_pm = excluded.life_pm, final = excluded.final, sure = excluded.sure, work_uh = excluded.work_uh, own_uh = excluded.own_uh,
   inputs = excluded.inputs, hunted = excluded.hunted;
@@ -226,7 +234,7 @@ begin
   end loop;
 end $wl$;
 
-delete from public.hr_trade_recipes where recipe <> all (array['ore_b0', 'meal_b0', 'rune_fire_b0', 'log_b0', 'fish_b0', 'rune_stone_b0', 'grain_b0', 'bar_b0', 'shaft_b0', 'cut_stone_b0', 'honing_stone_b0', 'drink_b0', 'temper_kit_b1', 'temper_kit_b2', 'temper_kit_b3', 'temper_kit_b4', 'temper_kit_b5', 'temper_kit_b6', 'rune_earth_b0', 'rune_water_b0', 'rune_ice_b0', 'rune_poison_b0', 'rune_rupture_b0', 'ore_b1', 'log_b1', 'fish_b1', 'grain_b1', 'bar_b1', 'shaft_b1', 'meal_b1', 'drink_b1', 'honing_stone_b1', 'arrowhead_b1', 'arrow_b1', 'bolt_b1', 'rune_earth_b1', 'rune_water_b1', 'rune_fire_b1', 'rune_ice_b1', 'rune_poison_b1', 'rune_rupture_b1', 'ore_b2', 'log_b2', 'fish_b2', 'grain_b2', 'bar_b2', 'shaft_b2', 'meal_b2', 'drink_b2', 'honing_stone_b2', 'arrowhead_b2', 'arrow_b2', 'bolt_b2', 'rune_earth_b2', 'rune_water_b2', 'rune_fire_b2', 'rune_ice_b2', 'rune_poison_b2', 'rune_rupture_b2', 'ore_b3', 'log_b3', 'fish_b3', 'grain_b3', 'bar_b3', 'shaft_b3', 'meal_b3', 'drink_b3', 'honing_stone_b3', 'arrowhead_b3', 'arrow_b3', 'bolt_b3', 'rune_earth_b3', 'rune_water_b3', 'rune_fire_b3', 'rune_ice_b3', 'rune_poison_b3', 'rune_rupture_b3', 'ore_b4', 'log_b4', 'fish_b4', 'grain_b4', 'bar_b4', 'shaft_b4', 'meal_b4', 'drink_b4', 'honing_stone_b4', 'arrowhead_b4', 'arrow_b4', 'bolt_b4', 'rune_earth_b4', 'rune_water_b4', 'rune_fire_b4', 'rune_ice_b4', 'rune_poison_b4', 'rune_rupture_b4', 'ore_b5', 'log_b5', 'fish_b5', 'grain_b5', 'bar_b5', 'shaft_b5', 'meal_b5', 'drink_b5', 'arrowhead_b5', 'arrow_b5', 'bolt_b5', 'honing_stone_b5', 'ore_b6', 'log_b6', 'fish_b6', 'bar_b6', 'shaft_b6', 'meal_b6', 'honing_stone_b6', 'arrowhead_b6', 'arrow_b6', 'bolt_b6', 'ore_b7', 'bar_b7', 'temper_kit_b7', 'fish_b7', 'meal_b7', 'ore_b8', 'bar_b8', 'temper_kit_b8', 'fish_b8', 'meal_b8', 'rat_roast_b0', 'roast_b0', 'roast_b1', 'haft_b1', 'tool_pick_b1', 'tool_axe_b1', 'tool_rod_b1', 'tool_hoe_b1', 'tool_knife_b1', 'tool_hammer_b1', 'tool_saw_b1', 'tool_chisel_b1', 'tool_graver_b1', 'fit_quick_b1', 'fit_precise_b2', 'fit_keen_b1', 'finish_steel_sword_b2', 'finish_steel_warhammer_b2', 'finish_steel_platebody_b2', 'finish_willow_staff_b2', 'finish_willow_longbow_b2', 'finish_steel_helm_b2', 'finish_steel_platelegs_b2', 'finish_steel_boots_b2', 'finish_steel_gauntlets_b2', 'finish_steel_belt_b2', 'finish_boarhide_helmet_b2', 'finish_boarhide_body_b2', 'finish_boarhide_pants_b2', 'finish_boarhide_boots_b2', 'finish_boarhide_gloves_b2', 'finish_boarhide_belt_b2', 'finish_scholar_helmet_b2', 'finish_scholar_body_b2', 'finish_scholar_pants_b2', 'finish_scholar_boots_b2', 'finish_scholar_gloves_b2', 'finish_scholar_belt_b2', 'imbuement_human_slayer_1', 'imbuement_human_slayer_2', 'imbuement_human_slayer_3', 'imbuement_undead_slayer_2', 'imbuement_undead_slayer_3', 'imbuement_elemental_slayer_1', 'imbuement_elemental_slayer_2', 'imbuement_elemental_slayer_3', 'imbuement_might_1', 'imbuement_might_2', 'imbuement_might_3', 'imbuement_iron_ward_1', 'imbuement_iron_ward_2', 'imbuement_iron_ward_3', 'imbuement_fire_ward_1', 'imbuement_fire_ward_2', 'imbuement_life_leech_1', 'imbuement_life_leech_2', 'imbuement_life_leech_3', 'imbuement_full_belly_1', 'imbuement_full_belly_2', 'imbuement_full_belly_3', 'imbuement_thrift_1', 'imbuement_thrift_2', 'imbuement_thrift_3']);
+delete from public.hr_trade_recipes where recipe <> all (array['ore_b0', 'meal_b0', 'rune_fire_b0', 'log_b0', 'fish_b0', 'rune_stone_b0', 'grain_b0', 'bar_b0', 'shaft_b0', 'cut_stone_b0', 'honing_stone_b0', 'drink_b0', 'temper_kit_b1', 'temper_kit_b2', 'temper_kit_b3', 'temper_kit_b4', 'temper_kit_b5', 'temper_kit_b6', 'rune_earth_b0', 'rune_water_b0', 'rune_ice_b0', 'rune_poison_b0', 'rune_rupture_b0', 'ore_b1', 'log_b1', 'fish_b1', 'grain_b1', 'bar_b1', 'shaft_b1', 'meal_b1', 'drink_b1', 'honing_stone_b1', 'arrowhead_b1', 'arrow_b1', 'bolt_b1', 'rune_earth_b1', 'rune_water_b1', 'rune_fire_b1', 'rune_ice_b1', 'rune_poison_b1', 'rune_rupture_b1', 'ore_b2', 'log_b2', 'fish_b2', 'grain_b2', 'bar_b2', 'shaft_b2', 'meal_b2', 'drink_b2', 'honing_stone_b2', 'arrowhead_b2', 'arrow_b2', 'bolt_b2', 'rune_earth_b2', 'rune_water_b2', 'rune_fire_b2', 'rune_ice_b2', 'rune_poison_b2', 'rune_rupture_b2', 'ore_b3', 'log_b3', 'fish_b3', 'grain_b3', 'bar_b3', 'shaft_b3', 'meal_b3', 'drink_b3', 'honing_stone_b3', 'arrowhead_b3', 'arrow_b3', 'bolt_b3', 'rune_earth_b3', 'rune_water_b3', 'rune_fire_b3', 'rune_ice_b3', 'rune_poison_b3', 'rune_rupture_b3', 'ore_b4', 'log_b4', 'fish_b4', 'grain_b4', 'bar_b4', 'shaft_b4', 'meal_b4', 'drink_b4', 'honing_stone_b4', 'arrowhead_b4', 'arrow_b4', 'bolt_b4', 'rune_earth_b4', 'rune_water_b4', 'rune_fire_b4', 'rune_ice_b4', 'rune_poison_b4', 'rune_rupture_b4', 'ore_b5', 'log_b5', 'fish_b5', 'grain_b5', 'bar_b5', 'shaft_b5', 'meal_b5', 'drink_b5', 'arrowhead_b5', 'arrow_b5', 'bolt_b5', 'honing_stone_b5', 'ore_b6', 'log_b6', 'fish_b6', 'bar_b6', 'shaft_b6', 'meal_b6', 'honing_stone_b6', 'arrowhead_b6', 'arrow_b6', 'bolt_b6', 'ore_b7', 'bar_b7', 'temper_kit_b7', 'fish_b7', 'meal_b7', 'ore_b8', 'bar_b8', 'temper_kit_b8', 'fish_b8', 'meal_b8', 'rat_roast_b0', 'roast_b0', 'roast_b1', 'haft_b1', 'tool_pick_b1', 'tool_axe_b1', 'tool_rod_b1', 'tool_hoe_b1', 'tool_knife_b1', 'tool_hammer_b1', 'tool_saw_b1', 'tool_chisel_b1', 'tool_graver_b1', 'fit_quick_b1', 'fit_precise_b2', 'fit_keen_b1', 'finish_steel_sword_b2', 'finish_steel_warhammer_b2', 'finish_steel_platebody_b2', 'finish_willow_staff_b2', 'finish_willow_longbow_b2', 'finish_steel_helm_b2', 'finish_steel_platelegs_b2', 'finish_steel_boots_b2', 'finish_steel_gauntlets_b2', 'finish_steel_belt_b2', 'finish_boarhide_helmet_b2', 'finish_boarhide_body_b2', 'finish_boarhide_pants_b2', 'finish_boarhide_boots_b2', 'finish_boarhide_gloves_b2', 'finish_boarhide_belt_b2', 'finish_scholar_helmet_b2', 'finish_scholar_body_b2', 'finish_scholar_pants_b2', 'finish_scholar_boots_b2', 'finish_scholar_gloves_b2', 'finish_scholar_belt_b2', 'finish_steel_scythe_b2', 'finish_steel_hatchets_b2', 'finish_steel_javelin_b2', 'finish_willow_crossbow_b2', 'finish_willow_wand_b2', 'finish_willow_grimoire_b2', 'finish_coppercap_shield_b2', 'finish_willow_spellbook_b2', 'imbuement_human_slayer_1', 'imbuement_human_slayer_2', 'imbuement_human_slayer_3', 'imbuement_undead_slayer_2', 'imbuement_undead_slayer_3', 'imbuement_elemental_slayer_1', 'imbuement_elemental_slayer_2', 'imbuement_elemental_slayer_3', 'imbuement_might_1', 'imbuement_might_2', 'imbuement_might_3', 'imbuement_iron_ward_1', 'imbuement_iron_ward_2', 'imbuement_iron_ward_3', 'imbuement_fire_ward_1', 'imbuement_fire_ward_2', 'imbuement_life_leech_1', 'imbuement_life_leech_2', 'imbuement_life_leech_3', 'imbuement_full_belly_1', 'imbuement_full_belly_2', 'imbuement_full_belly_3', 'imbuement_thrift_1', 'imbuement_thrift_2', 'imbuement_thrift_3']);
 insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, face, name, inputs, imbue, out) values
   ('ore_b0', 'ore', 'mining', 0, 1, 1, 'copper_ore', 'Mine Copper Ore', '{}'::jsonb, null, 1),
   ('meal_b0', 'meal', 'cooking', 0, 1, 1, 'cooked_shrimp', 'Cook Shrimp', '{"shrimp":146}'::jsonb, null, 146),
@@ -393,6 +401,14 @@ insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, f
   ('finish_scholar_boots_b2', 'finish_scholar_boots', 'artificing', 2, 3, 21, 'scholar_boots_masterwork', 'Craft Masterwork Scholar Slippers', '{"steel_bar":7,"scholar_boots":1}'::jsonb, null, 1),
   ('finish_scholar_gloves_b2', 'finish_scholar_gloves', 'artificing', 2, 3, 21, 'scholar_gloves_masterwork', 'Craft Masterwork Scholar Gloves', '{"steel_bar":6,"scholar_gloves":1}'::jsonb, null, 1),
   ('finish_scholar_belt_b2', 'finish_scholar_belt', 'artificing', 2, 3, 21, 'scholar_belt_masterwork', 'Craft Masterwork Scholar Sashes', '{"steel_bar":7,"scholar_belt":1}'::jsonb, null, 1),
+  ('finish_steel_scythe_b2', 'finish_steel_scythe', 'smithing', 2, 3, 21, 'steel_scythe_masterwork', 'Forge Masterwork Steel Scythes', '{"steel_bar":21,"steel_scythe":1}'::jsonb, null, 1),
+  ('finish_steel_hatchets_b2', 'finish_steel_hatchets', 'smithing', 2, 3, 21, 'steel_hatchets_masterwork', 'Forge Masterwork Steel Hatchets', '{"steel_bar":21,"steel_hatchets":1}'::jsonb, null, 1),
+  ('finish_steel_javelin_b2', 'finish_steel_javelin', 'smithing', 2, 3, 21, 'steel_javelin_masterwork', 'Forge Masterwork Steel Javelins', '{"steel_bar":21,"steel_javelin":1}'::jsonb, null, 1),
+  ('finish_willow_crossbow_b2', 'finish_willow_crossbow', 'woodcrafting', 2, 3, 21, 'willow_crossbow_masterwork', 'Carve Masterwork Willow Crossbows', '{"willow_plank":21,"willow_crossbow":1}'::jsonb, null, 1),
+  ('finish_willow_wand_b2', 'finish_willow_wand', 'woodcrafting', 2, 3, 21, 'willow_wand_masterwork', 'Carve Masterwork Willow Wands', '{"willow_plank":21,"willow_wand":1}'::jsonb, null, 1),
+  ('finish_willow_grimoire_b2', 'finish_willow_grimoire', 'woodcrafting', 2, 3, 21, 'willow_grimoire_masterwork', 'Carve Masterwork Willow Grimoires', '{"willow_plank":21,"willow_grimoire":1}'::jsonb, null, 1),
+  ('finish_coppercap_shield_b2', 'finish_coppercap_shield', 'smithing', 2, 3, 21, 'coppercap_shield_masterwork', 'Forge Masterwork Coppercap Shields', '{"steel_bar":12,"coppercap_shield":1}'::jsonb, null, 1),
+  ('finish_willow_spellbook_b2', 'finish_willow_spellbook', 'woodcrafting', 2, 3, 21, 'willow_spellbook_masterwork', 'Carve Masterwork Willowleaf Spellbooks', '{"willow_plank":12,"willow_spellbook":1}'::jsonb, null, 1),
   ('imbuement_human_slayer_1', 'imbuement', 'artificing', 1, 1, 1, 'imbue_human_slayer_1', 'Make Human Slayer I', '{"maze_ticket":15,"hawthorn_sprig":10,"magic_essence":10,"bones":4}'::jsonb, 'human_slayer_1', 1),
   ('imbuement_human_slayer_2', 'imbuement', 'artificing', 2, 1, 1, 'imbue_human_slayer_2', 'Make Human Slayer II', '{"pike_ferrule":20,"kennel_tag":4,"magic_essence":20,"bones":4}'::jsonb, 'human_slayer_2', 1),
   ('imbuement_human_slayer_3', 'imbuement', 'artificing', 5, 1, 1, 'imbue_human_slayer_3', 'Make Human Slayer III', '{"briar_hook":20,"sowers_bag":10,"magic_essence":20,"big_bones":4}'::jsonb, 'human_slayer_3', 1),
@@ -420,7 +436,7 @@ insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, f
   ('imbuement_thrift_3', 'imbuement', 'artificing', 5, 1, 1, 'imbue_thrift_3', 'Make Thrift III', '{"crossbow_bolt_bundle":8,"gibbet_feather":8,"magic_essence":20,"big_bones":4}'::jsonb, 'thrift_3', 1)
 on conflict (recipe) do update set kind = excluded.kind, trade = excluded.trade, band = excluded.band, rung = excluded.rung,
   r_level = excluded.r_level, face = excluded.face, name = excluded.name, inputs = excluded.inputs, imbue = excluded.imbue, out = excluded.out;
-delete from public.hr_trade_kinds where kind <> all (array['ore', 'rune_stone', 'log', 'fish', 'grain', 'herb', 'bar', 'shaft', 'cut_stone', 'meal', 'drink', 'roast', 'rat_roast', 'honing_stone', 'arrowhead', 'arrow', 'bolt', 'ward_charm', 'imbuement', 'draught', 'camp_pot', 'temper_kit', 'haft', 'fit_quick', 'fit_precise', 'fit_keen', 'rune_earth', 'rune_water', 'rune_fire', 'rune_ice', 'rune_poison', 'rune_rupture', 'tool_pick', 'tool_axe', 'tool_rod', 'tool_hoe', 'tool_knife', 'tool_hammer', 'tool_saw', 'tool_chisel', 'tool_graver', 'tool_mortar', 'finish_steel_sword', 'finish_steel_warhammer', 'finish_steel_platebody', 'finish_willow_staff', 'finish_willow_longbow', 'finish_steel_helm', 'finish_steel_platelegs', 'finish_steel_boots', 'finish_steel_gauntlets', 'finish_steel_belt', 'finish_boarhide_helmet', 'finish_boarhide_body', 'finish_boarhide_pants', 'finish_boarhide_boots', 'finish_boarhide_gloves', 'finish_boarhide_belt', 'finish_scholar_helmet', 'finish_scholar_body', 'finish_scholar_pants', 'finish_scholar_boots', 'finish_scholar_gloves', 'finish_scholar_belt']);
+delete from public.hr_trade_kinds where kind <> all (array['ore', 'rune_stone', 'log', 'fish', 'grain', 'herb', 'bar', 'shaft', 'cut_stone', 'meal', 'drink', 'roast', 'rat_roast', 'honing_stone', 'arrowhead', 'arrow', 'bolt', 'ward_charm', 'imbuement', 'draught', 'camp_pot', 'temper_kit', 'haft', 'fit_quick', 'fit_precise', 'fit_keen', 'rune_earth', 'rune_water', 'rune_fire', 'rune_ice', 'rune_poison', 'rune_rupture', 'tool_pick', 'tool_axe', 'tool_rod', 'tool_hoe', 'tool_knife', 'tool_hammer', 'tool_saw', 'tool_chisel', 'tool_graver', 'tool_mortar', 'finish_steel_sword', 'finish_steel_warhammer', 'finish_steel_platebody', 'finish_willow_staff', 'finish_willow_longbow', 'finish_steel_helm', 'finish_steel_platelegs', 'finish_steel_boots', 'finish_steel_gauntlets', 'finish_steel_belt', 'finish_boarhide_helmet', 'finish_boarhide_body', 'finish_boarhide_pants', 'finish_boarhide_boots', 'finish_boarhide_gloves', 'finish_boarhide_belt', 'finish_scholar_helmet', 'finish_scholar_body', 'finish_scholar_pants', 'finish_scholar_boots', 'finish_scholar_gloves', 'finish_scholar_belt', 'finish_steel_scythe', 'finish_steel_hatchets', 'finish_steel_javelin', 'finish_willow_crossbow', 'finish_willow_wand', 'finish_willow_grimoire', 'finish_coppercap_shield', 'finish_willow_spellbook']);
 delete from public.hr_trade_ground_bands where hunt_id <> all (array['ash_gardens', 'bellstone_cut', 'carters_rest', 'catacomb_bone_wing', 'catacomb_flooded_wing', 'charwood', 'cobalt_delvings', 'coppercap_warrens', 'gallowgate', 'greenfire_smelter', 'hasks_ford', 'hobbs_fell', 'krells_hold', 'lime_kilns', 'meadowbrook_thicket', 'mill_cellar', 'millrace_sewer', 'mosslight_glade', 'muster_barrows', 'ox_road', 'pyre_field', 'quickthorn_maze', 'sallow_moss', 'the_icehouse', 'the_saltings', 'the_slake', 'the_tanyards', 'wickstead', 'wyvern_roost']);
 insert into public.hr_trade_ground_bands (hunt_id, band) values
   ('ash_gardens', 4),
@@ -462,7 +478,7 @@ create or replace function public.hr_trade_yield_pm(p_level int, p_r int, p_mast
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_l int;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js yieldPm): permille, null when the Level is under the recipe's.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js yieldPm): permille, null when the Level is under the recipe's.
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
@@ -476,7 +492,7 @@ create or replace function public.hr_trade_fine_pm(p_level int, p_r int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_l int;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js finePm): the chance a made good rolls Fine once Master missed.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js finePm): the chance a made good rolls Fine once Master missed.
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
@@ -487,7 +503,7 @@ create or replace function public.hr_trade_master_pm(p_level int, p_r int, p_mas
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_l int;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js masterPm): only with the trade's Mastery.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js masterPm): only with the trade's Mastery.
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
@@ -499,7 +515,7 @@ create or replace function public.hr_trade_speed_pm(p_level int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js speedPm).
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js speedPm).
   select * into c from public.hr_trade_levers;
   return 1000 + ((c.speed_at99_pm - 1000) * least(c.max_level, greatest(1, coalesce(p_level, 1)))) / c.max_level;
 end $fn$;
@@ -508,7 +524,7 @@ create or replace function public.hr_trade_xp_pm(p_level int, p_r int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_d int;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js xpPm): full within the window, then falling in a straight line to the floor.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js xpPm): full within the window, then falling in a straight line to the floor.
   select * into c from public.hr_trade_levers;
   if p_r is null then return null; end if;
   v_d := least(c.max_level, greatest(1, coalesce(p_level, 1))) - p_r;
@@ -520,7 +536,7 @@ end $fn$;
 create or replace function public.hr_trade_level(p_xp bigint)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js tradeLevel): the highest Level whose XP the total reaches.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js tradeLevel): the highest Level whose XP the total reaches.
   return coalesce((select max(level) from public.hr_trade_xp where xp <= greatest(0, coalesce(p_xp, 0))), 1);
 end $fn$;
 
@@ -528,7 +544,7 @@ create or replace function public.hr_trade_value(p_kind text, p_band int, p_q in
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; v_q int; v_step int; v_life int;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js value; 13-market.md 3.2): V = work-hours x townWageShare x wage(item step) x life,
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js value; 13-market.md 3.2): V = work-hours x townWageShare x wage(item step) x life,
   -- one floor of an exact product. A good that rolls no quality is Plain; a 'life' good's quality is life, not step.
   select * into c from public.hr_trade_levers;
   select * into k from public.hr_trade_kinds where kind = p_kind;
@@ -543,7 +559,7 @@ create or replace function public.hr_trade_job_fee(p_kind text, p_band int, p_co
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_v bigint; v_final boolean;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js jobFee): jobFee x the Plain V of what the job asks to make, rounded up, burned. A finished
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js jobFee): jobFee x the Plain V of what the job asks to make, rounded up, burned. A finished
   -- good only: a refined good or a part pays none, so a chain pays the fee once, on its whole V.
   select * into c from public.hr_trade_levers;
   select final into v_final from public.hr_trade_kinds where kind = p_kind;
@@ -557,7 +573,7 @@ create or replace function public.hr_trade_store_step(p_hero_step int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js storeStep): the hero's band's step, one tier (store_lag) behind.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js storeStep): the hero's band's step, one tier (store_lag) behind.
   select * into c from public.hr_trade_levers;
   return greatest(0, (greatest(0, coalesce(p_hero_step, 0)) / c.tier_steps) * c.tier_steps - c.store_lag);
 end $fn$;
@@ -566,7 +582,7 @@ create or replace function public.hr_trade_store_ask(p_kind text, p_hero_step in
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js storeAsk; 09 2.5, 4.6): store_ceiling x the Plain V a tier behind, rounded up once.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js storeAsk; 09 2.5, 4.6): store_ceiling x the Plain V a tier behind, rounded up once.
   -- The store sells the meal and charge lines only; null for any other kind.
   select * into c from public.hr_trade_levers;
   select * into k from public.hr_trade_kinds where kind = p_kind and line in ('meal', 'charge');
@@ -579,7 +595,7 @@ create or replace function public.hr_trade_store_bid(p_kind text, p_band int, p_
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_v bigint;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js storeBid): floor_share x V, the floor (the account's day budget is store_budget_pm).
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js storeBid): floor_share x V, the floor (the account's day budget is store_budget_pm).
   select * into c from public.hr_trade_levers;
   v_v := public.hr_trade_value(p_kind, p_band, p_q);
   if v_v is null then return null; end if;
@@ -590,7 +606,7 @@ create or replace function public.hr_trade_behind_pm(p_steps int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_k int; v_b float8; v_out float8 := 1;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js behindPm): 1000 / (1 + power_step) ^ steps, the power walked by squaring with the
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js behindPm): 1000 / (1 + power_step) ^ steps, the power walked by squaring with the
   -- same multiplications in the same order as the JS, so float8 reaches the same last bit before the floor.
   select * into c from public.hr_trade_levers;
   v_k := greatest(0, coalesce(p_steps, 0));
@@ -607,7 +623,7 @@ create or replace function public.hr_trade_tool_speed_pm(p_tool_band int, p_job_
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js toolSpeedPm; 09 3.7): full at or above the job's band, the contest curve behind it.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js toolSpeedPm; 09 3.7): full at or above the job's band, the contest curve behind it.
   select * into c from public.hr_trade_levers;
   if p_tool_band >= p_job_band then return 1000; end if;
   return public.hr_trade_behind_pm((p_job_band - p_tool_band) * c.tier_steps);
@@ -617,7 +633,7 @@ create or replace function public.hr_trade_tool_life_ms(p_q int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js toolLifeMs): work-ms a tool lasts by quality; wear counts work, never the clock.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js toolLifeMs): work-ms a tool lasts by quality; wear counts work, never the clock.
   select * into c from public.hr_trade_levers;
   return (c.tool_ms * (1000 + c.tool_life_rung_pm * least(2, greatest(0, coalesce(p_q, 0)))) + 500) / 1000;
 end $fn$;
@@ -626,7 +642,7 @@ create or replace function public.hr_trade_tool_rent(p_kind text, p_hero_step in
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; v_den numeric;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js toolRentPerHour): the store's tool by the work-hour, a tier behind, at store_ceiling.
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js toolRentPerHour): the store's tool by the work-hour, a tier behind, at store_ceiling.
   select * into c from public.hr_trade_levers;
   select * into k from public.hr_trade_kinds where kind = p_kind and rolls = 'life';
   if not found then return null; end if;
@@ -641,7 +657,7 @@ returns jsonb language plpgsql stable set search_path = public, pg_catalog as $f
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; v_r int; v_y int; v_per numeric; v_unit numeric;
   v_att bigint; v_spent bigint;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js jobBound; 09 section 6): what a job may settle to, from the server's own clock. The
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js jobBound; 09 section 6): what a job may settle to, from the server's own clock. The
   -- attempts its time allows (and the count asked), the time they take, the most units and returned sets, and its XP exactly. A
   -- proposed settle that passes any of these is refused by the verb that reads this; null: the rung is not open to the kind or Level.
   select * into c from public.hr_trade_levers;
@@ -664,7 +680,7 @@ create or replace function public.hr_trade_band_rung(p_kind text, p_band int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_opens int;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js bandRung; 09 4.9): band b opens at rung b + 1, every band past the ladder at its last
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js bandRung; 09 4.9): band b opens at rung b + 1, every band past the ladder at its last
   -- rung, never before the kind's own rung. Null for no such kind.
   select * into c from public.hr_trade_levers;
   select opens into v_opens from public.hr_trade_kinds where kind = p_kind;
@@ -677,7 +693,7 @@ returns float8 language plpgsql immutable set search_path = public, pg_catalog a
 declare
   m constant bigint := 4294967296; t bigint; x bigint; y bigint;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/rng.js mulberry32): the draw for the generator state p_a (already advanced by 0x6D2B79F5), in [0, 1).
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/rng.js mulberry32): the draw for the generator state p_a (already advanced by 0x6D2B79F5), in [0, 1).
   -- Every value is a uint32 held in a bigint, so XOR, OR and the shifts are the JS bits, and Math.imul is the low 32 bits of the product,
   -- taken in two 16-bit halves so no product passes 2^48. The division by 2^32 is exact in float8, as in JS.
   t := mod(greatest(0, coalesce(p_a, 0)), m);
@@ -695,7 +711,7 @@ declare
   c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; b jsonb; v_r int; v_y int; v_n bigint; v_i bigint;
   v_a bigint; v_fine float8 := 0; v_master float8 := 0; v_plain bigint := 0; v_fn bigint := 0; v_ms bigint := 0; v_ret bigint := 0;
 begin
-  -- TRADES (3325-masterwork-armor-trade-formulas-catalogue.generated.sql; src/core/trades.js settleJob, line for line; 09 section 6): THE CLOSED-FORM SETTLE on the job's seed, so the
+  -- TRADES (3326-masterwork-level-30-trade-formulas-catalogue.generated.sql; src/core/trades.js settleJob, line for line; 09 section 6): THE CLOSED-FORM SETTLE on the job's seed, so the
   -- same seed always lands the same goods and a stop only ever cuts the same sequence shorter. The attempts, the time and the XP are the
   -- bound's (hr_trade_job_bound); the dice are mulberry32 from the seed, drawn in the JS order:
   --   gather  a unit with the yield's chance under 1000 (no draw at or over it), a second with (yield - 1000)'s over it
@@ -785,13 +801,13 @@ end $mig$;
 do $mig$
 declare v_r record; v_i bigint; v_j jsonb;
 begin
-  if (select count(*) from public.hr_trade_kinds) <> 64 or (select count(*) from public.hr_trade_xp) <> 99
+  if (select count(*) from public.hr_trade_kinds) <> 72 or (select count(*) from public.hr_trade_xp) <> 99
      or (select count(*) from public.hr_trade_levers) <> 1 then
     raise exception 'VERIFY(a): the catalogue holds % kinds, % Levels, % lever rows', (select count(*) from public.hr_trade_kinds),
       (select count(*) from public.hr_trade_xp), (select count(*) from public.hr_trade_levers); end if;
-  if (select sum(work_uh) from public.hr_trade_kinds) <> 58392083
-     or (select sum(own_uh) from public.hr_trade_kinds) <> 16642083
-     or (select count(*) from public.hr_trade_kinds where final) <> 50 then
+  if (select sum(work_uh) from public.hr_trade_kinds) <> 79492083
+     or (select sum(own_uh) from public.hr_trade_kinds) <> 23042083
+     or (select count(*) from public.hr_trade_kinds where final) <> 58 then
     raise exception 'VERIFY(a): the kinds'' work is not the data''s'; end if;
   if exists (select 1 from pg_class t where t.oid in ('public.hr_trade_levers'::regclass, 'public.hr_trade_kinds'::regclass, 'public.hr_trade_xp'::regclass, 'public.hr_trade_recipes'::regclass, 'public.hr_trade_ground_bands'::regclass)
               and not t.relrowsecurity)
@@ -1555,7 +1571,39 @@ begin
     ('finish_scholar_belt', 0, 0, 3187::bigint, 1274::bigint),
     ('finish_scholar_belt', 3, 0, 4033::bigint, 1613::bigint),
     ('finish_scholar_belt', 200, 0, 27326500765::bigint, 10930600306::bigint),
-    ('finish_scholar_belt', 250, 0, 27326500765::bigint, 10930600306::bigint)) p(k, band, q, v, bid) loop
+    ('finish_scholar_belt', 250, 0, 27326500765::bigint, 10930600306::bigint),
+    ('finish_steel_scythe', 0, 0, 9562::bigint, 3824::bigint),
+    ('finish_steel_scythe', 3, 0, 12101::bigint, 4840::bigint),
+    ('finish_steel_scythe', 200, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_steel_scythe', 250, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_steel_hatchets', 0, 0, 9562::bigint, 3824::bigint),
+    ('finish_steel_hatchets', 3, 0, 12101::bigint, 4840::bigint),
+    ('finish_steel_hatchets', 200, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_steel_hatchets', 250, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_steel_javelin', 0, 0, 9562::bigint, 3824::bigint),
+    ('finish_steel_javelin', 3, 0, 12101::bigint, 4840::bigint),
+    ('finish_steel_javelin', 200, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_steel_javelin', 250, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_willow_crossbow', 0, 0, 9562::bigint, 3824::bigint),
+    ('finish_willow_crossbow', 3, 0, 12101::bigint, 4840::bigint),
+    ('finish_willow_crossbow', 200, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_willow_crossbow', 250, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_willow_wand', 0, 0, 9562::bigint, 3824::bigint),
+    ('finish_willow_wand', 3, 0, 12101::bigint, 4840::bigint),
+    ('finish_willow_wand', 200, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_willow_wand', 250, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_willow_grimoire', 0, 0, 9562::bigint, 3824::bigint),
+    ('finish_willow_grimoire', 3, 0, 12101::bigint, 4840::bigint),
+    ('finish_willow_grimoire', 200, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_willow_grimoire', 250, 0, 81979502296::bigint, 32791800918::bigint),
+    ('finish_coppercap_shield', 0, 0, 5418::bigint, 2167::bigint),
+    ('finish_coppercap_shield', 3, 0, 6856::bigint, 2742::bigint),
+    ('finish_coppercap_shield', 200, 0, 46449508400::bigint, 18579803360::bigint),
+    ('finish_coppercap_shield', 250, 0, 46449508400::bigint, 18579803360::bigint),
+    ('finish_willow_spellbook', 0, 0, 5418::bigint, 2167::bigint),
+    ('finish_willow_spellbook', 3, 0, 6856::bigint, 2742::bigint),
+    ('finish_willow_spellbook', 200, 0, 46449508400::bigint, 18579803360::bigint),
+    ('finish_willow_spellbook', 250, 0, 46449508400::bigint, 18579803360::bigint)) p(k, band, q, v, bid) loop
     if public.hr_trade_value(v_r.k, v_r.band, v_r.q) is distinct from v_r.v or public.hr_trade_store_bid(v_r.k, v_r.band, v_r.q) is distinct from v_r.bid then
       raise exception 'VERIFY(e): % at band % quality % is worth % (bid %) in SQL, % (bid %) in JS', v_r.k, v_r.band, v_r.q,
         public.hr_trade_value(v_r.k, v_r.band, v_r.q), public.hr_trade_store_bid(v_r.k, v_r.band, v_r.q), v_r.v, v_r.bid; end if;
@@ -2028,7 +2076,79 @@ begin
     ('finish_scholar_belt', 3, 250, 252063::bigint),
     ('finish_scholar_belt', 200, 1, 6831625192::bigint),
     ('finish_scholar_belt', 200, 7, 47821376339::bigint),
-    ('finish_scholar_belt', 200, 250, 1707906297813::bigint)) p(k, band, n, fee) loop
+    ('finish_scholar_belt', 200, 250, 1707906297813::bigint),
+    ('finish_steel_scythe', 0, 1, 2391::bigint),
+    ('finish_steel_scythe', 0, 7, 16734::bigint),
+    ('finish_steel_scythe', 0, 250, 597625::bigint),
+    ('finish_steel_scythe', 3, 1, 3026::bigint),
+    ('finish_steel_scythe', 3, 7, 21177::bigint),
+    ('finish_steel_scythe', 3, 250, 756313::bigint),
+    ('finish_steel_scythe', 200, 1, 20494875574::bigint),
+    ('finish_steel_scythe', 200, 7, 143464129018::bigint),
+    ('finish_steel_scythe', 200, 250, 5123718893500::bigint),
+    ('finish_steel_hatchets', 0, 1, 2391::bigint),
+    ('finish_steel_hatchets', 0, 7, 16734::bigint),
+    ('finish_steel_hatchets', 0, 250, 597625::bigint),
+    ('finish_steel_hatchets', 3, 1, 3026::bigint),
+    ('finish_steel_hatchets', 3, 7, 21177::bigint),
+    ('finish_steel_hatchets', 3, 250, 756313::bigint),
+    ('finish_steel_hatchets', 200, 1, 20494875574::bigint),
+    ('finish_steel_hatchets', 200, 7, 143464129018::bigint),
+    ('finish_steel_hatchets', 200, 250, 5123718893500::bigint),
+    ('finish_steel_javelin', 0, 1, 2391::bigint),
+    ('finish_steel_javelin', 0, 7, 16734::bigint),
+    ('finish_steel_javelin', 0, 250, 597625::bigint),
+    ('finish_steel_javelin', 3, 1, 3026::bigint),
+    ('finish_steel_javelin', 3, 7, 21177::bigint),
+    ('finish_steel_javelin', 3, 250, 756313::bigint),
+    ('finish_steel_javelin', 200, 1, 20494875574::bigint),
+    ('finish_steel_javelin', 200, 7, 143464129018::bigint),
+    ('finish_steel_javelin', 200, 250, 5123718893500::bigint),
+    ('finish_willow_crossbow', 0, 1, 2391::bigint),
+    ('finish_willow_crossbow', 0, 7, 16734::bigint),
+    ('finish_willow_crossbow', 0, 250, 597625::bigint),
+    ('finish_willow_crossbow', 3, 1, 3026::bigint),
+    ('finish_willow_crossbow', 3, 7, 21177::bigint),
+    ('finish_willow_crossbow', 3, 250, 756313::bigint),
+    ('finish_willow_crossbow', 200, 1, 20494875574::bigint),
+    ('finish_willow_crossbow', 200, 7, 143464129018::bigint),
+    ('finish_willow_crossbow', 200, 250, 5123718893500::bigint),
+    ('finish_willow_wand', 0, 1, 2391::bigint),
+    ('finish_willow_wand', 0, 7, 16734::bigint),
+    ('finish_willow_wand', 0, 250, 597625::bigint),
+    ('finish_willow_wand', 3, 1, 3026::bigint),
+    ('finish_willow_wand', 3, 7, 21177::bigint),
+    ('finish_willow_wand', 3, 250, 756313::bigint),
+    ('finish_willow_wand', 200, 1, 20494875574::bigint),
+    ('finish_willow_wand', 200, 7, 143464129018::bigint),
+    ('finish_willow_wand', 200, 250, 5123718893500::bigint),
+    ('finish_willow_grimoire', 0, 1, 2391::bigint),
+    ('finish_willow_grimoire', 0, 7, 16734::bigint),
+    ('finish_willow_grimoire', 0, 250, 597625::bigint),
+    ('finish_willow_grimoire', 3, 1, 3026::bigint),
+    ('finish_willow_grimoire', 3, 7, 21177::bigint),
+    ('finish_willow_grimoire', 3, 250, 756313::bigint),
+    ('finish_willow_grimoire', 200, 1, 20494875574::bigint),
+    ('finish_willow_grimoire', 200, 7, 143464129018::bigint),
+    ('finish_willow_grimoire', 200, 250, 5123718893500::bigint),
+    ('finish_coppercap_shield', 0, 1, 1355::bigint),
+    ('finish_coppercap_shield', 0, 7, 9482::bigint),
+    ('finish_coppercap_shield', 0, 250, 338625::bigint),
+    ('finish_coppercap_shield', 3, 1, 1714::bigint),
+    ('finish_coppercap_shield', 3, 7, 11998::bigint),
+    ('finish_coppercap_shield', 3, 250, 428500::bigint),
+    ('finish_coppercap_shield', 200, 1, 11612377100::bigint),
+    ('finish_coppercap_shield', 200, 7, 81286639700::bigint),
+    ('finish_coppercap_shield', 200, 250, 2903094275000::bigint),
+    ('finish_willow_spellbook', 0, 1, 1355::bigint),
+    ('finish_willow_spellbook', 0, 7, 9482::bigint),
+    ('finish_willow_spellbook', 0, 250, 338625::bigint),
+    ('finish_willow_spellbook', 3, 1, 1714::bigint),
+    ('finish_willow_spellbook', 3, 7, 11998::bigint),
+    ('finish_willow_spellbook', 3, 250, 428500::bigint),
+    ('finish_willow_spellbook', 200, 1, 11612377100::bigint),
+    ('finish_willow_spellbook', 200, 7, 81286639700::bigint),
+    ('finish_willow_spellbook', 200, 250, 2903094275000::bigint)) p(k, band, n, fee) loop
     if public.hr_trade_job_fee(v_r.k, v_r.band, v_r.n) is distinct from v_r.fee then
       raise exception 'VERIFY(e): the fee for % of % at band % is % in SQL, % in JS', v_r.n, v_r.k, v_r.band, public.hr_trade_job_fee(v_r.k, v_r.band, v_r.n), v_r.fee; end if;
   end loop;
@@ -2214,9 +2334,9 @@ begin
       raise exception 'VERIFY(h): the bound admits % on rung % at Level %', v_r.k, v_r.rung, v_r.l; end if;
   end loop;
   -- (i) THE JOB SLICE'S ROWS: every recipe the data's, inputs as whole goods; every ground's band
-  if (select count(*) from public.hr_trade_recipes) <> 190 or (select count(*) from public.hr_trade_ground_bands) <> 29 then
+  if (select count(*) from public.hr_trade_recipes) <> 198 or (select count(*) from public.hr_trade_ground_bands) <> 29 then
     raise exception 'VERIFY(i): % recipes and % ground bands, not % and %', (select count(*) from public.hr_trade_recipes),
-      (select count(*) from public.hr_trade_ground_bands), 190, 29; end if;
+      (select count(*) from public.hr_trade_ground_bands), 198, 29; end if;
   for v_r in select * from (values
     ('ore_b0', 'ore', 'mining', 0, 1, 1, 'copper_ore', '{}'::jsonb, 1),
     ('meal_b0', 'meal', 'cooking', 0, 1, 1, 'cooked_shrimp', '{"shrimp":146}'::jsonb, 146),
@@ -2383,6 +2503,14 @@ begin
     ('finish_scholar_boots_b2', 'finish_scholar_boots', 'artificing', 2, 3, 21, 'scholar_boots_masterwork', '{"steel_bar":7,"scholar_boots":1}'::jsonb, 1),
     ('finish_scholar_gloves_b2', 'finish_scholar_gloves', 'artificing', 2, 3, 21, 'scholar_gloves_masterwork', '{"steel_bar":6,"scholar_gloves":1}'::jsonb, 1),
     ('finish_scholar_belt_b2', 'finish_scholar_belt', 'artificing', 2, 3, 21, 'scholar_belt_masterwork', '{"steel_bar":7,"scholar_belt":1}'::jsonb, 1),
+    ('finish_steel_scythe_b2', 'finish_steel_scythe', 'smithing', 2, 3, 21, 'steel_scythe_masterwork', '{"steel_bar":21,"steel_scythe":1}'::jsonb, 1),
+    ('finish_steel_hatchets_b2', 'finish_steel_hatchets', 'smithing', 2, 3, 21, 'steel_hatchets_masterwork', '{"steel_bar":21,"steel_hatchets":1}'::jsonb, 1),
+    ('finish_steel_javelin_b2', 'finish_steel_javelin', 'smithing', 2, 3, 21, 'steel_javelin_masterwork', '{"steel_bar":21,"steel_javelin":1}'::jsonb, 1),
+    ('finish_willow_crossbow_b2', 'finish_willow_crossbow', 'woodcrafting', 2, 3, 21, 'willow_crossbow_masterwork', '{"willow_plank":21,"willow_crossbow":1}'::jsonb, 1),
+    ('finish_willow_wand_b2', 'finish_willow_wand', 'woodcrafting', 2, 3, 21, 'willow_wand_masterwork', '{"willow_plank":21,"willow_wand":1}'::jsonb, 1),
+    ('finish_willow_grimoire_b2', 'finish_willow_grimoire', 'woodcrafting', 2, 3, 21, 'willow_grimoire_masterwork', '{"willow_plank":21,"willow_grimoire":1}'::jsonb, 1),
+    ('finish_coppercap_shield_b2', 'finish_coppercap_shield', 'smithing', 2, 3, 21, 'coppercap_shield_masterwork', '{"steel_bar":12,"coppercap_shield":1}'::jsonb, 1),
+    ('finish_willow_spellbook_b2', 'finish_willow_spellbook', 'woodcrafting', 2, 3, 21, 'willow_spellbook_masterwork', '{"willow_plank":12,"willow_spellbook":1}'::jsonb, 1),
     ('imbuement_human_slayer_1', 'imbuement', 'artificing', 1, 1, 1, 'imbue_human_slayer_1', '{"maze_ticket":15,"hawthorn_sprig":10,"magic_essence":10,"bones":4}'::jsonb, 1),
     ('imbuement_human_slayer_2', 'imbuement', 'artificing', 2, 1, 1, 'imbue_human_slayer_2', '{"pike_ferrule":20,"kennel_tag":4,"magic_essence":20,"bones":4}'::jsonb, 1),
     ('imbuement_human_slayer_3', 'imbuement', 'artificing', 5, 1, 1, 'imbue_human_slayer_3', '{"briar_hook":20,"sowers_bag":10,"magic_essence":20,"big_bones":4}'::jsonb, 1),
@@ -2958,7 +3086,71 @@ begin
     ('finish_scholar_belt', 9, 10),
     ('finish_scholar_belt', 10, 10),
     ('finish_scholar_belt', 12, 10),
-    ('finish_scholar_belt', 400, 10)) p(k, band, rung) loop
+    ('finish_scholar_belt', 400, 10),
+    ('finish_steel_scythe', 0, 1),
+    ('finish_steel_scythe', 1, 2),
+    ('finish_steel_scythe', 2, 3),
+    ('finish_steel_scythe', 5, 6),
+    ('finish_steel_scythe', 9, 10),
+    ('finish_steel_scythe', 10, 10),
+    ('finish_steel_scythe', 12, 10),
+    ('finish_steel_scythe', 400, 10),
+    ('finish_steel_hatchets', 0, 1),
+    ('finish_steel_hatchets', 1, 2),
+    ('finish_steel_hatchets', 2, 3),
+    ('finish_steel_hatchets', 5, 6),
+    ('finish_steel_hatchets', 9, 10),
+    ('finish_steel_hatchets', 10, 10),
+    ('finish_steel_hatchets', 12, 10),
+    ('finish_steel_hatchets', 400, 10),
+    ('finish_steel_javelin', 0, 1),
+    ('finish_steel_javelin', 1, 2),
+    ('finish_steel_javelin', 2, 3),
+    ('finish_steel_javelin', 5, 6),
+    ('finish_steel_javelin', 9, 10),
+    ('finish_steel_javelin', 10, 10),
+    ('finish_steel_javelin', 12, 10),
+    ('finish_steel_javelin', 400, 10),
+    ('finish_willow_crossbow', 0, 1),
+    ('finish_willow_crossbow', 1, 2),
+    ('finish_willow_crossbow', 2, 3),
+    ('finish_willow_crossbow', 5, 6),
+    ('finish_willow_crossbow', 9, 10),
+    ('finish_willow_crossbow', 10, 10),
+    ('finish_willow_crossbow', 12, 10),
+    ('finish_willow_crossbow', 400, 10),
+    ('finish_willow_wand', 0, 1),
+    ('finish_willow_wand', 1, 2),
+    ('finish_willow_wand', 2, 3),
+    ('finish_willow_wand', 5, 6),
+    ('finish_willow_wand', 9, 10),
+    ('finish_willow_wand', 10, 10),
+    ('finish_willow_wand', 12, 10),
+    ('finish_willow_wand', 400, 10),
+    ('finish_willow_grimoire', 0, 1),
+    ('finish_willow_grimoire', 1, 2),
+    ('finish_willow_grimoire', 2, 3),
+    ('finish_willow_grimoire', 5, 6),
+    ('finish_willow_grimoire', 9, 10),
+    ('finish_willow_grimoire', 10, 10),
+    ('finish_willow_grimoire', 12, 10),
+    ('finish_willow_grimoire', 400, 10),
+    ('finish_coppercap_shield', 0, 1),
+    ('finish_coppercap_shield', 1, 2),
+    ('finish_coppercap_shield', 2, 3),
+    ('finish_coppercap_shield', 5, 6),
+    ('finish_coppercap_shield', 9, 10),
+    ('finish_coppercap_shield', 10, 10),
+    ('finish_coppercap_shield', 12, 10),
+    ('finish_coppercap_shield', 400, 10),
+    ('finish_willow_spellbook', 0, 1),
+    ('finish_willow_spellbook', 1, 2),
+    ('finish_willow_spellbook', 2, 3),
+    ('finish_willow_spellbook', 5, 6),
+    ('finish_willow_spellbook', 9, 10),
+    ('finish_willow_spellbook', 10, 10),
+    ('finish_willow_spellbook', 12, 10),
+    ('finish_willow_spellbook', 400, 10)) p(k, band, rung) loop
     if public.hr_trade_band_rung(v_r.k, v_r.band) is distinct from v_r.rung then
       raise exception 'VERIFY(j): % at band % opens at rung % in SQL, % in JS', v_r.k, v_r.band, public.hr_trade_band_rung(v_r.k, v_r.band), v_r.rung; end if;
   end loop;
@@ -3654,6 +3846,38 @@ begin
     ('finish_scholar_belt', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 28::bigint, 28::bigint, 0::bigint, 0::bigint, 0::bigint, 28717::bigint, 28717949::bigint),
     ('finish_scholar_belt', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 29::bigint, 29::bigint, 0::bigint, 0::bigint, 0::bigint, 28733::bigint, 28733945::bigint),
     ('finish_scholar_belt', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 29::bigint, 29::bigint, 0::bigint, 0::bigint, 0::bigint, 28733::bigint, 28733945::bigint),
+    ('finish_steel_scythe', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_steel_scythe', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_steel_scythe', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_steel_scythe', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_steel_hatchets', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_steel_hatchets', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_steel_hatchets', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_steel_hatchets', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_steel_javelin', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_steel_javelin', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_steel_javelin', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_steel_javelin', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_willow_crossbow', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_willow_crossbow', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_willow_crossbow', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_willow_crossbow', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_willow_wand', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_willow_wand', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_willow_wand', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_willow_wand', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_willow_grimoire', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_willow_grimoire', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692308::bigint),
+    ('finish_willow_grimoire', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_willow_grimoire', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 9::bigint, 9::bigint, 0::bigint, 0::bigint, 0::bigint, 26752::bigint, 26752294::bigint),
+    ('finish_coppercap_shield', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 16::bigint, 16::bigint, 0::bigint, 0::bigint, 0::bigint, 27350::bigint, 27350428::bigint),
+    ('finish_coppercap_shield', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 16::bigint, 16::bigint, 0::bigint, 0::bigint, 0::bigint, 27350::bigint, 27350428::bigint),
+    ('finish_coppercap_shield', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 17::bigint, 17::bigint, 0::bigint, 0::bigint, 0::bigint, 28073::bigint, 28073395::bigint),
+    ('finish_coppercap_shield', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 17::bigint, 17::bigint, 0::bigint, 0::bigint, 0::bigint, 28073::bigint, 28073395::bigint),
+    ('finish_willow_spellbook', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 16::bigint, 16::bigint, 0::bigint, 0::bigint, 0::bigint, 27350::bigint, 27350428::bigint),
+    ('finish_willow_spellbook', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 16::bigint, 16::bigint, 0::bigint, 0::bigint, 0::bigint, 27350::bigint, 27350428::bigint),
+    ('finish_willow_spellbook', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 17::bigint, 17::bigint, 0::bigint, 0::bigint, 0::bigint, 28073::bigint, 28073395::bigint),
+    ('finish_willow_spellbook', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 17::bigint, 17::bigint, 0::bigint, 0::bigint, 0::bigint, 28073::bigint, 28073395::bigint),
     ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
@@ -3788,8 +4012,8 @@ begin
   end loop;
   update public.hr_trade_levers set quality_live = 0;
   if (select quality_live from public.hr_trade_levers) <> 0 then raise exception 'VERIFY(m): the quality switch was not put back'; end if;
-  raise notice 'gen-trades: % kinds, % Levels, % recipes, the twins pinned at % points, % settles admitted, % rolled exactly; all green', 64, 99,
-    190, 1856, 15, 775;
+  raise notice 'gen-trades: % kinds, % Levels, % recipes, the twins pinned at % points, % settles admitted, % rolled exactly; all green', 72, 99,
+    198, 2024, 15, 807;
 end $mig$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.

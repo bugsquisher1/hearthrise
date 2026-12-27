@@ -211,12 +211,13 @@ const TOOL_KINDS = Object.fromEntries(Object.entries(TRADES).map(([t, row]) => [
   budget: 'tool', opens: 2, forTrade: t, parts: ['haft'], from: [share('bar', 1)], rolls: 'life', life: 'tool', ships: 'tools' })]));
 
 /* THE MASTERWORK JOBS (gear-cuts.js MASTERWORK_BASES; the owner 2026-12-25): one kind a piece, since each takes its own plain piece, whole, as `finds`.
-   Metal is the Smith's, a staff or a bow the Woodcrafter's, leather and cloth the Artificer's (bars, for buckles and clasps); its work is MASTERWORK.hours
+   Metal is the Smith's, a staff, a bow, a wand or a wood-bound book the Woodcrafter's, leather and cloth the Artificer's (bars, for buckles and clasps); its work is MASTERWORK.hours
    with its goods (`budget: 'finish'`), a smaller slot's its `split` of that (gear-profiles.js masterworkShare). It opens at
    its band's rung, where the band's bar and salts do. It never fails and hands nothing back (`sure`): one plain
    piece in, one Masterwork out, so no roll ever eats a piece a hunt gave up. */
 export const finishKind = (base) => 'finish_' + base;
-const FINISHERS = Object.freeze({ staff: ['woodcrafting', 'shaft'], bow: ['woodcrafting', 'shaft'], leather: ['artificing', 'bar'], cloth: ['artificing', 'bar'] });
+const FINISHERS = Object.freeze({ staff: ['woodcrafting', 'shaft'], bow: ['woodcrafting', 'shaft'], crossbow: ['woodcrafting', 'shaft'], wand: ['woodcrafting', 'shaft'],
+  grimoire: ['woodcrafting', 'shaft'], spellbook: ['woodcrafting', 'shaft'], leather: ['artificing', 'bar'], cloth: ['artificing', 'bar'] });
 const finisherOf = (base) => FINISHERS[profileOf(base)] || ['smithing', 'bar'];
 const FINISH_KINDS = Object.fromEntries(MASTERWORK_BASES.map((base) => [finishKind(base), freeze({ trade: finisherOf(base)[0], stage: 'make',
   budget: 'finish', split: masterworkShare(slotOfBase(base)), opens: 1, from: [share(finisherOf(base)[1], 1)], finds: Object.freeze({ [base]: 1 }), sure: true, ships: 'v030' })]));
@@ -666,6 +667,17 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('finish_scholar_boots', 2, 'Craft Masterwork Scholar Slippers'),
     kitRow('finish_scholar_gloves', 2, 'Craft Masterwork Scholar Gloves'),
     kitRow('finish_scholar_belt', 2, 'Craft Masterwork Scholar Sashes'),
+  ]),
+  /* THE REST OF THE LEVEL 30 WEAPONS (2026-12-27), and the off-hand of a tank and of a caster */
+  batch('masterwork-weapons-30', [
+    kitRow('finish_steel_scythe', 2, 'Forge Masterwork Steel Scythes'),
+    kitRow('finish_steel_hatchets', 2, 'Forge Masterwork Steel Hatchets'),
+    kitRow('finish_steel_javelin', 2, 'Forge Masterwork Steel Javelins'),
+    kitRow('finish_willow_crossbow', 2, 'Carve Masterwork Willow Crossbows'),
+    kitRow('finish_willow_wand', 2, 'Carve Masterwork Willow Wands'),
+    kitRow('finish_willow_grimoire', 2, 'Carve Masterwork Willow Grimoires'),
+    kitRow('finish_coppercap_shield', 2, 'Forge Masterwork Coppercap Shields'),
+    kitRow('finish_willow_spellbook', 2, 'Carve Masterwork Willowleaf Spellbooks'),
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));

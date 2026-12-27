@@ -167,11 +167,13 @@ const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' 
 
 /**
  * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it is Recommended for, else one it is a Trade-off for (the hero on
- * screen first), else the hero on screen (final walkthrough 2026-12-22 #5: "Equip on Brannoch" under Una's Upgrade). A slot. Pure.
+ * screen first), else one of its role though it gains nothing (2026-12-27, 32: a mage's robe said "Equip on Aldric", the knight), else the hero on
+ * screen (final walkthrough 2026-12-22 #5: "Equip on Brannoch" under Una's Upgrade). A slot. Pure.
  */
 export function heroFor(heroes, verdicts, viewed) {
-  const by = (k) => [viewed].concat(heroes.filter((o) => o !== viewed)).find((o) => o && heroes.includes(o) && leads(verdicts.get(o.slot), k));
-  return (by('best') || by('side') || viewed).slot;
+  const order = [viewed].concat(heroes.filter((o) => o !== viewed)).filter((o) => o && heroes.includes(o));
+  const by = (k) => order.find((o) => leads(verdicts.get(o.slot), k)), suits = (v) => !!v && (v.key === 'down' || v.key === 'same') && !!v.row && !v.row.offRole;
+  return (by('best') || by('side') || order.find((o) => suits(verdicts.get(o.slot))) || viewed).slot;
 }
 
 /* the hero art this page has asked for, one ask a set of sprites */

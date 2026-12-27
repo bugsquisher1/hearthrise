@@ -246,6 +246,9 @@ export async function rules(base) {
       if ((p ? p.level : null) !== (ahead.length ? Math.min(...ahead) : null)) { fails.push('FD-UNLOCK the next place at Level ' + lv + ' reads ' + JSON.stringify(p)); break; }
     }
     is('FD-UNLOCK', 'the next place with no Level read', U.nextPlace(null), null);
+    /* the ground a hero under its Levels hunts already is not what comes next (UI audit 2026-12-27) */
+    const here = Object.values(HUNT_GROUNDS).map((g) => HUNT_INDEX[g.hunt]).filter((h) => h && h.staged !== true).sort((a, b) => a.band[0] - b.band[0]).find((h) => h.band[0] > 1);
+    is('FD-UNLOCK', 'the hunted ground as the next one', U.nextPlace(here.band[0] - 1, here.id).name === here.name, false);
     const opened = U.placesOpened(TOWER_RULES.minLevel - 1, TOWER_RULES.minLevel);
     is('FD-UNLOCK', 'a hunt that reached the Tower\'s Level', opened.length > 0 && opened.every((p) => p.level === TOWER_RULES.minLevel), true);
     is('FD-UNLOCK', 'a hunt that gained no Level', U.placesOpened(9, 9), []);
@@ -305,7 +308,8 @@ const MUTANTS = [
   ['Hunts opens on a finished task\'s ground', 'src/session/tally-sections.js', 'heldOn(tally, r.hunt).some((x) => !x.done)', 'heldOn(tally, r.hunt).length > 0', 'FD-TASK'],
   ['a task sends a hero over its Level', 'src/session/tally-sections.js', 'r.band[0] <= level && level <= r.band[1] && heldOn', 'heldOn', 'FD-TASK'],
   ['a task sends the party back where it died', 'src/shell/hunt-list.js', "const paid = tasked && !(last && last.endReason === 'died') ?", 'const paid = tasked ?', 'FD-TASK'],
-  ['the next place is one the hero can enter already', 'src/shell/next-unlock.js', 'PLACES.find((x) => x.level > level)', 'PLACES.find((x) => x.level >= level)', 'FD-UNLOCK'],
+  ['the next place is one the hero can enter already', 'src/shell/next-unlock.js', 'PLACES.find((x) => x.level > level &&', 'PLACES.find((x) => x.level >= level &&', 'FD-UNLOCK'],
+  ['the hunted ground is named as the next', 'src/shell/next-unlock.js', ' && (!here || x.hunt !== here)', '', 'FD-UNLOCK'],
   ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
   ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
   ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],

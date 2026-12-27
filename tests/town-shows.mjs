@@ -102,8 +102,8 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
 /* and 2672-hearth-molds.sql wrote again a body 2124 pins, hr_market_mine, which is none of this arm's: 2124 goes back without its row for it;
-   so with 3010-chat-from-level-5.sql and hr_whisper_send */
-const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/, /\n    \('public\.hr_whisper_send\(integer,text,text,uuid\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/] });
+   so with 3010-chat-from-level-5.sql and hr_whisper_send, and with 3262-clan-level-of-hero.sql and hr_clan_roster */
+const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/, /\n    \('public\.hr_whisper_send\(integer,text,text,uuid\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/, /\n    \('public\.hr_clan_roster\(\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/] });
 function stillIts(f, text) {
   return (WRITTEN_SINCE[f] || []).reduce((t, row) => { if (!row.test(t)) throw new Error('harness: ' + f + ' no longer pins ' + row); return t.replace(row, ''); }, text);
 }

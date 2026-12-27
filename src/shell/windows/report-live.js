@@ -26,7 +26,7 @@ const COMING_MS = 40000;
  *  (played 2026-12-24: half the hunt's XP and gold for 20 s, then the rest). */
 export const comingHome = (ctx, cur) => !!cur && !cur.live && cur.reason === 'left' && (serverNowOf(ctx.character) ?? Date.now()) - cur.at < COMING_MS && ctx.peers().some((o) => {
   const p = partyMembershipOf(ctx.character), c = o !== ctx.character && p && (partyMembershipOf(o) || {}).id === p.id ? liveSummaryOf(o) : null;
-  return !!c && c.hunt === cur.hunt;
+  return !!c && c.hunt === cur.hunt && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null);   // one that hunts on is not coming: its party's report read a dash for 40 s (audit 91)
 });
 
 /* an analyzer view as the figures of a card (../../hunt-view/summary-model.js buildSummary) */

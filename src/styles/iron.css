@@ -703,8 +703,9 @@
 :root[data-ui="iron"] .hw-tip-stats > .is-name { color: var(--k-gold); }
 :root[data-ui="iron"] .hw-tip-stats dd { color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-tip-cmp { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-tip-delta .is-gain { color: var(--k-gain); }
-:root[data-ui="iron"] .hw-tip-delta .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .hw-tip-stats dd > i { font-style: normal; }
+:root[data-ui="iron"] :is(.hw-tip-delta, .hw-tip-stats) .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] :is(.hw-tip-delta, .hw-tip-stats) .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-need { color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-need.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-line { margin-top: calc(3 * var(--m-ap)); color: var(--m-bone-0); }

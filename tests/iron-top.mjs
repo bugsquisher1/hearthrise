@@ -293,7 +293,8 @@ async function huntRule({ fails, open, shot, runs }) {
     /* the words stand apart, and a hero's 20 letters never squeeze the word Party (H60, H62) */
     const gaps = await o.page.$eval('.hi-analyzer', (e) => { const text = (x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); };
       const t = [...e.querySelectorAll('.ha-tab')].map(text), [hero, party] = ['hero', 'party'].map((s) => e.querySelector('.hi-an-scope[data-scope="' + s + '"]')), was = hero.textContent;
-      hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, off = text(party).right - e.querySelector('.ha-clocks').getBoundingClientRect().left; hero.textContent = was;
+      hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, clock = e.querySelector('.ha-clocks').getBoundingClientRect(), off = clock.top >= text(party).bottom ? 0 : text(party).right - clock.left;   /* the clock may take the line under a long name (the 50-party audit, 94) */
+      hero.textContent = was;
       return { least: Math.round(Math.min(...t.slice(1).map((r, i) => r.left - t[i].right))), cut, off: Math.round(off) }; });
     if (gaps.least < 7 || gaps.cut > 0 || gaps.off > 0) fails.push('IT-4 the tabs stand ' + gaps.least + ' px apart; beside a long name Party is cut by ' + gaps.cut + ' or runs ' + gaps.off + ' px into the session');
     /* the party's Level XP an hour stands under the hero's with no press, the figure its own page leads with, and is gone there (Tyler 2026-12-25) */

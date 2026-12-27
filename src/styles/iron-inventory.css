@@ -180,8 +180,8 @@
 :root[data-ui="iron"] .it-rest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(1.5 * var(--m-ap)) calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .it-rest.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :root[data-ui="iron"] .iv-item .it-rest > :is(.hh-tool, .hw-primary) { width: 100%; min-width: 0; margin: 0; padding-inline: 0; letter-spacing: 0; font-size: var(--t-micro); }
-:root[data-ui="iron"]:not(:lang(en)) .iv-item .it-rest { display: flex; flex-wrap: wrap; }   /* each press as wide as its words: "Anunciar no Mercado" and "Sprzedaj za 900 gp" ran out of a third of the row */
-:root[data-ui="iron"]:not(:lang(en)) .iv-item .it-rest > :is(.hh-tool, .hw-primary) { flex: 1 1 auto; width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-item .it-rest.is-flow, :root[data-ui="iron"]:not(:lang(en)) .iv-item .it-rest { display: flex; flex-wrap: wrap; }   /* each press as wide as its words: "Anunciar no Mercado" and "Sprzedaj za 900 gp" ran out of a third of the row */
+:root[data-ui="iron"] .iv-item .it-rest.is-flow > :is(.hh-tool, .hw-primary), :root[data-ui="iron"]:not(:lang(en)) .iv-item .it-rest > :is(.hh-tool, .hw-primary) { flex: 1 1 auto; width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .it-why .ik-row { color: var(--k-meta); line-height: 1.25; }
 :root[data-ui="iron"] .it-why .ik-row > b { font-weight: 500; color: var(--k-loss); }
 :root[data-ui="iron"] .it-ask { display: flex; flex-direction: column; gap: var(--m-ap); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) calc(4 * var(--m-ap)); background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); }
@@ -204,6 +204,8 @@
 :root[data-ui="iron"] .is-short .it-acts { padding-top: calc(2 * var(--m-ap)); gap: var(--m-ap); }
 :root[data-ui="iron"] .is-short .it-rest { row-gap: 1px; }
 :root[data-ui="iron"] .is-tiny .it-rows > li { min-height: 20px; }
+:root[data-ui="iron"] .is-tiny .it-facts { display: flex; flex-direction: column; }
+:root[data-ui="iron"] .is-tiny .it-facts > .it-traits { order: -1; }
 /* under 740 px: Equip, Sell and More on one line, the rest behind More */
 :root[data-ui="iron"] .it-fold { flex: 1 1 0; display: flex; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-win .iv-item.is-on .it-fold > :is(.hh-tool, .hw-primary) { flex: 1 1 auto; min-width: max-content; margin: 0; padding-inline: calc(3 * var(--m-ap)); font-size: var(--t-micro); letter-spacing: 0; }
@@ -365,3 +367,9 @@
 :root[data-ui="iron"] .iv.is-folded .iv-store { flex-wrap: wrap; }
 :root[data-ui="iron"] .iv.is-folded .iv-store > button { flex: 1 1 auto; padding-inline: calc(3 * var(--m-ap)); }
 @media (max-height: 899px) { :root[data-ui="iron"] .iv.is-folded { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); } }
+
+/* a tip in the Inventory stands in the band under its title, as the Hunts list's does, folded or on its one line: a row of its own pushed the foot under the frame
+   in a hunt at 1366x641, over the Level (audit 88) */
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> :is(.is-line, .is-min)) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach > .hs-pointer:is(.is-line, .is-min) { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> :is(.is-line, .is-min)) ~ .hs-win-body { margin-top: 0; }

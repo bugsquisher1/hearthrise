@@ -194,5 +194,5 @@ export const HEROES_TEXT = Object.freeze({
      ask that never settles says so with Retry (QA pass 8). */
   sheet_loading: 'Loading combat stats…',
   sheet_failed: 'Combat stats unavailable. Try again.',
-  ready_short: 'Missing: {what}',
+  ready_short: 'Not Ready: {what}',
 });

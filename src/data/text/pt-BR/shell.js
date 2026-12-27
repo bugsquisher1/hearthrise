@@ -112,7 +112,7 @@ export const SHELL = {
   daily_limit_resets_at_midnight_utc: 'Você já usou o limite de hoje: {limit}{x}. Reinicia em {left}.',
   hallmarks: 'Selos',
   not_enough_in_bag_in_storage_need: 'Falta {n}. Você tem {bag} na bolsa e {storage} no Depósito, e precisa de {need}.',
-  not_enough_left: 'Não resta {n} suficiente',
+  not_enough_left: '{n}: quantidade insuficiente',
   and_2: '{x}, e {a}',
   windows: 'Janelas',
   dont_pick_up: 'Não Pegar',

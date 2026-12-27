@@ -751,7 +751,7 @@ async function footRule({ fails, open, shot }) {
     const was = where(await presses(o.page));
     await o.page.click(HS + '.rp-spare'); await o.page.waitForTimeout(350);
     if (sold()) fails.push('EI-8 the first press on Sell Spare Gear sells ' + sold() + ' times');
-    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Confirm | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
+    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Sell | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
     const near = (x, y) => x.split(/[-,]/).every((n, i) => Math.abs(Number(n) - Number(y.split(/[-,]/)[i])) <= 1);
     if (!near(where(await presses(o.page)), was) || Math.abs((await tall()) - before) > 1) fails.push('EI-8 the question moves the presses or the window: ' + was + ' to ' + where(await presses(o.page)) + ', ' + before + ' to ' + (await tall()));
     await o.page.waitForTimeout(500);
@@ -1739,7 +1739,7 @@ const MUTANTS = [
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
   ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all' ? 'each' : false;", 'sc.run = false;'],
   ['EI-29 the presses scroll out of a low window', 'src/styles/early.css', '.cb-foot { position: sticky;', '.cb-foot { position: static;'],
-  ['EI-24 four long presses run out of the report', 'src/styles/report.css', 'justify-content: flex-end; margin: 4px 2px; }', 'flex-wrap: nowrap; margin: 4px 2px; }'],
+  ['EI-24 four long presses run out of the report', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px;', '{ grid-area: 3 / 1 / auto / -1; flex-wrap: nowrap; gap: 160px;'],
   ['EI-24 two long presses under Loot Kept run out of their frames', 'src/styles/report.css', '.rp-more > button { flex: 1 0 auto;', '.rp-more > button { flex: 1 1 0; overflow: hidden;'],
   ['EI-24 days away read in hours', 'src/shell/windows/report-side.js', '{ time: spanWords(ret.ms) }', '{ time: lengthWords(ret.ms) }'],
   ['EI-29 the day\'s limit is left out of the total', 'src/shell/cache-queue.js', 'Math.min(s.qty, day - sum.count,', 'Math.min(s.qty,'],

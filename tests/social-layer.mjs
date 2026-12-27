@@ -34,6 +34,8 @@
 //   SL-SEATS      another player's seat says that player's name, the reader's own none; the seat read costs a party of one account nothing more
 //   SL-INVITE-SHARE  what an invitation says a Join would do is what the Join does: four splits of four, a hero at work or already seated passed over, a
 //                 full party and a hunting one said before the press
+//   SL-FRIEND-JOINS  a friend joining a full party steps out the newest seats but its only healer, then its only tank, last (audit 83); an invitation
+//                 names the inviting account's first hero, whichever hero pressed, unless that one hides (audit 85; 3263-friend-joins.sql)
 //   SL-BOARD-LOOK the first three rows of a board carry a look and no account; the rest none; a profile names the player to a friend and a party
 //   SL-HIDER    (1652, 1653) a hero that hides opens for its own player, its party, those it invited and, as the first hero, friends, clan mates and those it asked; nobody else
 //                 mate, never to a stranger
@@ -474,6 +476,34 @@ const ARMS = {
       else if (r.ok !== true || now.sort().join() !== said.slice().sort().join()) bad.push(what + ': the invitation says ' + said + ', the Join seated ' + now + ' ' + (r.error || ''));
       await db.query('rollback to savepoint sl_share');
     }
+    return bad;
+  },
+
+  /* 3263-friend-joins.sql (the 50-party audit's 83 and 85) */
+  'SL-FRIEND-JOINS': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Host', 24 * 30], [B, 'Probe Guest', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) select $1::uuid, s from generate_series(1, 3) s', [A]);
+    await db.query("insert into public.character_names (user_id, slot, name, canonical) values ($1, 1, 'Probe Second', 'probe second')", [A]);
+    const GEAR = { tank: { weapon: 'steel_sword_fine', shield: 'coppercap_shield' }, healer: { weapon: 'willow_staff_fine' }, ranger: { weapon: 'willow_longbow_fine' }, melee_dps: { weapon: 'steel_warhammer_fine' } };
+    const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('joins_probe', $1, 0, 4) returning id`, [A]);
+    await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) select $1, $2, s, s from generate_series(0, 3) s', [party, A]);
+    /* the four's jobs in seat order, and the seats in the order they step out for a friend the leader invites */
+    for (const [jobs, want] of [
+      [['ranger', 'melee_dps', 'healer', 'tank'], '1,2,3'], [['ranger', 'tank', 'healer', 'melee_dps'], '3,2,1'], [['melee_dps', 'tank', 'healer', 'tank'], '3,2,1'],
+      [['tank', 'melee_dps', 'healer', 'tank'], '3,1,2'], [['melee_dps', 'ranger', 'ranger', 'melee_dps'], '3,2,1'],
+    ]) {
+      await db.query("delete from public.player_equipment where user_id = $1 and equip_slot in ('weapon', 'shield')", [A]);
+      for (const [s, job] of jobs.entries()) for (const [at, item] of Object.entries(GEAR[job])) await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, $2, $3, $4)', [A, s, at, item]);
+      const got = (await db.query('select seat from public.hr_party_room_seats($1, $2, 0)', [party, A])).rows.map((r) => r.seat).join();
+      if (got !== want) bad.push(jobs.join(', ') + ' step out ' + got + ' (want ' + want + ')');
+    }
+    /* the second hero presses Invite: the letter says the first one's name, and the second's while the first hides from this reader */
+    await db.query('insert into public.hunt_party_invites (party_id, from_user, from_slot, to_user, to_slot) values ($1, $2, 1, $3, 0)', [party, A, B]);
+    const from = async () => (await one(db, 'select public.hr_party_invites_view($1, 0)', [B]))[0].from;
+    if (await from() !== 'Probe Host') bad.push('an invitation from the second hero says ' + await from());
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 0', [A]);
+    if (await from() !== 'Probe Second') bad.push('an invitation tells a stranger of a hidden first hero: ' + await from());
     return bad;
   },
 
@@ -1214,6 +1244,10 @@ const MUTANTS = [
   { arm: 'SL-INVITE-SHARE', name: 'a hero at work is said to come', sql: () => planted('public.hr_party_invites_view(uuid,integer)', ' and public.hr_party_join_bar(p_user, a.slot, null) is null', '') },
   { arm: 'SL-INVITE-SHARE', name: 'a hunting party\'s refusal comes only at the press', sql: () => planted('public.hr_party_invites_view(uuid,integer)', "then 'party_hunting' end", 'then null end') },
   { arm: 'SL-INVITE-SHARE', name: 'the Join and the invitation split by different rules', sql: () => planted('public.hr_hunt_party_join_with(integer,uuid,integer[],uuid)', 'v_share := public.hr_party_join_share(v_i.party_id, v_i.from_user, v_i.from_slot, v_uid);', 'v_share := 1;') },
+  { arm: 'SL-FRIEND-JOINS', name: 'the newest seats step out whatever they play (the bug)', sql: () => planted('public.hr_party_room_seats(uuid,uuid,integer)', "s.role in ('tank', 'healer')", 'false') },
+  { arm: 'SL-FRIEND-JOINS', name: 'a second tank is kept as the only one', sql: () => planted('public.hr_party_room_seats(uuid,uuid,integer)', "where o.role = s.role and o.seat <> s.seat", "where false and o.role = s.role and o.seat <> s.seat") },
+  { arm: 'SL-FRIEND-JOINS', name: 'an invitation says the hero that pressed (the bug)', sql: () => planted('public.hr_party_invites_view(uuid,integer)', 'then public.hr_social_name(i.from_user)', 'then public.hr_character_name(i.from_user, i.from_slot)') },
+  { arm: 'SL-FRIEND-JOINS', name: 'an invitation names a hidden first hero', sql: () => planted('public.hr_party_invites_view(uuid,integer)', 'case when public.hr_hero_shows_to(p_user, i.from_user, public.hr_social_slot(i.from_user))', 'case when true') },
   { arm: 'SL-BOARD-LOOK', name: 'every row of a board carries a look', sql: () => planted('public.hr_leaderboard__ungated(text,integer,integer)', '(t.r).rank <= 3', '(t.r).rank <= 100') },
   { arm: 'SL-BOARD-LOOK', name: 'a stranger is told of the account\'s first hero', sql: () => planted('public.hr_inspect(text,integer)', 'case when v_t = v_uid or public.hr_social_friends(v_uid, v_t)', 'case when true or public.hr_social_friends(v_uid, v_t)') },
   { arm: 'SL-HIDER', name: 'a stranger opens a hidden hero by id and slot (the bug)', sql: () => planted('public.hr_inspect(text,integer)', 'if not public.hr_hero_shows_to(v_uid, v_t, v_slot)', 'if false') },

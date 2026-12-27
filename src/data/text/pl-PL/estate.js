@@ -19,6 +19,7 @@ export const ESTATE = {
   tend_none: 'Nic do zrobienia',
   previous: 'Jak poprzednio',
   growth: 'Czas wzrostu',
+  grow_wet: '{hours} h, po podlaniu: {wet} h',
   hours: '{hours} h',
   yield_plot: 'Plon z grządki',
   yield: '{crop} ×{range}',

@@ -48,12 +48,13 @@ const DANGEROUS = 10, EXTREME = 35;
 
 /**
  * `seats`: [{ name, level, kit }], the party's. `gap`: the lowest hero's Levels under the ground; `losses`: [{ name, pct }] of the heroes whose gear is known;
- * `worst` the highest of them, null when none is known; `tier`: 'extreme' | 'dangerous' | 'above'.
+ * `worst` the highest of them, null when none is known, or when it is small and a hero's gear is not; `tier`: 'extreme' | 'dangerous' | 'above'.
  */
 export function threatOf(r, seats) {
   const known = seats.filter((s) => Number.isInteger(s.level)), gap = known.length ? r.band[0] - Math.min(...known.map((s) => s.level)) : 0;
   if (gap <= 0) return null;
   const losses = known.map((s) => ({ name: s.name, pct: lossPct(r.hunt, s) })).filter((x) => x.pct !== null);
-  const worst = losses.length ? Math.max(...losses.map((x) => x.pct)) : null;
+  /* a hero whose gear this page can't read (a friend's) may be the weakest: the known ones' small loss says nothing of the party then */
+  const top = losses.length ? Math.max(...losses.map((x) => x.pct)) : null, worst = losses.length < known.length && top < DANGEROUS ? null : top;
   return { gap, losses, worst, tier: worst >= EXTREME ? 'extreme' : worst >= DANGEROUS ? 'dangerous' : 'above' };
 }

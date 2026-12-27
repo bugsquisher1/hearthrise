@@ -48,7 +48,7 @@
 
 /* ── the two columns ── */
 :root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(330 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
-:root[data-ui="iron"] .is-staged > .rr-left { position: relative; contain: size; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-5 * var(--m-ap)); padding-right: 6px; }   /* its bar's room is always kept, in the space beside the stage: a bar that came took 10 px from the rows, their lines broke anew and the window's height with them (H93). As tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
+:root[data-ui="iron"] .is-staged > .rr-left { position: sticky; top: 0; align-self: start; height: var(--rr-seen, 100%); contain: size; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-5 * var(--m-ap)); padding-right: 6px; }   /* its bar's room is always kept, in the space beside the stage: a bar that came took 10 px from the rows, their lines broke anew and the window's height with them (H93). As tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
 /* a browser on half the screen (the 50-party audit, 2026-12-26: "+385,118 g" and a bar under the column): the stage gives the column what its longest lines take, a line
    still too long has its answer under it, and the squares wrap */
 @media (max-width: 1180px) {
@@ -115,7 +115,10 @@
 :root[data-ui="iron"] .rp-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 :root[data-ui="iron"] .rp-more > button { flex: 1 0 auto; min-width: min-content; }   /* two long presses take a line each (Polish, 2026-12-27) */
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
-:root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */
+:root[data-ui="iron"] .rp-act.is-away { display: none; }   /* the sheet is on a Rare, or on nothing */
+/* one scroll bar: two rows of loot scrolled inside a column that scrolled, over room kept empty (2026-12-27, 33). The column rolls, and the picked item's presses stay at its foot */
+:root[data-ui="iron"] .rp-loot > .rp-shelf { max-height: none; overflow: hidden; }
+:root[data-ui="iron"] .rp-loot > .rp-act { position: sticky; bottom: 0; z-index: 1; background: var(--k-body); }
 :root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
 :root[data-ui="iron"] .rp-act b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }

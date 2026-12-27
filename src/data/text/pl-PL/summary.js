@@ -164,7 +164,7 @@ export const SUMMARY = {
   end_no_kills: 'Przez {min} min nic nie padło, spróbuj łatwiejszego łowiska',
   end_gold_out_why: 'Osiągnięto rezerwę złota ({floor}). Zapasy kosztowały {spent}, a z potworów wypadło {coins}.',
   end_gold_out_floor: 'Osiągnięto rezerwę złota ({floor}). Zakup zapasów wstrzymano.',
-  bless_ask: 'Pobłogosławić za {price}? Śmierć zużywa Błogosławieństwo.',
+  bless_ask: 'Pobłogosławić bohatera {name} za {price}? Śmierć zużywa Błogosławieństwo.',
   end_gold_gone_why: 'Skończyło się złoto. Zapasy kosztowały {spent}, a potwory dały {coins}.',
   end_gold_gone_floor: 'Skończyło się złoto, więc nie było już za co kupować zapasów.',
   end_rule: 'Zasada końca spełniona',

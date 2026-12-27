@@ -141,6 +141,8 @@ export function patchHead(root, name, kind, rarity) {
   attr(h, 'data-rarity', rarity || null);
   text(root.querySelector('.mk-s'), kind);
 }
+/** The sheet's title shows its item's card, as its row does (./iron.js). */
+export function nameCard(root, id) { const h = root.querySelector('.mk-t'); attr(h, 'data-hs-act', id ? 'mi-name' : null); attr(h, 'data-item', id || null); }
 /** An item's icon url, off the one resolver every surface uses; null for a glyph. */
 export const iconUrl = (ctx, id) => { const m = /src="([^"]+)"/.exec(itemIconHtml(ctx.glyphs, id)); return m ? new URL(m[1].replace(/&amp;/g, '&'), ctx.doc.baseURI).href : null; };
 /** Goods and gold on the scales. o: { id, name, qty, total, price, typical, one, quiet }. */

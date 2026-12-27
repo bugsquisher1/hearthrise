@@ -19,6 +19,7 @@
 //   P2  authenticated cannot INSERT a clan directly (the dropped policy)
 //   C1  claim_display_name refuses every blocked variant with name_blocked and
 //       never echoes it; the Scunthorpe set claims fine
+//   C3  ...and the Portuguese and Polish words of 3264 the same way, a plain name that holds one claims fine
 //   C2  clan_create refuses a blocked name (journalled)
 //   M1  moderator rename: placeholder on the board, ledger row, stamped copies,
 //       envelope must_rename; the held name cannot come back; a new claim clears
@@ -76,6 +77,8 @@ grant execute on function public.hr_mod_force_rename(uuid, text) to authenticate
 const BLOCKED = ['nigger', 'NIGGER', 'n1gg3r', 'n i g g e r', 'n.i.g.g.e.r', 'niiiggggerrr', 'xXniggerXx',
   'ni99er', 'f a g g o t', 'F4GG0T', 'FuCk Face', 'kike', 'CUNTS', 'Sh1thead', 'Dlck',
   'KikeLover', 'kike_lord', 'niqqer'];
+/* 3264-name-words-pt-pl.sql: the two other languages the game speaks (the 50-party audit, 99) */
+const BLOCKED_PT_PL = ['Kurwa', 'KurwaMac', 'Chuj', 'Pierdole', 'Jebac', 'Caralho', 'C4ralho', 'Puta', 'Filho da Puta', 'Viado'], CLEAN_PT_PL = ['Disputa', 'Computador', 'Desviado', 'Porrada', 'Wojciech'];
 const CLEAN = ['Raccoon', 'Dickens', 'Spicer', 'Peacock', 'Scunthorpe', 'Cockburn', 'Essex', 'Shitake',
   'Hancock', 'Finnigan', 'Therapist', 'Analyst', 'Matsushita'];
 
@@ -167,6 +170,16 @@ async function run(mutate) {
       await gate();
       const c = await as('authenticated', U, 'select public.claim_display_name($1) as r', [name]);
       ok('C1', c.r?.ok === true, `the clean name ${name} was refused: ${c.err || JSON.stringify(c.r)}`);
+    }
+
+    // ── C3. PORTUGUESE AND POLISH (3264-name-words-pt-pl.sql, rows alone, put in here: this replay ends at MIG) ──
+    if (!mutate) {
+      const words = await readFile(join(ROOT, 'supabase', 'migrations', '3264-name-words-pt-pl.sql'), 'utf8');
+      const claim = async (name) => { await gate(); return as('authenticated', U, 'select public.claim_display_name($1) as r', [name]); };
+      ok('C3', (await claim('Caralho')).r?.ok === true, 'CONTROL: the English list alone refuses Caralho');
+      for (let i = 0; i < 2; i++) await db.exec(`begin;\n${words}\ncommit;`);
+      for (const name of BLOCKED_PT_PL) { const c = await claim(name); ok('C3', c.r?.error === 'name_blocked', `${name} is a name: ${c.err || JSON.stringify(c.r)}`); }
+      for (const name of CLEAN_PT_PL) { const c = await claim(name); ok('C3', c.r?.ok === true, `the plain name ${name} was refused: ${c.err || JSON.stringify(c.r)}`); }
     }
 
     // ── C2. clan_create ───────────────────────────────────────────────────

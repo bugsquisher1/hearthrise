@@ -29,8 +29,9 @@ export function scratchOf(cs) {
   if (!sc) { sc = { ...START, pending: false }; SCRATCH.set(cs, sc); }
   return sc;
 }
-/** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. */
-export const fresh = (sc) => Object.assign(sc, START, { ask: true });
+/** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. A plan that was worked on stands until Cancel
+    (2026-12-27, 24: Escape, or a look at another hero, lost it). */
+export const fresh = (sc) => Object.assign(sc, START, { ask: true }, sc.plan && sc.plan.made ? { plan: sc.plan, view: sc.view } : null);
 /** The question of the first point (or of the points given back), once an opening: true when it opened just now. */
 export function askOnce(v, sc) {
   const opens = !!sc.ask && v.tl.asks && !!v.tl.hand && v.left.road + v.left.hearth > 0;
@@ -45,7 +46,7 @@ const pick = (sc, sel) => Object.assign(sc, { sel, pick: null, side: 'talent' })
 const DOUBLE_MS = 400;
 const spent = (r) => (r.spent ? t('roads.points_spent', { count: r.spent }) : '');
 /* the plan with weapon type `v.weapon` (and the Hearth) as `b` has it */
-const plan = (sc, v, b) => { sc.plan = { ...sc.plan, weapons: { ...sc.plan.weapons, [v.weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus } }, hearth: b.hearth }; };
+const plan = (sc, v, b) => { sc.plan = { ...sc.plan, made: true, weapons: { ...sc.plan.weapons, [v.weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus } }, hearth: b.hearth }; };
 
 /* where the pick goes once a press is learned: on to the next step of the Road, or the next rank; a picked Road stays picked */
 function onward(sc, p) {

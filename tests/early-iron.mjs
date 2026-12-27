@@ -489,7 +489,7 @@ async function returnRule({ fails, open }) {
   await o.ctx.close();
 }
 
-/* EI-31 REPORT A PROBLEM ON A SMALL LAPTOP (the 50-party audit, 2026-12-26: in Polish, Send lay on the line that says what else is sent) */
+/* EI-31 REPORT A PROBLEM ON A SMALL LAPTOP (the 50-party audit, 2026-12-26: in Polish, Send lay on the line that says what else is sent; it keeps its 14 px under it) */
 async function problemRule({ fails, open, shot }) {
   for (const lang of ['pl-PL', 'pt-BR', 'en']) {
     const o = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } }), P = '[data-hs-win="report"] ';
@@ -498,7 +498,7 @@ async function problemRule({ fails, open, shot }) {
     else {
       await o.page.waitForTimeout(400);
       const r = await o.page.evaluate((p) => { const b = (q) => document.querySelector(p + q).getBoundingClientRect(); return { said: Math.round(b('.rp-what').bottom), send: Math.round(b('[data-hs-act="send"]').top), foot: Math.round(b('[data-hs-act="send"]').bottom), win: Math.round(b('.hs-win-body').bottom), box: Math.round(b('.rp-text').height) }; }, P);
-      if (r.send < r.said || r.foot > r.win) fails.push('EI-31 ' + lang + ' Send stands ' + JSON.stringify(r));
+      if (r.send < r.said + 12 || r.foot > r.win) fails.push('EI-31 ' + lang + ' Send stands ' + JSON.stringify(r));
       await shot(o.page, 'early-report-problem-' + lang);
     }
     await o.ctx.close();

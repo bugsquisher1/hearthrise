@@ -828,7 +828,7 @@ export const MONSTERS = {
   goblin_digger: { name: 'Goblin Digger', icon: '👺', tier: 3, level: 40, cls: 'humanoid', family: 'Humanoid', formation: true,
     /* one override (weapon): the copper pot over its eyes turns a blade; a hammer rings it. */
     weaponWeak: 'hammer', weaponResist: ['sword'],
-    /* his blast hits all four, and he is a common Brute, up to three in a pack: 40% weaker (Tyler 2026-12-26). At Depth 35 on Bold it killed in 21 of 90 hunts (tools/real-parties) */
+    /* his blast hits all four: 40% weaker (Tyler 2026-12-26, tools/real-parties/warrens.txt) */
     role: 'brute', roomPm: { hp: 1000, atk: 1000, windup: 600 },
     hp: 226, atk: 18, aim: 22, evasion: 27, def: 10, xp: 949, gp: [18, 52], formula: true, speed: 2600,
     spells: ['blasting_charge'],

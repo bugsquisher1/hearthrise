@@ -51,8 +51,9 @@ export const prizeStep = (doc) => {
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
-/* the new phone look has no Tasks list: the menu's own line, or the hearth that raises the menu */
-const PHONE_BOARD = Object.freeze(['.ph-menu [data-hs-open="tally"]', '.ph-hearth']);
+/* the new phone look has no Tasks list: the Menu page's own picture, or the press that opens that page */
+const PHONE_BOARD = Object.freeze(['.ph-menu [data-hs-open="tally"]', '.ph-base [data-win="menu"]']);
+const PHONE_HOME = ['.ph-hearth'];   // a phone's page has no X: the Hearth shuts it
 
 /* The first steps are a new party's: the first ground for four is still ahead. */
 export const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof Set && !seen.has(SEWER); };
@@ -94,7 +95,7 @@ export function stepCard(ctx, card) {
     if (top === REPORT && !reportWaits(ctx)) return card;
     if (top === REPORT && prizeWaits(ctx)) return { ...card, said: true, part: 'gear', win: REPORT, whole: false, holdOpen: true, near: false, door: true, title: t('coach.first_gear_t'), textIn: null, ...prizeStep(ctx.doc) };
     if (top === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
-    return { ...card, said: true, part: 'close_' + top.replace(/-/g, '_'), win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, near: true, rings: [inWin(top, '.hs-win-head [data-hs-close]')] };
+    return { ...card, said: true, part: 'close_' + top.replace(/-/g, '_'), win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, near: true, rings: phoneLook(ctx.doc) ? PHONE_HOME : [inWin(top, '.hs-win-head [data-hs-close]')] };
   }
   if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card) : { ...card, said: true, title: t('coach.talents_title'), text: t('early.gs_talents') };
   if (top === step.win) return { ...card, near: true, whole: true };

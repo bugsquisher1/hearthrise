@@ -123,7 +123,7 @@ function fit(root, sc, v) {
   /* The Hearth opens at its top, where Armor Expertise and Favored Enemy stand: opened at its first rank they were out of sight (the 50-party audit, 98) */
   const opens = v.isHearth && !(sc.shown || '').startsWith(sc.view + '|');
   if (sc.shown !== at && short) view.scrollTop = opens ? 0 : place ? Math.max(0, mid - tall / 2) : PLACE.h;
-  if (sc.shown !== at && slim && place) view.scrollLeft = place[0] - wide / 2;
+  if (sc.shown !== at && slim && (place || opens)) view.scrollLeft = opens ? 228 : place[0] - wide / 2;   // 228: Favored Enemy and Armor Expertise begin at the left edge
   sc.shown = at;
   const watched = STANDS.has(root);
   STANDS.set(root, [sc, v]);

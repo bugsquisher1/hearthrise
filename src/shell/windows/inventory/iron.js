@@ -238,7 +238,7 @@ export function fitIronBag(root, repaint) {
   if (!frame || !body || !view || !frame.offsetHeight || FITTING.has(root)) return;
   if (root.classList.contains('is-pending') && root.hasAttribute('data-form')) return;   // the line that says so goes with its answer: the bag shrank and grew back on each press
   const was = root.getAttribute('data-form') || 'full';
-  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css)
+  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); placeLow(root, true); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css), and the deposits wait in More
   const cap = tallCap(root, frame, view, parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity);
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
   const low = LOW.get(root) || 0, room = Math.min(cap, roomOverBar(frame, need + low - extraOf(root))), want = need + low > room + 1 ? 'short' : 'full';

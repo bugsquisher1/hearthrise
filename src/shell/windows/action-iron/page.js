@@ -24,6 +24,7 @@ import { carriedOf, equipmentOf, skillsOf } from '../../../session/item-sections
 import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -109,6 +110,8 @@ export function patchAction(host, ctx, v, lastTab) {
   if (!on) { if (!host.firstElementChild) text(host, t('controls.loading')); return; }
   if (!host.querySelector('.cfa')) {
     host.innerHTML = FRAME;
+    /* a phone's details hold when it is used and its order too: one sheet says all of the pick (src/styles/phone-lists.css) */
+    if (phoneLook(ctx.doc)) host.querySelector('.cfa-side').append(host.querySelector('.cfa-when'), host.querySelector('.cfa-prio'));
     attr(host.querySelector('.cfa-groups'), 'aria-label', t('configure.slots'));
     attr(host.querySelector('.cfa-list'), 'aria-label', t('configure.list'));
     host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'ironhud.clear') + press('cancel', 'ironhud.discard') + press('save', 'ironhud.save', true));

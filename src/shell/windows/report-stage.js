@@ -16,6 +16,7 @@ import { SOUND_CUE } from '../../data/sound-switches.js';
 import { rows, text, prop, cls, attr, style, element } from '../../render/paint.js';
 import { whole, gold, listWords, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../render/outfit-sprite.js';
 import { lookColors } from '../../data/outfits.js';
 import { heroSprite } from '../../session/hero-look.js';
@@ -91,7 +92,7 @@ const slotOf = (p) => { const it = ITEMS[p.base]; return it && it.slot ? expandI
 /** What stands in the stage's place (./hunt-summary-iron.js), built once. */
 export function stageHtml() {
   const press = (act, words, more = '') => '<button type="button" class="hh-tool ' + more + '" data-hs-act="' + act + '" hidden>' + words + '</button>';
-  return '<div class="rr-sheet" hidden><canvas class="rr-paper" data-hs-act="rare-break" width="' + SHEET[0] + '" height="' + SHEET[1] + '"></canvas><ul class="rr-stacks"></ul>'
+  return press('rare-shut', t('controls.back'), 'is-link rr-back') + '<div class="rr-sheet" hidden><canvas class="rr-paper" data-hs-act="rare-break" width="' + SHEET[0] + '" height="' + SHEET[1] + '"></canvas><ul class="rr-stacks"></ul>'
     + '<div class="rr-ink" hidden><span class="rr-item"></span><div class="rr-name"><span class="rr-kick"></span><b></b><ul class="rr-traits"></ul></div><dl class="rr-stats"></dl></div>'
     + '<div class="rr-presses is-next">' + press('rare-next', t('summary.rp_next')) + '</div>'
     + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all-kind') + press('rare-all', '', 'rr-all')
@@ -348,6 +349,10 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const inked = !!p && !sealed && !!p.base && (st.broke === null || (clock(ctx.doc) - st.broke) / 1000 >= SHEET_INK), still = sealed && !busy;
   prop(el.querySelector('.rr-sheet'), 'hidden', !p);
   cls(el.querySelector('.rr-sheet'), 'is-sealed', sealed || busy); cls(el.querySelector('.rr-sheet'), 'is-inked', inked);
+  /* a find is a phone's whole page, read from its top, with the way back to the report on it */
+  const back = /** @type {any} */ (el.querySelector('.rr-back')), page = inked && phoneLook(ctx.doc);
+  if (page && back.hidden) el.parentElement.scrollTop = 0;
+  prop(back, 'hidden', !page); cls(el.parentElement, 'is-find', page);
   cls(el, 'is-alone', !p);
   rows(el.querySelector('.rr-stacks'), still ? st.lay : [], { key: (s) => s.r, build: () => element(ctx.doc, '<li><span></span><b></b></li>'),
     patch: (li, s) => { attr(li, 'data-r', gemOf(s.r)); cls(li, 'is-sel', s.r === st.kind); style(li, 'left', (s.cx / SHEET[0] * 100).toFixed(2) + '%'); text(li.firstElementChild, standingWord({ rarity: s.r })); text(li.lastElementChild, s.n > 1 ? '×' + whole(s.n) : ''); } });
@@ -377,7 +382,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && weighs && st.tab === 'gear';
   prop(el.querySelector('.rr-tabs'), 'hidden', !inked); cls(el.querySelector('.rr-tabs'), 'is-away', !weighs);   // a find nobody wears keeps their room, so no square moves
   for (const b of el.querySelectorAll('.rr-tabs button')) { const picked = b.getAttribute('data-id') === st.tab; cls(b, 'is-on', picked); attr(b, 'aria-selected', picked ? 'true' : 'false'); }
-  style(el.querySelector('.rr-row'), '--rr-n', String(Math.max(1, heroes.length)));
+  style(el.querySelector('.rr-row'), '--rr-n', String(Math.max(1, heroes.length))); cls(el.querySelector('.rr-row'), 'is-weighed', comparing);   // a phone's heroes stand on one line then (phone-pages.css)
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
@@ -510,6 +515,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-show') { pick(() => pickPiece(st, target.getAttribute('data-piece'))); return true; }
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
+  if (action === 'rare-shut') { pick(() => { st.side = 'none'; st.loot = null; }); return true; }
   if (action === 'rare-loot') { pick(() => pickFind(st, target.getAttribute('data-it'))); return true; }
   if (actSide(ctx, foot, action, repaint) || actGear(ctx, action, foot, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }

@@ -1,0 +1,166 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   phone-hud.css — THE PHONE'S HUD, DRAWN FOR A HAND (Tyler 2026-12-27; src/shell/widgets/phone-hud.js loads it, never with the look off).
+   The place line, the box (./phone-strip.js), the bottom with its four faces, four presses and the Hearth, and the Menu page. Every rule is
+   scoped to :root[data-phone]. The pages and sheets of the windows are phone.css's.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root[data-phone] body { --ph-safe: env(safe-area-inset-bottom, 0px); --ph-foot: calc(162px + var(--ph-safe)); --ph-top: calc(46px + env(safe-area-inset-top, 0px)); }
+
+:root[data-phone] .ph { position: absolute; inset: 0; z-index: 4; pointer-events: none; font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); -webkit-user-select: none; user-select: none; }
+:root[data-phone] .ph :is(button, .ph-menu, .ph-base, .ph-box) { pointer-events: auto; touch-action: manipulation; }
+/* a sheet of the World's own, and a window that takes the whole page, lie over all of it */
+:root[data-phone]:is([data-ph-page="other"], [data-sheet="hero"], [data-sheet="hunt"]) .ph { z-index: 1; }
+:root[data-phone][data-ph-page] .ph :is(.ph-top, .ph-strip) { visibility: hidden; }
+:root[data-phone][data-ph-page] .ph :is(.ph-top, .ph-strip) * { pointer-events: none; }
+:root[data-phone] .ph [hidden][hidden][hidden] { display: none; }
+/* the presses of this HUD are pictures (a face, the hearth, a socket) and one row, by their own classes: never the three buttons of shell.css */
+:root[data-phone] div.ph :where(.ph-scene, .ph-hearth, .ph-face, .ph-nav, .ph-cell, .ph-ready) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:root[data-phone] .ph button:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+
+/* the World's own press for the page the box leads to */
+:root[data-phone] #app .world-idle { display: none; }
+
+/* ── the place, and the gold ── */
+:root[data-phone] .ph-top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 10px; height: var(--ph-top); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; text-shadow: 0 1px 2px var(--k-void); }
+:root[data-phone] .ph-top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 90px; background: linear-gradient(color-mix(in srgb, var(--k-void) 94%, transparent), color-mix(in srgb, var(--k-void) 62%, transparent) 45%, transparent); }
+:root[data-phone] .ph-place { min-width: 0; display: grid; }
+:root[data-phone] .ph-place > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-lead)/1.05 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-phone] .ph-place > span { white-space: nowrap; font-size: var(--t-micro); line-height: 1.1; color: var(--k-label); }
+:root[data-phone] .ph-place > span:empty { display: none; }
+:root[data-phone] .ph-gold { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); }
+:root[data-phone] .ph-gold > i { width: 24px; height: 24px; background: url('../../assets/ui/iron/hud/top-coin.png') center / contain no-repeat; image-rendering: pixelated; }
+:root[data-phone] .ph-gold > u { text-decoration: none; }
+:root[data-phone] .ph-scenes { display: flex; gap: 18px; }
+:root[data-phone] .ph .ph-scene { min-width: 44px; height: 44px; font: 700 var(--t-lead)/1 var(--f-display); letter-spacing: .03em; color: var(--k-tab-n); text-align: left; }
+:root[data-phone] .ph .ph-scene[aria-pressed="true"] { color: var(--k-title); }
+:root[data-phone] .ph-climb { flex: none; display: flex; align-items: baseline; gap: 8px; color: var(--k-label); }
+
+/* ── the bottom ── */
+:root[data-phone] .ph-base { position: absolute; inset: auto 0 0; height: var(--ph-foot); box-sizing: border-box; display: grid; grid-template: 86px 62px / minmax(0, 1fr) 102px minmax(0, 1fr); align-content: start; padding: 0 6px; background: var(--k-body); border-top: 2px solid var(--k-bronze-dd); box-shadow: inset 0 2px 0 var(--k-void), 0 -2px 0 var(--k-void); }
+:root[data-phone] .ph-fire { position: absolute; inset: auto 0 0; height: 26px; pointer-events: none; opacity: .9; image-rendering: pixelated; background: url('../../assets/ui/iron/kit/fire-m-l.png') left bottom / 177px 35px no-repeat, url('../../assets/ui/iron/kit/fire-m-r.png') right bottom / 177px 35px no-repeat; }
+:root[data-phone] .ph-base > :is(.ph-side, .ph-navs) { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+:root[data-phone] .ph-base > .is-l { grid-column: 1; }
+:root[data-phone] .ph-base > .is-r { grid-column: 3; }
+:root[data-phone] .ph-side { grid-row: 1; }
+:root[data-phone] .ph-navs { grid-row: 2; }
+:root[data-phone] .ph-navs.is-l { margin-right: -8px; }
+:root[data-phone] .ph-navs.is-r { margin-left: -8px; }
+:root[data-phone] .ph .ph-face { position: relative; display: grid; grid-template-rows: 48px auto; justify-items: center; align-content: start; row-gap: 3px; padding-top: 8px; }
+:root[data-phone] .ph-face > canvas { width: 40px; height: 40px; padding: 2px; box-sizing: content-box; border: 2px solid var(--k-void); outline: 1px solid var(--k-groove); background: var(--k-void); image-rendering: pixelated; }
+:root[data-phone] .ph-face.is-on > canvas { outline: 2px solid var(--k-btn-sel); }
+:root[data-phone] .ph-face > b { max-width: 100%; white-space: nowrap; font: 500 var(--t-micro)/1.05 var(--f-label); letter-spacing: 0; color: var(--k-label); }
+:root[data-phone] .ph-face.is-on > b { color: var(--k-btn-sel); }
+:root[data-phone] .ph-face:is([data-doing="train"], [data-doing="work"]):not(.is-on) > b { color: var(--k-ember-2); }
+:root[data-phone] .ph-face.is-low > b { color: var(--k-loss); }
+:root[data-phone] .ph-gauge { display: none; width: 44px; height: 6px; box-sizing: border-box; border: 1px solid var(--k-void); background: var(--k-void); }
+:root[data-phone] .ph-face[data-doing="hunt"] > .ph-gauge { display: block; }
+:root[data-phone] .ph-face[data-doing="hunt"] { row-gap: 0; }
+:root[data-phone] .ph-face[data-doing="hunt"] > .is-hp { margin-top: 3px; }
+:root[data-phone] .ph-gauge > u { display: block; height: 100%; background: var(--k-hp-0); }
+:root[data-phone] .ph-gauge.is-mana > u { background: var(--k-mp-0); }
+:root[data-phone] .ph .ph-nav { position: relative; display: grid; justify-items: center; align-content: start; }
+:root[data-phone] .ph-nav > i, :root[data-phone] .ph-pic > i { width: 40px; height: 40px; background: center / 40px 40px no-repeat; image-rendering: pixelated; }
+:root[data-phone] :is(.ph-nav[data-win="character"] > i, .ph-pic > i[data-nav="character"]) { background-image: url('../../assets/ui/iron/hud/nav-character.png'); }
+:root[data-phone] :is(.ph-nav[data-win="inventory"] > i, .ph-pic > i[data-nav="inventory"]) { background-image: url('../../assets/ui/iron/hud/nav-inventory.png'); }
+:root[data-phone] .ph-nav[data-win="chat"] > i { background-image: url('../../assets/ui/iron/hud/nav-chat.png'); }
+:root[data-phone] .ph-nav[data-win="menu"] > i { background-image: url('../../assets/ui/iron/hud/nav-menu.png'); }
+:root[data-phone] .ph-pic > i[data-nav="talents"] { background-image: url('../../assets/ui/iron/hud/nav-talents.png'); }
+:root[data-phone] .ph-pic > i[data-nav="map"] { background-image: url('../../assets/ui/iron/hud/nav-map.png'); }
+:root[data-phone] .ph-pic > i[data-nav="bestiary"] { background-image: url('../../assets/ui/iron/hud/nav-bestiary.png'); }
+:root[data-phone] .ph-pic > i[data-nav="work"] { background-image: url('../../assets/ui/iron/hud/nav-work.png'); }
+:root[data-phone] .ph-nav > span { position: relative; z-index: 1; max-width: 100%; white-space: nowrap; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: 0; color: var(--k-label); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-phone] .ph-nav[aria-pressed="true"] > span { color: var(--k-btn-sel); }
+:root[data-phone] .ph :is(.ph-nav, .ph-cell):active > :is(i, .ph-pic), :root[data-phone] .ph-face:active > canvas { transform: translateY(1px); }
+:root[data-phone] .ph :is(.ph-nav, .ph-cell) > em { position: absolute; z-index: 1; left: calc(50% + 10px); top: 0; min-width: 20px; box-sizing: border-box; padding: 0 4px; border: 2px solid var(--k-void); background: var(--k-ember-3); box-shadow: inset 0 0 0 1px var(--k-ember-2); font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-btn-sel); text-align: center; }
+/* the medallion is the action bar's own, at one screen pixel to one of its art's */
+:root[data-phone] .ph .ph-hearth { position: absolute; left: 50%; top: -6px; width: 100px; height: 156px; margin-left: -50px; }
+:root[data-phone] .ph-medal { position: absolute; left: 0; top: 0; width: 100px; height: 100px; pointer-events: none; }
+:root[data-phone] .ph-medal > .hi-medal { zoom: .5; left: 0; bottom: auto; top: 0; margin: 0; }
+:root[data-phone] .ph-medal .hb-lv { font-size: clamp(var(--t-h1), 44px, var(--t-front)); top: 60px; }
+:root[data-phone] .ph-medal :is(.hi-name, .hi-xp) { display: none; }
+:root[data-phone] .ph-hearth > b { position: absolute; left: 0; right: 0; top: 108px; text-align: center; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .03em; color: var(--k-label); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
+:root[data-phone] .ph-hearth.is-on > b { color: var(--k-btn-sel); }
+
+/* ── the box over it ── */
+:root[data-phone] .ph-strip { position: absolute; inset: auto 0 var(--ph-foot); padding: 0 8px 14px; }
+:root[data-phone] .ph :is(.ph-box, .ph-ready) { box-sizing: border-box; border: 8px solid; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / 8px repeat; image-rendering: pixelated; padding: 4px 6px; }
+:root[data-phone] .ph-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--k-label); }
+:root[data-phone] .ph-line > * { white-space: nowrap; }
+:root[data-phone] .ph-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-lead)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-phone] .ph-who[data-at]::after { content: "  " attr(data-at); white-space: pre; color: var(--k-ember-2); }
+:root[data-phone] .ph-what { flex: none; font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-phone] .ph-what[data-of]::before { content: attr(data-of) "  "; white-space: pre; font: 700 var(--t-micro)/1.25 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
+:root[data-phone] .ph-xp { height: 6px; margin: 6px 1px; border: 2px solid var(--k-void); outline: 1px solid var(--k-groove); background: var(--k-void); }
+:root[data-phone] .ph-xp > i { display: block; height: 100%; background: var(--k-xp-0); }
+:root[data-phone] .ph-figs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 8px; margin: 0; }
+:root[data-phone] .ph-figs dt { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .02em; color: var(--k-head); white-space: nowrap; }
+:root[data-phone] .ph-figs dd { margin: 0; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); white-space: nowrap; }
+:root[data-phone] .ph-figs .is-gold > dd { color: var(--k-gold); }
+:root[data-phone] .ph-figs .is-loss > dd { color: var(--k-loss); }
+:root[data-phone] .ph-said { margin: 4px 0 0; color: var(--k-label); }
+:root[data-phone] .ph-said:empty { display: none; }
+:root[data-phone] .ph-acts { display: flex; gap: 8px; margin-top: 8px; }
+:root[data-phone] .ph .ph-acts > .hh-tool { flex: 1 1 0; min-width: 0; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; margin: 0; padding: 0 2px; border: 8px solid; border-image: url('../../assets/ui/iron/kit/btn.png') 4 fill / 8px repeat; background: none; box-shadow: none; image-rendering: pixelated; font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .02em; color: var(--k-btn); text-align: center; }
+:root[data-phone] .ph .ph-acts > .hh-tool:active { border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
+:root[data-phone] .ph .ph-acts > .is-primary { border-image-source: url('../../assets/ui/iron/kit/btn-primary.png'); color: var(--k-btn-sel); }
+:root[data-phone] .ph .ph-acts > .is-primary:active { border-image-source: url('../../assets/ui/iron/kit/btn-primary-down.png'); }
+:root[data-phone] .ph .ph-acts > :disabled { border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); color: var(--k-meta); }
+:root[data-phone] .ph-acts > [data-pic] > i { flex: none; width: 20px; height: 20px; background: center / 20px 20px no-repeat; image-rendering: pixelated; }
+:root[data-phone] .ph-acts > [data-pic="map"] > i { background-image: url('../../assets/ui/iron/hud/nav-map.png'); }
+:root[data-phone] .ph-acts > [data-pic="work"] > i { background-image: url('../../assets/ui/iron/hud/nav-work.png'); }
+:root[data-phone] .ph-acts > [data-pic="melee"] > i { background-image: url('../../assets/ui/iron/hud/nav-character.png'); }
+:root[data-phone] .ph .ph-ready { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-bottom: 6px; text-align: left; }
+:root[data-phone] .ph-ready > i { flex: none; width: 40px; height: 48px; margin: -6px 0; background: url('../../assets/ui/iron/report/seal-rare.png') center / 40px 48px no-repeat; image-rendering: pixelated; }
+:root[data-phone] .ph-ready:not(.is-sealed) > i { display: none; }
+:root[data-phone] .ph-ready > span { flex: 1; min-width: 0; display: grid; }
+:root[data-phone] .ph-ready b { font: 700 var(--t-body)/1.15 var(--f-ui); color: var(--k-value); }
+:root[data-phone] .ph-ready small { font-size: var(--t-small); line-height: 1.15; color: var(--k-label); }
+:root[data-phone] .ph-ready > em { flex: none; font: 700 var(--t-small)/1.3 var(--f-label); letter-spacing: .03em; color: var(--k-btn-sel); border-bottom: 2px solid var(--k-ember-2); }
+
+/* ── a sheet from the foot, over the bottom: the hero's action bar and the hunt's Analyzer. Its bronze handle, a drag down or a press outside puts it away ── */
+:root[data-phone] #panel-world .is-analyzer > .ha-analyzer { --hs-room: 82dvh; }   /* set on the panel itself: hud-room.js writes a computer's room on the widget around it */
+:root[data-phone][data-sheet="hunt"] #panel-world .hs-widget.is-analyzer { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; min-height: 0; max-height: 82dvh; z-index: 4; }
+:root[data-phone][data-sheet="hunt"] .hs-widget.is-hunt-topbar .ht-bar { display: none; }
+:root[data-phone] #panel-world :is(.hs-widget.is-analyzer > .hi-analyzer.ha-analyzer, .hb-bar.hi-bar) { box-sizing: border-box; width: 100%; height: auto; max-height: 82dvh; margin: 0; padding: 30px 14px calc(12px + var(--ph-safe)); border: 0; border-top: 2px solid var(--k-bronze); border-image: none; background: linear-gradient(var(--k-bronze), var(--k-bronze-dd)) center 12px / 56px 6px no-repeat, var(--k-body); box-shadow: 0 -2px 0 var(--k-void), 0 0 0 100vmax color-mix(in srgb, var(--k-void) 66%, transparent); }
+:root[data-phone] #panel-world .hb-bar.hi-bar::before, :root[data-phone] #panel-world .hb-bar.hi-bar::after { display: none; }
+
+:root[data-phone] #panel-world .hi-bar > .hi-supwin.is-open { left: 0; right: 0; bottom: 0; width: auto; box-sizing: border-box; max-height: 82dvh; padding: 30px 14px calc(12px + var(--ph-safe)); border: 0; border-top: 2px solid var(--k-bronze); background: var(--k-body); --hi-room: calc(82dvh - 150px); }
+:root[data-phone] .hi-supwin::after, :root[data-phone] .hi-supwin > .ik-plate { display: none; }
+:root[data-phone] .hi-supwin > .ik-cells { inset: 0 0 auto; height: 30px; }
+:root[data-phone] .hi-supwin > .ik-cells > .is-close { width: 100%; height: 30px; background: linear-gradient(var(--k-bronze), var(--k-bronze-dd)) center / 56px 6px no-repeat; }
+
+/* ── Menu ── */
+:root[data-phone] .ph-menu { display: none; position: absolute; inset: 0 0 var(--ph-foot); background: var(--k-body); }
+:root[data-phone][data-sheet="menu"] .ph-menu { display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
+:root[data-phone] .ph-title { flex: none; display: flex; align-items: center; justify-content: space-between; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
+:root[data-phone] .ph-title > h2 { margin: 0; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-phone] .ph-scroll { flex: 1; min-height: 0; padding: 14px 8px 20px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+:root[data-phone] .ph-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; }
+:root[data-phone] .ph .ph-cell { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; }
+:root[data-phone] .ph-pic { display: grid; place-items: center; width: 60px; height: 60px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; color: var(--k-head); }
+:root[data-phone] .ph-pic > svg { width: 30px; height: 30px; }
+:root[data-phone] .ph-cell > b { max-width: 100%; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: 0; color: var(--k-ink); text-align: center; }
+:root[data-phone] .ph .ph-cell > em { left: calc(50% + 14px); top: -4px; }
+@media (prefers-reduced-motion: reduce) { :root[data-phone][data-sheet="menu"] .ph-menu { animation: none; } }
+
+@media (orientation: portrait) and (max-height: 600px) {
+  :root[data-phone] body { --ph-foot: calc(150px + var(--ph-safe)); }
+  :root[data-phone] .ph-base { grid-template-rows: 80px 62px; }
+  :root[data-phone] .ph .ph-face { padding-top: 4px; }
+  :root[data-phone] .ph .ph-hearth { top: -10px; height: 148px; }
+}
+/* sideways: one row, the presses outside the faces */
+@media (max-height: 420px) {
+  :root[data-phone] body { --ph-foot: calc(74px + var(--ph-safe)); }
+  :root[data-phone] .ph-base { grid-template: 72px / minmax(0, 1fr) minmax(0, 1fr) 102px minmax(0, 1fr) minmax(0, 1fr); }
+  :root[data-phone] .ph-base > :is(.ph-side, .ph-navs) { grid-row: 1; }
+  :root[data-phone] .ph-navs.is-l { grid-column: 1; }
+  :root[data-phone] .ph-side.is-l { grid-column: 2; }
+  :root[data-phone] .ph-side.is-r { grid-column: 4; }
+  :root[data-phone] .ph-navs.is-r { grid-column: 5; }
+  :root[data-phone] .ph .ph-face { padding-top: 5px; row-gap: 1px; }
+  :root[data-phone] .ph-navs:is(.is-l, .is-r) { margin: 0; padding-top: 5px; }
+  :root[data-phone] .ph .ph-hearth { top: -28px; height: 100px; }
+  :root[data-phone] .ph-hearth > b { top: 86px; }
+  :root[data-phone] .ph-strip { left: auto; right: 0; width: min(420px, 60%); padding-bottom: 32px; }
+  :root[data-phone] .ph-cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}

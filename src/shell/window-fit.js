@@ -24,6 +24,10 @@ import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
 import { underTarget } from './iron-place.js';
 import { topEdge } from './iron-sizes.js';
+import { phoneLook } from '../render/phone-look.js';
+
+/** A phone draws every window but a question as a whole page (src/shell/widgets/phone-hud.js isPage, src/styles/phone-pages.css): its sheet places it, so no pass here does. */
+const isPage = (w) => phoneLook(w.ownerDocument) && (!w.classList.contains('is-modal') || w.dataset.hsWin === 'configure-action');
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -128,6 +132,7 @@ function placeOf(w, layer, gap, groups, mode) {
   return mode + layer.clientWidth + 'x' + layer.clientHeight + groups.map((g) => '|' + (g || []).filter((q) => q && q.width > 0 && q.height > 0 && q.left < right && left < q.left + q.width).map((q) => Math.round(q.top) + '+' + Math.round(q.height)).join()).join('');
 }
 function fitOnce(w, layer, gap, groups, mode, fit) {
+  if (isPage(w)) { w.style.top = w.style.maxHeight = ''; clearTrims(w); return; }
   const was = lastFit.get(w);
   if (was && was.shape === shapeOf(w) && was.place === placeOf(w, layer, gap, groups, mode)) { trimEnds(w); return; }
   const view = w.ownerDocument.defaultView, rest = was && scrolled.has(w) ? scrolled.get(w) + WHEEL_MS - view.performance.now() : 0;
@@ -393,6 +398,7 @@ function passInputs(frame, view) {
 /** Rules 2 and 3 for one window: each scroll region in it ends on a whole row. Run after a layout pass and a repaint. */
 export function trimEnds(frame) {
   if (!frame || frame.classList.contains('is-sized')) return;   // a window the player sized (Chat) keeps the size it was given
+  if (frame.dataset.hsWin && isPage(frame)) { clearTrims(frame); return; }
   const view = frame.ownerDocument.defaultView;
   if (!lastPass.has(frame)) watch(frame, view);
   if (lastPass.get(frame) === passInputs(frame, view)) return;   // nothing the pass measures has moved: its trims stand, nothing is written

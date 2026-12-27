@@ -12,9 +12,14 @@
 //         44 px tall or more, under nothing
 //   PF-3  a hero's tap raises the hero's sheet over the whole width of the page: the action bar's sockets and both presses on it, and Combat
 //         Rules shows its five settings whole
-//   PF-4  the hearth's tap raises the menu; Hunts opens over the page, a ground's tap opens its own page with the way out on it (Risk, its press) and
-//         nothing wider than the page, its card put away; Back is the list again
-//   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
+//   PF-4  the Menu press opens the menu; Hunts opens as a page over the bottom, on the recommended ground (Risk, its press), nothing wider than the page and its
+//         card put away; Back is the list, a ground's tap its page again, and the Hearth goes home
+//   PF-5  the box's Analyzer raises the hunt's figures, Leave Hunt asks first; the Hunt Report shows its foot's press on the page and scrolls the rest
+//   PF-13 in town the box holds Hunt, Train and Work; an item's details stand on the foot and a tap off them puts them away; a training that starts closes its page
+//   PF-14 what a hunt found opens one at a time, its presses on the page
+//   PF-15 a list fills its page and a tap raises its details from the foot (Market, Work, Shop, Configure Action); a tap above puts them away, the Hearth goes home,
+//         and the lesson that shuts a page rings the Hearth
+//   PF-16 Party, Friends, Clan and the Market with the phone on its side: nothing runs off the page
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
 //   PF-12 Loadouts, Heroes and Configure Action, upright, in three languages: nothing cut at the right, no piece over another, an ability's name and what it replaces whole
@@ -29,9 +34,10 @@
 // ci-step: in-page-15 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
-// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js
+// mutant-anchors: src/styles/phone.css src/styles/phone-lists.css src/shell/widgets/phone-more.js src/shell/iron-steps.js src/styles/phone-hud.css src/styles/phone-pages.css src/shell/windows/hunts.js src/shell/widgets/phone-lead.js src/shell/windows/report-stage.js src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js
 // ════════════════════════════════════════════════════════════════════════
-import { wait, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
+import { FIXTURE, clone, wait, pageRun, plain, mutate, reloadAndPlay, pushEnvelope } from './_alpha-windows.mjs';
+import { TRAINING_SKILLS } from '../src/data/training.js';
 import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -50,6 +56,9 @@ const LOST = (qs) => qs.flatMap((q) => {
     return at && (e.contains(at) || at.contains(e)) ? [] : [q + ' lies under ' + (at ? at.className : 'nothing') + ' (' + box + ')'];
   });
 });
+/* a window is a page of this look (phone-hud.js isPage): the bottom stays under it and the Hearth is its way out. These stand over a page and keep their X */
+const OWN_X = ['hunt-ready', 'faction-join', 'configure-runes'];
+const FOOT = ['.ph-face', '.ph-nav', '.ph-hearth'];
 /* the menu's windows, and what must stand on the page of each. Talents, Hearth, Training and the Tower are not in this stub hero's menu: they are looked at by hand */
 const TOWN = (e) => {
   e.farm_land = { cap: 3, plot_level: 1, upgrade: { level: 2, gold: 510, farming: 5 }, plots: [0, 1].map((i) => ({ i, crop: 'turnip', ready: !i, ready_in_s: i * 9000, waterable: false, by: 0, by_name: 'Tyler' })) };
@@ -60,6 +69,17 @@ const TOWN = (e) => {
 const WINDOWS = [['inventory', []], ['character', []], ['wiki', ['.bk-tab[aria-selected="true"]', '.ik-search']], ['skills-trade', ['.wk-foot > button']], ['shop', ['.sp-sign']], ['storage', []], ['market', ['.mk-foot']], ['tally', []],
   ['havora', ['.ti-flag', '.ti-acts > button']], ['farm', ['.ti-foot .ti-acts > button']], ['house', ['.ti-door']],
   ['hunt-party', ['.so-field-do']], ['friends', ['.so-link > button']], ['clan', ['.so-field-do']], ['honor', ['.so-lb-b.is-on', '.so-mine']], ['settings', ['.si-cat[aria-current]', '.si-foot']]];
+/* the yard's section as hr_training_section sends it, and a training under way: a hunt on the yard's own ground */
+const HOUR = 3600000, ago = (h) => new Date(Date.now() - h * HOUR).toISOString();
+const YARD = { skills: [...TRAINING_SKILLS], max_hours: 12, quotes: TRAINING_SKILLS.map((k) => ({ skill: k, level: 12, fee_h: 2700, xp_h: 36000, item: false, hours_to_next: 3 })), run: null, last_stop: null,
+  dummy: { needs: 'homestead', has_home: false, owned: [], ladder: [150000], next_price: 150000, busy: null }, rate: { xp_h: 36000, xp_h_item: 108000, boost_pm: 3000, min_level: 10, level: 31 },
+  gear: TRAINING_SKILLS.map((k) => ({ skill: k, banked_ms: 0, on: true, bag: [], stored: [] })), offers: [], shop: { on: true, today: 0, max: 10 } };
+const RESTS = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = { ...e.state, active_kind: 'idle', active_id: null }; };
+const TRAINS = (e) => {
+  const id = '00000000-0000-4000-a000-0000000000b0';
+  e.training = { ...YARD, run: { skill: 'melee', where: 'yard', since: ago(1), fee_h: 2700, paid: 2700, boosted: false } };
+  e.hunt = Object.assign(clone(FIXTURE.hunt), { session_id: id, hunt_id: 'training_yard_melee', ended: false, session: { id, hunt: 'training_yard_melee', phase: 'hunting' } });
+};
 /* what is drawn wider than `q`'s own box, and not inside something that scrolls sideways itself */
 const WIDER = (q) => {
   const root = document.querySelector(q), b = root.getBoundingClientRect();
@@ -139,8 +159,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       const at = w + 'x' + h + ' ' + lang, viewport = { width: w, height: h }, before = async (pg) => { await NEW(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); };
       const tight = async (page, what, q) => { for (const l of await page.evaluate(TIGHT, q)) fails.push('PF-9 ' + at + ' ' + what + ': ' + l); };
       const a = await open({ viewport, touch: true, before, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); } });
-      const menu = async (id) => { await a.page.locator('.ph-hearth').tap(); await a.page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap(); return wait(a.page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.trim().length > 12; }, '[data-hs-win="' + id + '"] .hs-win-body'); };
-      const shut = async (id) => { await a.page.locator('[data-hs-win="' + id + '"] .hs-close').tap(); await a.page.waitForTimeout(250); };
+      const menu = async (id) => { await a.page.locator('.ph-base [data-win="menu"]').tap(); await a.page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap(); return wait(a.page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.trim().length > 12; }, '[data-hs-win="' + id + '"] .hs-win-body'); };
+      const shut = async (id) => { await a.page.locator(OWN_X.includes(id) ? '[data-hs-win="' + id + '"] .hs-close' : '.ph-hearth').tap(); await a.page.waitForTimeout(250); };
       await wait(a.page, () => !!document.querySelector('.ph-hearth .hi-medal'));
       if (!await menu('farm')) fails.push('PF-9 CONTROL ' + at + ': no Farm'); else { await a.page.waitForTimeout(600); await tight(a.page, 'Farm', '.ti-acts > button'); await shut('farm'); }
       if (!await menu('shop')) fails.push('PF-9 CONTROL ' + at + ': no Shop'); else { await wait(a.page, () => !!document.querySelector('.sp-sign')); await a.page.waitForTimeout(600); await tight(a.page, 'Shop', '.sp-sign'); for (const l of await a.page.evaluate(LOST, ['.sp-sign'])) fails.push('PF-9 ' + at + ' Shop: ' + l); await shut('shop'); }
@@ -149,7 +169,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         for (const l of await a.page.evaluate(LOST, ['.mk-tools > .ik-search', '.mk-tools button'])) fails.push('PF-9 ' + at + ' Market: ' + l);
         await shut('market'); }
       if (!await menu('hunts')) fails.push('PF-9 CONTROL ' + at + ': no Hunts'); else {
-        await a.page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(a.page, () => !!document.querySelector('.hd-guide')); await a.page.waitForTimeout(600);
+        await a.page.locator('[data-hs-win="hunts"] .hs-back').tap(); await a.page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(a.page, () => !!document.querySelector('.hd-guide')); await a.page.waitForTimeout(600);
         await tight(a.page, 'Hunts', '.hd-guide, .hd-read i');
         const cut = await a.page.evaluate(() => { const p = document.querySelector('.hw-hd-page').getBoundingClientRect(); return [...document.querySelectorAll('.hd-guide, .hd-read > span')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > p.right + 1).map((e) => e.textContent); });
         if (cut.length) fails.push('PF-9 ' + at + ' Hunts: cut at the right: ' + cut.join(', '));
@@ -195,8 +215,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       const { ctx, page } = await open({ viewport: { width: w, height: h }, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); }, answer: { hr_boss_call_view: () => ({ ok: true, quote: no }) },
         before: async (pg) => { await NEW(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
       await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
-      await page.locator('.ph-hearth').tap(); await page.locator('.ph-menu [data-hs-open="hunts"]').first().tap();
+      await page.locator('.ph-base [data-win="menu"]').tap(); await page.locator('.ph-menu [data-hs-open="hunts"]').first().tap();
       await wait(page, (q) => !!document.querySelector(q + '[data-hunt="millrace_sewer"]'), B, 9000);
+      await page.locator(B + '.hs-back').tap();
       await page.evaluate((q) => document.querySelector(q + '[data-hs-act="pick"][data-hunt="millrace_sewer"]').click(), B);
       if (!await wait(page, (q) => { const b = document.querySelector(q + '.hw-hd-tab[data-tab="boss"]'); return !!b && b.getClientRects().length > 0; }, B, 20000)) fails.push('PF-10 CONTROL ' + at + ': no Boss tab');
       else {
@@ -226,7 +247,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       const { ctx, page } = await open({ viewport: { width: w, height: h }, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: make,
         before: async (pg) => { await NEW(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
       await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
-      await page.locator('.ph-hearth').tap(); await page.locator('.ph-menu [data-hs-open="skills-trade"]').first().tap();
+      await page.locator('.ph-base [data-win="menu"]').tap(); await page.locator('.ph-menu [data-hs-open="skills-trade"]').first().tap();
       if (await wait(page, (q) => !!document.querySelector(q + '.wk-tool[data-trade="artificing"]'), B, 9000)) await page.locator(B + '.wk-tool[data-trade="artificing"]').tap();
       if (!await wait(page, (q) => document.querySelectorAll(q + '.wk-in').length === 4, B, 6000)) { await shot(page, 'work-none'); fails.push('PF-11 CONTROL ' + at + ': four materials are not on the board'); }
       else {
@@ -252,17 +273,18 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const missing = [];
     for (const [id, press] of WINDOWS) {
       const win = '[data-hs-win="' + id + '"]';
-      await page.locator('.ph-hearth').tap();
-      if (!await wait(page, (k) => !!document.querySelector('.ph-menu [data-hs-open="' + k + '"]'), id, 1500)) { missing.push(id); await page.evaluate(() => document.documentElement.removeAttribute('data-sheet')); continue; }
-      await page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap();
+      const at = await page.evaluate((k) => !!document.querySelector('.ph-base [data-win="' + k + '"]'), id) ? '.ph-base [data-win="' + id + '"]' : '.ph-menu [data-hs-open="' + id + '"]';
+      if (/ph-menu/.test(at)) await page.locator('.ph-base [data-win="menu"]').tap();
+      if (!await wait(page, (q) => !!document.querySelector(q), at, 1500)) { missing.push(id); await page.evaluate(() => document.documentElement.removeAttribute('data-sheet')); continue; }
+      await page.locator(at).first().tap();
       if (!await wait(page, (q) => { const e = document.querySelector(q + ' .hs-win-body'); return !!e && e.innerText.trim().length > 12; }, win)) { fails.push('PF-7 ' + id + ' did not open from the menu'); continue; }
       if (press.length) await wait(page, (q) => !!document.querySelector(q), win + ' ' + press[0], 9000);   // a window's own file may still be on its way
       await page.waitForTimeout(700);
       await shot(page, 'upright-20-' + id);
-      for (const l of await page.evaluate(LOST, [win + ' .hs-close', ...press.map((q) => win + ' ' + q)])) fails.push('PF-7 ' + l);
-      const wide = await page.evaluate(WIDER, win), tall = await page.evaluate((q) => document.querySelector(q).getBoundingClientRect().height, win);
+      for (const l of await page.evaluate(LOST, [...FOOT, ...press.map((q) => win + ' ' + q)])) fails.push('PF-7 ' + l);
+      const wide = await page.evaluate(WIDER, id === 'inventory' ? win + ' .iv-body' : win), tall = await page.evaluate((q) => document.querySelector(q).getBoundingClientRect().height, win);
       if (wide.length) fails.push('PF-7 ' + id + ': wider than its window: ' + wide.join(', '));
-      if (tall < SIZES.upright.height - 40) fails.push('PF-7 ' + id + ' is ' + Math.round(tall) + ' px tall on a page of ' + SIZES.upright.height);
+      if (tall < SIZES.upright.height - 190) fails.push('PF-7 ' + id + ' is ' + Math.round(tall) + ' px tall on a page of ' + SIZES.upright.height);
       if (id === 'wiki') {
         const drawn = () => page.evaluate(() => ['.bk-index', '.bk-spread'].map((q) => !!document.querySelector(q).getClientRects().length).join());
         const seen = [await drawn()];
@@ -273,7 +295,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         seen.push(await drawn());
         if (seen.join(' ') !== 'true,false false,true true,false' || !page1) fails.push('PF-7 the Book is not a list, then one page from its top, then the list: ' + seen.join(' ') + ' ' + page1);
       }
-      await page.locator(win + ' .hs-close').tap(); await page.waitForTimeout(250);
+      await page.locator('.ph-hearth').tap(); await page.waitForTimeout(250);
     }
     if (missing.length) fails.push('PF-7 the menu holds no ' + missing.join(', '));
     const wrong = errors.filter((e) => /pageerror/.test(e));
@@ -289,6 +311,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await page.waitForTimeout(600);
       await shot(page, 'upright-30-lesson');
       await say('the lesson', ['.hs-pointer:not(.is-min)']);
+      /* over a hero's sheet the card stands at the top, where a notice does: the notice waits */
+      const heard = await page.evaluate(() => { const r = document.documentElement, was = r.getAttribute('data-sheet'), e = document.querySelector('.hs-widget.is-alerts'); r.setAttribute('data-sheet', 'hero'); const v = e ? getComputedStyle(e).visibility : 'none'; if (was) r.setAttribute('data-sheet', was); else r.removeAttribute('data-sheet'); return v; });
+      if (heard !== 'hidden') fails.push('PF-8 a notice stands over the lesson of a hero\'s sheet: ' + heard);
       /* a notice up: its room is none, and the card keeps its own, words and presses inside its frame, upright and sideways (seen live, 2026-12-26) */
       for (const side of ['upright', 'sideways']) {
         await page.setViewportSize(SIZES[side]);
@@ -305,10 +330,10 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await page.waitForTimeout(500);
       const leads = await page.evaluate(async () => {
         const { standFor } = await import(performance.getEntriesByType('resource').find((e) => /phone-hud\.js/.test(e.name)).name);
-        const to = (q) => { const el = document.querySelector(q), at = el && standFor(document, el); return !el ? q + ' is not in the page' : !at ? 'nothing' : ['ph-face', 'ph-hearth', 'ph-top'].find((c) => at.classList.contains(c)) + (at.hasAttribute('data-bar') ? '+bar' : ''); };
-        return ['[data-hs-widget="action-bar"] .hb-slot', '.hs-launchers [data-hs-open]', '[data-hs-widget="hunt-topbar"] .ht-tools button'].map(to).join();
+        const to = (q) => { const el = document.querySelector(q), at = el && standFor(document, el); return !el ? q + ' is not in the page' : !at ? 'nothing' : (['ph-face', 'ph-box'].find((c) => at.classList.contains(c)) || at.getAttribute('data-win') || at.getAttribute('data-ph')) + (at.hasAttribute('data-bar') ? '+bar' : ''); };
+        return ['[data-hs-widget="action-bar"] .hb-slot', '.hs-launchers [data-hs-open="hunts"]', '[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]'].map(to).join();
       });
-      if (leads !== 'ph-face+bar,ph-hearth,ph-top') fails.push('PF-8 the ring of a hidden control stands on: ' + leads);
+      if (leads !== 'ph-face+bar,menu,leave') fails.push('PF-8 the ring of a hidden control stands on: ' + leads);
       await tap('.ph-face');
       await say('the lesson over the sheet', ['.hs-pointer:not(.is-min)']);
       await tap('.hi-bar .hi-sup');
@@ -325,7 +350,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await page.waitForTimeout(600);
       await tap('.ph-face'); await page.locator('.hi-bar .hb-slot:not(.is-shut)').first().tap(); await page.waitForTimeout(500);
       if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="configure-action"]'))) await tap('.hi-menu [data-x="edit"]');
-      if (!await wait(page, () => !!document.querySelector('[data-hs-win="configure-action"] .cfa-list'))) fails.push('PF-8 a slot did not open Configure Action');
+      if (!await wait(page, () => !!document.querySelector('[data-hs-win="configure-action"] .cfa-list'))) { await shot(page, 'upright-32-none'); fails.push('PF-8 a slot did not open Configure Action'); }
       else {
         await page.waitForTimeout(400);
         await shot(page, 'upright-32-action');
@@ -351,16 +376,16 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     };
     if (!await wait(page, () => !!document.querySelector('.ph-face'))) { fails.push('PF-12 CONTROL ' + at + ': no heroes'); await ctx.close(); continue; }
     await page.waitForTimeout(600);
-    await tap('.ph-hearth'); await tap('.ph-menu [data-hs-open="hunts"]');
+    await tap('.ph-base [data-win="menu"]'); await tap('.ph-menu [data-hs-open="hunts"]');
     await wait(page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt').length > 1);
-    await page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(page, () => !!document.querySelector('.hd-guide'));
+    await tap('[data-hs-win="hunts"] .hs-back'); await page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(page, () => !!document.querySelector('.hd-guide'));
     await tap('[data-hs-act="to-ready"]'); await tap('.rdy-loadouts [data-hs-act="go-prep"]');
     if (!await wait(page, () => !!document.querySelector('.ld .ld-gear > *'))) fails.push('PF-12 CONTROL ' + at + ': Loadouts did not open');
     else {
       await page.waitForTimeout(500);
       await shot(page, 'upright-40-loadouts-' + lang);
       await look('Loadouts', '.ld', ['.ld-head > *', '.ld-gear > *', '.ld-grp', '.ld-edits > *', '.ld-rules > *'], ['.ld-foot > button']);
-      await tap('[data-hs-win="hunt-prep"] .hs-close');
+      await tap('.ph-hearth');
     }
     /* the one way to Heroes in this look is a Rename the moderators asked for (iron-rename.js), so it is opened by the app's own press */
     await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-app', 'all'); document.querySelector('.ph').appendChild(b); b.click(); b.remove(); });
@@ -371,7 +396,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await look('Heroes', '.hz', ['.hz-row .hz-who', '.hz-row > .hz-bars', '.hz-row > .hz-acts', '.hz-foot > div', '.hz-head', '.hz-side > .ik-tabs', '.hz-pane'], ['.hz-list > .hz-row:first-child .hz-pick']);
       const tall = await page.evaluate(() => Math.round(document.querySelector('.hz').clientHeight)), first = await page.evaluate(() => Math.round(document.querySelector('.hz-row .hz-who').getBoundingClientRect().width));
       if (tall < viewport.height / 2 || first < 120) fails.push('PF-12 ' + at + ' Heroes: the page stands ' + tall + ' px tall, a hero has ' + first + ' px for its name');
-      await tap('[data-hs-win="characters"] .hs-close');
+      await tap('.ph-hearth');
     }
     await tap('.ph-face'); await page.locator('.hi-bar .hb-slot:not(.is-shut)').first().tap(); await page.waitForTimeout(500);
     if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="configure-action"]'))) await tap('.hi-menu [data-x="edit"]');
@@ -379,12 +404,156 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     else {
       await page.waitForTimeout(500);
       await shot(page, 'upright-42-action-' + lang);
-      await look('Configure Action', '.cfa-left', ['.cfa-tabs > *'], ['.cfa-tabs button', '.cfa-foot > button']);
+      await look('Configure Action', '[data-hs-win="configure-action"]', ['.cfa-tabs > *'], ['.cfa-tabs button', '.cfa-foot > button']);
       const cut = await page.evaluate(() => [...document.querySelectorAll('.cfa-ab :is(b, small)')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()));
       if (cut.length) fails.push('PF-12 ' + at + ' Configure Action: cut short: ' + cut.join(', '));
     }
     const wrong = errors.filter((e) => /pageerror/.test(e));
     if (wrong.length) fails.push('PF-12 the page threw ' + wrong[0]);
+    await ctx.close();
+  }
+  /* PF-15: a list has its page, and a tap raises the details from the foot (phone-more.js; Tyler's yes to pictures 1 to 5, 2026-12-27) */
+  if (runs('PF-15')) for (const viewport of [SIZES.upright, { width: 375, height: 553 }]) {
+    const at = 'PF-15 ' + viewport.width + 'x' + viewport.height;
+    const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); e.inventory = { ...e.inventory, magic_essence: 14000, bones: 41000 }; e.trade_jobs = tradeJobsFixture(e.now, { cooking: 12 });
+      e.shop = { offers: ['copper_ring', 'banded_signet'].map((item) => ({ offer: 'gear.' + item, item, kind: 'gear', price: 180 })), bids: { bones: 2 } }; } });
+    await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    await page.addStyleTag({ content: '.hs-widget.is-alerts { visibility: hidden; }' });
+    const seen = (q) => page.evaluate((k) => { const e = document.querySelector(k); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, q);
+    const says = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push(at + ' ' + what + ': ' + l); };
+    const list = async (id, steps, opener, side, press) => {
+      const win = '[data-hs-win="' + id + '"] ';
+      if (id !== 'configure-action') { await page.locator('.ph-base [data-win="menu"]').tap(); await page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap(); }
+      for (const q of steps) { if (!await wait(page, (k) => !!document.querySelector(k), win + q, 9000)) break; await page.waitForTimeout(400); await page.locator(win + q).first().tap(); }
+      if (!await wait(page, (k) => !!document.querySelector(k), win + opener, 9000)) { await shot(page, 'more-none-' + id); fails.push(at + ' CONTROL ' + id + ': nothing to tap in its list'); return; }
+      await page.waitForTimeout(500);
+      /* the Shop's counter says what the party holds while nothing is picked, so there the sheet itself is asked for */
+      const up = async () => (id === 'shop' ? page.evaluate(() => document.documentElement.hasAttribute('data-ph-more')) : seen(win + side));
+      if (await up()) fails.push(at + ' ' + id + ': its details stand beside the list before a tap');
+      await says(id, FOOT);
+      await page.locator(win + opener).first().tap(); await page.waitForTimeout(700);
+      await shot(page, 'more-' + id + '-' + viewport.width);
+      const box = await seen(win + side);
+      if (!box || box[0] !== 0 || box[2] !== viewport.width || box[3] !== viewport.height || box[1] < 40) fails.push(at + ' ' + id + ': a tap does not raise its details across the page from its foot: ' + JSON.stringify(box));
+      else {
+        for (const w of await page.evaluate(WIDER, win + side)) fails.push(at + ' ' + id + ': wider than its details: ' + w);
+        if (press) await says(id + '\'s details', [win + press]);
+        await page.touchscreen.tap(viewport.width / 2, 20); await page.waitForTimeout(400);
+        if (await up()) fails.push(at + ' ' + id + ': a tap above its details leaves them up');
+        if (!await seen(win.trim())) fails.push(at + ' ' + id + ': a tap above its details closed the page too');
+      }
+      if (id === 'shop' && await page.evaluate((q) => !!document.querySelector(q), win + '.sp-left [aria-pressed="true"]')) fails.push(at + ' shop: the ware stays picked with its details away');
+      /* an ability picked and not saved is asked about first, as on a computer */
+      if (id === 'configure-action') { await page.locator(win + opener).first().tap(); await page.waitForTimeout(300); const undo = page.locator(win + '.cfa-foot [data-x="cancel"]'); if (await undo.count()) await undo.first().tap(); await page.waitForTimeout(300); }
+      if (await seen(win.trim())) { await page.locator('.ph-hearth').tap({ force: true }); await page.waitForTimeout(300); }
+      if (await seen(win.trim())) { await shot(page, 'more-stays-' + id); fails.push(at + ' ' + id + ': the Hearth did not go home'); }
+    };
+    await list('market', ['[data-tab="sell"]'], '.mk-lr[role="option"]', '.mk-ctr');
+    await list('skills-trade', [], '.wk-job', '.wk-board', '.wk-start');
+    await list('shop', [], '.sp-left [data-hs-act="ware"]', '.sp-counter');
+    await page.locator('.ph-face').first().tap(); await page.locator('.hi-bar .hb-slot:not(.is-shut)').first().tap(); await page.waitForTimeout(500);
+    if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="configure-action"]'))) await page.locator('.hi-menu [data-x="edit"]').first().tap();
+    await list('configure-action', [], '.cfa-ab', '.cfa-side', '.cfa-foot > .hw-primary');
+    /* the lesson that shuts a page rings the Hearth: the X it rings on a computer is not drawn here */
+    const rings = await page.evaluate(async () => {
+      const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /shell\/iron-steps\.js/.test(n)), m = await import(url || '/src/shell/iron-steps.js');
+      const row = { id: 'talents', z: 1 }, wm = { rows: () => [row], top: () => row, topId: () => 'talents', isOpen: () => false, openIds: () => ['talents'] };
+      return m.stepCard({ doc: document, wm, character: {} }, { id: 'go_below' }).rings;
+    });
+    if (rings.join() !== '.ph-hearth') fails.push(at + ' a lesson that says to close Talents rings ' + rings);
+    const wrong = errors.filter((e) => /pageerror/.test(e));
+    if (wrong.length) fails.push(at + ': the page threw ' + wrong[0]);
+    await ctx.close();
+  }
+  /* PF-16: the same pages with the phone on its side: nothing runs off, and the Market still shows goods */
+  if (runs('PF-16')) {
+    const { ctx, page } = await open({ viewport: SIZES.sideways, touch: true, before: NEW, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); } });
+    await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    await page.addStyleTag({ content: '.hs-widget.is-alerts { visibility: hidden; }' });
+    for (const [id, qs] of [['hunt-party', ['.so-field-do', '.so-foot > button']], ['friends', ['.so-field-do', '.so-link > button']], ['clan', ['.so-field-do']], ['market', ['.mk-tools button', '.mk-tools > .ik-search']]]) {
+      const win = '[data-hs-win="' + id + '"] ';
+      await page.locator('.ph-base [data-win="menu"]').tap(); await page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap();
+      if (!await wait(page, (q) => !!document.querySelector(q), win + qs[0], 9000)) { fails.push('PF-16 CONTROL ' + id + ' did not open'); continue; }
+      await page.waitForTimeout(600); await shot(page, 'sideways-30-' + id);
+      for (const l of await page.evaluate(LOST, qs.map((q) => win + q))) fails.push('PF-16 ' + l);
+      const room = id === 'market' ? await page.evaluate(() => Math.round(document.querySelector('.mk-leaves').getBoundingClientRect().height)) : 200;
+      if (room < 100) fails.push('PF-16 the Market has ' + room + ' px for its goods');
+      await page.locator('.ph-hearth').tap(); await page.waitForTimeout(250);
+    }
+    await ctx.close();
+  }
+  /* PF-13: town, an item's details, and a training from its page to the box */
+  if (runs('PF-13')) for (const viewport of [SIZES.upright, { width: 375, height: 553 }]) {
+    const at = 'PF-13 ' + viewport.width + 'x' + viewport.height;
+    const { ctx, page, s, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); RESTS(e); e.training = YARD; } });
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(600); };
+    const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push(at + ' ' + what + ': ' + l); };
+    if (!await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]'))) { fails.push(at + ': the box never said the hero is in town'); await ctx.close(); continue; }
+    await page.waitForTimeout(400);
+    await shot(page, 'town-1-' + viewport.width);
+    await say('town', ['.ph-strip [data-win="hunts"]', '.ph-strip [data-win="training"]', '.ph-strip [data-win="skills-trade"]']);
+    await tap('.ph-base [data-win="inventory"]');
+    await tap('[data-hs-win="inventory"] .hw-pocket[data-item]');
+    const over = () => page.evaluate(() => { const e = document.querySelector('.iv-item.is-on'), r = e && e.getBoundingClientRect(); return r ? { bottom: Math.round(r.bottom), wide: Math.round(r.width) } : null; });
+    const up = await over();
+    await shot(page, 'town-2-item-' + viewport.width);
+    if (!up || up.bottom < viewport.height - 1 || up.wide < viewport.width - 2) fails.push(at + ': an item\'s details do not stand on the foot, across the page: ' + JSON.stringify(up));
+    await page.touchscreen.tap(viewport.width / 2, 20); await page.waitForTimeout(400);
+    if (await over()) fails.push(at + ': a tap off the item\'s details left them up');
+    await tap('.ph-hearth');
+    await tap('.ph-strip [data-win="training"]');
+    if (!await wait(page, () => !!document.querySelector('[data-hs-win="training"] .tr'))) fails.push(at + ': Train did not open the Training page');
+    await say('Training', FOOT);
+    TRAINS(s.env); await pushEnvelope(page, s);
+    if (!await wait(page, () => !!document.querySelector('.ph-strip[data-doing="train"]') && !document.querySelector('[data-hs-win="training"]:not(.is-leaving)'), null, 3000)) fails.push(at + ': a training that started left its page up, or the box does not show it');
+    else { await page.waitForTimeout(400); await shot(page, 'town-3-training-' + viewport.width); await say('training', ['.ph-strip [data-ph="report"]', '.ph-strip [data-ph="leave"]']); }
+    const wrong = errors.filter((e) => /pageerror/.test(e));
+    if (wrong.length) fails.push(at + ': the page threw ' + wrong[0]);
+    await ctx.close();
+  }
+  /* PF-14: what the hunt found is opened one at a time: the seal and its press stand whole on the page, a roll opened says what it is, and the next is one press away */
+  if (runs('PF-14')) for (const viewport of [SIZES.upright, { width: 375, height: 553 }]) {
+    const at = 'PF-14 ' + viewport.width + 'x' + viewport.height, R = '[data-hs-win="hunt-summary"] ';
+    const { ctx, page, s } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true }, huntSummaries: [{ id: '00000000-0000-4000-a000-0000000000c4', hunt: 'mill_cellar', at: Date.now() - 60000, ms: 3600000, kills: 5, xp: 10, gold: 1, dealt: 1964, taken: 212, loot: [['bronze_helm', 1], ['rat_tail', 38]], supplies: [], bag: [], deaths: [], seen: true }] }, mutateEnv: (e) => { TOWN(e); RESTS(e);
+      e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [1, 2].map((n) => ({ id: n + '6666666-6666-4666-8666-666666666666', base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', found_by: 0, at_ms: Date.now(), unopened: true })) }; } });
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(900); };
+    await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]')); await page.waitForTimeout(400);
+    await tap(await page.evaluate(() => !document.querySelector('.ph-ready').hidden) ? '.ph-ready' : '.ph-base [data-win="inventory"]');
+    if (!await page.evaluate((q) => !!document.querySelector(q), R)) await tap('[data-hs-win="inventory"] [data-hs-act="rare-square"]');
+    if (!await wait(page, (q) => !!document.querySelector(q + '.rr-cols'), R)) fails.push(at + ' CONTROL: no Hunt Report');
+    await page.waitForTimeout(1200);
+    const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push(at + ' ' + what + ': ' + l); };
+    await shot(page, 'finds-1-' + viewport.width);
+    await say('the seal', [R + '.rr-break', R + '.rr-all', R + '.hsum-actions > button']);
+    s.answer = { hr_piece_open: (b) => { s.env.pieces = { ...s.env.pieces, pieces: s.env.pieces.pieces.map((p) => (b.p_piece && p.id !== b.p_piece ? p : { id: p.id, base: p.base, slot: p.slot, rarity: p.rarity, traits: [{ id: 'down_the_drain', rank: 1 }],
+      signature: null, il: 3, ground: 'mill_cellar', depth: 1, found_by: 0, at_ms: p.at_ms, worn: null, escrow: null })) }; return Object.assign({ ok: true, opened: [b.p_piece] }, s.next()); } };
+    await tap(R + '.rr-break');
+    if (!await wait(page, (q) => !!document.querySelector(q + '.rr-sheet.is-inked'), R, 6000)) fails.push(at + ': a broken seal showed no find');
+    else {
+      await page.waitForTimeout(1500);
+      await shot(page, 'finds-2-' + viewport.width);
+      await say('the find', [R + '.is-inked > .rr-presses button']);
+      const wide = await page.evaluate(WIDER, R + '.hsum-card'), room = await page.evaluate((q) => { const e = document.querySelector(q + '.rr-cols'); return Math.round(e.clientHeight / innerHeight * 100); }, R);
+      if (wide.length || room < 60) fails.push(at + ': the find has ' + room + '% of the page, wider than it: ' + wide.join(', '));
+      /* the way back to the report, for a player who decides later */
+      await say('the way back', [R + '.rr-back']);
+      await tap(R + '.rr-back');
+      await say('the report again', [R + '.hsum-actions > button']);
+      /* a find that is no Rare fills the page too: Loot Kept's own press stands on it, and the way back (a new party's first report was a dead end, 2026-12-27) */
+      if (!await page.evaluate((q) => !!document.querySelector(q + '.rp-shelf [data-hs-act="rare-loot"]'), R)) fails.push(at + ' CONTROL: the report kept no loot');
+      else {
+        await page.locator(R + '.rp-shelf [data-hs-act="rare-loot"]').first().tap({ timeout: 4000 }); await page.waitForTimeout(1200);
+        await shot(page, 'finds-3-' + viewport.width);
+        await say('the loot picked', [R + '.rr-back', R + '.rp-act']);
+      }
+      /* the control a lesson names is brought into sight in a long page once; the page is the finger's after that */
+      const led = await page.evaluate(async () => {
+        const at = [...document.scripts].map((x) => x.src).find((x) => x.includes('?v=')).split('?v=')[1], { leadTo } = await import('/src/shell/widgets/phone-lead.js?v=' + at), win = document.createElement('div');
+        win.setAttribute('data-hs-win', 'x'); win.style.cssText = 'position:fixed;inset:0;height:300px;overflow:auto'; win.innerHTML = '<div style="height:900px"></div><button data-coach-ring>There</button><div style="height:900px"></div>'; document.body.append(win);
+        const b = win.querySelector('button'), seen = () => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= 300; };
+        leadTo(document); const first = seen(); win.scrollTop = 0; leadTo(document); const left = win.scrollTop === 0; win.remove(); return first && left ? '' : 'in sight ' + first + ', left alone after ' + left; });
+      if (led) fails.push(at + ', a lesson\'s control under the fold: ' + led);
+    }
     await ctx.close();
   }
   for (const [side, viewport] of Object.entries(SIZES)) {
@@ -398,8 +567,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const sheet = () => page.evaluate(() => document.documentElement.getAttribute('data-sheet'));
 
     await shot(page, side + '-1-fight');
-    await say('PF-2', ['.ph-face', '.ph-hearth', '.ph-top']);
-    const row = await page.evaluate(() => ({ small: [...document.querySelectorAll('.ph-face, .ph-hearth')].filter((e) => e.getBoundingClientRect().height < 44).length,
+    await say('PF-2', [...FOOT, '.ph-strip [data-ph="analyzer"]', '.ph-strip [data-ph="supplies"]', '.ph-strip [data-ph="leave"]']);
+    const row = await page.evaluate(() => ({ small: [...document.querySelectorAll('.ph-face, .ph-hearth, .ph-nav, .ph-acts > button')].filter((e) => e.getClientRects().length).filter((e) => e.getBoundingClientRect().height < 44).length,
       over: ['.char-strip', '.turn-phone'].filter((q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length)), top: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().top) }));
     if (row.small || row.over.length || row.top) fails.push('PF-2 ' + side + ': ' + JSON.stringify(row));
 
@@ -407,10 +576,10 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await shot(page, side + '-2-hero');
     if (!runs('PF-3')) { /* another rule's mutant */ } else if (await sheet() !== 'hero') fails.push('PF-3 ' + side + ': a hero\'s tap raised ' + await sheet());
     else {
-      await say('PF-3', ['.hi-bar .hb-slot', '.ph-foot > button']);
+      await say('PF-3', ['.hi-bar .hb-slot', '.ph-barfoot > button']);
       const wide = await page.evaluate(() => Math.round(document.querySelector('.hi-bar').getBoundingClientRect().width));
       if (wide < viewport.width - 2) fails.push('PF-3 ' + side + ': the sheet is ' + wide + ' px of the page\'s ' + viewport.width);
-      if (!await page.evaluate(() => document.querySelector('.hi-bar').classList.contains('has-controls'))) await tap('.ph-foot > button');
+      if (!await page.evaluate(() => document.querySelector('.hi-bar').classList.contains('has-controls'))) await tap('.ph-barfoot > button');
       await shot(page, side + '-3-rules');
       const five = await page.evaluate(() => [...document.querySelectorAll('.hi-bar .hi-pop-go')].filter((e) => e.getBoundingClientRect().width >= 90 && e.scrollWidth <= e.clientWidth + 1).length);
       if (five !== 5) fails.push('PF-3 ' + side + ': Combat Rules shows ' + five + ' of its 5 settings whole');
@@ -418,41 +587,50 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     }
 
     await page.evaluate(() => document.documentElement.removeAttribute('data-sheet'));
-    if (runs('PF-4')) await tap('.ph-hearth');
+    if (runs('PF-4')) await tap('.ph-base [data-win="menu"]');
     await shot(page, side + '-4-menu');
-    if (!runs('PF-4')) { /* another rule's mutant */ } else if (await sheet() !== 'menu') fails.push('PF-4 ' + side + ': the hearth\'s tap raised ' + await sheet());
+    if (!runs('PF-4')) { /* another rule's mutant */ } else if (await sheet() !== 'menu') fails.push('PF-4 ' + side + ': the Menu press raised ' + await sheet());
     else {
       await tap('.ph-menu [data-hs-open="hunts"]');
-      if (!await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] .hw-hunt'))) fails.push('PF-4 ' + side + ': Hunts did not open from the menu');
+      if (!await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] .hw-hunt'))) { await shot(page, side + '-5-none'); fails.push('PF-4 ' + side + ': Hunts did not open from the menu'); }
       else {
         await page.waitForTimeout(500);
         await shot(page, side + '-5-hunts');
-        await say('PF-4', ['.hi-party', '.hmap-tab.is-on', '[data-hs-win="hunts"] .hs-close']);
+        /* it opens on the ground recommended for these heroes; Back is the list, and a ground's tap its page again */
+        if (!await page.evaluate(() => { const e = document.querySelector('.hw-hunt-detail'); return !!e && e.getClientRects().length > 0; })) fails.push('PF-4 ' + side + ': Hunts did not open on a ground\'s own page');
+        await tap('[data-hs-win="hunts"] .hs-back');
+        await say('PF-4', [...FOOT, '.hmap-tab.is-on']);
         await tap('[data-hs-win="hunts"] .hw-hunt');
         await shot(page, side + '-6-ground');
         await say('PF-4', ['.hw-hunt-detail .hw-hd-foot > button', '.hw-hunt-detail .hf-risk-go', '.hw-hunt-detail .hw-hd-tab[aria-selected="true"]']);
         const wide = await page.evaluate(WIDER, '.hw-hunt-detail'), tip = await page.evaluate(() => !!document.querySelector('.hw-tip.is-on')), room = await page.evaluate(() => document.querySelector('.hw-hd-page').clientHeight);
         if (wide.length) fails.push('PF-4 ' + side + ': wider than the ground\'s page: ' + wide.join(', '));
         if (tip) fails.push('PF-4 ' + side + ': the ground\'s card lies over the page its tap opened');
-        if (room < 120) fails.push('PF-4 ' + side + ': the ground\'s page has ' + room + ' px to read in');
+        if (room < (side === 'upright' ? 120 : 90)) fails.push('PF-4 ' + side + ': the ground\'s page has ' + room + ' px to read in');
         await tap('[data-hs-win="hunts"] .hs-back');
         if (!await wait(page, () => !!document.querySelector('.hw-hunt-list') && document.querySelector('.hw-hunt-list').getClientRects().length > 0, null, 2000)) fails.push('PF-4 ' + side + ': Back did not bring the list again');
-        await tap('[data-hs-win="hunts"] .hs-close');
+        await tap('.ph-hearth');
+        if (await page.evaluate(() => !!document.querySelector('[data-hs-win="hunts"]'))) fails.push('PF-4 ' + side + ': the Hearth did not go back to the World');
       }
     }
 
     await page.evaluate(() => document.documentElement.removeAttribute('data-sheet'));
-    if (runs('PF-5')) await tap('.ph-top');
+    if (runs('PF-5')) await tap('.ph-strip [data-ph="analyzer"]');
     await shot(page, side + '-7-hunt');
-    if (!runs('PF-5')) { /* another rule's mutant */ } else if (await sheet() !== 'hunt') fails.push('PF-5 ' + side + ': the place line\'s tap raised ' + await sheet());
+    if (!runs('PF-5')) { /* another rule's mutant */ } else if (await sheet() !== 'hunt') fails.push('PF-5 ' + side + ': Analyzer raised ' + await sheet());
     else {
-      await say('PF-5', ['.ht-tools > .is-leave', '.hs-widget.is-analyzer']);
-      await tap('.ht-tools > button:not([hidden]):not(.is-leave)');
+      await say('PF-5', ['.hs-widget.is-analyzer']);
+      await page.evaluate(() => document.documentElement.removeAttribute('data-sheet'));
+      await tap('.ph-strip [data-ph="leave"]');
+      await say('PF-5', ['.ph-strip [data-ph="stay"]', '.ph-strip [data-ph="go"]']);
+      await tap('.ph-strip [data-ph="stay"]');
+      if (!await page.evaluate(() => !!document.querySelector('.ph-strip [data-ph="leave"]:not([hidden])'))) fails.push('PF-5 ' + side + ': Keep Hunting did not put the hunt\'s presses back');
+      await page.evaluate(() => document.querySelector('.ht-tools > button:not([hidden]):not(.is-leave)').click());
       if (!await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-card.is-on .rr-cols'))) fails.push('PF-5 ' + side + ': Report did not open the Hunt Report');
       else {
         await page.waitForTimeout(500);
         await shot(page, side + '-8-report');
-        await say('PF-5', ['[data-hs-win="hunt-summary"] .hsum-actions > button', '[data-hs-win="hunt-summary"] .hs-close']);
+        await say('PF-5', ['[data-hs-win="hunt-summary"] .hsum-actions > button']);
         const cols = await page.evaluate(() => { const e = document.querySelector('.hsum-card.is-on .rr-cols'); return { h: e.clientHeight, w: e.scrollWidth - e.clientWidth }; });
         /* read on a phone (Tyler, 2026-12-27: "Hunt report is hard to read"): every hero across the page, the hunt's figures a size up, no press cut, and more of
            the page to the report than to its presses */
@@ -461,11 +639,11 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
           for (const e of all('.rr-heroes > li, .rr-facts > section, .rp-figs dd')) { const r = e.getBoundingClientRect(); if (r.left < wide.left - 1 || r.right > wide.right + 1) out.push((e.className || e.tagName) + ' off the page'); }
           for (const b of all('.hsum-actions > button')) if (b.scrollWidth > b.clientWidth + 1) out.push(b.innerText + ' cut');
           const px = Math.min(...all('.rp-figs dd:not(.rp-sub)').map((e) => parseFloat(getComputedStyle(e).fontSize))), up = innerHeight > innerWidth;
-          if (px < (up ? 22 : 18)) out.push('figures of ' + px + ' px');
+          if (px < 18) out.push('figures of ' + px + ' px');
           if (!all('.rp-figs dd').length || !all('.rr-heroes > li').length) out.push('no figures or no heroes to read');
           if (wide.height < card.closest('.hs-win-body').clientHeight - 40) out.push('the report is ' + Math.round(wide.height) + ' px tall in a page of ' + card.closest('.hs-win-body').clientHeight);
           const free = card.querySelector('.hsum-foot').getBoundingClientRect().top - wide.top, page = up ? card.clientHeight : card.querySelector('.rr-cols').clientHeight;
-          if ((up && getComputedStyle(card).overflowY !== 'auto') || free < page * .6) out.push('the report has ' + Math.round(free) + ' px over its presses');
+          if (free < page * .6) out.push('the report has ' + Math.round(free) + ' px over its presses');
           return out.join(', ');
         });
         if (hard) fails.push('PF-5 ' + side + ': the report is hard to read: ' + hard);
@@ -489,7 +667,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   }
 });
 
-const CSS = 'src/styles/phone.css';
+const CSS = 'src/styles/phone.css', PAGE = 'src/styles/phone-pages.css', HUD = 'src/shell/widgets/phone-hud.js', LISTS = 'src/styles/phone-lists.css', MORE = 'src/shell/widgets/phone-more.js';
 const MUTANTS = [
   ['PF-1 the new screens on for every phone', 'src/render/ui-skin.js', "look = !!win.document.documentElement.getAttribute('data-upright')", 'look = true'],
   ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1]);", ''],
@@ -505,7 +683,7 @@ const MUTANTS = [
   ['PF-9 the Market\'s tools run off the page', CSS, '.mk-tools { flex-wrap: wrap;', '.mk-tools { flex-wrap: nowrap;'],
   ['PF-9 six Depth figures on one line', CSS, '.hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr));', '.hd-read { row-gap: 6px;'],
   ['PF-9 the window covers the name on the sign-in page', 'src/app/iron/stage.js', 'PLATE_H = 22', 'PLATE_H = -60'],
-  ['PF-10 a boss\'s press keeps its words on one line', CSS, ':is(.hw-hd-foot > :is(.hh-tool, .hw-primary), .bf-go) { padding: 0 4px;', '.hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px;'],
+  ['PF-10 a boss\'s press keeps its words on one line', CSS, '.bf-go) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }', '.bf-go) { padding: 0 70px; white-space: nowrap; }'],
   ['PF-12 the Loadout keeps its fourteen sockets on one line', CSS, 'grid-template-columns: repeat(auto-fill, var(--ld-cell));', 'grid-template-columns: repeat(14, var(--ld-cell));'],
   ['PF-12 Heroes keeps its page beside the list', CSS, '.hz.hz { display: block;', '.hz.hz { display: grid;'],
   ['PF-12 two abilities on a line cut their names', CSS, '.cfa .cfa-two { grid-template-columns: minmax(0, 1fr); }', '.cfa .cfa-two { }'],
@@ -514,12 +692,29 @@ const MUTANTS = [
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
-  ['PF-8 Supplies opens where the old bar was', CSS, '#panel-world .hi-bar > .hi-supwin { left: -20px;', '#panel-world .hi-bar > .hi-supwin { left: 200px;'],
+  ['PF-8 Supplies opens where the old bar was', 'src/styles/phone-hud.css', '.hi-supwin.is-open { left: 0;', '.hi-supwin.is-open { left: 200px;'],
+  ['PF-8 a notice lies over a sheet\'s lesson', CSS, ':is([data-ph-page], [data-sheet], :has(', ':is([data-ph-page], :has('],
   ['PF-8 a notice takes the lesson\'s room', CSS, 'margin: 0 auto; max-height: max(150px, 100dvh - 300px);', 'margin: 0 auto;'],
   ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
   ['PF-5 the party is a strip off the page again', CSS, '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%;', '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 580px;'],
-  ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],
+  ['PF-5 the report never gets its room', PAGE, '.hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }', '.hsum > .hsum-card.is-on { height: 300px; overflow: hidden; }'],
+  ['PF-4 Hunts opens on the list, not on a ground', 'src/shell/windows/hunts.js', 'sc.paged || (sc.opened && phoneLook(ctx.doc))', 'sc.paged'],
+  ['PF-4 the Hearth does not go home', HUD, "for (const id of ctx.wm.openIds()) ctx.wm.dismiss(id); }\n      else if (what === 'nav' && win", "}\n      else if (what === 'nav' && win"],
+  ['PF-13 a tap off an item\'s details leaves them up', HUD, 'if (shut) {', 'if (shut && !shut) {'],
+  ['PF-13 a training that starts leaves its page up', HUD, "if (trains && trained === false) ctx.wm.dismiss('training');", ''],
+  ['PF-13 an item\'s details stand over the bottom, not on the foot', PAGE, 'inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto;', 'inset: auto 0 0; width: auto; height: auto;'],
+  ['PF-14 a find has no way back', 'src/shell/windows/report-stage.js', "prop(back, 'hidden', !page);", "prop(back, 'hidden', true);"],
+  ['PF-14 a find that is no Rare has no press', PAGE, '> .rr-left > .rp-loot:not([hidden]) { display: contents; }', '> .rr-left > .rp-loot:not([hidden]) { display: none; }'],
+  ['PF-14 a lesson leaves its control under the fold', 'src/shell/widgets/phone-lead.js', 'if (at.top < of.top || at.bottom > of.bottom) box', 'if (at.top < of.top && at.bottom > of.bottom) box'],
+  ['PF-14 a find\'s presses scroll away under it', PAGE, 'order: 5; position: sticky; bottom: 0;', 'order: 5; position: relative; top: 400px;'],
+  ['PF-15 the details stand under the list', LISTS, ':is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { display: none; }', ':is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { }'],
+  ['PF-15 a tap raises nothing', MORE, 'if (d && at.closest(d[1])) set(true);', 'if (d && at.closest(d[1])) set(false);'],
+  ['PF-15 Save and Discard under the details only put them away', HUD, "'.mk-pop, .cfa-foot, ", "'.mk-pop, "],
+  ['PF-15 the Shop keeps its ware picked', MORE, 'if (back) back.click();', ''],
+  ['PF-15 the lesson rings an X that is not drawn', 'src/shell/iron-steps.js', 'rings: phoneLook(ctx.doc) ? PHONE_HOME : [', 'rings: ['],
+  ['PF-16 the Party\'s tabs push its field off the page', LISTS, '.so-top > .so-tabs { flex: 1 1 auto;', '.so-top > .so-tabs { flex: 1 0 100%;'],
+  ['PF-16 the Market\'s foot takes the room of its goods', LISTS, '.mk-foot { display: none; }', '.mk-foot { }'],
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',
   pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

@@ -211,6 +211,9 @@ export const REASONS = Object.freeze({
     { cond: 'at >= film.length', words: "at >= film.length ? 'early.watch_again'", where: 'Skip once a fight\'s film is over: the end stands on screen, and Play reads Watch Again' },
   ],
   /* the new phone look's row (2026-12-26): what stands there is a picture and a line, not an action refused */
+  'src/shell/widgets/phone-strip.js': [
+    { cond: 'going', words: "text(q('.ph-said'), going ? leavingLine(", where: 'Leave Hunt while the hero is on the way out: the line beside it is the countdown' },
+  ],
   'src/shell/widgets/phone-hud.js': [
     { cond: '!own', words: "attr(b, 'aria-label', f.name)", where: 'a friend\'s hero in the row of faces: its name and Health are the whole of it, and no sheet of yours stands behind it' },
     { cond: '!away', words: "name: t('door.to", where: 'the line over the World in town: it only names the place; on a hunt it opens the hunt\'s sheet' },

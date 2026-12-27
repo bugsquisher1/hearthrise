@@ -459,4 +459,5 @@ export const FINE_STEPS =
   "22 51,61 51,62 52,62 52,62 51,61 52,62 52,61 52,62";
 // The same words for the Masterwork pieces, in MASTERWORK_BASES order.
 export const MASTERWORK_STEPS =
-  "14,23 13,27 09 54,65 35,44";
+  "14,23 13,27 09 54,65 35,44 05 07 03 02 03 02,33,73 06,35,73 04,34,73 02,32,73 02,31,73 02,32,73 02,52 03,56,61 02,54,61 " +
+  "01,52 01,51 01,52";

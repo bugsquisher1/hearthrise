@@ -33,8 +33,8 @@ import { runeId, RUNE_FAMILIES } from './runes.js';
 import { IMBUE, IMBUE_SLOTS } from './imbue-rules.js';
 import { TEMPER_STEPS, TEMPER_KITS, TEMPER_KIT_NEW } from './temper.js';
 import { STREAM_FACES, streamFaceOf, IMBUE_JOBS, imbueJobId } from './job-faces.js';
-import { MASTERWORK_BASES, masterworkOf } from './gear-cuts.js';
-import { MASTERWORK } from './gear-profiles.js';
+import { MASTERWORK_BASES, masterworkOf, profileOf, slotOfBase } from './gear-cuts.js';
+import { MASTERWORK, masterworkShare } from './gear-profiles.js';
 import { LANG } from './lang.js';
 
 export const TRADE_LEVERS = Object.freeze({
@@ -211,13 +211,15 @@ const TOOL_KINDS = Object.fromEntries(Object.entries(TRADES).map(([t, row]) => [
   budget: 'tool', opens: 2, forTrade: t, parts: ['haft'], from: [share('bar', 1)], rolls: 'life', life: 'tool', ships: 'tools' })]));
 
 /* THE MASTERWORK JOBS (gear-cuts.js MASTERWORK_BASES; the owner 2026-12-25): one kind a piece, since each takes its own plain piece, whole, as `finds`.
-   Metal is the Smith's, a staff or a bow the Woodcrafter's; its work is MASTERWORK.hours with its bars or planks (`budget: 'finish'`). It opens at
+   Metal is the Smith's, a staff or a bow the Woodcrafter's, leather and cloth the Artificer's (bars, for buckles and clasps); its work is MASTERWORK.hours
+   with its goods (`budget: 'finish'`), a smaller slot's its `split` of that (gear-profiles.js masterworkShare). It opens at
    its band's rung, where the band's bar and salts do. It never fails and hands nothing back (`sure`): one plain
    piece in, one Masterwork out, so no roll ever eats a piece a hunt gave up. */
 export const finishKind = (base) => 'finish_' + base;
-const woodPiece = (base) => /_(staff|longbow)$/.test(base);
-const FINISH_KINDS = Object.fromEntries(MASTERWORK_BASES.map((base) => [finishKind(base), freeze({ trade: woodPiece(base) ? 'woodcrafting' : 'smithing', stage: 'make',
-  budget: 'finish', opens: 1, from: [share(woodPiece(base) ? 'shaft' : 'bar', 1)], finds: Object.freeze({ [base]: 1 }), sure: true, ships: 'v030' })]));
+const FINISHERS = Object.freeze({ staff: ['woodcrafting', 'shaft'], bow: ['woodcrafting', 'shaft'], leather: ['artificing', 'bar'], cloth: ['artificing', 'bar'] });
+const finisherOf = (base) => FINISHERS[profileOf(base)] || ['smithing', 'bar'];
+const FINISH_KINDS = Object.fromEntries(MASTERWORK_BASES.map((base) => [finishKind(base), freeze({ trade: finisherOf(base)[0], stage: 'make',
+  budget: 'finish', split: masterworkShare(slotOfBase(base)), opens: 1, from: [share(finisherOf(base)[1], 1)], finds: Object.freeze({ [base]: 1 }), sure: true, ships: 'v030' })]));
 
 export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS, ...FINISH_KINDS });
 
@@ -644,6 +646,26 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('finish_steel_platebody', 2, 'Forge Masterwork Steel Platebodies'),
     kitRow('finish_willow_staff', 2, 'Carve Masterwork Willow Staves'),
     kitRow('finish_willow_longbow', 2, 'Carve Masterwork Willow Longbows'),
+  ]),
+  /* THE LEVEL 30 ARMOR (2026-12-27): Steel for a tank, Boarhide for an archer and Scholar for a healer or a mage, every slot of each */
+  batch('masterwork-armor-30', [
+    kitRow('finish_steel_helm', 2, 'Forge Masterwork Steel Helms'),
+    kitRow('finish_steel_platelegs', 2, 'Forge Masterwork Steel Platelegs'),
+    kitRow('finish_steel_boots', 2, 'Forge Masterwork Steel Boots'),
+    kitRow('finish_steel_gauntlets', 2, 'Forge Masterwork Steel Gauntlets'),
+    kitRow('finish_steel_belt', 2, 'Forge Masterwork Steel Belts'),
+    kitRow('finish_boarhide_helmet', 2, 'Craft Masterwork Boarhide Hoods'),
+    kitRow('finish_boarhide_body', 2, 'Craft Masterwork Boarhide Bodies'),
+    kitRow('finish_boarhide_pants', 2, 'Craft Masterwork Boarhide Chaps'),
+    kitRow('finish_boarhide_boots', 2, 'Craft Masterwork Boarhide Boots'),
+    kitRow('finish_boarhide_gloves', 2, 'Craft Masterwork Boarhide Bracers'),
+    kitRow('finish_boarhide_belt', 2, 'Craft Masterwork Boarhide Belts'),
+    kitRow('finish_scholar_helmet', 2, 'Craft Masterwork Scholar Hats'),
+    kitRow('finish_scholar_body', 2, 'Craft Masterwork Scholar Robe Tops'),
+    kitRow('finish_scholar_pants', 2, 'Craft Masterwork Scholar Robe Bottoms'),
+    kitRow('finish_scholar_boots', 2, 'Craft Masterwork Scholar Slippers'),
+    kitRow('finish_scholar_gloves', 2, 'Craft Masterwork Scholar Gloves'),
+    kitRow('finish_scholar_belt', 2, 'Craft Masterwork Scholar Sashes'),
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));

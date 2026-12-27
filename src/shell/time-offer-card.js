@@ -138,15 +138,15 @@ export function answerOffer(ctx, go = false, doc = null) {
     .then((r) => { if (r && r.ok) sc.answered = { kind: o.kind, at: Date.now() }; return r; });
 }
 
-/** A press on the card (from the coach's own act, wherever the card is drawn). True when the action was the card's. `read` marks a tip read
+/** A press on the card (from the coach's own act, wherever the card is drawn). True when the action was the card's. `markRead` marks a tip read
     for the account: the work card says what the tip `stamina_out` does, so its Not Now is that tip's too. */
-export function actTimeOffer(ctx, el, action, ev, read = null) {
+export function actTimeOffer(ctx, el, action, ev, markRead = null) {
   if (action !== 'time-offer') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-hs-act="time-offer"]') : null;
   /* Work opens and answers nothing: the offer stands until its own Services or Not Now */
   if (b && b.hasAttribute('data-work')) { const at = { win: 'skills-trade', tab: 'jobs', find: null }; if (ctx.wm.goTo(at.win, at) && typeof ctx.refresh === 'function') ctx.refresh(at.win); }
-  else if (b && read && workFirst(ctx.character, offerShown(ctx.character))) { read('stamina_out'); answerOffer(ctx, false, (el && el.ownerDocument) || ctx.doc || null); }
+  else if (b && markRead && workFirst(ctx.character, offerShown(ctx.character))) { markRead('stamina_out'); answerOffer(ctx, false, (el && el.ownerDocument) || ctx.doc || null); }
   else if (b) answerOffer(ctx, b.hasAttribute('data-go'), (el && el.ownerDocument) || ctx.doc || null);
   return true;
 }

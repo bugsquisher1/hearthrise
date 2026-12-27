@@ -75,6 +75,12 @@ export const HUNT_LIGHT = Object.freeze({
     ambient: 'gallowgate',
     shadow: 0.5,
   }),
+  /* the Ox Road: a clear night on a bare hill; the coals and the runners' lanterns are what there is to see by */
+  ox_road: row({
+    ambient: 'oxroad',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* Carter's Rest: night on the road, the rain gone over, and every lamp in the inn lit */
   carters_rest: row({
     ambient: 'carters',

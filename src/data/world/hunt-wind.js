@@ -93,4 +93,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(0.7, [16, 8], 7, 'leaf', 'atmos-leaf-brown', 'atmos-leaf-rust')),
     dust: box(dust('atmos-dust', 1, 37, 58, 3)),
   }),
+  /* the Ox Road: sparks off the coal path, going over the hill */
+  ox_road: row({
+    drift: box(drift(1.1, [14, -9], 6, 'flake', 'atmos-ember'), drift(0.5, [18, 5], 8, 'flake', 'atmos-ash-pale')),
+    dust: box(dust('atmos-dust', 0, 20, 59, 2)),
+  }),
 });

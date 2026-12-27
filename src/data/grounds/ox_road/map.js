@@ -13,8 +13,8 @@
 //   '#' crag (blocks a step and a shot)   ',' the open moor (earth)   ':' the road and its turnout   'j' the coal path
 //   '~' the stream (water)   'o' the ford's stones (gravel)   '=' the bridge's planks
 //
-// ART: set `morrow` (tools/world-art/morrow-grounds.mjs ground ox_road): the ground `ox_road_ground` painted from these rows on the Morrow
-// Hills kit. The floors are dim (art/briefs/morrow-hills-art-rules.txt 1): no pocket stands on bright grass.
+// ART (2026-12-27): `ox_road_ground` is tools/world-art/ox-ground.mjs: the white Ox in the hill over the road, the flags and their ruts, the coal
+// path, still alight, and the river in its cut with the bridge down in it. Its light: src/data/world/hunt-light.js and pool-light.js.
 import grid from './grid.js';
 export default Object.freeze({
   "id": grid.id,
@@ -56,9 +56,22 @@ export default Object.freeze({
     {"id":"mh_chopping_block","x":6,"y":18},
     {"id":"mh_vigil_bedrolls","x":4,"y":17},
     {"id":"mh_yoke_dropped","x":8,"y":22},
-    {"id":"ox_hoof_ruts","x":18,"y":21},
     {"id":"ox_teamster_hat","x":23,"y":23},
-    {"id":"ox_spilled_coal","x":27,"y":9},
+    {"id":"ox_live_coals","x":29,"y":1},
+    {"id":"ox_live_coals","x":30,"y":4},
+    {"id":"ox_live_coals","x":28,"y":7},
+    {"id":"ox_live_coals","x":34,"y":8},
+    {"id":"ox_live_coals","x":28,"y":12},
+    {"id":"ox_live_coals","x":34,"y":12},
+    {"id":"ox_live_coals","x":32,"y":15},
+    {"id":"ox_live_coals","x":33,"y":18},
+    {"id":"ox_live_coals","x":35,"y":26},
+    {"id":"ox_live_coals","x":37,"y":27},
+    {"id":"ox_live_coals","x":40,"y":28},
+    {"id":"ox_live_coals","x":43,"y":28},
+    {"id":"ox_live_coals","x":51,"y":30},
+    {"id":"ox_live_coals","x":54,"y":31},
+    {"id":"ox_live_coals","x":58,"y":31},
     {"id":"ox_horn_shard","x":17,"y":24}
   ],
   "buildings": [],

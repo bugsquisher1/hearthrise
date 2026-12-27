@@ -3,19 +3,19 @@
    A page fills the screen down to the bottom, which stays: its name at the left of its head, the hero's at the right, no frame, no close
    press (the Hearth goes home). What a press opens rises from the foot as a sheet over the bottom.
    ══════════════════════════════════════════════════════════════════════════ */
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) { inset: 0 0 var(--ph-foot); max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal)::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .ik-fire { display: none; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal)::before { inset: 0; opacity: 1; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head { position: relative; inset: auto; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head > :is(.hs-close, .hs-help, .hs-key, .hs-back[hidden]) { display: none; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head > .hs-back:not([hidden]) { order: -1; flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -12px; background-size: 33px 33px; background-position: center; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head > .hs-win-title { margin-right: auto; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head > .hs-win-title { position: static; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head .hs-win-name { margin: 0; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head[data-hero]::after { content: attr(data-hero); order: 9; white-space: nowrap; font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-label); }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-body { flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 0; margin: 0; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) .ik-tabs { flex: none; padding: 0 6px; gap: 0; background: var(--k-void); border-bottom: 1px solid var(--k-groove); }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) .ik-tabs > .ik-tab { flex: 1 1 auto; min-height: 44px; justify-content: center; padding: 0 4px; font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .02em; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] { inset: 0 0 var(--ph-foot); max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .ik-fire { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::before { inset: 0; opacity: 1; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { position: relative; inset: auto; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > :is(.hs-close, .hs-help, .hs-key, .hs-back[hidden]) { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-back:not([hidden]) { order: -1; flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -12px; background-size: 33px 33px; background-position: center; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { margin-right: auto; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { position: static; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head .hs-win-name { margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head[data-hero]::after { content: attr(data-hero); order: 9; white-space: nowrap; font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-label); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-body { flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 0; margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] .ik-tabs { flex: none; padding: 0 6px; gap: 0; background: var(--k-void); border-bottom: 1px solid var(--k-groove); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] .ik-tabs > .ik-tab { flex: 1 1 auto; min-height: 44px; justify-content: center; padding: 0 4px; font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .02em; }
 
 /* ── Inventory: five sockets across, three art pixels to one ── */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-body:has(> .iv) { overflow: visible; }
@@ -155,7 +155,7 @@
 
 /* ── the phone on its side: thinner rows, and the presses beside the page, not under it ── */
 @media (max-height: 420px) {
-  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win:not(.is-modal) > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > .hs-coach-foot { grid-area: 1 / 2 / span 2; }

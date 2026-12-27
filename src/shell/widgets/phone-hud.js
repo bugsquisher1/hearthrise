@@ -45,13 +45,14 @@ import { patchTowerBar } from './tower-bar.js';
 import { unreadOf } from './iron-feed.js';
 import { mountStrip } from './phone-strip.js';
 import { leadTo } from './phone-lead.js';
+import { moreStand, mountMore } from './phone-more.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 const STAMP = new URL(import.meta.url).search;
-const SHEET_FILES = Object.freeze([['phone', new URL('../../styles/phone.css', import.meta.url).href + STAMP], ['phone-hud', new URL('../../styles/phone-hud.css', import.meta.url).href + STAMP], ['phone-pages', new URL('../../styles/phone-pages.css', import.meta.url).href + STAMP]]);
+const SHEET_FILES = Object.freeze([['phone', new URL('../../styles/phone.css', import.meta.url).href + STAMP], ['phone-hud', new URL('../../styles/phone-hud.css', import.meta.url).href + STAMP], ['phone-pages', new URL('../../styles/phone-pages.css', import.meta.url).href + STAMP], ['phone-lists', new URL('../../styles/phone-lists.css', import.meta.url).href + STAMP]]);
 const SHEETS = Object.freeze(['hero', 'hunt', 'menu']);
-/* the windows drawn for the phone: each ends above the bottom, which stays */
-const PAGES = Object.freeze(['character', 'inventory', 'chat', 'hunts', 'training']);   // ../window-fit.js PAGE leaves these to their sheet
+/* a window is a page that ends above the bottom, which stays; not a question that waits for its answer, nor the report, which has its own way on (../window-fit.js isPage) */
+const ACTION = 'configure-action', isPage = (w) => (w.dataset.hsWin === ACTION || !w.classList.contains('is-modal')) && w.dataset.hsWin !== 'hunt-summary';
 /* the presses beside the Hearth: the window, its place and its picture (phone-hud.css) */
 const NAV = Object.freeze([['character', 'l'], ['inventory', 'l'], ['chat', 'r'], ['menu', 'r']]);
 const GRIP = 30, DRAG = 50;   // px of a sheet's head that hold its handle, and how far down a drag puts it away
@@ -105,7 +106,7 @@ export function standFor(doc, el) {
   const see = (q) => { const e = doc.querySelector(q); return e && e.getClientRects().length ? e : null; }, box = el.closest('[data-hs-widget]'), of = box && box.getAttribute('data-hs-widget');
   const win = el.closest('.hk-tasks, [data-hs-widget="tally"]') ? 'tally' : el.closest('.hs-launchers') && el.getAttribute('data-hs-open');
   if (win) return see('.ph-menu [data-hs-open="' + win + '"]') || see('.ph-base [data-win="' + win + '"]') || see('.ph-strip [data-win="' + win + '"]') || see('.ph-base [data-win="menu"]');
-  if (!box || box.getClientRects().length && of !== 'hunt-topbar') return null;
+  if (!box || box.getClientRects().length && of !== 'hunt-topbar') return moreStand(el);
   const faces = [...doc.querySelectorAll('.ph-face')], face = faces.find((f) => f.classList.contains('is-on')) || null;
   if (face) attr(face, 'data-bar', of === 'action-bar' ? '1' : null);   // the ring asks for the bar behind this face (coach-ring.js doorWords)
   if (of === 'action-bar') return face;
@@ -144,7 +145,7 @@ export function mountPhoneHud(ctx, worldHud) {
     + '<section class="ph-menu" role="menu"><header class="ph-title"><h2></h2></header><div class="ph-scroll"></div></section>'
     + '<nav class="ph-base" aria-label="' + t('shell.windows') + '"><i class="ph-fire" aria-hidden="true"></i><div class="ph-side is-l"></div><div class="ph-side is-r"></div><div class="ph-navs is-l">' + navHtml('l') + '</div><div class="ph-navs is-r">' + navHtml('r') + '</div>'
     + '<button type="button" class="ph-hearth" data-ph="world"><span class="ph-medal" aria-hidden="true">' + medalHtml() + '</span><b></b></button></nav></div>');
-  const strip = mountStrip(ctx), shell = worldHud.parentElement;
+  const strip = mountStrip(ctx), shell = worldHud.parentElement, more = mountMore(doc, shell);
   root.insertBefore(strip.el, root.querySelector('.ph-menu'));
   shell.appendChild(root);   // over the windows: a page drawn for the phone ends above the bottom (phone-hud.css)
   const hearth = root.querySelector('.ph-hearth'), menu = root.querySelector('.ph-menu'), medal = root.querySelector('.hi-medal'), menuPress = root.querySelector('.ph-nav[data-win="menu"]');
@@ -214,8 +215,8 @@ export function mountPhoneHud(ctx, worldHud) {
 
   /* which page is up: one drawn for the phone, 'other' for a window that takes the whole page, or none */
   function pageUp() {
-    const wins = [...shell.querySelectorAll('[data-hs-layer] > .hs-win:not(.is-leaving)')], ids = wins.map((w) => w.getAttribute('data-hs-win')), own = wins.length ? ids.find((id) => PAGES.includes(id)) : '';
-    return !wins.length ? '' : own && !wins.some((w) => w.classList.contains('is-modal')) ? own : 'other';
+    const wins = [...shell.querySelectorAll('[data-hs-layer] > .hs-win:not(.is-leaving)')], top = wins.find((w) => w.dataset.hsWin === ACTION) || wins[wins.length - 1];
+    return !wins.length ? '' : wins.every(isPage) ? top.dataset.hsWin : 'other';
   }
   const mark = (win, n) => { const em = root.querySelector('.ph-nav[data-win="' + win + '"] > em'); prop(em, 'hidden', !n); text(em, n > 99 ? '99+' : n ? String(n) : ''); };
 
@@ -229,7 +230,7 @@ export function mountPhoneHud(ctx, worldHud) {
     trained = trains;
     const place = placeOf(cs), gold = goldOf(cs), faces = facesOf(ctx), half = Math.ceil(faces.length / 2), v = vitalsNow(cs, heroVitalsOf(cs)), open = pageUp(), h = huntOf(cs);
     const away = !!h && !h.ended, train = away && !!trainingOf(h.huntId), scenes = root.querySelector('.ph-scenes');
-    attr(page, 'data-ph-page', open || (up() === 'menu' ? 'menu' : null));
+    attr(page, 'data-ph-page', open || (up() === 'menu' ? 'menu' : null)); more.page(open);
     const top = open && open !== 'other' ? shell.querySelector('.hs-win[data-hs-win="' + open + '"] > .hs-win-head') : null;
     if (top) attr(top, 'data-hero', top.textContent.includes(nameOf(cs) || '') ? null : nameOf(cs));
     /* in town the line is the World's own Town and Home presses (src/app/world-pane.js), which stand in the strip this look hides; with only Town to see, a name */
@@ -243,6 +244,7 @@ export function mountPhoneHud(ctx, worldHud) {
     patchMedal(medal, root, cs, { hp: share(v.hp, v.hpMax), mana: share(v.mana, v.manaMax), xp: Number.isFinite(v.xpPct) ? Math.max(0, Math.min(1, v.xpPct)) : null, level: v.level, name: '', lines: null }, ctx.now());
     text(hearth.lastChild, t(away && !train ? 'battle.hunt' : 'door.town'));
     cls(hearth, 'is-on', !open && !up());
+    cls(root, 'is-quiet', !!open && open !== 'other' && !shell.querySelector('.hs-win .hs-pointer'));   // no lesson on this page: its ring waits for the World
     for (const b of root.querySelectorAll('.ph-nav')) { const id = b.getAttribute('data-win'); attr(b, 'aria-pressed', String(b === menuPress ? up() === 'menu' : open === id)); }
     const picks = upgradesFor(cs), marks = marksFor(ctx).filter((m) => m.win !== 'chat');
     mark('inventory', picks ? picks.picks.length : 0); mark('chat', unreadOf(ctx.account && ctx.account.social)); mark('menu', marks.reduce((n, m) => n + m.n, 0));
@@ -262,6 +264,9 @@ export function mountPhoneHud(ctx, worldHud) {
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
+    const side = more.up();
+    if (side && (side.contains(at) ? !at.closest('button, input, label, select') && e.clientY > 0 && e.clientY < side.getBoundingClientRect().top + GRIP : !at.closest('.mk-pop, .cfa-foot, .itl-over-foot, .hs-pointer, .hs-screen'))) { e.stopPropagation(); e.preventDefault(); more.shut(); return; }
+    more.press(at);
     const go = at.closest('.ph [data-ph]');
     if (go) {
       const what = go.getAttribute('data-ph'), win = go.getAttribute('data-win');
@@ -289,11 +294,11 @@ export function mountPhoneHud(ctx, worldHud) {
   const itemUp = () => shell.querySelector('.iv-item.is-on');
   let from = /** @type {{ y: number, el: any } | null} */ (null);
   const down = (e) => {
-    const el = itemUp() || sheetUp(), y = e.touches && e.touches.length === 1 ? e.touches[0].clientY : NaN;
+    const el = itemUp() || more.up() || sheetUp(), y = e.touches && e.touches.length === 1 ? e.touches[0].clientY : NaN;
     from = el && el.contains(e.target) && y < el.getBoundingClientRect().top + 2 * GRIP ? { y, el } : null;
   };
   const lift = (e) => {
-    if (from && e.changedTouches[0].clientY - from.y > DRAG) { const shut = from.el.querySelector('[data-hs-act="it-close"]'); if (from.el === itemUp() && shut) shut.click(); else sheet(''); }
+    if (from && e.changedTouches[0].clientY - from.y > DRAG) { const shut = from.el.querySelector('[data-hs-act="it-close"]'); if (from.el === itemUp() && shut) shut.click(); else if (from.el === more.up()) more.shut(); else sheet(''); }
     from = null;
   };
   doc.addEventListener('touchstart', down, { capture: true, passive: true });
@@ -307,6 +312,6 @@ export function mountPhoneHud(ctx, worldHud) {
       const q = up() === 'hero' ? worldHud.querySelector('.hs-widget.is-action-bar') : null;
       return [root.querySelector('.ph-base'), strip.el, q].filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0);
     },
-    destroy() { doc.removeEventListener('click', onPress, true); doc.removeEventListener('touchstart', down, true); doc.removeEventListener('touchend', lift, true); clearTimeout(settling); cls(page, 'is-sheet-new', false); attr(page, 'data-ph-page', null); style(page, '--ph-strip', ''); root.remove(); },
+    destroy() { doc.removeEventListener('click', onPress, true); doc.removeEventListener('touchstart', down, true); doc.removeEventListener('touchend', lift, true); clearTimeout(settling); more.destroy(); cls(page, 'is-sheet-new', false); attr(page, 'data-ph-page', null); style(page, '--ph-strip', ''); root.remove(); },
   };
 }

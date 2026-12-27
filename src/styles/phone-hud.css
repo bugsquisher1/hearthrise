@@ -42,6 +42,8 @@
 :root[data-phone] .ph-base > .is-r { grid-column: 3; }
 :root[data-phone] .ph-side { grid-row: 1; }
 :root[data-phone] .ph-navs { grid-row: 2; }
+:root[data-phone] .ph-navs.is-l { margin-right: -8px; }
+:root[data-phone] .ph-navs.is-r { margin-left: -8px; }
 :root[data-phone] .ph .ph-face { position: relative; display: grid; grid-template-rows: 48px auto; justify-items: center; align-content: start; row-gap: 3px; padding-top: 8px; }
 :root[data-phone] .ph-face > canvas { width: 40px; height: 40px; padding: 2px; box-sizing: content-box; border: 2px solid var(--k-void); outline: 1px solid var(--k-groove); background: var(--k-void); image-rendering: pixelated; }
 :root[data-phone] .ph-face.is-on > canvas { outline: 2px solid var(--k-btn-sel); }
@@ -156,7 +158,7 @@
   :root[data-phone] .ph-side.is-r { grid-column: 4; }
   :root[data-phone] .ph-navs.is-r { grid-column: 5; }
   :root[data-phone] .ph .ph-face { padding-top: 5px; row-gap: 1px; }
-  :root[data-phone] .ph-navs { padding-top: 5px; }
+  :root[data-phone] .ph-navs:is(.is-l, .is-r) { margin: 0; padding-top: 5px; }
   :root[data-phone] .ph .ph-hearth { top: -28px; height: 100px; }
   :root[data-phone] .ph-hearth > b { top: 86px; }
   :root[data-phone] .ph-strip { left: auto; right: 0; width: min(420px, 60%); padding-bottom: 32px; }

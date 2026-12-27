@@ -364,6 +364,7 @@ async function checks(overrides, shots, opts) {
         await tab(page, 'sell');
         await page.click(W + '[data-l="stacks"] [data-item="wolf_pelt"]'); await page.waitForTimeout(500);
         const ask = page.locator(W + '[data-hs-act="ms-ask"]'), first = await ask.inputValue(), sheet = await says(page, '.mk-sheet');
+        if (/Shop Pays More/i.test(sheet)) fails.push('IM-7 the sheet opens at ' + first + ', under what the Shop pays: ' + sheet.slice(-260));
         if (first === '45' || !/Wanted ?45 gp each/i.test(sheet)) fails.push('IM-7 the first price is ' + first + ' with a Wanted at 45 beside it; the sheet reads: ' + sheet.slice(-260));
         await ask.fill('44'); await page.waitForTimeout(250);
         const n = Number(await page.locator(W + '[data-hs-act="ms-qty"]').inputValue()), pays = await says(page, '.mk-sum'), sale = n * 45, cut = Math.ceil(sale * 0.04);

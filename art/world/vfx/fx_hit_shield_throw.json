@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_shield_throw",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_shield_throw.png",
+  "frame": [
+    52,
+    53
+  ],
+  "anchor_px": [
+    26,
+    23
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Shield Throw: the rim rings on what it strikes (the shield in the air is drawn by src/hunt-view/big-moves.js)."
+}

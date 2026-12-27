@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_ember_dart",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_ember_dart.png",
+  "frame": [
+    49,
+    43
+  ],
+  "anchor_px": [
+    21,
+    26
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Ember Dart: a small dart of fire strikes and fans out behind the target."
+}

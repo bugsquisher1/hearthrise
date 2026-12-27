@@ -8,9 +8,9 @@
 
 **Punkt Zapłonu jest silniejszy.** Ten Talent różdżki zadaje teraz o 15% więcej obrażeń wrogom, którzy mają ponad 80% Zdrowia. Wcześniej było to 11%.
 
-**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem otwiera się raport z polowania.
+**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
 
-**Ważne chwile lepiej widać.** Złoty słup światła wskazuje rzadki łup, nowy Poziom rozświetla bohatera, a najsilniejsze umiejętności uderzają na ekranie mocniej.
+**Ważne chwile lepiej widać.** Złoty słup światła wskazuje rzadki łup, nowy Poziom rozświetla bohatera, a najsilniejsze umiejętności mają bardziej widowiskowe efekty.
 
 **Blask Żaru jest tańszy.** Kosztuje około 300 000 gp zamiast około 2 milionów. Blask Stali kosztuje teraz około 6 milionów gp zamiast około 4 milionów. Blaski zmieniają tylko wygląd broni.
 

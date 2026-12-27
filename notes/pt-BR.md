@@ -8,7 +8,7 @@
 
 **Ponto de Ignição está mais forte.** Este Talento da Varinha agora causa 15% mais dano a inimigos acima de 80% de Vida. Antes eram 11%.
 
-**Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem sua própria morte, e os espólios dele surgem das cinzas. A primeira vitória sobre um chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.
+**Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem uma animação de morte própria, e os espólios dele surgem das cinzas. A primeira vitória sobre um chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.
 
 **Os grandes momentos ficaram mais visíveis.** Um pilar dourado marca um item raro no chão, um novo Nível ilumina o herói, e as habilidades mais fortes têm mais impacto na tela.
 

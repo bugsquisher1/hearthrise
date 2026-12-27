@@ -142,7 +142,7 @@ export const BOSSFIGHT = Object.freeze({
   vic_drops: 'Łupy',
   vic_goes_on: 'Polowanie trwa, dopóki nie zabraknie wigoru lub zapasów albo drużyna nie odejdzie.',
   vic_claim: 'Odbierz tytuł',
-  vic_wear: 'Załóż tytuł',
+  vic_wear: 'Ustaw tytuł',
   vic_worn: 'Założony',
   vic_time: 'Czas trwania',
   vic_dealt: 'Najwięcej zadanych obrażeń',

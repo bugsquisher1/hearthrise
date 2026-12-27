@@ -13,18 +13,18 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
 
-**Flashpoint is stronger.** This Wand Talent now adds 15% damage to enemies above 80% Health, up from 11%.
+**Flashpoint is stronger.** This Wand Talent now deals 15% more damage to enemies above 80% Health, up from 11%.
 
-**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death, and his loot rises from the ashes. Your first win over a boss shows a card with its drops and the most damage dealt and taken. You can turn the Hunt Report after a boss win on or off in Settings.
+**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over a boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
 
-**Big moments are easier to see.** A golden pillar marks a rare drop, a new Level puts the hero in light, and the strongest abilities hit harder on screen.
+**Big moments are easier to see.** A golden pillar marks a rare drop, a new Level lights up the hero, and the strongest abilities hit harder on screen.
 
 **Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
 
 **Every job in town has its own sound.** You can hear the pickaxe, the anvil and the fishing line as your heroes work.
 
 **Smaller changes.**
-- The Hunt Analyzer shows how long the hunt goes on with the game closed.
+- The Hunt Analyzer shows when the hunt will end with the game closed.
 - All Heroes in the Inventory is now called All Inventories. Its Equip All button gears up every hero in one press.
 - Upgrade Bag is now called Expand Bag.
 - Closing a window no longer brings back the one you had open before it.

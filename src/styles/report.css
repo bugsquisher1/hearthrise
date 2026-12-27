@@ -61,7 +61,6 @@
   :root[data-ui="iron"] .rr-cols > .rr > .rr-row { width: calc(73.5 * var(--rr-n, 4) * var(--m-ap)); }
   :root[data-ui="iron"] .rr-cols > .rr > .rr-sheet { margin-inline: calc(-26 * var(--m-ap)) calc(-10 * var(--m-ap)); }   /* the scroll keeps its whole scale: it reaches over the column's edge, and what stands beside it keeps clear */
   :root[data-ui="iron"] .is-staged > .rr-left > :is(.rp-seals, .rp-loot) { max-width: 200px; }
-  :root[data-ui="iron"] .rr-verdict { flex-wrap: wrap; row-gap: 0; }
 }
 /* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
 :root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-finds, .hsum-rares, .hsum-loot, .hsum-series, .hsum-loss) { display: none; }
@@ -176,6 +175,10 @@
 :root[data-ui="iron"] .rr-name.is-wide { width: calc(211 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats { top: calc(9.5 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
+:root[data-ui="iron"] .rr-name.is-least { top: calc(6 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
+:root[data-ui="iron"] .rr-name.is-least > b { font-size: var(--t-lead); line-height: 1.05; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 2px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits li + li { margin-top: 1px; }
 /* a Very Rare or a Signature just opened: the item, then each Trait on its own beat (report-stage.js `is-fresh`) */
 :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: rr-inked .32s steps(4) both; }
 :root[data-ui="iron"] .rr-ink.is-fresh .rr-traits li { animation-delay: .5s; }
@@ -278,7 +281,7 @@
 :root[data-ui="iron"] .rr.is-put > .rr-row { flex: 1; }
 :root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-:root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; color: var(--k-count); }
+:root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; text-align: center; color: var(--k-count); }
 :root[data-ui="iron"] .rr-heroes > li.is-sel b { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin-bottom: calc(-7 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin-bottom: calc(-9 * var(--m-ap)); }
@@ -312,7 +315,7 @@
 :root[data-ui="iron"] .rr-worn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: center; min-height: calc(22 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-worn small { display: block; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 :root[data-ui="iron"] .rr-worn b { display: block; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .rr-verdict { display: flex; align-items: center; gap: 5px; min-height: 20px; }
+:root[data-ui="iron"] .rr-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 20px; }   /* Compare drops under a verdict too long to stand beside it: a column is counted in frame px, a fifth narrower at 125 % while its words are not (andyklappa, 2026-12-26) */
 :root[data-ui="iron"] .rr-verdict > i { flex: none; width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/report/side.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-verdict[data-mark="up"] > i { background-image: url('../../assets/ui/iron/report/up.png'); }
 :root[data-ui="iron"] .rr-verdict[data-mark="down"] > i { background-image: url('../../assets/ui/iron/report/down.png'); }

@@ -484,7 +484,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'imbue-more', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'imbue-more', 'carry-piece', 'carry-pick', 'carry-to', 'carry-stop-job', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;

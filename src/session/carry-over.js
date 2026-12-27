@@ -154,6 +154,8 @@ export function carryOver(account, cs, piece, target) {
     }
     if (isObj(b.quote)) replaceQuote(cs, piece, target.base, b.quote);
     const r = refusalOf(ans || {});
+    /* the verb's `busy` is the hero's job or pointer (1144), never a save under way, which is what the shared table says of `busy` (a player, 2026-12-26) */
+    if (r.error === 'busy') r.error = b.doing === 'trade_job' ? 'trade_job_open' : 'activity_running';
     await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)
     return r;
   });

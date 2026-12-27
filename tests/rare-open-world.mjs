@@ -102,7 +102,7 @@ try {
   await open();
   await p.shot('rare-none-waiting');
   await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[2][0]]);
-  await enter('?ui=off'); if (process.env.DBG) { await open(); await p.page.screenshot({ path: '/tmp/rep/off.png' }); console.log(await p.page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"]').outerHTML.slice(0, 1500))); await p.page.keyboard.press('Escape'); }
+  await enter('?ui=off');
   await p.page.waitForTimeout(1500);
   await open();
   step('RW-6 with the switch off what waits is opened, and the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
@@ -110,7 +110,6 @@ try {
   /* a hunt open, by hand again: what waits opens there as it does in town */
   await enter('?ui=iron');
   await open();
-  if (process.env.DBG) { await p.page.screenshot({ path: '/tmp/rep/on.png' }); console.log(await p.page.evaluate(() => { const e = document.querySelector('.rr-auto'); return e && JSON.stringify([e.disabled, e.getBoundingClientRect(), document.elementFromPoint(e.getBoundingClientRect().x + 5, e.getBoundingClientRect().y + 5)?.outerHTML.slice(0, 200)]); })); }
   await press('.rr-auto');
   await p.page.waitForTimeout(1200);
   await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[1][0]]);

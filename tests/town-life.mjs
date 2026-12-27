@@ -712,8 +712,8 @@ function selftest() {
   };
   const withLife = (fn) => (row, objects, ground, sp, w, h, T) => fn(lifeOf(row, objects, ground, sp, w, h, T), { row, objects, ground, w, h, T });
   const firstGlint = (l) => l.find((a) => /^water_glint/.test(a.id));
-  /* a copy of the town's townsfolk with person i edited; a stand tile of a station */
-  const folkWith = (i, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === i ? Object.assign({}, r, edit(r)) : r)) });
+  /* a copy of the town's townsfolk with one person edited, by place in the list or by id; a stand tile of a station */
+  const folkWith = (who, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === who || r.id === who ? Object.assign({}, r, edit(r)) : r)) });
   const stand = (id) => { const st = STATIONS.find((x) => x.id === id || x.kind === id); return [st.stands[0][0], st.stands[0][1], 9000, 's']; };
   const fire = (edit) => (book, id, n) => { const f = fireFrame(book, id, n); return { w: f.w, h: f.h, px: edit(f, id, n) }; };
   const mutants = {
@@ -775,9 +775,9 @@ function selftest() {
       return Object.assign(s, { folk_carter: Object.assign({}, b, { anims: Object.assign({}, b.anims, { walk: Object.assign({}, b.anims.walk, { dirs }) }) }) });
     }) },
     'a townsperson of its own body dyed': { folk: folkWith(3, () => ({ dye: '2.5.0.0' })) },
-    'the hearth-hand has no lines': { folk: folkWith(7, () => ({ says: undefined })) },
-    'a named one rests right in front of a hero\'s stand': { folk: folkWith(7, (r) => { const [x, y] = STATIONS.find((q) => q.id === 'hearth').stands[0]; return { route: [[x, y + 1, 9000, 'n'], ...r.route.slice(1)] }; }) },
-    'the wood hauler says one line over': { folk: folkWith(6, (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
+    'the hearth-hand has no lines': { folk: folkWith('hearth_hand', () => ({ says: undefined })) },
+    'a named one rests right in front of a hero\'s stand': { folk: folkWith('hearth_hand', (r) => { const [x, y] = STATIONS.find((q) => q.id === 'hearth').stands[0]; return { route: [[x, y + 1, 9000, 'n'], ...r.route.slice(1)] }; }) },
+    'the wood hauler says one line over': { folk: folkWith('wood_hauler', (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
     'a press walks through a named townsperson': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.says)) }, o) },
     'a named townsperson takes the press of a hero before them': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.player)) }, o) },
     'two townsfolk in one body': { folk: folkWith(1, () => ({ body: 'folk_market_woman', dye: undefined })) },

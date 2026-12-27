@@ -489,7 +489,9 @@ const sceneFor = (r, seat) => (r.free ? null : (w) => {
 const ASIDE = new Set(['rule_passed', 'rule_wait', 'xp', 'xp_group', 'mark']);
 function signatures(M, ids) {
   return ids.map((name) => {
-    const id = name.split(' ')[0], r = SIGS[name], at = partyFor(M, r.kit, { base: r.plan ? { plan: r.plan } : {} }), p = [...M.SIGNATURES[id].tip.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
+    const id = name.split(' ')[0], r = SIGS[name], at = partyFor(M, r.kit, { base: r.plan ? { plan: r.plan } : {} }), said = M.SIGNATURES[id],
+      /* the card's rule, a weapon's own sentence after it (src/shell/item-lore.js signatureRuleOf) */
+      p = [...[said.tip, ...Object.values(said.tipFor || {})].join(' ').matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
     const { equipment } = at.base;
     if (r.bar) at.base.bar = (q, i) => (i === at.seat ? r.bar.map(slot) : null);
     if (r.with) at.base.signature = (q, i) => r.with[i] || null;

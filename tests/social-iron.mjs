@@ -794,7 +794,7 @@ const MUTANTS = [
   ['SO-10 the notice leads nowhere', 'src/shell/own-party.js', "hunts = !!s && iron &&", 'hunts = false &&'],
   ['SO-11 an invitation this account can\'t take back has the press', 'src/shell/windows/party-iron.js', 'x.name === name && x.can)', 'x.name === name)'],
   ['SO-16 the camp stands whatever the room', 'src/styles/iron-social.css', '.so-party[data-low] .so-camp { display: none; }', '.so-party[data-low] .so-camp { }'],
-  ['SO-15 the longer languages keep the English columns', 'src/styles/iron-social.css', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 168px 1fr;', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 190px 1fr;'],
+  ['SO-15 the longer languages leave the names no room', 'src/styles/iron-social.css', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 168px 1fr;', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 260px 1fr;'],
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
   ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
   ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],

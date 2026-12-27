@@ -3,7 +3,7 @@
 //
 // One art px of light round the frame's own outline, on its top and its sides, never under its feet: drawn just under the hero, so the art is
 // untouched. Its color is the outfit's own beside it, lighter: strongest on the hero you play, fainter on strangers in town. A hovered or chosen
-// hero wears --world-rim-self or --world-rim-peer instead. A monster wears none. A frame's rim is made once from the pixels it is drawn from
+// hero wears --world-rim-self or --world-rim-peer instead. A monster wears none, but a dark seam in a close fight. A frame's rim is made once from the pixels it is drawn from
 // (a dyed sheet included) and kept, the oldest let go. Who wears which: core/compose.js `rim`.
 // ════════════════════════════════════════════════════════════════════════
 import { ellipseRows } from '../core/pixel-ellipse.js';
@@ -15,6 +15,7 @@ const WHITE = [255, 255, 255], RIVALS = PALETTE_RGB.rivals.map((c) => Object.fre
 export const EDGES = Object.freeze({
   ...Object.fromEntries(RIVALS.flatMap((c, i) => [['rival' + (i + 1), Object.freeze([0.8, 0.95, c])], ['rival' + (i + 1) + '+', Object.freeze([1, 1, c])]])),
   self: Object.freeze([0.5, 0.92]), party: Object.freeze([0.36, 0.72]), peer: Object.freeze([0.3, 0.42]),
+  foe: Object.freeze([1, 0.9]),   // the dark seam of a monster in a close fight, drawn flat: it shows only over another body
   'self+': Object.freeze([0.8, 1]), 'party+': Object.freeze([0.7, 1]), 'peer+': Object.freeze([0.6, 0.85]),
 });
 const CONTACT = 0.42;   // how dark the spot right under a hero's feet is
@@ -46,6 +47,14 @@ export function edgePixels(from, to, W, H, [lift, share, tint = WHITE]) {
  *  night takes it with everything else). Null by day and on a hunt (dusk 0). PURE. */
 export const overDark = (sprites, dusk) => (dusk > 0 && sprites.find((d) => d.rim && /self\+/.test(d.rim))) || null;
 
+/** The heroes whose edge is laid again, faint, over the monster that stands in front of them in a close fight (Tyler 2026-12-27: "stronger character outlines"),
+ *  so a hero is found behind any body. `sprites` in drawing order. PURE. */
+export function behindFoes(sprites) {
+  const foes = sprites.filter((d) => d.rim === 'foe');
+  return sprites.filter((d) => d.close && foes.some((f) => f.row > d.row && Math.abs(f.x + f.w / 2 - d.x - d.w / 2) < REACH && f.row - d.row < 2 * REACH));
+}
+const REACH = 40;   // art px
+
 /**
  * @param {{doc: Document, tone: (name: string) => string}} o
  */
@@ -55,7 +64,7 @@ export function createHeroRim({ doc, tone }) {
   const free = (c) => { c.width = c.height = 0; };
 
   function make(img, sx, sy, w, h, who) {
-    const lit = EDGES[who], edge = readsTrue(doc) ? lit : null;   // one plain color in a browser that hands back made-up pixels
+    const lit = EDGES[who], edge = who !== 'foe' && readsTrue(doc) ? lit : null;   // one plain color in a browser that hands back made-up pixels
     const c = doc.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: !!edge });
     c.width = w + 2; c.height = h + 1;
     g.imageSmoothingEnabled = false;
@@ -68,7 +77,7 @@ export function createHeroRim({ doc, tone }) {
     }
     for (const [x, y] of [[0, 1], [2, 1], [1, 0]]) g.drawImage(img, sx, sy, w, h, x, y, w, h);
     g.globalCompositeOperation = 'source-in';
-    g.fillStyle = tone(/self/.test(who) ? 'rim-self' : /rival/.test(who) ? 'plate-' + who.match(/rival\d/)[0] : 'rim-peer');
+    g.fillStyle = tone(who === 'foe' ? 'rim-foe' : /self/.test(who) ? 'rim-self' : /rival/.test(who) ? 'plate-' + who.match(/rival\d/)[0] : 'rim-peer');
     if (lit) g.globalAlpha = lit[1];
     g.fillRect(0, 0, w + 2, h + 1);
     g.globalAlpha = 1;
@@ -78,7 +87,7 @@ export function createHeroRim({ doc, tone }) {
   }
 
   return {
-    overDark,
+    overDark, behindFoes,
     /** The rim of one frame (`who`: 'self', 'party', 'peer', each with a `+` or as 'picked-self' and 'picked-peer'), drawn at (x - 1, y - 1) of the frame's place. */
     of(img, sx, sy, w, h, who) {
       let sheet = sheets.get(img);

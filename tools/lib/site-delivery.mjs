@@ -148,6 +148,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/pictures-back.js': 'src/shell/watch-doors.js imports the pictures\' way back after a lost line by URL once an account is made (connection sweep 2026-12-23)',
   'src/shell/sound-watch.js': 'src/shell/watch-doors.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
   'src/shell/town-criers.js': 'src/shell/watch-doors.js imports the townspeople\'s tips and their words by URL once an account is made (2026-12-23)',
+  'src/world/render/boss-look.js': 'src/world/boss-look-door.js imports a boss\'s enrage and death by URL on the first frame that holds one',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
   'src/world/extras.js': 'src/world/extras-door.js imports the town\'s painted ground, its walks to Storage and the heroes\' edge by URL beside the first scene\'s sheets (the town\'s boot path, 2026-12-26)',
   'src/hunt-view/pack-life.js': 'src/hunt-view/pack-door.js imports what a resting pack does by URL once the page is idle, or as the first hunt scene is made (2026-12-26)',

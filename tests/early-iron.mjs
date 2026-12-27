@@ -11,6 +11,7 @@
 //   EI-1  Recruit Heroes: a row for each hero the server offers, its weapon saying the role; a bad name stops the press and says why; one ask
 //   EI-2  the Cache: its price on Open, one press to pay it; three rewards, and the press on one keeps it (nothing after it), what was kept on the last page
 //   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless; a window opened beside it never moves it over the hero tabs
+//   EI-35 the first screen's Start Hunt in view at 1366x641 and 1280x593 with the names clear of it, and in view lower still or under a tip, in three languages
 //   EI-33 Welcome Back that comes late stays closed once closed, and waits while a window the player just opened is open (the 50-party audit, 2026-12-26)
 //   EI-31 Report a Problem at 1366x641 in the three languages: Send stands under the line that says what else is sent (the 50-party audit, 2026-12-26)
 //   EI-32 the report on half a screen (955x936) with a six-figure hunt and its highlights: every line of the column and of the stage whole, no bar across, in three languages
@@ -103,6 +104,32 @@ async function allWeapons(page, R, fails, lang) {
       return b.dataset.set + (q.left >= c.left && q.right <= c.right && q.bottom <= Math.min(c.bottom, innerHeight) && b.contains(hit) ? '' : ' hidden'); }).sort().join(); }));
     if (cards.length !== 3 || cards.some((w) => w !== all)) fails.push('EI-1 the weapons a recruit can be given at ' + size.width + 'x' + size.height + ' in ' + lang + ': ' + JSON.stringify(cards));
   }
+}
+
+/* EI-35 the first screen's press in view on a small laptop, no part of the page under it (the third party audit, 2026-12-27: at 1366x641 a line of Start Hunt showed) */
+async function recruitLowRule({ fails, open, shot }) {
+  const R = '[data-hs-win="recruit"] ';
+  await Promise.all([['en', true], ['en'], ['pt-BR'], ['pl-PL']].map(async ([lang, tip]) => {
+    const o = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
+    if (!o.up || !(await wait(o.page, () => !!document.querySelector('.char-tool.is-recruit'), null, 6000))) fails.push('EI-35 no Recruit Heroes press in ' + lang);
+    else {
+      await o.page.click('.char-tool.is-recruit');
+      await wait(o.page, (r) => document.querySelectorAll(r + '.rc-hero').length === 3, R, 6000);
+      await o.page.waitForTimeout(1200);   // the page before the game fades off it
+      if (!tip) await o.page.addStyleTag({ content: '.hs-win[data-hs-win="recruit"] :has(> .hs-pointer), .hs-win[data-hs-win="recruit"] .hs-pointer { display: none; }' });   // a new player's first screen has no tip over it
+      for (const [width, height] of [[1366, 641], [1280, 593], [1280, 540]]) {
+        await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+        await shot(o.page, 'recruit-' + width + 'x' + height + '-' + lang + (tip ? '-tip' : ''));
+        const r = await o.page.evaluate((r) => {
+          const box = (e) => e.getBoundingClientRect(), b = document.querySelector(r + '.rc-foot > .hw-primary'), m = box(b), room = box(document.querySelector(r + '.hs-win-body'));
+          const top = box(document.querySelector(r + '.rc-foot')).top, low = Math.max(...[...document.querySelectorAll(r + '.rc-fault')].map((e) => box(e).bottom));
+          return { seen: m.height > 20 && m.top >= room.top && m.bottom <= Math.min(room.bottom, innerHeight) + 1 && b.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2)), under: Math.round(low - top) };
+        }, R);
+        if (!r.seen || (!tip && height > 560 && r.under > 0)) fails.push('EI-35 Start at ' + width + 'x' + height + ' in ' + lang + (tip ? ' under a tip ' : ' ') + JSON.stringify(r));
+      }
+    }
+    await o.ctx.close();
+  }));
 }
 
 async function recruitRule({ fails, open, shot }) {
@@ -1636,7 +1663,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-35', recruitLowRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -1725,6 +1752,8 @@ const MUTANTS = [
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
   ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
+  ['EI-35 the first screen\'s press scrolls away with the page', 'src/styles/early.css', '.rc > .rc-foot { position: sticky;', '.rc > .rc-foot { position: static;'],
+  ['EI-35 the figures push the names under the press', 'src/styles/early.css', 'clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)))', 'calc(62 * var(--m-ap))'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
   ['EI-1 two names on each other', 'src/shell/shell.js', "for (const w of wins) w.classList.toggle('is-plate-under'", "for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under'"],
   ['EI-1 the weapons stand in one row and the last are hidden', 'src/styles/early.css', 'display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px;', 'display: flex; gap: 2px;'],
@@ -1791,6 +1820,8 @@ const MUTANTS = [
 async function main() {
   const g = { guard: 'tests/early-iron.mjs', green: 'recruits by weapon with one ask; a Cache priced, opened and chosen from in a press each; the death card on the server\'s row; Welcome Back only for the report\'s own hunt; the first Hunt Report leads to the next ground and the recruits, with no Town Tasks; the switch off leaves the live windows',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  const only = process.argv.indexOf('--only');   // while a rule is written: --only EI-35
+  if (only > 0) g.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: process.argv[only + 1].split(',') }));
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

@@ -26,6 +26,9 @@ const all = (o) => { for (const v of Object.values(o)) if (v && typeof v === 'ob
 /* Wickstead on an ordinary day */
 const STEAD = { bend: [[22.1, 16.4, 4.6, 5.9], [22.1, 12.7, 4.6, 1.7], [22.1, 14.4, 1, 2], [24.8, 14.4, 1.9, 2]], swell: { on: 'brook', amp: 1, slow: 9 } };
 
+/* the reed banks of the Slake, as deep as nothing else stands in them */
+const REEDS = [[50, 0.4, 9.6, 5.4], [4.2, 17.2, 6.6, 6.6], [0.2, 0.4, 5.6, 7.4], [19.2, 0.2, 30.6, 0.8], [0.2, 32.2, 1.8, 7.4], [55.2, 6, 4.6, 2.8]];
+
 export const HUNT_STIR = all({
   /* the farm: the whole field leans before the wind */
   wickstead: STEAD,
@@ -52,13 +55,16 @@ export const HUNT_STIR = all({
   /* the burned gardens: the beds are still alight under the ash */
   ash_gardens: {
     swell: { on: 'brook', amp: 1, slow: 16 },
-    rise: [{ of: 'pf_ember_pile', dy: -8, kind: 'spark', n: 7, up: 58, wide: 12 }, { of: 'pf_ember_pile', dy: -12, kind: 'smoke', n: 5, up: 64, wide: 6 }],
+    rise: [{ of: 'pf_ember_pile', dy: -8, kind: 'spark', n: 7, up: 58, wide: 12 }, { of: 'pf_ember_pile', dy: -12, kind: 'smoke', n: 5, up: 64, wide: 6 },
+      { at: [[16.6, 33.8], [9.3, 26.6], [20.2, 31.6], [50.3, 24.4], [52.5, 25.5], [58.3, 31.3], [40.7, 31.3], [43.4, 27.7], [41.5, 8.1], [55.4, 9.6], [49.3, 3.5], [57.2, 5.9], [21.7, 8.2], [6.7, 10.6], [9.2, 8.8], [10.4, 3.4]], kind: 'spark', n: 6, up: 50, wide: 22 },
+      { at: [[16.6, 33.6], [50.3, 24.2], [41.5, 7.9], [21.7, 8]], kind: 'smoke', n: 5, up: 60, wide: 10 }],
   },
   /* the Tanyards: the lime and the glue on the boil, and all of it running off down the river */
   the_tanyards: {
     swell: { on: 'brook', amp: 1, slow: 7 },
     foam: { on: 'brook', way: 'e', every: 3, long: 14, v: 2, tones: ['atmos-stain', 'atmos-leaf-rust', 'atmos-stain', 'atmos-ash-pale'] },
-    rise: [{ of: 'ty_glue_pot', dy: -16, kind: 'steam', n: 7, up: 46, wide: 8 }, { of: 'ty_dye_tub', dy: -20, kind: 'steam', n: 5, up: 34, wide: 12 }],
+    rise: [{ of: 'ty_glue_pot', dy: -16, kind: 'steam', n: 7, up: 46, wide: 8 }, { of: 'ty_dye_tub', dy: -20, kind: 'steam', n: 5, up: 34, wide: 12 },
+      { at: [[15.5, 27.6], [17.3, 27.6], [1.5, 34.6], [3.3, 34.5], [5.2, 34.5], [53.7, 32.3], [29.4, 4.5], [44, 2.3], [57.9, 6.1], [57.9, 4.5], [15.5, 2.3], [13.7, 4.5], [17.3, 4.5], [21.5, 4.5]], kind: 'steam', n: 7, up: 46, wide: 22 }],
   },
   /* the Mill Cellar: flour coming down between the boards of the mill */
   mill_cellar: { flies: [[14.4, 4, 0.5, 2.6], [16.8, 4.6, 0.4, 2], [10.4, 9.6, 0.4, 2.2], [6.8, 5, 0.3, 2.4]].map((box) => ({ box, n: 16, sway: 1, v: 26, tone: 'atmos-mote' })) },
@@ -72,16 +78,18 @@ export const HUNT_STIR = all({
     swell: { on: 'chasm', amp: 1, slow: 12 },
     rise: [{ of: 'cw_melting_pot', dy: -34, kind: 'spark', n: 9, up: 54, wide: 18 }, { of: 'cw_melting_pot', dy: -40, kind: 'smoke', n: 4, up: 50, wide: 10 }, { of: 'cw_stew', dy: -14, kind: 'steam', n: 4, up: 32, wide: 6 }],
   },
-  /* the Cut: the flooded quarry, and grit coming off the ledges */
+  /* the Cut: the flooded quarry, grit coming off the ledges, and the wind running it over the floor */
   bellstone_cut: {
     swell: { on: 'brook', amp: 1, slow: 14 },
-    flies: [[8.4, 4, 0.6, 1.6], [21, 4.6, 0.5, 1.4], [40.6, 3.4, 0.6, 1.6], [53, 5, 0.5, 1.5], [12.4, 24.6, 0.6, 1.4], [47.6, 25, 0.5, 1.5]].map((box) => ({ box, n: 20, sway: 1, v: 34, tone: 'atmos-ash-pale' })),
+    flies: [[8.4, 4, 0.6, 1.6], [21, 4.6, 0.5, 1.4], [40.6, 3.4, 0.6, 1.6], [53, 5, 0.5, 1.5], [12.4, 24.6, 0.6, 1.4], [47.6, 25, 0.5, 1.5], [32.6, 25, 0.6, 1.6], [35.4, 26.6, 0.5, 1.4], [33.2, 4.2, 0.6, 1.5], [36.2, 5.4, 0.5, 1.5], [11.4, 5.4, 0.5, 1.5], [17.4, 4.3, 0.6, 1.5]].map((box) => ({ box, n: 20, sway: 1, v: 34, tone: 'atmos-ash-pale' }))
+      .concat([[4, 27, 13, 8], [22, 27, 13, 7], [43, 26, 12, 7], [23, 6, 14, 7], [42, 4, 13, 7], [8, 6, 14, 6]].map((box) => ({ box, n: 16, sway: 0, vx: 64, long: 14, tone: 'atmos-dust' }))),
   },
   /* the Maze: the fountain, and petals off the hedge (hunt-wind.js) */
   quickthorn_maze: { flies: [[51.2, 15.14, 0.2, 0.36], [51.6, 15.14, 0.2, 0.36]].map((box) => ({ box, n: 9, sway: 1, v: 26, tone: 'atmos-spore' })), wink: [{ of: 'hm_stone_fountain', box: [-14, -34, 28, 26], n: 4, every: 30, tone: 'atmos-spore', soft: true }] },
   /* the Smelter: the green fire under the crust, spitting */
   greenfire_smelter: {
     rise: [{ of: 'gs_vent', dy: -8, kind: 'spark', n: 6, up: 44, wide: 10, tones: ['atmos-bubble', 'atmos-bubble', 'atmos-sludge'] }, { of: 'gs_vent_low', dy: -6, kind: 'spark', n: 4, up: 30, wide: 8, tones: ['atmos-bubble', 'atmos-bubble', 'atmos-sludge'] },
+      { at: [[13.8, 6.8], [17, 6.8], [6.4, 8.6], [5.4, 13.4], [6.5, 14.4], [13.4, 15.4]], kind: 'spark', n: 6, up: 40, wide: 18 },
       { of: 'gs_furnace', dy: -20, kind: 'spark', n: 8, up: 50, wide: 16, tones: ['atmos-bubble', 'atmos-bubble', 'atmos-sludge'] }],
     flies: [{ box: [19, 18, 25, 7], n: 34, sway: 4, v: -12, lit: 1.7, tone: 'atmos-bubble' }, { box: [24, 12, 2, 6], n: 5, sway: 3, v: -12, lit: 1.7, tone: 'atmos-bubble' }, { box: [34, 12, 2, 6], n: 5, sway: 3, v: -12, lit: 1.7, tone: 'atmos-bubble' }],
   },
@@ -93,18 +101,19 @@ export const HUNT_STIR = all({
       { at: [[9, 14], [15, 17], [21, 21], [39, 21], [46, 17], [52, 14]], box: [-60, -40, 120, 80], n: 5, every: 56, tone: 'atmos-spore' }],
     rise: [{ of: 'ih_brazier', dy: -20, kind: 'spark', n: 4, up: 32, wide: 8 }],
   },
-  /* the Slake: the tide, and light on it */
-  the_slake: { swell: { on: 'brook', amp: 1, slow: 12, still: [[5, 11, 4, 3], [30, 11, 4, 3], [56, 11, 4, 3], [11, 26, 4, 3], [40, 26, 4, 3]] }, wink: [{ at: [[6, 13], [26, 13], [34, 12], [50, 13], [8, 27], [16, 28], [37, 28], [44, 28], [58, 20]], box: [-70, -36, 140, 60], n: 4, every: 62, tone: 'atmos-spore', soft: true }] },
+  /* the Slake: the reeds leaning, the tide, and light on it */
+  the_slake: { bend: REEDS, swell: { on: 'brook', amp: 1, slow: 12, still: [[5, 11, 4, 3], [30, 11, 4, 3], [56, 11, 4, 3], [11, 26, 4, 3], [40, 26, 4, 3]] }, wink: [{ at: [[6, 13], [26, 13], [34, 12], [50, 13], [8, 27], [16, 28], [37, 28], [44, 28], [58, 20]], box: [-70, -36, 140, 60], n: 4, every: 62, tone: 'atmos-spore', soft: true }] },
   /* the Barrows: cold air coming out of the open doors */
-  muster_barrows: { mist: [{ boxes: [[20, 13.7, 5, 1.6], [28.4, 19.6, 5, 1.5], [26.4, 30, 5, 1.6], [32, 6.5, 5, 1.6], [42, 6.5, 5, 1.6], [49.4, 7.5, 5, 1.6], [44, 23.6, 9, 3]], n: 9, dense: 5, v: 5, tone: 'atmos-stream' }] },
+  muster_barrows: { mist: [{ boxes: [[20, 13.7, 5, 1.6], [28.4, 19.6, 5, 1.5], [26.4, 30, 5, 1.6], [32, 6.5, 5, 1.6], [42, 6.5, 5, 1.6], [49.4, 7.5, 5, 1.6], [44, 23.6, 9, 3], [1, 7.2, 7, 1.2], [10.4, 6.6, 8, 1.4], [5, 14, 11, 1.8], [13.6, 28.6, 5, 3.4], [4.6, 28.4, 9, 1.4], [4.6, 24.8, 5, 1.2]], n: 9, dense: 5, v: 5, tone: 'atmos-stream' }] },
   /* the Fell: the pitch on the boil */
   hobbs_fell: { rise: [{ of: 'fell_pitch_fire', dy: -26, kind: 'smoke', n: 6, up: 70, wide: 8 }, { of: 'fell_pitch_fire', dy: -14, kind: 'spark', n: 5, up: 36, wide: 12 }] },
   /* the Pyre Field: what goes up from the pyres */
   pyre_field: {
     rise: [{ of: 'pf_great_pyre', dy: -60, kind: 'spark', n: 16, up: 96, wide: 60 }, { of: 'pf_pyre_fire', dy: -26, kind: 'spark', n: 6, up: 56, wide: 22 }, { of: 'pf_pyre_fire_turned', dy: -26, kind: 'spark', n: 6, up: 56, wide: 22 }, { of: 'pf_great_pyre', dy: -90, kind: 'smoke', n: 7, up: 84, wide: 40 }],
   },
-  /* the Hold: sparks off the braziers and the hall fire, and the sea under the walls */
-  krells_hold: { swell: { boxes: [[0.5, 34, 17, 5.5], [56, 22, 3.5, 17], [45, 35.5, 11, 4]], amp: 1, slow: 18 }, rise: [{ of: 'kh_brazier', dy: -20, kind: 'spark', n: 7, up: 44, wide: 12 }, { of: 'kh_hall_fire', dy: -16, kind: 'spark', n: 9, up: 40, wide: 50 }] },
+  /* the Hold: sparks off the braziers and the hall fire, grit off the sand ring on the sea wind, and the sea under the walls */
+  krells_hold: { swell: { boxes: [[0.5, 34, 17, 5.5], [56, 22, 3.5, 17], [45, 35.5, 11, 4]], amp: 1, slow: 18 }, rise: [{ of: 'kh_brazier', dy: -20, kind: 'spark', n: 7, up: 44, wide: 12 }, { of: 'kh_hall_fire', dy: -16, kind: 'spark', n: 9, up: 40, wide: 50 }],
+    flies: [{ box: [5, 16, 19, 11], n: 26, sway: 0, vx: 70, long: 14, tone: 'atmos-dust' }] },
   /* the Lime Kilns: smoke and sparks at every open mouth, and the milky river */
   lime_kilns: {
     swell: { on: 'brook', amp: 1, slow: 12 },
@@ -122,7 +131,8 @@ export const HUNT_STIR = all({
   /* the Delvings: the cobalt catching what light there is */
   cobalt_delvings: {
     wink: [{ of: 'cd_kobold_shrine', box: [-44, -86, 88, 80], n: 12, every: 30, tone: 'atmos-spore' }, { of: 'cd_blue_caps', box: [-14, -18, 28, 16], n: 2, every: 50, tone: 'atmos-spore', soft: true },
-      { at: [[13, 11.5], [46, 10.6], [41, 11.4], [57.6, 5.4], [57.6, 28], [24, 37.8], [30, 36.6], [3, 36.8], [7.4, 22.4], [18.4, 30], [37.6, 3], [27, 2.6]], box: [-40, -22, 80, 40], n: 6, every: 40, tone: 'atmos-spore' }],
+      { at: [[13, 11.5], [46, 10.6], [41, 11.4], [57.6, 5.4], [57.6, 28], [24, 37.8], [30, 36.6], [3, 36.8], [7.4, 22.4], [18.4, 30], [37.6, 3], [27, 2.6]], box: [-40, -22, 80, 40], n: 6, every: 40, tone: 'atmos-spore' },
+      { at: [[56.8, 28.2], [58.6, 27.4], [48.6, 32.7], [49.2, 33.6], [46.6, 32.6], [42, 33.2], [40.4, 32.3], [54.9, 25.4]], box: [-14, -8, 28, 16], n: 4, every: 40, tone: 'atmos-spore' }],
   },
   /* Gallowgate: loose snow running over the ground before the wind */
   gallowgate: { flies: [[3, 3, 18, 10], [21, 4, 18, 9], [40, 3, 17, 10], [3, 26, 18, 10], [21, 24, 18, 12], [39, 25, 18, 11]].map((box) => ({ box, n: 34, sway: 0, vx: 80, long: 18, tone: 'atmos-spore' })) },

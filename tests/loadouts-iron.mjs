@@ -339,6 +339,10 @@ async function names(open, shot, fails) {
   const called = await page.evaluate(() => ['.hi-pop-go', '.hs-name-t'].map((q) => document.querySelector('.hi-pop.is-preset ' + q).textContent.trim()));
   if (!/Loadout \d$/.test(called[0]) || !called[0].endsWith(called[1])) fails.push('LD-9 the loadout is named ' + JSON.stringify(called));
   if (!(await over())) fails.push('LD-9 a notice lies over the bar\'s open panel');
+  /* each press says what it sets over what it is set to, and stands no taller for it (logic audit 2026-12-27: Nearest, Offensive and Chase named nothing) */
+  const rail = await page.evaluate(() => [...document.querySelectorAll('.hi-pop-go')].map((b) => { const l = b.querySelector('small'), v = b.querySelector('span'), r = (e) => e.getBoundingClientRect();
+    return { says: l ? l.textContent : '', over: !l || r(l).bottom <= r(v).top + 1, high: Math.round(r(b).height) }; }));
+  if (rail.map((x) => x.says).join() !== 'Target,Fighting Style,Loadout,Movement,' || rail.some((x) => !x.over || x.high > 38)) fails.push('LD-9 the Combat Rules presses read ' + JSON.stringify(rail));
   await page.click('.hi-pop.is-more > .hi-pop-go'); await page.click('.hi-pop.is-more .hb-effects'); await page.waitForTimeout(300);
   if (await over()) fails.push('LD-9 the notices stay under the bar with its panel shut');
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');

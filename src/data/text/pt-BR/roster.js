@@ -32,7 +32,7 @@ export const ROSTER = {
   name_reset: 'Um Mestre do Jogo redefiniu o nome deste herói. O novo nome é grátis.',
   new_name: 'Novo Nome',
   recruits_go: { one: 'Recrutar 1 Herói', other: 'Recrutar {count} Heróis' },
-  view: 'Ver Herói',
+  view: 'Trocar',
   view_tip: 'Muda a visão do jogo para este herói. Os outros heróis continuam caçando e trabalhando.',
   view_sheet: 'Ver Personagem',
   alert_count: { one: '1 Alerta', other: '{count} Alertas' },

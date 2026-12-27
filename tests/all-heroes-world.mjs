@@ -316,6 +316,26 @@ try {
     await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
   });
 
+  /* one press for the party (logic audit 2026-12-27: All Heroes took one press a hero, the Hunt Report had Equip All) */
+  await part('equip', async () => {
+    const every = page.locator(W + '.ah-equip-all'), ups = page.locator(W + '.ah-up'), size = page.viewportSize();
+    await page.setViewportSize({ width: 1366, height: 641 });
+    await page.waitForTimeout(800);
+    await a.shot('equip-all');
+    const each = (await ups.allTextContents()).map((w) => Number(w.replace(/\D/g, ''))), says = Number((await every.textContent()).replace(/\D/g, ''));
+    step('AH-24 Equip All counts what the heroes\' own presses count', each.length > 1 && says === each.reduce((x, y) => x + y, 0), { each, says });
+    const past = await page.evaluate((w) => { const edge = document.querySelector(w + '.ah').parentElement.getBoundingClientRect().right; return [...document.querySelectorAll(w + '.ah-top > *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > edge + 1).map((e) => e.className); }, W);
+    step('AH-24 the top row stands whole at 1366x641', !past.length, past);
+    /* what each hero wears, its worn Rares with it */
+    const all = async () => { const by = [[], [], [], []]; for (const x of await sql("select slot, equip_slot || ':' || item_id as on from public.player_equipment where user_id = $1 union all select worn_slot, worn_equip_slot || ':' || id from public.trait_pieces where user_id = $1 and worn_slot is not null order by 1, 2", [uid])) by[x.slot].push(x.on); return by.map(String); }, was = await all();
+    await every.click();
+    await page.waitForFunction((w) => { const b = document.querySelector(w + '.ah-equip-all'); return b && b.hidden; }, W, { timeout: 60000 }).catch(() => null);
+    await idle();
+    await a.shot('equip-all-done');
+    step('AH-24 one press equips every hero', await ups.count() === 0 && /^Equipped \d+ pieces\./.test(await msg()) && (await all()).filter((on, i) => on !== was[i]).length === each.length, { each, was, now: await all(), left: await ups.allTextContents(), says: await msg() });
+    await page.setViewportSize(size);
+  });
+
   /* the browser snapped to half the screen with the window open (it opens from 1240 wide; the 50-party audit, 2026-12-26): the item panel ran off the window, and Levels, grounds and bag counts were cut */
   await part('half', async () => {
     /* the two stacks AH-25 picks: earlier parts may have moved them */

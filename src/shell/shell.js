@@ -57,7 +57,7 @@ import { fitDocked, dockedHeight, dropOf, trimEnds, onWindow } from './window-fi
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
-import { mountContextMenu } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
+import { mountContextMenu, menuWindow } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
@@ -131,7 +131,7 @@ export function mountShell(root, o) {
     isPhone: () => phoneMq.matches, iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
     leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
-    reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
+    reducedMotion, byHand: handHeld, pressIn: menuWindow, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), onTab: (id, tab) => uiIron(doc) && tabShown(layer, id, tab), mayShut: (id) => shutAsk(ctx, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     ...pathKeys(doc, () => ctx),

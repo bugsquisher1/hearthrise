@@ -646,7 +646,8 @@ async function checks(overrides, shots, opts) {
           /* on a card with no steps home: on the newest the steps stand over the loot (AW-78, the owner's first hour 2026-12-18) */
           await p.page.click('[data-hs-win="hunt-summary"] .hsum-past [data-hs-act="pick"]');
           /* opened afresh the report is the newest hunt's again (H92), so the older one is drawn anew as it comes back from the Inventory */
-          await p.page.keyboard.press('b');   // the player's own key: openWin shuts what is open first
+          /* from a press inside the report: by its key the Inventory just closes and the report stays shut (tests/shell-core.mjs W45) */
+          await p.page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-act', 'bag'); document.querySelector('[data-hs-win="hunt-summary"] .hsum-foot').append(b); b.click(); b.remove(); });
           if (!(await wait(p.page, () => !document.querySelector('[data-hs-win="hunt-summary"]'), null, 4000))) fails.push('AW-95 CONTROL: the Inventory did not take the report\'s place at ' + at);
           await p.page.keyboard.press('Escape');
           await wait(p.page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-title'), null, 4000);

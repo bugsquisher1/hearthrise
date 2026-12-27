@@ -37,7 +37,7 @@ export const ROSTER_TEXT = Object.freeze({
   name_reset: 'A Game Master reset this hero\'s name. Renaming is free of charge.',
   new_name: 'New Name',
   recruits_go: { one: 'Recruit 1 Hero', other: 'Recruit {count} Heroes' },
-  view: 'View Hero',
+  view: 'Switch',
   view_tip: 'Switches the game view to this hero. Other heroes keep hunting and working.',
   view_sheet: 'View Character',
   alert_count: { one: '1 Alert', other: '{count} Alerts' },

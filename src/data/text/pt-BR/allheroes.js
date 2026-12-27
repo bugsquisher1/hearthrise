@@ -1,6 +1,6 @@
 // src/data/text/pt-BR/allheroes.js — src/data/text/allheroes.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const ALLHEROES = {
-  title: 'Todos os Heróis',
+  title: 'Todos os Inventários',
   imbuements: 'Imbuições',
   search: 'Buscar nos heróis e no Depósito',
   search_short: 'Buscar item',
@@ -25,6 +25,7 @@ export const ALLHEROES = {
   bag_empty: 'Inventário Vazio',
   no_match: 'Nenhum Item Encontrado',
   equip_all_n: 'Equipar Melhorias ({n})',
+  equip_every_n: 'Equipar Tudo ({n})',
   equip_all_short: 'Equipar ({n})',
   storage: 'Depósito',
   all_chests: 'Tudo',

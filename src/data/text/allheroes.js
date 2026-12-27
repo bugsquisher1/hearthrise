@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const ALLHEROES_TEXT = Object.freeze({
-  title: 'All Heroes',
+  title: 'All Inventories',
   /* the row across the top */
   imbuements: 'Imbuements',
   search: 'Search all heroes and Storage',
@@ -33,6 +33,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   bag_empty: 'Inventory Empty',
   no_match: 'No Items Found',
   equip_all_n: 'Equip Upgrades ({n})',
+  equip_every_n: 'Equip All ({n})',
   equip_all_short: 'Equip ({n})',
   /* the shelf */
   storage: 'Storage',

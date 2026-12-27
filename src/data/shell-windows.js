@@ -52,6 +52,7 @@
 // Tyler 2026-12-20 ("opening windows is cluttering") ONE window is open at a time; only a `beside` pair shares the screen.
 //   beside   [ids]: windows that dock side by side past the dock's 60% (the bag and the window a bag task needs:
 //            Storage, the Shop, Character), so at 1440 neither closes the other
+//   interrupts true: the game opens it by itself, so shutting it gives back the windows it took the place of
 //   over     true: wider than the dock (Hunts, Hunt prep), it lies over the docked windows and closes none
 //   rise     true: in town it rises over the bottom bar whenever its content needs more than the dock leaves, at any
 //            screen height (window-fit.js; any other window rises only on a short World, window-manager.js DOCK_ROOM_PX)
@@ -173,7 +174,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'recruit', label: 'Recruit Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 960, object: 'ledger', launcher: false, modal: true }),
   /* ALL HEROES (?ui=iron; owner-approved 2026-12-23): the full screen Inventory, every hero's bag at once (src/shell/windows/all-heroes/index.js). `full`: it takes
      the whole World, the one window the owner's rule "windows over the world, never full-screen" lets do so. The Inventory's All Heroes press opens it, on computers. */
-  Object.freeze({ id: 'all-heroes', label: 'All Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 1280, object: 'ledger', launcher: false, modal: true, full: true }),
+  Object.freeze({ id: 'all-heroes', label: 'All Inventories', key: null, noShortcut: true, glyph: 'uiPeople', width: 1280, object: 'ledger', launcher: false, modal: true, full: true }),
   /* THE CACHE (?ui=iron; owner-approved prototype 2026-12-22; 1438-ground-caches.sql): a ground's sealed cache, its price and its three rewards
      (src/shell/windows/cache.js). The bag's Open leads here under the new interface; today's panel stands under the picked line. */
   Object.freeze({ id: 'cache', label: 'Cache', key: null, noShortcut: true, glyph: 'uiChest', width: 760, object: 'ledger', launcher: false, modal: true }),
@@ -184,7 +185,7 @@ export const SHELL_WINDOWS = Object.freeze([
      from the top and its presses stay in view while it scrolls above the bar; on a short World (UI audit 2026-11-18 #1: 404 px of a 1,194 px
      card) it rises as any window does (window-fit.js, DOCK_ROOM_PX); 460 as the away card, so its foot's presses keep one row (AW-95, 2026-12-21:
      Next, Hunt again and Open Inventory wrapped at 420 and pushed the first find under the foot at 1366x768) */
-  Object.freeze({ id: 'hunt-summary', size: 'r', label: 'Hunt summary', key: 'l', glyph: 'uiCheck', width: 460, object: 'ledger', launcher: false }),
+  Object.freeze({ id: 'hunt-summary', size: 'r', interrupts: true, label: 'Hunt summary', key: 'l', glyph: 'uiCheck', width: 460, object: 'ledger', launcher: false }),
   Object.freeze({ id: 'hud', label: 'HUD Layout', key: 'u', glyph: 'uiSettings', width: 410, size: 's', ironWidth: 480, object: 'plain', launcher: false }),
   /* One bar slot: what it does and when (opened by a press on a bar slot, in town or in a hunt). */
   Object.freeze({ id: 'configure-action', label: 'Configure Action', key: 'k', glyph: 'uiTarget', width: 880, object: 'plain', launcher: false, modal: true, help: 'windows.help_configure',

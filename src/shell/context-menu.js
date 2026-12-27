@@ -21,6 +21,7 @@ import { MENU_ENTRIES } from '../data/social-menu.js';
 import { refusalWords } from './intent-words.js';
 import { ASK_STANDS_MS } from './armed-ask.js';
 import { openFloatMenu, closeFloatMenu, menuLine } from './windows/float-menu.js';
+export { menuWindow } from './windows/float-menu.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';

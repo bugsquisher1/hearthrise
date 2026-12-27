@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/data/shell-windows.js — sentences the game's data holds (src/data/shell-windows.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const SHELL_WINDOWS = {
   'Merry Christmas!': 'Feliz Natal!',
-  'All Heroes': 'Todos os Heróis',
+  'All Inventories': 'Todos os Inventários',
   'Hunt summary': 'Resumo da caçada',
   'Choose a Side': 'Escolher um Lado',
   'Storage': 'Depósito',

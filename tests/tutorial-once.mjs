@@ -101,9 +101,12 @@ export async function rules(base) {
     if (!/keylessOn\(ctx\) \? withoutKeys\(w\) : w/.test(readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8'))) fails.push('TO-6 the chat\'s command refusals say a mouse\'s press to a phone');
     const at = (touch, phone) => K.keylessOn({ isPhone: () => phone, doc: { documentElement: { classList: { contains: () => touch } } } });
     if (at(true, false) !== true || at(false, true) !== true || at(false, false) !== false) fails.push('TO-6 a screen with no keys reads ' + [at(true, false), at(false, true), at(false, false)]);
-    /* ...and both doors that draw it ask: the card by the icon row, and the one inside its window (the only card drawers shell.js has) */
-    const cs6 = hero(0, null), phone = Object.assign(ctx(cs6, 0), { isPhone: () => true, doc: { documentElement: { classList: { contains: () => false }, getAttribute: () => null } } });
+    /* ...and both doors that draw it ask: the card by the icon row, and the one inside its window (the only card drawers shell.js has). The hero has read every
+       lesson, so the card is its next goal, which names a key on a desktop */
+    const cs6 = hero(0, new AccountCoach(null, { read: T.HUNT_TUTORIAL.map((c) => c.id), hid: ['to_the_cellar'] })), phone = Object.assign(ctx(cs6, 0), { isPhone: () => true, doc: { documentElement: { classList: { contains: () => false }, getAttribute: () => null } } });
+    { const d = cs6.record.data; d.state.level_xp = 12000; delete d.level; withServerLevel(d); d.hunt_bests = { grounds: { mill_cellar: { kills: 1 }, millrace_sewer: { kills: 1 } } }; d.inventory = {}; }
     if (/\(Q\)/.test(L.windowCoachHtml(phone, Object.assign({}, rats, { textIn: null })))) fails.push('TO-6 the card inside its window names a key on a phone');
+    if (!/ \([A-Z]\)/.test(L.pointerFor(Object.assign({}, phone, { isPhone: () => false }), false).replace(/<[^>]*>/g, ''))) fails.push('TO-6 CONTROL: a desktop\'s card by the icon row names no key: ' + L.pointerFor(Object.assign({}, phone, { isPhone: () => false }), false).replace(/<[^>]*>/g, ''));
     if (/ \([A-Z]\)/.test(L.pointerFor(phone, false).replace(/<[^>]*>/g, ''))) fails.push('TO-6 the card by the icon row names a key on a phone: ' + L.pointerFor(phone, false).replace(/<[^>]*>/g, ''));
     if (/\bcoachHtml\(/.test(readFileSync(join(base, 'src/shell/shell.js'), 'utf8'))) fails.push('TO-6 shell.js draws a card that never asks whether the screen has keys');
   }
@@ -552,6 +555,10 @@ export async function rules(base) {
     env.party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 1, members: [1, 2].map((seat) => ({ seat, name: 'Hero' + seat, level: 5, slot: seat - 1 })) };
     is('a phone\'s next step over the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win),
       ['talents', 'skills-trade', 'tally', 'tally', 'tally']);
+    /* a later trip's lesson, The Sewer hunted already (./coach-trips.js) */
+    { const bests = env.hunt_bests; env.hunt_bests = { min_ms: 600000, grounds: { millrace_sewer: { solo: { xp_h: 1, balance_h: 1 } } } };
+      is('a later trip\'s lesson beside the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win), ['talents', 'skills-trade', 'tally', 'tally', card('go_below').win]);
+      env.hunt_bests = bests; }
     is('a phone\'s bar lessons inside the sheet they are done in', ['crowd_ability', 'king_ahead', 'first_roast'].map((id) => PL.phoneCard(sheet('configure-action'), card(id)).win), ['configure-action', 'configure-action', 'configure-action']);
     /* played on a phone, 2026-12-26: with the food's slot open the spiders' step said "pick Stand Fast, then press Save", which took the food off the bar */
     { const BD = await imp('src/shell/bar-draft.js'), d = BD.draftOf(cs), was = d.open, on = (open, id) => { d.open = open; const c = { ...card(id), barSlot: 2 }, x = sheet('configure-action');

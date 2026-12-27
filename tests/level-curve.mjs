@@ -282,9 +282,10 @@ async function careerProbe() {
     const { companyOf } = await import('../tools/balance-sim/plans.mjs');
     const { RECRUITS } = await import('../src/data/recruits.js');
     const R = await loadCellRunner(ROOT);
-    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt */
+    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt; recruits from Level 1
+       start with it, and the probe goes two Levels past the Cellar's end */
     const at = RECRUITS.atLevel;
-    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: at - 1, targetLevel: at + 1, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
+    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: Math.max(1, at - 1), targetLevel: at > 1 ? at + 1 : LEVEL_PACE.early.level + 2, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
       recommend: (levels) => recommendedHunt(levels).hunt });
     const ok = !!out && Array.isArray(out.trace) && out.trace.length >= 2 && out.hours > 0;
     if (!ok) return { ok, why: 'it recorded no chunk' };

@@ -2518,7 +2518,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 const MUTANTS = [
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
-  ["the browser's peers drop their weapons' top in the first hunt (LV-FIRST-FIGHT)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-FIRST-FIGHT/],
+  ["the browser's peers drop their Defense in the first hunt (LV-FIRST-FIGHT)", 'src/core/member.js', 'def: snap.def, armour: snap.armour || null, level', 'def: 0, armour: snap.armour || null, level', /^LV-FIRST-FIGHT/],
   ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
   ['an effect ends when its length says, never when it goes (LV-FX)', 'src/hunt-view/effect-ledger.js', "    if (was) was.to = ev.atMs;\n", '', /^LV-FX: the effects say otherwise/],

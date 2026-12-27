@@ -185,7 +185,7 @@ export function patchIronBar(el, ctx, b) {
   const hp = share(v.hp, v.hpMax), mana = share(v.mana, v.manaMax);
   n.lines = set ? useLines(supplies, hero ? riskOn(cs, h.huntId) : null, role) : null;   // its tooltip says them always, the rings draw them when asked
   const lines = switchOn(ctx.peers(), USE_LINES) ? n.lines : null;
-  patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, level: v.level, name: nameOf(cs), lines }, b.now);
+  patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, due: v.due, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
   if (!hero) patchWorkRow(el, ctx);
@@ -228,6 +228,7 @@ export function patchIronBar(el, ctx, b) {
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
+  comeBack(ctx, el, b.repaint);
   patchEffects(el, ctx, hero);
   patchControlsRail(el, cs, set);
   /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
@@ -413,12 +414,21 @@ function openSupplies(ctx, el, hit, repaint) {
   /* a link in it (goto.js, which the shell follows after this): the window it opens takes its place */
   const went = (e) => { if (e.target.closest('[data-hs-goto]')) closeLayer(el, 'supplies'); };
   win.addEventListener('click', went);
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { win.removeEventListener('click', went); back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { win.removeEventListener('click', went); back(); closePop(el); if (mayClose(cs)) dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
   repaint();
   standClear(el, win);
   back = standAlone(win);
   place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
+}
+
+/* A hero back on screen with unsaved Supplies: the window stands open on them again, as Configure Action does. Asked once for each bar drawn. */
+const DRAWN = new WeakSet();
+function comeBack(ctx, el, repaint) {
+  if (DRAWN.has(el) || !el.isConnected) return;
+  DRAWN.add(el);
+  const food = el.querySelector('.hi-sup[data-kind="food"]');
+  if (!mayClose(ctx.character) && food && !food.disabled) queueMicrotask(() => { if (el.isConnected && !layerOpen(el, 'supplies')) openSupplies(ctx, el, food, repaint); });
 }
 
 function actSupplies(ctx, el, hit, { repaint, openOn }) {

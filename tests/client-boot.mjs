@@ -361,10 +361,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
       if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|storage|language|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
-      if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
-      else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
+      if (!(await page.isVisible('a[href="play.html?new"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
+      else await page.click('a[href="play.html?new"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
       /* The client page itself answers; its boot is B-1's and B-16's rule, and how long 372 modules take on a busy disk is the machine's. */
-      if (!(await wait(page, () => /\/play\.html$/.test(location.pathname) && document.querySelector('.boot-shell, form[data-auth="sign-in"]'), null, 30000))) fails.push('N-1 the way in does not reach the client page: ' + page.url());
+      if (!(await wait(page, () => /\/play\.html$/.test(location.pathname) && document.querySelector('form[data-auth="create"]'), null, 60000))) fails.push('N-1 Play does not open Create Account for a new visitor: ' + page.url());
+      /* ...and Sign In on a device that has signed in before (third party audit 69) */
+      await page.evaluate(() => globalThis.HearthriseStorage.set('hr-signed-in-here', '1')); await page.reload();
+      if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000))) fails.push('N-1 Play does not open Sign In for a returning player');
       const hs = await page.request.get(base + '/prototypes/hunt-sim/');
       if (hs.status() !== 200) fails.push('N-1 /prototypes/hunt-sim/ answered ' + hs.status());
       if (errors.length) fails.push('N-1 console errors: ' + errors.join(' | '));
@@ -1952,12 +1955,13 @@ const MUTANTS = [
   ['the strip\'s line is under 12 px (B-9)', 'src/styles/app.css', "font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)", "font-family: var(--f-ui); font-size: 10px; line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)"],
   ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') { if (account)", "else if (ev === 'signed-out') { if (account)"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
-  ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html" data-pt="Jogar" data-pl="Graj">Play</a>', ''],
+  ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html?new" data-pt="Jogar" data-pl="Graj">Play</a>', ''],
+  ['Play opens Sign In for a new visitor (N-1)', 'src/app/sign-in.js', "!knownHere(win) ? 'create'", "knownHere(win) ? 'create'"],
   ['the front page\'s picture is one lone hero again (N-1)', 'index.html', 'A party of four heroes fighting', 'A new hero fighting'],
   ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
   ['the closed notice shows no account id (B-7)', 'src/app/closed-notice.js', "esc(o.id || '')", "''"],
-  ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],
-  ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
+  ['Copy copies something else (B-7)', 'src/utils/dom.js', "writeText(value)", "writeText('')"],
+  ['a refused copy leaves nothing selected (B-7)', 'src/utils/dom.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
   ['Check again stays lit while it asks (B-7)', 'src/app/closed-notice.js', "    check.disabled = true;\n", ''],
   ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "tell(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "tell(SAY.unanswered);"],
   ['the day before the doors asks for an invite (B-7)', 'src/app/closed-notice.js', "const doors = doorsAt(now());", "const doors = null;"],

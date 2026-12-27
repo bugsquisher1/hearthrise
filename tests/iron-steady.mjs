@@ -484,9 +484,10 @@ async function checks(overrides, shots, opts) {
         want(await see(), { rares: 3, all: true }, 'Ctrl+A');
         await page.keyboard.press('Control+a'); await page.waitForTimeout(200);
         /* Deposit: the stack in its one ask, both Rares in theirs */
+        let refuse = false;
         s.answer = { hr_bank_move_many: () => { delete s.env.inventory.rat_tail; return Object.assign({ ok: true, count: 1 }, s.next()); },
           hr_piece_store: (b) => { without(b.p_pieces); return Object.assign({ ok: true }, s.next()); },
-          hr_piece_sell: (b) => { if (b.p_piece === id(1)) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without([b.p_piece]); return Object.assign({ ok: true }, s.next()); } };
+          hr_piece_sell_many: (b) => { if (refuse) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without(b.p_pieces); return Object.assign({ ok: true }, s.next()); } };
         await go(page, cell(3), ctrl); await go(page, cell(4), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         const put = sent(s, 'hr_piece_store'), moved = sent(s, 'hr_bank_move_many');
@@ -499,7 +500,8 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         want(await see(), { rares: 1, msg: /^Deposited 1 stack\. .*full/i }, 'a Deposit stopped half way');
         await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-        /* Sell: asked with the Rares named, nothing sent before the yes; the second refused, so the first is said as sold and the square is still picked */
+        /* Sell: asked with the Rares named, nothing sent before the yes; the stack sold and the Rares refused, so the stack is said as sold and the square is
+           still picked; then both Rares in ONE ask, each at its own price */
         await go(page, cell(1), ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
         want(await see(), { ask: 'Sell 2 Rares? | Sell for 2,000 gp' }, 'the sale\'s question');
         /* a Signature and a Very Rare beside a Rare are named, not counted as Rares (playtest 2026-12-24) */
@@ -507,11 +509,18 @@ async function checks(overrides, shots, opts) {
           return m.pickWords(1, [p({}), p({ rarity: 'signature', signature: 'cairn_belt' }), p({ rarity: 'very_rare' }), p({})]); });
         if (named !== '1 stack, 1 Signature, 1 Very Rare, 2 Rares') fails.push('IY-11 a sale of four finds and a stack names ' + JSON.stringify(named));
         if (shots) await shot(page, 'steady-rares-sale');
-        if (sent(s, 'hr_piece_sell').length) fails.push('IY-11 a Rare was sold before the yes');
+        if (sent(s, 'hr_piece_sell_many').length) fails.push('IY-11 a Rare was sold before the yes');
         await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
-        const sold = sent(s, 'hr_piece_sell').map((x) => x.body.p_piece.slice(-1) + ':' + x.body.p_gold).join();
-        if (sold !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + sold);
-        want(await see(), { rares: 1, msg: /1,000 gp\. .*limit/ }, 'a sale stopped half way');
+        const asks = () => sent(s, 'hr_piece_sell_many').map((x) => x.body.p_pieces.map((p, i) => p.slice(-1) + ':' + x.body.p_gold[i]).join()).join(' | ');
+        if (asks() !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + asks());
+        want(await see(), { rares: 0, bar: '', msg: /2,000 gp/ }, 'after the sale');
+        s.env.inventory.rat_tail = 5; s.env.pieces = Object.assign({}, s.env.pieces, { pieces: [FREE[2]] }); refuse = true;
+        s.answer['hr-accrue'] = (b) => { if (b.verb === 'vendor_sell_many') delete s.env.inventory.rat_tail; return { accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }; };
+        await pushEnvelope(page, s); await page.waitForTimeout(300);
+        await go(page, cell(3), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
+        want(await see(), { ask: /^Sell 1 stack, 1 Rare\? / }, 'the question for a stack and a Rare');
+        await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
+        want(await see(), { rares: 1, msg: /246 gp\. .*limit/ }, 'a sale stopped half way');
       }
       if (errors.length) fails.push('IY-11 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

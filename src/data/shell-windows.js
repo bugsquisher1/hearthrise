@@ -228,6 +228,8 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'settings', size: 'm', ironWidth: 880, label: 'Settings', key: 'escape', group: 'menu', glyph: 'uiSettings', width: 540, object: 'plain', escape: true }),
   /* A player's problem report, straight to the team through the bug-report bridge (also in Settings, Help: a phone's way in). */
   Object.freeze({ id: 'report', label: 'Report a Problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
+  /* The newest release's notes (week audit 101: hero select alone had them). No key: every letter is taken; the Menu and the update's alert open it. */
+  Object.freeze({ id: 'patch-notes', label: 'Patch Notes', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, size: 's', ironWidth: 640, object: 'plain' }),
   /* Who made the icons, fonts and libraries (src/data/credits.js; the icons' CC BY 3.0 asks for it). Settings, Help opens it: no key, no icon. */
   Object.freeze({ id: 'credits', label: 'Credits', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 460, size: 's', ironWidth: 620, object: 'plain' }),
   /* YOUR ACCOUNT (1322-account-privacy.sql): a copy of your data, and Delete account. Reached only from Settings, Account, as its page. */

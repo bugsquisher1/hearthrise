@@ -20,13 +20,14 @@ import { t } from '../../render/player-text.js';
 import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
+import { openSeats } from '../../session/join-read.js';
 import { levelOf } from '../../session/character-sections.js';
 import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import { trainingOf } from '../../data/training.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
-import { rejoinAsk, rejoinAndSay, outOf } from '../fallen.js';
+import { rejoinAsk, rejoinAndSay, outOf, outTogether } from '../fallen.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { boldJoin, leadPlays } from '../go-ask.js';
 import { dieWords, huntRows } from '../hunt-list.js';
@@ -103,9 +104,11 @@ export const wayBackHtml = () => '<button type="button" class="hh-tool is-link" 
    press that does nothing (played 2026-12-23). A listed ground's own Enter is the way back in, as hunts.js rejoinOff reads. */
 const takesBack = (hunt) => huntRows().some((r) => r.hunt === hunt);
 
+const OPENED = new WeakSet();
 export function patchWayBack(el, ctx) {
   const cs = ctx.character, way = outOf(ctx.account, cs), b = el.querySelector('[data-hs-act="way-back"]'), sc = PLATE.get(el);
   prop(b, 'hidden', !way || !takesBack(way.hunt));
+  if (way && !OPENED.has(el)) { OPENED.add(el); openSeats(ctx.account, cs).catch(() => {}); }   // one Rejoin takes them all, so they are read before it asks
   /* what the press asked or heard, else why it is off: a full party has no seat to come back to */
   const line = !way ? '' : (sc && sc.msg) || (way.full ? refusalWords('party_full') : '');
   if (line !== (SAID.get(el) || '')) { text(el.querySelector('.hh-intent-msg'), line); SAID.set(el, line); }
@@ -115,12 +118,23 @@ export function patchWayBack(el, ctx) {
   prop(b, 'disabled', way.full || !!(sc && sc.pending));
 }
 
+/* one after another, the one on screen first; a refusal (the party filled on the way) stops them and is the answer */
+async function backTogether(ctx, all, way) {
+  for (const o of all) {
+    const r = await rejoinAndSay(ctx, o, o === all[0] ? way : outOf(ctx.account, o));
+    if (!r || !r.ok) return r;
+  }
+  return { ok: true };
+}
+
 export function actWayBack(ctx, el, repaint) {
   const cs = ctx.character, way = outOf(ctx.account, cs);
   let sc = PLATE.get(el);
   if (!sc) PLATE.set(el, sc = holdAsks('hunt-topbar', { pending: false, msg: '' }));
   if (!way || sc.pending) return;
-  const ask = rejoinIronAsk(ctx.account, cs, way);
+  /* one press for everyone of this account that is out of it (audit 86: only the hero on screen went back) */
+  const all = outTogether(ctx.account, cs, way), asks = all.map((o) => rejoinIronAsk(ctx.account, o, outOf(ctx.account, o) || way)).filter(Boolean);
+  const ask = asks.length > 1 ? Object.assign({}, asks[0], { words: [...new Set(asks.map((a) => a.words))].join(' ') }) : asks[0] || null;
   if (asksFirst(sc, ask)) { repaint(); return; }
-  runIntent(sc, repaint, () => rejoinAndSay(ctx, cs, way), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), null, cs);
+  runIntent(sc, repaint, () => backTogether(ctx, all, way), t('death.going_back', { name: all.map((o) => nameOf(o) || t('away.your_hero')).join(', ') }), null, cs);
 }

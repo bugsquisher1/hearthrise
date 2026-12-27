@@ -18,7 +18,7 @@ import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { attackItem } from '../core/hunt/conditions.js';
 import { rivalsOf } from '../data/abilities.js';
-import { settingsOf, wireSlot } from '../session/hunt-sections.js';
+import { settingsOf, settingsView, wireSlot } from '../session/hunt-sections.js';
 import { treesOf } from '../session/played-slot.js';
 import { kindOf } from './bag-model.js';
 import { startConditions, moveOffWeapon } from './bar-draft.js';
@@ -189,9 +189,22 @@ export function barAfterSwap(set) {
  */
 export function tidyBarAfterSwap(cs, ops) {
   const s = settingsOf(cs);
-  const next = ops.weapon || ops.shield ? barAfterSwap(s) : null;
+  const next = s && (ops.weapon || ops.shield) ? barFromOwn(cs, s) : null;
   if (!next) return null;
   return cs.setHuntOptions(s.preset, { slots: next });
+}
+
+/* THE PLAYER'S OWN ORDER COMES BACK WITH THE WEAPON (the third party audit, 134: a weapon tried and put back left the abilities every weapon can use in front
+   of its own): what a swap reordered is worked out from the order before the first swap for as long as the bar is as the swaps left it. An edit makes that the
+   order. Each weapon reads the bar as its own abilities (hunt-sections.js playedSlot), so both are read as the worn one's. By character and preset, this session only. */
+const OWN = new WeakMap();
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function barFromOwn(cs, s) {
+  const read = (slots) => { const v = settingsView({ preset: s.preset, discipline: s.discipline, slots }, treesOf(cs)); return Array.from({ length: SLOTS }, (_, i) => wireSlot(v.slots[i])); };
+  const now = Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i])), kept = OWN.get(cs) || OWN.set(cs, new Map()).get(cs), k = kept.get(s.preset);
+  const own = k && same(read(k.left), now) ? read(k.own) : now, left = barAfterSwap({ discipline: s.discipline, slots: own }) || own;   // `own` is kept as the player had it, never as another weapon reads it
+  kept.set(s.preset, { own: own === now ? now : k.own, left });
+  return same(left, now) ? null : left;
 }
 
 /* The first working store slot of the kind this own stack is, whose place it takes; -1 with none on the bar. (A store row is no bag item: barKind holds it off this path.) */

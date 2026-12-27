@@ -34,8 +34,10 @@
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
 //   TI-17 the first question Talents asks shows all three Talent Trees and both presses whole at 1366x641 in three languages (the third party audit, 2026-12-27)
+//   TI-18 The Hearth opens at its top at 1366x641 in three languages, Armor Expertise in view, and under Level 20 Favored Enemy's Level lies on nothing (the 50-party audit, 98)
 //   TI-15 on half a screen (955x936, the 50-party audit, 2026-12-26) the picked Talent, its press and both tabs of the side are whole in three languages, and
 //         the map slides to the Talent picked
+//   TI-16 in a hunt on a small laptop (1366x641, the second party audit's number 38) what a Talent is and what it needs are read whole in three languages, whichever is picked
 //   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Ultimate Ability before it is learned, its
 //         panel says what it takes and never a Level the hero needn't wait for, and Plan Build fills the planner with it and sends nothing until
 //         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
@@ -207,6 +209,23 @@ async function checks(overrides, shots, opts) {
     }));
     /* two pages at a time: four starve a four-core runner */
     const looks = SCREENS.map((x) => [...x, 'en']).concat(LANGS.slice(1).map((lang) => ['1366-town', 1366, 768, true, lang]));
+    if (runs('TI-18')) await Promise.all(LANGS.map(async (lang) => {
+      const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(14, talentsAt(14, 'sword', [autoBuild('sword', 14)])), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-18 CONTROL: Talents did not open in ' + lang);
+      else {
+        await press(page, act('tl-view', '[data-view="hearth"]'));
+        await page.waitForTimeout(300);
+        const r = await page.evaluate((w) => {
+          const v = document.querySelector(w + '.itl-view'), a = v.getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top - a.top), Math.round(b.bottom - a.top)]; };
+          return { rolls: v.scrollHeight > v.clientHeight + 4, tall: v.clientHeight, two: [...v.querySelectorAll('.itl-label.is-favored')].map(box), last: Math.max(...[...v.querySelectorAll('.itl-n[data-sel^="e|"]')].map((e) => box(e)[1])) };
+        }, W);
+        await shot(page, 'talents-iron-hearth-top-' + lang);
+        if (!r.rolls) fails.push('TI-18 CONTROL: the map does not roll here in ' + lang);
+        if (r.two.length !== 2 || r.two[0][0] < 0 || r.last > r.tall) fails.push('TI-18 The Hearth opens past Armor Expertise in ' + lang + ': ' + JSON.stringify(r));
+        else if (r.two[0][1] > r.two[1][0]) fails.push('TI-18 Favored Enemy lies on Armor Expertise in ' + lang + ': ' + JSON.stringify(r.two));
+      }
+      await ctx.close();
+    }));
     if (runs('TI-1')) for (const pair of [looks.slice(0, 2), looks.slice(2, 4), looks.slice(4)]) await Promise.all(pair.map(async ([size, width, height, town, lang]) => {
       const { ctx, page, errors, up } = await start({ lang, viewport: { width, height }, mutateEnv: hero(64, AT64, { town }), shippedFonts: true }), where = size + (lang === 'en' ? '' : ' in ' + lang);
       if (!up || !(await opened(page))) fails.push('TI-1 the window did not open at ' + where + ' ' + errors.slice(0, 2).join(' | '));
@@ -248,6 +267,24 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-15 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('TI-16')) await Promise.all(LANGS.map(async (lang) => {
+      const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(28, talentsAt(28, 'club', [autoBuild('club', 26)]), { town: false, weapon: 'steel_warhammer' }), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-16 CONTROL: the window did not open in ' + lang);
+      else {
+        const r = await page.evaluate(async (w) => {
+          const n = document.querySelectorAll(w + '.itl-over .itl-n').length, out = [];
+          for (let i = 0; i < n; i++) {
+            document.querySelectorAll(w + '.itl-over .itl-n')[i].click(); await new Promise((ok) => setTimeout(ok, 60));
+            const head = document.querySelector(w + '.itl-side .itl-head'), body = document.querySelector(w + '.itl-body').getBoundingClientRect();
+            for (const e of head.querySelectorAll('h3, .itl-kind > *')) { const q = document.createRange(); q.selectNodeContents(e); const b = q.getBoundingClientRect(); if (b.right > body.left + document.querySelector(w + '.itl-body').clientWidth + 1) out.push(e.textContent.trim()); }
+          }
+          return { n, out };
+        }, W);
+        await shot(page, 'talents-iron-laptop-hammer-' + lang);
+        if (r.n < 9 || r.out.length) fails.push('TI-16 at 1366x641 in a hunt in ' + lang + ' (' + r.n + ' read) these run out of the panel: ' + [...new Set(r.out)].slice(0, 4).join(' · '));
+      }
+      await ctx.close();
+    }));
     if (runs('TI-2')) {
       const { ctx, page, up } = await start({ mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
@@ -553,6 +590,8 @@ async function checks(overrides, shots, opts) {
           wide: root ? root.scrollWidth - root.clientWidth : -1, out: root ? [...root.querySelectorAll('.rw-foot button')].filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > f.bottom + 1 || b.right > f.right + 1 || b.height < 8; }).map((e) => e.textContent) : ['no window'] }; }, W);
         if (!map || r.itl || r.skin || asked.length) fails.push('TI-7 with ' + what + ' the window is not today\'s style: ' + JSON.stringify([map, r, asked]));
         if (r.wide > 1 || r.out.length) fails.push('TI-7 with ' + what + ' the window is cut: ' + JSON.stringify(r));
+        const notice = await page.$eval('.hs-widget.is-alerts', (e) => getComputedStyle(e).visibility);
+        if (notice !== (o.viewport ? 'hidden' : 'visible')) fails.push('TI-7 with ' + what + ' a notice over Talents is ' + notice);   // on a phone it lay on the Roads (the third party audit, 129)
         if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
         if (await said(page, '.rw-left') !== 'Tree Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
@@ -831,6 +870,8 @@ const planted = (over) => tickerMutant(over, pure);
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-18 The Hearth opens at its first rank', 'src/shell/windows/talents/iron.js', 'view.scrollTop = opens ? 0 : place', 'view.scrollTop = place'],
+  ['TI-18 the Level is a sentence that wraps', 'src/shell/windows/talents/iron-map.js', "t('roads.level', { level: ROAD_RULES.favoredLevel })", "t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) + ' ' + t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel })"],
   ['TI-17 the Talent Trees stand one under the other', 'src/shell/windows/talents/pops.js', "across: true, rows: list })", "rows: list })"],
   ['TI-15 the side gets what the map leaves', 'src/styles/iron-talents.css', 'minmax(0, 700px) minmax(240px, 1fr)', '700px minmax(0, 1fr)'],
   ['TI-15 the map stays where it was', 'src/shell/windows/talents/iron.js', 'if (sc.shown !== at && slim && place) view.scrollLeft', 'if (false) view.scrollLeft'],
@@ -858,7 +899,7 @@ const MUTANTS = [
   ['TI-5 an outgrown build does not say why it costs', DIR + 'pops.js', 'if (at && !at.active && behind(at, s))', 'if (false)'],
   ['TI-5 a list that can\'t be read says nothing', DIR + 'pops.js', "sc.buildsWhy || t('roads.saved_loading')", "t('roads.saved_loading')"],
   ['TI-6 the arrows do nothing', DIR + 'iron.js', 'const to = toward(sc, v, ...ARROWS[ev.key]);', 'const to = null;'],
-  ['TI-6 Escape closes the window under the panel', DIR + 'iron.js', 'if (!sc.pop && !sc.plan) return false;', 'return false;'],
+  ['TI-6 Escape closes the window under the panel', DIR + 'iron.js', 'if (!sc.pop && (!sc.plan || sc.plan.made)) return false;', 'return false;'],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/talents.js', '(uiIron(doc) ? ironDoor : mapDoor)', 'ironDoor'],
   ['TI-7 a hero never asked is not asked', DIR + 'index.js', '  askOnce(v, sc);\n', ''],
   ['TI-10 a panel over the foot runs off the top', 'src/styles/iron-talents.css', 'max-height: calc(100% - 44px); overflow: hidden auto; }', '}'],
@@ -866,6 +907,7 @@ const MUTANTS = [
   ['TI-10 the foot is too wide in Portuguese', 'src/styles/iron-talents.css', '.itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }', '.itl-foot > .hh-tool { }'],
   ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px;', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 4px;'],
   ['TI-10 the Road picker lies over the foot', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],
+  ['TI-7 a notice lies over a phone\'s Talents', 'src/styles/roads.css', '.hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
   ['TI-10 a phone\'s presses hang over the Road list', 'src/styles/roads.css', '.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0;', '.rw .rw-acts > .hh-tool { flex: none;'],
   ['TI-11 the first Talent is chosen for the player', DIR + 'panel.js', '? sc.pick : held;', '? sc.pick : held || r[c][0].id;'],
   ['TI-11 a learned rank moves the pick off its Road', DIR + 'presses.js', "if (pickOf(sc.sel).kind === 'r') sc.pick = null;", 'if (false) sc.pick = null;'],
@@ -883,10 +925,11 @@ const MUTANTS = [
   ['TI-14 the map names the Talents and not the ability', DIR + 'iron-map.js', "kind === 'c2' ? skillOf(r.id) : null", 'null'],
   ['TI-14 no way to an ability a Road teaches', DIR + 'panel.js', "c === 'c2' && bigIn(r) && !v.plan", "c === 'c2' && bigOf(r) && !v.plan"],
   ['TI-14 an ability a Road teaches has no name', DIR + 'reading.js', "a ? abilityName(a.id) : ''", "''"],
+  ['TI-16 what a Talent needs runs out of the panel', 'src/styles/iron-talents.css', '.itl-kind > b { flex: 0 1 auto;', '.itl-kind > b { flex: none; white-space: nowrap;'],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-13 a hero on Auto-Allocate': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: { 'TI-16 what a Talent needs runs out of the panel': ['src/styles/iron-talents.css', 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;', 'display: flex; justify-content: space-between; gap: 8px;'] }, judges: { 'TI-13 a hero on Auto-Allocate': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

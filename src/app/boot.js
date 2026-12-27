@@ -42,7 +42,7 @@ import { createBootTiming } from '../net/boot-timing.js';
 import { createAuth, AUTH_COPY, DISCORD } from '../net/auth.js';
 import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
-import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
+import { renderAuthScreen, AUTH_BRAND, firstMode, rememberHere } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
@@ -292,7 +292,7 @@ function startApp(win, site) {
     try { await gameHalf; } catch (e) { gameFailed(e); return; } finally { starting = false; }
     if (account) return;
     if (!auth.userId()) { showAuth('sign-in'); return; }   // signed out while it arrived
-    obs.identify(auth.userId());
+    obs.identify(auth.userId()); rememberHere(win);
     loadGlyphs(win);   // the icon atlas, for the game screen (glyphs-loader.js): fetched while the roster is read
     /* the town's sheets likewise (src/world/prewarm.js): a cold Play after a release no longer waits for 2.5 MB */
     /* ...for THIS session only: the pass asks before every slice and sheet whether its account is still the page's, so a
@@ -322,7 +322,7 @@ function startApp(win, site) {
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
     watchers = [{ destroy: offLine }, G.mountPicturesBack(doc), mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
-      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
+      G.mountOfferWatch(account, alerts), G.mountReleaseNews(account, alerts, createdAtOf(auth)), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
     /* arrived by a friend's link: one ask once signed in (GR-72), from the game half (friend-link.js is one of its modules: the Friends
@@ -573,7 +573,7 @@ function startApp(win, site) {
     else if (auth.unreachable()) showReconnecting(true);
     else {
       const d = badLink && door();
-      showAuth(d ? 'expired' : 'sign-in');
+      showAuth(d ? 'expired' : badLink ? 'sign-in' : firstMode(win));
       const m = badLink && !d && root.querySelector('.auth-message');
       if (m) m.textContent = AUTH_COPY.linkExpired;
     }

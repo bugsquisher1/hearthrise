@@ -222,7 +222,7 @@ async function checks(overrides, shots, opts = {}) {
         else {
           await press(page, B, 'CP-BLESS', { ms: 400 });
           const q = await says(page, B, S + '.hh-intent-msg');
-          if (blessed() || !/^Confirm \| Bless for 385 gp\? The Blessing is consumed on death\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if (blessed() || !/^Confirm \| Bless [A-Z][a-z]+ for 385 gp\? The Blessing is consumed on death\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
           if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter Anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt Again\'s');
           await apart(page);
           await press(page, B, 'CP-BLESS', { ms: 500 });

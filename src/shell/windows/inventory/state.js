@@ -17,6 +17,7 @@
 //                     it but this window, nothing spends it.
 // Every count a pocket shows, and every action reads (`items`, `qty`), is the server's: a fuel run's spend shows on the next settle.
 // ════════════════════════════════════════════════════════════════════════
+import { buybackNote } from '../../buyback-note.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
@@ -220,6 +221,7 @@ export function confirmWords(st, c) {
   if (p.unpriced.length) lines.push(t('satchel.stacks_have_no_shop_price_and_stays', { count: p.unpriced.length, unpriced: p.unpriced.length }));
   if (picked.unpriced) lines.push(t('bag.rares_unpriced', { count: picked.unpriced }));
   if (!c.empty && picked.over) lines.push(REFUSAL_WORDS.sell_day_cap);
+  if (!c.empty && buybackNote(n + picked.list.length)) lines.push(buybackNote(n + picked.list.length));
   /* a Rare in the sale is said before the press (never sold unasked, Tyler 2026-10-14), and so is what one sale's 64 stacks leave (audit F18) */
   const rares = c.empty ? 0 : p.lines.filter((l) => isRareOnly(l.item)).length;
   /* ...and a chest's super-rare (the Key Warden bundle, chests.js CHEST_OUTFITS), named so a 0.2% find is never sold on one glance */

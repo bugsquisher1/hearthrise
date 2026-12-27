@@ -130,6 +130,7 @@ export const SHELL = {
   weak_to: 'Słabe punkty: {weaponwords}.',
   resists: 'Odporność: {weaponwords}.',
   party_full: 'Drużyna pełna',
+  updated_to: 'Zaktualizowano do v{version}',
   invite_sent_to: 'Zaproszenie wysłane: {name}.',
   left_the_party: '{name} opuszcza drużynę.',
   setup_limit_reached: 'Osiągnięto limit zestawów ({vcount} / {vcount})',

@@ -112,7 +112,7 @@ function roomOf(el) {
     /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
        Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
     /* ...and so is a foot that sticks (the cards that report, Tamsin's reward line: the Rat King's Take lay under it, 1366x768); a line that stands in its card's flow is no floor */
-    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot, .ht-pick')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
+    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot, .ht-pick, .hw-hunt-fold')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
     return { box: p, top: b.top, floor };
   }
   return null;
@@ -121,14 +121,15 @@ function roomOf(el) {
 /**
  * Bring `el` into view INSIDE its window: the nearest scroll box between it and its [data-hs-win] moves, never the
  * page or the World (a coach ring below a window's fold; a confirmation under a long list, board 2026-10-25 #6:
- * "press Sell all loot and nothing seems to happen"). True when it scrolled. (widgets/bits.js re-exports it.)
+ * "press Sell all loot and nothing seems to happen"). True when it scrolled. `air`: the px left past it; a list of
+ * lines leaves none, or the next line shows its edge. (widgets/bits.js re-exports it.)
  */
-export function revealInWindow(el) {
+export function revealInWindow(el, air = 8) {
   const room = roomOf(el);
   if (!room) return false;
   const r = el.getBoundingClientRect();
-  if (r.top < room.top) { room.box.scrollTop -= room.top - r.top + 8; return true; }
-  if (r.bottom > room.floor) { room.box.scrollTop += r.bottom - room.floor + 8; return true; }
+  if (r.top < room.top) { room.box.scrollTop -= room.top - r.top + air; return true; }
+  if (r.bottom > room.floor) { room.box.scrollTop += r.bottom - room.floor + air; return true; }
   return false;
 }
 

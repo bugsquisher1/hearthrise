@@ -305,6 +305,7 @@ const NEXT_ACTION = Object.freeze({
   cook_first: t('coach.cook_first_title'),
   roast_wait: t('coach.cook_first_title'),
   crowd_ability: t('coach.next_crowd_ability'),
+  few_abilities: t('coach.next_crowd_ability'),
   first_roast: t('coach.first_roast_title'),
   party_outfit: t('coach.next_party_outfit'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
@@ -535,6 +536,10 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* WHAT GOLD IS FOR (blind newcomers, 2026-12-25: 350,000 to 1.2M gold by day three and nothing they understood to spend it on; one found this press by accident) */
   step('party_outfit', t('coach.party_outfit_title'), t('coach.party_outfit'),
     'shop', READ, { reactive: true, gotIt: true, paced: true, lesson: 'outfit', when: [IN_TOWN, FIRST_BEHIND, { kind: 'outfit_ready', n: 3 }], inWindow: t('coach.party_outfit_in'), hooks: OUTFIT_HOOKS }),
+  /* ONE ABILITY AT LEVEL 59 (week audit 135, 2026-12-27: three of three new parties, every other slot a plus): the Second Ability card is the first week's, so a hero who
+     passed it by hears it once more, with the same words, while its own bar still holds one */
+  step('few_abilities', t('coach.crowd_ability_title'), t('coach.crowd_ability_title'),
+    'action_bar', orGotIt({ kind: 'bar_answers', lesson: 'crowd' }), { reactive: true, gotIt: true, paced: true, lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'level_at', at: FIRST_WEEK.below }, { kind: 'one_ability' }] }),
   step('storage', 'Inventory Nearly Full',
     t('coach.bag_nearly_full'),
     'inventory', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, paced: true, when: [{ kind: 'bag_full' }] }),
@@ -1014,6 +1019,7 @@ const FACTS = Object.freeze({
   /* in a party of 2+ now (the server's seats) */
   in_party: (p, f) => f.inParty === true,
   /* the server's bar holds what the lesson teaches (cellar-lessons.js) */
+  one_ability: (p, f) => (Array.isArray(f.slots) ? f.slots.filter((s) => on(s) && s.type === 'ability').length < 2 : null),
   bar_answers: (p, f) => (Array.isArray(f.slots) ? answered(f, p.lesson) : null),
   /* the hero has not hunted `hunt` nor a ground past it */
   unvisited: (p, f) => !reached(f, p.hunt),
@@ -1203,6 +1209,7 @@ const SAY = Object.freeze({
     return { text: t('coach.load_shot', { shot: name(id) }), textIn: t('coach.load_shot_in', { shot: name(id) }), shot: id };
   },
   crowd_ability: (f) => roomWords(f, 'crowd'),
+  few_abilities: (f) => roomWords(f, 'crowd'),
   king_ahead: (f) => {
     const w = roomWords(f, 'stop');
     if (!w) return { text: t('coach.king_ahead_any'), textIn: t('coach.king_ahead_any') };

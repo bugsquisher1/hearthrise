@@ -50,11 +50,12 @@ export const tabsHtml = (list, on, act) => IK.tabs(list.map(([id, label, n]) => 
 /** Ask before `run`: the question and the press that answers it stand in the foot. */
 export function ask(sc, key, words, verb, run) { sc.yes = { key, verb, run }; armAsk(sc, key, words); }
 const asking = (sc) => (sc.yes && askStands(sc, sc.yes.key) ? sc.yes : null);
+const LONG_SAY = 70;   // more than a short Friends window's top row holds: who leaves the party for a friend
 /** The foot: the question that stands, else the last answer and the window's own presses (`own` html after it). */
 export function footHtml(sc, own, idle = '') {
   const q = asking(sc);
   if (q) return '<span class="so-say is-ask">' + esc(sc.msg) + '</span><span class="so-gap"></span>' + IK.btn(t('controls.cancel'), { act: 'so-no', off: sc.pending }) + IK.btn(q.verb, { act: 'so-yes', primary: true, off: sc.pending });
-  return (sc.msg ? '<span class="so-say">' + esc(sc.msg) + '</span>' : idle) + '<span class="so-gap"></span>' + own;
+  return (sc.msg ? '<span class="so-say' + (sc.msg.length > LONG_SAY ? ' is-long' : '') + '">' + esc(sc.msg) + '</span>' : idle) + '<span class="so-gap"></span>' + own;
 }
 /** The question's two presses. True when `action` was one of them. */
 export function footAct(sc, action, repaint) {

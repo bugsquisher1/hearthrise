@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-9nfbid, 2026-12-27): when a friend joins a full party its only tank steps out last and its only healer next to last (audit 83), and an invitation names the inviting account's first hero, the name every other social row uses (audit 85). hr_party_room_seats replaced over its pinned body; hr_party_invites_view spliced. ORDER: 3263 in its name. EDGE: none. CLIENT: friendRoomOf shows the same order; either may land first. EDGE-ORDER: either."
+}

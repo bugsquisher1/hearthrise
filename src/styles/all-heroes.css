@@ -38,11 +38,12 @@
 :root[data-ui="iron"] .ah-who { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .ah-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .ah-nm > b { font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .ah-nm > small { margin-left: 6px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .ah-st { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ah-nm > small { display: block; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .ah-st { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }   /* a role on its own line and a ground on two: both were cut (week audit 117) */
 :root[data-ui="iron"] .ah-st.is-hunt { color: var(--k-ember-3); }
 :root[data-ui="iron"] .ah-st.is-work { color: var(--k-head); }
-:root[data-ui="iron"] .ah .ah-worn > .ah-up { grid-column: span 4; align-self: center; min-width: 0; padding-inline: 4px; }
+:root[data-ui="iron"] .ah-upw { padding: 0 5px 6px; }
+:root[data-ui="iron"] .ah .ah-upw > .ah-up { width: 100%; min-width: 0; padding-inline: 4px; }
 :root[data-ui="iron"] .ah-roll { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .ah-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .ah-bh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 12px 0 5px; padding: 0 5px; }
@@ -59,7 +60,8 @@
 :root[data-ui="iron"] .ah-gh { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 28px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .ah-gh > b { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
 :root[data-ui="iron"] .ah-gh > span { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .hs-win .ah .ah-gh > .ah-gsell.hh-tool { margin-left: auto; min-width: 0; min-height: 24px; height: 24px; padding: 0 8px; font-size: var(--t-micro); line-height: 8px; }
+:root[data-ui="iron"] .hs-win .ah :is(.ah-gh, .ah-sell-at) > .ah-gsell.hh-tool { margin-left: auto; min-width: 0; min-height: 24px; height: 24px; padding: 0 8px; font-size: var(--t-micro); line-height: 8px; }
+:root[data-ui="iron"] .ah-sell-at { margin: -8px auto -6px 4px; }
 :root[data-ui="iron"] .hs-win .ah .ah-gh.is-ask > .ah-gsell.hh-tool { flex: 1; margin: 0; }
 
 /* ── Storage and the Rares ── */
@@ -111,6 +113,9 @@
 :root[data-ui="iron"] :is(.ah-mv, .ah-foot) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .ah-mv.is-rule { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :root[data-ui="iron"] .hs-win .ah :is(.ah-mv, .ah-foot) > .hh-tool.hh-tool { min-width: 0; padding-inline: 4px; }
+/* the presses stand in thirds, and one whose words are longer takes its own width: "Clear Selection" and "Desbloquear" ran out of theirs (Tyler 2026-12-27) */
+:root[data-ui="iron"] .ah-foot { display: flex; flex-wrap: wrap; }
+:root[data-ui="iron"] .hs-win .ah .ah-foot > .hh-tool.hh-tool { flex: 1 1 calc((100% - 12px) / 3); min-width: max-content; }
 :root[data-ui="iron"] .hs-win .ah .ah-mv > .hh-tool.hh-tool { overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; }   /* "Happy Gilmore" ran out of its press */
 :root[data-ui="iron"] .ah-col { display: grid; gap: 6px; }
 :root[data-ui="iron"] .ah-back { display: flex; align-items: center; gap: 10px; }
@@ -167,12 +172,14 @@
   :root[data-ui="iron"] .ah-top { flex-wrap: wrap; gap: 4px 8px; }
   :root[data-ui="iron"] .ah-top > .ik-search { flex: 1 1 90px; max-width: 260px; }
   :root[data-ui="iron"] .ah-gold { margin-left: auto; }
-  /* an answer has a line of its own: beside the gold it was one letter wide */
-  :root[data-ui="iron"] .ah-msg { order: 1; flex: 1 0 100%; white-space: normal; }
+  /* an answer stands before the gold on two short lines, the search giving it the room: a line of its own pushed every hero down 25 px (UI audit 2026-12-27) */
+  :root[data-ui="iron"] .ah-msg { flex: 1 1 0; min-width: 170px; max-height: 2.6em; white-space: normal; }
   :root[data-ui="iron"] .ah-msg:empty { display: none; }
-  :root[data-ui="iron"] .ah .ah-worn > .ah-up { grid-column: span 2; font-size: var(--t-micro); letter-spacing: 0; padding-inline: 0; }
+  :root[data-ui="iron"] .ah .ah-upw > .ah-up { font-size: var(--t-micro); letter-spacing: 0; padding-inline: 0; }
+  :root[data-ui="iron"] .ah-nm > small { display: block; margin: 0; line-height: 1.2; }   /* beside the name it was cut: "Level 51 …" (audit 87) */
   :root[data-ui="iron"] .hs-win .ah :is(.ah-mv, .ah-foot, .ah-amt) > .hh-tool.hh-tool { font-size: var(--t-micro); padding-inline: 2px; }
   :root[data-ui="iron"] .hs-win .ah .ah-amt > .hh-tool.hh-tool { min-width: 30px; }
+  :root[data-ui="iron"] .hs-win .ah .ah-foot > .hh-tool.hh-tool { letter-spacing: 0; }
   :root[data-ui="iron"] .ah-imb u { display: none; }
   :root[data-ui="iron"] .ah-well { height: 92px; }
   :root[data-ui="iron"] .ah-aside { padding: 8px 9px; }
@@ -181,6 +188,8 @@
 /* half a screen (955 wide; the 50-party audit, 2026-12-26): a hero's Level, ground and bag count take a line of their own, and no list scrolls sideways */
 @container all-heroes (max-width: 1000px) {
   :root[data-ui="iron"] .ah { --ah-aside: 256px; }
+  :root[data-ui="iron"] .ah-mv:not(.is-rule) { display: flex; flex-wrap: wrap; }   /* "Storage" read "Stora…" */
+  :root[data-ui="iron"] .hs-win .ah .ah-mv:not(.is-rule) > .hh-tool.hh-tool { flex: 1 1 calc((100% - 12px) / 3); min-width: fit-content; max-width: 100%; }
   :root[data-ui="iron"] .ah-hh { align-items: flex-start; min-height: 82px; gap: 4px; padding: 0; }
   :root[data-ui="iron"] .ah-nm > small { display: block; margin: 2px 0 0; line-height: 1.2; white-space: normal; }
   :root[data-ui="iron"] .ah-st { white-space: normal; overflow-wrap: anywhere; }
@@ -194,6 +203,10 @@
 @container all-heroes (max-height: 780px) {
   :root[data-ui="iron"] .ah-roll { display: block; overflow-y: auto; }
   :root[data-ui="iron"] .ah-bag { overflow: visible; }
+  /* Storage and the Rares are as tall as what they show: empty, they took a third of the screen (audit 87) */
+  :root[data-ui="iron"] .ah-well { height: auto; min-height: 48px; max-height: 92px; }
+  :root[data-ui="iron"] .ah-rares > .ah-well { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px; }
+  :root[data-ui="iron"] .ah-rares > .ah-well > .ik-grid { flex: 1 1 44px; }
 }
 @container all-heroes (min-width: 2300px) {
   :root[data-ui="iron"] .ah { --ah-aside: 520px; }

@@ -19,6 +19,7 @@ export const ESTATE = {
   tend_none: 'Nada para Cuidar',
   previous: 'Mesma de Antes',
   growth: 'Tempo de Crescimento',
+  grow_wet: '{hours} h, com rega: {wet} h',
   hours: '{hours} h',
   yield_plot: 'Rendimento por Canteiro',
   yield: '{crop} ×{range}',

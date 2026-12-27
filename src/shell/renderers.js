@@ -27,6 +27,7 @@ import { renderMarket } from './windows/market-door.js';
 import { renderAlerts } from './widgets/alerts.js';
 import { renderReport } from './windows/report-door.js';
 import { renderCredits } from './windows/credits-door.js';
+import { renderPatchNotes } from './windows/patch-notes-door.js';
 import { renderAccount } from './windows/account-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap-door.js';
@@ -149,6 +150,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   settings: renderSettings,
   report: renderReport,
   credits: renderCredits,
+  'patch-notes': renderPatchNotes,
   account: renderAccount,
   'plan-share': renderPlanShare,
   'game-master': renderGameMaster,

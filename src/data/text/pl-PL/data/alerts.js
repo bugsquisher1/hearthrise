@@ -35,6 +35,8 @@ export const ALERTS = {
   'Clan News': 'Wieści z klanu',
   'Open Clan': 'Otwórz Klan',
   'Trade Offers': 'Oferty wymiany',
+  'Game Updates': 'Aktualizacje gry',
+  'View Patch Notes': 'Zobacz listę zmian',
   'Open Trade': 'Otwórz Wymianę',
   'New Spells': 'Nowe zaklęcia',
   'Add to bar': 'Dodaj do paska',

@@ -22,7 +22,19 @@ export const foldWords = (far, open) => t(open ? 'hunts.far_hide' : 'hunts.far_m
 export const FOLD = Object.freeze({ hunt: '~far' });
 /** The picked line in view as the window opens on it; `beside`: with the grounds on both sides of it, the easier and the harder. A line pressed in the list never moves (hunts.js marks it shown). */
 export function showLine(root, hunt, beside) {
+  reveal(root, hunt, beside);
+  /* the window is still finding its size as it opens (its map, its fonts, its place): a list scrolled for the old one stood far past the pick (UI audit
+     2026-12-27). It is put right as the window settles, until the player touches it */
+  const view = root.ownerDocument && root.ownerDocument.defaultView, list = root.querySelector('.hw-hunt-list');
+  if (!view || !list || HELD.has(list)) return;
+  const off = () => { HELD.delete(list); for (const k of TOUCH) root.removeEventListener(k, off, true); };
+  HELD.add(list);
+  for (const k of TOUCH) root.addEventListener(k, off, true);
+  for (const ms of SETTLES) view.setTimeout(() => { if (HELD.has(list) && list.isConnected) reveal(root, hunt, beside); if (ms === SETTLES[SETTLES.length - 1]) off(); }, ms);
+}
+const HELD = new WeakSet(), TOUCH = Object.freeze(['wheel', 'pointerdown', 'keydown', 'touchstart']), SETTLES = Object.freeze([50, 200, 500, 1000]);
+function reveal(root, hunt, beside) {
   const lines = [...root.querySelectorAll('.hw-hunt[data-hunt]:not([hidden])')].filter((e) => e.closest('.hw-hunt-list')), i = lines.findIndex((e) => e.getAttribute('data-hunt') === hunt);
   if (i < 0) return;
-  for (const li of beside ? [lines[i + 1], lines[i - 1], lines[i]] : [lines[i]]) if (li) revealInWindow(li);
+  for (const li of beside ? [lines[i + 1], lines[i - 1], lines[i]] : [lines[i]]) if (li) revealInWindow(li, 0);
 }

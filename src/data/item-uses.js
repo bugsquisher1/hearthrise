@@ -26,7 +26,7 @@ import { loc, say } from './lang.js';
 /* The ammo noun (the last word of the item's id) and what fires it. */
 const AMMO_USE = loc(Object.freeze({ arrows: 'arrows for bows', bolts: 'bolts for crossbows', rune: 'rune for staves', whetstone: 'whetstone for blades' }));
 /* items.js weaponType → the weapon in words. */
-const WEAPON_WORD = loc(Object.freeze({ sword: 'sword', hammer: 'hammer', axe: 'axes', ranged: 'bow', wand: 'wand', staff: 'staff',
+const WEAPON_WORD = loc(Object.freeze({ sword: 'sword', hammer: 'hammer', axe: 'hatchets', ranged: 'bow', wand: 'wand', staff: 'staff',
   crossbow: 'crossbow', javelin: 'javelin', scythe: 'scythe', grimoire: 'grimoire', neutral: 'weapon' }));
 /* items.js slot → the worn piece in words. */
 const SLOT_WORD = loc(Object.freeze({ helmet: 'helmet', body: 'body armor', pants: 'leg armor', boots: 'boots', gloves: 'gloves',

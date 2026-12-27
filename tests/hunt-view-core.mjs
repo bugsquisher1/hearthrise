@@ -656,6 +656,7 @@ async function rules(M) {
     const ringOf = (lx) => M.HL.gainsFigures({ lx }).ring({ level: 5, into: 100, need: 1000, xpPct: 0.1 });
     const ring = ringOf(950), part = ringOf(50);
     ok('HUD-2', ring.xpPct < 1 && Math.abs(part.xpPct - 0.15) < 1e-9, 'the XP ring reads ' + ring.xpPct + ' past the Level and ' + part.xpPct + ' (want under 1, and 0.15)');
+    ok('HUD-2', ring.due === true && part.due === false, 'a Level the prediction reached is said as due: ' + ring.due + ', and one it has not: ' + part.due);
     const users = [];
     const walk = (d) => {
       for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -814,6 +815,7 @@ const MUTANTS = [
   ['the ledger ignores the save (gains since the prediction began)', 'src/hunt-view/hud-ledger.js', '{ if (r.at <= atMs) base = r; else break; }', '{ break; }'],
   ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', 'analyzerOf(cs)?.settledMs ?? h.poseAtMs ?? h.huntFromMs;', '0;'],
   ['the loot value is predicted over the saved list', 'src/hunt-view/hud-ledger.js', '    balance: add(hero.balance, f.gold) });', '    lootValue: add(hero.lootValue, 2), balance: add(hero.balance, f.gold + 2) });'],
+  ['a Level the fight reached reads 99% XP until the save', 'src/hunt-view/hud-ledger.js', 'due: v.into + f.levelXp >= v.need', 'due: false'],
   ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],

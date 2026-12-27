@@ -23,7 +23,7 @@ import { viewOf, readItem, readNamed, readLow, stackPick, calming } from './stat
 import { stacksOf, sellSuggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces, freeToSell } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
-import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, wantedAt } from './iron-parts.js';
+import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, nameCard, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, wantedAt } from './iron-parts.js';
 
 /** Where Sell takes from now: the bag, Storage or the account's Rares (while the server sends them). */
 export function sellSource(v) {
@@ -122,6 +122,7 @@ export function patchSellSheet(v) {
   const { cs, sc, ctx, sheet } = v, f = sc.sell, id = f.pick, have = ((f.source === 'storage' ? bankOf(cs) : bagOf(cs)) || []).find((r) => r.id === id) || { id, qty: 0 };
   const page = sc.page && sc.page.id === id ? sc.page : null, s = page ? page.item : sc.known.get(id) || null, bid = shopBid(cs, id, s), r = sc.rules, purse = goldOf(cs);
   patchHead(sheet, nameWithTraits(id), kindWords(id));
+  nameCard(sheet, id);
   patchMarket(sheet, v, id, page, null);
   /* the first price is the catalogue's; what another player pays stands beside it as a row (the approved Market: Security change 5) */
   fillPrice(sc, id, s, null, bid, have.qty);
@@ -157,6 +158,7 @@ export function patchSellRare(v) {
   patchChip(sheet, 'match', chip('match') ? t('market.mi_match_shop', { n: whole(chip('match').ask) }) : '', off); patchChip(sheet, 'last', chip('last') ? t('market.mi_my_last', { n: whole(chip('last').ask) }) : '', off);
   const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null, best = rareWant(cs, p);
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
+  nameCard(sheet, null);
   patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('market.mi_nothing_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
     [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)], cs);
   /* a Wanted at this price or over takes the Rare at once, at its own price and with no fee, as a stack's does (saleOf) */

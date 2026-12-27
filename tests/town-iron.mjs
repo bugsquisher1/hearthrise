@@ -28,7 +28,7 @@
 // ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/town-iron/strip.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/town-iron/strip.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/item-tip.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
 import { FOLK } from '../src/data/world/town/folk.js';
 import { t as playerText } from '../src/render/player-text.js';
@@ -269,6 +269,15 @@ async function heldRoomRule(open, shot, fails) {
         if (rows < 2 && !acts) fails.push('TI-9 ' + kind + ', ' + k + ' says only ' + JSON.stringify(says));
         if (k === 'deed' && !has && /Cellar/.test(says)) fails.push('TI-9 ' + kind + ' is sold a Cellar: ' + says);
       }
+      /* a room's card lies over none of the rooms beside it (week audit, 2026-12-27) */
+      await page.setViewportSize({ width: 1120, height: 768 });   // no room for the card beside the window
+      await page.waitForTimeout(300);
+      await page.hover(w('house') + '.ti-door[data-id="works"]');   // the last: a card at its side lay on those before it
+      await page.waitForTimeout(250);
+      const over = await page.evaluate((e) => { const c = document.querySelector('.hw-tip.is-on'), r = c && c.getBoundingClientRect(); return !r ? 'no card' : [...document.querySelectorAll(e + '.ti-door')].filter((d) => { const b = d.getBoundingClientRect(); return b.width && Math.min(b.right, r.right) - Math.max(b.left, r.left) > 1 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 1; }).map((d) => d.getAttribute('data-id')).join(); }, w('house'));
+      if (over) fails.push('TI-9 ' + kind + ', the card of a hovered room: ' + over);
+      await page.setViewportSize(SIZES[0]);
+      await page.waitForTimeout(300);
       if (kind === 'a Manor') { await page.click(w('house') + '.ti-door[data-id="garden"]'); await page.mouse.move(5, 300); await page.waitForTimeout(600); await shot(page, 'town-iron-house-manor'); }
     }
     if (errors.length) fails.push('TI-9 console errors (' + kind + '): ' + errors.slice(0, 2).join(' | '));
@@ -481,6 +490,7 @@ const MUTANTS = [
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
   ['TI-9 a held Cellar has a door again', 'src/shell/windows/house-iron.js', "(k === 'cellar' ? !!st.cellar : ", '('],
   ['TI-7 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
+  ['TI-9 a room\'s card lies on the rooms beside it', 'src/shell/windows/item-tip.js', '(label || inRow) && !touch', 'label && !touch'],
   ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
   ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
   ['TI-7 a trophy hangs by a Level no page shows', 'src/shell/windows/town-iron/trophies.js', 'level: shownLevelOf(MONSTERS[id])', 'level: MONSTERS[id].level'],

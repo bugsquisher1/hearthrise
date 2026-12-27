@@ -107,7 +107,7 @@ function attributesHtml(ctx, sc, v, book) {
       + Array.from({ length: MAX }, (_, k) => stud(sc, { x: X, y: rankY(k), sel: rankSel(h.id, k + 1), name: t('roads.rank_of', { name: h.n, n: k + 1 }), state: t(n > k ? (mine > k ? 'roads.learned' : 'roads.planned') : 'roads.available'), tip: tip('|' + k, { name: t('roads.rank_of', { name: h.n, n: k + 1 }), sub: n > k ? t(mine > k ? 'roads.learned' : 'roads.planned') : '', rows: [[fxName(key), worth(k + 1)]] }) })).join('');
   }).join('');
   const early = v.now < ROAD_RULES.favoredLevel;
-  html += label('is-road is-favored', { left: 236, top: 18, width: 92 }, t('roads.favored'), early ? esc(t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel })) : '');
+  html += label('is-road is-favored', { left: 236, top: 18, width: 92 }, t('roads.favored'), early ? esc(t('roads.level', { level: ROAD_RULES.favoredLevel })) : '');
   FAVORED.forEach((f, i) => {
     const on = v.tl.favored === f.id, X = FAVORED_X[i];
     html += press(ctx, sc, { kind: 'favored', tone: on ? 'learned' : early ? 'locked' : 'open', at: [X, FAVORED_Y, PLACE.pick], sel: 'f|' + f.id, icon: ['emblem', f.id], lock: early, name: f.n, state: t(on ? 'roads.active' : 'roads.favored'), tip: book.add('f|' + f.id, { name: f.n, sub: t('roads.favored'), rows: [[fxName('dealt'), '+' + share(f.bp)]], lines: [t('roads.free_town')] })['data-ic-tip'] })

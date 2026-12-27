@@ -48,7 +48,7 @@
 :root[data-ui="iron"] .rdy :is(.rdy-note, .rdy-said):empty { display: none; }
 
 /* supplies: four presses a hero; one that has run out says Add, one with something better in the bag carries a mark */
-:root[data-ui="iron"] .rdy .hp-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root[data-ui="iron"] .rdy .hp-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr); }   /* Polish's Błogosławieństwo ran off the last hero's edge (week audit 117) */
 :root[data-ui="iron"] .rdy .hp-cell > i { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-tab-n); }
 :root[data-ui="iron"] .rdy .hp-cell.is-out > .hp-gives { color: var(--k-loss); text-decoration: underline; text-underline-offset: 2px; }
 :root[data-ui="iron"] .rdy .hp-cell.is-better .ik-sock::after { content: ''; position: absolute; right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: 0; height: 0; border: calc(3 * var(--m-ap)) solid transparent; border-top-width: 0; border-bottom-color: var(--k-gain); }

@@ -6,6 +6,7 @@
 // rebase) and the next frame is a delta on it. Two moments use it, each ONE request for every hero (hr_boot):
 //   prejoin(account, slots)   a reload: the heroes the tab reopens have their topics joined before the start read leaves; their frames wait
 //                             in a `pre` until the hero opens on that read (adopt); a topic slower than joinWaitMs is left out of the read
+//   openSeats(account, cs)    this account's heroes in the party that the page has not opened, opened
 //   back (page-away.js)       a page shown again: every hero but a viewed hunter (its own settle is its catch-up and its live start
 //                             point) joins first with its frames held, then ONE hr_boot for every hero whose join landed
 // and, on one CharacterSession: seed (the push's base), holdFrames / releaseFrames, adopt (a topic joined for it before its first read).
@@ -15,6 +16,7 @@
 import { frameTopic } from './frame-channel.js';
 import { SESSION_CONFIG } from './config.js';
 import { readSent, readAnswered } from './offer-view.js';
+import { partyPeopleOf } from './party-sections.js';
 
 /* The most frames held for one hero while its read is out (a few a tick); past it the newest are dropped (a later frame restates them). */
 const HELD_MAX = 32;
@@ -138,4 +140,11 @@ export function dropPre(account, slot, pre) {
   if (account._pre.get(slot) !== pre) return;
   account._pre.delete(slot);
   if (!pre.target) { try { pre.leave(); } catch (e) { /* already gone */ } }
+}
+
+/** This account's heroes seated beside `cs` that this page has not opened, opened: a reload opens only the tab's own, and what a press does for "your heroes here"
+    passed over the rest (the 50-party audit's 92: Leave Party left the leader in a friend's party). */
+export async function openSeats(account, cs) {
+  const shut = new Set(typeof account.notOpen === 'function' ? account.notOpen().map((r) => r.slot) : []);
+  for (const x of partyPeopleOf(cs).values()) if (x.id === account.userId && shut.has(x.slot)) await account.open(x.slot);
 }

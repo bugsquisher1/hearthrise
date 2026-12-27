@@ -23,7 +23,7 @@ import { outHunting } from '../training-words.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { ammoOffers, shotOf, wearAmmo } from '../widgets/iron-equip.js';
 import { offersOf } from '../widgets/iron-supplies.js';
-import { equipUpgrades, wearInput } from '../widgets/upgrade-line.js';
+import { equipUpgrades, freeInParty, wearInput } from '../widgets/upgrade-line.js';
 import { upgradePlan } from '../upgrade-plan.js';
 import { assignToBar } from '../bar-assign.js';
 import { serverBar, storeName } from '../bar-draft.js';
@@ -82,7 +82,7 @@ export function openSupply(ctx, viewed, h, el, hunt, sc, repaint) {
 export function upgradesFor(heroes) {
   const taken = new Set(), out = new Map();
   for (const h of heroes) {
-    const hero = wearInput(h), plan = upgradePlan(Object.assign({}, hero, { free: hero.free.filter((p) => !taken.has(p.id)) }));
+    const hero = wearInput(h), plan = upgradePlan(Object.assign({}, hero, { free: freeInParty(h, hero.free, taken, heroes) }));
     for (const p of plan.picks) if (p.piece) taken.add(p.piece);
     out.set(h, plan);
   }

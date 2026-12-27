@@ -63,12 +63,13 @@ const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp
 const UPGRADES_SHOWN = 5;
 /* the letters a word of a hero's name may have in the narrow column */
 const NAME_FITS = 7;
+const wareWords = (b) => t('stall.ware', { name: itemName(b.id), price: gold(b.gold) });
 const upgradeSock = (ctx, b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id) + '" data-slot="' + b.slot
-  + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>';
+  + '" title="' + esc(wareWords(b)) + '" aria-label="' + esc(wareWords(b)) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>';
 function upgradesHtml(ctx, mine) {
   const shown = mine.length > UPGRADES_SHOWN ? mine.slice(0, UPGRADES_SHOWN - 1) : mine, rest = mine.slice(shown.length);
   return shown.map((b) => upgradeSock(ctx, b)).join('')
-    + (rest.length ? '<span class="sp-more" title="' + esc(rest.map((b) => itemName(b.id)).join('\n')) + '">+' + rest.length + '</span>' : '');
+    + (rest.length ? '<span class="sp-more" title="' + esc(rest.map(wareWords).join('\n')) + '">+' + rest.length + '</span>' : '');
 }
 
 /* THE PIECES THE LINE COUNTS, EACH HERO'S IN ITS OWN ROW, the highest Item Level first; a press puts one on the counter, where it is compared and bought
@@ -81,6 +82,9 @@ function choicesHtml(ctx, open) {
       + upgradesHtml(ctx, mine.map((o) => ({ slot: h.slot, offer: o.offer, id: o.item, gold: o.price }))) + '</span></div>' : '';
   }).join('') : '';
 }
+
+/* is every hero's verdict on `o` short of Upgrade: Buy and Equip All leaves such a piece to the player (week audit 104: "Upgrades for Sale" over eight Trade-offs) */
+const onlyTrades = (ctx, o) => !fitsOf(heroesOf(ctx), o.item).some((f) => f.verdict === 'up' || f.verdict === 'best');
 
 /** PARTY UPGRADES, THEN WHERE THE GOLD GOES. An upgrade is affordable out of the gold over the Gold Reserve, as the goals under it count it (town
     review T123: "Affordable" at 659 gp over a goal of 180 with 159 available). Pure. */
@@ -100,7 +104,7 @@ export function restHtml(ctx, st, sc) {
     /* the pieces that trade one stat for another are the player's to choose, so the press names none: the line counts the arrows on the shelves
        the gold covers (town review T145: "None" beside eight of them) */
     const marked = markedOf(ctx, st.shop ? st.shop.offers : []), open = marked.filter((o) => o.price <= free), n = open.length;
-    html += IK.row(t('stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none')) + choicesHtml(ctx, open);
+    html += IK.row(t(n && open.every((o) => onlyTrades(ctx, o)) ? 'stall.trades_for_sale' : 'stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none')) + choicesHtml(ctx, open);
   }
   /** @type {[string, string, number][]} */
   const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];

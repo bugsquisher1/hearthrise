@@ -39,18 +39,16 @@ export function outcomeOf(m, n) {
 /** The picture of a weapon type: what the hero holds, the shield for the one that carries it. */
 export const weaponIcon = (glyphs, w) => itemIconHtml(glyphs, w === 'shield' ? ARENA_KITS.shield.equipment.shield : ARENA_KITS[w].equipment.weapon);
 
-/* THE PICTURE: the whole pit in the middle, at the largest step it fits in. A phone's is the sand at full size, as much of it as the screen holds,
-   sliding after the heroes still standing. */
+/* THE PICTURE: the whole pit in the middle, at the largest step it fits in. On a phone, and in a window too low for the pit at full size (at half its names cover
+   the heroes, fourth party audit 73), it is the sand at full size, as much of it as the screen holds, sliding after the heroes still standing. */
 const small = () => window.matchMedia(MOBILE_QUERY).matches;
 export function arenaCamera(mode) {
   const [x0, y0, x1, y1] = ARENA_FIELDS[ARENA_MODES[mode].field].room, x = (x0 + x1) / 2;
   let at = null, across = null;
   return (stage, cast) => {
     const w = stage.clientWidth, h = stage.clientHeight;
-    if (!small()) {
-      const z = Math.min(w / ((x1 - x0 + 1 + 2 * SIDE - SLACK) * TILE), h / ((y1 - y0 + 1 + OVER + UNDER - SLACK) * TILE));
-      return { zoom: Math.max(STEP, Math.floor(z / STEP) * STEP), x, y: (y0 - OVER + y1 + UNDER) / 2 };
-    }
+    const z = Math.min(w / ((x1 - x0 + 1 + 2 * SIDE - SLACK) * TILE), h / ((y1 - y0 + 1 + OVER + UNDER - SLACK) * TILE));
+    if (z >= 1 && !small()) return { zoom: Math.floor(z / STEP) * STEP, x, y: (y0 - OVER + y1 + UNDER) / 2 };
     const up = cast ? cast.units.filter((u) => u.plate && !u.under) : [], half = h / TILE / 2, low = y0 - HEAD + half, high = y1 + 1 - half;
     const want = low > high ? (y0 + y1) / 2 : Math.min(high, Math.max(low, up.length ? up.reduce((n, u) => n + u.y, 0) / up.length : (y0 + y1) / 2));
     /* (a yard wider than the screen slides across too) */

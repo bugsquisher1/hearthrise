@@ -36,7 +36,7 @@
 //   SO-13 a person the server names with no id (2124) stands in Sent Requests, Blocked and the clan's Sent Invitations as the one beside it does, and each
 //         press sends what the server takes
 //   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
-//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641: the plates' presses and the foot's stand apart, each whole and in reach
+//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641 and 1280x593, where the camp gives its room up: the plates' presses and the foot's stand apart, each whole and in reach
 //   SO-14 the Town Crier muted from a crier's own mark in Chat (Tyler 2026-12-25): the menu's one entry, then the paid line is gone, the player's stays and
 //         one line says where to turn it on; Chat Settings shows the switch off, and its press brings the line back
 // mutant-anchors: src/shell/widgets/alerts.js src/shell/menu-providers.js src/shell/windows/chat-iron.js
@@ -267,6 +267,9 @@ async function friendRules(open, fails) {
     if (!same(marks, [{ p_target: S.ROOK, p_favorite: true, p_note: null }, { p_target: S.ROOK, p_favorite: null, p_note: 'Good tank' }])) fails.push('SO-3 a star and a note sent ' + JSON.stringify(marks));
     await r.click('[data-tab="requests"]');
     await r.act('fr-yes');
+    /* the last request taken leads on to the new friend, never to an empty list (the sense audit 2026-12-27, 35) */
+    if (!(await r.page.waitForSelector(w('friends') + '[data-tab="friends"].is-on', { timeout: 5000 }).catch(() => null))) fails.push('SO-3 the last request accepted leaves the player on an empty Requests tab');
+    await r.click('[data-tab="requests"]');
     await r.act('fr-back');
     await r.click('[data-tab="blocked"]');
     await r.act('fr-unblock');
@@ -642,7 +645,7 @@ async function said(open, fails) {
 }
 /* SO-16 the Party window in a browser on a small laptop (the 50-party audit, 2026-12-26: Promote to Leader lay on Leave Party and the gold press) */
 async function low(open, shot, fails) {
-  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true]]) {
+  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true], [1280, 593, 'en', true]]) {
     const at = ' in ' + lang + ' at ' + width + 'x' + height + (hunt ? ' in a hunt' : ''), env = S.party(hunt ? { hunting: true } : {}), r = await up(open, fails, 'SO-16', 'hunt-party', hunt ? S.inHunt(env) : env, { fonts: true, lang, viewport: { width, height } });
     if (r.ok) {
       await r.page.waitForTimeout(500);
@@ -650,6 +653,9 @@ async function low(open, shot, fails) {
       const l = await r.page.evaluate(LOOK, w('hunt-party')), laid = () => r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button, ' + q + '.so-seat-a:not(.is-quiet) button')].filter((b) => b.getClientRects().length).filter((b) => { const x = b.getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText), w('hunt-party')), under = await laid();
       const cut = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot *')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText), w('hunt-party'));
       if (l.cut.length || l.out.length || !l.foot || under.length || cut.length) fails.push('SO-16 the Party window' + at + ' reads ' + JSON.stringify({ ...l, under, cut }));
+      /* a screen this low gives the camp's room to the heroes and the foot */
+      const camp = await r.page.evaluate((q) => { const p = document.querySelector(q + '.so-party'); return { low: p.hasAttribute('data-low'), camp: p.querySelector('.so-camp').getClientRects().length > 0 }; }, w('hunt-party'));
+      if (camp.low && camp.camp) fails.push('SO-16 the camp takes the heroes\' room' + at);
       /* Disband's own question: its two answers lay under the heroes (the second party audit, 2026-12-27) */
       if (!hunt) {
         await r.act('so-disband'); await r.page.waitForTimeout(300);
@@ -768,6 +774,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['SO-13 the Clan window reads through Chat', 'src/shell/shell.js', '(at.max !== null && at.max < minH) || onWindow(w, layer)', 'at.max !== null && at.max < minH'],
+  ['SO-3 the last request leaves an empty list', 'src/shell/windows/friends-iron.js', "if (action === 'fr-yes' && r && r.ok !== false", "if (false && r"],
   ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
   ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
   ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],
@@ -810,8 +817,8 @@ const MUTANTS = [
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
   ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
   ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],
-  ['SO-12 "Invite sent" stands after a decline', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', 'false'],
-  ['SO-12 the answer goes with the next envelope', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', "sc.wasInvited.join() !== asked.join()"],
+  ['SO-12 "Invite sent" stands after a decline', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', 'false'],
+  ['SO-12 the answer goes with the next envelope', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', "was.join() !== asked.join()"],
   ['SO-12 Leave Hunt asks by another name', 'src/shell/windows/party-iron.js', "t('crew.leave_hunt'), () => runIntent", "t('hunts.return_town'), () => runIntent"],
   ['SO-12 a hero back in the party reads as gone', 'src/shell/windows/party-iron.js', "m.ended.why === 'left' ?", "m.ended.why === 'lefts' ?"],
   ['SO-11 the press does nothing', 'src/shell/windows/party-iron.js', "action === 'so-unask'", "action === 'so-unasked'"],

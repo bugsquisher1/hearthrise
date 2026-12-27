@@ -26,7 +26,7 @@ export const BARE_WORDS = {
   'whetstone for blades': 'pedra de amolar para lâminas',
   'sword': 'espada',
   'hammer': 'martelo',
-  'axes': 'machados',
+  'hatchets': 'machadinhas',
   'bow': 'arco',
   'wand': 'varinha',
   'staff': 'cajado',

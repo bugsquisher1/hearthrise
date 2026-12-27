@@ -265,7 +265,7 @@ export const COACH = {
   pg_risk_t: 'Ryzyko polowania',
   pg_risk: 'Przy Ostrożnym i Zwykłym drużyna wycofa się, zanim ktoś zginie. Przy Śmiałym bohater może zginąć.',
   talents_title: 'Talenty',
-  talents_auto: 'Wybierz drzewko talentów i kliknij Rozwijaj to drzewko talentów. Nowe punkty będą wydawane automatycznie.',
+  talents_auto: 'W oknie Automatyczny przydział punktów wybierz drzewko talentów i kliknij Rozwijaj to drzewko talentów. Nowe punkty będą wydawane automatycznie.',
   cellar_press: 'Kliknij {press}.',
   other_slot: 'Zamknij to okno, aby przejść dalej.',
   crowd_add: 'Kliknij puste pole, aby dodać {skill}.',

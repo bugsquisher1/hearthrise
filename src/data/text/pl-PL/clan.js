@@ -89,6 +89,7 @@ export const CLAN = {
   link_explain: 'Nowi gracze, którzy założą konto przez ten link, zostaną dodani do znajomych.',
   link_copy: 'Kopiuj link',
   link_copied: 'Link skopiowany',
+  link_select: 'Nie udało się skopiować linku. Jest zaznaczony, więc możesz skopiować go ręcznie.',
   link_wait: 'Wczytywanie linku…',
   link_none: 'Link niedostępny',
   strip_count: '{count} [inna drużyna poluje|inne drużyny polują|innych drużyn poluje] {ground:w}',

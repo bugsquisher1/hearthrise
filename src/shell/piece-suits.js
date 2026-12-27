@@ -37,6 +37,13 @@ export function wields(h, base) {
   return !it || it.slot !== 'weapon' || !on ? null : roleWeaponOf(it) === roleWeaponOf(on);
 }
 
+/** ARMOR IS WORN FOR ITS WEIGHT TOO (third party audit 65: the Hunt Report read "Recommended" for the healer on a Rare Apprentice Hat with a mage's Trait, and
+    two presses of Equip Upgrades left it off). Is `base` armor of the weight `h`'s role wears (WEIGHT_FOR_ROLE)? False for a weapon or a jewel. Pure. */
+export function wearsWeight(h, base) {
+  const it = ITEMS[base], weight = (it && ARMOUR_WEIGHT[it.armourClass]) || null, role = h ? (roleOf(h) || {}).id : null;
+  return !!weight && !!role && WEIGHT_FOR_ROLE[role] === weight;
+}
+
 /**
  * WHO A FREE RARE SUITS among `heroes` (the account's open heroes, in slot order), read for the hero `viewed`:
  * { cs, name, mine } (`mine`: it is the viewed hero), or null when none plays a seat its Traits are sized on in the armor weight of its base. The viewed hero wins a tie,

@@ -96,6 +96,7 @@ export const CLAN_TEXT = Object.freeze({
   link_explain: 'New players who sign up through this link are added as friends.',
   link_copy: 'Copy Link',
   link_copied: 'Link copied',
+  link_select: 'Couldn\'t copy the link. It\'s selected so you can copy it manually.',
   link_wait: 'Loading link…',
   link_none: 'No link available',
   /* ── QUIET PRESENCE (MM-20), in the Friends window ── */

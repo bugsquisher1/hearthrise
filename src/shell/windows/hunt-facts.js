@@ -191,8 +191,8 @@ export const threatHtml = () => '<section class="hf-threat" role="note" hidden><
   + '<p data-k="death"><span>' + esc(t('depth.death_risk')) + '</span><b></b></p></div></section>';
 
 const THREATS = new WeakMap();   // the box -> its last threat, for the tooltip
-/* the sentence after the gap: nothing lost, or slower kills, and (an engine that reads gear and skill) what they are slow for */
-const whyOf = (x) => (x.worst === 0 ? 'depth.threat_ready' : x.tier === 'extreme' || x.worst === null || !judgesByKit() ? 'depth.threat_slow' : 'depth.threat_weak');
+/* the sentence after the gap: nothing lost, or slower kills, and (an engine that reads gear and skill) what they are slow for. None where a hero's gear is not known */
+const whyOf = (x) => (x.worst === null ? '' : x.worst === 0 ? 'depth.threat_ready' : x.tier === 'extreme' || !judgesByKit() ? 'depth.threat_slow' : 'depth.threat_weak');
 
 /** `v`: groundFacts', with `seats` (the party's, hunt-strip.js stripSeats). */
 function patchThreat(det, v) {
@@ -204,7 +204,7 @@ function patchThreat(det, v) {
   if (!x) return;
   attr(box, 'data-tier', x.tier);
   text(box.children[0], x.tier === 'above' ? t('hunts.fit_under') : t('depth.threat_' + x.tier));
-  text(box.children[1], t(v.seats.length > 1 ? 'depth.threat_gap' : 'depth.threat_gap_one', { count: x.gap }) + ' ' + t(whyOf(x)));
+  text(box.children[1], t(v.seats.length > 1 ? 'depth.threat_gap' : 'depth.threat_gap_one', { count: x.gap }) + (whyOf(x) ? ' ' + t(whyOf(x)) : ''));
   const power = box.querySelector('[data-k="power"]'), death = box.querySelector('[data-k="death"]'), can = !safe(v.risk);
   prop(power, 'hidden', !x.worst);
   /* "Death Risk None" off this hero's own Steady, over Rejoin Party into a friend's hunt on Bold (played 2026-12-23): nothing where the server says no Risk */

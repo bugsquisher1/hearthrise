@@ -147,8 +147,8 @@
 :root[data-ui="iron"] .itl-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 4px; }
 :root[data-ui="iron"] .itl-head > .ik-sock { width: 44px; height: 44px; margin: 0; background-size: 100% 100%; }
 :root[data-ui="iron"] .itl h3 { font: 700 var(--t-lead)/1.1 var(--f-display); letter-spacing: .02em; color: var(--k-title); }
-:root[data-ui="iron"] .itl-kind { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-micro); color: var(--k-tab-n); }
-:root[data-ui="iron"] .itl-kind > b { flex: none; color: var(--k-meta); }
+:root[data-ui="iron"] .itl-kind { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: var(--t-micro); color: var(--k-tab-n); }
+:root[data-ui="iron"] .itl-kind > b { flex: 0 1 auto; color: var(--k-meta); }
 :root[data-ui="iron"] .itl-kind > b.is-learned { color: var(--k-tl-on); }
 :root[data-ui="iron"] .itl-kind > b.is-available { color: var(--k-tl-open); }
 :root[data-ui="iron"] .itl-kind > b.is-planned { color: var(--k-tl-plan); }
@@ -164,6 +164,11 @@
 :root[data-ui="iron"] .itl .itl-pick.is-three > .itl-option { padding-bottom: 0; }
 :root[data-ui="iron"] .itl .itl-pick.is-three > .itl-option ~ button { place-self: start end; margin: 5px 6px 0 0; }
 :root[data-ui="iron"] .itl-pick.is-three .itl-option-head { min-height: 30px; padding-right: 108px; }
+:root[data-ui="iron"] .is-squat .itl .itl-pick.is-beside > .itl-option { padding-bottom: 0; }
+/* the second press stands clear of where Learn Rank was: a quick extra press must choose no Talent */
+:root[data-ui="iron"] .is-squat .itl .itl-pick.is-beside + .itl-pick.is-beside { margin-top: 28px; }
+:root[data-ui="iron"] .is-squat .itl .itl-pick.is-beside > .itl-option ~ button { place-self: start end; margin: 5px 6px 0 0; }
+:root[data-ui="iron"] .is-squat .itl-pick.is-beside .itl-option-head { min-height: 30px; padding-right: 108px; }
 :root[data-ui="iron"] .itl .itl-option.is-fold > .itl-fx { display: none; }
 :root[data-ui="iron"] .itl .itl-option:is(.is-still, :disabled) { cursor: default; }
 :root[data-ui="iron"] .itl-option-head { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 1px; font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-value); }
@@ -211,8 +216,6 @@
 :root[data-ui="iron"] .itl-foot { flex: none; display: flex; align-items: center; gap: 9px; min-height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .itl.is-slim .itl-foot { flex-wrap: wrap; row-gap: 4px; }
 :root[data-ui="iron"] .itl.is-slim .itl-side .ik-tab { padding-inline: 3px; letter-spacing: 0; font-size: var(--t-micro); }
-:root[data-ui="iron"] .itl.is-slim .itl-kind { flex-wrap: wrap; row-gap: 0; }
-:root[data-ui="iron"] .itl.is-slim .itl-kind > b { flex: 0 1 auto; }
 :root[data-ui="iron"] .itl-auto { flex: none; display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-small)/1.6 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .itl-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .itl-auto > i { box-sizing: border-box; width: 16px; height: 16px; border: 2px solid var(--k-void); outline: 1px solid var(--k-bronze-d); background: var(--k-tip-head); }
@@ -240,6 +243,7 @@
 :root[data-ui="iron"] .itl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl :is(.itl-grid, .itl-three) > .itl-choice { margin: 0; align-content: start; }
+:root[data-ui="iron"] .itl .itl-three > .itl-choice > em { grid-column: 1 / -1; text-align: left; }   /* "Requires a Reset" under the name: beside it, it was drawn over it (week audit 113) */
 :root[data-ui="iron"] .itl-pop:has(> .itl-three) > .ik-row { max-width: 300px; }
 :root[data-ui="iron"] .itl-grid .itl-facts { grid-template-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .itl-three .itl-facts { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }

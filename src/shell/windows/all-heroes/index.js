@@ -35,7 +35,7 @@ import { markCells } from './cells.js';
 import { openCellMenu } from './cell-menu.js';
 import { actPair } from '../../pair-view.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
-import { askAll, carryNow } from './carry.js';
+import { askAll, carryNow, carryStop } from './carry.js';
 import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
@@ -166,6 +166,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
     case 'ah-market': return listIt(ctx, x);
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
+    case 'ah-carry-stop': return carryStop(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-carry-go': return (upgrades(x.piece) ? upgradeNow : carryNow)(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-break': {
       const parts = breakParts(x.piece) || [];

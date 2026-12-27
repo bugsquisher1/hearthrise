@@ -74,7 +74,10 @@
 .hw-co-costs { flex: 1 1 220px; margin: 0; column-gap: 10px; row-gap: 2px; }
 .hw-co-costs dt, .hw-co-costs dd { font-size: var(--t-micro); }
 .hw-co-costs .is-short dd { color: var(--red); }
-.hw-co-foot > .hh-tool.is-primary { flex: none; margin-left: auto; min-width: 240px; min-height: 44px; padding: 0 18px; }
+.hw-co-foot > .hh-tool.is-primary { flex: none; order: 2; margin-left: auto; min-width: 240px; min-height: 44px; padding: 0 18px; }
+/* the hero's job in the way: Stop Job before the price */
+.hw-co-foot > .hw-co-stop:not([hidden]) { flex: none; order: 1; min-height: 44px; margin-left: auto; padding: 0 18px; }
+.hw-co-foot.is-held > .hh-tool.is-primary { margin-left: 0; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* a phone's sheet scrolls as one (the Inventory's own phone rule): the foot stays at the sheet's foot, over the list */
   [data-hs-win="inventory"] .hw-inv.is-carry { display: block; overflow: visible; }

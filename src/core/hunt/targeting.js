@@ -339,10 +339,10 @@ export function looseOnAlly(inst, u, m) {
 }
 
 /** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
-    so do the nearest loose ones within TURN_TILES of it, up to `n` in all. Answers the ones that turned. */
+    so do the nearest loose ones within TURN_TILES of it that `may` be turned, up to `n` in all. Answers the ones that turned. */
 const TURN_TILES = 3;
-export function turnFrom(inst, sc, u, m, ms, n) {
-  const loose = (o) => o.alive && looseOnAlly(inst, u, o);
+export function turnFrom(inst, sc, u, m, ms, n, may = () => true) {
+  const loose = (o) => o.alive && looseOnAlly(inst, u, o) && may(o);
   const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
   const took = [...(loose(m) ? [m] : []), ...more].slice(0, n || 1);
   for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = isPlaced(o) ? Math.min(ms, ARENA_FIGHT.challengeMs) : ms; }

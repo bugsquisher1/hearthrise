@@ -38,9 +38,11 @@ export function frontOf(inst, h) {
   return k && k.alive && k !== h && (roleOf(k).leads || rowOf(k) === 'front') ? k : null;
 }
 
+const isBoss = (inst, m) => isBossRow((inst.monsters || MONSTERS)[m.kind]);
+
 /** The enemies that hunt hero `h` now (HE-1). */
 export const huntersOf = (inst, h) => engaged(inst, h).filter((m) => m.target === h.id && m.alive && cheb(m, h) <= HELP.near && !rangeOf(inst, m)
-  && !isBossRow((inst.monsters || MONSTERS)[m.kind]));
+  && !isBoss(inst, m));
 
 /** HE-2: the front a hunted ranged hero `h` keeps to, or null. */
 export const keepsTo = (inst, h) => { const k = frontOf(inst, h); return k && huntersOf(inst, h).length ? k : null; };
@@ -87,8 +89,8 @@ export function helpFor(inst, u) {
   return best ? best.m : null;
 }
 
-/** HE-4: helper `u` beside enemy `m` turns it, and the ones by it, onto itself. What it turned waits on the sub-step (`sc.helped`) for status.js keepHelped,
+/** HE-4: helper `u` beside enemy `m` turns it, and the ones by it, onto itself, never a boss. What it turned waits on the sub-step (`sc.helped`) for status.js keepHelped,
     the next hook: this file is read by targeting.js, and status.js reads far more than a target needs. */
 export function stepIn(inst, sc, u, m) {
-  if (roleOf(u).melee && cheb(u, m) <= 1) (sc.helped || (sc.helped = [])).push({ u, turned: turnFrom(inst, sc, u, m, HELP.holdMs, HELP.takes) });
+  if (roleOf(u).melee && cheb(u, m) <= 1) (sc.helped || (sc.helped = [])).push({ u, turned: turnFrom(inst, sc, u, m, HELP.holdMs, HELP.takes, (o) => !isBoss(inst, o)) });
 }

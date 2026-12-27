@@ -7,6 +7,7 @@
 //   one-helper   of two free front heroes only the nearer goes
 //   off-tank     an off-tank behind the tank goes too, rather than stand beside it
 //   backs-up     the hunted mage walks to the tank, and never further off
+//   boss-stays   an enemy and a boss on the mage: the helper turns the enemy, and the boss stays on the mage
 //   pinned       a mage a Swarm holds stays where it was caught
 //   left-alone   with nobody on it, with a boss on it, with no front hero standing or Chase off, the mage's spots are as they were
 //   both-paths   the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, with help given in it
@@ -73,6 +74,11 @@ const cases = {
     await play(M, x, 5000, () => { most = Math.max(most, far(x.m, x.k)); });
     return most <= was && far(x.m, x.k) <= 4 ? null : 'it went from ' + was + ' to ' + far(x.m, x.k) + ' tiles from the tank, ' + most + ' at most';
   },
+  'boss-stays': async (M) => {
+    const x = scene(M, [[14, 5, 3], [13, 6, 3, 'chief']], { mageChase: false }), [, a, b] = x.mons;
+    let turned = 0, boss = 0; await play(M, x, 6000, () => { if (a.target === 1) turned += 100; if (b.target === 1) boss += 100; });
+    return turned < 2000 ? 'it held the enemy by the boss for ' + turned + ' ms' : boss ? 'it held the boss for ' + boss + ' ms' : null;
+  },
   pinned: async (M) => { const x = scene(M, [[14, 5, 3, 'swarm']], { chase: false }); x.m.target = x.mons[1].id; await play(M, x, 2000); return x.m.x === 13 && x.m.y === 5 ? null : 'it walked to ' + x.m.x + ',' + x.m.y; },
   'left-alone': async (M) => {
     const H = await of(M, 'src/core/hunt/help.js');
@@ -111,8 +117,9 @@ const mutants = [
   { name: 'both go', case: 'one-helper', edits: [[HE, '&& isAlly(o, u) && mayHelp(inst, o, k)', '&& false']] },
   { name: 'an off-tank stands by', case: 'off-tank', edits: [[RO, '!(row.leads && helpFor(inst, h)) && standByTank', 'standByTank']] },
   { name: 'it backs off alone', case: 'backs-up', edits: [[RO, 'const home = keepsTo(inst, h);', 'const home = null;']] },
+  { name: 'it takes the boss too', case: 'boss-stays', edits: [[HE, ', (o) => !isBoss(inst, o))', ')']] },
   { name: 'a pin lets go', case: 'pinned', edits: [[RO, 'if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h))', 'if (false)']] },
-  { name: 'a boss moves the party', case: 'left-alone', edits: [[HE, '\n  && !isBossRow((inst.monsters || MONSTERS)[m.kind]));', ');']] },
+  { name: 'a boss moves the party', case: 'left-alone', edits: [[HE, '\n  && !isBoss(inst, m));', ');']] },
   { name: 'nobody helps in a real hunt', case: 'both-paths', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) (sc', 'if (false) (sc']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
 ];
 

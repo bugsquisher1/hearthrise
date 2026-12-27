@@ -7,6 +7,8 @@
 //   AF-FOUR       four parties: all four end with a place, and which door a party comes in by does not decide it
 //   AF-BACK       a deathmatch: the fallen come back whole after rules.backMs and never sooner, nobody has two lives at once, the score is the other
 //                 side's deaths, the first to rules.toKills ends it, and the film has every life and the same score
+//   AF-FLAG       Capture the Flag: a flag is dropped where its carrier falls and goes home when touched by its own or left lying, a capture needs the carrier's own
+//                 flag at its stand, a carrier runs slower, the third capture ends it, four guards never leave for the other flag, and the film shows each where it is
 //   AF-FADE       healing fades: nothing before ARENA_FIGHT.fadeFromMs, never past fadeMostPm
 //   AF-FREE       a fight reads no hero: a pick naming a Level, gear or gold is the same fight without them
 //   AF-PARTY      readParty takes four different heroes with a known weapon and target, and nothing else a request carries
@@ -87,6 +89,40 @@ const cases = {
     }
     return won ? null : 'no fight of 8 was won before time was up';
   },
+  async 'AF-FLAG'({ F, D, P, film: view }) {
+    const R = D.ARENA_MODES.flag, stands = D.ARENA_FIELDS[R.field].stands, V = await view(), near = (e, [x, y]) => Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) <= 1;
+    let won = 0, waited = 0;
+    for (let i = 0; i < 12; i++) {
+      const f = F.arenaFight({ mode: 'flag', parties: [EVEN, i % 2 ? RED : EVEN], seed: 'flag' + i, keep: true }), at = { a: null, b: null }, caps = [0, 0], fell = new Map(f.events.filter((e) => e.type === 'kill').map((e) => [e.t, e.atMs]));
+      const party = new Map(f.lives.map((l) => [l.id, f.heroes[l.hero].party]));
+      for (const e of f.flags) {
+        const was = at[e.side], n = e.side === 'a' ? 1 : 0;       // n: the party that carries this flag off
+        if (e.what === 'take') { if (was && was.what === 'take') return 'a carried flag was taken'; if (party.get(e.u) !== n) return 'a party took its own flag'; at[e.side] = e; if (!was) e.from = e.atMs; }
+        else if (e.what === 'drop') { if (!was || !(e.atMs - fell.get(was.u) >= 0 && e.atMs - fell.get(was.u) <= 2000)) return 'a flag fell and its carrier did not'; at[e.side] = e; }
+        else if (e.what === 'home') { if (!was || was.what !== 'drop') return 'a flag went home from nowhere'; if (e.u === null) { if (e.atMs - was.atMs < D.ARENA_FLAG.lieMs) return 'a flag left lying went home after ' + (e.atMs - was.atMs) + ' ms'; } else if (party.get(e.u) === n) return 'the enemy sent a flag home'; at[e.side] = null; }
+        else {
+          if (!was || was.what !== 'take' || was.u !== e.u || !near(e, stands[n])) return 'a capture without a flag carried to the stand';
+          if (at[e.side === 'a' ? 'b' : 'a']) return 'a capture while the party’s own flag was away';
+          if (was.from && e.atMs - was.from < (24 / (3.2 * D.ARENA_FLAG.carryPm)) * 1e6) return 'a carrier crossed the yard in ' + (e.atMs - was.from) + ' ms';
+          if (was.from && e.atMs - was.from > 20000) waited++;
+          caps[n]++; at[e.side] = null;
+        }
+      }
+      if (String(caps) !== String(f.score) || Math.max(...caps) > R.toFlags || (f.why === 'score') !== (Math.max(...caps) === R.toFlags)) return 'score ' + f.score + ' for captures ' + caps + ', ended by ' + f.why;
+      const t = P.arenaTally(f);
+      if ([0, 1].some((n) => t.slice(n * 4, n * 4 + 4).reduce((s, r) => s + r.flags, 0) !== caps[n])) return 'the captures are not the heroes’';
+      if (f.why === 'score') won++;
+      if (String(V.scoreAt(f, f.ms)) !== String(caps) || String(V.scoreAt(f, 0)) !== '0,0') return 'the film counts ' + V.scoreAt(f, f.ms) + ' of ' + caps;
+      const take = f.flags.find((e) => e.what === 'take'), k = take.side === 'a' ? 0 : 1, on = V.flagsDrawn(f, take.atMs - f.fromMs, [{ unit: take.u, x: 20.5, y: 12 }])[k], before = V.flagsDrawn(f, take.atMs - f.fromMs - 1, [])[k];
+      if (on.x !== 20.5 || !(on.hop > 0) || before.x !== stands[k][0]) return 'the film draws a taken flag at ' + on.x + ', ' + on.y;
+    }
+    const guards = { ...EVEN, heroes: EVEN.heroes.map((h) => ({ ...h, job: 'guard' })) };
+    const still = F.arenaFight({ mode: 'flag', parties: [guards, guards], seed: 'g' });
+    if (still.ms !== D.ARENA_QUIET_MS || still.why !== 'time' || still.winner !== null) return 'two parties of guards stood ' + still.ms + ' ms';
+    if (F.arenaFight({ mode: 'flag', parties: [guards, EVEN], seed: 'g', cut: () => true }) !== null) return 'a fight cut short was played on';
+    if (F.arenaFight({ mode: 'flag', parties: [guards, EVEN], seed: 'g' }).flags.some((e) => e.side === 'b')) return 'a party of guards went for the flag';
+    return !won ? 'no fight of 12 was won' : !waited ? 'no carrier ever waited for its own flag' : null;
+  },
   'AF-FADE'({ S, D }) {
     const A = D.ARENA_FIGHT;
     if (S.fadeAt(A.fadeFromMs) !== 1000 - A.healPm || S.fadeAt(0) !== 1000 - A.healPm) return 'healing fades before its time';
@@ -99,17 +135,17 @@ const cases = {
     return said(F.arenaFight({ mode: 'duel', parties: [rich, RED], seed: 'free' })) === said(F.arenaFight({ mode: 'duel', parties: [EVEN, RED], seed: 'free' })) ? null : 'what a pick claims of its hero moved the fight';
   },
   'AF-PARTY'({ P }) {
-    const h = (slot, o) => ({ slot, weapon: 'sword', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2), h(5)] };
+    const h = (slot, o) => ({ slot, weapon: 'sword', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2), h(5, { job: 'guard' })] };
     const r = P.readParty({ ...ok, gold: 5, heroes: ok.heroes.map((x) => ({ ...x, level: 99 })) });
-    if (JSON.stringify(r) !== JSON.stringify({ heroes: ok.heroes, after: 'nearest' })) return 'a good party reads ' + JSON.stringify(r);
-    const bad = [null, [], 'x', {}, { ...ok, after: 'constructor' }, { ...ok, heroes: ok.heroes.slice(1) }, { ...ok, heroes: [...ok.heroes, h(4)] }, ...[h(0), h(6), h(-1), h(1.5), h('3'), h(3, { weapon: 'toString' }), h(3, { weapon: 'fist' }), h(3, { target: '__proto__' }), null]
+    if (JSON.stringify(r) !== JSON.stringify({ heroes: ok.heroes.map((x) => ({ ...x, job: x.job || 'fight' })), after: 'nearest' })) return 'a good party reads ' + JSON.stringify(r);
+    const bad = [null, [], 'x', {}, { ...ok, after: 'constructor' }, { ...ok, heroes: ok.heroes.slice(1) }, { ...ok, heroes: [...ok.heroes, h(4)] }, ...[h(0), h(6), h(-1), h(1.5), h('3'), h(3, { weapon: 'toString' }), h(3, { weapon: 'fist' }), h(3, { target: '__proto__' }), h(3, { job: 'toString' }), null]
       .map((x) => ({ ...ok, heroes: [h(0), h(1), h(2), x] }))];
     const took = bad.findIndex((b) => P.readParty(b) !== null);
     return took >= 0 ? 'took ' + JSON.stringify(bad[took]) : null;
   },
 };
 
-const STEP = 'src/core/hunt/arena-step.js', PARTY = 'src/core/arena/party.js', FIGHT = 'src/core/arena/fight.js';
+const STEP = 'src/core/hunt/arena-step.js', FLAGS = 'src/core/hunt/arena-flags.js', PARTY = 'src/core/arena/party.js', FIGHT = 'src/core/arena/fight.js';
 const mutants = [
   { name: 'the first party always acts first, whole', case: 'AF-EVEN', edits: [[STEP, '  w.units = units; staleIndex(inst);', '  w.units = all.flat(); staleIndex(inst);']] },
   { name: 'a kept fight draws other dice', case: 'AF-SAME', edits: [[FIGHT, "hashSeed('arena', seed)", "hashSeed('arena', seed + keep)"]] },
@@ -120,9 +156,15 @@ const mutants = [
   { name: 'a pick brings its own gear', case: 'AF-FREE', edits: [[FIGHT, "roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });", "roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });\n  if (pick.skills) Object.assign(skills, pick.skills);"]] },
   { name: 'the fallen are back at once', case: 'AF-BACK', edits: [[FIGHT, 'out.set(i, at + rules.backMs)', 'out.set(i, at)']] },
   { name: 'the fallen come back as they fell', case: 'AF-BACK', edits: [[FIGHT, 'syncParty(world, mates); whole(back);', 'syncParty(world, mates); back.hp = 1;']] },
-  { name: 'a death counts for the side that fell', case: 'AF-BACK', edits: [[FIGHT, 'if (++score[by] >=', 'if (++score[1 - by] >=']] },
+  { name: 'a death counts for the side that fell', case: 'AF-BACK', edits: [[FIGHT, '++score[by] >=', '++score[1 - by] >=']] },
   { name: 'the fight goes on past the last kill', case: 'AF-BACK', edits: [[FIGHT, 'if (wonMs !== null) { ms = wonMs;', 'if (false) { ms = wonMs;']] },
   { name: 'the film counts every fall for one side', case: 'AF-BACK', edits: [['src/hunt-view/arena-film.js', 'by !== party.get(e.t)) out[by]++', 'by !== party.get(e.t)) out[0]++']] },
+  { name: 'a capture with the own flag away', case: 'AF-FLAG', edits: [[FLAGS, ' && a.flags[foe].by === null && a.flags[foe].downMs === null', '']] },
+  { name: 'two parties of guards stand out the time', case: 'AF-FLAG', edits: [['src/core/arena/fight.js', ' && !quiet()', '']] },
+  { name: 'a carrier runs as fast as ever', case: 'AF-FLAG', edits: [[FLAGS, 'u.speed = Math.floor((u.speed * ARENA_FLAG.carryPm) / 1000);', '']] },
+  { name: 'a flag left lying goes home at once', case: 'AF-FLAG', edits: [[FLAGS, 'ms - f.downMs >= ARENA_FLAG.lieMs', 'ms - f.downMs >= 0']] },
+  { name: 'a guard goes for the flag', case: 'AF-FLAG', edits: [[FLAGS, "u.job === 'run' && theirs", "u.job !== 'fight' && theirs"]] },
+  { name: 'the film leaves a taken flag on its stand', case: 'AF-FLAG', edits: [['src/hunt-view/arena-film.js', "last.what === 'home' ||", "last.what === 'take' || last.what === 'home' ||"]] },
   { name: 'one hero four times', case: 'AF-PARTY', edits: [[PARTY, ' || heroes.some((o) => o.slot === h.slot)', '']] },
 ];
 
@@ -135,7 +177,7 @@ for (const [cn, fn] of Object.entries(cases)) {
 }
 casesDone(R);
 for (const mu of process.argv.includes('--no-mutate') ? [] : mutants) {
-  const p = plant(mu.edits, mu.case === 'AF-BACK' ? ['src'] : []);
+  const p = plant(mu.edits, mu.case === 'AF-BACK' || mu.case === 'AF-FLAG' ? ['src'] : []);
   try {
     let why = null;
     try { why = await cases[mu.case](await load(p.root)); } catch (e) { why = 'threw ' + e.message; }

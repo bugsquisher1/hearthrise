@@ -2,13 +2,14 @@
 // src/data/text/arena.js — THE ARENA'S WORDS (?ui=iron; src/shell/windows/arena.js, src/shell/arena-watch.js).
 //
 // One row per label, read by t('arena.<key>'); it joins with the window (./late/arena.js), so the town's load never carries it. A weapon type's name
-// is ability.arm_*. mode_, target_, after_, house_ and place_, rank_ rows are picked by an id (src/data/arena.js).
+// is ability.arm_*. mode_, target_, job_, after_, house_ and place_, rank_ rows are picked by an id (src/data/arena.js).
 // ═══════════════════════════════════════════════════════════
 
 export const ARENA_TEXT = Object.freeze({
   mode_duel: 'Duel',
   mode_ranked: 'Ranked Duel',
   mode_deathmatch: 'Team Deathmatch',
+  mode_flag: 'Capture the Flag',
   mode_last_party: 'Last Party Standing',
   fights: 'Recent Fights',
   level: 'Level',
@@ -17,6 +18,9 @@ export const ARENA_TEXT = Object.freeze({
   cost: 'Cost',
   cost_none: 'None',
   to_win: 'Kills to Win',
+  to_flags: 'Captures to Win',
+  flag_needs: 'Capture Requirement',
+  flag_own: 'Own Flag at Its Stand',
   back: 'Respawn Time',
   secs: '{from}–{to}s',
   season: 'Season',
@@ -39,6 +43,11 @@ export const ARENA_TEXT = Object.freeze({
   target_nearest: 'Nearest',
   target_weakest: 'Lowest HP',
   target_healer: 'Healer First',
+  job: 'Objective',
+  job_run: 'Take the Flag',
+  job_guard: 'Defend the Flag',
+  job_fight: 'Fight',
+  no_runner: 'No hero is assigned to take the flag.',
   after: 'Rival Party',
   after_nearest: 'Nearest',
   after_weakest: 'Below 35% Health',
@@ -74,6 +83,8 @@ export const ARENA_TEXT = Object.freeze({
   taken: 'Damage Taken',
   kills: 'Kills',
   deaths: 'Deaths',
+  flags: 'Captures',
+  flag_score: 'Captures {score}',
   score: 'Kills {score}',
   no_replay: 'This replay is from an older version of the game.',
   bad_opponent: 'This party is no longer available.',

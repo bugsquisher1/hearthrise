@@ -684,6 +684,8 @@ export function positionHeroes(inst, sc) {
   for (const h of livingHeroesOf(inst)) {
     const row = roleOf(h);
     if (!row || !h.alive) continue;
+    /* (an arena's hero with a flag to reach or bring home: arena-flags.js) */
+    if (h.errand) { h.spot = null; setGoal(inst, h, h.errand[0], h.errand[1]); continue; }
     /* (what it fights: its foes in the fight, sides.js; in a hunt the engaged monsters, one list for every hero) */
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }

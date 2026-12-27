@@ -11,9 +11,9 @@
 -- Level in loaned gear. Its owner needs not be there: the other side fights as it was saved.
 -- §1 arena_parties: the party an account last fought with, one an account; what others meet. arena_fights: an account's newest ten, each its parties and seed,
 --    which the page plays again, and what the engine judged.
--- §2 hr_arena_read(user, slot, mode, foe, heroes, count), the engine's: spends the rate limit, checks the switch and that the four heroes are the
+-- §2 hr_arena_read(user, slot, mode, foe, heroes, count, key), the engine's: spends the rate limit, checks the switch and that the four heroes are the
 --    account's, answers their names and looks and the saved parties to fight: the one named by its opaque id, or up to `count` drawn at random.
--- §3 hr_arena_put(user, party, fight), the engine's: keeps the party and the fight in one statement.
+-- §3 hr_arena_put(user, party, fight, key), the engine's: keeps the party and the fight in one statement. A press's key makes one fight, however often it is sent.
 -- §4 hr_arena(), the player's read: its party, up to three others to fight, its fights. The section `arena` is only whether the arena is open to the account.
 -- §5 hr_assert_grant_hygiene: link 34 (tools/derive-grant-hygiene.mjs), the two engine doors.
 -- hr_feature_switches 'arena', off: the section is null, every press answers feature_off.
@@ -56,7 +56,9 @@ create table if not exists public.arena_fights (
   user_id uuid not null references auth.users(id) on delete cascade,
   at      timestamptz not null default now(),
   mode    text not null check (mode ~ '^[a-z_]{1,24}$'),
-  fight   jsonb not null check (jsonb_typeof(fight) = 'object' and pg_column_size(fight) <= 65536)
+  fight   jsonb not null check (jsonb_typeof(fight) = 'object' and pg_column_size(fight) <= 65536),
+  idem    uuid,
+  unique (user_id, idem)
 );
 create index if not exists arena_fights_user_at on public.arena_fights (user_id, at desc);
 create index if not exists arena_fights_at on public.arena_fights (at);
@@ -80,11 +82,20 @@ comment on table public.arena_parties is '3200-arena.sql: the party an account l
 comment on table public.arena_fights is '3200-arena.sql: an account''s newest ten arena fights: parties, seed and what the engine judged. Server-only, kept 14 days.';
 
 -- ── §2 THE ENGINE'S READ ────────────────────────────────────────────────────
+/* may others meet this account: not hidden from the boards, and not a walled Game Master */
+create or replace function public.hr_arena_shown(p_user uuid) returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+  -- ARENA (3200-arena.sql)
+  select not public.hr_gm_walled(p_user) and not exists (select 1 from public.hr_lb_hidden h where h.user_id = p_user and h.slot is null) $fn$;
+/* a hero's name as the boards tell it (hr_lb_row): never one that is hidden or that the blocklist refuses */
+create or replace function public.hr_arena_name(p_user uuid, p_slot integer) returns text language sql stable set search_path = public, pg_catalog as $fn$
+  -- ARENA (3200-arena.sql)
+  select case when public.hr_name_blocked(n.name) or exists (select 1 from public.hr_lb_hidden h where h.user_id = p_user and h.slot = p_slot) then 'Name hidden' else n.name end
+    from (select public.hr_character_name(p_user, p_slot) as name) n $fn$;
 /* the names and looks of the heroes in p_heroes, in its order; null when a slot holds no hero */
 create or replace function public.hr_arena_people(p_user uuid, p_heroes jsonb)
 returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
   -- ARENA (3200-arena.sql): what a party member already sees of a hero
-  select case when count(ps.slot) = 4 then jsonb_agg(jsonb_build_object('name', public.hr_character_name(p_user, ps.slot),
+  select case when count(ps.slot) = 4 then jsonb_agg(jsonb_build_object('name', public.hr_arena_name(p_user, ps.slot),
            'outfit', case when po.outfit_id = any (public.hr_outfit_owned(p_user, ps.slot)) then po.outfit_id end, 'colors', coalesce(po.colors, '{}'::jsonb),
            'glow', (select g.tier from public.hero_weapon_glow_pick g where g.user_id = p_user and g.slot = ps.slot)) order by h.i) end
     from jsonb_array_elements(p_heroes) with ordinality h(v, i)
@@ -92,7 +103,7 @@ returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
     left join public.player_outfits po on po.user_id = p_user and po.slot = ps.slot
 $fn$;
 
-create or replace function public.hr_arena_read(p_user uuid, p_slot integer, p_mode text, p_foe uuid, p_heroes jsonb, p_count integer)
+create or replace function public.hr_arena_read(p_user uuid, p_slot integer, p_mode text, p_foe uuid, p_heroes jsonb, p_count integer, p_idem uuid default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
   c_min constant int := 6; c_hour constant int := 90; c_pool constant int := 200;
@@ -100,7 +111,6 @@ declare
 begin
   -- ARENA (3200-arena.sql): the engine's one read before a fight; it writes the rate counters, and a rate-limited press's sampled row in hr_rejections.
   if p_user is null or p_slot is null or not public.hr_admitted(p_user) then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
-  if not public.hr_feature_on('arena', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
   for v_bucket, v_limit, v_per in values ('arena_fight', c_min, interval '1 minute'), ('arena_fight_hour', c_hour, interval '1 hour') loop
     if not public.hr_rate_ok(p_user, v_bucket, v_limit, v_per) then
       if public.hr_rate_sample_weight(public.hr_rate_over(p_user, v_bucket) - v_limit) > 0 then
@@ -110,17 +120,23 @@ begin
       return jsonb_build_object('ok', false, 'error', 'rate_limited');
     end if;
   end loop;
+  if not public.hr_feature_on('arena', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
+  -- a press asked about again is answered with the fight it made
+  if p_idem is not null then
+    select f.fight || jsonb_build_object('id', f.id, 'at', round(extract(epoch from f.at) * 1000)::bigint) into v_me from public.arena_fights f where f.user_id = p_user and f.idem = p_idem;
+    if v_me is not null then return jsonb_build_object('ok', true, 'again', v_me); end if;
+  end if;
   if jsonb_typeof(p_heroes) is distinct from 'array' or jsonb_array_length(p_heroes) <> 4 then return jsonb_build_object('ok', false, 'error', 'bad_party'); end if;
   v_me := public.hr_arena_people(p_user, p_heroes);
   if v_me is null then return jsonb_build_object('ok', false, 'error', 'arena_four'); end if;
   if p_foe is not null then
-    for r in select a.* from public.arena_parties a where a.id = p_foe and a.user_id <> p_user loop
+    for r in select a.* from public.arena_parties a where a.id = p_foe and a.user_id <> p_user and public.hr_arena_shown(a.user_id) loop
       v_people := public.hr_arena_people(r.user_id, r.heroes);
       if v_people is not null then v_foes := jsonb_build_array(jsonb_build_object('id', r.id, 'heroes', r.heroes, 'after', r.after, 'people', v_people)); end if;
     end loop;
     if v_foes = '[]'::jsonb then return jsonb_build_object('ok', false, 'error', 'no_opponent'); end if;
   elsif coalesce(p_count, 0) > 0 then
-    for r in select z.* from (select a.* from public.arena_parties a where a.user_id <> p_user order by a.saved_at desc limit c_pool) z order by random() limit least(p_count, 7) loop
+    for r in select z.* from (select a.* from public.arena_parties a where a.user_id <> p_user and public.hr_arena_shown(a.user_id) order by a.saved_at desc limit c_pool) z order by random() limit least(p_count, 7) loop
       v_people := public.hr_arena_people(r.user_id, r.heroes);
       if v_people is not null then v_foes := v_foes || jsonb_build_array(jsonb_build_object('id', r.id, 'heroes', r.heroes, 'after', r.after, 'people', v_people)); end if;
     end loop;
@@ -129,19 +145,24 @@ begin
 end $fn$;
 
 -- ── §3 THE ENGINE'S WRITE ───────────────────────────────────────────────────
-create or replace function public.hr_arena_put(p_user uuid, p_party jsonb, p_fight jsonb)
+create or replace function public.hr_arena_put(p_user uuid, p_party jsonb, p_fight jsonb, p_idem uuid default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare c_keep constant int := 10; v_id uuid; v_at timestamptz; v_role text := coalesce(nullif(current_setting('role', true), 'none'), session_user);
+declare c_keep constant int := 10; v_again jsonb; v_id uuid; v_at timestamptz; v_role text := coalesce(nullif(current_setting('role', true), 'none'), session_user);
 begin
   -- ARENA (3200-arena.sql): the party that fought and the fight as the engine judged it. No value moves.
   if v_role in ('anon', 'authenticated', 'service_role', 'hr_tick') then raise exception 'hr_arena_put: not callable by %', v_role using errcode = '42501'; end if;
   if p_user is null or not public.hr_feature_on('arena', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
   perform pg_advisory_xact_lock(hashtextextended('hr:arena:' || p_user::text, 0));
+  -- the same press judged while this one played: that fight stands
+  if p_idem is not null then
+    select f.fight || jsonb_build_object('id', f.id, 'at', round(extract(epoch from f.at) * 1000)::bigint) into v_again from public.arena_fights f where f.user_id = p_user and f.idem = p_idem;
+    if v_again is not null then return jsonb_build_object('ok', true, 'again', v_again); end if;
+  end if;
   insert into public.arena_parties (user_id, heroes, after) values (p_user, p_party->'heroes', p_party->>'after')
     on conflict (user_id) do update set heroes = excluded.heroes, after = excluded.after, saved_at = now();
   -- never two at one instant, so the newest is the last one judged
   v_at := greatest(clock_timestamp(), (select max(x.at) + interval '1 millisecond' from public.arena_fights x where x.user_id = p_user));
-  insert into public.arena_fights (user_id, mode, fight, at) values (p_user, p_fight->>'mode', p_fight, v_at) returning id into v_id;
+  insert into public.arena_fights (user_id, mode, fight, at, idem) values (p_user, p_fight->>'mode', p_fight, v_at, p_idem) returning id into v_id;
   delete from public.arena_fights f where f.user_id = p_user and f.id in (select x.id from public.arena_fights x where x.user_id = p_user order by x.at desc offset c_keep);
   return jsonb_build_object('ok', true, 'id', v_id, 'at', round(extract(epoch from v_at) * 1000)::bigint);
 end $fn$;
@@ -176,7 +197,7 @@ begin
   -- ARENA (3200-arena.sql): this account's party and fights, and three other saved parties by their opaque ids.
   if not public.hr_feature_on('arena', v_uid) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
   select jsonb_build_object('heroes', a.heroes, 'after', a.after) into v_party from public.arena_parties a where a.user_id = v_uid;
-  for r in select z.* from (select a.* from public.arena_parties a where a.user_id <> v_uid order by a.saved_at desc limit c_pool) z order by random() limit c_shown loop
+  for r in select z.* from (select a.* from public.arena_parties a where a.user_id <> v_uid and public.hr_arena_shown(a.user_id) order by a.saved_at desc limit c_pool) z order by random() limit c_shown loop
     v_people := public.hr_arena_people(r.user_id, r.heroes);
     if v_people is not null then
       v_foes := v_foes || jsonb_build_array(jsonb_build_object('id', r.id, 'people', v_people, 'weapons', (select jsonb_agg(h.v->'weapon' order by h.i) from jsonb_array_elements(r.heroes) with ordinality h(v, i))));
@@ -197,15 +218,17 @@ insert into public.hr_state_sections (key, fn, note) values
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 revoke all on function public.hr_arena_people(uuid, jsonb) from public, anon, authenticated, service_role;
-revoke all on function public.hr_arena_read(uuid, integer, text, uuid, jsonb, integer) from public, anon, authenticated, service_role;
-revoke all on function public.hr_arena_put(uuid, jsonb, jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_shown(uuid) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_name(uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_read(uuid, integer, text, uuid, jsonb, integer, uuid) from public, anon, authenticated, service_role;
+revoke all on function public.hr_arena_put(uuid, jsonb, jsonb, uuid) from public, anon, authenticated, service_role;
 revoke all on function public.hr_arena() from public, anon, authenticated, service_role;
 revoke all on function public.hr_arena_view(uuid, integer) from public, anon, authenticated, service_role;
 grant execute on function public.hr_arena() to authenticated;
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'hr_engine') then
-    grant execute on function public.hr_arena_read(uuid, integer, text, uuid, jsonb, integer), public.hr_arena_put(uuid, jsonb, jsonb) to hr_engine;
+    grant execute on function public.hr_arena_read(uuid, integer, text, uuid, jsonb, integer, uuid), public.hr_arena_put(uuid, jsonb, jsonb, uuid) to hr_engine;
   end if;
 end $$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_arena';
@@ -263,8 +286,8 @@ declare
     -- (hero names and looks, no account); it writes that account's rate counters.
     -- The second stores that account's party and a fight the engine just judged,
     -- its newest ten.
-    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer)',
-    'hr_arena_put(uuid,jsonb,jsonb)',
+    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)',
+    'hr_arena_put(uuid,jsonb,jsonb,uuid)',
     -- ── ADDED 2026-12-24 — DEATH-REPLAY (2700-death-replay.sql) ──────────
     -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES: a clip of blows and
     -- tiles for a hunt instance the engine just settled, bounded in size, count
@@ -1295,8 +1318,8 @@ begin
     if has_table_privilege(r.rolname, 'public.arena_parties', 'select,insert,update,delete') or has_table_privilege(r.rolname, 'public.arena_fights', 'select,insert,update,delete') then
       raise exception 'arena §6(g): % reaches a table', r.rolname; end if;
     if has_function_privilege(r.rolname, 'public.hr_arena()', 'execute') is distinct from (r.rolname = 'authenticated')
-       or has_function_privilege(r.rolname, 'public.hr_arena_read(uuid,integer,text,uuid,jsonb,integer)', 'execute') is distinct from (r.rolname = 'hr_engine')
-       or has_function_privilege(r.rolname, 'public.hr_arena_put(uuid,jsonb,jsonb)', 'execute') is distinct from (r.rolname = 'hr_engine')
+       or has_function_privilege(r.rolname, 'public.hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', 'execute') is distinct from (r.rolname = 'hr_engine')
+       or has_function_privilege(r.rolname, 'public.hr_arena_put(uuid,jsonb,jsonb,uuid)', 'execute') is distinct from (r.rolname = 'hr_engine')
        or has_function_privilege(r.rolname, 'public.hr_arena_people(uuid,jsonb)', 'execute') then raise exception 'arena §6(g): % on the arena''s functions is wrong', r.rolname; end if;
   end loop;
   perform public.hr_assert_grant_hygiene(true);

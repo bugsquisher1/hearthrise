@@ -64,26 +64,6 @@
  "problems": [
   {
    "kind": "unclaimed",
-   "what": "src/core/arena/fight.js#START_MS:36 holds 1 typed number(s) [1800000000000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/arena/fight.js#PLENTY:37 holds 1 typed number(s) [1000000000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/arena/party.js#MAX_SLOT:13 holds 1 typed number(s) [5] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/amount.js#rivalBlow:301 holds 1 typed number(s) [10000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/arena-step.js#countFallen:49 holds 1 typed number(s) [3] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
    "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
   },
   {
@@ -19197,6 +19177,18 @@
    "why": "the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)"
   },
   {
+   "at": "src/core/arena/**",
+   "why": "the arena's fight: its start time, endless supplies, how often a time limit is asked about, a slot's range; its numbers are data/arena.js"
+  },
+  {
+   "at": "src/core/hunt/amount.js#rivalBlow",
+   "why": "the arena only: a hundredth of a percent in a blow at a hero"
+  },
+  {
+   "at": "src/core/hunt/arena-step.js#countFallen",
+   "why": "the arena only: how many of a party have fallen (a list's place)"
+  },
+  {
    "at": "src/data/alerts.js#*",
    "why": "UI alerts"
   },
@@ -19415,6 +19407,22 @@
   {
    "at": "src/data/danger.js#DEPTHS",
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#AROUND_TANK",
+   "why": "geometry: the eight tiles beside one tile"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#GROUP_TILES",
+   "why": "geometry: how near its mark a stray stands to be brought in; how many come is the ability row's and CHALLENGE_GROUPS"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#groupUp",
+   "why": "the order free tiles are picked in (beside the tank first, then beside the off-tank): ranks, no size reads them"
+  },
+  {
+   "at": "src/data/spare-bones.js#SPARE_BONES",
+   "why": "the bounds of a player's own setting (Bones to Keep), not a price or a rate: what a Bone feeds the fire is FLAME's"
   },
   {
    "at": "src/core/hunt/drag.js#hookAim",

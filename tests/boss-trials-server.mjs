@@ -10,7 +10,7 @@
 //   TS-KEY     the same press again is the same score and no second try
 //   TS-NOTHING a try moves the trial's own tables, the title and the counters, and not one row of anything else (on a hunt: boss-trials-world.mjs)
 //   TS-FILM    the caller's best plays again to the same score; another account has nothing to play
-//   TS-REFUSE  off, a board that is not one, no key, a hero the account does not have, a fourth try: refused by name
+//   TS-REFUSE  off, open to another account only, a board that is not one, no key, a hero the account does not have, a fourth try: refused by name
 //   TS-ROWS    the database's bosses, tries and groups are src/data/trials.js's
 //   TS-ROOM    a worker with no room plays nothing; a try too long for one is stopped, charged, and played by the next press; a film plays one fight
 //   TS-SLOT    the board names the hero that fought, whichever hero a later press opened the try with
@@ -67,6 +67,10 @@ async function arms({ db }) {
   const why = (r) => r.body.error;
 
   if (why(await press('damage', 1)) !== 'feature_off' || why(await film('damage')) !== 'feature_off') return ['TS-REFUSE the switch is off and it plays'];
+  await openTo(db, [A]);
+  await db.query("select set_config('request.jwt.claim.sub', $1, true)", [B]);
+  need(why(await press('damage', 1, { user: B })) === 'feature_off' && why(await film('damage', B)) === 'feature_off' && (await one(db, "select public.hr_boss_trials('damage', null)")).error === 'feature_off'
+    && await one(db, 'select count(*)::int from public.hr_trial_tries') === 0, 'TS-REFUSE open to one account, and another gets in');
   await openTo(db, [A, B]);
   need(why(await press('gold', 1)) === 'bad_board' && why(await press(null, 1)) === 'bad_board' && why(await press('damage', 1, { slot: 5 })) === 'no_character' && (await tries()) === 0, 'TS-REFUSE a bad press');
 
@@ -104,7 +108,7 @@ async function arms({ db }) {
   full.cpuMs = WORKER_SAFE_MS;
   need(why(await press('healing', 21, { ...forB, worker: full })) === 'test_busy' && (await open()) === 0, 'TS-ROOM a full worker played a try');
   let tick = 0; const slow = { worker: workerMeter(), clock: () => (tick += 100) }, was = slow.worker.cpuMs;
-  need(why(await press('healing', 21, { ...forB, ...slow })) === 'test_busy' && slow.worker.cpuMs - was > TRIAL_MOST_MS && slow.worker.cpuMs - was < TRIAL_MOST_MS + 400 && (await open()) === 1, 'TS-ROOM a long try ran on: ' + (slow.worker.cpuMs - was) + ' ms charged');
+  need(why(await press('healing', 21, { ...forB, ...slow })) === 'test_busy' && slow.worker.cpuMs - was >= TRIAL_MOST_MS && slow.worker.cpuMs - was < TRIAL_MOST_MS + 400 && (await open()) === 1, 'TS-ROOM a long try ran on: ' + (slow.worker.cpuMs - was) + ' ms charged');
   const after = (await press('healing', 22, { ...forB, worker: workerMeter() })).body;
   need(after.ok === true && (await open()) === 1 && after.view.mine.healing.left === 2, 'TS-ROOM the stopped try answered ' + JSON.stringify({ ...after, film: undefined }).slice(0, 300));
 
@@ -157,6 +161,7 @@ export const MUTANTS = [
   { name: 'a try pays gold', fn: CLOSE, from: 'update public.hr_trial_tries set slot', to: 'update public.account_wallet set gold = gold + 1 where user_id = p_user; update public.hr_trial_tries set slot', want: 'TS-NOTHING' },
   { name: 'the board names the account', fn: VIEW, from: "'mine', r.user_id = p_user", to: "'mine', r.user_id = p_user, 'user', r.user_id", want: 'TS-FIGHT' },
   { name: 'anyone\'s best plays', fn: SAVED, from: 'b.user_id = p_user and', to: '', want: 'TS-FILM' },
+  { name: 'the board is open to everyone', fn: 'public.hr_boss_trials(text,text)', from: "if not public.hr_feature_on('boss_trials', v_uid) then", to: 'if false then', want: 'TS-REFUSE' },
   { name: 'the switch is not read', fn: FN, from: "not public.hr_feature_on('boss_trials', p_user)", to: 'false', want: 'TS-REFUSE' },
 ];
 

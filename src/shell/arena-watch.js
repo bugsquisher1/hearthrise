@@ -39,12 +39,12 @@ export function outcomeOf(m, n) {
 /** The picture of a weapon type: what the hero holds, the shield for the one that carries it. */
 export const weaponIcon = (glyphs, w) => itemIconHtml(glyphs, w === 'shield' ? ARENA_KITS.shield.equipment.shield : ARENA_KITS[w].equipment.weapon);
 
-/* THE PICTURE: the whole pit in the middle, at the largest step it fits in. A phone's is the sand at full size, as high as the screen lets it be,
-   sliding up and down after the heroes still standing. */
+/* THE PICTURE: the whole pit in the middle, at the largest step it fits in. A phone's is the sand at full size, as much of it as the screen holds,
+   sliding after the heroes still standing. */
 const small = () => window.matchMedia(MOBILE_QUERY).matches;
 export function arenaCamera(mode) {
   const [x0, y0, x1, y1] = ARENA_FIELDS[ARENA_MODES[mode].field].room, x = (x0 + x1) / 2;
-  let at = null;
+  let at = null, across = null;
   return (stage, cast) => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!small()) {
@@ -53,16 +53,20 @@ export function arenaCamera(mode) {
     }
     const up = cast ? cast.units.filter((u) => u.plate && !u.under) : [], half = h / TILE / 2, low = y0 - HEAD + half, high = y1 + 1 - half;
     const want = low > high ? (y0 + y1) / 2 : Math.min(high, Math.max(low, up.length ? up.reduce((n, u) => n + u.y, 0) / up.length : (y0 + y1) / 2));
-    if (cast) at = at === null ? want : at + (want - at) * EASE;
-    return { zoom: 1, x, y: at === null ? want : at };
+    /* (a yard wider than the screen slides across too) */
+    const side = w / TILE / 2, left = x0 - 1 + side, right = x1 + 2 - side, goal = left > right ? x : Math.min(right, Math.max(left, up.length ? up.reduce((n, u) => n + u.x, 0) / up.length : x));
+    if (cast) { at = at === null ? want : at + (want - at) * EASE; across = across === null ? goal : across + (goal - across) * EASE; }
+    return { zoom: 1, x: across === null ? goal : across, y: at === null ? want : at };
   };
 }
 
 const COLS = Object.freeze({ damage: 'arena.damage', healing: 'arena.healing', taken: 'arena.taken', kills: 'arena.kills' });
-const DEATHS = Object.freeze({ ...COLS, deaths: 'arena.deaths' });
+const DEATHS = Object.freeze({ ...COLS, deaths: 'arena.deaths' }), FLAGS = Object.freeze({ damage: 'arena.damage', healing: 'arena.healing', kills: 'arena.kills', deaths: 'arena.deaths', flags: 'arena.flags' });
+/* what a fight's score counts */
+const scoreWord = (m) => (ARENA_MODES[m.mode].toFlags ? 'arena.flag_score' : 'arena.score');
 function partyHtml(glyphs, m, n) {
-  const p = m.parties[n], o = outcomeOf(m, n), size = p.heroes.length, cols = m.score ? DEATHS : COLS;
-  return '<table class="ar-res" data-party="' + n + '"><caption><b>' + esc(partyTitle(p)) + '</b><span' + (o.won ? ' class="ik-gold"' : '') + '>' + esc(o.word) + '</span>' + (m.score ? '<span>' + esc(t('arena.score', { score: whole(m.score[n]) })) + '</span>' : '') + '</caption>'
+  const p = m.parties[n], o = outcomeOf(m, n), size = p.heroes.length, cols = ARENA_MODES[m.mode].toFlags ? FLAGS : m.score ? DEATHS : COLS;
+  return '<table class="ar-res' + (cols === FLAGS ? ' is-flags' : '') + '" data-party="' + n + '"><caption><b>' + esc(partyTitle(p)) + '</b><span' + (o.won ? ' class="ik-gold"' : '') + '>' + esc(o.word) + '</span>' + (m.score ? '<span>' + esc(t(scoreWord(m), { score: whole(m.score[n]) })) + '</span>' : '') + '</caption>'
     + '<thead><tr><td></td>' + Object.values(cols).map((c) => '<th scope="col">' + esc(t(c)) + '</th>').join('') + '</tr></thead><tbody>'
     + p.heroes.map((h, i) => { const r = m.tally[n * size + i], left = m.left[n * size + i];
       return '<tr' + (left || m.score ? '' : ' class="is-down"') + '><th scope="row"><span class="ar-ico" title="' + esc(t('ability.arm_' + h.weapon)) + '">' + weaponIcon(glyphs, h.weapon) + '</span>' + esc(p.people[i].name) + '</th>'
@@ -82,7 +86,7 @@ export function watchFight(ctx, match, opener) {
       played = fight;
       return film;
     },
-    left: (film) => (match.score && played ? t('arena.score', { score: scoreAt(played, film.at()).join('–') }) + '   ' : '') + lengthWords(Math.max(0, Math.min(film.length, film.length - film.at()))),
+    left: (film) => (match.score && played ? t(scoreWord(match), { score: scoreAt(played, film.at()).join('–') }) + '   ' : '') + lengthWords(Math.max(0, Math.min(film.length, film.length - film.at()))),
     end: { label: t('arena.results'), html: resultsHtml(ctx.glyphs, match) },
     frame: arenaCamera(match.mode),
     lost: t('arena.no_replay'),

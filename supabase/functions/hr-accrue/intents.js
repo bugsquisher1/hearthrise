@@ -562,9 +562,9 @@ export const INTENT_REGISTRY = Object.freeze({
   /* TEST A TALENT BUILD (./talent-test.js) — a READ. `talent_test` is NOT an hr_rate_gate bucket (as `market_read`): hr_talent_test_read spends its
      own counters, 6 a minute and 60 an hour an account, before anything else is read. No key: a repeat plays the same fights. */
   talent_test: Object.freeze({ bucket: 'talent_test', needsKey: false, collectsFirst: false }),
-  /* AN ARENA PRACTICE FIGHT (./arena.js) — as talent_test: hr_arena_read spends its own counters, 6 a minute and 90 an hour. No key: nothing is paid
-     or spent, so a press sent twice is two practice fights. */
-  arena_fight: Object.freeze({ bucket: 'arena_fight', needsKey: false, collectsFirst: false }),
+  /* AN ARENA PRACTICE FIGHT (./arena.js) — as talent_test: hr_arena_read spends its own counters, 6 a minute and 90 an hour. The key is
+     kept with its fight (3200-arena.sql): a press asked about again is answered with the fight it made, and a ranked one is rated once. */
+  arena_fight: Object.freeze({ bucket: 'arena_fight', needsKey: true, collectsFirst: false }),
   /* BOSS TRIALS (./trial.js). Neither is an hr_rate_gate bucket: hr_trial_open and hr_trial_saved spend their own counters (6 and 10 a minute an
      account) before anything else. `trial_fight` needs a key: a repeat answers the same try and never spends a second. No settle first: a copy
      of the hero fights, and its hunt goes on untouched. */

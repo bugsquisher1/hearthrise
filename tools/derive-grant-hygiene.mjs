@@ -661,8 +661,8 @@ export const PATCHES = [
     -- (hero names and looks, no account); it writes that account's rate counters.
     -- The second stores that account's party and a fight the engine just judged,
     -- its newest ten.
-    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer)',
-    'hr_arena_put(uuid,jsonb,jsonb)',
+    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)',
+    'hr_arena_put(uuid,jsonb,jsonb,uuid)',
 `,
     where: 'after',
   },

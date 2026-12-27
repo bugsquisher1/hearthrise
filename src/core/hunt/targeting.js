@@ -99,6 +99,9 @@ const orderOf = (inst, u, mode, kind) => {
   const own = (ORDER[mode] || ORDER[DEFAULT_TARGET_MODE])(inst, u);
   /* (an arena of three parties or more: the party this one is after, before every other hero: arena-step.js) */
   const mark = inst.marks && isPlaced(u) ? inst.marks[sideOf(u)] : undefined;
+  /* (and where flags are carried, the hero that carries this side's: arena-flags.js) */
+  const prey = inst.prey && isPlaced(u) ? inst.prey[sideOf(u)] : undefined;
+  if (prey !== undefined) return (a, b) => (b.id === prey) - (a.id === prey) || own(a, b);
   const cmp = mark === undefined ? own : (a, b) => (sideOf(b) === mark) - (sideOf(a) === mark) || own(a, b);
   return kind ? (a, b) => ((a.kind === kind ? 0 : 1) - (b.kind === kind ? 0 : 1)) || cmp(a, b) : cmp;
 };

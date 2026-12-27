@@ -6,9 +6,10 @@
 //   the wall    two tiles of cut stone with a heavy capstone, damp at its foot; over it the first step of the stand, boards worn by feet
 //               The people on it (arena-crowd-2026-12-26.mjs) are watching the fight from the shade over the wall
 //   the gates   in the side walls, one a party: a dark way out under a lintel
+//   the yard    for Capture the Flag: low walls of the same stone standing on the sand, and a round stand of flags at each end for a party's flag
 //
-// Every pixel by rule on hr-world-56-v2, nothing generated and nothing scaled. The walks are src/data/world/maps/arena.grid.js and arena_great.grid.js.
-//   node tools/world-art/arena-ground.mjs           writes art/world/arena/arena_ground.png, arena_great_ground.png and their sidecars (then build.mjs --set arena)
+// Every pixel by rule on hr-world-56-v2, nothing generated and nothing scaled. The walks are src/data/world/maps/arena.grid.js and arena_great.grid.js and arena_flags.grid.js.
+//   node tools/world-art/arena-ground.mjs           writes art/world/arena/arena_ground.png, arena_great_ground.png, arena_flags_ground.png and their sidecars (then build.mjs --set arena)
 //   node tools/world-art/arena-ground.mjs --check   the committed paint is this file's
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
@@ -23,19 +24,23 @@ import { rgb, stone, DOWN, VOID, JOINT } from './stonework.mjs';
 import { PEOPLE, stand } from './arena-crowd-2026-12-26.mjs';
 import PIT from '../../src/data/world/maps/arena.grid.js';
 import GREAT from '../../src/data/world/maps/arena_great.grid.js';
+import YARD from '../../src/data/world/maps/arena_flags.grid.js';
+import { ARENA_FIELDS } from '../../src/data/arena.js';
 
 const T = 32;
 /* the two pits: the grid, its sand [x0, y0, x1, y1] in tiles and the rows its gates stand in (a gate a party) */
 const PITS = Object.freeze({
   arena_ground: Object.freeze({ grid: PIT, room: [11, 8, 29, 18], gates: [13.5], ring: 2.2 }),
   arena_great_ground: Object.freeze({ grid: GREAT, room: [11, 8, 31, 20], gates: [11, 18], ring: 2.6 }),
+  arena_flags_ground: Object.freeze({ grid: YARD, room: [11, 8, 41, 20], gates: [14.5], ring: 0, stands: ARENA_FIELDS.flag_yard.stands }),
 });
 /* the pit being painted, in art px: its picture, its sand's edges, the wall's top edge, its middle and its gates' rows */
-let W, H, X0, X1, Y0, Y1, WALL, CX, CY, GATES, RING;
+let W, H, X0, X1, Y0, Y1, WALL, CX, CY, GATES, RING, STANDS, ROWS;
 const CAP = 11;
-function lay({ grid, room, gates, ring }) {
+function lay({ grid, room, gates, ring, stands = [] }) {
   W = grid.rows[0].length * T; H = grid.rows.length * T; [X0, Y0] = [room[0] * T, room[1] * T]; [X1, Y1] = [(room[2] + 1) * T, (room[3] + 1) * T];
   WALL = Y0 - 66; CX = (X0 + X1) / 2; CY = (Y0 + Y1) / 2; GATES = gates.map((y) => [(y - 1.25) * T, (y + 1.25) * T]); RING = ring * T;
+  STANDS = stands.map(([x, y]) => [(x + 0.5) * T, (y + 0.5) * T]); ROWS = grid.rows;
 }
 const SAND = Object.freeze({ '#a88457': '#8a6440', '#8a6440': '#6e4c30', '#6e4c30': '#553a26', '#553a26': '#3d2a1d' });
 
@@ -64,11 +69,36 @@ function sandAt(px, py) {
   /* old blood, raked over */
   if (noise(px, py, 26, 208) > 0.77 && hash2(px, py, 209) > 0.35 && trod > 0) c = hash2(px >> 1, py >> 1, 210) > 0.7 ? '#5e1a1f' : '#4a2e18';
   /* the ring in the middle, half under the sand */
-  if (Math.abs(r - RING) < 8 && noise(px, py, 18, 211) < 0.66) c = flag(px, py, 15, 13, 212);
+  if (RING && Math.abs(r - RING) < 8 && noise(px, py, 18, 211) < 0.66) c = flag(px, py, 15, 13, 212);
+  /* a flag's stand: a round of flags set in the sand, a dark socket in the middle */
+  for (const [x, y] of STANDS) {
+    const d = Math.hypot(px - x, (py - y) * 1.25);
+    if (d < 40 && d > 36) c = '#3d2a1d'; else if (d <= 36) c = d < 5 ? VOID : d < 8 ? '#6a6865' : flag(px, py, 17, 13, 216);
+  }
   /* the kerb at the walls' foot, sand blown over its edge */
   if (wall < 17 + (noise(px, py, 15, 213) - 0.5) * 12) c = flag(px, py, 23, 17, 214);
   if (wall < 5 + noise(px, py, 14, 215) * 6 || (py - Y0 < 12 && c in SAND)) c = SAND[c] || DOWN[c] || c;
   return c;
+}
+
+/** A low wall on the sand, or null off it: a flagged top with a lit edge, and the cut stone of its face below. */
+const FACE = 20;
+const rock = (tx, ty) => tx * T >= X0 && tx * T < X1 && ty * T >= Y0 && ty * T < Y1 && ROWS[ty][tx] === '#';
+function lowWallAt(px, py) {
+  const tx = Math.floor(px / T), ty = Math.floor(py / T);
+  if (!rock(tx, ty)) return rock(tx, ty - 1) && py - ty * T < 6 ? SAND[SAND[sandAt(px, py)]] || '#2f2723' : null;      // the shade at its foot
+  const x = px - tx * T, y = py - ty * T, west = !rock(tx - 1, ty) && x === 0, east = !rock(tx + 1, ty) && x === T - 1, foot = !rock(tx, ty + 1) ? T - y : 99;
+  if (west || east || foot === 1 || (!rock(tx, ty - 1) && y === 0)) return VOID;
+  if (foot > FACE) {
+    if (foot === FACE + 1) return '#8a867d';
+    if ((!rock(tx, ty - 1) && y === 1) || (!rock(tx - 1, ty) && x === 1)) return '#6a6865';
+    const c = flag(px, py, 26, 19, 217);
+    return c === JOINT ? '#3a3a3e' : c === '#3a3a3e' ? '#4f4e52' : c;
+  }
+  const s = stone(px, py, 23, 10, 218, 2);
+  if (foot === FACE || s.edge < 1.2) return JOINT;
+  const c = hash2(s.id, 1, 219) < 0.6 ? '#3a3a3e' : '#2f2723';
+  return s.edge < 2.4 && s.lit ? '#4f4e52' : foot < 6 ? DOWN[c] || c : c;
 }
 
 /** The north wall's face and the stand over it. */
@@ -128,7 +158,7 @@ export function paintArena(id) {
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     let c = VOID;
     const out = Math.max(X0 - 1 - px, px - X1), GATE = GATES.find((g) => py >= g[0] - 7 && py < g[1] + 7) || GATES[0], gate = py >= GATE[0] && py < GATE[1];
-    if (px >= X0 && px < X1) c = py >= Y0 && py < Y1 ? sandAt(px, py) : py < Y0 ? wallAt(px, py) : VOID;
+    if (px >= X0 && px < X1) c = py >= Y0 && py < Y1 ? lowWallAt(px, py) || sandAt(px, py) : py < Y0 ? wallAt(px, py) : VOID;
     if (out >= 0 || py >= Y1) {
       const d = Math.max(out, py - Y1);
       if (out >= 0 && gate) {                                         // the way out: flags going down into the dark

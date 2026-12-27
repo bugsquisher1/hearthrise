@@ -390,8 +390,8 @@ declare
     -- (hero names and looks, no account); it writes that account's rate counters.
     -- The second stores that account's party and a fight the engine just judged,
     -- its newest ten.
-    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer)',
-    'hr_arena_put(uuid,jsonb,jsonb)',
+    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)',
+    'hr_arena_put(uuid,jsonb,jsonb,uuid)',
     -- ── ADDED 2026-12-24 — DEATH-REPLAY (2700-death-replay.sql) ──────────
     -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES: a clip of blows and
     -- tiles for a hunt instance the engine just settled, bounded in size, count

@@ -488,7 +488,7 @@ export const REGION_KITS = Object.freeze({
     pending: ids(''),
   }),
 
-  /* THE ARENA'S TWO PITS (Tyler 2026-12-26): painted whole by their own script (tools/world-art/arena-ground.mjs), nothing placed on the sand; torches and banners
+  /* THE ARENA'S TWO PITS AND ITS FLAG YARD (Tyler 2026-12-26): painted whole by their own script (tools/world-art/arena-ground.mjs), nothing placed on the sand; torches and banners
      the game already has hang on the wall. */
   arena: Object.freeze({
     name: 'The Arena',
@@ -496,7 +496,7 @@ export const REGION_KITS = Object.freeze({
     props: ids('wall_torch kh_banner_hung'),
     units: ids(''),
     sets: ids('arena'),
-    grounds: Object.freeze({ arena: Object.freeze({ family: 'sand', signature: ids('') }), arena_great: Object.freeze({ family: 'sand', signature: ids('') }) }),
+    grounds: Object.freeze({ arena: Object.freeze({ family: 'sand', signature: ids('') }), arena_great: Object.freeze({ family: 'sand', signature: ids('') }), arena_flags: Object.freeze({ family: 'sand', signature: ids('') }) }),
     pending: ids(''),
   }),
 });

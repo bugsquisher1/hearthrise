@@ -316,8 +316,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) goes through the first */
-  'src/session/piece-intents.js': { rule: 2, rpcs: 3 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) and several sold at once (3266) go through the first */
+  'src/session/piece-intents.js': { rule: 2, rpcs: 4 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },

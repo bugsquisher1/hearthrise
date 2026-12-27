@@ -292,6 +292,18 @@ async function manyRares(open, shot, fails) {
     }
     await ctx.close();
   }
+  {
+    /* a new tab opens one hero: the Shop opens the rest, for nothing is spare until each one's gear is known (played 2026-12-27: Select Rares stood for good) */
+    const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { collector(40)(e); e.hero_slots = [0, 1]; } });
+    if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open for two heroes');
+    else {
+      const loads = () => s.calls.filter((c) => c.name === 'hr_load' && c.body.p_slot === 1).length, before = loads();
+      await tab(page, 'sell');
+      if (!(await wait(page, (q) => { const b = document.querySelector(q); return !!b && /^Select Spare Rares \(\d+\)$/.test(b.textContent); }, act('pick-rares'), 5000))) fails.push('SI-18 with a hero not opened yet the press reads ' + JSON.stringify((await look(page)).foot));
+      if (before || !loads()) fails.push('SI-18 CONTROL: the second hero was open before the Sell page asked (' + before + ', ' + loads() + ')');
+    }
+    await ctx.close();
+  }
   for (const lang of ['en', 'pt-BR', 'pl-PL']) {
     const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: collector(20, true) });
     if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open ' + lang);
@@ -556,6 +568,7 @@ const MUTANTS = [
   ['SI-18 a Very Rare is called spare', 'src/shell/windows/shop-iron/spare-rares.js', "p.rarity !== 'rare' || p.signature", 'false'],
   ['SI-18 a saved loadout loses its Rare', 'src/shell/windows/shop-iron/spare-rares.js', 'saved.has(p.id) || read', 'read'],
   ['SI-18 no copy is kept for the hero who could wear it', 'src/shell/windows/shop-iron/spare-rares.js', '.length * places', '.length * 0'],
+  ['SI-18 the other heroes are never opened', 'src/shell/windows/shop-iron/sell.js', "if (sales.pieces.length) openRest(ctx, 'shop');", ''],
   ['SI-18 a locked Rare is picked', 'src/shell/windows/shop-iron/sell-rares.js', 'const open = (stack) => !stack.locked && stack.price !== null;', 'const open = () => true;'],
   ['SI-18 more is sent than the day has left', 'src/shell/windows/shop-iron/sell-rares.js', 'all.slice(0, sales.left)', 'all.slice()'],
   ['SI-18 a plain press opens the square while picking', 'src/shell/windows/shop-iron/sell-rares.js', 'view.rares || ctrl || shift', 'ctrl || shift'],

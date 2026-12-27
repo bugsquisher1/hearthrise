@@ -34,6 +34,7 @@ import { copiesOf } from '../inventory/rare-picks.js';
 import { fitsOf, fitsHtml } from './compare.js';
 import { headHtml, stageHtml, statsHtml } from './counter.js';
 import { groupOf, levelOfItem, typeLine, typeWords, SELL_GROUPS } from './kinds.js';
+import { openRest } from '../../open-rest.js';
 import { speak } from './say.js';
 import { actMany, manyAsk, manyHtml, pickRare, pickedOf, rareStacks, startHtml } from './sell-rares.js';
 
@@ -137,6 +138,7 @@ export function patchSell(box, host, ctx, st, sc, view) {
   const sales = pieceSales(st.cs), [kind, id] = [String(view.good || '').split(':')[0], String(view.good || '').slice(String(view.good || '').indexOf(':') + 1)];
   const piece = kind === 'piece' ? sales.pieces.find((s) => s.piece.id === id) : null, stack = kind === 'item' ? st.items.find((r) => r.id === id) : null;
   if (!piece && !stack) view.good = null;
+  if (sales.pieces.length) openRest(ctx, 'shop');   // which Rares are spare is every hero's question
   const alike = piece ? rareStacks(sales).find((s) => s.all.includes(piece)).all.map((s) => s.piece) : [];
   markup(box, trayHtml(ctx, st, view, sales));
   paintFaces(box, ctx);

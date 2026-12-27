@@ -22,18 +22,34 @@
 //   HM-13 AN ANSWER (The Gatekeeper's Answer): the javelin thrown back at whoever struck, drawn at its full length for the bolt's flight. A Last Page that falls on many
 //        sends few pages to each, so the enemies stay in view.
 //   HM-14 A BURSTING BODY (Sower's Regret, Hall Fire Wand): fire on each enemy the fallen one's burst strikes.
+//   HM-15 A MAUL (Topple): the hero jumps where it stands, comes down on its one foe, and that foe falls away from it and lies there while it is Stunned.
+//   HM-16 ALL AT ONCE (All Together): every hero that strikes with the arrow is held until it lands, so the four blows, their swings and their lights meet on one foe.
+//   HM-17 GIVEN BACK (Give It Back): light gathers round the shield for each second it holds; the blow goes out from the hero over the ground (`first`, one ring a release).
+//   HM-19 A TANK ON THE GROUND (a Brute's heavy hit, src/core/hunt/knockdown.js): it falls by its own death clip, lies there and gets up the same
+//        way (layAt), out of its `status_on`.
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { GATHER_MOTION } from '../data/world/motion.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
-import { WAVE } from '../data/roads.js';
+import { STATUSES } from '../data/statuses.js';
+import { ROADS, WAVE } from '../data/roads.js';
+import { SIGNATURES } from '../data/signatures.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
-import { BIG_MOVE_LOOK, FIRE, GRIT, HAIL, axePixels, blastPixels, clangPixels, javelinPixels, orbPixels, pagePixels, shadePixels, shieldPixels, slamPixels, slashPixels, wavePixels } from '../render/big-move-marks.js';
+import { BIG_MOVE_LOOK, FIRE, GOLD, GRIT, HAIL, axePixels, blastPixels, clangPixels, gatherPixels, javelinPixels, orbPixels, pagePixels, shadePixels, shieldPixels, slamPixels, slashPixels, wavePixels } from '../render/big-move-marks.js';
 
 const { flyMs, slideMs, riseMs, boomMs, outMs, up, wide, deep, turn } = GATHER_MOTION, HOP_PX = 34, TAU = Math.PI * 2;
 /* the javelins (HM-5): out and home, ms, the tug a foe takes; the wave (HM-6): how far and how high it throws a foe, tiles and art px, and out, down and back, ms */
 const RIP_LOOK = Object.freeze({ outMs: 260, eachMs: 45, homeMs: 380, tug: 0.5, tugMs: 380, up: 12 }), SHOVE = Object.freeze({ far: 1.3, up: 20, outMs: 340, stayMs: 260, backMs: 600 }),
-  FLUNG = Object.freeze({ boltMs: 45, eachMs: 40, far: 2.4, up: 60, wide: 0.55, stayMs: 380, backMs: 700 }), FUSED = Object.freeze({ outMs: 190, eachMs: 45, tug: 0.3, tugMs: 260, up: 10 }), SPIT = Object.freeze({ eachMs: 62, past: 1.4, tug: 0.35, tugMs: 260, up: 6 }), DOWN = Object.freeze({ far: 0.6, up: 14, outMs: 260, stayMs: 1100, backMs: 320 }), PAGE = Object.freeze({ flyMs: 620, eachMs: 45, n: 8, few: 3 }), ANSWER_MS = PROJECTILE.flightMs;
+  FLUNG = Object.freeze({ boltMs: 45, eachMs: 40, far: 2.4, up: 60, wide: 0.55, stayMs: 380, backMs: 700 }), FUSED = Object.freeze({ outMs: 190, eachMs: 45, tug: 0.3, tugMs: 260, up: 10 }), SPIT = Object.freeze({ eachMs: 62, past: 1.4, tug: 0.35, tugMs: 260, up: 6 }), FELLED = Object.freeze({ far: 0.7, up: 12, outMs: 240, stayMs: 1700, backMs: 420 }), DOWN = Object.freeze({ far: 0.6, up: 14, outMs: 260, stayMs: 1100, backMs: 320 }), PAGE = Object.freeze({ flyMs: 620, eachMs: 45, n: 8, few: 3 }), ANSWER_MS = PROJECTILE.flightMs;
+
+/* a blow of the release (HM-17), never of a cast of its own */
+const gaveBack = (e) => e.type === 'dmg' && e.ability === 'give_it_back';
+
+/* a Talent by the effect that gives its ability a new form */
+const talentName = (k) => { for (const r of ROADS) for (const o of r.c2) if (o.fx.some((e) => e.k === k)) return o.n; return ''; };
+/** HM-18 A BIG MOVE GOES BY ITS OWN NAME: what stands over its hero at cast `ev`, Through the Ranks and not Cross Cut; '' for an ordinary cast, one that
+    found nobody to throw at too. A Signature's javelin (`spit`) and a thrown shield keep their ability's. */
+export const bigName = (ev) => (ev.plain ? '' : ev.leap ? talentName('leap') : ev.wave ? talentName('wave') : ev.gather ? SIGNATURES.bellowsmouth_wand.name : ev.loop && ev.how ? talentName(ev.how) : '');
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
 export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev.leap : ev.loop ? ev.loop : ev.wave ? ev.wave : ev.gather ? boomMs : 0);
@@ -42,7 +58,9 @@ export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev
     own instant, up to the next unit's act. A gather that lifts nobody (a boss alone, a pack another fire has just thrown) is `plain`: the ordinary
     Fireball, at once, with no fire turning over monsters that stand still. */
 export function holdBlows(events, place) {
+  const gave = new Set();
   for (let i = 0; i < events.length; i++) {
+    if (gaveBack(events[i])) { const k = events[i].u + ':' + events[i].atMs; if (!gave.has(k)) events[i] = Object.assign({}, events[i], { first: true }); gave.add(k); continue; }
     const c = events[i], wait = holdMs(c), lifts = [], held = [];
     if (!wait || c.passes) continue;
     if (c.loop || c.wave) { throwBlows(events, i, place); continue; }
@@ -66,7 +84,8 @@ function runOf(events, i) {
   const c = events[i], out = [];
   for (let j = i + 1; j < events.length; j++) {
     const e = events[j];
-    if (e.atMs !== c.atMs || e.type === 'cast' || (e.u !== c.u && /^(dmg|miss|eat|drink|target|spell)$/.test(e.type))) break;
+    /* (HM-16: a party mate's blow at the same foe is the arrow's own) */
+    if (e.atMs !== c.atMs || e.type === 'cast' || (e.u !== c.u && /^(dmg|miss|eat|drink|target|spell)$/.test(e.type) && !(c.how === 'meet' && e.t === c.t && /^(dmg|miss)$/.test(e.type)))) break;
     if (e.hitMs === undefined) out.push(j);
   }
   return out;
@@ -125,12 +144,17 @@ export function dashOf(foes, by, place, ms) {
   return row.map(({ t }, i) => { const k = row.length > 1 ? i / (row.length - 1) : 0.5; return { t, side: 0, out: Math.round(ms * (0.16 + 0.28 * k)), back: Math.round(ms * (0.86 - 0.28 * k)) }; });
 }
 const spitOf = (foes, by, place) => rowOf(foes, by, place).map(({ t, d }) => { const out = Math.round(d * SPIT.eachMs); return { t, out, back: out }; });
-const PASS = { toss: tossOf, spit: spitOf, loop: throwOf, rip: ripOf, fling: flungOf, fuse: fuseOf, dash: dashOf };
+/** HM-15, HM-16: the one foe is struck as the time runs out: [{ t, out, back }]. */
+const meetOf = (foes, by, place, ms) => foes.filter((t) => place(t)).map((t) => ({ t, out: ms, back: ms }));
+/* how long a shield holds back (statuses.js holding_back) */
+const HELD_MS = STATUSES.holding_back.durationMs;
+const PASS = { maul: meetOf, meet: meetOf, toss: tossOf, spit: spitOf, loop: throwOf, rip: ripOf, fling: flungOf, fuse: fuseOf, dash: dashOf };
 
 function throwBlows(events, i, placeAt) {
   const c = events[i], place = placeAt && ((u) => placeAt(u, c.atMs)), run = runOf(events, i), struck = (e) => e.type === 'dmg' || e.type === 'miss';
   const foes = [...new Set(run.map((j) => events[j]).filter(struck).map((e) => e.t))], by = place && place(c.u);
   if (!by || !foes.length) { events[i] = Object.assign({}, c, { plain: true }); return; }
+  const mates = c.how === 'meet' ? [...new Set(run.map((j) => events[j]).filter((e) => struck(e) && e.u !== c.u).map((e) => e.u))] : null;
   const passes = c.wave ? washOf(foes, by, place, c.wave) : (PASS[c.how] || throwOf)(foes, by, place, c.loop, c.t), when = new Map(passes.map((p) => [p.t, p])), n = new Map();
   let wait = 0;
   for (const j of run) {
@@ -138,19 +162,19 @@ function throwBlows(events, i, placeAt) {
     if (c.wave && !p) continue;   // (the healing it rides on lands as it is cast)
     if (p && e.type === 'status_on' && e.status === 'stunned') p.shoved = true;
     if (p) { if (struck(e)) n.set(e.t, (n.get(e.t) || 0) + 1); wait = n.get(e.t) > 1 ? p.back : p.out; }
-    events[j] = Object.assign({}, e, { atMs: e.atMs + wait, hitMs: e.atMs, burst: true });
+    events[j] = Object.assign({}, e, { atMs: e.atMs + wait, hitMs: e.atMs }, e.u === c.u ? { burst: true } : null);
   }
-  events[i] = Object.assign({}, c, { passes });
+  events[i] = Object.assign({}, c, { passes }, mates ? { mates: mates } : null);
 }
 
 /** Where axe `side` of the throw `ev` is at `age` ms: from the hero's hand (`by`) through every foe it passes, round past the last, and back. Null for an
-    axe with nobody to pass. `at(t, ms)`: where unit t is drawn then. */
-export function axeAt(ev, side, age, by, at) {
+    axe with nobody to pass. `at(t, ms)`: where unit t is drawn then; `home`: where its hero stands by now, so the axe is caught by a hero who walked on. */
+export function axeAt(ev, side, age, by, at, home = by) {
   const mine = ev.passes.filter((p) => p.side === side).map((p) => ({ ...p, p: at(p.t, p.out) })).filter((p) => p.p);
   if (!mine.length || age < 0 || age > ev.loop) return null;
   const last = mine[mine.length - 1].p, dx = last.x - by.x, dy = last.y - by.y, d = Math.hypot(dx, dy) || 1, bend = side ? 0.8 : -0.8;
   const knots = [[0, by.x, by.y], ...mine.map((p) => [p.out, p.p.x, p.p.y]), [ev.loop / 2 + ev.loop * 0.01, last.x + (dx / d) * 0.9 - (dy / d) * bend, last.y + (dy / d) * 0.9 + (dx / d) * bend],
-    ...mine.slice().reverse().map((p) => [p.back, p.p.x, p.p.y]), [ev.loop, by.x, by.y]];
+    ...mine.slice().reverse().map((p) => [p.back, p.p.x, p.p.y]), [ev.loop, home.x, home.y]];
   let i = 0; while (i < knots.length - 2 && knots[i + 1][0] <= age) i++;
   const [t0, x0, y0] = knots[i], [t1, x1, y1] = knots[i + 1], h = t1 - t0, k = h > 0 ? (age - t0) / h : 0;
   /* a smooth line through the knots, each knot's speed that of the line between its neighbours */
@@ -174,6 +198,7 @@ export function bigSteps(events) {
     holds (`by` its middle) share its ring evenly, each at the place (`turn`, radians) nearest the side it came from; `spot` as in bigFx. */
 export function hopsOf(ev, start, spot, open) {
   if (ev.leap) return [[ev.u, { at: start, ms: ev.leap }]];
+  if (ev.type === 'status_on' && ev.status === 'knocked_down') return [[ev.t, { at: start, ms: STATUSES.knocked_down.durationMs, lies: true }]];
   if (ev.how === 'dash') { const by = spot(ev.u, start); return by && ev.passes ? [[ev.u, { at: start, ms: ev.loop, path: runOver(ev, by, (t, ms) => spot(t, start + ms)) }]] : []; }
   if (ev.how === 'fling') {
     const by = spot(ev.u, start), c = spot(ev.t, start);
@@ -182,12 +207,13 @@ export function hopsOf(ev, start, spot, open) {
       return at ? [[p.t, { at: start + p.out, push: flightOf(at, by, c, open), ms: ev.loop + FLUNG.stayMs + FLUNG.backMs, up: FLUNG.up, airMs: ev.loop, stayMs: FLUNG.stayMs }]] : [];
     });
   }
-  if (ev.how === 'toss') {
-    const by = spot(ev.u, start), { far, up: high, outMs: o, stayMs, backMs } = DOWN;
-    return !by || !ev.passes ? [] : ev.passes.filter((p) => p.shoved).flatMap((p) => {
+  if (ev.how === 'meet') return [];
+  if (ev.how === 'toss' || ev.how === 'maul') {
+    const by = spot(ev.u, start), { far, up: high, outMs: o, stayMs, backMs } = ev.how === 'maul' ? FELLED : DOWN;
+    return !by || !ev.passes ? [] : (ev.how === 'maul' ? /** @type {any[]} */ ([[ev.u, { at: start, ms: ev.loop }]]) : []).concat(ev.passes.filter((p) => p.shoved).flatMap((p) => {
       const at = spot(p.t, start + p.out), dx = at ? at.x - by.x : 0, dy = at ? at.y - by.y : 0, d = Math.hypot(dx, dy) || 1;
       return at ? [[p.t, { at: start + p.out, push: { x: (dx / d) * far, y: (dy / d) * far }, ms: o + stayMs + backMs, up: high, airMs: o, stayMs }]] : [];
-    });
+    }));
   }
   if (ev.wave || ev.how) {
     const by = spot(ev.u, start), tug = ev.how === 'rip' ? RIP_LOOK : ev.how === 'fuse' ? FUSED : ev.how === 'spit' ? SPIT : null, { far, up: high, outMs: o, stayMs, backMs } = SHOVE;
@@ -223,11 +249,17 @@ export function heldAt(hop, now, x, y) {
   const a = hop.turn + ((now - hop.at) / hop.ms) * turn * TAU;
   return { x: x + (hop.by.x + Math.cos(a) * wide - x) * k, y: y + (hop.by.y + Math.sin(a) * deep - y) * k };
 }
+/** How far into its fall (ms) a knocked down unit is drawn at `now`, its last RISE_MS the same fall backward; null when `hop` is no knockdown or is over. */
+const RISE_MS = 450;
+export function layAt(hop, now) {
+  const age = hop && hop.lies ? now - hop.at : -1, left = hop && hop.lies ? hop.ms - age : 0;
+  return age < 0 || left <= 0 ? null : left <= RISE_MS ? Math.min(age, left) : age;
+}
 /** How high (art px) a unit is at `now` in its last time off the ground (`hop`, or none). */
 export function hopOf(hop, now) {
   const k = hop ? (now - hop.at) / hop.ms : 0;
   if (hop && hop.by) return Math.round(heldBy(hop, now - hop.at) * up);
-  if (hop && hop.path) return 0;
+  if (hop && (hop.path || hop.lies)) return 0;
   if (hop && hop.push) { const q = (now - hop.at) / (hop.airMs || hop.ms); return q > 0 && q < 1 ? Math.round(Math.sin(q * Math.PI) * hop.up) : 0; }
   return k > 0 && k < 1 ? Math.round(Math.sin(k * Math.PI) * HOP_PX) : 0;
 }
@@ -256,6 +288,13 @@ export function bigFx(ev, start, spot, open) {
       }).flat();
     } }] : [];
   }
+  if (gaveBack(ev)) {
+    const from = ev.first ? spot(ev.u, start) : null, at = spot(ev.t, start);
+    return [...(from ? [{ start, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: from.x, y: from.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.5) },
+      { start, life: BIG_MOVE_LOOK.blastMs, lift: 0.5, by, x: from.x, y: from.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, GOLD, alpha, 0.9) }] : []),
+      ...(at ? [{ start: start + 70, life: 300, lift: 0.7, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => clangPixels(x, y, age / 300, alpha) }] : [])];
+  }
+  if (ev.type === 'cast' && ev.ability === 'give_it_back') return [{ start, life: HELD_MS, lift: 0.6, by, follow: ev.u, paint: ([x, y], age, alpha) => gatherPixels(x, y, age, HELD_MS, alpha) }];
   if (!wait) return [];
   if (ev.leap) {
     const land = spot(ev.u, start + wait);
@@ -301,6 +340,20 @@ export function bigFx(ev, start, spot, open) {
     const from = spot(ev.u, start), over = from && ev.passes ? runOver(ev, from, (t, ms) => spot(t, start + ms)) : null;
     return over ? [{ start, life: ev.loop, lift: 0.5, by, x: from.x, y: from.y, paint: (_, age, alpha, mid) => slashPixels(Array.from({ length: 16 }, (_x, i) => over(Math.max(0, age - i * 14))).map((o) => mid(from.x + o.x, from.y + o.y)), alpha) }] : [];
   }
+  if (ev.how === 'maul') {
+    const foe = ev.passes && ev.passes[0] && spot(ev.passes[0].t, start + wait);
+    return !foe ? [] : [{ start, life: wait, lift: 0, by, follow: ev.u, paint: ([x, y], age, alpha) => shadePixels(x, y, Math.sin((age / wait) * Math.PI), alpha) },
+      { start: start + wait, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: foe.x, y: foe.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.1) },
+      { start: start + wait, life: BIG_MOVE_LOOK.blastMs, lift: 0.3, by, x: foe.x, y: foe.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, GRIT, alpha, 0.8) }];
+  }
+  if (ev.how === 'meet') {
+    const foe = ev.passes && ev.passes[0] && spot(ev.passes[0].t, start + wait);
+    return !foe ? [] : [...[ev.u, ...(ev.mates || [])].flatMap((u, i) => { const from = spot(u, start), lag = i ? wait * 0.45 : 0; return !from ? [] : [{ start: start + lag, life: wait - lag, lift: 0.7, by: u, x: from.x, y: from.y, paint: (_, age, alpha, mid) => {
+      const k = (age / (wait - lag)) ** 1.6, tip = mid(from.x + (foe.x - from.x) * k, from.y + (foe.y - from.y) * k), hand = mid(from.x, from.y), far = Math.hypot(tip[0] - hand[0], tip[1] - hand[1]);
+      return i ? slashPixels(Array.from({ length: 10 }, (_x, n) => { const q = Math.max(0, k - n * 0.05); return mid(from.x + (foe.x - from.x) * q, from.y + (foe.y - from.y) * q); }), alpha) : far < 6 ? [] : javelinPixels(...tip, Math.atan2(tip[1] - hand[1], tip[0] - hand[0]), -1, Math.min(far, 44), alpha);
+    } }]; }),
+    { start: start + wait, life: BIG_MOVE_LOOK.blastMs, lift: 0.5, by, x: foe.x, y: foe.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, GOLD, alpha, 0.6 + 0.15 * (ev.mates || []).length) }];
+  }
   if (ev.how === 'toss') {
     const from = spot(ev.u, start), p = ev.passes && ev.passes[0], foe = p && spot(p.t, start + p.out);
     return from && foe ? [{ start, life: ev.loop, lift: 0.7, by, x: from.x, y: from.y, paint: (_, age, alpha, mid) => {
@@ -326,8 +379,8 @@ export function bigFx(ev, start, spot, open) {
   if (ev.loop) {
     const by = spot(ev.u, start), at = (t, ms) => spot(t, start + ms);
     return by && ev.passes ? [0, 1].map((side) => ({ start, life: ev.loop, lift: 0.7, by: ev.u, x: by.x, y: by.y, paint: (_, age, alpha, mid) => {
-      const trail = [];
-      for (let i = 0; i < 14; i++) { const p = axeAt(ev, side, age - i * 11, by, at); if (p) trail.push(mid(p.x, p.y)); }
+      const trail = [], home = spot(ev.u, start + age) || by;
+      for (let i = 0; i < 14; i++) { const p = axeAt(ev, side, age - i * 11, by, at, home); if (p) trail.push(mid(p.x, p.y)); }
       return trail.length ? axePixels(trail, age, side, alpha) : [];
     } })) : [];
   }

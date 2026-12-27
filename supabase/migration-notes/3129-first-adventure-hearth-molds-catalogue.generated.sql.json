@@ -1,9 +1,9 @@
 {
-  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the Hearth Mold's lists whole, the Mill Cellar's new parts in them. After 3120. EDGE-ORDER: either. Never apply an older list again: it drops the new goods from players' bags.",
   "cuts": {
     "hr_mold_parts": [
       "hive_wasp_stinger",
       "sticky_core"
     ]
-  }
+  },
+  "note": "APPLIED 2026-12-26 by the Coordinator (v0.3.52, 13:00 UTC, one file a call by the apply tool). Was: STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the Hearth Mold's lists whole, the Mill Cellar's new parts in them. After 3120. EDGE-ORDER: either. Never apply an older list again: it drops the new goods from players' bags."
 }

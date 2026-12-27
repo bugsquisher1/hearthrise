@@ -21,6 +21,13 @@
 :root[data-ui="iron"] .ti-counter { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 :root[data-ui="iron"] .ti-top { position: relative; flex: none; display: none; height: calc(56 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) 0; box-shadow: 0 0 0 var(--m-ap) var(--k-void); overflow: hidden; }
 :root[data-ui="iron"] .ti-top.is-on { display: block; }
+:root[data-ui="iron"] .ti-havora .ti-top.is-on { height: calc(84 * var(--m-ap)); }
+:root[data-ui="iron"] .ti .ti-owner { position: relative; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: url('../../assets/ui/iron/town/tavern-keeper.png') 0 0 / calc(186 * var(--m-ap)) calc(84 * var(--m-ap)); image-rendering: pixelated; box-shadow: none; cursor: pointer; text-align: left; }
+:root[data-ui="iron"] .ti-owner-name { position: absolute; left: 10px; bottom: 2px; white-space: nowrap; text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .ti-owner-name > b { font: 700 var(--t-micro)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ui="iron"] .ti-owner-name > small { margin-left: 7px; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-owner-say { position: absolute; left: 10px; top: 10px; box-sizing: border-box; max-width: 180px; padding: 6px 10px 7px; background: var(--k-paper); box-shadow: 0 0 0 2px var(--k-void), inset 0 2px 0 var(--k-map-slip), inset 0 -2px 0 var(--k-paper-e1); font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-map-ink); white-space: normal; }
+:root[data-ui="iron"] .ti-owner-say::after { content: ''; position: absolute; left: 100%; top: 12px; width: 8px; height: 6px; background: var(--k-paper); box-shadow: 0 -2px 0 var(--k-void), 0 2px 0 var(--k-void), 2px 0 0 var(--k-void); }
 :root[data-ui="iron"] .ti-pan { flex: 1; min-height: 0; padding: 0 2px; overflow: hidden auto; }
 :root[data-ui="iron"] .ti-top.is-on + .ti-pan { padding-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ti-pan > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
@@ -113,8 +120,7 @@
 @keyframes ti-wander { 0%, 18% { transform: translateX(0); } 50%, 64% { transform: translateX(38px); } 100% { transform: translateX(-10px); } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.ti-glow, .ti-live.is-wander) { animation: none; } }
 
-:root[data-ui="iron"] .ti-doors { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(2 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .ti-doors.is-more { grid-template-columns: repeat(7, 1fr); }
+:root[data-ui="iron"] .ti-doors { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(2 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ti .ti-door[hidden] { display: none; }
 :root[data-ui="iron"] .ti .ti-door { display: flex; align-items: center; justify-content: center; min-width: 0; height: calc(24 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); cursor: pointer; }
 :root[data-ui="iron"] .ti .ti-door:hover { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); }
@@ -252,6 +258,10 @@
 /* ── SHORT SCREENS (1366×768) ── */
 @media (max-height: 899px) {
   :root[data-ui="iron"] .ti-flags { height: 73px; }
+  /* the Tavern: its name hangs on the sign beside her, so the counter gives the row to the rounds */
+  :root[data-ui="iron"] .ti-havora .ti-top.is-on { height: calc(76 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti-havora .ti-top.is-on + .ti-pan > .ti-nm { display: none; }
+  :root[data-ui="iron"] .ti-owner-name { bottom: -1px; }
   :root[data-ui="iron"] .ti-flags + .ti-top + .ti-pan > .ti-nm { font-size: var(--t-body); }
   :root[data-ui="iron"] .ti-pips > i { display: none; }
   :root[data-ui="iron"] .ti-pips > span { margin-left: 0; }
@@ -314,6 +324,11 @@
 :root[data-ui="iron"] .ti-check > i { width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
 :root[data-ui="iron"] .ti-check[aria-checked="true"] > i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .ti .ti-check:disabled { color: var(--k-count); cursor: default; }
+:root[data-ui="iron"] .ti-bones { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
+:root[data-ui="iron"] .ti-bones > label { display: flex; align-items: center; gap: 8px; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-bones input { width: 84px; height: 26px; box-sizing: border-box; padding: 0 8px; border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-ink); text-align: right; font-variant-numeric: tabular-nums; }
+:root[data-ui="iron"] .ti-bones input:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .ti-bones input:disabled { color: var(--k-count); }
 /* a low screen: two short facts share a line, the three Auto-burn choices stand side by side and what it takes lies smaller, so every row of the panel is in view. Where
    that is not enough, the steps of [data-low] (../shell/windows/hearth-iron.js fit) */
 @media (max-height: 899px) {
@@ -327,7 +342,12 @@
 :root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck i { display: inline; margin-right: 8px; }
 :root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-line { padding: 2px 0; }
 :root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-drops { display: none; }
-:root[data-ui="iron"] .ti-hearth:is([data-low="2"], [data-low="3"]) .ti-next, :root[data-ui="iron"] .ti-hearth[data-low="3"] .ti-more, :root[data-ui="iron"] .ti-hearth[data-low="4"] .ti-rise { display: none; }
+:root[data-ui="iron"] .ti-hearth:is([data-low="2"], [data-low="3"]) .ti-next, :root[data-ui="iron"] .ti-hearth[data-low="3"] .ti-more, :root[data-ui="iron"] .ti-hearth:is([data-low="4"], [data-low="5"]) .ti-rise, :root[data-ui="iron"] .ti-hearth[data-low="5"] .ti-bones-next { display: none; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-two { display: flex; flex-wrap: wrap; column-gap: 18px; }
+:root[data-ui="iron"] .ti .ti-hearth[data-low]:not([data-low="0"]) .ti-two > .ik-row, :root[data-ui="iron"] .ti.ti-hearth[data-low]:not([data-low="0"]) .ti-two > .ik-row { flex: 1 1 auto; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-spare { display: flex; flex-wrap: wrap; column-gap: 10px; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-bones { flex: 1 1 auto; min-height: 22px; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-bones input { width: 66px; height: 22px; padding: 0 5px; }
 
 /* ── CHOOSE A SIDE: the road to Morrow across the top (town-iron/camp.js), a side under each camp, what joining costs between them ── */
 :root[data-ui="iron"] .ti-join { display: flex; flex-direction: column; height: auto; }

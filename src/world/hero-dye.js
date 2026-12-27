@@ -23,6 +23,7 @@
 import { BASE_REGIONS, MASK_COLOURS } from '../data/outfits.js';
 import { loadAtlasSet } from './atlas.js';
 import { maskSetsFor } from '../data/world/atlas-sets.js';
+import { readsTrue } from '../render/true-pixels.js';
 
 /** How many dyed looks stay in memory: past this, heroes draw undyed. */
 export const DYE_LOOKS = 24;
@@ -89,8 +90,10 @@ export function recolourPixels(px, mask, dyes) {
 const MASK_LOADS = new Map();
 /** The mask sets dyeing `sprites` takes (src/data/world/atlas-sets.js maskSetsFor: the hero sets every first open has, and a worn set's
     only for a sprite drawn from it), each loaded once per page on first need: Promise<{ sets: [{ manifest, image }] }>, the sets that
-    loaded (a hero whose mask set failed draws undyed); rejects when none loads. */
+    loaded (a hero whose mask set failed draws undyed); rejects when none loads. None at all in a browser that hands back made-up pixels: every
+    recolor reads its art, so heroes there wear their outfit's own colors. */
 export function loadMasks(doc, version, sprites) {
+  if (!readsTrue(doc)) return Promise.resolve({ sets: [] });
   return Promise.allSettled(maskSetsFor(sprites).map((set) => {
     if (!MASK_LOADS.has(set)) {
       const p = loadAtlasSet({ doc, version }, set);

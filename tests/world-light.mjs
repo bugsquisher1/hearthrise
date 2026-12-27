@@ -14,6 +14,8 @@
 //   WL-EDGE   no ring crosses open ground: a hunt's corners alone darken, a cave keeps its own rim, the town and a home have none
 //   WL-HOUR   the town's hour comes from the server's clock, covers the whole round without a jump, and burns no lamp by day
 //   WL-COUNT  lights and flashes hold their counts, and a flame stands still with Idle animations off
+//   WL-BOX    the parts of the screen the light is painted in hold every pool whole, never meet (lit twice), and leave the dark between far lamps alone
+//   WL-KEPT   a hero switch opens a new World over the same lamps and works none of their pools out again; new materials cut them afresh
 //   WL-NAMES  names, bars and numbers are painted after the light
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
@@ -21,7 +23,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ROWS from '../src/data/world/pool-light.js';
 import { HUNT_LIGHT, CORNERS } from '../src/data/world/hunt-light.js';
-import { poolLevels, flashesOf, poolsOf, rockAt } from '../src/world/core/pool-light.js';
+import { boxesOf, poolLevels, flashesOf, poolsOf, rockAt } from '../src/world/core/pool-light.js';
+import { createLightPaint } from '../src/world/render/light-paint.js';
 import { rimSpans } from '../src/world/core/hunt-light.js';
 import { townHour, TOWN_ROUND_MS } from '../src/world/core/town-hour.js';
 import { compileMap } from '../src/world/core/map-compile.js';
@@ -37,8 +40,8 @@ const DARKEST = { cellar: 0.37, indoor: 0.6, day: 0.72 };
 
 export function check(o = {}) {
   const red = [], ok = (c, m) => { if (!c) red.push(m); };
-  const { grounds = HUNT_LIGHT, corners = CORNERS, pool = poolLevels, pools = poolsOf, rock = rockAt, hour = townHour, tokens = read('src/styles/tokens.css'),
-    backend = read('src/world/render/canvas-backend.js'), boot = read('src/world/world-boot.js') } = o;
+  const { grounds = HUNT_LIGHT, corners = CORNERS, pool = poolLevels, pools = poolsOf, boxes = boxesOf, rock = rockAt, hour = townHour, tokens = read('src/styles/tokens.css'),
+    paint = createLightPaint, backend = read('src/world/render/canvas-backend.js'), boot = read('src/world/world-boot.js') } = o;
   const token = (name) => { const m = new RegExp('--world-' + name + ':\\s*#([0-9a-f]{6});', 'i').exec(tokens); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
 
   const maps = new Map(WORLD_MAPS.map((m) => [m.id, m])), drawn = new Map();
@@ -88,6 +91,29 @@ export function check(o = {}) {
   ok(pools({ map: sewer, state: { t: 0, hero: knight, units, fx }, sprites: [], points: torches, view, T, dim: true }).length === ROWS.POOL.max, 'WL-COUNT a crowd lights more than ' + ROWS.POOL.max + ' pools');
   ok(new Set([0, 250, 500, 750].map((t) => inSewer(t, true))).size === 1 && new Set([0, 250, 500, 750].map((t) => inSewer(t, false))).size > 1, 'WL-COUNT a torch does not breathe, or breathes with Idle animations off');
 
+  /* five of the Glade's glowing mushrooms, far apart (one box round them was the whole screen); then a chain that meets one after another; then both, in every turn */
+  const screen = { ox: 1000, oy: 500, w: 865, h: 515 }, spot = (x, y, r) => ({ x: 1000 + x, y: 500 + y, r });
+  const far = [spot(477, 609, 112), spot(45, 161, 80), spot(605, 300, 90), spot(749, 100, 64), spot(173, 449, 64)], chain = [spot(100, 100, 40), spot(300, 100, 40), spot(200, 100, 70), spot(200.5, 230.25, 80)];
+  for (const [name, ps, most] of [['far', far, 0.45], ['chain', chain, 1], ['both', far.concat(chain), 1], ['turned', chain.concat(far).reverse(), 1]]) {
+    const bs = boxes(ps, screen), size = bs.reduce((n, [, , w, h]) => n + w * h, 0) / (screen.w * screen.h);
+    const whole = ps.every((p) => bs.some(([x, y, w, h]) => x <= Math.max(0, p.x - p.r - 1000) && y <= Math.max(0, p.y - p.r - 500) && x + w >= Math.min(865, p.x + p.r + 1 - 1000) && y + h >= Math.min(515, p.y + p.r + 1 - 500)));
+    const meet = bs.some((a, i) => bs.some((b, j) => i < j && a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]));
+    ok(whole && !meet && size <= most && bs.flat().every(Number.isInteger), `WL-BOX ${name}: ${whole ? '' : 'a pool is cut, '}${meet ? 'two parts meet, ' : ''}${size.toFixed(2)} of the screen painted`);
+  }
+
+  /* the ground's tiles a World's first light asks for: counted, never timed */
+  const asks = (materials) => {
+    let asked = 0;
+    const canvas = () => ({ width: 0, height: 0, addEventListener() {}, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) });
+    const map = Object.assign({}, sewer, { ground: new Proxy(sewer.ground, { get: (g, k) => { asked++; return g[k]; } }) });
+    const p = paint({ doc: { createElement: canvas }, tone: () => '#ffffff', art: () => ({ images: {}, tables: { materials } }), restored() {} });
+    p.warm(map, { t: 0 }, { ox: 0, oy: 0, w: sewer.w * T, h: sewer.h * T }, T, () => true);
+    p.destroy();
+    return asked;
+  };
+  const one = Object.assign({}, MATERIALS), first = asks(one), again = asks(one), other = asks(Object.assign({}, MATERIALS));
+  ok(first > 0 && again === 0 && other === first, `WL-KEPT a World's lamps asked for ${first} tiles, the same lamps in the next World ${again}, in other materials ${other}`);
+
   const draw = backend.slice(backend.indexOf('  function draw(state) {')), last = Math.max(...['paint.haze(', 'paint.panes(', 'light(g, list, view, fv)'].map((s) => draw.lastIndexOf(s)));
   ok(last > 0 && last < draw.indexOf('overlay(list, view, plan)'), 'WL-NAMES the light is laid over the names');
   return red;
@@ -108,6 +134,9 @@ if (process.argv.includes('--selftest')) {
     ['WL-HOUR', { boot: swap(boot, 'townHour(serverNowOf(character))', 'townHour(now)') }],
     ['WL-HOUR', { pools: (p) => poolsOf(Object.assign({}, p, p.map.kind === 'town' ? { dusk: 1 } : {})) }],
     ['WL-COUNT', { pools: (p) => { const s = Object.assign({}, p.state, { stillIdle: false }); return poolsOf(Object.assign({}, p, { state: s })); } }],
+    ['WL-BOX', { boxes: (ps, v) => ps.flatMap((p) => boxesOf([p], v)) }],
+    ['WL-BOX', { boxes: (ps, v) => (ps.length ? [[0, 0, v.w, v.h]] : []) }],
+    ['WL-KEPT', { paint: (o) => createLightPaint(Object.assign({}, o, { art: () => ({ images: {}, tables: { materials: Object.assign({}, MATERIALS) } }) })) }],
     ['WL-NAMES', { backend: swap(swap(src, '    light(g, list, view, fv);\n', ''), '    overlay(list, view, plan);\n', '    overlay(list, view, plan);\n    light(g, list, view, fv);\n') }],
   ];
   const missed = cases.map(([id, o], i) => (check(o).some((m) => m.startsWith(id)) ? null : id + ' #' + i)).filter(Boolean);

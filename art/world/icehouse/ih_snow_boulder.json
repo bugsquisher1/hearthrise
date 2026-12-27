@@ -1,0 +1,32 @@
+{
+  "id": "ih_snow_boulder",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/ice-ground.mjs",
+  "of": "townside/town_boulder",
+  "material": "native",
+  "source": "ih_snow_boulder.png",
+  "frame": [
+    68,
+    58
+  ],
+  "anchor_px": [
+    34,
+    57
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Icehouse: a boulder with the snow lying on it. town_boulder's own drawing in the ice's colors, by tools/world-art/ice-ground.mjs."
+}

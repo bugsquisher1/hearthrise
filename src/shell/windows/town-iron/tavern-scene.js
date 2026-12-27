@@ -8,6 +8,7 @@
 import { IMG, el, rn, lit, std, pxCanvas } from './brush.js';
 import { night, plaza, person, layer } from './havora-scene.js';
 import { strip, folk, beat, still } from './strip.js';
+import { breathAt } from '../../../render/motion.js';
 
 /* where the room stands in a w × h picture: the floor, the roof's foot and height, its walls, the two tables and the bar */
 function roomOf(w, h) {
@@ -102,7 +103,7 @@ function patrons(host, doc, w, h, up) {
    const L={sip:6,talk:9,long:7.5,stand:8}[kind],q=((t+ph*1.7)%L)/L,a={sip:.24,talk:.14,long:.4,stand:.2}[kind];if(q<.07)return [q/.07,0];if(q<a)return [1,0];
      if(q<a+.07)return [1-(q-a)/.07,0];return [0,0]};
   const man=(k,X,ph,kind,t,fy,rest)=>{const D=PEOPLE[k],A=ART[k];if(!A)return;
-    const fr=Math.floor(t*A.fps+ph*3)%A.n,[m,c]=pose(kind,t,ph),lift=up&&c>.8?1:0,bob=kind==='talk'&&!up&&Math.floor(t*1.4+ph)%3===0?1:0;
+    const fr=breathAt(t*1000,Math.round(ph*3))%A.n,[m,c]=pose(kind,t,ph),lift=up&&c>.8?1:0,bob=kind==='talk'&&!up&&Math.floor(t*1.4+ph)%3===0?1:0;
    tx.clearRect(0,0,64,64);tx.drawImage(A.image,fr*(A.image.width/A.n),0,64,64,0,0,64,64);for(const z of D.cut)tx.clearRect(...z);
    /* close the edge the arm left open */const d=tx.getImageData(D.cut[0][0]-1,D.cut[0][1],1,D.cut[0][3]).data;tx.fillStyle='#0c0806';
      for(let y=0;y<D.cut[0][3];y++)if(d[y*4+3]>40)tx.fillRect(D.cut[0][0],D.cut[0][1]+y,1,1);
@@ -164,7 +165,7 @@ export function drawTavern(host, doc, lively) {
   over((r, x) => theRoom(r, x, w, h, lively));
   const fire = strip(IMG.hf_grate, 64, 8, L - 1, fl - 62, 8);
   if (fire) { fire.classList.add('is-grate'); host.appendChild(fire); }
-  person(host, 'folk_market_woman', 'idle', 's', BX + 36, fl - 13, 0);
+  person(host, 'folk_tavern_keeper', 'idle', 's', BX + 36, fl - 13, 0);
   over((r, x) => theBar(r, x, BX, fl));
   patrons(host, doc, w, h, lively);
 }

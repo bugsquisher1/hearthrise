@@ -1,0 +1,83 @@
+{
+ "oak": {
+  "job": "1b46d593-07f1-4367-a87a-ac821243b2c6",
+  "seed": 2101,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A broad old oak tree, its thick bare trunk and roots plainly seen under a wide lumpy crown of olive green and rust brown leaves, a few bare branches poking out. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "birch": {
+  "job": "a3781c66-97a1-4296-892b-c16aaa0d06c3",
+  "seed": 2102,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A slim birch tree, a pale grey peeling trunk plainly seen, a light ragged crown of dull yellow autumn leaves with gaps between them. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "dead": {
+  "job": "d5b2a12c-b3a4-4163-ae1e-25e868f40bf1",
+  "seed": 2103,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A dead leafless tree, bare grey-brown forked branches, a split hollow trunk, one crow's nest in the fork. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "hawthorn": {
+  "job": "1c904987-34ca-411b-b618-f94cc6a625e5",
+  "seed": 2104,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wide low wild hawthorn bush, tangled bare twigs plainly seen below, dull green leaves on top, small dark red berries. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "fallen": {
+  "job": "10be506a-ca40-435e-bd1a-20bfc88ddba0",
+  "seed": 2105,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A fallen tree trunk lying on its side, roots torn up at one end, broken branches at the other, some dry brown leaves still on it. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "scarecrow": {
+  "job": "38392906-6662-49ad-b063-956124b91b33",
+  "seed": 2106,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall weathered scarecrow on a crooked wooden cross, a ragged brown coat, a sagging old hat, a sackcloth head with no face, straw falling out of the sleeves, one crow sitting on its arm. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "fence": {
+  "job": "c3017387-b461-45d1-ba37-2d1d9f972aaf",
+  "seed": 2107,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A long run of an old wooden rail fence, half fallen down, two posts leaning, broken rails lying across each other, seen straight from the front. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "wagon": {
+  "job": "9e02a16f-ee4a-4b0c-8599-8c36e2d6d88a",
+  "seed": 2108,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "An abandoned harvest wagon, a big wooden farm wagon with one broken wheel, tipped down at one corner, a load of old dull gold sheaves sliding off it. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "wheat": {
+  "job": "c456c2e2-3216-4bae-90b2-f8ecb1430ddf",
+  "seed": 2109,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A thick standing patch of ripe unharvested wheat, tall dull gold stalks with heavy ears, darker brown between the stalks, an even top, filling the picture from side to side. One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ }
+}

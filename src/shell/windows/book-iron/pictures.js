@@ -18,6 +18,7 @@ import { BOOK_HABITAT, BOOK_DRAWN } from '../../../data/book-habitat.js';
 import { HUNT_CHART, chartPinOf } from '../../../data/hunt-chart.js';
 import { mapArt, landOf } from '../hunt-map-art.js';
 import { sheet, rgbOf, copyOf } from './inks.js';
+import { readsTrue } from '../../../render/true-pixels.js';
 import { PIXEL_DIR } from '../../../data/item-art.js';
 import { library } from './model.js';
 
@@ -69,6 +70,12 @@ const light = (p, i) => 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
 function toned(doc, src, pick) {
   const { cv, g } = sheet(doc, src.width, src.height), w = src.width;
   g.drawImage(src, 0, 0);
+  if (!readsTrue(doc)) {   // its shape in one ink
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = 'rgb(' + rgbOf(doc, pick(100, 0, 0, false)).join(',') + ')';
+    g.fillRect(0, 0, w, src.height);
+    return cv;
+  }
   const d = g.getImageData(0, 0, w, src.height), p = d.data, a = p.slice(), solid = (i) => (a[i + 3] || 0) >= FAINT_ALPHA;
   for (let i = 0; i < p.length; i += 4) {
     if (!solid(i)) { p[i + 3] = 0; continue; }
@@ -88,6 +95,7 @@ const tone = (doc, src, mode) => (TONE[mode] ? toned(doc, src, TONE[mode]) : src
 
 /* Scale2x: a sprite on a grid twice as fine, its diagonals kept clean */
 function finer(doc, src) {
+  if (!readsTrue(doc)) { const o = sheet(doc, src.width * 2, src.height * 2); o.g.drawImage(src, 0, 0, src.width * 2, src.height * 2); return o.cv; }
   const w = src.width, h = src.height, from = new Uint32Array(src.getContext('2d').getImageData(0, 0, w, h).data.buffer), { cv, g } = sheet(doc, w * 2, h * 2);
   const d = g.createImageData(w * 2, h * 2), to = new Uint32Array(d.data.buffer), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : from[y * w + x]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

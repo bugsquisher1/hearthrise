@@ -236,7 +236,7 @@ async function townStands() {
 }
 const TOWN_VIEWS = await townStands();
 /* a set name may carry a hyphen (havora-floor: the first such set the town draws) */
-const sheetOf = (url) => (/\/assets\/world\/atlas-([a-z0-9_-]+)\.png/.exec(url) || [])[1] || null;
+const sheetOf = (url) => (/\/assets\/world\/atlas-([a-z0-9_-]+(?:\.\d+)?)\.png/.exec(url) || [])[1] || null;
 
 async function stubServer(page, o) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
@@ -290,6 +290,9 @@ async function stubServer(page, o) {
     if (url.endsWith('/rpc/hr_boot')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => (o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(at, 1, worn)))) });
     if (url.endsWith('/rpc/hr_load')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(body.p_slot, 1, worn)) });
     if (url.split('?')[0].endsWith('/functions/v1/hr-accrue')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ accrued: true }, o.hunt ? Object.assign({}, HUNT, { version: 2 }) : envelope(body.slot, 2, worn))) });
+    /* the chat's history, empty: an answer without `lines` is one the chat asks for again, 3 s, 6 s, 12 s later (chat-store.js _oweSoon), and B-5
+       counted a retry that fell just before its press (run 51938242877) */
+    if (url.endsWith('/rpc/hr_chat_recent')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, lines: [] }) });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });
   });
   await pinFonts(page);
@@ -350,6 +353,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!/© \d{4} Hearthrise\. All rights reserved\./.test(n.text)) fails.push('N-1 the front page lost its rights line');
       if (!fp.shot) fails.push('N-1 the front page\'s screenshot of the game did not load');
       if (!fp.legal) fails.push('N-1 the front page has no Privacy Policy or Terms link');
+      /* the picture is the party of four a new player starts with, said so in every language (2026-12-27: it showed one hero in the old interface) */
+      const alts = await page.evaluate(() => ['alt', 'data-pt-alt', 'data-pl-alt'].map((k) => (document.querySelector('img.front-shot') || document.body).getAttribute(k) || ''));
+      if (![/party of four/, /quatro heróis/, /czterech bohaterów/].every((want, i) => want.test(alts[i]))) fails.push('N-1 the front page\'s picture is not described as a party of four: ' + JSON.stringify(alts));
       const nf = await page.request.get(base + '/404.html');
       const nfText = nf.status() === 200 ? await nf.text() : '';
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
@@ -558,7 +564,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
         const loads = window.__sheetLoads = {};
         Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, get() { return d.get.call(this); },
-          set(v) { const m = /\/assets\/world\/atlas-([a-z0-9_-]+)\.png/.exec(String(v)); if (m) loads[m[1]] = (loads[m[1]] || 0) + 1; d.set.call(this, v); } });
+          set(v) { const m = /\/assets\/world\/atlas-([a-z0-9_-]+(?:\.\d+)?)\.png/.exec(String(v)); if (m) loads[m[1]] = (loads[m[1]] || 0) + 1; d.set.call(this, v); } });
       });
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-1 no sign-in screen');
@@ -639,11 +645,14 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await wait(page, () => !document.querySelector('[data-hs-win="inventory"]'), null, 3000);
       if (!(await wait(page, () => document.querySelector('#panel-world[data-slot="0"]') && document.querySelector('.char-tab[data-app="show"][data-slot="0"].is-shown'))))
         fails.push('HARNESS B-5: a press on hero 0\'s tab did not show hero 0, so the sign-out below would start from the other hero');
-      await page.waitForTimeout(400);   // hero 0's one settle on being shown, before B-5 counts what the page asks
       const asked = [];
       let out = 0;
       const onAsk = (q) => { const m = /\/rest\/v1\/rpc\/([a-z_]+)|\/functions\/v1\/(hr-accrue)/.exec(q.url()); if (m) asked.push({ n: m[1] || m[2], late: out > 0 }); };
       page.on('request', onAsk);
+      /* hero 0's own reads on being shown (its settle, and the chat's catch-up as its topics join) are over before B-5 counts: quiet for
+         1.2 s, not a fixed 400 ms, which a loaded runner outlasted (run 51910674927) */
+      for (let seen = -1, i = 0; i < 12 && seen !== asked.length; i++) { seen = asked.length; await page.waitForTimeout(1200); }
+      asked.length = 0;
       await page.evaluate(() => { window.__hub.left = []; });   // the topics this press leaves, in order
       await pressAccount(page, 'sign-out');
       if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-5 sign-out did not return to sign-in');
@@ -1944,6 +1953,7 @@ const MUTANTS = [
   ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') { if (account)", "else if (ev === 'signed-out') { if (account)"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
   ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html" data-pt="Jogar" data-pl="Graj">Play</a>', ''],
+  ['the front page\'s picture is one lone hero again (N-1)', 'index.html', 'A party of four heroes fighting', 'A new hero fighting'],
   ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
   ['the closed notice shows no account id (B-7)', 'src/app/closed-notice.js', "esc(o.id || '')", "''"],
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],

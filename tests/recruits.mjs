@@ -85,21 +85,26 @@ export async function rules(db) {
   const names = (await db.query("select string_agg(name, ',' order by name) filter (where part = 'given') g, string_agg(name, ',' order by name) filter (where part = 'family') f from public.hr_recruit_names")).rows[0];
   arm('RC-DATA', names.g === [...RECRUIT_GIVEN].sort().join() && names.f === [...RECRUIT_FAMILY].sort().join(), 'the server\'s names differ from the data');
 
+  const AT = rule.at_level;
+
   /* RC-PLAY */
   const A = uidOf(1);
   await account(db, A, 'recruits play');
   const made = await first(db, A, 'club', 'Recruitguard Ana');
   arm('RC-PLAY', made && made.ok === true, 'the first hero answered ' + JSON.stringify(made));
+  /* the press waits for its Level, whatever that is: the rule is held at 5 for these two reads, then put back as it was (the game opens it at Level 1; a planted fault's chain ends before 3230 and keeps Level 5) */
+  await db.query('update public.hr_recruit_rules set at_level = 5');
   const s1 = await section(db, A);
-  arm('RC-PLAY', s1 && s1.ready === false && s1.at === RECRUITS.atLevel && JSON.stringify(s1.slots) === '[1,2,3]', 'a Level 1 hero\'s section reads ' + JSON.stringify(s1));
+  arm('RC-PLAY', s1 && s1.ready === false && s1.at === 5 && JSON.stringify(s1.slots) === '[1,2,3]', 'a Level 1 hero\'s section reads ' + JSON.stringify(s1));
   const early = await press(db, A, null, '00000000-0000-4000-8000-00000000c001');
-  arm('RC-PLAY', early && early.error === 'recruits_not_ready' && early.at === RECRUITS.atLevel && (await heroes(db, A)).length === 1,
+  arm('RC-PLAY', early && early.error === 'recruits_not_ready' && early.at === 5 && (await heroes(db, A)).length === 1,
     'a press under the Level answered ' + JSON.stringify(early));
-  await atLevel(db, A, RECRUITS.atLevel);
+  await db.query('update public.hr_recruit_rules set at_level = $1', [AT]);
+  await atLevel(db, A, AT);
   const s2 = await section(db, A);
-  const want = Math.min(RECRUITS.maxLevel, RECRUITS.atLevel - RECRUITS.levelsUnder);
+  const want = Math.min(RECRUITS.maxLevel, AT - RECRUITS.levelsUnder);
   arm('RC-PLAY', s2 && s2.ready === true && s2.level === want && JSON.stringify(s2.sets) === JSON.stringify(['tank', 'healer', 'ranger']),
-    'a Level ' + RECRUITS.atLevel + ' Club hero\'s section reads ' + JSON.stringify(s2));
+    'a Level ' + AT + ' Club hero\'s section reads ' + JSON.stringify(s2));
   const KEY = '00000000-0000-4000-8000-00000000c002';
   const r = await press(db, A, ['Recruitguard Bo', null, ''], KEY);
   arm('RC-PLAY', r && r.ok === true && Array.isArray(r.heroes) && r.heroes.length === 3 && r.level === want, 'the press answered ' + JSON.stringify(r && { ok: r.ok, error: r.error, heroes: r.heroes, level: r.level }));
@@ -168,7 +173,7 @@ export async function rules(db) {
       arm('RC-ANY', h && h.ok === true, n + ' heroes: hero ' + slot + ' answered ' + JSON.stringify(h));
     }
     await db.query("delete from public.account_kits where user_id = $1 and grant_key = 'recruits'", [U]);
-    await atLevel(db, U, RECRUITS.atLevel);
+    await atLevel(db, U, AT);
     const want = Array.from({ length: 4 - n }, (_, i) => n + i);
     for (let slot = 0; slot < n; slot++) {
       const o = await section(db, U, slot);
@@ -178,14 +183,23 @@ export async function rules(db) {
     const p = await press(db, U, null, '00000000-0000-4000-8000-0000000ca0' + n + '0');
     const all = await heroes(db, U);
     arm('RC-ANY', p && p.ok === true && Array.isArray(p.heroes) && p.heroes.length === 4 - n && all.length === 4
-      && all.slice(n).every((h) => h.level === Math.min(RECRUITS.maxLevel, RECRUITS.atLevel - RECRUITS.levelsUnder)),
+      && all.slice(n).every((h) => h.level === Math.min(RECRUITS.maxLevel, AT - RECRUITS.levelsUnder)),
       n + ' heroes: the press answered ' + JSON.stringify(p && { ok: p.ok, error: p.error, heroes: p.heroes }) + ', the company is ' + JSON.stringify(all));
     for (const h of all) arm('RC-ANY', (await section(db, U, h.slot)) === null, n + ' heroes: hero ' + h.slot + ' is still offered the press after it');
   }
+  /* one hero, and it stands in slot 2 (made before the slots filled in order): the press is open to it, in the slots it left */
+  const L = uidOf(18);
+  await account(db, L, 'recruits lone slot');
+  await as(db, L, 'select public.hr_create_character(2)');
+  await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1', [L, AT]);
+  const ol = await one(db, 'select public.hr_recruit_offer($1)', [L]);
+  const rl = await press(db, L, null, '00000000-0000-4000-8000-0000000ca080');
+  arm('RC-ANY', ol && ol.ready === true && JSON.stringify(ol.slots) === '[0,1,3]' && rl && rl.ok === true && (await heroes(db, L)).map((h) => h.slot).join() === '0,1,2,3',
+    'one hero in slot 2 was offered ' + JSON.stringify(ol) + ' and the press answered ' + JSON.stringify(rl && { ok: rl.ok, error: rl.error }));
   const F = uidOf(14);
   await account(db, F, 'recruits four');
   for (let slot = 0; slot < 4; slot++) await as(db, F, 'select public.hr_create_character($1)', [slot]);
-  await atLevel(db, F, RECRUITS.atLevel);
+  await atLevel(db, F, AT);
   const rf = await press(db, F, null, '00000000-0000-4000-8000-0000000ca040');
   arm('RC-ANY', (await one(db, 'select public.hr_recruit_offer($1)', [F])) === null && rf && rf.error === 'recruits_taken' && (await heroes(db, F)).length === 4, 'a four-hero account answered ' + JSON.stringify(rf));
   /* a fifth slot: a hero in slot 4 (owned before 1036, kept by the grandfather clause) */
@@ -195,7 +209,7 @@ export async function rules(db) {
   await as(db, V, 'select public.hr_create_character(0)');
   await as(db, V, 'select public.hr_create_character(4)');
   await db.query('delete from public.hr_hero_slots where slot_id = 4');
-  await atLevel(db, V, RECRUITS.atLevel);
+  await atLevel(db, V, AT);
   const ov = await one(db, 'select public.hr_recruit_offer($1)', [V]);   /* its heroes are unnamed (hr_create_character): the offer itself */
   const rv = await press(db, V, null, '00000000-0000-4000-8000-0000000ca050');
   arm('RC-ANY', ov && JSON.stringify(ov.slots) === '[1,2]' && rv && rv.ok === true && (await heroes(db, V)).map((h) => h.slot).join() === '0,1,2,4',
@@ -210,7 +224,7 @@ export async function rules(db) {
   const W = uidOf(16);
   await account(db, W, 'recruits way');
   await first(db, W, 'club', 'Wayguard Ana');
-  await atLevel(db, W, RECRUITS.atLevel);
+  await atLevel(db, W, AT);
   const sw = await section(db, W);
   const bad = await pressWays(db, W, null, '00000000-0000-4000-8000-0000000ca060', ['mage', 'wizard']);
   arm('RC-WAY', bad && bad.error === 'bad_set' && bad.index === 1 && (await heroes(db, W)).length === 1, 'an unknown way answered ' + JSON.stringify(bad));
@@ -231,7 +245,7 @@ export async function rules(db) {
     await as(db, P, `select public.hr_create_hero($1, $2, '${COLORS}'::jsonb, gen_random_uuid(), $3)`, [slot, 'Pastguard ' + 'abc'[slot], set]);
   }
   await db.query("delete from public.account_kits where user_id = $1 and grant_key = 'recruits'", [P]);
-  await atLevel(db, P, RECRUITS.atLevel);
+  await atLevel(db, P, AT);
   const past = await pressWays(db, P, null, '00000000-0000-4000-8000-0000000ca070', ['mage', 'mage']);
   arm('RC-WAY', past && past.error === 'bad_set' && past.count === 1 && (await heroes(db, P)).length === 3, 'a way past the one recruit answered ' + JSON.stringify(past));
   return fails;

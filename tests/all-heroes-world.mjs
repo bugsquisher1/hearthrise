@@ -106,6 +106,22 @@ try {
     await page.waitForTimeout(500);
   });
 
+  /* a tab's own items stand at the top of every hero's box, with no scroll (the 50-party audit, 2026-12-26: Food showed the worn set alone at 1366x641) */
+  await part('tabs', async () => {
+    await page.setViewportSize({ width: 1366, height: 641 });
+    for (const [tab, key] of [['food', 'b:0:cooked_trout'], ['material', 'b:0:oak_log'], ['rare', null], ['gear', null]]) {
+      await page.locator(W + '.ah-top [data-tab="' + tab + '"]').click();
+      await page.waitForTimeout(400);
+      await a.shot('tab-' + tab);
+      const r = await page.evaluate(([w, k]) => { const h = document.querySelector(w + '.ah-hero[data-slot="0"]'), b = h.getBoundingClientRect(), c = k && h.querySelector('[data-key="' + k + '"]'), q = c && c.getBoundingClientRect();
+        return { worn: h.querySelector('.ah-worn').getClientRects().length > 0, seen: !k || (!!q && q.height > 8 && q.bottom <= b.bottom && c.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2))) }; }, [W, key]);
+      step('AH-19 ' + tab + ' shows its own items first', r.seen && r.worn === (tab === 'gear'), r);
+    }
+    await page.locator(W + '.ah-top [data-tab="all"]').click();
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForTimeout(500);
+  });
+
   await part('move', async () => {
     await cell('b:0:cooked_trout').click();
     await page.waitForTimeout(300);
@@ -223,6 +239,28 @@ try {
     step('AH-11 ...and comes back as it was', await rares() === was && await gold() === had, [await rares(), was, await msg()]);
   });
 
+  await part('menu', async () => {
+    const words = () => page.evaluate(() => [...document.querySelectorAll('.hw-menu.is-on .hw-mi')].map((b) => b.textContent)), right = async (key) => { if (await page.locator('.hw-menu.is-on').count()) await page.keyboard.press('Escape'); await cell(key).click({ button: 'right' }); await page.waitForTimeout(350); return words(); };
+    const gear = await right('b:0:iron_sword');
+    await a.shot('menu-gear');
+    step('AH-18 a piece of gear\'s right-click menu puts it on a hero, stores, sells and locks it', gear.some((w) => /^Equip on/.test(w)) && !gear.some((w) => /^Give to/.test(w)) && ['Deposit', 'Sell', 'Lock Item'].every((w) => gear.includes(w)), gear);
+    const had = await qty(1, 'coal'), ore = await qty(0, 'copper_ore'), m = await right('b:0:copper_ore');
+    await a.shot('menu-stack');
+    await page.locator('.hw-menu.is-on .hw-mi[data-to="1"]').click();
+    await idle();
+    step('AH-18 a stack is given to the hero named', !m.some((w) => /^Equip on/.test(w)) && ore > 0 && await qty(0, 'copper_ore') === 0 && await qty(1, 'copper_ore') >= ore, [m, ore, await qty(1, 'copper_ore'), await msg()]);
+    await right('b:1:coal');
+    await page.locator('.hw-menu.is-on [data-view="sell"]').click();
+    await page.waitForTimeout(300);
+    step('AH-18 Sell asks in the panel first and sells nothing', await page.locator(W + '[data-hs-act="ah-sell"]').isVisible() && await qty(1, 'coal') === had, [had, await qty(1, 'coal')]);
+    await cell('b:1:cooked_shrimp').click({ modifiers: ['Control'] });   // coal is the one picked already
+    const several = await right('b:1:cooked_shrimp'), title = await page.locator('.hw-menu.is-on .hw-menu-title').innerText();
+    await a.shot('menu-several');
+    step('AH-18 a right-click on one of several picked is for all of them', /^2 /.test(title) && several.includes('Deposit'), [title, several]);
+    await page.keyboard.press('Escape');
+    await page.locator(W + '[data-hs-act="ah-clear"]').click();
+  });
+
   await part('gear', async () => {
     const bagOf = async (slot) => Object.fromEntries((await sql('select item_id, qty from public.player_inventory where user_id = $1 and slot = $2 and qty > 0', [uid, slot])).map((r) => [r.item_id, Number(r.qty)]));
     await page.locator(W + '.ah-top [data-tab="all"]').click();
@@ -239,6 +277,52 @@ try {
     const now = await bagOf(slot), gone = Object.fromEntries(Object.keys(was).filter((id) => was[id] !== (now[id] || 0)).map((id) => [id, was[id] - (now[id] || 0)])), sorted = (o) => JSON.stringify(Object.entries(o).sort());
     step('AH-17 ...then sells exactly the squares under Spare Gear', Object.keys(shown).length > 0 && sorted(gone) === sorted(shown), { shown, gone });
     await page.locator(W + '.ah-top [data-tab="all"]').click();
+  });
+
+  /* one place left in the bag and more pieces to put on than that: they go on, and what came off waits in Storage (the 50-party audit, 2026-12-26: Equip (4) did nothing) */
+  await part('wear', async () => {
+    const [{ bank_cap: cap }] = await sql('select bank_cap from public.player_state where user_id = $1 and slot = 3', [uid]);
+    for (const [id, n] of real({ steel_helm: 2, steel_platebody: 2, steel_hatchets: 2, steel_platelegs: 2 })) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 3, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uid, id, n]);
+    for (const [k, id] of real({ weapon: 'iron_hatchets', body: 'iron_platebody', helmet: 'bronze_helm', pants: 'bronze_platelegs' })) await sql('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 3, $2, $3) on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id', [uid, k, id]);
+    await sql('update public.player_state set bank_cap = (select count(*) + 1 from public.player_inventory where user_id = $1 and slot = 3) where user_id = $1 and slot = 3', [uid]);
+    await page.evaluate(() => localStorage.setItem('hr.lang', 'pt-BR@1'));
+    await page.setViewportSize({ width: 1280, height: 593 });
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    await a.shot('tight-pt');
+    const past = () => page.evaluate((w) => { const edge = document.querySelector(w + '.ah').parentElement.getBoundingClientRect().right; return [...document.querySelectorAll(w + '.ah-top > *,' + w + '.ah-aside')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > edge + 1).map((e) => e.className + ' ' + e.textContent.slice(0, 20)); }, W);
+    step('AH-20 at 1280x593 in Portuguese the top row and the item panel stand whole', !(await past()).length, await past());
+    await page.locator(W + '.ah-hero[data-slot="3"] .ah-up').click();
+    await page.waitForTimeout(500); await idle();
+    await a.shot('worn-with-a-full-bag');
+    const on = [await worn(3, 'weapon'), await worn(3, 'body'), await worn(3, 'helmet'), await worn(3, 'pants')], put = [await bank('iron_hatchets'), await bank('iron_platebody'), await bank('bronze_helm'), await bank('bronze_platelegs')];
+    step('AH-21 with one place left every piece goes on, the old ones to Storage', !on.some((id) => /^(iron|bronze)_/.test(id)) && put.every((n) => n >= 1), { on, put, says: await msg() });
+    const line = await page.evaluate((w) => { const e = document.querySelector(w + '.ah-msg'), r = e.getBoundingClientRect(); return { text: e.textContent, whole: e.scrollWidth <= e.clientWidth + 1 && r.height > 8 }; }, W);
+    step('AH-21 the answer is read whole', line.whole && /4/.test(line.text), line);
+    await sql('update public.player_state set bank_cap = $2 where user_id = $1 and slot = 3', [uid, cap]);
+    await page.evaluate(() => localStorage.setItem('hr.lang', 'en@2'));
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+  });
+
+  /* the browser snapped to half the screen with the window open (it opens from 1240 wide; the 50-party audit, 2026-12-26): the item panel ran off the window, and Levels, grounds and bag counts were cut */
+  await part('half', async () => {
+    for (const lang of ['pl-PL@1', 'pt-BR@1', 'en@2']) {
+      await page.evaluate((l) => localStorage.setItem('hr.lang', l), lang);
+      await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+      await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+      await page.setViewportSize({ width: 955, height: 936 }); await page.waitForTimeout(900);
+      await a.shot('half-' + lang.slice(0, 2));
+      const cut = await page.evaluate((w) => {
+        const all = (q) => [...document.querySelectorAll(q.split(',').map((s) => w + s).join())].filter((e) => e.getClientRects().length), edge = document.querySelector(w + '.ah').parentElement.getBoundingClientRect().right, says = (e) => e.className + ' ' + e.textContent.slice(0, 24);
+        const rolls = all('.ah-roll').filter((e) => { e.scrollTop = 1e6; const g = e.querySelector('.ah-bag').getBoundingClientRect(), r = e.getBoundingClientRect(); e.scrollTop = 0; return g.bottom <= r.bottom + 2 && g.height > 40; }).length;
+        return { seen: all('.ah-nm > small').length, rolls, past: all('.ah-top > *,.ah-aside,.ah-aside button').filter((e) => e.getBoundingClientRect().right > edge + 1).map(says),
+          cut: all('.ah-nm,.ah-st,.ah-bh,.ah-aside,.ah-bag,.ah-roll').filter((e) => e.scrollWidth > e.clientWidth + 1).map(says) };
+      }, W);
+      step('AH-22 at 955x936 in ' + lang.slice(0, 2) + ' the item panel, every Level, ground and bag count stand whole, and every bag is reached', cut.seen === 4 && cut.rolls === 4 && !cut.past.length && !cut.cut.length, cut);
+      await page.setViewportSize({ width: 1920, height: 1080 });
+    }
   });
 
   await part('full', async () => {

@@ -14,6 +14,7 @@
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   IE-OWNER   the owner's own sentences stand word for word
+//   IE-TERMS   the age the Create Account screen says is the Terms' own, and the Terms count the heroes the game gives, in three languages
 //   IE-WORDS   every answer of the sign-in service has this screen's line, and a wrong password never says which half was wrong
 //   IE-KIT     each weapon's gear, abilities and supplies are the rows the server grants
 //   IE-SAYS    every ability a hero can cast says what it does, and what it says is on its row: its shape, its element, what it lands
@@ -34,7 +35,8 @@ const GUARD = 'tests/iron-entry.mjs';
 const NOW = Date.parse('2026-12-22T20:00:00Z'), HOUR = 3600000;
 const OWNER = { tagline: 'Every adventure begins at the hearth.', genre: 'An idle MMORPG. Play solo or with friends.', rule_1: 'Your weapon determines how you fight.',
   rule_2: 'Train any combat skill and switch weapons freely in town.', rule_3: 'Your hero can master them all.',
-  party_grow: 'Start with one hero. Reach Level {level} to recruit three more and build your own party of four.' };
+  /* the four start together (Tyler 2026-12-26, "Party of four fights first") */
+  party_grow: 'Three more heroes join before the first hunt.' };
 
 async function pure(base) {
   const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
@@ -44,6 +46,17 @@ async function pure(base) {
 
   for (const [k, v] of Object.entries(OWNER)) is('IE-OWNER', ENTRY_TEXT[k], v, k);
 
+  { // IE-TERMS
+    const { HERO_SLOTS } = await imp('src/data/shops.js'), four = { '': 'four characters', 'pt-BR/': 'quatro personagens', 'pl-PL/': 'cztery postacie' };
+    is('IE-TERMS', HERO_SLOTS.count, 4, 'the heroes an account has');
+    for (const [dir, words] of Object.entries(four)) {
+      const age = (/\n  age: '([^']+)'/.exec(readFileSync(join(base, 'src/data/text', dir, 'entry.js'), 'utf8')) || [])[1] || '';
+      const terms = readFileSync(join(ROOT, 'legal', dir, 'TERMS_OF_SERVICE.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      const n = (/\d+/.exec(age) || [])[0], first = (/\n## 1\.[\s\S]*?(\d+)/.exec(terms) || [])[1];
+      is('IE-TERMS', n, first, dir + ' the age to play');
+      if (!terms.includes(words)) fails.push('IE-TERMS ' + dir + ' Terms do not say ' + words);
+    }
+  }
   { // IE-WORDS
     const { wordsFor } = await imp('src/app/iron/account-forms.js'), { AUTH_COPY } = await imp('src/net/auth.js');
     is('IE-WORDS', wordsFor(AUTH_COPY.signInFailed), 'Incorrect email or password.', 'a wrong password');
@@ -147,6 +160,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['IE-TERMS another age than the Terms', 'src/data/text/entry.js', 'at least 13 years', 'at least 12 years'],
   ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
   ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes', 'scythe'].includes(set)", 'true'],

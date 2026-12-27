@@ -152,6 +152,7 @@ export const SUMMARY = {
   times_with: 'Voltou com o grupo',
   times_on: 'Caçando',
   times_row: '{time} · {why}',
+  left_early: { one: '{count} herói saiu mais cedo: {why}', other: '{count} heróis saíram mais cedo: {why}' },
   end_outgrown_plain: 'Área superada',
   again_outgrown: 'Você já superou esta área.',
   end_heals_out: 'A comida acabou',

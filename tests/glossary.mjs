@@ -40,7 +40,7 @@ import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
-export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP',
+export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP', 'Health',
   'More', 'Loot', 'Rules', 'Sell',   // the Inventory's More > Loot Rules press and the rule's own Sell (?ui=iron, the loot-rules card)
   'Upgrades',   // the Equip Upgrades press, named in the first gear card (?ui=iron, sewer_gear_up)
   'New', 'Loadout',   // the Loadouts window's New Loadout and Save Loadout presses (?ui=iron, the iron_loadout card)

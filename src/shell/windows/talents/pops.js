@@ -10,15 +10,19 @@
 import { spentHearth, spentRoad } from '../../../core/roads.js';
 import { resetPrice } from '../../../core/wage.js';
 import { FIRST_ROAD, ROAD_RULES } from '../../../data/roads.js';
+import { ABILITIES } from '../../../data/abilities.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
+import { SIGNATURES } from '../../../data/signatures.js';
 import { TALENT_RESET } from '../../../data/talent-reset.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { dayLeft, gold, whole } from '../../../render/format.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-sections.js';
+import { abilitySays } from '../../ability-says.js';
+import { itemName, skillName } from '../../widgets/bits.js';
 import { costWords, pressOf, vowSays } from './panel.js';
-import { deepRoads, mainRoad, neededLevel, roadOf, roadsOf, weaponName, WEAPONS } from './reading.js';
+import { BIG_ELSEWHERE, bigIn, bigOf, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
 
 const FREE_TO = TALENT_RESET.freeUntilLevel;
 const row = (label, value, o = {}) => ({ p: 'row', label, value: String(value), ...o });
@@ -60,11 +64,11 @@ function autoPop(v, sc) {
   const hand = v.tl.hand, b = buildOf(v.tl, hand), deep = deepRoads(b), back = v.tl.refunded > 0 && v.tl.asks, pick = followed(v, sc);
   const shut = (id) => deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
-    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss']] }));
-  return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: back,
+    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigOf(r) ? [[t('roads.big_move'), t('roads.by_hand_only', { name: bigOf(r).n }), 'big']] : bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
+  return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: true,
     acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
     parts: /** @type {any[]} */ (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
-      .concat({ p: 'sec', text: t('roads.follow') }, back ? { p: 'list', across: true, rows: list } : list) };
+      .concat({ p: 'sec', text: t('roads.follow') }, { p: 'list', across: true, rows: list }) };   // side by side: one under the other, the third lay out of sight on a small laptop (the third party audit, 2026-12-27)
 }
 /** The Road picked in the Auto-Allocate panel: the one pressed, the one followed, the furthest walked, else the weapon's first. */
 export const followed = (v, sc) => { const b = buildOf(v.tl, v.tl.hand), r = roadOf(sc.follow); return r && r.weapon === v.tl.hand ? r.id : b.follow || mainRoad(b) || FIRST_ROAD[v.tl.hand]; };
@@ -94,9 +98,9 @@ function savedPop(v, sc) {
 
 /* what a first step past the seventh means: the other Roads stop there */
 function commitPop(v, sc) {
-  const id = sc.commit, deep = deepRoads(v.b).concat(id), rest = roadsOf(v.weapon).filter((r) => !deep.includes(r.id)), q = v.tl.reset;
+  const id = sc.commit, deep = deepRoads(v.b).concat(id), rest = roadsOf(v.weapon).filter((r) => !deep.includes(r.id)), lost = rest.filter(bigIn), q = v.tl.reset;
   return { title: t('roads.commit_to', { road: roadOf(id).n }), top: true, acts: [cancel(), btn(t('roads.commit'), 'tl-commit', { primary: true, off: v.busy })],
-    parts: [row(t('roads.upper'), deep.map((x) => roadOf(x).n).join(', ')), ...rest.map((r) => row(r.n, t('roads.points_max', { n: ROAD_RULES.half }))), ...(deep.length < 2 ? [row(t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel }))] : []),
+    parts: [row(t('roads.upper'), deep.map((x) => roadOf(x).n).join(', ')), ...rest.map((r) => row(r.n, t('roads.points_max', { n: ROAD_RULES.half }))), ...(deep.length >= roadsOpen(v) ? lost.map((r) => row(bigIn(r), t('roads.requires_reset'), { tone: 'loss' })) : []), ...(deep.length < 2 ? [row(t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel }))] : []),
       row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
 }
 
@@ -108,11 +112,23 @@ function vowPop(v, sc) {
     parts: [...vowSays(v, r), { p: 'gap' }, row(t('roads.cost'), costWords(false, p.n)), row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
 }
 
+/** The big move of weapon type `w` that stands on none of its Roads: { name, from, lines }, or null. */
+export function bigFor(w) {
+  const at = BIG_ELSEWHERE[w];
+  if (!at) return null;
+  if (at.ability) { const a = ABILITIES[at.ability]; return { name: a.n, from: skillName('melee') + ' ' + whole(a.unlock), lines: [abilitySays(at.ability)] }; }
+  const s = SIGNATURES[at.signature];
+  return { name: s.name, from: itemName(s.id), lines: [s.tip] };
+}
+/** Every big move of weapon type `w` by name: its Roads', then its own ('' for the Chain Scythe, which has none). */
+export const bigsOf = (w) => [...roadsOf(w).map(bigIn), (bigFor(w) || { name: '' }).name].filter(Boolean).join(', ');
+/* the gold names are said once, beside the title: ten cards that each said it read as a wall */
 function weaponsPop(v) {
-  return { title: t('roads.weapon_types'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
-    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon }; }) };
+  return { title: t('roads.weapon_types'), sub: t('roads.big_move'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
+    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon, facts: bigsOf(w) ? [['', bigsOf(w), 'big']] : null }; }) };
 }
 
+/** @returns {{ title: string, parts: any[], acts: any[], sub?: string, wide?: boolean, top?: boolean } | null} the open pop, or null */
 export function popOf(v, sc, now) {
   switch (sc.pop) {
     case 'commit': return sc.commit ? commitPop(v, sc) : null;

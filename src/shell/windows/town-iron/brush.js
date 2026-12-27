@@ -5,9 +5,10 @@
 // from assets/ui/iron/town/props.png (tools/make-town-props.mjs). A prop that didn't load draws nothing. The rest are brushes: a canvas at
 // one art pixel to two screen pixels, a light, a prop stood by its own feet. Display only; nothing here knows a number of the game's.
 // ════════════════════════════════════════════════════════════════════════
-import { loadAtlasSet } from '../../../world/atlas.js';
+import { loadAtlasPages } from '../../../world/atlas.js';
 import { heldImage } from '../../../render/images.js';
 import { TOWN_PROPS } from '../../../data/world/town-props.js';
+import { readsTrue } from '../../../render/true-pixels.js';
 
 /* key: [sheet, sprite]; every frame of its one clip side by side on IMG[key] */
 const crops = ['turnip', 'carrot', 'wheat', 'potato', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit', 'moonbloom'];
@@ -46,7 +47,7 @@ export const SHEETS = Object.freeze({
 
 /** Every prop that has loaded, a canvas each: its frames side by side. */
 export const IMG = /** @type {Record<string, any>} */ ({});
-/** The sheets that have loaded: set name -> { manifest, image }, for the townsfolk (./strip.js). */
+/** The sheets that have loaded: set name -> { manifest, images: one a page }, for the townsfolk (./strip.js). */
 export const LOADED = new Map();
 const ASKED = new Map();   // sheet -> its one promise
 let DOC = null;
@@ -68,11 +69,11 @@ function ask(set) {
   if (!ASKED.has(set)) {
     const p = set === 'props'
       ? heldImage(DOC, 'assets/ui/iron/town/props.png?v=' + version()).then((image) => { for (const [k, [x, y, w, h]] of Object.entries(TOWN_PROPS)) IMG[k] = cut(image, [[x, y]], w, h); })
-      : loadAtlasSet({ doc: DOC, version: version() }, set).then((art) => {
+      : loadAtlasPages({ doc: DOC, version: version() }, set).then((art) => {
         LOADED.set(set, art);
         for (const [k, [s, name]] of Object.entries(SPRITES)) {
           const row = s === set ? art.manifest.sprites[name] : null;
-          if (row) IMG[k] = cut(art.image, Object.values(Object.values(row.anims)[0].dirs)[0], row.frame[0], row.frame[1]);
+          if (row) IMG[k] = cut(art.images[(row.page || 1) - 1], Object.values(Object.values(row.anims)[0].dirs)[0], row.frame[0], row.frame[1]);
         }
       });
     ASKED.set(set, p.catch(() => { ASKED.delete(set); }));   // a sheet that failed is asked for again next time; the rest draw
@@ -115,6 +116,7 @@ export function figure(W, H, fn) {
   const x = c.getContext('2d');
   if (!x) return c;
   fn(rects(x), x);
+  if (!readsTrue(c.ownerDocument)) return c;   // no dark outline
   const d = x.getImageData(0, 0, W, H), a = d.data, o = new Uint8ClampedArray(a);
   for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
     const i = (y * W + X) * 4;

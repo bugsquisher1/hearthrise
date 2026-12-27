@@ -26,7 +26,9 @@
 //             every stop open, reached from the town's start, never a station stand or an exit; a path between stops; over a
 //             whole loop each changes only on FOLK_TICK_HZ and stands on whole art px (a walker costs that many paints a
 //             second, never the frame rate), reaches every stop, walks at most 40% of its loop (work in bursts, not pacing),
-//             carries no name plate and is never a player; only a map with townsfolk gets them
+//             carries a name plate only when it has a name (in the townsfolk's own color, and not while its bubble says it) and is never a player; only a map with townsfolk gets them
+//   TL-SAY    a press on Harry or Ellie (a row with `says`) is theirs, never when a hero stands before them, and shows their name and next
+//             line over their head for a few seconds, their face to the camera while they rest; no line twice before all are said
 //   TL-TURN   a turning piece (the mill's waterwheel) is its building's own pixels: frame 0 is the art, every frame its outline
 //   TL-SWAY   a banner or an awning is drawn as its twin: the same class, frame, anchor and footprint, frame 0 its art exactly,
 //             no pixel more than 2 px from where the art had it, on the half beat, each placed one from its own frame
@@ -47,6 +49,7 @@
 //             past the clip the chest holds its loop
 //   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
+//   TL-GATE   a tap on the drawn town gate opens Hunts
 //   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
 //             9 px wide and wider): in each frame the flames end in a point, and every fuel's fire has the plain one's shape
 //   TL-SEASON the season's decoration (src/data/world/season.js, src/world/town-season.js; Tyler 2026-12-23, "a christmas tree with some presents
@@ -55,7 +58,7 @@
 //             over your hero behind it; it stands on the Hearth's west side, over the log stack; its candles turn on the beat; a tap
 //             anywhere on it does what the same tap does without it
 //   TL-SNOW   the season's snow (src/world/town-snow.js): it lies in its dates only and never before its art is in; at most one frame a tile, each
-//             one the sheet has; none reaches over water, rock or a floor, and none but loose flakes lies on the Great Hearth's stands; it is
+//             one the sheet has; none reaches over water, rock or a floor, and no drift ends in a line over six tiles long, none but loose flakes lies on the Great Hearth's stands; it is
 //             baked into the ground's chunks (over the ground, under all a frame draws, untappable), never composed a frame, and goes as it melts
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
@@ -87,7 +90,9 @@ import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../src/data/world/drawn.js';
 import { ATLAS_SETS } from '../src/data/world/atlas-sets.js';
 import { EMITTERS, SURFACES, LIFE_BEAT_FPS, GLANCES, SWAYS } from '../src/data/world/ambient-life.js';
 import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
+import { breathFrame } from '../src/render/motion.js';
 import { createTownFolk, folkExtras } from '../src/world/town-folk.js';
+import { t as playerText } from '../src/render/player-text.js';
 import { STATIONS } from '../src/data/world/stations.js';
 import { reachFrom } from '../src/world/core/path.js';
 import { openManifest } from '../src/data/world/art-budget.js';
@@ -179,6 +184,10 @@ export function problems(env) {
     if (lying(from, false).length) bad('TL-SNOW', 'the snow is drawn before its art is in');
     const flat = lying(from), snow = Array.from({ length: flat.length / 3 }, (_, n) => ({ x: flat[n * 3], y: flat[n * 3 + 1], i: flat[n * 3 + 2] })), cells = book.sprite('season_snow').anims.idle.dirs.s.length;
     if (snow.length < 1000 || lying(until - 60000).length !== flat.length) { bad('TL-SNOW', 'the snow does not lie through its dates (' + snow.length + ' tiles)'); continue; }
+    /* the longest straight edge of a drift: neighbors along a side that are all half under (corner shapes 3 and 12 run east, 5 and 10 south) */
+    const shape = new Map(snow.filter((o) => o.i < FLAKES).map((o) => [o.y * W + o.x, (o.i >> 2) + 1])), edge = (k, q, d) => { let n = 0; while (shape.get(k + n * d) === q) n++; return n; };
+    const long = Math.max(...[...shape].map(([k, q]) => ([3, 12].includes(q) ? edge(k, q, 1) : [5, 10].includes(q) ? edge(k, q, W) : 0)));
+    if (long > 6) bad('TL-SNOW', 'a drift ends in a straight line ' + long + ' tiles long');
     if (new Set(snow.map((o) => o.y * W + o.x)).size !== snow.length) bad('TL-SNOW', 'two frames lie on one tile');
     if (snow.some((o) => !(Number.isInteger(o.i) && o.i >= 0 && o.i < cells))) bad('TL-SNOW', 'a frame the sheet does not have');
     const wrong = snow.filter((o) => !['grass', 'earth', 'cobble', 'flagstone'].includes(town.ground[o.y * W + o.x]));
@@ -343,7 +352,7 @@ export function problems(env) {
       const short = FACES.filter((d) => !(s.anims.idle.dirs || {})[d] || !(s.anims.walk.dirs || {})[d]);
       if (short.length) bad('TL-FOLK', r.id + ': its body ' + r.body + ' has no idle or walk facing ' + short.join(', ') + ' (a walker paths in eight directions)');
     }
-    if (book.frame(r.body).set !== 'townsfolk') bad('TL-FOLK', r.id + ': its body ' + r.body + ' is not a townsperson of its own (art/world/townsfolk)');
+    if (book.frame(r.body).set.split('.')[0] !== 'townsfolk') bad('TL-FOLK', r.id + ': its body ' + r.body + ' is not a townsperson of its own (art/world/townsfolk)');
     if (r.dye !== undefined) bad('TL-FOLK', r.id + ': its body ' + r.body + ' is dyed ' + r.dye + ' (a dye pulls the colour masks into the town)');
     if (wornBy.has(r.body)) bad('TL-FOLK', r.id + ' wears the body of ' + wornBy.get(r.body) + ', ' + r.body);
     wornBy.set(r.body, r.id);
@@ -373,13 +382,41 @@ export function problems(env) {
     units.forEach((u, i) => {
       seen[i].add(Math.round(u.x) + ',' + Math.round(u.y));
       if (Math.abs(u.x * T - Math.round(u.x * T)) > 1e-6 || Math.abs(u.y * T - Math.round(u.y * T)) > 1e-6) bad('TL-FOLK', rows[i].id + ' off the art px grid at ' + u.x + ',' + u.y);
-      if (u.plate) bad('TL-FOLK', rows[i].id + ' carries a name plate');
+      if (rows[i].name ? !u.plate || u.plate.kind !== 'folk' || u.plate.text !== playerText(rows[i].name) : u.plate) bad('TL-FOLK', rows[i].id + ' is named ' + JSON.stringify(u.plate) + ' over their head');
       if (u.ref && u.ref.player) bad('TL-FOLK', rows[i].id + ' is drawn as a player');
     });
   }
   if (offTick) bad('TL-FOLK', 'the townsfolk changed between ticks ' + offTick + ' time(s): a walker would cost the frame rate');
   if (changes / ((loopMs + 1000) / 1000) > FOLK_TICK_HZ) bad('TL-FOLK', 'the townsfolk changed ' + changes + ' times in ' + Math.round(loopMs / 1000) + ' s, over ' + FOLK_TICK_HZ + ' a second');
   rows.forEach((r, i) => { for (const [x, y] of r.route) if (!seen[i].has(x + ',' + y)) bad('TL-FOLK', r.id + ' never reaches its stop ' + x + ',' + y); });
+  /* TL-SAY: a press on a named one is theirs unless a hero stands over them; their name and their lines in turn stand over them, then go;
+     they face the camera while they rest and speak; the others say nothing */
+  const named = rows.filter((r) => r.says);
+  if (named.length < 2) bad('TL-SAY', named.length + ' townsfolk speak, not the two of the Great Hearth');
+  const press = (hits) => env.tapAction(town, { tile: [0, 0], hits }, { opens: TAP_OPENS, sites: SITE_OPENS, maps: {} });
+  rows.forEach((r, i) => {
+    const u = folk.frame(t0)[i], hit = { id: u.id, tx: null, ty: null, ref: u.ref }, act = press([hit]);
+    if (!r.says) { if (act.kind === 'folk' || folk.speak(r.id, t0) || folk.bubbles(t0).length) bad('TL-SAY', r.id + ' has no line and speaks'); return; }
+    if (act.kind !== 'folk' || act.who !== r.id) bad('TL-SAY', 'a press on ' + r.id + ' means ' + JSON.stringify(act));
+    if (press([{ id: 'outfit_knight', ref: { player: { id: 'x', slot: 0 } } }, hit]).kind === 'folk') bad('TL-SAY', r.id + ' takes the press of a hero standing before them');
+    const heard = [];
+    /* where they rest, the name over them lies on no hero standing one tile behind */
+    for (const [x, y] of r.route) if (STATIONS.some((q) => q.stands.concat(q.overflow || []).some(([sx, sy]) => sx === x && sy === y - 1))) bad('TL-SAY', r.id + '\'s name lies on a hero standing behind their stop ' + x + ',' + y);
+    r.says.forEach((key, n) => {
+      const at = t0 + n * 60000;
+      folk.speak(r.id, at);
+      const [b] = folk.bubbles(at + 1), v = folk.frame(at + 1)[i];
+      if (!b || b.who !== playerText(r.name) || b.x !== v.x || b.y !== v.y || /[{}]/.test(b.text)) bad('TL-SAY', r.id + ' line ' + n + ' reads ' + JSON.stringify(b));
+      else heard.push(b.text);
+      if (v.anim === 'idle' && v.dir !== 's') bad('TL-SAY', r.id + ' speaks with their back to the player (' + v.dir + ')');
+      if (v.plate) bad('TL-SAY', r.id + '\'s name stands twice while they speak');
+      if (folk.bubbles(at + 20000).length) bad('TL-SAY', r.id + ' is still speaking 20 s later');
+      const list = b && composeFrame(town, book, { hero: null, t: at, bubbles: [b] }, { ox: 0, oy: 0, w: town.w * T, h: town.h * T }, tables, T).bubbles;
+      if (b && (list.length !== 1 || list[0].who !== b.who || !(list[0].y < (b.y + 1) * T - 30))) bad('TL-SAY', r.id + '\'s bubble is not drawn over their head: ' + JSON.stringify(list));
+    });
+    if (new Set(heard).size !== r.says.length) bad('TL-SAY', r.id + ' says ' + new Set(heard).size + ' of ' + r.says.length + ' lines in as many presses');
+  });
+
   if (!env.folkExtras(town, book.sprites).units) bad('TL-FOLK', 'the walk scene of the town gets no townsfolk');
   const cellar = compile(WORLD_MAPS.find((m) => m.id === 'mill_cellar'));
   if (env.folkExtras(cellar, book.sprites).units) bad('TL-FOLK', 'a map with no townsfolk gets them');
@@ -502,8 +539,8 @@ export function problems(env) {
     for (const t of [t0, t0 + g.holdMs, t0 + 2 * g.holdMs]) {
       const view = { ox: o.x * T - 200, oy: o.y * T - 200, w: 400, h: 400 };
       const d = env.composeFrame(town, book, { t }, view, tables, T).sprites.find((x) => x.id === id);
-      const face = env.glanceOf(id, o.x, o.y, t), clip = book.sprite(id).anims.idle;
-      const want = book.frame(id, 'idle', face, Math.floor((t * clip.fps) / 1000) % book.frames(id, 'idle', face));
+      const face = env.glanceOf(id, o.x, o.y, t);
+      const want = book.frame(id, 'idle', face, breathFrame(book.sprite(id), t));
       if (!d || d.sx !== want.sx || d.sy !== want.sy) bad('TL-GLANCE', id + ' drawn facing other than its glance at t+' + (t - t0));
     }
   }
@@ -551,6 +588,16 @@ export function problems(env) {
     }
   }
 
+  /* TL-GATE: a tap on the drawn gatehouse, its arch and its towers, opens Hunts (a new player pressed the gate for a fight, 2026-12-26) */
+  {
+    const gate = town.objects.find((o) => o.id === 'havora_gatehouse');
+    const view = { ox: (gate.x - 4) * T, oy: (gate.y - 4) * T, w: 24 * T, h: 16 * T }, list = env.composeFrame(town, book, { t: 0 }, view, tables, T);
+    for (const [part, dx] of [['west tower', 1], ['arch', gate.fw / 2], ['east tower', gate.fw - 1]]) {
+      const X = Math.round((gate.x + dx) * T), Y = Math.round((gate.y + gate.fh - 0.5) * T);
+      const act = tapAction(town, { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: env.hitsUnder(list, X, Y) }, { opens: Object.assign({}, TAP_OPENS, env.sinkTaps), sites: SITE_OPENS, maps: {} });
+      if (act.kind !== 'window' || act.window !== 'hunts') bad('TL-GATE', 'a tap on the town gate\'s ' + part + ' acts ' + JSON.stringify(act) + ', want the Hunts window');
+    }
+  }
   /* TL-CHEST */
   const cs = book.sprite('hearth_chest'), cl = (cs && cs.anims) || {};
   const seat = town.ambient.find((a) => a.id === 'hearth_chest');
@@ -650,7 +697,7 @@ export function problems(env) {
 
 /* one frame of a hearth sprite: its size and its pixels */
 const fireFrame = (book, id, n) => { const f = book.frame(id, 'idle', 's', n), img = sheet(f.set); return { w: f.w, h: f.h, px: (x, y) => { const i = ((f.sy + y) * img.width + f.sx + x) * 4; return img.data.subarray(i, i + 4); } }; };
-const real = () => ({ seasons: SEASONS, createTownSeason, fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, createGroundChunks, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
+const real = () => ({ tapAction, seasons: SEASONS, createTownSeason, fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, createGroundChunks, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
 
 function selftest() {
   const ok = problems(real());
@@ -665,8 +712,8 @@ function selftest() {
   };
   const withLife = (fn) => (row, objects, ground, sp, w, h, T) => fn(lifeOf(row, objects, ground, sp, w, h, T), { row, objects, ground, w, h, T });
   const firstGlint = (l) => l.find((a) => /^water_glint/.test(a.id));
-  /* a copy of the town's townsfolk with person i edited; a stand tile of a station */
-  const folkWith = (i, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === i ? Object.assign({}, r, edit(r)) : r)) });
+  /* a copy of the town's townsfolk with one person edited, by place in the list or by id; a stand tile of a station */
+  const folkWith = (who, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === who || r.id === who ? Object.assign({}, r, edit(r)) : r)) });
   const stand = (id) => { const st = STATIONS.find((x) => x.id === id || x.kind === id); return [st.stands[0][0], st.stands[0][1], 9000, 's']; };
   const fire = (edit) => (book, id, n) => { const f = fireFrame(book, id, n); return { w: f.w, h: f.h, px: edit(f, id, n) }; };
   const mutants = {
@@ -728,9 +775,16 @@ function selftest() {
       return Object.assign(s, { folk_carter: Object.assign({}, b, { anims: Object.assign({}, b.anims, { walk: Object.assign({}, b.anims.walk, { dirs }) }) }) });
     }) },
     'a townsperson of its own body dyed': { folk: folkWith(3, () => ({ dye: '2.5.0.0' })) },
+    'the hearth-hand has no lines': { folk: folkWith('hearth_hand', () => ({ says: undefined })) },
+    'a named one rests right in front of a hero\'s stand': { folk: folkWith('hearth_hand', (r) => { const [x, y] = STATIONS.find((q) => q.id === 'hearth').stands[0]; return { route: [[x, y + 1, 9000, 'n'], ...r.route.slice(1)] }; }) },
+    'the wood hauler says one line over': { folk: folkWith('wood_hauler', (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
+    'a press walks through a named townsperson': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.says)) }, o) },
+    'a named townsperson takes the press of a hero before them': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.player)) }, o) },
     'two townsfolk in one body': { folk: folkWith(1, () => ({ body: 'folk_market_woman', dye: undefined })) },
     'a walker moves every frame': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => (u.anim === 'walk' ? Object.assign({}, u, { x: u.x + (now % 62.5) / 32 / 62.5 }) : u)) }); } },
     'a townsperson with a name plate': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { plate: { text: 'Hob', kind: 'peer' } })) }); } },
+    'a name stands over a speaker and in their bubble': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u, i) => (a[2][i].name ? Object.assign({}, u, { plate: { text: playerText(a[2][i].name), kind: 'folk' } }) : u)) }); } },
+    'a named townsperson with no name over them': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { plate: undefined })) }); } },
     'a townsperson drawn as a player': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { ref: { player: { id: 'x', name: 'Hob' } } })) }); } },
     'a townsperson never leaves its first stop': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u, i) => Object.assign({}, u, { x: a[2][i].route[0][0], y: a[2][i].route[0][1] })) }); } },
     'the cellar gets townsfolk': { folkExtras: () => ({ units: () => [] }) },
@@ -758,6 +812,8 @@ function selftest() {
     /* TL-SNOW */
     'the snow never melts': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: s.frame, snow: (t) => s.snow(Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
     'the snow drawn before its art is in': { createTownSeason: (o) => { const s = createTownSeason({ sprites: o.sprites, landed: () => true }); return { frame: createTownSeason(o).frame, snow: s.snow }; } },
+    'a drift with a ruled edge': { createTownSeason: (o) => { const s = createTownSeason(o), ruled = (f) => { const lies = new Set(); for (let i = 0; i < f.length; i += 3) lies.add(f[i] + ',' + f[i + 1]); const row = (y) => Array.from({ length: 9 }, (_, i) => [3 + i, y, 8]);
+      for (let y = 54; ; y++) if (row(y).every(([x]) => !lies.has(x + ',' + y))) return Int16Array.from([...f, ...row(y).flat()]); }; return { frame: s.frame, snow: (t) => (s.snow(t).length ? ruled(s.snow(t)) : s.snow(t)) }; } },
     'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: { _: 0.7, ':': 0.72 }, melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
     'snow on the river': { createTownSeason: (o) => { const s = createTownSeason(o), wet = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: Object.assign({ '~': 0.6 }, SEASONS[0].snow.cover) })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? wet : new Int16Array(0)) }; } },
     'the snow composed each frame again': { composeFrame: (m, b, st, ...r) => { const l = composeFrame(m, b, st, ...r); return Object.assign({}, l, { decals: Array.from(st.snow || [], () => ({ id: 'season_snow' })).concat(l.decals) }); } },
@@ -790,6 +846,7 @@ function selftest() {
     'compose ignores the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, Object.assign({}, st, { ambientPlay: null }), ...r) },
     'the chest takes no tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y) },
     'the chest lies under the Hearth in a tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y).concat(hitsUnder(Object.assign({}, l, { sprites: [], decals: [] }), X, Y)) },
+    'the town gate does nothing': { sinkTaps: Object.assign({}, SINK_TAPS, { havora_gatehouse: undefined }) },
     'the chest opens the Tower on Climb': { sinkTaps: Object.assign({}, SINK_TAPS, { hearth_chest: { open: 'window', window: 'tower' } }) },
     'compose names no tile of the chest': { composeFrame: (...a) => { const l = composeFrame(...a); return Object.assign({}, l, { fx: l.fx.map((e) => Object.assign({}, e, { shade: null })) }); } },
     'the smoke bumps through the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, st.ambientPlay ? Object.assign({}, st, { ambientPlay: { hearth_chest: st.ambientPlay.hearth_chest } }) : st, ...r) },

@@ -57,7 +57,7 @@ import { honeOf, ammoPerShot } from '../src/core/ammo.js';
 
 const U = H.UIDS[0];
 const B = '00000000-0000-4000-8000-000000117502';
-const HUNT = 'mill_cellar';
+const HUNT = 'millrace_sewer';
 const MIN = 60000;
 /* A steady half hour on the fixture ground: ghouls in every pocket; a Level 24 hero eats one to three Cooked Shrimp a minute and lives on both paths. */
 const T0 = Date.UTC(2026, 11, 1, 12, 0, 0);

@@ -10,6 +10,7 @@
 //   GU-SPARE  Spare Gear is what Sell Spare Gear would sell less what another hero is marked for, and Sell All sells exactly the squares it shows
 //   GU-WHOLE  every copy in the bag stands in one group, none lost and none twice
 //   GU-SHUT   with a hero not opened yet nothing in Storage is called spare (played 2026-12-25: a mage's upgrade read as spare)
+//   GU-FULL   Equip Upgrades with 99 of 100 places taken: every piece goes on, what came off is in Storage and the bag never passes its cap
 //   GU-FRESH  a changed bag is read again on the next paint
 // ci-step: client-guards | Gear groups - each piece is an upgrade, another hero's, a choice or spare, and Sell All sells what it shows
 // ci-run: node tests/gear-use.mjs
@@ -20,6 +21,8 @@
 import * as Use from '../src/shell/gear-use.js';
 import { spareSaleOf } from '../src/shell/windows/all-heroes/sell.js';
 import { spareOf } from '../src/shell/loot-for.js';
+import { equipUpgrades, withStored } from '../src/shell/widgets/upgrade-line.js';
+import { stepsOf } from '../src/shell/wear-room.js';
 import { bagOf, rulesOf, shopOf } from '../src/session/item-sections.js';
 
 const J = JSON.stringify, SKILLS = Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 45, xp: 0 }]));
@@ -63,10 +66,29 @@ async function check(o) {
   one.s.inventory = { ...HELD, iron_platebody: 1 };
   await tick();
   ok(o.groups(ctx, one, bagOf(one)).spare.some((r) => r.id === 'iron_platebody' && r.qty === 1), 'GU-FRESH four sold, and the group still shows them');
+
+  /* the server's own rule: a step that would leave the bag past its cap is refused whole */
+  const fill = Object.fromEntries(Array.from({ length: 95 }, (_, i) => ['stack_' + i, 1])), full = hero(2, { ...KIT }, { ...fill, steel_boots: 2, steel_platelegs_true: 2, steel_helm_true: 2, steel_gauntlets_true: 2 }), s = full.s, store = {}, plan = { ops: { boots: 'steel_boots', pants: 'steel_platelegs_true', helmet: 'steel_helm_true', gloves: 'steel_gauntlets_true' }, picks: [1] };
+  s.state = { bank_cap: 100 };
+  Object.assign(full, { load: async () => ({ ok: true }), resync: async () => ({ ok: true }), edgeIntent: async (verb, b) => {
+    const bag = { ...s.inventory }, eq = { ...s.equipment };
+    for (const [k, id] of Object.entries(b.equip)) { if (eq[k]) bag[eq[k]] = (bag[eq[k]] || 0) + 1; if (id && !--bag[id]) delete bag[id]; eq[k] = id; }
+    if (Object.keys(bag).length > 100) return { ok: false, error: 'bank_full', verb };
+    Object.assign(s, { inventory: bag, equipment: eq });
+    return { ok: true, verb };
+  } });
+  const account = { server: { rpc: async (fn, b) => { for (const { item } of b.p_items) { store[item] = s.inventory[item]; const bag = { ...s.inventory }; delete bag[item]; s.inventory = bag; } return { ok: true, body: { ok: true, count: b.p_items.length } }; } } }, refused = [], ask = full.edgeIntent;
+  full.edgeIntent = async (...a) => { const x = await ask(...a); if (!x.ok) refused.push(x.error); return x; };
+  const r = await o.equip(full, {}, () => {}, plan, account);
+  ok(r.ok && Object.entries(plan.ops).every(([k, id]) => s.equipment[k] === id), 'GU-FULL with 99 of 100 places the pieces stay off: ' + J(r));
+  ok(ids(Object.keys(store).map((id) => ({ id }))) === ids(['boots', 'pants', 'helmet', 'gloves'].map((k) => ({ id: KIT[k] }))) && r.stored === 4, 'GU-FULL Storage holds ' + J(store));
+  ok(!refused.length, 'GU-FULL the server was asked for what it refuses: ' + refused.join());
+  ok(/^Done\. \D*4/.test(withStored('Done.', r)) && withStored('Done', r) === withStored('Done.', r) && withStored('Done', { ok: true }) === 'Done', 'GU-FULL the answer does not say what went to Storage: ' + withStored('Done.', r));
+  ok(J(stepsOf({ boots: 'a', weapon: 'b', shield: null, belt: 'c' }, 1)) === '[["weapon","shield"],["boots"],["belt"]]', 'GU-FULL a weapon and the off hand are parted');
   return out;
 }
 
-const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups });
+const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades });
 const MUTANTS = [
   ['GU-UP', 'an upgrade left among the choices', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, up: g.up.slice(1), keep: g.keep.concat(g.up.slice(0, 1)) }; }; }],
   ['GU-WHO', 'a mate\'s upgrade sold as spare', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, who: [], spare: g.spare.concat(g.who) }; }; }],
@@ -74,6 +96,7 @@ const MUTANTS = [
   ['GU-SPARE', 'the whole stack under Spare Gear', (o) => { o.groups = (ctx, cs, list) => { const g = Use.gearGroups(ctx, cs, list); return { ...g, spare: g.spare.concat(g.keep.slice(0, 1)) }; }; }],
   ['GU-WHOLE', 'the kept copies of a split stack lost', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, keep: g.keep.filter((r) => !g.spare.some((s) => s.id === r.id)) }; }; }],
   ['GU-SHUT', 'a hero not opened is passed over', (o) => { o.read = (ctx) => ({ ...Use.gearRead(ctx), all: true }); }],
+  ['GU-FULL', 'the refusal is the answer', (o) => { o.equip = (cs, sc, paint, plan) => cs.edgeIntent('equip', { equip: plan.ops }); }],
   ['GU-FRESH', 'the first read kept for good', (o) => { const had = new Map(); o.groups = (ctx, cs, list) => { if (!had.has(cs)) had.set(cs, Use.gearGroups(ctx, cs, list)); return had.get(cs); }; }],
 ];
 

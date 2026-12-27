@@ -48,13 +48,14 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 
 /**
  * @param {object} map  compileMap() output (kind 'town' or 'home')
- * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), held?: object|null, front?: () => boolean}} o
+ * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), held?: object|null, front?: () => boolean, units?: Function, says?: Function, speak?: Function, props?: object[]}} o
  *   at: where the hero stood last on this map; maps: map rows by id (exits);
  *   heroSprite: the hero's outfit sprite id (src/session/hero-look.js), read every frame; heroDye: its colors' key, the same;
  *   front: a tap on the tall part of a thing sends the hero before it (the new interface); absent, to the tile tapped;
  *   props: fixed props this scene adds to the map ([{id, x, y, ref, plate?}]: the sandbox signs,
  *   src/world/sandbox-scene.js), drawn like a home's furniture and never blocking a step;
  *   held: the view another hero's screen stood on as this one was picked (camera.js heldAt), or null;
+ *   says(now), speak(id, now): what the townsfolk are saying, and a press on one of them (town-folk.js);
  *   units(now): extra display-only units drawn with the scene's people (the sandbox's wanderer)
  */
 export function createWalkScene(map, o) {
@@ -63,8 +64,8 @@ export function createWalkScene(map, o) {
   let propsKey = null, props = [];
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
-  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), feet = trips && late.createTripFeet(trips, map);
-  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips }) : null;
+  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), atWork = late && late.createAtWork(map), feet = trips && late.createTripFeet(trips, map);
+  const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips, atWork }) : null;
   /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
   const land = (now) => !!feet && feet.land(steer, now);
 
@@ -125,22 +126,26 @@ export function createWalkScene(map, o) {
          on screen the hero stepped 0, 1, 3, 4 px on alternate frames. */
       const hx = onPixel(at.x), hy = onPixel(at.y);
       const heroId = (o.heroSprite && o.heroSprite()) || OUTFITS.knight;
-      const { anim, age } = walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
+      /* at its work it faces it (at-work.js), and in training it swings; `place` says the same facing to everyone else */
+      const face = works && !trip && atWork ? atWork.face(on, me.station) : null, dir = face ? face.dir : at.dir;
+      const { anim, age } = (face && atWork.swing(on, me.station, env.clock, o.sprites[heroId])) || walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
       return {
-        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir: at.dir, diag: at.diag, anim, age,
+        hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir, diag: face ? face.diag : at.diag, anim, age,
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
         arrival: framed > 0 ? { x: arrived[0], y: arrived[1], w: framed * framed * (3 - 2 * framed), held } : null,
-        units, bubbles: [], props: o.props && o.props.length ? props.concat(o.props) : props,
+        units, bubbles: o.says ? o.says(now) : [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */
-        place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir: at.dir },
+        place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir },
+        struck: atWork ? atWork.struck() : null,   // the dummies and butts the heroes in training have just hit (core/compose.js)
       };
     },
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */
     tap(pick, now) {
       const act = tapAction(map, pick, opts);
+      if (act.kind === 'folk') { if (o.speak) o.speak(act.who, now); return act; }   // they speak; the hero stays where it is
       if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') { steered = true; sent = false; }
       if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') land(now);
       if (act.kind === 'walk') steer.walkTo(act.to, now, true);

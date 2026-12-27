@@ -28,6 +28,7 @@ import { JEWEL_PERKS } from '../../data/jewelry.js';
 import { perkRows } from '../perk-rows.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { demandWords } from '../market-demand.js';
+import { phoneLook } from '../../render/phone-look.js';
 
 const GAP = 10;
 const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
@@ -57,10 +58,10 @@ export function tipHtml(id, o) {
   const fl = worn ? '' : flavourOf(id);
   if (fl) h += '<i class="hw-tip-flavour">' + esc(iron && !/[.!?]$/.test(fl) ? fl + '.' : fl) + '</i>';
   /* a Signature is its one fixed rule: the tooltip names it under the kind line (visual read 2026-11-26: it named none) */
-  const rule = signatureRuleOf(id, opt.piece);
+  const hero = { equipment: opt.equipment, bar: opt.bar }, rule = signatureRuleOf(id, opt.piece, hero);
   if (rule) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.sig_rule')) + '</small>' + esc(rule) + '</p>';
   /* the ability its rule starts from, red when this hero can't play it (`equipment`, `bar`: the hero's, both the server's) */
-  const starts = rule ? signatureNeedOf(id, opt.piece, { equipment: opt.equipment, bar: opt.bar }) : null;
+  const starts = rule ? signatureNeedOf(id, opt.piece, hero) : null;
   if (starts) h += '<p class="hw-tip-line hw-tip-needs' + (starts.short ? ' is-short' : '') + '"><small>' + esc(t('item.sig_needs')) + '</small>' + esc(starts.text) + '</p>';
   /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
@@ -133,7 +134,7 @@ export function tipHtml(id, o) {
   const sale = saleWords(id);
   /* A PLAYER WANTS IT (market release 1): another player's Wanted is its own row above the shop's Sell Price (label and value, CLAUDE.md §11) */
   const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;
-  if (want) h += '<p class="hw-tip-line hw-tip-want is-row"><small>' + t('market.want_tip_k') + '</small>' + esc(demandWords(want.each)) + '</p>';
+  if (want) h += '<p class="hw-tip-line hw-tip-want is-row"><small>' + t('market.want_tip_k') + '</small>' + esc(opt.piece ? gold(want.each) : demandWords(want.each)) + '</p>';
   if (bid !== undefined && bid !== null) {
     h += '<p class="hw-tip-line is-row"><small>' + t('panes.value') + '</small>' + esc(t('panes.the_shop_pays', { bid: gold(bid), gold: piece ? '' : ' ' + t('panes.each', { gold: opt.qty > 1 ? t('panes.for', { bid: gold(bid * opt.qty), qty: whole(opt.qty) }) : '' }) })) + '</p>';
   }
@@ -186,6 +187,8 @@ export function showTip(doc, anchor, id, o) {
 export function showHtml(doc, anchor, key, html, label = false, right = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
+  const phone = touch && phoneLook(doc);
+  if (phone && anchor.closest('[aria-selected], [aria-pressed], .hi-sup')) return;   // a pick writes its facts on the page, and a supply's tap opens Supplies: a card would lie over them
   tipFor = anchor;
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
@@ -210,6 +213,12 @@ export function showHtml(doc, anchor, key, html, label = false, right = false) {
   if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
   el.style.left = Math.round(x) + 'px';
   el.style.top = Math.round(y) + 'px';
+  if (phone) view.setTimeout(() => { if (tipFor === anchor && covered(doc, anchor)) hideTip(doc, true); }, 160);
+}
+/* on a phone what a tap opens takes the page: the card of the thing tapped would lie over it */
+function covered(doc, el) {
+  const r = el.getBoundingClientRect(), top = r.width ? doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+  return !top || !(el.contains(top) || top.contains(el) || top.closest('.hw-tip'));
 }
 
 /** Hide the tooltip. On touch only a press does (`byPress`): the emulated hover's mouseout fires when the row it points at moves. */

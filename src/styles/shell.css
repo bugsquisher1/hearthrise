@@ -227,7 +227,7 @@
 .hs-coach-min::after { content: ''; width: 10px; height: 2px; background: currentColor; }
 .hs-coach-min:hover, .hs-coach-tab:hover { color: var(--ink); }
 /* A STEP ABOUT NOTHING ON THE SCREEN, and the tutorial's own button (../shell/coach-pages.js inMiddle): the middle of the screen, larger, the first thing read */
-:is(.hs-launchers, .hs-widget.is-hunt-topbar, .hs-widget.is-hunt-topbar.is-coach-docked, .hs-widget.is-hunt-topbar.is-coach-tight) > .hs-pointer.is-middle.is-middle:not(.is-min) { position: fixed; inset: 34% auto auto 50%; translate: -50% 0; display: block; box-sizing: border-box; width: min(400px, 80vw); max-height: none; padding: 16px 20px; font-size: 16px; visibility: visible; }
+:is(.hs-launchers, .hs-widget.is-hunt-topbar, .hs-widget.is-hunt-topbar.is-coach-docked, .hs-widget.is-hunt-topbar.is-coach-tight) > .hs-pointer.is-middle.is-middle:not(.is-min) { position: fixed; inset: 34% auto auto 50%; translate: -50% 0; display: block; box-sizing: border-box; width: min(400px, 80vw); max-height: none; padding: 16px 20px; font-size: var(--t-small); visibility: visible; }
 .hs-pointer.is-middle::before, .hs-pointer.is-middle > :is(.hs-coach-min, .hs-coach-more) { display: none; }
 .hs-pointer.is-middle > .hs-coach-foot { margin-top: 12px; }
 /* ...on a phone from under the top bar, so its Next stands clear of the action bar */
@@ -310,7 +310,17 @@
 /* the new UI is busier, so the control to press next keeps its ring and beats until it is pressed (owner 2026-12-23) */
 :root[data-ui="iron"] [data-coach-ring] { outline: 3px solid var(--k-ember-3); animation: hs-coach-beat 1.2s steps(1) infinite; }
 @keyframes hs-coach-beat { 50% { outline-color: var(--k-title); } }
-@media (prefers-reduced-motion: reduce) { :root [data-coach-ring][data-coach-ring] { animation: none; } }
+/* HUNTS WHILE A NEW PLAYER STANDS IDLE (../shell/idle-ring.js): the same ring, and its words stay up beside it */
+.hs-launch[data-idle-ring] { outline: 3px solid var(--gold-2); outline-offset: -4px; animation: hs-coach-ring 1.2s steps(1) infinite; }
+:root[data-ui="iron"] .hs-launch[data-idle-ring] { outline-color: var(--k-ember-3); outline-offset: 3px; animation-name: hs-coach-beat; }
+:root .hs-launchers .hs-launch.hs-launch[data-idle-ring]::before { display: none; }   /* its name gives way to the words */
+.hs-idle-word {
+  position: absolute; z-index: 11; top: calc(100% + 6px); right: 0; padding: 3px 8px; white-space: pre; pointer-events: none;
+  font: 700 var(--t-micro) var(--f-ui); color: var(--ink); background: var(--bg-2); border: 1px solid var(--steel-btn);
+}
+:root[data-ui="iron"] .hs-idle-word { top: auto; bottom: calc(100% + 12px + var(--dock-up, 0px)); right: calc(-1 * var(--dock-over, 0px)); font-size: var(--t-small); color: var(--m-bone-1); background: var(--k-body); border-color: var(--k-bronze-d); }
+.hs-hud:has(.hs-launch[data-idle-ring]) .hs-online { visibility: hidden; }   /* the words stand where the online count does */
+@media (prefers-reduced-motion: reduce) { :root :is([data-coach-ring][data-coach-ring], .hs-launch[data-idle-ring]) { animation: none; } }
 .hs-launch:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -4px; }
 .hs-launch.is-open { color: var(--gold-2); }
 .hs-launch.is-open::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--gold); }
@@ -349,7 +359,9 @@
   background: var(--bg-2); border: var(--art-3) solid transparent; border-image: url('../../assets/ui/steel-frame-thin.png') 3 / var(--art-3) stretch; image-rendering: pixelated;
   font-family: var(--f-ui); font-size: var(--t-micro); line-height: 1.35; color: var(--ink); }
 .hs-launch-name { font-weight: 700; }
-.hs-launch { -webkit-touch-callout: none; }
+.hs-launch, [data-item], [data-piece], [data-it], [data-monster], [data-hunt] { -webkit-touch-callout: none; }
+/* a finger held on one opens its menu, not a selection */
+[data-item], [data-piece], [data-it], [data-monster], [data-hunt] { -webkit-user-select: none; user-select: none; }
 /* ── A GROUP'S MENU (launcher.js barPlan; Tyler 2026-11-16, the row had grown to 19 icons): the group's icon is a launcher like any
    other, lit while one of its windows is open; its menu hangs under it, right-aligned to it, a Forged Steel popup (the thin frame,
    solid). One line a window: its glyph, its name, its key. The open window's line carries the picked row's gold bar. */

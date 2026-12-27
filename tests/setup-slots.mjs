@@ -359,7 +359,8 @@ const unitsOf = (db, uid) => one(db, `select coalesce(jsonb_object_agg(item_id, 
     union all select b.item_id, b.qty_left from public.hunt_bag b join public.hunt_sessions s on s.id = b.session_id and s.ended_at is null where b.user_id = $1 and b.slot = 0
     union all select item_id, 1 from public.hunt_equip_pending where user_id = $1 and slot = 0) u group by item_id having sum(n) > 0) v`, [uid]);
 
-/* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 20 hero on a deadly ground with ten shrimp, on Bold, falls about five minutes in.
+/* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 18 hero on a deadly ground with ten shrimp, on Bold, falls inside eight minutes
+   (Level 20 before each hero had an Armor Expertise, 3195: it then lived through them).
    The boots go on at +20 s and land at the seed horizon; the helm is pressed in the last seconds and is still on its way when the hero falls. */
 async function swapThenDie(db, door) {
   const { H, M } = await swapHarness();
@@ -371,7 +372,7 @@ async function swapThenDie(db, door) {
   const hunt = async (helmAt) => {
     await pinNow(FROM);
     await db.query("select setval('public.hr_test_uuid_seq', 8000, false)");   /* the dice, whichever arms ran first: a roll that falls at 402 s from a full start and a short one alike (2260) */
-    const h = await H.hunter(db, M, { deadly: true, level: 20, fromMs: FROM, gold: 0, keepKit: true, inv: { cooked_shrimp: 10, [BOOTS]: 1, [HELM]: 1 }, bag: [{ item: 'cooked_shrimp', qty: 10 }],
+    const h = await H.hunter(db, M, { deadly: true, level: 18, fromMs: FROM, gold: 0, keepKit: true, inv: { cooked_shrimp: 10, [BOOTS]: 1, [HELM]: 1 }, bag: [{ item: 'cooked_shrimp', qty: 10 }],
       options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat] },
       beforeEnter: async () => { await clearRate(db, uid); const r = await saveSetup(db, uid, 0, 'Tank'); if (!r || r.ok !== true) throw harnessError('saving Tank answered ' + JSON.stringify(r)); } });
     const units = await unitsOf(db, uid);
@@ -526,7 +527,12 @@ const ARMS = {
     const rows = await q(db, `select p.proname, p.prosrc from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
       and p.prosrc ~* 'insert\\s+into\\s+public\\.player_(action_sets|hunt_presets)'`);
     if (rows.length < 5) out.push(`only ${rows.length} writers found: the search broke, not the rule`);
-    for (const r of rows) if (!/hr_setup_locked\s*\(/.test(r.prosrc)) out.push(`${r.proname} writes a setup number and never asks hr_setup_locked`);
+    /* a hero's very first bar (3020-first-hero-bar.sql): a trigger on the hero's own birth, preset 0, only where no bar is stored, and no role can call it */
+    const BIRTH = 'hr_first_hero_bar';
+    if (Number(await one(db, `select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = $1 and (p.prorettype <> 'trigger'::regtype
+      or has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')
+      or p.prosrc !~ 'values \\(new\\.user_id, 0, 0,' or p.prosrc !~ 'on conflict do nothing')`, [BIRTH]))) out.push(BIRTH + ' is more than a new hero\'s first bar');
+    for (const r of rows) if (r.proname !== BIRTH && !/hr_setup_locked\s*\(/.test(r.prosrc)) out.push(`${r.proname} writes a setup number and never asks hr_setup_locked`);
     return out;
   },
 

@@ -183,6 +183,10 @@ export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, sh
    past 40 it is a lap of the Catacombs, begun while a monster stood in the short way and left again half a second later. */
 export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2, wayRound: 20 });
 
+/* A BOSS FROM THE FRONT: `south`, how many tiles south of a boss a Melee leader walks to pull him (src/core/hunt/pull-cycle.js travel); `step`, how many
+   steps a Melee hero beside a boss left alone walks round him to its place in front (roles.js stepToFront). */
+export const BOSS_FRONT = Object.freeze({ south: 2, step: 3 });
+
 /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "fix pathing so that the tank doesn't stand next to the wall. During an
    8 box it ruins the whole point"). A holding tank whose pack is still walking in, more of it than his tile's box
    can take, steps at most `steps` moves (round the monsters, inside the pack area) to a tile with more room before

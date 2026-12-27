@@ -105,12 +105,12 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-2 the tier and wear ahead']], testReads: ['GEAR_STEPS', 'tierLevel'],
     perturb: NP('not-built', 'the power step (R9) reads it; no engine path does yet'),
     ev: 'STATED (04 section 1 worked value; wearAhead JUDGMENT, half a tier)' }),
-  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops', {
-    at: [at('src/data/gear-profiles.js', 'dropPm: 200, levels: 3, salePm: 1500'), at('src/data/loot-bands.js', 'OFF_WEIGHT_PM = 150'), at('src/data/loot-bands.js', 'OFF_WEAPON_PM = 200'), at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),")],
-    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)',
-    range: 'pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000',
+  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts and Fine (owned pieces only since 2026-12-26): how far a cut moves a plain piece, what Fine adds, and how often another weight or kind of weapon drops', {
+    at: [at('src/data/gear-profiles.js', 'levels: 3, salePm: 1500'), at('src/data/loot-bands.js', 'OFF_WEIGHT_PM = 150'), at('src/data/loot-bands.js', 'OFF_WEAPON_PM = 200'), at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300 }),")],
+    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); no drop lands as one (src/core/drops.js); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)',
+    range: 'pm 200 to 400; Fine 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12)',
     touches: 'which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'FINE', 'OFF_WEIGHT_PM', 'OFF_WEAPON_PM', 'cutOfDrop'],
+    tests: [['tests/gear-cuts.mjs', 'GC-1 a plain row lands itself']], testReads: ['GEAR_CUTS', 'FINE', 'OFF_WEIGHT_PM', 'OFF_WEAPON_PM'],
     perturb: NP('not-built', 'the cut stat shift is read by the item rows; no engine path re-derives them from the dial'),
     ev: 'STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)' }),
   L('gear.slot-weights', 'equipment', 'archetype', 'Gear slot weights', {
@@ -122,9 +122,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
   L('gear.rarity-levels', 'equipment', 'global', 'Item Levels a rarity adds', {
-    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
+    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 13, very_rare: 23, hearthforged: 23, signature: 33 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 23, catacombs: 13, fixedTrait: 13 }),')],
     def: 'a worn piece counts as an item of its Level plus its rarity\'s, stats only (src/core/gear-level.js); ownLevels: the Tower\'s weapons, the Catacombs\' pieces and a named item that always carries a Trait, whose row is its rarity',
-    range: 'rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good',
+    range: 'rising with rarity, a Very Rare at most one tier and three more (23, Tyler 2026-12-26): it is replaced a tier later, never kept for good',
     touches: 'how much a rare find is worth beside the Shop\'s and the bench\'s gear, so every hunt\'s chase', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/amount.mjs', 'a worn piece counts at its rarity\'s Levels']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'the matrix cells wear plain gear; a kit of each rarity was played by hand'),
@@ -253,7 +253,7 @@ export const GEAR_ECONOMY = [
     ev: 'MEASURED (2026-12-23, 72 four-hero hunts at Levels 22 to 200)' }),
   L('roads.nodes', 'equipment', 'content', 'The Talents\' own numbers: ranks, choices, Vows, The Hearth and the Favored Enemy', {
     at: [at('src/data/roads.js', "[opt('narrow_gate', 'Narrow Gate', [fx('packTaken', -800)])"), at('src/data/roads.js', "[opt('long_reach', 'Long Reach', [fx('type', 2500, 'primary')])"),
-      at('src/data/roads.js', 'export const HEARTH = Object.freeze(['), at('src/data/roads.js', 'export const FAVORED = Object.freeze(['), at('src/data/roads.js', 'export const LINES = Object.freeze({')],
+      at('src/data/roads.js', 'export const HEARTH = Object.freeze(['), at('src/data/roads.js', 'export const FAVORED = Object.freeze(['), at('src/data/roads.js', 'export const EXPERTISE = Object.freeze(['), at('src/data/roads.js', 'export const LINES = Object.freeze({')],
     def: 'each Talent\'s effect in hundredths of a percent of the hero\'s own number (damage dealt or taken, Critical Chance, health, healing, mana, food, one ability type), some on a condition (LINES: Health lines in permille, monsters in the fight), a few on the party or on every monster; src/core/roads.js grantsOf adds them, src/core/hunt/road-rows.js reads them at each blow, heal and shield, in amount.js and in the older chain of damage.js',
     range: 'the two Talents of a choice each win on some ground, stance or party; a damage Vow +1 to 2% party XP; no condition under half Health',
     touches: 'which build is best on which ground', out: [...KILL, ...SURVIVE], f: [],
@@ -500,7 +500,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('party.positioning', 'party', 'archetype', 'Where heroes stand and how they move', {
     at: [at('src/data/rule-subjects.js', 'export const HERO_DISTANCE = '), at('src/data/hunt-roles.js', 'export const KITE = ')],
-    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count'), home('src/core/hunt/roles.js#rangedPos', 'count'), home('src/core/hunt/roles.js#keepDistance', 'count')]),
+    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#BOSS_FRONT', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count'), home('src/core/hunt/roles.js#rangedPos', 'count'), home('src/core/hunt/roles.js#keepDistance', 'count')]),
     def: 'a back hero keeps 3 (ranger), 5 (healer) or 6 (mage) tiles behind, 1..8 allowed; a kiter looks 5 tiles for a spot; the tank holds a room\'s box; repaths every 0.5 to 1.5 s',
     range: 'tiles and ms; HERO_DISTANCE 1..8',
     touches: 'who a pack and a shooter reach, so who takes damage', out: SURVIVE, f: ['C-TARGET', 'E12'],
@@ -886,7 +886,7 @@ export const GEAR_ECONOMY = [
       /* the longest time limit a player may set on a session: a bound on a choice, it moves no pay */
       at('src/data/training.js', 'stopHoursMax: 168,')],
     rows: rows('the yard\'s grounds and hunts', [home('src/data/hunt-grounds.js#TRAINING_SPOTS', 'count'), home('src/data/hunt-grounds.js#TRAINING_GROUNDS', 'count'), home('src/data/hunts.js#TRAINING_HUNTS', 'count'), home('src/data/hunts.js#TRAINING_TRAVEL_S', 'count'), home('src/data/hunts.js#TRAINING_RESPAWN_MS', 'count'), home('src/data/hunts.js#trainingHunt', 'count')]),
-    def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
+    def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x3 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
     range: 'whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee',
     touches: 'skills of idle heroes; a gold sink', out: [], f: ['P09', 'E42'],
     tests: [['tests/combat-training.mjs', 'the yard']], testReads: ['TRAINING_RULES'],
@@ -895,9 +895,9 @@ export const GEAR_ECONOMY = [
       flag('ineffective', 'One flat rate for every skill and level, so skill 75 to 100 takes 51 to 243 yard hours a level', '44 P-X28 and Levels table, COMPUTED there')],
     ev: 'CONFIRMED (read)' }),
   L('econ.training-items', 'economy', 'content', 'Training items', {
-    at: [at('src/data/training.js', 'boostPermille: 2000,')],
+    at: [at('src/data/training.js', 'boostPermille: 3000,')],
     names: ['TRAINING_GEAR'],
-    def: 'x2 yard pay for 12 or 24 hours, 19,333 and 34,800 milli-hours of wage(1) (list prices 250,000 and 450,000 gold), ten a day',
+    def: 'x3 yard pay for 12 or 24 hours, 19,333 and 34,800 milli-hours of wage(1) (list prices 250,000 and 450,000 gold), ten a day',
     range: 'whole',
     touches: 'a gold sink and idle skill pace', out: [], f: ['P09'],
     tests: [['tests/training-gear-db.mjs', 'the items in the database']], testReads: ['TRAINING_GEAR', 'hr_training_gear'],

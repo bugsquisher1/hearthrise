@@ -47,6 +47,7 @@
 //         player's own scroll is not fought; the Shop's tabs stay whole at the top of a scrolled body; the All characters card's
 //         figure says what it is (optimizer panel: "Bag 19,369 gp" beside "Your gold 51.7k")
 //   AW-71 THE SAME CARD KEEPS ITS BOX AND ITS WORDS FOLLOW THE SERVER (door panel 2026-11-04): "You have 19 left" stood over a bar reading 6 for a whole hunt
+//   AW-114 the task a tip names is brought into view in its window, also while the window fills, and never against the player's own scroll (Tyler 2026-12-26)
 //   AW-72 A RING STANDS CLEAR OF THE ANSWER LINE (door panel 2026-11-04, a phone's Services): the next Bless lay behind "Blessing I is yours."
 //   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
@@ -354,7 +355,7 @@ async function checks(overrides, shots, opts) {
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
           await page.waitForTimeout(500);
           const picked = await ringed();
-          if (picked.page !== other || JSON.stringify(picked.on) !== '["line:meadowbrook_thicket"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on the Thicket\'s line');
+          if (picked.page !== other || JSON.stringify(picked.on) !== '["enter:' + other + '"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on its Start Hunt (the Risk is chosen on whichever ground is picked, 2026-12-26)');
         }
         if (errors.length) fails.push('AW-99 console errors: ' + errors.join(' | ').slice(0, 300));
       }
@@ -458,7 +459,7 @@ async function checks(overrides, shots, opts) {
         const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop does not buy this item", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
-        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 90')   /* (a Rare is 10 over its base, a Signature 30: gear-steps.js rarityLevels) */
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 73' || a.rows[1].words !== 'Item Level 93')   /* (a Rare is 13 over its base, a Signature 33: gear-steps.js rarityLevels) */
           fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
         if (shots) await shot(page, 'alpha-1440x900-shop-rares');
         /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
@@ -731,7 +732,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    if (runs('AW-67', 'AW-93', 'AW-100', 'AW-71', 'AW-72')) { // AW-67 nothing lies on the press in hand
+    if (runs('AW-67', 'AW-93', 'AW-100', 'AW-71', 'AW-72', 'AW-114')) { // AW-67 nothing lies on the press in hand
       const W67 = '[data-hs-win="inventory"] ';
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
@@ -855,6 +856,24 @@ async function checks(overrides, shots, opts) {
           return out;
         });
         if (clear.press > clear.line) fails.push('AW-72 a ring landed under the answer line: ' + JSON.stringify(clear));
+        /* AW-114 THE TASK A TIP NAMES IS BROUGHT INTO VIEW (Tyler 2026-12-26, 1366x768: the Rat King's Take lay under the fold of the Task Board), also while the
+           board is still filling, and never against the player's own scroll */
+        const lands = await page.evaluate(async () => {
+          const { ringCoach } = await import(location.origin + '/src/shell/launcher-coach.js');
+          const win = document.createElement('div'); win.setAttribute('data-hs-win', 'tally');
+          win.innerHTML = '<div class="box" style="overflow:auto;height:200px"><div class="over" style="height:300px"></div><button style="height:40px;display:block">Take</button><div style="height:600px"></div></div>';
+          document.body.append(win);
+          const box = win.querySelector('.box'), b = win.querySelector('button'), card = { id: 'sewer_task', door: true, rings: ['[data-hs-win="tally"] button'] };
+          const ctx = { wm: { isOpen: (id) => id === 'tally' } }, ring = () => { ringCoach(ctx, card, [win]); const w = box.getBoundingClientRect(), t = b.getBoundingClientRect(); return t.top >= w.top && t.bottom <= w.bottom; };
+          const out = { opened: ring() };
+          win.querySelector('.over').style.height = '700px';
+          out.filled = ring();
+          box.scrollTop = 0;
+          out.theirs = !ring() && box.scrollTop === 0;
+          win.remove();
+          return out;
+        });
+        if (!lands.opened || !lands.filled || !lands.theirs) fails.push('AW-114 a tip\'s task under the fold of its window: ' + JSON.stringify(lands));
       }
       if (errors.length) fails.push('AW-67 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -920,7 +939,7 @@ async function checks(overrides, shots, opts) {
           const plan = { ok: true, go: 2, gold: 0, heroes: all.map((cs) => ({ slot: cs.slot, state: 'go', name: cs.read('name'), hunt: far })) };
           const account = { characters: () => all, character: (n) => all.find((o) => o.slot === n) || null, lastRoster: () => [], server: { rpc: async () => ({ ok: true, body: plan }) } };
           const ctx = { doc: document, glyphs: {}, character: all[0], account, peers: () => all, now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
-            alerts: { list: () => list, mark() {}, dismiss() {}, subscribe: () => () => {} }, wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+            alerts: { list: () => list, mark() {}, dismiss() {}, subscribe: () => () => {} }, wm: { isOpen: (id) => id === 'away', openIds: () => ['away'], open() {}, close() {}, subscribe: () => () => {} } };
           const host = document.createElement('div');
           host.className = 'hs-shell'; host.style.cssText = 'position:fixed;left:200px;top:60px;width:420px;height:320px;z-index:999';
           host.innerHTML = '<section class="hs-win" data-hs-win="away" style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="hs-win-body" data-hs-body style="flex:1 1 auto;min-height:0;overflow-y:auto"></div></section>';
@@ -997,7 +1016,7 @@ const MUTANTS = [
   ['AW-112 the Sell names a price of its own', 'src/shell/windows/shop.js', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell + 1,'],
   ['AW-112 the day\'s sales spent, a Rare still sells', 'src/shell/windows/shop.js', "sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null", 'null'],
   /* QA pass 11 B */
-  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
+  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'target && !onReport(target) ? LANDED', 'target ? LANDED'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
   ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/return-report.js', 'return most - least < ONE_SPAN_MS ? most : least;', 'return most;'],
   ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],
@@ -1020,6 +1039,8 @@ const MUTANTS = [
   /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
   ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
   ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
+  ['AW-114 a tip\'s task stays under the fold', 'src/shell/launcher-coach.js', 'if (land && Date.now() < land.ends) { revealInWindow(target);', 'if (land && Date.now() < land.ends) {'],
+  ['AW-114 the list is pulled back from the player', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt Again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],

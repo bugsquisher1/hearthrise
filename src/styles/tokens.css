@@ -328,26 +328,31 @@ body[data-theme="hearthlight"] {
      pool), the Cellar's warm dim, the Warrens' earth, the Pyre Field's smoky haze, the Thicket's green shade, the Slake's overcast */
   --world-light-sewer:   #b0b5b8;
   --world-light-millcellar: #857a6c;
-  --world-light-warrens: #737a66;
-  --world-light-pyre:    #e6ccb0;
+  --world-light-warrens: #b4b6a3;
+  --world-light-pyre:    #c8b6b2;
   --world-light-thicket: #dfe8d4;
   --world-light-slake:   #d4dbe0;
   /* every other ground's, and the town's evening and night (core/town-hour.js) */
   --world-light-ash: #d4d0d8;
   --world-light-bellstone: #d6dae6;
   --world-light-tower: #be9882;
-  --world-light-charwood: #f0d8cc;
-  --world-light-cobalt: #b0bce0;
-  --world-light-gallowgate: #d4dae8;
-  --world-light-smelter: #c8baa2;
+  --world-light-charwood: #c0b6b8;
+  --world-light-cobalt: #c4ccda;
+  --world-light-gallowgate: #c8bfc4;
+  --world-light-catacombs: #bcbac2;
+  --world-light-roost: #d9c6b8;
+  --world-light-oxroad: #bfc6d2;
+  --world-light-carters: #bcbed0;
+  --world-light-saltings: #c6d0e6;
+  --world-light-smelter: #ccc4b0;
   --world-light-ford: #e0e8e4;
-  --world-light-fell: #ece0c0;
-  --world-light-hold: #d4d6ea;
-  --world-light-kilns: #d0d0c8;
+  --world-light-fell: #b8c2b4;
+  --world-light-hold: #b8bcce;
+  --world-light-kilns: #b4bed0;
   --world-light-mosslight: #c4d4c8;
-  --world-light-barrows: #d4d8e8;
+  --world-light-barrows: #ced6f0;
   --world-light-maze: #eedcbc;
-  --world-light-moss: #e8e4c8;
+  --world-light-moss: #b2bcc4;
   --world-light-icehouse: #c8d8f0;
   --world-light-tanyards: #decaac;
   --world-light-wickstead: #f6ead2;
@@ -355,9 +360,6 @@ body[data-theme="hearthlight"] {
   --world-light-night: #7682ac;
   /* a ground's haze (hunt-light.js `haze`), laid on its floor under every actor */
   --world-haze-ash: #787480;
-  --world-haze-charwood: #785c50;
-  --world-haze-gallowgate: #606878;
-  --world-haze-moss: #8c8c6e;
   /* what a light adds to the picture at its middle (src/data/world/pool-light.js): the map's lights, then an effect's */
   --world-light-torch: #9e6129;
   --world-light-lamp:    #e0a060;
@@ -367,6 +369,9 @@ body[data-theme="hearthlight"] {
   --world-light-candle: #735229;
   --world-light-greenfire: #387a29;
   --world-light-bluecap: #1a4d6b;
+  --world-light-gravelight: #2f6f94;
+  --world-light-marshlight: #56a898;
+  --world-light-cobaltglow: #2c6aa0;
   --world-light-sludge: #3f8a2c;
   --world-light-hero: #4d4538;
   --world-light-window: #805926;
@@ -419,12 +424,17 @@ body[data-theme="hearthlight"] {
   /* the town and the home (src/world/{town,home}-scene.js): other players
      (dimmer when away), room signposts, the crier's bubble, the walk mark */
   --world-plate-peer:    #a6e39a;
+  --world-plate-rival1:  #f08a7a;   /* an arena's other parties: red, blue, gold */
+  --world-plate-rival2:  #8cc6f2;
+  --world-plate-rival3:  #f0cf5a;
   --world-plate-gm:      #e8c547;
+  --world-plate-folk:    #a9cfe8;   /* a named townsperson: neither you, another player nor a Game Master */
   --world-plate-away:    #8fa489;
   --world-plate-sign:    #e8d6a8;
   --world-bubble-bg:     #f3ead6;
   --world-bubble-line:   #2a2018;
   --world-bubble-ink:    #1c1712;
+  --world-bubble-name:   #8e1f1f;
   --world-walk-mark:     rgba(242, 234, 216, .7);
   /* A monster spell's danger mark on the ground (src/world/core/mark-shapes.js): the wash is the palette's blood, its
      opacity the Danger marks slider's; the line is the palette's torch, always solid, so it reads on grass, stone and dark floors */
@@ -439,6 +449,20 @@ body[data-theme="hearthlight"] {
   --world-atmos-mote:    #c9bfa0;
   --world-atmos-pollen:  #e6dcbc;
   --world-atmos-glint:   #c23a2a;
+  /* the wind on an open ground (src/world/core/wind.js): grass, leaves, dust, ash, a brook's ripples */
+  --world-atmos-blade:     #73944c;
+  --world-atmos-blade-lit: #c49a5c;
+  --world-atmos-leaf-rust: #a8743a;
+  --world-atmos-leaf-gold: #cfa25c;
+  --world-atmos-leaf-brown: #8a6440;
+  --world-atmos-leaf-shade: #1f3322;
+  --world-atmos-dust:      #a88457;
+  --world-atmos-ash:       #8a867d;
+  --world-atmos-ash-pale:  #c9bfa0;
+  --world-atmos-ember:     #f2a03a;
+  --world-atmos-stream:    #4f7a80;
+  --world-atmos-ear:       #ffd36a;
+  --world-atmos-spore:     #c8e6e0;
   --world-chip-ember:    #ffd36a;
   --world-chip-frost:    #a8e4ff;
   --world-chip-venom:    #7ccf4a;

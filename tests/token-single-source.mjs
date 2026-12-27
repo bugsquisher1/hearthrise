@@ -83,13 +83,18 @@ const SOURCE_SHEET = 'tokens.css';
 const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
 const TOWER_SHAFT = 'the Burning Tower\'s shaft: one picture zoomed as a whole to whole device px (--art-z); what stands on it is measured in the picture\'s own px, and its words are divided by that zoom so they keep the size of those beside it';
 const COMPONENT_SCOPED = {
+  '--hi-room @ :root[data-phone] #panel-world .hi-bar > .hi-supwin': 'the phone look: how tall Supplies may grow in the hero\'s sheet, over the height iron-supplies measures for a bar that stands elsewhere',
+  '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': 'the phone look: the Burning Tower\'s shaft drawn at five sixths, so the whole picture fits an upright page',
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
   '--t-micro @ :root[data-ui="iron"]:lang(en) .hs-win': 'the new UI\'s windows in English: small text one step larger (iron.css), where the HUD has no room for it',
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   '--bt-small @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   ...Object.fromEntries(['--art-z', '--m-ap', '--t-micro', '--t-small'].map((k) => [k + ' @ :root[data-ui="iron"] .bt-in > *', TOWER_SHAFT])),
+  '--m-ap @ :root[data-ui="iron"] .wk-conv:not(:has(.wk-in:nth-child(3)))': 'Work\'s picked job on a tall board: the workstation, what goes in and what comes out stand at three screen px an art px, a whole step, where three or fewer leave the room',
   '--gt-cols': 'the Game Master window\'s tables: the columns a table\'s head and rows share; local to .gi-table and .gr-table',
+  '--itl-au': 'Talents: the gold of the frame round a weapon\'s big move, brighter once it is learned; mixed from two tokens, local to .itl-n.is-big',
+  '--itl-stud': 'Talents: the picture of that frame\'s corner studs, drawn by its ::after; one token, local to .itl-n.is-big',
   '--z': 'the first screens (src/app/iron): how many CSS px one art px of the forged name takes, set by stage.js; local to .id-name',
   '--heat': 'the first screens: which of the forged name\'s three heats is up, set by the fire\'s own light; local to .id-name',
   '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',

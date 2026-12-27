@@ -25,7 +25,7 @@ import { ROLE_RULES } from '../data/rule-subjects.js';
 import { fitConditions, subjectsFor } from './action-tests.js';
 import { huntOf, settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
-import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf, pairedWith } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf, rivalsOf } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
 import { t, hasText } from '../render/player-text.js';
@@ -154,10 +154,10 @@ export function conditionsAfterPick(conds, was, next) {
 /* every slot a default bar writes (rule-subjects.js ROLE_RULES) */
 const DEFAULT_SLOTS = Object.values(ROLE_RULES).flat();
 
-/** The rule a pick takes while the heroes wait at the Gnawler's door (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
-    nothing else. Null anywhere else, or for any other action. `door`: the live view's lessonDoor. */
-export function doorRule(door, a) {
-  return door === 'interrupt' && !!a && a.type === 'ability' && Object.values(WEAPON_LESSONS).some((r) => r.stop === a.id) ? [{ metric: 'target_winding_up', op: 'eq', value: true }] : null;
+/** The rule a pick takes while the tutorial teaches the interrupt (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
+    nothing else. Null at any other time, or for any other action. `taught`: the tip up now is that lesson's. */
+export function lessonRule(taught, a) {
+  return taught && !!a && a.type === 'ability' && Object.values(WEAPON_LESSONS).some((r) => r.stop === a.id) ? [{ metric: 'target_winding_up', op: 'eq', value: true }] : null;
 }
 
 /** A fresh condition on the registry's first test. */
@@ -400,13 +400,13 @@ export function slotForSave(d) {
 }
 
 /**
- * ONE OF A PAIR (abilities.js `pair`: a bar plays one of the two, conditions.js placeBar): the OTHER slot of `bar` that holds the ability `action`
+ * ONE OF A PAIR (abilities.js `pair`: a bar plays one of the two, conditions.js placeBar): the OTHER slot of `bar` that holds an ability `action`
  * competes with, or -1. The pick stands in the slot the player chose, and that other slot empties on the same Save (Configure Action says so
  * beside the pick: windows/action-iron/facts.js). Pure.
  */
 export function rivalSlot(bar, i, action) {
-  const other = action && action.type === 'ability' ? pairedWith(action.id) : null;
-  return other && Array.isArray(bar) ? bar.findIndex((w, k) => k !== i && !!w && w.action.type === 'ability' && w.action.id === other) : -1;
+  const others = action && action.type === 'ability' ? rivalsOf(action.id) : [];
+  return others.length && Array.isArray(bar) ? bar.findIndex((w, k) => k !== i && !!w && w.action.type === 'ability' && others.includes(w.action.id)) : -1;
 }
 /** `bar` with `slot` in place `i` and its rival's slot empty. Pure. */
 export function withPick(bar, i, slot) {

@@ -1,0 +1,57 @@
+{
+ "calls": {
+  "barrows_fell": {
+   "slots_n": 16,
+   "job": "16a65389-f923-4edd-8c0a-9e3985493ba9",
+   "object": "6586b5a0-cfb7-461c-bf1b-92706987b40f",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "barrow_pikeman",
+    "cairn_wight",
+    "ogre_bucker",
+    "camp_boar",
+    "ogre_hurler",
+    "pitch_pine",
+    "ogre_bucker_b",
+    "cairn_wight_b"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 3261,
+   "balance_after_submit": 3261,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "pyre_hold": {
+   "slots_n": 16,
+   "job": "f03be4b6-9739-4eef-bece-5f7849fe6a53",
+   "object": "57558096-77a8-490b-894d-240c192a8e0a",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "charred_pikeman",
+    "stoker",
+    "lurcher",
+    "pyre_wraith",
+    "farmhand",
+    "grave_guard",
+    "hasks_lookout",
+    "pyre_priest"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 3261,
+   "balance_after_submit": 3261,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 3230
+}

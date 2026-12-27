@@ -23,7 +23,7 @@
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
 export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
-  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', find: 'loot', signature: 'loot', levelup: 'loot', victory: 'loot' });
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', loot: 'loot', rare: 'loot', find: 'loot', signature: 'loot', levelup: 'loot', victory: 'loot' });
 
 /* a row with three versions */
 const turns = (f, r) => row(Object.assign({ file: f + '.mp3', more: [f + '-2.mp3', f + '-3.mp3'] }, r));
@@ -51,6 +51,8 @@ export const SOUNDS = Object.freeze({
   crit: row({ file: 'crit.mp3', gapMs: 120, gain: 0.8 }),
   kill: row({ file: 'kill.mp3', more: ['kill-2.mp3', 'kill-3.mp3'], gapMs: 150, gain: 0.8 }),
   death: row({ file: 'death.mp3', gapMs: 1500 }),
+  /* the Talent Trees' own big moves, whoever in the party makes one (src/hunt-view/hunt-sounds.js) */
+  give_back: row({ file: 'give-back.mp3', gapMs: 900 }), topple: row({ file: 'topple.mp3', gapMs: 900 }), together: row({ file: 'together.mp3', gapMs: 900 }),
   boss: row({ file: 'boss.mp3', gapMs: 1500 }),
   work: row({ file: 'work.mp3', gapMs: 300 }),
   refuse: row({ file: 'refuse.mp3', gapMs: 300 }),

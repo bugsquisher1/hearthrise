@@ -5,6 +5,98 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.55 — 2026-12-27 (Simpler Gear and a Faster Start)
+
+**Gear is simpler.** Fine, Fitted, Reinforced, Heavy and True pieces no longer drop, so plain gear stacks in your bag. The ones you own still work and sell as before. Every Rare is now 3 Item Levels higher, including the ones you own.
+
+**Choose your Armor Expertise.** It's a new free bonus in Talents. Pick 8% less damage taken, 8% Dodge Chance or 5% Critical Chance for each hero. You can change it in town. It starts on the one that fits your weapon.
+
+**Monsters past Level 50 have more Health.** It starts small at The Icehouse and grows to 25% more at hunting grounds for Level 100 and up. XP and gold per kill stay the same, so leveling is slower: about 5% at Level 60 and 20% at Level 100. Hunting grounds before The Icehouse are unchanged.
+
+**New players start with a party of four.** Name your heroes and start your first hunt from one screen. Tips about Talents, food and tasks come later, one each time you return to town.
+
+**Heroes train in the Training Yard.** They no longer stand at the hunting gate. Heroes on Work jobs now face what they're working on, and nobody walks outside a bridge's railing.
+
+**Nine new people live in Havora.** They include a lamplighter, a miner and a fisherman. The quarry has a new floor, and rock you can't cross now has a raised edge.
+
+**Nine more hunting grounds redrawn.** The Muster Barrows, Hobb's Fell, The Pyre Field, Krell's Hold, Lime Kilns, Sallow Moss, Charwood, Cobalt Delvings and Gallowgate have new ground, walls and light. The Lime Kilns' five monsters are redrawn too. Paths, monster spots and loot are the same as before.
+
+**Every early player owns all three Christmas skins.** If you made your account by December 26, Santa, Krampus and Snowman are yours for good.
+
+**Signature Effects are easier to read.** Each one now names the abilities your hero uses.
+
+**Sell Spare Gear when full bags stop a hunt.** The button is right there and shows every hero's spare gear.
+
+**Smaller fixes.**
+- Bring All and Enter now always takes your party to the hunting ground you picked.
+- Buy and Equip All no longer stops for everyone when one hero's bag is full. The Shop names the hero with the full bag.
+- Equip Upgrades works with a nearly full bag. Old pieces go to Storage.
+- Rings, necklaces, earrings and capes from the Shop go to the hero on screen.
+- In the Market, the Suggested price never pays you less than the Shop does.
+- Welcome Back stays closed once you close it.
+- In Hunts on a small laptop, the Depth numbers stay in view when you pick Bold.
+- The world no longer goes black after your graphics card restarts, for example when your computer wakes up.
+- Food and drinks you add during a hunt now show on the Action Bar with their count.
+- The Hunt Report says at the top when heroes left early, and why.
+- Work shows every material and amount on small laptops, and the Cache window keeps its buttons in view.
+- Hunts tells you before you start when a hero's bag and Storage are both nearly full.
+- Carry Over tells you when the hero is at a job, and you can stop the job right there.
+- The Hunt Report no longer runs together when your screen or browser is scaled to 125%.
+- A hero who leaves a party hunt now gets the Rejoin the Party tip.
+- The Out of Stamina tip only shows when Stamina is low.
+- Your browser asks before it closes the page while a Bold party hunt waits to start.
+- Hunt Report buttons fit in Portuguese and Polish.
+- Many windows now fit small laptops and half a screen.
+
+## v0.3.54 — 2026-12-26 (Wider Windows and Bigger Fights)
+
+**Your tank can be knocked down.** A Brute's heavy attack can knock your tank down for 1.5 seconds, at most once every 20 seconds. The nearest other Tank, Melee DPS or Off-Tank then gains Stepped Up for 20 seconds: basic attacks are 100% faster and it takes 7% less damage. Up to 2 enemies attacking the tank turn on that hero. Interrupting the attack or using Stand Fast prevents the knockdown. It doesn't happen in World Boss or Clan Boss fights.
+
+**Off-Tanks group enemies up.** Pinning Throw now pulls enemies next to your tank, and an Off-Tank stands beside the tank when there is room. With two tanks in a party, the second one's Challenge and Shield Throw pull enemies to the first. Bosses, Brutes and Warders cannot be pulled.
+
+**Three new Ultimate Abilities.** Give It Back is in the Gatehouse talent tree, Topple in Siege and All Together in Pathfinder. Each unlocks at the eighth point in its tree. Add it to your Action Bar from Talents.
+
+**Find your weapon's Ultimate Ability.** In Talents, it now has a gold frame and its own name. Press it to see what it does and what it requires, then press Plan Build to try a build with it.
+
+**Bigger Work and Shop windows.** On a wide screen, both windows now use the room at their sides. Work shows more without scrolling, and the Shop shows more than twice as many items during a hunt on a 1920-pixel-wide screen.
+
+**Workers carry goods to the right place.** Heroes on Work jobs now carry their logs, ore, fish, crops and food to places around the Great Hearth.
+
+**See what a Trait does while comparing gear.** Hover a Trait or Signature Effect in a comparison to see what it does.
+
+**Harry and Ellie are at the Great Hearth.** Click them to talk.
+
+**Kiara owns The Copper Tankard.** Click her by the tavern door to talk.
+
+**Open a pile of caches at once.** Quick Open keeps the reward with the highest Shop Value from each cache. It stops at Rares and upgrades so you can choose. Click a cache in your bag to find it.
+
+**Burn your spare Bones.** Auto-Burn can now use Bones too. When a hunt begins, Bones above the amount you keep burn on the Great Hearth and raise your Luck. At first, it keeps every Bone you have now. Change the amount or turn it off at the Great Hearth.
+
+**Smaller fixes.**
+- Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
+- Hunts opens on the ground recommended for your party, even when a tip talks about an easier one.
+- Trait Effects no longer shows odd symbols in place of apostrophes.
+- On a small laptop screen, Hunts now shows the ground you clicked while you hunt.
+- Hit Chance and long ground names are no longer cut short.
+
+## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
+
+**Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.
+
+**The Ash Gardens and The Tanyards redrawn.** The Ash Gardens are a burned garden with charred statues and embers in the air. The Tanyards have vats, hanging hides and stained gutters. Their monsters are redrawn too. Wickstead, Meadowbrook Thicket and Mosslight Glade get a second, bigger redraw, with new ground, trees and moving grass and leaves.
+
+**See what other players want to buy.** The Market has a new Wanted page under Browse. It lists everything other players want, with the items you own first. When you sell, items another player wants come first, with the price they pay. Item Details shows that price too.
+
+**Right-click works in more places.** Right-click an item in All Heroes to equip it, give it to another hero, deposit it, sell it or lock it. In other windows, right-click an item, a monster or a hunting ground to open its page in the Book. During a hunt, right-click a monster to look at it or open its Bestiary page.
+
+**Faster opening.** The town and your hunts appear sooner after you press Play.
+
+**Smaller fixes.**
+- The game looks right in browsers that hide what a page can read, like Tor and LibreWolf.
+- Distance 1 now works for heroes with javelins, bows, crossbows, wands, staves and grimoires. They stand next to their target.
+- Hunts on ultrawide screens are no longer zoomed in too close.
+- Heroes carrying goods in town are no longer hidden under the load. Trees no longer hide your hero on hunts.
+
 ## v0.3.52 — 2026-12-26 (New Moves and Signatures)
 
 **Nine new moves.** Every weapon now has a big one. Eight are new Talents, one for each weapon, and no hero loses points for them. The ninth is on Updraft, a new Signature wand from the Greenfire Smelter.
@@ -39,6 +131,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Your gear matters more.** Weapons and armor count about twice as much in hunting grounds. Strength moves your damage, and critical hits are real hits now: a bigger gold number and 50% more damage. Combat skills above your Level keep adding power with no cutoff.
 
 **Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
+
+**A new tutorial.** The first day now teaches the game one step at a time. In the Mill Cellar a new hero spends a Talent Point, adds food and picks abilities, then the party fights the Gnawler and learns to interrupt his bite. In town come gear, cooking and tasks, then the first hunt in The Sewer. Select the Mill Cellar in Hunts and press Replay Tutorial to read it again.
 
 **A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Talents each add damage. Their cards show how much.
 
@@ -80,7 +174,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
 
-**Five hunting grounds redrawn.** The Mill Cellar and The Sewer have new floors, walls and rooms, and The Sewer is brighter. Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground.
+**Twelve hunting grounds redrawn.** The Mill Cellar, The Sewer, Coppercap Warrens and Greenfire Smelter have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket, Mosslight Glade, Hask's Ford, The Icehouse, The Slake and Quickthorn Maze have new ground. Bellstone Cut is a stepped stone quarry around a flooded pit.
 
 **Melee hits look stronger.** Each swing now has an arc or a ring, with sparks, and pushes the enemy back for a moment. The tank's hits are the biggest. Only the look changed, not the damage.
 
@@ -96,7 +190,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **A new Great Hearth.** The Great Hearth in Havora is rebuilt: a new chimney, stone keepers, wide steps, a bigger fire and a new square around it.
 
-**The town holds still.** Opening or closing a window in town no longer moves the camera.
+**The town holds still.** Opening or closing a window in town no longer moves the camera. While a hero trains, the training bar and Tasks stay in place too.
 
 **Smaller fixes.**
 - In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
@@ -108,6 +202,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.
+- When a new ability takes another one's place on the action bar, Configure Action names the one it replaces before you save.
+- Long windows no longer stop scrolling during a hunt.
 - The Book explains which hero each creature attacks and when it switches targets, under Hunting Grounds.
 - Status effects, Tasks and the Hunt Report have new signs. Sewer Fever, Venom, Dipped Arrows, Hask's Price and Choking now show with the negative effects.
 - The Terms say more plainly that progress can be reset during development.

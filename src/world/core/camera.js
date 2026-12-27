@@ -5,7 +5,7 @@
 // scaling seems off"). Every art pixel is DENSITY CSS px square in town, the
 // cottage and the cellar alike — the size of the shell's item icons and gear
 // figure: x2 on the desktop and on the phone, x3 only on a window wider than
-// WIDE_CSS. It is read off the WINDOW, once per screen class, never per scene
+// WIDE_CSS and at least HIGH_CSS high (an ultrawide keeps x2). It is read off the WINDOW, once per screen class, never per scene
 // or per room: there is no fitted zoom. In device px that is
 // z = round(density x devicePixelRatio), a whole number so every art pixel
 // stays square. A room smaller than the view is centred with darkness around
@@ -51,49 +51,62 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { GRIDS } from '../../data/world/art-budget.js';
+import { PHONE_ZOOM } from '../../data/world/view-zoom.js';
 
 /** CSS px per art pixel on every screen class but the widest (the base grid's row in GRIDS). */
 export const DENSITY = GRIDS.base.density;
 /** A window wider than this (CSS px) draws each base art pixel GRIDS.base.wideDensity CSS px square. */
 export const WIDE_CSS = 2400;
+/** ...when it is at least this high too. AN ULTRAWIDE (Tyler 2026-12-26: a 2560x911 hunt at x3 stood its back heroes under the action bar,
+    where 1920x911 beside it drew x2) is wide and no taller than an ordinary screen: it draws the ordinary step and shows more ground at its sides. */
+export const HIGH_CSS = 1200;
+
+/** Is a window `w` x `h` CSS px an ultrawide: wider than WIDE_CSS, lower than HIGH_CSS? */
+export const isUltrawide = (w, h) => (w || 0) > WIDE_CSS && h < HIGH_CSS;
 
 /**
  * Device pixels per art pixel for a window `innerWidth` CSS px wide at `dpr`, on art grid `grid`
- * (a GRIDS row; the base grid when absent). Never fitted to a scene or a room.
+ * (a GRIDS row; the base grid when absent), `innerHeight` CSS px high (not said: high enough for its width). Never fitted to a scene or a room.
  * `pick`: THE VIEWER'S TOWN ZOOM (Tyler 2026-10-26, "a bit too zoomed in"; src/data/world/view-zoom.js),
  * CSS px per base art px, chosen by the player, never by the map. A whole pick is rounded to whole device px
  * like the screen class's (x1 at DPR 1.25 stays crisp at 1); a fractional one is kept as chosen: x1.5 at DPR 1
  * is 1.5 device px per art px, drawn nearest-neighbour (blitPlan keeps its uneven columns fixed to the world).
  */
-export function zoomFor(innerWidth, dpr, grid, pick) {
+export function zoomFor(innerWidth, dpr, grid, pick, innerHeight = Infinity) {
   const g = grid || GRIDS.base;
   if (Number.isFinite(pick) && pick > 0) {
     const z = (pick * (dpr || 1)) / (g.scale || 1);
-    return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;
+    return Number.isInteger(pick) || Math.abs(z - Math.round(z)) < 1e-6 ? Math.max(1, Math.round(z)) : z;
   }
-  const css = (innerWidth || 0) > WIDE_CSS ? g.wideDensity : g.density;
+  const css = (innerWidth || 0) > WIDE_CSS && !isUltrawide(innerWidth, innerHeight) ? g.wideDensity : g.density;
   return Math.max(1, Math.round(css * (dpr || 1)));
 }
+
+/** The new phone look's pick for zoomFor at `dpr`: view-zoom.js PHONE_ZOOM at a whole number of device px. Pure. */
+export const phoneZoom = (dpr) => Math.max(1, Math.round(PHONE_ZOOM * (dpr || 1))) / (dpr || 1);
 
 /** Frames per second for the device class. */
 export function fpsFor(isMobile) {
   return isMobile ? 30 : 60;
 }
 
-/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its `keep` (keep-only strips) and its `medal`
-    (partyLift's: `left` and `right` where it starts and ends, `bottom` its height) cleaned the same, when given. */
+/* What an inset carries beside its strips: the keep-only strips, and the boxes a hunt keeps its party clear of (partyLift): the action bar's
+   medallion, the hunt bar and the target's frame, each `left` and `right` where it starts and ends, `bottom` or `top` how far it reaches in. */
+export const INSET_PARTS = Object.freeze(['keep', 'medal', 'plate', 'target']);
+
+/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its INSET_PARTS cleaned the same, when given. */
 export function cleanInset(inset) {
   const v = (k) => Math.max(0, Number(inset && inset[k]) || 0);
-  /** @type {{left: number, right: number, top: number, bottom: number, keep?: any, medal?: any}} */
+  /** @type {{left: number, right: number, top: number, bottom: number, keep?: any, medal?: any, plate?: any, target?: any}} */
   const out = { left: v('left'), right: v('right'), top: v('top'), bottom: v('bottom') };
-  for (const k of ['keep', 'medal']) if (inset && inset[k]) out[k] = cleanInset(inset[k]);
+  for (const k of INSET_PARTS) if (inset && inset[k]) out[k] = cleanInset(inset[k]);
   return out;
 }
 
-/** Two clean insets cover the same strips, keep-only ones and the medallion included. */
+/** Two clean insets cover the same strips, their INSET_PARTS included. */
 export function sameInset(a, b) {
   const one = (p, q) => p.left === q.left && p.right === q.right && p.top === q.top && p.bottom === q.bottom;
-  return one(a, b) && ['keep', 'medal'].every((k) => !a[k] === !b[k] && (!a[k] || one(a[k], b[k])));
+  return one(a, b) && INSET_PARTS.every((k) => !a[k] === !b[k] && (!a[k] || one(a[k], b[k])));
 }
 
 /* A window opening or closing changes the inset at once; the CAMERA eases to its new place over
@@ -217,13 +230,19 @@ export function follow(target, view, world, inset, keep, margin, o = {}) {
    coming in shows the side it comes from, and the hero never leaves the soft dead zone round the middle. */
 export const FIGHT_LEAN = 0.4;
 export const FIGHT_LEAN_MAX_TILES = 2;
+/* ON THE WAY to a pack at rest (hunt-view/pack-life.js PL2) nothing is happening round the hero yet, so the view looks further ahead: walking up
+   or down, a pack leaned to as a fight was on screen for half a second before the pull (seen on film, 2026-12-26). */
+export const WAY_LEAN = 0.6;
+export const WAY_LEAN_MAX_TILES = 4;
+export const WAY_LEAD_TILES_S = 3;   // how fast that look gets there (LEAD_MAX_TILES_S in a fight): the walk between two packs is a few seconds long
 
-/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles), or the hero. */
-export function fightLook(hero, fight) {
+/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles; `way`: a pack at rest it walks to), or the hero. */
+export function fightLook(hero, fight, way = false) {
   if (!hero || !fight || !fight.length) return hero;
   let sx = 0, sy = 0;
   for (const p of fight) { sx += p.x; sy += p.y; }
-  const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));
+  const by = way ? WAY_LEAN : FIGHT_LEAN, most = way ? WAY_LEAN_MAX_TILES : FIGHT_LEAN_MAX_TILES;
+  const lean = (d) => Math.max(-most, Math.min(most, d * by));
   return { x: hero.x + lean(sx / fight.length - hero.x), y: hero.y + lean(sy / fight.length - hero.y) };
 }
 
@@ -257,48 +276,58 @@ function fightFit(foes, T, hero) {
   return { x: back ? at(sx / foes.length, 'x') : null, y: at(sy / foes.length, 'y') };
 }
 
-/* THE PARTY ABOVE THE BARS (hunting review H72, 2026-12-23: at 1366x768 the healer stood behind the new action bar's medallion for whole
-   fights, one letter of its name showing). The camera holds the viewed hero and leans to the fight; a party member behind the hero still lands under the bar, or under
-   the medallion and the name that rise out of its middle (`inset.medal`, shell/hud-room.js). The view goes down just far enough to lift the
-   lowest of them clear, and never so far that the viewed hero's name or the middle of its monsters goes under the hunt bar. The medallion's
-   cover falls to the bar's over a tile to each side, so a step past its edge glides. */
+/* THE PARTY BETWEEN THE BARS (hunting review H72, 2026-12-23: at 1366x768 the healer stood behind the new action bar's medallion for whole
+   fights, one letter of its name showing; and 2026-12-26, a hero at the front stood behind the hunt bar with the viewed one at the back). The camera
+   holds the viewed hero and leans to the fight; a party member far behind or ahead of it still lands under the action bar, or the medallion and the
+   name that rise out of its middle (`inset.medal`), or under the hunt bar or the target's frame (`inset.plate`, `inset.target`; all shell/hud-room.js).
+   The view goes down or up just far enough to bring the furthest of them clear, name and all; with one under each end and no room for both, each is
+   covered alike. It never goes so far down that the viewed hero's name or the middle of its monsters goes under the hunt bar, nor so far up that
+   the hero, or a monster not yet lost under it, goes further under the action bar or the view leaves the map. A cover falls away over a tile to each side, so a step past its edge glides. */
 const LIFT_SIDE_TILES = 1;
 
-/** How far down (art px) a hunt camera at `cam` goes to lift the party: `party` { mates, foes } ([{x, y}] tiles), `hero` the viewed one. Pure. */
+/** How far down (art px; under 0: up) a hunt camera at `cam` goes for the party: `party` { mates, foes } ([{x, y}] tiles), `hero` the viewed one. Pure. */
 export function partyLift(cam, vh, inset, T, hero, party) {
-  if (!inset.medal || !hero || !party.mates || !party.mates.length) return 0;
-  const { left, right, bottom } = inset.medal, rise = Math.max(0, bottom - inset.bottom);
-  const need = party.mates.map((p) => {
-    const x = (p.x + 0.5) * T - cam.x, beside = Math.max(0, left - x, x - right) / T;
-    return (p.y + 1) * T - cam.y - (vh - inset.bottom - rise * Math.max(0, 1 - Math.max(0, beside - 0.5) / LIFT_SIDE_TILES));
-  });
-  const room = (y) => (y + 0.5 - FIT_HERO.y[0]) * T - cam.y - inset.top, foes = party.foes || [];
-  const most = foes.length ? Math.min(room(hero.y), room(foes.reduce((n, p) => n + p.y, 0) / foes.length)) : room(hero.y);
-  return Math.max(0, Math.min(most, Math.max(...need)));
+  if (!hero || !party.mates || !party.mates.length) return 0;
+  const { medal, plate, target } = inset, foes = party.foes || [], mean = (ax) => foes.reduce((n, p) => n + p[ax], 0) / foes.length;
+  const mid = foes.length ? { x: mean('x'), y: mean('y') } : hero;
+  /* how much of the cover `q` stands over a tile's middle at `x`: all of it to half a tile past its edge, none LIFT_SIDE_TILES further */
+  const over = (q, x) => Math.max(0, 1 - Math.max(0, Math.max(0, q.left - x, x - q.right) / T - 0.5) / LIFT_SIDE_TILES);
+  const across = (p) => (p.x + 0.5) * T - cam.x, name = (p) => (p.y + 0.5 - FIT_HERO.y[0]) * T - cam.y;
+  /* how far a figure stands under the bars at the foot, and its name under those at the top (under 0: the room it has) */
+  const low = (p) => (p.y + 1) * T - cam.y - (vh - inset.bottom - (medal ? Math.max(0, medal.bottom - inset.bottom) * over(medal, across(p)) : 0));
+  const high = (p) => Math.max(...[plate, target].map((q) => (q ? q.top * over(q, across(p)) : 0))) - name(p);
+  const down = medal ? Math.max(...party.mates.map(low)) : -Infinity, up = plate || target ? Math.max(...party.mates.map(high)) : -Infinity;
+  const want = down > -up ? (down - up) / 2 : Math.min(-up, Math.max(down, 0));
+  if (want >= 0) return Math.max(0, Math.min(want, name(hero) - inset.top, name(mid) - inset.top));
+  const ring = vh - inset.bottom - ((hero.y + 0.5 + HUNT_KEEP_TILES) * T - cam.y);
+  return Math.min(0, Math.max(want, low(hero), -ring, ...foes.map(low).filter((v) => v < T).map((v) => Math.min(0, v)), -inset.top - cam.y));
 }
 
-/* ...AND BESIDE THE MEDALLION where the lift ran out (H72 again: at 1366x768 the target's frame holds the top of the view, so the healer's
-   name and head stood clear and its body did not). The view steps aside just far enough for the member to stand SIDE_CLEAR_TILES past the
-   medallion's nearer edge, where only the lower bar covers it, once that uncovers SIDE_FROM_TILES of its figure (SIDE_FIGURE_TILES tall); never so
-   far that the viewed hero or a monster in view leaves the uncovered part. The side it took is kept (`was`) until the other uncovers
-   SIDE_KEEP_TILES more, so a hero stepping back and forth never swings the view across. */
+/* ...AND BESIDE THE MEDALLION OR THE TARGET'S FRAME where the lift ran out (H72 again: at 1366x768 the target's frame holds the top of the view, so
+   the healer's name and head stood clear and its body did not; and a mage across a boss stood behind that frame). The view steps aside just far
+   enough for the member to stand SIDE_CLEAR_TILES past the nearer edge, where only the lower bar covers it (at the top, the hunt bar), once that uncovers
+   SIDE_FROM_TILES of its figure (SIDE_FIGURE_TILES tall); never so far that the viewed hero or a monster in view leaves the uncovered part. The side it
+   took is kept (`was`) until the other uncovers SIDE_KEEP_TILES more, so a hero stepping back and forth never swings the view across. */
 const SIDE_CLEAR_TILES = 0.6, SIDE_FIGURE_TILES = 1.5, SIDE_FROM_TILES = 0.5, SIDE_KEEP_TILES = 1;
 
 /** How far across (art px, the camera's own way) a lifted hunt camera at `cam` steps for the party, and the side it took (-1, 0, 1). Pure. */
 export function partySide(cam, vw, vh, inset, T, hero, party, was = 0) {
-  const none = { dx: 0, side: 0 };
-  if (!inset.medal || !hero || !party.mates || !party.mates.length) return none;
-  const { left, right, bottom } = inset.medal, rise = Math.max(0, bottom - inset.bottom), tall = SIDE_FIGURE_TILES * T;
-  const mates = party.mates.map((p) => {
-    const under = (p.y + 1) * T - cam.y - (vh - inset.bottom - rise);   // of its figure, below the medallion's top
-    return { x: (p.x + 0.5) * T - cam.x, gain: Math.max(0, Math.min(tall, under)) - Math.max(0, Math.min(tall, under - rise)) };
+  const none = { dx: 0, side: 0 }, { medal, plate, target } = inset;
+  if (!(medal || target) || !hero || !party.mates || !party.mates.length) return none;
+  const tall = SIDE_FIGURE_TILES * T, part = (v) => Math.max(0, Math.min(tall, v)), clear = SIDE_CLEAR_TILES * T;
+  const rise = medal ? Math.max(0, medal.bottom - inset.bottom) : 0, hang = target ? Math.max(0, target.top - (plate ? plate.top : 0)) : 0;
+  /* each member behind one of the two: where it stands, the box over it, and how much of its figure (`gain`) a step past the box uncovers */
+  const hidden = party.mates.flatMap((p) => {
+    const x = (p.x + 0.5) * T - cam.x, foot = (p.y + 1) * T - cam.y;
+    const under = foot - (vh - inset.bottom - rise), behind = hang ? target.top - (foot - tall) : 0;   // of its figure, below the medallion's top; above the frame's foot
+    return [{ x, box: medal, gain: rise ? part(under) - part(under - rise) : 0 }, { x, box: target, gain: hang ? part(behind) - part(behind - hang) : 0 }];
   }).filter((m) => m.gain > (was ? 0 : SIDE_FROM_TILES * T));
-  const clear = SIDE_CLEAR_TILES * T, hid = (dx) => mates.reduce((n, m) => n + (m.x - dx > left - clear && m.x - dx < right + clear ? m.gain : 0), 0);
+  const behindBox = (m, dx) => m.x - dx > m.box.left - clear && m.x - dx < m.box.right + clear, hid = (dx) => hidden.reduce((n, m) => n + (behindBox(m, dx) ? m.gain : 0), 0);
   const at = (p) => (p.x + 0.5) * T - cam.x, l = inset.left, r = vw - inset.right, foes = (party.foes || []).map(at).filter((x) => x > l && x < r);
-  /* side -1: the members go to the medallion's left, so the camera goes right */
+  /* side -1: the members go to the box's left, so the camera goes right */
   const way = (side) => {
     const room = Math.max(0, Math.min(...[[at(hero), HUNT_KEEP_TILES], ...foes.map((x) => [x, 0.5])].map(([x, keep]) => (side < 0 ? x - l : r - x) - keep * T)));
-    const step = Math.max(0, ...mates.map((m) => (side < 0 ? m.x - (left - clear) : right + clear - m.x) * (m.x > left - clear && m.x < right + clear ? 1 : 0)));
+    const step = Math.max(0, ...hidden.map((m) => (behindBox(m, 0) ? (side < 0 ? m.x - (m.box.left - clear) : m.box.right + clear - m.x) : 0)));
     const dx = -side * Math.min(room, step);
     return { dx, side: dx ? side : 0, cost: hid(dx - side * 0.01) / T + Math.abs(dx) / T - (side === was ? SIDE_KEEP_TILES : 0) };
   };
@@ -321,10 +350,11 @@ export const AUTO_WIDE_TILES = 7.5;
 /**
  * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE, `base` or the wide step under it, for an uncovered World `ow` x `oh`
  * CSS px, the hero and its fight (tiles). `over`: the CSS px of World above the medallion when a party may be drawn one step out
- * (AUTO_WIDE_TILES), else null. Pure; the backend holds a change a moment and fades across it.
+ * (AUTO_WIDE_TILES), else null. `closeIn` false (an ultrawide): never the close-up, which its width alone would let in. Pure; the backend holds a change a moment and fades across it.
  */
-export function autoHuntZoom(ow, oh, hero, fight, base, over = null) {
+export function autoHuntZoom(ow, oh, hero, fight, base, over = null, closeIn = true) {
   if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;
+  if (!closeIn) return base;
   const tile = 32 * AUTO_CLOSE;   // CSS px per base tile at the close-up
   const cw = ow / tile, ch = oh / tile;
   if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;
@@ -359,11 +389,11 @@ export const LEAD_TAU_MS = 500;
 export const LEAD_MAX_TILES_S = 1.5;
 const LEAD_GAP_MS = 1000;   // a clock gap this long (a hidden tab, a scene back) is no glide: the lead is taken whole
 
-/** The lead (art px, with its speed vx, vy in art px a ms) `dt` ms on from `was` toward `to`, tile T: critically damped, its speed capped; `to` at once with no `was` or a clock gap. Pure. */
-export function steadyLead(was, to, dt, T) {
+/** The lead (art px, with its speed vx, vy in art px a ms) `dt` ms on from `was` toward `to`, tile T: critically damped, its speed capped at `most` tiles a second; `to` at once with no `was` or a clock gap. Pure. */
+export function steadyLead(was, to, dt, T, most = LEAD_MAX_TILES_S) {
   if (!was || !Number.isFinite(dt) || dt < 0 || dt > LEAD_GAP_MS) return { x: to.x, y: to.y, vx: 0, vy: 0 };
   let { x, y, vx, vy } = was;
-  const w = 1 / LEAD_TAU_MS, top = LEAD_MAX_TILES_S * T / 1000;
+  const w = 1 / LEAD_TAU_MS, top = most * T / 1000;
   /* whole steps of at most a 60 fps frame, so a phone's 30 fps glides alike */
   for (let left = dt; left > 0; left -= 17) {
     const h = Math.min(17, left);
@@ -451,7 +481,7 @@ export function alignOf(z) {
  * `o.side`: the side of the medallion the last frame's view stepped to (its own `side`), kept until the other is clearly better (partySide).
  * `o.lead` / `o.leadMs` (a hunt): how far the last frame's view stood off the hero's own frame (its own `lead`; null: none yet) and how long ago: the view
  * glides from there (steadyLead). Absent, the view stands where this frame's fight puts it.
- * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, arrival?: {x: number, y: number, w: number, held?: {x: number, y: number, w: number, h: number}|null}|null, from?: any, sinceMs?: number}} [o]
+ * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, way?: boolean, arrival?: {x: number, y: number, w: number, held?: {x: number, y: number, w: number, h: number}|null}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -477,7 +507,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   let lead = null;
   if (hunt && o.lead !== undefined && o.keep) {
     const at = follow(mid(o.keep), size, bounds, inset, mid(o.keep), margin, { art: rule.art });
-    lead = steadyLead(o.lead, { x: own.x - at.x, y: own.y - at.y }, /** @type {number} */ (o.leadMs), T);
+    lead = steadyLead(o.lead, { x: own.x - at.x, y: own.y - at.y }, /** @type {number} */ (o.leadMs), T, o.way ? WAY_LEAD_TILES_S : LEAD_MAX_TILES_S);
     /* a glide never shows more past the map than the hero's own frame or the one it goes to does */
     const on = (c, a, b, v, i0, i1, len) => Math.min(Math.max(a, b, len - v + i1), Math.max(Math.min(a, b, -i0), c));
     own = { x: on(at.x + lead.x, at.x, own.x, vw, inset.left, inset.right, map.w * T), y: on(at.y + lead.y, at.y, own.y, vh, inset.top, inset.bottom, map.h * T) };

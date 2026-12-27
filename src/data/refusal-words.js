@@ -102,6 +102,7 @@ const CACHE_WORDS = Object.freeze({
   bad_quote: 'Price unavailable. Try again.',
   quote_changed: 'The price changed. Check it again.',
   insufficient_gold: 'Not enough gold',
+  bag_and_storage_full: 'Bag and Storage full. Sell an item first.',
 });
 
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
@@ -168,6 +169,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   reroll_pick: REROLL_WORDS,
   cache_open: CACHE_WORDS,
   cache_pick: CACHE_WORDS,
+  cache_open_best: CACHE_WORDS,
   cache_open_many: CACHE_WORDS,
   /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
   guide_hire: Object.freeze({
@@ -262,6 +264,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* The Talents (1946-talent-roads.sql): the codes of their own are REFUSAL_WORDS', these are the ones another verb says differently */
   talent_learn: TALENT_WORDS,
   talent_auto: TALENT_WORDS,
+  talent_expertise: TALENT_WORDS,
   talent_build: TALENT_WORDS,
   talent_reset: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Talents can only be reset in town.' }),
   talent_use: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Builds can only be changed in town.' }),

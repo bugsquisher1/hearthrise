@@ -23,7 +23,7 @@
 //         (window-manager.js IRON_SIZES); 'l' lies over the dock like `over`. Every window fits 1366×768.
 //   ART   the drawn art is procedural for now: every image is a file under assets/ui/iron/ named for its slot, so the drawn
 //         art replaces a file and no code.
-//   PHONE the switch draws nothing on a phone (the one query, ./mobile-query.js; coordinator's ruling for the owner 2026-12-21,
+//   PHONE unless the device picked the new phone look (./phone-look.js) the switch draws nothing on a phone (the one query, ./mobile-query.js; coordinator's ruling for the owner 2026-12-21,
 //         critic P0-1): a phone keeps today's layout and sheets and gets only the new wording. data-ui is the skin DRAWN, so every
 //         CSS rule and every uiIron() read agree; a size class that changes under the page (a desktop window dragged small, a fold
 //         opened) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
@@ -51,8 +51,8 @@ export function pickUiSkin(search, stored) {
 /** The skin for a pick, the team's word and the kind of screen: 'iron' or ''. Pure. */
 export const skinFor = (pick, team, computer) => (team !== 'off' && (pick ? pick === 'iron' : team === 'iron' && computer) ? 'iron' : '');
 
-/** The skin drawn: the one that stands, except on a phone, which keeps today's game. Pure. */
-export const skinDrawn = (picked, phone) => (phone ? '' : picked || '');
+/** The skin drawn: the one that stands, except on a phone, which keeps today's game unless the device picked the new phone look (`look`). Pure. */
+export const skinDrawn = (picked, phone, look = false) => (phone ? (look ? 'iron' : '') : picked || '');
 
 export const asks = (win, q) => typeof win.matchMedia === 'function' && win.matchMedia(q).matches;
 export const kept = (win, k) => (win.HearthriseStorage ? win.HearthriseStorage.get(k) || '' : '');
@@ -83,12 +83,14 @@ export const UI_SKIN_EVENT = 'hr-ui-skin';
     The skin drawn now ('' when off or on a phone). */
 export function mountUiSkin(win) {
   const store = win.HearthriseStorage || null;
-  const { store: keep } = pickUiSkin(win.location && win.location.search, null), skin = skinPicked(win);
+  const { store: keep } = pickUiSkin(win.location && win.location.search, null), skin = skinPicked(win), look = !!win.document.documentElement.getAttribute('data-upright');
   if (store && keep === '') store.remove(UI_SKIN_KEY);
   else if (store && keep) store.set(UI_SKIN_KEY, keep);
   const phone = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   const draw = () => {
-    const on = skinDrawn(skin && kept(win, UI_TEAM_KEY) !== 'off' ? skin : '', !!(phone && phone.matches));
+    const off = kept(win, UI_TEAM_KEY) === 'off', small = !!(phone && phone.matches);
+    const on = skinDrawn(skin && !off ? skin : '', small, look && !off);
+    win.document.documentElement[small && on ? 'setAttribute' : 'removeAttribute']('data-phone', 'fight');
     ironSheet(win.document, on === 'iron');
     if (on === 'iron') SEEN.add(win.document);
     for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
@@ -103,7 +105,7 @@ export function mountUiSkin(win) {
     if (drawn !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
   };
   DRAWS.set(win, again);
-  if (skin && phone && typeof phone.addEventListener === 'function') phone.addEventListener('change', again);
+  if ((skin || look) && phone && typeof phone.addEventListener === 'function') phone.addEventListener('change', again);
   return drawn;
 }
 

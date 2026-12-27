@@ -30,6 +30,9 @@
 //         slot let go, ends the page in both interfaces, so the next opening shows the bag; Back shuts it with no slot open
 //   CC-6  NOTHING IS SAID DONE BEFORE IT IS: the old piece's tag speaks of what will happen, in each language; a purse short of the fee says so on the
 //         press itself, and the price stands with the other costs
+//   CC-7  A HERO AT A JOB (andyklappa, 2026-12-26: "Still saving. Try again in a moment." on every try, for as long as the job ran): the press is off
+//         before it is sent and its line names the job, on the hero's own page and on All Heroes (which names the hero); the press beside it ends the
+//         job; a `busy` the server still answers (a job begun in another tab) says the job, never a save
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -191,6 +194,30 @@ async function pure(base) {
   const press = CA.pressWords({ asking: false, done: false, row: { state: 'gold', quote: { fee: 91410 } } }), paid = CA.pressWords({ asking: false, done: false, row: { state: '', quote: { fee: 91410 } } });
   if (press !== 'Not Enough Gold' || !paid.includes('91,410')) out.push('CC-6 the press reads ' + JSON.stringify([press, paid]));
   if (!CA.costsHtml(fresh, good, true).includes(good.fee.toLocaleString('en-US')) || CA.costsHtml(fresh, good, false).includes(good.fee.toLocaleString('en-US'))) out.push('CC-6 the price is not with the costs exactly when the press gives it up');
+  /* CC-7 */
+  gold = 1_000_000;
+  const IW = await u('src/shell/intent-words.js'), SJ = await u('src/shell/stop-jobs.js');
+  let job = { id: P, recipe: 'shaft_b0', kind: 'shaft', count: 175, started_at: '2026-12-27T02:29:16Z', ends_at: '2026-12-27T07:22:41Z', due: false };
+  const at = { ...cs, read: (k) => (k === 'trade_jobs' ? { trades: {}, job } : k === 'character' ? { name: 'Apollo' } : cs.read(k)) };
+  const holds = (oo = o) => CA.carryOffWhy({ cs: at }, fresh, good, oo);
+  if (!/^Your job \(.+\) is still running\. Stop the job first\.$/.test(holds())) out.push('CC-7 at a job Carry over reads ' + JSON.stringify(holds()));
+  if (!/ is at a job \(.+\)\. Stop the job first\.$/.test(holds({ named: true }))) out.push('CC-7 on All Heroes a hero at a job reads ' + JSON.stringify(holds({ named: true })));
+  if (SJ.stopJobWords(at, [], false) !== 'Stop Job') out.push('CC-7 the press beside it reads ' + JSON.stringify(SJ.stopJobWords(at, [], false)));
+  const page7 = CA.carryPageHtml(), ends = [];
+  if (!/data-hs-act="carry-stop-job" hidden/.test(page7) || page7.indexOf('carry-stop-job') < page7.indexOf('"carry-to"')) out.push('CC-7 the page has no Stop Job after its own press');
+  const own = { ...at, read: (k) => (k === 'pieces' ? { pieces: [{ id: P, base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }] }] } : at.read(k)) };
+  CA.actCarry({ sc: { carry: P }, cs: own, account }, 'carry-stop-job', null, () => {}, (fn, b, d, where) => ends.push([b, where]));
+  if (JSON.stringify(ends) !== JSON.stringify([['Stopping…', 'carry']])) out.push('CC-7 Stop Job sent ' + JSON.stringify(ends));
+  answers.push({ ok: true, body: { ok: false, error: 'busy', doing: 'trade_job' } });
+  const late = await CO.carryOver(account, at, P, goodT);
+  if (!/Stop the job first/.test(IW.refusalText(late, at))) out.push('CC-7 a late refusal for a job reads ' + JSON.stringify([late.error, IW.refusalText(late, at)]));
+  answers.push({ ok: true, body: { ok: false, error: 'busy', doing: 'gather' } });
+  const other = await CO.carryOver(account, at, P, goodT);
+  if (/[Ss]aving/.test(IW.refusalText(other, at))) out.push('CC-7 a busy hero reads ' + JSON.stringify(IW.refusalText(other, at)));
+  job = { ...job, due: true };
+  if (!holds() || /still running|starting a hunt/.test(holds()) || SJ.stopJobWords(at, [], false) !== 'Collect Goods') out.push('CC-7 a finished job reads ' + JSON.stringify([holds(), SJ.stopJobWords(at, [], false)]));
+  job = null;
+  if (holds()) out.push('CC-7 with no job Carry over reads off: ' + holds());
   return out;
 }
 
@@ -223,6 +250,10 @@ const MUTANTS = [
   ['Back needs a slot open', 'src/shell/windows/inventory/actions.js', "action === 'carry-back' || ", ''],
   ['the old piece reads as gone', 'src/data/text/carry.js', "old: 'Will Be Destroyed'", "old: 'Destroyed'"],
   ['a short purse is not on the press', 'src/shell/windows/inventory/carry.js', "row && row.state === 'gold' ? t('carry.row_gold')\n  :", ''],
+  ['on for a hero at a job', 'src/shell/windows/inventory/carry.js', '  if (job) return job;\n', ''],
+  ['the hero at a job is not named', 'src/shell/windows/inventory/carry.js', 'named ? null : cs', 'cs'],
+  ['a job reads as a save', 'src/session/carry-over.js', "if (r.error === 'busy') r.error =", 'if (false) r.error ='],
+  ['Stop Job does nothing', 'src/shell/windows/inventory/carry.js', 'if (p && !sc.pending) stopHeroJob', 'if (false) stopHeroJob'],
   ['the next rank is never said', 'src/shell/windows/inventory/carry.js', 'next <= RANKS ?', 'false ?'],
 ];
 

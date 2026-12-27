@@ -73,6 +73,10 @@
 //   WC-15 NO WINDOW MOVES THE TOWN (Tyler 2026-12-25, "I really fucking hate this camera shift when i open and close windows in town"), ?ui=iron: every
 //         window there is, opened, switched and closed at the Hearth with the party out hunting at 2560x1271, 1911x936 and 1366x768, on the shore at
 //         1911x936 and in the Westwood's corner (Chat's own) at 1366x768, never moves a drawn frame; the hero's next step still takes the room a closed Chat gave back
+//   WC-16 A HERO IN TRAINING, THE TOWN AND ITS PANELS STILL (Tyler 2026-12-26, "this is the problem i'm having with the camera man"), ?ui=iron: four
+//         heroes training at 1912x962, the server answering through all of it: Heroes opened and closed, Chat pressed and dragged, abilities hovered,
+//         another hero picked. The town never moves, and the training bar, its panel and Tasks stand in every drawn frame where they stood; a session
+//         that starts and ends on screen moves no town either
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Windows, camera and right-click (play.html)"):
 //  WINDOWS, CAMERA AND RIGHT-CLICK (Tyler's playtest, 2026-10-18): the X
@@ -92,6 +96,8 @@ import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verd
 import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
+import SEWER from '../src/data/world/maps/millrace_sewer.js';
+import WICKSTEAD from '../src/data/world/maps/wickstead.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { SHOWPIECES } from '../src/data/world/town/sites.js';
 import { at as planAt } from '../src/data/world/town/plan.js';
@@ -424,10 +430,11 @@ const SIZES = [['1440x900', { width: 1440, height: 900 }], ['1280x800', { width:
    audit's band: the room clamped only the uncovered World, and the void showed under and below the short panels);
    on the patrol's east corner, a panel's width from the art's edge, the void shows only as far as the hero's ring
    needs. The WC-7 rules hold on both. */
-function cellarEnv(at) {
+/* `ground`: the new interface shows no Analyzer and no online count in the Mill Cellar, a new hero's first fight (iron-hud.css data-first-fight), so a rule about them plays The Sewer */
+function cellarEnv(at, ground = 'mill_cellar') {
   const e = clone(FIXTURE);
-  e.state = Object.assign({}, e.state, { active_kind: 'combat', active_id: 'mill_cellar' });
-  e.hunt = Object.assign({}, e.hunt, { hunt_id: 'mill_cellar', hero: Object.assign({}, e.hunt.hero, { unit: 1 }),
+  e.state = Object.assign({}, e.state, { active_kind: 'combat', active_id: ground });
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: ground, hero: Object.assign({}, e.hunt.hero, { unit: 1 }),
     pose: { at_ms: e.hunt.pose.at_ms, units: [{ u: 1, side: 'hero', x: at[0], y: at[1] }, { u: 101, side: 'monster', kind: 'rat', x: at[0] - 1, y: at[1] }] } });
   e.hunt_track = [];
   e.hunt_events = [];
@@ -460,14 +467,16 @@ const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, t
 async function huntVoid(browser, base) {
   const fails = [];
   /* each spot on its own mount: the hunt scene walks a moved unit tile by tile (it never jumps one), so a pushed pose is not where the hero stands */
-  for (const [tag, vp] of SIZES) for (const [spot, at] of [['the start tile', CELLAR.start], ['the east corner', CELLAR_EAST]]) {
-    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(at));
+  for (const [tag, vp] of SIZES) for (const [spot, at, ground, map] of [['the start tile', CELLAR.start, 'mill_cellar', CELLAR], ['the east corner', CELLAR_EAST, 'mill_cellar', CELLAR],
+    /* the Cellar's new art ends in black rock, so a black band past it reads as bright as its edge (2026-12-25): Wickstead's snow is where a band shows */
+    ['Wickstead\'s west edge', WICKSTEAD.start, 'wickstead', WICKSTEAD]]) {
+    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(at, ground));
     try {
-      const ok = up && await wait(page, ([x, y]) => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === 'mill_cellar' && t.hunt && t.hunt.hero
-        && t.hunt.hero.x === x && t.hunt.hero.y === y && document.querySelector('[data-hs-widget="party"]'); }, at);
-      if (!ok) { fails.push('WC-11 [' + tag + '] the Mill Cellar hunt did not mount with the hero on ' + spot); continue; }
+      const ok = up && await wait(page, ([x, y, id]) => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === id && t.hunt && t.hunt.hero
+        && t.hunt.hero.x === x && t.hunt.hero.y === y && document.querySelector('[data-hs-widget="party"]'); }, [...at, ground]);
+      if (!ok) { fails.push('WC-11 [' + tag + '] the hunt in ' + ground + ' did not mount with the hero on ' + spot); continue; }
       await page.waitForTimeout(450);
-      const v = await huntView(page, at, CELLAR);
+      const v = await huntView(page, at, map);
       fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot));
       const past = [v.art[0] - v.canvas[0], v.art[1] - v.canvas[1], v.canvas[2] - v.art[2], v.canvas[3] - v.art[3]].map((d) => Math.max(0, Math.round(d)));
       /* the camera stops on the map (Coordinator 2026-12-09, camera.js): on an axis the art spans the uncovered World (the canvas
@@ -477,7 +486,9 @@ async function huntVoid(browser, base) {
         const lo = v.canvas[i] + v.inset[i ? 'top' : 'left'], hi = v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right'];
         if (v.art[i + 2] - v.art[i] >= hi - lo && (lo < v.art[i] - 2 || hi > v.art[i + 2] + 2)) fails.push('WC-11 [' + tag + '] ' + spot + ': the art spans the uncovered World on ' + (i ? 'y' : 'x') + ' (' + [lo, hi].map(Math.round) + ') but it reaches past the art (' + [v.art[i], v.art[i + 2]].map(Math.round) + '): the camera left the map');
       }
-      if (at === CELLAR_EAST && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
+      /* only a panel on the right shows World past that edge, and on a phone the Mill Cellar has none since its tips went (2026-12-25) */
+      if (at === CELLAR_EAST && (vp.width > 1024 || v.inset.right) && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
+      if (map === WICKSTEAD && vp.width > 1024 && !(past[0] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: Wickstead shows no World past its west edge (' + past.join(', ') + '), so no lit edge is read');
       /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it
          (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */
       for (const [side, band] of await edgePixels(page, v, past)) {
@@ -708,12 +719,78 @@ async function townStandsStill(browser, base) {
   return fails;
 }
 
+/* ── WC-16: A HERO IN TRAINING (see the header) ── each server answer hid the training bar and its panel, and the next press of a window brought them
+   back, Tasks stepping aside each time. Read every frame: a panel gone for one frame is the flicker. */
+const TRAINING_PANELS = ['hunt-topbar', 'analyzer', 'tally'];   // tally: the Tasks list
+const trainingEnv = (slot, skill = 'defense') => {
+  const e = Object.assign(huntEnvFor(0, 'A'), { name: PARTY[slot][0], hero_slots: [0, 1, 2, 3] }), id = 'training_yard_' + skill;
+  delete e.party;
+  e.tally = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 4, target: 120, keep: false, done: false }], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [] };
+  e.state.active_id = id;
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: id, hero: Object.assign({}, e.hunt.hero, { unit: 1 }), pose: { at_ms: e.hunt.pose.at_ms, units: [{ u: 1, side: 'hero', x: 1, y: 1 }] } });
+  return e;
+};
+async function trainingStands(browser, base) {
+  const fails = [], tag = 'WC-16 [1912x962]', [hx, hy] = HEARTH_STAND, at = (x) => Object.assign({}, STAND, { station: 'hearth_square', x, y: hy, gx: x, gy: hy, at: [x, hy] });
+  const more = { env: { 0: trainingEnv(0), 1: trainingEnv(1), 2: trainingEnv(2), 3: trainingEnv(3) }, stands: { 0: at(hx), 1: at(hx + 1), 2: at(hx + 2), 3: at(hx + 3) } };
+  const { ctx, page, errors, up, s } = await playOne(browser, base, { width: 1912, height: 962 }, null, more.stands[0], true, more);
+  const answer = async (slot, env) => { const e = Object.assign(clone(env), { version: ++s.version }); await page.evaluate(([topic, v]) => window.__hub.send(topic, { t: 'state', frame: v.version, env: v }), ['hr:' + UID + ':' + slot, e]); };
+  /* every frame while `act` runs and 500 ms on, an answer of the server each 120 ms: how far the town moved, and each panel's places (`gone` a frame without it) */
+  const watched = async (act) => {
+    await page.evaluate((ids) => {
+      const c = window.__still = { x: [], y: [], at: Object.fromEntries(ids.map((id) => [id, []])), on: true };
+      const read = () => {
+        const p = window.__world && window.__world.screenOf(0, 0);
+        if (p) { c.x.push(p.x); c.y.push(p.y); }
+        for (const id of ids) { const e = document.querySelector('[data-hs-widget="' + id + '"]'), r = e && e.getBoundingClientRect(), v = r && r.width > 0 ? Math.round(r.left) + ',' + Math.round(r.top) : 'gone'; if (!c.at[id].includes(v)) c.at[id].push(v); }
+        if (c.on) requestAnimationFrame(read);
+      };
+      read();
+    }, TRAINING_PANELS);
+    let on = true;
+    const answers = (async () => { while (on) { await answer(0, s.env[0]); await page.waitForTimeout(120); } })();
+    try { await act(); await page.waitForTimeout(500); } finally { on = false; await answers; }
+    return page.evaluate(() => { const c = window.__still; c.on = false; const far = (v) => Math.round((Math.max(...v) - Math.min(...v)) * 10) / 10; return { x: far(c.x), y: far(c.y), n: c.x.length, at: c.at }; });
+  };
+  const still = (m, what, panels = 'still') => {   // `beside`: a window that opens may push a panel aside, or lie on Tasks
+    if (m.n < 5) fails.push('HARNESS ' + tag + ' drew ' + m.n + ' frames: ' + what);
+    if (m.x || m.y) fails.push(tag + ' the town moved ' + m.x + ', ' + m.y + ' px: ' + what);
+    if (panels) for (const id of TRAINING_PANELS) if (panels === 'beside' ? id !== 'tally' && m.at[id].includes('gone') : m.at[id].length > 1) fails.push(tag + ' the ' + id + ' panel came and went or moved (' + m.at[id].slice(0, 4).join(' / ') + '): ' + what);
+  };
+  try {
+    if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && document.querySelectorAll('.char-tab[data-slot]').length > 3, null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount with four heroes'); return fails; }
+    await page.waitForTimeout(1500);
+    await page.click('.hk-tasks-go');
+    await page.waitForTimeout(400);
+    for (const id of TRAINING_PANELS) if (!(await page.evaluate((q) => !!document.querySelector('[data-hs-widget="' + q + '"]'), id))) fails.push('HARNESS ' + tag + ' no ' + id + ' panel while the hero trains');
+    still(await watched(() => page.waitForTimeout(600)), 'the server answered');
+    for (const id of ['party', 'inventory', 'character']) {
+      still(await watched(() => page.evaluate((w) => window.__wm().open(w), id)), id + ' opened', 'beside');
+      still(await watched(() => page.evaluate((w) => window.__wm().close(w), id)), id + ' closed', 'beside');
+    }
+    await page.evaluate(() => window.__wm().open('chat'));
+    await page.waitForTimeout(400);
+    const head = await page.locator('[data-hs-win="chat"] .hk-head').first().boundingBox();
+    if (!head) fails.push('HARNESS ' + tag + ' Chat is not open');
+    else {
+      const x = head.x + head.width * 0.8, y = head.y + head.height / 2;
+      for (const [dx, dy] of [[0, 0], [40, -120], [0, 0]]) still(await watched(async () => { await page.mouse.move(x, y); await page.mouse.down(); if (dx || dy) await page.mouse.move(x + dx, y + dy, { steps: 8 }); await page.mouse.up(); }), dx ? 'Chat dragged' : 'Chat pressed');
+    }
+    const bar = await page.locator('[data-hs-widget="action-bar"]').first().boundingBox();
+    still(await watched(async () => { for (let i = 1; i < 6; i++) { await page.mouse.move(bar.x + bar.width * i / 6, bar.y + bar.height * 0.6); await page.waitForTimeout(120); } await page.mouse.move(900, 300); }), 'abilities hovered');
+    for (const env of [townEnvFor(0), trainingEnv(0, 'melee')]) still(await watched(async () => { s.env[0] = Object.assign(env, { hero_slots: [0, 1, 2, 3] }); }), 'the training ' + (env.hunt ? 'began' : 'ended'), '');
+    still(await watched(() => page.waitForTimeout(400)), 'the server answered after a new training began');
+    if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
+  } finally { await ctx.close().catch(() => {}); }
+  return fails;
+}
+
 /* THE PAGES, AND THE RULES EACH READS. A mutant runs the pages of the rules its name tags (pagesOf), the plain run and the clean control
    all of them: every mutant ran every page, about 37 s each on CI, 17 of in-page-2's 28 minutes (run 42096671527), so the job's full
    sweep never finished and the next run swept in full again. */
 const PAGES_OF = { 'WC-1': ['wide'], 'WC-2': ['wide'], 'WC-5': ['wide'], 'WC-5b': ['wide'], 'WC-3': ['desk'], 'WC-4': ['desk'], 'WC-6': ['desk', 'bar'],
-  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'], 'WC-15': ['still'] };
-const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus', 'still'];
+  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'], 'WC-15': ['still'], 'WC-16': ['train'] };
+const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus', 'still', 'train'];
 /** The pages a mutant's tagged rules read; null when a name tags none, or one no page reads (main refuses those as HARNESS). */
 function pagesOf(name) {
   const tags = String(name).match(/\bWC-\d+b?\b/g) || [];
@@ -932,6 +1009,7 @@ async function checks(overrides, pages = null) {
     if (on('fight')) fails.push(...(await fightInView(browser, base)));   // WC-13
     if (on('menus')) fails.push(...(await stillInMenus(browser, base)));  // WC-14
     if (on('still')) fails.push(...(await townStandsStill(browser, base)));  // WC-15
+    if (on('train')) fails.push(...(await trainingStands(browser, base)));  // WC-16
   } catch (e) {
     /* a step that threw is HARNESS, never a rule (2026-10-22, tests/_mutant-verdict.mjs) */
     fails.push(harnessFail('a page step', e));
@@ -950,6 +1028,7 @@ async function checks(overrides, pages = null) {
    x2 too (no longer the wide x3). On the phone (922x423) there is no control and the screen class's x2 stays.
    IN A HUNT + COMES ALL THE WAY BACK (owner 2026-12-22, the Mill Cellar): at 2560 px the hunt opens at its own x3; − draws x1 and +
    draws x3 again, with + off there (it stopped at x2, + off, and the hunt's own framing never came back).
+   AN ULTRAWIDE (Tyler 2026-12-26, his 2560x911): the hunt opens at x2, as 1920x911 does; − draws x1, + the x2 again.
    UNDER ?ui=iron THE CONTROL HAS ONE SPOT (owner 2026-12-22, the + and − adrift in the World once the Analyzer folded): − then + on the
    players-online line, the − at the dock's left end, in town and in a hunt at 1366x768 and 1920x1080, and folding the Analyzer moves neither. */
 const TAP_AT = { x2: [11, 12], x1: [13, 12] };   // the arrival yard, south of the stand (a new tile per zoom: the hero stands on the last)
@@ -1010,25 +1089,26 @@ async function townZoom(browser, base) {
     if (errors.length) fails.push('WC-8 console errors (' + tag + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  {
-    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height: 1271 }, cellarEnv(CELLAR.start));
+  for (const [height, own] of [[1271, 3], [911, 2]]) {
+    const at = 'hunt 2560x' + height;
+    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height }, cellarEnv(CELLAR.start));
     const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === 'mill_cellar'; });
-    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount at 2560');
+    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount: ' + at);
     else {
       await page.waitForTimeout(450);
       const plusOff = () => page.evaluate(() => document.querySelector('.world-zoom [data-zoom="1"]').disabled);
       const opens = await zoomNow(page);
-      if (opens !== 3) fails.push('WC-8 [hunt 2560] the hunt opens at x' + opens + ', want its own x3');
+      if (opens !== own) fails.push('WC-8 [' + at + '] the hunt opens at x' + opens + ', want its own x' + own);
       await press(page, '.world-zoom [data-zoom="-1"]');
       await settle(page);
-      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [hunt 2560] − drew x' + (await zoomNow(page)) + ', want x1');
+      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [' + at + '] − drew x' + (await zoomNow(page)) + ', want x1');
       await press(page, '.world-zoom [data-zoom="1"]');
       await settle(page);
       const back = await zoomNow(page);
-      if (back !== opens) fails.push('WC-8 [hunt 2560] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
-      if (!(await plusOff())) fails.push('WC-8 [hunt 2560] + is still on at the hunt\'s own zoom');
+      if (back !== opens) fails.push('WC-8 [' + at + '] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
+      if (!(await plusOff())) fails.push('WC-8 [' + at + '] + is still on at the hunt\'s own zoom');
     }
-    if (errors.length) fails.push('WC-8 console errors (hunt 2560): ' + errors.slice(0, 3).join(' | '));
+    if (errors.length) fails.push('WC-8 console errors (' + at + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
   const spot = (page) => page.evaluate(() => {
@@ -1037,7 +1117,7 @@ async function townZoom(browser, base) {
   });
   for (const vp of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
     const tag = 'iron ' + vp.width + 'x' + vp.height;
-    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(CELLAR.start), null, true);
+    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(SEWER.start, 'millrace_sewer'), null, true);
     const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && document.querySelector('[data-hs-widget="analyzer"] .hs-wfold') && document.querySelector('.hi-dock'); });
     if (!hunt) fails.push('WC-8 [' + tag + '] the hunt did not mount under the switch');
     else {
@@ -1220,8 +1300,15 @@ const MUTANTS = [
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
   ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
   ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
+  ['each server answer paints a training hero\'s panels away, as if a hunt were coming (WC-16)', 'src/world/world-boot.js', "    if (running) turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');", "    if (running && activityOf(view())) { panel.toggleAttribute('data-coming', true); queueMicrotask(() => panel.removeAttribute('data-coming')); }"],
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
+
+/* Two layers keep the World still as a window docks: the shell counts no window in the room it hands over, and a town whose hero stands takes no new room
+   (canvas-backend.js, WC-15). Either alone holds it, so the planted fault takes both. */
+const COMPANION = {
+  'a docked window takes the World again (WC-3)': ['src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
+};
 
 async function main() {
   if (!process.argv.includes('--mutate')) {
@@ -1234,7 +1321,7 @@ async function main() {
     process.exit(fails.length ? 1 : 0);
   }
   /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
-  const MINE = scopedMutants('tests/window-camera.mjs', MUTANTS);
+  const MINE = scopedMutants('tests/window-camera.mjs', MUTANTS, { companion: Object.fromEntries(Object.entries(COMPANION).map(([k, v]) => [k, [v[0]]])) });
   if (!MINE.length) process.exit(0);
   /* a name that tags no rule, or a page no rule reads, is a harness slip: never a quiet full run, never a page left unproved */
   const untagged = MINE.filter(([name]) => !pagesOf(name)).map(([name]) => name);
@@ -1248,9 +1335,13 @@ async function main() {
   /* --only TEXT: just the mutants whose name holds it (a lane re-proving its own) */
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   for (const [name, file, from, to] of MINE.filter((m) => !only || m[0].includes(only))) {
-    const text = await readFile(join(ROOT, file), 'utf8');
-    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, pagesOf(name))), counts));
+    const over = {}, lost = [];
+    for (const [f, a, b] of [[file, from, to]].concat(COMPANION[name] ? [COMPANION[name]] : [])) {
+      const text = over[f] || await readFile(join(ROOT, f), 'utf8');
+      if (text.includes(a)) over[f] = text.replace(a, b); else lost.push(f);
+    }
+    if (lost.length) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + lost.join()); counts.harness++; continue; }
+    console.log(report(name, await judge(() => checks(over, pagesOf(name))), counts));
   }
   console.log(exitOf(counts) ? 'window-camera --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'window-camera --mutate: ' + counts.caught + '/' + counts.caught + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));

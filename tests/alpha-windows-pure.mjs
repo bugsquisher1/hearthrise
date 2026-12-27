@@ -302,7 +302,7 @@ async function planRules(base) {
      the plan press is a short label, not "Go here at the next Start" */
   {
     const { t } = await imp('src/render/player-text.js');
-    const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
+    const cards = ['tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
     if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's Tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Set as Next Hunt' || !t('hunts.plan_saved', { ground: 'X' }).includes(t('away.carry_press'))) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
   }
   /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
@@ -1363,7 +1363,7 @@ async function itemTruthRules(base) {
     if (/Sell it at the shop/.test(said) && !(Number(it.v) > 0)) fails.push('AW-60 ' + id + ' says to sell it, and the shop bids nothing on it');
     if (it.seed && !/Plant it on the Farm/.test(said)) fails.push('AW-60 the seed ' + id + ' reads ' + said);
     /* a training item is opened in Training (its skill and hours, the row's own), never "sell it" (lane/c-training-gear-arm read it so) */
-    if (it.type === 'training' && (said !== 'Open in Training: ' + it.training.hours + 'h of 200% ' + ({ melee: 'Melee', ranged: 'Ranged', magic: 'Magic', defense: 'Defense' })[it.training.skill] + ' XP' || kindWords(id) !== 'Training Item')) fails.push('AW-60 the training item ' + id + ' reads ' + JSON.stringify([kindWords(id), said]));
+    if (it.type === 'training' && (said !== 'Open in Training: ' + it.training.hours + 'h of 300% ' + ({ melee: 'Melee', ranged: 'Ranged', magic: 'Magic', defense: 'Defense' })[it.training.skill] + ' XP' || kindWords(id) !== 'Training Item')) fails.push('AW-60 the training item ' + id + ' reads ' + JSON.stringify([kindWords(id), said]));
     if (kindWords(id) === 'Junk' && /(Made|Gathered|Grown) with/.test(srcs)) fails.push('AW-60 ' + id + ' is headed Junk and reads ' + srcs);
     if (kindWords(id) === 'Junk' && /^Used in /.test(said)) fails.push('AW-60 ' + id + ' is headed Junk and reads ' + said);
     /* who buys it: the row's book value, and for the starting kit, which the market won't list, the Shop's own bid (its food has none) */
@@ -1606,6 +1606,15 @@ async function panelLeftovers(base) {
     const { manyName } = await imp('src/data/plurals.js');
     const many = ['Kitchen Knife', 'Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
     if (many !== 'Kitchen Knives, Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
+    /* ...and in Portuguese, where the rank of an imbuement read "Barriga Cheia Is" (the second party audit, 2026-12-27) */
+    const pt = ['Barriga Cheia I', 'Economia III', 'Barra de Bronze', 'Camarão Cru'].map((await imp('src/data/text/pt-BR/plurals.js')).manyName).join();
+    if (pt !== 'Barrigas Cheias I,Economias III,Barras de Bronze,Camarões Crus') fails.push('AW-63r more than one in Portuguese reads ' + pt);
+    /* the Damage tab names every tier of rune: the first was blank (the second party audit, 2026-12-27) */
+    const { RUNE_TIERS } = await imp('src/data/runes.js');
+    for (const at of ['', 'pt-BR/', 'pl-PL/']) { const rows = Object.values(await imp('src/data/text/' + at + 'character.js'))[0], none = RUNE_TIERS.filter((x) => !rows['runes_' + x.tier]).map((x) => x.name); if (none.length) fails.push('AW-63r the Damage tab has no name for ' + none + ' runes in ' + (at || 'English')); }
+    /* a price nobody has paid, in Portuguese: "Preço Típico" is masculine and read "Nenhuma" (the second party audit, 2026-12-27) */
+    const mk = Object.values(await imp('src/data/text/pt-BR/market.js'))[0], parts = readFileSync(join(base, 'src/shell/windows/market/iron-parts.js'), 'utf8');
+    if (mk.never_priced !== 'Nenhum' || !/s\.typical === null \? t\('market\.never_priced'\)/.test(parts)) fails.push('AW-63r a price nobody has paid reads ' + mk.never_priced + ' in Portuguese');
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());
@@ -2186,6 +2195,9 @@ const MUTANTS = [
   ['plans: AW-64 the store\'s arrows read as one gold a shot', 'src/shell/hunt-go.js', "x2: t('prep.per_shots', { n: sheafOfStore(st) }) })));", "x2: '' })));"],
   ['plans: AW-27 three spells read as a fallback ("then")', 'src/shell/hunt-go.js', "acast: A_CAST })).join('. ');", "acast: A_CAST })).join(', then ');"],
   ['qa9: AW-63r a full party is told how to invite', 'src/shell/windows/characters.js', '(full || phone ? null :', '(phone ? null :'],
+  ['AW-63r the first rune has no name on the Damage tab', 'src/data/text/character.js', "  runes_1: 'Chalked Runes',", ''],
+  ['AW-63r a price nobody has paid takes the wrong gender', 'src/shell/windows/market/iron-parts.js', "s.typical === null ? t('market.never_priced')", "s.typical === null ? none"],
+  ['AW-63r a rank takes a plural in Portuguese', 'src/data/text/pt-BR/plurals.js', ' || /^[IVX]+$/.test(words[i])', ''],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
   ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],

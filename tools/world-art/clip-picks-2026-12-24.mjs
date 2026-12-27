@@ -21,9 +21,7 @@ const TABLE = [
   ['roostfolk', 'crag_wyvern', 'hit', { e: '04568', n: '05678', ne: '04568', nw: '05678', s: '02457', se: '02347', sw: '05678', w: '01678' }],
   ['roostfolk', 'ledge_wyvern', 'hit', { e: '04561', nw: '01231', s: '02341', se: '02458', w: '01231', n: [3, '02457'], ne: [2, '02457'], sw: [2, '02457'] }],
   ['roostfolk', 'wyvern_fledgling', 'hit', { e: '02457', n: '02346', ne: '02457', nw: '02457', s: '02457', se: '02347', sw: '02347', w: '02347' }],
-  ['tanfolk', 'pit_rat', 'hit', { e: '02457', n: '04568', ne: '02347', nw: '05678', s: '02457', se: '01221', sw: '02457', w: '02457' }],
   ['gallowfolk', 'hangman_crale', 'attack', { n: '012321' }],
-  ['ashfolk', 'sister_marl', 'attack', { w: '023678' }],
   ['morrowfolk', 'the_landlord', 'attack', { ne: '011678', nw: '088457', se: '012567' }],
   ['charfolk', 'reek', 'attack', { n: '013468', s: '012578' }],
   ['charfolk', 'reek', 'death', { e: '024578', n: '034678', ne: '024678', nw: '024678', s: '025678', w: '035678', se: [2, '023578'], sw: [2, '023578'] }],
@@ -36,7 +34,6 @@ const TABLE = [
   ['wardrobe8', BOW, 'hit', { s: [1, '04567', { tidy: 30 }], n: [1, '05567', { tidy: 30 }], w: '02345', se: '02347', sw: '02346', ne: '02347', nw: '02345', ...rest({ e: '75567' }) }],
   ['wardrobe8', BOW, 'attack', rest({ s: '781018', e: '853028', n: '842018', w: '853018', se: '853028', sw: '852038', ne: '654035', nw: '843018' })],
   ['wardrobe8', BOW, 'death', { s: '024568', e: '024568', n: '024568', w: '024568' }],
-  ['kilnfolk', 'the_burnmaster', 'attack', { nw: [3, '023578'] }],
   ['holdkeep', 'lord_krell', 'attack', { e: [3, '012458'], n: [3, '012458'] }],
 ];
 const GEN = 'art/world-src/gen-2026-12-24-redraws/raw/';

@@ -1,6 +1,6 @@
 {
   "note": "Ceilings, not targets: per file and error kind, counts may only fall. Written by node tests/typecheck-ratchet.mjs --write, which refuses a rise. Regenerate, never hand-merge.",
-  "total": 191,
+  "total": 165,
   "files": {
     "src/app/boot.js": {"TS2367":1,"TS2554":5},
     "src/app/world-pane.js": {"TS2322":1},
@@ -21,7 +21,6 @@
     "src/core/member.js": {"TS2339":1},
     "src/core/progression.js": {"TS1005":3,"TS2304":2,"TS2322":1},
     "src/data/checks/hunt-roles.js": {"TS2339":6,"TS2345":1},
-    "src/data/hunt-tutorial.js": {"TS2339":14,"TS2551":1},
     "src/data/item-authority.js": {"TS2339":2},
     "src/data/skill-unlocks.js": {"TS2339":1},
     "src/data/supplies.js": {"TS2538":12},
@@ -54,7 +53,7 @@
     "src/shell/windows/house.js": {"TS2353":1},
     "src/shell/windows/shop.js": {"TS2362":1,"TS2363":1},
     "src/world/atlas.js": {"TS2345":4},
-    "src/world/core/compose.js": {"TS2339":6,"TS2365":2,"TS2707":1},
+    "src/world/core/compose.js": {"TS2365":2,"TS2707":1},
     "src/world/hearth-burn.js": {"TS2739":1},
     "src/world/home-scene.js": {"TS2339":1},
     "src/world/hunt-scene.js": {"TS2322":1},
@@ -62,7 +61,6 @@
     "src/world/sandbox-scene.js": {"TS2345":2},
     "src/world/scene-sets.js": {"TS2345":2},
     "src/world/steer-local.js": {"TS2322":2,"TS2339":1},
-    "src/world/walk-scene.js": {"TS2339":5},
     "src/world/world-boot.js": {"TS2345":1}
   }
 }

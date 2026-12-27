@@ -1,0 +1,73 @@
+{
+ "rot": {
+  "job": "3e7f5c18-499b-4b17-9bec-7d06105be9da",
+  "dir": "south-west",
+  "words": "A parasite plant growing out of a dead horse skull: a big cracked bone white horse skull lying low on a skirt of pale crawling roots, a curved dark gray stem growing up out of the top of the skull, a fat gray ribbed seed pod hanging forward from the stem with a round open mouth like a cannon.",
+  "seed": 940,
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "e510e1d8-73dc-4178-b521-39a1b2656825",
+  "usage": 1
+ },
+ "walk.0 south-west": {
+  "job": "c2909075-9fc6-40ba-ba94-91ce7ea9a119",
+  "usage": 1
+ },
+ "attack.0 south-west": {
+  "job": "0a9dccbf-5bef-4330-93a9-b94553764bb8",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "2a3a7034-ecc8-47c4-881d-301dc71b3bef",
+  "usage": 1
+ },
+ "walk.0 west": {
+  "job": "a5aa2db7-ae5c-4480-8aa2-c088756ce675",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "462aafdc-1b7f-45a8-9760-62759838f378",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "1dcae79d-e0ea-431f-86fa-064510d35675",
+  "usage": 1
+ },
+ "attack.0 west": {
+  "job": "0ff5e59a-e319-4e23-962b-db6dd20b9fc5",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "69a7c352-ad66-4435-a57b-c9c4f92a92a4",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "3d4d99fb-6e5f-41d0-8d95-767b3c2d4002",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "b0fdb2a6-ca5a-42d0-b54c-3faa56f02102",
+  "usage": 1
+ },
+ "death.0 south-west": {
+  "job": "c9c8f09a-d4b0-433e-9488-3756e41daffa",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "da8341d1-ca33-480c-a533-4aa061536855",
+  "usage": 1
+ },
+ "death.0 west": {
+  "job": "ab73dbba-2ce4-457b-ad5c-7f98df53a97c",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "8a3f4d4e-dd52-4b2d-bf5d-3bc96db24234",
+  "usage": 1
+ },
+ "attack.7 south-west": {
+  "job": "6658dca8-294b-469e-893b-38011ede78e4",
+  "usage": 1
+ }
+}

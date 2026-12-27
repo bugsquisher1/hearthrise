@@ -1539,7 +1539,9 @@ async function stub(page, s) {
     /* The residue the page put comes back in the envelope (CW-7: a size survives a reload). */
     const kept = () => ({ client_state: Object.assign({}, FIXTURE.client_state, s.residue) });
     if (name === 'hr_put_client_states') { s.residue = Object.assign({}, s.residue, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
-    const now = () => (s.town ? inTown(env(s.seats)) : env(s.seats));
+    /* `s.hunt`: the ground they stand in, where the fixture's Mill Cellar would show no tip (its tips speak at its doors alone, 2026-12-25) */
+    const at = (e) => { if (s.hunt) { e.hunt.hunt_id = e.state.active_id = s.hunt; } return e; };
+    const now = () => (s.town ? inTown(env(s.seats)) : at(env(s.seats)));
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(now(), kept(), { version: ++s.version }))({ p_slot: slot })));
     if (name === 'hr_load') return json(Object.assign(now(), kept(), { version: ++s.version }));
@@ -1792,13 +1794,13 @@ async function startOpen(browser, base) {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(250);
       /* Chat is part of the screen: Esc passes it by, so with only Chat open Esc still opens Settings, and closing Settings leaves Chat */
-      await page.mouse.click(vp.width / 2, 120);
+      await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
       await page.keyboard.press('Escape');
       const esc = await wait(page, () => document.querySelector('[data-hs-win="settings"]:not(.is-leaving)'), null, 3000);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
       if (!esc || !(await look(page)).open || picks(s).length !== 1) fails.push('CW-12 [' + tag + '] Esc with only Chat open must open Settings and leave Chat (and its pick) alone: ' + JSON.stringify({ settings: esc, chat: (await look(page)).open, picks: picks(s) }));
-      await page.mouse.click(vp.width / 2, 120);
+      await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
       await page.keyboard.press('Enter');
       await page.waitForTimeout(300);
       const typing = await look(page);
@@ -1811,7 +1813,7 @@ async function startOpen(browser, base) {
       await page.reload({ waitUntil: 'load' });
       await enter(page);
       if ((await look(page)).open || (await plate()) === null) fails.push('CW-12 [' + tag + '] after the player closed it a reload opened Chat again, or left no plate');
-      await page.mouse.click(vp.width / 2, 120);
+      await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
       await page.keyboard.press('Enter');
       if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-field') === document.activeElement, null, 3000)) fails.push('CW-12 [' + tag + '] Enter did not open Chat with the caret');
       const again = await picksBy(page, s, 3);
@@ -1872,14 +1874,14 @@ async function asideInHunt(browser, base) {
         if (vp.asked) {
           await page.click('[data-hs-win="chat"] .hs-close');
           await page.waitForTimeout(300);
-          await page.mouse.click(vp.width / 2, 120);
+          await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
           await page.keyboard.press('Enter');
           await page.waitForTimeout(SESSION_CONFIG.residueDebounceMs + 200);
           if (!(await look()).chat) { fails.push('CW-8d [' + tag + '] CONTROL: Enter in town did not open Chat again'); continue; }
           await page.keyboard.press('Escape');   // its field's caret back to the window
           s.calls.length = 0;
         }
-        await page.mouse.click(vp.width / 2, 120);
+        await page.mouse.click(60, 120);   // the hedge: the gate, at the middle, opens Hunts
         await page.keyboard.press('h');
         await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hw-hunt-enter'));
         await page.waitForTimeout(300);
@@ -1933,7 +1935,7 @@ async function fullParty(browser, base, shots) {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   try {
     /* CW-9: more lines than the chat shows (the newest last), so the log has a foot to open at */
-    const s = { calls: [], version: 1, seats: 4, recent: Array.from({ length: 16 }, (_, i) => row({ body: 'line ' + (i + 1), created_at: new Date(Date.UTC(2026, 9, 18, 8, i)).toISOString() })) };
+    const s = { calls: [], version: 1, seats: 4, hunt: 'millrace_sewer', recent: Array.from({ length: 16 }, (_, i) => row({ body: 'line ' + (i + 1), created_at: new Date(Date.UTC(2026, 9, 18, 8, i)).toISOString() })) };
     await stub(page, s);
     await page.goto(base + '/play.html', { waitUntil: 'load' });
     await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
@@ -2025,7 +2027,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       const errors = [];
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-      const s = { calls: [], version: 1 };
+      const s = { calls: [], version: 1, hunt: 'millrace_sewer' };
       await stub(page, s);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
@@ -2448,6 +2450,18 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (r1.friend.join() !== 'Wren Ashby' || JSON.stringify(r1.target) !== '["Wren Ashby","1"]' || r1.asks.join() !== 'Asker Renamed' || r1.mine.join() !== 'Waiter Renamed'
           || r1.blocked.join() !== 'Pest Renamed') fail2('the next read shows ' + JSON.stringify(r1));
         if (r1.msg !== 'Friend added') fail2('a mutual ask reads "' + r1.msg + '"');
+        /* "Request sent" goes once the other says yes: it stood over the friend it had become (the second party audit, 2026-12-27) */
+        s.ask = { ok: true, state: 'requested', person: { id: ID(2), name: 'Waiter', slot: 0 } };
+        await ask('Waiter');
+        if ((await read()).msg !== 'Request sent') fail2('CONTROL: a second ask reads "' + (await read()).msg + '"');
+        s.social = Object.assign(answer(true), { outgoing: [] });
+        /* ...read at the page's return after a while hidden, its minutes run here at once */
+        await page.evaluate(async () => {
+          const real = window.setTimeout, look = (v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); };
+          window.setTimeout = (fn, ms, ...a) => real(fn, ms >= 15000 ? 20 : ms, ...a);
+          look(true); await new Promise((ok) => real(ok, 200)); window.setTimeout = real; look(false);
+        });
+        if (!(await wait(page, () => { const w = document.querySelector('[data-hs-win="friends"]'); return !w.querySelector('.hf-list.is-out .hf-who') && w.querySelector('.hf-msg').textContent === ''; }, null, 6000))) fail2('the asked friend said yes and the window reads ' + JSON.stringify(await read()));
         /* a refused Unblock says why */
         s.block = { ok: false, error: 'rate_limited' };
         await page.click('[data-hs-win="friends"] [data-hs-act="unblock"]');
@@ -2799,6 +2813,7 @@ const PAGE_MUTANTS = [
     "  if (!el.hasAttribute('data-hs-player')) { markPlayer(el, target(p)); text(el.querySelector('.hf-who'), p.name); }"],
   ['a friend row targets the account, not its hero (FR-2)', 'src/shell/windows/friends.js', "slot: Number.isInteger(p.slot) ? p.slot : null });", 'slot: null });'],
   ['a mutual ask reads "Asked" (FR-2)', 'src/shell/windows/friends.js', '(r) => ASK_WORDS[r && r.state] || ASK_WORDS.requested);', '() => ASK_WORDS.requested);'],
+  ['"Request sent" stands over the friend it became (FR-2)', 'src/shell/windows/friends.js', "if (sent < st.sent && st.msg === ASK_WORDS.requested) st.msg = '';", ''],
   ['a refused Unblock is silent (FR-2)', 'src/shell/windows/friends.js', "settle(ctx, body, st, actBlocks(ctx, body, el), '');", 'actBlocks(ctx, body, el);'],
   ['a blocked row keeps its first name (FR-2)', 'src/shell/windows/block-list.js', "patch: (el, p) => { text(el.querySelector('b'), p.name);", "patch: (el, p) => { if (!el.querySelector('b').textContent) text(el.querySelector('b'), p.name);"],
   ['a held chat line keeps its old name (CW-10)', 'src/social/chat-store.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],

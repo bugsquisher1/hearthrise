@@ -179,7 +179,9 @@ const MUTANTS = [
   ["the analyzer clock runs from each answer's arrival (live v0.2.23)", 'src/shell/widgets/analyzer.js',
     "const sessionMs = sessionClockMs(a, serverNowOf(ctx.character), scope === 'party')", "const sessionMs = a.sessionMs === null ? null : a.sessionMs + live", /^analyzer/],
   ['a shadow mask kept although a monster moved', 'src/world/render/canvas-backend.js',
-    "else if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "else if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
+    "if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
+  ['the kept shadows of trees and walls stay where the camera was when it walks on', 'src/world/render/canvas-backend.js',
+    's.drawImage(casts.c, castAt.x - view.ox, castAt.y - view.oy);', 's.drawImage(casts.c, -CAST_PAD, -CAST_PAD);', /^PB-PIX/, 'pix'],
   ['the world sheets handed to the canvas as <img> (its first draw prepares a whole sheet inside the frame: v0.2.50, run 40321779709)', 'src/render/images.js',
     "  const bitmap = !!win && typeof win.createImageBitmap === 'function';", '  const bitmap = false;', /^sheets/],
   ['the town derived inside the frame that enters it (main run 40417203016: a 117 ms frame back from the hunt)', 'src/world/world-boot.js',
@@ -497,7 +499,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (i === 195) { hx = 20; hy = 18; }
     const o = only(i);
     return { hero: { x: hx, y: hy, anim: (i >= 40 && i < 80) || (i > 150 && i < 190) ? 'walk' : 'idle', dir: 'e' }, floats: o.floats, fx: o.fx, props: o.props,
-      units: [{ id: 'drain_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
+      units: [{ id: 'sewer_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'sewer_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
   };
   for (let i = 0; i < 345; i++) {
     const state = framesAt(i);
@@ -507,13 +509,26 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (n) out.differ.push([i, n]);
     out.frames++;
   }
-  out.kept = a.snapshot().masks;
+  out.kept = a.snapshot().masks; out.stubbed = [...new Set(a.snapshot().stubbed)];
+  /* UNDER TREES: their shadows are kept in a layer wider than the view (canvas-backend.js drawCasts), read from another corner as the hero walks */
+  const wood = compileMap(WORLD_MAPS.find((m) => m.id === 'meadowbrook_thicket'), tables);
+  a.setMap(wood); b.setMap(wood);
+  for (let i = 0; i < 90; i++) {
+    t += 50;
+    const state = { hero: { x: 14 + i * 0.12, y: 14 + (i % 30) * 0.05, anim: 'walk', dir: 'e' }, units: [{ id: 'sewer_rat', x: 18, y: 15, anim: 'idle', dir: 's' }], t };
+    a.sync(state); b.sync(state);
+    const pa = px('a'), pb = px('b');
+    let n = 0; for (let k = 0; k < pa.length; k++) if (pa[k] !== pb[k]) n++;
+    if (n) out.differ.push(['wood ' + i, n]);
+    out.frames++;
+  }
+  a.setMap(map); b.setMap(map); hx = 20; hy = 18;
   /* PB-IDLE: THE SAME LIST PAINTS NOTHING. A scene that stands paints only when a clip's frame turns; the ground of a camera
      that stands is composed once. */
   const blits = { n: 0 };
   const di = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function (...r) { blits.n++; return di.apply(this, r); };
-  const still = (clock) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t: clock });
+  const still = (clock) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'sewer_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t: clock });
   /* it came to rest out of frames that all differed: held within a few (canvas-backend.js UNREAD_FRAMES; world-core.mjs W5 counts them) */
   for (let i = 0; i < 10; i++) a.sync(still(t));
   const k0 = a.snapshot().kept; blits.n = 0;
@@ -528,7 +543,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   out.idle.floorMade = k3.floorMade - k2.floorMade; out.idle.floorKept = k3.floorKept - k2.floorKept;
   CanvasRenderingContext2D.prototype.drawImage = di;
   /* A press still finds this frame's record on a name a held frame kept on screen. */
-  const named = (ref) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's', ref, plate: { text: 'Ada', kind: 'peer' } }], t });
+  const named = (ref) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'sewer_rat', x: 23, y: 17, anim: 'idle', dir: 's', ref, plate: { text: 'Ada', kind: 'peer' } }], t });
   a.sync(named({ player: { id: 'old' } }));
   const nameAt = a.snapshot().names[0];
   a.sync(named({ player: { id: 'new' } }));
@@ -625,8 +640,9 @@ async function pixelRule(browser, extra) {
   const src = files['src/world/render/canvas-backend.js'] ?? readFileSync(join(ROOT, 'src/world/render/canvas-backend.js'), 'utf8');
   /* the backend that keeps nothing: every mask, the ground and the frame itself made again every frame */
   const redraw = src.replace('if (sig !== shadeSig) {', 'if (true) {').replace('if (sig !== litSig) {', 'if (true) {')
+    .replace('if (cast && (cast !== castSig || !castHolds(view)))', 'if (cast)')
     .replace('const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);').replace('if (s.end()) { floorGood = false;', 'if ((s.end(), true)) { floorGood = false;');
-  if (redraw === src || redraw.split('if (true) {').length !== 3 || !redraw.includes('(frameChanged(list, fv), true)') || !redraw.includes('if ((s.end(), true))')) return ['PB-PIX harness: the keep checks in canvas-backend.js are not found'];
+  if (redraw === src || redraw.split('if (true) {').length !== 3 || !redraw.includes('if (cast) drawCasts') || !redraw.includes('(frameChanged(list, fv), true)') || !redraw.includes('if ((s.end(), true))')) return ['PB-PIX harness: the keep checks in canvas-backend.js are not found'];
   const { server, port } = await H.serve(Object.assign({}, files, { 'perf-pix.html': PIX_PAGE, 'src/world/render/canvas-backend.redraw.js': redraw }));
   const launch = browser === 'chromium' ? (await import('./_chrome.mjs')).launchOptions({ headless: true }) : { headless: true };
   const b = await pw[browser].launch(launch);
@@ -643,6 +659,8 @@ async function pixelRule(browser, extra) {
     console.log(`  PB-IDLE ${browser}: ${JSON.stringify(r.idle)}`);
     const f = [];
     if (r.differ.length) f.push(`PB-PIX a kept layer painted different pixels from a re-drawn one on ${r.differ.length} frame(s) (first: frame ${r.differ[0][0]}, ${r.differ[0][1]} bytes)`);
+    /* a monster whose sprite was renamed stands as a stub, with no corpse tone and no clip to keep or lose (the Drain Rat, sewer_rat since 2026-12-25) */
+    if (r.stubbed.length) f.push(`PB-PIX harness: no sheet holds ${r.stubbed.join(', ')}, so the frames prove nothing about it`);
     if (!(r.kept.kept > 0)) f.push('PB-PIX no mask was ever kept: the World re-draws both masks every frame');
     const d = r.idle;
     /* one is the backend's own heal (HEAL_MS), should this slow machine cross its 5 s inside the 100 frames */

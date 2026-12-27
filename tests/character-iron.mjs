@@ -74,7 +74,7 @@ const hero = (town, o = {}) => (e) => {
   for (const [k, l] of [['melee', 66], ['defense', 61], ['magic', 12], ['ranged', 9]]) e.skills[k] = { xp: Math.floor(skillXpForLevel(k, l) + (skillXpForLevel(k, l + 1) - skillXpForLevel(k, l)) * 0.4), level: l };
   e.equipment = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody', helmet: 'mithril_helm', boots: 'mithril_boots', gloves: 'mithril_gauntlets', pants: 'mithril_platelegs', ring1: 'copper_ring' };
   const piece = (n, base, slot, rarity, traits) => ({ id: '00000000-0000-4000-8000-00000000000' + n, base, slot, rarity, traits, il: 60, worn: { slot: 0, equip_slot: slot }, sell: 100 });
-  e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'clear_head', rank: 1 }]),
+  e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'slack_water', rank: 1 }]),
     piece(3, 'copper_ring', 'ring1', 'rare', [{ id: 'keepers_carry', rank: 3 }])], sell_left: 10 };
   e.character_sheet = { level: 64, max_hp: 4310, bestiary: { slain: 41, total: 107 }, fresh: true, combat: { role: 'melee_dps', weapon_type: 'sword', move_speed: 3200, damage: { min: 18, max: 28 }, damage_halls: { min: 1, max: 214 }, accuracy_pct: 86.4,
     crit_pct: 7.5, defence: 402, regen_pct: 100, dodge_pct: 12, absorb_pct: 31, ward: 9, steady_pct: 4, physical_pct: 7.1, elemental_pct: 4.4, xp: { perks: 0.06, buffs: 0.05, combat: 0.1 } } };
@@ -190,7 +190,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
         /* (Damage: the Damage tab's Basic Attack, not the server row's 18–28, which leaves Talents and Traits out: tests/hit-numbers.mjs HN-VIEW) */
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '56', Role: 'Melee', Damage: '20–30', 'Hit Chance': '86.4%', 'Critical Chance': '17.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '57', Role: 'Melee', Damage: '20–30', 'Hit Chance': '86.4%', 'Critical Chance': '22.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
@@ -203,7 +203,7 @@ async function checks(overrides, shots, opts) {
         const says = { melee: await worth('melee'), defense: await worth('defense'), magic: await worth('magic') };
         if (!/^\s*Melee 66 .*Healing \+13\.4%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-        if (traits.length !== 3 || !/5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
+        if (traits.length !== 3 || !/5% more damage to Bleeding enemies/.test(traits.join()) || !/while the party's [\w ]*health is above 95%/.test(traits.join()) || /&|#\d/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
         const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
         const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };
@@ -254,7 +254,7 @@ async function checks(overrides, shots, opts) {
         if (skills !== 'Melee 40 +2,Ranged 1,Magic 1,Defense 50 +1') fails.push('CI-9 the combat skills read ' + skills);
         for (const [what, at, says] of [['Melee', '.ic-skill:has([data-skill="melee"])', /^\s*Melee 42 Combat Skill Trained 40 Toll-Keeper's Sword \+2 XP to Melee 41 [\d,]+ Train to 45 to Use Carved Runes Damage and Healing \+2\.7%\s*$/i],
           ['Health', '.ik-row:has-text("Health")', /Level 51 650 Heavy Armor \(6\/6\) \+182/], ['Damage', '.ik-row:has-text("Damage")', /Without Equipment or Food 10–15/], ['Hit Chance', '.ik-row:has-text("Hit Chance")', /Without Equipment 79\.6% Equipment \+6\.6% Maximum 97%/],
-          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Talents \+10% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
+          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Talents \+15% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
@@ -270,6 +270,20 @@ async function checks(overrides, shots, opts) {
       if (!b.up || !(await opened(b.page))) fails.push('CI-9 CONTROL: the second window did not open');
       else { const r = await b.page.evaluate(FACTS, W); if (r.Health !== '837' || r['Defense Rating'] !== '67') fails.push('CI-9 parts that do not add up are shown: ' + JSON.stringify([r.Health, r['Defense Rating']])); }
       await b.ctx.close();
+      /* on a small laptop each name is whole beside its parts ("Hit C...", "Chance de Acerto" on three lines: the 50-party audit, 2026-12-26) */
+      for (const [lang, width, height] of [['en', 1366, 641], ['pt-BR', 1366, 641], ['pl-PL', 1366, 641], ['en', 1920, 911], ['pt-BR', 1920, 911], ['pl-PL', 2560, 1240]]) {
+        const k = await start({ viewport: { width, height }, mutateEnv: priced(...FIGHTERS.tank), shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+        if (!k.up || !(await opened(k.page))) fails.push('CI-9 CONTROL: the window did not open in ' + lang);
+        else {
+          await shot(k.page, 'character-iron-parts-' + height + '-' + lang);
+          const r = await k.page.evaluate((w) => { const l = [...document.querySelectorAll(w + '.ic-over .ik-row')], pane = document.querySelector(w + '.ic-pane');
+            return { rows: l.filter((e) => e.querySelector('.ic-from')).length, scrolls: pane.scrollHeight - pane.clientHeight, cut: l.filter((e) => { const s = e.firstElementChild, b = e.lastElementChild.getBoundingClientRect(); return s.scrollWidth > s.clientWidth + 1 || (e.querySelector('.ic-from') && s.offsetHeight > 1.6 * parseFloat(getComputedStyle(s).fontSize)) || b.right > e.getBoundingClientRect().right + 1; }).map((e) => e.textContent) }; }, W);
+          if (r.rows < 3) fails.push('CI-9 CONTROL: ' + r.rows + ' rows show their parts in ' + lang);
+          if (r.cut.length) fails.push('CI-9 a name is cut beside its number at ' + width + 'x' + height + ' in ' + lang + ': ' + r.cut.join(' | '));
+          if (process.env.CI_SAY) console.log(lang, JSON.stringify(r));
+        }
+        await k.ctx.close();
+      }
     }
     if (runs('CI-3')) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(true) });
@@ -526,11 +540,13 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
-  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1;", 'const short = false;'],
+  ['CI-9 a name gives way to its parts', 'src/styles/iron-character.css', '.ik-row:has(> b > .ic-from)) { flex-wrap: wrap; row-gap: 0; }', '.ik-row:has(> b > .ic-from)) { }'],
+  ['CI-2 an apostrophe in a Trait shows its code (the 50-party audit, 2026-12-26)', 'src/shell/status-words.js', "line.split(/(\\d+(?:[.,]\\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('')", "esc(line).replace(/\\d[\\d.,]*%?/g, (n) => '<b>' + n + '</b>')"],
+  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1 &&", 'const short = false &&'],
   ['CI-1 a long title is cut', 'src/styles/iron-character.css', '.ic-title { text-wrap: balance; }', '.ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
   ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
-  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
+  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', ':is(.ic-over .ik-row, .ik-row:has(> b > .ic-from)) {', '.ik-row:has(> b > .ic-from) {'],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: w.name", "kind: 'skill', name: w.name"],

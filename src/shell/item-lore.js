@@ -47,7 +47,7 @@ import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
-import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, pairedWith } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, rivalsOf } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
@@ -60,7 +60,10 @@ import { OUTFIT_ROWS } from '../data/outfits.js';
 import { imbueOfItem, imbueSlotOf, imbueHours, imbueWornFrom, imbueShort } from './imbue-words.js';
 import { IMBUE, imbueItemOf } from '../data/imbue-rules.js';
 import { EXTEND_TIERS } from '../data/imbue-extend.js';
-import { dec } from '../data/lang.js';
+import { dec, fill, joinWords } from '../data/lang.js';
+import { equipmentOf } from '../session/item-sections.js';
+import { barAbilities } from '../session/hunt-sections.js';
+import { traitRules } from './piece-words.js';
 
 /* an equip slot's label, lower case ("weapon", "body", "helmet") */
 const slotLabel = (slot) => ((EQUIP_SLOT_META[slot] && EQUIP_SLOT_META[slot].label) || slot || '').toLowerCase();
@@ -133,14 +136,9 @@ export function kindWords(id, piece) {
   return typeWord(it.type, 'item.type_item');
 }
 
-/**
- * A Signature's one fixed rule (src/data/signatures.js `tip`) for the item `id` or the bag's `piece` whose Signature it is, or '' for
- * anything else. The tooltip carries it: a Signature is its rule.
- */
-export function signatureRuleOf(id, piece) {
-  const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
-  return sid ? SIGNATURES[sid].tip || '' : '';
-}
+const signatureIdOf = (id, piece) => (Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null);
+/* the abilities weapon type `d` can play */
+const playedBy = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d));
 
 /* the ability disciplines a weapon Signature's own weapon plays: its base's, and with a shield beside it when that is another list (a sword) */
 function typesInHand(base) {
@@ -187,14 +185,14 @@ function needOfRule(s) {
  * share an ability since 2026-12-23). A weapon Signature is read as if it were in the hand; the bar is another weapon's then, so it is not judged.
  */
 export function signatureNeedOf(id, piece, hero) {
-  const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
+  const sid = signatureIdOf(id, piece);
   const s = sid ? SIGNATURES[sid] : null, need = s ? needOfRule(s) : null;
   if (!need) return null;
   const base = piece && ITEMS[piece.base] ? piece.base : null, inHand = s.slot === 'weapon' && base;
   const seats = inHand ? typesInHand(base) : Object.keys(DISCIPLINES);
-  const by = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d));
+  const by = playedBy;
   /* (a bar plays one of a pair, so two halves of one are never both abilities a rule needs: a Bow's Flame Volley and Rime Volley) */
-  const ready = (list, [fits, ...rest] = need.any, held = null) => list.some((a) => !!a && fits(a) && !(held && pairedWith(held.id) === a.id) && (!rest.length || ready(list, rest, a)));
+  const ready = (list, [fits, ...rest] = need.any, held = null) => list.some((a) => !!a && fits(a) && !(held && rivalsOf(held.id).includes(a.id)) && (!rest.length || ready(list, rest, a)));
   /* (a shield piece two weapon types can start names both: Bannerman's Pavise, Sword and Shield or Javelin and Shield) */
   const bare = (s.slot === 'shield' && seats.filter((d) => ready(by(d))).length === 1) || (inHand && seats.length === 1), on = (ability, d) => (bare ? ability : t('item.sig_needs_on', { ability, weapon: t('item.sig_on_' + d) }));
   /* one line for a kind of ability, with its weapon when only one plays it; else each weapon's own abilities */
@@ -210,6 +208,38 @@ export function signatureNeedOf(id, piece, hero) {
   if (then !== now || !Array.isArray(hero.bar) || ready(hero.bar.map((x) => ABILITIES[moveOf(now, x)]))) return { text: needs, short: false };
   return { text: t('item.sig_off_bar', { needs }), short: true };
 }
+
+/* what its rule makes ready or raises: the moves its reacts name, the ones its next-cast status names, the free one that follows */
+const movesOf = (s) => s.reacts.flatMap((r) => (r.do === 'ready' || r.do === 'reset' ? [r.move] : (r.do === 'boon' && STATUSES[r.status].castOf) || [])).concat(s.follows ? s.follows.move : []);
+
+/**
+ * A SIGNATURE'S ONE FIXED RULE in words (src/data/signatures.js `tip`), for the item `id` or the bag's `piece` whose Signature it is, or '' for
+ * anything else. Its abilities are the ones `hero` ({ equipment, bar }, as signatureNeedOf takes it) plays: the one on the bar, else its weapon's
+ * own. With no hero, or one whose weapon can't start it, every weapon type's are named, and a rule that names two sets of them says one
+ * sentence a weapon, so no one reads an ability of one weapon as another's (Tyler 2026-12-26).
+ */
+export function signatureRuleOf(id, piece, hero) {
+  const sid = signatureIdOf(id, piece), s = sid ? SIGNATURES[sid] : null;
+  if (!s) return '';
+  const base = s.slot !== 'weapon' ? null : (piece && ITEMS[piece.base] ? piece.base : (SIGNATURE_DROPS[sid] || {}).base) || null, own = s.tipFor || {}, targets = movesOf(s);
+  const starts = (a) => startsRule(s, a), raised = (a) => targets.some((m) => isMove(a.id, m));
+  const seats = (base ? typesInHand(base) : Object.keys(DISCIPLINES)).filter((d) => !s.move || playedBy(d).some(starts));
+  const eq = hero && hero.equipment && hero.equipment.weapon ? hero.equipment : null;
+  const now = eq && disciplineOf(wornRoleKey(eq, ITEMS)), then = eq && base ? disciplineOf(wornRoleKey({ ...eq, weapon: base }, ITEMS)) : now;
+  const mine = seats.includes(then) ? then : null, bar = mine && mine === now && Array.isArray(hero.bar) ? hero.bar.map((x) => moveOf(now, x)) : [];
+  const names = (ds, fits) => { const all = ds.flatMap(playedBy).filter(fits), on = all.filter((a) => bar.includes(a.id)); return [...new Set((on.length ? on : all).map((a) => a.n))]; };
+  const put = (tip, ds) => (ds.length > 1 && tip.includes('{by}') && tip.includes('{move')
+    ? ds.map((d) => t('item.sig_on_' + d) + ': ' + put(tip, [d])).join('. ')
+    : fill(tip, { by: joinWords(names(ds, starts), 'or'), move: joinWords(names(ds, raised), 'or'), moves: joinWords(names(ds, raised)) }));
+  /* (a rule no ability starts is every weapon's, and a weapon's own sentence comes after it: Quarry Chain) */
+  const first = (mine ? [mine] : seats).filter((d) => !s.move || !own[d]);
+  return (first.length ? [put(s.tip, first)] : []).concat(Object.keys(own).filter((d) => !mine || d === mine).map((d) => put(own[d], [d]))).join('. ');
+}
+
+/** What a Signature's words ask of a hero: what it wears and its action bar, both the server's. */
+export const playOf = (cs) => (cs ? { equipment: equipmentOf(cs), bar: barAbilities(cs) } : null);
+/** What a found piece does, in one line, told to hero `cs`: its Signature's rule, or each Trait's ('' for a plain piece). */
+export const ruleWords = (p, cs) => signatureRuleOf('', p, playOf(cs)) || traitRules(p).map((r) => r.text).filter(Boolean).join(' · ');
 
 /** WHERE A SIGNATURE PIECE COMES FROM: its own home, never its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade said
     "Dropped by Barrow Pikeman", its base's, where its home is the Barrow Knight, muster_knight). "Dropped by Barrow Knight at The Muster Barrows", "The Hearth

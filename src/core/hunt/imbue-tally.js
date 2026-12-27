@@ -4,6 +4,7 @@
 // Counted where it happens, on the wearer's session tally (`hs.tally.imb`, { imbuement id: thousandths }), so a hunt viewed and one with
 // the browser closed count the same and no event carries it. A READING: nothing here changes a blow, a heal or a supply.
 //   offense  of a blow it raised, the part it added: took x pm / (1000 + pm)       defense  of a blow it cut, what it kept off: x pm / (1000 - pm)
+//   An ability a Talent Tree teaches is counted here too, by its id (noteMove): Give It Back, All Together, Topple.
 //   heal     the HP it gave back        food  its part of what food and drinks restored        supply  the shots and runes that cost nothing
 // The part is worked out from the size, so beside a damage meal at the slice's cap Might reads its size (hunt/amount.js caps the blow itself).
 // The names are the WORN ids (a retired imbuement is named as itself). The report keeps the thousandths too: a hunt is
@@ -53,6 +54,9 @@ export function noteFed(inst, u, landed) {
 export function noteThrift(inst, u) {
   for (const [w, r] of playedImbues(u.imbues, u.heroLv)) if (r.raises === 'supply') credit(inst, u, w.id, 1000);
 }
+
+/** What a Talent Tree's own ability did, beside them under the ability's id: `n` whole units (the damage given back, the party's blows' damage, the wind-ups stopped). */
+export const noteMove = (inst, u, id, n) => credit(inst, u, id, n * 1000);
 
 /** The report's `imb`: a tally's thousandths as they stand; null with none. */
 export function imbueCounts(tally) {

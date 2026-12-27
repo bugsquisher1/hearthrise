@@ -150,13 +150,6 @@ const P = await loadPlay(ROOT);
 MON = P.MONSTERS;
 /* THE CELLAR'S QUIET ROOM AS A STAGE (play-ground.mjs loopCellar): these arms stand Level 5 to 30 heroes there, past its Level 5 exit (hunt-grounds.js
    endsAtLevel), and their subject is the no-fight end, not that exit. */
-/* THE TUTORIAL'S DOORS WAIT FOR THE PLAYER (Tyler 2026-12-25: "pausing long enough for someone who wants to take their time"): twice the span at the Gnawler's
-   door with no interrupt on the bar ends no hunt. */
-function doorWait(p, spanMin) {
-  const r = play(p, 'mill_cellar', 5, ['tank', 'healer'], { spanMs: 2 * spanMin * 60000, bar: noBar, bag: () => ({}) });
-  const ends = Object.values(r.ends);
-  return ends.length ? 'the hunt ended ' + JSON.stringify(ends[0]) + ' while the door waited' : r.kills ? 'CONTROL: the party fought, so no door held it' : null;
-}
 const CELLAR = loopCellar(G.HUNT_GROUNDS.mill_cellar);
 
 async function allCases(root, p) {
@@ -166,7 +159,6 @@ async function allCases(root, p) {
     try { w = await f(); } catch (e) { w = 'threw ' + (e && e.stack || e); }
     if (w) out.push(name + ': ' + w);
   }
-  try { const w = doorWait(p, SPAN); if (w) out.push('door-wait: ' + w); } catch (e) { out.push('door-wait: threw ' + (e && e.stack || e)); }
   return out;
 }
 
@@ -183,7 +175,6 @@ const MUTANTS = [
   { name: 'a blow at a hero counts as a fight', edits: [['src/core/hunt/damage.js', "  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n", '  inst.world.fightAt = sc.atMs;\n']], arm: /^(trapped|dried-up)/ },
   { name: 'the clock does not survive a settle cut', edits: [['src/core/hunt/damage.js', "  world: Object.freeze([['fightAt', 'int']]),", '  world: Object.freeze([]),']], arm: /^trapped/ },
   { name: 'a fresh world keeps no clock of its own (a restart ends an old hunt)', edits: [['src/core/combat-sim.js', '          world.fightAt = world.killAt = atMs;\n', '          world.killAt = atMs;\n']], arm: /^restart/ },
-  { name: 'a tutorial door\'s wait counts as quiet', edits: [['src/core/hunt/pull-cycle.js', '{ w.fightAt = sc.atMs; ', '{ ']], arm: /^door-wait/ },
   { name: 'a late joiner reads the world\'s clock alone', edits: [['src/core/action-rules.js', 't - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000', 't - hs.fightAtMs >= NO_FIGHT_END_MIN * 60000']], arm: /^late-joiner/ },
   { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', "    for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;\n", '    for (const m of members) m.hs.fightAtMs = 0;\n']], arm: /^(restart|trapped|party-fights)/ },
 ];

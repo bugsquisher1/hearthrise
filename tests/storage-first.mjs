@@ -63,7 +63,7 @@ const A = '00000000-0000-4000-8000-0000011270a1';
 const B = '00000000-0000-4000-8000-0000011270b1';
 const P = '00000000-0000-4000-8000-0000011320a1';
 const Q = '00000000-0000-4000-8000-0000011320b1';
-const HUNT = 'mill_cellar';
+const HUNT = 'millrace_sewer';
 const KIT = setGoods('drink', 'turnip_juice');
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 

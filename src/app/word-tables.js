@@ -116,7 +116,7 @@ import { RECRUIT_FAMILY as data_recruits_RECRUIT_FAMILY, RECRUIT_GIVEN as data_r
 import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_WORDS as data_refusal_words_REFUSAL_VERB_WORDS, REFUSAL_WORDS as data_refusal_words_REFUSAL_WORDS } from '../data/refusal-words.js';
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
 import { ROAD_SAYS as data_road_says_ROAD_SAYS } from '../data/road-says.js';
-import { FAVORED as data_roads_FAVORED, HEARTH as data_roads_HEARTH, ROADS as data_roads_ROADS } from '../data/roads.js';
+import { EXPERTISE as data_roads_EXPERTISE, FAVORED as data_roads_FAVORED, HEARTH as data_roads_HEARTH, ROADS as data_roads_ROADS } from '../data/roads.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
 import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, PAST_LINES as data_server_words_PAST_LINES, TOWN_LINES as data_server_words_TOWN_LINES } from '../data/server-words.js';
@@ -153,6 +153,9 @@ import { WAVE3_DESC as data_wave3_uniques_WAVE3_DESC, WAVE3_ITEMS as data_wave3_
 import { WORK_CATEGORIES as data_work_categories_WORK_CATEGORIES } from '../data/work-categories.js';
 import { WORLD_BOSS_CLOAK_CUTS as data_world_boss_WORLD_BOSS_CLOAK_CUTS, WORLD_BOSS_HUNTS as data_world_boss_WORLD_BOSS_HUNTS, WORLD_BOSS_MONSTERS as data_world_boss_WORLD_BOSS_MONSTERS, WORLD_BOSS_SPELLS as data_world_boss_WORLD_BOSS_SPELLS, WORLD_BOSS_TROPHY as data_world_boss_WORLD_BOSS_TROPHY } from '../data/world-boss.js';
 import { CHEST_FLAMES as data_world_hearth_moods_CHEST_FLAMES } from '../data/world/hearth-moods.js';
+import { default as data_world_maps_arena_default } from '../data/world/maps/arena.js';
+import { default as data_world_maps_arena_flags_default } from '../data/world/maps/arena_flags.js';
+import { default as data_world_maps_arena_great_default } from '../data/world/maps/arena_great.js';
 import { default as data_world_maps_burning_tower_default } from '../data/world/maps/burning_tower.js';
 import { default as data_world_maps_coppercap_warrens_default } from '../data/world/maps/coppercap_warrens.js';
 import { default as data_world_maps_home_cottage_default } from '../data/world/maps/home_cottage.js';
@@ -289,7 +292,7 @@ export const WORD_TABLES = [
   data_refusal_words_REFUSAL_FAMILIES, data_refusal_words_REFUSAL_VERB_WORDS, data_refusal_words_REFUSAL_WORDS,
   data_report_reasons_REPORT_REASONS,
   data_road_says_ROAD_SAYS,
-  data_roads_FAVORED, data_roads_HEARTH, data_roads_ROADS,
+  data_roads_EXPERTISE, data_roads_FAVORED, data_roads_HEARTH, data_roads_ROADS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
   data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_PAST_LINES, data_server_words_TOWN_LINES,
@@ -326,6 +329,9 @@ export const WORD_TABLES = [
   data_work_categories_WORK_CATEGORIES,
   data_world_boss_WORLD_BOSS_CLOAK_CUTS, data_world_boss_WORLD_BOSS_HUNTS, data_world_boss_WORLD_BOSS_MONSTERS, data_world_boss_WORLD_BOSS_SPELLS, data_world_boss_WORLD_BOSS_TROPHY,
   data_world_hearth_moods_CHEST_FLAMES,
+  data_world_maps_arena_default,
+  data_world_maps_arena_flags_default,
+  data_world_maps_arena_great_default,
   data_world_maps_burning_tower_default,
   data_world_maps_coppercap_warrens_default,
   data_world_maps_home_cottage_default,

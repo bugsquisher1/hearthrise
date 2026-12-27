@@ -18,7 +18,7 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { statLines } from '../../bag-model.js';
 import { statTip } from '../../stat-names.js';
 import { toolEffect } from '../../item-lore.js';
-import { outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
+import { fullWords, outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
 import { gearPicksOf, savingsOf } from '../../next-buy.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { targetOf, gotoKey } from '../../goto.js';
@@ -47,12 +47,12 @@ export function stageHtml(ctx, st, view, item) {
 export const headHtml = (name, type, back, cls = '') => '<header class="sp-hd"><div><h3 class="sp-nm' + cls + '">' + esc(name) + '</h3><p class="sp-ty">' + esc(type) + '</p></div>'
   + IK.btn(back, { act: 'back' }) + '</header>';
 
-/** What the shelves hold for the party: { plan (outfitPlan's), next: { name, slot, id, offer, gold } | null }, `next` the cheapest upgrade the plan leaves. */
+/** What the shelves hold for the party: { plan (outfitPlan's), full (the heroes with no bag space for a piece they would wear), next: { name, slot, id, offer, gold } | null }, `next` the cheapest upgrade the plan leaves. */
 export function partyWants(ctx, st) {
-  const cs = ctx.character, heroes = heroesOf(ctx), plan = outfitPlan(outfitHeroes(cs, heroes.filter((h) => h !== cs)), st.gold);
+  const cs = ctx.character, heroes = heroesOf(ctx), read = outfitHeroes(cs, heroes.filter((h) => h !== cs)), plan = outfitPlan(read, st.gold);
   const inPlan = new Set((plan ? plan.buys : []).map((b) => b.slot + ':' + b.id));
   const all = heroes.flatMap((h) => gearPicksOf(h, upgradeOf(h), Number.MAX_SAFE_INTEGER).map((p) => ({ name: nameOf(h) || '', slot: h.slot, id: p.id, offer: p.offer, gold: p.gold })));
-  return { plan, next: all.filter((p) => !inPlan.has(p.slot + ':' + p.id)).sort((a, b) => a.gold - b.gold)[0] || null };
+  return { plan, full: read.filter((h) => h.full).map((h) => h.name), next: all.filter((p) => !inPlan.has(p.slot + ':' + p.id)).sort((a, b) => a.gold - b.gold)[0] || null };
 }
 
 const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp-goal" ' + attrs + '>'
@@ -85,9 +85,9 @@ function choicesHtml(ctx, open) {
 /** PARTY UPGRADES, THEN WHERE THE GOLD GOES. An upgrade is affordable out of the gold over the Gold Reserve, as the goals under it count it (town
     review T123: "Affordable" at 659 gp over a goal of 180 with 159 available). Pure. */
 export function restHtml(ctx, st, sc) {
-  const { plan, next } = partyWants(ctx, st), purse = st.gold || 0, spent = plan ? plan.total : 0;
+  const { plan, full, next } = partyWants(ctx, st), purse = st.gold || 0, spent = plan ? plan.total : 0;
   const kept = Math.min(KEEP_GP, purse - spent), free = Math.max(0, purse - spent - KEEP_GP);
-  let html = IK.sec(t('stall.sec_party'));
+  let html = IK.sec(t('stall.sec_party')) + (full.length ? '<p class="sp-full">' + esc(fullWords(full)) + '</p>' : '');
   const foot = saidHtml(sc.msg) + (plan ? '<div class="sp-acts">' + IK.btn(t('stall.buy_all', { price: gold(plan.total) }), { act: 'outfit', primary: true, off: sc.pending, cls: 'is-wide' }) + '</div>' : '');
   if (plan) {
     /* one long name gives every row the wider name column, so the upgrades stay under each other (town review, fourth check) */
@@ -114,16 +114,16 @@ export function restHtml(ctx, st, sc) {
   return { pan: html + (goals.length ? IK.sec(t('stall.sec_goals')) + goals.join('') : ''), foot };
 }
 
-/** What a purchase of `o` stands at: { n, to, total, facts (buyFacts), ready: the heroes whose Inventory holds one they would put on }. */
+/** What a purchase of `o` stands at: { n, to, total, facts (buyFacts), ready: [to] once its Inventory holds one it would put on, so Equip Upgrades never dresses another hero }. */
 export function buyingOf(ctx, st, view, o, fits) {
   const qtys = qtysOf(o), n = qtys.includes(view.qty) ? view.qty : 1;
   const to = view.to !== null ? heroAt(ctx, view.to) : fits ? buyerOf(fits, ctx.character) : ctx.character;
-  const ready = fits ? fits.map((f) => f.cs).filter((h) => wantsIt(h, o.item) && (bagOf(h) || []).some((r) => r.id === o.item)) : [];
+  const ready = fits ? [to].filter((h) => wantsIt(h, o.item) && (bagOf(h) || []).some((r) => r.id === o.item)) : [];
   return { n, to, total: o.price * n, facts: buyFacts(o, n, st.gold), ready };
 }
 
 /** A gear piece's or a plain item's numbers, two to a line. */
-export const statsHtml = (id) => { const list = statLines(id); return list.length ? pairsHtml(list.map((l) => [l.label, l.text, statTip(l.key) ? { attrs: { title: statTip(l.key) } } : undefined])) : ''; };
+export const statsHtml = (id, piece) => { const list = statLines(id, piece); return list.length ? pairsHtml(list.map((l) => [l.label, l.text, statTip(l.key) ? { attrs: { title: statTip(l.key) } } : undefined])) : ''; };
 
 /* A WARE ON THE COUNTER */
 function pickedHtml(ctx, st, sc, view, o) {

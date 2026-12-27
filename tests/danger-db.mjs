@@ -83,8 +83,11 @@ const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pant
 /* DZ-6's four, one metal lower in helm and body: with each weapon type's own abilities (Stand Fast on the shield's bar, 2026-12-23) the steel four fell 9
    times in 630 s and exactly 12 in 990 s, so report_falls_max's cap went unexercised again; and with no Talents learned (1946-talent-roads.sql):
    with a Level 60 hero's own the four fall twice. With a combat skill worth 2 steps a level (2026-12-24) they fall 12 times in 1,170 s and
-   the 13th comes 1,255 s in, so both doors play 1,350 s */
-const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody' });
+   the 13th comes 1,255 s in, so both doors play 1,350 s.
+   Off-tanks group enemies beside the tank (2026-12-26): they fell 12 times in all of it, so the legs are iron as well.
+   Each hero's own Armor Expertise (3195, 2026-12-26) spares them a fall, and with the late grounds' monster Health (LATE_HEALTH) the 13th
+   comes after 1,980 s, so both doors play 2,250 s */
+const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs' });
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 
@@ -224,8 +227,8 @@ async function fallsBothPaths(boot) {
   const DEEP = 760, START = DEEP - DANGER.startMargin;
   /* (lane/r10) a start held past the band's top plays AT the top (src/core/hunt/danger.js stepOn): the deepest step the four stood at */
   const PLAYED = Math.min(START, DANGER_GROUNDS[MUSTER].topStep);
-  const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 14, windowMs: 90000 });
-  const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 29, windowMs: 45000 });
+  const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 24, windowMs: 90000 });
+  const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 49, windowMs: 45000 });
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.refusals) !== 0) problems.push('DZ-6 ' + name + ': ' + r.refusals + ' window(s) refused');
   const a = await fallsOf(closed.db), b = await fallsOf(viewed.db);
   const canon = (rows) => JSON.stringify(rows.map((x) => [x.seat, x.falls, x.deep, x.heal, x.took, x.sup]));
@@ -431,10 +434,11 @@ async function depthAtTheEnd(boot) {
      beside a shield). With a combat skill worth 2 steps a level (2026-12-24)
      and no soft cap over the usual one (2026-12-25; this four holds every skill at 60, Defense 39 over with no shield) it falls back 11 s in, and the
      first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
-     a start at 690, and the three left fall again at 63, so the window ends at 55. With the first adventure's abilities (2026-12-26) the start is 710:
-     the first hero falls back 11 and 25 s in and dies at 44, the four's last fall of the window. The leaver's four falls back 16, 30 and 53 s in. */
+     a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3195, 2026-12-26) the start is
+     780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 17 and 46 s in, so its
+     save is at 10. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(710), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(780), talents: false, gear: (i) => OURS[i], seq: [at(5), at(95)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });
@@ -442,7 +446,7 @@ async function depthAtTheEnd(boot) {
     if (!open.w || !last || last.to !== open.w.danger || !(last.at > ANCHOR + 180e3 && last.at < ANCHOR + END * 1000)) problems.push('DZ-10 CONTROL ' + name + ': the last fall ' + JSON.stringify(last) + ' is not one in the last window down to ' + (open.w && open.w.danger));
     for (const x of a.seats) { if (x.why !== 'stamina') problems.push('DZ-10 CONTROL ' + name + ': seat ' + x.seat + ' ended ' + x.why); kept(name + ', a fall right before the end', x, open.w.risk, open.w.danger, a.steps.at(-2)); }
     /* seat 3 leaves alone between two falls of one window (a longer one: the three who stay fall later) */
-    const b = await play(which, { ...A, seq: [at(20), at(240)], entered: leaves(3, LEAVE) });
+    const b = await play(which, { ...A, seq: [at(10), at(240)], entered: leaves(3, LEAVE) });
     const x = b.seats[3], before = (b.seats[0].falls || []).filter((f) => f.at < ANCHOR + LEAVE * 1000).at(-1);
     if (x.why !== 'left' || b.seats.slice(0, 3).some((s) => s.why)) problems.push('DZ-10 CONTROL ' + name + ': seat 3 was to leave alone, the four ended ' + JSON.stringify(b.seats.map((s) => s.why)));
     else {

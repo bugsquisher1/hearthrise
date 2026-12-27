@@ -48,11 +48,18 @@
 :root[data-ui="iron"] .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 88px 92px 114px; }
 :root[data-ui="iron"] .mk-g-rares { grid-template-columns: 44px minmax(0, 1fr) 68px 76px 118px; }
 :root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 108px; }
-:root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 80px 118px; }
+:root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 64px 104px 108px; }
+:root[data-ui="iron"] .mk-g-wanted { grid-template-columns: 44px minmax(0, 1fr) 84px 118px; }
 :root[data-ui="iron"] .mk-g-offers { grid-template-columns: 44px minmax(0, 1fr) 86px 102px 76px 118px; }
 :root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 106px 74px 88px 100px; }
 :root[data-ui="iron"] .mk-g-minep { grid-template-columns: 44px minmax(0, 1fr) 74px 92px 116px; }
 :root[data-ui="iron"] .mk-g-hist { grid-template-columns: 44px minmax(0, 1fr) 84px 112px 112px; }
+/* History: a fee's row has no press, so what the gold was for runs on into that room; the date stands beside the gold (the 50-party audit, 2026-12-26: Polish cut
+   the price and the time). A phone has no column for the press (phone.css) */
+:root[data-ui="iron"]:not([data-phone]) .mk-g-hist { grid-template-columns: 44px minmax(0, 1fr) 104px 96px 96px; }
+:root[data-ui="iron"]:not([data-phone]) .mk-g-hist > :nth-child(3) { grid-area: 1 / 4; }
+:root[data-ui="iron"]:not([data-phone]) .mk-g-hist > :nth-child(4) { grid-area: 1 / 3; }
+:root[data-ui="iron"]:not([data-phone]) .mk-lr.mk-g-hist:not(:has(button)) > .mk-nm { grid-area: 1 / 2 / auto / 4; }
 :root[data-ui="iron"] .mk-rows { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden auto; background-attachment: local;
   background-image: linear-gradient(transparent 0 calc(var(--mk-rh) - 1px), color-mix(in srgb, var(--k-map-mark) 30%, transparent) calc(var(--mk-rh) - 1px)); background-size: 100% var(--mk-rh); }   /* one tile a row: Firefox drew a repeating gradient dark, with light lines */
 :root[data-ui="iron"] .mk-rows.is-in { flex-grow: 1.2; }
@@ -63,6 +70,7 @@
 :root[data-ui="iron"] .mk-lr > :not(.mk-ic) { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .mk-ic { padding: 0 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .mk-ic > svg { display: block; width: 32px; height: 32px; }   /* a Rare Wanted's slot */
 :root[data-ui="iron"] .mk-ic .hh-std::before { display: none; }
 :root[data-ui="iron"] .mk-nm > b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.15 var(--f-ui); }
 /* a long name takes a second line, never an ellipsis: "Reinforced Mithril Pl…" stood for two pieces in one list. In a row with a small line (setRow's
@@ -77,6 +85,9 @@
 :root[data-ui="iron"] .mk-lr.is-long .mk-nm > b { font-size: var(--t-small); letter-spacing: -.01em; }
 :root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { white-space: normal; line-height: 1.05; }
 :root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > small { display: none; }
+/* what another player wants (iron-sell.js): its price is the row's small line, so a long name goes smaller and keeps to one */
+:root[data-ui="iron"] .mk-lr.is-want .mk-nm > small { display: block; font-weight: 700; color: var(--k-mk-ink-gold); }
+:root[data-ui="iron"] .mk-lr.is-want.is-long .mk-nm > b { white-space: nowrap; line-height: 1.15; }
 :root[data-ui="iron"] .mk-lr > .g { font-weight: 700; color: var(--k-mk-ink-gold); }
 :root[data-ui="iron"] .mk-lr:not(.is-plain):hover { background: color-mix(in srgb, var(--k-map-slip) 38%, transparent); }
 :root[data-ui="iron"] .mk-lr.is-sel, :root[data-ui="iron"] .mk-lr.is-sel:hover { background: var(--k-mk-row); box-shadow: inset 3px 0 0 var(--k-map-wax), inset 0 -1px 0 var(--k-map-wax), inset 0 1px 0 var(--k-map-wax); }
@@ -226,11 +237,12 @@
 :root[data-ui="iron"] .mk-well > input[type="number"] { text-align: right; font-weight: 700; appearance: textfield; }
 :root[data-ui="iron"] .mk-well > input::-webkit-inner-spin-button { appearance: none; }
 :root[data-ui="iron"] .mk-well > input:disabled { color: var(--k-count); }
-:root[data-ui="iron"] .mk-sum { display: grid; grid-template-columns: minmax(0, 1fr) calc(136 * var(--m-ap)); column-gap: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .mk-sum { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(min-content, calc(136 * var(--m-ap))); column-gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-terms { min-height: calc(43 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-terms > .ik-row { line-height: 1.32; }
 :root[data-ui="iron"] .mk-terms > .ik-row > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .mk-terms > .ik-row > b:only-child { font-weight: 500; }
+:root[data-ui="iron"] .mk-terms > :is(.mk-note, .ik-row:has(> b:only-child)) { width: 0; min-width: 100%; }   /* a sentence never widens the prices' column */
 :root[data-ui="iron"] .mk-terms > .is-warn > * { color: var(--k-loss); }
 :root[data-ui="iron"] .mk-note:is(p) { margin: 0; padding: var(--m-ap) 0 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .mk-pay { display: flex; flex-direction: column; justify-content: space-between; gap: calc(3 * var(--m-ap)); }
@@ -255,6 +267,14 @@
 :root[data-ui="iron"] .is-low .mk-idx { top: calc(4 * var(--m-ap)); gap: 1px; }
 :root[data-ui="iron"] .is-low .mk-tabx { padding-block: 1px 2px; }
 :root[data-ui="iron"] .is-low .mk-tabx.is-gap { margin-top: var(--m-ap); }
+:root[data-ui="iron"] .is-least .mk-idx { top: 0; gap: 0; }
+:root[data-ui="iron"] .is-least .mk-deal { margin-top: var(--m-ap); }
+:root[data-ui="iron"] .is-least .mk-ctl { margin-bottom: var(--m-ap); padding-bottom: var(--m-ap); }
+:root[data-ui="iron"] .is-least .mk-fr:not(.is-wrap) { min-height: calc(16 * var(--m-ap)); line-height: 1.05; }
+:root[data-ui="iron"] .is-least .mk-terms > .ik-row { line-height: 1.12; }
+:root[data-ui="iron"] .is-least .mk-form .mk-well:not(.is-name) { width: calc(40 * var(--m-ap)); }
+:root[data-ui="iron"] .is-least .mk-tabx { padding-block: 0 1px; line-height: 1.2; }
+:root[data-ui="iron"] .is-least .mk-tabx + .mk-tabx { margin-top: calc(-1 * var(--m-ap)); }   /* ten tabs share their edges beside a book of 200 px (1280x593) */
 :root[data-ui="iron"] :is(.is-short:not(.is-low), .is-least) .mk-sheet[data-mode="offnew"] > .mk-cols { visibility: hidden; }   /* half a heading and no listing under it */
 /* 1366x641 in a hunt: the index runs past the book, so the purse stands beside it; the sheet takes the window's own air for a row of listings */
 :root[data-ui="iron"] .is-least .mk-ctr { margin-block: calc(-11 * var(--m-ap)) calc(-6 * var(--m-ap)); }
@@ -272,6 +292,15 @@
 /* A NARROW WINDOW (a browser on half the screen; review T134): the scales have no room beside the ledger, so the ledger takes the width and the counter
    lies under it, what the pick is on the left and its deal on the right. It keeps one height, so no pick moves the rows above it */
 :root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body:has(.is-iron) { container: market / inline-size; }
+/* a small laptop's browser (1280 wide; the 50-party audit, 2026-12-26): the longer languages' three headings ran together and the glance past the sheet; the kind gives way to the name */
+@container market (max-width: 1240px) {
+  :root[data-ui="iron"]:not(:lang(en)) :is(.mk-ah, .mk-ask) { grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.15fr); padding-inline: calc(2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .mk-ah { letter-spacing: 0; }
+  :root[data-ui="iron"]:not(:lang(en)) .mk-glance { column-gap: calc(2 * var(--m-ap)); letter-spacing: -.01em; }
+  :root[data-ui="iron"]:not(:lang(en)) .mk-glance > div > span { margin-right: calc(1.5 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-t { font-size: var(--t-lead); }
+  :root[data-ui="iron"] .mk-s { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
 @container market (max-width: 1120px) {
   :root[data-ui="iron"] .is-iron .mk-in { grid-template: auto minmax(0, 1fr) auto calc(18 * var(--m-ap)) / minmax(0, 1fr); }
   :root[data-ui="iron"] .mk-ctr { grid-area: 3 / 1; height: calc(124 * var(--m-ap)); }

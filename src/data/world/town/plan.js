@@ -57,9 +57,14 @@ export const DISTRICTS = Object.freeze({
  * "some areas we can't walk between"; lane/b-havora-polish).
  */
 export const WAYS = Object.freeze([
-  { name: 'the high street, the west gate to the great bridge and Hearth Square', rect: [-8, 48, 110, 6] },
+  /* a bridge's planks are three tiles wide between its railings (sites.js RAILS) */
+  { name: 'the high street, the west gate to the great bridge', rect: [-8, 48, 95, 6] },
+  { name: 'the great bridge', rect: [87, 49, 8, 3] },
+  { name: 'the high street, the great bridge to Hearth Square', rect: [95, 48, 7, 6] },
   { name: 'the gate road, the arrival yard south to the high street', rect: [80, 16, 6, 32] },
-  { name: 'the mill race bridge and the road east to the bank', rect: [89, 16, 17, 4] },
+  { name: 'the gate road to the mill race bridge', rect: [89, 16, 3, 4] },
+  { name: 'the mill race bridge', rect: [92, 16, 8, 3] },
+  { name: 'the road east from the mill race bridge to the bank', rect: [100, 16, 6, 4] },
   { name: 'the east gate in the palisade', rect: [124, 18, 10, 2] },
   { name: 'the mine road, Hearth Square east to the quarry floor', rect: [132, 40, 12, 3] },
   { name: 'the south road, the high street to the docks', rect: [82, 54, 4, 38] },

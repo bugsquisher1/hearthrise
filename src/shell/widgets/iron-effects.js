@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { STATUSES, hurts } from '../../data/statuses.js';
 import { SIGNATURES } from '../../data/signatures.js';
+import { playOf, signatureRuleOf } from '../item-lore.js';
 import { ABILITIES, heals } from '../../data/abilities.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { ABILITY_ART, ABILITY_DIR, PIXEL_DIR, SIGN_DIR } from '../../data/item-art.js';
@@ -27,6 +28,7 @@ import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
+import { abilitySays } from '../ability-says.js';
 import '../../data/text/late/ironhud.js';
 
 export const EFFECTS_SHOWN = 5;
@@ -77,10 +79,10 @@ export function effectCells(fx, { unit, at, shield = null }) {
   return { good: sorted(good), bad: sorted(bad) };
 }
 
-/** What effect `x` does, as one sentence; `n` a shield's points left. */
-export function tellEffect(x, n) {
+/** What effect `x` does, as one sentence; `n` a shield's points left, `hero` whose abilities a Signature names (item-lore.js playOf). */
+export function tellEffect(x, n, hero) {
   if (x.kind === 'shield') return t('ironhud.fx_shield', { n: whole(n) });
-  if (x.kind === 'clock') return SIGNATURES[x.id].tip + '.';
+  if (x.kind === 'clock') return signatureRuleOf(x.id, null, hero) + '.';
   if (x.kind === 'free') return t('ironhud.fx_free');
   const r = STATUSES[x.id], pm = Number.isInteger(x.pw) ? x.pw : 1000, pct = (v) => dec(Math.round(Math.abs(v) * pm / 1000) / 10);
   const next = (ids) => listWords(ids.map(sourceName), 3, 'or'), own = Object.values(ABILITIES).filter((a) => a.disciplines.includes('scythe'));
@@ -92,12 +94,14 @@ export function tellEffect(x, n) {
   if (r.feedsPm || r.shellsPm) return t(r.feedsPm ? 'ironhud.fx_feeds' : 'ironhud.fx_shells', { moves: next(own.filter((a) => a.target === 'ring').map((a) => a.id)), n: pct(r.feedsPm || r.shellsPm) });
   if (r.stallsMs) return t('ironhud.fx_stalls', { moves: next(own.filter((a) => a.drags && a.counter).map((a) => a.id)), n: dec(r.stallsMs / 1000) });
   if (r.drinksPm) return t('ironhud.fx_drinks', { n: pct(r.drinksPm) });
+  if (r.releases) return abilitySays(Object.keys(ABILITIES).find((a) => ABILITIES[a].selfStatus === x.id));
   if (r.thorns) return t('ironhud.fx_thorns');
   if (r.heals) return x.amt ? t('ironhud.fx_heals', { n: whole(x.amt) }) : t('ironhud.fx_heals_some');
   if (r.tick) return t('ironhud.fx_hurts');
   if (r.takenPm) return t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) });
   if (r.dealtPm) return t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) });
   if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
+  if (r.stuns) return t('ironhud.fx_down');
   if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
   return r.armorPm ? t('ironhud.fx_armor', { n: pct(r.armorPm) }) : '';
 }
@@ -109,8 +113,8 @@ const badge = (c) => (c.n === null ? '' : c.kind === 'shield' ? short(c.n) : c.s
 const sourceWords = (s) => (s.k === 'signature' ? SIGNATURES[s.id].name : s.k === 'monster' ? (MONSTERS[s.id] || { name: sourceName(s.id) }).name : sourceName(s.id));
 
 /** One cell's tooltip. `names`: hero unit -> its name; `unit` the hero viewed. */
-export function effectTipHtml(c, names, unit) {
-  const { x } = c, waits = c.kind === 'clock', does = tellEffect(x, c.n), p = does ? '<p class="hi-fx-does">' + esc(does) + '</p>' : '';
+export function effectTipHtml(c, names, unit, hero) {
+  const { x } = c, waits = c.kind === 'clock', does = tellEffect(x, c.n, hero), p = does ? '<p class="hi-fx-does">' + esc(does) + '</p>' : '';
   const sub = waits ? t('item.rarity_signature') : t(isBad(x) ? 'ironhud.fx_bad' : 'ironhud.fx_good');
   const from = waits ? '' : (x.src ? IK.row(t('ironhud.fx_source'), sourceWords(x.src)) : '') + (x.by !== unit && names.get(x.by) ? IK.row(t('ironhud.fx_from'), names.get(x.by)) : '');
   const time = c.left === null ? (waits ? IK.row(t('ironhud.status'), t('ironhud.st_ready'), { tone: 'gain' }) : '')
@@ -149,7 +153,7 @@ export function patchEffects(el, ctx, hero) {
   const seen = fx && fx.list.some((x) => x.kind === 'shield') ? liveHeroOf(cs, hero.unit) : null;
   const cells = effectCells(fx, { unit: hero ? hero.unit : null, at, shield: seen ? seen.shield : null });
   const party = fx ? partyOf(cs) : null;
-  DRAWN.set(el, { cells, unit: hero ? hero.unit : null, names: new Map((party ? party.members : []).map((m) => [m.unit, m.name])) });
+  DRAWN.set(el, { cs: ctx.character, cells, unit: hero ? hero.unit : null, names: new Map((party ? party.members : []).map((m) => [m.unit, m.name])) });
   for (const host of el.querySelectorAll('.hi-fx')) {
     const all = cells[host.getAttribute('data-side')], over = all.length - EFFECTS_SHOWN;
     const list = over > 0 ? all.slice(0, EFFECTS_SHOWN).concat(/** @type {any} */ ({ key: 'more', state: 'more', more: over, share: null })) : all;
@@ -165,7 +169,7 @@ export function effectTip(el, hit) {
   return () => {
     const d = DRAWN.get(el), all = d ? d.cells[side] : [], c = all.find((x) => x.key === key);
     if (key === 'more' && all.length > EFFECTS_SHOWN) last = moreTipHtml(all.slice(EFFECTS_SHOWN), side);
-    else if (c) last = effectTipHtml(c, d.names, d.unit);
+    else if (c) last = effectTipHtml(c, d.names, d.unit, playOf(d.cs));
     return last;
   };
 }

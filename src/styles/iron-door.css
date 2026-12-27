@@ -122,6 +122,11 @@
 :root[data-ui="iron"] .id-boardspot > span[hidden], :root[data-ui="iron"] .id-nametag[hidden] { display: none; }
 :root[data-ui="iron"] .id-plaque { left: var(--px); top: var(--py); transform: translateX(-50%); padding: 1px 9px 3px; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-title); }
 :root[data-ui="iron"] .id-plaque > small { display: block; font: 500 var(--t-micro)/1.05 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
+/* a browser on half the screen: the five stand 120 px apart, so a long name takes two lines; the panel says Recommended beside the weapon picked */
+@media (max-width: 1180px) {
+  :root[data-ui="iron"] .id-plaque { width: max-content; max-width: 114px; box-sizing: border-box; padding-inline: 4px; white-space: normal; text-wrap: balance; letter-spacing: 0; }
+  :root[data-ui="iron"] .id-plaque > .id-best { display: none; }
+}
 :root[data-ui="iron"] .id-spot > .id-mark:is(:hover, :focus-visible) + .id-plaque { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .id-spot > [aria-pressed="true"] + .id-plaque { color: var(--k-btn-hover); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-warn), 0 0 0 3px var(--k-void); }
 :root[data-ui="iron"] .id-nametag { left: var(--px); top: var(--py); transform: translate(-50%, -100%); font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-ink); }
@@ -202,6 +207,11 @@
 :root[data-ui="iron"] .id-create > .id-go { position: relative; display: flex; align-items: center; gap: calc(4 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .id-go > button { min-width: 0; padding-inline: calc(4 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .id-need { margin-left: auto; color: var(--k-tab-n); }
+/* across a phone held upright: weapons a thumb can pick, and what Enter waits for on a line of its own over the two presses */
+:root[data-ui="iron"] .is-up .id-weapons { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+:root[data-ui="iron"] .is-up .id-create > .id-go { flex-wrap: wrap; row-gap: 4px; }
+:root[data-ui="iron"] .is-up .id-need { order: -1; flex: 1 0 100%; margin: 0; }
+:root[data-ui="iron"] .is-up .id-go > .id-main { flex: 1 1 0; min-width: 0; padding-inline: 4px; white-space: nowrap; }
 :root[data-ui="iron"] .id-reader > .id-kitrow { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.2; }
 :root[data-ui="iron"] .id-kitrow b { display: block; font-size: var(--t-small); color: var(--k-value); }
 :root[data-ui="iron"] .id-reader > .id-socks { margin: 0 0 calc(3 * var(--m-ap)); }

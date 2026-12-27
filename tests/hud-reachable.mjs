@@ -443,11 +443,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const w = Array.from(document.querySelectorAll('.hs-win:not(.is-leaving), [data-hs-widget="party"]')).filter((e) => { const x = e.getBoundingClientRect(); return q && q.left < x.right - 1 && q.right > x.left + 1 && q.top < x.bottom - 1 && q.bottom > x.top + 1; }).map((e) => e.getAttribute('data-hs-win') || e.getAttribute('data-hs-widget'));
         return { card: !!c, shown: !!q, wide: q && !c.classList.contains('is-min') ? Math.round(q.width) : Infinity, w, chat: !!chat }; });
       const said = new Set();   // where a card, whole or folded, stands with Chat on screen
+      const inSewer = (env) => { env.hunt.hunt_id = env.state.active_id = 'millrace_sewer'; partyOf4(env); };   // the Mill Cellar's tips speak at its doors alone (2026-12-25), so a hunt there shows no card to judge
       const ended = (env) => { stamped(env); env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
       /* ...and a Chat the player sized wide at its home (QA pass 16 keeps Chat in its home column in a hunt, so only a sized one reaches into the bar's row from the left: the strip starts past it) */
-      for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', partyOf4],
+      for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', inSewer],
         /* the bar leaves town with its hunt now and Chat's hunt home is the right side, so the strip meets Chat from the left only where a player put it: a wide one at the left, the card open */
-        ['in a hunt, Chat put at the left', (env) => { partyOf4(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [600, 280] }, winPlace: { at: 1, to: { chat: [20, 80] } }, coach: { min: false, seen: null } }); }]]) {
+        ['in a hunt, Chat put at the left', (env) => { inSewer(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [600, 280] }, winPlace: { at: 1, to: { chat: [20, 80] } }, coach: { min: false, seen: null } }); }]]) {
         const { ctx, page } = await open(prep, { width: 1280, height: 720 });
         await wait(page, () => document.querySelector('.hb-bar') && document.querySelector('.ht-bar'));
         if (tag.startsWith('in town')) { if (await wait(page, () => document.querySelector('[data-hs-win="away"] [data-hs-act="away-ok"]'))) await page.click('[data-hs-win="away"] [data-hs-act="away-ok"]'); await wait(page, () => !document.querySelector('[data-hs-win="away"]'), null, 4000); }
@@ -1031,7 +1032,7 @@ const MUTANTS = [
   ["the coach's strip lies on the Party panel (HR-17)", 'src/shell/hud-room.js', 'Math.max(hb.left, ...under, ...inRow', 'Math.max(hb.left, ...inRow'],
   ['a waiting coach card stands as a sliver beside a sized Chat (HR-17)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }', '.hs-widget.is-hunt-topbar.is-coach-out > .hs-pointer { display: none; }'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281, ironBox', 'typing: true, ironBox'],
-  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud);', ': hudInsetOf(widgets, box);'],
+  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);', ': hudInsetOf(widgets, box);'],
   ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? sheetKeep(hudInsetOf(widgets, box), layer, b.width) :', '? hudInsetOf(widgets, box) :'],
   ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
   ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],

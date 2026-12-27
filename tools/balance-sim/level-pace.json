@@ -1,8 +1,8 @@
 {
  "schema": "hearthrise.level-pace/1",
- "generated": "2026-12-25T06:35:11.204Z",
- "commit": "75895ad1d9",
- "version": "0.3.48",
+ "generated": "2026-12-27T03:12:59.731Z",
+ "commit": "e6fb948207",
+ "version": "0.3.55",
  "curve": {
   "first": 210,
   "brackets": [
@@ -88,274 +88,204 @@
    }
   ]
  },
- "fingerprint": "93028c6dfe5555fa",
+ "fingerprint": "085cb81151611123",
  "ceiling": 168,
- "reference": "median of 8 companies of four (each way's first hero, its three recruits from Level 5), read on the first hero, Level 1 to 168, where the Hunts window recommends, as built (tools/balance-sim plan pace)",
+ "reference": "median of 11 companies of four (each way's first hero, its three recruits from Level 1), read on the first hero, Level 1 to 168, where the Hunts window recommends, as built (tools/balance-sim plan pace); Level 45 on: times what the ground now pays of what it did (pace.mjs --late); Levels under 10: played alone (pace.mjs --early)",
  "styles": [
-  "hammer",
   "tank",
-  "sword",
+  "hammer",
   "axes",
+  "sword",
   "crossbow",
   "bow",
-  "healer",
-  "mage"
+  "javelin",
+  "scythe",
+  "mage",
+  "grimoire",
+  "healer"
  ],
  "rate": {
-  "1": 52900,
-  "2": 52900,
-  "3": 56467,
-  "4": 68400,
-  "5": 78500,
-  "6": 77393,
-  "7": 65013,
-  "8": 71983,
-  "9": 56865,
-  "10": 77380,
-  "11": 73464,
-  "12": 55588,
-  "13": 67394,
-  "14": 62530,
-  "15": 65104,
-  "16": 62590,
-  "17": 73127,
-  "18": 74260,
-  "19": 85459,
-  "20": 87853,
-  "21": 89881,
-  "22": 93571,
-  "23": 96526,
-  "24": 66288,
-  "25": 72478,
-  "26": 76358,
-  "27": 79990,
-  "28": 84332,
-  "29": 88535,
-  "30": 95620,
-  "31": 98946,
-  "32": 98284,
-  "33": 110923,
-  "34": 115376,
-  "35": 119341,
-  "36": 156408,
-  "37": 169821,
-  "38": 175955,
-  "39": 182915,
-  "40": 185122,
-  "41": 201126,
-  "42": 207621,
-  "43": 215544,
-  "44": 223189,
-  "45": 215531,
-  "46": 232491,
-  "47": 241159,
-  "48": 249021,
-  "49": 257325,
-  "50": 257269,
-  "51": 277376,
-  "52": 290712,
-  "53": 304550,
-  "54": 318466,
-  "55": 358576,
-  "56": 406432,
-  "57": 418953,
-  "58": 430883,
-  "59": 447922,
-  "60": 454124,
-  "61": 464514,
-  "62": 255550,
-  "63": 268972,
-  "64": 277324,
-  "65": 285884,
-  "66": 293932,
-  "67": 303840,
-  "68": 306874,
-  "69": 307428,
-  "70": 515729,
-  "71": 539107,
-  "72": 550548,
-  "73": 558299,
-  "74": 570066,
-  "75": 580741,
-  "76": 591052,
-  "77": 600723,
-  "78": 609093,
-  "79": 619412,
-  "80": 630904,
-  "81": 629080,
-  "82": 628965,
-  "83": 631231,
-  "84": 635905,
-  "85": 465375,
-  "86": 483622,
-  "87": 490982,
-  "88": 492736,
-  "89": 496692,
-  "90": 471137,
-  "91": 484697,
-  "92": 492276,
-  "93": 499120,
-  "94": 506852,
-  "95": 578340,
-  "96": 592763,
-  "97": 602192,
-  "98": 609461,
-  "99": 616991,
-  "100": 625320,
-  "101": 625045,
-  "102": 623803,
-  "103": 624113,
-  "104": 753410,
-  "105": 775326,
-  "106": 783765,
-  "107": 793150,
-  "108": 800938,
-  "109": 796239,
-  "110": 827326,
-  "111": 820950,
-  "112": 806244,
-  "113": 711020,
-  "114": 621093,
-  "115": 547448,
-  "116": 481244,
-  "117": 422735,
-  "118": 746226,
-  "119": 763583,
-  "120": 768928,
-  "121": 773557,
-  "122": 777742,
-  "123": 784607,
-  "124": 775991,
-  "125": 773133,
-  "126": 766433,
-  "127": 754767,
-  "128": 663302,
-  "129": 579767,
-  "130": 527512,
-  "131": 462703,
-  "132": 408232,
-  "133": 357397,
-  "134": 313790,
-  "135": 284157,
-  "136": 882252,
-  "137": 892234,
-  "138": 899816,
-  "139": 901736,
-  "140": 909011,
-  "141": 913463,
-  "142": 918291,
-  "143": 914276,
-  "144": 905938,
-  "145": 901072,
-  "146": 891380,
-  "147": 885409,
-  "148": 879751,
-  "149": 873583,
-  "150": 877135,
-  "151": 770515,
-  "152": 676018,
-  "153": 595550,
-  "154": 525369,
-  "155": 460941,
-  "156": 409151,
-  "157": 942084,
-  "158": 953997,
-  "159": 960571,
-  "160": 963977,
-  "161": 972823,
-  "162": 979435,
-  "163": 972636,
-  "164": 963808,
-  "165": 956253,
-  "166": 948504,
-  "167": 941683
+  "1": 143520,
+  "2": 143520,
+  "3": 143520,
+  "4": 143520,
+  "5": 82480,
+  "6": 79233,
+  "7": 68700,
+  "8": 75028,
+  "9": 60950,
+  "10": 82196,
+  "11": 76656,
+  "12": 58832,
+  "13": 71274,
+  "14": 67562,
+  "15": 68860,
+  "16": 59595,
+  "17": 73899,
+  "18": 73610,
+  "19": 84908,
+  "20": 87298,
+  "21": 90063,
+  "22": 93861,
+  "23": 97381,
+  "24": 64637,
+  "25": 71048,
+  "26": 74759,
+  "27": 78288,
+  "28": 82465,
+  "29": 87026,
+  "30": 99727,
+  "31": 103194,
+  "32": 96661,
+  "33": 109043,
+  "34": 113154,
+  "35": 117589,
+  "36": 153278,
+  "37": 166954,
+  "38": 173160,
+  "39": 180121,
+  "40": 178193,
+  "41": 194319,
+  "42": 201032,
+  "43": 208567,
+  "44": 216887,
+  "45": 204503,
+  "46": 219580,
+  "47": 227333,
+  "48": 234899,
+  "49": 243365,
+  "50": 259170,
+  "51": 278891,
+  "52": 293375,
+  "53": 305906,
+  "54": 318940,
+  "55": 322711,
+  "56": 366734,
+  "57": 379820,
+  "58": 392710,
+  "59": 405374,
+  "60": 417604,
+  "61": 423542,
+  "62": 222140,
+  "63": 233053,
+  "64": 239657,
+  "65": 247070,
+  "66": 254839,
+  "67": 260648,
+  "68": 263999,
+  "69": 267700,
+  "70": 422766,
+  "71": 445534,
+  "72": 453298,
+  "73": 462163,
+  "74": 470430,
+  "75": 478816,
+  "76": 489201,
+  "77": 497679,
+  "78": 504850,
+  "79": 513188,
+  "80": 520576,
+  "81": 519316,
+  "82": 523825,
+  "83": 522472,
+  "84": 523061,
+  "85": 359497,
+  "86": 375594,
+  "87": 381893,
+  "88": 384680,
+  "89": 388593,
+  "90": 404236,
+  "91": 416153,
+  "92": 421696,
+  "93": 429328,
+  "94": 435942,
+  "95": 440819,
+  "96": 453370,
+  "97": 460494,
+  "98": 465898,
+  "99": 471449,
+  "100": 478354,
+  "101": 478317,
+  "102": 479247,
+  "103": 478187,
+  "104": 586876,
+  "105": 603727,
+  "106": 612017,
+  "107": 616883,
+  "108": 625921,
+  "109": 620350,
+  "110": 679189,
+  "111": 675591,
+  "112": 667890,
+  "113": 647532,
+  "114": 623962,
+  "115": 603826,
+  "116": 581443,
+  "117": 561866,
+  "118": 580527,
+  "119": 594798,
+  "120": 599663,
+  "121": 604491,
+  "122": 607657,
+  "123": 611404,
+  "124": 607194,
+  "125": 601574,
+  "126": 599654,
+  "127": 592242,
+  "128": 573973,
+  "129": 555089,
+  "130": 593902,
+  "131": 574872,
+  "132": 555661,
+  "133": 537140,
+  "134": 520139,
+  "135": 504197,
+  "136": 655901,
+  "137": 665577,
+  "138": 668802,
+  "139": 673780,
+  "140": 677016,
+  "141": 681132,
+  "142": 687393,
+  "143": 681187,
+  "144": 677005,
+  "145": 681598,
+  "146": 668176,
+  "147": 662558,
+  "148": 661819,
+  "149": 656225,
+  "150": 716768,
+  "151": 695190,
+  "152": 674824,
+  "153": 647649,
+  "154": 633227,
+  "155": 612628,
+  "156": 597790,
+  "157": 689037,
+  "158": 700996,
+  "159": 703097,
+  "160": 708392,
+  "161": 713047,
+  "162": 717762,
+  "163": 714041,
+  "164": 709197,
+  "165": 705949,
+  "166": 697255,
+  "167": 695622
  },
  "measuredHours": {
   "2": 0,
-  "5": 0.06,
-  "10": 1.61,
-  "15": 6.895,
-  "20": 14.87,
-  "25": 25.47,
-  "30": 42.665,
-  "40": 80.135,
-  "50": 118.965,
-  "100": 457.385
+  "5": 0.02,
+  "10": 1.46,
+  "15": 6.42,
+  "20": 14.34,
+  "25": 24.81,
+  "30": 42.52,
+  "40": 80.31,
+  "50": 120.813,
+  "100": 527
  },
  "careers": {
-  "hammer": {
-   "party": [
-    "hammer",
-    "tank",
-    "healer",
-    "bow"
-   ],
-   "density": null,
-   "hours": 1252.59,
-   "reached": [
-    168,
-    168,
-    168,
-    168
-   ],
-   "hoursTo": {
-    "2": 0,
-    "5": 0.05,
-    "10": 1.56,
-    "15": 6.96,
-    "20": 15.2,
-    "25": 25.6,
-    "30": 42.58,
-    "40": 79.54,
-    "50": 118.95,
-    "100": 459.77
-   },
-   "deaths": 0,
-   "grounds": [
-    "mill_cellar",
-    "millrace_sewer",
-    "meadowbrook_thicket",
-    "wickstead",
-    "mosslight_glade",
-    "quickthorn_maze",
-    "bellstone_cut",
-    "coppercap_warrens",
-    "greenfire_smelter",
-    "hasks_ford",
-    "the_icehouse",
-    "the_slake",
-    "muster_barrows",
-    "hobbs_fell",
-    "pyre_field",
-    "krells_hold",
-    "ash_gardens",
-    "the_tanyards",
-    "lime_kilns",
-    "sallow_moss",
-    "charwood",
-    "gallowgate"
-   ],
-   "skillsAt": {
-    "10": {
-     "melee": 11,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 7
-    },
-    "25": {
-     "melee": 26,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 10
-    },
-    "49": {
-     "melee": 51,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 24
-    }
-   }
-  },
   "tank": {
    "party": [
     "tank",
@@ -364,7 +294,7 @@
     "hammer"
    ],
    "density": null,
-   "hours": 1251.68,
+   "hours": 1424.66,
    "reached": [
     168,
     168,
@@ -372,16 +302,16 @@
     168
    ],
    "hoursTo": {
-    "2": 0.01,
-    "5": 0.09,
-    "10": 1.62,
-    "15": 6.91,
-    "20": 14.87,
-    "25": 25.48,
-    "30": 42.79,
-    "40": 80.23,
-    "50": 118.98,
-    "100": 457.33
+    "2": 0,
+    "5": 0.02,
+    "10": 1.4,
+    "15": 6.36,
+    "20": 14.37,
+    "25": 25.11,
+    "30": 42.66,
+    "40": 80.65,
+    "50": 121.25,
+    "100": 528.05
    },
    "deaths": 0,
    "grounds": [
@@ -422,10 +352,156 @@
      "defense": 21
     },
     "49": {
-     "melee": 37,
+     "melee": 38,
      "ranged": 1,
      "magic": 1,
      "defense": 49
+    }
+   }
+  },
+  "hammer": {
+   "party": [
+    "hammer",
+    "tank",
+    "healer",
+    "bow"
+   ],
+   "density": null,
+   "hours": 1419.66,
+   "reached": [
+    168,
+    168,
+    168,
+    168
+   ],
+   "hoursTo": {
+    "2": 0,
+    "5": 0.02,
+    "10": 1.4,
+    "15": 6.44,
+    "20": 14.46,
+    "25": 25.3,
+    "30": 42.85,
+    "40": 80.84,
+    "50": 121.91,
+    "100": 529.73
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "millrace_sewer",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "quickthorn_maze",
+    "bellstone_cut",
+    "coppercap_warrens",
+    "greenfire_smelter",
+    "hasks_ford",
+    "the_icehouse",
+    "the_slake",
+    "muster_barrows",
+    "hobbs_fell",
+    "pyre_field",
+    "krells_hold",
+    "ash_gardens",
+    "the_tanyards",
+    "lime_kilns",
+    "sallow_moss",
+    "charwood",
+    "gallowgate"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 11,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 7
+    },
+    "25": {
+     "melee": 25,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 10
+    },
+    "49": {
+     "melee": 51,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 25
+    }
+   }
+  },
+  "axes": {
+   "party": [
+    "axes",
+    "tank",
+    "healer",
+    "bow"
+   ],
+   "density": null,
+   "hours": 1393.01,
+   "reached": [
+    168,
+    168,
+    168,
+    168
+   ],
+   "hoursTo": {
+    "2": 0,
+    "5": 0.02,
+    "10": 1.59,
+    "15": 6.89,
+    "20": 14.61,
+    "25": 24.66,
+    "30": 41.49,
+    "40": 79.41,
+    "50": 122.56,
+    "100": 525.88
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "millrace_sewer",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "quickthorn_maze",
+    "bellstone_cut",
+    "coppercap_warrens",
+    "greenfire_smelter",
+    "hasks_ford",
+    "the_icehouse",
+    "the_slake",
+    "muster_barrows",
+    "hobbs_fell",
+    "pyre_field",
+    "krells_hold",
+    "ash_gardens",
+    "the_tanyards",
+    "lime_kilns",
+    "sallow_moss",
+    "charwood",
+    "gallowgate"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 11,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 8
+    },
+    "25": {
+     "melee": 26,
+     "ranged": 1,
+     "magic": 9,
+     "defense": 10
+    },
+    "49": {
+     "melee": 52,
+     "ranged": 1,
+     "magic": 11,
+     "defense": 25
     }
    }
   },
@@ -437,7 +513,7 @@
     "bow"
    ],
    "density": null,
-   "hours": 1306.98,
+   "hours": 1485.02,
    "reached": [
     168,
     168,
@@ -446,15 +522,15 @@
    ],
    "hoursTo": {
     "2": 0,
-    "5": 0.06,
-    "10": 1.75,
-    "15": 7.45,
-    "20": 15.86,
-    "25": 26.66,
-    "30": 43.78,
-    "40": 81.56,
-    "50": 125.79,
-    "100": 476.94
+    "5": 0.03,
+    "10": 1.54,
+    "15": 6.92,
+    "20": 15.27,
+    "25": 26.1,
+    "30": 43.91,
+    "40": 83.13,
+    "50": 129.32,
+    "100": 550.09
    },
    "deaths": 0,
    "grounds": [
@@ -495,83 +571,10 @@
      "defense": 10
     },
     "49": {
-     "melee": 51,
+     "melee": 50,
      "ranged": 1,
      "magic": 1,
-     "defense": 25
-    }
-   }
-  },
-  "axes": {
-   "party": [
-    "axes",
-    "tank",
-    "healer",
-    "bow"
-   ],
-   "density": null,
-   "hours": 1344.94,
-   "reached": [
-    168,
-    168,
-    168,
-    168
-   ],
-   "hoursTo": {
-    "2": 0,
-    "5": 0.05,
-    "10": 1.76,
-    "15": 7.7,
-    "20": 16.14,
-    "25": 27.22,
-    "30": 45.08,
-    "40": 85.24,
-    "50": 130.6,
-    "100": 498.16
-   },
-   "deaths": 0,
-   "grounds": [
-    "mill_cellar",
-    "millrace_sewer",
-    "meadowbrook_thicket",
-    "wickstead",
-    "mosslight_glade",
-    "quickthorn_maze",
-    "bellstone_cut",
-    "coppercap_warrens",
-    "greenfire_smelter",
-    "hasks_ford",
-    "the_icehouse",
-    "the_slake",
-    "muster_barrows",
-    "hobbs_fell",
-    "pyre_field",
-    "krells_hold",
-    "ash_gardens",
-    "the_tanyards",
-    "lime_kilns",
-    "sallow_moss",
-    "charwood",
-    "gallowgate"
-   ],
-   "skillsAt": {
-    "10": {
-     "melee": 10,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 8
-    },
-    "25": {
-     "melee": 25,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 10
-    },
-    "49": {
-     "melee": 48,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 25
+     "defense": 26
     }
    }
   },
@@ -583,7 +586,7 @@
     "hammer"
    ],
    "density": null,
-   "hours": 1217.6,
+   "hours": 1376.68,
    "reached": [
     168,
     168,
@@ -592,15 +595,15 @@
    ],
    "hoursTo": {
     "2": 0,
-    "5": 0.06,
-    "10": 1.54,
-    "15": 6.77,
-    "20": 14.64,
-    "25": 25.01,
-    "30": 41.63,
-    "40": 78.13,
-    "50": 116,
-    "100": 446.71
+    "5": 0.02,
+    "10": 1.38,
+    "15": 6.29,
+    "20": 14.13,
+    "25": 24.41,
+    "30": 41.33,
+    "40": 78.06,
+    "50": 117.45,
+    "100": 512.74
    },
    "deaths": 0,
    "grounds": [
@@ -636,14 +639,14 @@
     },
     "25": {
      "melee": 1,
-     "ranged": 27,
+     "ranged": 26,
      "magic": 9,
      "defense": 10
     },
     "49": {
      "melee": 1,
      "ranged": 52,
-     "magic": 12,
+     "magic": 11,
      "defense": 15
     }
    }
@@ -656,7 +659,7 @@
     "hammer"
    ],
    "density": null,
-   "hours": 1247.66,
+   "hours": 1417.66,
    "reached": [
     168,
     168,
@@ -665,15 +668,15 @@
    ],
    "hoursTo": {
     "2": 0,
-    "5": 0.07,
-    "10": 1.61,
-    "15": 6.87,
-    "20": 14.84,
-    "25": 25.34,
-    "30": 42.57,
-    "40": 80.09,
-    "50": 118.64,
-    "100": 455.98
+    "5": 0.02,
+    "10": 1.39,
+    "15": 6.38,
+    "20": 14.25,
+    "25": 24.77,
+    "30": 42.48,
+    "40": 80.36,
+    "50": 120.64,
+    "100": 525.86
    },
    "deaths": 0,
    "grounds": [
@@ -715,21 +718,21 @@
     },
     "49": {
      "melee": 1,
-     "ranged": 51,
+     "ranged": 50,
      "magic": 12,
      "defense": 15
     }
    }
   },
-  "healer": {
+  "javelin": {
    "party": [
-    "healer",
+    "javelin",
     "tank",
-    "bow",
-    "hammer"
+    "healer",
+    "bow"
    ],
    "density": null,
-   "hours": 1251.65,
+   "hours": 1394.03,
    "reached": [
     168,
     168,
@@ -738,15 +741,15 @@
    ],
    "hoursTo": {
     "2": 0,
-    "5": 0.06,
+    "5": 0.03,
     "10": 1.59,
-    "15": 6.88,
-    "20": 14.87,
-    "25": 25.46,
-    "30": 42.75,
-    "40": 80.18,
-    "50": 119.08,
-    "100": 457.44
+    "15": 7.28,
+    "20": 15.97,
+    "25": 27.31,
+    "30": 44.91,
+    "40": 84.51,
+    "50": 129.13,
+    "100": 539.52
    },
    "deaths": 0,
    "grounds": [
@@ -776,21 +779,94 @@
    "skillsAt": {
     "10": {
      "melee": 1,
-     "ranged": 1,
-     "magic": 14,
-     "defense": 5
+     "ranged": 11,
+     "magic": 1,
+     "defense": 6
     },
     "25": {
      "melee": 1,
-     "ranged": 1,
-     "magic": 32,
-     "defense": 10
+     "ranged": 25,
+     "magic": 1,
+     "defense": 11
     },
     "49": {
      "melee": 1,
+     "ranged": 50,
+     "magic": 1,
+     "defense": 17
+    }
+   }
+  },
+  "scythe": {
+   "party": [
+    "scythe",
+    "tank",
+    "healer",
+    "bow"
+   ],
+   "density": null,
+   "hours": 1329.99,
+   "reached": [
+    168,
+    168,
+    168,
+    168
+   ],
+   "hoursTo": {
+    "2": 0,
+    "5": 0.02,
+    "10": 1.52,
+    "15": 6.71,
+    "20": 14.32,
+    "25": 24.12,
+    "30": 40.18,
+    "40": 75.94,
+    "50": 116.89,
+    "100": 503.53
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "millrace_sewer",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "quickthorn_maze",
+    "bellstone_cut",
+    "coppercap_warrens",
+    "greenfire_smelter",
+    "hasks_ford",
+    "the_icehouse",
+    "the_slake",
+    "muster_barrows",
+    "hobbs_fell",
+    "pyre_field",
+    "krells_hold",
+    "ash_gardens",
+    "the_tanyards",
+    "lime_kilns",
+    "sallow_moss",
+    "charwood",
+    "gallowgate"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 11,
      "ranged": 1,
-     "magic": 55,
-     "defense": 15
+     "magic": 1,
+     "defense": 8
+    },
+    "25": {
+     "melee": 27,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 10
+    },
+    "49": {
+     "melee": 54,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 25
     }
    }
   },
@@ -802,7 +878,7 @@
     "bow"
    ],
    "density": null,
-   "hours": 1206.69,
+   "hours": 1390.82,
    "reached": [
     168,
     168,
@@ -811,15 +887,15 @@
    ],
    "hoursTo": {
     "2": 0,
-    "5": 0.05,
-    "10": 1.61,
-    "15": 6.66,
-    "20": 14.13,
-    "25": 23.48,
-    "30": 40.16,
-    "40": 75.86,
-    "50": 114.88,
-    "100": 451.54
+    "5": 0.02,
+    "10": 1.51,
+    "15": 6.33,
+    "20": 13.91,
+    "25": 23.46,
+    "30": 40.9,
+    "40": 77.44,
+    "50": 118.18,
+    "100": 526.99
    },
    "deaths": 0,
    "grounds": [
@@ -863,7 +939,153 @@
      "melee": 1,
      "ranged": 1,
      "magic": 45,
-     "defense": 16
+     "defense": 15
+    }
+   }
+  },
+  "grimoire": {
+   "party": [
+    "grimoire",
+    "tank",
+    "healer",
+    "bow"
+   ],
+   "density": null,
+   "hours": 1318.78,
+   "reached": [
+    168,
+    168,
+    168,
+    168
+   ],
+   "hoursTo": {
+    "2": 0,
+    "5": 0.02,
+    "10": 1.46,
+    "15": 6.48,
+    "20": 14.03,
+    "25": 23.84,
+    "30": 39.72,
+    "40": 73.12,
+    "50": 111.02,
+    "100": 497.13
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "millrace_sewer",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "quickthorn_maze",
+    "bellstone_cut",
+    "coppercap_warrens",
+    "greenfire_smelter",
+    "hasks_ford",
+    "the_icehouse",
+    "the_slake",
+    "muster_barrows",
+    "hobbs_fell",
+    "pyre_field",
+    "krells_hold",
+    "ash_gardens",
+    "the_tanyards",
+    "lime_kilns",
+    "sallow_moss",
+    "charwood",
+    "gallowgate"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 12,
+     "defense": 5
+    },
+    "25": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 26,
+     "defense": 10
+    },
+    "49": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 44,
+     "defense": 15
+    }
+   }
+  },
+  "healer": {
+   "party": [
+    "healer",
+    "tank",
+    "bow",
+    "hammer"
+   ],
+   "density": null,
+   "hours": 1423.67,
+   "reached": [
+    168,
+    168,
+    168,
+    168
+   ],
+   "hoursTo": {
+    "2": 0,
+    "5": 0.02,
+    "10": 1.4,
+    "15": 6.39,
+    "20": 14.31,
+    "25": 24.87,
+    "30": 42.54,
+    "40": 80.28,
+    "50": 120.78,
+    "100": 527.03
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "millrace_sewer",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "quickthorn_maze",
+    "bellstone_cut",
+    "coppercap_warrens",
+    "greenfire_smelter",
+    "hasks_ford",
+    "the_icehouse",
+    "the_slake",
+    "muster_barrows",
+    "hobbs_fell",
+    "pyre_field",
+    "krells_hold",
+    "ash_gardens",
+    "the_tanyards",
+    "lime_kilns",
+    "sallow_moss",
+    "charwood",
+    "gallowgate"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 14,
+     "defense": 5
+    },
+    "25": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 31,
+     "defense": 10
+    },
+    "49": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 54,
+     "defense": 15
     }
    }
   }
@@ -872,102 +1094,102 @@
   "points": [
    [
     11,
-    8895,
+    8956,
     "meadowbrook_thicket"
    ],
    [
     15,
-    13185,
+    13237,
     "wickstead"
    ],
    [
     22.5,
-    32796,
+    32904,
     "quickthorn_maze"
    ],
    [
     23.5,
-    35547,
+    35648,
     "mosslight_glade"
    ],
    [
     29.5,
-    42607,
+    43149,
     "bellstone_cut"
    ],
    [
     41,
-    99874,
+    101133,
     "greenfire_smelter"
    ],
    [
     46,
-    91980,
+    92827,
     "hasks_ford"
    ],
    [
     49.5,
-    99855,
+    100899,
     "the_icehouse"
    ],
    [
     57.5,
-    113383,
+    113737,
     "the_slake"
    ],
    [
     65.5,
-    163400,
+    164931,
     "hobbs_fell"
    ],
    [
     80,
-    207854,
+    209043,
     "pyre_field"
    ],
    [
     94.5,
-    256966,
+    259294,
     "ash_gardens"
    ],
    [
     97.5,
-    254042,
+    254392,
     "krells_hold"
    ],
    [
     99.5,
-    258000,
+    261673,
     "the_tanyards"
    ],
    [
     108,
-    293413,
+    294662,
     "lime_kilns"
    ],
    [
     122.5,
-    354045,
+    357574,
     "sallow_moss"
    ],
    [
     143,
-    581833,
+    586880,
     "charwood"
    ],
    [
     143,
-    429086,
+    435769,
     "cobalt_delvings"
    ],
    [
     162.5,
-    512878,
+    519579,
     "gallowgate"
    ]
   ],
   "a": 274,
-  "b": 1.504
+  "b": 1.506
  },
  "bounds": {
   "box:tank": {
@@ -1124,66 +1346,66 @@
  "table": {
   "10": {
    "target": 1.5,
-   "hours": 1.6,
-   "err": 0.076,
-   "measured": 1.6,
+   "hours": 1.5,
+   "err": 0.003,
+   "measured": 1.5,
    "before": 0
   },
   "25": {
    "target": 33.5,
-   "hours": 25.5,
-   "err": -0.239,
-   "measured": 25.5,
+   "hours": 25.2,
+   "err": -0.249,
+   "measured": 24.8,
    "before": 8
   },
   "50": {
    "target": 148.7,
-   "hours": 118.5,
-   "err": -0.203,
-   "measured": 119,
-   "before": 53
+   "hours": 120.5,
+   "err": -0.189,
+   "measured": 120.8,
+   "before": 54
   },
   "100": {
    "target": 539.8,
-   "hours": 457.1,
-   "err": -0.153,
-   "measured": 457.4,
-   "before": 276
+   "hours": 524.1,
+   "err": -0.029,
+   "measured": 527,
+   "before": 284
   },
   "200": {
    "target": 1680.4,
-   "hours": 1616.6,
-   "err": -0.038,
+   "hours": 1770.1,
+   "err": 0.053,
    "measured": null,
-   "before": 2137
+   "before": 2040
   },
   "300": {
    "target": 3070.5,
-   "hours": 2775.4,
-   "err": -0.096,
+   "hours": 2928.9,
+   "err": -0.046,
    "measured": null,
-   "before": 6346
+   "before": 6249
   },
   "500": {
    "target": 6210.8,
-   "hours": 6785.3,
-   "err": 0.092,
+   "hours": 6938.8,
+   "err": 0.117,
    "measured": null,
-   "before": 25040
+   "before": 24942
   },
   "750": {
    "target": 10472.3,
-   "hours": 14037.6,
-   "err": 0.34,
+   "hours": 14191.1,
+   "err": 0.355,
    "measured": null,
-   "before": 74750
+   "before": 74652
   },
   "1000": {
    "target": 14925.6,
-   "hours": 22327.4,
-   "err": 0.496,
+   "hours": 22480.9,
+   "err": 0.506,
    "measured": null,
-   "before": 162752
+   "before": 162654
   }
  },
  "death": [
@@ -1191,7 +1413,7 @@
    "level": 10,
    "xpLost": 8264,
    "shareOfLevel": 0.129,
-   "unblessedHours": 0.11,
+   "unblessedHours": 0.1,
    "blessedHours": 0.05,
    "extrapolated": false
   },
@@ -1199,24 +1421,24 @@
    "level": 25,
    "xpLost": 122633,
    "shareOfLevel": 0.53,
-   "unblessedHours": 1.69,
-   "blessedHours": 0.85,
+   "unblessedHours": 1.73,
+   "blessedHours": 0.86,
    "extrapolated": false
   },
   {
    "level": 50,
    "xpLost": 1044622,
    "shareOfLevel": 0.921,
-   "unblessedHours": 4.06,
-   "blessedHours": 2.03,
+   "unblessedHours": 4.03,
+   "blessedHours": 2.02,
    "extrapolated": false
   },
   {
    "level": 100,
    "xpLost": 4351929,
    "shareOfLevel": 0.795,
-   "unblessedHours": 6.96,
-   "blessedHours": 3.48,
+   "unblessedHours": 9.1,
+   "blessedHours": 4.55,
    "extrapolated": false
   },
   {

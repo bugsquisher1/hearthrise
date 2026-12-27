@@ -60,6 +60,7 @@ import { ResiduePut } from './residue-put.js';
 import { saveBeforeSpend } from './spend-save.js';
 import { TownHere } from './town-here.js';
 import { SCENE_MAPS } from '../data/world/maps/town.js';
+import { trainingOf } from '../data/training.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
@@ -263,6 +264,8 @@ export class AccountSession {
   characters() { return Array.from(this._chars.values()).sort((a, b) => a.slot - b.slot); }
   character(slot) { return this._chars.get(slot) || null; }
   /** The open character's TownPresence, or null. */
+  /** What the roster's read said of each hero not opened since (hr_boot): the World's art is fetched ahead by it (src/world/prewarm.js). */
+  rosterAnswers() { return Array.from(this._rosterReads.values(), (r) => r.ans && r.ans.body).filter(Boolean); }
   townOf(slot) { return this._towns.get(slot) || null; }
 
   /**
@@ -482,7 +485,7 @@ export class AccountSession {
        station, else the town's idle place; 2027-01-28-town-stands.sql), while it is not hunting. */
     this._towns.set(slot, new TownPresence({ server: this.server, slot, self: () => this.userId,
       hidden: (id) => !!(this.social && this.social.blocks && this.social.blocks.has(id)),
-      busy: () => huntOpenIn(cs.read('hunt')), town: SCENE_MAPS.town, here: this._here,
+      busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); }, town: SCENE_MAPS.town, here: this._here,   // training is in town (3226-training-in-its-yard.sql)
       timers: this._timers.setInterval ? { setTimer: this._timers.setInterval, clearTimer: this._timers.clearInterval } : null }));
     this._towns.get(slot).stand();
     if (this.viewed === null) this.viewed = slot;

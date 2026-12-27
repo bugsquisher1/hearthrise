@@ -230,7 +230,7 @@ const Q = 'src/hunt-view/fx-queue.js', MUTANTS = [
   ['a plain blow keeps its mark (FS-4)', Q, 'if (!show.basic && e.tier <= FX_TIER.monster && e.plain) return true;', ''],
   ['the arrow goes with the mark (FS-4)', 'src/hunt-view/scene.js', 'PROJECTILE.flightMs, ev.u, ev.u, tier);', 'PROJECTILE.flightMs, ev.u, ev.u, tier, plain);'],
   ['Particles Off throws chips (FS-5)', Q, "if (e.chip && show.bits === 'off') return true;", ''],
-  ['Particles never reaches the air (FS-5)', 'src/world/core/compose.js', ', bits: state.bits }', ' }'],
+  ['Particles never reaches the air (FS-5)', 'src/world/core/compose.js', ', bits: state.bits,', ','],
   ['the ground still flashes (FS-6)', 'src/world/core/pool-light.js', '!e.id || e.calm ||', '!e.id ||'],
   ['a strong ability flashes in whole (FS-6)', 'src/hunt-view/scene-fx.js', 'e.tier >= FLASH_FROM', 'e.tier > 8'],
   ['bright effects pile up with flashes off (FS-6)', 'src/hunt-view/scene-fx.js', '? 1 : UNDER)', '? 1 : 1)'],

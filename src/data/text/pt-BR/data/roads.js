@@ -223,6 +223,8 @@ export const ROADS = {
   'Healing Power': 'Poder de Cura',
   'Mana Efficiency': 'Eficiência de Mana',
   'Food & Drink': 'Comida e Bebida',
+  Defense: 'Defesa',
+  Dodge: 'Esquiva',
   Swarms: 'Enxames',
   'Brutes & Warders': 'Brutamontes e Protetores',
   'Shooters, Stalkers & Casters': 'Atiradores, Espreitadores e Conjuradores',

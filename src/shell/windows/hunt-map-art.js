@@ -12,6 +12,7 @@
 // Fixed noise, so a sheet is the same picture on every draw.
 // ════════════════════════════════════════════════════════════════════════
 import { EDGE, BLEED, INK_ROW } from '../../data/hunt-chart.js';
+import { readsTrue } from '../../render/true-pixels.js';
 
 /* the land stops this far inside the paper's edge, under the ruled frame */
 const FRAME = 14;
@@ -89,7 +90,7 @@ function ruledFrame(P, W, H) {
   for (let i = 13; i < H - 13; i += 40) { const n = Math.min(20, H - 13 - i); P('k-bronze-d', 10, i, 1, n); P('k-bronze-d', W - 11, i, 1, n); }
 }
 
-/** `L`: { W, H, x0, y0 } (./hunt-map.js lay). Answers { cv, dense }: `dense` an ImageData of one px a CELL. */
+/** `L`: { W, H, x0, y0 } (./hunt-map.js lay). Answers { cv, dense }: `dense` an ImageData of one px a CELL, or null where it can't be read. */
 export function groundArt(doc, L, art, land) {
   const { W, H } = L, { cv, g, P } = sheet(doc, W, H, 'hmap-art'), x = L.x0 - EDGE - BLEED, y = L.y0 - EDGE - BLEED;
   for (let X = 0; X < W; X += art.paper.width) for (let Y = 0; Y < H; Y += art.paper.height) g.drawImage(art.paper, X, Y);
@@ -100,7 +101,7 @@ export function groundArt(doc, L, art, land) {
   small.width = Math.ceil(W / CELL); small.height = Math.ceil(H / CELL);
   const s = small.getContext('2d', { willReadFrequently: true });
   s.drawImage(land, x / CELL, y / CELL, land.width / CELL, land.height / CELL);
-  return { cv, dense: s.getImageData(0, 0, small.width, small.height) };
+  return { cv, dense: readsTrue(doc) ? s.getImageData(0, 0, small.width, small.height) : null };
 }
 
 /* ── A HUNTING GROUND ── */
@@ -114,7 +115,9 @@ export function placeArt(doc, art, pin, seen) {
 
 /** The first hunt there: the color spreads through the drawing from the ground up. */
 export function soak(cv, doc, art, pin) {
-  const w = cv.width, h = cv.height, full = placeArt(doc, art, pin, true).getContext('2d').getImageData(0, 0, w, h);
+  const w = cv.width, h = cv.height, done = placeArt(doc, art, pin, true);
+  if (!readsTrue(doc)) { cv.getContext('2d').drawImage(done, 0, 0); return; }
+  const full = done.getContext('2d').getImageData(0, 0, w, h);
   const g = cv.getContext('2d'), now = g.getImageData(0, 0, w, h);
   let k = 0;
   const step = () => {

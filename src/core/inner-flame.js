@@ -13,6 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { FLAME, FLAME_LEVELS } from '../data/inner-flame.js';
 import { DANGER } from '../data/danger.js';
+import { SPARE_BONES } from '../data/spare-bones.js';
 
 const MINUTE_MS = 60000;
 const toInt = (v) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) : 0);
@@ -171,7 +172,8 @@ export function burstMpts(fl) {
 
 /**
  * THE STOKE RULE, clamped (hr_flame_stoke_set's twin): { keep: 'full' | 'two_thirds' | 'off', own_first, buy_per_day, cap_hours_pm,
- * sell_rest }. An unknown keep is null (the verb refuses it, never guesses); the limits are held to the catalogue's.
+ * sell_rest, burn_bones, keep_bones }. An unknown keep is null (the verb refuses it, never guesses); the limits are held to the catalogue's.
+ * burn_bones is on unless it is turned off, and a rule that names no keep_bones keeps SPARE_BONES.keepStart.
  */
 export function clampStoke(rule) {
   const r = rule && typeof rule === 'object' ? rule : {};
@@ -183,5 +185,19 @@ export function clampStoke(rule) {
     buy_per_day: lim(r.buy_per_day, FLAME.stokeBuyMax),
     cap_hours_pm: lim(r.cap_hours_pm, FLAME.stokeCapHoursPm),
     sell_rest: r.sell_rest === true,
+    burn_bones: r.burn_bones !== false,
+    keep_bones: typeof r.keep_bones === 'number' ? lim(r.keep_bones, SPARE_BONES.keepMax) : SPARE_BONES.keepStart,
   };
+}
+
+/**
+ * THE SPARE BONES A HUNT'S START BURNS (hr_flame_spare_bones' twin, 3186-hearth-spare-bones.sql; src/data/spare-bones.js): of `held` Bones on
+ * the account, `reach` of them in Storage and the bags of heroes in town, the ones over the rule's keep_bones, up to its mark on the fire.
+ * A fire within a tenth of a point of the mark is at it. Answers { units, mpts, height }.
+ */
+export function burnSpare(height, fl, rule, held, reach, band, top) {
+  const r = clampStoke(rule);
+  const low = r && toInt(height) + 100 <= targetMpts(fl, FLAME.stokeKeeps[r.keep]);
+  const spare = low && r.burn_bones ? Math.max(0, Math.min(toInt(reach), toInt(held) - r.keep_bones)) : 0;
+  return burnTo(height, fl, r ? FLAME.stokeKeeps[r.keep] : 0, spare, band, top);
 }

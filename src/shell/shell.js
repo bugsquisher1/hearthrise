@@ -39,7 +39,7 @@
 //
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { styleOffered } from '../render/ui-style.js';
+import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { phoneLook } from '../render/phone-look.js'; import { mountPhone, NO_PHONE } from './widgets/iron-door.js'; import { styleOffered } from '../render/ui-style.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js'; import { calmLoops } from './calm-loops.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
@@ -53,11 +53,11 @@ import { readyKey } from './ready-marks.js';
 import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, createPlateTall, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
-import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
+import { fitDocked, dockedHeight, dropOf, trimEnds, onWindow } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
-import { mountContextMenu } from './context-menu.js';
+import { mountContextMenu } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
@@ -78,7 +78,7 @@ import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
 import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
-import { placeInWindows, ringAndStand } from './coach-ring.js';
+import { placeInWindows, ringAndStand, noteIdle } from './coach-ring.js';
 import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
@@ -245,7 +245,7 @@ export function mountShell(root, o) {
       /* On a phone the floor yields to the room the panel has above the action bar (hud-room.js: under the hunt bar over the town,
          667x375 leaves 110 px), or the floor pushed it below the bar, off the screen. */
       const floor = row.min[1] + 'px';
-      el.style.minHeight = L.folded ? '' : phoneMq.matches ? 'min(' + floor + ', var(--hs-room, ' + floor + '))' : floor;
+      el.style.minHeight = L.folded || phoneLook(doc) ? '' : phoneMq.matches ? 'min(' + floor + ', var(--hs-room, ' + floor + '))' : floor;
       paintMove(el, L, hud.isMoved(row.id));
       if (sized && !sized.watched.has(el)) { sized.watched.add(el); sized.ro.observe(el, { box: 'border-box' }); for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }
     }
@@ -263,7 +263,7 @@ export function mountShell(root, o) {
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       const el = box.querySelector('[data-hs-widget="' + row.id + '"]');
-      if (!el || el.querySelector('.it-go')) { if (el) el.style.left = el.style.top = ''; continue; }   // the new top bar's right piece stands where its sheet puts it (iron-top.css)
+      if (!el || phoneLook(doc) || el.querySelector('.it-go')) { if (el) el.style.left = el.style.top = ''; continue; }   // the new top bar's right piece stands where its sheet puts it (iron-top.css), and every widget of the new phone look (phone.css)
       const at = placeWidget(hud.layoutOf(row.id), { width: box.clientWidth, height: box.clientHeight }, { width: el.offsetWidth, height: el.offsetHeight }, hud.isMoved(row.id));
       el.style.left = at.left + 'px';
       el.style.top = at.top + 'px';
@@ -319,7 +319,7 @@ export function mountShell(root, o) {
   function roomForCoach() {
     const bar = worldHud.querySelector('[data-hs-widget="action-bar"]');
     const floor = bar && bar.offsetWidth ? bar.getBoundingClientRect().top : worldHud.getBoundingClientRect().bottom;
-    const alert = phoneMq.matches && screenHud.querySelector('.hw-alerts:not(.is-empty)');
+    const alert = phoneMq.matches && !worldHud.querySelector('.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)') && screenHud.querySelector('.hw-alerts:not(.is-empty)');   // the Cellar waits for its tip: a notice waits behind it (windows.css)
     const at = alert && alert.getBoundingClientRect();
     for (const w of [worldHud, screenHud].flatMap((b) => Array.from(b.querySelectorAll(COACH_HOSTS)))) {
       const card = alert && w.querySelector('.hs-pointer');
@@ -388,37 +388,37 @@ export function mountShell(root, o) {
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
       const v = at.max === null ? '' : Math.max(at.max, minH) + 'px';
-      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < minH);   // it lies on a panel: no panel's words read through it (hunt.css)
+      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', (at.max !== null && at.max < minH) || onWindow(w, layer));   // it lies on a panel or a window: no words read through it (hunt.css)
     }
   }
   /* A widget the dock moved -> its home left: the camera inset reads it there (windows never move the World). */
   const dockHome = new WeakMap();
   /* The World edges the docked HUD widgets cover ({left, right, top, bottom}),
      published only when they change, so the camera frames the playable area beside them. */
-  let lastInset = ''; const plateTall = createPlateTall();
+  let lastInset = '', phoneHud = NO_PHONE; const plateTall = createPlateTall();   // phoneHud: the new phone look's row and sheets (widgets/phone-hud.js), mounted under the widgets below
   function insetNow(alertToo = true) {
     const b = shell.getBoundingClientRect(), box = { width: b.width, height: b.height };
-    const widgets = [];
+    const widgets = []; let fold = 0;   // of the hunt bar: the ground's name it folds away on a low screen
     const rel = (r, left = r.left - b.left) => ({ left, top: r.top - b.top, width: r.width, height: r.height });
     for (const el of worldHud.querySelectorAll('[data-hs-widget]')) {
       if (hud.isMoved(el.getAttribute('data-hs-widget')) || el.querySelector(':scope > .hk-tasks')) continue;   // the player's own, like a floating window; the Tasks list lies over the World (widgets/iron-tasks.js)
       const r = el.getBoundingClientRect();
-      const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left;
-      widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: Object.assign(rel(r, left), { height: plateTall(el, r.height) }) });
-    }
+      const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left, tall = plateTall(el, r.height); fold = Math.max(fold, tall - r.height);
+      widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: Object.assign(rel(r, left), { height: tall }) });
+    } for (const r of phoneHud.foot()) widgets.push({ anchor: 'bc', rect: rel(r) });
     /* What else the camera clears: a phone's coach card at the hunt bar's right end (playtest 10-29 #10), and an alert in a hunt (`alertToo`; heroAt asks without it): the phone's by its half, the desktop's, only one no place cleared (hud-room.js onSpot: a whisper slid the whole World, QA pass 11), by the SIDE costing less.
        Never a desktop's coach card: it stands clear of the hero, and every window folds it, so the World slid 136 px beside the Great Hearth as each opened and closed (Tyler 2026-12-24; WC-14). */
     const side = (r) => (r.left + r.width / 2 - b.left < b.width / 2 ? 'tl' : 'tr');
     const shown = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
     const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]');
     const card = bar && phoneMq.matches ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;
-    if (card) widgets.push({ anchor: side(card), rect: rel(card) });
+    if (card) widgets.push({ anchor: phoneLook(doc) ? 'bc' : side(card), rect: rel(card) });
     const alert = alertToo && fightOn(opts) && (phoneMq.matches || onSpot()) ? shown(screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list')) : null;
     if (alert) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);
       widgets.push({ anchor: !clear ? side(alert) : q.left + q.width - clear.left <= b.width - clear.right - q.left ? 'ml' : 'mr', rect: q });
     }
-    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
+    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
   }
   function publishInset() {
     const inset = insetNow();
@@ -449,7 +449,7 @@ export function mountShell(root, o) {
     if (tick && id !== coachShown) paintWidgets(); coachShown = id;
     const ring = ringAndStand(ctx, card, ringRoots, layer, !!card && card.near === true && uiIron(doc) && !phoneMq.matches);
     if (card && ring !== doorRing) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
-    doorRing = ring;
+    doorRing = ring; if (noteIdle(ctx, card, ring)) paintWidgets();   // nothing lit and nobody out: Hunts glows (idle-ring.js)
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
     if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
   }
@@ -479,7 +479,7 @@ export function mountShell(root, o) {
        ringed on the next, 250 ms later. One gold plate per window reads the same laid-out page (window-head.js). */
     const ironNow = uiIron(doc);
     for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); if (ironNow) fitTitle(w); }
-    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
+    phoneHud.patch(); ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); moment.tick(ctx); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; a server day that ended; then the party's away seat (town-poll.js). */
@@ -556,7 +556,7 @@ export function mountShell(root, o) {
 
   const clicked = (e) => focus.run(e.isTrusted && !e.detail, () => onClick(e));   // no pointer: a key pressed it (./window-focus.js)
   for (const box of [shell, screen]) box.addEventListener('click', clicked);
-  for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); }
+  for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); } itemMenus(ctx, shell);   // after onExtra: a window's own menu goes first
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown); screen.addEventListener('mousedown', quick.down);
@@ -566,7 +566,7 @@ export function mountShell(root, o) {
   followSummary();
   /* A widget's title drags it (desktop) and its dash folds it (src/shell/widget-move.js). */
   const offMoves = mountWidgetMoves({ boxes: [worldHud, screenHud], hud, host, isPhone: () => phoneMq.matches, place: placeWidgets, refresh });
-  paintWidgets();
+  paintWidgets(); phoneHud = mountPhone(ctx, worldHud); if (phoneLook(doc)) placeWidgets();
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
@@ -585,7 +585,7 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);

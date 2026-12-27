@@ -36,9 +36,13 @@ const DRAWN_CLASSES = Object.freeze(['vfx', 'blaze', 'plume', 'glint', 'ripple',
 /* THE SEASON'S TWO (Tyler 2026-12-23, the Christmas tree by the Hearth; no generation before January 14): the one standing art drawn by hand here, by
    name and by its own script (season-art.mjs, in the kit's pine's manner), up for ten days (src/data/world/season.js). Nothing else that stands may be. */
 const SEASON_DRAWN = Object.freeze({ script: 'tools/world-art/season-art.mjs', ids: Object.freeze(['season_tree', 'season_gifts', 'season_snow']) });
+/* THE ARENA'S TWO FLAGS (2026-12-26, Capture the Flag; no generation left before January 14): markers of the fight, never placed on a map, by name and by
+   their own script. The owner has seen them on film; drawn ones may take their place. */
+const FLAG_DRAWN = Object.freeze({ script: 'tools/world-art/arena-flags.mjs', ids: Object.freeze(['arena_flag_green', 'arena_flag_red']) });
 /* FLOORS PAINTED BY RULE (Tyler 2026-12-26, on the Mill Cellar's: "Yes, do those four" to grounds drawn "like this Mill Cellar", told the yes lets
    code paint a floor): a ground's own floor and walls, each by name and by its own script, on the palette. Only a floor: what stands on it comes from the kit. */
-export const PAINTED_GROUNDS = Object.freeze({ cellar_ground: 'tools/world-art/cellar-ground.mjs', sewer_ground: 'tools/world-art/sewer-ground.mjs', ...Object.fromEntries(['wickstead_ground', 'meadowbrook_ground', 'mosslight_ground'].map((id) => [id, 'tools/world-art/wood-ground.mjs'])) });
+export const PAINTED_GROUNDS = Object.freeze({ cellar_ground: 'tools/world-art/cellar-ground.mjs', sewer_ground: 'tools/world-art/sewer-ground.mjs', wickstead_ground: 'tools/world-art/stead-ground.mjs', meadowbrook_ground: 'tools/world-art/thicket-ground.mjs', mosslight_ground: 'tools/world-art/glade-ground.mjs',
+  arena_ground: 'tools/world-art/arena-ground.mjs', arena_great_ground: 'tools/world-art/arena-ground.mjs', arena_flags_ground: 'tools/world-art/arena-ground.mjs' });   // the arena's two pits and its flag yard (Tyler 2026-12-26), no generation spent
 /** Is this terrain sidecar one of them, by the script that is its own? */
 export const isPaintedGround = (sc) => !!sc && Object.hasOwn(PAINTED_GROUNDS, sc.id) && sc.class === 'terrain' && sc.painted === true && sc.drawn === PAINTED_GROUNDS[sc.id];
 function isStyle1(sc, scripts = [], find = () => null) {
@@ -54,7 +58,7 @@ function isStyle1(sc, scripts = [], find = () => null) {
      building's own locked pixels moved inside their outline,
      Art Director 2026-11-16): anything that stands in the world comes from the kit. */
   const fromScript = DRAWN_CLASSES.includes(sc.class) && typeof sc.drawn === 'string' && scripts.includes(sc.drawn);
-  const fromSeason = SEASON_DRAWN.ids.includes(sc.id) && sc.drawn === SEASON_DRAWN.script && scripts.includes(sc.drawn);
+  const fromSeason = [SEASON_DRAWN, FLAG_DRAWN].some((k) => k.ids.includes(sc.id) && sc.drawn === k.script && scripts.includes(sc.drawn));
   /* A TWIN of style-1 art drawn by a script here (`of`: set/id, town-life.mjs sway: its locked pixels with the cloth moved) */
   const fromTwin = typeof sc.of === 'string' && typeof sc.drawn === 'string' && scripts.includes(sc.drawn) && sc.class !== 'terrain'
     && (() => { const o = find(sc.of); return !!o && !o.of && isStyle1(o, scripts, find); })();

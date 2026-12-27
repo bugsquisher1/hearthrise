@@ -80,7 +80,7 @@ import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_CURVE, LEVEL_PACE, LEVEL_HOURS, levelHoursOf } from '../src/data/core-model.js';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, GEAR_STEPS, lateHealthPm } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
 import { HANDOFF_MAX_H } from './early-pace.mjs';
@@ -101,9 +101,10 @@ const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 2, C7_HOURS = 2;
    middle, on the old skill rule and the new one alike. So the table's promise is kept by the game as played, and a cell is held both ways round
    1.4. Re-read BOTH when a kill rate or the hours table moves. */
 const C7_AT_DEPTH = 1.4;
-/* a ground a ruling pays over the table, held both ways round ITS multiple: the Mill Cellar's 250 -> 120 kills a head (Tyler 2026-12-19, the first hunt
-   in 3 to 5 minutes; it ends itself at Level 5, so no hero farms it) */
-const C7_RULED = Object.freeze({ mill_cellar: 250 / 120 });
+/* A HUNT OF ROOMS HAS NO HELD DEPTH (`rooms`, src/data/hunt-grounds.js: the Mill Cellar since The First Adventure, 2026-12-25): its five rooms are cleared once and
+   its boss ends the hunt, so nobody stands there at a depth for hours, which is all this claim measures. Its pace is a first hour's, and tests/early-pace.mjs holds
+   that: Level 5 in 0.05 to 0.085 h, no Level cheaper than the one before. */
+const holdsDepth = (g) => !(HUNT_GROUNDS[g] && HUNT_GROUNDS[g].rooms === true);
 /* (lane/scale-early-grounds, 27 K-5: "REF_LEVEL ... then reads the row") a ground with no entry above reads its row's refLevel; the Level over
    it is C7_OVER higher, or the band's last Level where that is lower (the Mill Cellar's hunt ends at 5, the Thicket's band tops at 15), and
    each cell holds its Level (held-four.mjs holdLevel), so its pay reads that Level's table */
@@ -129,7 +130,7 @@ export function cellsOf(grounds, shard = null) {
   const all = [];
   for (const g of grounds) {
     const L0 = refLevelOf(g);
-    if (!Number.isInteger(L0)) continue;
+    if (!Number.isInteger(L0) || !holdsDepth(g)) continue;
     for (const L of [...new Set([L0, overLevelOf(g, L0)])]) all.push({ ground: g, L });
   }
   return shard ? all.filter((_, i) => i % shard.n === shard.k - 1) : all;
@@ -234,8 +235,9 @@ function judge(w) {
   for (const { ground: g, L } of cellsOf(w.scaleGrounds, w.shard)) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
-    const ruled = C7_RULED[g] || 1, want = (ruled * C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / 1000;   // a ground that leans teaches its lean more or less (ground-rates.js)
-    if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x${ruled === 1 ? '' : ', its ruled ' + ruled.toFixed(2) + 'x at depth'})`);
+    /* a ground that leans teaches its lean more or less, and one with more monster Health is asked that much less of its hour (tools/lib/ground-rates.mjs) */
+    const want = (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / lateHealthPm(refLevelOf(g));
+    if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x)`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */
   {
@@ -280,9 +282,10 @@ async function careerProbe() {
     const { companyOf } = await import('../tools/balance-sim/plans.mjs');
     const { RECRUITS } = await import('../src/data/recruits.js');
     const R = await loadCellRunner(ROOT);
-    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt */
+    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt; recruits from Level 1
+       start with it, and the probe goes two Levels past the Cellar's end */
     const at = RECRUITS.atLevel;
-    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: at - 1, targetLevel: at + 1, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
+    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: Math.max(1, at - 1), targetLevel: at > 1 ? at + 1 : LEVEL_PACE.early.level + 2, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
       recommend: (levels) => recommendedHunt(levels).hunt });
     const ok = !!out && Array.isArray(out.trace) && out.trace.length >= 2 && out.hours > 0;
     if (!ok) return { ok, why: 'it recorded no chunk' };
@@ -320,6 +323,7 @@ const MUTANTS = [
   ['C1', 'the curve was re-tuned without re-measuring', { curve: (w) => { const c = JSON.parse(JSON.stringify(w.curve)); c.brackets[2].bend += 1; return c; }, rowsFollow: true }],
   ['C1', 'a Glade monster pays double XP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'xp', 2) }],
   ['C1', 'a Glade monster has 20% more HP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'hp', 1.2) }],
+  ['C1', 'the Slake has more monster Health since the measurement', { fingerprint: (w) => paceFingerprint({ ...w.D, healthPm: (g) => w.D.healthPm(g) + (g === 'the_slake' ? 100 : 0) }, w.snap.ceiling) }],
   ['C1', 'the Hunts window sends a company to the Warrens from Level 41', { fingerprint: (w) => paceFingerprint({ ...w.D, recommend: (L) => (L >= 41 ? 'coppercap_warrens' : w.D.recommend(L)) }, w.snap.ceiling) }],
   ['C1', 'a new ground opens under the ceiling (Levels 25-40)', { fingerprint: (w) => withGround(w, [25, 40]) }],
   ['C1', 'a new ground opens one Level under the ceiling', { fingerprint: (w) => withGround(w, [w.snap.ceiling - 1, w.snap.ceiling + 15]) }],

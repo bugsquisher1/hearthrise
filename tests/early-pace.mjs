@@ -5,7 +5,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/early-pace.mjs — A NEW PLAYER MEETS LEVEL 5 INSIDE ITS BAND, AND THE CLIMB TO LEVEL 10 HAS NO WALL, PLAYED ON THE REAL ENGINE.
 //
-// The redesign's first hour (docs/design/redesign/02 package 8; src/data/core-model.js LEVEL_PACE.early): one hero, the Mill Cellar,
+// The redesign's first hour (docs/design/redesign/02 package 8; src/data/core-model.js LEVEL_PACE.early): the first party, the Mill Cellar,
 // the company arriving at Level 5, and Level 5 inside early.hours hunted hours. The hero is the new player (LEVEL_PACE.newPlayer: its
 // party, the start kit and the start bar, policy new) playing the Danger scale as the server does: the default stance
 // (src/data/danger.js DEFAULT_RISK), a hunt opening at step 0 on a ground it never held and going on at the step it held
@@ -16,8 +16,8 @@
 //         (hunt-grounds.js endsAtLevel), the first Level played on the Sewer
 //   EP-1  the new player reaches early.level inside early.hours [lo, hi] (early.aim printed)
 //   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
-//         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
-//         played); and the company's Level itself, the first on the Sewer, at most HANDOFF_MAX_H hours (c)
+//         C8d's least, played); from two Levels past the company's on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
+//         played); and the company's Level and the next, the first on the Sewer, at most HANDOFF_MAX_H hours (c)
 //   EP-4  THE START GROUND OPENS AT STEP 0: a scale ground at entryLevel 1 opens a never-held hero at step 0 (danger.js openStepOf), whatever
 //         its band's floor (the designer, lane/regen-throw 2026-12-08: the Cellar's floor 75 read the first kill 1.3x long and EP-2c 2.64x)
 //   EP-3  THE FIRST KILL: a fresh lone hero's first Cellar kill lands inside FIRST_KILL_S on the real settle (DANGER_GROUNDS.mill_cellar hpPm)
@@ -112,7 +112,9 @@ export function judge(life) {
     const a = step(L - 1), b = step(L), k = b / a, fa = at(fine, L) - at(fine, L - 1), fb = at(fine, L + 1) - at(fine, L), what = `Level ${L} -> ${L + 1} takes ${b.toFixed(2)} h, ${k.toFixed(2)}x Level ${L - 1} -> ${L}'s ${a.toFixed(2)} h`;
     if (!(fb >= fa)) out.push(`EP-2a: Level ${L} -> ${L + 1} takes ${fb.toFixed(3)} h on the fine life, Level ${L - 1} -> ${L} ${fa.toFixed(3)} h (none less than the one before)`);
     if (L === E.level && !(b <= HANDOFF_MAX_H)) out.push(`EP-2c: ${what} (the company's Level at most ${HANDOFF_MAX_H} h)`);
-    if (L > E.level && !(k <= SMOOTH.ratio)) out.push(`EP-2b: ${what} (at most ${SMOOTH.ratio}x)`);
+    /* the Cellar's last room pays into the company's Level (home at two thirds of Level 5), so the Level after it is held in hours too: no ratio to a part Level */
+    if (L === E.level + 1 && !(b <= HANDOFF_MAX_H)) out.push(`EP-2c: ${what} (the Level after the company's at most ${HANDOFF_MAX_H} h)`);
+    if (L > E.level + 1 && !(k <= SMOOTH.ratio)) out.push(`EP-2b: ${what} (at most ${SMOOTH.ratio}x)`);
   }
   return out;
 }
@@ -121,7 +123,8 @@ export function judge(life) {
    and loot from its opening step, so its band's refStep (tools/new-ground.mjs --write) reaches no Level of the first hour. The life reads
    src/data/danger.js from disk, so each moved life plays a planted copy of the tree (h1.js plant) to the hand-off's far Level. MEASURED with
    the pay on the band's refStep: 95 read 2.57x and 145 1.94x against 2.12x (the EP-6 mutant below) */
-/* 25 -> 60 (lane/cellar-pace): the quick Cellar is over before a hero climbs past PAY.floor's gap, so 25 reached nothing with the fix undone */
+/* 25 -> 60 (lane/cellar-pace): the quick Cellar is over before a hero climbs past PAY.floor's gap, so 25 reached nothing with the fix undone. ON THE FINE LIFE
+   (2026-12-26): the Cellar of rooms is over in about three minutes, inside a quarter hour's first chunk, so there a moved refStep read the same to the bit with the fix undone too */
 export const REF_MOVE = 60;
 const START = 'mill_cellar', DATA = 'src/data/danger.js';
 const handoffOf = (life) => {
@@ -141,7 +144,7 @@ async function judgeRefMoves(edits = [], base = null) {
   const src = readFileSync(new URL('../' + DATA, import.meta.url), 'utf8');
   const play = async (more) => {
     const p = plant([...edits, ...more], LIFE_TREES);
-    try { return await lifeOf(null, p.root, E.level + 1); } finally { p.done(); }
+    try { return await lifeOf(null, p.root, E.level + 1, LIFE_SEEDS[0], true); } finally { p.done(); }
   };
   const k0 = handoffOf(base || (await play([]))), out = [], seen = [];
   for (const d of [-REF_MOVE, REF_MOVE]) {
@@ -159,11 +162,12 @@ async function judgeRefMoves(edits = [], base = null) {
 const MUTANTS = [
   ['EP-0', 'the pause one Level past the company (LEVEL_HOURS.pauseAt 6)', { levers: { ...LEVEL_HOURS, pauseAt: E.level + 1 } }],
   /* (half again until 2026-12-26: Level 5 comes sooner in the one-room Cellar, so half again as dear is 5 minutes, the band's own top) */
-  ['EP-1', 'Levels 1-4 three quarters again as dear (the ramp at firstS 63, not 36)', { xpFor: scaledTo(1.75) }],
-  ['EP-1', 'Levels 1-4 twice as dear (the first Levels\' ramp gone, as on the formula alone)', { xpFor: scaledTo(2) }],
+  /* (the walk pays 2.4 times Level 5's XP, so a dearer ramp shows once the walk no longer reaches it) */
+  ['EP-1', 'Levels 1-4 at 2.6 times their XP (the Cellar sends the party home under Level 5)', { xpFor: scaledTo(2.6) }],
   ['EP-1', 'Levels 1-4 at a third of their XP (the first quarter hour rushed)', { xpFor: scaledTo(1 / 3) }],
   /* (twice until 2026-12-26: the Level takes 0.100 h beside the one-room Cellar, 0.15 to 0.17 before) */
   ['EP-2c', 'the company\'s Level three times as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 3) }],
+  ['EP-2c', 'the Level after the company\'s three times as dear', { xpFor: stepScaled(E.level + 1, 3) }],
   ['EP-2b', 'a wall at Level 7 (its step three times dearer)', { xpFor: stepScaled(7, 3) }],
   ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];
@@ -214,7 +218,7 @@ async function main() {
     console.error('early-pace: HARNESS — src/data/core-model.js LEVEL_PACE.early, newPlayer or smooth is missing or malformed');
     process.exit(2);
   }
-  const life = await climbOf(), first = await lifeOf(null, undefined, E.level + 1);
+  const life = await climbOf(), first = await lifeOf(null, undefined, E.level + 1, LIFE_SEEDS[0], true);
   const red = [...judgeLevers(), ...judgeStart(), ...judge(life), ...(await firstKill()), ...(await judgeRefMoves([], first))];
   if (process.argv.includes('--mutate')) {
     if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }

@@ -22,6 +22,11 @@
 //   pages            Loose Binding (PAGES): a fallen foe's curses move, stronger, to the nearest other one within five tiles, at most every 6 seconds; only the
 //                    curses of the hero that holds the Talent, and only on a death
 //   saved-halfway    the real settle, its world stored and read back every seven seconds: each move with its own clock comes when it came in one settle
+//   gives-back       Give It Back: for five seconds each blow the hero takes adds a twentieth of its own blow, then all of it lands on what fights within two tiles, once; the report counts it
+//   topples          Topple: a Brute and a Warder fall for 2.5 seconds, a boss is struck and never falls; a wind-up it ends is counted, a Counter's attack goes on
+//   together         All Together: every other hero that reaches the target strikes it once, at no cost and with its own clock where it was; one out of reach does not;
+//                    alone the arrow lands by itself
+//   tree-slot        a slot naming one plays its pair's early ability until the tree teaches it, never both within a cooldown
 //   take-turns       a leap or a ready lift waits 1.2 seconds after a party mate's; an ordinary Fireball and a mate's ordinary cast hold nobody
 //   no-endless-stun  however many heroes take turns, a monster is Stunned by lifts and leaps about a quarter of the time; Far Hook's Stun always lands
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
@@ -303,6 +308,55 @@ const cases = {
     x.sc.atMs += 6000; curse(x.mons[1], 99); turnPages(x.inst, x.sc, x.mons[1]);
     return stack(x.mons[3]) || x.h.cds['~r:pages'] > x.sc.atMs ? 'another hero\'s curse moved, or spent the clock' : null;
   },
+  'gives-back': async (M) => {
+    const x = facing(M, [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 16, y: 3 }], { role: 'tank', hp: 5000, maxHp: 5000, maxHit: 2000 }, 1), row = M.AD.ABILITIES.give_it_back, hs = x.inst.heroes[1].hs;
+    x.inst.ground = { ...x.inst.ground, tower: false };   // (off the scale, so the hero's own blow is its 2000)
+    const hit = (n) => M.damage.landHit(x.inst, x.sc, x.mons[0], x.h, n, null, null);
+    M.abilities.fire(x.inst, x.h, { row, target: x.h, lines: [] }, x.sc);
+    if (x.mons.some((m) => lost(m))) return 'the cast itself struck';
+    for (let i = 0; i < 3; i++) { x.run(500); hit(100); }
+    x.run(3000); if (x.mons.some((m) => lost(m))) return 'it went out before five seconds';
+    const n = x.sc.events.length; x.run(1500);
+    const out = x.sc.events.slice(n).filter((e) => e.type === 'dmg' && e.ability === 'give_it_back'), want = 4 * 100;   // (the cast's own, and three blows)
+    if (out.length !== 2 || Math.abs(out[0].amount - want) > 2 || lost(x.mons[2])) return 'three blows gave ' + JSON.stringify(out.map((e) => [e.t, e.amount])) + ', ' + lost(x.mons[2]) + ' past its reach';
+    if (Math.floor(((hs.tally && hs.tally.imb) || {}).give_it_back / 1000) !== out[0].amount + out[1].amount) return 'the report counts ' + JSON.stringify(hs.tally && hs.tally.imb);
+    const was = lost(x.mons[0]); hit(400); x.run(6000);
+    return lost(x.mons[0]) === was ? null : 'a blow after it was given back too';
+  },
+  'topples': async (M) => {
+    const falls = async (kind, cast) => {
+      const x = facing(M, [{ x: 13, y: 3, kind }], { role: 'melee_dps' }, 1), hs = x.inst.heroes[1].hs;
+      if (cast) x.mons[0].cast = { s: 'crush', left: 1500, ...cast };
+      M.abilities.fire(x.inst, x.h, { row: M.AD.ABILITIES.topple, target: x.mons[0], lines: [] }, x.sc);
+      const down = holds(x.mons[0], 'stunned'), n = ((hs.tally && hs.tally.imb) || {}).topple || 0, on = !!x.mons[0].cast;
+      x.run(2300); const still = holds(x.mons[0], 'stunned'); x.run(400);
+      return [lost(x.mons[0]) > 0, down, still, holds(x.mons[0], 'stunned'), n / 1000, on].map(Number).join('');
+    };
+    for (const [kind, cast, want] of [['brute', null, '111000'], ['warder', null, '111000'], ['swarm', {}, '111010'], ['boss', null, '100000'], ['swarm', { counter: 'shield_bash' }, '111001']]) {
+      const got = await falls(kind, cast); if (got !== want) return kind + ' ' + JSON.stringify(cast) + ' struck, down, still down, down after, counted, winding: ' + got + ', want ' + want;
+    }
+    return null;
+  },
+  'together': async (M) => {
+    const x = facing(M, [{ x: 16, y: 3 }], { role: 'ranger' }, 6), row = M.AD.ABILITIES.all_together, bow = x.inst.heroes[1];
+    const mate = (id, px, range) => { const u = hero(M, id, px, 4, { hp: 100, maxHp: 100, mana: 100, maxMana: 100, maxHit: 100, swingLeftMs: 700 }); x.w.units.push(u); x.inst.heroes[id] = { hs: supplySession(M), actionSet: 'hunt', range, slots: [] }; return u; };
+    const cast = () => { const n = x.sc.events.length; x.h.mana = 100; M.abilities.fire(x.inst, x.h, { row, target: x.mons[0], lines: [] }, x.sc); return x.sc.events.slice(n).filter((e) => e.type === 'dmg').map((e) => e.u).join(); };
+    const alone = cast(); if (alone !== '1') return 'alone it struck as ' + alone;
+    const near = mate(2, 15, 1), far = mate(3, 12, 1); mate(4, 11, 6);
+    const who = cast(); if (who !== '1,2,4') return 'the blows came from ' + who;
+    if (near.swingLeftMs !== 700 || near.mana !== 100 || far.swingLeftMs !== 700) return 'a mate paid for its blow';
+    const said = x.sc.events.filter((e) => e.type === 'dmg' && e.u !== 1).reduce((n, e) => n + e.amount, 0);
+    return Math.floor((bow.hs.tally.imb.all_together || 0) / 1000) === said ? null : 'the report counts ' + bow.hs.tally.imb.all_together + ' of ' + said;
+  },
+  'tree-slot': async (M) => {
+    for (const id of ['give_it_back', 'all_together', 'topple']) {
+      const row = M.AD.ABILITIES[id];
+      const at = (n) => M.AD.learnedMove(id, { [row.tree]: n });
+      if (at(7) !== row.pair || at(8) !== id || M.AD.learnedMove(id, null) !== row.pair) return id + ' plays ' + at(7) + ' at step 7, ' + at(8) + ' at 8';
+      if (!M.AD.rivalsOf(id).includes(row.pair) || !M.AD.rivalsOf(row.pair).includes(id)) return id + ' and ' + row.pair + ' do not block each other';
+    }
+    return null;
+  },
   'take-turns': async (M) => {
     const x = await slide(M, [{ x: 16, y: 3 }], 'hammerfall'), mate = hero(M, 2, 11, 3, { ...BIG, role: 'mage' });
     x.w.units.push(mate);
@@ -434,6 +488,12 @@ const mutants = [
   { name: 'a wave waits for nobody', case: 'wave', edits: [[BM, ' || mateMoves(inst, u, atMs)) return [];', ') return [];']] },
   { name: 'the wave throws a Brute', case: 'wave', edits: [[BM, 'if (movable(inst, m)) stunFrom(inst, sc, u, m, row.wave.ms);', 'stunFrom(inst, sc, u, m, row.wave.ms);']] },
   { name: 'the wave runs on past its edge', case: 'wave', edits: [[BM, 'dist2(o, u) <= row.wave.r * row.wave.r && ', '']] },
+  { name: 'Give It Back holds nothing', case: 'gives-back', edits: [['src/core/hunt/status.js', '    if (held.length) release(inst, sc, unit, held);\n', '']] },
+  { name: 'Give It Back is not counted', case: 'gives-back', edits: [['src/core/hunt/status.js', "noteMove(inst, u, 'give_it_back', ", '((v) => v)(']] },
+  { name: 'Topple only throws what may be moved', case: 'topples', edits: [['src/core/hunt/abilities.js', 'if (row.topplesMs) stunFrom', 'if (row.topplesMs && movable(inst, t)) stunFrom']] },
+  { name: 'a wind-up Topple ends is not counted', case: 'topples', edits: [['src/core/hunt/abilities.js', '      if (row.topplesMs) noteMove(inst, u, row.id, ended);\n', '']] },
+  { name: 'All Together calls nobody', case: 'together', edits: [['src/core/hunt/abilities.js', 'if (row.calls) for', 'if (false) for']] },
+  { name: 'All Together reaches across the room', case: 'together', edits: [['src/core/hunt/abilities.js', 't.alive === true && inReach(inst, o, g.range, t)', 't.alive === true']] },
   { name: 'a leap waits for nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '    if (!react && waitsTurn(', '    if (false && waitsTurn(']] },
   { name: 'a leap holds nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '        tookTurn(u, sc.atMs);\n', '']] },
   { name: 'the lift ends before the blast', case: 'gather-pulls', edits: [['src/data/signatures.js', 'holdMs: 200', 'holdMs: 0']] },

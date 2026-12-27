@@ -4,6 +4,7 @@
 // Every hero of the account side by side with its worn set and its bag, Storage and the Rares under them, and one panel for the item open. Loot is
 // dragged from hero to hero, compared across all of them, imbued, carried over and sold here. On computers only: the Inventory opens it.
 //   heroes.js  a hero's column      shelf.js  Storage and Rares      aside.js  the panel      imbue.js  the Imbuements tab
+//   cell-menu.js  a square's right-click menu
 //   moves.js   what a move sends, and Undo      drag.js  the drag     carry.js, sell.js  those two pages
 // The grids are redrawn only when their own markup changed (cells.js), and never while something is dragged.
 // ════════════════════════════════════════════════════════════════════════
@@ -18,7 +19,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
-import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { equipUpgrades, withStored } from '../../widgets/upgrade-line.js';
 import { runIntent } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
@@ -31,9 +32,10 @@ import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.j
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
+import { openCellMenu } from './cell-menu.js';
 import { actPair } from '../../pair-view.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
-import { askAll, carryNow } from './carry.js';
+import { askAll, carryNow, carryStop } from './carry.js';
 import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
@@ -164,6 +166,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
     case 'ah-market': return listIt(ctx, x);
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
+    case 'ah-carry-stop': return carryStop(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-carry-go': return (upgrades(x.piece) ? upgradeNow : carryNow)(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-break': {
       const parts = breakParts(x.piece) || [];
@@ -191,7 +194,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
   if (type === 'mouseover' || type === 'mouseout') {
     if (action !== 'ah-cell' || sc.drag) return false;
     const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;
-    if (x && x.piece) attr(el, 'title', nameWithTraits(x.piece)); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
+    if (x && x.piece) showTip(ctx.doc, el, x.id, { piece: x.piece }); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
     else if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc);
     return false;
   }
@@ -200,7 +203,19 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     else if (action === 'ah-amount') { const n = parseInt(el.value.replace(/\D/g, ''), 10); sc.typed = el.value.replace(/\D/g, ''); sc.amount = Number.isInteger(n) ? Math.max(1, n) : null; repaint(); }
     return false;
   }
-  if (type === 'contextmenu') { if (action !== 'ah-cell') return false; hideTip(ctx.doc); sc.sel.clear(); sc.many = false; sc.pick = el.getAttribute('data-key'); sc.view = null; repaint(); return true; }
+  if (type === 'contextmenu' || (type === 'keydown' && ev.key === 'ContextMenu')) {
+    if (action !== 'ah-cell') return false;
+    ev.preventDefault();
+    hideTip(ctx.doc);
+    const key = el.getAttribute('data-key');
+    /* one of the picked: the menu is for all of them. Any other square is picked alone */
+    if (!sc.sel.has(key)) { sc.sel.clear(); sc.many = false; }
+    Object.assign(sc, { pick: key, view: null, ask: null, amount: null, typed: null });
+    repaint();
+    const cell = [...root.querySelectorAll('[data-hs-act="ah-cell"]')].find((c) => c.getAttribute('data-key') === key);
+    if (cell) openCellMenu(ctx, cell, sc, ev, (act, e, b) => pressAside(ctx, sc, act, b, repaint));
+    return true;
+  }
   if (type === 'keydown') {
     if ((ev.key === 'Enter' || ev.key === ' ') && action === 'ah-carry-pick') { pressAside(ctx, sc, action, el, repaint); return true; }
     return false;
@@ -225,7 +240,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
-    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
+    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = withStored(t('allheroes.upgraded', { hero: heroName(cs) }), r); repaint(); } }); } return true; }
     default: pressAside(ctx, sc, action, el, repaint); return true;
   }
 };

@@ -44,7 +44,7 @@
 import { BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 import { BLESSING } from './blessings.js';
 import { BOSS_CALLS } from './boss-calls.js';
-import { RECRUITS } from './recruits.js';
+import { HUNT_INDEX } from './hunts.js';
 import { TALENT_RESET } from './talent-reset.js';
 import { ROAD_RULES } from './roads.js';
 import { TEMPER_STEPS } from './temper.js';
@@ -52,6 +52,7 @@ import { TOWER_RULES } from './tower.js';
 import { TRAINING_RULES } from './training.js';
 
 const MIN = 60 * 1000;
+const PARTY_LEVEL = HUNT_INDEX.millrace_sewer.band[0];   // the first hunting ground a party picks
 
 export const CRIER_CLOCK = Object.freeze({ firstMs: 40 * 1000, everyMs: 2 * MIN, pointerMs: 5 * MIN, tickMs: 5 * 1000 });
 
@@ -86,11 +87,11 @@ export const TOWN_CRIERS = Object.freeze([
     tip('stamina', 1, { at: 'smithy_forges' }),
     tip('slots', 1, { win: 'wiki' }),
     tip('own_food', 1, { at: 'smithy_forges' }),
-    tip('bold', RECRUITS.atLevel),
-    tip('weakest', RECRUITS.atLevel, { win: 'inventory' }),
-    tip('one_home', RECRUITS.atLevel, { at: 'smithy_forges' }),
-    tip('after', RECRUITS.atLevel),
-    tip('friend', RECRUITS.atLevel, { win: 'hunt-party' }),
+    tip('bold', PARTY_LEVEL),
+    tip('weakest', PARTY_LEVEL, { win: 'inventory' }),
+    tip('one_home', PARTY_LEVEL, { at: 'smithy_forges' }),
+    tip('after', PARTY_LEVEL),
+    tip('friend', PARTY_LEVEL, { win: 'hunt-party' }),
     tip('early', 8),
     tip('familiar', 12),
     /* the hero */
@@ -98,12 +99,12 @@ export const TOWN_CRIERS = Object.freeze([
     tip('auto_talents', ROAD_RULES.opensAt, { win: 'talents' }),
     tip('free_talents', ROAD_RULES.opensAt, { below: TALENT_RESET.freeUntilLevel, win: 'talents' }),
     /* loot and the town */
-    tip('no_rare', RECRUITS.atLevel),
+    tip('no_rare', PARTY_LEVEL),
     tip('remains', 2, { at: 'hearth' }),
-    tip('fuel', RECRUITS.atLevel, { at: 'hearth' }),
+    tip('fuel', PARTY_LEVEL, { at: 'hearth' }),
     tip('crops', 2, { at: 'farm' }),
-    tip('from_storage', RECRUITS.atLevel, { at: 'smithy_forges' }),
-    tip('chests', RECRUITS.atLevel, { win: 'house' }),
+    tip('from_storage', PARTY_LEVEL, { at: 'smithy_forges' }),
+    tip('chests', PARTY_LEVEL, { win: 'house' }),
     tip('yard', TRAINING_RULES.minLevel, { at: 'training_yard' }),
     tip('tower', TOWER_RULES.minLevel, { win: 'tower' }),
   ]),
@@ -120,9 +121,9 @@ export const TOWN_CRIERS = Object.freeze([
     line('board', 'no_task'),
     line('owe', 'task_open', { at: 'gatehouse', tabOf: 'hunt', first: true }),
     tip('weak_to', 1, { win: 'wiki' }),
-    tip('shooters', RECRUITS.atLevel, { at: 'gatehouse' }),
-    tip('challenge', RECRUITS.atLevel, { win: 'wiki' }),
-    tip('call_out', RECRUITS.atLevel, { at: 'gatehouse', tab: BOSS_CALLS.rat_king.from }),
+    tip('shooters', PARTY_LEVEL, { at: 'gatehouse' }),
+    tip('challenge', PARTY_LEVEL, { win: 'wiki' }),
+    tip('call_out', PARTY_LEVEL, { at: 'gatehouse', tab: BOSS_CALLS.rat_king.from }),
     tip('menders', 24, { at: 'gatehouse' }),   // the first ground with a Warder in it: Bellstone Cut
   ]),
 ]);

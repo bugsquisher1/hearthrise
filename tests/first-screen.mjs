@@ -36,7 +36,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   check('FS-1', LAUNCHER_GROUPS.filter((g) => g.account).length === 1 && menu.account === MENU_ACCOUNT, 'one group holds them, the catalogue\'s one list');
   /* the row drawn with the Menu open: a fake window manager and a shell element the menu press needs */
   const h = hero();
-  const wm = { openIds: () => [], rows: () => SHELL_WINDOWS };
+  const wm = { isOpen: () => false, openIds: () => [], rows: () => SHELL_WINDOWS };
   const doc = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
   const el = { isConnected: false, ownerDocument: doc, querySelector: () => null, hasAttribute: () => true, setAttribute() {}, addEventListener() {}, style: { setProperty() {} } };
   const ctx = { wm, peers: () => [h], character: h, glyphs: {}, hud: { isShown: () => false } };
@@ -48,7 +48,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
     'the open Menu draws its windows, then Hero List, then Sign Out');
   check('FS-1', /role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="sign-out">[^]*?Sign Out</.test(box) && /Hero List</.test(box),
     'each is a menu line the arrows walk, with its words');
-  const shut = renderLaunchers(Object.assign({}, ctx, { wm: { openIds: () => [], rows: () => SHELL_WINDOWS } }));
+  const shut = renderLaunchers(Object.assign({}, ctx, { wm: { isOpen: () => false, openIds: () => [], rows: () => SHELL_WINDOWS } }));
   check('FS-1', !/data-app="sign-out"/.test(shut), 'a shut Menu draws neither');
 }
 
@@ -115,7 +115,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
     const at = { level: { xp: 5000, level: 10, into: 0, need: 500 }, inventory: bag, equipment: {}, hunt,
       skills: Object.fromEntries(['attack', 'strength', 'defense', 'ranged', 'magic'].map((k) => [k, { xp: 5000, level: 10 }])) };
     const h = { slot: 0, read: (k) => at[k] ?? null, record: { residue: {} } };
-    const html = renderLaunchers({ wm: { openIds: () => [], rows: () => SHELL_WINDOWS }, peers: () => [h], character: h, glyphs: {}, hud: { isShown: () => true } });
+    const html = renderLaunchers({ wm: { isOpen: () => false, openIds: () => [], rows: () => SHELL_WINDOWS }, peers: () => [h], character: h, glyphs: {}, hud: { isShown: () => true } });
     const b = (/<button[^>]*data-hs-open="inventory"[^]*?<\/button>/.exec(html) || [''])[0];
     return [(/hs-launch-count"[^>]*>(\d+)</.exec(b) || [])[1] || null, (/aria-label="([^"]*)"/.exec(b) || [])[1]];
   };

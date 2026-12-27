@@ -39,7 +39,7 @@ function facts() {
     resetFree: TALENT_RESET.freeUntilLevel, steady: ROAD_RULES.steadyTo, heavy: VITALS.heavyHpPermille / 10, light: VITALS.lightManaPermille / 10, water: WATER_WINDOW_H, trainXp: whole(trainingXpPerHour(false, 'melee')), defenseXp: whole(trainingXpPerHour(false, 'defense')),
     feeBase: whole(TRAINING_RULES.feeBase), feeLevel: whole(TRAINING_RULES.feePerLevel), floorMin: TOWER_RULES.floorLimitMs / 60000, keeperMin: TOWER_RULES.landingLimitMs / 60000,
     goldFrom: gold[0].landing, goldTo: gold[gold.length - 1].landing, warmStep: times(CHEST_LUCK.warmthStepPm), warmCap: times(CHEST_LUCK.warmthCapPm), c1: pct(c[0].weaponPm), c2: pct(c[1].weaponPm), c3: pct(c[2].weaponPm), c4: pct(c[3].weaponPm),
-    b1: times(b[0].pm), b2: times(b[1].pm), b3: times(b[2].pm), towerWeek: KEY_FAMILIES.tower.opensPerWeek, crypts: KEY_FAMILIES.catacomb.opensPerWeek, recruitAt: RECRUITS.atLevel, recruitN: RECRUITS.count, heroes: RECRUITS.count + 1,
+    b1: times(b[0].pm), b2: times(b[1].pm), b3: times(b[2].pm), towerWeek: KEY_FAMILIES.tower.opensPerWeek, crypts: KEY_FAMILIES.catacomb.opensPerWeek, recruitN: RECRUITS.count, heroes: RECRUITS.count + 1,
     lossPct: dec(DEATH_XP_LOSS * 100), lossHours: dec(DEATH_HOURS), blessPct: BLESSING.cutPm / 10, blessFree: BLESSING.freeUntilLevel };
 }
 /** The guide's pages: [{ id, name, lines: [sentence], rows: [[name, value]] }]. `ctx` for the keys it names. */

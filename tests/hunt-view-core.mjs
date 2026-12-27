@@ -68,6 +68,7 @@ async function load(base) {
     P: await u('src/hunt-view/pulls.js'),
     RM: await u('src/render/reap-marks.js'),
     BM: await u('src/hunt-view/big-moves.js'),
+    STATUSES: (await u('src/data/statuses.js')).STATUSES,
     BR: await u('src/render/big-move-marks.js'),
     MO: await u('src/data/world/motion.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
@@ -192,6 +193,8 @@ async function rules(M) {
       ok('TL-18', pass.length === 3 && new Set(pass.map((p) => p.side)).size === 2 && near, 'an axe is on each foe as it strikes it, one axe a side, got ' + JSON.stringify(pass));
       const fly = (t) => (pass.length && M.BM.axeAt(evs[0], 0, t, feet[1], (u) => feet[u])) || { x: 99, y: 99 }, home = fly(ms), steps = Array.from({ length: 80 }, (_, i) => fly(i * 16));
       ok('TL-18', Math.hypot(home.x, home.y) < 0.01 && steps.every((p, i) => !i || Math.hypot(p.x - steps[i - 1].x, p.y - steps[i - 1].y) < 0.6), 'the axe comes back to the hand and never jumps');
+      const walked = (u, t) => (u === 1 ? { x: (-3 * t) / ms, y: 0 } : feet[u]), caught = [0, 1].map((side) => { const d = (M.BM.bigFx(evs[0], 0, walked)[side] || { paint: () => [] }).paint([0, 0], ms - 1, 1, (x, y) => [x * 32, y * 32]); return d.length ? Math.min(...d.map((q) => Math.abs((Array.isArray(q) ? q[0] : q.x) + 96))) : 999; });
+      ok('TL-18', caught.every((far) => far < 16), 'a hero who walks on while the axes are out catches both where it stands now, got ' + JSON.stringify(caught));
       const was = JSON.stringify(evs); M.P.markPulls([], evs, new Map()); ok('TL-18', JSON.stringify(evs) === was, 'a throw already timed is timed once');
     }
     { // HM-5, HM-6: a javelin lands, stands and is torn out, its foe tugged toward the hand; a wave strikes the near before the far, throws only whom it Stuns and leaves the heal alone
@@ -224,7 +227,13 @@ async function rules(M) {
       // HM-12, HM-13: one javelin goes through a line, each foe struck as the point reaches it; an answer is thrown from the hand to the attacker; a Last Page on many sends few pages to each
       const spit = move('spit', 420).filter((e, i) => i !== 3 && i !== 4), [near, far] = [when(spit, 2)[0], when(spit, 3)[0]], back = M.BM.hopsOf(spit[0], 0, spot);
       ok('TL-18', near > 60 && far > near + 40 && far <= 420 && back.length === 2 && back[0][1].push.x > 0.2 && inked(spit[0], near) > 20 && M.BM.bigFx(spit[0], 0, spot)[0].life > far, 'the javelin strikes the near foe first and flies on past the last, got ' + JSON.stringify([near, far, back]));
+      // HM-18: a big move goes by its Talent's name, an ordinary cast and a Signature's javelin by the ability's
+      const named = [{ leap: 1 }, { wave: 1 }, { gather: 1 }, ...['rip', 'toss', 'spit'].map((how) => ({ loop: 1, how })), {}, { leap: 1, plain: true }].map((e) => M.BM.bigName(e)).join('|');
+      ok('TL-18', named === 'Hammerfall|Breaking Wave|Updraft|Tear Loose||||', 'a big move stands under its own name, got ' + named);
       const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
+      // HM-19: a tank knocked down falls, lies there and gets up the way it fell, on its own tile, for as long as the status holds it
+      const downMs = M.STATUSES.knocked_down.durationMs, [, floor] = M.BM.hopsOf({ type: 'status_on', atMs: at, u: 2, t: 1, status: 'knocked_down' }, 0, spot)[0] || [0, null], lay = [100, downMs / 2, downMs - 100, downMs].map((ms) => M.BM.layAt(floor, ms));
+      ok('TL-18', JSON.stringify(lay) === JSON.stringify([100, downMs / 2, 100, null]) && M.BM.hopOf(floor, downMs / 2) === 0 && M.BM.heldAt(floor, downMs / 2, 5, 0).x === 5 && M.BM.layAt({ at: 0, ms: 900 }, 100) === null, 'a knocked down tank falls, lies and gets up, got ' + JSON.stringify(lay));
       ok('TL-18', threw('burst', 120) > 60, 'a bursting body shows on whom it strikes');
       const pages = (status) => inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status }, 420); ok('TL-18', pages('last_page') > 60 && pages('last_page') < pages('slow_rot') * 0.6, 'a Last Page that falls on many leaves them in view, got ' + pages('last_page') + ' of ' + pages('slow_rot'));
     }
@@ -657,7 +666,7 @@ async function rules(M) {
     };
     walk(join(M.base, 'src'));
     /* iron-analyzer (the party's XP per hour), iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
-    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-analyzer.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-analyzer.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/phone-hud.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
     ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the HUD widgets may)');
     /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
     const readers = [];
@@ -740,7 +749,7 @@ const MUTANTS = [
   ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],
   ['a save with the monster dead lays it down before the blast (TL-18)', 'src/hunt-view/timeline.js', 'held.length > 0 || (', '('],
   ['a correction loses a blow already settled (TL-18)', 'src/hunt-view/timeline.js', '(queue[i].hitMs ?? queue[i].atMs) > atMs', 'queue[i].atMs > atMs'],
-  ['the axes strike everything as they leave the hand (TL-18)', 'src/hunt-view/big-moves.js', 'atMs: e.atMs + wait, hitMs: e.atMs, burst: true });\n  }\n  events[i]', 'hitMs: e.atMs, burst: true });\n  }\n  events[i]'],
+  ['the axes strike everything as they leave the hand (TL-18)', 'src/hunt-view/big-moves.js', 'atMs: e.atMs + wait, hitMs: e.atMs }, e.u === c.u', 'hitMs: e.atMs }, e.u === c.u'],
   ['the wave strikes everything at once (TL-18)', 'src/hunt-view/big-moves.js', 'const out = Math.round(reachMs(', 'const out = Math.round(0 * reachMs('],
   ['the wave throws whom it never Stunned (TL-18)', 'src/hunt-view/big-moves.js', 'tug || p.shoved', 'true'],
   ['the javelin strikes the whole line at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(d * SPIT.eachMs)', 'Math.round(1 * SPIT.eachMs)'],
@@ -764,6 +773,7 @@ const MUTANTS = [
   ['a pull starts from the tile, not from where the unit is drawn (TL-17)', 'src/hunt-view/timeline.js', 'from = placeAt(a, s.atMs, j - 1)', 'from = a[j - 1]'],
   ['the next step cuts a pull short (TL-17)', 'src/hunt-view/timeline.js', 'let j = i;', 'let j = a[i].pull ? i : 0;'],
   ['a hook of one tile is walked (TL-17)', 'src/hunt-view/pulls.js', 'off(was, foe) > 1 && off(s, foe) <= 1', 'false'],
+  ['the axes come home to where they were thrown from (TL-18)', 'src/hunt-view/big-moves.js', '[ev.loop, home.x, home.y]', '[ev.loop, by.x, by.y]'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],

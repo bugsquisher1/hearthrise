@@ -7,8 +7,10 @@
 // (askDemand). A hero under the Weighhouse's Level asks nothing (the server would refuse it), nor one whose market the server said is
 // closed (windows/market-door.js tradingShut: the page's market watch or the window read the rules, or a read was refused market_closed;
 // local-world smoke, set v0.3.36: every bag opening was a 409). A refused or lost read waits before the next opening asks again.
+// The Market's own Sell list reads here too (windows/market/iron-sell.js): the window holds the account's own answer on who may trade and is read
+// again after every press, so its openings are `again`: neither the minute, the hero's Level nor a past refusal holds them back.
 // Display only: the tip prices nothing, and a sale is still the server's (the Sell sheet, a Dispatch).
-//   demandOpened(cs, kind) · askDemand(cs, kind, ids, pieceIds) · demandOf(cs, id) · pieceDemandOf(cs, pid)
+//   demandOpened(cs, kind, again) · askDemand(cs, kind, ids, pieceIds) · demandOf(cs, id) · pieceDemandOf(cs, pid)
 //   wantsOf(raw) · pieceWantsOf(raw)   the two reads' rows · demandWords(each) the tip's Wanted row · toPlayersWords(raw, bids) Dispatch's line
 // The town reads this module (the tips, Dispatch loot), so it never imports the market window's own (market-model.js, market-wanted.js).
 // ════════════════════════════════════════════════════════════════════════
@@ -32,7 +34,7 @@ const CHUNK = 50;
 const CHUNKS = 4;
 const REFUSED_WAIT_MS = 300000;
 
-const OPENED = new WeakMap();   // cs -> Set of the windows opened since their last ask
+const OPENED = new WeakMap();   // cs -> Map(window opened since its last ask -> is it `again`)
 const BOOKS = new WeakMap();    // cs -> { items, pieces, wait }
 
 function bookOf(cs) {
@@ -42,11 +44,11 @@ function bookOf(cs) {
 }
 
 /** A window that shows loot opened (its skeleton): its next paint may read what other players want. */
-export function demandOpened(cs, kind) {
+export function demandOpened(cs, kind, again = false) {
   if (!cs) return;
   let s = OPENED.get(cs);
-  if (!s) { s = new Set(); OPENED.set(cs, s); }
-  s.add(kind);
+  if (!s) { s = new Map(); OPENED.set(cs, s); }
+  s.set(kind, again);
 }
 
 /* only a hero the Weighhouse is open to asks (the server's Level, mirrored; nothing read is nothing asked) */
@@ -71,20 +73,22 @@ async function readAll(cs, book, map, ids, read, parse) {
 
 /**
  * The paint after an opening: ONE read of what other players want for the stacks `ids` and the pieces `pieceIds` the window shows, only
- * those not read in the last minute. Nothing without an opening, so a repaint never asks. A Promise (resolved at once when nothing is read).
+ * those not read in the last minute. Nothing without an opening, so a repaint never asks. A Promise: true once something was read (the window
+ * paints again), false at once when nothing is.
  */
 export function askDemand(cs, kind, ids, pieceIds) {
   const s = cs ? OPENED.get(cs) : null;
-  if (!s || !s.has(kind)) return Promise.resolve();
+  if (!s || !s.has(kind)) return Promise.resolve(false);
+  const again = s.get(kind);
   s.delete(kind);
   const book = bookOf(cs), now = Date.now();
-  if (now < book.wait || !marketOpen(cs) || tradingShut(cs)) return Promise.resolve();
-  const stale = (map) => (list) => [...new Set(list || [])].filter((id) => { const e = map.get(id); return !e || now - e.at > FRESH_MS; }).slice(0, CHUNK * CHUNKS);
+  if (tradingShut(cs) || (!again && (now < book.wait || !marketOpen(cs)))) return Promise.resolve(false);
+  const stale = (map) => (list) => [...new Set(list || [])].filter((id) => { const e = map.get(id); return again || !e || now - e.at > FRESH_MS; }).slice(0, CHUNK * CHUNKS);
   const items = stale(book.items)(ids), pieces = stale(book.pieces)(pieceIds);
   const out = [];
   if (items.length) out.push(readAll(cs, book, book.items, items, (part) => marketWants(cs, part), wantsOf));
   if (pieces.length) out.push(readAll(cs, book, book.pieces, pieces, (part) => marketPieceWants(cs, part), pieceWantsOf));
-  return Promise.all(out);
+  return Promise.all(out).then(() => out.length > 0);
 }
 
 /** The best Wanted another player holds for item `id` ({ each, qty, orders }), or null when none was read. */

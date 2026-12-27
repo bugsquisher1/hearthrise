@@ -112,7 +112,7 @@ async function pure(base) {
   is('RC-4 one Rare, four heroes', keys(told), ['down', 'side', 'side', 'best']);
   is('RC-4 the report says Item Details\' words', [...told.values()].map((x) => x.words), V.rowsFor(hat(), party).map((r) => L.DETAILS_TEXT['verdict_' + r.verdict]));
   is('RC-4 Equip stands on the hero it is Recommended for', G.heroFor(party, told, party[0]), 3);
-  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Item Level +15', 'Magic Attack +2', 'Defense +2', 'Max Mana +8']);
+  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Item Level +18', 'Magic Attack +2', 'Defense +2', 'Max Mana +8']);
   is('RC-4 worn or on its way, it is Recommended to nobody else', [keys(said(hat({ worn: { slot: 1, equip_slot: 'helmet' } }))), keys(said(hat(), true))], [['down', 'worn', 'side', 'up'], ['down', 'side', 'side', 'up']]);
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
@@ -166,7 +166,7 @@ async function pure(base) {
   /* ONE HERO FOR A FIND, everywhere on the report (Tyler 2026-12-26: a hood read "Upgrade for Alder" and was recommended for Yeva) */
   { const two = [geared(0, 'Alder', { weapon: 'practice_club' }), geared(1, 'Yeva', { weapon: 'practice_bow' })], home = { ended: true };
     for (const h of two) { const was = h.read; h.read = (k) => (k === 'inventory' ? { leather_helmet: 1 } : k === 'hunt' ? home : was(k)); }
-    const p = RW.planOf([two[0]], two, 'leather_helmet', 'Alder');
+    const p = RW.wearPress([two[0]], two, 'leather_helmet', 'Alder');
     is('RC-6 ...and the press, the line and the columns name one hero, and why', [p && p.hero.read('name') || p && p.hero.slot, p && RW.whyOn(p, two)], ['Yeva', "Medium Armor suits Yeva's role"]); }
   is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));

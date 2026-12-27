@@ -200,6 +200,9 @@ async function checks(overrides, shots, opts) {
         const at = await page.evaluate((w) => { const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return { frame: box(w.trim()), book: box(w + '.bk-pages > canvas'), leaf: box(w + '.bk-leaf'), bar: box('[data-hs-widget="action-bar"]') }; }, W);
         await shot(page, 'book-low');
         if (at.book[1] > at.frame[1] || at.leaf[1] > at.frame[1] || at.book[1] > at.bar[0] || at.leaf[1] - at.leaf[0] < 120 || !(await page.$('.ht-bar.is-iron'))) fails.push('BK-12 in a hunt at 1366x641 the book runs out of its window ' + JSON.stringify(at));
+        /* the page with no room there gives up its medals, not only its margins (page-creature.js is-tightest) */
+        const medals = await page.evaluate((w) => { const m = document.querySelector(w + '.bk-medals'), l = m && m.closest('.is-tight'); return { on: !!m, tight: !!l, shown: !!m && m.getClientRects().length > 0 }; }, W);
+        if (!medals.on || !medals.tight || medals.shown) fails.push('BK-12 the open page has no room and keeps its medals ' + JSON.stringify(medals));
       }
       await done('BK-12', it);
     }
@@ -377,6 +380,7 @@ async function checks(overrides, shots, opts) {
       const claims = () => page.evaluate((w) => [...document.querySelectorAll(w + '.bk-claim')].map((b) => [b.getAttribute('data-pick'), b.disabled].join()), W), text = async () => (await words(page, '.bk-leaf')).join(' ');
       if (it.ok) {
         await go(page, 'bestiary', 'gray_wolf');
+        await wait(page, (w) => !!document.querySelector(w + '.bk-claim[data-pick="gray_wolf"]'), W, 4000);   // a slow machine draws the page after the press; never there is red below
         const on = await claims(), wolf = await text(), fits = await page.evaluate(PAGE, W);
         await shot(page, 'book-iron-claim-' + viewport.width);
         if (on.join() !== 'gray_wolf,false' || !/Gray Wolf Slayer/i.test(wolf) || fits.over > 1) fails.push('BK-9 the earned title at ' + viewport.width + ': ' + JSON.stringify([on, fits.over, wolf.slice(0, 900)]));
@@ -492,7 +496,7 @@ async function planted(over) {
 const MUTANTS = [
   ['BK-1 a page too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'const over = () => L.scrollHeight - L.clientHeight;', 'const over = () => 0;'],
   ['BK-1 a tall creature keeps its full size on a low page', 'src/shell/windows/book-iron/page-creature.js', 'look.half = true;', ''],
-  ['BK-1 a page with its own drawing keeps the medals it has no room for', 'src/shell/windows/book-iron/page-creature.js', "if (over() > 1) L.classList.add('is-tightest');", ''],
+  ['BK-12 a page with its own drawing keeps the medals it has no room for', 'src/shell/windows/book-iron/page-creature.js', "if (over() > 1) L.classList.add('is-tightest');", ''],
   ['BK-1 a page a little too long loses its medals', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
   ['pure: BK-1 a workstation\'s material names a trade it has not', 'src/shell/windows/book-iron/bits.js', "trades = jobs.filter((p) => /** @type {any} */ (p.place).trade)", 'trades = jobs'],
   ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
@@ -529,7 +533,7 @@ const MUTANTS = [
   ['BK-10 the alert opens the page last read', 'src/shell/widgets/alerts.js', "find: part.page", "find: null"],
   ['BK-10 the icon counts nothing', 'src/shell/launcher.js', "hud ? hud.titlesWaiting(ctx) : null", "null"],
   ['BK-10 the marked icon leads nowhere', 'src/shell/windows/book-iron/book.js', "if (sc.look) lead(sc, rec);", ""],
-  ['BK-10 the Book leaves the player\'s page at every opening', 'src/shell/windows/book-iron/book.js', "  sc.led.add(id);\n", ""],
+  ['BK-10 the Book leaves the player\'s page at every opening', 'src/shell/windows/book-iron/book.js', "  sc.led.add(id); sc.list = false;\n", ""],
   ['BK-10 the index says nothing', 'src/shell/windows/book-iron/contents.js', "waits: rec.ready.includes(id)", "waits: false"],
   ['BK-10 a page drawn after a press in it keeps a cut row', 'src/shell/windows/book-iron/book.js', " redrawn(p);", ""],
   ['pure: BK-10 the line fades behind the Hunt Report', 'src/shell/widgets/iron-slayer.js', ", stays: true", ""],

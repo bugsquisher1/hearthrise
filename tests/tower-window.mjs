@@ -377,10 +377,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click('[data-hs-win="tower"] [data-hs-act="story"]');
         const story = await page.evaluate(() => { const st = document.querySelector('[data-hs-win="tower"] .tt-story'); return !st.hidden && st.querySelectorAll('p').length; });
         if (story !== 5) fails.push('TW-2 the Story link shows ' + story + ' paragraphs');
-        /* the Story is Keeper Rowe's ledge (Tyler 2026-11-16: Holly leads a faction); a tab press shows that tab, the Story folded away
+        /* the Story is Keeper Rowe's ledge (Tyler 2026-11-16: Ellie leads a faction); a tab press shows that tab, the Story folded away
            (QA gate 2026-11-17: it stayed drawn over Climb and Chest) */
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="tower"] .tt-story').textContent);
-        if (/Holly/.test(words) || !/Keeper Rowe tells you to mind the ash pile/.test(words)) fails.push('TW-2 the Story still greets with Holly');
+        if (/Ellie/.test(words) || !/Keeper Rowe tells you to mind the ash pile/.test(words)) fails.push('TW-2 the Story still greets with Ellie');
         await page.click('[data-hs-win="tower"] .hw-tab[data-tab="chest"]');
         const folded = await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-story').hidden
           && document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on'), null, 3000);
@@ -561,7 +561,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* the server's plan and the yard's quotes, as hr_hunt_after_section and hr_training_section answer them (alpha-windows AW-35's) */
       s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: null, now: null, last: null };
       s.env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: ['melee', 'ranged', 'magic', 'defense'].map((skill) => ({ skill, level: 12, fee_h: 122 })),
-        rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 12 } };
+        rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 12 } };
       await replay(page); await openTower(page);
       const afterOf = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="tower"]'), sec = w && w.querySelector('[data-pane="climb"] .tt-foot .hw-after');

@@ -15,7 +15,6 @@ import { ITEMS } from '../../data/items.js';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_BODY } from '../../data/start-kit.js';
 import { START_GOLD } from '../../data/how-to-play.js';
 import { BASE_REGIONS, DYE_COUNT, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../../data/outfits.js';
-import { RECRUITS } from '../../data/recruits.js';
 import { escapeHtml as esc, roveStep } from '../../utils/dom.js';
 import { whole, gold, secondsWords } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
@@ -46,7 +45,7 @@ const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that
 
 /** The abilities a new hero with `set` has at Level 1, the ones only its weapon casts first. Pure. */
 export function firstAbilities(set) {
-  const d = CASTS[set], all = Object.values(ABILITIES).filter((a) => a.active && !a.unlock && a.disciplines.includes(d));
+  const d = CASTS[set], all = Object.values(ABILITIES).filter((a) => a.active && !a.unlock && !a.tree && a.disciplines.includes(d));
   return all.filter((a) => !a.universal).concat(all.filter((a) => a.universal));
 }
 /** What a new hero with `set` wears and holds: item ids. Pure. */
@@ -75,7 +74,7 @@ export function createScreen(win, stage, o) {
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
     + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
       + '</dd></div><div><dt>' + esc(t('entry.weapons')) + '</dt><dd>' + esc(t('entry.all_practice')) + '</dd></div><div><dt>' + esc(t('entry.gold')) + '</dt><dd>' + gold(START_GOLD) + '</dd></div></dl>')
-    + IK.sec(t('entry.party')) + '<p class="id-grow">' + esc(o.unnamed ? t('entry.name_first') : t('entry.party_grow', { level: RECRUITS.atLevel })) + '</p>'
+    + IK.sec(t('entry.party')) + '<p class="id-grow">' + esc(o.unnamed ? t('entry.name_first') : t('entry.party_grow')) + '</p>'
     + '</div><footer class="id-go">' + IK.btn(t('entry.back'), { attrs: { 'data-id-back': '' } }) + '<span class="id-need"></span>' + IK.btn(t('entry.enter'), { primary: true, cls: 'id-main', attrs: { 'data-id-enter': '' } }) + '</footer></div>');
   const q = (s) => /** @type {HTMLElement} */ (body.querySelector(s));
   const input = /** @type {HTMLInputElement} */ (q('input')), msg = q('.auth-message'), enter = /** @type {HTMLButtonElement} */ (q('[data-id-enter]'));

@@ -99,10 +99,10 @@ function rules({ trainingForecast, msToNextLevel }) {
   const ends = CASES.map(([, o]) => played(o).end.join('+'));
   for (const e of ['max', 'hours', 'level', 'reserve', 'gold', 'hours+gold', 'hours+level', 'hours+level+reserve']) if (!ends.includes(e)) no('TF-1 CONTROL: no session ends by ' + e);
 
-  const melee = { skill: 'melee', xp: midway('melee', 24, 0.38), xpH: 36000, boostPm: 2000 }, need = skillXpForLevel('melee', 25) - melee.xp, whole = Math.ceil(need * H / 36000 / STEP) * STEP;
+  const melee = { skill: 'melee', xp: midway('melee', 24, 0.38), xpH: 36000, boostPm: TRAINING_GEAR.boostPermille }, need = skillXpForLevel('melee', 25) - melee.xp, whole = Math.ceil(need * H / 36000 / STEP) * STEP;
   if (msToNextLevel(melee) !== whole) no('TF-2 the next level comes in ' + msToNextLevel(melee) + ' ms, want ' + whole);
-  if (msToNextLevel({ ...melee, boostMs: 10 * H }) !== Math.ceil(need * H / 72000 / STEP) * STEP) no('TF-2 the next level on an item is not at twice the rate');
-  if (msToNextLevel({ ...melee, boostMs: 30 * MIN }) !== Math.ceil((need * H - 72000 * 30 * MIN) / 36000 / STEP) * STEP + 30 * MIN) no('TF-2 the next level past an item\'s hours is not at both rates');
+  if (msToNextLevel({ ...melee, boostMs: 10 * H }) !== Math.ceil(need * H / 108000 / STEP) * STEP) no('TF-2 the next level on an item is not at three times the rate');
+  if (msToNextLevel({ ...melee, boostMs: 30 * MIN }) !== Math.ceil((need * H - 108000 * 30 * MIN) / 36000 / STEP) * STEP + 30 * MIN) no('TF-2 the next level past an item\'s hours is not at both rates');
   const open = trainingForecast({ ...melee, purse: 0, fee: false, maxHours: null, at: [24 * H] });
   if (open.end.length || open.at[0].ms !== 24 * H || open.at[0].gained !== 36000 * 24 || open.at[0].spent !== 0) no('TF-2 a session nothing ends reads ' + JSON.stringify({ end: open.end, at: open.at[0] }));
   const poor = trainingForecast({ ...melee, purse: 100, maxHours: 12 });

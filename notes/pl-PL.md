@@ -1,3 +1,95 @@
+## v0.3.55 — 2026-12-27 (Prostszy ekwipunek i szybszy start)
+
+**Ekwipunek jest prostszy.** Przednie, Dopasowane, Wzmocnione, Ciężkie i Wyważone części już nie wypadają, więc zwykły ekwipunek układa się w torbie w stosy. Te, które masz, działają i sprzedają się jak dotąd. Każdy rzadki przedmiot ma teraz poziom przedmiotu wyższy o 3, także te, które już masz.
+
+**Wybierz Specjalizację w pancerzu.** To nowa darmowa premia w Talentach. Dla każdego bohatera wybierz o 8% mniej otrzymywanych obrażeń, 8% szansy na unik lub 5% szansy na trafienie krytyczne. Możesz ją zmienić w mieście. Na początku ustawiona jest ta, która pasuje do broni.
+
+**Potwory powyżej poziomu 50 mają więcej Zdrowia.** Wzrost zaczyna się od niewielkiego na łowisku Lodownia i sięga 25% na łowiskach od poziomu 100. XP i złoto za zabicie się nie zmieniają, więc zdobywanie poziomów trwa dłużej: o około 5% na poziomie 60 i 20% na poziomie 100. Łowiska przed Lodownią pozostają bez zmian.
+
+**Nowi gracze zaczynają z drużyną czterech bohaterów.** Nazwij bohaterów i rozpocznij pierwsze polowanie z jednego ekranu. Wskazówki o Talentach, jedzeniu i zadaniach pojawiają się później, po jednej przy każdym powrocie do miasta.
+
+**Bohaterowie trenują na Placu Treningowym.** Nie stoją już przy bramie na polowania. Bohaterowie w pracy patrzą teraz na to, co robią, a nikt nie chodzi za barierką mostu.
+
+**W Havorze mieszka dziewięć nowych osób.** Są wśród nich latarnik, górnik i rybak. Kamieniołom ma nowe podłoże, a skała, przez którą nie przejdziesz, ma teraz uniesioną krawędź.
+
+**Dziewięć kolejnych łowisk narysowanych od nowa.** Kurhany Kompanii, Poręba Hobba, Pole Stosów, Twierdza Krella, Wapienniki, Mszar Sallowa, Charwood, Kobaltowe Sztolnie i Gallowgate mają nowe podłoże, ściany i światło. Pięć potworów z Wapienników też jest narysowanych od nowa. Ścieżki, miejsca potworów i łupy są takie same jak wcześniej.
+
+**Pierwsi gracze mają wszystkie trzy świąteczne skórki.** Jeśli twoje konto powstało do 26 grudnia, Święty Mikołaj, Krampus i Bałwan są twoje na zawsze.
+
+**Unikatowe efekty łatwiej przeczytać.** Każdy wymienia teraz zdolności, których używa twój bohater.
+
+**Sprzedaj zbędny sprzęt, gdy pełne torby zatrzymają polowanie.** Przycisk jest od razu pod ręką i pokazuje zbędny sprzęt każdego bohatera.
+
+**Mniejsze poprawki.**
+- „Weź wszystkich i wejdź” zawsze zabiera teraz drużynę na wybrany teren łowiecki.
+- „Kup i załóż wszystko” nie zatrzymuje się już dla wszystkich, gdy jeden bohater ma pełną torbę. Sklep podaje, który to bohater.
+- „Załóż ulepszenia” działa przy prawie pełnej torbie. Stare części trafiają do Magazynu.
+- Pierścienie, naszyjniki, kolczyki i peleryny ze Sklepu trafiają do bohatera na ekranie.
+- Na Targu sugerowana cena nigdy nie daje mniej niż Sklep.
+- „Witaj ponownie” pozostaje zamknięte, gdy je zamkniesz.
+- W oknie Polowania na małym laptopie liczby Głębi pozostają widoczne po wybraniu ryzyka „Śmiałe”.
+- Świat nie robi się już czarny po restarcie karty graficznej, na przykład gdy komputer się wybudza.
+- Jedzenie i napoje dodane podczas polowania są teraz widoczne na Pasku akcji wraz z liczbą sztuk.
+- Raport z polowania podaje na górze, że bohaterowie odeszli wcześniej i dlaczego.
+- Praca pokazuje wszystkie materiały i ilości na małych laptopach, a okno Skrzynki ma przyciski zawsze na widoku.
+- Okno Polowania ostrzega przed startem, gdy torba bohatera i Magazyn są prawie pełne.
+- „Przenieś Cechy” informuje, że bohater pracuje, i pozwala od razu zatrzymać pracę.
+- Raport z polowania nie zlewa się już, gdy ekran lub przeglądarka ma skalę 125%.
+- Bohater, który opuści polowanie drużyny, dostaje teraz wskazówkę „Wróć do drużyny”.
+- Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało.
+- Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
+- Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.
+- Wiele okien mieści się teraz na małych laptopach i na połowie ekranu.
+
+## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)
+
+**Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach z Bossem świata ani bossem klanu.
+
+**Drugi tank zbiera wrogów w jednym miejscu.** Przygważdżający Rzut przyciąga teraz wrogów do tanka drużyny, a Drugi tank staje obok niego, gdy jest miejsce. Gdy w drużynie są dwa tanki, Wyzwanie i Rzut Tarczą drugiego przyciągają wrogów do pierwszego. Bossów, Osiłków i Osłaniaczy nie da się przyciągnąć.
+
+**Trzy nowe zdolności ostateczne.** Z Nawiązką jest w drzewku talentów Dom Bramny, Powalenie w Oblężeniu, a Wszyscy Razem w Przepatrywaczu. Każda odblokowuje się przy ósmym punkcie w swoim drzewku. Dodaj ją do paska akcji z okna Talentów.
+
+**Znajdź zdolność ostateczną swojej broni.** W Talentach ma teraz złotą ramkę i własną nazwę. Kliknij ją, aby zobaczyć, co robi i czego wymaga, a potem kliknij Zaplanuj build, aby wypróbować build z tą zdolnością.
+
+**Większe okna Pracy i Sklepu.** Na szerokim ekranie oba okna korzystają teraz z miejsca po bokach. Praca pokazuje więcej bez przewijania, a Sklep podczas polowania pokazuje ponad dwa razy więcej przedmiotów na ekranie o szerokości 1920 pikseli.
+
+**Pracujący bohaterowie noszą towary we właściwe miejsca.** Bohaterowie w pracy noszą teraz kłody, rudę, ryby, plony i jedzenie do miejsc wokół Wielkiego Paleniska.
+
+**Sprawdź działanie Cechy podczas porównywania ekwipunku.** Najedź kursorem na Cechę lub unikatowy efekt w porównaniu, aby zobaczyć, co robi.
+
+**Harry i Ellie są przy Wielkim Palenisku.** Kliknij ich, aby porozmawiać.
+
+**Kiara jest właścicielką tawerny Miedziany Kufel.** Kliknij ją przy drzwiach tawerny, aby porozmawiać.
+
+**Otwórz cały stos skrzynek naraz.** Szybkie otwieranie zachowuje z każdej skrzynki nagrodę o najwyższej wartości w sklepie. Zatrzymuje się przy rzadkich przedmiotach i ulepszeniach, abyś mógł wybrać. Znajdziesz je po kliknięciu skrzynki w torbie.
+
+**Spalaj zbędne Kości.** Automatyczne spalanie zużywa teraz także Kości. Na początku polowania Kości powyżej zachowanej liczby spalają się w Wielkim Palenisku i zwiększają Szczęście. Na start zachowujesz wszystkie Kości, które masz teraz. Liczbę zmienisz, a spalanie wyłączysz przy Wielkim Palenisku.
+
+**Mniejsze poprawki.**
+- Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
+- Okno Polowania otwiera się na łowisku zalecanym dla twojej drużyny, nawet gdy wskazówka mówi o łatwiejszym.
+- „Działanie Cech” nie pokazuje już dziwnych symboli zamiast apostrofów.
+- Na małym ekranie laptopa okno Polowania pokazuje teraz łowisko, które klikniesz podczas polowania.
+- Szansa trafienia i długie nazwy łowisk nie są już ucinane.
+
+## v0.3.53 — 2026-12-26 (Kolejne odnowione łowiska i potrójny trening)
+
+**Przedmioty treningowe potrajają XP.** Wcześniej podwajały. Czas działania i ceny się nie zmieniają, a godziny, które twoi bohaterowie już mają, też się liczą.
+
+**Popielne Ogrody i Garbarnie narysowane od nowa.** Popielne Ogrody to spalony ogród ze zwęglonymi posągami i żarem w powietrzu. Garbarnie mają kadzie, wiszące skóry i poplamione rynsztoki. Potwory na obu łowiskach też są narysowane od nowa. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła dostały drugą, większą przeróbkę: nowe podłoże, nowe drzewa oraz poruszające się trawy i liście.
+
+**Zobacz, co chcą kupić inni gracze.** Na Targu, w zakładce Przeglądaj, jest nowa strona Zamówienia. Pokazuje wszystko, czego chcą inni gracze, a na początku to, co już masz. Gdy sprzedajesz, przedmioty zamówione przez innego gracza są na początku listy, razem z ceną, którą płaci. Opis przedmiotu też pokazuje tę cenę.
+
+**Prawy przycisk myszy działa w większej liczbie miejsc.** Kliknij prawym przyciskiem przedmiot w oknie Wszyscy bohaterowie, aby go założyć, dać innemu bohaterowi, oddać do Magazynu, sprzedać lub zablokować. W innych oknach kliknij prawym przyciskiem przedmiot, potwora lub łowisko, aby otworzyć jego stronę w Księdze. Podczas polowania kliknij prawym przyciskiem potwora, aby mu się przyjrzeć lub otworzyć jego stronę w Bestiariuszu.
+
+**Szybsze otwieranie gry.** Miasto i polowania pojawiają się szybciej po naciśnięciu Graj.
+
+**Mniejsze poprawki.**
+- Gra wygląda poprawnie w przeglądarkach, które ukrywają to, co strona może odczytać, takich jak Tor i LibreWolf.
+- Dystans 1 działa teraz u bohaterów z oszczepem, łukiem, kuszą, różdżką, kosturem lub grymuarem. Stają obok celu.
+- Polowania na ultraszerokich ekranach nie są już zbyt mocno przybliżone.
+- Bohaterowie niosący towary w mieście nie chowają się już pod ładunkiem. Drzewa nie zasłaniają już bohatera na polowaniach.
+
 ## v0.3.52 — 2026-12-26 (Nowe ciosy i unikaty)
 
 **Dziewięć nowych ciosów.** Każda broń ma teraz własny potężny cios. Osiem to nowe talenty, po jednym dla każdej broni, i żaden bohater nie traci przez nie punktów. Dziewiąty daje Ciąg Kominowy, nowa unikatowa różdżka z Huty Zielonego Ognia.
@@ -32,6 +124,8 @@
 **Sprzęt znaczy więcej.** Broń i pancerz liczą się na łowiskach mniej więcej dwa razy bardziej. Siła zmienia obrażenia, a trafienia krytyczne to teraz prawdziwe trafienia: większa złota liczba i 50% więcej obrażeń. Umiejętności bojowe powyżej Poziomu bohatera dodają mocy bez ograniczeń.
 
 **Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
+
+**Nowy samouczek.** Pierwszy dzień uczy teraz gry krok po kroku. W Piwnicy Młyna nowy bohater wydaje punkt talentu, dodaje jedzenie i wybiera zdolności, a potem drużyna walczy z Gryzoniem i uczy się przerywać jego ugryzienie. W mieście czekają wyposażenie, gotowanie i zadania, a po nich pierwsze polowanie w Kanałach. Wybierz Piwnicę Młyna w oknie Polowania i kliknij Powtórz samouczek, aby przeczytać go jeszcze raz.
 
 **Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty zwiększają obrażenia. Ich opisy podają, o ile.
 
@@ -73,7 +167,7 @@
 
 **Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
 
-**Pięć łowisk narysowanych od nowa.** Piwnica Młyna i Kanały mają nowe podłogi, ściany i pomieszczenia, a w Kanałach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
+**Dwanaście łowisk narysowanych od nowa.** Piwnica Młyna, Kanały, Nory Miedzianego Łba i Huta Zielonego Ognia mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook, Polana Mchoświatła, Bród Haska, Lodownia, Grzęzawisko i Głogowy Labirynt mają nowe podłoże. Kamieniołom Dzwonny schodzi teraz stopniami do zalanego wyrobiska.
 
 **Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
 
@@ -89,7 +183,7 @@
 
 **Nowe Wielkie Palenisko.** Wielkie Palenisko w Havorze zostało przebudowane: ma nowy komin, kamiennych strażników, szerokie schody, większy ogień i nowy plac wokół.
 
-**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
+**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery. Gdy bohater trenuje, pasek treningu i Zadania też stoją w miejscu.
 
 **Mniejsze poprawki.**
 - W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
@@ -101,6 +195,8 @@
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
+- Gdy nowa umiejętność zajmuje na pasku akcji miejsce innej, okno Ustaw akcję podaje przed zapisaniem, którą zastępuje.
+- Długie okna nie przestają się już przewijać podczas polowania.
 - Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.
 - Efekty, Zadania i raport z polowania mają nowe znaki. Gorączka Kanałowa, Jad, Zatrute Strzały, Cena Haska i Dławienie są teraz wśród negatywnych efektów.
 - Regulamin mówi wyraźniej, że postępy mogą zostać usunięte w trakcie tworzenia gry.

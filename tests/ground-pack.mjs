@@ -30,6 +30,7 @@
 //         files with all of them folded: no row of a pack table moves. So a world move that folds the packs later re-states
 //         them, and packs commute. (GP-5 plants the BASE grounds only: an open pack has no base path to compare.)
 // ════════════════════════════════════════════════════════════════════════
+import { RETIRED_SPAWNS } from '../tools/lib/retired-spawns.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -308,6 +309,9 @@ function unplant(ids) { for (const id of ids) removePack(ROOT, id); }
 /** The rows of the committed whole files keyed by the ground's own ids (its hunt, its monsters), per table. */
 function ownRows(gid, monsters) {
   const own = new Set([gid, ...monsters].map((x) => "'" + x + "'"));
+  /* a monster that left the ground keeps its row in the base files until the engine that still places it is replaced (tools/lib/retired-spawns.mjs):
+     the ground no longer places it, so its pack never writes it */
+  const left = new Set((RETIRED_SPAWNS[gid] || []).map((x) => "'" + x.monster + "'"));
   const out = {};
   for (const g of COVERED) {
     const f = outOf(g);
@@ -317,7 +321,7 @@ function ownRows(gid, monsters) {
       /* a row keyed by a hunt is that hunt's alone (the Burning Tower's floors place the Cellar's rats: its spawn row is the Tower's file's, never
          the Cellar's); a row keyed by a monster or an item is the ground's that places it */
       const by = key.includes('hunt_id') ? ['hunt_id'] : key;
-      for (const r of s.rows) if (by.some((k) => own.has(r[s.cols.indexOf(k)]))) (out[s.table] = out[s.table] || new Set()).add(r.join('\u0001'));
+      for (const r of s.rows) if (by.some((k) => own.has(r[s.cols.indexOf(k)])) && !(by[0] === 'hunt_id' && left.has(r[s.cols.indexOf('monster_id')]))) (out[s.table] = out[s.table] || new Set()).add(r.join('\u0001'));
     }
   }
   return out;

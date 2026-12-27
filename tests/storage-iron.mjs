@@ -53,6 +53,14 @@ const account = (e) => {
   e.account = Object.assign({}, e.account, { bank: e.bank, depot: e.depot });
   e.bag_expand = { cap: 100, rung: 0, max: 8, next: { offer: 'bag.stacks.1', adds: 20, gold: 3000 } };
 };
+/* the same account with its hunt still running */
+const onHunt = (e) => {
+  const was = {}, { active_kind, active_id } = e.state;
+  for (const k of HUNT) if (e[k] !== undefined) was[k] = e[k];
+  account(e);
+  Object.assign(e, was);
+  Object.assign(e.state, { active_kind, active_id });
+};
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openStore = async (page) => await openWin(page, 't', 'storage') && wait(page, ([w, b]) => { const e = document.querySelector(w + '.stg-chest'), i = document.querySelector(b + '.iv-store:not([hidden])'); return !!e && getComputedStyle(e).position === 'relative' && !!i && getComputedStyle(i).display === 'flex'; }, [W, B], 8000);
 const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(250); };
@@ -208,6 +216,11 @@ async function checks(overrides, shots, opts) {
         const ask = await page.evaluate(() => { const m = document.querySelector('.hw-menu'); return m ? m.textContent : ''; });
         if (!/Deposit Custom Quantity/.test(ask) || moves().length !== 2) fails.push('ST-7 Ctrl and a press asked ' + JSON.stringify(ask) + ', sent ' + JSON.stringify(moves().slice(2)));
         await page.keyboard.press('Escape');
+        await page.focus(cell('oak_log'));
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(200);
+        if (!(await page.$(B + '.hw-pocket.is-cur'))) fails.push('ST-7 CONTROL: an arrow key picks no item in the bag');
+        if (await details()) fails.push('ST-7 an arrow key opened Item Details over the bag');
         await go(page, cell('oak_log'), { button: 'right' });
         const menu = await page.$$eval('.hw-menu .hw-mi', (l) => l.map((e) => e.textContent));
         if (menu.slice(0, 3).join() !== 'Deposit,Deposit Custom Quantity,Item Details' || menu.includes('Select')) fails.push('ST-7 the item\'s menu starts ' + JSON.stringify(menu.slice(0, 4)));
@@ -226,17 +239,18 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-7 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('ST-8')) for (const [width, height, both] of [[1366, 641, true], [1280, 593, true], [1366, 768, true], [1093, 614, false]]) {
-      const at = ' at ' + width + 'x' + height, { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: iron, mutateEnv: account, shippedFonts: true });
-      if (!up || !(both ? await openStore(page) : await openWin(page, 't', 'storage'))) fails.push('ST-8 T did not open Storage' + (both ? ' with the Inventory' : '') + at);
+    if (runs('ST-8')) for (const [width, height, both, lang] of [[1366, 641, true], [1280, 593, true], [1366, 768, true], [1093, 614, false], [1366, 641, true, 'pt-BR'], [1366, 641, true, 'pl-PL'], [1280, 593, true, 'en']]) {
+      /* with a language the party is on its hunt, whose plate and action bar take 180 px more */
+      const at = ' at ' + width + 'x' + height + (lang ? ' in a hunt, ' + lang : ''), { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: async (pg) => { await iron(pg); if (lang && lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: lang ? onHunt : account, shippedFonts: true });
+      if (!up || !(lang ? await openWin(page, 't', 'storage') && await wait(page, (b) => !!document.querySelector(b + '.iv-store button'), B, 6000) : both ? await openStore(page) : await openWin(page, 't', 'storage'))) fails.push('ST-8 T did not open Storage' + (both ? ' with the Inventory' : '') + at);
       else {
         await page.waitForTimeout(900);
         if (height === 768) { await page.setViewportSize({ width, height }); await page.waitForTimeout(900); }   // it has room over the menu in its shorter form, and takes it
-        await shot(page, 'storage-iron-low-' + width + 'x' + height);
+        await shot(page, 'storage-iron-low-' + width + 'x' + height + (lang ? '-hunt-' + lang : ''));
         const r = await page.evaluate(([w, b]) => [w, b].map((q) => { const e = document.querySelector(q.trim() + ':not(.is-leaving)'); if (!e) return null;
-          const f = e.getBoundingClientRect(), out = [];
-          for (const p of e.querySelectorAll('.stg-foot button, .stg-grow, .iv-foot button, .iv-store button')) { const c = p.getBoundingClientRect(); if (!c.width || p.closest('details:not([open])')) continue;
-            const over = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); if (c.bottom > f.bottom - 8 || !(over && (over === p || p.contains(over) || over.contains(p)))) out.push(p.textContent.trim().slice(0, 24) + ' ends ' + Math.round(c.bottom) + ' of ' + Math.round(f.bottom)); }
+          const f = e.getBoundingClientRect(), out = [], low = (e.querySelector('.stg') ? e.querySelector('.hs-win-body') : e).getBoundingClientRect().bottom;   // Storage's page ends where its window clips it
+          for (const p of e.querySelectorAll('.stg-foot button, .stg-grow, .stg-say.is-said, .iv-foot button, .iv-store button')) { const c = p.getBoundingClientRect(); if (!c.width || p.closest('details:not([open])')) continue;
+            const over = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); if (c.bottom > f.bottom - 8 || c.bottom > low + 1 || !(over && (over === p || p.contains(over) || over.contains(p)))) out.push(p.textContent.trim().slice(0, 24) + ' ends ' + Math.round(c.bottom) + ' of ' + Math.round(f.bottom)); }
           return { out, n: e.querySelectorAll('.stg-grow, .iv-store button').length, in: f.bottom <= innerHeight && !(innerHeight === 768 && e.hasAttribute('data-hs-over-dock')) }; }), [W, B]);
         if (!r[0] || !r[0].n || !r[0].in || !!r[1] !== both || (both && (!r[1].n || !r[1].in))) fails.push('ST-8 the windows read ' + JSON.stringify(r) + at);
         for (const x of r) if (x && x.out.length) fails.push('ST-8 out of its frame or covered: ' + x.out.join(', ') + at);
@@ -246,11 +260,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('ST-9')) for (const largest of [false, true]) {
       const hunting = (e) => {
-        const was = {}, { active_kind, active_id } = e.state;
-        for (const k of HUNT) if (e[k] !== undefined) was[k] = e[k];
-        account(e);
-        Object.assign(e, was);
-        Object.assign(e.state, { active_kind, active_id });
+        onHunt(e);
         if (largest) e.bag_expand = { cap: 260, rung: 8, max: 8, next: null };
       };
       const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: hunting });
@@ -292,6 +302,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['ST-8 in a hunt the transfer amount keeps its row', 'src/styles/iron-storage.css', '.stg.is-hunt .stg-qty { display: none; }', '.stg.is-hunt .stg-qty { }'],
   ['ST-8 the bag hangs out of its frame on a low page', 'src/shell/window-fit.js', 'const past = dockAt !== null ? spillOf(w) : 0;', 'const past = 0;'],
   ['ST-8 the bag takes Storage\'s place on a narrow page', 'src/shell/window-manager.js', '> world().width + IRON_LAP) return false;', '> 1e9) return false;'],
   ['ST-1 the Inventory keeps its full width beside Storage on a small screen', 'src/shell/iron-sizes.js', 'isOpen(b.id) ? b.w : row.ironWidth', 'false ? b.w : row.ironWidth'],
@@ -308,7 +319,8 @@ const MUTANTS = [
   ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const town = st.loaded && !outHunting(st.cs), beside = town && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const town = st.loaded && !outHunting(st.cs) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = town"],
   ['ST-7 a press on the bag opens Item Details beside Storage', 'src/shell/windows/inventory/item-acts.js', 'if (st.door && actAtStore(', 'if (false && actAtStore('],
   ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
-  ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
+  ['ST-7 an arrow key opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
+  ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '  const id = sc.menu ? sc.menu.was : sc.cursor;   // a stack\'s menu stands alone: Item Details never opens under it with the same presses\n  if (st.door && sc.look !== id) return null;', '  const id = sc.cursor;'],
   ['ST-7 Item Details comes back with Storage', 'src/shell/windows/inventory/store-side.js', 'if (st.door) { look(sc, null); return; }', 'if (st.door) return;'],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];

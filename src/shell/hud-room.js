@@ -87,6 +87,16 @@ export const feedFloor = (e, q) => (e.closest('.is-short') ? fullFeed(q, e.owner
     in their column. None with the switch off. */
 export const dockBars = (doc, rel) => (uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel) : []);
 
+/** ?ui=iron: the boxes the hunt bar and the frame under it (the target's, or a boss's) take at the World's top, as homeKeep hands them to the camera; one a player
+    moved down the screen is no top bar. */
+function barBoxes(hud, fold) {
+  const box = hud.getBoundingClientRect(), out = {};
+  for (const [k, q] of [['plate', '.ht-bar.is-iron'], ['target', '.hi-target:not([hidden])']]) for (const el of hud.querySelectorAll(q)) {
+    const r = el.getBoundingClientRect(), top = Math.round(r.bottom - box.top + fold);
+    if (r.height > 0 && r.top - box.top < box.height / 4) out[k] = { left: Math.round(r.left - box.left), right: Math.round(r.right - box.left), top, bottom: 0 };
+  }
+  return out;
+}
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
  * open for a moment lies over the World (Tyler 10-19). On a walked map (`on`) a home window (Chat held to the World's bottom-left, not
@@ -96,9 +106,10 @@ export const dockBars = (doc, rel) => (uiIron(doc) ? Array.from(doc.querySelecto
  * THE MEDALLION IS A KEEP TOO (owner 2026-12-22: a new hero stood under it at the Hearth): under ?ui=iron it and the name over it rise
  * out of the action bar's middle (`hud`: the World's HUD), so the hero is held above them. The camera still centres on the bar's edge.
  * IN A HUNT the viewed hero stands well above them and a party member behind it does not (hunting review H72): their box goes along as
- * `medal`, which lifts the party over them where the hero's own place allows (camera.js partyLift).
+ * `medal`, which lifts the party over them where the hero's own place allows (camera.js partyLift), and so do the hunt bar's and the target's
+ * frame's as `plate` and `target`, for a member ahead of the hero (2026-12-26). `fold`: how much taller the bar counts than it is drawn (createPlateTall).
  */
-export function homeKeep(inset, layer, on, hud = null) {
+export function homeKeep(inset, layer, on, hud = null, fold = 0) {
   let left = 0, bottom = 0, from = Infinity, to = 0;
   if (hud) {
     const box = hud.getBoundingClientRect();
@@ -107,7 +118,7 @@ export function homeKeep(inset, layer, on, hud = null) {
       if (r.height > 0) { bottom = Math.max(bottom, Math.round(box.bottom - r.top)); from = Math.min(from, Math.round(r.left - box.left)); to = Math.max(to, Math.round(r.right - box.left)); }
     }
   }
-  if (!on) return bottom > inset.bottom ? Object.assign(inset, { medal: { left: from, right: to, top: 0, bottom } }) : inset;
+  if (!on) return Object.assign(inset, bottom > inset.bottom ? { medal: { left: from, right: to, top: 0, bottom } } : null, hud && barBoxes(hud, fold));
   for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
   return left > 0 || bottom > inset.bottom ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom } }) : inset;
 }

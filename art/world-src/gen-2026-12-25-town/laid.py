@@ -1,4 +1,4 @@
-"""THE STREETS' COBBLE AND THE WATER, made by script. The cobble is laid (as square.py lays the Hearth's flags): flat, uneven stones fitted close, no two alike.
+"""THE STREETS' COBBLE, THE WATER AND THE QUARRY'S FLOOR, made by script. The cobble is laid (as square.py lays the Hearth's flags): flat, uneven stones fitted close, no two alike.
 
 Owner, 2026-12-25, of the drawn cobble before it: "almost resemble coffee beans... 15-20% smaller stones, slightly flatter, more irregular shapes,
 less pronounced dark outlines, more variation in wear and coloration."
@@ -83,5 +83,42 @@ def water(pal):
     out = np.full((S, S), no['#2e4a52'], np.uint8)
     out[deep < .4] = no['#2b4a6a']; out[deep < .13] = no['#1a2c44']
     crest = rank(lenses(32, 4) + lenses(64, 28) * .8); out[(crest > .992)] = no['#4f7a80']   # a few thin crests
+    S = was
+    return out
+
+
+def gravel(pal):
+    """448 x 448, repeating. Tyler, 2026-12-26, of the drawn pebbles before it (some as big as a hero, orange among them, the same one every seven tiles):
+    "kinda janky to walk through and see your character". Stone dust trodden flat, with chips no bigger than a boot.
+
+    The floor itself is under the painter's joint (street-paint.js HOW), so it belongs to the chip nearest to it and the edge still frays out chip by chip.
+    """
+    global S
+    was, S = S, 448
+    rng = np.random.default_rng(1226); no = {c: i for i, c in reversed(list(enumerate(pal)))}
+    sh = lambda m, y, x: np.roll(m, (y, x), (0, 1))
+    from scipy.ndimage import gaussian_filter
+    grain = lambda wide: gaussian_filter(rng.random((S, S)), wide, mode='wrap').ravel().argsort().argsort().reshape(S, S) / S ** 2
+    mid, fine = grain((7, 10)), grain((1.1, 2))
+    out = np.full((S, S), no['#3a3a3e'], np.uint8)                                              # stone dust, trodden flat
+    out[(fine > .86) & (mid > .3)] = no['#3d2a1d']; out[fine < .07] = no['#2f2723']             # the earth under it; the wide patches of it are the painter's, so they never repeat
+    yy, xx = np.mgrid[0:S, 0:S].astype(float)
+    held = np.zeros((S, S), bool)
+    # chips: many small, few large, thick where the dust lies and thin where feet wore the floor smooth
+    sizes = np.sort(rng.gamma(2.2, .75, 3000))[::-1].clip(1, 4.4)
+    for r in sizes:
+        x, y = rng.uniform(0, S, 2)
+        if rng.random() > .25 + mid[int(y), int(x)] * .9: continue
+        a = rng.uniform(-.5, .5); dx = (xx - x + S / 2) % S - S / 2; dy = (yy - y + S / 2) % S - S / 2
+        near = (np.abs(dx) < 9) & (np.abs(dy) < 9); u = dx[near] * np.cos(a) + dy[near] * np.sin(a); v = -dx[near] * np.sin(a) + dy[near] * np.cos(a)
+        p = 1.6 + rng.random(); body = np.zeros((S, S), bool); body[near] = (np.abs(u / (r * 1.25)) ** p + np.abs(v / (r * .85)) ** p) < 1
+        ring = body | sh(body, 1, 0) | sh(body, -1, 0) | sh(body, 0, 1) | sh(body, 0, -1)
+        if (held & ring).any() or not body.any(): continue
+        held |= ring
+        base, top, foot = [('#4f4e52', '#6a6865', '#3a3a3e'), ('#4a4d54', '#6a6865', '#3a3a3e'), ('#553a26', '#6e4c30', '#3d2a1d')][rng.choice(3, p=(.6, .25, .15))]
+        out[body] = no[base]
+        if r > 1.7:
+            out[body & ~sh(body, 1, 0)] = no[top]; out[body & ~sh(body, -1, 0)] = no[foot]
+            out[sh(body, 1, 0) & ~body] = no['#231d1f']                                         # its shadow, below it
     S = was
     return out

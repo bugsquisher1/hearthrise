@@ -1,0 +1,32 @@
+{
+  "id": "qm_iron_rail",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/maze-ground.mjs",
+  "of": "homes/hm_picket_fence",
+  "material": "native",
+  "source": "qm_iron_rail.png",
+  "frame": [
+    37,
+    22
+  ],
+  "anchor_px": [
+    18,
+    21
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "Quickthorn Maze: the low rail round the bulls, by tools/world-art/maze-ground.mjs."
+}

@@ -1,0 +1,36 @@
+{
+  "id": "lk_burners_kiln",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "lk_burners_kiln.png",
+  "frame": [
+    108,
+    105
+  ],
+  "anchor_px": [
+    54,
+    104
+  ],
+  "footprint": [
+    3,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "image": "gen-2026-12-14/lime_kilns/picks/pieces/lk_draw_kiln"
+  },
+  "notes": "The Lime Kilns: another of the row, so no two side by side are alike (kilns/lk_draw_kiln, every line of it its own).",
+  "drawn": "tools/world-art/kiln-ground.mjs",
+  "of": "kilns/lk_draw_kiln"
+}

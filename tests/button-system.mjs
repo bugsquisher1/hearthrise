@@ -60,6 +60,10 @@ export const CONTROLS = Object.freeze({
   'ik-cell': 'head',
   // the speaker beside the icon row (launcher.js): a bare mark, struck through while sound is off
   'hs-sound': 'head',
+  // the Tavern's owner at her bar (havora-iron.js, iron-town.css): the painted scene is pressed whole for her next line
+  'ti-owner': 'row',
+  // the Arena (windows/arena.js, arena.css): a hero of the party, pressed whole to change what it does; a party to fight, picked from a list
+  'ar-hero': 'choice', 'ar-foe': 'row',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom

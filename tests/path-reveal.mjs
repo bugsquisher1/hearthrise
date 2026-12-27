@@ -5,7 +5,7 @@
 //   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Town menu's Shop and Tamsin's
 //         tally, and not Work, Storage, Market, Farm, House, Party or Clan (Friends from the start: fit bar C7)
 //   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, Level 5 the Market (the Weighhouse,
-//         market release 1: hunt-tutorial.js WEIGHHOUSE_LEVEL), a party gives Party and Clan, Level 6 gives Work, Farm and House.
+//         market release 1: hunt-tutorial.js WEIGHHOUSE_LEVEL), a party gives Party, Clan and Work (the first meal is cooked before The Sewer, 2026-12-25), Level 6 Farm and House.
 //         Leaderboards from Level 1
 //   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
@@ -66,8 +66,8 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
     const gained = [...s].filter((w) => !base.has(w)).sort();
     check('PR-2', JSON.stringify(gained) === JSON.stringify([...adds].sort()), name + ' adds exactly ' + adds.join(', ') + ' (got ' + gained.join(', ') + ')');
   };
-  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'clan', 'market']);
-  step('a party seat at Level 2', hero({ level: 2, party: true }), ['hunt-party', 'clan']);
+  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'market']);
+  step('a party seat at Level 2', hero({ level: 2, party: true }), ['hunt-party', 'clan', 'skills-trade']);
   step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
   step('a trade job at Level 3', hero({ level: 3, job: true }), ['skills-trade', 'farm', 'house', 'market']);
   step('Level 10', hero({ level: 10 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
@@ -82,7 +82,8 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 }
 /* PR-4 */
 {
-  const ALWAYS = new Set(['settings', 'report', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
+  /* the arena stands there once the server says it is open to the account, whatever the Level: every kit in it is on loan */
+  const ALWAYS = new Set(['arena', 'settings', 'report', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
   const loose = launchers.filter((w) => !OPENED_BY.has(w) && !ALWAYS.has(w));
   check('PR-4', loose.length === 0, 'every launcher window is opened by a Path row or listed as always shown' + (loose.length ? ' (loose: ' + loose.join(', ') + ')' : ''));
 }

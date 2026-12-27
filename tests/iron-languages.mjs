@@ -289,11 +289,13 @@ async function checks(overrides, shots, opts) {
             say('IL-3 ' + t, await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); await shot(page, 'market-' + t + '-' + lang + '-' + viewport.width);
             if (['sell', 'mine'].includes(t)) say('IL-3 ' + t, await page.evaluate(ROW_NAME, [MARKET, LONG_ITEM[lang]]));
           }
-          await page.click(MARKET + '.ik-tab[data-tab="browse"]'); say('IL-3 index', await page.evaluate(FIT, { sel: MARKET + '.mk-tabx' })); await page.click(MARKET + '.mk-tabx:last-child');
+          await page.click(MARKET + '.ik-tab[data-tab="browse"]'); say('IL-3 index', await page.evaluate(FIT, { sel: MARKET + '.mk-tabx' })); await page.click(MARKET + '.mk-tabx[data-cat="pieces"]');
           for (const [drop, v] of [['trait', 'last_file'], ['rank', '3']]) {
             await page.click(MARKET + '[data-hs-act="mi-drop"][data-drop="' + drop + '"]'); await page.click(MARKET + '[data-hs-act="mi-pick"][data-drop="' + drop + '"][data-v="' + v + '"]'); await page.waitForTimeout(350);
             say('IL-3 ' + drop, await page.evaluate(FIT, { sel: MARKET + '.mk-drop', apart: MARKET + ':is(.mk-drop, .mk-tools > .hh-tool)' })); await shot(page, 'market-' + drop + '-' + lang + '-' + viewport.width);
           }
+          await page.click(MARKET + '.mk-tabx[data-cat="wanted"]'); await page.waitForTimeout(350);
+          say('IL-3 wanted', await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); await shot(page, 'market-wanted-' + lang + '-' + viewport.width);
         }
       }
       await A.ctx.close();
@@ -463,7 +465,7 @@ const MUTANTS = [
   ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
   ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
-  ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 2 && ', 'while (false && '],
+  ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'for (let long = cut(); cols > 2 && ', 'for (let long = cut(); false && '],
   ['IL-6 the counter\'s two presses are even halves', 'src/styles/iron-shop.css', L + '.sp-acts:has(> [data-hs-act="equip-picked"]) { grid-template-columns: auto auto; }', ''],
   ['IL-7 the foot\'s presses give way to each other', 'src/styles/report.css', '.hsum-actions > .hh-tool { flex-shrink: 0; }', '.hsum-actions > .hh-tool { flex: 0 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }'],
   ['IL-7 the number and its share hold one line', 'src/styles/report.css',

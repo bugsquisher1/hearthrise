@@ -33,6 +33,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { parseBoard } from '../src/session/honor-roll.js';
+import { RECRUITS } from '../src/data/recruits.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-000013400001';
@@ -220,7 +221,9 @@ const ARMS = {
         if (arg === 'interval') continue;   // a signature in a list, not a call
         calls++;
         const found = /^interval\s+'/.test(arg) ? [arg]
-          : /^\w+$/.test(arg) ? [...src.matchAll(new RegExp('\\b' + arg + "\\b[^;\\n]{0,40}?:=\\s*(interval\\s+'[^']+')", 'g'))].map((x) => x[1]) : [];
+          : /^\w+$/.test(arg) ? [...src.matchAll(new RegExp('\\b' + arg + "\\b[^;\\n]{0,40}?:=\\s*(interval\\s+'[^']+')", 'g'))].map((x) => x[1])
+            /* or the last name of a loop over rows: `for bucket, most, per in values ('a', 6, interval '1 minute'), ... loop` (3200-arena.sql): every window in it */
+            .concat([...src.matchAll(new RegExp('\\bfor\\b[^;\\n]*\\b' + arg + '\\s+in\\s+values\\b([^;\\n]*)\\bloop\\b', 'g'))].flatMap((x) => x[1].match(/interval\s+'[^']+'/g) || [])) : [];
         if (!found.length) { bad.push(`${f.proname} reads a window this test cannot read: ${arg.slice(0, 80)}`); continue; }
         for (const w of found) {
           const s = Number(await one(db, `select extract(epoch from ${w})`));
@@ -262,7 +265,7 @@ const ARMS = {
     if (await one(db, `select count(*)::int from public.hr_client_rpc_baseline where proname = 'hr_create_character'`) !== 0) bad.push('the client baseline still approves hr_create_character');
     for (const slot of [1, 2, 3]) {
       const r = await hero(db, slot, 'Probe Early ' + 'abcd'[slot]);
-      if (!r.v || r.v.error !== 'recruits_not_ready' || r.v.at !== 5) bad.push(`a Level 1 account's hero in slot ${slot} answered ${JSON.stringify(r)}`);
+      if (!r.v || r.v.error !== 'recruits_not_ready' || r.v.at !== RECRUITS.atLevel) bad.push(`a hero made by hand in slot ${slot} before the recruit press answered ${JSON.stringify(r)}`);
     }
     if (await count() !== 1) bad.push(`the account holds ${await count()} heroes before its press, want 1`);
     /* a hero that is there without a name (the old door, as its owner) is still named */
@@ -274,7 +277,7 @@ const ARMS = {
     if (!named.v || named.v.ok !== true || named.v.created !== false) bad.push('a hero with no name could not be named: ' + JSON.stringify(named));
     await db.query('rollback to savepoint ps_old');
     /* the press, at its Level */
-    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = $1', [A]);
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1', [A, RECRUITS.atLevel]);
     const press = await as(db, 'authenticated', A, 'select public.hr_recruit_company(null, $1::uuid)', [crypto.randomUUID()]);
     if (!press.v || press.v.ok !== true || await count() !== 4) bad.push(`the recruit press answered ${JSON.stringify(press).slice(0, 200)}, ${await count()} heroes`);
     const full = await hero(db, 2, 'Probe Again');
@@ -358,6 +361,8 @@ const MUTANTS = [
   { arm: 'PS-PRUNE', name: 'a counter is deleted after an hour', sql: () => bodyOf('1343-rate-counters-prune.sql', 'hr_rate_counters_prune', "interval '2 days'", "interval '1 hour'") },
   { arm: 'PS-PRUNE', name: 'a run is not bounded', sql: () => bodyOf('1343-rate-counters-prune.sql', 'hr_rate_counters_prune', '     limit greatest(0, least(coalesce(p_limit, 20000), 100000))\n', '') },
   { arm: 'PS-PRUNE', name: 'a gate starts counting over a week', sql: `create function public.ps_week_gate(u uuid) returns boolean language plpgsql as $$ begin return public.hr_rate_ok(u, 'week', 5, interval '7 days'); end $$` },
+  { arm: 'PS-PRUNE', name: 'a gate in a loop starts counting over a week', sql: `create function public.ps_week_loop(u uuid) returns boolean language plpgsql as $$ declare b text; n int; per interval; begin
+  for b, n, per in values ('day', 5, interval '1 day'), ('week', 5, interval '7 days') loop if not public.hr_rate_ok(u, b, n, per) then return false; end if; end loop; return true; end $$` },
   { arm: 'PS-PRUNE', name: 'the job is gone', sql: `delete from cron.job where jobname = 'hr-rate-counters-prune'` },
   { arm: 'PS-AVATARS', name: 'the upload policies stay', sql: 'PS-NO-1344' },
   { arm: 'PS-HERO', name: 'the door without a name is the player\'s again', sql: 'grant execute on function public.hr_create_character(int) to authenticated' },

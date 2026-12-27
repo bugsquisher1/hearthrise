@@ -3,7 +3,7 @@
 // heroes whose own bag holds it; the press is the Inventory's one `equip` intent, and its bar follows.
 //   wearerOf(holders, item)     { hero, ops } the first of them it is an upgrade for now, or null
 //   wornBy(heroes, item)        the hero wearing it, or null
-//   planOf(holders, heroes, item, to)  the one press that puts it on: wearerOf's, else handed over by a holder (`from`), or null
+//   wearPress(holders, heroes, item, to)  the one press that puts it on: wearerOf's, else handed over by a holder (`from`), or null
 //   whyOn(plan, heroes)         why it is that hero's, in a few words, or ''
 //   itemSays(heroes, item)      what a piece Equip Upgrades has no word on is to them, in Item Details' verdict, or '' (H171: a boss's shield said nothing)
 //   wearFind(ctx, plan, given)  the press; wearAll(ctx, left, given) every one that waits
@@ -44,7 +44,7 @@ function handedOver(holders, hero, item) {
 }
 /** The hero Item Details recommends it for first (Tyler 2026-12-26: a hood read "Upgrade for Alder" and was recommended for Yeva), then the one it was found for (`to`, a name), then one who carries it, then any other.
  * @returns {{ hero: any, ops: Record<string, string|null>, item: string, from?: any } | null} */
-export function planOf(holders, heroes, item, to) {
+export function wearPress(holders, heroes, item, to) {
   if (!holders.length || !ITEMS[item] || !ITEMS[item].slot) return null;
   const top = bestHero(item, heroes, null);
   let p = null;
@@ -87,7 +87,8 @@ export async function wearAll(ctx, left, given) {
   for (;;) {
     const p = left().find((x) => !done.has(key(x)));
     if (!p) return r;
-    done.add(key(p)); r = await wearFind(ctx, p, given);
-    if (!r || !r.ok) return r;
+    done.add(key(p)); const got = await wearFind(ctx, p, given);
+    if (!got || !got.ok) return got;
+    r = got;
   }
 }

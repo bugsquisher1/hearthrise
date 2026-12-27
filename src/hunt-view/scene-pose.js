@@ -3,6 +3,7 @@
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ENGAGED_MS } from '../data/hunt-motion.js';
 import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
+import { breathFrame } from '../render/motion.js';
 
 /* The ground's first start tile, standing (the hero before its first window). */
 export function entranceOf(huntId) {
@@ -12,12 +13,13 @@ export function entranceOf(huntId) {
 }
 
 /**
- * A STANDING UNIT BREATHES: its idle clip turns on the clock, one frame edge for everyone on screen, so a hunt held still
- * paints at the clip's rate however many stand in it (frame-sig.js holds every frame between two edges). Each unit starts the
- * loop at its own frame, so a pack never breathes in step. A one-frame idle (a hero) is the same rect every turn and asks for no paint.
+ * A STANDING UNIT BREATHES (render/motion.js: slowly, resting between breaths), one frame edge for everyone on screen, so a hunt held
+ * still paints at one rate however many stand in it (frame-sig.js holds every frame between two edges). Each unit is at its own place in the
+ * breath, so a pack never breathes in step. A flier's wings are no breath: its clip turns at its own rate. A one-frame idle asks for no paint.
  */
-export function idleFrame(idle, now, u) {
-  return idle && idle.fps ? Math.floor((now * idle.fps) / 1000) + u : 0;
+export function idleFrame(sprite, now, u) {
+  const at = breathFrame(sprite, now, u), idle = sprite && sprite.anims && sprite.anims.idle;
+  return at !== null ? at : idle && idle.fps ? Math.floor((now * idle.fps) / 1000) + u : 0;
 }
 
 /** The facing of a heading: the cardinal (larger axis; east/west on a tie) and the diagonal, if any. */
@@ -33,7 +35,7 @@ export function facingOf(dx, dy) {
    not behind. Standing or striking it turns side on to that foe, where its back would show for a whole fight. By sprite class, the tiles from its middle
    to a hero's that keep the hero in sight (stand-aside.js A4). */
 export const BIG_BODIES = Object.freeze({ boss: 1.6, champion: 1.4, miniboss: 1.4 });
-export const sideOn = (f, big) => (big && f.diag?.[0] === 'n' ? { dir: f.diag[1], diag: null } : f);
+export const sideOn = (f, big) => (!big || !f.diag ? f : f.diag[0] === 'n' ? { dir: f.diag[1], diag: null } : { dir: 's', diag: null });
 
 /* S13 HOW A HERO STANDS IN A FIGHT (src/data/hunt-motion.js STANCE): an aim-only shooter looses only on the facings its clip raises
    the bow on, turned to the side its foe is on (hx, hy toward it); `was` the side it last shot to (a foe straight above or below keeps it). */
@@ -62,11 +64,13 @@ export function guardPose(guard, o) {
   return anim ? { anim, frame } : null;
 }
 
-  /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands */
-export function fightOf(hero, units, isHero) {
+  /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands.
+     With none of them a monster up and about, `ahead` (tiles) is what it looks to: the pack at rest it walks to (pack-life.js PL2) */
+export function fightOf(hero, units, isHero, ahead = null) {
   const near = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES) : [];
   const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
   /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
   const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
-  return { fight, foes, mates };
+  const way = !!ahead && foes.every((f) => ahead.some((s) => Math.hypot(s.x - f.x, s.y - f.y) < 3));   // on the way to a pack at rest, none but its own near
+  return { fight: way ? ahead : fight, foes, mates, way };
 }

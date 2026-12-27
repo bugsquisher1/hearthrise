@@ -13,7 +13,8 @@
 //                                         at once); Leave party for an own
 //                                         character that sits in one
 //   look                                  a monster's name, tier and weapon
-//                                         weakness, from the bestiary rows
+//                                         weakness, from the bestiary rows; and its page in
+//                                         the Book (?ui=iron)
 //   crier                                 Mute Town Crier, from a crier's name in
 //                                         Chat: the player's switch CRIER_SHOWN
 //   trade                                 none yet: the row is hidden until the
@@ -22,6 +23,9 @@
 // worldTargetOf turns what the World picked under a pointer into a target.
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS } from '../data/monsters.js';
+import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
+import { targetOf } from './goto.js';
+import { uiIron } from '../render/ui-skin.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
 import { refusalText } from './intent-words.js';
 import { t } from '../render/player-text.js';
@@ -30,7 +34,7 @@ import { partyMembershipOf, partyPeopleOf, friendRoomOf, bringable } from '../se
 import { inviteOwn, afterLeave } from '../session/party-intents.js';
 import { homeThenInvite } from '../session/party-home.js';
 import { setSwitch } from '../session/player-switch.js';
-import { serverNowOf } from '../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { CRIER_SHOWN } from '../data/play-switches.js';
 import { andWords } from '../data/party-words.js';
 
@@ -151,6 +155,7 @@ export function menuProvidersOf(ctx) {
   return Object.assign({}, own, {
     party: partyEntries(ctx, cs),
     crier: { 'crier-mute': { when: (tg) => tg.kind === 'crier' && !!cs && !!ctx.account, run: () => (setSwitch(ctx.account.characters(), CRIER_SHOWN, false, serverNowOf(cs)) ? { done: t('social.crier_muted') } : { say: refusalText({ error: 'closed' }) }) } },
-    look: { look: { when: (tg) => tg.kind === 'monster' && !!MONSTERS[tg.id], run: (tg) => ({ say: lookText(tg.id) }) } },
+    look: { look: { when: (tg) => tg.kind === 'monster' && !!MONSTERS[tg.id], run: (tg) => ({ say: lookText(tg.id) }) },
+      book: { when: (tg) => uiIron(ctx.doc) && !!MONSTERS[tg.id] && Object.hasOwn(OPEN_GROUNDS, (huntOf(cs) || {}).huntId), run: (tg) => { const page = targetOf({ kind: 'book', tab: 'bestiary', find: tg.id }); ctx.wm.goTo(page.win, page); ctx.refresh(page.win); return { ok: true }; } } },
   });
 }

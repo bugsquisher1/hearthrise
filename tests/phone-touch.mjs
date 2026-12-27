@@ -119,7 +119,7 @@
 //         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays, and
 //         in Portuguese and Polish words it still leaves the tabs, the fold and the close whole
 //   PH-27 EVERY CARD'S WORDS FIT: each tutorial card's words (three times over since the one-line cards) whole without a scroll, in the town's card, beside a sheet and under the
-//         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words); a longer
+//         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words; in the middle of the screen in three languages, its press in reach); a longer
 //         card's corner shows the gold tip until its words end; at 1440x900 no title of three words or more ends on one word
 //   PH-28 HOW THIS HERO FIGHTS (GR-24, nine pick cards since v0.3.48): the lead and the first way (at twice their English) whole with no scroll,
 //        "More below" while a way is under the fold and gone at its end, every way reachable; a refusal keeps Enter town on screen
@@ -544,7 +544,7 @@ const atTheYard = (env) => {
   env.state = Object.assign({}, env.state, { active_kind: 'combat', active_id: 'training_yard_melee' });
   env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: [{ skill: 'melee', level: 20, fee_h: 170, xp_h: 30000, hours_to_next: 1 }],
     run: { skill: 'melee', where: 'yard', since: new Date(env.hunt_server_now_ms - 20 * 60000).toISOString(), fee_h: 170, paid: 340, boosted: false, boost_ms: 0 },
-    last_stop: null, rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
+    last_stop: null, rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
 };
 async function analyzerOverTown(page, tag, fails, underFloor = false) {
   if (!(await wait(page, () => /^Training Melee/.test((document.querySelector('.ht-bar .ht-name') || {}).textContent || '')
@@ -1519,6 +1519,7 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
   if (TIP_ROWS.length < 150) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
   const out = await page.evaluate(([q, list, cap, once]) => {
     const p = document.querySelector(q); if (!p) return null;
+    if (p.classList.contains('is-middle')) return ['CONTROL: the card in the middle of the screen, not the one that stands here'];
     const t = p.querySelector('.hs-coach-text'), b = p.querySelector('b'), keep = [b.textContent, t.textContent], bad = [];
     for (const c of list) {
       b.textContent = c.title; t.textContent = c.words;
@@ -1535,6 +1536,24 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
   }, [sel, rows, under, TIP_ROWS]);
   if (out === null) fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: no open card');
   else if (out.length) fails.push('PH-27 [' + tag + ' ' + where + '] cut: ' + out.join('; '));
+}
+/* THE CARD IN THE MIDDLE (shell.css .is-middle, the tutorial's own, 2026-12-25) grows with its words, so nothing in it scrolls: every row of the
+   tips, in three languages, leaves its words whole and its press on the screen, clear of the bar at the foot. */
+async function middleFits(page, tag, fails) {
+  const out = await page.evaluate((rows) => {
+    const p = document.querySelector('.hs-launchers > .hs-pointer.is-middle:not(.is-min)'); if (!p) return null;
+    const t = p.querySelector('.hs-coach-text'), keep = t.textContent, bad = [];
+    for (const c of rows) {
+      t.textContent = c.words;
+      const r = window.__r(p), w = window.__r(t), cut = !(w.height > 8) || w.bottom > r.bottom || w.right > r.right + 1 || p.scrollHeight > p.clientHeight + 1;
+      const go = p.querySelector('.hs-coach-got'), g = go && window.__r(go), on = !!g && g.width > 0 && g.bottom <= innerHeight && window.__hits(go);
+      if (cut || !on || r.top < 0 || r.left < 0 || r.right > innerWidth) bad.push(c.id + ' (' + c.words.length + ' characters' + (cut ? ', cut' : '') + (on ? '' : ', its press is off or covered') + ', ends at ' + Math.round(r.bottom) + ' of ' + innerHeight + ')');
+    }
+    t.textContent = keep;
+    return bad;
+  }, TIP_ROWS);
+  if (out === null) fails.push('PH-27 [' + tag + ' in the middle] CONTROL: no card in the middle');
+  else if (out.length) fails.push('PH-27 [' + tag + ' in the middle] ' + out.length + ' do not fit: ' + out.slice(0, 6).join('; '));
 }
 const PARTY_NOW = () => { const w = document.querySelector('.hs-widget.is-party'), f = w.querySelector('.hs-wfold'), m = w.querySelector('.hp-m');
   return { folded: w.classList.contains('is-folded'), box: window.__r(w), panel: window.__r('.hp-party'), member: !!m && m.getClientRects().length > 0, fold: !!f && f.getClientRects().length > 0 && window.__hits(f), said: f ? f.getAttribute('aria-expanded') : null }; };
@@ -2185,12 +2204,16 @@ async function huntsSheetFull(o, tag, fails) {
 /* The HUD places a widget from its last size (hud.js placeWidget, after its size settles): words a case plants on the bar are read once the
    bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
    it gives up after 120 frames, never after seconds: a slow machine draws 7 in 4 s, and the bar takes about 8;
+   the page's own words put back and planted over within one frame are a size its observer never sees change, so the bar stood where they had put it,
+   100 px out of its box (run 51918461098): two letters more, three frames in twenty, are a size it sees
+   (one frame was not enough: the observer's pass runs a frame later, by then at the planted size it had already placed, run 51938242877);
    inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
 const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0, 0]; }).then(() => page.waitForFunction((w) => {
   const q = (s) => document.querySelector('.ht-bar ' + s);
-  q('.ht-name').textContent = w.name; q('.ht-mark').textContent = w.mark;
+  const more = window.__barStill[2] % 20 >= 12 && window.__barStill[2] % 20 < 15 ? 'WW' : '';
+  q('.ht-name').textContent = w.name + more; q('.ht-mark').textContent = w.mark + (w.mark && more);
   if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
-  if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left; }
+  if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left + more; }
   const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
   const sig = [b.left, b.right, b.top, b.bottom].map(Math.round).join(), s = window.__barStill;
   window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0, s[2] + 1];
@@ -2299,6 +2322,14 @@ async function cardComesBack(o, tag, fails) {
   const up = await look();
   if (!up.alert || !up.card || up.min) { fails.push('PH-39 [' + tag + '] CONTROL: no alert over an open coach card: ' + JSON.stringify(up)); return; }
   if (up.up) { fails.push('PH-39 [' + tag + '] CONTROL: the alert hides no card here: ' + JSON.stringify(up)); return; }
+  /* ...but never the Mill Cellar's: the fight waits for that tip, so the notice waits behind it (played 2026-12-26: a Talent notice left a paused fight with nothing to press) */
+  const wear = (id) => page.evaluate((x) => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), was = c.getAttribute('data-tutorial'); c.setAttribute('data-tutorial', x); window.dispatchEvent(new Event('resize')); return was; }, id);
+  const was = await wear('cellar_food');
+  await page.waitForTimeout(700);
+  const cellar = await look(), over = await page.evaluate(() => { const l = document.querySelector('.hw-alert'); return !!l && getComputedStyle(l).visibility === 'visible'; });
+  if (!cellar.up || !cellar.words || over) fails.push('PH-39 [' + tag + '] a notice stands where the Mill Cellar waits for its tip: ' + JSON.stringify({ ...cellar, over }));
+  await wear(was);
+  await page.waitForTimeout(700);
   await page.click('.hw-alert-x', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => !Array.from(document.querySelectorAll('.hw-alert')).some((e) => e.getClientRects().length), null, 4000))) { fails.push('PH-39 [' + tag + '] CONTROL: the alert did not go'); return; }
   await page.waitForTimeout(900);
@@ -2718,6 +2749,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     await stub(page, s, !!shots);
     if (o.route) await o.route(page);
     const up = await play(page, base, fixture === ALPHA, o.crew);
+    await wait(page, () => !document.querySelector('.is-opening'), null, 6000);   // the World's first frame: until then the page is still opening (src/app/opening.js)
     await page.evaluate(RECT);
     await page.waitForTimeout(o.settle || 400);
     return { ctx, page, s, up, errors };
@@ -2859,17 +2891,17 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => { env.hunt = null; env.state = Object.assign({}, env.state, { level_xp: 0, active_kind: null, active_id: null });
         env.equipment = Object.assign({}, env.equipment, { weapon: 'practice_sword' }); env.client_state = Object.assign({}, env.client_state, { coach: { read: [] } });
-        env.tally = { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] }; });   // Tamsin's rats not taken yet
+        env.tally = { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] }; });
       if (!o.up) { fails.push('PH-6 [' + tag + ' first card] the town did not mount'); await o.ctx.close(); continue; }
       const town = await o.page.evaluate(() => { const p = document.querySelector('.hs-launchers > .hs-pointer:not(.is-min)'); return p && { id: p.getAttribute('data-tutorial'), foot: window.__r(p).bottom, bar: window.__r('.hb-bar').top }; });
-      if (!town || town.id !== 'tamsins_rats') fails.push('PH-6 [' + tag + ' first card] CONTROL: the first card is ' + JSON.stringify(town));
+      if (!town || town.id !== 'to_the_cellar') fails.push('PH-6 [' + tag + ' first card] CONTROL: the first card is ' + JSON.stringify(town));
       else if (town.foot > town.bar + 0.5) fails.push('PH-6 [' + tag + ' first card] it runs ' + Math.round(town.foot - town.bar) + ' px over the action bar');
-      /* the first card is Tamsin's rats since 2026-11-12 (the style waits for the first hunt): its Got it is inside her tally */
-      await pressBar(o.page, 'tally');
+      /* the first card starts the Mill Cellar since 2026-12-26 (a party of four fights first): inside Hunts it keeps its press */
+      await pressBar(o.page, 'hunts');
       await wait(o.page, () => document.querySelector('.hs-win-coach .hs-coach-got'), null, 3000);
       await shot(o.page, 'coach-first-in-bag-' + tag);
       const got = await o.page.evaluate(() => { const b = document.querySelector('.hs-win-coach .hs-coach-got'); return b && window.__onScreen(window.__r(b)) && window.__hits(b); });
-      if (!got) fails.push('PH-6 [' + tag + ' first card] inside the tally its Got it is off screen or covered');
+      if (!got) fails.push('PH-6 [' + tag + ' first card] inside Hunts its press is off screen or covered');
       await done(o, tag);
     }
     for (const vp of run('fight') ? [{ width: 922, height: 423 }, { width: 844, height: 390 }, { width: 1440, height: 900 }, { width: 1280, height: 720 }] : []) { // PH-10
@@ -3290,8 +3322,10 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
-      const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
+      const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 5000));   // Level 5, past the tutorial: its cards stand in the middle, at a width of their own (2026-12-25)
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
+      const m = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
+      if (m.up) { await middleFits(m.page, tag, fails); await shot(m.page, 'card-middle-' + tag); await done(m, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const w = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (w.up) {
         await w.page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
@@ -3441,7 +3475,7 @@ const MUTANTS = [
   ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
-  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
+  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }\n', ''],
@@ -3457,6 +3491,8 @@ const MUTANTS = [
   ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }\n', ''],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
+  ['PH-39 a notice takes the room of the Mill Cellar\'s tip', 'src/shell/shell.js', ' && !worldHud.querySelector(\'.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)\')', ''],
+  ['PH-39 a notice lies over the Mill Cellar\'s tip', 'src/styles/windows.css', '  .app:has(.is-hunt-topbar > .hs-pointer[data-tutorial^="cellar_"]:not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }\n', ''],
   ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
   ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],
   ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],
@@ -3486,7 +3522,7 @@ const MUTANTS = [
   ['PH-2 the leaving hunt bar keeps every word', 'src/styles/hunt.css', '  .ht-bar:has(> .ht-leaving:not([hidden])) .is-leave { display: none; }', ''],
   ['PH-3 Play in Landscape shows on a phone that cannot turn', 'src/platform/turn-phone.js', " && typeof lock === 'function'", ''],
   ['PH-3 Play in Landscape stays after a refusal', 'src/platform/turn-phone.js', '      button.hidden = true;\n', ''],
-  ['PH-3 no turn-sideways card', 'src/styles/app.css', '  .turn-phone { display: flex; }', '  .turn-phone { display: none; }'],
+  ['PH-3 no turn-sideways card', 'src/styles/app.css', '  :root:not([data-upright]) .turn-phone { display: flex; }', '  .turn-phone { display: none; }'],
   ['PH-3 the turn-sideways card on every small screen', 'src/styles/app.css', '@media (orientation: portrait) and (max-width: 600px) and (hover: none) and (pointer: coarse) {', '@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {'],
   ['PH-4 the words are not the toggle\'s label', 'src/shell/windows/settings.js', "? '<label class=\"st-line\">'", "? '<div class=\"st-line\">'"],
   ['PH-4 the slider is its 14 px track', 'src/styles/hunt.css', '  .st-row input[type="range"] { height: var(--tap);', '  .st-row input[type="range"] { height: 14px;'],
@@ -3524,7 +3560,7 @@ const MUTANTS = [
   ['PH-9 Buy stays on while the refill is in flight', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', !!why);"],
   ['PH-9 the stamina panel is wider than a phone', 'src/styles/hunt.css', 'width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box;', 'width: 900px;'],
   ['PH-10 the phone card hangs at the hunt bar\'s left end, over the hero', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer { left: auto; right: 0; }\n', ''],
-  ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', 'widgets.push({ anchor: side(card), rect: rel(card) });', ';'],
+  ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', "widgets.push({ anchor: phoneLook(doc) ? 'bc' : side(card), rect: rel(card) });", ';'],
   ['PH-11 the tabs squash to a sliver', 'src/styles/app.css', '  @container char-strip (max-width: 150px) { .char-tabs { display: none; } }\n', '  .char-tab { min-width: 0; width: 12px; padding: 0; }\n'],
   ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign Out</button></span>';"],
   ['PH-11 the sheet names no icons', 'src/shell/windows/characters.js', '    + iconListHtml(ctx)\n', ''],
@@ -3617,6 +3653,8 @@ const MUTANTS = [
      its cue, so a wider font lengthens the scroll and cuts nothing. Measured at twice the English (HOW_TWICE): the first way ends 139 px (667x375)
      and 154 px (844x390) above the step's foot with or without the rule, and the lead 59 and 74 px, of which the wide font takes 19. No rule here
      reads the font's width any more; PH-7, PH-26 and PH-27 keep their own font-size-adjust lines. */
+  ['PH-27 the card in the middle is held to one line', 'src/styles/shell.css', 'width: min(400px, 80vw); max-height: none;', 'width: min(400px, 80vw); max-height: 60px;'],
+  ['PH-27 the card in the middle starts too low on a phone', 'src/styles/shell.css', 'is-middle.is-middle:not(.is-min) { inset-block-start: 88px; }', 'is-middle.is-middle:not(.is-min) { inset-block-start: 260px; }'],
   ['PH-27 the tip never goes', 'src/styles/shell.css', "  .hs-pointer:not(.is-min) > .hs-coach-text::after { content: ''; display: block; height: .5lh; margin: -.5lh -14px 0 0; background: var(--bg-2); }\n", ''],
   ['PH-28 the lead stays in the column', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px; margin: 0; line-height: 1.3; }\n', ''],
   /* the rule is three short rows since the iron play-test (P1-4), so the lead is moved further down to run past the step */
@@ -3669,7 +3707,7 @@ const MUTANTS = [
   ['PH-49 the bar stays whole under open Details', 'src/styles/hunt.css', '  #panel-world:has(.hs-widget.is-analyzer:not(.is-folded)) :is(.hb-hub, .hb-plaque) { display: none; }\n', ''],
   ['PH-49 a sheet in a hunt ends over the bar', 'src/shell/shell.js', 'const bars = phoneMq.matches ? [] : shown', 'const bars = phoneMq.matches && !hunting ? [] : shown'],
   ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { min-height: var(--tap);', '.hw-tab {'],
-  ['PH-50 the price rides in the words\' scroll box', 'src/shell/time-offer-card.js', "+ '<span class=\"hs-coach-text\">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))", "+ '<span class=\"hs-coach-text\">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer')) + (block ? '<small class=\"hs-coach-sub\">' + esc(block) + '</small>' : '')"],
+  ['PH-50 the price rides in the words\' scroll box', 'src/shell/time-offer-card.js', "+ '<span class=\"hs-coach-text\">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : work ? t('coach.stamina_out') + ' ' + t('coach.offer') : goldFirstWords(cs) || t('coach.offer'))", "+ '<span class=\"hs-coach-text\">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : work ? t('coach.stamina_out') + ' ' + t('coach.offer') : goldFirstWords(cs) || t('coach.offer')) + (block ? '<small class=\"hs-coach-sub\">' + esc(block) + '</small>' : '')"],
   ['PH-50 the words stand their own height over the price', 'src/styles/shell.css', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; align-self: stretch; }', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; }'],
   ['PH-50 the price shares the words\' row', 'src/styles/shell.css', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 2 / 1 / 3 / -1;', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 3 / 1 / 4 / -1;'],
   /* PH-51, the lane's Details rule over the set's column: the bar over open Details keeps its clock and its three presses */

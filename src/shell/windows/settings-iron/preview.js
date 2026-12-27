@@ -8,14 +8,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
-import { loadAtlasSet, loadAtlasImage } from '../../../world/atlas.js';
-import { sheetOf } from '../../../data/world/art-budget.js';
+import { loadAtlasPages } from '../../../world/atlas.js';
 import { markShapes } from '../../../world/core/mark-shapes.js';
 import { CHIPS_AT, FX_TIER, floatShown, fxShowOf, hiddenFx } from '../../../hunt-view/float-prefs.js';
 import { peersOf, read } from '../../settings-model.js';
 import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
+import { breathAt } from '../../../render/motion.js';
 
 const ROUND = 5200, W = 300, GROUND_T = 20;
 const HIGH = Object.freeze({ combat: 85, access: 85, effects: 95 });
@@ -28,12 +28,10 @@ const WORDS = () => [['ability', 150, t('setwin.pv_strike'), 'hero', 'ability'],
 /** @type {readonly [string, number][]} */
 const FOES = Object.freeze([['kobold_delver', 34], ['gaffer_nibb', 46]]), FOE_SET = 'delvefolk';
 let sheets = null;   // Promise<{ common, heroes, foes, vfx }>: asked once a page
-/* a set that lies on more than one page brings every page's image: a sprite is cut from its own (draw) */
-const paged = (o, set) => loadAtlasSet(o, set).then((a) => Promise.all((a.manifest.pages || []).map((_, i) => loadAtlasImage(o, sheetOf(set, i + 2)))).then((more) => ({ ...a, images: [a.image, ...more] })));
 const art = (doc) => {
   if (!sheets) {
     const version = new URL(import.meta.url).searchParams.get('v') || '';
-    sheets = Promise.all(['common', 'heroes', FOE_SET, 'vfx'].map((s) => paged({ doc, version }, s))).then(([common, heroes, foes, vfx]) => ({ common, heroes, foes, vfx }));
+    sheets = Promise.all(['common', 'heroes', FOE_SET, 'vfx'].map((s) => loadAtlasPages({ doc, version }, s))).then(([common, heroes, foes, vfx]) => ({ common, heroes, foes, vfx }));
     sheets.catch(() => { sheets = null; });   // the next opening asks again
   }
   return sheets;
@@ -97,7 +95,7 @@ export function mountPreview(box, ctx) {
       if (!c.isConnected) { win.clearInterval(timer); return; }
       if (doc.hidden || !ctx.character) return;
       const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash'), shown = fxShowOf(peersOf(ctx));
-      const idle = (set, id) => (still ? 0 : Math.floor((now * 5) / 1000)), at = (a, n) => T >= a && T < a + n;
+      const idle = (set, id) => (still ? 0 : breathAt(now)), at = (a, n) => T >= a && T < a + n;
       g.globalAlpha = 1; g.drawImage(back, 0, 0);
       const texts = [];
       /** @type {['regular' | 'boss', number, string][]} */ ([['regular', W * 0.25, 'outfit_berserker'], ['boss', W * 0.75, 'outfit_knight']]).forEach(([target, mid, hero], i) => {

@@ -11,7 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/chests.js';
 import { IK } from '../../../render/iron-kit.js';
-import { markup, prop } from '../../../render/paint.js';
+import { cls, markup, prop } from '../../../render/paint.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -52,6 +52,7 @@ export function patchStoreRow(root, st, ctx) {
   markup(row, sc.bagAsk && b ? askHtml(b) : (town ? press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length) : '')
     + (beside ? press(t('chests.matching'), 'put-matching', busy || !matchingOf(st).length) : '')
     + (b ? press(t('chests.bag_grow', { n: whole(b.n), price: gold(b.gold) }), 'bag-grow', busy || b.short) : ''));
+  cls(row, 'is-asked', !!sc.bagAsk); cls(row, 'is-town', town);   // where the row stands in a low window (iron.js placeLow)
 }
 
 /** One of the row's presses; true when it was one. */

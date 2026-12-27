@@ -7,9 +7,13 @@
 // (a dyed sheet included) and kept, the oldest let go. Who wears which: core/compose.js `rim`.
 // ════════════════════════════════════════════════════════════════════════
 import { ellipseRows } from '../core/pixel-ellipse.js';
+import { PALETTE_RGB } from '../../data/world/palette.js';
+import { readsTrue } from '../../render/true-pixels.js';
 
-/* whose edge -> how far its colors go toward white, and how much of it shows; `+` is the player's Stronger Hero Outlines */
+const WHITE = [255, 255, 255], RIVALS = PALETTE_RGB.rivals.map((c) => Object.freeze([c >> 16, (c >> 8) & 255, c & 255]));   // an arena's other parties
+/* whose edge -> how far its colors go toward white (or the color named), and how much of it shows; `+` is the player's Stronger Hero Outlines */
 export const EDGES = Object.freeze({
+  ...Object.fromEntries(RIVALS.flatMap((c, i) => [['rival' + (i + 1), Object.freeze([0.8, 0.95, c])], ['rival' + (i + 1) + '+', Object.freeze([1, 1, c])]])),
   self: Object.freeze([0.5, 0.92]), party: Object.freeze([0.36, 0.72]), peer: Object.freeze([0.3, 0.42]),
   'self+': Object.freeze([0.8, 1]), 'party+': Object.freeze([0.7, 1]), 'peer+': Object.freeze([0.6, 0.85]),
 });
@@ -18,7 +22,7 @@ const LOOK = 4;   // art px looked past the drawing's dark outline
 const KEEP = 320;   // frames: four heroes' walks and a full town's standing, 17 KB each
 
 /** The rim of the W x H art in `from` (RGBA), written to `to`: each px is the cloth, steel or hair beside it, made lighter. PURE. */
-export function edgePixels(from, to, W, H, [lift, share]) {
+export function edgePixels(from, to, W, H, [lift, share, tint = WHITE]) {
   const solid = (x, y) => x >= 0 && y >= 0 && x < W && y < H && from[(y * W + x) * 4 + 3] > 127;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (solid(x, y)) continue;
@@ -33,7 +37,7 @@ export function edgePixels(from, to, W, H, [lift, share]) {
     }
     if (!sum) at = ((y + side[1]) * W + x + side[0]) * 4;   // black all the way in
     const j = (y * W + x) * 4;
-    for (let k = 0; k < 3; k++) to[j + k] = from[at + k] + (255 - from[at + k]) * lift;
+    for (let k = 0; k < 3; k++) to[j + k] = from[at + k] + (tint[k] - from[at + k]) * lift;
     to[j + 3] = 255 * share;
   }
 }
@@ -51,7 +55,7 @@ export function createHeroRim({ doc, tone }) {
   const free = (c) => { c.width = c.height = 0; };
 
   function make(img, sx, sy, w, h, who) {
-    const edge = EDGES[who];
+    const lit = EDGES[who], edge = readsTrue(doc) ? lit : null;   // one plain color in a browser that hands back made-up pixels
     const c = doc.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: !!edge });
     c.width = w + 2; c.height = h + 1;
     g.imageSmoothingEnabled = false;
@@ -64,8 +68,10 @@ export function createHeroRim({ doc, tone }) {
     }
     for (const [x, y] of [[0, 1], [2, 1], [1, 0]]) g.drawImage(img, sx, sy, w, h, x, y, w, h);
     g.globalCompositeOperation = 'source-in';
-    g.fillStyle = tone(/self/.test(who) ? 'rim-self' : 'rim-peer');
+    g.fillStyle = tone(/self/.test(who) ? 'rim-self' : /rival/.test(who) ? 'plate-' + who.match(/rival\d/)[0] : 'rim-peer');
+    if (lit) g.globalAlpha = lit[1];
     g.fillRect(0, 0, w + 2, h + 1);
+    g.globalAlpha = 1;
     g.globalCompositeOperation = 'destination-out';   // only the rim: a see-through hero shows no light through it
     g.drawImage(img, sx, sy, w, h, 1, 1, w, h);
     return c;

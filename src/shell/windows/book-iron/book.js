@@ -24,6 +24,7 @@ import { redrawn, trimEnds } from '../../window-fit.js';
 import { MASTERY } from '../../../data/mastery.js';
 import { slayerTitleId } from '../../../data/slayer-titles.js';
 import { hideTip } from '../item-tip.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { drawBook, turnLeaf } from './binding.js';
 import { setPictures } from './marks.js';
 import { ink, hover, tipCard, tipRow } from './bits.js';
@@ -52,7 +53,7 @@ const SCRATCH = new WeakMap();
 const NOBODY = {};
 function scratchOf(cs) {
   const key = cs || NOBODY;
-  if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0, look: false, led: new Set(), pending: false, msg: '', claim: null });
+  if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0, look: false, led: new Set(), pending: false, msg: '', claim: null, list: true });
   return SCRATCH.get(key);
 }
 const listOf = (sec) => LISTS[sec]();
@@ -82,7 +83,7 @@ function skeleton(doc) {
   const el = element(doc, '<section class="bk" aria-label="' + esc(t('book.name')) + '"><header class="bk-top"><div class="bk-tabs" role="tablist">'
     + SECTIONS.map((s) => '<button type="button" role="tab" class="bk-press bk-tab" data-hs-act="bk-tab" data-sec="' + s + '">' + esc(t('book.sec_' + s)) + '</button>').join('') + '</div>'
     + IK.btn(t('book.back'), { act: 'bk-back', cls: 'bk-back' }) + IK.search({ placeholder: t('book.search'), label: t('book.search'), attrs: { 'data-hs-act': 'bk-find', maxlength: 40 } }) + '</header>'
-    + '<div class="bk-pages"><canvas aria-hidden="true"></canvas><nav class="bk-index"></nav><article class="bk-leaf"></article><article class="bk-leaf"></article><div class="bk-foot"></div><div class="bk-foot is-right"></div>'
+    + '<div class="bk-pages"><canvas aria-hidden="true"></canvas><nav class="bk-index"></nav><div class="bk-spread"><article class="bk-leaf"></article><article class="bk-leaf"></article></div><div class="bk-foot"></div><div class="bk-foot is-right"></div>'
     + '<button type="button" class="bk-press bk-more" data-hs-act="bk-more" data-leaf="0"></button><button type="button" class="bk-press bk-more" data-hs-act="bk-more" data-leaf="1"></button><div class="bk-ribbons"></div></div><p class="bk-wait"></p></section>');
   setPictures(doc, el);
   escapes(doc, el);
@@ -97,6 +98,16 @@ function escapes(doc, el) {
     const no = e.key === 'Escape' ? el.querySelector('.bk-swap > .hh-tool') : null;
     if (no) { e.preventDefault(); e.stopPropagation(); no.click(); }
   });
+}
+
+/* a phone held upright: one page at a time, the section's list or what was picked in it (is-list), both leaves in one column that scrolls */
+const LEAST_ONE = 260, LEAST_ONE_H = 120;
+const oneLeaf = (doc, w) => w >= LEAST_ONE && w < LEAST_W && phoneLook(doc);
+function layOne(el, w, h) {
+  const at = drawBook(el.ownerDocument, el.querySelector('.bk-pages > canvas'), w, h, { one: true, gilt: el.bkGilt }), wide = (at.x1 - at.x0 - 28) & ~1;
+  for (const e of el.querySelectorAll('.bk-index, .bk-leaf, .bk-foot, .bk-ribbons')) e.removeAttribute('style');
+  el.classList.remove('is-narrow'); el.classList.add('is-short', 'is-half');
+  return { ...at, w: wide, rw: wide, short: true, half: true, book: [w, h, 0] };
 }
 
 /* where everything lies on a book w x h, in screen px */
@@ -124,7 +135,8 @@ export function patchBook(host, ctx) {
   wishes(ctx, sc);
   const again = () => { if (host.isConnected) patchBook(host, ctx); };
   const rec = recordOf(ctx, again), box = el.querySelector('.bk-pages'), w = box.clientWidth & ~1, h = box.clientHeight & ~1;
-  if (w < LEAST_W || h < LEAST_H) return;
+  const one = oneLeaf(doc, w);
+  if ((w < LEAST_W && !one) || h < (one ? LEAST_ONE_H : LEAST_H)) return;
   const waiting = rec.waiting && Date.now() - sc.since < PATIENCE_MS;
   el.classList.toggle('is-waiting', waiting);
   el.querySelector('.bk-wait').textContent = waiting ? t('controls.loading') : '';
@@ -133,15 +145,16 @@ export function patchBook(host, ctx) {
   const id = pickOf(sc);
   if (!sc.shut) sc.shut = foldsFor(rec.level, pickOf(sc, 'bestiary'));
   const drawn = want(doc, artFor(sc.sec, id), again), marks = marksOf(ctx.character), size = w + 'x' + h, gilt = sc.sec === 'bestiary' && rec.rank(id) >= MASTERY.length;
-  if (el.bkSize !== size || el.bkGilt !== gilt) { el.bkGilt = gilt; el.bkSize = size; el.bkAt = layOut(el, w, h); }
+  if (el.bkSize !== size || el.bkGilt !== gilt) { el.bkGilt = gilt; el.bkSize = size; el.classList.toggle('is-one', one); el.bkAt = (one ? layOne : layOut)(el, w, h); }
+  el.classList.toggle('is-list', one && sc.list);
   const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, full: !!sc.full, busy: sc.pending, said: sc.claim === id ? sc.msg : '', at: sc.sec === 'grounds' && isDepthPage(id) ? standing(ctx.character) : null, ...el.bkAt };
-  const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length, o.busy, o.said, o.at && standingKey(o.at)]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
+  const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length, sc.list, o.busy, o.said, o.at && standingKey(o.at)]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
   if (el.bkPage === pageKey && el.bkIndex === indexKey) return;
   const held = heldBy(el), k = ink(doc);
   if (el.bkIndex !== indexKey) { drawIndex(k, el, o, el.bkAsk !== size + sc.sec + sc.q); el.bkIndex = indexKey; el.bkAsk = size + sc.sec + sc.q; }
   /* fitted at once: the window's own pass comes a moment later, and a cut row would show until then */
   if (el.bkPage !== pageKey) { drawPages(k, el, sc, o); el.bkPage = pageKey; trimEnds(el.closest('.hs-win')); }
-  if (sc.turn && el.bkShown) turnLeaf(doc, box, el.bkAt, sc.turn);
+  if (sc.turn && el.bkShown && !one) turnLeaf(doc, box, el.bkAt, sc.turn);
   sc.turn = 0; el.bkShown = true;
   if (held && !doc.activeElement?.closest('.bk')) { const to = el.querySelector(held); if (to) to.focus({ preventScroll: true }); }
 }
@@ -153,7 +166,7 @@ function wishes(ctx, sc) {
   const sec = tab === 'words' ? 'glossary' : tab || (find ? sc.sec : null);
   if (!sec || !PAGES[sec]) return;
   const trait = sec === 'traits' && find ? library().traits.find((x) => x.id === find) : null;
-  sc.q = ''; sc.look = false;
+  sc.q = ''; sc.look = false; sc.list = !find;
   open(sc, sec, trait ? trait.slot : find, { hl: trait ? trait.id : '', back: !tab });
 }
 
@@ -162,7 +175,7 @@ function lead(sc, rec) {
   sc.look = false;
   const id = rec.ready.find((c) => !sc.led.has(c));
   if (!id) return;
-  sc.led.add(id);
+  sc.led.add(id); sc.list = false;
   open(sc, 'bestiary', id, { back: true }); sc.turn = 0;
 }
 
@@ -201,12 +214,18 @@ function drawPages(k, el, sc, o) {
   el.classList.toggle('is-gilt', !!el.bkGilt);
   PAGES[o.sec](k, L, R, o);
   [L, R].forEach((p, n) => { p.scrollTop = same ? tops[n] : p.scrollTop; p.dispatchEvent(new (k.doc.defaultView.Event)('scroll')); });
+  if (el.classList.contains('is-one') && !(same && el.bkList === sc.list)) {
+    const all = el.querySelector('.bk-spread'), on = all.querySelector('.bk-entry.is-on');   // the word that was picked, or the page's top
+    all.scrollTop = 0;
+    if (on) all.scrollTop = Math.max(0, on.getBoundingClientRect().top - all.getBoundingClientRect().top - 8);
+  }
+  el.bkList = sc.list;
   el.bkTurned = o.sec + o.id;
   const step = (by, words) => { const to = list[i + by], b = k.act(k.el('button', 'bk-step' + (by < 0 ? ' is-back' : '')), 'bk-step', { by }); attr(b, 'aria-label', t(words)); b.disabled = !to; return b; };
   const n = o.sec === 'bestiary' && o.rec.log ? t('book.discovered_n', { n: whole(list.filter(o.rec.known).length), of: whole(list.length) }) : o.sec === 'chronicle' ? t('book.unlocked_n', { n: whole(o.rec.story.found), of: whole(list.length) }) : '';
   lf.replaceChildren(step(-1, 'book.previous'), k.el('span', '', n));
   rf.replaceChildren(k.el('span', '', o.sec === 'glossary' ? '' : t('book.page_n', { n: whole(i + 1), of: whole(list.length) })), step(1, 'book.next'));
-  el.querySelector('.bk-back').disabled = !sc.past.length;
+  el.querySelector('.bk-back').disabled = !sc.past.length && (sc.list || !el.classList.contains('is-one'));
   ribbons(k, el, sc, o);
 }
 
@@ -241,9 +260,9 @@ export function actBook(ctx, host, action, ev, el) {
   }
   if (ev.type !== 'click') return false;
   if (action === 'bk-more') { const leaf = root.querySelectorAll('.bk-leaf')[Number(get('leaf'))]; leaf.scrollTop += Math.round(leaf.clientHeight * 0.8); return true; }
-  if (action === 'bk-tab') { sc.q = ''; root.querySelector('.bk-top input').value = ''; open(sc, get('sec'), null); }
-  else if (action === 'bk-go') open(sc, get('sec'), get('pick'), { hl: get('hl') || '' });
-  else if (action === 'bk-back') { const was = sc.past.pop(); if (was) open(sc, was[0], was[1], { back: true }); }
+  if (action === 'bk-tab') { sc.q = ''; root.querySelector('.bk-top input').value = ''; open(sc, get('sec'), null); sc.list = true; if (root.classList.contains('is-one')) sc.past = []; }
+  else if (action === 'bk-go') { open(sc, get('sec'), get('pick'), { hl: get('hl') || '' }); fromList(sc, root); }
+  else if (action === 'bk-back') { const was = sc.past.pop(); if (was) open(sc, was[0], was[1], { back: true }); else sc.list = true; }
   else if (action === 'bk-step') step(sc, Number(get('by')));
   else if (action === 'bk-fold') { const id = get('pick'); if (!sc.shut.delete(id)) sc.shut.add(id); }
   else if (action === 'bk-rank') sc.rank = Number(get('rank')) || 1;
@@ -254,6 +273,12 @@ export function actBook(ctx, host, action, ev, el) {
   else return false;
   patchBook(host, ctx);
   return true;
+}
+
+/* on a phone a page opened from the list goes Back to the list, and one opened from another page to that page */
+function fromList(sc, root) {
+  if (sc.list && root.classList.contains('is-one')) sc.past = [];
+  sc.list = false;
 }
 
 /* the Slayer title of creature `id`: put on (`wear`), or claimed at the price every one of them has, none. The server counts the kills; the page

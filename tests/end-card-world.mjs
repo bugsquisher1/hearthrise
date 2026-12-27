@@ -75,6 +75,9 @@ try {
     .filter((b) => !b.hidden && b.getClientRects().length).map((b) => b.getAttribute('data-hs-act') + ':' + (b.getAttribute('data-step') || '')));
   /* the Back in town rows into view in the window, as a player scrolls to them, for the shot */
   const toTown = () => p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="hunt-summary"] .hsum-town'); if (el) el.scrollIntoView({ block: 'start' }); });
+  /* while a tip leads (Talents), the report shows no gold press of its own; a player who hides the tips has the next ground's */
+  await p.page.click('.hs-pointer [data-hs-act="coach-off"]');
+  await p.page.waitForTimeout(800);
   await toTown();
   await p.shot('end-card');
 
@@ -84,9 +87,8 @@ try {
   const sale = want.steps.find((x) => x.id === 'sell');
   const card = await rowOf('sell');
   step('EC-1 the end card reads "Sell Junk for N gp", one press', !!card && /^Sell Junk for [\d,]+ gp$/.test(card.title) && card.press && card.verb === 'Sell', JSON.stringify(card));
-  /* a one-hero account at Level 5 is offered its recruits (Tyler RD-Q6 a, 1053-recruits.sql): the foot's gold press is Recruit your party,
-     the next ground the second press (tests/recruits-world.mjs plays it) */
-  step('EC-1 ...the outgrown card\'s gold press stays the foot\'s (the Sell row its own press)', JSON.stringify(await goldOf()) === '["next-ground:"]' && want.primary === 'party', JSON.stringify({ gold: await goldOf(), primary: want.primary }));
+  /* the party is whole from the first hunt (Tyler 2026-12-26), so the foot's gold press is the next ground */
+  step('EC-1 ...the outgrown card\'s gold press stays the foot\'s (the Sell row its own press)', JSON.stringify(await goldOf()) === '["next-ground:"]' && want.primary === 'ground', JSON.stringify({ gold: await goldOf(), primary: want.primary }));
   step('EC-1 ...N and the stacks are what the server\'s own projection gives the card', !!sale && !!card && card.title === sale.title && card.words === sale.words,
     JSON.stringify({ card, server: sale && [sale.title, sale.words, sale.lines] }));
 

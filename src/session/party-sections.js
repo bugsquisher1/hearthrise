@@ -34,7 +34,7 @@
 
 import { roleForWeapon, WEAPON_ROLES } from '../data/hunt-roles.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { huntOf, staminaOf, cappedAt, serverNowOf } from './hunt-sections.js';
+import { huntOf, staminaOf, cappedAt, serverNowOf, MOST_SEATS } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
 import { STANCE_IDS } from './danger-sections.js';
@@ -48,7 +48,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT = /^[a-z0-9_]{1,64}$/;
 const OUTFIT = /^[a-z0-9_]{1,32}$/;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
+const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v < MOST_SEATS ? v : null);
 const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : t('link.adventurer'));
 const weapon = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(WEAPON_ROLES, v) ? v : null);
 /* A seat's own end as the server says it (1093-party-rule.sql): an end reason's word and its instant, else null. */
@@ -102,7 +102,7 @@ export function partyMembershipOf(cs) {
   if (!isObj(p) || typeof p.id !== 'string' || !UUID.test(p.id) || !Array.isArray(p.members)) return null;
   const hunt = typeof p.hunt === 'string' && HUNT.test(p.hunt) ? p.hunt : null;
   const at = Date.parse(String(read(cs, 'now'))), now = serverNowOf(cs);
-  const seats = p.members.slice(0, 8).map((m) => seatOf(m, hunt, at, now)).filter(Boolean).sort((a, b) => a.seat - b.seat);
+  const seats = p.members.slice(0, MOST_SEATS).map((m) => seatOf(m, hunt, at, now)).filter(Boolean).sort((a, b) => a.seat - b.seat);
   const me = seatNo(p.self_seat);
   if (me === null || !seats.some((s) => s.seat === me)) return null;
   ownHere(cs, seats, me);
@@ -156,7 +156,7 @@ export function partyPeopleOf(cs) {
   const v = read(cs, 'party_people');
   const out = new Map();
   if (!Array.isArray(v)) return out;
-  for (const p of v.slice(0, 8)) {
+  for (const p of v.slice(0, MOST_SEATS)) {
     if (!isObj(p) || seatNo(p.seat) === null || typeof p.user !== 'string' || !UUID.test(p.user)) continue;
     /* dye: the hero's four colors as the look's key (2027-03-05-hero-colors.sql), or null: drawn as the art is */
     out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });

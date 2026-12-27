@@ -164,8 +164,10 @@ const OWN_SQL = '2026-10-09-xp-frac-carry.sql';
 /* RE-MEASURED one pay rule (2026-12-24, src/data/ground-rates.js): the Cellar's kills an hour are measured, so the Slime's Sticky Core
    chance is 9% (was 8%): cores 64 -> 80; n 4412, fb733336 and 670 kills hold. Proof it is ONLY that row: --measure-draws with the 8% put
    back reads 64 again. */
+/* RE-MEASURED the tutorial (2026-12-26): the Slime left the Cellar's formula and drops 1 to 3 gp again (was 1), so the same draws land elsewhere:
+   cores 80 -> 54; n 4412, fb733336 and 670 kills hold. Proof it is ONLY that row: with `gp: [1, 1], formula: true` put back it reads 80 again. */
 const PRE_CHANGE_DRAWS = { n: 4412, hash: 'fb733336', kills: 670,
-  items: '{"sticky_core":80}' };   // re-measured lane S1 (instance engine; n = events); items lane/hunt-drops-2 (the junk cut took the slime's jelly and gel; the draws hold)
+  items: '{"sticky_core":54}' };   // re-measured lane S1 (instance engine; n = events); items lane/hunt-drops-2 (the junk cut took the slime's jelly and gel; the draws hold)
 /* RE-MEASURED lane/newcomer-pace (2026-12-11, 12-targets section 30): core-model.js LEVEL_HOURS firstS 36 -> 20, so combat skills 5 to 9
    cost less and the levelling hero (every combat skill at 5) levels more inside its 30 minutes: n 2432 -> 2492, a070112b -> 87c07eb2, kills
    162 -> 177. The slime hunt at the start-kit hero holds. Proof it is ONLY the curve: --measure-draws on a copy of this tree (src/ and

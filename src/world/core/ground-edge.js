@@ -16,12 +16,13 @@ export function noise(x, y, size, seed) {
 
 /** An edge the map draws in tiles, rounded: how much of a ground (`is`) lies in the 3 x 3 tiles round each tile, 0..1. */
 export function rounded(is, w, h) {
-  const soft = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let n = 0;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (is(Math.max(0, Math.min(w - 1, x + i)), Math.max(0, Math.min(h - 1, y + j)))) n += (2 - Math.abs(i)) * (2 - Math.abs(j));
-    soft[y * w + x] = n / 16;
+  const soft = new Float32Array(w * h), across = new Uint8Array(w * h);
+  /* each tile asked about once, then summed 1-2-1 along its row and down its column: asked nine times a tile, a whole town held a frame 40 ms */
+  for (let y = 0; y < h; y++) {
+    let left = is(0, y) ? 1 : 0, here = left;
+    for (let x = 0; x < w; x++) { const next = x + 1 < w ? (is(x + 1, y) ? 1 : 0) : here; across[y * w + x] = left + 2 * here + next; left = here; here = next; }
   }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) soft[y * w + x] = (across[Math.max(0, y - 1) * w + x] + 2 * across[y * w + x] + across[Math.min(h - 1, y + 1) * w + x]) / 16;
   return soft;
 }
 /** ...read at any px (x, y). */

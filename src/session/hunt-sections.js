@@ -15,7 +15,7 @@
 
 import { roleForWeapon, shotArmOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
-import { playedSlot } from './played-slot.js';
+import { playedSlot, treesOf } from './played-slot.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
@@ -219,14 +219,14 @@ export function huntBagOf(cs) {
 
 /** `hunt_settings`: the per-hero options of the active preset, and its bar. `arm`: the worn weapon's kind (hunt-roles.js shotArmOf), whose own ammo alone it fires. */
 export function settingsOf(cs) {
-  const v = settingsView(section(cs, 'hunt_settings')), eq = section(cs, 'equipment');
+  const v = settingsView(section(cs, 'hunt_settings'), treesOf(cs)), eq = section(cs, 'equipment');
   if (v && isObj(eq)) v.arm = shotArmOf(ITEMS[str(eq.weapon)]);
   return v;
 }
 
-/** A settings section in the panels' shape, from the raw object the server sent (the envelope's `hunt_settings`, or one saved
+/** A settings section in the panels' shape, from the raw object the server sent (the envelope's `hunt_settings` with the hero's `trees`, or one saved
     setup read on demand: src/session/preset-read.js, the same hr_hunt_settings_view shape), or null. */
-export function settingsView(s) {
+export function settingsView(s, trees = null) {
   if (!isObj(s) || int(s.preset) === null) return null;
   return {
     preset: s.preset,
@@ -247,7 +247,7 @@ export function settingsView(s) {
     gatherShare: int(s.gather_share), gatherInert: s.gather_inert === true,
     stopRules: list(s.stop_rules, (r) => (isObj(r) && Array.isArray(r.conditions) ? { conditions: list(r.conditions, conditionOf, 4), join: JOIN.test(String(r.join)) ? r.join : 'and', forMs: int(r.forMs) || 0 } : null), 3),
     grounds: list(s.grounds, (g) => str(g), 32),
-    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map((x) => playedSlot(slotOf(x), str(s.discipline))) : [],
+    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map((x) => playedSlot(slotOf(x), str(s.discipline), trees)) : [],
     /* The bar as the player SAVED it (hunt_settings.bar; empty for a new hero, whose shown bar is the start kit's). */
     storedBar: Array.isArray(s.bar) ? s.bar.slice(0, 20).filter(isObj) : [],
     /* THE STORE the slots may buy from, as the SERVER prices it (hr_hunt_basic_supplies via
@@ -317,12 +317,12 @@ function memberOf(m) {
     eating: bool(m.eating), drinking: bool(m.drinking), aggro: bool(m.aggro),
   };
 }
-
+export const MOST_SEATS = 64;   // heroes a party's lists are read for: an arena film seats every life of a deathmatch (src/hunt-view/arena-film.js)
 /** `party`: own membership plus instance-scoped peers. A solo hunt is a party of one. */
 export function partyOf(cs) {
   const p = section(cs, 'party');
   if (!p) return null;
-  const members = list(p.members, memberOf, 8);
+  const members = list(p.members, memberOf, MOST_SEATS);
   if (!members.length) return null;
   return { leader: int(p.leader), self: int(p.self), leaderSeat: int(p.leader_seat), selfSeat: int(p.self_seat), open: p.open !== false, members };
 }

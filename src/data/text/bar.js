@@ -31,6 +31,7 @@ export const BAR_TEXT = Object.freeze({
   tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',
   tip_chase_hold: 'Chase off: the hero holds position in a fight.',
   tip_distance_ranged: 'Tiles the hero keeps from its target.',
+  tip_distance_off_tank: 'Tiles the hero keeps from its target. At Distance {near} or {own}, an Off-Tank stands next to the tank when there is room.',
   tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
   tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
@@ -271,6 +272,7 @@ export const BAR_TEXT = Object.freeze({
   col_name: 'Name',
   /* a locked row's skill wait, after its lock (action-facts.js rowNeed): "Melee 10" */
   row_need_level: '{skill} {level}',
+  row_need_tree: '{n} points in {tree}',
   /* the same wait on a bar slot too small for the skill's name (action-bar.js .hb-cap-short) */
   /* Configure action: the two presses that swap this slot with the one before or after it, and the press under a list that shows only
      what this hero can use now ({n}: every row of the list) */

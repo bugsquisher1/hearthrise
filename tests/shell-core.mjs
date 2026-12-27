@@ -1662,7 +1662,7 @@ async function runTests(mods) {
      hunt's plan and what came of an ended hunt's choice, each from the server's sections alone. */
   t('R3f when the hunt ends: the choices the server offers, the plan in a sentence, and what came of it', () => {
     const TR = { skills: ['melee', 'ranged'], max_hours: 12, quotes: [{ skill: 'melee', level: 12, fee_h: 122 }, { skill: 'ranged', level: 3, fee_h: 68 }],
-      rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 12 } };
+      rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 12 } };
     const hero = (after, training = TR) => ({ read: (k) => ({ hunt_after: after, training })[k] });
     /* a fuel run the server still names from before the old Inner Flame retired (lane/cloud-retire-flame-skill, 2026-12-05): it has no words,
        so it is no job to go back to. (The job choice and its "Makes the last 7" left with it: no town pointer has a job's words now.) */
@@ -2271,7 +2271,7 @@ async function runTests(mods) {
         stamina: { ms: 69 * MIN, max_ms: 12 * H, at: iso(T0 + 13 * H), hunting: false },
         hunt: { session_id: S8, hunt_id: 'meadowbrook_thicket', ended: true, session: { end_reason: o.reason || 'stamina', ended_at: iso(END8) }, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 900, coins: 0 } },
-        training: { skills: ['melee'], max_hours: 12, quotes: [], rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: o.lv || 12 } },
+        training: { skills: ['melee'], max_hours: 12, quotes: [], rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: o.lv || 12 } },
         farm_land: { cap: 2, plot_level: 1, upgrade: null, plots: [] } }, o.env || {});
       const card = (o) => {
         const cs = heroOf(env(o), { s: S8, at: T0, xp: XP57, lv: 12, gold: 0, sp: 0, kills: 0 }, T0 + 13 * H);

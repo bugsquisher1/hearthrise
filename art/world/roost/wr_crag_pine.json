@@ -1,0 +1,37 @@
+{
+  "id": "wr_crag_pine",
+  "class": "sapling",
+  "style": "s1",
+  "material": "native",
+  "source": "wr_crag_pine.png",
+  "frame": [
+    64,
+    92
+  ],
+  "anchor_px": [
+    32,
+    91
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "aff6bff0-64f1-45ba-9be5-87ab20aabc80",
+    "name": "S1 pine"
+  },
+  "notes": "Wyvern Roost: the pines in the lee of the crag (common/pine, every line of it its own).",
+  "drawn": "tools/world-art/roost-ground.mjs",
+  "of": "common/pine"
+}

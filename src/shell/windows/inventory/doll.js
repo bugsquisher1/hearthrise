@@ -27,7 +27,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { compare, sortFits } from '../../bag-model.js';
-import { needOf } from '../../item-lore.js';
+import { needOf, ruleWords } from '../../item-lore.js';
 import { huntGear, huntWearWhy, wearBlock } from '../../gear-gate.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
@@ -42,7 +42,7 @@ import { ironOn, tw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, storedPiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
 import { standingOf } from '../../item-standing.js';
-import { pieceName, traitWords, traitRules, ruleWords, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { bestHero } from '../../item-verdicts.js';
@@ -425,7 +425,7 @@ function patchPieceFits(line, st, ctx, o) {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
       /* its base's change against the worn piece, as a plain row says it, then its Traits, or what its Signature does (fitDeltaHtml) */
       const worn = o.eq[sc.slot] || null;
-      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null, { piece: p, worn: wornPieceOf(st.cs, sc.slot) }), p.base === worn, traitWords(p) || ruleWords(p));
+      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null, { piece: p, worn: wornPieceOf(st.cs, sc.slot) }), p.base === worn, traitWords(p) || ruleWords(p, st.cs));
       if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;

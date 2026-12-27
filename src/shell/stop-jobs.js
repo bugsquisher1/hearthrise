@@ -9,6 +9,7 @@
 //   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
 //   stopJobWords(cs, peers, party)          the Stop Job press's words for another door held by a job (Training, the Tower, the Catacombs), or '' with no own job to end. Pure
 //   actStopJobs(ctx, sc, repaint, party) / actStopTraining(ctx, sc, repaint)     the presses
+//   stopHeroJob(account, cs, run)            the same press for one hero, sent through a window's own door `run(send, busy, done)` (Carry Over)
 //   startsWithout(cs, heroes)                the heroes a leader's party can start without: at jobs, the leader free; else none. Pure
 //   actStartWithout(ctx, sc, repaint, go)    THE OTHER WAY OUT (four-hero review 2026-12-24: two at work kept two from hunting unless each left the party by hand, ten presses):
 //                           those heroes leave the party, their jobs run on, and `go` presses Start for the rest, with its own asks. Invite All forms the party again
@@ -77,10 +78,15 @@ function actStopTraining(ctx, sc, repaint) {
   runIntent(sc, repaint, () => ctx.character.leaveHunt(), t('training.busy_stop'), () => '', ctx.character);
 }
 
-export function actStopJobs(ctx, sc, repaint, party) {
-  const cs = ctx.character, heroes = jobHolders(cs, ctx.peers(), party);
+const endJobs = (account, heroes, run) => {
   const done = allDone(heroes);
-  runIntent(sc, repaint, () => stopTradeJobs(ctx.account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'), cs);
+  run(() => stopTradeJobs(account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'));
+};
+export const stopHeroJob = (account, cs, run) => { if (openJobOf(cs)) endJobs(account, [cs], run); };
+
+export function actStopJobs(ctx, sc, repaint, party) {
+  const cs = ctx.character;
+  endJobs(ctx.account, jobHolders(cs, ctx.peers(), party), (send, busy, done) => runIntent(sc, repaint, send, busy, done, cs));
 }
 
 function actStartWithout(ctx, sc, repaint, go) {

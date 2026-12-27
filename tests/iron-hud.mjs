@@ -327,6 +327,10 @@ export function check(M) {
   ok('IH-15', food(10, stop).low && !food(10, stop).backed, 'ten left with nothing behind it reads as backed');
   ok('IH-15', (food(0).next || {}).id === 'salted_shrimp' && food(0).next.price === 3 && !food(0).low, 'an empty bag does not turn to the shop\'s food');
   ok('IH-15', food(0, stop).next === null, 'with nothing left and no shop the food is still ' + JSON.stringify(food(0, stop).next));
+  /* report #76: a slot naming the Shop's drink spends the hero's own first, so it shows that one and its count (the Shop behind it) */
+  const own76 = (n, slots = [use('salted_shrimp', 45)]) => M.supplyPlan('food', [0], { ...SET, slots }, { count: (_, id) => (id === 'cooked_shrimp' ? n : 0) });
+  ok('IH-15', own76(40).next.id === 'cooked_shrimp' && own76(40).next.n === 40 && own76(40).next.price === null && own76(10).backed, 'a Shop slot with 40 of the hero\'s own reads ' + JSON.stringify(own76(40).next));
+  ok('IH-15', (own76(0).next || {}).price === 3 && own76(40, [use('salted_shrimp', 45), use('cooked_shrimp', 60)]).next?.price === 3, 'a Shop slot with none of its own left, or with a slot of its own for them, is not the Shop\'s');
   const offSet = { ...SET, slots: BAR.map((x, i) => (i === 1 ? { ...x, enabled: false } : x)) };
   ok('IH-15', (food(40, offSet).next || {}).id === 'salted_shrimp', 'a rule switched off is still the one in use');
   /* the server's name for a loadout nobody has named is the window's word, a player's own name stands */
@@ -494,7 +498,7 @@ export function check(M) {
   const odd = Object.keys(ABILITIES).filter((id) => /undefined|NaN|null|ironhud\.|[{}]/.test(rows34(id)));
   ok('IH-34', !odd.length, 'broken words on ' + odd.map((id) => id + ': ' + rows34(id)));
   const want34 = { cross_cut: /^\d+% of Basic Attack 3 or Fewer Enemies \+60% Damage$/, harrow: /Enemies with Bleed \+40% Damage$/, lunge: /Primary Target \+40% Damage$/, red_harvest: /Healing 40% of Damage Dealt$/,
-    stand_fast: /^8% of Max Health Damage Taken −\d+% for 6s$/, dig_in: /^24% of Max Health over 8s$/, clear_spring: /Removes Harmful Effects$/, firepot: /Burning Ground 6s Damage per Second \d+% of Basic Attack$/ };
+    stand_fast: /^8% of Max Health Damage Taken −\d+% for 6s$/, dig_in: /^24% of Max Health over 8s$/, clear_spring: /Removes Harmful Effects$/, give_it_back: /^Per Hit Taken \d+% of Basic Attack Duration 5s$/, firepot: /Burning Ground 6s Damage per Second \d+% of Basic Attack$/ };
   const off34 = Object.keys(want34).filter((id) => !want34[id].test(rows34(id)));
   ok('IH-34', !off34.length, 'the rows read ' + off34.map((id) => id + ': ' + rows34(id)));
   ok('IH-34', DISCIPLINE_IDS.every((d) => typeof en['arm_' + d] === 'string' || typeof enIron['arm_' + d] === 'string'), 'a lock has no word for a weapon type: ' + DISCIPLINE_IDS.filter((d) => !enIron['arm_' + d]));
@@ -563,6 +567,7 @@ const MUTANTS = [
   ['IH-14', 'a switched-off slot reads ready', { slotState: (sl, ...a) => slotState({ ...sl, enabled: true }, ...a) }],
   ['IH-15', 'low is never backed', { supplyPlan: (...a) => ({ ...supplyPlan(...a), backed: false }) }],
   ['IH-15', 'a switched-off rule is used', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, slots: set.slots.map((x) => ({ ...x, enabled: true })) }, o) }],
+  ['IH-15', 'a Shop slot never shows the hero\'s own', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, set, { ...o, count: (sl, id) => (sl.action.id === id ? o.count(sl, id) : 0) }) }],
   ['IH-15', 'the shop is not counted', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, store: [] }, o) }],
   ['IH-16', 'a tank falls back where everyone does', { useLines: (x, r) => useLines(x, r, 'melee') }],
   ['IH-16', 'the food line is the lowest rule', { useLines: (x, r, w) => ({ ...useLines(x, r, w), food: 45 }) }],

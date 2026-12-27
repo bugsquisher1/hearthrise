@@ -23,8 +23,8 @@ EVEN = {
 }
 # CALM: (how much of a drawing's contrast stays, how much of its color goes), where the drawing would crowd whoever stands on it.
 CALM = {'field': (.6, 0), 'rock': (.7, .4)}
-HALF = {'gravel', 'sand', 'field'}   # drawn with stones as big as a hero: laid at half size
-LAID = {'cobble': laid.stones, 'water': laid.water}   # made by script, their drawings (town3) no longer used
+HALF = {'sand', 'field'}   # drawn with stones as big as a hero: laid at half size
+LAID = {'cobble': laid.stones, 'water': laid.water, 'gravel': laid.gravel}   # made by script, their drawings (town3) no longer used
 names = [k for k, r in json.loads((HERE.parents[1] / 'world/palette.json').read_text())['ramps'].items() for _ in r]
 pal = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for r in json.loads((HERE.parents[1] / 'world/palette.json').read_text())['ramps'].values() for c in r]
 

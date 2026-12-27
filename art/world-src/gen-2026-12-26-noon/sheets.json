@@ -1,0 +1,61 @@
+{
+ "groups": {
+  "cw": {
+   "slots": 16,
+   "description": "a single prop from a goblin copper mine in a cave for a dark fantasy medieval pixel art hunting game, high top-down three quarter view from above, brown grey rock, dark timber, raw orange copper and dull green verdigris, light from the upper left, one dark outline, worn and dirty, big clear shape, hard edged flat shades, no text, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/wk_feed_barrel.png",
+    "styles/mc_cask.png",
+    "styles/wk_charred_beams.png"
+   ],
+   "items": {
+    "lantern_post": "a short crooked wooden post with a lit oil lantern hung on it",
+    "copper_lumps": "a small heap of raw orange copper ore lumps in dark rock",
+    "green_rocks": "three rocks crusted with dull green verdigris",
+    "pot_stack": "a leaning stack of dented copper pots",
+    "timber_stack": "a stack of short rough mine timbers",
+    "pick_barrel": "a barrel full of pickaxes and shovels",
+    "stew": "a dented copper pot of green stew on three stones over a tiny fire",
+    "bone_heap": "a heap of gnawed bones and a rat skull"
+   }
+  },
+  "gs": {
+   "slots": 16,
+   "description": "a single prop from a goblin smelting yard for a dark fantasy medieval pixel art hunting game, high top-down three quarter view from above, black glassy slag, soot, dark iron, dull orange copper and a little sickly green fire, light from the upper left, one dark outline, worn and dirty, big clear shape, hard edged flat shades, no text, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/wk_feed_barrel.png",
+    "styles/mc_cask.png",
+    "styles/wk_charred_beams.png"
+   ],
+   "items": {
+    "slag_lumps": "a small heap of black glassy slag lumps",
+    "mould": "an iron casting mould tray with three bars of glowing orange copper",
+    "bars": "a small stack of dull orange copper ingots",
+    "coal": "a small heap of black coal",
+    "vent": "a crack in black slag with small sickly green flames in it",
+    "ladle": "a long handled iron ladle lying on a block, green drops in its bowl",
+    "broken_crucible": "a broken round clay crucible with cold green slag in it",
+    "tong_rack": "a small wooden rack with iron tongs and hammers hanging from it"
+   }
+  },
+  "hf": {
+   "slots": 16,
+   "description": "a single outdoor prop from an old battlefield at a muddy river crossing for a dark fantasy medieval pixel art hunting game, high top-down three quarter view from above, wet cold greens and browns, dull steel, faded red cloth, light from the upper left, one dark outline, worn and dirty, big clear shape, hard edged flat shades, no text, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/wk_charred_beams.png",
+    "styles/mg_carved_stone.png",
+    "styles/th_mossy_rocks.png"
+   ],
+   "items": {
+    "spears": "four broken spears stuck upright in a lump of mud",
+    "helm_stake": "a rusty helmet on top of a short wooden stake",
+    "grave": "a crooked wooden grave marker with a rag of red cloth tied on it",
+    "shield_heap": "a heap of three battered round shields",
+    "river_rocks": "a group of smooth wet grey river boulders with moss",
+    "cattails": "a thick clump of brown cattails and river reeds",
+    "mud_dead": "a skeleton in rusty mail half sunk in mud",
+    "cairn": "a small cairn of stacked river stones with a sword stuck in its top"
+   }
+  }
+ }
+}

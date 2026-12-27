@@ -7,7 +7,7 @@
 //                                  each, and a hero lands a piece of its own fighting style whole, another weight's plain armor or another kind of plain weapon in part, the rest never
 //   sealOf(hunt, n, rarity)        the ground's Rare Seal, or its Very Rare Seal ('very_rare', null while the ground rolls none): { chance(depth), slots: [{ slot, traits: [ids] }], ranks(depth): [{ rank, pct }], next(depth):
 //                                  { rank, depth } | null }, or null where no Rare rolls. The chance is the party's, with no pity or luck in it
-//   signaturesOn(hunt)             [{ id, name, slot, monster, chance, rule }]: the Signatures that drop there, `chance` a kill of `monster`, any Depth
+//   signaturesOn(hunt)             [{ id, name, slot, monster, chance }]: the Signatures that drop there, `chance` a kill of `monster`, any Depth
 //
 // Reading only: each number is the engine's own function (src/core/drops.js, trait-roll.js, signature-roll.js roll by them). Pure.
 // ════════════════════════════════════════════════════════════════════════
@@ -52,6 +52,6 @@ export function sealOf(hunt, n, rarity = 'rare') {
 
 export function signaturesOn(hunt) {
   const g = HUNT_GROUNDS[hunt];
-  return g ? Object.entries(homesOn(hunt)).flatMap(([monster, list]) => list.map((x) => ({ id: x.id, name: SIGNATURES[x.id].name, slot: x.slot, rule: SIGNATURES[x.id].tip,
+  return g ? Object.entries(homesOn(hunt)).flatMap(([monster, list]) => list.map((x) => ({ id: x.id, name: SIGNATURES[x.id].name, slot: x.slot,
     monster: (MONSTERS[monster] || {}).name || monster, chance: killChance(g, monster) * x.often }))).filter((x) => x.chance > 0) : [];
 }

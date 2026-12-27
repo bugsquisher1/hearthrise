@@ -37,7 +37,7 @@ import { storeOffWhy } from '../storage-model.js';
 import { ironStat, levelStep } from '../iron-stats.js';
 import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { signatureRuleOf } from '../item-lore.js';
+import { playOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
 import { asksFirst, holdAsks } from '../armed-ask.js';
 import { leaveNow } from '../return-report.js';
@@ -49,6 +49,7 @@ import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, lay
 import { actReportCache } from './report-cache.js';
 import { wearAll } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
+import { traitMark } from '../trait-tip.js';
 import { roomUnder } from './hunt-summary-iron.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
 import { allOwn, comingHome, counted, evenOf, readMates, toldOf } from './report-live.js';
@@ -206,7 +207,7 @@ export function foldStyles(list) {
   }
   return out;
 }
-const fact = (label, value, tone = '', trait = '') => ({ label, value, tone, trait });   // `trait`: a Trait's name, in its piece's rarity
+const fact = (label, value, tone = '', trait = '', mark = '') => ({ label, value, tone, trait, mark });   // `trait`: a Trait's name, in its piece's rarity; `mark`: what its hover card says (../trait-tip.js)
 /* THE HERO'S OWN PART (owner-approved report): what its role is there for leads, the damage it took for a Tank, the healing it did for a Healer, the
    damage it dealt for the rest. A card from before the server said them leads with its XP. */
 const WORDS = Object.freeze({ dealt: 'ironhud.dealt', healed: 'ironhud.healed', taken: 'ironhud.taken' });
@@ -239,13 +240,13 @@ const traitName = (tr) => (tr.signature ? '' : (traitRules({ base: '', traits: [
 export function swapFacts(cs, p, row) {
   if (!row || row.verdict === 'worn' || row.verdict === 'cannot') return [];
   if (row.verdict === 'build') return [fact(roleWords(row), '')];
-  const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity));
+  const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity, traitMark([tr])));
   return (row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [])
     .concat(row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss')), traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity || 'rare'), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
 }
 
 const factRows = (host, doc, list) => rows(host, list.map((f, i) => Object.assign({ i }, f)), { key: (f) => String(f.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),
-  patch: (el, f) => { const dt = el.querySelector('dt'); text(dt, f.label); cls(dt, 'rr-trait-name', !!f.trait); attr(dt, 'data-r', f.trait || null); attr(el, 'title', f.label); const dd = el.querySelector('dd'); text(dd, f.value); cls(dd, 'is-gain', f.tone === 'is-gain'); cls(dd, 'is-loss', f.tone === 'is-loss'); } });
+  patch: (el, f) => { const dt = el.querySelector('dt'); text(dt, f.label); cls(dt, 'rr-trait-name', !!f.trait); attr(dt, 'data-r', f.trait || null); attr(el, 'data-traits', f.mark || null); attr(el, 'title', f.mark ? null : f.label); const dd = el.querySelector('dd'); text(dd, f.value); cls(dd, 'is-gain', f.tone === 'is-gain'); cls(dd, 'is-loss', f.tone === 'is-loss'); } });
 
 /* the wax breaking and the sheet unrolling: its own frames for a second and a half, then the window's own tick moves the embers */
 function play(el, ctx, st, repaint) {
@@ -269,10 +270,10 @@ function paintSheet(el, ctx, st) {
 }
 
 /* what a piece does: its Traits by name, or a Signature's one fixed rule, which has none */
-const rulesOfPiece = (p) => (p.rarity === 'signature' ? [{ head: '', text: signatureRuleOf('', p) || (traitRules(p)[0] || { text: '' }).text }].filter((r) => r.text) : traitRules(p));
+const rulesOfPiece = (p, cs) => (p.rarity === 'signature' ? [{ head: '', text: signatureRuleOf('', p, playOf(cs)) || (traitRules(p)[0] || { text: '' }).text }].filter((r) => r.text) : traitRules(p));
 /* a name and its Traits end above the buttons (report.css .rr-presses): else the name is smaller, then each Trait runs on from its own name, then
    they take the whole sheet and the item's stats are left to the heroes' columns under it. Measured once a piece and a width */
-const PRESS_TOP = 78 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight', 'is-wide']);
+const PRESS_TOP = 78 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight', 'is-wide', 'is-least']);
 export function fitWords(ink, p) {
   const name = ink.querySelector('.rr-name'), key = p.id + ' ' + ink.offsetWidth;
   if (!ink.offsetHeight || ink.getAttribute('data-fit') === key) return;
@@ -286,7 +287,7 @@ export function sheetStats(list, room) {
   return list.filter((s) => kept.has(s));
 }
 const SHEET_ROWS = 7;   // above the presses
-function patchInk(ink, ctx, p, fresh) {
+function patchInk(ink, ctx, p, fresh, cs) {
   const item = ink.querySelector('.rr-item');
   const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
@@ -294,7 +295,7 @@ function patchInk(ink, ctx, p, fresh) {
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)
   text(ink.querySelector('.rr-kick'), find ? find.kind : standingWord(p));
   text(ink.querySelector('.rr-name b'), pieceName(p));
-  rows(ink.querySelector('.rr-traits'), find ? find.rules : rulesOfPiece(p), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
+  rows(ink.querySelector('.rr-traits'), find ? find.rules : rulesOfPiece(p, cs), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });
   fitWords(ink, p);
   const need = ITEMS[p.base], found = heroesOf(ctx).find((o) => o.slot === p.foundBy);
@@ -319,7 +320,7 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
  * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks, `climb` what a climb came
  * to (../tower-words.js climbEnd; ./report-ends.js draws it and a training session).
  */
-export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null, room = null }) {
+export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null }) {
   dressReport(root, ctx);
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
@@ -350,22 +351,21 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
     patch: (li, s) => { attr(li, 'data-r', gemOf(s.r)); cls(li, 'is-sel', s.r === st.kind); style(li, 'left', (s.cx / SHEET[0] * 100).toFixed(2) + '%'); text(li.firstElementChild, standingWord({ rarity: s.r })); text(li.lastElementChild, s.n > 1 ? '×' + whole(s.n) : ''); } });
   const ink = el.querySelector('.rr-ink');
   prop(ink, 'hidden', !inked);
-  if (inked) patchInk(ink, ctx, p, st.fresh === p.id);
   paintSheet(el, ctx, st);
   /* the heroes: the ones who were in this hunt, a recruit who joined after it is not one of them (review 2026-12-23 H03); a Rare is weighed on the whole account */
   const went = account.filter((o) => cards.has(o.slot)), heroes = (inked && weighs) || !went.length ? account : went;
   const going = inked && heroes.some((o) => comingOf(o, p)), verdicts = inked && weighs ? verdictsOf(heroes, p, going || !!p.worn) : new Map();
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
+  if (inked) patchInk(ink, ctx, p, st.fresh === p.id, heroes.find((o) => o.slot === st.hero) || cs);   // its Signature is told to the hero picked, whose abilities it names
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
-  /** @type {{ ground: any, offer: any, lead: boolean, room?: any }} */
+  /** @type {{ ground: any, offer: any, lead: boolean }} */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
-  /* a boss's room left for the party (../last-room.js) stands there instead, and no step leads home before his fight; a boss called out, a climb or a training
+  /* a boss called out, a climb or a training
      session leads nowhere (tests/tower-iron.mjs TI-10) */
-  const step = newest && cur && !cur.live && !end && !p && !room && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  const step = newest && cur && !cur.live && !end && !p && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
   if (step) { way.lead = false; way.ground = null; }
-  if (room) { way.lead = false; way.ground = null; way.room = room; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
@@ -457,7 +457,7 @@ function patchGear(li, ctx, o, p, v, max) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v && row.verdict !== 'tradeoff' ? v.words : '');
   cls(line, 'is-bare', !coming && !!row && row.verdict === 'tradeoff');
-  cls(line, 'is-long', pair && !coming && v.words.length > 9);   // four columns: a long word and Compare fill the line without its arrow
+  cls(line, 'is-long', pair && !coming && v.words.length > 8);   // four columns: a long word and Compare fill the line without its arrow
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
   const all = coming ? [] : swapFacts(o, p, row);
   /* a low window keeps to three where it can: the Item Level gives way first (four others sit closer: report.css, EI-23) */
@@ -466,7 +466,8 @@ function patchGear(li, ctx, o, p, v, max) {
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');
-  attr(more, 'title', cut < all.length ? all.map((f) => f.label + '  ' + f.value).join('\n') : null);
+  const rest = all.slice(cut);   // the ones it stands for: a line each, and what each Trait does
+  attr(more, 'data-lines', rest.map((f) => f.label + '\t' + f.value).join('\n') || null); attr(more, 'data-traits', rest.map((f) => f.mark).filter(Boolean).join(' ') || null);
 }
 /* a hero's own hunt: the Level it went from and to, its way to the next, its XP, then the rest */
 function patchResult(li, ctx, o, cards, newest) {

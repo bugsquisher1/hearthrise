@@ -175,7 +175,7 @@ const OPEN_CASES = Object.freeze([
 ]);
 
 /* the packs a party meets on `g`: every one, or on a ground of rooms the party's own */
-const partyRoute = (g) => new Set(g.rooms === true ? [g.route[g.partyRoom]] : g.route);
+const partyRoute = (g) => new Set(g.route);
 
 const cases = {
   /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "we need to fix pathing so that the tank doesn't stand next to the
@@ -307,6 +307,27 @@ const cases = {
     if (d < 1 || d > 3.2) return 'the spot is ' + d.toFixed(2) + ' from the ranger\'s own target, outside [1, 3.2]';
     if (!M.grid.los(inst.grid, { x: r.spot[0], y: r.spot[1] }, own)) return 'no line of sight from the spot';
     return gapOf(inst, r.spot[0], r.spot[1]) >= 2 ? null : 'the spot is next to a monster';
+  },
+  /* DISTANCE 1 (Tyler 2026-12-26: a javelin and shield set to 1 "is still at a distance"): every ranged role walks to a tile beside its target and
+     stands there, in range or not when it sets out; at 2 it keeps off every monster; with no free tile beside it, it attacks from where it is. */
+  'ranged-distance-one-is-beside-its-target': (M) => {
+    for (const role of ['skirmisher', 'ranger', 'mage', 'healer']) for (const from of [14, 18]) {
+      const k = H(M, 1, 10, 5, 'tank'); const r = H(M, 2, from, 5, role, { dist: 1 }); const e = E(M, 3, 0, 11, 5, 1);
+      const inst = fight(M, [k, r, e]);
+      place(M, inst);
+      if (!r.goal || Math.max(Math.abs(r.goal[0] - e.x), Math.abs(r.goal[1] - e.y)) !== 1) return role + ' at distance 1, from (' + from + ', 5), walks to ' + JSON.stringify(r.goal) + ', not beside its target at (11, 5)';
+      const h = H(M, 2, 12, 4, role, { dist: 1 }); const at = fight(M, [H(M, 1, 10, 5, 'tank'), h, E(M, 3, 0, 11, 5, 1)]);
+      place(M, at);
+      if (h.path.length) return role + ' at distance 1 leaves the tile beside its target';
+      const f = H(M, 2, 12, 4, role, { dist: 2 }); const far = fight(M, [H(M, 1, 10, 5, 'tank'), f, E(M, 3, 0, 11, 5, 1)]);
+      place(M, far);
+      if (!f.spot || gapOf(far, f.spot[0], f.spot[1]) < 2) return role + ' at distance 2 stays beside a monster';
+    }
+    const r = H(M, 2, 14, 5, 'skirmisher', { dist: 1 });
+    const ring = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && (dx !== -1 || dy)) ring.push([11 + dx, 5 + dy]);
+    const inst = fight(M, [H(M, 1, 10, 5, 'tank'), r, E(M, 3, 0, 11, 5, 1), ...ring.map(([x, y], i) => E(M, 4 + i, 0, x, y, 1))]);
+    r.tmode = 'follow'; place(M, inst); r.target = 3; r.goal = null; r.path = []; r.aiMs = 0; place(M, inst);
+    return r.path.length && r.target === 3 ? 'crowded out of its target in range, it walks off' : null;
   },
   /* RO-07: two ranged heroes on one target never claim one tile. */
   'two-rangers-two-spots': (M) => {
@@ -731,6 +752,8 @@ const cases = {
 };
 
 const mutants = [
+  { name: 'distance 1 keeps off every monster again', case: 'ranged-distance-one-is-beside-its-target',
+    edits: [['src/core/hunt/roles.js', 'if (h.dist === 1) { closeQuarters(inst, h, tgt, marked); return; }', '']] },
   { name: '[spell-content] a dropped staff plays the Mage again', case: 'every-magic-weapon-has-a-discipline',
     edits: [['src/data/wave3-uniques.js', "weaponType:'magic',discipline:'restoration',twoHanded:true,", "weaponType:'magic',twoHanded:true,"]] },
   { name: '[spell-content] the Banishing Censer names no discipline', case: 'every-magic-weapon-has-a-discipline',
@@ -772,13 +795,13 @@ const mutants = [
   { name: 'with no clear tile a healer leaves the tank out of its reach', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '  if (!to && holds && !(lost && near)) {', '  if (!to && holds) {']] },
   { name: 'a healer goes in for a tile that never reaches the tank', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '!(lost && near)', '!lost']] },
   { name: 'a healer in range of its target alone looks no farther (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));\n', ''], [R, '!(lost && near)', 'true']] },
-  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
-  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
   { name: 'the healer row does not tend', case: 'no-ground-hides-the-leader-from-the-healer', edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
-  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = fronted(inst) ? leaderOf(inst) : null;']] },
+  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = fronted(inst, h) ? leaderFor(inst, h) : null;']] },
   { name: 'with nobody in front a ranged hero keeps out of the ring all the same', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!front) return;\n', '']] },
-  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst) ? leaderOf', 'row.tends ? leaderOf']] },
-  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front')", "some((x) => x.role === 'tank')"]] },
+  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst, h) ? leaderFor', 'row.tends ? leaderFor']] },
+  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front' &&", "some((x) => x.role === 'tank' &&"]] },
   { name: 'reach is range alone, walls or not', case: 'healer-keeps-the-leader-in-reach', edits: [[R, ' <= row.range * row.range && los(inst.grid, { x, y }, k);', ' <= row.range * row.range;']] },
   { name: 'the kiting healer never looks for the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '    if (reaches && !reaches(h.x, h.y)) {', '    if (false) {']] },
   { name: 'a healer with no tile that reaches the tank gives up its own', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  if (!near && shoots) { stand(); return; }\n', '']] },
@@ -848,7 +871,7 @@ const mutants = [
   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',
     edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe', 'club'],"]] },
   { name: 'a stored bar keeps an ability its discipline does not hold', case: 'the-club-is-its-own-discipline',
-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
   { name: 'a magic weapon ignores its discipline', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';", "  if (item.weaponType === 'magic') return 'wand';"]] },
 ];
 

@@ -1,0 +1,75 @@
+{
+ "tail": "One single prop for a frozen river where dead men cut ice, on a grey winter dusk, in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and cold, slate blues, cold greys and dark weathered wood, snow drawn in flat pale blue-grey with a few lightest patches on top only, no people unless named, no text, no halo, no light rays, no floor, no snowy ground under it, no ground shadow, plain empty background.",
+ "jobs": {
+  "fir_tall": {
+   "description": "A tall old fir tree, its dark blue-green branches in wide layered tiers bent down under heavy snow, dark gaps between the tiers, a short dark trunk at the bottom.",
+   "w": 96,
+   "h": 144,
+   "seed": 2101,
+   "est": 6
+  },
+  "fir_small": {
+   "description": "A young narrow fir tree, dark blue-green, each tier of branches capped with snow, a short dark trunk at the bottom.",
+   "w": 64,
+   "h": 96,
+   "seed": 2102,
+   "est": 6
+  },
+  "dead_tree": {
+   "description": "A bare dead alder tree, black twisted branches with snow lying along their tops and a few long icicles, no leaves.",
+   "w": 112,
+   "h": 128,
+   "seed": 2103,
+   "est": 6
+  },
+  "icehouse": {
+   "description": "A squat round stone ice house, a thick dark stone drum with a low conical thatched roof under snow, long icicles along the eaves, a heavy iron-bound wooden door standing half open at the front with frosted dark inside, one small iron lantern with a dull amber light hanging beside the door.",
+   "w": 160,
+   "h": 144,
+   "seed": 2104,
+   "est": 6
+  },
+  "hoist": {
+   "description": "A heavy timber lifting crane built over a square hole sawn in river ice: a tall A-frame of dark beams, a rope and pulley, big iron ice tongs gripping one large clear pale blue ice block that hangs above the hole, black water in the hole.",
+   "w": 144,
+   "h": 144,
+   "seed": 2105,
+   "est": 6
+  },
+  "soldier_a": {
+   "description": "A dead medieval pikeman standing upright frozen inside a tall rough block of clear pale blue ice, his dark shape, helmet and pike plainly visible through the ice, snow on top of the block.",
+   "w": 64,
+   "h": 96,
+   "seed": 2106,
+   "est": 6
+  },
+  "soldier_b": {
+   "description": "A dead armored soldier on his knees with a round shield, frozen inside a low broad block of clear pale blue ice, one gauntlet sticking out of the ice, snow on top of the block.",
+   "w": 80,
+   "h": 80,
+   "seed": 2107,
+   "est": 6
+  },
+  "stack": {
+   "description": "A long neat stack of big square sawn river ice blocks, three high, pale blue faces with darker edges, straw between the layers, snow on top.",
+   "w": 112,
+   "h": 80,
+   "seed": 2108,
+   "est": 6
+  },
+  "sledge": {
+   "description": "A long low wooden cargo sledge with iron runners loaded with three big square blocks of pale blue ice tied down with rope, seen slightly from the side.",
+   "w": 112,
+   "h": 80,
+   "seed": 2109,
+   "est": 6
+  },
+  "boat": {
+   "description": "An old wooden river boat frozen fast and tilted in broken river ice, ribs showing through its side, a snapped mast hung with icicles, snow along its rail, jagged ice plates round the hull.",
+   "w": 160,
+   "h": 128,
+   "seed": 2110,
+   "est": 6
+  }
+ }
+}

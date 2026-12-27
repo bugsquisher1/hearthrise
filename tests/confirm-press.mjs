@@ -708,7 +708,7 @@ async function checks(overrides, shots, opts = {}) {
           const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
             alerts: { list: () => list, mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } }, dismiss() {}, subscribe: () => () => {} },
             /* the alert line is pressed first with no card up (while the card stands no line stands beside it: widgets/alerts.js), then the card */
-            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, open() {}, close() {}, subscribe: () => () => {} } };
+            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, openIds() { return this.up ? ['away'] : []; }, open() {}, close() {}, subscribe: () => () => {} } };
           const out = {}, threw = [];
           window.addEventListener('unhandledrejection', (e) => threw.push(String((e.reason && e.reason.stack) || e.reason)));
           const click = { type: 'click' };
@@ -964,7 +964,7 @@ const MUTANTS = [
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
   ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
   ['CP-AGE what a window is open on ages out', 'src/shell/armed-ask.js', '  if (open) OPEN.set(sc, open);', '  if (open) Object.assign(rest, open);'],
-  ['CP-AGE a question never ages', 'src/shell/shell.js', "    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched\n", ''],
+  ['CP-AGE a question never ages', 'src/shell/shell.js', " ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched\n", '\n'],
   ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],

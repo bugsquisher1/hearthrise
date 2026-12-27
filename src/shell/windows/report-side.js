@@ -13,7 +13,8 @@
 import '../../data/text/late/ironhud.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
-import { whole, gold, shortTime, lengthWords } from '../../render/format.js';
+import { whole, gold, lengthWords } from '../../render/format.js';
+import { leftEarly } from '../hunt-times.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
@@ -30,13 +31,14 @@ import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
-import { planOf, whyOn, wornBy, itemSays } from './report-wear.js';
+import { wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
 import { returnOf, awayLinesOf } from '../return-report.js';
 import { awayNowOf } from '../away-recap.js';
+import { spanWords } from '../after-hunt.js';
 import { heroesOf } from '../away-party.js';
 import { leadPlays } from '../go-ask.js';
 import { placesOpened } from '../next-unlock.js';
@@ -67,7 +69,7 @@ export function dressReport(root, ctx) {
   const place = head.firstElementChild;
   for (const q of ['.hsum-head', '.hsum-reason']) place.appendChild(left.querySelector(q));
   /* the dot after the reason is the line's own text (tests/tally-window-pure.mjs TW-18), hidden with the reason (report.css) */
-  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'));
+  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'), make('<p class="rp-gone" hidden></p>'));
   cols.before(head);
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
@@ -147,7 +149,7 @@ export function lootKept(cards, order = [], told = null) {
 const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });
 
 /* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
-const NAME_CHARS = 26, USE_CHARS = 30;
+const NAME_CHARS = 26, USE_CHARS = 30, NAME_ON_PRESS = 10;
 
 /** LOOT KEPT'S PICK: the player's while the hunt kept it, else the first find a hero still has (`held`), else the first. Writes and returns st.loot;
     st.lootLed says it was picked for the player, so it starts over with the report (./report-stage.js stagePick). Pure but for `st`. */
@@ -204,11 +206,13 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   cls(root, 'is-run-on', goesOn);
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : goesOn ? 'early.re_out' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
+  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: spanWords(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : goesOn ? 'early.re_out' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
   text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
+  const early = leftEarly(cur, list);
+  text(q('.rp-gone'), early); prop(q('.rp-gone'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   cls(root, 'is-told', !!cur);
@@ -287,7 +291,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(sec2, 'hidden', !kept.length);
   attr(sec2, 'data-first', st.looked ? null : '1');
   /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
-  st.plans = () => (here && !cur.live ? kept.map((r) => planOf(holds(r), account, r.it, r.to)).filter(Boolean) : []);
+  st.plans = () => (here && !cur.live ? kept.map((r) => wearPress(holds(r), account, r.it, r.to)).filter(Boolean) : []);
   const plans = new Map(st.plans().map((p) => [p.item, p]));
   /* A BOSS BEATEN FOR THE FIRST TIME (Tyler 2026-12-25: "the boss victory needs a bigger payoff"): what the party did to him, each number the server's own */
   const beat = !fight.length && list.map(bossWon).find(Boolean), named = !!beat && list.some(wonOver);
@@ -324,12 +328,15 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
   /* an upgrade goes on from here, for the hero who holds it, or into the bag of the hero it is for; Deposit is for the rest (T103) */
   const on = pick && !box ? plans.get(pick.it) || null : null;
+  /* (the press names the hero, so the line says why it is theirs: never the name's upgrade a second time) */
+  const why = on ? whyOn(on, account) : '';
   st.wear = on;
-  text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
+  text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? why || t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
   attr(act.querySelector('small'), 'title', pick && !gone && pick.use.join('\n') || null);
   /* a piece for one hero in another's bag, and no press for it: who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
-  text(act.querySelector('.rp-held'), pick && !box && !cur.live ? (on ? whyOn(on, account) : holderOf(pick)) : '');
+  text(act.querySelector('.rp-held'), pick && !box && !cur.live && !on ? holderOf(pick) : '');
   cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));
+  cls(sec2, 'is-tall', kept.some((r) => plans.has(r.it) && (nameOf(plans.get(r.it).hero) || '').length > NAME_ON_PRESS));
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
   const all = sec2.querySelector('[data-hs-act="rare-don-all"]');

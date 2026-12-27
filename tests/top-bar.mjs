@@ -89,6 +89,11 @@ function fresh(e) {
   for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 };
   e.tally = { held: [], paid_today: 0, per_day: 10, held_max: 3, weight: null, order: [], recent: [], day_ends_at: '2099-01-01T00:00:00Z' };
 }
+/* a hero at the Thicket's door with no task taken: the one tip left is Tamsin's (tamsins_task), whose control stands inside a group's menu (TB-5). The new hero's
+   own first tip is the Mill Cellar's since 2026-12-26 */
+const TASK_CARD = 'tamsins_task';
+const OTHER_CARDS = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL.map((c) => c.id).filter((id) => id !== TASK_CARD);
+function taskWaits(e) { fresh(e); e.state = Object.assign({}, e.state, { level_xp: 60000 }); if (e.level) delete e.level; e.inventory = {}; }
 function town(e) {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
@@ -382,11 +387,11 @@ async function checks(overrides, shots, firstRed = false) {
     }
 
     for (const size of SIZES.slice(0, 2)) { // TB-5
-      const { ctx, page, up, s } = await open(size, fresh, { coach: { read: ['styles'] } });
+      const { ctx, page, up, s } = await open(size, taskWaits, { coach: { read: OTHER_CARDS, hid: ['to_the_cellar'] } });
       if (!up) { fails.push('TB-5 [' + tag(size) + '] the World never came up'); await ctx.close(); continue; }
       await page.waitForTimeout(600);
       const card = await page.evaluate(() => { const p = document.querySelector('.hs-launchers .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
-      if (card !== 'tamsins_rats') { fails.push('TB-5 [' + tag(size) + '] CONTROL: the new hero\'s card is ' + card + ', not tamsins_rats'); await ctx.close(); continue; }
+      if (card !== TASK_CARD) { fails.push('TB-5 [' + tag(size) + '] CONTROL: the card is ' + card + ', not ' + TASK_CARD); await ctx.close(); continue; }
       const r0 = await ringed(page);
       if (r0.join() !== 'group:' + groupOf('tally')) fails.push('TB-5 [' + tag(size) + '] with the menu shut the ring is on ' + JSON.stringify(r0) + ', want the ' + groupOf('tally') + ' icon alone');
       /* The row draws the ring itself, where the coach would put it, so a paint finds the row unchanged and leaves it be: rings
@@ -429,7 +434,7 @@ async function checks(overrides, shots, firstRed = false) {
       else {
         await page.waitForTimeout(400);
         const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="tally"] > .hs-win-coach .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
-        if (inWin !== 'tamsins_rats') fails.push('TB-5 [' + tag(size) + '] her window holds the card ' + inWin);
+        if (inWin !== TASK_CARD) fails.push('TB-5 [' + tag(size) + '] her window holds the card ' + inWin);
       }
       await ctx.close();
       if (firstRed && fails.length) return fails;

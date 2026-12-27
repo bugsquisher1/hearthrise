@@ -13,7 +13,7 @@
 // reads in plain words (src/shell/training-words.js, src/data/refusal-words.js).
 //
 // THE RATE AND THE TRAINING ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14: one rate for every skill and Level, the item at
-// 200%; labels, the server's numbers): the quote's XP/h is the server's rate for this hero now; the item box shows the hours left on
+// 300%; labels, the server's numbers): the quote's XP/h is the server's rate for this hero now; the item box shows the hours left on
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
@@ -328,8 +328,8 @@ renderTraining.patch = function patchTraining(body, ctx) {
     : covers < tr.maxHours ? t('training.covers', { hours: covers, max: tr.maxHours }) : t('training.covers_all', { max: tr.maxHours }));
   for (const b of root.querySelectorAll('.tw-skill, .tw-place')) prop(b, 'disabled', sc.pending);
 
-  /* DETAILS. The server's rate for this hero now, each skill its own (Defense 15%): the item's (200%) while that skill's item time runs
-     and its switch is on, as the quote says (1201: never guessed from a number, since Defense's 200% is no other skill's rate) */
+  /* DETAILS. The server's rate for this hero now, each skill its own (Defense 15%): the item's (300%) while that skill's item time runs
+     and its switch is on, as the quote says (1201: never guessed from a number, since Defense's 300% is no other skill's rate) */
   text(root.querySelector('.tw-xp'), q && q.xpH !== null ? t(q.item ? 'training.xp_item' : 'training.xp', { xp: whole(q.xpH), skill: skillWord(q.skill) }) : '');
   text(root.querySelector('.tw-fee'), run && run.where === 'yard' ? t('training.fee', { gold: whole(run.feeH) }) : '');
   text(root.querySelector('.tw-run-clock'), run ? t('training.run_clock', { time: timeWords(runForMs(run, serverNow(cs))) }) : '');

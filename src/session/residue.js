@@ -275,6 +275,8 @@ function sanitizeCoach(v) {
   if (typeof v.quiet === 'string' && /^[a-z0-9_]{1,256}$/.test(v.quiet) && typeof v.quietIn === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.quietIn)) {
     out.quiet = v.quiet; out.quietIn = v.quietIn;
   }
+  /* the lesson this trip to town has had up (src/shell/coach-trips.js), and the visit it was up in */
+  if (typeof v.lesson === 'string' && /^[a-z]{1,16}$/.test(v.lesson) && typeof v.lessonIn === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.lessonIn)) { out.lesson = v.lesson; out.lessonIn = v.lessonIn; }
   if (typeof v.back === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.back)) out.back = v.back;
   /* the last-seen stamp that return's line was told from (away-recap.js awayMinMsOf) */
   if (out.back && Number.isSafeInteger(v.backAt) && v.backAt >= 0) out.backAt = v.backAt;

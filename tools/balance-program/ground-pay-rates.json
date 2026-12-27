@@ -370,26 +370,26 @@
    "print": "6e03b31c1d2e4dea"
   },
   "mill_cellar": {
-   "xp": 2.6705,
-   "coinH": 32125,
-   "lootH": 852,
+   "xp": 0.3981,
+   "coinH": 17738,
+   "lootH": 898,
    "played": {
     "refKillsHead": 120,
-    "coinPm": 128630
+    "coinPm": 131900
    },
-   "killsHead": 236,
+   "killsHead": 39,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 2.762,
-     "goldH": 34659
+     "xp": 0.408,
+     "goldH": 19870
     },
     "hammer": {
-     "xp": 2.579,
-     "goldH": 31295
+     "xp": 0.389,
+     "goldH": 17402
     }
    },
-   "print": "fc1c09eab1dc8185"
+   "print": "4181532e84abc376"
   },
   "mosslight_glade": {
    "xp": 1.1726,

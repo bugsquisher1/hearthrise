@@ -1,0 +1,42 @@
+{
+ "groups": {
+  "barrows_fell": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on dark gray green hill grass and brown pine needles, an unusual body shape that nobody would confuse with another creature, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "barrow_pikeman": "a possessed walking coffin: a skeleton soldier still inside his own upright wooden coffin, the coffin worn round his body like a barrel, thin bone arms and legs kicked out through the broken planks, his skull in an iron kettle hat looking out of a hole in the lid, one long rusty pike in his hand",
+    "cairn_wight": "a living pile of old standing stones: a broad walking burial cairn made of flat mossy gray stones stacked into thick legs, a wide body and long heavy stone arms, no head, a cold pale blue ghost light with a faint old face burning in the gap between the stones",
+    "ogre_bucker": "an extremely wide low ogre logger, gray green skin, shoulders three times as wide as his hips, tiny legs, knuckles resting on the ground, a flat head with an underbite and no neck, bark and wood chips stuck to him, a short thick two handled log saw in one fist",
+    "camp_boar": "a mutated giant boar, barrel fat and low to the ground, four long crooked tusks, a second smaller pair of eyes, black pitch and pine needles stuck in its bristles, a burst grain sack hooked on its tusks, short thick legs",
+    "ogre_hurler": "a two headed ogre, two ugly gray green heads arguing on one pair of huge shoulders, one head with one eye, a whole tree log lifted over both heads in two long arms, a rope belt with short logs hanging from it",
+    "pitch_pine": "a walking dead pine tree, a tall leaning trunk with torn bark walking on a wide skirt of spider like roots, thick shining black pitch running from cuts in its trunk like blood, a small iron tapping bucket still nailed to it, a few broken bare branches for arms, a dark hollow for a mouth",
+    "ogre_bucker_b": "a squat ogre woodcutter bent flat under a whole pine log that he carries across his back, so wide that he looks like a beetle, gray green skin, thick arms hooked over the log, a small scowling face low at the front, a hatchet in his belt",
+    "cairn_wight_b": "a ghost older than the hill, the stretched pale blue spirit of an ancient chieftain rising out of a small heap of cairn stones instead of legs, long thin arms, a deer skull for a face, flat stones floating in a slow ring round him"
+   }
+  },
+  "pyre_hold": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on black ash ground and gray castle flagstones, an unusual body shape that nobody would confuse with another creature, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "charred_pikeman": "three burnt skeleton soldiers melted together into one body that moves as one creature, a low crawling tangle of black bones, six arms and three skulls with orange embers glowing in the cracks, one long burnt pike sticking out of the front",
+    "stoker": "a huge dead fire keeper, very wide and hunched low, carrying a glowing heap of hot coals on his back like a snail carries its shell, soot black skin, long arms, a long iron rake with bent teeth dragged in one hand, dim orange eyes",
+    "lurcher": "a mutated ash gray wolf, starved and long, hairless burnt skin, ribs glowing orange from embers inside, a jaw split too wide and full of brass soldier tags, a crooked spine with bony spikes, smoke coming from its mouth",
+    "pyre_wraith": "a serpent made of an empty burial shroud, a long coiling snake of burnt white cloth with no body inside, rising up like a cobra, iron pins stuck through the cloth, the hood holding a hollow face of glowing orange embers",
+    "farmhand": "a small thin living farm boy in a rusty iron helmet far too big for him that covers his eyes, a patched brown work shirt, big boots, one hay fork held in both hands like a spear, a wooden bucket lid strapped to his arm",
+    "grave_guard": "a dead guard who carries his own grave: a very broad skeleton in dusty dark plate armor behind a huge carved gravestone slab that he holds as a shield, taller than his chest, a stone angel wing broken on one shoulder, a short heavy mace",
+    "hasks_lookout": "a thin living man who keeps watch from his own watchtower: a tall wicker basket frame strapped on his back with a small roof and a lit yellow lantern hanging above his head, a long gray hooded coat, a heavy crossbow held in both hands",
+    "pyre_priest": "a living priest in a wide red and black robe shaped like a bell, a tall iron crown of candle flames, a hundred burial knots tied in one endless thick cord that winds round him like a snake and drags on the floor, a burning iron bowl held up in one hand"
+   }
+  }
+ }
+}

@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -61,7 +61,24 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/spare-bones.js#SPARE_BONES:15 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -1100,8 +1117,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 92,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,9 +2373,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 60,
-     "distinct": 35,
+     "rows": 95,
+     "carrying": 62,
+     "distinct": 36,
      "low": 150,
      "high": 2400
     }
@@ -2433,7 +2450,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,7 +2505,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 66,
      "distinct": 12,
      "low": 2,
@@ -2549,8 +2566,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 92,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 17,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2628,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
-      "carrying": 92,
-      "distinct": 14,
+      "rows": 95,
+      "carrying": 95,
+      "distinct": 16,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,7 +2696,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,7 +2765,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 12,
       "distinct": 5,
       "low": 2,
@@ -2756,7 +2773,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 6,
       "distinct": 3,
       "low": 2,
@@ -2764,7 +2781,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 1,
       "low": 8,
@@ -3592,7 +3609,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3600,7 +3617,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3608,7 +3625,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3666,7 +3683,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 3,
      "distinct": 2,
      "low": 9,
@@ -4488,7 +4505,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4496,7 +4513,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 4,
       "low": 3,
@@ -4504,7 +4521,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4512,7 +4529,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4520,7 +4537,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4579,7 +4596,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 5,
       "low": 900,
@@ -4587,7 +4604,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4651,7 +4668,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5522,7 +5539,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5530,7 +5547,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5538,7 +5555,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -7765,7 +7782,7 @@
       "table": "src/data/hunt-grounds.js HUNT_GROUNDS",
       "rows": 30,
       "carrying": 30,
-      "values": 390
+      "values": 402
      },
      {
       "table": "src/data/hunts.js HUNTS",
@@ -10161,6 +10178,69 @@
    "authored": "2f91467cacdd0167"
   },
   {
+   "id": "danger.late-health",
+   "category": "monster-stats",
+   "name": "Monster Health past Level 48",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 });",
+     "binding": "LATE_HEALTH"
+    }
+   ],
+   "definition": "a ground whose reference Level is past `from` gives every monster more Health, in a straight line to pm permille more at `to` and no more after (src/core/hunt/monster-formula.js derivedRow); a blow and what a kill pays stay",
+   "range": "pm at most 250: the owner's yes, 2026-12-26 (\"up to 25% at Level 100\")",
+   "touches": "how fast a company levels past Level 50",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/monster-formula.mjs",
+      "what": "late: the Health past Level 48, and nothing before it",
+      "reads": [
+       "LATE_HEALTH",
+       "lateHealthPm"
+      ]
+     },
+     {
+      "file": "tests/ground-rates.mjs",
+      "what": "GR-11: the pay never gives the slowdown back",
+      "reads": [
+       "healthPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties/leveling)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths",
+   "authored": "cd5b410e7c95004d"
+  },
+  {
    "id": "danger.power-skill",
    "category": "monster-stats",
    "name": "What a combat skill is worth",
@@ -11376,7 +11456,7 @@
       "uncommon"
      ],
      "rows": 381,
-     "distinct": 169,
+     "distinct": 168,
      "low": 0.0508,
      "high": 1
     }
@@ -11583,7 +11663,7 @@
       "trophy"
      ],
      "rows": 531,
-     "distinct": 167,
+     "distinct": 166,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -12744,11 +12824,11 @@
   {
    "id": "gear.cuts",
    "category": "equipment",
-   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops",
+   "name": "Gear cuts and Fine (owned pieces only since 2026-12-26): how far a cut moves a plain piece, what Fine adds, and how often another weight or kind of weapon drops",
    "sites": [
     {
      "file": "src/data/gear-profiles.js",
-     "text": "export const FINE = Object.freeze({ dropPm: 200, levels: 3, salePm: 1500 });",
+     "text": "export const FINE = Object.freeze({ levels: 3, salePm: 1500 });",
      "binding": "FINE"
     },
     {
@@ -12763,27 +12843,27 @@
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),",
+     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),",
+     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),",
+     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),",
+     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300 }),",
      "binding": "GEAR_CUTS"
     }
    ],
-   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
-   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000",
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); no drop lands as one (src/core/drops.js); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
+   "range": "pm 200 to 400; Fine 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12)",
    "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
    "outcomes": [
     "dps",
@@ -12817,13 +12897,12 @@
     "asserts": [
      {
       "file": "tests/gear-cuts.mjs",
-      "what": "GC-1 every plain kind lands in its cuts",
+      "what": "GC-1 a plain row lands itself",
       "reads": [
        "GEAR_CUTS",
        "FINE",
        "OFF_WEIGHT_PM",
-       "OFF_WEAPON_PM",
-       "cutOfDrop"
+       "OFF_WEAPON_PM"
       ]
      }
     ],
@@ -12837,7 +12916,7 @@
    },
    "flags": [],
    "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)",
-   "authored": "1b055ff3a4c3be7e"
+   "authored": "15490ed0330a7508"
   },
   {
    "id": "gear.slot-weights",
@@ -12910,17 +12989,17 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),   // forging adds a Trait, never stats",
+     "text": "rarityLevels: Object.freeze({ rare: 13, very_rare: 23, hearthforged: 23, signature: 33 }),   // forging adds a Trait, never stats",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
+     "text": "ownLevels: Object.freeze({ tower: 23, catacombs: 13, fixedTrait: 13 }),",
      "binding": "GEAR_STEPS"
     }
    ],
    "definition": "a worn piece counts as an item of its Level plus its rarity's, stats only (src/core/gear-level.js); ownLevels: the Tower's weapons, the Catacombs' pieces and a named item that always carries a Trait, whose row is its rarity",
-   "range": "rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good",
+   "range": "rising with rarity, a Very Rare at most one tier and three more (23, Tyler 2026-12-26): it is replaced a tier later, never kept for good",
    "touches": "how much a rare find is worth beside the Shop's and the bench's gear, so every hunt's chase",
    "outcomes": [
     "dps",
@@ -12970,7 +13049,7 @@
    },
    "flags": [],
    "evidence": "STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23",
-   "authored": "c9ecb86cd1e1c91d"
+   "authored": "16434423f7ed0ea7"
   },
   {
    "id": "gear.hearth-molds",
@@ -14053,6 +14132,11 @@
     },
     {
      "file": "src/data/roads.js",
+     "text": "export const EXPERTISE = Object.freeze([",
+     "binding": "EXPERTISE"
+    },
+    {
+     "file": "src/data/roads.js",
      "text": "export const LINES = Object.freeze({ wounded: 800, healthy: 800, low: 350, fresh: 800, mend: 700, crowd: 4, pack: 3 });",
      "binding": "LINES"
     }
@@ -14109,13 +14193,14 @@
      "src/data/roads.js: [opt('long_reach', 'Long Reach', [fx('type', 2500, 'primary')]), opt('hot_edge', 'Hot Edge', [fx('type', 1800, 'rune')])],",
      "src/data/roads.js: export const HEARTH = Object.freeze([",
      "src/data/roads.js: export const FAVORED = Object.freeze([",
+     "src/data/roads.js: export const EXPERTISE = Object.freeze([",
      "src/data/roads.js: export const LINES = Object.freeze({ wounded: 800, healthy: 800, low: 350, fresh: 800, mend: 700, crowd: 4, pack: 3 });"
     ],
     "existingPatches": []
    },
    "flags": [],
    "evidence": "MEASURED (2026-12-23, 72 four-hero hunts; each Road against no Talents and against its two neighbors)",
-   "authored": "61e1bba578661adb"
+   "authored": "e0e1ab53fab10760"
   },
   {
    "id": "roads.limits",
@@ -15906,6 +15991,7 @@
      "src/data/rule-subjects.js#ROLE_DEFAULTS",
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
+     "src/data/hunt-roles.js#BOSS_FRONT",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
@@ -15919,7 +16005,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "bd32ef9a8824d665"
+   "authored": "8d59b4ab39d41f14"
   },
   {
    "id": "party.size",
@@ -18220,7 +18306,7 @@
      "binding": "TRAINING_RULES"
     }
    ],
-   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
+   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x3 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
    "range": "whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
@@ -18276,7 +18362,7 @@
     }
    ],
    "evidence": "CONFIRMED (read)",
-   "authored": "6a59282be7ca9e47"
+   "authored": "7ee3fbe48fc63858"
   },
   {
    "id": "econ.training-items",
@@ -18285,11 +18371,11 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "text": "boostPermille: 2000,",
+     "text": "boostPermille: 3000,",
      "binding": "TRAINING_GEAR"
     }
    ],
-   "definition": "x2 yard pay for 12 or 24 hours, 19,333 and 34,800 milli-hours of wage(1) (list prices 250,000 and 450,000 gold), ten a day",
+   "definition": "x3 yard pay for 12 or 24 hours, 19,333 and 34,800 milli-hours of wage(1) (list prices 250,000 and 450,000 gold), ten a day",
    "range": "whole",
    "touches": "a gold sink and idle skill pace",
    "outcomes": [],
@@ -18321,7 +18407,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "ecec7b6651508b12"
+   "authored": "d90c8364f5b714fe"
   },
   {
    "id": "econ.town-works",
@@ -18931,10 +19017,6 @@
    "why": "a sound row's default spacing (60 ms) between repeats of one sound: audio pacing only, display, never a gameplay number"
   },
   {
-   "at": "src/data/gear-cuts.js#cutOfDrop",
-   "why": "the clamp 0.999999 keeps the drop's own die inside [0, 1) before it is cut into permille slices: arithmetic hygiene, never a tuning number"
-  },
-  {
    "at": "src/data/sounds.js#ASK_LATE_MS",
    "why": "how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number"
   },
@@ -19153,6 +19235,22 @@
   {
    "at": "src/data/grounds/shape.js#*",
    "why": "the pack builders' defaults (a box's full density 8, the gather slider's shares): structure, the levers are the packs' rows"
+  },
+  {
+   "at": "src/data/arena.js#*",
+   "why": "the arena: one Level, loaned gear, nothing won or lost; no hunt, pay or XP reads it (measured by tools/arena/table.mjs)"
+  },
+  {
+   "at": "src/core/arena/**",
+   "why": "the arena's fight: its start time, endless supplies, how often a time limit is asked about, a slot's range; its numbers are data/arena.js"
+  },
+  {
+   "at": "src/core/hunt/amount.js#rivalBlow",
+   "why": "the arena only: a hundredth of a percent in a blow at a hero"
+  },
+  {
+   "at": "src/core/hunt/arena-step.js#countFallen",
+   "why": "the arena only: how many of a party have fallen (a list's place)"
   },
   {
    "at": "src/data/alerts.js#*",
@@ -19375,6 +19473,22 @@
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
   },
   {
+   "at": "src/core/hunt/group-up.js#AROUND_TANK",
+   "why": "geometry: the eight tiles beside one tile"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#GROUP_TILES",
+   "why": "geometry: how near its mark a stray stands to be brought in; how many come is the ability row's and CHALLENGE_GROUPS"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#groupUp",
+   "why": "the order free tiles are picked in (beside the tank first, then beside the off-tank): ranks, no size reads them"
+  },
+  {
+   "at": "src/data/spare-bones.js#SPARE_BONES",
+   "why": "the bounds of a player's own setting (Bones to Keep), not a price or a rate: what a Bone feeds the fire is FLAME's"
+  },
+  {
    "at": "src/core/hunt/drag.js#hookAim",
    "why": "the order Far Hook picks its monster in (0 first to 4 last): ranks, no size reads them; its reach, blow and stun are its ability and status rows"
   },
@@ -19441,6 +19555,10 @@
   {
    "at": "src/core/hunt/amount.js#healAmount",
    "why": "units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top"
+  },
+  {
+   "at": "src/core/hunt/damage.js#landHit",
+   "why": "units: a hero's Dodge in hundredths of a percent read as permille (10)"
   },
   {
    "at": "src/core/hunt/damage.js#pipedBlow",
@@ -19699,10 +19817,6 @@
    "why": "the tutorial ground's last rest, long enough to read its last page: no hunting ground has rooms"
   },
   {
-   "at": "src/data/cellar-lessons.js#LESSON_WAIT_MS",
-   "why": "how long a tutorial door waits for its lesson: no fight, no pay, no hunting ground"
-  },
-  {
    "at": "src/data/bosses.js#bossRole",
    "why": "a ppm to share conversion (/ 1e6)"
   },
@@ -19717,6 +19831,10 @@
   {
    "at": "src/data/abilities.js#RETIRED_MOVES",
    "why": "the last numbers of a move no weapon casts: its Talents and an old report word themselves from them, the engine reads none"
+  },
+  {
+   "at": "src/data/abilities.js#TREE_SKILL_STEP",
+   "why": "which step of a tree teaches its ability: where a choice stands, the ability's own row carries its numbers"
   },
   {
    "at": "src/core/hunt/abilities.js#effect",
@@ -19866,7 +19984,9 @@
     "reach",
     "selfStacks",
     "shieldPm",
+    "shownMs",
     "stunMs",
+    "topplesMs",
     "tossMs",
     "turnsMs",
     "unlock",
@@ -20121,7 +20241,6 @@
     "densityMax",
     "endsAtLevel",
     "partyEndsAtLevel",
-    "partyRoom",
     "pockets",
     "pullDist",
     "respawnMs",
@@ -20751,6 +20870,13 @@
     "wayRound"
    ],
    "typed": 2
+  },
+  "src/data/hunt-roles.js#BOSS_FRONT": {
+   "pin": "count",
+   "keys": [
+    "step"
+   ],
+   "typed": 1
   },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",
@@ -21407,7 +21533,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 149
+   "typed": 155
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21990,6 +22116,7 @@
    "pin": "count",
    "keys": [
     "armor",
+    "everyMs",
     "everyS",
     "heldPm",
     "maxHitPm",
@@ -22002,7 +22129,7 @@
     "windupShare",
     "windupSize"
    ],
-   "typed": 35
+   "typed": 36
   },
   "src/data/monster-spells.js#MEND_CAP": {
    "pin": "count",
@@ -22024,6 +22151,14 @@
     "takePm"
    ],
    "typed": 13
+  },
+  "src/data/danger.js#LATE_HEALTH": {
+   "pin": "count",
+   "keys": [
+    "from",
+    "pm"
+   ],
+   "typed": 2
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",
@@ -22388,11 +22523,10 @@
   "src/data/gear-profiles.js#FINE": {
    "pin": "count",
    "keys": [
-    "dropPm",
     "levels",
     "salePm"
    ],
-   "typed": 3
+   "typed": 2
   },
   "src/data/loot-bands.js#OFF_WEIGHT_PM": {
    "pin": "count",
@@ -22411,10 +22545,9 @@
   "src/data/gear-profiles.js#GEAR_CUTS": {
    "pin": "count",
    "keys": [
-    "dropPm",
     "pm"
    ],
-   "typed": 8
+   "typed": 4
   },
   "src/data/base-drops.js#EVERY_HOURS": {
    "pin": "count",
@@ -22524,6 +22657,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/data/roads.js#EXPERTISE": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 3
   },
   "src/data/roads.js#LINES": {
    "pin": "count",
@@ -23127,11 +23267,10 @@
   "src/data/recruits.js#RECRUITS": {
    "pin": "count",
    "keys": [
-    "atLevel",
     "count",
     "maxLevel"
    ],
-   "typed": 3
+   "typed": 2
   },
   "src/data/shops.js#SHOP_OFFERS": {
    "pin": "count",

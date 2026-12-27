@@ -202,6 +202,19 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* the arena (2026-12-26): off while the server plays the fight, without four heroes, and once the day's ranked fights are spent */
+  'src/shell/windows/arena.js': [
+    { cond: 'p.pending || !p.heroes || (ranked', words: "!p.heroes ? t('arena.need_four') : p.msg", where: 'Fight: the line beside it says four heroes are needed; with none left today the ranked rows read Fights Left 0; while the server plays it, it reads its own busy word' },
+    { cond: 'p.pending', words: "t(p.pending ? 'arena.fighting' : 'arena.fight')", where: 'a hero\'s square while the server plays the fight: the Fight button says so' },
+  ],
+  'src/shell/death-replay-view.js': [
+    { cond: 'at >= film.length', words: "at >= film.length ? 'early.watch_again'", where: 'Skip once a fight\'s film is over: the end stands on screen, and Play reads Watch Again' },
+  ],
+  /* the new phone look's row (2026-12-26): what stands there is a picture and a line, not an action refused */
+  'src/shell/widgets/phone-hud.js': [
+    { cond: '!own', words: "attr(b, 'aria-label', f.name)", where: 'a friend\'s hero in the row of faces: its name and Health are the whole of it, and no sheet of yours stands behind it' },
+    { cond: '!away', words: "name: t('door.to", where: 'the line over the World in town: it only names the place; on a hunt it opens the hunt\'s sheet' },
+  ],
   /* the clicking pass (2026-12-24): the bar's Loadout menu, a hero's card and Preparation's press for everybody */
   'src/shell/widgets/iron-loadouts.js': [
     { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
@@ -268,6 +281,7 @@ export const REASONS = Object.freeze({
   ],
   /* lane/cloud-company-flame: the Hearth panel's Burn, off while the company flame is at its room */
   'src/shell/windows/hearth.js': [
+    { cond: '!m.bones.on', words: "attr(bones.querySelector('button'), 'aria-pressed', String(m.bones.on))", where: 'Bones to Keep while Burn Spare Bones is off: that switch stands on the same line, unlit' },
     { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
   /* the small windows of the new interface (2026-12-22): the line at the foot says what a press waits for */
@@ -428,6 +442,9 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/inventory/menu.js': [
     { cond: 'on && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'every item-menu entry that is off: its own line under it (Cook all, Equip, Sell, Lock, Put on the bar, Link in chat)' },
+  ],
+  'src/shell/windows/inventory/item-presses.js': [
+    { cond: 'busy || no', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'the menu of a Rare or a worn piece: an entry that is off has its reason under it (Requires Level 30)' },
   ],
   'src/shell/windows/inventory/iron-menu.js': [
     { cond: 'on && !why && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'the new item menu: an entry that is off has its reason under it, or is it ("Market Closed")' },
@@ -688,8 +705,8 @@ export const REASONS = Object.freeze({
   ],
   /* the Christmas popup */
   'src/shell/windows/gift.js': [
-    { cond: 'sc.pending || !!sc.kept', words: "t('gift.unlocked'", where: 'a skin once one is kept: the foot says which is unlocked, and the others are gone' },
-    { cond: 'worn || !(sc.kept || sc.look)', words: "t('gift.choose_one')", where: 'the press itself: Choose a Skin until one is picked, and Equipped once the hero wears it' },
+    { cond: 'sc.pending || !!kept', words: "t('gift.unlocked'", where: 'a skin once one is kept: the foot says which is unlocked, and the others are gone' },
+    { cond: 'sc.pending || worn || !picked', words: "t('gift.choose_one')", where: 'the press itself: Choose a Skin until one is picked, and Equipped once the hero wears it' },
   ],
   'src/shell/windows/wardrobe.js': [
     { cond: '!f.canEquip', words: "text(root.querySelector('.hw-wd-state')", where: 'the Wardrobe\'s Equip: the line under the look\'s name says why ("No Sword version", "Needs Premium"; the tile says it too), and data-off-why on a press' },

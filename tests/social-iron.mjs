@@ -36,6 +36,7 @@
 //   SO-13 a person the server names with no id (2124) stands in Sent Requests, Blocked and the clan's Sent Invitations as the one beside it does, and each
 //         press sends what the server takes
 //   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
+//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641: the plates' presses and the foot's stand apart, each whole and in reach
 //   SO-14 the Town Crier muted from a crier's own mark in Chat (Tyler 2026-12-25): the menu's one entry, then the paid line is gone, the player's stays and
 //         one line says where to turn it on; Chat Settings shows the switch off, and its press brings the line back
 // mutant-anchors: src/shell/widgets/alerts.js src/shell/menu-providers.js src/shell/windows/chat-iron.js
@@ -318,6 +319,10 @@ async function named(open, fails) {
     await c.act('cl-revoke', '[data-id="' + S.id(77) + '"]');
     const off = c.srv.sent(/^clan_invite_revoke/).map(([, b]) => b.p_user_id);
     if (!same(off, [S.id(77)])) fails.push('SO-13 Cancel Invitation sent ' + JSON.stringify(off));
+    /* Chat over the Clan window on a small laptop hides what it lies on: their words printed over each other (the second party audit, 2026-12-27) */
+    await c.page.setViewportSize({ width: 1366, height: 641 }); await pressBar(c.page, 'chat'); await c.page.waitForTimeout(800);
+    const lies = await c.page.evaluate((q) => { const chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), a = chat && chat.getBoundingClientRect(), b = document.querySelector(q.trim()).getBoundingClientRect(); return chat ? { over: a.right > b.left && a.top < b.bottom, plate: getComputedStyle(chat).backgroundColor } : null; }, w('clan'));
+    if (!lies || !lies.over || !/^rgb\(/.test(lies.plate)) fails.push('SO-13 Chat over the Clan window reads ' + JSON.stringify(lies));
   }
   await c.done();
 }
@@ -635,6 +640,45 @@ async function said(open, fails) {
   if (r.ok) { const seat = await r.words('.so-seat'); if (!/In Havora/.test(seat)) fails.push('SO-12 a hero back in the party after leaving its hunt reads ' + JSON.stringify(seat)); }
   await r.done();
 }
+/* SO-16 the Party window in a browser on a small laptop (the 50-party audit, 2026-12-26: Promote to Leader lay on Leave Party and the gold press) */
+async function low(open, shot, fails) {
+  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true]]) {
+    const at = ' in ' + lang + ' at ' + width + 'x' + height + (hunt ? ' in a hunt' : ''), env = S.party(hunt ? { hunting: true } : {}), r = await up(open, fails, 'SO-16', 'hunt-party', hunt ? S.inHunt(env) : env, { fonts: true, lang, viewport: { width, height } });
+    if (r.ok) {
+      await r.page.waitForTimeout(500);
+      await shot(r.page, 'social-iron-party-low-' + width + '-' + lang);
+      const l = await r.page.evaluate(LOOK, w('hunt-party')), laid = () => r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button, ' + q + '.so-seat-a:not(.is-quiet) button')].filter((b) => b.getClientRects().length).filter((b) => { const x = b.getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText), w('hunt-party')), under = await laid();
+      const cut = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot *')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText), w('hunt-party'));
+      if (l.cut.length || l.out.length || !l.foot || under.length || cut.length) fails.push('SO-16 the Party window' + at + ' reads ' + JSON.stringify({ ...l, under, cut }));
+      /* Disband's own question: its two answers lay under the heroes (the second party audit, 2026-12-27) */
+      if (!hunt) {
+        await r.act('so-disband'); await r.page.waitForTimeout(300);
+        await shot(r.page, 'social-iron-disband-low-' + width + '-' + lang);
+        const asked = await laid(), two = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button')].filter((b) => b.getClientRects().length).length, w('hunt-party'));
+        if (asked.length || two < 2) fails.push('SO-16 Disband asks' + at + ' and its answers read ' + JSON.stringify({ asked, two }));
+      }
+    }
+    await r.done();
+  }
+}
+/* SO-15 a full set of long names on a small laptop: each is whole in its own row (the 50-party audit, 2026-12-26: three lines lay over the next slot's name) */
+const LONG_SET = [['helmet', 'iron_helm_fine'], ['necklace', 'wolfbone_torc'], ['earrings', 'copper_studs'], ['cape', 'woolen_cloak'], ['weapon', 'iron_warhammer_fine'], ['ring1', 'copper_ring'], ['body', 'iron_platebody_fitted'], ['ring2', 'copper_ring'],
+  ['gloves', 'iron_gauntlets_fine'], ['belt', 'bronze_belt'], ['pants', 'iron_platelegs_fine'], ['boots', 'iron_boots_fitted']];
+async function names(open, shot, fails) {
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const r = await up(open, fails, 'SO-15', 'honor', S.alone, { fonts: true, lang, viewport: { width: 1366, height: 641 }, rpc: { hr_inspect: (b) => ({ ...S.profile(b), gear: LONG_SET.map(([slot, item]) => ({ slot, item, temper: 0 })) }) } });
+    if (r.ok) {
+      await r.page.keyboard.press('i');
+      if (!(await wait(r.page, (q) => document.querySelectorAll(q).length > 9, w('inspect') + '.so-gear b', 6000))) fails.push('SO-15 CONTROL: no profile in ' + lang);
+      await r.page.waitForTimeout(400);
+      await shot(r.page, 'social-iron-profile-' + lang);
+      const bad = await r.page.evaluate((q) => { const win = document.querySelector(q.trim()).getBoundingClientRect(), rows = [...document.querySelectorAll(q + '.so-gear')], ink = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        return rows.flatMap((e) => { const b = e.getBoundingClientRect(), t = ink(e.querySelector(':scope > span:last-child')); return t.top < b.top - 1 || t.bottom > b.bottom + 1 || t.right > b.right + 1 || b.bottom > win.bottom - 20 ? [e.innerText.replace(/\s+/g, ' ') + ' ' + Math.round(t.height) + ' px'] : []; }); }, w('inspect'));
+      if (bad.length) fails.push('SO-15 names out of their rows in ' + lang + ': ' + bad.join(', '));
+    }
+    await r.done();
+  }
+}
 async function unask(open, shot, fails) {
   const [MINE, THEIRS] = ['33333333-0000-4000-8000-00000000000a', '33333333-0000-4000-8000-00000000000b'], P = w('hunt-party'), press = '[data-hs-act="so-unask"]';
   const env = S.party({ size: 2, invited: [GUEST, 'Joss'], invites: [{ id: MINE, name: GUEST, can: true }, { id: THEIRS, name: 'Joss', can: false }] });
@@ -712,6 +756,8 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-14')) all.push(() => crierMuted(open, fails, shot));
     if (runs('SO-10')) fails.push(...await leadRule(ROOT));
     if (runs('SO-11')) all.push(() => unask(open, shot, fails));
+    if (runs('SO-16')) all.push(() => low(open, shot, fails));
+    if (runs('SO-15')) all.push(() => names(open, shot, fails));
     if (runs('SO-13')) all.push(() => named(open, fails));
     if (runs('SO-12')) all.push(() => said(open, fails));
     if (runs('SO-9')) all.push(() => fullParty(open, shot, fails));
@@ -721,6 +767,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SO-13 the Clan window reads through Chat', 'src/shell/shell.js', '(at.max !== null && at.max < minH) || onWindow(w, layer)', 'at.max !== null && at.max < minH'],
   ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
   ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
   ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],
@@ -758,6 +805,8 @@ const MUTANTS = [
   ['SO-10 a friend\'s hero is drawn with another weapon', 'src/shell/windows/party-iron.js', 'weapon: (worn.get(m.seat) || {}).weapon, ', ''],
   ['SO-10 the notice leads nowhere', 'src/shell/own-party.js', "hunts = !!s && iron &&", 'hunts = false &&'],
   ['SO-11 an invitation this account can\'t take back has the press', 'src/shell/windows/party-iron.js', 'x.name === name && x.can)', 'x.name === name)'],
+  ['SO-16 the camp stands whatever the room', 'src/styles/iron-social.css', '.so-party[data-low] .so-camp { display: none; }', '.so-party[data-low] .so-camp { }'],
+  ['SO-15 the longer languages leave the names no room', 'src/styles/iron-social.css', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 168px 1fr;', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 260px 1fr;'],
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
   ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
   ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],

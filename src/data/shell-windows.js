@@ -111,11 +111,12 @@ export const SHELL_WINDOWS = Object.freeze([
   /* WORK IS FOUND (lane/work-discovery, blind audit 2026-12-07: nobody found town work in 85 minutes behind an unlabeled pick): its icon
      carries its name (`named`), and the Town menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
   /* size l (Work build 2026-12-22): under ?ui=iron the board is the rack, the picked job's order and the Start, a whole board like the
-     Market; an M window stops above the dock, which at 1366x768 left it 431 px with the Start below the fold */
-  Object.freeze({ id: 'skills-trade', size: 'l', ironWidth: 1000, label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
+     Market; an M window stops above the dock, which at 1366x768 left it 431 px with the Start below the fold.
+     No ironWidth (Tyler 2026-12-26): over a hunt only the sides have room, so it takes the L width and lays the order beside the job (iron-work.css) */
+  Object.freeze({ id: 'skills-trade', size: 'l', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
-     its old key R opens the Shop on it. */
-  Object.freeze({ id: 'shop', size: 'l', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
+     its old key R opens the Shop on it. No ironWidth (Tyler 2026-12-26, as Work): over a hunt only the sides have room, so the shelves take it (iron-shop.css) */
+  Object.freeze({ id: 'shop', size: 'l', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
   Object.freeze({ id: 'market', size: 'l', ironWidth: 1420, place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */
@@ -152,6 +153,9 @@ export const SHELL_WINDOWS = Object.freeze([
      opening the window on its Chest tab */
   Object.freeze({ id: 'tower', place: 'town', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', section: 'tower', orElse: 'inventory',
     glyph: 'uiFlame', size: 'm', ironWidth: 880, width: 660, object: 'ledger', menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })]) }),
+  /* THE ARENA (Tyler 2026-12-26: "LETS GET THE PVP ARENA IN ASAP"): four heroes in loaned gear against saved parties, nothing at stake. Shown only while the
+     server sends the `arena` section (its switch). Not a place of the town: a hero on a hunt may fight, since the arena reads names and looks alone. */
+  Object.freeze({ id: 'arena', size: 'l', ironWidth: 1180, label: 'Arena', key: null, noShortcut: true, group: 'town', section: 'arena', glyph: 'uiTrophy', width: 960, object: 'plain', over: true }),
   /* The setup builder (Tyler 2026-11-11): the setups column beside the HUD's own 2 x 10 slot grid, so it is as wide as Hunts. No icon of its
      own since the bar's groups (2026-11-16): the door beside the bar's setup name opens it (action-bar.js, drawn from this row: the
      glyph, the name, the key), so does Hunt prep under a ground's Go as, and P. Its glyph is a written plan (Tyler 2026-11-17: the
@@ -191,7 +195,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'gift', label: 'Merry Christmas!', key: null, noShortcut: true, glyph: 'uiChest', width: 680, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-11-01: the play cap's refusal opens a centered popup (windows/play-cap.js). It has nothing to say until the server refuses a start, so no key. */
   Object.freeze({ id: 'play-cap', label: 'Hero Limit Reached', key: null, glyph: 'uiWarn', width: 420, object: 'plain', launcher: false, modal: true }),
-  /* Tyler 2026-11-14: after a hero's first Krell kill, Holly and Venn ask it to pick a side (windows/faction-join.js opens it once; the
+  /* Tyler 2026-11-14: after a hero's first Krell kill, Ellie and Venn ask it to pick a side (windows/faction-join.js opens it once; the
      Character window's Faction tab offers it again). Shown only while the server sends the `factions` section (its switch). */
   Object.freeze({ id: 'faction-join', label: 'Choose a Side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, size: 'm', ironWidth: 1240, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". It opens floating there (never docked) as the

@@ -11,7 +11,7 @@
 // (core/hunt/damage.js), Chase and Distance core/hunt/roles.js (tankPos, meleePos,
 // rangedPos, keepDistance), Target core/hunt/targeting.js. Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { HUNT_STANCES } from '../../data/rule-subjects.js';
+import { HUNT_STANCES, ROLE_DEFAULTS } from '../../data/rule-subjects.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { settingsOf } from '../../session/hunt-sections.js';
@@ -57,6 +57,7 @@ export function fightTip(id, val, s) {
   }
   /* DISTANCE: a melee hero fights beside its target whatever it says, until Chase is off and it backs away */
   const away = melee && s.chase === false && s.distance > 1;
+  if (row && row.leads) return { name: t('prep.distance'), line: t('bar.tip_distance_off_tank', { near: 1, own: ROLE_DEFAULTS[s.role].dist }) };
   return { name: t('prep.distance'), line: t(away ? 'bar.tip_distance_away' : melee ? 'bar.tip_distance_melee' : 'bar.tip_distance_ranged') };
 }
 

@@ -101,6 +101,7 @@ export const CONFIGURE = {
   to_party: 'Drużyna w promieniu {n} [pola|pól|pól]',
   exclusive: 'Wyklucza się z',
   replaces: 'Zastępuje',
+  swaps: 'Zastępuje: {name}',
   per_cast: '{n} na użycie',
   weapon: 'Broń',
   requires: 'Wymagane',

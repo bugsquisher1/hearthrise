@@ -1025,7 +1025,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       await page.screenshot({ path: file });
       return file;
     },
-    /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the recruit press at Level 5, in All characters) */
+    /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the first screen's one press, which starts the Mill Cellar: enterHunt) */
     /* A NEW HERO STANDS AT THE HEARTH WITH ITS FIRST TASK TAKEN (src/app/first-entry.js): `{ task: true }` plays that, the first entry as a
        player meets it, and `{ hunt: true }` goes on into the Mill Cellar by the presses the coach names. The default refuses the page's
        one take (the server never sees it), for the walks that start with no task: the game's own refusal path. Harness only. */
@@ -1045,21 +1045,38 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     /** Settings -> Show every window, as a player turns it on: a window the Path opens later (Work, at Level 5) then answers its key at once. */
     async showEveryWindow() {
       const box = '[data-hs-win="settings"] [data-sid="ui.showEveryWindow"]';
+      await this.shutFirstScreen();   // Escape shuts it before it opens Settings
       await page.keyboard.press('Escape');
       await page.waitForSelector(box, { state: 'attached' });
       await page.$eval(box, (e) => { if (!e.checked) e.click(); });
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('[data-hs-win="settings"]'));
     },
+    /** The first screen (src/app/first-entry.js) stands over a new party's hero on every entry until its hunt begins: put it away, as a player who shuts it. */
+    async shutFirstScreen() {
+      const first = '.hs-win:is([data-hs-win="characters"], [data-hs-win="recruit"]):not([hidden], .is-leaving)';
+      for (let i = 0; i < 3 && await page.$(first); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+    },
     /** Hunts window -> the ground -> Enter (the same two presses a player makes). Entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
       const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
       const { HUNT_INDEX } = await import('../../src/data/hunts.js');
       if (here && (await page.evaluate(() => document.querySelector('.ht-name')?.textContent || '')) === (HUNT_INDEX[huntId] || {}).name) return;
+      await this.shutFirstScreen();
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');
+      /* a new player's first hunt is the four's: the press brings the first screen back (src/shell/coach-start.js), and its own press recruits them and starts the Cellar */
+      const go = '.hs-win:not([hidden], .is-leaving) :is([data-hs-act="recruit-go"], [data-hs-act="recruit-send"])', out = '[data-hs-act="leave"]:not([hidden])';
+      const next = await Promise.race([page.waitForSelector(out).then(() => ''), page.waitForSelector(go).then(() => go)]);
+      if (next) await page.click(go);
       await page.waitForSelector('[data-hs-act="leave"]');
+    },
+    /** The four's first hunt, played to its own end: about two minutes, home at Level 5. */
+    async firstHunt() {
+      await this.enterHunt('mill_cellar');
+      for (let i = 0; i < 6 && !await page.$('.hsum-card .hsum-title'); i++) { await world.skip(2); await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 15000 }).catch(() => null); }
+      await page.waitForSelector('[data-hs-win="hunt-summary"] .hsum-card.is-on');
     },
     async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]'); },
     close: async () => { driver.contexts.delete(ctx); await ctx.close(); },

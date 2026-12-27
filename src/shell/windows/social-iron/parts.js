@@ -116,18 +116,19 @@ export function settle(root, ctx, tab) {
   const so = root.querySelector('.so'), form = formOf(root, ctx);
   attr(so, 'data-tab', tab);
   attr(so, 'data-short', form === 'tall' ? null : form === 'hunt' ? 'hunt' : '');
+  attr(so, 'data-low', form === 'hunt' && (FORM.get(root) || { room: LOW_PX }).room < LOW_PX ? '' : null);
   paintFigures(root, ctx.doc);
 }
 /** The form a window takes, by the room its frame leaves it: 'tall', 'short' (1366×768 in town, 1600×900 in a hunt) or 'hunt' (1366×768 in a hunt, where
     the frame also starts under the hunt's plate). The frame's cap is ./window-fit.js's; until it has one the screen says it (the same arithmetic). */
-const FORM = new WeakMap(), TALL_PX = 540, SHORT_PX = 425, BARS_PX = 337, PLATE_PX = 86;
+const FORM = new WeakMap(), TALL_PX = 540, SHORT_PX = 425, BARS_PX = 337, PLATE_PX = 86, LOW_PX = 330;   // LOW_PX: a browser on a small laptop (1280×593) has no room for the camp over the plates
 export function formOf(root, ctx) {
   const v = ctx.doc && ctx.doc.defaultView, w = root.closest('.hs-win'), cap = w ? w.style.maxHeight : '', was = FORM.get(root);
   if (!v || !v.innerHeight) return 'tall';
   if (was && was.cap === cap) return was.form;
   const body = cap && w.offsetHeight ? w.querySelector('.hs-win-body') : null, h = huntOf(ctx.character);
   const room = body ? parseFloat(cap) - (w.offsetHeight - body.clientHeight) : v.innerHeight - BARS_PX - (h && !h.ended ? PLATE_PX : 0), form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt';
-  if (body) FORM.set(root, { cap, form });
+  if (body) FORM.set(root, { cap, form, room });
   return form;
 }
 export const isShort = (root, ctx) => formOf(root, ctx) !== 'tall';

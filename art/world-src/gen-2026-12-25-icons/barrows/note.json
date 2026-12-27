@@ -1,0 +1,445 @@
+{
+ "calls": {
+  "barrow_pikeman": {
+   "slots_n": 16,
+   "job": "ca5550cb-d4d0-48b2-aa57-effcef2de48a",
+   "object": "108dd041-10b0-4f8b-8c4b-959fba4f20cb",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "barrow_pikeman_a",
+    "barrow_pikeman_b",
+    "barrow_pikeman_c",
+    "barrow_pikeman_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "cairn_wight": {
+   "slots_n": 16,
+   "job": "70401d36-6fa0-4c84-8c7f-0c26719c2478",
+   "object": "0e6f678e-6ffa-4b3a-a0ca-7a101b7252a5",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "cairn_wight_a",
+    "cairn_wight_b",
+    "cairn_wight_c",
+    "cairn_wight_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "muster_knight": {
+   "slots_n": 16,
+   "job": "24b1f6a4-c207-4eb5-b713-5c0c7f703795",
+   "object": "b8ba335b-290e-4cf9-b55e-bc2c310c8f1d",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "muster_knight_a",
+    "muster_knight_b",
+    "muster_knight_c",
+    "muster_knight_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "captain_hask": {
+   "slots_n": 16,
+   "job": "cdf00111-ca04-4f6c-a068-03a56b0a04e2",
+   "object": "b14b922a-3faf-4f47-ae3c-11e35060a944",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "captain_hask_a",
+    "captain_hask_b",
+    "captain_hask_c",
+    "captain_hask_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ogre_bucker": {
+   "slots_n": 16,
+   "job": "ab7084d5-2fea-4a9a-85dd-60b51d7c6733",
+   "object": "d0e2bbc6-55f7-4903-9981-a56bb575caa4",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "ogre_bucker_a",
+    "ogre_bucker_b",
+    "ogre_bucker_c",
+    "ogre_bucker_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "camp_boar": {
+   "slots_n": 16,
+   "job": "86974f4f-8e3a-42aa-81c7-7cad30bd74bb",
+   "object": "3eb57fdb-312b-40bf-ac37-07f09c215579",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "camp_boar_a",
+    "camp_boar_b",
+    "camp_boar_c",
+    "camp_boar_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ogre_hurler": {
+   "slots_n": 16,
+   "job": "6fec5cd0-f4cb-4f14-ae47-69b7dd3cbc8c",
+   "object": "c761b7e5-7fd0-46a5-a528-00beb012ca20",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "ogre_hurler_a",
+    "ogre_hurler_b",
+    "ogre_hurler_c",
+    "ogre_hurler_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "pitch_pine": {
+   "slots_n": 16,
+   "job": "36c741ad-65eb-4f63-b8d4-7031fed58761",
+   "object": "52340180-6942-4be3-ada7-254fa825cbe5",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "pitch_pine_a",
+    "pitch_pine_b",
+    "pitch_pine_c",
+    "pitch_pine_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "foreman_hobb": {
+   "slots_n": 16,
+   "job": "5f6504ac-f5ad-4af4-95b1-3470ce8e20f7",
+   "object": "129cfead-bff6-45ec-9751-901efd61ee8e",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "foreman_hobb_a",
+    "foreman_hobb_b",
+    "foreman_hobb_c",
+    "foreman_hobb_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "charred_pikeman": {
+   "slots_n": 16,
+   "job": "a15a291a-95db-4d6e-bb67-5681589c235a",
+   "object": "25a8c3af-1e71-49a7-9e4b-0368a619a393",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "charred_pikeman_a",
+    "charred_pikeman_b",
+    "charred_pikeman_c",
+    "charred_pikeman_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "stoker": {
+   "slots_n": 16,
+   "job": "6a9cc29d-f271-4de6-9365-d5a05e678acb",
+   "object": "61533864-85d8-4e5a-a838-e1496963e336",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "stoker_a",
+    "stoker_b",
+    "stoker_c",
+    "stoker_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "lurcher": {
+   "slots_n": 16,
+   "job": "76acf942-83bc-43d7-80a1-946e0d074548",
+   "object": "94064856-a1df-4cba-96c9-981d2b569bc9",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "lurcher_a",
+    "lurcher_b",
+    "lurcher_c",
+    "lurcher_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "pyre_wraith": {
+   "slots_n": 16,
+   "job": "83fc32cd-327b-4241-a543-beb1717e4e88",
+   "object": "befdc8a7-425f-4098-8ea9-00256c12dee1",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "pyre_wraith_a",
+    "pyre_wraith_b",
+    "pyre_wraith_c",
+    "pyre_wraith_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "provost": {
+   "slots_n": 16,
+   "job": "47acae3e-5daf-480d-aff7-1d6710fb16a2",
+   "object": "2797480c-92b4-4e40-8df3-e80eb08fc933",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "provost_a",
+    "provost_b",
+    "provost_c",
+    "provost_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "farmhand": {
+   "slots_n": 16,
+   "job": "86448111-dfd1-48a8-aa57-8c1c84d08f1d",
+   "object": "8102b34b-5bb8-4f67-af35-a093117a4929",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "farmhand_a",
+    "farmhand_b",
+    "farmhand_c",
+    "farmhand_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "grave_guard": {
+   "slots_n": 16,
+   "job": "045a1334-a99e-4ff1-8a14-af8548bbdcfb",
+   "object": "d5b3acc6-edaf-466d-a436-0d68ea505d5e",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "grave_guard_a",
+    "grave_guard_b",
+    "grave_guard_c",
+    "grave_guard_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "hasks_lookout": {
+   "slots_n": 16,
+   "job": "d2005928-4a5d-44ec-b13e-8cef4a2f5f09",
+   "object": "c083fb32-a586-407f-974e-a988f2a05825",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "hasks_lookout_a",
+    "hasks_lookout_b",
+    "hasks_lookout_c",
+    "hasks_lookout_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "pyre_priest": {
+   "slots_n": 16,
+   "job": "37a20ced-6843-4bf2-8b07-e5ba0aed58fb",
+   "object": "dd7b1a37-a167-486d-86d1-4fb02abc094a",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "pyre_priest_a",
+    "pyre_priest_b",
+    "pyre_priest_c",
+    "pyre_priest_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "gatekeeper": {
+   "slots_n": 16,
+   "job": "d546fc67-910e-4749-87fe-cf728929f1a5",
+   "object": "9eb48dc6-320c-491a-846b-e5471e3bdfcf",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "gatekeeper_a",
+    "gatekeeper_b",
+    "gatekeeper_c",
+    "gatekeeper_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "lord_krell": {
+   "slots_n": 16,
+   "job": "23ccb723-0165-4f1c-9184-7c17eeb2f027",
+   "object": "ea53131a-3d36-48f4-8608-098517e3bc7f",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "lord_krell_a",
+    "lord_krell_b",
+    "lord_krell_c",
+    "lord_krell_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 4232,
+   "balance_after_submit": 4232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4032
+}

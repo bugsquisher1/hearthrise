@@ -30,7 +30,8 @@
 //             player_cosmetics 'outfit' row, written once by hr_outfit_bundle_use (2027-04-30-sweeps-coat.sql), and the Character
 //             window lists it only once the server says the hero owns it.
 //   gift      the instant (ISO, UTC) a gift look is for: an account made before it picks ONE of them (hr_gift_look_pick, 2970-gift-looks.sql;
-//             src/shell/windows/gift.js), every hero's for good. PROMISED TO PLAYERS (owner 2026-12-25): never sold, bundled or given again
+//             src/shell/windows/gift.js), every hero's for good; the first players own all of them
+//             (3220-gift-looks-all.sql holds their cutoff). PROMISED TO PLAYERS (owner 2026-12-25): never sold, bundled or given again
 //             (tests/gift-looks-db.mjs GL-SOLD). Listed, like a bundle row, only once owned. null: no gift.
 //   pieces    the faction pieces (src/data/factions.js FACTION_OUTFITS) a hero must hold, EVERY one, to own this look: claimed with
 //             standing (hr_faction_claims), never taken back, kept across a swap. hr_outfit_owned reads the claims for such a row

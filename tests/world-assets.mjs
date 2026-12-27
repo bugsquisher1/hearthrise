@@ -732,6 +732,7 @@ function selftest(atlases) {
   s1('an effect naming a drawing script that is not in the tree', 's1-source', planted({ class: 'vfx', drawn: 'tools/world-art/no-such-script.mjs' }));
   s1('a world sprite claiming a drawing script', 's1-source', planted({ class: 'barrel', drawn: 'tools/world-art/glance-spark.mjs' }));
   s1('a standing sprite claiming the season\'s script', 's1-source', planted({ class: 'tree', drawn: 'tools/world-art/season-art.mjs' }));
+  s1('a standing sprite claiming the flags\' script', 's1-source', planted({ class: 'part', drawn: 'tools/world-art/arena-flags.mjs' }));
   s1('a building claiming the town-life script', 's1-source', planted({ class: 'lot', drawn: 'tools/world-art/town-life.mjs' }));
   /* a floor painted by rule is one of the named, by its own script, and a floor */
   s1('a floor nobody named, claiming a painter', 's1-source', planted({ class: 'terrain', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));
@@ -770,7 +771,7 @@ function selftest(atlases) {
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [kit] ${kind} (kinds hit: ${[...kinds].join(', ') || 'none'})`); }
   };
   kitCase('the Glade placing a Barrow March prop (another region\'s kit)', 'place', { maps: placing('mosslight_glade', 'hf_pikes_fallen') });
-  kitCase('Wickstead placing the Warrens\' throne (another ground\'s signature)', 'signature', { maps: placing('wickstead', 'cw_throne') });
+  kitCase('Wickstead placing the Warrens\' melting pot (another ground\'s signature)', 'signature', { maps: placing('wickstead', 'cw_melting_pot') });
   kitCase('Wickstead placing a variant of the Sewer\'s signature', 'signature', { maps: placing('wickstead', 'grate_bridge_short') });
   kitCase('a ground with three signature pieces', 'shape', { kits: withGh((k) => ({ grounds: { ...k.grounds, wickstead: { family: 'meadow', signature: ['a_one', 'a_two', 'a_three'] } } })) });
   kitCase('a hunting ground no region claims', 'region', { kits: withGh((k) => ({ grounds: Object.fromEntries(Object.entries(k.grounds).filter(([g]) => g !== 'mosslight_glade')) })) });
@@ -792,14 +793,16 @@ function selftest(atlases) {
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [wet] at ${at}`); }
   };
   wetCase("the Glade's sluice boards on one 75 px span (Tyler 2026-11-14)", 'mosslight_glade 44,21', reworked('mosslight_glade', (o) => o.filter((x) => !(x.id === 'cw_plank_bridge_wide' && x.y === 23))));
-  wetCase("a stone taken out of the Glade's ford", 'mosslight_glade 9,21', reworked('mosslight_glade', (o) => o.filter((x) => !(FOOTHOLD_IDS.includes(x.id) && x.x === 9 && x.y === 21))));
+  /* the redrawn grounds hold their fords in the paint: a brook tile opened to walking is what a stone taken out was */
+  const opened = (map, tx, ty) => GROUND_MAPS.map((m) => (m.id === map ? { ...m, rows: m.rows.map((r, y) => (y === ty ? r.slice(0, tx) + '.' + r.slice(tx + 1) : r)) } : m));
+  wetCase("a tile of the Glade's brook opened to walking", 'mosslight_glade 28,19', opened('mosslight_glade', 28, 19));
   wetCase("Wickstead's footbridge taken up", 'wickstead 29,8', reworked('wickstead', (o) => o.filter((x) => x.id !== 'wk_footbridge')));
-  wetCase("a stone taken out of Wickstead's ford (lane/a-ground-paths: the brook again, a stone on every open tile; lane/a-cave-walls: each its own laying)", 'wickstead 29,31', reworked('wickstead', (o) => o.filter((x) => !(FOOTHOLD_IDS.includes(x.id) && x.x === 29 && x.y === 31))));
+  wetCase("a tile of Wickstead's brook opened to walking", 'wickstead 31,12', opened('wickstead', 31, 12));
+  wetCase("the stone taken out of the Sallow Moss's pool", 'sallow_moss 22,22', reworked('sallow_moss', (o) => o.filter((x) => !(FOOTHOLD_IDS.includes(x.id) && x.x === 22 && x.y === 22))));
   wetCase("the Thicket's raft taken up", 'meadowbrook_thicket 30,5', reworked('meadowbrook_thicket', (o) => o.filter((x) => !(x.id === 'mb_log_bridge_long' && x.x === 30 && x.y === 5))));
   wetCase("the Warrens' Drop on one span", 'coppercap_warrens 51,21', reworked('coppercap_warrens', (o) => o.filter((x) => !(x.id === 'cw_plank_bridge_wide' && x.y === 23))));
-  wetCase("a hot slag tile of the Greenfire Smelter opened to walking", 'greenfire_smelter 1,24', GROUND_MAPS.map((m) => (m.id === 'greenfire_smelter'
-    ? { ...m, rows: m.rows.map((r, y) => (y === 24 ? r[0] + '.' + r.slice(2) : r)) } : m)));
-  const WET_MUTANTS = 6;
+  wetCase("a hot slag tile of the Greenfire Smelter opened to walking", 'greenfire_smelter 36,15', opened('greenfire_smelter', 36, 15));
+  const WET_MUTANTS = 8;
 
   // PIXELLAB 2026-11-11: the real pro sets read clean; a grade on palette-locked art and each bad tileset is named.
   const proClean = proTilesetFindings();
@@ -891,14 +894,14 @@ function selftest(atlases) {
   liveCase('a Mill Cellar rat with no corpse', 'rat (', monsters, without('giant_rat', dropClip('corpse')));
   liveCase('a Sewer bat with no death clip', 'culvert_bat (', monsters, without('sewer_bat', dropClip('death')));
   liveCase('a Warrens goblin with no attack', 'goblin_digger (', monsters, without('goblin_digger', dropClip('attack')));
-  liveCase('a slime with no swing north or one step round it', 'slime (mill_cellar) has no attack facing n or within', monsters,
-    without('slime', (sp) => ({ anims: { ...sp.anims, attack: { ...sp.anims.attack, dirs: Object.fromEntries(Object.entries(sp.anims.attack.dirs).filter(([d]) => d !== 'ne' && d !== 'nw' && d !== 'n')) } } })));
+  liveCase('a slime with no swing north or one step round it', 'sump_slime (millrace_sewer) has no attack facing n or within', monsters,
+    without('sewer_slime', (sp) => ({ anims: { ...sp.anims, attack: { ...sp.anims.attack, dirs: Object.fromEntries(Object.entries(sp.anims.attack.dirs).filter(([d]) => d !== 'ne' && d !== 'nw' && d !== 'n')) } } })));
   liveCase('a Thicket wolf whose corpse lacks the west facing', 'gray_wolf (', monsters,
     without('gray_wolf', (sp) => ({ anims: { ...sp.anims, corpse: { ...sp.anims.corpse, dirs: { ...sp.anims.corpse.dirs, w: [] } } } })));
   liveCase('a corpse frame pointing outside its atlas', 'points outside atlas', monsters,
-    without('slime', (sp) => ({ anims: { ...sp.anims, corpse: { ...sp.anims.corpse, dirs: { ...sp.anims.corpse.dirs, e: [[9999, 9999]] } } } })));
+    without('sewer_slime', (sp) => ({ anims: { ...sp.anims, corpse: { ...sp.anims.corpse, dirs: { ...sp.anims.corpse.dirs, e: [[9999, 9999]] } } } })));
   liveCase('a corpse frame that is blank', 'is a blank frame', monsters,
-    without('hive_wasp', (sp) => { const [x, y] = sp.anims.corpse.dirs.s[0]; const a = atlasOf('mill', sp); let blank = null;
+    without('barn_wasp', (sp) => { const [x, y] = sp.anims.corpse.dirs.s[0]; const a = atlasOf(sprites.barn_wasp.set, sp); let blank = null;
       for (let yy = 0; yy + sp.frame[1] <= a.height && !blank; yy++) for (let xx = 0; xx + sp.frame[0] <= a.width && !blank; xx += 1) { let any = false;
         for (let r = 0; r < sp.frame[1] && !any; r++) for (let c = 0; c < sp.frame[0]; c++) if (a.data[((yy + r) * a.width + xx + c) * 4 + 3]) { any = true; break; }
         if (!any) blank = [xx, yy]; }
@@ -934,7 +937,7 @@ function selftest(atlases) {
     if (hits.length) console.log(`  ✓ ${name}: caught by [ring] (${hits[0].slice(6, 80)}…)`);
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [ring] (wanted "${want}")`); }
   };
-  ringCase('the Ford\'s floor as it shipped before its shade (median 0.077 under the spawns)', 'banded_pikeman on hasks_ford', sprites, (g) => (g === 'hasks_ford' ? 0.077 : floors(g)));
+  ringCase('the Ford\'s floor painted a third brighter (median 0.087 to 0.116 under the spawns)', 'banded_pikeman on hasks_ford', sprites, (g) => (g === 'hasks_ford' ? 0.116 : floors(g)));
   ringCase('the Barrow Pikeman in an unlifted dark drawing (the Provost\'s charred plate)', 'barrow_pikeman on muster_barrows', { ...sprites, barrow_pikeman: sprites.provost }, floors);
   ringCase('a held monster with no west idle (never read as a pass)', 'captain_hask on muster_barrows facing w',
     without('captain_hask', (sp) => ({ anims: { ...sp.anims, idle: { ...sp.anims.idle, dirs: { ...sp.anims.idle.dirs, w: [] } } } })), floors);

@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-27 by the Coordinator (v0.3.54, 00:54 UTC, one file a call by the apply tool). Was: STAGED, NOT APPLIED (the first three abilities a Talent Tree teaches, 2026-12-26, waits for Tyler's yes on their numbers): the whole hunt sessions catalogue with Give It Back, All Together and Topple in hr_hunt_abilities and hr_hunt_action_ids and the world shape of the engine's new status; the pair rule lets a tree's ability stand beside a pair. No ground, kill bound, price or limit moves. A release that also carries simpler gear (3170 to 3172) generates this file again. ORDER: after 3150. EDGE-ORDER: before. This file and 3181 first, then the hr-accrue carrying the same src/data/abilities.js, then the client, whose bars name them."
+}

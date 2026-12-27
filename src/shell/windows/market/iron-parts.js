@@ -46,9 +46,9 @@ export const leafHtml = (kind, heads, list, o = {}) => '<div class="mk-lh mk-g-'
   + '<div class="mk-rows' + (o.cls ? ' ' + o.cls : '') + '"><ul data-l="' + list + '"' + (o.pick ? ' role="listbox"' : '') + ' aria-label="' + esc(o.label || heads[0][0]) + '"></ul><div class="mk-none" data-none="' + list + '" hidden><b></b></div>' + (o.more || '') + '</div>';
 
 /** One ledger row's element: its icon, its name over a small line, then its cells. `a` its attributes; cells: [[key, class, html]].
- * @param {{ two?: boolean, plain?: boolean, rarity?: string }} [o] */
-export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<li class="mk-lr mk-g-' + kind + (o.two ? ' is-two' : '') + (o.plain ? ' is-plain' : '') + '"' + (o.plain ? '' : ' role="option" tabindex="-1"')
-  + Object.entries(a || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('') + '><span class="mk-ic">' + itemIconHtml(ctx.glyphs, icon) + '</span><span class="mk-nm' + (o.rarity ? ' is-' + o.rarity : '')
+ * @param {{ two?: boolean, plain?: boolean, rarity?: string, wanted?: boolean, art?: string }} [o] `art`: its icon's own drawing, for a row that is no one item (a Rare Wanted's slot). */
+export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<li class="mk-lr mk-g-' + kind + (o.two ? ' is-two' : '') + (o.two && o.wanted ? ' is-want' : '') + (o.plain ? ' is-plain' : '') + '"' + (o.plain ? '' : ' role="option" tabindex="-1"')
+  + Object.entries(a || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('') + '><span class="mk-ic">' + (o.art || itemIconHtml(ctx.glyphs, icon)) + '</span><span class="mk-nm' + (o.rarity ? ' is-' + o.rarity : '')
   + '"><b></b>' + (o.two ? '<small></small>' : '') + '</span>' + cells.map(([k, c, h]) => '<span class="' + (c || '') + '" data-c="' + k + '">' + (h || '') + '</span>').join('') + '</li>');
 export const cell = (li, k) => li.querySelector('[data-c="' + k + '"]');
 const LONG = 20;   // letters a name holds on one line over its small line; a longer one takes that line's place (iron-market.css .is-long)
@@ -168,7 +168,7 @@ function paintChart(cv) {
   prop(tip, 'hidden', c.hot < 0);
   if (c.hot < 0) return;
   markup(tip, '<b>' + esc(ago === 0 ? t('market.mi_today') : t('market.mi_days_ago', { count: ago, n: whole(ago) })) + '</b>'
-    + rowsHtml(d ? [[t('market.mi_avg_price'), gp(d.avg), 'gold'], [t('market.mi_price_range'), d.lo === d.hi ? gp(d.lo) : t('market.mi_range', { lo: whole(d.lo), hi: whole(d.hi) }), 'gold'], [t('market.mi_sold'), whole(d.qty)]] : [[t('market.mi_sold'), t('market.never_yet')]]));
+    + rowsHtml(d ? [[t('market.mi_avg_price'), gp(d.avg), 'gold'], [t('market.mi_price_range'), d.lo === d.hi ? gp(d.lo) : t('market.mi_range', { lo: whole(d.lo), hi: whole(d.hi) }), 'gold'], [t('market.mi_sold'), whole(d.qty)]] : [[t('market.mi_sold'), t('market.never_priced')]]));
   cls(tip, 'is-left', c.hot > 14);
 }
 function watchChart(cv) {
@@ -184,7 +184,7 @@ export const wantedAt = (bids, gold) => (bids.orders > 1 ? t('market.mi_up_to', 
 /** Paint it for the item page `page` of `id`. `plan` the Buy plan (its lines are marked in the book), or null where nothing is bought here. */
 export function patchMarket(root, v, id, page, plan) {
   const { sc, ctx, cs } = v, s = page ? page.item : sc.known.get(id) || null, now = Date.now(), none = t('market.never_yet'), bid = shopBid(cs, id, s);
-  const facts = [[t('market.mi_typical'), !s ? '…' : s.typical === null ? none : gp(s.typical), s && s.typical !== null], [t('market.last_sold'), !s ? '…' : s.lastEach === null ? none : gp(s.lastEach), s && s.lastEach !== null],
+  const facts = [[t('market.mi_typical'), !s ? '…' : s.typical === null ? t('market.never_priced') : gp(s.typical), s && s.typical !== null], [t('market.last_sold'), !s ? '…' : s.lastEach === null ? none : gp(s.lastEach), s && s.lastEach !== null],
     [t('market.mi_week'), page ? whole(priceSample(page).sales7d) : '…', false], [t('market.mi_shop_pays'), bid !== null ? gp(bid) : s ? none : '…', bid !== null]];
   markup(root.querySelector('.mk-glance'), facts.map(([l, w, g]) => '<div><span>' + esc(l) + '</span><b' + (g ? ' class="ik-gold"' : '') + '>' + esc(w) + '</b></div>').join(''));
   text(root.querySelector('[data-h="own"]'), plan ? t('market.mi_selected') : '');

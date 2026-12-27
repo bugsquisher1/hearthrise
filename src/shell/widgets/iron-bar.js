@@ -141,7 +141,8 @@ export function useLines(supplies, risk, role) {
 function counterOf(cs, set, facts) {
   const food = huntBagOf(cs) ? facts.bag : foodStockOf(facts.bag, bankOf(cs), set);
   const of = (list, id) => { const l = (list || []).find((x) => x.id === id); return l ? l.qty : 0; };
-  return (sl, id) => (Number.isInteger(sl.count) && !Object.hasOwn(ATTACK_KINDS, sl.action.id) ? stockNow(sl.count, facts.used, id) : of(sl.action.type === 'consume' ? food : facts.bag, id));
+  const told = (sl, id) => (sl.twin && sl.twin.id === id ? sl.twin.n : sl.action.id === id ? sl.count : null);
+  return (sl, id) => (Number.isInteger(told(sl, id)) && !Object.hasOwn(ATTACK_KINDS, sl.action.id) ? stockNow(told(sl, id), facts.used, id) : of(sl.action.type === 'consume' ? food : facts.bag, id));
 }
 
 /* The conditions the supply used next waits for, by the engine's own test (none in town). */

@@ -48,6 +48,7 @@ import { toneAt, varietyIndex } from './ground-variety.js';
 import { roughEdgeSteps } from './ground-rough.js';
 import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
 import { seatOf, RIDER_CUT } from './riding.js';
+import { breathFrame } from '../../render/motion.js';
 
 /** Wall height: rock tops and capstones are raised by it. */
 export const WALL_FACE_PX = 48;
@@ -425,8 +426,8 @@ function standingOf(map, book, tables, T) {
 /**
  * @param {object} map       compileMap() output
  * @param {object} book      createBook()
- * @param {{hero: {x:number,y:number,plate?:object}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
- *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
+ * @param {{hero: {x:number,y:number,plate?:object}|null, name?: string, title?: string|null, roofAlpha?: object, struck?: Record<string, number>|null, seeThrough?: Record<string, number>|null, t?: number,
+ *          units?: ({x: number, y: number, anim?: string, dir?: string, diag?: string} & Record<string, any>)[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
  *          stillIdle?: boolean, edges?: {over: string|null, chosen: string|null, strong: boolean}, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null, bits?: 'full'|'less'|'off', floats?: any[], fx?: any[], ambientSwap?: Object<string, string>|null}} state
  *                           hero in tile coords (fractional while moving); t = ms clock for idle clips; stillIdle: idle clips hold frame 0;
@@ -538,6 +539,9 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (!swap && standing.folk[i]) place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: glanceOf(o.id, o.x, o.y, state.t || 0), i: clipFrame(book, o.id, 'idle', 's', state.t || 0) });
     else {
       /* ...and cloth moves on the breeze: a banner or an awning drawn as its twin (core/ambient.js swayOf), an idle the switch holds */
+      /* ...and a training dummy shakes when it is struck (state.struck, src/world/at-work.js) */
+      const shake = !swap && state.struck ? state.struck[o.x + ',' + o.y] : undefined;
+      if (shake !== undefined && book.sprite(o.id).anims.hit) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'hit', dir: 's', i: clipFrame(book, o.id, 'hit', 's', shake) }); continue; }
       const sway = !swap && swayOf(book, o.id, o.x, o.y, state.t || 0);
       if (sway) place(sway.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
       else place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });
@@ -586,7 +590,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
     }
     /* A HERO STANDS OUT (render/hero-rim.js): its rim, and the dark spot right under its feet. Whoever wears a hero's name plate is one */
-    const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : null;
+    const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : u.plate && /^rival/.test(u.plate.kind) ? u.plate.kind : null;
     if (who) {
       const edges = state.edges || /** @type {{over?: string, chosen?: string, strong?: boolean}} */ ({}), key = who === 'self' ? 'self' : edgeKey(u.ref), picked = !!key && (key === edges.over || key === edges.chosen);
       d.rim = (picked ? 'picked-' + who : who === 'peer' && (map.kind === 'hunt' || u.party) ? 'party' : who) + (edges.strong ? '+' : '');
@@ -637,8 +641,12 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     return 0;
   };
-  /* A speech bubble over a map object ({ text, x, y } in tiles: the speaker's tile). */
+  /* A speech bubble over a map object ({ text, x, y } in tiles: the speaker's tile), or over a townsperson ({ who, text, x, y, body }). */
   for (const b of state.bubbles || []) {
+    if (b.body) {
+      bubbles.push({ who: b.who, text: b.text, x: (b.x + 0.5) * T, y: (b.y + 1) * T - 1 - (book.sprite(b.body).height || 20 * k) - 2 * k });
+      continue;
+    }
     const o = map.objects.find((m) => m.x === b.x && m.y === b.y);
     if (!o) continue;
     const s = book.sprite(o.id);
@@ -743,7 +751,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
     plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
-    atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits }) : null };
+    atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits, units: state.units }) : null };
 }
 
 /** The things drawn under art pixel (X, Y) in `list` (composeFrame's answer), top-most first: what stands on the art (an ambient object with its own shade, as
@@ -766,13 +774,15 @@ export function edgeKey(ref) {
 function barTone(pct) { return pct > 0.6 ? 'high' : pct > 0.3 ? 'mid' : 'low'; }
 
 /**
- * The frame of a clip `age` ms in: looping clips cycle at their fps; a one-shot
+ * The frame of a clip `age` ms in: a standing body breathes at its own pace (breath.js); looping clips cycle at their fps; a one-shot
  * (attack, hit, death, down) plays once and HOLDS its last frame.
  */
 function clipFrame(book, id, anim, dir, age) {
   const s = book.sprite(id);
   const clip = s.anims && (s.anims[anim] || s.anims.idle);
   if (!clip || !clip.fps) return 0;
+  const breath = clip === s.anims.idle ? breathFrame(s, age) : null;   // a body at rest
+  if (breath !== null) return breath;
   const n = book.frames(id, s.anims[anim] ? anim : 'idle', dir);
   const i = Math.floor((Math.max(0, age) * clip.fps) / 1000);
   return clip.loop === false ? Math.min(n - 1, i) : i % n;

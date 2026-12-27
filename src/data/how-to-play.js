@@ -17,7 +17,7 @@
 //                one short heading and one or two sentences each, searchable.
 //
 // No number is restated that the game holds elsewhere except the ruled ones
-// (the stamina day, 4 heroes at once, one hero first and its recruits at Level 5); copy only. Every line is held to what the game
+// (the stamina day, 4 heroes at once, one hero first and its recruits before the first hunt); copy only. Every line is held to what the game
 // does now (QA pass 15: Help said a hunt stops a job, crafting uses the bag and all 4 slots open from the start, none of it true). The armor
 // weights' words and numbers are read from src/data/armour-weights.js, the
 // death's share and hours from src/data/hunt-sessions.js DEATH_XP_LOSS and DEATH_HOURS, the Blessing's free Level from
@@ -137,7 +137,7 @@ export const HELP_NOTES = Object.freeze([
   note('town', 'Work in town',
     'Between hunts, your heroes can gather, farm and craft in town.\nOpen Work (G), press a skill, then a job.\nJobs keep going while you\'re offline.\nCrafting uses materials from your bag first, then Storage.\nWhat you make goes to Storage.\nStop a job before you start a hunt.\nWhen the hunt ends, your hero can go back to the job, wait or train.'),
   note('heroes', 'Several heroes',
-    'You start with one hero.\nAt Level ' + RECRUITS.atLevel + ', you recruit ' + RECRUITS.count + ' more heroes in one press.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
+    'You start with one hero.\n' + RECRUITS.count + ' more join before the first hunt.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
     'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. In a party, the others keep hunting on Steady.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);

@@ -10,8 +10,14 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 const OVERVIEW = 'overview';
 const SCRATCH = new WeakMap(), PARTY_SCRATCH = new Map();
 /* WHERE A HERO'S SCRATCH IS KEPT: a party's heroes share ONE (final walkthrough 2026-12-22 #2: a switch to another of its heroes reset the picked
-   ground, and the party went into another); a hero alone keeps its own. hunts.js scratchOf makes it, held under the window (armed-ask.js). */
-export const scratchSlot = (cs) => { const party = partyMembershipOf(cs); return party ? { store: PARTY_SCRATCH, key: party.id } : { store: SCRATCH, key: cs }; };
+   ground, and the party went into another); a hero alone keeps its own. hunts.js scratchOf makes it, held under the window (armed-ask.js). A party just formed takes its hero's: it started
+   from nothing, on the advice, so Bring All and Enter went into another ground than the one picked (the second party audit, 2026-12-27). */
+export const scratchSlot = (cs) => {
+  const party = partyMembershipOf(cs), own = SCRATCH.get(cs);
+  if (!party) return { store: SCRATCH, key: cs };
+  if (own && !PARTY_SCRATCH.has(party.id)) { PARTY_SCRATCH.set(party.id, own); SCRATCH.delete(cs); }
+  return { store: PARTY_SCRATCH, key: party.id };
+};
 
 /**
  * THE HERO THIS WINDOW SPEAKS FOR: the hero on screen, or its party's leader when that is another of the account's own heroes (final walkthrough

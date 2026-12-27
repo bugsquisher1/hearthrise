@@ -2122,14 +2122,14 @@ function rules(M) {
     /* a browser's peer carries no Level XP (member.js frozenSide), so it hunts on until the server's settle says both are home: never ended early */
     ok('LV-OUTGROWN-TWO', verdicts.length >= 3 && off.length === 0 && !E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended by itself: ' + E.ended());
   }
-  if (M.SHIPS) { /* LV-GNAWLER-FIRST a party at the Cellar's last Level walks in on its last room (hunt-spawn.js partyRoom), and the browser stands it there from the
-       first step: a mate's Level XP never reaches a browser and read as Level 1, so it showed 18 s of rats the server never had (Tyler 2026-12-25).
-       On the Cellar as it ships: the practice one has no rooms in order. */
-    const S = M.SHIPS, exit = S.HG.huntGroundOf('mill_cellar').ground.endsAtLevel, party = [['a', 0, 'tank'], ['b', 1, 'healer']].map(([u, seat, role]) => Object.assign(memberOf(S, u, seat, role, exit), { levelXp: S.XP.charXpForLevel(exit) }));
-    const srv = server(S, party, { exit: true }), E = S.LE.createLiveEngine({ items: S.ITEMS, monsters: S.MONSTERS }), verdicts = [];
+  if (M.SHIPS) { /* LV-FIRST-FIGHT a new account's first hunt (Tyler 2026-12-26): four heroes at Level 1 walk into the Cellar as it ships, its rooms in order, and the
+       browser draws the rats the server has, from the first step into the second room */
+    const S = M.SHIPS, party = [['a', 0, 'tank'], ['b', 1, 'healer'], ['c', 2, 'ranger'], ['d', 3, 'melee_dps']].map(([u, seat, role]) => memberOf(S, u, seat, role, 1));
+    const srv = server(S, party, { exit: true }), E = S.LE.createLiveEngine({ items: S.ITEMS, monsters: S.MONSTERS }), verdicts = [], rooms = new Set();
     E.seed(srv.live(party[0].user, 0));
-    for (let t = T0; t <= T0 + 8000; t += 100) { E.advance(t, () => {}); if (t > T0 && (t - T0) % 4000 === 0) verdicts.push(E.reconcile(srv.commit(t).check)); }
-    ok('LV-GNAWLER-FIRST', verdicts.length === 2 && verdicts.every((v) => v === 'match'), 'viewed: a party at Level ' + exit + ' entering the Cellar, the first commits read ' + verdicts.join(', '));
+    for (let t = T0; t <= T0 + 32000; t += 100) { E.advance(t, () => {}); if (t > T0 && (t - T0) % 4000 === 0) { const c = srv.commit(t); verdicts.push(E.reconcile(c.check)); for (const e of c.tl.hunt_events) if (e.type === 'pull') rooms.add(e.pocket); } }
+    console.log('  LV-FIRST-FIGHT: rooms ' + [...rooms].join(', ') + '; ' + verdicts.join(', '));
+    ok('LV-FIRST-FIGHT', verdicts.length === 8 && verdicts.every((v) => v === 'match'), 'viewed: a new party of four in the Cellar, the first commits read ' + verdicts.join(', '));
   }
   { /* LV-YARD the yard never ends for no blows (Tyler 2026-11-16), viewed and with the browser closed */
     const SPAN = (M.HSD.NO_FIGHT_END_MIN + 2) * 60000;
@@ -2518,7 +2518,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 const MUTANTS = [
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
-  ['a mate reads as Level 1, so the browser starts the party in another room (LV-GNAWLER-FIRST)', 'src/core/member.js', 'levelUnknown: true,', '', /^LV-GNAWLER-FIRST/],
+  ["the browser's peers drop their Defense in the first hunt (LV-FIRST-FIGHT)", 'src/core/member.js', 'def: snap.def, armour: snap.armour || null, level', 'def: 0, armour: snap.armour || null, level', /^LV-FIRST-FIGHT/],
   ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
   ['an effect ends when its length says, never when it goes (LV-FX)', 'src/hunt-view/effect-ledger.js', "    if (was) was.to = ev.atMs;\n", '', /^LV-FX: the effects say otherwise/],
@@ -2663,7 +2663,7 @@ const MUTANTS = [
   ['the browser drops the hold pick of a peer (LV-HOLD)', 'src/core/member.js', '    hero: f.hero || {},', '    hero: Object.assign({}, f.hero, { hold: null }),', /^LV-HOLD/],
   ['the settle drops hr_hunt_instance_read hold_seat (LV-HOLD)', 'supabase/functions/hr-accrue/hunt-settle.js', 'lead: m._leads, hold: m._hold });', 'lead: m._leads });', /^LV-HOLD/],
   ["Follow reads only the leader's last blow (LV-TGT, Andy a08)", 'src/core/hunt/targeting.js',
-    "return on && on.alive && isEnemy(u, on) ? on.id : inst.world.leaderLast;", 'return inst.world.leaderLast;', /^LV-TGT: closed: "Follow"/],
+    "return on && on.alive && isEnemy(u, on) ? on.id : isPlaced(u) ? null : inst.world.leaderLast;", 'return inst.world.leaderLast;', /^LV-TGT: closed: "Follow"/],
   ['a melee follower keeps the monster it fights (LV-TGT, Andy a08)', 'src/core/hunt/targeting.js',
     "const STEADY_MODES = Object.freeze(['strongest', 'follow']);", 'const STEADY_MODES = Object.freeze([]);', /^LV-TGT: closed: "Follow"/],
   ['"Strongest" ranks nothing (LV-TGT)', 'src/core/hunt/targeting.js', '  strongest: () => (a, b) => b.maxHp - a.maxHp,', '  strongest: () => () => 0,', /^LV-TGT: closed: "Strongest"/],
@@ -2705,7 +2705,7 @@ async function mutate() {
         const M = await load(base);
         /* (the stall copy, of this mutant's tree, only for an arm LV-NOKILLS judges: every other arm never reads it) */
         if (arm.test('LV-NOKILLS')) { st = await stallOf(base); M.STALL = st.M; }
-        if (arm.test('LV-GNAWLER-FIRST')) { ships = practiceTree(true, base); M.SHIPS = await load(ships); }
+        if (arm.test('LV-FIRST-FIGHT')) { ships = practiceTree(true, base); M.SHIPS = await load(ships); }
         fails = rules(M);
       } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); if (ships) rmSync(ships, { recursive: true, force: true }); }
       const hit = fails.some((x) => arm.test(x));

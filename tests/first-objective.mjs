@@ -4,7 +4,7 @@
 //   rule 6; FB-5, 2026-11-21; review/02-four-hero-hour.md quit point 1: "Tamsin's board was hidden under the Chat window").
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json, as a hero in
-// town who has hunted nothing yet. Chat is read in both its forms: a new account's small plate (8b.4, tests/first-screen.mjs FS-2) and the
+// town after its first hunt. Chat is read in both its forms: a new account's small plate (8b.4, tests/first-screen.mjs FS-2) and the
 // window at its home for a player who opened it before (chat-social CW-12). At 1280x720 and 1920x1080, measured from layout
 // (getBoundingClientRect), never from constants:
 //   FO-1  the coach's card is on screen, and its box does not touch Chat's box
@@ -32,6 +32,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { isMain } from './_is-main.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
@@ -39,10 +40,11 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 export const SIZES = Object.freeze([{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]);
 
-/* A hero in town who has hunted nothing yet (top-bar.mjs fresh): the first hour's card is the coach's. */
+/* A hero home from the first hunt at Level 5, with a Talent point to spend: the coach's next card rings an icon. (A hero who has fought nothing
+   starts the first party from the card's own button, and that card rings nothing: Tyler 2026-12-26, "Party of four fights first".) */
 function fresh(e) {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party', 'hunt_bests']) delete e[k];
-  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 });
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(5) });
   for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 };
   e.tally = { held: [], paid_today: 0, per_day: 10, held_max: 3, weight: null, order: [], recent: [], day_ends_at: '2099-01-01T00:00:00Z' };
 }
@@ -187,7 +189,7 @@ const MUTANTS = [
      mutant takes both down, and the Hunts icon rings */
   ['the tip\'s ring stays while the offer stands (FO-5)', { 'src/shell/launcher-coach.js': (js) => swapOnce(
     swapOnce(js, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return false;'),
-    'const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
+    'const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
 ];
 /* a mutant's one swap: its anchor must stand exactly once, or the mutant is a harness fault (never a silent no-op) */
 function swapOnce(text, from, to) {

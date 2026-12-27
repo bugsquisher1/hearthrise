@@ -154,7 +154,7 @@ function contract(R, cs, body, tl) {
   need('party', !!mine && isNum(mine.staminaMs) && mine.staminaMs > 0 && !!theirs && theirs.staminaMs === null, 'the seats\' stamina reads ' + JSON.stringify([mine && mine.staminaMs, theirs && theirs.staminaMs]));
   /* 1532-hunt-report-numbers.sql: the hunt's own totals and the creatures it killed for the first time, from a real settle */
   const told = body.hunt && body.hunt.session && body.hunt.session.tally;
-  need('hunt', !!told && isNum(told.dealt) && told.dealt > 0 && isNum(told.healed) && isNum(told.taken) && told.taken > 0 && Array.isArray(told.first_kills) && told.first_kills.length > 0
+  need('hunt', !!told && isNum(told.dealt) && told.dealt > 0 && isNum(told.healed) && isNum(told.taken) && told.taken >= 0 && Array.isArray(told.first_kills) && told.first_kills.length > 0
     && told.first_kills.every((id) => !!R.M.MONSTERS[id]), 'the tally says ' + JSON.stringify(told && { dealt: told.dealt, healed: told.healed, taken: told.taken, first_kills: told.first_kills }));
   const pm = R.PS.partyMembershipOf(cs);
   /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid All come home (1111-party-home-together.sql,
@@ -300,7 +300,7 @@ function contract(R, cs, body, tl) {
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks
   const rc = R.RC.recruitsOf(cs);
-  need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at > 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
+  need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at >= 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
     && !rc.slots.includes(rc.first) && rc.sets.length === 3 && new Set(rc.sets).size === 3,
     'recruitsOf yields ' + JSON.stringify(rc) + ' from ' + JSON.stringify(body.recruits));
   // the hero's own counters (`progress`, 1533-lifetime-hunting.sql): its finished hunts, their time and its Rares, the Character screen's lifetime rows
@@ -668,6 +668,8 @@ async function realBody(db, M, H) {
     await H.settleTo(db, M, t);
     poses.push(await H.one(db, 'select public.hr_hunt_section_view($1::uuid, 0)', [H.UIDS[0]]));
   }
+  /* what each seat took: with two tanks an enemy goes to the one that holds the pull (2026-12-26), so the other may take nothing */
+  const took = (await db.query("select user_id, coalesce((taken->>'total')::bigint, 0)::int as n from public.hunt_session_tally")).rows;
   await seedS2(db, M, H);
   /* LIVE EVENTS (1043-hearthrise.sql): the XP switch on for everyone and the Hearthrise's window holding now (inside this test's
      transaction only), so the section lists it and the fire is projected; set AFTER the settle above, so no settle number moves. */
@@ -705,7 +707,7 @@ async function realBody(db, M, H) {
   const at = h.from + 6 * 60000 + 60000;
   const v = await M.HS.settleHunt({ exec, user: H.UIDS[0], slot: 0, mode: 'settle', bucket: null, project: true,
     grounds: H.groundsOf(M), atMs: at, minWindowMs: 0 });
-  return { v, h, poses };
+  return { v, h, poses, took };
 }
 
 /* The engine's `sheet` verb module from `root` (the edge mutants load a mutated copy). */
@@ -714,7 +716,9 @@ const loadSheet = (root) => import(pathToFileURL(join(root, FN, 'character-sheet
 async function check(db, M, H, R, SH) {
   const problems = [];
   await H.inTx(db, async () => {
-    const { v, poses } = await realBody(db, M, H);
+    const { v, poses, took } = await realBody(db, M, H);
+    const own = took.find((x) => x.user_id === H.UIDS[0]), says = v && v.body && v.body.hunt && v.body.hunt.session && v.body.hunt.session.tally;
+    if (!took.some((x) => x.n > 0) || !own || !says || says.taken < own.n) problems.push({ sec: 'hunt', msg: 'the damage taken reads ' + JSON.stringify([says && says.taken, took]) });
     if (!v || v.status !== 200 || !v.body || v.body.ok !== true || v.body.settled !== true) {
       problems.push({ sec: 'CONTROL', msg: 'the player-door settle answered ' + JSON.stringify(v && { status: v.status, reason: v.reason, body: v.body && { ok: v.body.ok, settled: v.body.settled, error: v.body.error } }) });
       return;

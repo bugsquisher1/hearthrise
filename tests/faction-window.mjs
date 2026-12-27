@@ -187,7 +187,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
             press: b.textContent, look: b.className + '|' + cs.backgroundColor + '|' + cs.borderImageSource + '|' + cs.fontFamily + '|' + Math.round(b.getBoundingClientRect().height) };
         }));
         const got = sides.map((x) => x.name + ' / ' + x.who + ' / ' + x.press).join(' | ');
-        if (got !== 'The First Flame / Holly / Join the First Flame | The Last Ember / Quartermaster Venn / Join the Last Ember') fails.push('FW-2 the prompt reads ' + got);
+        if (got !== 'The First Flame / Ellie / Join the First Flame | The Last Ember / Quartermaster Venn / Join the Last Ember') fails.push('FW-2 the prompt reads ' + got);
         if (sides.some((x) => x.said.length < 40)) fails.push('FW-2 a side has no words of its own face: ' + JSON.stringify(sides.map((x) => x.said)));
         if (new Set(sides.map((x) => x.look)).size !== 1) fails.push('FW-2 the two Join presses are not drawn the same: ' + JSON.stringify(sides.map((x) => x.look)));
         /* the terms are labels, in the order they happen: the side lock runs from the join, then a swap's cost (QA 2026-11-19 #2, #7) */

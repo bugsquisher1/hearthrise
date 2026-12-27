@@ -22,7 +22,7 @@ import { roleIdOf } from './monster-roles.js';
 import { landable, occupancy, setDown, standable, unitById } from './movement.js';
 import { roadShare } from './road-rows.js';
 import { offerShield } from './shields.js';
-import { isMonster } from './sides.js';
+import { isFoe, isAlly, turnOf } from './sides.js';
 import { applyStatus, statusRow } from './status.js';
 import { engaged } from './targeting.js';
 
@@ -44,8 +44,9 @@ export function pullable(inst, u, row, skip) {
 /** Monster `m` onto the free tile nearest it beside hero `u` (two tiles out when all eight are taken), marked `pulled`. False when no tile is free. */
 export function dragTo(inst, u, m, sc) {
   const { mon, hero } = occupancy(inst);
-  let best = null;
-  for (let r = 1; r <= 2 && !best; r++) for (let y = u.y - r; y <= u.y + r; y++) for (let x = u.x - r; x <= u.x + r; x++) {
+  let best = null; const turn = turnOf(inst, u), sx = turn & 1 ? -1 : 1, sy = turn & 2 ? -1 : 1;
+  for (let r = 1; r <= 2 && !best; r++) for (let j = 0 - r; j <= r; j++) for (let i = 0 - r; i <= r; i++) {
+    const x = u.x + sx * i, y = u.y + sy * j;
     if (cheb({ x, y }, u) !== r || !landable(inst, m, x, y) || !los(inst.grid, u, { x, y })) continue;
     const k = tileKey(inst.grid, x, y);
     if ((mon.get(k) && mon.get(k) !== m) || (hero.get(k) || 0) > 0) continue;
@@ -53,10 +54,15 @@ export function dragTo(inst, u, m, sc) {
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;
-  setDown(inst, m, best.x, best.y); m.queued = false;
+  pullOnto(inst, u, m, best, sc);
+  return true;
+}
+
+/** Monster `m` set down on tile `at` by hero `u`'s pull, marked `pulled`: the screen slides it there. The caller asked that the tile is free. */
+export function pullOnto(inst, u, m, at, sc) {
+  setDown(inst, m, at.x, at.y); m.queued = false;
   applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
   sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
-  return true;
 }
 
 /** The monster a hook of `row` by hero `u` takes: the one it fights when that stands off, else one that shoots or casts and stands off, else the
@@ -73,8 +79,9 @@ export function hookAim(inst, u, row, skip) {
 export function hookTo(inst, u, m, sc) {
   if (cheb(u, m) <= 1 || u.chase !== true) return false;
   occupancy(inst);
-  let best = null;
-  for (let y = m.y - 1; y <= m.y + 1; y++) for (let x = m.x - 1; x <= m.x + 1; x++) {
+  let best = null; const turn = turnOf(inst, u), sx = turn & 1 ? -1 : 1, sy = turn & 2 ? -1 : 1;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const x = m.x + sx * i, y = m.y + sy * j;
     if (!standable(inst, u, m.pocket, x, y) || !los(inst.grid, u, { x, y })) continue;
     const d = dist2({ x, y }, u);
     if (!best || d < best.d) best = { x, y, d };
@@ -90,7 +97,7 @@ export function linkOf(inst, m) {
   const linked = (o) => (Array.isArray(o.statuses) ? o.statuses.find((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].linkPm > 0) : null);
   const st = linked(m);
   if (!st) return null;
-  const to = inst.world.units.find((o) => { const s = o !== m && o.alive === true && isMonster(o) ? linked(o) : null; return !!s && s.src === st.src; });
+  const to = inst.world.units.find((o) => { const s = o !== m && o.alive === true && isFoe(o) && isAlly(o, m) ? linked(o) : null; return !!s && s.src === st.src; });
   return to ? { to, pm: STATUSES[st.s].linkPm, by: st.src } : null;
 }
 

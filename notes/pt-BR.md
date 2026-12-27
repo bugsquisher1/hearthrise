@@ -1,3 +1,95 @@
+## v0.3.55 — 2026-12-27 (Equipamento mais simples e um começo mais rápido)
+
+**O equipamento ficou mais simples.** Peças Finas, Ajustadas, Reforçadas, Pesadas e Certeiras não caem mais, então o equipamento comum se empilha na bolsa. As que você já tem continuam funcionando e sendo vendidas como antes. Todo Raro agora tem 3 Níveis de Item a mais, inclusive os que você já tem.
+
+**Escolha sua Especialidade em Armadura.** É um novo bônus grátis nos Talentos. Escolha 8% menos dano recebido, 8% de Chance de Esquiva ou 5% de Chance de Crítico para cada herói. Você pode trocar na cidade. Ela começa na opção que combina com a sua arma.
+
+**Monstros depois do Nível 50 têm mais Vida.** O aumento começa pequeno em A Casa do Gelo e chega a 25% nas áreas de caça de Nível 100 ou mais. A XP e o ouro por abate continuam iguais, então subir de nível fica mais lento: cerca de 5% no Nível 60 e 20% no Nível 100. As áreas de caça antes de A Casa do Gelo não mudam.
+
+**Novos jogadores começam com um grupo de quatro.** Dê nome aos seus heróis e comece a primeira caçada em uma só tela. As dicas sobre Talentos, comida e tarefas vêm depois, uma a cada volta à cidade.
+
+**Os heróis treinam no Pátio de Treino.** Eles não ficam mais parados no portão de caça. Os heróis em trabalhos agora olham para o que estão fazendo, e ninguém anda por fora da grade das pontes.
+
+**Nove novas pessoas moram em Havora.** Entre elas, um acendedor de lampiões, um minerador e um pescador. A pedreira tem um chão novo, e a rocha que você não pode atravessar agora tem uma borda elevada.
+
+**Mais nove áreas de caça redesenhadas.** Os Túmulos da Companhia, a Derrubada do Hobb, o Campo das Piras, a Fortaleza do Krell, os Fornos de Cal, o Charco do Salgueiro, a Mata Carbonizada, as Minas de Cobalto e o Portão da Forca têm novo chão, novas paredes e nova luz. Os cinco monstros dos Fornos de Cal também foram redesenhados. Os caminhos, os lugares dos monstros e os espólios continuam iguais.
+
+**Quem jogou desde cedo tem os três visuais de Natal.** Se você criou sua conta até 26 de dezembro, Papai Noel, Krampus e Boneco de Neve são seus para sempre.
+
+**Os Efeitos Exclusivos ficaram mais fáceis de ler.** Cada um agora cita as habilidades que o seu herói usa.
+
+**Venda Equipamento de Sobra quando bolsas cheias pararem uma caçada.** O botão aparece ali mesmo e mostra o equipamento de sobra de cada herói.
+
+**Correções menores.**
+- Levar Todos e Entrar agora sempre leva o seu grupo para a área de caça que você escolheu.
+- Comprar e Equipar Tudo não para mais para todos quando a bolsa de um herói está cheia. A Loja diz qual herói está com a bolsa cheia.
+- Equipar Melhorias funciona com a bolsa quase cheia. As peças antigas vão para o Depósito.
+- Anéis, colares, brincos e capas da Loja vão para o herói na tela.
+- No Mercado, o preço Sugerido nunca paga menos do que a Loja.
+- Boas-vindas de Volta continua fechada depois que você a fecha.
+- Em Caçadas, em um notebook pequeno, os números de Profundidade continuam à vista quando você escolhe Ousado.
+- O mundo não fica mais preto quando a placa de vídeo reinicia, por exemplo quando o computador volta da suspensão.
+- Comida e bebidas que você adiciona durante uma caçada agora aparecem na Barra de Ação com a quantidade.
+- O Relatório da Caçada diz no topo quando heróis saíram antes da hora, e por quê.
+- Trabalho mostra todos os materiais e quantidades em notebooks pequenos, e a janela do Baú mantém os botões à vista.
+- Caçadas avisa antes de começar quando a bolsa de um herói e o Depósito estão quase cheios.
+- Transferir avisa quando o herói está em um serviço, e você pode parar o serviço ali mesmo.
+- O Relatório da Caçada não fica mais embolado quando a tela ou o navegador está em 125%.
+- Um herói que sai de uma caçada em grupo agora recebe a dica Volte ao Grupo.
+- A dica Sem Vigor só aparece quando o Vigor está baixo.
+- O navegador pergunta antes de fechar a página enquanto uma caçada em grupo Ousada espera para começar.
+- Os botões do Relatório da Caçada cabem em português e polonês.
+- Muitas janelas agora cabem em notebooks pequenos e em metade da tela.
+
+## v0.3.54 — 2026-12-26 (Janelas maiores e lutas mais intensas)
+
+**Seu tanque pode ser derrubado.** O golpe pesado de um Brutamontes pode derrubar seu tanque por 1,5 segundo, no máximo uma vez a cada 20 segundos. O outro Tanque, DPS Corpo a Corpo ou Segundo Tanque mais próximo recebe então Na Linha de Frente por 20 segundos: ataques básicos 100% mais rápidos e 7% menos dano recebido. Até 2 inimigos que atacavam o tanque passam a atacar esse herói. Interromper o golpe ou usar Firmar Posição evita a queda. Isso não acontece nas lutas contra o Chefe Mundial ou o Chefe do Clã.
+
+**Segundos Tanques agrupam os inimigos.** Arremesso Cravado agora puxa inimigos para perto do seu tanque, e um Segundo Tanque fica ao lado do tanque quando há espaço. Com dois tanques no grupo, Desafio e Arremesso de Escudo do segundo puxam inimigos para o primeiro. Chefes, Brutamontes e Protetores não podem ser puxados.
+
+**Três novas Habilidades Supremas.** Dar o Troco está na árvore de talentos Casa da Guarda, Derrubar em Cerco e Todos Juntos em Desbravador. Cada uma é desbloqueada no oitavo ponto da sua árvore. Adicione à sua Barra de Ação pelos Talentos.
+
+**Encontre a Habilidade Suprema da sua arma.** Nos Talentos, ela agora tem uma moldura dourada e o próprio nome. Clique nela para ver o que ela faz e do que precisa, depois clique em Planejar Build para testar uma build com ela.
+
+**Janelas de Trabalho e Loja maiores.** Em telas largas, as duas janelas agora usam o espaço dos lados. Trabalho mostra mais sem rolar, e a Loja mostra mais que o dobro de itens durante uma caçada em uma tela de 1920 pixels de largura.
+
+**Os trabalhadores levam as cargas ao lugar certo.** Os heróis em trabalhos agora carregam toras, minério, peixes, colheitas e comida para lugares em volta da Grande Fogueira.
+
+**Veja o que um Traço faz ao comparar equipamentos.** Passe o cursor sobre um Traço ou Efeito Exclusivo na comparação para ver o que ele faz.
+
+**Harry e Ellie estão na Grande Fogueira.** Clique neles para conversar.
+
+**Kiara é a dona da taverna A Caneca de Cobre.** Clique nela, perto da porta da taverna, para conversar.
+
+**Abra uma pilha de baús de uma vez.** A Abertura Rápida guarda a recompensa de maior Valor na Loja de cada baú. Ela para ao encontrar um Raro ou uma melhoria para você escolher. Clique em um baú na mochila para encontrá-la.
+
+**Queime seus Ossos de sobra.** A Queima Automática agora também usa Ossos. Quando uma caçada começa, os Ossos acima da sua reserva queimam na Grande Fogueira e aumentam sua Sorte. No início, a reserva guarda todos os Ossos que você tem agora. Mude a quantidade ou desligue na Grande Fogueira.
+
+**Correções menores.**
+- Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
+- Caçadas abre na área de caça recomendada para o seu grupo, mesmo quando uma dica fala de uma mais fácil.
+- Efeitos dos Traços não mostra mais símbolos estranhos no lugar dos apóstrofos.
+- Em telas pequenas de notebook, Caçadas agora mostra a área em que você clicou durante uma caçada.
+- Chance de Acerto e nomes longos de áreas de caça não aparecem mais cortados.
+
+## v0.3.53 — 2026-12-26 (Mais áreas redesenhadas e treino triplo)
+
+**Itens de Treino triplicam o XP.** Antes eles dobravam. As horas que cada um dura e os preços continuam iguais, e as horas que seus heróis já têm também contam.
+
+**Os Jardins das Cinzas e os Curtumes redesenhados.** Os Jardins das Cinzas são um jardim queimado, com estátuas carbonizadas e brasas no ar. Os Curtumes têm tanques, couros pendurados e valas manchadas. Os monstros deles também foram redesenhados. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz ganham um segundo redesenho, maior, com novo chão, novas árvores e grama e folhas em movimento.
+
+**Veja o que outros jogadores querem comprar.** O Mercado tem uma nova página de Pedidos em Explorar. Ela mostra tudo o que outros jogadores querem, com os itens que você tem primeiro. Na hora de vender, os itens que outro jogador quer aparecem primeiro, com o preço que ele paga. Os Detalhes do Item também mostram esse preço.
+
+**O botão direito funciona em mais lugares.** Clique com o botão direito em um item em Todos os Heróis para equipar, dar a outro herói, depositar, vender ou bloquear. Em outras janelas, clique com o botão direito em um item, um monstro ou uma área de caça para abrir a página dele no Livro. Durante uma caçada, clique com o botão direito em um monstro para observá-lo ou abrir a página dele no Bestiário.
+
+**O jogo abre mais rápido.** A cidade e suas caçadas aparecem mais cedo depois que você aperta Jogar.
+
+**Correções menores.**
+- O jogo aparece certo em navegadores que escondem o que uma página pode ler, como Tor e LibreWolf.
+- A Distância 1 agora funciona para heróis com dardos, arcos, bestas, varinhas, cajados e grimórios. Eles ficam ao lado do alvo.
+- As caçadas em telas ultrawide não ficam mais com zoom perto demais.
+- Heróis que carregam mercadorias na cidade não ficam mais escondidos sob a carga. As árvores não escondem mais seu herói nas caçadas.
+
 ## v0.3.52 — 2026-12-26 (Novos Golpes e Armas Exclusivas)
 
 **Nove golpes novos.** Toda arma agora tem um golpe especial. Oito são novos Talentos, um para cada arma, e nenhum herói perde pontos por causa deles. O nono está em Pé de Vento, uma nova varinha Exclusiva da Fundição do Fogo Verde.
@@ -32,6 +124,8 @@
 **Seu equipamento vale mais.** Armas e armaduras contam cerca de duas vezes mais nas áreas de caça. Força muda o seu dano, e os acertos críticos agora são golpes de verdade: um número dourado maior e 50% mais dano. Perícias de combate acima do seu nível continuam dando poder, sem limite.
 
 **Limite de Profundidade até 35.** No Ousado, você pode subir o Limite de Profundidade do grupo de 25 para 35. Passar da Profundidade 25 é perigoso e os heróis podem morrer, e ir mais fundo nem sempre rende mais. O limite fica em 25 até você mudar.
+
+**Um novo tutorial.** O primeiro dia agora ensina o jogo um passo de cada vez. No Porão do Moinho, o novo herói gasta um Ponto de Talento, adiciona comida e escolhe habilidades. Depois, o grupo enfrenta o Roedor e aprende a interromper sua mordida. Na cidade vêm o equipamento, a cozinha e as tarefas, e então a primeira caçada no Esgoto. Selecione o Porão do Moinho em Caçadas e pressione Rever Tutorial para ler tudo de novo.
 
 **Um começo melhor.** No Porão do Moinho e no Esgoto, seu primeiro capacete, suas primeiras perneiras e botas e seus três primeiros Talentos aumentam o dano. Os cartões mostram quanto.
 
@@ -73,7 +167,7 @@
 
 **Novos monstros em dezesseis áreas de caça.** Dezenas de monstros têm novos desenhos e animações, do Rato do Porão do Moinho e do Rei dos Ratos até a Fortaleza do Krell. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
 
-**Cinco áreas de caça redesenhadas.** O Porão do Moinho e o Esgoto têm novos pisos, paredes e salas, e o Esgoto está mais claro. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
+**Doze áreas de caça redesenhadas.** O Porão do Moinho, o Esgoto, as Tocas do Testa-de-Cobre e a Fundição do Fogo Verde têm novos pisos, paredes e salas, e o Esgoto e as Tocas estão mais claros. Wickstead, o Matagal de Meadowbrook, a Clareira do Musgo-luz, o Vau do Hask, a Casa do Gelo, o Lodaçal e o Labirinto dos Espinheiros têm um novo chão. A Pedreira da Pedra-sino é uma pedreira em degraus em volta de um poço inundado.
 
 **Os golpes corpo a corpo parecem mais fortes.** Cada golpe agora tem um arco ou um anel, com faíscas, e empurra o inimigo para trás por um instante. Os golpes do tanque são os maiores. Só o visual mudou, não o dano.
 
@@ -89,7 +183,7 @@
 
 **Uma nova Grande Fogueira.** A Grande Fogueira de Havora foi reconstruída: nova chaminé, guardiões de pedra, degraus largos, um fogo maior e uma nova praça em volta.
 
-**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
+**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera. Enquanto um herói treina, a barra de treino e as Tarefas também ficam no lugar.
 
 **Correções menores.**
 - No Relatório da Caçada, um item Raro sai da linha Lacres quando você equipa, vende, guarda ou dá o item. Itens Guardados diz para onde foi cada peça.
@@ -101,6 +195,8 @@
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
 - O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
 - O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.
+- Quando uma nova habilidade toma o lugar de outra na barra de ações, Configurar Ação diz qual ela substitui antes de você salvar.
+- Janelas longas não param mais de rolar durante uma caçada.
 - O Livro explica qual herói cada criatura ataca e quando ela troca de alvo, em Áreas de Caça.
 - Efeitos de status, Tarefas e o Relatório da Caçada têm novos sinais. Febre do Esgoto, Peçonha, Flechas Envenenadas, O Preço de Hask e Sufocado agora aparecem com os efeitos negativos.
 - Os Termos dizem com mais clareza que o progresso pode ser apagado durante o desenvolvimento.

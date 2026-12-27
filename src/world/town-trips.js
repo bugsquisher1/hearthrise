@@ -1,9 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/world/town-trips.js — A HERO AT WORK CARRIES ITS GOODS TO STORAGE (display only).
+// src/world/town-trips.js — A HERO AT WORK CARRIES ITS GOODS WHERE THEY BELONG (display only).
 //
 // Tyler 2026-12-25: "make sure that players see each other as often as possible". A job runs for hours on one stand, so a working town
-// stood still. Each hero at work now shoulders a load every few minutes, walks past the Great Hearth to the Storage counters, sets it
-// down, warms up at the fire and walks back to the same stand.
+// stood still. Each hero at work now shoulders a load every few minutes, walks to the place round the Great Hearth where it belongs (logs to
+// the wood pile, ore to the ore pile, fish and crops to the cook fires: town/trips.js), sets it down, warms up at the fire and walks back to
+// the same stand.
 // Where it is is a pure function of ITS STAND and the server's clock: one hero a stand, so every player sees the same hero at the same
 // step, a reload changes nothing, and nothing is sent or kept. The server's stand, the job, its pay and its time never read this.
 //
@@ -14,12 +15,20 @@
 //   createTripFeet(trips, map)   -> { at(stand, station, clock), out(), land(steer, now), load() }   one hero's trips over its own feet:
 //                                   a trip never moves the feet, and they take over where it was seen when it ends early
 // `load`: the load's sprite while it carries, null on the way back. A walker with a load goes on foot (far: false: core/riding.js).
+// It rides on the hero's BACK (CARRY): behind it when it faces you, over its back when it walks away, never over its head (Tyler
+// 2026-12-26: a miner drawn whole under its basket).
 // ════════════════════════════════════════════════════════════════════════
 import { findPath, walkable } from './core/path.js';
 import { diagonalOf } from './core/facing.js';
 import { facingFor, WALK_TILES_PER_S } from './steer-local.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { TRIPS } from '../data/world/town/trips.js';
+
+/* Where a load hangs on a hero, by the way it faces: [across, up] from its feet, art px, and whether it is drawn over the hero. */
+const CARRY = Object.freeze({
+  s: [0, 18, false], se: [-8, 14, false], e: [-11, 14, false], ne: [-8, 5, true],
+  n: [0, 5, true], nw: [8, 5, true], w: [11, 14, false], sw: [8, 14, false],
+});
 
 /** A stand's own number, the same in every browser. */
 const seedOf = ([x, y]) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -47,23 +56,23 @@ export function createTownTrips(map, rules = TRIPS[map.id]) {
   let made = -1;   // the clock's ms a loop was last planned on: one a frame, so a full town opening plans no pile of walks in one
 
   function plan(stand, station) {
-    const s = seedOf(stand), pick = (list, by) => list[Math.floor(s / by) % list.length];
-    const open = (list) => list.filter(([x, y]) => walkable(map.mask, map.w, map.h, x, y));
-    const past = open(rules.past), counters = open(rules.counters), fire = open(rules.fire);
-    if (!past.length || !counters.length || !fire.length) return null;
-    const by = pick(past, 1), counter = pick(counters, 7), warm = pick(fire, 13);
-    const legs = [walkOf(map, stand, by), walkOf(map, by, counter), walkOf(map, counter, warm), walkOf(map, warm, stand)];
-    if (legs.some((l) => !l)) return null;
+    const s = seedOf(stand), { load, to } = rules.goods[station], place = rules.places[to];
+    const pick = (list, by) => { const open = list.filter(([x, y]) => walkable(map.mask, map.w, map.h, x, y)); return open[Math.floor(s / by) % open.length]; };
+    const drop = pick(place.at, 7), warm = pick(rules.fire, 13), by = place.past && pick(place.past, 1);
+    if (!drop || !warm || (place.past && !by)) return null;
+    const stops = by ? [stand, by, drop] : [stand, drop], there = stops.slice(1).map((p, i) => walkOf(map, stops[i], p));
+    const back = [walkOf(map, drop, warm), walkOf(map, warm, stand)];
+    if (![...there, ...back].every(Boolean)) return null;
     const rest = (at, dir, ms) => ({ rest: { x: at[0], y: at[1], dir, diag: null, moving: false, walked: 0, far: false }, ms });
-    const steps = [{ walk: legs[0], ms: legs[0].ms, load: true }, { walk: legs[1], ms: legs[1].ms, load: true },
-      { ...rest(counter, 'n', rules.dropMs), load: true }, { walk: legs[2], ms: legs[2].ms }, rest(warm, 'n', rules.warmMs), { walk: legs[3], ms: legs[3].ms }];
+    const steps = [...there.map((walk) => ({ walk, ms: walk.ms, load: true })), { ...rest(drop, drop[2], rules.dropMs), load: true },
+      { walk: back[0], ms: back[0].ms }, rest(warm, 'n', rules.warmMs), { walk: back[1], ms: back[1].ms }];
     const away = steps.reduce((n, l) => n + l.ms, 0), work = Math.max(rules.workMs, away * rules.workShare) + (s % rules.spreadMs);
-    return { steps, work, loop: work + away, phase: s % 7919 / 7919, load: rules.loads[station] };
+    return { steps, work, loop: work + away, phase: s % 7919 / 7919, load, to };
   }
 
   return {
     at(stand, station, clock) {
-      if (!rules || !rules.loads[station] || !Number.isFinite(clock)) return null;
+      if (!rules || !rules.goods[station] || !Number.isFinite(clock)) return null;
       const key = stand[0] + ',' + stand[1] + ',' + station;
       let l = loops.get(key);
       if (l === undefined) {
@@ -101,7 +110,11 @@ export function createTripFeet(trips, map) {
       out = null;
       return true;
     },
-    /** The load it carries, a unit of its own drawn just before it, or null. */
-    load: () => (out && out.load ? { id: out.load, x: onPixel(out.x), y: onPixel(out.y) + 1 / T, dir: 's' } : null),
+    /** The load on its back, a unit of its own (`hop`: how high it hangs), or null. */
+    load() {
+      if (!out || !out.load) return null;
+      const [across, up, over] = CARRY[out.diag || out.dir];
+      return { id: out.load, x: onPixel(out.x) + across / T, y: onPixel(out.y) + (over ? 1 : -1) / T, dir: 's', hop: up };
+    },
   };
 }

@@ -10,7 +10,7 @@
 
 ## 0. Verdict: KEEP, as the company's side. No combat power
 
-**How it plays:** once a hero of your company has killed Lord Krell, Holly and Quartermaster Venn both ask you up the road to Morrow. You pick a side for the whole company. Hunting your side's grounds in the Morrow Hills earns standing. Standing unlocks your side's outfit, a banner for your hall and a mark by your name. Every week the two sides are tallied on the Hills, and the side that turned out more hangs its banner over Havora's north gate. Your side has its own chat channel. Nothing about a side makes a hero hit harder.
+**How it plays:** once a hero of your company has killed Lord Krell, Ellie and Quartermaster Venn both ask you up the road to Morrow. You pick a side for the whole company. Hunting your side's grounds in the Morrow Hills earns standing. Standing unlocks your side's outfit, a banner for your hall and a mark by your name. Every week the two sides are tallied on the Hills, and the side that turned out more hangs its banner over Havora's north gate. Your side has its own chat channel. Nothing about a side makes a hero hit harder.
 
 **Purpose test (CLAUDE.md section 10).**
 
@@ -20,16 +20,16 @@
 | What decision does it add? | Which side, once, for the company (story and looks, never stats). Each week, whether to put hours on your side's grounds or hunt where your build is best. Which side to swap to, at a real cost |
 | What does it plug into? | The Morrow Hills grounds (`standingFor`, CODE), the hall (a banner on the trophy wall), outfits and mounts (looks), chat (a channel), the ladders (a Side column and the weekly front), the records (each week's result) |
 
-**Why not cut.** A cut loses the only big-team layer for players outside clans, and the Morrow Hills were built around two sides: the grounds pay a side, Holly's Vigil is drawn on the Ox Road map, and both outfits, their add-ons and their icons exist (CODE). The art and the story are paid for. What failed the purpose test in `02` was the old shape: a per-hero tab with one outfit track and a faction skill each. That shape is cut. The job above is new.
+**Why not cut.** A cut loses the only big-team layer for players outside clans, and the Morrow Hills were built around two sides: the grounds pay a side, Ellie's Vigil is drawn on the Ox Road map, and both outfits, their add-ons and their icons exist (CODE). The art and the story are paid for. What failed the purpose test in `02` was the old shape: a per-hero tab with one outfit track and a faction skill each. That shape is cut. The job above is new.
 
-**Why no power.** Two sides with different power is a meta pick dressed as a story pick: players would read a tier list, not Holly's and Venn's lines, and the weaker side would empty. `19-power-ledger.md` row 16 says a new source takes a slice or is refused. Factions take none. They sit in the ledger as row 17 at 0 steps, beside mounts and the hall.
+**Why no power.** Two sides with different power is a meta pick dressed as a story pick: players would read a tier list, not Ellie's and Venn's lines, and the weaker side would empty. `19-power-ledger.md` row 16 says a new source takes a slice or is refused. Factions take none. They sit in the ledger as row 17 at 0 steps, beside mounts and the hall.
 
 ## 1. The story, tied to what exists
 
 Everything here is already in the data. (CODE: `chronicle.js`, `people.js`, `text/factions.js`, the pack headers.)
 
 - In Greenhaven the dead only rest if they are burned at the Great Hearth. Krell's priests burned his soldiers on the Pyre Field with no rite, and Krell buried the company he betrayed at Hask's Ford. North of the March, Gault raises the drivers and oxen of the Ox Road, and his Coal Runners carry fire between his camps.
-- **The First Flame** follows Holly, who learned the rite from Rowe, the Keeper at the Great Hearth. Rowe is too old for the road, so Holly carries the Hearth's fire north to put Gault's coal out and give Morrow's dead a proper rest. Motto: "Preserve what was". Her camp is Holly's Vigil on the Ox Road.
+- **The First Flame** follows Ellie, who learned the rite from Rowe, the Keeper at the Great Hearth. Rowe is too old for the road, so Ellie carries the Hearth's fire north to put Gault's coal out and give Morrow's dead a proper rest. Motto: "Preserve what was". Her camp is Ellie's Vigil on the Ox Road.
 - **The Last Ember** follows Quartermaster Venn, whose company died at the Ford when the old way failed it. Venn wants Morrow for the living who dig its seams and fight for it. Harry drives the cart. Motto: "Forge what comes next".
 - Neither side is evil, and Havora belongs to neither. Rowe and the Great Hearth stay neutral: both sides burn their dead there.
 
@@ -65,7 +65,7 @@ Everything here is already in the data. (CODE: `chronicle.js`, `people.js`, `tex
 
 ### 2.4 The quartermaster
 
-Holly keeps the First Flame's stock and Venn the Last Ember's. Each line unlocks once at a standing mark. Outfit pieces are free (an earned reward). Hall and mount pieces cost gold, priced in wage hours at the buying hero's Level, the way every sink in the redesign is priced (`20` section 1.1). All of it is looks.
+Ellie keeps the First Flame's stock and Venn the Last Ember's. Each line unlocks once at a standing mark. Outfit pieces are free (an earned reward). Hall and mount pieces cost gold, priced in wage hours at the buying hero's Level, the way every sink in the redesign is priced (`20` section 1.1). All of it is looks.
 
 | Mark (hero-hours) | First Flame | Last Ember | Cost |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Holly keeps the First Flame's stock and Venn the Last Ember's. Each line unlocks
 | 120 | A side banner for the hall's trophy wall | The same | 20 wage hours |
 | 200 | Hearth Shield (add-on) | Harry's Lantern (add-on) | Free |
 | 400 | A side cloth for a mount (ships with mounts) | The same | 30 wage hours |
-| 600 | Holly's Light (add-on) | Kept Coal (add-on) | Free |
+| 600 | Ellie's Light (add-on) | Kept Coal (add-on) | Free |
 
 **Pace (JUDGMENT, COMPUTED):** a four on its side's grounds earns 40 hero-hours a day. The outfit takes a day, the last add-on about 15 days. A lone hero takes four times as long, which is `02` package 4's "slower and fair". The old per-hero marks were 25 / 100 / 300 hours for each hero separately (CODE), so a four now reaches the top piece in a fifth of the real days for the whole company, not once per hero.
 
@@ -127,7 +127,7 @@ Holly keeps the First Flame's stock and Venn the Last Ember's. Each line unlocks
 FACTION_RULES = { joinAfter: 'lord_krell', standingAfter: 'barrow_march',
   swapHeroMinutes: 2400, swapCooldownDays: 7, dayCapMinutes: 1440,
   frontCapHeroMinutes: 2400 }
-FACTIONS = { first_flame: { face: 'holly',  color: '--side-first-flame', mark: 'first_flame' },
+FACTIONS = { first_flame: { face: 'ellie',  color: '--side-first-flame', mark: 'first_flame' },
              last_ember:  { face: 'venn',   color: '--side-last-ember',  mark: 'last_ember' } }
 FACTION_STOCK = { flamebearer:        { side: 'first_flame', mark: 2400,  kind: 'outfit' },
                   flame_banner:       { side: 'first_flame', mark: 7200,  kind: 'hall_banner', wageHours: 20 },
@@ -157,7 +157,7 @@ The applied per-hero files (`2027-04-22-faction-standing.sql` and the rest, CODE
 - Quartermaster tab: one row per piece, "Unlocks at: 120 h standing", "Price: {gold} gold", a Claim or Buy press. The price is the server's.
 - Hunts page: "Standing: Last Ember" on a Hills ground. Hunt summary: "Last Ember standing +3 h".
 - Chat: a "First Flame" or "Last Ember" tab. Ladders: a "Side" column and filter.
-- The join prompt keeps Holly's and Venn's own lines (`said_` rows). Every other line is a label.
+- The join prompt keeps Ellie's and Venn's own lines (`said_` rows). Every other line is a label.
 
 ## 8. Walk-through: a company from Krell to its first outfit
 
@@ -167,7 +167,7 @@ Every id below was grepped on the set (`src/data/*`).
 |---|---|---|---|
 | 1 | A hero of the company kills `lord_krell` in his hall at Krell's Hold | A party at Krell's band (85 to 110, BOARD) | Yes. Krell is a boss in the monster rows (FG-JOIN, CODE) |
 | 2 | The Morrow Hills patch opens `carters_rest` (Last Ember) and `ox_road` (First Flame) | The kill on record | Once that patch ships (section 4) |
-| 3 | Holly and Venn ask. The player picks one side for the company and confirms | Step 1's kill, step 2's grounds | Yes once re-cut: `hr_faction_join` |
+| 3 | Ellie and Venn ask. The player picks one side for the company and confirms | Step 1's kill, step 2's grounds | Yes once re-cut: `hr_faction_join` |
 | 4 | Hunts the side's ground: the Ox Road for the Flame, Carter's Rest for the Ember | A side (step 3). The grounds' bands are 112 to 128 and 110 to 125 | Yes. Both are open to any side, only the credit differs |
 | 5 | The settle credits standing, viewed or closed | Step 4's hunting | Yes, built per hero today. Per company after the re-cut |
 | 6 | At 40 hero-hours, claims the Flamebearer or the Emberkeeper and wears it | Step 5's standing | Yes. Both outfits exist (`FACTION_OUTFITS`, the factionwear atlas) |
@@ -191,7 +191,7 @@ Every id below was grepped on the set (`src/data/*`).
 | Free pieces are Claimed, paid pieces are Bought (two verbs) | One genre word per press. A claim never takes a number; only the buy compares a price |
 | `FACTIONS` carries `face` only | The `color` token in section 5 does not exist in `tokens.css`, and `mark` is the side's own id. The art lane adds the token with the Faction window |
 | A row's keys are an allowlist | "No power" is enforced as shape: any key outside a side's or a piece's shape (a stat, a step, a modifier, a rule) is refused (`FG-STOCK`) |
-| A piece id may not spell any person (Holly, Harry, Venn, Rowe) | Names live in `people.js` only, so renaming a person stays one edit |
+| A piece id may not spell any person (Ellie, Harry, Venn, Rowe) | Names live in `people.js` only, so renaming a person stays one edit |
 | The week's close is not built | It ships with the social layer (section 4). Its cap is in the rule row now, so the close reads one number |
 
 **Walk-through against the built data and the replayed server** (ids grepped on the lane's tree):

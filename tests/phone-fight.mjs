@@ -21,6 +21,7 @@
 //         and the lesson that shuts a page rings the Hearth
 //   PF-16 Party, Friends, Clan and the Market with the phone on its side: nothing runs off the page
 //   PF-17 a hunt in Portuguese and Polish on the smallest phone: the words of the bottom, the ground, the box and the pages' presses stay inside their own boxes
+//   PF-18 a hero in the Hunt Report stands whole, a scythe over the head or not: alone, four of them, and the party to come of a first report
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
 //   PF-12 Loadouts, Heroes and Configure Action, upright, in three languages: nothing cut at the right, no piece over another, an ability's name and what it replaces whole
@@ -42,6 +43,7 @@ import { TRAINING_SKILLS } from '../src/data/training.js';
 import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { MEASURE, wearing } from './_heroes-whole.mjs';
 
 const SIZES = { upright: { width: 393, height: 659 }, sideways: { width: 734, height: 343 } };
 const NEW = (pg) => pg.addInitScript(() => { if (!localStorage.getItem('hr-phone-look')) localStorage.setItem('hr-phone-look', 'new'); });
@@ -178,6 +180,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         if (!await wait(a.page, () => document.querySelectorAll('.rdy-who h3').length === 4)) fails.push('PF-9 CONTROL ' + at + ': Hunt Preparation shows no party of four');
         else {
           await a.page.waitForTimeout(600); await shot(a.page, 'ready-' + w);
+          { const over = await a.page.evaluate(() => { const e = document.querySelector('[data-hs-win]:has(.rdy) .hs-win-name'), g = document.createRange(); g.selectNodeContents(e); return Math.round(g.getBoundingClientRect().right - innerWidth + 8); }); if (over > 0) fails.push('PF-9 ' + at + ' Hunt Preparation: its name runs ' + over + ' px off the page'); }
           await tight(a.page, 'Hunt Preparation', '.rdy-who h3, .rdy-lv > span, .rdy .hf-risk-go > span, .rdy .hp-gives');
           const tall = await a.page.evaluate(() => [...document.querySelectorAll('.rdy-who h3')].filter((e) => e.getBoundingClientRect().height > 40).length), named = await a.page.evaluate(() => ((document.querySelector('.rdy-loads > [data-slot] > .rdy-of') || {}).innerText || ''));
           if (tall || named !== await a.page.evaluate(() => document.querySelector('.rdy-who h3').textContent)) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + tall + ' names stand a letter a line, the Loadout is under "' + named + '"');
@@ -547,6 +550,37 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (wrong.length) fails.push(at + ': the page threw ' + wrong[0]);
     await ctx.close();
   }
+  /* PF-18: a report's heroes are whole, in the plain look and in the widest. Three more stand beside the one the envelope has, and the first report's party to come is shown: the page's own markup, so its rules lay them out */
+  if (runs('PF-18')) for (const [look, viewport] of [['outfit_pyre_sworn_scythe', SIZES.upright], ['outfit_knight', { width: 375, height: 553 }], ['outfit_pyre_sworn_scythe', SIZES.sideways]]) {
+    const at = 'PF-18 ' + look + ' ' + viewport.width + 'x' + viewport.height, R = '[data-hs-win="hunt-summary"] ';
+    const { ctx, page } = await open({ viewport, touch: true, shippedFonts: true, before: async (pg) => { await NEW(pg); await wearing(pg, look); }, residue: { coach: { hidden: true }, huntSummaries: [{ id: '00000000-0000-4000-a000-0000000000c4', hunt: 'mill_cellar', at: Date.now() - 60000, ms: 3600000, kills: 5, xp: 10, gold: 1, dealt: 1964, taken: 212, loot: [['rat_tail', 38]] }] }, mutateEnv: (e) => { IDLE(e);
+      e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [{ id: '16666666-6666-4666-8666-666666666666', base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', found_by: 0, at_ms: Date.now(), unopened: true }] }; } });
+    await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]')); await page.waitForTimeout(400);
+    await page.evaluate(() => { const b = document.querySelector('.ph-ready'); (b.hidden ? document.querySelector('.ph-base [data-win="inventory"]') : b).click(); }); await page.waitForTimeout(900);
+    if (!await page.evaluate((q) => !!document.querySelector(q), R)) await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] [data-hs-act="rare-square"]').click());
+    if (!await wait(page, (q) => { const c = document.querySelector(q + '.rr-heroes canvas'); return !!c && c.width === 64 && !!c.getClientRects().length; }, R)) { fails.push(at + ' CONTROL: no hero in the Hunt Report'); await ctx.close(); continue; }
+    await page.waitForTimeout(1000);
+    for (const scene of ['alone', 'four', 'weighed', 'to-come']) {
+      await page.evaluate(([q, scene]) => {
+        /* a copy of the stage, so the game's next repaint does not put the scene back */
+        const own = document.querySelector(q + '.rr:not([data-copy])'), src = own.querySelector('.rr-heroes canvas'), rr = own.cloneNode(true); for (const e of document.querySelectorAll('[data-copy]')) e.remove();
+        rr.setAttribute('data-copy', ''); rr.style.display = ''; own.style.display = 'none'; own.after(rr);
+        const list = rr.querySelector('.rr-heroes'), facts = rr.querySelector('.rr-facts'), row = rr.querySelector('.rr-row'), party = rr.querySelector('.rn-party');
+        const figure = (to) => { to.width = src.width; to.height = src.height; to.toggleAttribute('data-wide', src.hasAttribute('data-wide')); to.setAttribute('data-so-sprite', ''); to.getContext('2d').drawImage(src, 0, 0); };
+        if (scene === 'four' || scene === 'weighed') { rr.classList.remove('is-alone'); for (let i = 0; i < 3; i++) { list.append(list.firstElementChild.cloneNode(true)); facts.append(facts.firstElementChild.cloneNode(true)); } }
+        if (scene === 'weighed') { rr.querySelector('.rr-sheet').classList.add('is-inked'); row.classList.add('is-weighed'); }
+        if (scene === 'to-come') { row.hidden = true; party.hidden = false; party.querySelector('.rn-stand').innerHTML = '<li><canvas></canvas><span>Tank</span></li>'.repeat(4); }
+        rr.querySelectorAll('.rr-heroes canvas, .rn-stand canvas').forEach(figure);
+        (scene === 'to-come' ? party : row).scrollIntoView({ block: 'start' });
+      }, [R, scene]);
+      await page.waitForTimeout(150); await shot(page, 'whole-' + scene + '-' + viewport.width);
+      const got = await page.evaluate(MEASURE), bad = got.bad.filter((l) => /rr-heroes|is-sel|rn-stand|> canvas/.test(l) && !/AF-4 .*(rr-presses|hsum-foot)/.test(l));
+      const lay = await page.evaluate(([q, to]) => { const all = [...document.querySelectorAll(q + (to ? '.rn-stand canvas' : '.rr-heroes canvas'))].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+        return { n: all.length, thin: all.filter((r) => Math.abs(r.width / r.height - 64 / 60) > 0.03).length, named: [...document.querySelectorAll(q + '.rr-heroes > li')].filter((li) => { const c = li.querySelector('canvas'), b = li.querySelector('b'); if (!c.getClientRects().length || b.getBoundingClientRect().top > c.getBoundingClientRect().top + 40) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let y = 0; while (y < c.height && !d.slice(y * c.width * 4, (y + 1) * c.width * 4).some((v, i) => i % 4 === 3 && v > 40)) y++; const r = c.getBoundingClientRect(); return r.top + y * r.height / c.height < b.getBoundingClientRect().bottom - 2; }).length, figs: [...document.querySelectorAll(q + '.rp-figs dt')].filter((e) => e.scrollWidth > e.clientWidth + 1).length, press: [...document.querySelectorAll(q + '.rn-tell > *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth).length, off: all.filter((r) => r.left + r.width * 0.2 < 0 || r.right - r.width * 0.17 > innerWidth + 1).length, feet: new Set(all.map((r) => Math.round(r.bottom))).size }; }, [R, scene === 'to-come']);
+      if (bad.length || lay.thin || lay.off || lay.press || lay.figs || lay.named || lay.n !== (scene === 'alone' ? 1 : 4) || (/to-come|weighed/.test(scene) && lay.feet > 1)) fails.push(at + ' ' + scene + ': ' + JSON.stringify(lay) + ' ' + bad.join(', '));
+    }
+    await ctx.close();
+  }
   /* PF-14: what the hunt found is opened one at a time: the seal and its press stand whole on the page, a roll opened says what it is, and the next is one press away */
   if (runs('PF-14')) for (const viewport of [SIZES.upright, { width: 375, height: 553 }]) {
     const at = 'PF-14 ' + viewport.width + 'x' + viewport.height, R = '[data-hs-win="hunt-summary"] ';
@@ -587,7 +621,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         const at = [...document.scripts].map((x) => x.src).find((x) => x.includes('?v=')).split('?v=')[1], { leadTo } = await import('/src/shell/widgets/phone-lead.js?v=' + at), win = document.createElement('div');
         win.setAttribute('data-hs-win', 'x'); win.style.cssText = 'position:fixed;inset:0;height:300px;overflow:auto'; win.innerHTML = '<div style="height:900px"></div><button data-coach-ring>There</button><div style="height:900px"></div>'; document.body.append(win);
         const b = win.querySelector('button'), seen = () => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= 300; };
-        leadTo(document); const first = seen(); win.scrollTop = 0; leadTo(document); const left = win.scrollTop === 0; win.remove(); return first && left ? '' : 'in sight ' + first + ', left alone after ' + left; });
+        leadTo(document); const first = seen(); win.scrollTop = 0; leadTo(document); const left = win.scrollTop === 0;
+        win.innerHTML = '<div style="height:900px"></div><section style="height:260px"><p>Heads</p><div style="height:150px"></div><button data-coach-ring>Join</button></section><div style="height:900px"></div>'; leadTo(document); const top = Math.round(win.querySelector('section').getBoundingClientRect().top);
+        win.remove(); return first && left && top === 0 ? '' : 'in sight ' + first + ', left alone after ' + left + ', its part of the page starts at ' + top; });
       if (led) fails.push(at + ', a lesson\'s control under the fold: ' + led);
     }
     await ctx.close();
@@ -742,9 +778,11 @@ const MUTANTS = [
   ['PF-13 a tap off an item\'s details leaves them up', HUD, 'if (shut) {', 'if (shut && !shut) {'],
   ['PF-13 a training that starts leaves its page up', HUD, "if (trains && trained === false) ctx.wm.dismiss('training');", ''],
   ['PF-13 an item\'s details stand over the bottom, not on the foot', PAGE, 'inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto;', 'inset: auto 0 0; width: auto; height: auto;'],
+  ['PF-18 a blade is cut over a hero of the report', 'src/styles/phone.css', '.rr .rr-heroes canvas[data-wide] { margin-top: 0; }', '.rr .rr-heroes canvas[data-wide] { margin-top: -30px; }'],
+  ['PF-18 a hero is squeezed into the old canvas', PAGE, 'width: calc(32 * var(--m-ap)); height: calc(30 * var(--m-ap));', 'width: calc(21 * var(--m-ap)); height: calc(22.5 * var(--m-ap));'],
   ['PF-14 a find has no way back', 'src/shell/windows/report-stage.js', "prop(back, 'hidden', !page);", "prop(back, 'hidden', true);"],
   ['PF-14 a find that is no Rare has no press', PAGE, '> .rr-left > .rp-loot:not([hidden]) { display: contents; }', '> .rr-left > .rp-loot:not([hidden]) { display: none; }'],
-  ['PF-14 a lesson leaves its control under the fold', 'src/shell/widgets/phone-lead.js', 'if (at.top < of.top || at.bottom > of.bottom) box', 'if (at.top < of.top && at.bottom > of.bottom) box'],
+  ['PF-14 a lesson leaves its control under the fold', 'src/shell/widgets/phone-lead.js', 'if (at.top >= of.top && at.bottom <= of.bottom) return;', 'if (at.top >= of.top || at.bottom <= of.bottom) return;'],
   ['PF-14 a find\'s presses scroll away under it', PAGE, 'order: 5; position: sticky; bottom: 0;', 'order: 5; position: relative; top: 400px;'],
   ['PF-15 the details stand under the list', LISTS, ':is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { display: none; }', ':is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { }'],
   ['PF-15 a tap raises nothing', MORE, 'if (d && at.closest(d[1])) set(true);', 'if (d && at.closest(d[1])) set(false);'],

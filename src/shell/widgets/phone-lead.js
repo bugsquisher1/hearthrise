@@ -15,5 +15,8 @@ export function leadTo(doc) {
   while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(doc.defaultView.getComputedStyle(box).overflowY))) box = box.matches('[data-hs-win]') ? null : box.parentElement;
   if (!box) return;
   const at = ring.getBoundingClientRect(), of = box.getBoundingClientRect();
-  if (at.top < of.top || at.bottom > of.bottom) box.scrollTop += Math.round(at.top - of.top - (of.height - at.height) / 2);
+  if (at.top >= of.top && at.bottom <= of.bottom) return;
+  /* the part of the page it closes comes with it when that fits (the first report's party stood with its heads over the edge), or it stands in the middle */
+  const part = ring.closest('section'), r = part && box.contains(part) ? part.getBoundingClientRect() : null;
+  box.scrollTop += Math.round(r && r.height <= of.height ? r.top - of.top : at.top - of.top - (of.height - at.height) / 2);
 }

@@ -386,7 +386,7 @@ export const BOOK_TEXT = Object.freeze({
   tip_hps: 'Healing per second.',
   tip_distance: 'How many tiles a hero stays away from the target. A hero on Chase closes in instead.',
   tip_target: 'Which creature a hero attacks first, such as the nearest or the strongest.',
-  tip_temper: 'Adds ranks to an equipment slot, and each rank is +2 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
+  tip_temper: 'Adds ranks to an equipment slot, and each rank is +4 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
   tip_level: 'A hero’s overall strength. Raised by killing creatures. There is no maximum.',
   tip_roads: '1 point each Level from Level {level} to {steady}, less often after that. Spent on the 3 Talent Trees of each weapon type or in The Hearth.',
   tip_vows: 'The last Talent of a Talent Tree: a large bonus with a permanent drawback. Unlocks at Level {level}.',

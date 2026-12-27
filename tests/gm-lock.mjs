@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/gm-lock.mjs — THE GAME MASTER'S LOCK (supabase/migrations/2070-gm-lock.sql): nobody but the owner, with a code, reaches one tool.
+// tests/gm-lock.mjs — THE GAME MASTER'S LOCK (supabase/migrations/2070-gm-lock.sql, 3320-gm-unlock-two-hours.sql): nobody but the owner, with a code, reaches one tool.
 //
 //   node tests/gm-lock.mjs [--only=GL-DOOR,…]   the guard, on the replayed chain
 //   node tests/gm-lock.mjs --mutate             every planted defect must turn its arm red
@@ -11,7 +11,7 @@
 //              nothing but the journal changes; anon can't call one; each stranger's attempts are journalled, ten a minute at most
 //   GL-COPY    ★ the Game Master's own request with its key, sent by a player and with the Game Master's id put in place of the player's: refused
 //   GL-LOCKED  ★ the Game Master's password without a code, a code but no unlock, an unlock run out, another of his sessions: every tool answers gm_locked
-//   GL-UNLOCK  a code opens this session for 15 minutes; an old code, no code and a code already spent do not; Lock Now closes every session
+//   GL-UNLOCK  a code opens this session for 2 hours; an old code, no code and a code already spent do not; Lock Now closes every session
 //   GL-DEVICE  ★ a sign-in counts while the auth server holds it, for this account, at aal2, on an authenticator the list names: any other is locked and its code
 //              told; the list is taken from the account once, kept over a flip, taken again when it is emptied
 //   GL-CODE    a risky verb: the unlocking code doesn't pass it, a new one passes it once, a refused try costs no code, a repeat of the same press reads its answer
@@ -144,7 +144,7 @@ const ARMS = {
     const s0 = await rpc(db, 'hr_gm_lock_state', gmClaims(GM));
     if (!s0 || s0.ok !== true || s0.until || s0.two_step !== true || s0.tools_on !== true) bad.push('the lock\'s state before it: ' + js(s0));
     const first = gmClaims(GM, { ago: 60 }), r = await unlock(first), left = r && Date.parse(r.until) - Date.parse(r.now);
-    if (!r || r.ok !== true || !(left > 14.9 * 60000 && left <= 15 * 60000)) bad.push('a code was answered ' + js(r));
+    if (!r || r.ok !== true || !(left > 119.9 * 60000 && left <= 120 * 60000)) bad.push('a code was answered ' + js(r));
     if (((await online(db, first)) || {}).ok !== true) bad.push('unlocked, the list was refused');
     await refuses('the same code again', first);
     const s1 = await rpc(db, 'hr_gm_lock_state', first);
@@ -360,7 +360,7 @@ const MUTANTS = [
   ['GL-LOCKED', 'a password is enough', FN.session, "and v->>'aal' = 'aal2'", ''],
   ['GL-UNLOCK', 'an old code unlocks', FN.fresh, 'v_at < v_now - 120 or', ''],
   ['GL-UNLOCK', 'a code unlocks twice', FN.fresh, 'v_at / 30 <= v_spent / 30', 'false'],
-  ['GL-UNLOCK', 'an hour open', FN.unlock, "interval '15 minutes'", "interval '60 minutes'"],
+  ['GL-UNLOCK', 'a day open', FN.unlock, "interval '2 hours'", "interval '24 hours'"],
   ['GL-UNLOCK', 'Lock Now for a password alone', FN.relock, "if public.hr_gm_session(v_uid) is null then return", 'if false then return'],
   ['GL-UNLOCK', 'one rate for every sign-in', FN.unlock, "else 'gm:lock:in' end", "else 'gm:lock' end"],
   ['GL-DEVICE', 'an ended sign-in counts', FN.session, 'return (select s.id from auth.sessions s join', 'return v_id; return (select s.id from auth.sessions s join'],

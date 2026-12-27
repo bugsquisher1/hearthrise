@@ -843,6 +843,10 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over the six bodies its edit list names, each md5-pinned before; its two new functions are plain create or replace' },
   '3186-hearth-spare-bones.sql': { patches: ['hr_flame_stoke_set'],
     why: 'its splice takes the body by a regprocedure held in a variable (v_sig), which the reader cannot follow; the other bodies it writes are created literally' },
+  '3110-offer-names.sql': { patches: ['hr_market_place', 'hr_offer_send', 'hr_offer_view', 'hr_market_mine'],
+    why: 'splices the four bodies its own (sig, pre, post) list names, md5 pinned before and after' },
+  '3111-request-budget.sql': { patches: ['hr_access_check'],
+    why: 'splices the one body it pins by md5 before and after' },
 };
 
 /**

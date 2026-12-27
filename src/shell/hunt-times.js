@@ -7,6 +7,7 @@
 //
 //   timesOf({ cur, party, out })  [[name, "1h 53m · Died"]] in the order they went home, those still out last; [] with nothing to tell (pure)
 //   wentFirst(card, cards)  this hero's own end { why, ms } where the others hunted on or went home for it, else null (pure)
+//   leftEarly(cur, cards)  "3 heroes left early: Bag and Storage full", for the top of the report of a hero that stayed (pure)
 //   stillOut(peers, cur, told)          the own heroes that hunt on in the hunt a card tells, by name
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf } from '../session/hunt-sections.js';
@@ -43,6 +44,15 @@ export function wentFirst(card, cards) {
   if (!card || card.live || card.train || !card.reason || WITH.includes(card.reason) || !Number.isFinite(card.ms)) return null;
   const others = cards.filter((c) => c && c !== card && !c.train);
   return others.some((c) => c.live || c.at - card.at >= SAME_MS || (WITH.includes(c.reason) && Math.abs(c.at - card.at) < SAME_MS)) ? { why: card.reason, ms: card.ms } : null;
+}
+
+/** How many heroes of the other `cards` went home while the hunt of `cur` went on, and why, a group a reason: "3 heroes left early: Bag and Storage full".
+    The report opens on the hero that stayed, whose own end said nothing of them (the second party audit, 2026-12-27). A death is not among them: the report tells each in Deaths. '' with none. Pure. */
+export function leftEarly(cur, cards) {
+  if (!cur || cur.train) return '';
+  const why = new Map();
+  for (const c of cards) if (c && c !== cur && !c.live && !c.train && c.reason !== 'died' && SEAT.includes(c.reason) && (cur.live || cur.at - c.at >= SAME_MS)) why.set(c.reason, (why.get(c.reason) || 0) + 1);
+  return [...why].map(([r, count]) => t('summary.left_early', { count, why: endLabel(r) })).join(' · ');
 }
 
 /** The own heroes among `peers` that went in before the hunt `cur` ended and still hunt its ground, less the ones `told` by a card. */

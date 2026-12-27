@@ -285,6 +285,13 @@ async function run(base) {
   /* a pick on Bold is told to every friend, in range too (1912-party-told-before-bold.sql): the Level is said only of a hero under it */
   const inRange = (risk) => PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade', under: false });
   ok('G3', inRange('bold') === 'Wren picked Mosslight Glade on Bold. Sorrel can die there.' && inRange(null) === told, 'a hero in range is told ' + JSON.stringify([inRange('bold'), inRange(null)]));
+  /* two heroes in one line take the verb of two, where the language has one (the second party audit, 2026-12-27: "Osric i Nell może tam zginąć") */
+  const mod = (p) => import(pathToFileURL(join(base, p)).href), L = await mod('src/data/lang.js'), { noticeLine } = await mod('src/shell/party-end-lines.js'), can = {};
+  for (const [code, one, two] of [['pl-PL', 'może', 'mogą'], ['pt-BR', 'pode', 'podem']]) {
+    L.setLang(code, (await mod('src/data/text/' + code + '/pack.js')).PACK);
+    try { can[code] = [[0], [0, 1]].map((h) => noticeLine({ kind: 'ground_warn', who: 'Wren', hunt: 'mosslight_glade', risk: 'bold' }, h.length > 1 ? 'Osric i Nell' : 'Osric', h.map(() => ({ read: () => null })))); } finally { L.setLang('en'); }
+    ok('G3', new RegExp('Osric ' + one + ' ').test(can[code][0]) && new RegExp('Osric i Nell ' + two + ' ').test(can[code][1]), 'one hero and two on Bold in ' + code + ' read ' + JSON.stringify(can[code]));
+  }
   ok('G3', [null, undefined, 'no_such_stance', 'toString', 7].every((r) => onRisk(r) === told) && onRisk('bold', 'left') === 'Wren left the party',
     'with no Risk it knows the member is told ' + JSON.stringify([null, 'no_such_stance', 'toString'].map((r) => onRisk(r))) + ', a leave ' + JSON.stringify(onRisk('bold', 'left')));
   /* QA pass 9 F8: no Level XP held, none to lose ("Death: about −0 Level XP") */
@@ -487,6 +494,11 @@ async function run(base) {
       return JSON.stringify([last.body.ok === true ? 'went' : last.body.error, said.join(), slept.reduce((a, b) => a + b, 0)]); };
     const told1 = { ok: false, error: 'party_told', wait_ms: 2500 }, waits = [await wait([told1, { ok: true }]), await wait([{ ok: false, error: 'not_ready' }]), await wait([{ ...told1, wait_ms: 1000 }]), await wait([{ ...told1, wait_ms: 9e9 }, { ok: true }])];
     ok('W2', waits[0] === '["went","3,2,1",2500]' && waits[1] === '["not_ready","",0]' && waits[2] === '["party_told","1,1",2000]' && waits[3].endsWith(',15000]'), 'told, refused, told for ever, a wait past all sense: ' + waits.join(' '));
+    /* ...and the page asks before it closes while the press waits, and only then: a reload in that wait left the night's hunt unstarted (the second party audit, 2026-12-27) */
+    { const was = [globalThis.addEventListener, globalThis.removeEventListener], on = new Set(), seen = [], answers = [told1, { ok: true }];
+      globalThis.addEventListener = (k, f) => { if (k === 'beforeunload') on.add(f); }; globalThis.removeEventListener = (k, f) => { on.delete(f); };
+      try { await PI.toldFirst(async () => { seen.push(on.size); return { ok: true, body: answers.shift() }; }, null, async () => { const e = { preventDefault() { e.held = true; } }; on.forEach((f) => f(e)); seen.push(e.held === true); }); } finally { [globalThis.addEventListener, globalThis.removeEventListener] = was; }
+      ok('W2', JSON.stringify(seen) === '[0,true,true,true,1]' && on.size === 0, 'the page closing while the press waits: ' + JSON.stringify([seen, on.size])); }
     { const T1 = await import(pathToFileURL(join(base, 'src/shell/go-ask.js')).href), sc = { pending: true, msg: 'going' }; let drawn = 0; T1.toldWait(sc, () => { drawn++; })(9); const on = sc.msg; sc.pending = false; sc.msg = 'gone'; T1.toldWait(sc, () => { drawn++; })(8);
       ok('W2', on === 'Party notified. Hunt starts in 9s.' && sc.msg === 'gone' && drawn === 1, 'the window counts ' + JSON.stringify([on, sc.msg, drawn])); }
     ok('W2', win.includes('rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt),') && win.includes('rejoining, bold: boldJoin(ctx.account, cs, hunt),') && card.includes("bold: how === 'enter' && boldJoin(ctx.account, cs, hunt),"), 'the page, its press and the end card do not all ask of a friend\'s hunt on Bold');
@@ -665,6 +677,8 @@ const MUTANTS = [
   /* 1912-party-told-before-bold.sql: the Risk a press carries, the wait for the friends told, a line that says a Level the hero is not under */
   ['Join Hunt says no Risk where none was told', 'src/shell/go-ask.js', "(leadPlays(account, c.slot, hunt) || {}).risk || 'none';", '(leadPlays(account, c.slot, hunt) || {}).risk || null;'],
   ['the Start gives up while its friends read', 'src/session/party-intents.js', "if (!b || b.error !== 'party_told' || i >= TOLD_ROUNDS) return ans;", 'return ans;'],
+  ['the page closes over a waiting Start', 'src/session/party-intents.js', "if (page) page.addEventListener('beforeunload', STAY);", ''],
+  ['the page asks before it closes ever after', 'src/session/party-intents.js', "if (page) page.removeEventListener('beforeunload', STAY);", ''],
   ['the Start asks for ever', 'src/session/party-intents.js', ' || i >= TOLD_ROUNDS) return ans;', ' || i >= 50) return ans;'],
   ['a hero planned into a friend\'s hunt is asked nothing', 'src/shell/go-ask.js', "const joins = own ? null : (companyPlanOf(cs) || {}).joins", 'const joins = null'],
   ['Start Again asks nothing of a friend\'s hunt on Bold', 'src/shell/widgets/alerts.js', '{ bold: boldJoin(ctx.account, cs, h.huntId) }', '{}'],
@@ -734,8 +748,9 @@ const MUTANTS = [
   ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/go-ask.js', "return !o.compared && rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],
   ['a safe stance is warned of a death (QA9 F6)', 'src/shell/hunt-list.js', "safeRisk(risk) ? 'hunts.seats_under_safe' : 'hunts.seats_under'", "'hunts.seats_under'"],
   ['the member is told of a death risk its leader may not have taken (QA9 F6)', 'src/data/party-words.js', "ground_warn: '{who} picked {ground}, above {name}’s Level'", "ground_warn: '{who} picked {ground}, high death risk for {name}'"],
-  ['the Bold words on Steady: every Risk threatens a death (12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
-  ['Bold says no death (12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')", "''"],
+  ['the Bold words on Steady: every Risk threatens a death (12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say(ctx.many ? '{names} can die there.' : '{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
+  ['two heroes take the verb of one', 'src/shell/party-end-lines.js', 'many: heroes.length > 1', 'many: false'],
+  ['Bold says no death (12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say(ctx.many ? '{names} can die there.' : '{name} can die there.') : '')", "''"],
   ['no Risk, or one it does not know, is called Steady (12-targets 12)', 'src/data/party-words.js', "Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;", "Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : n && n.kind === 'ground_warn' ? 'steady' : null;"],
   ['the leader\'s ask key without the Risk (12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['a hero with no Level XP reads "about −0" (QA9 F8)', 'src/shell/hunt-list.js', "xp === 0 ? t('hunts.range_die_none') : ", ''],

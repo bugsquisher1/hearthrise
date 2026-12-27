@@ -325,11 +325,11 @@ function walkChain(M, T, extra) {
     help_page: () => read('help_page'),
     tamsin_pays: () => { L(9); set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS, PUPS, WOLVES, BRIARS]), sellable: 0, staminaMs: 30 * 60000 }); },   // the day's hunting is behind it: Cook your catch waits for that
     /* ...and the hero hunts on until its stamina runs out: the day-one town cards wait for that end (plan L08, retention R3) */
-    save_setup: () => set({ presets: 1, endReason: 'stamina' }),
+    save_setup: () => set({ presets: 1, endReason: 'stamina', staminaMs: 0 }),
     /* Level 7 is the day-one goals' Level (lane/b-first-hour): paid at 7, the hero meets "Make your own runes" next.
        Its press: a rune of the bar's spell family made and carried. */
     /* its hunting day over (2026-12-25): a job started, or its Got it */
-    stamina_out: () => { read('stamina_out'); set({ job: { recipe: 'meal_b0', due: false } }); },
+    stamina_out: () => { read('stamina_out'); set({ staminaMs: 8 * 3600000, job: { recipe: 'meal_b0', due: false } }); },
     own_runes: () => {
       const s = f.slots.find((x) => x && x.type === 'ability' && M.abilities.ABILITIES[x.id] && M.abilities.ABILITIES[x.id].rune);
       set({ carried: { ...f.carried, [M.abilities.ABILITIES[s.id].rune]: 45 } });
@@ -1335,8 +1335,9 @@ const cases = {
     const early = say(R({ ...after, home: homeNext, bag: { normal_log: 3 } }));
     if (early && early.id === 'home') return 'the house card spoke before the stamina ran out: ' + JSON.stringify(early.text);
     /* the first hunting day that ran out says so first (2026-12-25), then the day-one cards: D is a hero who read it */
-    const D = (f, ...ids) => R(f, 'stamina_out', 'stamina_buy', ...ids), out = say(R({ ...after, endReason: 'stamina', home: homeNext, bag: { normal_log: 3 } }));
+    const D = (f, ...ids) => R(f, 'stamina_out', 'stamina_buy', ...ids), spent = { ...after, endReason: 'stamina', home: homeNext, bag: { normal_log: 3 } }, out = say(R({ ...spent, staminaMs: 0 }));
     if (!out || out.id !== 'stamina_out') return 'home with the hunting day over the card is ' + (out && out.id) + ', not Out of Stamina';
+    if ((say(R({ ...spent, staminaMs: 12 * 3600000 })) || {}).id === 'stamina_out') return 'a party back with 12h of Stamina is told it is out of Stamina';
     const home = say(D({ ...after, endReason: 'stamina', home: homeNext, bag: { normal_log: 3 } }));
     if (!home || home.id !== 'home' || home.text !== 'Chop 27 Normal Logs while stamina refills.' || home.anchor !== 'crafting'
         || !home.ring || home.ring.job !== 'log_b0' || home.ring.count !== 27) return 'the house card reads ' + JSON.stringify(home && [home.text, home.anchor, home.ring]);
@@ -2744,6 +2745,8 @@ const mutants = [
   { name: 'the food card comes at the first meals (QA pass 14)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }"]] },
   /* PLAN L08 (retention R3): the day-one town cards wait for the stamina end, and the house card sets the job's count */
+  { name: 'Out of Stamina shows over a full Stamina', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'stamina_ended' }, { kind: 'stamina_low' }]", "when: [IN_TOWN, { kind: 'stamina_ended' }]"]] },
   { name: 'the house card speaks before the stamina runs out', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }", "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }"]] },
   { name: 'the house card sends the hero gathering with no count', case: 'tutorial-reactive',

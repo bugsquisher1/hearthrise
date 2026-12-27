@@ -223,6 +223,8 @@ export function createGroundChunks(o) {
     },
     /** Bin map `m` ahead of its first frame: at once, or in slices (`sl`, compose.js sliced) → a promise. */
     prepare(m, art, sl) { return sl ? binsSliced(m, art, sl) : binsFor(m, art); },
+    /** Every chunk is baked again: the browser blanked them (canvas-backend.js lost). */
+    again: drop,
     /** Chunks kept (LRU), at least `n`. */
     fit(n) { keep = n; },
     /** The sheets the ground under `view` is drawn from, tile by tile (`list`: the chunks under it): a chunk's hole may be off screen. */

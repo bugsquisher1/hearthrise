@@ -2450,6 +2450,18 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (r1.friend.join() !== 'Wren Ashby' || JSON.stringify(r1.target) !== '["Wren Ashby","1"]' || r1.asks.join() !== 'Asker Renamed' || r1.mine.join() !== 'Waiter Renamed'
           || r1.blocked.join() !== 'Pest Renamed') fail2('the next read shows ' + JSON.stringify(r1));
         if (r1.msg !== 'Friend added') fail2('a mutual ask reads "' + r1.msg + '"');
+        /* "Request sent" goes once the other says yes: it stood over the friend it had become (the second party audit, 2026-12-27) */
+        s.ask = { ok: true, state: 'requested', person: { id: ID(2), name: 'Waiter', slot: 0 } };
+        await ask('Waiter');
+        if ((await read()).msg !== 'Request sent') fail2('CONTROL: a second ask reads "' + (await read()).msg + '"');
+        s.social = Object.assign(answer(true), { outgoing: [] });
+        /* ...read at the page's return after a while hidden, its minutes run here at once */
+        await page.evaluate(async () => {
+          const real = window.setTimeout, look = (v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); };
+          window.setTimeout = (fn, ms, ...a) => real(fn, ms >= 15000 ? 20 : ms, ...a);
+          look(true); await new Promise((ok) => real(ok, 200)); window.setTimeout = real; look(false);
+        });
+        if (!(await wait(page, () => { const w = document.querySelector('[data-hs-win="friends"]'); return !w.querySelector('.hf-list.is-out .hf-who') && w.querySelector('.hf-msg').textContent === ''; }, null, 6000))) fail2('the asked friend said yes and the window reads ' + JSON.stringify(await read()));
         /* a refused Unblock says why */
         s.block = { ok: false, error: 'rate_limited' };
         await page.click('[data-hs-win="friends"] [data-hs-act="unblock"]');
@@ -2801,6 +2813,7 @@ const PAGE_MUTANTS = [
     "  if (!el.hasAttribute('data-hs-player')) { markPlayer(el, target(p)); text(el.querySelector('.hf-who'), p.name); }"],
   ['a friend row targets the account, not its hero (FR-2)', 'src/shell/windows/friends.js', "slot: Number.isInteger(p.slot) ? p.slot : null });", 'slot: null });'],
   ['a mutual ask reads "Asked" (FR-2)', 'src/shell/windows/friends.js', '(r) => ASK_WORDS[r && r.state] || ASK_WORDS.requested);', '() => ASK_WORDS.requested);'],
+  ['"Request sent" stands over the friend it became (FR-2)', 'src/shell/windows/friends.js', "if (sent < st.sent && st.msg === ASK_WORDS.requested) st.msg = '';", ''],
   ['a refused Unblock is silent (FR-2)', 'src/shell/windows/friends.js', "settle(ctx, body, st, actBlocks(ctx, body, el), '');", 'actBlocks(ctx, body, el);'],
   ['a blocked row keeps its first name (FR-2)', 'src/shell/windows/block-list.js', "patch: (el, p) => { text(el.querySelector('b'), p.name);", "patch: (el, p) => { if (!el.querySelector('b').textContent) text(el.querySelector('b'), p.name);"],
   ['a held chat line keeps its old name (CW-10)', 'src/social/chat-store.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],

@@ -499,3 +499,9 @@ function restCut(s, view) {
   }
   return cut > CUT_MIN_PX && ok(cut) ? { el: s, cut } : null;
 }
+
+/** Does home window `w` (Chat) lie on another window of `layer` (Clan Chat, pressed in the Clan's: the second party audit, 2026-12-27)? */
+export const onWindow = (w, layer) => {
+  const a = w.getBoundingClientRect();
+  return Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving, .is-home)')).some((o) => { const q = o.getBoundingClientRect(); return q.width > 0 && q.left < a.right && a.left < q.right && q.top < a.bottom && a.top < q.bottom; });
+};

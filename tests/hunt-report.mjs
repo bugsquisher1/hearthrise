@@ -461,11 +461,16 @@ const ARMS = {
     if (solo.xp || !/; Slot 1 Changed To = Power Strike$/.test(solo.use || '')) out.push('a hero alone reads ' + JSON.stringify([solo.xp, solo.use]));
     /* WHO LEFT, WHEN AND WHY (owner 2026-12-23: one hero of four hunted on alone all night and no report said so): in the order they went, the ones still out
        last; a companion known only by another card's `ends`; nothing at all for a party that went home as one */
-    const HT = await u('src/shell/hunt-times.js'), H1 = 3600000, end = (n, o) => ({ name: n, card: card(n, Object.assign({ at: 9 * H1, ms: 3 * H1 }, o)) }), says = (party, out) => HT.timesOf({ cur: party[0].card, party, out }).map((r) => r.join(': ')).join(' | ');
+    const endOf = (await u('src/hunt-view/summary-model.js')).endLabel, HT = await u('src/shell/hunt-times.js'), H1 = 3600000, end = (n, o) => ({ name: n, card: card(n, Object.assign({ at: 9 * H1, ms: 3 * H1 }, o)) }), says = (party, out) => HT.timesOf({ cur: party[0].card, party, out }).map((r) => r.join(': ')).join(' | ');
     const died = end('Una', { at: 2 * H1, ms: 1.5 * H1, reason: 'died' }), bag = end('Ivo', { reason: 'bag_full', ends: [['Rook', 'left', H1, 1.5 * H1], ['Una', 'died', 1.5 * H1, 2 * H1 + 400]] });
     for (const [what, is, wants] of [['a death, a full bag, a friend who left and one still out', says([bag, died], ['Shoota']), 'Rook: 1h · Left the hunt | Una: 1h 30m · Died | Ivo: 3h · Bag full | Shoota: Hunting'],
       ['one death that brought everyone back', says([end('Ivo', { reason: 'party_member_died' }), end('Una', { reason: 'died' })]), 'Una: 3h · Died | Ivo: 3h · Returned with party'],
       ['a party that went home as one', says([end('Ivo', { reason: 'stamina' }), end('Una', { reason: 'stamina' })]), ''], ['a hero alone', says([end('Ivo', { reason: 'died' })]), '']]) if (is !== wants) out.push('Time in Hunt for ' + what + ' reads ' + JSON.stringify(is) + ', want ' + JSON.stringify(wants));
+    /* ...and the top of the report of the hero that stayed says it (the second party audit, 2026-12-27: three bags filled in the first hours, "Ran out of stamina" on top) */
+    const stay = card('s', { at: 9 * H1, ms: 9 * H1, reason: 'stamina' }), full = [1, 2, 5].map((h) => card('b' + h, { at: h * H1, ms: h * H1, reason: 'bag_full' }));
+    for (const [what, is, wants] of [['three full bags', HT.leftEarly(stay, [stay, ...full]), '3 heroes left early: ' + endOf('bag_full')], ['one full bag in a hunt still on', HT.leftEarly({ ...stay, live: true, reason: '' }, [full[0]]), '1 hero left early: ' + endOf('bag_full')],
+      ['a full bag, no Stamina and a death', HT.leftEarly(stay, [full[0], card('n', { at: H1, ms: H1, reason: 'stamina' }), card('d', { at: 2 * H1, ms: 2 * H1, reason: 'died' })]), '1 hero left early: ' + endOf('bag_full') + ' · 1 hero left early: ' + endOf('stamina')],
+      ['a party home as one', HT.leftEarly(stay, [stay, card('x', { at: 9 * H1, ms: 9 * H1, reason: 'stamina' })]), ''], ['the hero whose bag filled', HT.leftEarly(full[0], [stay, full[0]]), '']]) if (is !== wants) out.push('Left early for ' + what + ' reads ' + JSON.stringify(is) + ', want ' + JSON.stringify(wants));
     if (Object.keys(read({ party: [{ slot: 0, name: 'Ivo', card: card('n', {}) }], d: null })).length) out.push('a hunt with nothing counted has Details');
     return out;
   },
@@ -618,6 +623,7 @@ const MUTANTS = [
   ['only the hero on screen is told under Details (H48)', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'const told = party.filter((x) => reported(x.card));', 'const told = party.slice(0, 1).filter((x) => reported(x.card));'],
   ['a friend who went home first is left out of Time in Hunt', 'HR-DETAILS', 'src/shell/hunt-times.js', 'of c.ends || []) {', 'of []) {'],
   ['one end read on two cards stands twice', 'HR-DETAILS', 'src/shell/hunt-times.js', 'Math.abs(r.at - at) < SAME_MS)) gone', 'r.at === at)) gone'],
+  ['the top of the report never says who left early', 'HR-DETAILS', 'src/shell/hunt-times.js', 'cur.at - c.at >= SAME_MS)) why', 'false)) why'],
   ['a hero still out is not told', 'HR-DETAILS', 'src/shell/hunt-times.js', '    ...on.map((r)', '    ...[].map((r)'],
   ['the session a hero fell in is left out of its lowest health', 'HR-DETAILS', 'src/shell/windows/report-details.js', '(b[0] < a[0] ? b : a)', '(b[0] > a[0] ? b : a)'],
   ['an ability never used gives no reason', 'HR-DETAILS', 'src/shell/windows/report-details.js', "WHY.includes(why) ? t('early.rd_why_' + why) : ", ''],

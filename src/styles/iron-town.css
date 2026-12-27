@@ -33,6 +33,8 @@
 :root[data-ui="iron"] .ti-pan > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ti-pan > .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .ti-foot { flex: none; padding: calc(2 * var(--m-ap)) 2px 0; }
+:root[data-ui="iron"] :not(.is-squat) > .hs-win .ti-lack, :root[data-ui="iron"] .is-squat .ti-lack ~ .ik-row:not(:has(> .is-loss)) { display: none; }   /* house-iron.js lackHtml: a short screen's alone (../shell/window-fit.js SQUAT_PX) */
+:root[data-ui="iron"] .ti-lack > b { white-space: normal; text-align: right; }
 :root[data-ui="iron"] .ti .ti-counter .ik-row { gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .ti .ti-counter .ik-row > b { text-align: right; }
 :root[data-ui="iron"]:not(:lang(en)) .ti .ti-counter .ik-row > b { white-space: normal; line-height: 1.2; }
@@ -277,6 +279,7 @@
   :root[data-ui="iron"] .ti-mat > .ik-sock > .hw-ico { left: var(--m-ap); top: var(--m-ap); }
   :root[data-ui="iron"] .ti-seed { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; margin: var(--m-ap) 0; padding: 0 0 0 calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .ti-seed > small { grid-area: 1 / 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-micro); }
+  :root[data-ui="iron"]:not(:lang(en)) .ti-seed > small { white-space: normal; line-height: 1.1; }
   :root[data-ui="iron"] .ti-seed > :is(b, em) { font-size: var(--t-small); }
   :root[data-ui="iron"] .ti-seed > em { grid-area: 1 / 3; }
   :root[data-ui="iron"] .ti-acts { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }

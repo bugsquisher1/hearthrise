@@ -13,6 +13,8 @@
 //       or off; all of them, or none and the refusal names the id
 //   giveItem(account, cs, item, qty, to)       hr_item_give (1456-item-give.sql): a
 //       count of one bag stack to another of the account's heroes; BOTH are re-read
+//   wearStored(account, cs, item, slot)       hr_bank_wear (3261-wear-from-storage.sql): one stored piece onto `cs` with its Inventory full;
+//       what comes off takes the Storage space it left
 // The client names ids only, never a count, a price or a total. On ok the
 // character is RE-READ (the bag, Storage and the rules change only from the
 // server's envelope; the account's other heroes show that Storage from it). A
@@ -64,6 +66,13 @@ export function moveStorageMany(account, cs, items, dir, chest) {
     () => account.server.rpc('hr_bank_move_many', { p_slot: cs.slot, p_items: items.map((item) => Object.assign({ item, dir }, into)), p_idem: newIdem() }),
     () => cs.resync(),
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
+}
+
+/** One unit of the stored `item` onto `cs`'s equipment `slot`, in one ask: what comes off goes to Storage when the Inventory has no space for it. Town only. */
+export function wearStored(account, cs, item, slot) {
+  const verb = 'bank_wear';
+  if (typeof item !== 'string' || !ITEM.test(item) || typeof slot !== 'string' || !ITEM.test(slot)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
+  return askStorage(account, cs, verb, () => account.server.rpc('hr_bank_wear', { p_slot: cs.slot, p_item: item, p_equip_slot: slot, p_idem: newIdem() }), () => cs.resync(), () => ({ ok: true }));
 }
 
 /** `qty` of the chest key `item` off `cs`'s Key Ring into the account's Storage (hr_key_ring_store), where any hero can take it. */

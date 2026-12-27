@@ -14,7 +14,7 @@
 //   lockPicked(st, ids, pieces, on)   the stacks not there yet (ONE hr_item_lock_many), then the Rares (ONE hr_piece_lock), the first refusal ending it
 //   planStands(st, plan)   is every Rare of a sale still free at the price it was asked at?
 //   putAway(...)           the whole selection into Storage: the stacks (ONE hr_bank_move_many), then the Rares (ONE ask)
-//   sellPicked(...)        the stacks (ONE sale), then ONE hr_piece_sell a Rare, stopping at the first the server refuses
+//   sellPicked(...)        the stacks (ONE sale), then the Rares (ONE hr_piece_sell_many, all or none)
 // Only the server's answer moves anything on screen, and it judges each ask again.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../../render/player-text.js';
@@ -22,7 +22,7 @@ import { refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord, traitWords } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
-import { sellPiece, breakPiece, storePieces, lockPieces } from '../../../session/piece-intents.js';
+import { sellPieces, breakPiece, storePieces, lockPieces } from '../../../session/piece-intents.js';
 import { moveStorageMany, lockItems } from '../../../session/storage-intents.js';
 import { stackPieces } from './doll.js';
 import { chestVerbs } from './piece-acts.js';
@@ -125,12 +125,9 @@ export async function sellPicked(st, lines, rares) {
     if (!r || !r.ok || !rares.length) return r;
     paid = Number.isSafeInteger(r.paid) ? r.paid : 0; sold = true;
   }
-  for (const p of rares) {
-    const r = await sellPiece(st.account, st.cs, p);
-    if (!r.ok) return sold ? { ok: true, paid, stopped: r } : r;
-    paid += p.sell; sold = true;
-  }
-  return { ok: true, paid };
+  const r = await sellPieces(st.account, st.cs, rares);
+  if (!r.ok) return sold ? { ok: true, paid, stopped: r } : r;
+  return { ok: true, paid: rares.reduce((n, p) => n + p.sell, paid) };
 }
 
 /** Answers { ok, n: how many broke down } with `stopped`, as sellPicked does. */

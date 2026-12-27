@@ -766,7 +766,7 @@ async function runTests(M) {
     eq(TN.townAsk(sale).words, 'Sell 4 spare pieces for 97 gp?\nOutgrown: Iron Platebody, Iron Boots, Bronze Helm and 1 more', 'the sale\'s question names its dearest pieces');
     eq(TN.spareWords(sale), 'Outgrown: Iron Platebody, Iron Boots, Bronze Helm and Bronze Belt', 'the sale\'s tip names them all');
     eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
-    eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
+    eq(TN.townAsk({ id: 'bless', cost: 500, name: 'Aldric' }), { key: 'bless:500', words: 'Bless Aldric for 500 gp? The Blessing is consumed on death.' }, 'a paid Blessing asks by its price, with whose and how long');
   });
 
   await t('T1 the steps come from the server\'s sections, in order, each with its real count and value', () => {

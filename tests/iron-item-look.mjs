@@ -481,15 +481,18 @@ async function checks(overrides, shots, opts) {
           cut: btns.concat(says || []).filter((e) => words(e).left < e.getBoundingClientRect().left || words(e).right > e.getBoundingClientRect().right).map((e) => e.textContent) };
       }, [B, foot]);
       if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
-      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]']]) {
-        const at = ' for ' + what + ' in ' + lang;
+      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]'], ['a Rare on a 560 px page', '.hw-pockets > li[data-piece]']]) {
+        const at = ' for ' + what + ' in ' + lang, low = what.endsWith('page'), rare = what.startsWith('a Rare');
+        /* since week audit 89 the window ends at the page's foot, so at 641 every hero is in view and only a lower page puts some under the presses */
+        if (low) { await page.setViewportSize({ width: 1366, height: 560 }); await page.waitForTimeout(300); await go(page, B + '.hw-pocket[data-item="iron_helm"]'); }
         await go(page, B + sel);
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();
         if (!shut) { fails.push('IL-16 CONTROL: no Item Details' + at); continue; }
         if (shut.acts.join() !== 'primary,it-sell,it-rest') fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
         if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
-        if (what === 'a Rare' && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
+        if (rare && !low && shut.under) fails.push('IL-16 ' + shut.under + ' heroes are under the presses at 641' + at);
+        if (low && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
         if (shut.says) {
           const wheel = await read(true);
           if (wheel.under || wheel.says) fails.push('IL-16 scrolled to its foot the line still says "' + wheel.says + '"' + at);
@@ -501,7 +504,7 @@ async function checks(overrides, shots, opts) {
         }
         await go(page, B + '[data-hs-act="it-rest"]');
         const all = await read();
-        for (const act of what === 'a Rare' ? ['it-market', 'it-store', 'it-ask'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
+        for (const act of rare ? ['it-market', 'it-store', 'it-ask'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
         const cut = [...new Set(shut.cut.concat(all.cut))];
         if (cut.length) fails.push('IL-16 press cut: ' + cut.join(', ') + at);
         await page.keyboard.press('Escape');

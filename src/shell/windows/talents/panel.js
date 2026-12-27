@@ -141,14 +141,15 @@ function rankParts(v, p, r) {
 }
 const vowSays = (v, r) => [sec(t('roads.benefit')), ...fx(saysAll(r.vow.fx, v.weapon)), gap, sec(t('roads.drawback')), ...fx(saysAll(r.vow.cost, v.weapon), true)];
 const vowParts = (v, p, r) => [...vowSays(v, r), ...changesFor(v, p, 'roads.after'), ...(p ? [takeAct(v, p, t('roads.take_vow'))] : [])];
-function pickParts(v, sc, p, r, k) {
+/* `beside`: on a short screen each Talent's press stands in its name's line (a tree's own panel: the second Talent lay below the edge there, week audit 112; iron-talents.css .is-beside) */
+function pickParts(v, sc, p, r, k, beside = false) {
   const c = STEPS[k], got = stepsOn(v.b, r.id) > k, both = got && keepsBoth(v.b, r.id, c), held = got ? v.b.picks[r.id + '.' + c] : null, picked = pickedAt(v, sc, r.id, k), badge = t(toneOf(v, r.id, k) === 'planned' ? 'roads.planned' : 'roads.learned');
   /* a choice the hero can pay for never shows a gray press: one under both Talents waited for a card to be pressed and read as locked (report 86). The new
      interface puts a press on each of the two (`learn`); a phone, with no room for that, has its one press from the moment a Talent is picked (`choice`) */
   const open = !!p && p.kind === 'step' && (!p.block || p.block.why === 'choose'), learn = open ? { label: t(v.plan ? 'roads.add_plan' : 'roads.learn'), off: v.busy } : null;
   /* three cards never fit the side at 1920 x 880: each keeps its name and its press in view, and one is open, the pressed one or the big move, which stands first: it is what the map's spot goes by */
-  const three = r[c].length > 2, wide0 = r[c][r[c].length - 1].id, wide = picked || wide0, short = learn && three ? { ...learn, label: t(v.plan ? 'roads.add' : 'roads.learn_one') } : learn;
-  const out = /** @type {any[]} */ (r[c].map((o, i) => ({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, big: o === bigOf(r), badge: both || o.id === held ? badge : o === bigOf(r) ? t('roads.big_move') : '', on: o.id === picked, off: both, learn: short, fold: three && o.id !== wide, three, lines: saysAll(o.fx, v.weapon) }))).sort((x, y) => (three ? Number(y.id === wide0) - Number(x.id === wide0) : 0));
+  const three = r[c].length > 2, wide0 = r[c][r[c].length - 1].id, wide = picked || wide0, short = learn && (three || beside) ? { ...learn, label: t(v.plan ? 'roads.add' : 'roads.learn_one') } : learn;
+  const out = /** @type {any[]} */ (r[c].map((o, i) => ({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, big: o === bigOf(r), badge: both || o.id === held ? badge : o === bigOf(r) ? t('roads.big_move') : '', on: o.id === picked, off: both, learn: short, fold: three && o.id !== wide, three, beside: beside && !three, lines: saysAll(o.fx, v.weapon) }))).sort((x, y) => (three ? Number(y.id === wide0) - Number(x.id === wide0) : 0));
   out.push(...changesFor(v, p, got ? 'roads.after_switch' : 'roads.after'));
   if (open) out.push(act(learn.label, { ...waits(v, { ...p, block: null }, false), act: 'tl-take', off: v.busy, primary: true, choice: picked ? 'made' : 'open' }));
   else if (p && p.kind === 'step') out.push(...(c === 'c2' && bigIn(r) && !v.plan ? bigParts(v, p, r) : [takeAct(v, p, t('roads.learn'))]));
@@ -199,7 +200,7 @@ function roadPanel(v, sc, p, r) {
   const out = /** @type {any[]} */ ([head(['road', r.id], r.n, r.focus, n ? t(stepsOn(v.own, r.id) ? 'roads.learned' : 'roads.planned') : t('roads.available'), n ? (stepsOn(v.own, r.id) ? 'learned' : 'planned') : 'available'),
     row(t('roads.invested'), t('roads.rank_max', { n, max: FULL }), { wide: true }), ...(bigIn(r) ? [row(t('roads.big_move'), bigIn(r))] : [])]);
   if (full) out.push(row(t('roads.bonus_ranks'), whole(extra)), worthRow(extra), gap, sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon)), ...changesFor(v, p, 'roads.after'), takeAct(v, p, t('roads.bonus_rank')));
-  else if (isPick(n)) out.push(gap, sec(t('roads.choose_of', { road: pickName(r.id, STEPS[n]) })), ...pickParts(v, sc, p, r, n));
+  else if (isPick(n)) out.push(gap, sec(t('roads.choose_of', { road: pickName(r.id, STEPS[n]) })), ...pickParts(v, sc, p, r, n, true));
   else if (n === VOW) out.push(row(t('roads.vow'), r.vow.n), gap, ...vowParts(v, p, r));
   else out.push(gap, ...rankParts(v, p, r));
   if (n >= TREE_SKILL_STEP) out.push(...skillParts(v, r));

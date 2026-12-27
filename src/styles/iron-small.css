@@ -76,6 +76,13 @@
 
 /* ── CREDITS ── */
 :root[data-ui="iron"] .sm-cr { height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }   /* the shell ends the page on a whole row; the room left over stands above the foot */
+/* the Patch Notes window (../shell/windows/patch-notes.js) */
+:root[data-ui="iron"] .hw-notes { height: 520px; overflow: hidden auto; padding-right: 10px; outline: 0; }
+:root[data-ui="iron"] .hw-notes > p { margin: 0 0 12px; font: 500 var(--t-body)/1.45 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hw-notes strong { color: var(--k-title); }
+:root[data-ui="iron"] .hw-notes > .id-release { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+:root[data-ui="iron"] .hw-notes > .id-release > b { font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-title); }
+:root[data-ui="iron"] .hw-notes > .id-release > span { flex: none; font-size: var(--t-micro); color: var(--k-count); }
 :root[data-ui="iron"] .sm-cr-page { min-height: 0; overflow: hidden auto; padding-right: 10px; outline: 0; }
 :root[data-ui="iron"] .sm-cr a:not(.hh-tool) { color: var(--k-xp-0); text-decoration: none; border-bottom: 1px solid var(--k-bronze-dd); }
 :root[data-ui="iron"] .sm-cr a:not(.hh-tool):hover { color: var(--k-btn-hover); border-color: var(--k-bronze); }
@@ -133,6 +140,7 @@
 /* a short World: the rows stand closer, so the window's press is in view without a scroll */
 @media (max-height: 899px) {
   :root[data-ui="iron"] .sm-cr { height: 430px; }
+  :root[data-ui="iron"] .hw-notes { height: 400px; }
   :root[data-ui="iron"] .sm .ik-row { line-height: 1.34; }
   :root[data-ui="iron"] .sm .ik-sec { margin-top: 7px; margin-bottom: 1px; }
   :root[data-ui="iron"] .sm-foot { margin-top: 4px; }

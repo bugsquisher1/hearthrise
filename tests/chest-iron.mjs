@@ -17,13 +17,14 @@
 //   HC-6  a refusal for Cinders (short_cinders) is said in plain words on the foot, no chest opened, the character read again
 //   HC-7  why Open is off: a hunt, no key and who of the account's other heroes holds one, the week's limit with the time left as a length, never a clock
 //   HC-8  the switch off: the live tab as it was, Use sending the saved default, and the new sheet never asked for
+//   HC-9  a key's card shows under the mouse, and a press puts it away with the page drawn anew, until the mouse comes back
 //   The chances and Cinder sums themselves: tests/chest-odds.mjs, against the server's SQL.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
 // ci-run: node tests/chest-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/tower-iron/chest.js src/shell/windows/tower-iron/chest-model.js src/shell/windows/tower-iron/chest-view.js src/shell/windows/tower-iron/chest-loot.js src/shell/windows/tower.js src/styles/iron-chest.css
+// mutant-anchors: src/shell/windows/tower-iron/chest-tips.js src/shell/windows/tower-iron/chest.js src/shell/windows/tower-iron/chest-model.js src/shell/windows/tower-iron/chest-view.js src/shell/windows/tower-iron/chest-loot.js src/shell/windows/tower.js src/styles/iron-chest.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -127,6 +128,19 @@ async function presses({ fails, open, shot, runs }) {
       if (p.length !== 1 || p[0].p_count !== 2 || p[0].p_stokes !== 2 || p[0].p_key !== 'bronze' || p[0].p_chest !== 'great_hearth') fails.push('HC-2 Open 2 Chests sent ' + JSON.stringify(p));
     });
   }
+  if (runs('HC-9')) await at({}, async (page) => {
+    const tip = () => page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.textContent.slice(0, 40) : ''; }), silver = C + '[data-ic-tip="key:silver"]';
+    await page.hover(silver); await page.waitForTimeout(150);
+    const over = await tip();
+    await page.click(silver); await page.waitForTimeout(500);
+    const box = await page.$eval(silver, (e) => { const r = e.getBoundingClientRect(); return [r.left + 9, r.top + 9]; });
+    await page.mouse.move(box[0], box[1]); await page.waitForTimeout(150);
+    const after = await tip();
+    await page.mouse.move(2, 2); await page.waitForTimeout(150);
+    await page.hover(silver); await page.waitForTimeout(150);
+    const back = await tip();
+    if (!/^Silver Key/.test(over) || after || !/^Silver Key/.test(back)) fails.push('HC-9 a key\'s card under the mouse, after its press and on coming back: ' + JSON.stringify([over, after, back]));
+  });
   if (runs('HC-3')) {
     const o = { stokes: { bronze: 2 }, cinders: { bag: 840 } };
     await at(o, async (page, s) => {
@@ -233,7 +247,7 @@ async function presses({ fails, open, shot, runs }) {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (h) => {
     if (h.runs('HC-1')) await inView(h);
-    if (h.runs('HC-2', 'HC-3', 'HC-4', 'HC-5', 'HC-6', 'HC-7')) await presses(h);
+    if (h.runs('HC-2', 'HC-3', 'HC-4', 'HC-5', 'HC-6', 'HC-7', 'HC-9')) await presses(h);
     if (h.runs('HC-8')) {
       const { ctx, page, s, up } = await h.open({ viewport: SIZES[0], mutateEnv: town({}) });
       if (!up || !(await openChest(page, W + '.tc-use'))) h.fails.push('HC-8 the live tab did not open');
@@ -250,6 +264,7 @@ async function checks(overrides, shots, opts) {
 
 const D = 'src/shell/windows/tower-iron/';
 const MUTANTS = [
+  ['HC-9 a key\'s card stays over the page it changed', D + 'chest-tips.js', "picked = el.getAttribute('data-ic-tip'); hideTip(doc);", ''],
   ['HC-5 the rows do not say which chance came up empty', D + 'chest-loot.js', "IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class=\"ic-log\">'", "IK.sec(t('hearthchest.sec_cost')) + '<div class=\"ic-log\">'"],
   ['HC-1 ten weapons stand in one row, and the last are cut off', 'src/styles/iron-chest.css', '.ic-pieces[data-n="10"] { display: grid;', '.ic-pieces[data-n="10"] { display: flex;'],
   ['HC-1 a short screen keeps the scene and pushes the cost out of view', 'src/styles/iron-chest.css', '.ic-left > .ic-scene, ', ''],

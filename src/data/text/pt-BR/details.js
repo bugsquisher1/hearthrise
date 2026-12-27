@@ -7,7 +7,7 @@ export const DETAILS = {
   kind_one: '{kind} de uma mão',
   kind_two: '{kind} de Duas Mãos',
   weapon_sword: 'Espada',
-  weapon_axe: 'Machados',
+  weapon_axe: 'Machadinhas',
   weapon_hammer: 'Martelo',
   weapon_ranged: 'Arco',
   weapon_crossbow: 'Besta',

@@ -316,8 +316,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) goes through the first */
-  'src/session/piece-intents.js': { rule: 2, rpcs: 3 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) and several sold at once (3266) go through the first */
+  'src/session/piece-intents.js': { rule: 2, rpcs: 4 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
@@ -454,6 +454,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/piece-intents.js', 'upgradeSignature', 'hr_signature_upgrade', [{ id: '11111111-1111-4111-8111-111111111111' }, { base: 'steel_warhammer', fee: 100 }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
+  ['src/session/piece-intents.js', 'sellPieces', 'hr_piece_sell_many', [[{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]]],
   ['src/session/hunt-equip-intents.js', 'huntEquip', 'hr_hunt_equip', [{ helmet: 'iron_helm' }]],
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
   ['src/session/temper-intents.js', 'rankTemper', 'hr_temper_rank', ['weapon', 3929]],

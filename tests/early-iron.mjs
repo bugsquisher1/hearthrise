@@ -751,7 +751,7 @@ async function footRule({ fails, open, shot }) {
     const was = where(await presses(o.page));
     await o.page.click(HS + '.rp-spare'); await o.page.waitForTimeout(350);
     if (sold()) fails.push('EI-8 the first press on Sell Spare Gear sells ' + sold() + ' times');
-    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Confirm | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
+    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Sell | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
     const near = (x, y) => x.split(/[-,]/).every((n, i) => Math.abs(Number(n) - Number(y.split(/[-,]/)[i])) <= 1);
     if (!near(where(await presses(o.page)), was) || Math.abs((await tall()) - before) > 1) fails.push('EI-8 the question moves the presses or the window: ' + was + ' to ' + where(await presses(o.page)) + ', ' + before + ' to ' + (await tall()));
     await o.page.waitForTimeout(500);
@@ -1134,6 +1134,17 @@ async function pileRule({ fails, open, shot }) {
       else {
         if (asked().map((b) => b.p_slot + ':' + b.p_fee).join() !== '0:2060,0:2060,1:2060') fails.push('EI-29 the pile asked ' + JSON.stringify(asked()));
         await shot(o.page, 'quick-3-stopped');
+        /* 127: on a short laptop the choice shows every line of all three rewards, none under the window's edge or its foot */
+        for (const [width, height] of [[1366, 768], [1366, 641], [1280, 593]]) {
+          await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+          const cut = await o.page.evaluate((q) => {
+            const body = document.querySelector(q + '.hs-win-body'), low = Math.min(body.getBoundingClientRect().bottom, document.querySelector(q + '.cb-foot').getBoundingClientRect().top, innerHeight);
+            return { rows: document.querySelectorAll(q + '.cb-facts > div').length, cut: [...document.querySelectorAll(q + ':is(.cb-name, .cb-use, .cb-line, .cb-facts > div)')].filter((e) => e.textContent.trim() && e.getBoundingClientRect().bottom > low + 1).map((e) => e.textContent.trim().slice(0, 30)) };
+          }, W);
+          await shot(o.page, 'quick-3-stopped-' + height);
+          if (!cut.rows || cut.cut.length) fails.push('EI-29 a reward\'s lines at ' + width + 'x' + height + ' are cut: ' + JSON.stringify(cut));
+        }
+        await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
         await o.page.waitForTimeout(LOOK);
         await o.page.click(W + '.cb-offer >> nth=0');
         if (!(await wait(o.page, (w) => /Opened 80 caches for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
@@ -1424,13 +1435,15 @@ async function gearRule({ fails, open, shot }) {
     await shot(o.page, 'early-gear');
     /* four presses as long as Portuguese has them: the last ran out of the window at 1920x911 (the second party audit, 2026-12-27) */
     const size = o.page.viewportSize();
-    for (const [width, height] of [[1920, 911], [1280, 593]]) {
+    for (const [width, height] of [[1920, 911], [1366, 641], [1280, 593]]) {
       await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
       const r = await o.page.evaluate((w) => {
         const foot = document.querySelector(w + '.hsum-foot'), acts = foot.querySelector('.hsum-actions'), win = foot.closest('.hs-win').getBoundingClientRect(), pads = ['Vender Equipamento de Sobra por 11.106 gp', 'Voltar à Cidade', 'Caçar de Novo', 'Ir para o Labirinto dos Espinheiros'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x }));
         const was = [...acts.children]; acts.replaceChildren(...pads);
         const words = [...foot.children].find((e) => e !== acts && e.getClientRects().length), out = pads.filter((b) => { const x = b.getBoundingClientRect(); return x.right > win.right - 8 || x.left < win.left + 8 || x.bottom > win.bottom; }).map((b) => b.textContent), room = words ? Math.round(words.getBoundingClientRect().width) : null;
-        acts.replaceChildren(...was); return { out, room }; }, HS);
+        const lines = new Set(pads.map((b) => Math.round(b.getBoundingClientRect().top))).size, tall = Math.round(foot.getBoundingClientRect().height); acts.replaceChildren(...was); return { out, room, lines, tall }; }, HS);
+      /* ...on one line: two took the heroes' results off a low screen (third party audit 64) */
+      if (r.lines !== 1 || r.tall > 76) fails.push('EI-24 four presses at ' + width + 'x' + height + ' take ' + r.lines + ' lines, the foot ' + r.tall + ' px');
       /* ...and Loot Kept's two, as Polish has them, hold their own words */
       const loose = await o.page.evaluate((w) => { const m = document.querySelector(w + '.rp-more'), box = m.closest('details'), css = box.style.cssText, on = box.open, pads = ['Załóż wszystko', 'Zobacz ulepszenia'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x })), was = [...m.children]; m.replaceChildren(...pads); box.open = true; box.style.cssText = 'display: block; width: 290px;';   // this report kept no loot, so its section is opened for them
         const range = document.createRange(), bad = pads.filter((b) => { range.selectNodeContents(b); const t = range.getBoundingClientRect(), x = b.getBoundingClientRect(); return !x.width || t.left < x.left + 4 || t.right > x.right - 4 || x.right > m.getBoundingClientRect().right + 1; }).map((b) => b.textContent); m.replaceChildren(...was); box.open = on; box.style.cssText = css; return bad; }, HS);
@@ -1737,7 +1750,7 @@ const MUTANTS = [
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
   ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all' ? 'each' : false;", 'sc.run = false;'],
   ['EI-29 the presses scroll out of a low window', 'src/styles/early.css', '.cb-foot { position: sticky;', '.cb-foot { position: static;'],
-  ['EI-24 four long presses run out of the report', 'src/styles/report.css', 'justify-content: flex-end; margin: 4px 2px; }', 'flex-wrap: nowrap; margin: 4px 2px; }'],
+  ['EI-24 four long presses run out of the report', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px;', '{ grid-area: 3 / 1 / auto / -1; flex-wrap: nowrap; gap: 160px;'],
   ['EI-24 two long presses under Loot Kept run out of their frames', 'src/styles/report.css', '.rp-more > button { flex: 1 0 auto;', '.rp-more > button { flex: 1 1 0; overflow: hidden;'],
   ['EI-24 days away read in hours', 'src/shell/windows/report-side.js', '{ time: spanWords(ret.ms) }', '{ time: lengthWords(ret.ms) }'],
   ['EI-29 the day\'s limit is left out of the total', 'src/shell/cache-queue.js', 'Math.min(s.qty, day - sum.count,', 'Math.min(s.qty,'],
@@ -1752,6 +1765,8 @@ const MUTANTS = [
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
   ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
+  ['EI-29 the rewards draw tall on a short laptop', 'src/styles/early.css', '.cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }', '.cb[data-step="open"] .cb-pic { height: calc(68 * var(--m-ap)); }'],
+  ['EI-29 the empty foot keeps its height over the last line', 'src/styles/early.css', ':not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }', ':not(:has(> button:not([hidden]))) { padding: 0; }'],
   ['EI-35 the first screen\'s press scrolls away with the page', 'src/styles/early.css', '.rc > .rc-foot { position: sticky;', '.rc > .rc-foot { position: static;'],
   ['EI-35 the figures push the names under the press', 'src/styles/early.css', 'clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)))', 'calc(62 * var(--m-ap))'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
@@ -1784,6 +1799,7 @@ const MUTANTS = [
   ['EI-4 the gray plates come back to the return card', 'src/styles/iron.css', '.haway :is(.ir-roster, .haway-rows) { border: 0; border-image: none; padding: 0; }', '.haway :is(.ir-roster, .haway-rows) { padding: 0; }'],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],
   ['EI-4 the old card tells a hunt that ended before the break (H177)', 'src/shell/return-report.js', '!a.facts || a.facts.tookOver', '!a.facts || a.facts.idle === true || a.facts.tookOver'],
+  ['EI-24 four presses take two lines', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px; margin: 2px; }', '{ }'],
   ['EI-8 the foot\'s facts sit on its rail', 'src/styles/report.css', '.hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }', '.hsum-foot:has(> .hh-intent-msg:empty) > .hsum-actions { }'],
   ['EI-5 the new death card is drawn for everyone', 'src/shell/windows/death.js', 'if (ctx && uiIron(ctx.doc)) return deathCardHtml();', 'if (ctx) return deathCardHtml();'],
   ['EI-6 the Town Tasks stand on the report again', 'src/shell/windows/hunt-summary-iron.js', 'list: [], primary:', 'list: town.steps, primary:'],

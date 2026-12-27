@@ -76,7 +76,7 @@ export const PREP = {
   basic_for: 'Montagem básica: {weapon}',
   basic_weapon_shield: 'Espada e escudo',
   basic_weapon_sword: 'Espada',
-  basic_weapon_dual_axe: 'Machados',
+  basic_weapon_dual_axe: 'Machadinhas',
   basic_weapon_club: 'Clava ou martelo',
   basic_weapon_bare: 'Mãos vazias',
   basic_weapon_ranged: 'Arco',

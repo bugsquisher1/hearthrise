@@ -131,6 +131,8 @@ try {
   await form({ confirm: PASSWORD });
   await page.waitForSelector('[data-id-resend]');
   step('EW-2 the confirmation email names the address', (await page.innerText('.id-win')).includes(MAIL));
+  await page.locator('[data-id-go="create"]').click({ timeout: 4000 }).catch(() => {});   // Change Email (the 50-party audit, 100)
+  step('EW-2 Change Email goes back to the form with the address in it', await page.waitForSelector('[data-id-screen="create"] input[name="email"]', { timeout: 4000 }).then((e) => e.inputValue(), () => '') === MAIL);
   await page.click('[data-id-go="sign-in"]');
   await screen('sign-in');
   await form({ email: MAIL, password: PASSWORD });
@@ -160,6 +162,8 @@ try {
   const short = await says();
   step('EW-3 a short name is said and sends nothing', !!short && (await heroes()).length === 0, short);
   await shot('create-hero');
+  const food = await page.evaluate(() => document.querySelector('.id-kit dd').textContent);
+  step('EW-3 the food you start with reads as an item and a count (third party audit 72)', /^Cooked Shrimp ×\d+$/.test(food), food);
 
   const lost12 = [];
   for (const lang of ['pt-BR', 'pl-PL', 'en']) {

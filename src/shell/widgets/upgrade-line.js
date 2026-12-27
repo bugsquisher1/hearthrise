@@ -17,7 +17,7 @@ import { levelOf } from '../../session/character-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
-import { pieceSeats, wields } from '../piece-suits.js';
+import { pieceSeats, wearsWeight, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight, dressWeight } from '../upgrade-plan.js';
@@ -32,12 +32,16 @@ const ROOM_URL = new URL('../wear-room.js', import.meta.url).href + new URL(impo
 
 /** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
     Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
-    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer; and a weapon of the kind it wields with another seat's Trait, as its
-    base alone, the Trait no gain. [] before the server has said the seat. */
+    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer; and a weapon of the kind it wields, or armor of its role's
+    weight, with another seat's Trait, as its base alone, the Trait no gain. [] before the server has said the seat. */
 export function freeFor(cs) {
   const seat = (roleOf(cs) || {}).id;
-  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [p] : wields(cs, p.base) ? [{ ...p, traits: [] }] : [])) : [];
+  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [p] : wields(cs, p.base) || wearsWeight(cs, p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : [])) : [];
 }
+
+/** The free Rares `cs` may take in a press for the whole party: none a hero before it took (`taken`), and one worn for its base alone waits for the
+    hero of `party` its Trait is sized on. */
+export const freeInParty = (cs, free, taken, party) => free.filter((p) => !taken.has(p.id) && !(p.suits && party.some((o) => o !== cs && p.suits.includes((roleOf(o) || {}).id))));
 
 /** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces, the free Rares
     its seat suits (freeFor) and the weight a tie goes to, all from the server's sections. `over`: { bag, equipment } read instead
@@ -104,7 +108,7 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
   return runIntent(sc, repaint, async () => {
     if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
     try { return await wearPlan(account, cs, plan.ops, wear); } finally { sc.wearing = null; }
-  }, t('widgets.putting_it_on'), (r) => { sc.msgAt = null; return withStored(hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }), r); }, cs);
+  }, t('widgets.putting_it_on'), () => { sc.msgAt = null; return hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }); }, cs);
 }
 
 /* what comes off is more new stacks than the bag has places for: the server refuses such an `equip` whole */
@@ -114,8 +118,13 @@ function overfills(cs, ops) {
   return cap !== null && [...bag.values()].filter((n) => n > 0).length > cap;
 }
 
-/** The press's own words, and what a full bag sent to Storage on the way (../wear-room.js) after them. */
-export const withStored = (said, r) => (r && r.storedLine ? said.replace(/\.?$/, '. ') + r.storedLine : said);
+/** ONE PIECE ON, IN TOWN: `send` once, and with a full bag once more after a stack went to Storage (../wear-room.js; week audit 106). */
+export async function withBagRoom(account, cs, send) {
+  const a = await send();
+  if (!a || a.error !== 'bank_full' || huntGear(cs)) return a;
+  const room = await lateImport(ROOM_URL);
+  return room.wearWithRoom(account, cs, send, a);
+}
 
 /* the plain picks: one `equip`, and in steps with Storage between them when the bag can't hold what comes off (../wear-room.js) */
 async function wearPicks(account, cs, ops) {
@@ -130,16 +139,17 @@ async function wearPicks(account, cs, ops) {
 /** A TOWN PLAN PUT ON: ONE `equip` intent for its plain picks (none when it has none), then ONE hr_piece_wear a free Rare it names
     (`wear`: [{ slot, piece }]), each the server's to judge; the first refusal is the answer and stops the rest. */
 export async function wearPlan(account, cs, ops, wear) {
-  let r = { ok: true };
+  let r = /** @type {any} */ ({ ok: true });
   if (ops && Object.keys(ops).length) {
     const a = await wearPicks(account, cs, ops);
     if (!a || !a.ok) return a;
     r = a;
   }
   for (const w of wear || []) {
-    const b = await wearPiece(account, cs, { id: w.piece }, w.slot);
+    const b = await withBagRoom(account, cs, () => wearPiece(account, cs, { id: w.piece }, w.slot));
     if (!b || !b.ok) return b;
-    r = b;
+    const now = /** @type {any} */ (b);
+    r = now.storedLine || !r.storedLine ? now : Object.assign({}, now, { storedLine: r.storedLine });
   }
   return r;
 }

@@ -198,7 +198,7 @@ const JOB_RESULT_MS = 8000;
 /* a field due this moment is still read no sooner than this */
 const CROP_READ_MS = 5000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
-const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
+const DEDUPE = new Set(['ended', 'death', 'party', 'whisper', 'release']);
 /* THE LINES THAT WAIT FOR AN ANSWER THE SERVER STILL HOLDS (fast-forward round 3, pass I: a friend request and a party invite made before
    Level 5 were saved as seen on their first showing, and after a reload nothing pointed to them while the Friends and Party windows were still
    hidden): told once on a page, NEVER saved as seen, so every load raises the line again for as long as the server lists the ask. The ask

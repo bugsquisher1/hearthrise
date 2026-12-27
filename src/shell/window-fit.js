@@ -99,6 +99,9 @@ export function dockedHeight(w) {
 const SQUAT_PX = 700;
 /* the one window that takes the whole World, over the bars as well (src/data/shell-windows.js `full`): nothing lifts or caps it */
 const FULL = 'all-heroes';
+/* IN A HUNT the action bar stays in reach, so no window lies on it; but where that leaves a window less than this (1093x513, a laptop's page at 125%; week
+   audit 122: Hunts had 60 px for a ground) a window that needs more takes the bar's room, as it does in town */
+const HUNT_ROOM_PX = 300;
 
 /* ...but the purse and its buttons, which a hunt draws over the World's corner: it starts under them, so its X stays in reach */
 function startUnder(w, corner, gap) {
@@ -150,6 +153,9 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
     const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight };
+    /* a centred window whose corner alone stands over the dock steps off it (audit 93) */
+    const aside = w.classList.contains('is-centred') ? besideDock(at, floor, gap) : 0;
+    at.left -= aside;
     /* on a narrow screen the dock stands over the bar (shell-hud.js markSlim): a window with more to show than the room over it takes the bar's, and the dock waits */
     const slim = slimHud(w), stand = w.classList.contains('is-size-l') || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity)) ? [] : floor;
     const under = bars.concat(stand), cap = under.length ? dockCap(at, under, gap) : null;
@@ -159,7 +165,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
        above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
        bag recomposes instead, inventory/iron.js); in a hunt nothing rises, as ever */
     const rise = w.classList.contains('is-rise') || (ironRoot(w) && (w.classList.contains('is-size-l') || w.classList.contains('is-size-r')));
-    if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {
+    if (cap !== null && (!hunt || hunt.calm || cap < HUNT_ROOM_PX) && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       back = keepScrolls(w);
       clearTrims(w);
@@ -167,9 +173,9 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
       /* a few px short is no reason to cover the bar: the page gives them up (the 2560 Hunts window needs 6) */
       over = overBar(cap + (ironRoot(w) ? gap : 0), w.offsetHeight, rise);
     }
-    const dockAt = over && stand.length ? dockCap(at, stand, gap) : null, foot = over && hunt ? layer.clientHeight - gap - at.top : null;   // started lower than its CSS counts on, it still ends inside the World
+    const dockAt = over && stand.length ? dockCap(at, stand, gap) : null, foot = hunt && (over || cap === null) ? layer.clientHeight - gap - at.top : null;   // started lower than its CSS counts on, it still ends inside the World, a bar's room too small to cap it by (hud.js DOCK_CAP_MIN_PX) or not
     const least = dockAt === null || foot === null ? dockAt ?? foot : Math.min(dockAt, foot);
-    const v = over ? (least === null ? '' : least + 'px') : cap === null ? '' : cap + 'px';
+    const v = over ? (least === null ? '' : least + 'px') : cap === null ? (foot === null ? '' : foot + 'px') : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     /* a page that neither scrolls nor folds shorter hung out of its frame over the dock (the bag beside Storage at 1366 x 641, town review T138): it takes
        what it lacks, down to the World's foot, and the dock waits as it does under a popup */
@@ -180,22 +186,31 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
     if (past || slim) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');   // read after data-hs-over: overDock asks for it, and no second pass comes to put it right
     trimEnds(w);   // before midway, which stands the window by its height: a trim given back after it left Heroes 7 px over the bar
-    if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap));
+    if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap), aside);
   });
   for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) fitOnce(w, layer, gap, around, mode, () => holdInside(w, layer, gap, floor, bars, hunt));
   for (const w of layer.querySelectorAll('.hs-win.is-modal')) fitOnce(w, layer, gap, around, mode, () => { if (ironRoot(w)) { if (w.getAttribute('data-hs-win') !== FULL) liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : []); else startUnder(w, hunt ? hunt.corner : [], gap); overDock(w, floor); } trimEnds(w); });
 }
 
 
+/** The px a centred window at `at` steps left to stand wholly beside the dock (`floor`), when no more than CORNER_PX of it lies over it the World has the room, and the dock leaves
+ *  under LOW_PX over it: on a taller screen the middle is worth more; else 0.
+ *  At 1280 x 593 the Character window's corner met the dock by 15 px, so it ended above it, half as tall as the screen (audit 93). Pure. */
+const CORNER_PX = 48, LOW_PX = 400;
+export function besideDock(at, floor, gap) {
+  const right = at.left + at.width, by = Math.max(0, ...floor.filter((q) => q.height > 0 && q.top - at.top < LOW_PX && q.left < right + gap && q.left + q.width > at.left).map((q) => Math.ceil(right + gap - q.left)));
+  return by <= CORNER_PX && at.left - by >= gap ? by : 0;
+}
+
 /* HOW FAR DOWN A CENTRED WINDOW STANDS (?ui=iron, iron-sizes.js centreDocked): midway in the room it has (`cap`, else down to the World's foot).
    While it opens it follows its content; once pressed in it stays where it stands, so no tab moves it under the hand, and steps up only by what it
    needs to end above the bar. One short enough also ends above the bar's hearth (`crest`), which rises over the bar's middle. A `translate`, which no layout box counts (offsetTop is still its docked top): dropOf reads it. */
 const pressed = new WeakSet(), drops = new WeakMap();
 export const dropOf = (w) => (w.classList.contains('is-centred') && drops.get(w)) || 0;
-function midway(w, cap, room, crest) {
+function midway(w, cap, room, crest, aside = 0) {
   if (!drops.has(w)) for (const type of HOLD) w.addEventListener(type, () => pressed.add(w), { passive: true, capture: true });
   const foot = cap === null ? room : cap, h = w.offsetHeight;
-  const drop = dropTo((crest === null ? foot : Math.min(crest, foot)) - h, pressed.has(w) ? drops.get(w) : null), v = drop ? '0 ' + drop + 'px' : '';
+  const drop = dropTo((crest === null ? foot : Math.min(crest, foot)) - h, pressed.has(w) ? drops.get(w) : null), v = drop || aside ? (aside ? -aside + 'px ' : '0 ') + drop + 'px' : '';
   drops.set(w, drop);
   if (w.style.translate !== v) w.style.translate = v;
 }

@@ -7,7 +7,7 @@
 // again until the server says each one is home. Home is only ever what the envelope says. A seat another account holds cannot be left from
 // here (the server takes a Leave from the hero's own player only): `partyOutOf` names it, and the press stays off while it hunts.
 //   partyOutOf(account, cs)            { own: [sessions out hunting], others: [names of other accounts' seats hunting], risk } or null
-//   ownPartyOut(account, cs)          the own heroes out when the party is this account's alone (no seat of another) and comes home together, else []
+//   ownPartyOut(account, cs)          the own heroes out when they come home together, else []
 //   leaveOwnParty(account, cs)         { ok } | { ok: false, error }: those heroes' Leaves, `cs` first, with no wait (the hunt bar's press)
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
 //   backToParty(account, cs, mate, go, o)  a hero that fell out of its party goes back: its own hunt left, its seat beside `mate`, the party's hunt
@@ -47,13 +47,13 @@ export function partyOutOf(account, cs) {
   return { own, others, hunt: playing ? playing.hunt : p.hunt, risk: playing ? playing.risk : null, playing };
 }
 
-/** The own heroes out hunting in a party that is this account's alone, `cs` first; [] while any seat is another account's (or not open here), and [] on
+/** The own heroes out hunting in the party of `cs`, `cs` first, a friend beside them or not (theirs is never touched: the rest of ours hunted on without
+    their tank, unsaid; the second sense audit 2026-12-27, 22); [] on
     the line "The rest hunt on": the player picked that one hero leaves (the coach's "Send one to cook": The rest hunt on, then Leave hunt). Pure. */
 export function ownPartyOut(account, cs) {
   const p = partyMembershipOf(cs), was = p ? partyOutOf(account, cs) : null;
   if (!was || p.leaveTogether === false || !was.own.includes(cs)) return [];
-  const mine = new Set(partyPeersOf(account, cs).filter((o) => o && o.status !== 'closed').map((o) => (partyMembershipOf(o) || {}).me));
-  return p.seats.every((s) => mine.has(s.seat)) ? [cs, ...was.own.filter((o) => o !== cs)] : [];
+  return [cs, ...was.own.filter((o) => o !== cs)];
 }
 
 /** THE HUNT BAR'S LEAVE in such a party (beta audit 2026-12-18: it took one hero home and the rest hunted on unsaid): every own hero's own Leave. */

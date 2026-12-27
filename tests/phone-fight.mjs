@@ -17,6 +17,9 @@
 //   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
+//   PF-12 Loadouts, Heroes and Configure Action, upright, in three languages: nothing cut at the right, no piece over another, an ability's name and what it replaces whole
+//   PF-11 Work's board shows an imbuement's materials whole, none over another
+//   PF-10 a boss's press keeps its words inside itself while it is off, the reason beside it, in three languages
 //   PF-9  what the second party audit found cut on a phone, at 375x553 in Portuguese and 393x659 in Polish: the Farm's and the Shop's presses, the Market's tools, the Depth figures,
 //         Hunt Preparation with four heroes, Choose a Side, and the game's name over the sign-in window
 //   PF-8  a lesson and what it leads to, upright: its card stands whole on the page with and without the hero's sheet; a control this look keeps out of
@@ -30,6 +33,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
 import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
+import { tradeJobsFixture } from './_client-harness.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const SIZES = { upright: { width: 393, height: 659 }, sideways: { width: 734, height: 343 } };
@@ -70,6 +74,12 @@ const TIGHT = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClient
   const r = document.createRange(), box = e.getBoundingClientRect(); r.selectNodeContents(e); const t = r.getBoundingClientRect();
   return t.left < box.left - 1 || t.right > box.right + 1 || (/\p{L}{4}/u.test(e.textContent) && box.width < 40) ? [e.textContent.trim().slice(0, 40) + ' (' + Math.round(t.width) + ' in ' + Math.round(box.width) + ')'] : [];
 });
+/* two of the pieces named by `qs`, each drawn, that lie over one another */
+const OVER = (qs) => {
+  const all = qs.flatMap((q) => [...document.querySelectorAll(q)]).filter((e) => e.getClientRects().length).map((e) => ({ e, r: e.getBoundingClientRect() }));
+  return all.flatMap((a, i) => all.slice(i + 1).filter((b) => !a.e.contains(b.e) && !b.e.contains(a.e)
+    && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2).map((b) => a.e.className + ' lies over ' + b.e.className)).slice(0, 4);
+};
 /* a side not chosen yet (hr_faction_section), so the window opens by itself */
 const SIDES = (e) => { const H = 3600000; e.factions = { faction: null, can_join: true, joined_at: null, swap: null, swap_ready_at: null, standing: { last_ember: 0, first_flame: 0 }, today_ms: 0, day_cap_ms: 24 * H,
   pieces: [['flamebearer', 'first_flame', 25], ['emberkeeper', 'last_ember', 25]].map(([id, faction, h]) => ({ id, faction, need_ms: h * H, held: false })), swap_need_ms: 10 * H, cooldown_ms: 168 * H }; };
@@ -176,6 +186,65 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await b.ctx.close();
     }
   }
+  /* PF-10: a boss's press holds its own words while it is off, with the reason beside it (the second party audit, 2026-12-27: "Call Out the Rat King" ran out of its button) */
+  if (runs('PF-10')) {
+    const no = { call: 'rat_king', available: false, why: 'call_stamina', who: null, price: 0, fight_fee: 0, fee_pm: 1000, event: null, fight_stamina_ms: 150000, max_fights: 1, limit_ms: 600000, stamina_ms: 60000, covers: 0, heroes: 4, seats: 4, drops: [],
+      danger: { boss_level: 16, under: 0, lowest: 28, tank: true, healer: true, no_food: 0 }, wins: { boss: 'rat_king', need: 10, have: 10, short: [] }, totals: { fee: [0], stamina_ms: [150000] } };
+    for (const [w, h, lang] of [[393, 659, 'en'], [375, 553, 'pt-BR'], [375, 553, 'pl-PL']]) {
+      const at = 'PF-10 ' + w + 'x' + h + ' ' + lang, B = '[data-hs-win="hunts"] ';
+      const { ctx, page } = await open({ viewport: { width: w, height: h }, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); }, answer: { hr_boss_call_view: () => ({ ok: true, quote: no }) },
+        before: async (pg) => { await NEW(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+      await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+      await page.locator('.ph-hearth').tap(); await page.locator('.ph-menu [data-hs-open="hunts"]').first().tap();
+      await wait(page, (q) => !!document.querySelector(q + '[data-hunt="millrace_sewer"]'), B, 9000);
+      await page.evaluate((q) => document.querySelector(q + '[data-hs-act="pick"][data-hunt="millrace_sewer"]').click(), B);
+      if (!await wait(page, (q) => { const b = document.querySelector(q + '.hw-hd-tab[data-tab="boss"]'); return !!b && b.getClientRects().length > 0; }, B, 20000)) fails.push('PF-10 CONTROL ' + at + ': no Boss tab');
+      else {
+        await page.locator(B + '.hw-hd-tab[data-tab="boss"]').tap();
+        await wait(page, (q) => { const b = document.querySelector(q + '.bf-go'), c = document.querySelector(q + '.bf-cost.is-why > b'); return !!b && b.disabled && !!c && c.textContent.length > 3; }, B, 9000); await page.waitForTimeout(700);
+        await shot(page, 'boss-off-' + w + '-' + lang);
+        for (const l of await page.evaluate(TIGHT, B + '.bf-go, ' + B + '.bf-cost > b')) fails.push(at + ': ' + l);
+        for (const l of await page.evaluate(LOST, [B + '.bf-go', B + '.bf-cost'])) fails.push(at + ': ' + l);
+      }
+      await ctx.close();
+    }
+  }
+  /* PF-11: Work's board shows every material of an imbuement whole, its count under it, and what they make (the second party audit, 2026-12-27) */
+  if (runs('PF-11')) {
+    const make = (e) => {
+      TOWN(e);
+      for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+      e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+      e.work_day = { cap_ms: 36000000, today_ms: 0, left_ms: 36000000, premium: false };
+      const inputs = { magic_essence: 60, bones: 24, wolf_pelt: 12, iron_bar: 4 };
+      e.trade_jobs = tradeJobsFixture(e.now, { artificing: 12 });
+      e.trade_jobs.recipes = [{ id: 'full_belly_1', name: 'Full Belly', trade: 'artificing', kind: 'imbue', band: 0, face: 'imbue_full_belly_1', r_level: 1, inputs, quote: { ok: false, error: 'short_inputs', item_id: 'wolf_pelt' }, order: { ok: false, error: 'short_inputs', item_id: 'wolf_pelt', lot: 1, max: 0 }, each: { lot: 1, ms: 60000, xp: 60, level: 12, needs: inputs, short: { wolf_pelt: 12, iron_bar: 4 } } }];
+      e.inventory = { magic_essence: 14000, bones: 41000 };
+    };
+    for (const [w, h, lang] of [[393, 659, 'en'], [375, 553, 'pt-BR']]) {
+      const at = 'PF-11 ' + w + 'x' + h + ' ' + lang, B = '[data-hs-win="skills-trade"] ';
+      const { ctx, page } = await open({ viewport: { width: w, height: h }, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: make,
+        before: async (pg) => { await NEW(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+      await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+      await page.locator('.ph-hearth').tap(); await page.locator('.ph-menu [data-hs-open="skills-trade"]').first().tap();
+      if (await wait(page, (q) => !!document.querySelector(q + '.wk-tool[data-trade="artificing"]'), B, 9000)) await page.locator(B + '.wk-tool[data-trade="artificing"]').tap();
+      if (!await wait(page, (q) => document.querySelectorAll(q + '.wk-in').length === 4, B, 6000)) { await shot(page, 'work-none'); fails.push('PF-11 CONTROL ' + at + ': four materials are not on the board'); }
+      else {
+        await page.waitForTimeout(700); await shot(page, 'work-' + w + '-' + lang);
+        const r = await page.evaluate((q) => {
+          const b = document.querySelector(q + '.wk-board'), box = (e) => e.getBoundingClientRect(), room = box(b), all = [...b.querySelectorAll('.wk-in, .wk-out')], out = [];
+          for (const e of [...all, ...b.querySelectorAll(':is(.wk-in, .wk-out) > *')]) { const m = box(e); if (m.width && (m.left < room.left - 1 || m.right > room.right + 1)) out.push(e.textContent.slice(0, 20) + ' leaves the board'); }
+          all.forEach((x, i) => { for (const y of all.slice(i + 1)) { const m = box(x), n = box(y); if (Math.min(m.right, n.right) - Math.max(m.left, n.left) > 1 && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > 1) out.push(x.textContent + ' over ' + y.textContent); } });
+          const seen = all.filter((e) => box(e).top >= room.top - 1 && box(e).bottom <= box(document.querySelector(q + '.wk-start')).top + 1).length;
+          return { out, seen };
+        }, B);
+        for (const l of r.out) fails.push(at + ': ' + l);
+        if (r.seen < (h > 600 ? 4 : 2)) fails.push(at + ': only ' + r.seen + ' materials stand whole before the page is moved');
+        for (const l of await page.evaluate(TIGHT, B + ':is(.wk-in, .wk-out) > :is(b, small, span:not(.ik-sock))')) fails.push(at + ': ' + l);
+      }
+      await ctx.close();
+    }
+  }
   if (runs('PF-7')) {
     const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: TOWN, residue: { coach: { hidden: true } } });
     await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
@@ -267,6 +336,55 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     }
     const wrong = errors.filter((e) => /pageerror/.test(e));
     if (wrong.length) fails.push('PF-8 the page threw ' + wrong[0]);
+    await ctx.close();
+  }
+  /* PF-12: Loadouts, Heroes and Configure Action, opened as a player opens them (audit 131, 2026-12-27), at the smallest phone too and in the longer languages */
+  if (runs('PF-12')) for (const [lang, viewport] of [['en-US', SIZES.upright], ['pt-BR', { width: 375, height: 553 }], ['pl-PL', SIZES.upright]]) {
+    const at = lang + ' ' + viewport.width;
+    const { ctx, page, errors } = await open({ viewport, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: FOUR,
+      before: async (pg) => { await NEW(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
+    const look = async (what, root, parts, whole) => {
+      for (const w of await page.evaluate(WIDER, root)) fails.push('PF-12 ' + at + ' ' + what + ': cut at the right: ' + w);
+      for (const o of await page.evaluate(OVER, parts)) fails.push('PF-12 ' + at + ' ' + what + ': ' + o);
+      for (const l of await page.evaluate(LOST, whole)) fails.push('PF-12 ' + at + ' ' + what + ': ' + l);
+    };
+    if (!await wait(page, () => !!document.querySelector('.ph-face'))) { fails.push('PF-12 CONTROL ' + at + ': no heroes'); await ctx.close(); continue; }
+    await page.waitForTimeout(600);
+    await tap('.ph-hearth'); await tap('.ph-menu [data-hs-open="hunts"]');
+    await wait(page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt').length > 1);
+    await page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(page, () => !!document.querySelector('.hd-guide'));
+    await tap('[data-hs-act="to-ready"]'); await tap('.rdy-loadouts [data-hs-act="go-prep"]');
+    if (!await wait(page, () => !!document.querySelector('.ld .ld-gear > *'))) fails.push('PF-12 CONTROL ' + at + ': Loadouts did not open');
+    else {
+      await page.waitForTimeout(500);
+      await shot(page, 'upright-40-loadouts-' + lang);
+      await look('Loadouts', '.ld', ['.ld-head > *', '.ld-gear > *', '.ld-grp', '.ld-edits > *', '.ld-rules > *'], ['.ld-foot > button']);
+      await tap('[data-hs-win="hunt-prep"] .hs-close');
+    }
+    /* the one way to Heroes in this look is a Rename the moderators asked for (iron-rename.js), so it is opened by the app's own press */
+    await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-app', 'all'); document.querySelector('.ph').appendChild(b); b.click(); b.remove(); });
+    if (!await wait(page, () => !!document.querySelector('.hz-list > .hz-row .hz-name') && !!document.querySelector('.hz-pane .ik-row'))) fails.push('PF-12 CONTROL ' + at + ': Heroes did not open');
+    else {
+      await page.waitForTimeout(500);
+      await shot(page, 'upright-41-heroes-' + lang);
+      await look('Heroes', '.hz', ['.hz-row .hz-who', '.hz-row > .hz-bars', '.hz-row > .hz-acts', '.hz-foot > div', '.hz-head', '.hz-side > .ik-tabs', '.hz-pane'], ['.hz-list > .hz-row:first-child .hz-pick']);
+      const tall = await page.evaluate(() => Math.round(document.querySelector('.hz').clientHeight)), first = await page.evaluate(() => Math.round(document.querySelector('.hz-row .hz-who').getBoundingClientRect().width));
+      if (tall < viewport.height / 2 || first < 120) fails.push('PF-12 ' + at + ' Heroes: the page stands ' + tall + ' px tall, a hero has ' + first + ' px for its name');
+      await tap('[data-hs-win="characters"] .hs-close');
+    }
+    await tap('.ph-face'); await page.locator('.hi-bar .hb-slot:not(.is-shut)').first().tap(); await page.waitForTimeout(500);
+    if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="configure-action"]'))) await tap('.hi-menu [data-x="edit"]');
+    if (!await wait(page, () => !!document.querySelector('[data-hs-win="configure-action"] .cfa-list .cfa-ab'))) fails.push('PF-12 CONTROL ' + at + ': Configure Action did not open');
+    else {
+      await page.waitForTimeout(500);
+      await shot(page, 'upright-42-action-' + lang);
+      await look('Configure Action', '.cfa-left', ['.cfa-tabs > *'], ['.cfa-tabs button', '.cfa-foot > button']);
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.cfa-ab :is(b, small)')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()));
+      if (cut.length) fails.push('PF-12 ' + at + ' Configure Action: cut short: ' + cut.join(', '));
+    }
+    const wrong = errors.filter((e) => /pageerror/.test(e));
+    if (wrong.length) fails.push('PF-12 the page threw ' + wrong[0]);
     await ctx.close();
   }
   for (const [side, viewport] of Object.entries(SIZES)) {
@@ -387,6 +505,12 @@ const MUTANTS = [
   ['PF-9 the Market\'s tools run off the page', CSS, '.mk-tools { flex-wrap: wrap;', '.mk-tools { flex-wrap: nowrap;'],
   ['PF-9 six Depth figures on one line', CSS, '.hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr));', '.hd-read { row-gap: 6px;'],
   ['PF-9 the window covers the name on the sign-in page', 'src/app/iron/stage.js', 'PLATE_H = 22', 'PLATE_H = -60'],
+  ['PF-10 a boss\'s press keeps its words on one line', CSS, ':is(.hw-hd-foot > :is(.hh-tool, .hw-primary), .bf-go) { padding: 0 4px;', '.hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px;'],
+  ['PF-12 the Loadout keeps its fourteen sockets on one line', CSS, 'grid-template-columns: repeat(auto-fill, var(--ld-cell));', 'grid-template-columns: repeat(14, var(--ld-cell));'],
+  ['PF-12 Heroes keeps its page beside the list', CSS, '.hz.hz { display: block;', '.hz.hz { display: grid;'],
+  ['PF-12 two abilities on a line cut their names', CSS, '.cfa .cfa-two { grid-template-columns: minmax(0, 1fr); }', '.cfa .cfa-two { }'],
+  ['PF-11 the materials lie over each other', CSS, '> .wk-ins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }', '> .wk-ins { }'],
+  ['PF-11 the smallest phone shows a strip of them', CSS, '.wk .wk-cw > .wk-cw-face { display: none; }', '.wk .wk-cw > .wk-cw-face { }'],
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
@@ -399,4 +523,6 @@ const MUTANTS = [
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',
   pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written: --only PF-10
+if (ONLY) G.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: ONLY }));
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

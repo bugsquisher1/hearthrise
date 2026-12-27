@@ -15,7 +15,8 @@
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   SR-1  a cell of four identical Rares asks to sell or break down one or all four, a lone Rare asks as it did; never more than the day's sales left
-//   SR-2  All sends one ask a Rare, the cell's own last, and stops at the first the server refuses; one sends one, and the window stays on the cell;
+//   SR-2  Sell All is one ask that names each, the cell's own last; Break Down All is one ask a Rare and stops at the first the server refuses; one sends
+//         one, and the window stays on the cell;
 //         a copy that came after the question was drawn is not sold by it
 //   SR-3  Deposit puts the whole cell in with one ask
 //   SR-4  with both ring slots filled Item Details has a press for each ring, named, the weaker first; each sends its own slot; a finger free, one press as before;
@@ -65,9 +66,9 @@ async function pure(base) {
   must(words(w.html()).join() === 'Cancel,Sell One,Sell All (4)' && /3,600/.test(w.html()), 'SR-1 four of one Rare ask to sell ' + words(w.html()).join());
   w.view.pieces.pieces.push(w.row(5));
   await w.press('it-yes', { 'data-all': 4 });
-  must(w.sent.length === 4 && w.sent.every(([v]) => v === 'hr_piece_sell') && new Set(w.sent.map((x) => x[1])).size === 4, 'SR-2 Sell All (4) with a fifth just found sent ' + JSON.stringify(w.sent));
+  must(w.sent.length === 1 && w.sent[0][0] === 'hr_piece_sell_many' && new Set(w.sent[0][1]).size === 4, 'SR-2 Sell All (4) with a fifth just found sent ' + JSON.stringify(w.sent));
   const last = world(); last.sc.piece = id(1); await last.press('it-sell'); await last.press('it-yes', { 'data-all': 4 });
-  must(last.sent.length === 4 && last.sent[3][1] === id(1), 'SR-2 the cell\'s own Rare did not go last: ' + JSON.stringify(last.sent));
+  must(last.sent.length === 1 && last.sent[0][1].length === 4 && last.sent[0][1][3] === id(1), 'SR-2 the cell\'s own Rare did not go last: ' + JSON.stringify(last.sent));
   const one = world(); one.sc.piece = id(1); await one.press('it-sell'); await one.press('it-yes');
   must(one.sent.length === 1 && one.sent[0][1] !== id(1) && one.sc.piece === id(1), 'SR-2 Sell One sent ' + JSON.stringify(one.sent) + ' and the window stands on ' + one.sc.piece);
   const cut = world({ takes: 2 }); cut.sc.piece = id(1); await cut.press('it-ask', { 'data-ask': 'break' });

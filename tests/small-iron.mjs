@@ -20,6 +20,7 @@
 //   SM-9  in Portuguese and Polish at 1366×768 nothing is cut or scrolled sideways, and a page inside another window has one name on the plate, with Back beside it
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
+//   SM-11 the live event's line never moves the action bar: in a hunt and in town, both rows of abilities open, the bar stays where one row had it, and the line stands beside it, whole
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-8 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
@@ -27,7 +28,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/small-iron/account.js src/shell/windows/small-iron/layout.js src/shell/windows/small-iron/report.js src/shell/windows/small-iron/share.js
 // mutant-anchors: src/shell/windows/small-iron/credits.js src/styles/iron-small.css src/app/iron/leaving.js src/shell/windows/account.js src/shell/windows/report-player.js
-// mutant-anchors: src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/settings-iron.js src/shell/windows/friends.js src/styles/iron.css
+// mutant-anchors: src/shell/shell.js src/shell/iron-place.js src/styles/iron-hud.css src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/settings-iron.js src/shell/windows/friends.js src/styles/iron.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope } from './_alpha-windows.mjs';
 import { encodePlanCode } from '../src/core/plan-code.js';
@@ -390,6 +391,37 @@ async function blockedDoor(open, shot, fails) {
   }
 }
 
+/* the third party audit, 133: at 1366x768 a coming weekend's line stood in the row of the bar's second row, and the bar slid left over Loot, Combat and Chat */
+async function eventLine(open, shot, fails) {
+  const H = 3600000, at = (e, h) => new Date((e.hunt ? e.hunt_server_now_ms : Date.parse(e.now)) + h * H).toISOString();
+  const soon = (e) => ({ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(e, 66), ends: at(e, 138), live: false, sized: null, lit: false, boss: null });
+  await Promise.all([['en', false], ['pl-PL', false], ['en', true]].map(async ([lang, home]) => {
+    const o = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: (e) => { if (home) town(e); e.live_events = [soon(e)]; e.level = { ...e.level, level: 40 }; },
+      before: async (page) => { await page.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang); } });
+    if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hs-event') && !!document.querySelector('.hi-key[data-x="hb.second"]'), null, 8000))) fails.push('SM-11 no line or no bar in ' + lang);
+    else for (const [width, height] of [[1366, 768], [1366, 641], [1440, 900]]) {
+      await o.page.setViewportSize({ width, height });
+      const seen = [];
+      for (const two of ['false', 'true']) {
+        await o.page.evaluate((on) => { const k = document.querySelector('.hi-key[data-x="hb.second"]'); if (k.getAttribute('aria-pressed') !== on) k.click(); }, two);
+        await o.page.waitForTimeout(700);
+        seen.push(await o.page.evaluate(() => {
+          const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+          const line = document.querySelector('.hs-event'), t = document.createRange(); t.selectNodeContents(line);
+          const r = t.getBoundingClientRect();
+          return { bar: box('[data-hs-widget="action-bar"]'), line: [r.left, r.top, r.right, r.bottom].map(Math.round), online: (document.querySelector('.hs-online') || {}).offsetWidth ? box('.hs-online') : null };
+        }));
+      }
+      const [one, two] = seen, where = lang + ' at ' + width + 'x' + height + (home ? ' in town ' : ' in a hunt ') + JSON.stringify(seen);
+      await shot(o.page, 'sm-11-' + width + 'x' + height + '-' + lang + (home ? '-town' : ''));
+      if (one.bar[0] !== two.bar[0]) fails.push('SM-11 the bar moves for its second row in ' + where);
+      if (two.line[0] < two.bar[2] && two.line[3] > two.bar[1] && two.line[1] < two.bar[3]) fails.push('SM-11 the line lies on the bar in ' + where);
+      if (two.line[2] > width || (two.online && two.line[3] > two.online[1] + 2)) fails.push('SM-11 the line leaves its place in ' + where);
+    }
+    await o.ctx.close();
+  }));
+}
+
 async function creditsRules(open, fails) {
   const r = await up(open, fails, 'SM-7', 'credits');
   if (r.ok) {
@@ -426,6 +458,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SM-8')) await switchOff(open, fails);
     if (runs('SM-9')) await tongues(open, shot, fails);
     if (runs('SM-10')) await blockedDoor(open, shot, fails);
+    if (runs('SM-11')) await eventLine(open, shot, fails);
   });
 }
 const MUTANTS = [
@@ -455,6 +488,8 @@ const MUTANTS = [
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
   ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],
   ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],
+  ['SM-11 the bar slides for the line', 'src/shell/shell.js', "hud.isMoved('events') || !besideBar(o, e)", 'true'],
+  ['SM-11 the line keeps to one line', 'src/styles/iron-hud.css', '.hs-event { display: block; text-align: right; white-space: normal; text-wrap: balance; }', '.hs-event { }'],
   ['SM-8 the new Account is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
 ];
 async function main() {

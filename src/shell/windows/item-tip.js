@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold, hoursWords } from '../../render/format.js';
+import { dec } from '../../data/lang.js';
 import { itemLevelOf } from '../../core/hunt/danger.js';
 import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
@@ -32,6 +33,12 @@ import { demandWords } from '../market-demand.js';
 import { phoneLook } from '../../render/phone-look.js';
 
 const GAP = 10;
+const toneOf = (x) => (x.delta > 0 ? 'is-gain' : 'is-loss');
+/* what the swap does to the shares of Health and Mana armor gives, as Item Details counts them (inventory/iron-item.js) */
+const vitalSwap = (id, worn) => ['hp', 'mana'].map((pool) => {
+  const of = (x) => { const v = x ? pieceVital(x) : null; return v && v.pool === pool ? v.pm : 0; }, d = of(id) - of(worn);
+  return { label: t(pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), delta: d, text: (d > 0 ? '+' : '−') + dec(Math.abs(d) / 10) + '%' };
+}).filter((x) => x.delta);
 const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
 
 /**
@@ -89,7 +96,13 @@ export function tipHtml(id, o) {
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */
   const stats = statLines(id, opt.piece), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
   const given = stats.map((s) => ({ label: s.label, text: s.text })).concat(adds ? [{ label: t(adds.pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), text: adds.pct }] : []).concat(perkFacts(id).map(([label, text]) => ({ label, text })));
-  if (given.length) h += '<dl class="hw-tip-stats">' + given.map((s) => '<dt>' + esc(s.label) + '</dt><dd>' + esc(s.text) + '</dd>').join('') + '</dl>';
+  /* the worn one itself: today's screen heads it "Equipped", the new interface nothing. `free`: a Rare in the bag on the worn piece's base;
+     `wornPiece`: the Rare worn there, whose plain twin is another piece, its rarity's item Levels lower */
+  const against = stats.length > 0 && opt.worn !== undefined, itself = opt.worn === id && !opt.free && (!opt.wornPiece || (!!opt.piece && opt.piece.id === opt.wornPiece.id));
+  const swap = !against || itself ? [] : compare(id, opt.worn, !iron && Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null, { piece: opt.piece, worn: opt.wornPiece }).concat(iron ? vitalSwap(id, opt.worn) : []);
+  /* THE NEW INTERFACE SAYS EACH STAT ONCE, its change beside it, as Item Details does (UI audit 2026-12-27: Attack stood twice, and Health read -22 here and -4.6% there) */
+  const beside = new Set(), change = (label) => { const x = iron ? swap.find((y) => y.label === label && !beside.has(y)) : null; if (x) beside.add(x); return x ? ' <i class="' + toneOf(x) + '">(' + esc(x.text) + ')</i>' : ''; };
+  if (given.length) h += '<dl class="hw-tip-stats">' + given.map((s) => '<dt>' + esc(s.label) + '</dt><dd>' + esc(s.text) + change(s.label) + '</dd>').join('') + '</dl>';
   /* A piece's perks (src/data/jewelry.js): the name, then a label and value row a fact (../perk-rows.js); each counts once on a hero, however many pieces carry it. */
   const perks = ITEMS[id] && ITEMS[id].jewelPerks ? Object.entries(ITEMS[id].jewelPerks) : [];
   if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt class="is-name">' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt>' + pairs(perkRows(p, pm))).join('') + '</dl>'
@@ -101,18 +114,16 @@ export function tipHtml(id, o) {
      bane or its resistance against the monsters there. Nothing when it does nothing special there, or no ground is known. */
   const edge = groundEdgeWords(id, opt.ground);
   if (edge) h += '<p class="hw-tip-line hw-tip-ground"><small>' + esc(edge.ground) + '</small>' + esc(edge.lines.join('. ')) + '</p>';
-  if (stats.length && opt.worn !== undefined) {
-    /* the worn one itself: today's screen heads it "Equipped", the new interface nothing. `free`: a Rare in the bag on the worn piece's base;
-       `wornPiece`: the Rare worn there, whose plain twin is another piece, its rarity's item Levels lower */
-    if (opt.worn === id && !opt.free && (!opt.wornPiece || (!!opt.piece && opt.piece.id === opt.wornPiece.id))) h += iron ? '' : '<p class="hw-tip-cmp">' + t('panes.equipped') + '</p>';
+  if (against) {
+    if (itself) h += iron ? '' : '<p class="hw-tip-cmp">' + t('panes.equipped') + '</p>';
     else {
       /* ONE BLOCK, so the short screen's two columns (windows.css .hw-tip > *: break-inside avoid) never leave "vs Iron Sword:" at the foot
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */
-      const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null, { piece: opt.piece, worn: opt.wornPiece });
+      const d = swap.filter((x) => !beside.has(x));
       /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up; a worn Rare by its own name (`wornPiece`) */
       h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(opt.wornPiece ? standingWord(opt.wornPiece) + ' ' + pieceName(opt.wornPiece) : nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
-      h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + (x.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
-        : '<p class="hw-tip-cmp">' + t('panes.no_change') + '</p>') + '</div>';
+      h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + toneOf(x) + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
+        : swap.length ? '' : '<p class="hw-tip-cmp">' + t('panes.no_change') + '</p>') + '</div>';
     }
   }
   /* what its weight gives (Tyler 2026-10-25: players did not know heavy, medium and light differ) */
@@ -214,7 +225,9 @@ export function showHtml(doc, anchor, key, html, label = false, right = false) {
   if (x < 4 || (right && r.right + GAP + w <= view.innerWidth - 4)) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
-  if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
+  /* a picture in a row of them, its window too wide for a card beside it (the House's rooms): over it, never on the next ones (week audit) */
+  const inRow = !fitsLeft && !fitsRight && anchor.classList.contains('ti-door');
+  if ((label || inRow) && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
   el.style.left = Math.round(x) + 'px';
   el.style.top = Math.round(y) + 'px';
   if (phone) view.setTimeout(() => { if (tipFor === anchor && covered(doc, anchor)) hideTip(doc, true); }, 160);
@@ -224,7 +237,6 @@ function covered(doc, el) {
   const r = el.getBoundingClientRect(), top = r.width ? doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
   return !top || !(el.contains(top) || top.contains(el) || top.closest('.hw-tip'));
 }
-
 /** Hide the tooltip. On touch only a press does (`byPress`): the emulated hover's mouseout fires when the row it points at moves. */
 export function hideTip(doc, byPress) {
   if (touching(doc) && !byPress) return;

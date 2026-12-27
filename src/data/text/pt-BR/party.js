@@ -30,7 +30,8 @@ export const PARTY = {
   join_coming_home: 'Voltando à cidade para entrar…',
   invite_from_hunt: 'Você saiu da caçada e o convite foi para {name}.',
   invite_coming_home: 'Voltando à cidade para convidar {name}…',
-  invite_room: 'Convite enviado para {name}. {room} saem do grupo quando {name} entrar.',
+  invite_room: 'Convite enviado para {name}. {room} sai do grupo quando {name} entrar. {more} também pode sair.',
+  invite_room_may: 'Convite enviado para {name}. {more} pode sair do grupo quando {name} entrar.',
   invite_room_one: 'Convite enviado para {name}. {room} sai do grupo quando {name} entrar.',
   invite_hunting: 'O grupo está caçando',
   rule_read: 'Quando o Vigor ou os Suprimentos Acabarem (Definido por {name})',
@@ -75,5 +76,5 @@ export const PARTY = {
   ask_cancel: 'Cancelar convite',
   ask_canceled: 'Convite cancelado.',
   targeted_why: 'Um monstro está atacando este herói. Ele fica no herói até cair, até alguém bater nele ou até o tanque usar Desafio. Atiradores miram no herói mais distante.',
-  invite_full: 'Grupo cheio. Quando um amigo entra, seus heróis adicionados por último saem do grupo para abrir espaço.',
+  invite_full: 'Grupo cheio. Um ou dois dos seus heróis saem quando um amigo entrar.',
 };

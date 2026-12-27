@@ -27,6 +27,7 @@ export const STALL_TEXT = Object.freeze({
   sec_party: 'Party Upgrades',
   buy_all: 'Buy and Equip All — {price}',
   for_sale: 'Upgrades for Sale',
+  trades_for_sale: 'Trade-offs for Sale',
   none: 'None',
   none_affordable: 'None affordable',
   sec_gold: 'Gold',
@@ -126,6 +127,13 @@ export const STALL_TEXT = Object.freeze({
   unlocked_done: '{item} unlocked.',
   empty: 'Inventory is empty.',
   reading: 'Loading prices…',
+  /* SEVERAL RARES AT ONCE */
+  pick_spare: 'Select Spare Rares ({n})',
+  pick_spare_tip: 'Rares that are no upgrade for any hero and in no loadout. Signatures and Very Rares are left out.',
+  pick_rares: 'Select Rares',
+  rares_picked: 'Rares Selected',
+  over_day: 'Over the Daily Limit',
+  sell_n_for: 'Sell {n} for {price}',
   /* SERVICES */
   room_bless: 'Blessings',
   room_stam: 'Extra Hunting Time',

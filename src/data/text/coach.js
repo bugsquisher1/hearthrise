@@ -111,7 +111,7 @@ export const COACH_TEXT = Object.freeze({
   pg_risk_t: 'Hunting Risk',
   pg_risk: 'On Careful and Steady the party turns back before a hero dies. Bold goes deeper, but heroes can die.',
   talents_title: 'Talents',
-  talents_auto: 'Pick a Talent Tree, then press Follow Talent Tree. New points are then spent automatically.',
+  talents_auto: 'Under Auto-Allocate Points, pick a Talent Tree and press Follow Talent Tree. New points are then spent automatically.',
   cellar_press: 'Press {press}.',
   other_slot: 'Close this window to continue.',
   crowd_add: 'Press the empty slot to add {skill}.',

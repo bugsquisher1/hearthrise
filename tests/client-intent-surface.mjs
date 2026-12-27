@@ -235,6 +235,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_title_wear: 'wear a title this hero holds, or null to take it off; moves no value (title-intents.js wearTitle)',
   /* THE TRAIT PIECES (1072-piece-verbs.sql; src/session/piece-intents.js): a piece is a row the server owns, named by its id */
   hr_piece_wear: 'one of the account\'s Trait pieces onto this hero in town; the server re-proves the piece and the slot (piece-intents.js wearPiece)',
+  hr_piece_sell_many: 'the store buys several free Trait pieces in one press, all or none, each at the price the section showed; the server re-proves and re-prices each, its day count holds (piece-intents.js sellPieces)',
   hr_piece_sell: 'the store buys one free Trait piece at the price the pieces section showed; refuses quote_changed (piece-intents.js sellPiece)',
   hr_piece_give: 'one free Rare to a friend\'s hero the pieces section names (it sat in the hunt the Rare dropped in); the server re-proves the seat, the friendship, the 48 h, once ever and three a day, and moves no gold (piece-intents.js givePiece; 1267-piece-give.sql)',
   /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee

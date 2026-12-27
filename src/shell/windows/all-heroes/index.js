@@ -40,6 +40,7 @@ import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
+import { openRest } from '../../open-rest.js';
 import { listIt, sellAll, sellOne, sellSpare, sellStored, spareSaleOf, storedSale } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
@@ -58,19 +59,10 @@ renderAllHeroes.title = () => t('allheroes.title');
 /* the Gear tab as View Upgrades opens it: nothing searched, picked or asked */
 const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set(), toUps: true });
 
-/* a hero this page has not opened yet (a new tab opens only what stood before) is opened with the screen, once a slot */
-const ASKED = new WeakMap();
-function openAll(ctx) {
-  const a = ctx.account;
-  if (!a || typeof a.notOpen !== 'function') return;
-  if (!ASKED.has(a)) ASKED.set(a, new Set());
-  for (const r of a.notOpen()) if (!ASKED.get(a).has(r.slot)) { ASKED.get(a).add(r.slot); a.open(r.slot).then((x) => { if (!x || !x.ok) return; ASKED.get(a).delete(r.slot); ctx.refresh('all-heroes'); }, () => {}); }
-}
-
 renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   const root = body.querySelector('.ah');
   if (!root) return;
-  openAll(ctx);
+  openRest(ctx, 'all-heroes');
   if (!root.hasAttribute('data-sales')) { root.setAttribute('data-sales', ''); readSales(ctx, scratchOf(ctx), () => ctx.refresh('all-heroes')); }
   const sc = scratchOf(ctx);
   if (takeUpgradesAsked()) toGear(sc);

@@ -135,7 +135,7 @@ export const ENTRY = {
   use_shrimp: 'Cozinhe na cidade para ter mais comida',
   use_turnip_seed: 'Plante na Fazenda para colher Nabos',
   party: 'Grupo',
-  party_grow: 'Comece com um herói. Alcance o Nível {level} para recrutar mais três e montar seu próprio grupo de quatro.',
+  party_grow: 'Mais três heróis entram no grupo antes da primeira caçada.',
   name_first: 'Dê um nome a este herói para continuar.',
   name_required: 'Falta o Nome',
   enter: 'Entrar no Hearthrise',

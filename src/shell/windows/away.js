@@ -51,7 +51,8 @@ import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPr
 import { renderNeeds, patchNeeds, rankNeeds, needsRowsOf } from '../needs-you.js';
 import { needNow, pressNeed } from '../needs-you/press.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
-import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
+import { ruleWords } from '../item-lore.js';
+import { pieceName, traitWords, standingWord, standingClass, reportWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
@@ -360,7 +361,7 @@ renderAway.patch = function patchAway(body, ctx) {
         key: (p) => p.id,
         build: (p) => element(ctx.doc, '<li class="haway-best ' + standingClass(p) + '"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
         /* ...and what its Traits do (QA pass 18 P2-5: the effect stood only in the bag's tooltip) */
-        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), ruleWords(p)); },
+        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), ruleWords(p, own(a))); },
       });
       /* ...and a job's words are its row in the jobs table, never said again here */
       /* ...nor the yard's end, which the head says whole ("Training ended (no gold for the next hour)" read as a third answer) */

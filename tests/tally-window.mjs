@@ -251,8 +251,8 @@ const DANGLING_DOTS = ({ root, px }) => {
 };
 /* TW-19 (page side): each coach body as the town draws it (a .hs-pointer: its title, then the words), at every card width from a
    phone's to the desktop's: [] when the last line always holds two words or more. */
-const COACH_BODIES = [COACH_TEXT.tamsins_rats.replace('{label}', 'Giant Rats').replace('{count}', '25'),
-  COACH_TEXT.tamsins_rats_in.replace('{label}', 'Giant Rats').replace('{count}', '25').replace('{ground}', 'Mill Cellar')];
+const COACH_BODIES = [COACH_TEXT.tamsins_task.replace('{label}', 'Giant Rats').replace('{count}', '25'),
+  COACH_TEXT.tamsins_task_in.replace('{label}', 'Giant Rats').replace('{weight}', 'medium')];
 const LONE_LAST_WORD = (bodies) => {
   const out = [];
   for (const body of bodies) {

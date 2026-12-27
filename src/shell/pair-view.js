@@ -28,7 +28,7 @@ import { ammoDamage, heroFacts, itemOf, verdictFor } from './item-verdicts.js';
 import { changePct, hitsAfter } from './hit-swap.js';
 import { seats } from './hit-numbers.js';
 import { shownLevel } from './iron-stats.js';
-import { signatureRuleOf } from './item-lore.js';
+import { playOf, signatureRuleOf } from './item-lore.js';
 import { perkRows } from './perk-rows.js';
 import { pieceName, standingWord, traitRules } from './piece-words.js';
 import { statName, statText } from './stat-names.js';
@@ -59,9 +59,9 @@ function headHtml(ctx, title, items, emptySlot) {
 const line = (label, a, b, d = '', way = 0, cls = '') => '<tr' + (d ? '' : ' class="is-same"') + '><th scope="row">' + esc(label) + '</th><td>' + esc(a) + '</td><td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(b) + '</td><td class="' + tone(way) + '">' + esc(d || NONE) + '</td></tr>';
 
 /* the Traits, Signature rule and perks of one side, each in its full words */
-function rulesHtml(items) {
+function rulesHtml(items, hero) {
   const out = items.flatMap(({ id, piece }) => {
-    const sig = signatureRuleOf(id, piece), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
+    const sig = signatureRuleOf(id, piece, hero), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
     return (sig ? [[t('details.signature'), sig]] : []).concat(traitRules(piece || id).map((r) => [r.head, r.text]), perks.map(([p, pm]) => [JEWEL_PERKS[p].name, perkRows(p, pm).map(([k, v]) => k + ' ' + v).join(', ')]));
   });
   return '<div>' + (out.length ? out.map(([head, words]) => '<p><b>' + esc(head) + '</b> ' + esc(words) + '</p>').join('') : '<p class="is-none">' + esc(t('details.pair_no_traits')) + '</p>') + '</div>';
@@ -100,7 +100,7 @@ export function pairHtml(ctx, row, x) {
   const part = (label, rows, cols = []) => (rows ? '<tbody><tr class="pv-sec"><th' + (cols.length ? '' : ' colspan="4"') + '>' + esc(label) + '</th>' + cols.map((c) => '<td>' + esc(t(c)) + '</td>').join('') + '</tr>' + rows + '</tbody>' : '');
   return '<div class="pv"><p class="pv-who">' + esc(name || nameOf(cs) || '') + '</p><div class="pv-heads">' + headHtml(ctx, t('details.verdict_worn'), worn, row.slot && EQUIP_SLOT_META[row.slot] ? EQUIP_SLOT_META[row.slot].label : '') + headHtml(ctx, t('details.pair_picked'), [now], '') + '</div>'
     + '<table class="pv-table">' + part(t('details.attributes'), out.join(''), ['details.verdict_worn', 'details.pair_picked', 'details.pair_change']) + part(t('details.pair_hits'), lands) + '</table>'
-    + '<div class="pv-sec is-rules">' + esc(t('details.traits')) + '</div><div class="pv-rules">' + rulesHtml(worn) + rulesHtml([now]) + '</div></div>';
+    + '<div class="pv-sec is-rules">' + esc(t('details.traits')) + '</div><div class="pv-rules">' + rulesHtml(worn, playOf(cs)) + rulesHtml([now], playOf(cs)) + '</div></div>';
 }
 
 /* the pair an element carries, as { row, x }, or null for one that is gone or worn already */

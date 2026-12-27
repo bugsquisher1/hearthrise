@@ -48,6 +48,7 @@ import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskH
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
+import { firstPartyFirst } from '../coach-start.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
@@ -444,12 +445,12 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     const sc0 = scratchOf(shown.character);
     return actAfter(shown, action, ev, el, (send) => runIntent(sc0, repaint, send, t('away.saving'), () => '', shown.character));
   }
-  const cs = ctx.character;
-  const sc = scratchOf(cs);
+  const cs = ctx.character, sc = scratchOf(cs);
   /* Presses; and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
   if (ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
   const alone = action === 'enter-alone', hunt = alone ? scratchOf(ctx.character).pick : el.getAttribute('data-hunt');
   if (alone) action = 'enter'; else if (el.hasAttribute('data-replay')) return startReplay(ctx);
+  if (action === 'enter' && firstPartyFirst(ctx, hunt)) return true;   // the first hunt is the party's, never one hero's
   /* To a ground's page and back: the header's Back follows the page AT ONCE (the shell's refresh paints both), not on its next display tick. */
   const repage = () => (typeof ctx.refresh === 'function' ? ctx.refresh('hunts') : repaint());
   if (action === 'pick') {
@@ -548,8 +549,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
   /* a member going back into its party's running hunt enters as a hero does (hr_hunt_enter takes a member into a hunt the party is on) */
-  const live = huntOf(cs);
-  const lead0 = partyMembershipOf(cs);
+  const live = huntOf(cs), lead0 = partyMembershipOf(cs);
   const out0 = rejoinOf(lead0, live && !live.ended ? live : null), risk = hunt ? riskHere(ctx, cs, hunt, out0) : null;
   const moving = action === 'enter' && !!hunt && !!moveOf({ party: lead0, follower: !!lead0 && !lead0.isLeader, out: lead0 ? partyOutOf(ctx.account, cs) : null, hunt, risk });
   const rejoining = action === 'enter' && !!hunt && !moving && out0 === hunt;

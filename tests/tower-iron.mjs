@@ -354,7 +354,7 @@ const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tow
 const MUTANTS = [
   ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
   ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
-  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'display: flex; flex-wrap: nowrap; align-items: center;', 'display: flex; align-items: center;'],
+  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'display: flex; flex-wrap: nowrap; align-items: center;', 'display: flex; flex-direction: column; align-items: center;'],
   ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
   ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
   ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],
@@ -362,7 +362,7 @@ const MUTANTS = [
   ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
   ['TI-11 the drawing keeps its 2 px an art px', 'src/styles/iron-tower.css', 'position: relative; zoom: var(--art-z); width: 354px;', 'position: relative; width: 354px;'],
   ['TI-11 the shaft scrolls by the drawing\'s px', 'src/shell/windows/tower-iron/shaft.js', '.y(f) * zoomOf(box) - ', '.y(f) - '],
-  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, room, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, room, name:'],
+  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
   ['TI-10 a party climb whose gold was never counted does not open', 'src/shell/windows/hunt-summary.js', 'filter((f) => f && (f.key', 'filter((f) => (f.key'],
   ['TI-10 a run another hero is still on reads complete', 'src/shell/windows/report-side.js', '!cur.live && runsOn(cs);', 'false;'],
   ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],

@@ -5,8 +5,13 @@
 //                    Level the recruits arrive at, the first hero's slot, the empty slots they take and the STARTER_SETS id each wears, in
 //                    slot order; null for a company of two or more, once the press is made, or when the server sent no section
 //
+//   firstPartyOf(cs) the offer while it is a new player's first screen: ready, held by a hero with no Level XP (Tyler 2026-12-26: "The four heroes start
+//                    together and fight the rats after one screen"), else null
+//
 // A read of the envelope only: nothing here is a gate the server trusts, and a missing section offers nothing (never a default).
 // ════════════════════════════════════════════════════════════════════════
+
+import { levelOf } from './character-sections.js';
 
 const SET = /^[a-z][a-z0-9_]{0,31}$/;
 const MAX_SLOT = 5;
@@ -22,4 +27,9 @@ export function recruitsOf(cs) {
   const sets = Array.isArray(r.sets) ? r.sets.slice(0, MAX_SLOT) : [];
   if (!slots.length || slots.length !== sets.length || !slots.every(slotOk) || !sets.every((s) => typeof s === 'string' && SET.test(s))) return null;
   return { ready: r.ready, at: r.at, level: r.level, first: r.first, slots, sets };
+}
+
+export function firstPartyOf(cs) {
+  const o = recruitsOf(cs), lv = o && o.ready ? levelOf(cs) : null;
+  return lv && lv.xp === 0 ? o : null;
 }

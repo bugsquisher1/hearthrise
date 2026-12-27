@@ -37,7 +37,7 @@
 //         (MID at the refLevel) and `deep` (BIS at the top Level). The cut reads the reading's middle from the held cell and the top from the deep
 //         one, never from the pay's mixed four (v0.3.12 did, and the given four stood at Depth 20 of 20 on Hask's Ford and Wickstead in its first
 //         sitting); the pay anchors stay the ref cell's and the floor's margin the mixed four's own band (`top`), so no opening step moves. A
-//         ground whose band ends under src/data/recruits.js RECRUITS.atLevel (the Mill Cellar) is the first hero's alone and keeps three reports
+//         ground walked room by room to its boss (hunt-grounds.js `rooms`: the Mill Cellar) ends in minutes, holds no Depth, and keeps three reports
 //   NG-10 THE OPENING (lane/v0312-grounds-design): tools/new-ground.mjs --open writes a staged ground's OPENING_MOVES (src/data/danger.js) onto
 //         the moved rows alone, each keeping its other band fields; a move onto no row, or of a field that is not a band field, writes nothing
 //
@@ -252,12 +252,12 @@ for (const [g, pin] of Object.entries(PINS)) {
 {
   const steady = (rep) => rep.cells['base:steady'] || Object.values(rep.cells)[0];
   const seatsOf = (rep) => (steady(rep).seats || []).map((s) => s.style).join(',');
-  const want = DEPTH_FOUR.join(','), lone = (pin) => pin.levels && pin.levels.top < RECRUITS.atLevel;
+  const want = DEPTH_FOUR.join(','), short = (g) => HUNT_GROUNDS[g].rooms === true;
   ok(DEPTH_FOUR.length === 4 && DEPTH_FOUR.includes('tank') && RECRUITS.jobs.includes('tank'), 'NG-11 the depth four ' + want + ' is not a four with the shield src/data/recruits.js gives every account');
   for (const [g, pin] of Object.entries(PINS)) {
     if (!DANGER_GROUNDS[g]) continue;
     const n = Array.isArray(pin.evidence) ? pin.evidence.length : 0;
-    if (lone(pin)) { ok(n === 3, 'NG-11 ' + g + ' ends under Level ' + RECRUITS.atLevel + ' (the first hero alone) and carries a held cell'); continue; }
+    if (short(g)) { ok(n === 3, 'NG-11 ' + g + ' ends with its last room, so it holds no Depth, and carries a held cell'); continue; }
     ok(n === 5, 'NG-11 ' + g + '\'s pin has no held and deep cells (the depth four\'s MID and BIS): node tools/new-ground.mjs ' + g + ' --entry ' + (pin.levels && pin.levels.entry) + ' --top ' + (pin.levels && pin.levels.top) + ' --write');
     if (n !== 5) continue;
     const ev = evidenceOf(g, pin);

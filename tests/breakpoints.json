@@ -15,7 +15,7 @@
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 39,
+      "count": 40,
       "files": {
         "app.css": 7,
         "book.css": 2,
@@ -33,7 +33,7 @@
         "shell.css": 2,
         "summary.css": 1,
         "tower.css": 1,
-        "windows.css": 12,
+        "windows.css": 13,
         "work.css": 2,
         "world.css": 1
       },

@@ -31,7 +31,7 @@
 // ============================================================
 
 import { MONSTER_ROLES, MONSTER_FORMULA, roleSpellId } from '../../data/monster-roles.js';
-import { DANGER, scaleRowOf } from '../../data/danger.js';
+import { DANGER, scaleRowOf, lateHealthPm } from '../../data/danger.js';
 import { refCompany } from '../reference-company.js';
 import { HUNT_GROUNDS, WORLD_BOSS_GROUNDS, monstersOn } from '../../data/hunt-grounds.js';
 import { aimFor, evasionFor } from '../../data/to-hit.js';
@@ -154,7 +154,9 @@ function derivedRow(row, groundId, kindId) {
   const m = refMultiple(g);
   const L = g.refLevel;
   /* a ground's own health dial (DANGER_GROUNDS hpPm, permille; absent 1000): the Mill Cellar, a room played alone */
-  const hpPm = Number.isInteger(g.hpPm) && g.hpPm > 0 ? g.hpPm : 1000;
+  const ownPm = Number.isInteger(g.hpPm) && g.hpPm > 0 ? g.hpPm : 1000;
+  /* ...times what the later Levels add to every monster (danger.js LATE_HEALTH) */
+  const hpPm = (ownPm * lateHealthPm(L)) / 1000;
   /* ...and an event room's blow dial (EVENT_GROUNDS bossBlowPm): one boss presses a four that a whole pull presses elsewhere */
   const bossBlowPm = Number.isInteger(g.bossBlowPm) && g.bossBlowPm > 0 && row.boss === true ? g.bossBlowPm : 1000;
   /* a row's own share of its role (monsters.js `roomPm`): the Mill Cellar's five rooms, each fight sized to its lesson */

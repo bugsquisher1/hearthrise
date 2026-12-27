@@ -278,7 +278,7 @@ async function pure(base) {
   const shelves = wares.map(catOf).concat(rows.map((r) => r.head + ':' + r.offers.map((o) => o.item).join('+')));
   if (shelves.join() !== 'weapon,armor,armor,jewelry,seed,Level 1 Gear:bronze_rimmed_shield+leather_gloves+copper_ring,Level 10 Gear:iron_sword,Seeds:' + CARROT.item) fails.push('SH-9 the shelves read ' + shelves.join());
   const rare = { id: 'p1', base: 'leather_body', rarity: 'rare', traits: [], il: 0 };
-  if (/Item Level/.test(pieceLine(rare)) || !/Item Level 70/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
+  if (/Item Level/.test(pieceLine(rare)) || !/Item Level 73/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
   const PID = '22222222-2222-4222-8222-222222222222';
   const sold = [], rareCs = { slot: 0, read: (k) => (k === 'pieces' ? { pieces: [{ id: PID, base: 'leather_body', slot: 'body', rarity: 'rare', traits: [], il: 0, worn: null, escrow: null, sell: 6465 }], sell_left: 5 } : undefined),
     edgeIntent: async (verb) => { sold.push(verb); return { ok: true }; } };
@@ -329,7 +329,7 @@ async function pure(base) {
   if (trades < 10 || oneWay.length) fails.push('SH-10 of ' + trades + ' Trade-offs ' + oneWay.length + ' rows name one way only: ' + oneWay.slice(0, 5).join(', '));
   /* a rarity's item Levels stand in no attribute (played 2026-12-23: a Very Rare of the worn piece's own kind read "+2 Traits" and no other gain) */
   const body = { id: 'p9', base: 'banded_platebody', rarity: 'very_rare', traits: [], il: 0 }, rarer = V.verdictFor(V.itemOf(body), V.heroFacts(dressed({ weapon: 'iron_sword', body: 'banded_platebody' })));
-  if (rarer.verdict !== 'upgrade' || !/<b class="is-gain">Item Level \+20<\/b>/.test(rowHtml(rarer, 3))) fails.push('SH-10 a Very Rare of the worn piece reads ' + JSON.stringify([rarer.verdict, rowHtml(rarer, 3)]));
+  if (rarer.verdict !== 'upgrade' || !/<b class="is-gain">Item Level \+23<\/b>/.test(rowHtml(rarer, 3))) fails.push('SH-10 a Very Rare of the worn piece reads ' + JSON.stringify([rarer.verdict, rowHtml(rarer, 3)]));
   /* a worn piece is owned (it read "Owned 0" beside the hero wearing it) */
   const { ownedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), me = dressed(SETS[0]);
   if (ownedOf({ character: me, peers: () => [me], account: { characters: () => [me] } }).get('banded_platebody') !== 1) fails.push('SH-10 the platebody a hero wears is not owned');
@@ -413,9 +413,9 @@ async function pure(base) {
 
   /* SH-14 A SIGNATURE SAYS WHAT IT DOES wherever a find or a fit is listed (played 2026-12-23: Quarry Chain's row named no effect) */
   {
-    const { ruleWords } = await imp('src/shell/piece-words.js'), chain = { id: 'p1', base: 'iron_belt', traits: [], signature: 'quarry_chain' };
+    const { ruleWords } = await imp('src/shell/item-lore.js'), chain = { id: 'p1', base: 'iron_belt', traits: [], signature: 'quarry_chain' };
     if (!/take 10% less damage/.test(ruleWords(chain)) || ruleWords({ id: 'p2', base: 'iron_belt', traits: [] }) !== '') fails.push('SH-14 the rule reads ' + JSON.stringify(ruleWords(chain)));
-    const says = [['src/shell/windows/hunt-summary-lines.js', 'ruleWords(x.p)'], ['src/shell/windows/away.js', 'ruleWords(p)'], ['src/shell/windows/inventory/doll.js', 'traitWords(p) || ruleWords(p)']];
+    const says = [['src/shell/windows/hunt-summary-lines.js', 'ruleWords(x.p, ctx.character)'], ['src/shell/windows/away.js', 'ruleWords(p, own(a))'], ['src/shell/windows/inventory/doll.js', 'traitWords(p) || ruleWords(p, st.cs)']];
     for (const [f, call] of says) if (!readFileSync(join(base, f), 'utf8').includes(call)) fails.push('SH-14 ' + f + ' lists a Signature with no effect');
   }
 
@@ -459,7 +459,7 @@ const MUTANTS = [
   ['the Shop sells a piece for a slot a free Rare takes', 'src/shell/next-buy.js', '.filter((p) => !taken.has(p.slot))', ''],
   ['the House is named before the party\'s gear', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (buy) return buy;'],
   ['the party\'s small change holds the line', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (!all) return buy;'],
-  ['a Signature names no effect', 'src/shell/piece-words.js', "SIGNATURES[p.signature].tip || ''", "''"],
+  ['a Signature names no effect', 'src/shell/item-lore.js', "=> signatureRuleOf('', p, playOf(cs)) || traitRules(p)", "=> traitRules(p)"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],

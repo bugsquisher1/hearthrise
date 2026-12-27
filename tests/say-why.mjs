@@ -697,8 +697,8 @@ export const REASONS = Object.freeze({
   ],
   /* the Christmas popup */
   'src/shell/windows/gift.js': [
-    { cond: 'sc.pending || !!sc.kept', words: "t('gift.unlocked'", where: 'a skin once one is kept: the foot says which is unlocked, and the others are gone' },
-    { cond: 'worn || !(sc.kept || sc.look)', words: "t('gift.choose_one')", where: 'the press itself: Choose a Skin until one is picked, and Equipped once the hero wears it' },
+    { cond: 'sc.pending || !!kept', words: "t('gift.unlocked'", where: 'a skin once one is kept: the foot says which is unlocked, and the others are gone' },
+    { cond: 'sc.pending || worn || !picked', words: "t('gift.choose_one')", where: 'the press itself: Choose a Skin until one is picked, and Equipped once the hero wears it' },
   ],
   'src/shell/windows/wardrobe.js': [
     { cond: '!f.canEquip', words: "text(root.querySelector('.hw-wd-state')", where: 'the Wardrobe\'s Equip: the line under the look\'s name says why ("No Sword version", "Needs Premium"; the tile says it too), and data-off-why on a press' },

@@ -603,7 +603,7 @@ const MUTANTS = [
   ['IM-8 Escape closes the Market over its open list', IRON, "if (e.key === 'Escape' && !root.querySelector('.mk-pop').hidden", "if (false && !root.querySelector('.mk-pop').hidden"],
   ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n    const every', '    const every'],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
-  ['IM-14 three headings run together', 'src/styles/iron-market.css', 'minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.15fr); padding-inline: calc(2 * var(--m-ap));', '1fr .8fr 1.1fr; padding-inline: calc(3 * var(--m-ap));'],
+  ['IM-14 three headings run together', 'src/styles/iron-market.css', 'minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.15fr); padding-inline: calc(2 * var(--m-ap));', 'minmax(0, 1.8fr) minmax(0, .4fr) minmax(0, .7fr); padding-inline: calc(3 * var(--m-ap));'],
   ['IM-14 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
   ['IM-14 New Offer opens its whole store on a short screen', 'src/styles/iron-market.css', '.is-short .mk-socks { max-height: calc(24 * var(--m-ap));', '.is-short .mk-socks { max-height: none;'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],

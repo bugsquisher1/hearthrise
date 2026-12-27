@@ -9,6 +9,7 @@ import '../data/text/late/chests.js';
 import { bagCapOf, bagOf } from '../session/item-sections.js';
 import { moveStorageMany } from '../session/storage-intents.js';
 import { depositChest } from './open-chest.js';
+import { t } from '../render/player-text.js';
 
 const idsIn = (cs) => (bagOf(cs) || []).map((r) => r.id);
 
@@ -23,7 +24,7 @@ export function stepsOf(ops, room) {
   return out;
 }
 
-/** @returns {Promise<object>} the last step's answer with `stored`, the stacks that went to Storage; or the first refusal */
+/** @returns {Promise<object>} the last step's answer with `stored`, the stacks that went to Storage, and the line that says so; or the first refusal */
 export async function wearInSteps(account, cs, ops) {
   const had = new Set(idsIn(cs)), steps = stepsOf(ops, Math.max(1, (bagCapOf(cs) || 0) - had.size));
   let r = { ok: false, error: 'bank_full' }, stored = 0;
@@ -37,5 +38,5 @@ export async function wearInSteps(account, cs, ops) {
     if (!put.ok) return put;
     stored += off.length;
   }
-  return Object.assign({}, r, { stored });
+  return Object.assign({}, r, { stored }, stored ? { storedLine: t('chests.deposited_n', { count: stored }) } : null);
 }

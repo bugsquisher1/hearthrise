@@ -142,7 +142,7 @@ export function buildPlan(name, axes, scale = 1) {
     }
     return out;
   }
-  if (name === 'pace' || name === 'pacebounds') {
+  if (name === 'pace' || name === 'pacebounds' || name === 'paceearly') {
     /* THE LEVEL PACE (balance layer 1, tools/balance-sim/pace.mjs): every way's company life from Level 1 to the last
        ground's top (one kind of hunt, Tyler 2026-12-12: the first hero alone to RECRUITS.atLevel, then its recruits' four;
        companyOf), where the game recommends, on the Steady stance as the server plays the Danger scale (career.mjs risk), as built
@@ -156,6 +156,8 @@ export function buildPlan(name, axes, scale = 1) {
     const top = Math.max(...G.map((g) => g.band[1]));
     const life = { kind: 'career', startLevel: 1, targetLevel: top, maxHours: 1500, chunkH: 1, chunkByLevel: [[1, 0.02], [5, 0.05], [8, 0.25], [10, 1]], seed: 0 };
     if (name === 'pace') for (const s of SOLO_STYLES) out.push({ ...life, id: 'P:pace:' + s + ':s0', party: companyOf(s), recruits: RECRUITS, risk: 'steady' });
+    /* THE FIRST LEVELS ALONE, for a change to the Mill Cellar or the start (pace.mjs --early joins them to the snapshot at Level 10): minutes, not hours */
+    if (name === 'paceearly') for (const s of SOLO_STYLES) out.push({ ...life, targetLevel: 11, maxHours: 10, id: 'P:pace:' + s + ':s0', party: companyOf(s), recruits: RECRUITS, risk: 'steady' });
     if (name === 'pacebounds') {
       for (const s of ['tank', 'hammer', 'bow', 'mage']) out.push({ ...life, id: 'P:box:' + s + ':s0', party: [s], density: 8 });
       out.push({ ...life, id: 'P:four:s0', party: PARTIES.four });

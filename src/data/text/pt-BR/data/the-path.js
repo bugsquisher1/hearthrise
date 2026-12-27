@@ -5,7 +5,7 @@ export const THE_PATH = {
   'Depth # of #. Rewards per kill increase with Depth.': 'Profundidade # de #. Quanto maior a Profundidade, maior a recompensa por abate.',
   'Level #: first Talent point, spent in the Talents window.': 'Nível #: primeiro ponto de Talento, para usar na janela Talentos.',
   'Giant Rat task complete. Collect the gear reward from Tamsin.': 'Tarefa dos Ratos Gigantes concluída. Retire a recompensa em equipamento com a Tamsin.',
-  '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.': '{Name} já é forte demais para o Porão do Moinho. Três recrutas estão prontos para entrar, e o Esgoto pede um grupo.',
+  'The Mill Cellar is clear. The Sewer is the next hunting ground.': 'O Porão do Moinho está limpo. O Esgoto é a próxima área de caça.',
   'Level #: Meadowbrook Thicket unlocks.': 'Nível #: Matagal de Meadowbrook desbloqueado.',
   'Level #: The Sewer unlocks for parties.': 'Nível #: o Esgoto é desbloqueado para grupos.',
   'Level #: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.': 'Nível #: escolha um Risco para o Esgoto. Firme é o padrão. Só é possível morrer no Ousado.',

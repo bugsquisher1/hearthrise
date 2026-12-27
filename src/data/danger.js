@@ -455,6 +455,13 @@ export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.fr
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
 
+/* MONSTERS OF THE LATER LEVELS HOLD MORE HEALTH (Tyler 2026-12-26, "monsters should get more health from lvl 50"): on a ground whose reference Level is
+   past `from`, every monster's Health rises in a straight line to `pm` permille more at `to`, and stays there. Health only: a blow, a Level, an armor and
+   what a kill pays are as they were. Read once, in src/core/hunt/monster-formula.js derivedRow. MEASURED: tools/real-parties/leveling/README.txt. */
+export const LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 });
+/** A ground's monster Health for its reference Level, permille: 1000 up to LATE_HEALTH.from. */
+export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Math.max(0, Math.min(LATE_HEALTH.to, refLevel) - LATE_HEALTH.from)) / (LATE_HEALTH.to - LATE_HEALTH.from));
+
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.
      floor (depth 1)  where a FRESH company holds: the LOW four at the entry Level, its LOWEST seed's held step, less floorUnder, down to
@@ -483,8 +490,8 @@ export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, 
    deeper at the same Level and kit on every four-hunted ground but the Sewer (8 shallower there, so its top stays the mixed four's by
    hand: a top never caps a four under its own hold): the given four stood at Depth 20 of 20 on Hask's Ford at Level 40 in 0.8 to 1.6
    hours (8 of 8 seeds), and at its reference Level it read Depth 14 to 20 on every such ground, where C-10 asks 1 to 3 days at the top
-   Level. tools/new-ground.mjs plays it (tests/new-ground.mjs NG-11; tests/bands.mjs BD-8 and BD-9 read it). The Mill Cellar is the first
-   hero's alone (its band ends under src/data/recruits.js RECRUITS.atLevel) and keeps the mixed four's cut */
+   Level. tools/new-ground.mjs plays it (tests/new-ground.mjs NG-11; tests/bands.mjs BD-8 and BD-9 read it). The Mill Cellar is the
+   tutorial's (its band ends under the Sewer's floor) and keeps the mixed four's cut */
 export const DEPTH_FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
 
 /**

@@ -1,3 +1,31 @@
+## v0.3.55 — 2026-12-27 (Equipamento mais simples e um começo mais rápido)
+
+**O equipamento ficou mais simples.** Peças Finas, Ajustadas, Reforçadas, Pesadas e Certeiras não caem mais, então o equipamento comum se empilha na bolsa. As que você já tem continuam funcionando e sendo vendidas como antes. Todo Raro agora tem 3 Níveis de Item a mais, inclusive os que você já tem.
+
+**Escolha sua Especialidade em Armadura.** É um novo bônus grátis nos Talentos. Escolha 8% menos dano recebido, 8% de Chance de Esquiva ou 5% de Chance de Crítico para cada herói. Você pode trocar na cidade. Ela começa na opção que combina com a sua arma.
+
+**Monstros depois do Nível 50 têm mais Vida.** O aumento começa pequeno em A Casa do Gelo e chega a 25% nas áreas de caça de Nível 100 ou mais. A XP e o ouro por abate continuam iguais, então subir de nível fica mais lento: cerca de 5% no Nível 60 e 20% no Nível 100. As áreas de caça antes de A Casa do Gelo não mudam.
+
+**Novos jogadores começam com um grupo de quatro.** Dê nome aos seus heróis e comece a primeira caçada em uma só tela. As dicas sobre Talentos, comida e tarefas vêm depois, uma a cada volta à cidade.
+
+**Os heróis treinam no Pátio de Treino.** Eles não ficam mais parados no portão de caça. Os heróis em trabalhos agora olham para o que estão fazendo, e ninguém anda por fora da grade das pontes.
+
+**Nove novas pessoas moram em Havora.** Entre elas, um acendedor de lampiões, um minerador e um pescador. A pedreira tem um chão novo, e a rocha que você não pode atravessar agora tem uma borda elevada.
+
+**Os Efeitos Exclusivos ficaram mais fáceis de ler.** Cada um agora cita as habilidades que o seu herói usa.
+
+**Venda Equipamento de Sobra quando bolsas cheias pararem uma caçada.** O botão aparece ali mesmo e mostra o equipamento de sobra de cada herói.
+
+**Correções menores.**
+- Levar Todos e Entrar agora sempre leva o seu grupo para a área de caça que você escolheu.
+- Comprar e Equipar Tudo não para mais para todos quando a bolsa de um herói está cheia. A Loja diz qual herói está com a bolsa cheia.
+- Equipar Melhorias funciona com a bolsa quase cheia. As peças antigas vão para o Depósito.
+- Anéis, colares, brincos e capas da Loja vão para o herói na tela.
+- No Mercado, o preço Sugerido nunca paga menos do que a Loja.
+- Boas-vindas de Volta continua fechada depois que você a fecha.
+- Em Caçadas, em um notebook pequeno, os números de Profundidade continuam à vista quando você escolhe Ousado.
+- Muitas janelas agora cabem em notebooks pequenos e em metade da tela.
+
 ## v0.3.54 — 2026-12-26 (Janelas maiores e lutas mais intensas)
 
 **Seu tanque pode ser derrubado.** O golpe pesado de um Brutamontes pode derrubar seu tanque por 1,5 segundo, no máximo uma vez a cada 20 segundos. O outro Tanque, DPS Corpo a Corpo ou Segundo Tanque mais próximo recebe então Na Linha de Frente por 20 segundos: ataques básicos 100% mais rápidos e 7% menos dano recebido. Até 2 inimigos que atacavam o tanque passam a atacar esse herói. Interromper o golpe ou usar Firmar Posição evita a queda. Isso não acontece nas lutas contra o Chefe Mundial ou o Chefe do Clã.

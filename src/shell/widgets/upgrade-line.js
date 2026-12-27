@@ -115,7 +115,7 @@ function overfills(cs, ops) {
 }
 
 /** The press's own words, and what a full bag sent to Storage on the way (../wear-room.js) after them. */
-export const withStored = (said, r) => (r && r.stored ? said.replace(/\.?$/, '. ') + t('chests.deposited_n', { count: r.stored }) : said);
+export const withStored = (said, r) => (r && r.storedLine ? said.replace(/\.?$/, '. ') + r.storedLine : said);
 
 /* the plain picks: one `equip`, and in steps with Storage between them when the bag can't hold what comes off (../wear-room.js) */
 async function wearPicks(account, cs, ops) {

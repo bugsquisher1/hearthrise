@@ -1,5 +1,12 @@
 ## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
 
+**Cinco novas Habilidades Supremas.** Cada uma é liberada no oitavo ponto da sua árvore de talentos. Chama Viva está sempre ativa. Adicione as outras quatro à Barra de Ação pela janela Talentos.
+- **Chama Viva** (Fogo Selvagem): suas habilidades de fogo incendeiam os inimigos. Quando um inimigo em chamas morre, o fogo se espalha para até 3 inimigos próximos.
+- **Atrás de Mim** (Muralha de Escudos): protege por 5 segundos o seu aliado mais ferido. Metade do dano dos ataques de monstros contra esse aliado atinge o herói que usa a habilidade.
+- **Nevasca Cegante** (Geada Profunda): atinge uma área com gelo e deixa uma nevasca. Os inimigos dentro dela não podem atacar à distância, exceto os chefes.
+- **Sangria Total** (Sangria): o seu Sangramento nos inimigos próximos causa de uma vez todo o dano que restava, aumentado em 70%.
+- **Nada se Perde** (Acerto de Contas): a cura que passa da Vida cheia é acumulada. Use-a para causar dano a todos os inimigos em uma área.
+
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
 **A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.

@@ -1,5 +1,12 @@
 ## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 
+**Pięć nowych Zdolności ostatecznych.** Każda odblokowuje się przy ósmym punkcie w swoim drzewku talentów. Żywy Płomień działa zawsze. Pozostałe cztery dodasz do paska akcji w oknie Talenty.
+- **Żywy Płomień** (Dziki Ogień): twoje zdolności ognia podpalają wrogów. Gdy płonący wróg ginie, ogień przenosi się na maksymalnie 3 wrogów w pobliżu.
+- **Za Mną** (Mur Tarcz): przez 5 sekund chroni najciężej rannego sojusznika. Połowę obrażeń od ataków potworów na tego sojusznika otrzymuje bohater, który użył tej zdolności.
+- **Biała Zamieć** (Głęboki Mróz): trafia obszar mrozem i zostawia zamieć. Wrogowie w zamieci nie mogą atakować z dystansu, z wyjątkiem bossów.
+- **Do Ostatniej Kropli** (Upust Krwi): twoje Krwawienie na pobliskich wrogach zadaje naraz wszystkie pozostałe obrażenia, zwiększone o 70%.
+- **Nic na Marne** (Rozrachunek): leczenie ponad pełne zdrowie jest gromadzone. Użyj go, aby zadać obrażenia wszystkim wrogom na obszarze.
+
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
 **Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.

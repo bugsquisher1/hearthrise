@@ -49,6 +49,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_upgrade: 'Upgrade for {name}',
   /* the press names its hero, and the line under the find says why it is that one's (Tyler 2026-12-26) */
   don_on: 'Equip on {name}',
+  don_full: 'Inventory Full: {names}',
   don_why: '{weight} suits {name}\'s role',
   for_side: 'Trade-off for {name}',
   for_side_trade: 'Trade-off for {name}: {trade}',

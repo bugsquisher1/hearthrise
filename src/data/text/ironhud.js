@@ -85,7 +85,7 @@ export const IRONHUD_TEXT = Object.freeze({
   w_party: '2 Heroes in the Party',
   arm_shield: 'Shield',
   arm_sword: 'Sword',
-  arm_dual_axe: 'Axes',
+  arm_dual_axe: 'Hatchets',
   arm_club: 'Club',
   arm_ranged: 'Bow',
   arm_crossbow: 'Crossbow',

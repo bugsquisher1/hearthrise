@@ -18,6 +18,7 @@ export const STALL = {
   sec_party: 'Ulepszenia drużyny',
   buy_all: 'Kup i załóż wszystko — {price}',
   for_sale: 'Ulepszenia w sprzedaży',
+  trades_for_sale: 'Przedmioty „Coś za coś” w sprzedaży',
   none: 'Brak',
   none_affordable: 'Za mało złota',
   sec_gold: 'Złoto',

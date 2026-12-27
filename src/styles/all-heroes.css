@@ -38,8 +38,8 @@
 :root[data-ui="iron"] .ah-who { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .ah-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .ah-nm > b { font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .ah-nm > small { margin-left: 6px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .ah-st { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ah-nm > small { display: block; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .ah-st { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }   /* a role on its own line and a ground on two: both were cut (week audit 117) */
 :root[data-ui="iron"] .ah-st.is-hunt { color: var(--k-ember-3); }
 :root[data-ui="iron"] .ah-st.is-work { color: var(--k-head); }
 :root[data-ui="iron"] .ah-upw { padding: 0 5px 6px; }
@@ -60,7 +60,8 @@
 :root[data-ui="iron"] .ah-gh { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 28px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .ah-gh > b { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
 :root[data-ui="iron"] .ah-gh > span { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .hs-win .ah .ah-gh > .ah-gsell.hh-tool { margin-left: auto; min-width: 0; min-height: 24px; height: 24px; padding: 0 8px; font-size: var(--t-micro); line-height: 8px; }
+:root[data-ui="iron"] .hs-win .ah :is(.ah-gh, .ah-sell-at) > .ah-gsell.hh-tool { margin-left: auto; min-width: 0; min-height: 24px; height: 24px; padding: 0 8px; font-size: var(--t-micro); line-height: 8px; }
+:root[data-ui="iron"] .ah-sell-at { margin: -8px auto -6px 4px; }
 :root[data-ui="iron"] .hs-win .ah .ah-gh.is-ask > .ah-gsell.hh-tool { flex: 1; margin: 0; }
 
 /* ── Storage and the Rares ── */

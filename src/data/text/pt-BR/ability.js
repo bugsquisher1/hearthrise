@@ -72,7 +72,7 @@ export const ABILITY = {
   arm_shield: 'Espada e Escudo',
   arm_sword: 'Espada',
   arm_club: 'Clava ou Martelo',
-  arm_dual_axe: 'Machados',
+  arm_dual_axe: 'Machadinhas',
   arm_ranged: 'Arco',
   arm_crossbow: 'Besta',
   arm_restoration: 'Cajado',

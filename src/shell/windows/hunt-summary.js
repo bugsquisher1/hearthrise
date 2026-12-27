@@ -72,6 +72,7 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { whyHtml, patchWhy, askWhy } from '../why-died.js';
 import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
+import { withMates } from '../fallen.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 import { sinceOf } from './report-live.js';
@@ -549,7 +550,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if ((how || own) && pressJobBlock(cs, ctx.peers(), how === 'party' || !!own)) { repaint(); return true; }
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
-    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain({ ...againWithBag(args, packFor(bagOf(cs))), risk: friendRisk(ctx.account, cs, args.hunt) }), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
+    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => withMates(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), !!partyMembershipOf(cs)), args.hunt, () => cs.huntAgain({ ...againWithBag(args, packFor(bagOf(cs))), risk: friendRisk(ctx.account, cs, args.hunt) })), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
     return true;
   }
   return false;

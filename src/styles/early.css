@@ -161,6 +161,20 @@
   :root[data-ui="iron"] .cb-party > li > div { grid-column: 2; }
   :root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]) { min-height: calc(294 * var(--m-ap)); }
 }
+/* a short laptop: every reward's Item Level, comparison and Net Gold stand in view (the third party audit, 127): the art draws at x2, and
+   the row of caches is one line, away while a reward is chosen */
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-party:not([hidden]) { display: none; }
+  :root[data-ui="iron"] .cb[data-step="open"], :root[data-ui="iron"] .cb[data-step="open"]:has(> .cb-party[hidden]) { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-offers { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic > canvas { width: calc(39 * var(--m-ap)); height: calc(27 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-stone { top: calc(34 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-line { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-foot:has(> .cb-msg:empty):not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-offers > li + li { background-size: 1px calc(100% - 51 * var(--m-ap)); }
+}
 /* lower still (1366x641): the page scrolls under its presses, which stay in view (the second party audit, 2026-12-27) */
 :root[data-ui="iron"] .cb-foot { position: sticky; z-index: 1; bottom: calc(-6 * var(--m-ap)); background: var(--k-body); }
 /* the card tells the death and carries the way back: its alert line and the slain hero's own Rejoin Party wait until it is closed */

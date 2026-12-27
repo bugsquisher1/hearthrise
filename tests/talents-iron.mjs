@@ -590,6 +590,8 @@ async function checks(overrides, shots, opts) {
           wide: root ? root.scrollWidth - root.clientWidth : -1, out: root ? [...root.querySelectorAll('.rw-foot button')].filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > f.bottom + 1 || b.right > f.right + 1 || b.height < 8; }).map((e) => e.textContent) : ['no window'] }; }, W);
         if (!map || r.itl || r.skin || asked.length) fails.push('TI-7 with ' + what + ' the window is not today\'s style: ' + JSON.stringify([map, r, asked]));
         if (r.wide > 1 || r.out.length) fails.push('TI-7 with ' + what + ' the window is cut: ' + JSON.stringify(r));
+        const notice = await page.$eval('.hs-widget.is-alerts', (e) => getComputedStyle(e).visibility);
+        if (notice !== (o.viewport ? 'hidden' : 'visible')) fails.push('TI-7 with ' + what + ' a notice over Talents is ' + notice);   // on a phone it lay on the Roads (the third party audit, 129)
         if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
         if (await said(page, '.rw-left') !== 'Tree Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
@@ -904,6 +906,7 @@ const MUTANTS = [
   ['TI-10 a panel\'s presses scroll away', 'src/styles/iron-talents.css', '.itl-over-foot .itl-act { position: sticky; bottom: 0;', '.itl-over-foot .itl-act {'],
   ['TI-10 the foot is too wide in Portuguese', 'src/styles/iron-talents.css', '.itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }', '.itl-foot > .hh-tool { }'],
   ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],
+  ['TI-7 a notice lies over a phone\'s Talents', 'src/styles/roads.css', '.hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
   ['TI-10 a phone\'s presses hang over the Road list', 'src/styles/roads.css', '.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0;', '.rw .rw-acts > .hh-tool { flex: none;'],
   ['TI-11 the first Talent is chosen for the player', DIR + 'panel.js', '? sc.pick : held;', '? sc.pick : held || r[c][0].id;'],
   ['TI-11 a learned rank moves the pick off its Road', DIR + 'presses.js', "if (pickOf(sc.sel).kind === 'r') sc.pick = null;", 'if (false) sc.pick = null;'],

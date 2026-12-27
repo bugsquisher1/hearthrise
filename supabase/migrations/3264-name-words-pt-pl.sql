@@ -9,6 +9,8 @@
 --   and Polish. The chat's own filter has both (src/data/clean-words.js).
 -- THE RULE. Rows only. `substring` for a word no plain word holds; `exact` with kind `slur` for one that hides in a plain word (puta in disputa and computador,
 --   viado in desviado, porra in porrada): that pair is matched one word of the name at a time (hr_name_blocked), so "Filho da Puta" is refused and Disputa is not.
+--   putaria is one of them: it hides in disputaria and computaria.
+-- WHERE IT IS ASKED: names (hr_name_blocked), and every surface that reads the same list: chat lines are starred and the leaderboards' names are held to it.
 -- NOT RENAMED: a name already taken stands (hr_name_blocked is asked when a name is chosen).
 -- SECURITY: no verb, body, grant or table.
 -- REVERSIBLE: delete these stems.
@@ -18,9 +20,9 @@ insert into public.hr_name_blocklist (stem, kind, match) values
   -- Portuguese
   ('caralho','obscene','substring'), ('buceta','obscene','substring'), ('boceta','obscene','substring'), ('punhet','obscene','substring'),
   ('arrombad','obscene','substring'), ('cuzao','obscene','substring'), ('fodase','obscene','substring'), ('viadinho','slur','substring'),
-  ('filhodaputa','obscene','substring'), ('putaria','obscene','substring'), ('xoxota','obscene','substring'), ('xereca','obscene','substring'),
+  ('filhodaputa','obscene','substring'), ('xoxota','obscene','substring'), ('xereca','obscene','substring'),
   ('estupr','obscene','substring'),
-  ('puta','slur','exact'), ('puto','slur','exact'), ('porra','slur','exact'), ('merda','slur','exact'), ('foder','slur','exact'), ('viado','slur','exact'),
+  ('puta','slur','exact'), ('putaria','slur','exact'), ('puto','slur','exact'), ('porra','slur','exact'), ('merda','slur','exact'), ('foder','slur','exact'), ('viado','slur','exact'),
   ('bicha','slur','exact'), ('piroca','slur','exact'), ('vadia','slur','exact'), ('fdp','slur','exact'),
   -- Polish
   ('kurwa','obscene','substring'), ('kurwy','obscene','substring'), ('skurw','obscene','substring'), ('chuj','obscene','substring'), ('pizd','obscene','substring'),
@@ -35,10 +37,10 @@ do $check$
 declare v_s text;
 begin
   foreach v_s in array array['Kurwa', 'KurwaMac', 'k u r w a', 'Chuj', 'Pizda', 'Jebac', 'Pierdole', 'Spierdalaj', 'Skurwysyn', 'Cipa', 'Caralho', 'C4ralho', 'Puta', 'Putas',
-                             'Filho da Puta', 'FilhoDaPuta', 'Buceta', 'Viado', 'Porra', 'Foda-se'] loop
+                             'Filho da Puta', 'FilhoDaPuta', 'Buceta', 'Viado', 'Porra', 'Putaria', 'Foda-se'] loop
     if not public.hr_name_blocked(v_s) then raise exception 'NAME-WORDS §4: % passes', v_s; end if;
   end loop;
-  foreach v_s in array array['Reputacao', 'Disputa', 'Computador', 'Deputado', 'Desviado', 'Porrada', 'Aldric', 'Dupahar', 'Ciotat', 'Bichano', 'Pizarro', 'Vadim', 'Maciek', 'Kazimierz',
+  foreach v_s in array array['Reputacao', 'Disputa', 'Disputaria', 'Computaria', 'Computador', 'Deputado', 'Desviado', 'Porrada', 'Aldric', 'Dupahar', 'Ciotat', 'Bichano', 'Pizarro', 'Vadim', 'Maciek', 'Kazimierz',
                              'Wojciech', 'Joao', 'Kurt', 'Cipriano', 'Putin', 'Merdania', 'Raccoon', 'Scunthorpe'] loop
     if public.hr_name_blocked(v_s) then raise exception 'NAME-WORDS §4: the plain name % is refused', v_s; end if;
   end loop;

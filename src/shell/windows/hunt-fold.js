@@ -36,5 +36,5 @@ const HELD = new WeakSet(), TOUCH = Object.freeze(['wheel', 'pointerdown', 'keyd
 function reveal(root, hunt, beside) {
   const lines = [...root.querySelectorAll('.hw-hunt[data-hunt]:not([hidden])')].filter((e) => e.closest('.hw-hunt-list')), i = lines.findIndex((e) => e.getAttribute('data-hunt') === hunt);
   if (i < 0) return;
-  for (const li of beside ? [lines[i + 1], lines[i - 1], lines[i]] : [lines[i]]) if (li) revealInWindow(li);
+  for (const li of beside ? [lines[i + 1], lines[i - 1], lines[i]] : [lines[i]]) if (li) revealInWindow(li, 0);
 }

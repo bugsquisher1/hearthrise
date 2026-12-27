@@ -1134,6 +1134,17 @@ async function pileRule({ fails, open, shot }) {
       else {
         if (asked().map((b) => b.p_slot + ':' + b.p_fee).join() !== '0:2060,0:2060,1:2060') fails.push('EI-29 the pile asked ' + JSON.stringify(asked()));
         await shot(o.page, 'quick-3-stopped');
+        /* 127: on a short laptop the choice shows every line of all three rewards, none under the window's edge or its foot */
+        for (const [width, height] of [[1366, 768], [1366, 641], [1280, 593]]) {
+          await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+          const cut = await o.page.evaluate((q) => {
+            const body = document.querySelector(q + '.hs-win-body'), low = Math.min(body.getBoundingClientRect().bottom, document.querySelector(q + '.cb-foot').getBoundingClientRect().top, innerHeight);
+            return { rows: document.querySelectorAll(q + '.cb-facts > div').length, cut: [...document.querySelectorAll(q + ':is(.cb-name, .cb-use, .cb-line, .cb-facts > div)')].filter((e) => e.textContent.trim() && e.getBoundingClientRect().bottom > low + 1).map((e) => e.textContent.trim().slice(0, 30)) };
+          }, W);
+          await shot(o.page, 'quick-3-stopped-' + height);
+          if (!cut.rows || cut.cut.length) fails.push('EI-29 a reward\'s lines at ' + width + 'x' + height + ' are cut: ' + JSON.stringify(cut));
+        }
+        await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
         await o.page.waitForTimeout(LOOK);
         await o.page.click(W + '.cb-offer >> nth=0');
         if (!(await wait(o.page, (w) => /Opened 80 caches for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
@@ -1754,6 +1765,8 @@ const MUTANTS = [
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
   ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
+  ['EI-29 the rewards draw tall on a short laptop', 'src/styles/early.css', '.cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }', '.cb[data-step="open"] .cb-pic { height: calc(68 * var(--m-ap)); }'],
+  ['EI-29 the empty foot keeps its height over the last line', 'src/styles/early.css', ':not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }', ':not(:has(> button:not([hidden]))) { padding: 0; }'],
   ['EI-35 the first screen\'s press scrolls away with the page', 'src/styles/early.css', '.rc > .rc-foot { position: sticky;', '.rc > .rc-foot { position: static;'],
   ['EI-35 the figures push the names under the press', 'src/styles/early.css', 'clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)))', 'calc(62 * var(--m-ap))'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],

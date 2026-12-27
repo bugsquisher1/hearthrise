@@ -78,7 +78,7 @@ const BLOCKED = ['nigger', 'NIGGER', 'n1gg3r', 'n i g g e r', 'n.i.g.g.e.r', 'ni
   'ni99er', 'f a g g o t', 'F4GG0T', 'FuCk Face', 'kike', 'CUNTS', 'Sh1thead', 'Dlck',
   'KikeLover', 'kike_lord', 'niqqer'];
 /* 3264-name-words-pt-pl.sql: the two other languages the game speaks (the 50-party audit, 99) */
-const BLOCKED_PT_PL = ['Kurwa', 'KurwaMac', 'Chuj', 'Pierdole', 'Jebac', 'Caralho', 'C4ralho', 'Puta', 'Filho da Puta', 'Viado'], CLEAN_PT_PL = ['Disputa', 'Computador', 'Desviado', 'Porrada', 'Wojciech'];
+const BLOCKED_PT_PL = ['Kurwa', 'KurwaMac', 'Chuj', 'Pierdole', 'Jebac', 'Caralho', 'C4ralho', 'Puta', 'Filho da Puta', 'Putaria', 'Viado'], CLEAN_PT_PL = ['Disputa', 'Disputaria', 'Computaria', 'Computador', 'Desviado', 'Porrada', 'Wojciech'];
 const CLEAN = ['Raccoon', 'Dickens', 'Spicer', 'Peacock', 'Scunthorpe', 'Cockburn', 'Essex', 'Shitake',
   'Hancock', 'Finnigan', 'Therapist', 'Analyst', 'Matsushita'];
 

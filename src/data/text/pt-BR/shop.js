@@ -246,7 +246,7 @@ export const SHOP = {
   offer_listing: 'Para {name}, {rest}',
   offer_history_declined: 'Oferta recusada, de volta ao Depósito: {what}',
   swing_bow: 'Arco',
-  swing_axe: 'Machado',
+  swing_axe: 'Machadinha',
   swing_mace: 'Martelo',
   store_spent: 'Limite de produtos da cidade atingido hoje',
   dispatch_unsold: 'Nada foi vendido',

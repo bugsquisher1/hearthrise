@@ -148,6 +148,16 @@ export async function walkIn(account, cs, hunt, risk = null) {
   const s = settingsOf(cs);
   return wearForStart(account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0, risk));
 }
+/** `go`, this hero's own way back into `hunt`, then every other of `all` (go-ask.js goingOwn), one after another: one Rejoin takes them all (audit 86). The first refusal is the answer. */
+export async function withMates(account, cs, all, hunt, go) {
+  const rest = all.filter((o) => o !== cs).map((o) => [o, friendRisk(account, o, hunt)]), first = await go();   // each Risk read before anyone moves
+  if (!first || !first.ok) return first;
+  for (const [o, risk] of rest) {
+    const r = await walkIn(account, o, hunt, risk);
+    if (!r || !r.ok) return r;
+  }
+  return first;
+}
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });
 /* In the new interface the line goes once it is old news: "on the way back to the party" stood beside the finished Hunt Report. */

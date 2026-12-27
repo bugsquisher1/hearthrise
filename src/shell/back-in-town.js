@@ -123,7 +123,7 @@ function crewOf(cs) {
 
 /**
  * The Back in town steps from the server's sections, and which press is the gold one.
- * @param {{ plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
+ * @param {{ name?: string, plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {kind?:string, title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,

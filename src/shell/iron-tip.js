@@ -89,6 +89,8 @@ export function standInWindow(slot, ring, gap = 8) {
   const from = sheet.getBoundingClientRect(), rel = (el) => { const q = el.getBoundingClientRect(); return { left: q.left - from.left - sheet.clientLeft, top: q.top - from.top - sheet.clientTop, width: q.width, height: q.height }; };
   const panel = ring.closest('.itl-pop'), foot = ring.closest('.hw-hd-foot'), r = rel(ring), f = foot && rel(foot);
   const at = besideSpot(f ? { ...r, top: f.top, height: r.top + r.height - f.top } : r, panel && rel(panel), card.offsetHeight, sheet.clientWidth, sheet.clientHeight, gap);
+  /* Talents: over its own checkbox the card lay on the first Talent Tree and its + (week audit 111), so it stands out over the frame's edge */
+  if (ring.closest('.itl-foot') && at.side === 'bottom') { at.tip += at.x + 6; at.x = -6; }
   for (const [k, v] of [['--coach-x', at.x + 'px'], ['--coach-y', at.y + 'px'], ['--coach-tip', at.tip + 'px']]) if (slot.style.getPropertyValue(k) !== v) slot.style.setProperty(k, v);
   if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
 }

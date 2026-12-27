@@ -108,7 +108,7 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
   return runIntent(sc, repaint, async () => {
     if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
     try { return await wearPlan(account, cs, plan.ops, wear); } finally { sc.wearing = null; }
-  }, t('widgets.putting_it_on'), (r) => { sc.msgAt = null; return withStored(hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }), r); }, cs);
+  }, t('widgets.putting_it_on'), () => { sc.msgAt = null; return hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }); }, cs);
 }
 
 /* what comes off is more new stacks than the bag has places for: the server refuses such an `equip` whole */
@@ -118,8 +118,13 @@ function overfills(cs, ops) {
   return cap !== null && [...bag.values()].filter((n) => n > 0).length > cap;
 }
 
-/** The press's own words, and what a full bag sent to Storage on the way (../wear-room.js) after them. */
-export const withStored = (said, r) => (r && r.storedLine ? said.replace(/\.?$/, '. ') + r.storedLine : said);
+/** ONE PIECE ON, IN TOWN: `send` once, and with a full bag once more after a stack went to Storage (../wear-room.js; week audit 106). */
+export async function withBagRoom(account, cs, send) {
+  const a = await send();
+  if (!a || a.error !== 'bank_full' || huntGear(cs)) return a;
+  const room = await lateImport(ROOM_URL);
+  return room.wearWithRoom(account, cs, send, a);
+}
 
 /* the plain picks: one `equip`, and in steps with Storage between them when the bag can't hold what comes off (../wear-room.js) */
 async function wearPicks(account, cs, ops) {
@@ -134,16 +139,17 @@ async function wearPicks(account, cs, ops) {
 /** A TOWN PLAN PUT ON: ONE `equip` intent for its plain picks (none when it has none), then ONE hr_piece_wear a free Rare it names
     (`wear`: [{ slot, piece }]), each the server's to judge; the first refusal is the answer and stops the rest. */
 export async function wearPlan(account, cs, ops, wear) {
-  let r = { ok: true };
+  let r = /** @type {any} */ ({ ok: true });
   if (ops && Object.keys(ops).length) {
     const a = await wearPicks(account, cs, ops);
     if (!a || !a.ok) return a;
     r = a;
   }
   for (const w of wear || []) {
-    const b = await wearPiece(account, cs, { id: w.piece }, w.slot);
+    const b = await withBagRoom(account, cs, () => wearPiece(account, cs, { id: w.piece }, w.slot));
     if (!b || !b.ok) return b;
-    r = b;
+    const now = /** @type {any} */ (b);
+    r = now.storedLine || !r.storedLine ? now : Object.assign({}, now, { storedLine: r.storedLine });
   }
   return r;
 }

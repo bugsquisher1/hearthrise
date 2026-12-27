@@ -217,8 +217,10 @@
 :root[data-ui="iron"] .sp-hero > em { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .sp-ok { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-gain); }
 :root[data-ui="iron"] .sp-ok > i { width: calc(2 * var(--m-ap)); height: calc(4 * var(--m-ap)); margin-top: calc(-1.5 * var(--m-ap)); border: solid var(--k-gain); border-width: 0 var(--m-ap) var(--m-ap) 0; transform: rotate(45deg); }
-:root[data-ui="iron"] .sp-tslots { display: grid; grid-template-columns: repeat(6, 44px); justify-content: space-between; gap: calc(3 * var(--m-ap)) 0; margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .sp-tslots { display: grid; grid-template-columns: repeat(auto-fill, 44px); justify-content: space-between; gap: calc(3 * var(--m-ap)) 4px; margin: calc(3 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .sp-tslot { display: block; }
+:root[data-ui="iron"] .sp-tslot > .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-from { font: 500 var(--t-small)/1.3 var(--f-ui); text-align: right; }
 :root[data-ui="iron"] .sp-pips { display: flex; justify-content: center; gap: var(--m-ap); margin-top: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-pips > i { width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-body); box-shadow: inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .sp-pips > .is-on { background: var(--k-ember-2); box-shadow: inset 0 0 0 1px var(--k-job-2); }
@@ -311,7 +313,7 @@
   :root[data-ui="iron"] .sp-who { margin: calc(2 * var(--m-ap)) 0; }
   :root[data-ui="iron"] .sp .sp-who:not(.is-under) > .hh-seg { flex-direction: row; justify-content: center; gap: calc(2 * var(--m-ap)); padding: 0 var(--m-ap); }
   :root[data-ui="iron"] .sp .sp-who:not(.is-under) .sp-face { transform-origin: 50% 50%; width: 32px; height: 32px; padding: 0; overflow: hidden; background: none; }
-  :root[data-ui="iron"] .sp-tslots { margin: calc(2 * var(--m-ap)) 0; gap: var(--m-ap) 0; }
+  :root[data-ui="iron"] .sp-tslots { margin: calc(2 * var(--m-ap)) 0; gap: var(--m-ap) 4px; }
   /* the heroes one purchase covers, a line each, so the auto-buy under them needs no scroll */
   :root[data-ui="iron"] .sp-covers > .sp-hero { padding: 0; }
   :root[data-ui="iron"] .sp-covers > .sp-hero > span:not(.sp-face) { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }

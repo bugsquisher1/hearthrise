@@ -79,7 +79,7 @@ export const IRONHUD = {
   w_party: '2 Heróis no Grupo',
   arm_shield: 'Escudo',
   arm_sword: 'Espada',
-  arm_dual_axe: 'Machado',
+  arm_dual_axe: 'Macha\u00addinhas',
   arm_club: 'Clava',
   arm_ranged: 'Arco',
   arm_crossbow: 'Besta',

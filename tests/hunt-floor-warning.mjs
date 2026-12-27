@@ -622,7 +622,7 @@ async function run(base) {
     ok('W6', !!room && room.used === 97 && room.cap === 100 && room.near === true && IS.bagRoomOf(four[0]).near === false && IS.bagRoomOf(four[3]).near === true,
       'the bag\'s room reads ' + JSON.stringify([IS.bagRoomOf(four[0]), room, IS.bagRoomOf(four[3])]) + ' (80 of 100 is the line)');
     const p = HW.goingOwn(four, four[0], { id: PID, isLeader: true, me: 0, seats: [] }, false);
-    ok('W6', p.length === 4 && HW.goingOwn(four, four[0], { id: PID, isLeader: true }, true).length === 1 && HW.goingOwn(four, four[1], { id: PID, isLeader: false }, false).length === 1
+    ok('W6', p.length === 4 && HW.goingOwn(four, four[1], { id: PID, isLeader: false }, true).length === 4 && HW.goingOwn(four, four[1], { id: PID, isLeader: false }, false).length === 1
       && HW.goingOwn(four, four[0], null, false).length === 1, 'a leader\'s Start does not send its own seated heroes, or a lone press sends them: ' + p.length);
     const forty = (cs) => Object.assign({}, cs, { read: (k) => (k === 'level' ? { xp: 0, level: 40, into: 0, need: 100 } : cs.read(k)) });
     ok('W6', HW.goAskOf(forty(four[2]), 'mosslight_glade', { heroes: p }) === null && HW.groupAskOf([{ slot: 2, name: 'Wren', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: room }]) === null
@@ -695,7 +695,7 @@ const MUTANTS = [
   ['a nearly full bag warns while Storage has room', 'src/session/item-sections.js', 'near: bag.near && (!d || held * 1000 >= d.cap * BAG_NEAR_FULL_PM)', 'near: bag.near'],
   ['the Market\'s places in Storage count as free', 'src/session/item-sections.js', 'held = d ? d.used + d.reserved : 0', 'held = d ? d.used : 0'],
   ['a bag reads near full only when full', 'src/session/item-sections.js', 'near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM }', 'near: bag.length >= cap }'],
-  ["a leader's Start reads only its own hero's bag", 'src/shell/go-ask.js', "  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);", '  return [cs];'],
+  ["a leader's Start reads only its own hero's bag", 'src/shell/go-ask.js', "  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id && (!rejoining || home(o)))].sort((a, b) => a.slot - b.slot);", '  return [cs];'],
   ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
   ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
   ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', 'return soon === lv.level ? now : at(soon);', 'return now;'],

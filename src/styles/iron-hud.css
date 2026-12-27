@@ -59,7 +59,7 @@
 :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { letter-spacing: -.8px; }   /* "Różdżka", "Strzelec" and "Pontaria" fit the slot */
 :root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }
 :root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) { inset-inline: 1px; line-height: .95; }   /* "Corpo a corpo" is two lines: the padlock beside its Level gives way (town review T102) */
-:root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }
+:root[data-ui="iron"]:lang(pt) .hi-lock > i { width: 11px; height: 12px; }   /* "Macha-dinhas" is two lines too */
 :root[data-ui="iron"]:not(:lang(en)) .hi-lock.is-arm { inset-inline: 0; }   /* "Machado" and "Różdżka", the weapon a slot needs, fit it */
 :root[data-ui="iron"] .hi-bar .hb-slot.st-mana > .hb-slot-ico { filter: saturate(.55) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-miss > .hb-slot-ico { filter: saturate(.5) brightness(.62); }
@@ -689,6 +689,11 @@
 :root[data-ui="iron"] .hs-events { align-items: flex-end; }
 :root[data-ui="iron"] .hs-event { padding: 0; background: none; border: 0; border-image: none; font: 500 var(--t-micro)/1.3 var(--f-ui); }
 :root[data-ui="iron"] .hs-event b { color: var(--k-gold); }
+/* beside the action bar's raised rows (iron-place.js besideBar): on two lines, never in the bar's way */
+:root[data-ui="iron"] .is-events.is-narrow { min-width: 0; }
+:root[data-ui="iron"] .is-events.is-narrow .hs-event { display: block; text-align: right; white-space: normal; text-wrap: balance; }
+:root[data-ui="iron"] .is-events.is-narrow .hs-event::before { display: inline-block; margin: 0 6px 2px 0; }
+:root[data-ui="iron"] .is-events.is-narrow .hs-event-when { margin-left: 4px; }
 
 /* ── THE FEED (iron-feed.js): loot and combat, frameless on a shade ── */
 /* the longest name in the game stands whole beside its count and price where the action bar leaves the room (hunting review 2026-12-23: "Reinforced Bronze Platebo…") */
@@ -766,7 +771,7 @@
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch.is-group { width: 100%; }
 :root[data-ui="iron"][data-hud-slim] #panel-world .world-zoom { right: calc(14px + 332px + 8 * var(--m-ap)); bottom: 256px; }
 :root[data-ui="iron"][data-hud-slim] .hi-town { right: calc(50% - 50cqi + 5px); bottom: calc(100% + 164px); }
-:root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); }
+:root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); --menu-off: 384px; }
 :root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip, at 1366x768 too (played 2026-12-24: the tip lay over Shop); one that names a line of the open menu stays */
 :root[data-ui="iron"][data-hud-slim] .hi-feed { width: 290px; }
 :root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }

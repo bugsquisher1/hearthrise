@@ -19,7 +19,7 @@ import '../../../data/text/late/ironhud.js';
 import '../../../data/text/late/bench.js';
 import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
-import { toolTip } from '../work-bench.js';
+import { toolTip, toolLeft } from '../work-bench.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -233,9 +233,9 @@ function patchBench(root, ctx, st, view, trade) {
     text(box.querySelector('.wk-bn-name'), t('bench.place_' + trade));
     text(box.querySelector('.wk-bn-tier'), t('bench.no_tiers'));
     markup(box.querySelector('.wk-steps'), '');
-    const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null, life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null;
+    const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, left = toolLeft(w, trade);
     markup(box.querySelector('.wk-bn-next'), item && w && w.tool && w.tool.wearsFrom ? esc(t('work.tool_new', { name: itemNameFor(item, 1), level: whole(w.tool.wearsFrom) }))
-      : item && tr && life ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(Math.max(0, life - tr.wornMs)) })) : '');
+      : item && left !== null ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(left) })) : '');
   }
   attr(box.querySelector('.wk-bn-next'), 'title', b ? null : toolTip(st.list.work, trade));
   prop(box.querySelector('.wk-steps'), 'hidden', !b);

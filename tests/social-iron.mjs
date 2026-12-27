@@ -36,7 +36,7 @@
 //   SO-13 a person the server names with no id (2124) stands in Sent Requests, Blocked and the clan's Sent Invitations as the one beside it does, and each
 //         press sends what the server takes
 //   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
-//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641: the plates' presses and the foot's stand apart, each whole and in reach
+//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641 and 1280x593, where the camp gives its room up: the plates' presses and the foot's stand apart, each whole and in reach
 //   SO-14 the Town Crier muted from a crier's own mark in Chat (Tyler 2026-12-25): the menu's one entry, then the paid line is gone, the player's stays and
 //         one line says where to turn it on; Chat Settings shows the switch off, and its press brings the line back
 // mutant-anchors: src/shell/widgets/alerts.js src/shell/menu-providers.js src/shell/windows/chat-iron.js
@@ -645,7 +645,7 @@ async function said(open, fails) {
 }
 /* SO-16 the Party window in a browser on a small laptop (the 50-party audit, 2026-12-26: Promote to Leader lay on Leave Party and the gold press) */
 async function low(open, shot, fails) {
-  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true]]) {
+  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true], [1280, 593, 'en', true]]) {
     const at = ' in ' + lang + ' at ' + width + 'x' + height + (hunt ? ' in a hunt' : ''), env = S.party(hunt ? { hunting: true } : {}), r = await up(open, fails, 'SO-16', 'hunt-party', hunt ? S.inHunt(env) : env, { fonts: true, lang, viewport: { width, height } });
     if (r.ok) {
       await r.page.waitForTimeout(500);
@@ -653,6 +653,9 @@ async function low(open, shot, fails) {
       const l = await r.page.evaluate(LOOK, w('hunt-party')), laid = () => r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button, ' + q + '.so-seat-a:not(.is-quiet) button')].filter((b) => b.getClientRects().length).filter((b) => { const x = b.getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText), w('hunt-party')), under = await laid();
       const cut = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot *')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText), w('hunt-party'));
       if (l.cut.length || l.out.length || !l.foot || under.length || cut.length) fails.push('SO-16 the Party window' + at + ' reads ' + JSON.stringify({ ...l, under, cut }));
+      /* a screen this low gives the camp's room to the heroes and the foot */
+      const camp = await r.page.evaluate((q) => { const p = document.querySelector(q + '.so-party'); return { low: p.hasAttribute('data-low'), camp: p.querySelector('.so-camp').getClientRects().length > 0 }; }, w('hunt-party'));
+      if (camp.low && camp.camp) fails.push('SO-16 the camp takes the heroes\' room' + at);
       /* Disband's own question: its two answers lay under the heroes (the second party audit, 2026-12-27) */
       if (!hunt) {
         await r.act('so-disband'); await r.page.waitForTimeout(300);

@@ -265,7 +265,7 @@ export const COACH = {
   pg_risk_t: 'Risco da Caçada',
   pg_risk: 'Em Cauteloso e Firme, o grupo recua antes que um herói morra. Ousado desce mais, mas heróis podem morrer.',
   talents_title: 'Talentos',
-  talents_auto: 'Escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos automaticamente.',
+  talents_auto: 'Em Distribuição Automática, escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos automaticamente.',
   cellar_press: 'Pressione {press}.',
   other_slot: 'Feche esta janela para continuar.',
   crowd_add: 'Pressione o espaço vazio para adicionar {skill}.',

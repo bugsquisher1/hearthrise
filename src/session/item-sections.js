@@ -23,7 +23,7 @@
 // fixture is tests/fixtures/alpha-envelope.json):
 //   bag_rules     { locked: [item], loot: { item: deposit|sell|ignore } }  (the loot plan; keep = absent)   (its `restock` is not read:
 //                 restock targets drove the retired one-tap refill)
-//   shop          { offers: [{ offer, item, kind, price }], bids: { item: gold each }, store?: { limit, left, goods: [item] } }
+//   shop          { offers: [{ offer, item, kind, price }], bids: { item: gold each }, stored?: { item: gold each } (Storage's, on the first hero alone), store?: { limit, left, goods: [item] } }
 //                   (offers: tools, gear and seeds; the Shop sells no supplies, Tyler 2026-10-20; store: 1288-store-day-budget.sql, the gold
 //                   the ACCOUNT's UTC day still has for town goods and which of them this bag holds; absent with none held and none sold today)
 //   hunt.loot     [{ item, count }]  what this hunt has picked up (not premium-gated)
@@ -198,7 +198,7 @@ function storeOf(cs, goods) {
     goods: new Set((Array.isArray(goods) ? goods : []).filter((id) => ID.test(String(id)))) };
 }
 
-/** `shop`: the server's offers and prices (each with what it still needs, or null), its bid for each bag item, and what it still pays
+/** `shop`: the server's offers and prices (each with what it still needs, or null), its bid for each bag item (`stored`: each stack in Storage), and what it still pays
     today for town goods (`store`, or null). Null = no prices yet. */
 export function shopOf(cs) {
   const s = read(cs, 'shop');
@@ -208,9 +208,8 @@ export function shopOf(cs) {
     if (!isObj(o) || !OFFER.test(String(o.offer)) || !ID.test(String(o.item)) || !KINDS.includes(o.kind) || !count(o.price)) continue;
     offers.push({ offer: o.offer, item: o.item, kind: o.kind, price: o.price, needs: needsOf(o.needs) });
   }
-  const bids = new Map();
-  if (isObj(s.bids)) for (const [id, g] of Object.entries(s.bids)) if (ID.test(id) && count(g) !== null) bids.set(id, g);
-  return { offers, bids, store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };
+  const priced = (o) => new Map(isObj(o) ? Object.entries(o).filter(([id, g]) => ID.test(id) && count(g) !== null) : []);
+  return { offers, bids: priced(s.bids), stored: priced(s.stored), store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };
 }
 
 /** `hunt.loot`: what this hunt has picked up, or null (no hunt, or the server sends none). */

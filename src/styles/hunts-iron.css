@@ -615,8 +615,8 @@
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot { align-items: flex-end; }
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 0 0 auto; }
 /* ...and what a death on Bold takes stands in the empty room over the presses: over the plates it pushed the Multipliers under the scroll (the 50-party audit, 2026-12-26) */
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0; box-sizing: border-box; width: max-content; margin: 0; column-gap: calc(5 * var(--m-ap)); padding-inline: calc(6 * var(--m-ap)) calc(4 * var(--m-ap)); grid-template-columns: repeat(4, auto); white-space: nowrap; }
-/* ...in the 30 px over them: in full type it lay on Return to Town's words (UI audit 2026-12-27) */
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); bottom: calc(18.5 * var(--m-ap)); box-sizing: border-box; width: max-content; margin: 0; column-gap: calc(5 * var(--m-ap)); padding-inline: calc(6 * var(--m-ap)) calc(4 * var(--m-ap)); grid-template-columns: repeat(4, auto); white-space: nowrap; }
+/* ...measured up from the presses' own foot, two lines of small type: from the top it lay on Return to Town where a danger line takes the plates' second line (UI audit, week audit 116) */
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { padding-block: 1px; }
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen :is(b, span) { font-size: var(--t-micro); line-height: 13px; }
 /* the lowest screen (1280x593): Starting Depth says where the next hunt begins, so the line that says it again gives the Multipliers its room */

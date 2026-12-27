@@ -21,7 +21,8 @@
 import * as Use from '../src/shell/gear-use.js';
 import { spareSaleOf } from '../src/shell/windows/all-heroes/sell.js';
 import { spareOf } from '../src/shell/loot-for.js';
-import { equipUpgrades, withStored } from '../src/shell/widgets/upgrade-line.js';
+import { equipUpgrades, withBagRoom } from '../src/shell/widgets/upgrade-line.js';
+import { withStored } from '../src/shell/intent-words.js';
 import { stepsOf } from '../src/shell/wear-room.js';
 import { bagOf, rulesOf, shopOf } from '../src/session/item-sections.js';
 
@@ -85,11 +86,25 @@ async function check(o) {
   ok(!refused.length, 'GU-FULL the server was asked for what it refuses: ' + refused.join());
   ok(/^Done\. \D*4/.test(withStored('Done.', r)) && withStored('Done', r) === withStored('Done.', r) && withStored('Done', { ok: true }) === 'Done', 'GU-FULL the answer does not say what went to Storage: ' + withStored('Done.', r));
   ok(J(stepsOf({ boots: 'a', weapon: 'b', shield: null, belt: 'c' }, 1)) === '[["weapon","shield"],["boots"],["belt"]]', 'GU-FULL a weapon and the off hand are parted');
+
+  /* one Rare with not one place free (week audit 106): a stack goes to Storage and the press goes through; a locked one never does */
+  const piece = async (bag, locked) => {
+    const h = hero(3, { ...KIT }, { ...bag }, { locked }), went = [];
+    h.s.state = { bank_cap: 2 };
+    Object.assign(h, { load: async () => ({ ok: true }), resync: async () => ({ ok: true }) });
+    const acc = { server: { rpc: async (fn, b) => { for (const { item } of b.p_items) { went.push(item); const x = { ...h.s.inventory }; delete x[item]; h.s.inventory = x; } return { ok: true, body: { ok: true, count: b.p_items.length } }; } } };
+    const a = await o.room(acc, h, async () => (Object.keys(h.s.inventory).length < 2 ? { ok: true } : { ok: false, error: 'bank_full' }));
+    return { a, went };
+  };
+  const one1 = await piece({ steel_helm_true: 1, iron_platebody: 1 }, []), held = await piece({ steel_helm_true: 1, iron_platebody: 1 }, ['iron_platebody', 'steel_helm_true']);
+  ok(one1.a.ok && J(one1.went) === '["iron_platebody"]' && /Iron Platebody/.test(withStored('', one1.a)), 'GU-ONE a full bag keeps a Rare off, or sends the wrong stack: ' + J(one1));
+  ok(!held.a.ok && !held.went.length, 'GU-ONE a locked stack left the bag: ' + J(held));
   return out;
 }
 
-const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades });
+const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
+  ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],
   ['GU-UP', 'an upgrade left among the choices', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, up: g.up.slice(1), keep: g.keep.concat(g.up.slice(0, 1)) }; }; }],
   ['GU-WHO', 'a mate\'s upgrade sold as spare', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, who: [], spare: g.spare.concat(g.who) }; }; }],
   ['GU-WHO', 'a lock not read', (o) => { o.groups = (ctx, cs, list) => Use.gearGroups(world(ctx.peers().map((h) => (h === cs ? Object.assign(h, { read: (k) => (k === 'bag_rules' ? { locked: [], loot: {} } : h.s[k]) }) : h))), cs, list); }],

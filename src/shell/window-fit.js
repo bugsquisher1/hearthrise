@@ -99,6 +99,9 @@ export function dockedHeight(w) {
 const SQUAT_PX = 700;
 /* the one window that takes the whole World, over the bars as well (src/data/shell-windows.js `full`): nothing lifts or caps it */
 const FULL = 'all-heroes';
+/* IN A HUNT the action bar stays in reach, so no window lies on it; but where that leaves a window less than this (1093x513, a laptop's page at 125%; week
+   audit 122: Hunts had 60 px for a ground) a window that needs more takes the bar's room, as it does in town */
+const HUNT_ROOM_PX = 300;
 
 /* ...but the purse and its buttons, which a hunt draws over the World's corner: it starts under them, so its X stays in reach */
 function startUnder(w, corner, gap) {
@@ -162,7 +165,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
        above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
        bag recomposes instead, inventory/iron.js); in a hunt nothing rises, as ever */
     const rise = w.classList.contains('is-rise') || (ironRoot(w) && (w.classList.contains('is-size-l') || w.classList.contains('is-size-r')));
-    if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {
+    if (cap !== null && (!hunt || hunt.calm || cap < HUNT_ROOM_PX) && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       back = keepScrolls(w);
       clearTrims(w);
@@ -170,9 +173,9 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
       /* a few px short is no reason to cover the bar: the page gives them up (the 2560 Hunts window needs 6) */
       over = overBar(cap + (ironRoot(w) ? gap : 0), w.offsetHeight, rise);
     }
-    const dockAt = over && stand.length ? dockCap(at, stand, gap) : null, foot = over && hunt ? layer.clientHeight - gap - at.top : null;   // started lower than its CSS counts on, it still ends inside the World
+    const dockAt = over && stand.length ? dockCap(at, stand, gap) : null, foot = hunt && (over || cap === null) ? layer.clientHeight - gap - at.top : null;   // started lower than its CSS counts on, it still ends inside the World, a bar's room too small to cap it by (hud.js DOCK_CAP_MIN_PX) or not
     const least = dockAt === null || foot === null ? dockAt ?? foot : Math.min(dockAt, foot);
-    const v = over ? (least === null ? '' : least + 'px') : cap === null ? '' : cap + 'px';
+    const v = over ? (least === null ? '' : least + 'px') : cap === null ? (foot === null ? '' : foot + 'px') : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     /* a page that neither scrolls nor folds shorter hung out of its frame over the dock (the bag beside Storage at 1366 x 641, town review T138): it takes
        what it lacks, down to the World's foot, and the dock waits as it does under a popup */

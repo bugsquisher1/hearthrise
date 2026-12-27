@@ -21,7 +21,8 @@
 :root[data-ui="iron"] .so-field { display: flex; align-items: center; gap: 8px; height: 34px; margin: 0 0 4px auto; }
 :root[data-ui="iron"] .so-field .ik-search { flex: none; width: 172px; }
 :root[data-ui="iron"]:not(:lang(en)) .so:not(.so-party) .so-field .ik-search { width: 206px; }
-:root[data-ui="iron"] .so-field-says { visibility: hidden; max-width: 300px; font: 500 var(--t-micro)/.97 var(--f-ui); color: var(--k-warn); text-align: right; }
+:root[data-ui="iron"]:lang(pl) .so-party .so-field .ik-search { width: 142px; }   /* its three long tabs leave the line beside it 30 px too few */
+:root[data-ui="iron"] .so-field-says { visibility: hidden; max-width: 330px; font: 500 var(--t-micro)/.97 var(--f-ui); color: var(--k-warn); text-align: right; }
 :root[data-ui="iron"] .so-field:is(:focus-within, :has(input:not(:placeholder-shown))) .so-field-says { visibility: visible; }
 :root[data-ui="iron"] .so-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .so-gap { flex: 1; }
@@ -218,7 +219,11 @@
 :root[data-ui="iron"] .so-friends > .so-foot { height: 24px; }
 :root[data-ui="iron"] .so-friends > .so-foot > .so-say { white-space: nowrap; text-overflow: ellipsis; }
 :root[data-ui="iron"] .so-friends[data-short] > .so-foot { position: absolute; left: 236px; right: 326px; top: 0; height: 36px; justify-content: center; pointer-events: none; }
-:root[data-ui="iron"] .so-friends[data-short] > .so-foot > .so-say { white-space: normal; font-size: var(--t-micro); line-height: 12px; }   /* who leaves the party for a friend is in the line's second half */
+:root[data-ui="iron"] .so-friends[data-short] > .so-foot > .so-say { white-space: normal; font-size: var(--t-micro); line-height: 12px; }
+/* who leaves the party for a friend: it takes the invite link's row while it stands, at a size that reads */
+:root[data-ui="iron"] .so-friends[data-short] > .so-foot:has(> .is-long) { left: 0; right: 0; top: auto; bottom: 0; height: 44px; }
+:root[data-ui="iron"] .so-friends[data-short] > .so-foot > .is-long { font-size: var(--t-small); line-height: 1.25; }
+:root[data-ui="iron"] .so-friends[data-short]:has(> .so-foot > .is-long) .so-link { visibility: hidden; }
 :root[data-ui="iron"] .so-fr { flex: 1; display: grid; grid-template-columns: 310px 1fr; column-gap: 18px; min-height: 0; padding-top: 10px; }
 :root[data-ui="iron"] .so-post { overflow: hidden auto; padding-right: 4px; }
 :root[data-ui="iron"] .so-post-h, :root[data-ui="iron"] .so-lan { padding-left: 56px; background: url('../../assets/ui/iron/social/post.png') 6px 0 / 8px 8px repeat-y; }
@@ -410,6 +415,7 @@
 :root[data-ui="iron"] .so-pf .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .so-gears { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
 :root[data-ui="iron"] .so-gear { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
+:root[data-ui="iron"] .so-gears:has(> :nth-child(13)) .so-gear { height: 44px; }   /* a seventh row: the Boots of a hero with every slot filled stood half under the edge (week audit 115) */
 :root[data-ui="iron"] .so-gear > .ik-sock { flex: none; }
 :root[data-ui="iron"] .so-gear > span:last-child { display: grid; min-width: 0; }
 :root[data-ui="iron"] .so-gear small { font: 500 var(--t-micro)/1.03 var(--f-ui); color: var(--k-tab-n); }

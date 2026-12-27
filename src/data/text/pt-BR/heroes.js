@@ -14,7 +14,7 @@ export const HEROES = {
   pay: 'Pagar {price}',
   rename_short: 'Você tem {gold}.',
   gauge_stamina: 'Vigor',
-  title_ready: '{name} ganhou o título {title}. Resgate por {price}.',
+  title_ready: '{name} ganhou o título {title}. Custo do resgate: {price}.',
   title_ready_free: '{name} ganhou o título {title}. O resgate é grátis.',
   title_ready_more: { one: '{name} ganhou {title} e mais 1 título.', other: '{name} ganhou {title} e mais {count} títulos.' },
   title_ready_heroes: '{count} heróis ganharam títulos novos.',

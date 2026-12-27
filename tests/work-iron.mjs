@@ -370,13 +370,13 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
         account(e);
         const r = e.trade_jobs.recipes, shut = r.find((x) => x.id === 'meal_b1');
-        e.trade_jobs.recipes = Array.from({ length: 8 }, (_, i) => ({ ...shut, id: 'meal_s' + i, r_level: 1 })).concat(r);
+        e.trade_jobs.recipes = Array.from({ length: 14 }, (_, i) => ({ ...shut, id: 'meal_s' + i, r_level: 1, quote: null })).concat(r);
       } });
       if (!up || !(await openWork(page))) fails.push('WK-13 the Work window did not open');
       else {
         const seen = async () => { await page.waitForTimeout(400); return page.evaluate((w) => { const l = document.querySelector(w + '.wk-jobs'), e = l.querySelector('.wk-job[aria-selected="true"]'), x = e && e.getBoundingClientRect(), hit = (y) => e.contains(document.elementFromPoint(x.left + 20, y)); return { id: e && e.getAttribute('data-id'), long: l.scrollHeight > l.clientHeight + 40, seen: !!e && hit(x.top + 6) && hit(x.bottom - 6) }; }, W); };
         const first = await seen();
-        if (first.id !== 'meal_b0' || !first.long || !first.seen) fails.push('WK-13 the job a trade opens on, ninth of its list, reads ' + JSON.stringify(first));
+        if (first.id !== 'meal_b0' || !first.long || !first.seen) fails.push('WK-13 the job a trade opens on, fifteenth of its list, reads ' + JSON.stringify(first));
         await page.evaluate((w) => { const l = document.querySelector(w + '.wk-jobs'); l.scrollTop = 0; }, W);
         await click(page, '.wk-job[data-id="meal_s0"]', 100);
         const top = await seen();
@@ -905,8 +905,8 @@ const MUTANTS = [
   ['WK-9 the note on where goods go takes a third line beside a name of twenty letters', 'src/styles/iron-work.css', '.wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }', '.wk-gap { flex: 1 0 calc(20 * var(--m-ap)); }'],
   ['WK-9 a long Level gain is cut', 'src/styles/iron-work.css', '.wk-facts .ik-row > b { white-space: normal; text-align: right; }', '.wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }'],
     ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
-    ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
-    ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],
+    ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm || cap < HUNT_ROOM_PX)', '!hunt'],
+    ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'hunt && (over || cap === null) ? layer.clientHeight - gap - at.top : null', 'null'],
     ['WK-1 the rack loses a trade\'s Level', 'src/shell/windows/work-iron/body.js', "text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');", "text(b.querySelector('.wk-lv'), '');"],
     ['WK-1 every preset lights when the amounts clamp alike', 'src/shell/windows/work-iron/order.js', "at === f.amount && full && !(isMax && same)", "at === f.amount"],
     ['WK-2 a finished job reads what it has made so far', 'src/shell/windows/work-iron/order.js', "t(job.due ? 'bench.made' : 'bench.made_so_far')", "t('bench.made_so_far')"],

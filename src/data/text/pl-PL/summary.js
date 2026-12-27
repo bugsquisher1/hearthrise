@@ -56,6 +56,7 @@ export const SUMMARY = {
   from_bag: 'z torby',
   for_upgrade: '{name}: ulepszenie',
   don_on: 'Załóż: {name}',
+  don_full: 'Pełny Ekwipunek: {names}',
   don_why: '{weight} pasuje do roli bohatera {name}',
   for_side: '{name}: kompromis',
   for_side_trade: '{name}: kompromis ({trade})',

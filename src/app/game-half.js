@@ -49,6 +49,7 @@ export { paintWhatsNew } from './whats-new.js';
 export { createAlertCenter } from '../shell/alerts.js';
 export { mountMarketWatch } from '../shell/market-watch.js';
 export { mountOfferWatch } from '../shell/offer-watch.js';
+export { mountReleaseNews } from '../shell/release-news.js';
 /* own heroes out on one ground, each alone, and the press that makes them a party */
 export { mountSplitWatch } from '../shell/own-party.js';
 /* the social watch says a clan's word in the game's own words (the whole text table): game half, never the sign-in screen's (lane/signin-weight) */

@@ -526,12 +526,19 @@ async function planRules(base) {
   const { settingsView } = await imp('src/session/hunt-sections.js');
   const seen = (discipline, slots) => settingsView({ preset: 0, discipline, slots });
   const tankBar = [barSlot('ability', 'challenge'), barSlot('ability', 'power_strike'), barSlot('ability', 'mend'), barSlot('consume', 'cooked_shrimp')];
-  const readAs = (v) => v.slots.map((x) => x.action.id).join(' ');
+  const readAs = (v) => v.slots.filter((x) => x && !x.empty).map((x) => x.action.id).join(' ');
   const onShield = seen('shield', tankBar), onHammer = barAfterSwap(seen('club', tankBar));
   if (readAs(onShield) !== 'challenge power_strike stand_fast cooked_shrimp') fails.push('AW-27 a saved sword and shield bar reads ' + JSON.stringify(readAs(onShield)));
   if (ids(onHammer) !== 'crack_plate dig_in challenge cooked_shrimp - - - -') fails.push('AW-27 that bar on a hammer reads ' + JSON.stringify(ids(onHammer)));
   const tankAgain = barAfterSwap(seen('shield', (onHammer || []).filter(Boolean)));
   if (tankAgain !== null || readAs(seen('shield', (onHammer || []).filter(Boolean))) !== 'power_strike stand_fast challenge cooked_shrimp') fails.push('AW-27 the shield back on reads ' + JSON.stringify(readAs(seen('shield', (onHammer || []).filter(Boolean)))));
+  /* AW-27 ...AND BACK IN THE ORDER THE PLAYER GAVE IT (the third party audit, 134): the swap's own reordering is undone by the next, until the player edits the bar */
+  const { barFromOwn } = await imp('src/shell/bar-assign.js');
+  const tried = {}, wield = (d, slots) => barFromOwn(tried, seen(d, slots)) || slots, plain = (w) => readAs(seen('shield', w));
+  const hammer = wield('club', tankBar), home = wield('shield', hammer);
+  if (ids(hammer) !== 'crack_plate dig_in challenge cooked_shrimp - - - -' || plain(home) !== plain(tankBar)) fails.push('AW-27 a hammer tried and put back leaves ' + JSON.stringify([ids(hammer), ids(home)]));
+  const again = wield('club', home), edited = [again[1], again[0], ...again.slice(2)], kept = wield('shield', edited);
+  if (plain(kept) !== plain(edited)) fails.push('AW-27 an order the player edited on the hammer is put back to the old one: ' + JSON.stringify([plain(edited), plain(kept)]));
   /* AW-27 A BOW WITH NOTHING LOADED WON'T ATTACK, AND THE PAGE SAYS SO BEFORE ENTER (the kit's bow: 0 kills in 7 minutes) */
   const bowSet = (o) => sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [], store: STORE }, inventory: { bronze_arrows: 50 }, ...o });
   const empty = say(bowSet({ equipment: { weapon: 'practice_bow' } }));
@@ -2103,7 +2110,7 @@ const MUTANTS = [
   ['item truth: panel: the leader enters alone', 'src/hunt-view/summary-model.js', "return party.isLeader ? { how: 'party', why: '' } :", "return party.isLeader ? { how: 'enter', why: '' } :"],
   /* (three fuel run mutants, Burn all's old number, a finished run read as working and a run over at once, retired with their subject:
      lane/cloud-retire-flame-skill, 2026-12-05) */
-  ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);", "const DEDUPE = new Set(['ended', 'death', 'party']);"],
+  ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper', 'release']);", "const DEDUPE = new Set(['ended', 'death', 'party', 'release']);"],
   ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) { had.id = id; had.text = whisperWords(c.name); }\n      else alerts.say(', '      alerts.say('],
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) { had.id = id; had.text = whisperWords(c.name); }', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
@@ -2211,6 +2218,8 @@ const MUTANTS = [
   ['qa9: AW-63t a leader\'s press seats nobody', 'src/shell/windows/recruits-pane.js', 'export const seatsRecruits = (party) => !party || party.isLeader === true;', 'export const seatsRecruits = (party) => !party;'],
   ['plans: AW-27 each store rune is said on its own', 'src/shell/hunt-go.js', "    if (same) same.names.push(p.store.name);\n    else spends.push(", "    spends.push("],
   ['plans: AW-27 a family\'s store rune said twice behind its own runes', 'src/shell/hunt-go.js', "    if (said.has(p.store.name)) continue;\n", ''],
+  ['plans: AW-27 a weapon tried leaves the bar in its order', 'src/shell/bar-assign.js', 'same(read(k.left), now) ? read(k.own) : now', 'false ? read(k.own) : now'],
+  ['plans: AW-27 a swap undoes the order the player gave', 'src/shell/bar-assign.js', 'k && same(read(k.left), now) ?', 'k ?'],
   ['plans: AW-27 a weapon swap leaves its moves struck on the bar', 'src/shell/bar-assign.js', '  const off = (w) => moveOffWeapon(set.discipline, w.action.id);', '  const off = (w) => false;'],
   ['plans: AW-27 a weapon swap takes the other weapon moves off the bar (report #79)', 'src/shell/bar-assign.js', '  const order = moves.filter((w) => !off(w)).concat(moves.filter(off));', '  const order = moves.filter((w) => !off(w)).concat(moves.filter(off).map(() => null));'],
   ['plans: Hunt prep calls an empty food slot short', 'src/shell/hunt-go.js', "itemNameFor(cook.raw, cook.n) }) : ''), short: false });", "itemNameFor(cook.raw, cook.n) }) : ''), short: !usable });"],

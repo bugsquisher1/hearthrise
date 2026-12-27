@@ -79,7 +79,7 @@ export const IRONHUD = {
   w_party: '2 bohaterów w drużynie',
   arm_shield: 'Tarcza',
   arm_sword: 'Miecz',
-  arm_dual_axe: 'Topory',
+  arm_dual_axe: 'Toporki',
   arm_club: 'Pałka',
   arm_ranged: 'Łuk',
   arm_crossbow: 'Kusza',

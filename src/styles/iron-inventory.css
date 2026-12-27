@@ -373,3 +373,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> :is(.is-line, .is-min)) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach > .hs-pointer:is(.is-line, .is-min) { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> :is(.is-line, .is-min)) ~ .hs-win-body { margin-top: 0; }
+/* opened by More it lies over the page from that band, until Less or Got It: in a row of its own it pushed the last worn row and the foot out of the frame (audit 88) */
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> .hs-pointer > .hs-coach-more[aria-expanded="true"]) { position: relative; z-index: 6; height: 32px; margin: calc(-14 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach > .hs-pointer:has(> .hs-coach-more[aria-expanded="true"]) { position: absolute; inset: 10px 16px auto; margin: 0; background-color: var(--k-void); }
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> .hs-pointer > .hs-coach-more[aria-expanded="true"]) ~ .hs-win-body { margin-top: 0; }

@@ -42,6 +42,13 @@ export function goodsHtml(rows) {
 
 const askWords = (trade, next) => t(Object.keys(next.goods).length ? 'work.bench_ask_goods' : 'work.bench_ask', { name: benchName(trade, next.tier), gold: gold(next.price) });
 
+/** The work left in a trade's tool, or null while its life is not known. One worn through is replaced by the next start, so that one's work is told, never
+    "0m" beside a job that runs (week audit 103). Pure. */
+export function toolLeft(work, trade) {
+  const tr = work && work.trades ? work.trades[trade] : null, life = tr && tr.lifeMs ? tr.lifeMs : work && work.tool ? work.tool.lifeMs : null;
+  return tr && life ? life - (tr.wornMs % life) : null;
+}
+
 /** What happens to a trade's tool once it wears, for its line's hover: from the server's life and price; null while the workstations are dark. Pure. */
 export function toolTip(work, trade) {
   const tool = work && work.tool, own = (work && work.trades && work.trades[trade]) || {};
@@ -54,7 +61,7 @@ export function toolWords(work, r) {
   const own = work && work.trades[r.trade], item = TRADES[r.trade] ? toolItemOf(r.trade) : null, w = r.quote && r.quote.work;
   if (!own || !item) return '';
   if ((!w || w.tools < 1) && work.tool && work.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(work.tool.wearsFrom) });
-  if (!w || w.tools < 1) return own.lifeMs === null ? '' : t('work.tool_left', { name: itemName(item), time: hoursWords(Math.max(0, own.lifeMs - own.wornMs)) });
+  if (!w || w.tools < 1) return own.lifeMs === null ? '' : t('work.tool_left', { name: itemName(item), time: hoursWords(toolLeft(work, r.trade)) });
   const bought = w.tools - w.made, name = itemNameFor(item, w.tools), many = w.tools > 1 ? '_n' : '';
   if (bought < 1) return t('work.tool_stored' + many, { n: whole(w.tools), name });
   return w.made ? t('work.tool_mixed', { stored: whole(w.made), bought: whole(bought), name: itemNameFor(item, bought), gold: gold(w.toolGold) })

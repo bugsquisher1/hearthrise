@@ -291,7 +291,8 @@
 
 /* A NARROW WINDOW (a browser on half the screen; review T134): the scales have no room beside the ledger, so the ledger takes the width and the counter
    lies under it, what the pick is on the left and its deal on the right. It keeps one height, so no pick moves the rows above it */
-:root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body:has(.is-iron) { container: market / inline-size; }
+:root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body:has(.is-iron) { container: market market-tall / inline-size; }
+:root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body:has(.is-iron.is-low) { container-name: market market-flat; }   /* iron.js LOW_PX */
 /* a small laptop's browser (1280 wide; the 50-party audit, 2026-12-26): the longer languages' three headings ran together and the glance past the sheet; the kind gives way to the name */
 @container market (max-width: 1240px) {
   :root[data-ui="iron"]:not(:lang(en)) :is(.mk-ah, .mk-ask) { grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.15fr); padding-inline: calc(2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); }
@@ -301,7 +302,20 @@
   :root[data-ui="iron"] .mk-t { font-size: var(--t-lead); }
   :root[data-ui="iron"] .mk-s { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
-@container market (max-width: 1120px) {
+/* and a short one (a laptop's page made larger; week audit 121): under the ledger the counter left the list of items no height, so there the two share the width */
+@container market-flat (max-width: 1120px) {
+  :root[data-ui="iron"] .is-iron:not(.is-wide) .mk-in { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: calc(8 * var(--m-ap)); }
+  /* the names keep their room: what the Shop pays and the last sale stand in the picked thing's glance */
+  :root[data-ui="iron"] :is(.mk-g-browse, .mk-g-sell, .mk-g-sellp) > :nth-child(4) { display: none; }
+  :root[data-ui="iron"] .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 66px 96px; }
+  :root[data-ui="iron"] :is(.mk-g-sell, .mk-g-sellp) { grid-template-columns: 44px minmax(0, 1fr) 72px 96px; }
+  :root[data-ui="iron"] .mk-g-rares { grid-template-columns: 44px minmax(0, 1fr) 52px 66px 88px; }
+  :root[data-ui="iron"] :is(.mk-lh, .mk-lr) > * { padding-inline: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-cols { grid-template-columns: minmax(0, 1fr); }
+  :root[data-ui="iron"] .mk-hist { display: none; }
+  :root[data-ui="iron"] .mk-glance { flex-wrap: wrap; }
+}
+@container market-tall (max-width: 1120px) {
   :root[data-ui="iron"] .is-iron .mk-in { grid-template: auto minmax(0, 1fr) auto calc(18 * var(--m-ap)) / minmax(0, 1fr); }
   :root[data-ui="iron"] .mk-ctr { grid-area: 3 / 1; height: calc(124 * var(--m-ap)); }
   :root[data-ui="iron"] .mk-scene { display: none; }

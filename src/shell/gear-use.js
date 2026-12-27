@@ -11,6 +11,7 @@
 //   upgradesFor(cs)              Equip Upgrades' plan          gearRead(ctx)   one read of the account, kept while its sections stand
 //   gearGroups(ctx, cs, list)    a bag's stacks in those four, then what is no gear
 //   useOfSquare(read, cs, x)     one square's use and the hero it is for, for the marks (widgets/gear-marks.js)
+//   storedSpare(ctx, list) · bagHasSpare(ctx, cs)   Storage's spare stacks; has this hero's bag any (the way out of full bags: make-room.js, all-heroes/shelf.js)
 //   upgradesWaiting(ctx)         how many squares are an upgrade for someone: View Upgrades shows while there is one
 //   askUpgrades() / takeUpgradesAsked()   View Upgrades was pressed, so All Heroes opens on its Gear tab, once
 // Display only: every press is judged by the server.
@@ -22,10 +23,13 @@ import { itemLevelOf } from '../core/hunt/danger.js';
 import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
 import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { settingsOf } from '../session/hunt-sections.js';
 import { huntGear } from './gear-gate.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { itemOf, rowsFor } from './item-verdicts.js';
 import { judgeFor, spareOf } from './loot-for.js';
+import { isRareOnly } from './bag-model.js';
+import { loadoutNeeds } from '../core/upgrade-pick.js';
 
 /** The worn slots in the order a hero is read. */
 const SLOTS = Object.freeze(['weapon', 'shield', 'helmet', 'cape', 'body', 'gloves', 'belt', 'pants', 'boots', 'necklace', 'earrings', 'ring1']);
@@ -157,6 +161,15 @@ export function upgradesWaiting(ctx) {
   for (const id of held) if (read.who.has(id)) n++;
   return n;
 }
+
+/** Storage's stacks nobody needs: no hero can use one, no loadout names it and no hero locked it. A party of Level 55 stood two days with Storage and its bags full, its spare
+    gear 19 and 20 of a kind in Storage, where only a piece at a time could be sold (week audit 132). */
+export function storedSpare(ctx, list = bankOf(ctx.character) || []) {
+  const read = gearRead(ctx), saved = new Set(read.heroes.flatMap((h) => Object.keys(loadoutNeeds(presetsOf(h), (settingsOf(h) || { discipline: null }).discipline, {}))));
+  return list.filter((r) => isGear(r.id) && !isRareOnly(ITEMS[r.id]) && !saved.has(r.id) && !read.heroes.some((h) => lockedOn(h, r.id)) && useOfSquare(read, null, r).use === 'spare');
+}
+/** Has this hero's bag gear that Sell Spare Gear would sell? */
+export const bagHasSpare = (ctx, cs) => { const s = gearRead(ctx).spare.get(cs); return !!s && s.size > 0; };
 
 let asked = false;
 export const askUpgrades = () => { asked = true; };

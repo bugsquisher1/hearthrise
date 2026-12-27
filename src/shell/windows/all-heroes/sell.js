@@ -6,11 +6,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
-import { rulesOf, shopOf } from '../../../session/item-sections.js';
+import { bagCapOf, bagOf, rulesOf, shopOf } from '../../../session/item-sections.js';
 import { sellPiece, storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { sellPlan, storeSpent } from '../../bag-model.js';
-import { runIntent } from '../../intent-words.js';
+import { refusalText, runIntent } from '../../intent-words.js';
 import { offerForSale, tradingShut } from '../market-door.js';
 import { readSales } from './buyback.js';
 import { hasRoom, heroesOf, lockedBy } from './state.js';
@@ -18,6 +18,8 @@ import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
+/* the most lines one sale carries (hr_apply's vendor_sell_many) */
+const SELL_LINES = 64;
 const FAIL = Object.freeze({ ok: false, error: 'bad_intent' });
 /** The hero that sells `x`: the one that holds it, else one in town with room, the viewed first. */
 export function sellerOf(ctx, x) {
@@ -29,7 +31,7 @@ export function sellerOf(ctx, x) {
 /** What the Shop pays for one of it, or null: no price known. A stack's price is the same for every hero that was told one. */
 export function priceOf(ctx, x) {
   if (x.piece) return x.piece.sell;
-  for (const cs of x.cs ? [x.cs] : heroesOf(ctx)) { const s = shopOf(cs); if (s && s.bids.has(x.id)) return s.bids.get(x.id); }
+  for (const cs of x.cs ? [x.cs] : heroesOf(ctx)) { const s = shopOf(cs); if (s && s.bids.has(x.id)) return s.bids.get(x.id); if (s && !x.cs && s.stored.has(x.id)) return s.stored.get(x.id); }
   return null;
 }
 /** Why the Shop takes none of it now, or ''. */
@@ -55,10 +57,31 @@ async function vendRare(ctx, cs, piece) {
   const r = await sellPiece(ctx.account, cs, piece);
   return r && r.ok ? { ok: true, gold: piece.sell } : r || FAIL;
 }
-async function vendStored(ctx, cs, rows) {
-  const out = await moveStorageMany(ctx.account, cs, rows.map((x) => x.id), 'withdraw');
-  if (!out.ok) return out;
-  return vend(cs, rows.slice(0, 64).map((x) => ({ item: x.id, qty: x.qty })));
+/* the hero in town that takes the most of `rows` at once, and what it takes: a stack it holds needs no space */
+function takerOf(ctx, rows) {
+  let best = null;
+  for (const cs of heroesOf(ctx).filter((h) => !outHunting(h)).sort((a, b) => Number(b === ctx.character) - Number(a === ctx.character))) {
+    const bag = bagOf(cs) || [], cap = bagCapOf(cs), held = new Set(bag.map((r) => r.id));
+    let free = cap ? Math.max(0, cap - bag.length) : rows.length;
+    const take = rows.filter((x) => held.has(x.id) || free-- > 0).slice(0, SELL_LINES);
+    if (take.length && (!best || take.length > best.take.length)) best = { cs, take };
+  }
+  return best;
+}
+/* A bag with three spaces sells three stacks at a time until all are gone: the bags are nearly full just when Storage has to be emptied (week audit 132) */
+async function vendStored(ctx, rows) {
+  let left = rows.slice(), paid = 0;
+  while (left.length) {
+    const at = takerOf(ctx, left);
+    if (!at) return { ok: false, error: 'bag_full' };
+    const out = await moveStorageMany(ctx.account, at.cs, at.take.map((x) => x.id), 'withdraw');
+    if (!out.ok) return out;
+    const r = await vend(at.cs, at.take.map((x) => ({ item: x.id, qty: x.qty })));
+    if (!r.ok) return r;
+    paid += r.gold;
+    left = left.filter((x) => !at.take.includes(x));
+  }
+  return { ok: true, gold: paid };
 }
 async function vendPart(cs, id, qty) {
   const out = await cs.moveStorage(id, qty, 'withdraw');
@@ -92,6 +115,22 @@ export function sellSpare(ctx, sc, cs, sale, repaint) {
   runIntent(sc, repaint, async () => { const r = await vend(cs, sale.lines); if (r.ok) paid = r.gold; readSales(ctx, sc, repaint); return r; }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), cs);
 }
 
+/** Storage's own Sell Spare Gear: the stacks nobody needs (gear-use.js storedSpare), the ones the Shop has a price for: { rows, n, total }. */
+export function storedSale(ctx, spare) {
+  const rows = spare.map((r) => ({ id: r.id, qty: r.qty, bid: priceOf(ctx, { id: r.id, cs: null }) })).filter((r) => r.bid !== null);
+  return { rows, n: rows.reduce((n, r) => n + r.qty, 0), total: rows.reduce((n, r) => n + r.bid * r.qty, 0) };
+}
+/** Why it cannot be pressed now, or '': a sale goes through a hero in town with a free space. */
+export const storedOff = (ctx, sale) => (!sale.rows.length || takerOf(ctx, sale.rows) ? '' : heroesOf(ctx).some((h) => !outHunting(h)) ? refusalText({ ok: false, error: 'bag_full' }, ctx.character) : t('details.why_town'));
+export const storedAsk = (sale) => 'stored:' + sale.rows.length + ':' + sale.total;
+export function sellStored(ctx, sc, sale, repaint) {
+  if (sc.pending || !sale.rows.length || storedOff(ctx, sale)) return;
+  if (sc.ask !== storedAsk(sale)) { sc.ask = storedAsk(sale); sc.msg = ''; repaint(); return; }
+  let paid = 0;
+  sc.ask = null; sc.view = null; sc.undo = null;
+  runIntent(sc, repaint, async () => { const r = await vendStored(ctx, sale.rows); if (r.ok) paid = r.gold; readSales(ctx, sc, repaint); return r; }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), ctx.character);
+}
+
 /** The Market's Sell tab on it: the hero that holds it is the one shown. */
 export function listIt(ctx, x) {
   const cs = x.cs || ctx.character;
@@ -115,9 +154,8 @@ export function sellAll(ctx, sc, xs, repaint) {
   if (sc.pending || !plan.n) return;
   let paid = 0;
   sc.view = null; sc.undo = null;
-  const from = plan.stored.length ? sellerOf(ctx, plan.stored[0]) : null;
   const go = plan.plans.map((p) => () => vend(p.cs, p.lines))
-    .concat(plan.stored.length ? [() => (from ? vendStored(ctx, from, plan.stored) : Promise.resolve(FAIL))] : [], plan.rares.map((x) => () => vendRare(ctx, sellerOf(ctx, x), x.piece)));
+    .concat(plan.stored.length ? [() => vendStored(ctx, plan.stored)] : [], plan.rares.map((x) => () => vendRare(ctx, sellerOf(ctx, x), x.piece)));
   runIntent(sc, repaint, async () => {
     for (const f of go) { const r = await f(); if (!r.ok) { readSales(ctx, sc, repaint); return r; } paid += r.gold; }
     sc.sel.clear();

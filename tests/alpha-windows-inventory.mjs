@@ -375,6 +375,7 @@ async function checks(overrides, shots, opts) {
         await page.click(I + '.iv-cells .hw-pocket[data-item]'); await page.waitForTimeout(900);
         const d = await read();
         if (!(await page.$(I + '.iv.is-tight'))) fails.push('AW-143 CONTROL: Item Details did not narrow the window' + at);
+        if (!(await page.$(I + '.iv-lows .iv-heroes'))) fails.push('AW-143 beside Item Details All Heroes is not in More' + at);
         if (d.out.length) fails.push('AW-143 beside Item Details the foot stands outside its window' + at + ': ' + JSON.stringify(d));
         await ctx.close(); continue;
       }

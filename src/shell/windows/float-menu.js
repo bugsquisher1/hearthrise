@@ -77,6 +77,20 @@ export function openFloatMenu(doc, html, at, owner) {
 }
 
 /**
+ * The open menu's own line (`.hw-menu-say`) says `text`, or goes (null). Its presses stay under the pointer: a line with no room below them stands under
+ * the menu's title and the menu grows up (week audit 102: the Block question was drawn below the screen).
+ */
+export function menuLine(doc, text) {
+  const el = doc.querySelector('.hw-menu'), line = el && el.querySelector('.hw-menu-say'), first = el && el.querySelector('button');
+  if (!line || !first) return;
+  const was = first.getBoundingClientRect().top;
+  if (text !== null) line.textContent = text;
+  line.hidden = text === null;
+  if (el.getBoundingClientRect().bottom > doc.defaultView.innerHeight - 4) el.insertBefore(line, first);
+  el.style.top = Math.max(4, Math.round(el.offsetTop + was - first.getBoundingClientRect().top)) + 'px';
+}
+
+/**
  * Close the menu (the owner's onClose runs once). Given `only`, close it only while
  * that owner holds it: an owner tidying up its own menu never closes another's.
  */

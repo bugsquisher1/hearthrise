@@ -19,16 +19,16 @@ import { goldOf } from '../../../session/item-sections.js';
 import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
-import { equipUpgrades, withStored } from '../../widgets/upgrade-line.js';
-import { runIntent } from '../../intent-words.js';
+import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { runIntent, withStored } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
-import { SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
+import { storeView, SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
 import { heroHtml, patchHero, rollToUpgrades, upgradesFor } from './heroes.js';
-import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
+import { gearGroups, storedSpare, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
@@ -40,7 +40,7 @@ import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
-import { listIt, sellAll, sellOne, sellSpare, spareSaleOf } from './sell.js';
+import { listIt, sellAll, sellOne, sellSpare, sellStored, spareSaleOf, storedSale } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
 const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
@@ -229,6 +229,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-tab': Object.assign(sc, { tab: el.getAttribute('data-tab'), query: '', view: null, ask: null }); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
     case 'ah-view-up': toGear(sc); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
     case 'ah-spare': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) sellSpare(ctx, sc, cs, spareSaleOf(cs, gearGroups(ctx, cs, bagView(cs, sc).list).spare), repaint); return true; }
+    case 'ah-stored': sellStored(ctx, sc, storedSale(ctx, storedSpare(ctx, storeView(ctx, sc).list)), repaint); return true;
     case 'ah-search': case 'ah-amount': return false;
     case 'ah-sort': { const im = sc.tab === 'imbue', list = im ? SORTS_IM : SORTS, k = im ? 'imSort' : 'sort'; sc[k] = list[(list.indexOf(sc[k]) + 1) % list.length]; repaint(); return true; }
     case 'ah-many': sc.many = !sc.many; sc.sel.clear(); sc.view = null; if (sc.many && sc.pick) sc.sel.add(sc.pick); repaint(); return true;

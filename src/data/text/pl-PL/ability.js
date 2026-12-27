@@ -72,7 +72,7 @@ export const ABILITY = {
   arm_shield: 'Miecz i tarcza',
   arm_sword: 'Miecz',
   arm_club: 'Maczuga lub młot',
-  arm_dual_axe: 'Topory',
+  arm_dual_axe: 'Toporki',
   arm_ranged: 'Łuk',
   arm_crossbow: 'Kusza',
   arm_restoration: 'Kostur',

@@ -27,6 +27,7 @@ export const STALL_TEXT = Object.freeze({
   sec_party: 'Party Upgrades',
   buy_all: 'Buy and Equip All — {price}',
   for_sale: 'Upgrades for Sale',
+  trades_for_sale: 'Trade-offs for Sale',
   none: 'None',
   none_affordable: 'None affordable',
   sec_gold: 'Gold',

@@ -149,13 +149,13 @@ const market = (st, k, attrs, locked) => { const shut = tradingShut(st.cs); k.bt
 function stackPresses(st, sub, o, k) {
   const { id } = sub, locked = !!(st.rules && st.rules.locked.has(id)), to = giveTargets(st), verb = (primaryOf(st, id) || [])[0];
   if (locked) k.off(t('controls.sell') + (tradingShut(st.cs) ? '' : ', ' + t('bag.iv_market')), t('details.why_locked'));
-  if (st.away) k.off(t('controls.deposit') + (to.length ? ', ' + t('details.give') : ''), k.town);
+  if (st.away) k.off(t('controls.deposit') + (to.length ? ', ' + t('details.give') : '') + (st.rules ? ', ' + t('bag.iv_rule') : ''), k.town);   // a hunt keeps the rules it left with (week audit 105)
   sellPress(st, sub, o, k, locked);
   market(st, k, {}, locked);
   k.btn(k.rest, t('controls.deposit'), 'deposit-one', st.away ? k.town : '');
   if (to.length) k.btn(k.rest, t('details.give'), 'it-ask', st.away ? k.town : '', { 'data-ask': 'give' });
   if (barKind(id) && verb !== 'bar' && !(ITEMS[id] || {}).slot && st.bar && barIndexOf(st.cs, id) < 0) k.btn(k.rest, t('details.to_bar'), 'm-bar', '');
-  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', '', { 'data-ask': 'rule' });
+  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' });
 }
 
 function rarePresses(st, sub, o, k) {

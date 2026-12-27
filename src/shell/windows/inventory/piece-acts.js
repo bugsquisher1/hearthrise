@@ -18,6 +18,7 @@ import { freePiecesOf, storedPiecesOf } from '../../../session/piece-sections.js
 import { wearPiece, sellPiece, breakPiece, storePieces, lockPieces } from '../../../session/piece-intents.js';
 import { depositChest } from '../../open-chest.js';
 import { lateImport } from '../../../utils/late-import.js';
+import { withBagRoom } from '../../widgets/upgrade-line.js';
 import { pieceName } from '../../piece-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { breakParts } from '../../../core/break-down.js';
@@ -39,7 +40,7 @@ const heldPiece = (st, id) => freePiece(st, id) || storedPiecesOf(st.cs).find((p
    2026-12-21), which goes on at the seed horizon. */
 export function putOn(account, cs, p, slot) {
   if (huntGear(cs)) return huntEquip(account, cs, huntOps(slot, p.base, huntBase(cs), p.id));
-  return wearPiece(account, cs, p, slot);
+  return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
 }
 
 /** Wear a free piece in `slot`: ONE intent (putOn), unless the server's sections already say it would be refused (gear-gate.js). The slot

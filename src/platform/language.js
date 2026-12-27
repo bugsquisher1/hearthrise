@@ -18,7 +18,8 @@
   var store = win.HearthriseStorage;
   var saved = /^(en|pt-BR|pl-PL)@(\d{1,15})(?:@([\w-]+))?$/.exec((store && store.get(KEY)) || '');
   var set = (win.navigator.language || '').toLowerCase().split('-')[0];
-  var code = saved ? saved[1] : set === 'pt' ? 'pt-BR' : set === 'pl' ? 'pl-PL' : 'en';
+  var asked = (/[?&]lang=(en|pt-BR|pl-PL)(?:&|$)/.exec(win.location.search) || [])[1];   // a press where the browser keeps nothing
+  var code = saved ? saved[1] : asked ? asked : set === 'pt' ? 'pt-BR' : set === 'pl' ? 'pl-PL' : 'en';
   var mark = MARKS[code];   // none in English
   var tag = doc.currentScript;
   var of = (saved && saved[3]) || '', who = '';   // whose pick is saved; who is signed in
@@ -74,6 +75,8 @@
     if (!b) return;
     var to = b.getAttribute('data-lang');
     if (to === code || (to !== 'en' && typeof MARKS[to] !== 'string')) return;
-    if (win.HearthriseLanguage.keep(to)) win.location.reload();
+    if (win.HearthriseLanguage.keep(to)) { win.location.reload(); return; }
+    /* nothing is kept here (a strict private window, a page inside another site's): the address carries it */
+    win.location.search = '?' + (win.location.search || '').slice(1).split('&').filter(function (q) { return q && q.indexOf('lang=') !== 0; }).concat('lang=' + to).join('&');
   });
 })(window);

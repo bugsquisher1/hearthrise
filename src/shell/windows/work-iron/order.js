@@ -28,7 +28,7 @@ import { IK } from '../../../render/iron-kit.js';
 import { TRADES, KINDS, WORK_BENCHES } from '../../../data/trades.js';
 import { xpPm, tradeLevel } from '../../../core/trades.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
-import { slotsShort, rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
+import { askAgain, slotsShort, rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
 import { shutWords, feeShort, holderOf } from '../../job-words.js';
@@ -40,7 +40,7 @@ import { workBlockOf, timeRuleOf } from '../../../session/time-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
-import { toolTip } from '../work-bench.js';
+import { toolTip, toolLeft } from '../work-bench.js';
 import { partyUse, runesFirst, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
@@ -224,9 +224,9 @@ function insHtml(g, r, need, held, mode) {
 
 /* a gathering job's input: the trade's tool, and the work left in it (its own life: a crafted tool lasts longer than the Shop's) */
 function toolInHtml(g, st, trade, lenMs) {
-  const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null;
+  const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work;
   if (!item) return '';
-  const life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null, left = tr && life ? Math.max(0, life - tr.wornMs) : null;
+  const left = toolLeft(w, trade);
   const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
   const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
   const tip = toolTip(w, trade);
@@ -259,8 +259,8 @@ function toolWords(st, r, f) {
     return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
   }
   if (w.tool && w.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(w.tool.wearsFrom) });
-  const tr = w.trades && w.trades[r.trade], life = tr && tr.lifeMs ? tr.lifeMs : w.tool ? w.tool.lifeMs : null;
-  return tr && life ? t('bench.tool_left', { name: itemName(item), time: span(Math.max(0, life - tr.wornMs)) }) : '';
+  const left = toolLeft(w, r.trade);
+  return left === null ? '' : t('bench.tool_left', { name: itemName(item), time: span(left) });
 }
 
 /* THE JOB TIME DAILY BUYING PAYS FOR in this order (the server's rule_ms: what runs past the time left): whole blocks, each a price of its own. The
@@ -491,7 +491,7 @@ function startPicked(ctx, st, r, repaint) {
   if (!f.ok || f.asking) { repaint(); return; }
   const send = f.order ? () => startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)
     : () => startTradeJob(ctx.account, cs, r.id, f.quote.count, f.quote.fee);
-  runIntent(sc, repaint, send, t('work.job_starting'), (a) => startedSaid(sc, a), cs);
+  runIntent(sc, repaint, send, t('work.job_starting'), (a) => { askAgain(cs); return startedSaid(sc, a); }, cs);   // the start took its tools: they are read again
 }
 
 /* the switch and its skills: a hover shows what it does; a press stores the choice on the server (off: null) */

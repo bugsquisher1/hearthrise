@@ -75,7 +75,7 @@ function harness(WMmod, opts) {
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
     iron: o.iron ? () => true : undefined,   // the new interface's switch (src/render/ui-skin.js): rows take their size class
-    stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
+    pressIn: o.pressIn, stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
   });
   const events = [];
   wm.subscribe((e) => events.push(e));
@@ -597,6 +597,10 @@ async function runTests(mods) {
     eq(wm.openIds(), ['inventory', 'character'], 'shutting the Book opened inside Character did not bring back the pair it stood in');
     wm.from('character', () => wm.open('hunts')); wm.clearWay();
     eq(wm.openIds(), [], 'the way into a hunt brought a replaced window back over the fight');
+    let menu = null;   // the window whose menu answers a press (windows/float-menu.js): Report, from a friend's Actions
+    const m = harness(WM, { windows: SW, width: 2560, stack: false, pressIn: () => menu }).wm;
+    m.open('friends'); menu = 'friends'; m.open('report-player'); menu = null; m.dismiss('report-player');
+    eq(m.openIds(), ['friends'], 'Report Player, opened from the menu in Friends, did not return to Friends');
   });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
@@ -2583,6 +2587,7 @@ const MUTANTS = [
   { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
   { test: 'W31b', file: WM_FILE, from: '      if (returns && gone.length && !returning) tookPlace.set(id, gone);', to: '      if (returns && gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
   { test: 'W31b', file: WM_FILE, from: '      if (returns && gone.length && !returning)', to: '      if (gone.length && !returning)' },
+  { test: 'W31b', file: WM_FILE, from: 'opener || (o.pressIn ? o.pressIn() : null)', to: 'opener' },
   { test: 'W31b', file: WM_FILE, from: '      const returns = by || (rows.get(id).interrupts && !byHandNow);', to: '      const returns = by;' },
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },

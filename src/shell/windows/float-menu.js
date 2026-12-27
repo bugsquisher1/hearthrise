@@ -16,6 +16,11 @@
 import { t } from '../../render/player-text.js';
 let OWNER = null;   // { onAct, onClose, alive }
 let WATCH = 0;
+let HOME = null;     // the window the menu was opened in, or null
+let ACTING = null;   // HOME while one of the menu's entries runs
+
+/** The window whose menu is answering a press now, or null: what that press opens leads back there (window-manager.js pressIn). */
+export const menuWindow = () => ACTING;
 
 function menuEl(doc) {
   let el = doc.querySelector('.hw-menu');
@@ -26,7 +31,9 @@ function menuEl(doc) {
   el.setAttribute('aria-label', t('panes.item_actions'));
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-hs-act]');
-    if (b && !b.disabled && OWNER) OWNER.onAct(b.getAttribute('data-hs-act'), e, b);
+    if (!b || b.disabled || !OWNER) return;
+    ACTING = HOME;
+    try { OWNER.onAct(b.getAttribute('data-hs-act'), e, b); } finally { ACTING = null; }
   });
   el.addEventListener('keydown', (e) => {
     /* (Esc is the document's, below: its capture runs first wherever the focus is, so the menu never sees one) */
@@ -65,6 +72,8 @@ export function openFloatMenu(doc, html, at, owner) {
   el.classList.add('is-on');
   OWNER = owner;
   const view = doc.defaultView;
+  const press = view.event && view.event.target, win = press && press.closest && press.closest('.hs-win');
+  if (!press || !press.closest || !press.closest('.hw-menu')) HOME = win ? win.getAttribute('data-hs-win') : null;   // a menu that draws itself anew keeps its window
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.round(Math.max(4, Math.min(view.innerWidth - w - 4, at.x))) + 'px';
   el.style.top = Math.round(Math.max(4, Math.min(view.innerHeight - h - 4, at.y))) + 'px';

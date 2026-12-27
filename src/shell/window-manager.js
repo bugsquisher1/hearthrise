@@ -254,7 +254,7 @@ export function createWindowManager(o) {
   const openWindow = (id) => once(() => openNow(id));
   function openNow(id) {
     if (!rows.has(id)) return false;
-    const by = opener && opener !== id && live().includes(opener) ? opener : null;
+    const at = opener || (o.pressIn ? o.pressIn() : null), by = at && at !== id && live().includes(at) ? at : null;   // a press inside a window, or in the menu opened in one (pressIn: Report, from Friends)
     /* a page of the window the press was in: its host shows it, raised */
     if (by && (rows.get(id).pageOf || []).includes(by)) {
       if (open.includes(id)) drop(id, true);

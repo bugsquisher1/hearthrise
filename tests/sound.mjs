@@ -274,6 +274,7 @@ for (const [id, l] of Object.entries(LAYERS)) {
 {
   const lvl = { on: true, volume: 100, ambientOn: true, ambient: 100 };
   ok(ambientGain(lvl) > ambientGain({ ...lvl, ambient: 50 }) && ambientGain({ ...lvl, ambient: 50 }) > 0, 'SND-11 the slider turns it down');
+  ok(ambientGain(lvl) <= 0.28, `SND-11 the background sound at full volume is ${ambientGain(lvl)}: Tyler had it turned down to 0.28 (2026-12-27)`);
   ok([{ on: false }, { ambientOn: false }, { volume: 0 }, { ambient: 0 }, { ambientOn: undefined }].every((o) => ambientGain({ ...lvl, ...o }) === 0), 'SND-11 off is off');
   const asked = [], live = new Set();
   const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; }, cancelScheduledValues() {} });

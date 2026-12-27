@@ -602,3 +602,4 @@
 {"id":"33f17077","on":"2026-12-27","move":{"town":{"gzipBytes":763}},"why":"every pack's resting tiles (src/data/grounds/dens.js, 22 grounds) are read by the hunt grounds themselves, natural packs 2026-12-27"}
 {"id":"df110001","on":"2026-12-27","move":{"town":{"gzipBytes":457}},"why":"the tip for a back-row hero nobody is set to help, in three languages, and the read of the fight it stands on (back-row-watch.js, pack-hold.js)"}
 {"id":"ccc3918d","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the back-row tip names an empty slot, and the check that an attack kept for helping has no second slot (slot-waits.js)"}
+{"id":"c43d1895","on":"2026-12-27","move":{"sign-in":{"gzipBytes":232},"town":{"gzipBytes":10208}},"why":"v0.3.58's pieces summed: nineteen tasks, five Level 30 pieces and their words, the town jobs' sounds, the dog's door, Boss Trials' door and three languages of each"}

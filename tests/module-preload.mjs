@@ -76,8 +76,9 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
    2026-12-25 (itch.io page check): 48 files, 528.2 KB: boot.js asks src/app/other-site.js where the page is framed. +1 KB.
    2026-12-25 (the new moves): 48 files, 526.2 KB: the game-half list names their two modules. +1 KB.
    2026-12-27 (week audit 101, 120): 48 files, 531 KB: the game-half list names Patch Notes' four modules, and a language picked where the browser keeps nothing
-   stands in the address (language.js). +1 KB. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 531 * 1024 });
+   stands in the address (language.js). +1 KB.
+   2026-12-27 (v0.3.58 joined): 48 files, 531.2 KB: the game-half list names this update's new modules (Boss Trials, the boss card, a boss's look). +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 532 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',

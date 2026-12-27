@@ -915,6 +915,9 @@ async function pureRules(M, base) {
     const invites = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_invite_own').map((c) => c[1].p_other_slot).join();
     const all = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
     if (!all.ok || all.joined.join() !== '1,2,3' || invites() !== '1,2,3') return 'Bring all sent ' + invites() + ' and answered ' + JSON.stringify(all);
+    /* and one read a hero, after the last seat: one after each seat was most of what a new player's first Start cost the database (launch crowd test) */
+    const read = srv.calls.map((c) => (c[0] === 'hr_load' ? c[1].p_slot : 'seat')).join();
+    if (read !== 'seat,seat,seat,0,1') return 'Bring all read the heroes between its seats: ' + read;
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'party_full' };
     const stop = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);

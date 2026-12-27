@@ -271,15 +271,15 @@ async function checks(overrides, shots, opts) {
       else { const r = await b.page.evaluate(FACTS, W); if (r.Health !== '837' || r['Defense Rating'] !== '67') fails.push('CI-9 parts that do not add up are shown: ' + JSON.stringify([r.Health, r['Defense Rating']])); }
       await b.ctx.close();
       /* on a small laptop each name is whole beside its parts ("Hit C...", "Chance de Acerto" on three lines: the 50-party audit, 2026-12-26) */
-      for (const lang of ['en', 'pt-BR', 'pl-PL']) {
-        const k = await start({ viewport: { width: 1366, height: 641 }, mutateEnv: priced(...FIGHTERS.tank), shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+      for (const [lang, width, height] of [['en', 1366, 641], ['pt-BR', 1366, 641], ['pl-PL', 1366, 641], ['en', 1920, 911], ['pt-BR', 1920, 911], ['pl-PL', 2560, 1240]]) {
+        const k = await start({ viewport: { width, height }, mutateEnv: priced(...FIGHTERS.tank), shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
         if (!k.up || !(await opened(k.page))) fails.push('CI-9 CONTROL: the window did not open in ' + lang);
         else {
-          await shot(k.page, 'character-iron-parts-641-' + lang);
+          await shot(k.page, 'character-iron-parts-' + height + '-' + lang);
           const r = await k.page.evaluate((w) => { const l = [...document.querySelectorAll(w + '.ic-over .ik-row')], pane = document.querySelector(w + '.ic-pane');
             return { rows: l.filter((e) => e.querySelector('.ic-from')).length, scrolls: pane.scrollHeight - pane.clientHeight, cut: l.filter((e) => { const s = e.firstElementChild, b = e.lastElementChild.getBoundingClientRect(); return s.scrollWidth > s.clientWidth + 1 || (e.querySelector('.ic-from') && s.offsetHeight > 1.6 * parseFloat(getComputedStyle(s).fontSize)) || b.right > e.getBoundingClientRect().right + 1; }).map((e) => e.textContent) }; }, W);
           if (r.rows < 3) fails.push('CI-9 CONTROL: ' + r.rows + ' rows show their parts in ' + lang);
-          if (r.cut.length) fails.push('CI-9 a name is cut beside its number at 1366x641 in ' + lang + ': ' + r.cut.join(' | '));
+          if (r.cut.length) fails.push('CI-9 a name is cut beside its number at ' + width + 'x' + height + ' in ' + lang + ': ' + r.cut.join(' | '));
           if (process.env.CI_SAY) console.log(lang, JSON.stringify(r));
         }
         await k.ctx.close();
@@ -540,7 +540,7 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
-  ['CI-9 a name gives way to its parts', 'src/styles/iron-character.css', '.ik-row:has(> b > .ic-from) { flex-wrap: wrap; row-gap: 0; }', '.ik-row:has(> b > .ic-from) { }'],
+  ['CI-9 a name gives way to its parts', 'src/styles/iron-character.css', '.ik-row:has(> b > .ic-from)) { flex-wrap: wrap; row-gap: 0; }', '.ik-row:has(> b > .ic-from)) { }'],
   ['CI-2 an apostrophe in a Trait shows its code (the 50-party audit, 2026-12-26)', 'src/shell/status-words.js', "line.split(/(\\d+(?:[.,]\\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('')", "esc(line).replace(/\\d[\\d.,]*%?/g, (n) => '<b>' + n + '</b>')"],
   ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1 &&", 'const short = false &&'],
   ['CI-1 a long title is cut', 'src/styles/iron-character.css', '.ic-title { text-wrap: balance; }', '.ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],

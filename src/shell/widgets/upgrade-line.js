@@ -12,7 +12,7 @@
 // is cut to the hunt's rules, a Rare's too (gear-gate.js huntPlan); at the Training
 // Yard the button is off and the line says so.
 // ════════════════════════════════════════════════════════════════════════
-import { bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
+import { bagCapOf, bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
@@ -25,6 +25,10 @@ import { huntGear, huntPlan } from '../gear-gate.js';
 import { t } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
 import { whyLine } from './why-line.js';
+import { lateImport } from '../../utils/late-import.js';
+
+/* asked for by a full bag alone; not a literal import(), as ../watch-doors.js says */
+const ROOM_URL = new URL('../wear-room.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
     Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
@@ -100,7 +104,27 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
   return runIntent(sc, repaint, async () => {
     if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
     try { return await wearPlan(account, cs, plan.ops, wear); } finally { sc.wearing = null; }
-  }, t('widgets.putting_it_on'), () => { sc.msgAt = null; return hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }); }, cs);
+  }, t('widgets.putting_it_on'), (r) => { sc.msgAt = null; return withStored(hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }), r); }, cs);
+}
+
+/* what comes off is more new stacks than the bag has places for: the server refuses such an `equip` whole */
+function overfills(cs, ops) {
+  const cap = bagCapOf(cs), eq = equipmentOf(cs) || {}, bag = new Map((bagOf(cs) || []).map((r) => [r.id, r.qty]));
+  for (const [slot, id] of Object.entries(ops)) { if (eq[slot]) bag.set(eq[slot], (bag.get(eq[slot]) || 0) + 1); if (id) bag.set(id, (bag.get(id) || 0) - 1); }
+  return cap !== null && [...bag.values()].filter((n) => n > 0).length > cap;
+}
+
+/** The press's own words, and what a full bag sent to Storage on the way (../wear-room.js) after them. */
+export const withStored = (said, r) => (r && r.stored ? said.replace(/\.?$/, '. ') + t('chests.deposited_n', { count: r.stored }) : said);
+
+/* the plain picks: one `equip`, and in steps with Storage between them when the bag can't hold what comes off (../wear-room.js) */
+async function wearPicks(account, cs, ops) {
+  if (!overfills(cs, ops)) {
+    const a = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });
+    if (!a || a.error !== 'bank_full') return a;
+  }
+  const room = await lateImport(ROOM_URL);
+  return room.wearInSteps(account, cs, ops);
 }
 
 /** A TOWN PLAN PUT ON: ONE `equip` intent for its plain picks (none when it has none), then ONE hr_piece_wear a free Rare it names
@@ -108,7 +132,7 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
 export async function wearPlan(account, cs, ops, wear) {
   let r = { ok: true };
   if (ops && Object.keys(ops).length) {
-    const a = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });
+    const a = await wearPicks(account, cs, ops);
     if (!a || !a.ok) return a;
     r = a;
   }

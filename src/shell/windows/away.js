@@ -58,7 +58,7 @@ import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, bossLineOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
-import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
+import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf, visitOf } from '../return-report.js';
 import { patchIronAway, ironAwayTitle, rowsShown } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
@@ -515,7 +515,7 @@ async function restart(ctx, body, a) {
 renderAway.follow = function followAway(ctx, refresh) {
   const centre = ctx.alerts;
   if (!centre || typeof centre.subscribe !== 'function') return () => {};
-  const shown = new Set();
+  const shown = new Set(), visit = visitOf(ctx);
   /* `at`: the window this return is told in, the card or (?ui=iron) the hunt report of the hunt it tells (../return-report.js); the card opened over it leads back to it */
   let open = false, busy = false, at = 'away', behind = false;   // `behind`: the report is what the card's Back returns to
   const step = () => {
@@ -525,7 +525,9 @@ renderAway.follow = function followAway(ctx, refresh) {
     else if (open && !up) { dismissAll(ctx, at !== 'away'); at = 'away'; }
     open = up;
     const list = linesOf(ctx);
-    if (!up && list.some((a) => !shown.has(a.key)) && !ctx.wm.isOpen('death')) {
+    const told = !shown.size && visit.shut();   // closed while it still loaded: read, as any report the player closes
+    if (!up && list.length && told) { for (const a of list) shown.add(a.key); dismissAll(ctx, true); return; }
+    if (!up && list.some((a) => !shown.has(a.key)) && !ctx.wm.isOpen('death') && !visit.busy()) {
       for (const a of list) shown.add(a.key);
       open = true;
       at = returnOf(ctx) ? 'hunt-summary' : 'away';

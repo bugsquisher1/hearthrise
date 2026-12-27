@@ -219,11 +219,14 @@ async function pure(base) {
   if (rings.map((p) => p.slot + ':' + p.id).sort().join() !== 'ring1:banded_signet,ring2:banded_signet') fails.push('SH-8 an empty pair of hands gets rings ' + JSON.stringify(rings.map((p) => p.slot)));
   /* ...the press: each hero's own shop_buy at the price shown, one at a time; a refusal stops the buying and is the answer */
   const sent = [], hero = (slot, no) => ({ slot, read: () => undefined, edgeIntent: async (verb, a) => { sent.push(slot + ' ' + verb + ' ' + a.offer + ' ' + a.qty + ' ' + a.shown); return no && a.offer === no ? { ok: false, error: 'not_enough_gold' } : { ok: true }; } });
-  const press = async (no) => { sent.length = 0; const me = hero(2, no), sc = { pending: false, msg: '' }; const r = await O.outfitPress({ account: null, peers: () => [me, hero(0, no)] }, me, sc, () => {}, all); return { r, msg: sc.msg, sent: sent.filter((x) => / shop_buy /.test(x)) }; };
+  const press = async (no, phone = false) => { sent.length = 0; const me = hero(2, no), sc = { pending: false, msg: '' }; const r = await O.outfitPress({ account: null, isPhone: () => phone, peers: () => [me, hero(0, no)] }, me, sc, () => {}, all); return { r, msg: sc.msg, sent: sent.filter((x) => / shop_buy /.test(x)) }; };
   const good = await press(null), cut = await press('gear.iron_sword');
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   /* the receipt names each hero's pieces (playtest loop 14: a 45,900 gp buy never said what it got) */
   if (!/42,375 gp\. Wrenna: [^.]+\. Piet: [^.]+\.$/.test(good.msg || '')) fails.push('SH-8 the receipt reads ' + JSON.stringify(good.msg));
+  /* ...and on a phone only the count and total: 24 pieces covered the whole Shop (the 50-party audit, 2026-12-26) */
+  const small = (await press(null, true)).msg;
+  if (small !== 'Gear bought and equipped: 5, for 42,375 gp.') fails.push('SH-8 a phone\'s receipt reads ' + JSON.stringify(small));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
   /* ...a hero whose bag fills up buys no more: a piece bought to be worn never goes to Storage (2346-shop-to-storage.sql); one the bag holds still sells */
   {
@@ -231,6 +234,22 @@ async function pure(base) {
     sent.length = 0;
     const r = await O.outfitPress({ account: null, peers: () => [me, cramped] }, me, sc, () => {}, all), bought = sent.filter((x) => / shop_buy /.test(x)).length;
     if (r.ok || r.error !== 'bag_full' || bought !== 2 || !/^Bag full · Bought 2 of 5$/.test(sc.msg)) fails.push('SH-8 a full bag: ' + JSON.stringify([r, bought, sc.msg]));
+  }
+  /* ...and never stops the others (the 50-party audit, 2026-12-26: 15 of 50 parties bought nothing for anyone while one bag was full): the full hero is left
+     out of the plan by name, and one space in a bag is used again for each piece as the last goes on */
+  {
+    const live = (slot, name, cap, inv) => { const eq = {}, env = { name, inventory: inv, equipment: eq, state: { bank_cap: cap } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k], edgeIntent: async (verb, a) => {
+      sent.push(slot + ' ' + verb);
+      if (verb === 'shop_buy') { const id = all.buys.find((b) => b.offer === a.offer).id; inv[id] = (inv[id] || 0) + 1; } else for (const [at, id] of Object.entries(a.equip)) { eq[at] = id; delete inv[id]; }
+      return { ok: true }; } }; };
+    const first = all.buys[0].slot, second = all.buys.find((b) => b.slot !== first).slot, own = (s) => all.buys.filter((b) => b.slot === s).length;
+    const shut = live(first, 'Tansy', 1, { oak_log: 1 }), roomy = live(second, 'Corin', 2, { oak_log: 1 }), sc = { pending: false, msg: '' };
+    sent.length = 0;
+    await O.outfitPress({ account: null, peers: () => [shut, roomy] }, shut, sc, () => {}, all);
+    const bought = [first, second].map((s) => sent.filter((x) => x === s + ' shop_buy').length);
+    if (bought.join() !== '0,' + own(second) || own(second) < 2 || sc.msg !== 'Tansy: Bag full · Bought ' + own(second) + ' of 5') fails.push('SH-8 beside a full bag the others get ' + JSON.stringify([bought, own(second), sc.msg]));
+    const named = O.outfitPlan([{ slot: 1, name: 'Tansy', picks: [], full: true }, ...party], 60000);
+    if (!named || named.full.join() !== 'Tansy' || !/ · Tansy: Bag full$/.test(O.outfitWords(named)) || / Bag full/.test(O.outfitWords(all))) fails.push('SH-8 a full bag is not named before the press: ' + JSON.stringify(named && O.outfitWords(named)));
   }
   /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
   if (!/ · Bought 2 of 5$/.test(cut.msg) || / of /.test(good.msg)) fails.push('SH-8 a stopped batch does not say what was bought: ' + JSON.stringify([cut.msg, good.msg]));
@@ -405,8 +424,10 @@ async function pure(base) {
 
 const MUTANTS = [
   ['SH-10 the pieces for sale are counted and not listed', 'src/shell/windows/shop-iron/counter.js', "+ choicesHtml(ctx, open);", ';'],
-  ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) return", "if (false) return"],
-  ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...plan.title.split('\\n')]", ']'],
+  ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) continue;", ""],
+  ['SH-8 one full bag stops the whole party\'s buy', 'src/shell/party-outfit.js', "if (r.full) stuck.push(nameOf(h) || '');", "if (r.full) { stuck.push(nameOf(h) || ''); break; }"],
+  ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...(short ? [] : plan.title.split('\\n'))]", ']'],
+  ['SH-8 a phone\'s receipt lists every piece', 'src/shell/party-outfit.js', '!!(ctx.isPhone && ctx.isPhone())', 'false'],
   ['a party buy fills one hand', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level", 'qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level'],
   ['the counter says None beside the shelves\' arrows', 'src/shell/windows/shop-iron/counter.js', "n ? whole(n) : t(marked.length || next ?", "t(next ?"],
   ['the second bare finger waits for another round', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1", 'qty: 1'],
@@ -442,8 +463,8 @@ const MUTANTS = [
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
-  ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
-  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });\n    got.set(", "got.set("],
+  ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(slot);', 'const h = cs;'],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "    if (r.no) return Object.assign({}, r.no, { bought });\n", ''],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],

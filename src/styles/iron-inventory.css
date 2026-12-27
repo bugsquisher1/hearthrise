@@ -319,6 +319,14 @@
 :root[data-ui="iron"] .iv-more .hw-tools:not(:has(> [data-hs-act="select-outgrown"]:not([hidden]), > [data-hs-act="sell-cat"].is-on)) { display: none; }
 :root[data-ui="iron"] .iv-more .iv-dispatch > [hidden] { display: none; }
 :root[data-ui="iron"] .iv-more .hw-why { margin: 0; }
+/* THE LOW FORM (iron.js fitLow), where four rows are too tall: what the foot's extra lines held is in More, and the bag shows fewer rows */
+:root[data-ui="iron"] .iv-lows { display: grid; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-lows:empty, :root[data-ui="iron"] .iv:not(.has-heroes) .iv-lows > .iv-heroes { display: none; }
+:root[data-ui="iron"] .iv-lows > .iv-store:not([hidden]) { display: grid; }
+/* beside Storage with a tip a page has the height of one row: its heading gives way, the tabs over it are the way back */
+:root[data-ui="iron"] .iv.is-low.is-folded .iv-page { display: none; }
+/* its question stands in the foot's place */
+:root[data-ui="iron"] .iv.is-low > .iv-store.is-asked { position: absolute; z-index: 7; inset: auto 0 0; background: var(--k-void); }
 /* the first square: unopened Rares (../shell/rare-square.js) */
 :root[data-ui="iron"] .iv :is(.rr-square, .ds-square, .hm-square) { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; border: 0; border-image: none; cursor: pointer;
   background: url('../../assets/ui/iron/kit/sock-eq-0.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }

@@ -20,7 +20,7 @@ import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
 import { askDemand, demandOf, pieceDemandOf } from '../../market-demand.js';
 import { viewOf, readItem, readNamed, readLow, stackPick, calming } from './state.js';
-import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
+import { stacksOf, sellSuggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces, freeToSell } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
 import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, wantedAt } from './iron-parts.js';
@@ -129,7 +129,7 @@ export function patchSellSheet(v) {
   const g = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
   patchWell(sheet, ctx.doc, 'ms-qty', g ? g.qty : f.qty, off); patchWell(sheet, ctx.doc, 'ms-ask', g ? g.ask : f.ask, off);
   for (const b of sheet.querySelectorAll('[data-hs-act="ms-share"]')) prop(b, 'disabled', off);
-  const sug = suggested(id, s), mine = lastAsk(sc, id);
+  const sug = sellSuggested(sc, id, s, bid, whole0(f.qty)), mine = lastAsk(sc, id);
   patchChip(sheet, 'suggested', sug === null ? '' : t('market.suggested_2', { sug: whole(sug) }), off); patchChip(sheet, 'last', mine === null ? '' : t('market.mi_my_last', { n: whole(mine) }), off);
   const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), { tot, cut, fee, sold } = saleOf(r, qty, ask, bids), setup = setupHolding(cs, id);
   const why = s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : (bagRulesOf(cs) || { locked: new Set() }).locked.has(id) ? [t('market.mi_locked'), null, 'warn']

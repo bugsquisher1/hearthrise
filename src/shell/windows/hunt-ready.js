@@ -111,7 +111,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   patchPage(root, ctx, sc, { r, level: lv ? lv.level : null, size: party ? party.seats.length : 1, party, follower: !!party && !party.isLeader, now, bests: huntBestsOf(cs), rejoin, shown, ready: true });
   prop(root.querySelector('.rdy-party'), 'hidden', root.querySelector('.hw-after').hidden);
   cls(root, 'is-pending', sc.pending);
-  sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc);
+  sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc, ctx);
   stand(root);
   if (attr(root, 'data-set', '1')) new ResizeObserver(() => { if (root.isConnected) stand(root); }).observe(root.querySelector('.rdy-page'));   // its letters and the frame's room may come after the first paint
 };

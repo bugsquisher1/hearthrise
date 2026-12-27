@@ -19140,6 +19140,18 @@
    "why": "the music's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
   },
   {
+   "at": "src/data/sounds.js#SOUND_VARY",
+   "why": "how much a repeated fight or place sound varies in pitch and loudness: audio only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#FAR",
+   "why": "how quiet and how spaced the sounds of the heroes not on screen are: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#DISTRICTS",
+   "why": "each part of Havora's background loops' loudness: audio mix only, display"
+  },
+  {
    "at": "src/data/music.js#FIRST_S",
    "why": "seconds before the first song of a visit: audio pacing only, display, never a gameplay number"
   },

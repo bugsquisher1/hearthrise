@@ -2,7 +2,15 @@
 
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
+**Zlecenia na mistrzowskie przedmioty pokazują przed startem, co zyska każdy bohater.** Zwykły przedmiot podpowiada też, kiedy jego mistrzowska wersja byłaby ulepszeniem.
+
+**Każda zdolność, która trafia, ma teraz własny efekt.** 42 z nich są nowe, więc widać, która zdolność trafiła.
+
+**W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
+
 **Mniejsze poprawki.**
+- Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
+- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
 - Ulepszenia polecają zbroję, której bohater dobrze używa, nawet gdy jej Cecha lepiej pasuje do innego bohatera.
 - Zakładanie z Magazynu działa w mieście przy pełnej torbie. Stara część trafia do Magazynu.
 - Polowanie z przyjacielem na „Śmiałe” rozpoczyna się teraz także wtedy, gdy zamkniesz grę zaraz po naciśnięciu startu.

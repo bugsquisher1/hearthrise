@@ -1617,8 +1617,9 @@
    "replay": 115
   },
   "hr_call_config": {
-   "class": "UNCLASSIFIED — decide and edit",
-   "replay": 1
+   "class": "seeded",
+   "replay": 1,
+   "note": "One row: how many calls a minute an account may make (3111-request-budget.sql). The file seeds it, a rebuild puts it back, and with no row the 240 of the file's own default holds. Rebuilt from the repo; a dial moved on live since is set again by hand."
   },
   "hr_carry_parts": {
    "class": "seeded",

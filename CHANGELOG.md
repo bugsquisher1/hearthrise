@@ -9,7 +9,15 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
+**Masterwork jobs show what each hero would gain before you start.** A plain item also tells you when its Masterwork would be an upgrade.
+
+**Every ability that hits has its own effect now.** 42 of them are new, so you can see which ability landed.
+
+**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
+
 **Smaller fixes.**
+- Hunts start faster and the town shows up sooner, most of all on slower computers.
+- The Market's Browse list now updates by itself when an item is sold.
 - Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
 - Equip from Storage works with a full bag in town. The old piece goes to Storage.
 - A hunt you start on Bold with a friend now begins even if you close the game right after pressing Start Hunt.

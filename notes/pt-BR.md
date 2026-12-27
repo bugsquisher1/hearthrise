@@ -2,7 +2,15 @@
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
+**Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Um item comum também avisa quando a Obra-Prima dele seria uma melhoria.
+
+**Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
+
+**As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
+
 **Correções menores.**
+- As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
 - Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
 - Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
 - Uma caçada em Ousado com um amigo agora começa mesmo se você fechar o jogo logo depois de iniciá-la.

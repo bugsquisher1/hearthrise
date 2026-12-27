@@ -47,7 +47,10 @@ export function validate(rows = ABILITIES) {
     if (r.tree !== undefined && (typeof r.tree !== 'string' || r.pair === undefined || r.unlock !== undefined || r.takes !== undefined)) bad('tree names a Talent Tree, on a row with a pair and no unlock of its own');
     if (r.calls !== undefined && (r.calls !== true || !landsBlow(r) || r.target !== 'enemy')) bad('calls is true, on a blow at one enemy');
     if (r.topplesMs !== undefined && (!(Number.isInteger(r.topplesMs) && r.topplesMs > 0) || !landsBlow(r))) bad('topplesMs is a time, on a blow');
-    if (r.shownMs !== undefined && (!(Number.isInteger(r.shownMs) && r.shownMs > 0) || !(r.calls || r.topplesMs))) bad('shownMs is a time in the air, on a blow with topplesMs or calls');
+    if (r.shownMs !== undefined && (!(Number.isInteger(r.shownMs) && r.shownMs > 0) || r.tree === undefined)) bad('shownMs is a time in the air, on a Talent Tree\'s own ability');
+    if (r.rescues !== undefined && !(r.rescues === true && r.target === 'ally' && r.allyStatus && r.whenBelowPct)) bad('rescues is true on an ally row with an allyStatus and a line');
+    if (r.spendsSaved !== undefined && !(Number.isInteger(r.spendsSaved) && r.spendsSaved > 0 && landsBlow(r) && r.target === 'area' && Number.isInteger(r.savedLeast) && r.savedLeast > 0)) bad('spendsSaved is a permille on an area blow that waits for savedLeast');
+    if (r.drains !== undefined && !(Number.isInteger(r.drains) && r.drains > 0 && landsBlow(r) && AREA_TARGETS.includes(r.target))) bad('drains is a permille on a shape that lands blows');
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
       bad('takes names a move its weapon no longer holds, each taken over once a weapon');
@@ -62,7 +65,7 @@ export function validate(rows = ABILITIES) {
     if (r.tossMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.tossMs) && r.tossMs > 0 && landsBlow(r))) bad('tossMs is a time in the air on a row that hits one monster');
     if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, 3) && landsBlow(r))) bad('spreads is 1..3 tiles on a row that hits one monster');
     if (r.turns !== undefined && !(r.turnsMs && permille(r.turns, 2, 3))) bad('turns is 2..3 monsters beside turnsMs');
-    if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
+    if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7)) && !(r.rescues && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
     if (r.drags !== undefined && !(r.reach && permille(r.drags, 1, 4) && landsBlow(r))) bad('drags is 1..4 monsters on a row with a reach that lands blows');
     if (r.hooks !== undefined && !(r.hooks === true && r.reach && !r.drags && landsBlow(r))) bad('hooks is true on a row with a reach that lands blows and drags nothing');
     if (r.links !== undefined && !(r.target === 'enemy' && permille(r.links, 1, 6) && STATUSES[r.status] && STATUSES[r.status].linkPm)) bad('links is 1..6 tiles on a row whose status chains (linkPm)');

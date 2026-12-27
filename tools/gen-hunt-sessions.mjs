@@ -509,7 +509,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    carries it whole, with the Mill Cellar as the party of four plays it. EDGE: this file FIRST, then the engine. */
 /* 3314-masterwork-hunt-sessions-catalogue (claude/project-thread-qg9uug, 2026-12-27; Security's read of 4abc30423a): 3233 is staged before it and this forward file carries it
    whole. The four Masterwork weapons get their role and the five pieces their Shop price. Before the jobs that make them (3318). EDGE-ORDER: either. */
-export const OUT_NAME = '3314-masterwork-hunt-sessions-catalogue.generated.sql';
+/* 3340-ultimate-abilities-hunt-sessions-catalogue (claude/project-thread-pohvtp, 2026-12-27): 3314 is staged before it and this forward file carries it, with Get Behind Me,
+   Bleed Them Dry, White Out and Nothing Wasted in hr_hunt_abilities and hr_hunt_action_ids */
+export const OUT_NAME = '3340-ultimate-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

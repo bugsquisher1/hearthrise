@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/3181-tree-abilities-conditions.sql';
+const METRICS_MIGRATION = 'supabase/migrations/3341-ultimate-abilities-conditions.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -1432,7 +1432,7 @@ const cases = {
     }
     /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another
        (never one that `spreads`: no saved move is ever played as Turn the Page) */
-    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql or 2635-late-area-counts.sql is missing'; }
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/3341-ultimate-abilities-conditions.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql, 2635-late-area-counts.sql or 3341-ultimate-abilities-conditions.sql is missing'; }
     const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([id, n]) => n > 1 && !M.AD.ABILITIES[id].spreads).sort(([a], [b]) => (a < b ? -1 : 1)));
     const sizes = ([...fit.matchAll(/'(\{"[a-z_]+": \d[^']*)'::jsonb/g)].pop() || [])[1];   // the last list written is the one that runs
     if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
@@ -1570,7 +1570,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
   { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
   { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
-  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/2635-late-area-counts.sql', '"skewer": 3, "spear_volley"', '"skewer": 4, "spear_volley"']] },
+  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/3341-ultimate-abilities-conditions.sql', '"skewer": 3, "spear_volley": 9, "turning_cut": 8, "white_out": 25', '"skewer": 4, "spear_volley": 9, "turning_cut": 8, "white_out": 25']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

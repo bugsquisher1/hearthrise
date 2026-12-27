@@ -478,7 +478,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   /* the page's Enter as pressed, for a press that waited on another (own heroes brought in, a Risk being saved): with its own asks, on the ground still shown */
   const enterOn = (hunt) => {
     const go = body.querySelector('.hw-hunt-enter');
-    if (ctx.character === cs && sc.pick === hunt && go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go, repaint);
+    if (ctx.character === cs && sc.pick === hunt && go && !go.disabled && go.getAttribute('data-hunt') === hunt) renderHunts.act(ctx, body, 'enter', ev, go, repaint);
   };
   /* Go as is the ground's Setup, "Go here at the next Start" the plan's ground, and the Risk on a Danger scale ground (company-pane.js): one intent each. */
   if (PLAN_ACTS.includes(action)) return actPlan(ctx, sc, repaint, action, el, enterOn);

@@ -61,10 +61,10 @@ export async function boot(o) {
 
 async function arms({ db }) {
   const bad = [], need = (ok, why) => { if (!ok) bad.push(why); }, exec = makeExec(db);
-  /* as the page asks: a slow machine answers "busy" and the same press goes on (a worker given is that arm's own) */
-  const once = async (board, k, o) => { await db.query('delete from public.hr_rate_counters'); return runTrialFight({ exec, user: A, slot: 0, board, intentId: key(k), worker: workerMeter(), ...o }); };
-  const press = async (board, k, o = {}) => { let r = await once(board, k, o); for (let i = 0; i < 8 && !o.worker && r.body.error === 'test_busy'; i++) r = await once(board, k, o); return r; };
-  const film = async (board, user = A) => { await db.query('delete from public.hr_rate_counters'); return runTrialFilm({ exec, user, slot: 0, board, worker: workerMeter() }); };
+  /* the engine's clock stands still but where an arm moves it: this machine's speed decides nothing */
+  const still = () => 0;
+  const press = async (board, k, o) => { await db.query('delete from public.hr_rate_counters'); return runTrialFight({ exec, user: A, slot: 0, board, intentId: key(k), worker: workerMeter(), clock: still, ...o }); };
+  const film = async (board, user = A) => { await db.query('delete from public.hr_rate_counters'); return runTrialFilm({ exec, user, slot: 0, board, worker: workerMeter(), clock: still }); };
   const tries = () => one(db, 'select count(*)::int from public.hr_trial_tries where user_id = $1', [A]);
   const why = (r) => r.body.error;
 
@@ -78,7 +78,6 @@ async function arms({ db }) {
 
   const before = await shot(db), r = await press('damage', 1), b = r.body;
   if (r.status !== 200) return [...bad, 'TS-FIGHT a press answered ' + JSON.stringify(r)];
-  if (!b.film) b.film = (await film('damage')).body.film;   // a worker left with no room answers the score alone, and the page asks for the fight
   need(b.score > 0 && b.fights.length === TRIAL.fights && b.view.top.length === 1 && b.view.top[0].score === b.score && b.view.top[0].place === 1 && b.view.top[0].mine === true && b.view.mine.damage.left === TRIAL.triesADay - 1 && typeof b.title === 'string',
     'TS-FIGHT the answer is ' + JSON.stringify({ ...b, film: undefined }).slice(0, 600));
   need(!JSON.stringify(b).includes(A), 'TS-FIGHT the answer names the account');

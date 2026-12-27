@@ -98,7 +98,7 @@ export const SEAL_FALL = Object.freeze({
   sparkPx: 32,                    // how far out its sparks turn
   lightMs: 200,                   // its light (MOMENT_LIGHT) starts this long after it pops, so the ring runs out as it lands
 });
-/* THE LIGHT A FIND STANDS IN (src/world/render/moment-light.js), by its tone, in art px and ms: how tall and how wide the column, how
+/* THE LIGHT A FIND OR A LEVEL STANDS IN (src/world/render/moment-light.js), by its tone, in art px and ms: how tall and how wide the column, how
    long it takes to rise and how long it stands, its motes, and the ring that runs out on the ground as it lands. The rarer the find, the taller
    and the longer: a Rare's is gone before the seal is, so a long hunt stays calm (owner 2026-12-26: a Rare seal went by unseen). It lies behind
    whoever stands there, so it never covers the fight. `gold`: a find's column is a pillar of gold in its rarity's color (Tyler 2026-12-27: "a brief golden
@@ -106,6 +106,7 @@ export const SEAL_FALL = Object.freeze({
 const light = (o) => Object.freeze(o);
 export const MOMENT_LIGHT = Object.freeze({
   rare: light({ tall: 118, wide: 11, riseMs: 340, holdMs: 1200, motes: 6, ring: 26, gold: true }),
+  level: light({ tall: 88, wide: 17, riseMs: 320, holdMs: 1500, motes: 8, ring: 34 }),
   epic: light({ tall: 132, wide: 13, riseMs: 440, holdMs: 4600, motes: 6, ring: 30, gold: true }),
   unique: light({ tall: 150, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36, gold: true }),
 });
@@ -219,6 +220,9 @@ export const DEATH_FX = row({
     Vermin: 'fx_death_vermin', Construct: 'fx_death_construct', Plant: 'fx_death_plant', Dragon: 'fx_death_dragon', Elemental: 'fx_death_elemental',
     'Extra Dimensional': 'fx_death_wisp' }),
 });
+
+/* What hangs over a monster's head for seconds, and how many of its frame's rows are drawn, from the top: a number stays under it, never on it (canvas-backend.js). */
+export const HEAD_SIGNS = new Map([[EVENT_FX.mark.fx, 15]]);
 
 /* A BLOW'S WEIGHT (ART_DIRECTION §11): a hero's critical hit prints gold, `scale` times a hit's size, with a `popMs` pop to `pop` and back; so
    does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). */

@@ -38,9 +38,13 @@ export const TALLY_TEXT = Object.freeze({
   head_board: 'Task Board',
 
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
-  get: 'Reward: {gold} and {pick}',
+  get: 'Reward per Hero: {gold} and {pick}',
+  /* ...and what the player's heroes that hold it get together: {n} items, each hero its own */
+  get_party: { one: 'Party Total: {gold} and {n} item', other: 'Party Total: {gold} and {n} items' },
+  pay_each: '{gold} per Hero',
+  pay_party: 'Party Total: {gold}',
   /* THE DAILY CACHE (1555-tally-daily-board.sql): a task whose ground pays its sealed cache today; one a hero a day */
-  get_cache: 'Reward: {gold} and {pick}. Daily Cache: {cache}',
+  get_cache: 'Reward per Hero: {gold} and {pick}. Daily Cache: {cache}',
   cache_open: 'Daily Cache: Available',
   cache_claimed: 'Daily Cache: Claimed',
   cache_why: 'You can earn one cache a day, from the first cache task you finish. Opening it costs gold, and you choose one of the three items inside.',

@@ -2079,13 +2079,9 @@ const MUTANTS = [
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
   { test: 'T14', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: '  return [ready(buy), next || save, block].filter(Boolean);' },
   /* the look holds the line over the next weapon; a piece on its way in a hunt is named again */
-<<<<<<< HEAD
-  { test: 'T13', file: NEXT, from: "goal && LOOKS.includes(goal.kind) ? nextStep", to: 'goal && false ? nextStep' },
-=======
   { test: 'T13', file: NEXT, from: 'goal ? LOOKS.includes(goal.kind) : ', to: 'goal ? false : ' },
   { test: 'T13', file: NEXT, from: ' && glowRows(shelf).length > 0;', to: ' && false;' },
   { test: 'T12d', file: NEXT, from: 'p.gains.filter((g) => g.perk).concat(p.gains.filter((g) => !g.perk))', to: 'p.gains' },
->>>>>>> 9ab4e39a15 (fix: a jewel perk is in the gain's type, and naming it first has a planted fault (with da4454f7eb))
   { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },

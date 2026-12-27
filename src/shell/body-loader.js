@@ -30,6 +30,7 @@ export function bodyLoader(url, loading, also = () => null, iron = IRON_BODY.tes
     body: null,
     words: () => t(failed ? 'controls.load_failed' : loading),
     owed: () => !door.body && !failed,
+    failed: () => !door.body && failed,
     /** `then`: the one told, the last who asked. Kept only while the file is on its way: it holds its asker's whole screen, and a loader outlives
         every hero's (perf-budget PB-LEAK). @param {() => void} [then] @returns {Promise<void>} settled when it came or failed */
     load(then) {

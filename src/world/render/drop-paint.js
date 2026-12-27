@@ -1,6 +1,6 @@
 // src/world/render/drop-paint.js — AN ITEM FALLING FROM A BODY, ON THE WORLD'S CANVAS (split from canvas-backend.js). Its own icon (32 px;
 // the gold a wider heap, so four heroes' fight never hides it) at a whole-number scale in a one px outline, gold or its rarity's color, so it reads on any ground; on a small shadow, a Rare's six sparks round it; the pose is compose.js `drops` (src/hunt-view/loot-fall.js).
-// A Trait piece falls as its wax seal at that picture's own size (40 x 48; compose.js puts it last), in the light of its rarity (moment-light.js).
+// A Trait piece falls as its wax seal at that picture's own size (40 x 48; compose.js puts it last), in the light of its rarity (moment-light.js), which a hero gaining a Level stands in too (`light:level`).
 import { heldImage } from '../../render/images.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
 import { LOOT_FALL, MOMENT_LIGHT, SEAL_FALL } from '../../data/hunt-vfx.js';
@@ -37,7 +37,7 @@ export function createDropPaint(o) {
     g.drawImage(img, 1, 1);
     return c;
   };
-  /* the light a find stands in (moment-light.js), behind whoever stands there; a dot of it is one art pixel of the HUD's, two CSS px */
+  /* the light a find or a Level stands in (moment-light.js), behind whoever stands there; a dot of it is one art pixel of the HUD's, two CSS px */
   function shine(ctx, d, x, foot, k, stand) {
     const lit = d.beam ? lightAt(d.rare, d.beam, d) : null, dot = 2 * k;
     if (!lit) return;
@@ -58,6 +58,7 @@ export function createDropPaint(o) {
     /* the lights first, so none lies over what fell */
     for (const d of drops) if (d.beam) { const [x, y] = at(d.x, d.y); shine(ctx, d, Math.round(x), Math.round(y), Math.max(1, Math.round(o.dpr())), stand); }
     for (const d of drops) {
+      if (d.item.startsWith('light:')) continue;
       const img = iconOf(d.item, d.rare);
       if (!img) continue;
       const k = Math.max(1, Math.round(o.dpr())), w = img.width * k, h = img.height * k, [x, y] = at(d.x, d.y), foot = y - d.up * k;

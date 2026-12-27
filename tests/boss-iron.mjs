@@ -14,11 +14,12 @@
 //         stand at a time, and any other tab brings the hunt's back
 //   BI-3  Call Out: the slider, its two steps and Max pick the fights, a held step goes on, never past what the stamina covers; the stamina is the
 //         server's own total for that count, never a product made here; on Steady with nothing wrong one press sends that count and the quoted price
-//   BI-4  on Bold, and with a hero under the boss's Level, the first press asks and sends nothing; Cancel takes the question away; the second sends one call
+//   BI-4  on Bold, and into a fight likely lost, the first press asks and sends nothing; Cancel takes the question away; the second sends one call
 //   BI-5  the wins still owed: each hero's own count, no slider, the press off with what it takes beside it, and nothing sent
 //   BI-6  Boss Hall: the key, the day's loot and the chance, nineteen pieces; the press always asks, then sends one entry; with no key it is off and says so
 //   BI-7  what the page says of a fight is the rules' own: the hall's advice, "twice as often", what no Blessing costs, a short word for every piece in the
 //         three languages, a room for every boss, his own page's Level, an add's name counted in Polish
+//   BI-9  a fight is said to be likely lost by the whole party, its Risk and its past win, never by one hero's Level alone
 //   BI-8  over a hunt nothing can be sent from it, and it says where it can
 //   BI-9  no answer from the server: the press stays off, first loading, then not available
 //   BI-10 the switch off: today's two panels, and neither this module nor its sheet is asked for
@@ -124,8 +125,14 @@ async function pure(base = ROOT) {
   for (const hunt of grounds) for (const x of fightOn(hunt).waves.filter((y) => y.n > 1)) { const one = PACK.src[M[x.id].name]; if (!one || manyName(one, x.n) === one) bad('BI-7', 'one add\'s name beside a count in Polish', x.n + ' ' + one); }
   /* what needs attention: a missing tank says so and asks nothing, a hero under the boss's Level stands first */
   const F = fightOn('millrace_sewer'), q = { danger: { bossLevel: 16, under: 1, lowest: 9, tank: false, healer: true, noFood: 0 } }, seats = [{ key: 'a', name: 'Ann', level: 9 }, { key: 'b', name: 'Bo', level: 20 }];
-  const list = needsOf({ F, seats, risk: 'steady', q });
-  if (list.map((l) => l.key + (l.hot ? '!' : '')).join() !== 'under!,tank' || !list[0].say.includes('Ann')) bad('BI-7', 'what needs attention', list);
+  const list = needsOf({ F, seats, risk: 'steady', q, need: 17 });
+  if (list.map((l) => l.key + (l.hot ? '!' : '')).join() !== 'lost!,under,tank' || !list[1].say.includes('Ann') || !list[0].say.includes('17')) bad('BI-7', 'what needs attention', list);
+  /* BI-9 a fight is called likely lost by the party that goes, never by one Level alone (owner's playtest 2026-12-26: a Level 9 four with a tank and a healer read it and won) */
+  const { lostWith } = await imp('src/shell/windows/boss-call-pane.js'), room = (o) => ({ danger: { bossLevel: 16, under: 1, lowest: 9, tank: true, healer: true, noFood: 0, ...o } });
+  for (const [what, o, x, want] of [['his four at Level 9, Bold', {}, { risk: 'bold', heroes: 4 }, false], ['the same on Steady', {}, { risk: 'steady', heroes: 4 }, false], ['one bar with no food, Steady', { noFood: 1 }, { risk: 'steady', heroes: 4 }, true],
+    ['no healer', { healer: false }, { risk: 'bold', heroes: 4 }, true], ['no tank', { tank: false }, { risk: 'steady', heroes: 4 }, true], ['alone', { tank: false, healer: false }, { risk: 'bold', heroes: 1 }, true], ['Level 4', { lowest: 4 }, { risk: 'bold', heroes: 4 }, true],
+    ['Level 7 on Steady', { lowest: 7 }, { risk: 'steady', heroes: 4 }, true], ['...who won it before', { lowest: 7 }, { risk: 'steady', heroes: 4, won: true }, false], ['won before, with no tank now', { lowest: 7, tank: false }, { risk: 'steady', heroes: 4, won: true }, true],
+    ['Level 60 with no food', { lowest: 60, noFood: 2 }, { risk: 'bold', heroes: 4 }, false]]) if (lostWith(room(o), BOSS_CALLS.rat_king, x) !== want) bad('BI-9', what, !want);
   if (fightTime(150000).replace(/\u00a0/g, ' ') !== '2m 30s' || fightTime(600000) !== '10m') bad('BI-7', 'a length', [fightTime(150000), fightTime(600000)]);
   return fails;
 }
@@ -321,6 +328,7 @@ const MUTANTS = [
   ['BI-10 the new page is loaded for everyone', DOOR, 'uiIron(ctx.doc)', 'true'],
   ['pure: BI-7 the advice is another hall\'s', 'src/data/boss-rooms.js', 'eat: 75', 'eat: 70'],
   ['pure: BI-7 a called boss reads his pay Level', 'src/data/monsters.js', 'level: 16, shownLevel: 10,', 'level: 16,'],
+  ['pure: BI-9 a party is judged by one Level again', 'src/shell/windows/boss-call-pane.js', '&& d.lowest < need;', '&& underHim(q, call);'],
   ['pure: BI-7 an add is counted by one name', 'src/data/text/pl-PL/plurals.js', "'Goblin Kopacz': ['Gobliny Kopacze'", "'Goblin Kopac': ['Gobliny Kopacze'"],
   ['pure: BI-7 a missing tank stands before a hero who will lose', IRON, 'sort((a, b) => Number(!!b.hot) - Number(!!a.hot))', 'reverse()'],
 ];

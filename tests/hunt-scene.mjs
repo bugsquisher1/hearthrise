@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/world/render/moment-light.js src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/level-moment.js src/world/render/moment-light.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -104,7 +104,9 @@
 //         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
 //   SC-38 A NEW MAX IS NO WOUND: a full monster resized by a depth step stays full while the screen crosses from one batch to the next, and a dead one reads 0 until it stands again
 //   SC-41 A FOUND TRAIT PIECE FALLS AS ITS SEAL (?ui=iron): from the next body whatever the pace, the best first, longer on the ground than the rest,
-//         each in a light of its rarity, the rarer the greater; never one found off the screen, on another hunt, or while Loot is Hidden
+//         in the light of its rarity, taller and longer the rarer it is (owner 2026-12-26); never one found off the screen, on another hunt, or while Loot is Hidden
+//   SC-45 A LEVEL STANDS IN LIGHT (level-moment.js): the viewed hero's and the same player's others', each once, never one gained off the screen, by no
+//         setting hidden; only the viewed one is `own` (the chime, the big words)
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
 //   SC-46 CAPTAIN HASK'S DEATH (Tyler 2026-12-27, src/data/boss-look.js): under his enrage line he burns; as he dies he kneels facing you, drawn among the living and
 //         never faded, breaks up, and is gone; no puff hides him, his name and his drops come when he has broken up, the drops of a rat at once
@@ -172,7 +174,7 @@ async function load(base) {
     HS: await u('src/hunt-view/hunt-sounds.js'),
     SW: await u('src/data/sound-switches.js'),
   };
-  M.LF = await u('src/hunt-view/loot-fall.js'); M.ML = await u('src/world/render/moment-light.js'); M.PS = await u('src/session/piece-sections.js');
+  M.LF = await u('src/hunt-view/loot-fall.js'); M.LM = await u('src/hunt-view/level-moment.js'); M.ML = await u('src/world/render/moment-light.js'); M.SF = await u('src/hunt-view/scene-fx.js'); M.FQ = await u('src/hunt-view/fx-queue.js'); M.PS = await u('src/session/piece-sections.js');
   M.SEC = await u('src/session/hunt-sections.js');
   const { isRareItem } = await u('src/core/rare-items.js'), { ITEMS } = await u('src/data/items.js');
   M.RARE = Object.keys(ITEMS).find(isRareItem);
@@ -1501,6 +1503,12 @@ async function rules(M) {
     ok('SC-41', tallest[0] < tallest[1] && tallest[1] < tallest[2] && lit('rare', 2600) === null && !!lit('epic', 4000) && !!lit('unique', 4000), 'a rarer find stands in no greater light: ' + tallest);
     ok('SC-41', !!lit('rare', 100).ring && !lit('rare', 100, { calm: true }).ring && lit('epic', 100, { calm: true }).alpha < 1 && lit('unique', 1000, { bits: 'off' }).motes === 0 && lit('unique', 1000, { bits: 'less' }).motes === 2 && lit('unique', 1000).motes === 8,
       'a light ignores Flashing Effects or Particles');
+    /* SC-45 A LEVEL (level-moment.js): the viewed hero's rings and is said big, a mate's of the same player's stands in the same light and is said small, each once */
+    const rises = M.LM.createLevelMoment(), lvls = (a, b) => [{ slot: 0, unit: 1, level: a }, { slot: 2, unit: 4, level: b }];
+    const said = [rises(lvls(5, 9), 1, true), rises(lvls(6, 9), 1, true), rises(lvls(6, 10), 1, true), rises(lvls(6, 10), 1, true), rises(lvls(7, 11), 1, false), rises(lvls(7, 11), 1, true), rises([{ slot: 2, unit: 1, level: 11 }], 1, true)].map((l) => l.map((r) => [r.unit, r.level, r.own].join(' ')).join('|'));
+    ok('SC-45', said.join() === ',1 6 true,4 10 false,,,,', 'the Levels told are ' + JSON.stringify(said));
+    const glow = M.LM.levelLight(1, S0), shown = M.SF.effectsAt([glow], S0 + 400, { first: [], drawn: new Map([[1, { x: 5, y: 6 }]]), tl: {}, alphaOf: () => 1, soft: true })[0];
+    ok('SC-45', shown && shown.drop === 'light:level' && shown.x === 5 && shown.beam === 400 && shown.calm === true && !M.FQ.hiddenFx(glow, 'peer', { party: 'strong', basic: false, bits: 'off' }), 'the light a Level stands in is not drawn at the hero, or a setting hides it: ' + JSON.stringify(shown));
     ok('SC-41', seal(await fallen({ very_rare: 1 }, 'value')).length === 1 && seal(await fallen({ very_rare: 1 }, 'none')).length === 0, 'Valuables hides a seal, or Hidden shows one');
     ok('SC-41', seal(await fallen(null)).length === 0, 'a seal falls with none found');
     const sealList = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, purple), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32).drops.find((d) => M.LF.sealOf(d.item));
@@ -1613,10 +1621,10 @@ const MUTANTS = [
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
   ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);', '          corpse = null;'],
-  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '    if (p) floats.push({ text: t(\'battle.level_3\', { lv }),', '    if (false) floats.push({ text: t(\'battle.level_3\', { lv }),'],
-  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "    huntCue({ type: 'level', u: read.viewed,", "    if (false) huntCue({ type: 'level', u: read.viewed,"],
-  ['a mount plays a level-up it never saw', 'src/hunt-view/scene.js', 'const up = lastLevel !== null && lv > lastLevel;', 'const up = lv > (lastLevel || 0); watched = true;'],   // both guards gone: a mount was not watched either
-  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "!read.shown('level', false)", 'false'],
+  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '      if (p) floats.push({ text: t(\'battle.level_3\', { lv: level }),', '      if (false) floats.push({ text: t(\'battle.level_3\', { lv: level }),'],
+  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "if (own) huntCue({ type: 'level',", "if (false) huntCue({ type: 'level',"],
+  ['a mount plays a level-up it never saw', 'src/hunt-view/level-moment.js', 'if (watched && was !== undefined && level > was && ', 'if (level > (was || 0) && '],   // both guards gone: a mount was not watched either
+  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "read.shown('level', false, unit) ?", 'true ?'],
   ['a miss floats its word again (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': addFloat(ev.t, 'miss', 'miss', 'miss', start); glance(ev, start); break;"],
   ['a miss draws nothing (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': break;"],
   ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t), ev.t, ev.u)) return;\n", ''],
@@ -1677,6 +1685,9 @@ const MUTANTS = [
   ['a seal falls in no light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: !!sealOf(drop)', 'beam: false'],
   ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 118', 'rare: light({ tall: 132'],
   ['a light flashes with Flashing Effects off (SC-41)', 'src/world/render/moment-light.js', 'ring: !calm && r < 1', 'ring: r < 1'],
+  ['a Level gained off the screen is told on the way back (SC-45)', 'src/hunt-view/level-moment.js', 'if (watched && was', 'if (was'],
+  ['a unit taken for another hero gains a Level (SC-45)', 'src/hunt-view/level-moment.js', 'last.get(slot);\n      last.set(slot, level);', 'last.get(unit);\n      last.set(unit, level);'],
+  ['Particles Off hides a Level (SC-45)', 'src/hunt-view/level-moment.js', 'tier: FX_TIER.keep', 'chip: { n: 1 }, tier: FX_TIER.tick'],
   ['Valuables hides a seal (SC-41)', 'src/hunt-view/ground-loot.js', '  if (sealOf(id)) return true;', '  if (sealOf(id)) return false;'],
   ['the canvas drops the light (SC-41)', 'src/world/core/compose.js', 'beam: e.beam || 0', 'beam: 0'],
   ['a seal lies no longer than a bone (SC-41)', 'src/hunt-view/scene-fx.js', 'fallPose(age, e.lies)', 'fallPose(age)'],

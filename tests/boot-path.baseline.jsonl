@@ -537,6 +537,9 @@
 {"id":"9e5288f6","on":"2026-12-26","move":{"town":{"gzipBytes":99}},"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
 {"id":"7814667f","on":"2026-12-26","move":{"town":{"gzipBytes":142}},"why":"Talent Tree is a longer word than Road in the first screen's texts"}
 {"id":"5872755d","on":"2026-12-26","move":{"town":{"gzipBytes":977}},"why":"placing combat numbers so none touch (core/plates.js placeFloats, +0.8 KB, drawn with every fight)"}
+{"id":"7d351c09","on":"2026-12-26","move":{"town":{"gzipBytes":403}},"why":"a strong ability's landing on the ground (render/power-marks.js, hunt-view/strong-hit.js) and numbers kept off a head sign: 0.4 KB"}
+{"id":"8156d232","on":"2026-12-26","move":{"town":{"gzipBytes":1730}},"why":"a boss's first fall (its door), the light and larger notice of a rare find and a Level, and a strong ability's landing: 1.6 KB, drawn in the hunt"}
+{"id":"e767d8be","on":"2026-12-26","move":{"town":{"gzipBytes":102}},"why":"the end of a hunt is asked for as soon as a boss's room is empty (live-link.js), and the laptop fit of the Hunt Analyzer and notices: under 0.1 KB"}
 {"id":"04ba2cc1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-73},"town":{"gzipBytes":-12366}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -73; town gzipBytes -12366"}
 {"id":"d8bb488c","on":"2026-12-26","move":{"town":{"gzipBytes":160}},"why":"a right-click on an item opens the item menu: the listener is on the town's path, the menu itself comes on the first press"}
 {"id":"ba7120cc","on":"2026-12-26","move":{"town":{"gzipBytes":189}},"why":"a monster's right-click menu opens its page of the Bestiary, and a held finger opens an item's menu on a touch screen"}
@@ -590,3 +593,4 @@
 {"id":"7d7a639d","on":"2026-12-27","move":{"town":{"gzipBytes":92}},"why":"a window's ? help lies over its page instead of pushing its buttons out (window-head.js overBody)"}
 {"id":"1e51101f","on":"2026-12-27","move":{"town":{"gzipBytes":244}},"why":"selling many Rares and the words audit's fitting presses join crafting's lines (part 1 of v0.3.57)"}
 {"id":"8f518284","on":"2026-12-27","move":{"town":{"gzipBytes":902}},"why":"a boss's enrage and Captain Hask's death as draw records, the stronger edges in a close fight and a find's pillar of gold, in the World's compose, scene and canvas; the drawing itself (src/world/render/boss-look.js) is fetched at the first enraged boss"}
+{"id":"4db7efa2","on":"2026-12-27","move":{"town":{"gzipBytes":753}},"why":"a boss's enrage and Captain Hask's death as draw records, the stronger edges in a close fight and a find's pillar of gold, in the World's compose, scene and canvas; the drawing itself (src/world/render/boss-look.js) is fetched at the first enraged boss"}

@@ -1,4 +1,4 @@
-// src/world/render/moment-light.js — THE LIGHT A FIND STANDS IN, ON THE WORLD'S CANVAS (hunt-vfx.js MOMENT_LIGHT): a column that rises,
+// src/world/render/moment-light.js — THE LIGHT A FIND OR A LEVEL STANDS IN, ON THE WORLD'S CANVAS (hunt-vfx.js MOMENT_LIGHT): a column that rises,
 // stands and thins away, motes climbing it, and one ring that runs out along the ground as it lands. Flat bands of one tone in art pixels, never a
 // gradient, and behind whoever stands there (drop-paint.js layUnder), so the fight in front of it is never hidden.
 //   Flashing Effects off (`calm`)   the column fades in where it stands and no ring runs
@@ -10,7 +10,7 @@ const BANDS = Object.freeze([[1, 0.2, 0.7], [0.55, 0.32, 0.87], [0.14, 0.85, 1]]
 /* each mote: its place across the column (-1..1), where it starts and its pace */
 const MOTES = Object.freeze([[-0.8, 0.1, 1], [0.7, 0.45, 2], [-0.3, 0.7, 1], [0.95, 0.85, 1], [0.25, 0.3, 2], [-1.1, 0.55, 1], [1.2, 0.2, 1], [-0.55, 0.9, 2]]);
 const MOTES_AT = Object.freeze({ full: Infinity, less: 2, off: 0 });
-const GOLD_THICK = 1.6;   // a find's pillar of gold stands out
+const GOLD_THICK = 1.6;   // a find's pillar of gold stands out more than a Level's light
 const RING_DOTS = 44, FLAT = 0.42;
 
 /** The light at `age` ms: { tall, wide } in art px, its opacity, the motes it keeps, and its ring's reach and opacity (null: none). Pure. */

@@ -59,7 +59,7 @@ import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { itemIconHtml } from './bits.js';
 import { standingOf } from '../item-standing.js';
-import { isBigFind, reportWord } from '../piece-words.js';
+import { isBigFind, reportWord, standingWord } from '../piece-words.js';
 import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
@@ -92,6 +92,21 @@ const askOf = (ctx, a) => {
   return ask && { key: ask.key + a.key, words: ask.words };
 };
 
+/* A FIND JUST MADE stamps itself onto its plate (iron.css `is-new`); one drawn again (another hero on screen) only stands there. */
+const STAMP_MS = 1500;
+const justFound = (a) => Number.isFinite(a.born) && performance.now() - a.born < STAMP_MS;
+/* SEALS OF ONE RARITY, ONE PLATE (2026-12-26): each find is a large plate now, so a long hunt's Rare seals stand as one, "Rare Seal ×3", with the heroes
+   who found them; a new one is the plate's newest, so it stamps in again. A Signature always stands alone. */
+const sealGroup = (a) => (a.find && a.piece && a.piece.unopened && a.piece.rarity !== 'signature' ? 'seal|' + a.piece.rarity : null);
+function addSeal(row, a) {
+  row.parts.push(a);
+  row.keys.push(a.key);
+  if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
+  const names = [...new Set(row.parts.map((p) => p.hero))], n = row.parts.length;
+  row.find = { ...row.find, name: t('summary.rp_seal', { count: n, n: String(n), rarity: standingWord(a.piece) }), lead: names.join(', ') };
+  row.text = row.find.name;
+}
+
 /* MANY HEROES, ONE LINE (QA pass 16: four heroes earning the Warden at once stood four lines over the fight): the lines of a kind that merges
    (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
@@ -115,6 +130,8 @@ export function shownAlerts(ctx) {
       row.pending = row.pending || a.pending;
       continue;
     }
+    const seal = uiIron(ctx.doc) ? sealGroup(a) : null;
+    if (seal) { if (one.has(seal)) addSeal(one.get(seal), a); else { const r = { ...a, keys: [a.key], slots: [a.slot], parts: [a] }; one.set(seal, r); out.push(r); } continue; }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
     const at = a.kind + (a.take ? '|' + a.take : '') + (a.page ? '|page' : '');
@@ -193,19 +210,21 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     build: (a) => {
       const li = alertRow(ctx);
       /* a Trait piece's line wears its standing's color, and a big find (piece-words.js isBigFind) the piece itself in its frame, or its Seal */
-      const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece);
-      li.querySelector('.hw-alert-glyph').innerHTML = !big && std && a.piece.unopened && ctx.iron() ? '<i class="hw-find-wax"></i>' : !big ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
+      const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece), plate = big || (!!a.find && uiIron(ctx.doc));   // the new interface draws every find as a plate, a big one larger
+      li.querySelector('.hw-alert-glyph').innerHTML = !plate ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
       li.setAttribute('data-kind', a.kind);
       if (std) li.setAttribute('data-std', std);
       cls(li, 'is-big', big);
-      if (a.find) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
+      cls(li, 'is-find', plate);
+      cls(li, 'is-new', plate && justFound(a));
+      if (plate) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
       for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       const line = li.querySelector('.hw-alert-text');
-      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
+      if (li.classList.contains('is-find')) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
       else text(line, uiIron(ctx.doc) ? rankKept(withNote(a.text, msg)) : withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);

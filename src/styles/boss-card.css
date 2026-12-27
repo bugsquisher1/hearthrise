@@ -1,0 +1,39 @@
+/* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js): his name on a hung banner under his head, then what he dropped, a piece at a time. Over the World. ?ui=iron only.
+   The banner is the players' own cloth (iron-social.css .so-ban), red, three screen px to the art px. The gear comes up on the great drum of assets/audio/sfx/victory.mp3 (0.8 s). */
+:root[data-ui="iron"] .bc:not([hidden]) { position: absolute; z-index: 1; top: 116px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; box-sizing: border-box; width: 576px;
+  pointer-events: none; color: var(--k-value); font: 400 var(--t-micro)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .bc > header { position: relative; z-index: 1; display: grid; justify-items: center; width: 576px; }
+:root[data-ui="iron"] .bc-face { position: relative; z-index: 1; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: -14px; background: url('../../assets/ui/iron/kit/sock-eq-1.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-face > img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc h3 { box-sizing: border-box; width: 576px; height: 75px; margin: 0; padding-top: 17px; background: url('../../assets/ui/iron/social/banners.png') 0 -75px / 1176px 1200px no-repeat; image-rendering: pixelated;
+  text-align: center; font: 700 var(--t-num)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .bc-body { position: relative; display: grid; gap: 10px; box-sizing: border-box; width: 384px; margin-top: -10px; padding: 20px 12px 12px; pointer-events: auto; }
+:root[data-ui="iron"] .bc-body > .hs-close { position: absolute; top: 12px; right: 8px; }
+:root[data-ui="iron"] .bc-fell { margin: 0; text-align: center; font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-value); }
+:root[data-ui="iron"] .bc ul:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .bc li { display: flex; align-items: center; gap: 6px; }
+:root[data-ui="iron"] .bc li > i { display: block; width: 24px; height: 24px; }
+:root[data-ui="iron"] .bc li > i > * { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc .bc-gear > li { flex-direction: column; justify-content: flex-start; width: 106px; text-align: center; font-weight: 700; }
+:root[data-ui="iron"] .bc .bc-gear small { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .bc .bc-gear > li > i { display: grid; place-items: center; width: 66px; height: 66px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc .bc-gear > li > i > * { width: 48px; height: 48px; }
+:root[data-ui="iron"] .bc .bc-title { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+:root[data-ui="iron"] .bc-title > i > * { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-title > b { font: 700 var(--t-body)/1.2 var(--f-label); color: var(--k-title); }
+:root[data-ui="iron"] .bc-title > em { font-style: normal; color: var(--k-count); }
+:root[data-ui="iron"] .bc dl { display: grid; gap: 3px; margin: 0; }
+:root[data-ui="iron"] .bc dl > div { display: flex; justify-content: space-between; gap: 10px; }
+:root[data-ui="iron"] .bc dt { color: var(--k-label); }
+:root[data-ui="iron"] .bc dd { display: flex; gap: 8px; margin: 0; }
+:root[data-ui="iron"] .bc dd > b { font-weight: 700; font-variant-numeric: tabular-nums; }
+:root[data-ui="iron"] .bc .hh-intent-msg:empty { display: none; }
+:root[data-ui="iron"] .bc-on { margin: 0; color: var(--k-label); }
+:root[data-ui="iron"] .bc.is-new h3 { animation: bc-unroll .5s steps(10) both; }
+:root[data-ui="iron"] .bc.is-new .bc-body { animation: bc-in .2s steps(4) .35s both; }
+:root[data-ui="iron"] .bc.is-new .bc-gear > li { animation: bc-gear .4s steps(6) calc(.8s + var(--bc-n, 0) * .3s) both; }
+@keyframes bc-unroll { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+@keyframes bc-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bc-gear { from { opacity: 0; transform: translateY(-12px); filter: brightness(4); } 40% { opacity: 1; transform: none; filter: brightness(3); } to { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .bc.is-new :is(h3, .bc-body, .bc-gear > li) { animation: none; } }
+:root[data-ui="iron"] .bc :is(.bc-title, ul, .bc-drops, p, button)[hidden] { display: none; }

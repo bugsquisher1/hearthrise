@@ -86,8 +86,10 @@ async function rules(base) {
 
   const { ITEMS } = await u('src/data/items.js'), rare = Object.keys(ITEMS).find(RARE.isRareItem), drops = F.dropsOf([rare, 'bones', F.sealId('rare'), F.sealId('very_rare'), F.sealId('signature')], 0, { x: 0, y: 0 }), T = HV.MOMENT_LIGHT;
   ok('BL-8', drops.map((d) => (d.beam ? d.rare : '-')).join() === 'rare,-,rare,epic,unique', 'the lights are ' + drops.map((d) => d.beam + d.rare));
-  ok('BL-8', ['rare', 'epic', 'unique'].every((k) => T[k].gold) && T.rare.tall < T.epic.tall && T.epic.tall < T.unique.tall && T.rare.tall >= 100, 'a find has no pillar of gold, or a common one stands taller');
+  ok('BL-8', ['rare', 'epic', 'unique'].every((k) => T[k].gold) && !T.level.gold && T.rare.tall < T.epic.tall && T.epic.tall < T.unique.tall && T.rare.tall >= 100, 'a find has no pillar of gold, or a common one stands taller');
 
+  const BR9 = await u('src/shell/boss-reports.js');
+  ok('BL-9', JSON.stringify(BR9.LOOT_LATE_MS) === JSON.stringify(Object.fromEntries(Object.entries(D.BOSS_FALL).map(([k, r]) => [k, r.lootMs]))), 'the report waits for other falls than the World draws: ' + JSON.stringify(BR9.LOOT_LATE_MS));
   ok('BL-9', row.lootMs > row.heldMs && row.lootMs < row.allMs, 'his loot falls at ' + row.lootMs);
   const left9 = (late) => { const c = { read: (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'muster_barrows', ended: true, session: { end_reason: 'boss_felled' } } : null) }; HOLD.noteBossFell(c, 's', 1000, late); return HOLD.bossHoldLeft(c, 1000); };
   ok('BL-9', left9() > 0 && left9(row.lootMs) === left9() + row.lootMs, 'the report opens ' + left9() + ' ms after a boss, ' + left9(row.lootMs) + ' after Hask');

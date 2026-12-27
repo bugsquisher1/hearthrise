@@ -36,12 +36,13 @@
 //         choices are in view; a look at another region keeps the ground picked; the axes are Hatchets (111, 112, 118 to 120, 123, 124)
 //   AF-17 STORAGE'S SPARE GEAR is sold in one press through whatever space the bags have, and a full bag with nothing to sell is offered a bigger one (132)
 //   AF-18 WHAT LIES IN STORAGE ALONE SELLS among several picked in All Heroes, practice items too, and what has no Shop price is counted (Tyler 2026-12-27)
+//   AF-19 A SALE OF MORE THAN BUY BACK HOLDS says so before it, with the server's own number, in the Shop, All Heroes and the Inventory
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { runPureGuard } from './_pure-guard.mjs';
+import { runPureGuard, ROOT } from './_pure-guard.mjs';
 
 const ME = '11111111-2222-3333-4444-555555555555', FRIEND = '99999999-2222-3333-4444-555555555555', PARTY = 'aaaaaaaa-2222-3333-4444-555555555555';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -271,6 +272,10 @@ async function pure(base) {
   for (let i = 0; i < 60 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
   ok('AF-18', sold.length === 13 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
   ok('AF-18', /sale\.n && sale\.unsold \? .*'allheroes\.unsold_stay'/.test(src('shell/windows/all-heroes/aside.js')), 'the page says how many have no Shop price');
+  /* AF-19: a sale of more than Buy Back holds says so first, with the server's own number, on each screen that sells many */
+  const note = await mod('shell/buyback-note.js'), most = /c_most constant int := (\d+);/.exec(readFileSync(join(ROOT, 'supabase/migrations/1992-store-buyback.sql'), 'utf8'))[1];
+  ok('AF-19', note.buybackNote(Number(most)) === '' && note.buybackNote(Number(most) + 1).includes(' ' + most + ' sales'), 'the line stands from the first sale past the server\'s number', [most, note.buybackNote(11)]);
+  ok('AF-19', ['shell/windows/all-heroes/aside.js', 'shell/windows/inventory/state.js', 'shell/windows/shop-iron/sell-rares.js'].every((f) => src(f).includes('buybackNote(')), 'the three screens say it');
   ok('AF-17', sell.storedOff(shut, sale) !== '', 'with every bag full the press is off');
   const room = src('shell/make-room.js');
   ok('AF-17', /const bag = sells \? null : bagStep\(cs\), buys = !!bag && !bag\.short/.test(room) && /buys \? t\('chests\.bag_grow'/.test(room), 'with nothing to sell a full bag is offered a bigger one');
@@ -282,6 +287,8 @@ const MUTANTS = [
   ['a sale from Storage stops at the first bag\'s space', 'src/shell/windows/all-heroes/sell.js', 'left = left.filter((x) => !at.take.includes(x));', 'left = [];'],
   ['what lies in Storage alone has no price', 'src/shell/windows/all-heroes/sell.js', 'if (s && !x.cs && s.stored.has(x.id)) return s.stored.get(x.id);', ''],
   ['what is not sold is not said', 'src/shell/windows/all-heroes/aside.js', 'sale.n && sale.unsold ?', 'false ?'],
+  ['a big sale never says how many can be bought back', 'src/shell/buyback-note.js', 'n > BUYBACK_LINES', 'false'],
+  ['Buy Back is said to hold more than it does', 'src/session/buyback-intents.js', 'BUYBACK_LINES = 10', 'BUYBACK_LINES = 40'],
   ['a sale from Storage overfills a bag', 'src/shell/windows/all-heroes/sell.js', 'held.has(x.id) || free-- > 0', 'true'],
   ['a full bag is sent to sell what it hasn\'t got', 'src/shell/make-room.js', 'const bag = sells ? null : bagStep(cs)', 'const bag = null'],
   ['a short Market stacks its counter', 'src/styles/iron-market.css', '{ container-name: market market-flat; }', '{ }'],
@@ -348,5 +355,5 @@ const MUTANTS = [
   ['two Alls in the Market', 'src/shell/windows/market/iron-browse.js', "id === 'all' ? t('market.mi_all_goods') : ", ''],
 ];
 
-runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-18)' })
+runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-19)' })
   .then((code) => process.exit(code));

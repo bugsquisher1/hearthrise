@@ -141,6 +141,7 @@ const LOOPS = {
   },
 };
 
+/* A file of single sounds is heard quietly and one at a time: 24 kbps is enough for it. */
 /* Levelled so a steady bed and a row of single sounds sit at the same loudness to the ear: the mean over the busiest quarter of its tenths of a
    second, never past a 0.8 peak. */
 const LEVEL_DB = -20;
@@ -165,7 +166,7 @@ for (const [id, row] of Object.entries(LAYERS)) {
   const lap = level(c.out), long = Float32Array.from({ length: lap.length + Math.round(2 * LOOP_LEAD_S * SR) }, (_, i) => lap[i % lap.length]);
   const mp3 = join(OUT, row.file), wp = mp3.replace(/\.mp3$/, '.wav');
   writeFileSync(wp, wav(long, SR));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', String(SR), '-b:a', '32k', '-map_metadata', '-1', '-fflags', '+bitexact', mp3]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', String(SR), '-b:a', `${row.cuts ? 24 : 32}k`, '-map_metadata', '-1', '-fflags', '+bitexact', mp3]);
   if (!KEEP_WAV) rmSync(wp);
   console.log(row.file);
 }

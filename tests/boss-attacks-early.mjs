@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/boss-attacks-early.mjs — BOSS ATTACKS WITH A COUNTER, ON FOR ONE ACCOUNT (supabase/migrations/3350-boss-attacks-early.sql), on the replayed chain with
+// tests/boss-attacks-early.mjs — BOSS ATTACKS WITH A COUNTER, ON FOR ONE ACCOUNT (supabase/migrations/3410-boss-attacks-early.sql), on the replayed chain with
 // the shipped engine.
 // ci-step: db-replay-4 | Boss attacks for one account - its hunts have them watched and closed, nobody else's do, off means none
 // ci-run: node tests/boss-attacks-early.mjs
@@ -9,7 +9,7 @@
 //   node tests/boss-attacks-early.mjs            the guard
 //   node tests/boss-attacks-early.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/3350-boss-attacks-early.sql
+// mutant-anchors: supabase/migrations/3410-boss-attacks-early.sql
 //
 //   BE-OFF    as it lands: no hunt says the word, `features` names it to nobody, and a fall of the Rat King teaches nothing
 //   BE-ONE    on for one account: its four's falls teach it with the browser closed and with it open, and the page is told; the other account, on the same
@@ -23,7 +23,7 @@ import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { H, as, bossFour, idem, num } from './_boss-four.mjs';
 
 const { one } = H;
-const ROOM = 'millrace_sewer', FILE = '3350-boss-attacks-early.sql';
+const ROOM = 'millrace_sewer', FILE = '3410-boss-attacks-early.sql';
 const [A, B] = ['0a', '0b'].map((n) => '00000000-0000-4000-8000-0000003350' + n);
 const { four, backdate, inRoom, hunt, makeExec } = bossFour({ room: ROOM, names: { [A]: 'Aldor', [B]: 'Brena' } });
 const wins = (db, uid) => num(db, "select coalesce(sum(value), 0) from public.player_progress where user_id = $1 and key like 'ev:boss\\_win:%'", [uid]);

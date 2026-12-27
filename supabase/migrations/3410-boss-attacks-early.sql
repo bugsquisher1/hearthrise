@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3350-boss-attacks-early.sql — BOSS ATTACKS WITH A COUNTER, FOR ONE ACCOUNT FIRST (Tyler, 2026-12-27: everything on the roadmap can go;
+-- supabase/migrations/3410-boss-attacks-early.sql — BOSS ATTACKS WITH A COUNTER, FOR ONE ACCOUNT FIRST (Tyler, 2026-12-27: everything on the roadmap can go;
 --   each switched-off feature is played by Tyler before everyone gets it).
 --
--- STATUS: supabase/migration-notes/3350-boss-attacks-early.sql.json (STAGED until the Coordinator applies it). No begin/commit (CLAUDE.md §2).
+-- STATUS: supabase/migration-notes/3410-boss-attacks-early.sql.json (STAGED until the Coordinator applies it). No begin/commit (CLAUDE.md §2).
 -- ORDER: the sequence in its name; after 2785-clan-boss.sql, whose image of hr_hunt_instance_read it splices.
 -- EDGE: either order. An engine that doesn't know the word plays every hunt as before; a new engine on a chain without it reads none.
 -- WHAT. Until now one constant of the code (src/data/foe-attacks.js ATTACK_SWITCH) turned these attacks on for everybody or nobody.
@@ -24,16 +24,16 @@ end $mig$;
 
 -- ── §1 THE SWITCH ────────────────────────────────────────────────────────────
 insert into public.hr_feature_switches (switch_id, scope, note) values
-  ('boss_attacks', 'off', '3350-boss-attacks-early.sql: whose hunts have the boss attacks with a Counter (src/data/foe-attacks.js). Off until the owner has played them.')
+  ('boss_attacks', 'off', '3410-boss-attacks-early.sql: whose hunts have the boss attacks with a Counter (src/data/foe-attacks.js). Off until the owner has played them.')
   on conflict (switch_id) do nothing;
 
 -- ── §2 THE WORD ON THE HUNT'S READ ───────────────────────────────────────────
 do $mig$
 declare
-  c_mark constant text := 'BOSS-ATTACKS (3350-boss-attacks-early.sql)';
+  c_mark constant text := 'BOSS-ATTACKS (3410-boss-attacks-early.sql)';
   c_was  constant text := $o$      'tower_floor', public.hr_tower_floor_of(v_i.id),$o$;
   c_now  constant text := $n$      'tower_floor', public.hr_tower_floor_of(v_i.id),
-      -- BOSS-ATTACKS (3350-boss-attacks-early.sql): true while a hero of an account that has them is in this hunt, else null
+      -- BOSS-ATTACKS (3410-boss-attacks-early.sql): true while a hero of an account that has them is in this hunt, else null
       'boss_attacks', (select true from public.hr_feature_switches f where f.switch_id = 'boss_attacks' and f.scope <> 'off'
                           and exists (select 1 from public.hunt_sessions b where b.instance_id = v_i.id and b.ended_at is null and public.hr_feature_on(f.switch_id, b.user_id))),$n$;
   v_oid oid := 'public.hr_hunt_instance_read(uuid,integer)'::regprocedure; v_src text; v_def text;
@@ -65,6 +65,6 @@ begin
     raise exception 'ROLLBACK-PROBE';
   exception when others then if sqlerrm <> 'ROLLBACK-PROBE' then raise; end if;
   end;
-  if position('BOSS-ATTACKS (3350-boss-attacks-early.sql)' in (select prosrc from pg_proc where oid = 'public.hr_hunt_instance_read(uuid,integer)'::regprocedure)) = 0 then
+  if position('BOSS-ATTACKS (3410-boss-attacks-early.sql)' in (select prosrc from pg_proc where oid = 'public.hr_hunt_instance_read(uuid,integer)'::regprocedure)) = 0 then
     raise exception 'VERIFY: the hunt read does not answer boss_attacks'; end if;
 end $$;

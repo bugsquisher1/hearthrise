@@ -13,7 +13,7 @@
 //   conditions    each condition holds only while its attack stands, in reach
 //   lore          a win on each Risk is counted (src/core/attack-lore.js), never by a boss on another list
 //   switch        off (ATTACK_SWITCH, as it ships) no creature has an attack, no called room changes and no condition about one is offered
-//   account       on for one account (3350-boss-attacks-early.sql): a fight told so has them and the next one, on the same engine, has none; the page's own
+//   account       on for one account (3410-boss-attacks-early.sql): a fight told so has them and the next one, on the same engine, has none; the page's own
 //                 word opens the Action Bar's conditions and never reaches a fight
 //   called        the called Rat King uses the ground's three in place of his row's spells, at the called numbers, and his adds are as written
 //   broken        an attack Broken by a clan is gone from the clan Rat King's row in that fight alone, and nothing else of him changes

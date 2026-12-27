@@ -1087,7 +1087,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     /* the Tower's floor, the read's own (readHuntSettle proposes nothing on the Tower without one) */
     ...(towerOf(where.ground) ? { towerFloor: inst.tower_floor } : {}),
     ...(brokenOf(inst) ? { broken: brokenOf(inst) } : {}),
-    /* THE ATTACKS WITH A COUNTER, for a hunt with an account that has them early (3350-early-features.sql) */
+    /* THE ATTACKS WITH A COUNTER, for a hunt with an account that has them early (3410-boss-attacks-early.sql) */
     ...(inst.boss_attacks === true ? { attacks: true } : {}),
     ...(drops ? { traitDrops: drops } : {}),
     ...(molds ? { moldDrops: molds } : {}),

@@ -11,7 +11,7 @@ export const ATTACKS = Object.freeze({ gateMs: 12000 });
    it, never a migration, and the three staged files go first. MUTABLE LIKE SPELL_SWITCH: a test or a what-if turns it on for its own run, before its first hunt.
    OFF until the owner has played it. ITS PRICE, paid in the same change (measured 2026-12-24, Levels 5-7, bars as handed out: the Sewer paid
    5% less XP and gold on Careful with its attacks on, up to 11% on Steady): balance-sheet.js GROUND_XP_FIT millrace_sewer 0.9 to 0.95. `waiting`: the bosses that stay as they were when it goes on, each taken off this list by its own yes.
-   ONE ACCOUNT FIRST (3350-early-features.sql, the server's switch `boss_attacks`): a hunt with a hero of such an account in it plays with them (withAttacks,
+   ONE ACCOUNT FIRST (3410-boss-attacks-early.sql, the server's switch `boss_attacks`): a hunt with a hero of such an account in it plays with them (withAttacks,
    the instance's own word, the same for the engine and the browser); `mine` is the page's, whether the signed-in account may set a condition about one. */
 export const ATTACK_SWITCH = { live: false, mine: false, waiting: ['rook_poacher', 'chief_coppercap', 'captain_hask', 'smolder', 'lord_krell'] };
 

@@ -298,7 +298,7 @@ async function rules(root) {
 }
 
 const MUTANTS = [
-  ['your own hero keeps its last step', 'AW-1', 'src/world/walk-scene.js', 'const face = works && !trip && atWork ?', 'const face = works && !trip && false ?'],
+  ['your own hero keeps its last step', 'AW-1', 'src/world/walk-scene.js', 'const face = works && !seen && !trip && atWork ?', 'const face = works && !seen && !trip && false ?'],
   ['another player sees the last step', 'AW-1', 'src/world/town-scene.js', 'face = cell && atWork.face(cell, p.w.station);', 'face = null;'],
   ['a fisher looks at the camera', 'AW-2', 'src/world/at-work.js', "? 'w' : 'e') : null", "? 'w' : 's') : null"],
   ['a hero at a trade keeps its weapon out', 'AW-7', 'src/world/walk-scene.js', 'bare: draw ? draw.bare : pose', 'bare: draw ? null : pose'],
@@ -322,7 +322,7 @@ const MUTANTS = [
   ['a bit of a spear hangs in the air', 'AW-10', 'src/data/world/town/work-bodies.js', '[0, 18, 8, 28], ', '[6, 22, 8, 25], '],
   ['the feet go with the sword', 'AW-10', 'src/world/render/bare-hands.js', 'if (near || head || legs)', 'if (near || head)'],
   ['it never steps back', 'AW-11', 'src/world/town-scene.js', 'p.stance.to(null, now)', 'p.stance.to([9, 9], now)'],
-  ['the server hears the last step', 'AW-2', 'src/world/walk-scene.js', 'gy: goal ? goal.y : here[1], dir }', 'gy: goal ? goal.y : here[1], dir: at.dir }'],
+  ['the server hears the last step', 'AW-2', 'src/world/walk-scene.js', 'gy: goal ? goal.y : here[1], dir: seen ? real.dir : dir }', 'gy: goal ? goal.y : here[1], dir: at.dir }'],
   ['nothing shakes', 'AW-3', 'src/world/core/compose.js', "anims.hit) { place(", "anims.nothing) { place("],
   ['a caster throws at the lectern', 'AW-3', 'src/data/world/town/at-work.js', '  training_runes: Object.freeze({ toward: Object.freeze(DUMMIES) }),\n', ''],
   ['a swing is timed by who watches', 'AW-4', 'src/world/at-work.js', 'const seed = (', 'const seed = (faces.size * 311 + Math.floor(Math.random() * 999) + '],

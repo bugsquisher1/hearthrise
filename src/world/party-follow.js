@@ -97,7 +97,7 @@ export function followInto(follow, o) {
     const early = (k) => { const p = o.early && !named.has(k) ? peerOf(k) : null; return p && !(o.busy && o.busy(p)) ? bodyOf(p) : null; };
     bodies = keys.map((k) => (took.has(k) ? { ...took.get(k), key: k } : early(k))).filter(Boolean);
   } else bodies = keys.map(peerOf).filter(Boolean).map(bodyOf);
-  o.f.units = o.f.units.concat(follow.frame(o.map, o.f.hero, bodies, o.sprites, o.now));
+  o.f.units = o.f.units.concat(follow.frame(o.map, o.f.lead || o.f.hero, bodies, o.sprites, o.now));
   return o.f;
 }
 

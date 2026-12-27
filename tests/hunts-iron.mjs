@@ -52,6 +52,7 @@
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-48 on half a screen (955x936) Hunt Preparation's Gold Reserve is whole in the three languages, a six-figure amount and its gp
 //   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, no Risk's line is cut (the same audit), and Bold's tooltip keeps its values inside
+//   HU-52 on Bold the comparison before a switch counts Depths to the Depth Limit, as the rest of the page does (the third party audit, 2026-12-27)
 //   HU-50 in a browser on a small laptop (1280x593) in Portuguese and Polish no region's tab lies on the ground's name and every tab of its page is whole (the same audit)
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
@@ -129,7 +130,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   if (falls) e.party.fall_together = false;   // a server that says the party's answer for a death or a full bag
   if (home) Object.assign(e.party, { hunt: home, hunt_risk: theirs, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
-  e.danger = { risk, limit: 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
+  e.danger = { risk, limit: 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, ...(risk === 'bold' ? { limit: 25 } : {}), start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (both) e.hunt_bests.grounds.mosslight_glade.solo = { xp_h: 30100, balance_h: 2200, supply_h: 310, deep: stepOf('mosslight_glade', 6) };   // hunted alone too: the party's record still counts
   if (deep) e.hunt_bests.grounds[now] = { party: { xp_h: 11556, balance_h: 3979, supply_h: 1371, deep: stepOf(now, deep) } };
@@ -1013,19 +1014,31 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-51', it);
     }));
-    if (runs('HU-50')) for (const lang of ['pt-BR', 'pl-PL']) {
-      const it = await show({ width: 1280, height: 593 }, { lang, half: true }), { page } = it;
+    if (runs('HU-50')) for (const [lang, width, height] of [['pt-BR', 1280, 593], ['pl-PL', 1280, 593], ['pt-BR', 1366, 641], ['pl-PL', 1366, 641]]) {
+      const it = await show({ width, height }, { lang, half: true }), { page } = it;
       if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-50 CONTROL: the window did not open in ' + lang);
       else {
         await page.waitForTimeout(500);
-        await shot(page, 'hunts-iron-small-' + lang);
+        await shot(page, 'hunts-iron-small-' + width + '-' + lang);
         const r = await page.evaluate((w) => { const vis = (e) => e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)].filter(vis), win = box(document.querySelector(w + '.hs-win-body')), name = box(document.querySelector(w + '.hw-hd-name'));
           const tabs = all('.hw-hd-tab'), regions = all('.hmap-tabs > *'), page = box(document.querySelector(w + '.hw-hunt-detail'));
           return { off: tabs.filter((e) => box(e).right > page.right + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), over: regions.filter((e) => { const b = box(e); return b.right > name.left && b.left < name.right && b.bottom > name.top && b.top < name.bottom; }).map((e) => e.textContent), cut: regions.filter((e) => e.scrollWidth > e.clientWidth + 1 || box(e).right > win.right).map((e) => e.textContent), tabs: tabs.length, regions: regions.length }; }, W);
         if (r.tabs < 5) fails.push('HU-50 CONTROL: ' + JSON.stringify(r));
-        if (r.off.length || r.over.length || r.cut.length) fails.push('HU-50 at 1280x593 in ' + lang + ': ' + JSON.stringify(r));
+        if (r.off.length || r.over.length || r.cut.length) fails.push('HU-50 at ' + width + 'x' + height + ' in ' + lang + ': ' + JSON.stringify(r));
       }
       await done('HU-50', it);
+    }
+    if (runs('HU-52')) {
+      const it = await show(SIZES[1], { now: 'mosslight_glade', risk: 'bold' }), { page } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-52 CONTROL: the window did not open');
+      else {
+        await page.click(W + '.hw-hunt-enter');
+        await wait(page, (w) => !!document.querySelector(w + '.hc-table') && document.querySelector(w + '.hc-table').childElementCount > 1, W, 5000);
+        const depths = await page.evaluate((w) => { const e = document.querySelector(w + '.hc-table'); return e ? e.innerText.match(/\d+\/\d+/g) : null; }, W);
+        await shot(page, 'hunts-iron-bold-compare');
+        if (!depths || depths.length !== 3 || depths.some((x) => !/\/25$/.test(x))) fails.push('HU-52 switching on Bold with a Depth Limit of 25 the comparison counts ' + JSON.stringify(depths));
+      }
+      await done('HU-52', it);
     }
     if (runs('HU-49')) for (const [id, seats, room] of [['a full bag', [['Brannoc', 'bag_full'], ['Tyler', 'bag_full']], true], ['an away hero', [['Brannoc', 'away']], false], ['a full bag of another player', [['Brannoc', 'bag_full']], false]]) {
       const refuse = () => ({ ok: false, error: 'not_ready', seats: seats.map(([name, error]) => ({ name, error })) });
@@ -1287,6 +1300,7 @@ const MUTANTS = [
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
   ['HU-51 a long value leaves the tooltip', 'src/styles/iron.css', 'flex: 0 99 auto; text-align: left;', 'flex: none;'],
   ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0;', '.hf-pen:not([hidden]) { position: static;'],
+  ['HU-52 the comparison counts to 20 on Bold', 'src/shell/windows/hunt-compare.js', '? ofDepths(n, most)', '? ofDepths(n)'],
   ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
   ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],
   ['HU-49 a full bag\'s refusal has no way out', 'src/shell/make-room.js', 'if (!last || !sc.msg || last.said !== sc.msg) return null;', 'return null;'],

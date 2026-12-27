@@ -20,7 +20,7 @@ Você precisa ter pelo menos 13 anos (ou 16 onde a lei define essa idade) para j
 
 Você entra com um endereço de e-mail e uma senha. Você é responsável por manter os dois em segurança. Não compartilhe, venda nem transfira sua conta. Podemos suspender ou encerrar contas que violem estes Termos ou que tenhamos motivo razoável para acreditar que estão sendo usadas em fraude.
 
-Toda conta tem dois espaços de personagem. Você pode comprar mais com ouro do jogo, até cinco personagens no total. Até quatro personagens de uma conta podem jogar ao mesmo tempo (caçar, coletar, produzir), e o jogo também limita quantos podem jogar ao mesmo tempo a partir de uma mesma rede.
+Toda conta pode ter quatro personagens, sem custo. Os quatro podem jogar ao mesmo tempo (caçar, coletar, produzir), e o jogo também limita quantos podem jogar ao mesmo tempo a partir de uma mesma rede.
 
 ## 3. Licença
 
@@ -112,7 +112,7 @@ Você concorda em defender e proteger o Desenvolvedor contra reclamações, perd
 
 ## 13. Encerramento da sua conta
 
-Você pode parar de jogar a qualquer momento. Para excluir sua conta, peça a nós (veja a Política de Privacidade). Podemos suspender ou encerrar sua conta ou seu acesso aos serviços online por qualquer motivo, inclusive a violação destes Termos, com ou sem aviso. Quando sua conta termina, sua licença termina, e podemos apagar os personagens e os dados da conta.
+Você pode parar de jogar a qualquer momento. Você pode excluir sua conta em Ajustes, em Conta (veja a Política de Privacidade). Podemos suspender ou encerrar sua conta ou seu acesso aos serviços online por qualquer motivo, inclusive a violação destes Termos, com ou sem aviso. Quando sua conta termina, sua licença termina, e podemos apagar os personagens e os dados da conta.
 
 ## 14. Mudanças nestes Termos
 

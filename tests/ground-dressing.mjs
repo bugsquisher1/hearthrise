@@ -118,6 +118,12 @@ async function pure(base) {
     if (rules && JSON.stringify(dress.dressObjects(authoredRow, rules)) !== JSON.stringify(laid)) out.push('DR-4 ' + row.id + ': the same rows laid different pieces the second time');
   }
 
+  /* DR-1 on a bare floor of 40 x 40 as well: since every ground was painted (2026-12-27) no map lays enough of a varied floor to show a stuck pick */
+  const vary = await imp('src/world/core/ground-variety.js'), picks = new Map();
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { const i = vary.varietyIndex(0, x, y, 7); picks.set(i, (picks.get(i) || 0) + 1); }
+  const most = Math.max(...picks.values()) / 1600;
+  if (most > MAX_SHARE) out.push('DR-1 a varied floor draws one tile on ' + (100 * most).toFixed(1) + '% of its cells (at most ' + 100 * MAX_SHARE + '%)');
+
   /* DR-5, DR-6: a fixture map: a 40 x 30 hall with a wall block, a water pool and a one-tile lane */
   const rowsF = [];
   for (let y = 0; y < 30; y++) {

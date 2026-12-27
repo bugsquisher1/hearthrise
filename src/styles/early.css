@@ -14,7 +14,7 @@
 :root[data-ui="iron"] .rc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .rc-hero { min-width: 0; padding: 0 calc(7 * var(--m-ap)); text-align: center; }
 :root[data-ui="iron"] .rc-hero + .rc-hero { border-left: 1px solid var(--k-groove); box-shadow: -1px 0 0 var(--k-void); }
-:root[data-ui="iron"] .rc-stand { position: relative; display: block; height: calc(62 * var(--m-ap)); overflow: hidden;
+:root[data-ui="iron"] .rc-stand { position: relative; display: block; height: clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap))); overflow: hidden;
   background: radial-gradient(ellipse 45% 60% at 50% 78%, color-mix(in srgb, var(--k-fire-glow) 26%, transparent), transparent 100%); }
 :root[data-ui="iron"] .rc-stand > canvas { position: absolute; z-index: 1; left: 50%; bottom: calc(10 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); margin-left: calc(-21 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .rc-stand > .ik-pedestal { position: absolute; left: 50%; bottom: 0; margin-left: calc(-44 * var(--m-ap)); }
@@ -42,6 +42,15 @@
 :root[data-ui="iron"] .rc-tally dd { margin: 0; font-weight: 700; color: var(--k-gain); }
 :root[data-ui="iron"] .rc-tally .is-none dd { color: var(--k-warn); }
 :root[data-ui="iron"] .rc-msg { flex: 1; min-width: 0; margin: 0; font: 600 var(--t-small)/1.25 var(--f-ui); text-align: right; color: var(--k-warn); }
+/* a small laptop (1366x641, 1280x593): the figures stand shorter, so Start Hunt is in view; lower still the page scrolls under it (the third party audit, 2026-12-27) */
+:root[data-ui="iron"] .rc > .rc-foot { position: sticky; z-index: 2; bottom: calc(-4 * var(--m-ap)); background: var(--k-body); box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-body); }
+@media (max-height: 620px) {
+  :root[data-ui="iron"] .rc-head { padding-bottom: calc(2 * var(--m-ap)); margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand { height: calc(38 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand > canvas { bottom: 0; }
+  :root[data-ui="iron"] .rc-stand > .ik-pedestal { display: none; }
+  :root[data-ui="iron"] .rc-does { margin-bottom: calc(1 * var(--m-ap)); }
+}
 
 /* ── THE CACHE: every own hero's caches in a strip, then the sealed box on its stone, or three rewards a third of it each ── */
 :root[data-ui="iron"] .cb { display: flex; flex-direction: column; margin: calc(-6 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }

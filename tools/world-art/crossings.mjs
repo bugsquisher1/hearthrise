@@ -16,6 +16,10 @@
 //           class span or bridge (a bridge, a pier) or a stepping stone, drawn as the renderer draws it (its first frame,
 //           at its anchor).
 //
+// BLIND   a ground whose floor is painted in its water's own colours (the Sallow Moss's puddles, 2026-12-26) has almost no
+//         WATER colour left, so no open tile of it can ever read WET. `seen` hands back each map's share of its water those
+//         colours still cover, and [wet] in tests/world-assets.mjs pins the walk mask of every ground under SEES_WATER.
+//
 // A town (ground: null) is drawn from its materials tile by tile, so its open tiles are never painted water; a map on
 // another grid than the base one is skipped (its own lane checks it). Pure: takes the decoded atlases, reads no file.
 
@@ -26,16 +30,17 @@ export const FOOTHOLD_IDS = Object.freeze(['mb_stepping_stones', 'mb_stepping_st
 export const FOOT = Object.freeze({ half: 6, rise: 6 });   // 13 px wide, 7 px tall, ending on the tile's south row
 const WET_SHARE = 0.5;
 const WATER_ODDS = 20;
+export const SEES_WATER = 0.25;
 
 /* the decoded sheet a record is on: `atlas` is one image, or a paged set's pages, page 1 first (build.mjs pageImage) */
 const pageOf = (atlas, r) => (Array.isArray(atlas) ? atlas[((r && r.page) || 1) - 1] : atlas);
 const rgb = (img, x, y) => { const i = (y * img.width + x) * 4; return img.data[i + 3] ? (img.data[i] << 16) | (img.data[i + 1] << 8) | img.data[i + 2] : -1; };
 
 /**
- * @param {{ maps: object[], atlases: { manifest: object, atlas: object | object[] }[], materials: object }} d
+ * @param {{ maps: object[], atlases: { manifest: object, atlas: object | object[] }[], materials: object, seen?: Map<string, number> }} d
  * @returns {{ rule: 'wet', id: string, x: number, y: number, detail: string }[]}
  */
-export function wetFootFindings({ maps, atlases, materials }) {
+export function wetFootFindings({ maps, atlases, materials, seen = new Map() }) {
   const sprites = new Map(), terrains = new Map();
   for (const a of atlases) {
     for (const [id, s] of Object.entries(a.manifest.sprites || {})) if (!sprites.has(id)) sprites.set(id, { s, img: pageOf(a.atlas, s) });
@@ -70,6 +75,7 @@ export function wetFootFindings({ maps, atlases, materials }) {
     }
     const waterC = new Set();
     for (const [c, k] of inWater) if (k / nWater >= WATER_ODDS * ((onLand.get(c) || 0) / Math.max(1, nLand))) waterC.add(c);
+    if (nWater) seen.set(map.id, [...waterC].reduce((a, c) => a + inWater.get(c), 0) / nWater);
     if (!waterC.size) continue;
     /* every bridge's opaque pixels, where the renderer draws them; a stone holds the foot of the tile it lies on (its art
        ends 3 px above the contact row by its anchor, under the walker's shadow) */

@@ -20,7 +20,7 @@ Aby grać w Hearthrise, musisz mieć co najmniej 13 lat (lub 16 tam, gdzie taki 
 
 Logujesz się adresem e-mail i hasłem. Odpowiadasz za ich bezpieczeństwo. Nie udostępniaj, nie sprzedawaj i nie przekazuj swojego konta. Możemy zawiesić lub zamknąć konta, które łamią ten Regulamin albo co do których mamy uzasadnione podejrzenie oszustwa.
 
-Każde konto ma dwa miejsca na postacie. Więcej kupisz za złoto z gry, łącznie do pięciu postaci. Na jednym koncie mogą grać jednocześnie (polować, zbierać, wytwarzać) najwyżej cztery postacie, a gra ogranicza też liczbę grających jednocześnie z jednej sieci.
+Na każdym koncie można mieć cztery postacie, bez opłat. Wszystkie cztery mogą grać jednocześnie (polować, zbierać, wytwarzać), a gra ogranicza też liczbę grających jednocześnie z jednej sieci.
 
 ## 3. Licencja
 
@@ -112,7 +112,7 @@ Zgadzasz się bronić i chronić Twórcę przed roszczeniami, stratami, szkodami
 
 ## 13. Zamknięcie konta
 
-Możesz przestać grać w każdej chwili. Aby usunąć konto, zwróć się do nas (zobacz Politykę prywatności). Możemy zawiesić lub zamknąć twoje konto albo dostęp do usług online z dowolnego powodu, w tym za łamanie tego Regulaminu, z uprzedzeniem lub bez. Gdy konto się kończy, kończy się też licencja i możemy usunąć postacie i dane konta.
+Możesz przestać grać w każdej chwili. Konto usuniesz w Ustawieniach, w części Konto (zobacz Politykę prywatności). Możemy zawiesić lub zamknąć twoje konto albo dostęp do usług online z dowolnego powodu, w tym za łamanie tego Regulaminu, z uprzedzeniem lub bez. Gdy konto się kończy, kończy się też licencja i możemy usunąć postacie i dane konta.
 
 ## 14. Zmiany Regulaminu
 

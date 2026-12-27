@@ -306,7 +306,6 @@ const NEXT_ACTION = Object.freeze({
   roast_wait: t('coach.cook_first_title'),
   crowd_ability: t('coach.next_crowd_ability'),
   first_roast: t('coach.first_roast_title'),
-  meal_stored: t('coach.next_meal_stored'),
   party_outfit: t('coach.next_party_outfit'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
@@ -527,8 +526,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('job_due', t('coach.job_due_title'), t('coach.job_due'),
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
-  step('meal_stored', t('coach.meal_stored_title'), t('coach.meal_stored'), 'storage', READ,
-    { reactive: true, gotIt: true, lesson: 'food', inWindow: t('coach.meal_stored_in'), when: [IN_TOWN, { kind: 'stored_item', item: 'cooked_shrimp', n: 10 }, { kind: 'food_short', n: 40 }, { kind: 'level_at', at: 5, below: 26 }] }),
   step('equip_upgrades', 'Upgrades Found',
     'Open Inventory and press Equip upgrades.',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],
@@ -1414,7 +1411,7 @@ function roomWords(f, what) {
   const clear = what === 'stop' && held >= 0 && (f.slots[held].conditions || []).length > 0;
   const on = { barSlot: at, spell: a.id };
   if (what === 'crowd') return { ...on, text: held >= 0 ? t('coach.crowd_held', v) : t('coach.crowd_add', v), textIn: held >= 0 ? t('coach.crowd_rule', v) : t('coach.crowd_in', v) };
-  return { ...on, text: t('coach.king_ahead_add', v), textIn: held < 0 ? t('coach.interrupt_in', v) : clear ? t('coach.interrupt_rule_clear') : t('coach.interrupt_rule'), needs: 'target_winding_up', held: held >= 0 };
+  return { ...on, text: t(held < 0 ? 'coach.king_ahead_add' : 'coach.king_ahead_held', v), textIn: held < 0 ? t('coach.interrupt_in', v) : clear ? t('coach.interrupt_rule_clear') : t('coach.interrupt_rule'), needs: 'target_winding_up', held: held >= 0 };
 }
 /* The card as stated from the facts ({ text, barSlot?, store?, other?, who? }), or null when it cannot be stated truly. */
 function stated(card, facts) {

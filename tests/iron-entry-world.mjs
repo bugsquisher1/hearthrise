@@ -20,6 +20,7 @@
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 //   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
 //   EW-12 in a browser on half the screen (955x936) no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
+//   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -107,6 +108,8 @@ try {
     await page.click('[data-id-go="create"]');
     await screen('create');
     await small(lang + ' account', false);
+    const age = { en: W, 'pt-BR': PT, 'pl-PL': PL }[lang].age;
+    step('EW-13 Create Account says the age to play, ' + lang, !!age && (await page.textContent('.id-agree')).includes(age), age);
     await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
     await says();
     await small(lang + ' refused', true);

@@ -549,8 +549,8 @@
 /* A NARROW WINDOW (a browser on half the screen; review T134): no room for a map beside the list and the page, so the map and its key step out, the
    regions stand over the list, and the party under it. Two hunts side by side take the list's place, and its presses bring the list back */
 :root[data-ui="iron"] .hs-win[data-hs-win="hunts"] .hs-win-body:has(.is-iron) { container: hunts / inline-size; }
-/* a small laptop's browser (1280 wide; the 50-party audit, 2026-12-26): the longer languages' tabs stand closer, so the last region is off the ground's name and Preparation is on the page */
-@container hunts (max-width: 1240px) {
+/* a small laptop's browser (1280 and 1366 wide; the party audits, 2026-12-26 and 27): the longer languages' tabs stand closer, so the last region is off the ground's name and Preparation is on the page */
+@container hunts (max-width: 1300px) {
   :root[data-ui="iron"]:not(:lang(en)) .is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }
   :root[data-ui="iron"]:not(:lang(en)) .is-iron .hmap-tabs { padding-left: 0; }
   :root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hd-tab { padding-inline: calc(2 * var(--m-ap)); letter-spacing: 0; }

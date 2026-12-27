@@ -65,10 +65,10 @@ function autoPop(v, sc) {
   const shut = (id) => deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
     facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigOf(r) ? [[t('roads.big_move'), t('roads.by_hand_only', { name: bigOf(r).n }), 'big']] : bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
-  return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: back,
+  return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: true,
     acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
     parts: /** @type {any[]} */ (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
-      .concat({ p: 'sec', text: t('roads.follow') }, back ? { p: 'list', across: true, rows: list } : list) };
+      .concat({ p: 'sec', text: t('roads.follow') }, { p: 'list', across: true, rows: list }) };   // side by side: one under the other, the third lay out of sight on a small laptop (the third party audit, 2026-12-27)
 }
 /** The Road picked in the Auto-Allocate panel: the one pressed, the one followed, the furthest walked, else the weapon's first. */
 export const followed = (v, sc) => { const b = buildOf(v.tl, v.tl.hand), r = roadOf(sc.follow); return r && r.weapon === v.tl.hand ? r.id : b.follow || mainRoad(b) || FIRST_ROAD[v.tl.hand]; };

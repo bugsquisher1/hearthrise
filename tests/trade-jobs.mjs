@@ -71,6 +71,10 @@
 //              held) is refused storage_full {need 1, used, cap} and moves nothing; one space left, a Cook Shrimp fed from the bag needs two
 //              (its face and the shrimp a stop hands back) and is refused; CONTROL: the Catch Shrimp job starts in that one space and its settle
 //              leaves Storage at its room, never past it
+//   TJ-GEAR    THE SERVER KNOWS EVERY WEAPON (Security 2026-12-27, 3314 to 3316): each weapon in ITEMS (but those of a ground still closed) has its hunt role and chest family, and a Masterwork's
+//              role, family and task tier are its plain piece's, the Shop has its price
+//   TJ-LOCK    A JOB NEVER USES UP A LOCKED PIECE (Security 2026-12-27; 3317-work-item-lock.sql): with Steel Swords in the bag and Storage locked, the row,
+//              its order and both starts answer item_locked and nothing moves; unlocked, or with only the bars locked, the job takes one
 //   TJ-AFFORD  THE PURSE IS IN THE COUNT (lane/bench-cut-quotes): a new company's own first Cook Shrimp row starts; at every purse the quoted
 //              count is the most sets the day, the stock and the purse allow (core/trades.js's own fee): the start takes that count to the
 //              coin and refuses one set more; not one set paid for, the row says insufficient_gold and one set's fee, a job with no fee
@@ -114,6 +118,7 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
+import { MASTERWORK_BASES, masterworkOf } from '../src/data/gear-cuts.js';
 import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
 /* The fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill); TJ-LEAN's town settle and TJ-BUSY's hearth run
    drive the artisan channel, inert machinery until its own retirement: the fixture rows are planted in the main replay (the edge's
@@ -138,6 +143,7 @@ const { mulberry32 } = await mod('src/core/rng.js');
 const { workStopMs } = await mod('src/core/work-day.js');
 const { imbueRecipe } = await mod('src/core/imbue.js');
 const { ITEMS } = await mod('src/data/items.js');
+const { UNREACHABLE } = await mod('src/data/catalogue-coherence.js');
 const { DANGER_GROUNDS, GEAR_STEPS } = await mod('src/data/danger.js');
 const { KINDS, KIT_FACES } = await mod('src/data/trades.js');
 const { STORE_KIT, storePriceOf, storeTerms } = await mod('src/data/store-kit.js');
@@ -1798,6 +1804,50 @@ const ARMS = {
     if (!lim || lim.error !== 'rate_limited') p.push('the 31st count read in a minute answered ' + js(lim));
     return p;
   },
+
+  'TJ-GEAR': async (db) => {
+    const p = [], ids = async (sql) => new Map((await q(db, sql)).map((r) => [r.id, String(r.v)]));
+    const role = await ids('select item_id as id, weapon_type as v from public.hr_hunt_weapons'), family = await ids('select item_id as id, family as v from public.hr_chest_weapon_families');
+    const price = await ids('select item_id as id, unit as v from public.hr_hunt_vendor_value'), tier = await ids("select item_id as id, equip_slot || ' ' || tier as v from public.hr_tally_tiers");
+    const bare = Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'weapon' && !UNREACHABLE.staged.includes(id) && (!role.has(id) || !family.has(id)));
+    if (bare.length) p.push('the server has no role or family for ' + bare.length + ' weapon(s): ' + bare.slice(0, 5).join(', '));
+    for (const base of MASTERWORK_BASES) {
+      const id = masterworkOf(base);
+      for (const [what, m] of [['role', role], ['chest family', family], ['task tier', tier]]) if (m.get(id) !== m.get(base)) p.push(`${id}: its ${what} is ${m.get(id)}, ${base}'s ${m.get(base)}`);
+      if (!(Number(price.get(id)) > 0)) p.push(`${id}: the Shop has no price for it (tests/vendor-one-price.mjs holds each price)`);
+    }
+    return p;
+  },
+
+  'TJ-LOCK': async (db) => {
+    const p = [], R = 'finish_steel_sword_b2';
+    await lit(db);
+    await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await openAll(db, u);
+    await db.query("insert into public.account_work_benches (user_id, trade, tier) values ($1, 'smithing', (select max(tier) from public.hr_bench_tiers where trade = 'smithing'))", [u]);
+    await setPurse(db, u, 50000000);
+    await setBank(db, u, 'steel_sword', 3);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'steel_sword', 2)", [u]);
+    const lock = (item, on) => (on ? db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) values ($1, 0, $2, true)', [u, item]) : db.query('delete from public.player_item_rules where user_id = $1 and item_id = $2', [u, item]));
+    const order = async (n, gold) => { await clear(db); return as(db, u, 'select public.hr_trade_order_start(0, $1, $2, $3::bigint, $4::uuid) as r', [R, n, gold, idem()]); };
+    const rest = async () => { const s = JSON.parse(await snapshot(db, u)); return js([s[0].purse, s[0].bank, s[0].bag, s[0].jobs]); };
+    const open = await rowOf(db, u, R);
+    if (!open || !open.quote.ok || !open.order.ok || open.quote.count !== 5) return ['CONTROL: unlocked, five swords open the job as ' + js(open && [open.quote, open.order])];
+    await lock('steel_sword', true);
+    const shut = await rowOf(db, u, R), was = await rest(), gold = Number(open.quote.work ? open.quote.work.gold : open.quote.fee);
+    if (shut.quote.error !== 'item_locked' || shut.quote.item_id !== 'steel_sword' || shut.order.error !== 'item_locked') p.push('the row of a locked sword reads ' + js([shut.quote, shut.order]));
+    const a = await start(db, u, R, 1, gold), b = await order(5, gold);
+    if (a.error !== 'item_locked' || b.error !== 'item_locked') p.push('the starts of a locked sword answer ' + js([a.error || a.ok, b.error || b.ok]));
+    if (await rest() !== was || await openJob(db, u)) p.push('a refused start moved something: ' + await rest());
+    /* a locked bar is a material, and another hero's lock is not this one's: both still work */
+    await lock('steel_sword', false); await lock('steel_bar', true);
+    const ok = await start(db, u, R, 1, gold);
+    if (!ok.ok) p.push('a locked bar shut the job: ' + js(ok));
+    else if (await one(db, "select coalesce(sum(qty), 0)::int from public.player_inventory where user_id = $1 and item_id = 'steel_sword'", [u]) !== 1) p.push('the unlocked job did not take one sword from the bag');
+    return p;
+  },
 };
 
 async function runArms(db, only) {
@@ -1909,6 +1959,11 @@ const MUTANTS = [
     find: "'fee', v_q->'fee'", repl: "'fee', to_jsonb(public.hr_trade_job_fee(r.kind, r.band, v_n + 1))" },
   { arm: 'TJ-AMOUNT', name: 'the count read is not limited', fn: 'public.hr_trade_job_count_quote(integer,text,integer)',
     find: 'if not public.hr_rate_ok(', repl: 'if false and not public.hr_rate_ok(' },
+  { arm: 'TJ-GEAR', name: 'the server has no role for the Masterwork staff', sql: "delete from public.hr_hunt_weapons where item_id = 'willow_staff_masterwork'",
+    undo: "insert into public.hr_hunt_weapons (item_id, weapon_type) select 'willow_staff_masterwork', weapon_type from public.hr_hunt_weapons where item_id = 'willow_staff'" },
+  { arm: 'TJ-LOCK', name: 'a job uses up a locked sword', fn: 'public.hr_trade_open_of(uuid,integer,text)', find: 'when kp.item is not null then', repl: 'when false then' },
+  { arm: 'TJ-LOCK', name: 'a locked bar shuts the job', fn: 'public.hr_trade_open_of(uuid,integer,text)',
+    find: "and exists (select 1 from public.hr_item_slots s where s.item_id = e.key and s.equip_slot <> 'ammo')", repl: '' },
   { arm: 'TJ-RETRY', name: 'THE CHECK THIS REPLACED: the switch off after the cut refuses a retry',
     text: ["if v_lit is null or (v_lit and to_regprocedure('public.hr_hearth_fuel_of(text)') is null) then", "if v_lit is distinct from (to_regprocedure('public.hr_hearth_fuel_of(text)') is not null) then"] },
   { arm: 'TJ-RETRY', name: 'a lit switch before the cut is not refused',

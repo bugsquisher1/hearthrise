@@ -146,6 +146,14 @@ function trains(e) {
   e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
 }
 
+/* a Smith who can finish one Steel Sword (WK-23) */
+const masterworkJob = (e) => {
+  account(e); e.inventory = { steel_sword: 1, steel_bar: 63 };
+  const tj = e.trade_jobs, r = jobRecipes().find((x) => x.id === 'finish_steel_sword_b2');
+  tj.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs,
+    quote: { ok: true, count: 1, fee: 0, made: 1, ends_at: new Date(Date.parse(e.now) + HOUR).toISOString() }, order: order(1, 1, 1, 1, r.inputs, e.now, 3240) });
+};
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('WK-1', 'WK-2', 'WK-3')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
@@ -351,6 +359,23 @@ async function checks(overrides, shots, opts) {
           const again = await read(), left = await page.evaluate((w) => document.querySelector(w + '.wk').classList.contains('is-tiers'), W);
           if (!over || again !== 'woodcrafting,bolt_b3' || left) fails.push('WK-17 the link over Party Supplies reads ' + JSON.stringify([over, again, left])); }
       }
+      await ctx.close();
+    }
+    /* a phone's Work sheet hides what a job uses, but never a job that takes a piece of gear (2026-12-27) */
+    if (runs('WK-23')) for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+      const at = ' on a phone at ' + viewport.width + 'x' + viewport.height;
+      const { ctx, page, errors, s, up } = await open({ viewport, touch: true, shippedFonts: true, mutateEnv: masterworkJob });
+      if (!up || !(await openWin(page, 'g', 'skills-trade')) || !(await wait(page, (q) => !!document.querySelector(q), W + '[data-hs-act="tjob-cat"]', 8000))) { fails.push('WK-23 the Work sheet did not open' + at); await ctx.close(); continue; }
+      await page.locator(W + '[data-hs-act="tjob-cat"]', { hasText: 'Smithing' }).tap(); await page.waitForTimeout(400);
+      await page.locator(W + '[data-hs-act="tjob-pick"]', { hasText: 'Masterwork' }).tap(); await page.waitForTimeout(400);
+      const r = await page.evaluate((w) => { const see = (q) => { const e = document.querySelector(w + q), b = e && e.getBoundingClientRect(), o = b && b.height > 4 ? document.elementFromPoint(b.x + 8, b.y + b.height / 2) : null; return o && (o === e || e.contains(o)) ? e.textContent.trim() : null; };
+        return [see('.hw-job-inputs'), see('.hw-work-go')]; }, W);
+      await shot(page, 'work-phone-masterwork-' + viewport.width);
+      if (!/21 Steel Bars and 1 Steel Sword/.test(r[0] || '') || r[1] !== 'Start') fails.push('WK-23 the pieces it takes and Start in sight' + at + ': ' + JSON.stringify(r));
+      await page.locator(W + '.hw-work-go').tap(); await page.waitForTimeout(500);
+      const sent = asked(s, 'hr_trade_job_start');
+      if (sent.length !== 1 || sent[0].p_recipe !== 'finish_steel_sword_b2' || sent[0].p_count !== 1) fails.push('WK-23 Start sent ' + JSON.stringify(sent) + at);
+      if (errors.length) fails.push('WK-23 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     if (runs('WK-20')) {
@@ -768,12 +793,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-23')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: SLIM.width, height: 768 }]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height;
-      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => {
-        account(e); e.inventory = { steel_sword: 1, steel_bar: 63 };
-        const tj = e.trade_jobs, r = jobRecipes().find((x) => x.id === 'finish_steel_sword_b2');
-        tj.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs,
-          quote: { ok: true, count: 1, fee: 0, made: 1, ends_at: new Date(Date.parse(e.now) + HOUR).toISOString() }, order: order(1, 1, 1, 1, r.inputs, e.now, 3240) });
-      } });
+      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: masterworkJob });
       s.answer = { hr_trade_order_start: (b) => ({ ok: true, at: s.env.now, echo: b.p_recipe }) };
       if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open' + at); await ctx.close(); continue; }
       await click(page, '.wk-tool[data-trade="smithing"]', 300);
@@ -977,6 +997,7 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-23 a phone hides the sword a Masterwork takes', 'src/styles/work.css', '.hw-job:not(.takes-gear) .hw-job-inputs { display: none; }', '.hw-job .hw-job-inputs { display: none; }'],
     ['WK-23 the plus button hangs over the edge', 'src/styles/iron-work.css', '.wk-typed > button { width: 30px; min-width: 0; }', '.wk-typed > button { width: 72px; min-width: 0; }'],
     ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
     ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],

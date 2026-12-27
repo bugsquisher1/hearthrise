@@ -389,6 +389,10 @@ export async function rules(base) {
     const mendNew = only('add_skill', { grouped: (await imp('src/shell/widgets/iron-coach.js')).barSays });
     if (!mendNew || /slot \d/i.test(mendNew.text)) fails.push('TO-15 on the new bar the recovery card counts slots: ' + JSON.stringify(mendNew && mendNew.text));
     if (only('add_skill', { discipline: 'destruction' })) fails.push('TO-15 a wand, which has no recovery, is asked to add one');
+    /* one ability on the bar past the first week is said once (week audit 135); two, or a hero still in it, is not */
+    const fewAt = (over) => only('few_abilities', Object.assign({ huntId: null, charLevel: 40, slots: [strike, null, trout[2]] }, over)), few = fewAt({});
+    if (!few || few.barSlot !== 1 || !few.spell || !/add /.test(few.text)) fails.push('TO-15 a Level 40 hero with one ability is not told of a second: ' + JSON.stringify(few));
+    if (fewAt({ charLevel: 20 }) || fewAt({ slots: [strike, { ...strike, id: 'dig_in' }] }) || fewAt({ read: new Set(['few_abilities']) })) fails.push('TO-15 the second ability is asked for in the first week, with two on the bar, or after Got it');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
     if (only('food_order', { supplies: [], slots: trout }) || only('food_order', { slots: [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
@@ -736,6 +740,7 @@ export async function rules(base) {
 
 const MUTANTS = [
   ['the coach\'s facts drop the ground a hero hunts', 'src/session/tutorial-sections.js', "huntId: typeof h.huntId === 'string' && ID.test(h.huntId) ? h.huntId : null, joins", 'joins', 'TO-9'],
+  ['one ability at Level 40 is never said (TO-15)', 'src/data/hunt-tutorial.js', "s.type === 'ability').length < 2 : null", "s.type === 'ability').length < 1 : null", 'TO-15'],
   ['the Mill Cellar speaks (TO-15)', 'src/data/hunt-tutorial.js', 'if (facts.huntId === CELLAR) return null;', '', 'TO-15'],
   ['a second ability is never asked for (TO-15)', 'src/data/hunt-tutorial.js', "crowd_ability: (f) => roomWords(f, 'crowd'),", 'crowd_ability: () => null,', 'TO-15'],
   ['an ability on the bar is asked for again (TO-15)', 'src/data/hunt-tutorial.js', "t(held < 0 ? 'coach.king_ahead_add' : 'coach.king_ahead_held', v)", "t('coach.king_ahead_add', v)", 'TO-15'],

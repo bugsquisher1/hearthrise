@@ -18,7 +18,7 @@ export const STALL = {
   sec_party: 'Melhorias do Grupo',
   buy_all: 'Comprar e Equipar Tudo — {price}',
   for_sale: 'Melhorias à Venda',
-  trades_for_sale: 'Itens "Troca" à Venda',
+  trades_for_sale: 'Melhorias Parciais à Venda',
   none: 'Nenhuma',
   none_affordable: 'Ouro Insuficiente',
   sec_gold: 'Ouro',

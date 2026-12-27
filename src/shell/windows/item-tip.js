@@ -221,7 +221,9 @@ export function showHtml(doc, anchor, key, html, label = false, right = false) {
   if (x < 4 || (right && r.right + GAP + w <= view.innerWidth - 4)) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
-  if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
+  /* a picture in a row of them, its window too wide for a card beside it (the House's rooms): over it, never on the next ones (week audit) */
+  const inRow = !fitsLeft && !fitsRight && anchor.classList.contains('ti-door');
+  if ((label || inRow) && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
   el.style.left = Math.round(x) + 'px';
   el.style.top = Math.round(y) + 'px';
   if (phone) view.setTimeout(() => { if (tipFor === anchor && covered(doc, anchor)) hideTip(doc, true); }, 160);
@@ -231,7 +233,6 @@ function covered(doc, el) {
   const r = el.getBoundingClientRect(), top = r.width ? doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
   return !top || !(el.contains(top) || top.contains(el) || top.closest('.hw-tip'));
 }
-
 /** Hide the tooltip. On touch only a press does (`byPress`): the emulated hover's mouseout fires when the row it points at moves. */
 export function hideTip(doc, byPress) {
   if (touching(doc) && !byPress) return;

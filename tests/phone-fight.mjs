@@ -17,6 +17,7 @@
 //   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
+//   PF-12 Loadouts, Heroes and Configure Action, upright, in three languages: nothing cut at the right, no piece over another, an ability's name and what it replaces whole
 //   PF-11 Work's board shows an imbuement's materials whole, none over another
 //   PF-10 a boss's press keeps its words inside itself while it is off, the reason beside it, in three languages
 //   PF-9  what the second party audit found cut on a phone, at 375x553 in Portuguese and 393x659 in Polish: the Farm's and the Shop's presses, the Market's tools, the Depth figures,
@@ -73,6 +74,12 @@ const TIGHT = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClient
   const r = document.createRange(), box = e.getBoundingClientRect(); r.selectNodeContents(e); const t = r.getBoundingClientRect();
   return t.left < box.left - 1 || t.right > box.right + 1 || (/\p{L}{4}/u.test(e.textContent) && box.width < 40) ? [e.textContent.trim().slice(0, 40) + ' (' + Math.round(t.width) + ' in ' + Math.round(box.width) + ')'] : [];
 });
+/* two of the pieces named by `qs`, each drawn, that lie over one another */
+const OVER = (qs) => {
+  const all = qs.flatMap((q) => [...document.querySelectorAll(q)]).filter((e) => e.getClientRects().length).map((e) => ({ e, r: e.getBoundingClientRect() }));
+  return all.flatMap((a, i) => all.slice(i + 1).filter((b) => !a.e.contains(b.e) && !b.e.contains(a.e)
+    && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2).map((b) => a.e.className + ' lies over ' + b.e.className)).slice(0, 4);
+};
 /* a side not chosen yet (hr_faction_section), so the window opens by itself */
 const SIDES = (e) => { const H = 3600000; e.factions = { faction: null, can_join: true, joined_at: null, swap: null, swap_ready_at: null, standing: { last_ember: 0, first_flame: 0 }, today_ms: 0, day_cap_ms: 24 * H,
   pieces: [['flamebearer', 'first_flame', 25], ['emberkeeper', 'last_ember', 25]].map(([id, faction, h]) => ({ id, faction, need_ms: h * H, held: false })), swap_need_ms: 10 * H, cooldown_ms: 168 * H }; };
@@ -331,6 +338,55 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (wrong.length) fails.push('PF-8 the page threw ' + wrong[0]);
     await ctx.close();
   }
+  /* PF-12: Loadouts, Heroes and Configure Action, opened as a player opens them (audit 131, 2026-12-27), at the smallest phone too and in the longer languages */
+  if (runs('PF-12')) for (const [lang, viewport] of [['en-US', SIZES.upright], ['pt-BR', { width: 375, height: 553 }], ['pl-PL', SIZES.upright]]) {
+    const at = lang + ' ' + viewport.width;
+    const { ctx, page, errors } = await open({ viewport, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: FOUR,
+      before: async (pg) => { await NEW(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
+    const look = async (what, root, parts, whole) => {
+      for (const w of await page.evaluate(WIDER, root)) fails.push('PF-12 ' + at + ' ' + what + ': cut at the right: ' + w);
+      for (const o of await page.evaluate(OVER, parts)) fails.push('PF-12 ' + at + ' ' + what + ': ' + o);
+      for (const l of await page.evaluate(LOST, whole)) fails.push('PF-12 ' + at + ' ' + what + ': ' + l);
+    };
+    if (!await wait(page, () => !!document.querySelector('.ph-face'))) { fails.push('PF-12 CONTROL ' + at + ': no heroes'); await ctx.close(); continue; }
+    await page.waitForTimeout(600);
+    await tap('.ph-hearth'); await tap('.ph-menu [data-hs-open="hunts"]');
+    await wait(page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt').length > 1);
+    await page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(page, () => !!document.querySelector('.hd-guide'));
+    await tap('[data-hs-act="to-ready"]'); await tap('.rdy-loadouts [data-hs-act="go-prep"]');
+    if (!await wait(page, () => !!document.querySelector('.ld .ld-gear > *'))) fails.push('PF-12 CONTROL ' + at + ': Loadouts did not open');
+    else {
+      await page.waitForTimeout(500);
+      await shot(page, 'upright-40-loadouts-' + lang);
+      await look('Loadouts', '.ld', ['.ld-head > *', '.ld-gear > *', '.ld-grp', '.ld-edits > *', '.ld-rules > *'], ['.ld-foot > button']);
+      await tap('[data-hs-win="hunt-prep"] .hs-close');
+    }
+    /* the one way to Heroes in this look is a Rename the moderators asked for (iron-rename.js), so it is opened by the app's own press */
+    await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-app', 'all'); document.querySelector('.ph').appendChild(b); b.click(); b.remove(); });
+    if (!await wait(page, () => !!document.querySelector('.hz-list > .hz-row .hz-name') && !!document.querySelector('.hz-pane .ik-row'))) fails.push('PF-12 CONTROL ' + at + ': Heroes did not open');
+    else {
+      await page.waitForTimeout(500);
+      await shot(page, 'upright-41-heroes-' + lang);
+      await look('Heroes', '.hz', ['.hz-row .hz-who', '.hz-row > .hz-bars', '.hz-row > .hz-acts', '.hz-foot > div', '.hz-head', '.hz-side > .ik-tabs', '.hz-pane'], ['.hz-list > .hz-row:first-child .hz-pick']);
+      const tall = await page.evaluate(() => Math.round(document.querySelector('.hz').clientHeight)), first = await page.evaluate(() => Math.round(document.querySelector('.hz-row .hz-who').getBoundingClientRect().width));
+      if (tall < viewport.height / 2 || first < 120) fails.push('PF-12 ' + at + ' Heroes: the page stands ' + tall + ' px tall, a hero has ' + first + ' px for its name');
+      await tap('[data-hs-win="characters"] .hs-close');
+    }
+    await tap('.ph-face'); await page.locator('.hi-bar .hb-slot:not(.is-shut)').first().tap(); await page.waitForTimeout(500);
+    if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="configure-action"]'))) await tap('.hi-menu [data-x="edit"]');
+    if (!await wait(page, () => !!document.querySelector('[data-hs-win="configure-action"] .cfa-list .cfa-ab'))) fails.push('PF-12 CONTROL ' + at + ': Configure Action did not open');
+    else {
+      await page.waitForTimeout(500);
+      await shot(page, 'upright-42-action-' + lang);
+      await look('Configure Action', '.cfa-left', ['.cfa-tabs > *'], ['.cfa-tabs button', '.cfa-foot > button']);
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.cfa-ab :is(b, small)')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()));
+      if (cut.length) fails.push('PF-12 ' + at + ' Configure Action: cut short: ' + cut.join(', '));
+    }
+    const wrong = errors.filter((e) => /pageerror/.test(e));
+    if (wrong.length) fails.push('PF-12 the page threw ' + wrong[0]);
+    await ctx.close();
+  }
   for (const [side, viewport] of Object.entries(SIZES)) {
     if (!runs('PF-2', 'PF-3', 'PF-4', 'PF-5')) break;
     const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } },
@@ -450,6 +506,9 @@ const MUTANTS = [
   ['PF-9 six Depth figures on one line', CSS, '.hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr));', '.hd-read { row-gap: 6px;'],
   ['PF-9 the window covers the name on the sign-in page', 'src/app/iron/stage.js', 'PLATE_H = 22', 'PLATE_H = -60'],
   ['PF-10 a boss\'s press keeps its words on one line', CSS, ':is(.hw-hd-foot > :is(.hh-tool, .hw-primary), .bf-go) { padding: 0 4px;', '.hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px;'],
+  ['PF-12 the Loadout keeps its fourteen sockets on one line', CSS, 'grid-template-columns: repeat(auto-fill, var(--ld-cell));', 'grid-template-columns: repeat(14, var(--ld-cell));'],
+  ['PF-12 Heroes keeps its page beside the list', CSS, '.hz.hz { display: block;', '.hz.hz { display: grid;'],
+  ['PF-12 two abilities on a line cut their names', CSS, '.cfa .cfa-two { grid-template-columns: minmax(0, 1fr); }', '.cfa .cfa-two { }'],
   ['PF-11 the materials lie over each other', CSS, '> .wk-ins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }', '> .wk-ins { }'],
   ['PF-11 the smallest phone shows a strip of them', CSS, '.wk .wk-cw > .wk-cw-face { display: none; }', '.wk .wk-cw > .wk-cw-face { }'],
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],

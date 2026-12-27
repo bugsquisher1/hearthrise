@@ -139,14 +139,14 @@ export function listIt(ctx, x) {
 }
 
 /* ── several at once ── */
-/** The sale of the things picked: { total, n, plans, rares, stored, locked }. Locked ones stay; what has no price stays. */
+/** The sale of the things picked: { total, n, plans, rares, stored, locked, unsold }. Locked ones stay; so does what has no price (`unsold`), and the page says how many. */
 export function salePlan(ctx, xs) {
   const plans = [], rares = xs.filter((x) => x.piece && x.kind === 'p' && !x.locked && x.piece.sell !== null), stored = xs.filter((x) => x.kind === 's' && !x.locked && priceOf(ctx, x) !== null);
   for (const cs of heroesOf(ctx)) {
     const mine = xs.filter((x) => x.kind === 'b' && x.cs === cs), shop = shopOf(cs);
     if (mine.length && shop) { const p = sellPlan(mine.map((x) => ({ id: x.id, qty: x.qty })), mine.map((x) => x.id), { locked: { has: (id) => lockedBy(cs, id) }, bids: shop.bids, store: shop.store }); if (p.lines.length) plans.push({ cs, ...p }); }
   }
-  return { plans, rares, stored, n: plans.reduce((n, p) => n + p.lines.length, 0) + rares.length + stored.length, locked: xs.filter((x) => x.locked).length,
+  return { plans, rares, stored, n: plans.reduce((n, p) => n + p.lines.length, 0) + rares.length + stored.length, locked: xs.filter((x) => x.locked).length, unsold: xs.filter((x) => x.kind !== 'w' && !x.locked && priceOf(ctx, x) === null).length,
     total: plans.reduce((n, p) => n + p.total, 0) + rares.reduce((n, x) => n + x.piece.sell, 0) + stored.reduce((n, x) => n + priceOf(ctx, x) * x.qty, 0) };
 }
 export function sellAll(ctx, sc, xs, repaint) {

@@ -364,6 +364,23 @@ try {
     await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
   });
 
+  /* practice items in Storage and no bag, picked with a thing the Shop has no price for: they sell at 1 gp each (Tyler, 2026-12-27) */
+  await part('practice', async () => {
+    const kit = ['practice_sword', 'practice_bow', 'practice_wand', 'practice_shield'], all = kit.concat('bronze_arrows');
+    await sql('delete from public.player_inventory where user_id = $1 and item_id = any($2)', [uid, all]);
+    for (const id of all) await sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = 1', [uid, id]);
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    for (const id of all) await cell('s:' + id).click({ modifiers: ['Control'] });
+    const said = await page.locator(W + '.ah-aside').innerText();
+    await a.shot('practice');
+    step('AH-24 practice items in Storage are priced, and what has no Shop price is counted', /\b4 gp\b/.test(said) && /1 item has no Shop price\./.test(said), said);
+    await page.locator(W + '.ah-aside [data-view="sell"]').click();
+    await page.locator(W + '[data-hs-act="ah-sell"]').click(); await idle(); await page.waitForTimeout(1500);
+    const left = []; for (const id of all) left.push(await bank(id));
+    step('AH-24 ...and every one of them sells', left.join() === '0,0,0,0,1' && /4 gp/.test(await msg()), [left, await msg()]);
+  });
+
   await part('rest', async () => {
     await sql("insert into public.account_storage_chests (user_id, chest_id, built_slot) select $1, chest_id, 0 from public.hr_storage_chests order by ord limit 2 on conflict do nothing", [uid]);
     await sql("update public.account_bank set chest_id = (select chest_id from public.hr_storage_chests order by ord limit 1) where user_id = $1 and item_id = 'coal'", [uid]);

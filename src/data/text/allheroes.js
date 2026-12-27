@@ -98,6 +98,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   picked_none: 'Select items on any hero or in Storage.',
   worth: 'Shop Value',
   locked_stay: Object.freeze({ one: '{count} locked item stays.', other: '{count} locked items stay.' }),
+  unsold_stay: Object.freeze({ one: '{count} item has no Shop price.', other: '{count} items have no Shop price.' }),
   lock_all: 'Lock',
   unlock_all: 'Unlock',
   clear: 'Clear Selection',

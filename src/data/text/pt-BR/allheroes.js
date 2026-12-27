@@ -86,6 +86,7 @@ export const ALLHEROES = {
   picked_none: 'Selecione itens nos heróis ou no Depósito.',
   worth: 'Valor na Loja',
   locked_stay: { one: '{count} item bloqueado permanece no lugar.', other: '{count} itens bloqueados permanecem no lugar.' },
+  unsold_stay: { one: '{count} item não tem preço na Loja.', other: '{count} itens não têm preço na Loja.' },
   lock_all: 'Bloquear',
   unlock_all: 'Desbloquear',
   clear: 'Limpar Seleção',

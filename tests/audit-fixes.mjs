@@ -35,6 +35,7 @@
 //         a language picked where the browser keeps nothing stands in the address; the Talents tip names each step beside the first tree; both of a Talent's
 //         choices are in view; a look at another region keeps the ground picked; the axes are Hatchets (111, 112, 118 to 120, 123, 124)
 //   AF-17 STORAGE'S SPARE GEAR is sold in one press through whatever space the bags have, and a full bag with nothing to sell is offered a bigger one (132)
+//   AF-18 WHAT LIES IN STORAGE ALONE SELLS among several picked in All Heroes, practice items too, and what has no Shop price is counted (Tyler 2026-12-27)
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -261,6 +262,15 @@ async function pure(base) {
   for (let i = 0; i < 40 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
   ok('AF-17', left.size === 0 && sold.length === 5 && over.length === 0, 'every spare stack is sold and no bag is overfilled', [[...left], sold, over, sc]);
   const shut = { ...ctx, peers: () => four.slice(0, 2) };
+  /* AF-18: thirteen practice items in Storage and no bag, picked with one thing the Shop has no price for */
+  const kit = Object.keys((await mod('data/items.js')).ITEMS).filter((id) => /practice_/.test(id)), all = kit.concat('bronze_arrows');
+  four[0].record.shop.stored = Object.fromEntries(kit.map((id) => [id, 1])); all.forEach((id) => left.add(id)); sold.length = 0;
+  const picked = all.map((id) => ({ kind: 's', id, qty: 1, cs: null, piece: null, locked: false })), plan = sell.salePlan(ctx, picked);
+  ok('AF-18', kit.length === 13 && plan.n === 13 && plan.total === 13 && plan.unsold === 1, 'practice items in Storage have their price', [kit.length, plan.n, plan.total, plan.unsold]);
+  sc.sel = new Set(); sell.sellAll(ctx, sc, picked, () => {});
+  for (let i = 0; i < 60 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
+  ok('AF-18', sold.length === 13 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
+  ok('AF-18', /sale\.n && sale\.unsold \? .*'allheroes\.unsold_stay'/.test(src('shell/windows/all-heroes/aside.js')), 'the page says how many have no Shop price');
   ok('AF-17', sell.storedOff(shut, sale) !== '', 'with every bag full the press is off');
   const room = src('shell/make-room.js');
   ok('AF-17', /const bag = sells \? null : bagStep\(cs\), buys = !!bag && !bag\.short/.test(room) && /buys \? t\('chests\.bag_grow'/.test(room), 'with nothing to sell a full bag is offered a bigger one');
@@ -270,6 +280,8 @@ async function pure(base) {
 
 const MUTANTS = [
   ['a sale from Storage stops at the first bag\'s space', 'src/shell/windows/all-heroes/sell.js', 'left = left.filter((x) => !at.take.includes(x));', 'left = [];'],
+  ['what lies in Storage alone has no price', 'src/shell/windows/all-heroes/sell.js', 'if (s && !x.cs && s.stored.has(x.id)) return s.stored.get(x.id);', ''],
+  ['what is not sold is not said', 'src/shell/windows/all-heroes/aside.js', 'sale.n && sale.unsold ?', 'false ?'],
   ['a sale from Storage overfills a bag', 'src/shell/windows/all-heroes/sell.js', 'held.has(x.id) || free-- > 0', 'true'],
   ['a full bag is sent to sell what it hasn\'t got', 'src/shell/make-room.js', 'const bag = sells ? null : bagStep(cs)', 'const bag = null'],
   ['a short Market stacks its counter', 'src/styles/iron-market.css', '{ container-name: market market-flat; }', '{ }'],
@@ -336,5 +348,5 @@ const MUTANTS = [
   ['two Alls in the Market', 'src/shell/windows/market/iron-browse.js', "id === 'all' ? t('market.mi_all_goods') : ", ''],
 ];
 
-runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-17)' })
+runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-18)' })
   .then((code) => process.exit(code));

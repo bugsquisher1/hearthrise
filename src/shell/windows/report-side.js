@@ -17,7 +17,7 @@ import { whole, gold, lengthWords } from '../../render/format.js';
 import { leftEarly } from '../hunt-times.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
-import { deathLogOf } from '../../session/character-sections.js';
+import { deathLogOf, gmOf } from '../../session/character-sections.js';
 import { nameOf, bagOf } from '../../session/item-sections.js';
 import { fateOf } from '../../session/item-fates.js';
 import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
@@ -264,7 +264,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [found || !end ? [t('summary.rp_found_now'), whole(found)] : null, waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
   /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
   const what = seals.querySelector('.rp-seals-what');
-  prop(what, 'hidden', !sealsSaid(waits, sec) && what.hidden);   // once said it keeps its room while the report is open: Loot Kept never jumps as Open All opens them
+  prop(what, 'hidden', gmOf(cs) || (!sealsSaid(waits, sec) && what.hidden));   // once said it keeps its room while the report is open: Loot Kept never jumps as Open All opens them
   text(what, t('summary.rp_seals_what'));
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');

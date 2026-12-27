@@ -198,6 +198,7 @@
 :root[data-ui="iron"] .wk-train:not([hidden]):has(> .wk-train-skills:not([hidden])) ~ .wk-why { flex: 1 0 100%; order: -1; max-width: none; }
 :root[data-ui="iron"] .wk-why:not([hidden]) + .wk-start { margin-left: 0; }
 :root[data-ui="iron"] .wk-why[hidden] { display: none; }
+:root[data-ui="iron"] .wk-free:not([hidden]) { margin-left: 8px; }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
 /* A MASTERWORK AGAINST WHAT THE HEROES WEAR (who-gains.js): a hero a row, what is worn and the verdict on one line, the changes under them */
 :root[data-ui="iron"] .wk-order.is-made .wk-presets { display: none; }

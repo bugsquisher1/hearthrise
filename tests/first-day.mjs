@@ -16,6 +16,8 @@
 //              rooms in order and without a wait, nobody dies, and the Gnawler's death ends it with all four at Level 5; a save each 10 s or 30 s ends alike
 //   FD-FIRST   the first screen opens for an account whose recruits wait and whose hero has earned nothing, and for no other; the tutorial's own Start
 //              opens it again, never a hunt for one hero
+//   FD-GM      the Game Master's account (Tyler 2026-12-27: "get rid of this on the GM account") is told none of it: no first screen, no card, no tips, no
+//              glow on Hunts; the same hero on any other account is told as before
 //   FD-TRIPS   one lesson a trip to town: the first one up is the visit's, a card of another subject waits for the next trip, and switching heroes teaches
 //              nothing more
 //   FD-BOSS    a boss whose death ends the hunt: the browser looks for that end at once, his loot is seen before the report, and no tip stands over it
@@ -30,7 +32,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
-// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js
+// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js src/shell/launcher-coach.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -200,6 +202,20 @@ export async function rules(base) {
     is('FD-FIRST', 'Hunts\' Start on the Mill Cellar while the recruits wait', went, ['recruit']);
   }
 
+  /* FD-GM */
+  {
+    const F = await imp('src/app/first-entry.js'), S = await imp('src/session/tutorial-sections.js'), L = await imp('src/shell/launcher-coach.js'), R = await imp('src/shell/coach-rest.js');
+    const { visible } = await imp('src/shell/settings-model.js'), { SETTINGS } = await imp('src/data/settings.js'), row = SETTINGS.find((r) => r.id === 'ui.tips');
+    const told = (gm) => {
+      const env = { gm, state: { level_xp: 0 }, level: { xp: 0, level: 1, into: 0, need: 100 }, hunt_settings: { preset: 1, slots: [] }, recruits: { ready: true, at: 1, level: 1, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] } };
+      const cs = { slot: 0, read: (k) => env[k], record: { data: env, residue: {} } }, ctx = { character: cs, account: { characters: () => [cs] } };
+      return { screen: F.openFirstScreen({ open: () => {} }, ctx.account, true), card: !!S.pointerCardOf(cs, {}), tips: L.tipsOn(ctx), hour: R.firstHourOf(cs), town: R.firstTownOf(cs), row: visible(ctx, row) };
+    };
+    const all = (v) => ({ screen: v, card: v, tips: v, hour: v, town: v, row: v });
+    is('FD-GM', 'a new hero on a player\'s account', told(undefined), all(true));
+    is('FD-GM', 'the same hero on the Game Master\'s', told(true), all(false));
+  }
+
   /* FD-TRIPS */
   {
     const V = await imp('src/shell/coach-trips.js'), { residueOf } = await imp('src/session/residue.js');
@@ -286,6 +302,10 @@ const MUTANTS = [
   ['a second ability is asked for before The Sewer', 'src/data/hunt-tutorial.js', "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK, FIRST_BEHIND]", "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK]", 'FD-ROOMS'],
   ['the first hunt pays the four too little for Level 5', 'src/data/ground-rates.js', 'xpPm: 2000', 'xpPm: 700', 'FD-FOUR'],
   ['the first screen opens over a hero who has hunted', 'src/session/recruit-sections.js', 'lv && lv.xp === 0', 'lv', 'FD-FIRST'],
+  ['the Game Master gets the first screen', 'src/session/recruit-sections.js', ' && !gmOf(cs) ? o', ' ? o', 'FD-GM'],
+  ['the Game Master gets the coach\'s cards', 'src/session/tutorial-sections.js', 'if (gmOf(cs)) return null;', '', 'FD-GM'],
+  ['the Game Master gets tips', 'src/shell/launcher-coach.js', '!gmOf(ctx.character) && switchOn', 'switchOn', 'FD-GM'],
+  ['the Hunts button glows for the Game Master', 'src/shell/coach-rest.js', '&& !gmOf(cs) && Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW', '&& Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW', 'FD-GM'],
   ['the tutorial sends one hero in alone', 'src/shell/coach-start.js', 'if (firstPartyFirst(ctx, FIRST_HUNT)) return;', '', 'FD-FIRST'],
   ['Hunts sends one hero into the Mill Cellar alone', 'src/shell/windows/hunts.js', "if (action === 'enter' && firstPartyFirst(ctx, hunt)) return true;", '', 'FD-FIRST'],
   ['a second lesson on the same trip', 'src/data/hunt-tutorial.js', 'if (r.lesson && !facts.huntId && facts.lesson && facts.lesson !== r.lesson) continue;', '', 'FD-TRIPS'],

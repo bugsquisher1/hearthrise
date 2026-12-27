@@ -8,7 +8,7 @@
 import '../../data/text/late/depth.js';
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole, gold, withSeps } from '../../render/format.js';
+import { whole, millions, gold, withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { fitWords, adviceOf, pickOf } from '../hunt-list.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
@@ -42,7 +42,7 @@ export function ironWindowHtml(v) {
 }
 
 const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-act="pick" data-hunt="' + esc(r.hunt) + '" tabindex="-1">'
-  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><b></b><span></span></span><span class="hw-hunt-tag"><b></b><span></span></span>'
+  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><span></span> <b></b></span><span class="hw-hunt-tag"><b></b><span></span></span>'
   + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></li>';
 
 /* the one heading, over the first ground above the party: { hunt: its key among the lines, head } */
@@ -121,8 +121,9 @@ export function patchGrounds(root, ctx, sc, v) {
       patchCrown(lv, ctx.doc, t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), lastDepthReached(v.bests, r.hunt));
       /* AN HOUR'S PAY IS THE HERO'S OWN RECORD (owner 2026-12-22): its best over a hunt of ten minutes, of the kind the party hunts; nothing before one */
       const pay = li.querySelector('.hw-hunt-pay'), xp = best && best.xpH > 0;
-      text(pay.firstElementChild, xp ? whole(best.xpH) : '');
-      text(pay.lastElementChild, xp ? ' ' + t('depth.per_hour') : '');
+      /* ...said to be its best (Tyler 2026-12-27: "these numbers are kind of weird"), a million and more cut short: the tooltip has every figure */
+      text(pay.firstElementChild, xp ? t('depth.best_xph') : '');
+      text(pay.lastElementChild, xp ? millions(best.xpH) : '');
       prop(pay, 'hidden', !xp);
       const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : r.tutorial ? 'tutorial' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
       text(tag.firstElementChild, r.rec ? t('hunts.tag_right_level') : '');

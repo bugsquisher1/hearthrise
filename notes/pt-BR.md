@@ -37,6 +37,11 @@
 - Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
 - Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
 - Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
+- A janela de Natal não treme mais em telas menores.
+- A Torre Ardente, as Catacumbas e o Trabalho dizem quais heróis estão ocupados, com o botão Parar o Treino ou Parar Serviço ao lado.
+- As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
+- Caçadas identifica o seu Melhor XP/h.
+- Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
 
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 

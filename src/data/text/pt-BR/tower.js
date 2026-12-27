@@ -61,6 +61,7 @@ export const TOWER = {
   run_ready: '{name} está entrando no andar {floor}.',
   started: '{name} começou a subida.',
   off_hunting: 'Indisponível durante a caçada',
+  hold_hunting: { one: '{list} está caçando.', other: '{list} estão caçando.' },
   off_climbing: 'Já está subindo',
   off_leader: 'Só o líder do grupo',
   off_party_hunting: 'Um membro do grupo ainda está caçando',

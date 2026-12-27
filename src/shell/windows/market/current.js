@@ -26,9 +26,9 @@ function looksOf(sc) {
   return l;
 }
 
-const salesOf = (ctx) => (ctx.account && ctx.account.social && ctx.account.social.sales) || 0;
+const soldCount = (ctx) => (ctx.account && ctx.account.social && ctx.account.social.sales) || 0;
 /** The window's lists are being read now (its opening, Refresh). */
-export function lookedNow(ctx, sc) { Object.assign(looksOf(sc), { at: Date.now(), sales: salesOf(ctx) }); }
+export function lookedNow(ctx, sc) { Object.assign(looksOf(sc), { at: Date.now(), sales: soldCount(ctx) }); }
 /** The player pressed something here: the minutes count again. */
 export function pressedHere(sc) { looksOf(sc).n = 0; }
 
@@ -36,7 +36,7 @@ const asked = (sc) => !!(sc.pending || sc.gesture || sc.buyAsk || sc.rareAsk || 
 
 /** One paint of the open window: read the list on screen again when it is due. */
 export function keepCurrent(ctx, cs, sc) {
-  const l = looksOf(sc), doc = ctx.doc, sales = salesOf(ctx);
+  const l = looksOf(sc), doc = ctx.doc, sales = soldCount(ctx);
   const here = !doc.hidden && doc.hasFocus(), back = here && !l.here;
   l.here = here;
   if (back) l.n = 0;

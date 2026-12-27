@@ -7,6 +7,7 @@ export const DEPTH_TEXT = Object.freeze({
   head: 'Hunting Depth',
   guide: 'Depth Guide',
   best_xp: 'Best XP per Hour',
+  best_xph: 'Best XP/h',
   rec_own: 'Past Hunts',
   rec_guess: 'Estimated Rewards',
   best_profit: 'Best Profit per Hour',
@@ -43,7 +44,6 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE GROUND LIST AND THE PAGE AROUND IT */
   hunting_now: 'Hunting Now',
-  per_hour: 'XP/h',
   crowned: 'Depth {of} Reached',
   crowned_tip: 'A permanent mark for reaching the final Depth of this hunting ground. It grants no bonus.',
   perf: 'Hunting Performance',

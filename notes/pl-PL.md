@@ -37,6 +37,11 @@
 - Otwarcie drugiego rzędu zdolności nie przesuwa już Paska akcji na Łupy i Czat.
 - Zmiana broni na próbę i powrót do poprzedniej zachowuje kolejność zdolności.
 - Bohaterowie powyżej Poziomu 26, którzy mają tylko jedną zdolność, znów dostają wskazówkę o drugiej zdolności.
+- Świąteczne okno nie drży już na mniejszych ekranach.
+- Płonąca Wieża, Katakumby i Praca pokazują, którzy bohaterowie są zajęci, a obok jest przycisk Zatrzymaj trening lub Zatrzymaj pracę.
+- Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
+- Polowania podpisują twoje Najlepsze XP/h.
+- „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
 
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 

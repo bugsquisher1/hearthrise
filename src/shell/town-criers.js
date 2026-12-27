@@ -26,6 +26,7 @@ import { STATION_BY_ID } from '../data/world/stations.js';
 import { TIPS } from '../data/tips.js';
 import { CRIER_SHOWN } from '../data/play-switches.js';
 import { crierFactsOf } from '../session/crier-facts.js';
+import { gmOf } from '../session/character-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { switchOn } from '../session/player-switch.js';
 import { npcLine } from '../social/chat-lines.js';
@@ -144,7 +145,7 @@ export function mountTownCriers(win, account, o = {}) {
     const h = cs ? huntOf(cs) : null;
     takeBack(cs);
     /* in town, on a showing page, with tips on and the Town Crier not muted: else the clock holds, and a hero back from a hunt starts the first gap again */
-    if (!cs || !cs.record || hidden() || (h && !h.ended) || !switchOn(account.characters(), TIPS) || !switchOn(account.characters(), CRIER_SHOWN)) { clock.started = null; return; }
+    if (!cs || !cs.record || gmOf(cs) || hidden() || (h && !h.ended) || !switchOn(account.characters(), TIPS) || !switchOn(account.characters(), CRIER_SHOWN)) { clock.started = null; return; }
     const at = now();
     if (clock.started === null) clock.started = at;
     const social = account.social;

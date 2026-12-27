@@ -32,6 +32,8 @@ import { askAgain, slotsShort, rowOrderOf, rowQuoteOf, pickAmount, pickCount, lo
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
 import { shutWords, feeShort, holderOf } from '../../job-words.js';
+import { trainsNow } from '../../training-words.js';
+import { stopTraining } from '../../../session/training-intents.js';
 import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml, askHtml, heroesOf, span } from '../shop-iron/parts.js';
@@ -156,7 +158,7 @@ function boardHtml(cs) {
     + '<div class="wk-fits"></div>'
     + '<div class="wk-do"><div class="wk-busy" hidden><span class="wk-busy-l"></span><b class="wk-busy-n"></b><span class="wk-busy-t"></span></div>'
     + '<div class="wk-busy-ask" hidden></div>'
-    + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
+    + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden><span></span><button type="button" class="hh-tool is-link wk-free" data-hs-act="stop-training" hidden></button></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
     + '</div>'
     + '<div class="wk-run" hidden><div class="wk-facts">' + row('left', 'bench.time_left') + row('sofar', 'bench.made_so_far') + row('sent', 'bench.sent_to') + row('gain', 'bench.skill_xp') + row('after', 'bench.after_job') + '</div>'
     + '<div class="wk-run-do"><small class="wk-run-note">' + esc(t('bench.stop_note')) + '</small>' + IK.btn(t('bench.stop_job'), { act: 'tjob-stop', cls: 'wk-end' }) + '</div>'
@@ -428,7 +430,11 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const line = said && (!!v.block || !v.job);
   /* Storage that may be short (kinds kept for Market listings could cover it) is said there too, with Start left on: the server decides */
   const note = line ? why : why ? '' : tight;
-  text(order.querySelector('.wk-why'), note);
+  /* training ends right here, as the hunt's and the Tower's doors end it (../../stop-jobs.js) */
+  const yard = line && !!v.block && trainsNow(cs), going = yard && typeof cs.leaveAt === 'function' && cs.leaveAt() !== null, free = order.querySelector('.wk-free');
+  text(order.querySelector('.wk-why > span'), going ? t('training.busy_stop') : note);
+  text(free, yard && !going ? t('training.press_stop') : '');
+  prop(free, 'hidden', !yard || going);
   prop(order.querySelector('.wk-why'), 'hidden', !note);
   text(start, f.asking ? t('controls.loading') : t('bench.start_trade', { trade: TRADES[r.trade].name }));
 }
@@ -551,6 +557,7 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
   if (ev.type !== 'click') return false;
   if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n) }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
   if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
+  if (action === 'stop-training') { runIntent(sc, repaint, () => stopTraining(cs), t('training.busy_stop'), () => '', cs); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */
   if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }

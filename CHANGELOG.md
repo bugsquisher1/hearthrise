@@ -44,6 +44,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Opening the second row of abilities no longer moves the Action Bar over Loot and Chat.
 - Trying another weapon and going back keeps your abilities in order.
 - Heroes past Level 26 with only one ability get the Second Ability tip again.
+- The Christmas window no longer shakes on smaller screens.
+- The Burning Tower, the Catacombs and Work say which heroes are busy, with Stop Training or Stop Job beside it.
+- Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
+- Hunts labels your Best XP/h.
+- Stepped Up has its own icon and lists both of its effects.
 
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 

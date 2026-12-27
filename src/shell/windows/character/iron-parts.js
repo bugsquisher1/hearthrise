@@ -57,4 +57,4 @@ export const fact = (label, value, card, book, o = {}) => IK.row(o.mark ? label 
 export { draw };
 
 /** The hearth's niche with the hero in it (iron-character.css places the parts): `cls` names the canvas. */
-export const nicheHtml = (cls) => '<i class="ic-niche" aria-hidden="true"></i>' + IK.pedestal() + '<canvas class="ic-hero ' + cls + '" width="42" height="45" aria-hidden="true"></canvas>';
+export const nicheHtml = (cls) => '<i class="ic-niche" aria-hidden="true"></i>' + IK.pedestal() + '<canvas class="ic-hero ' + cls + '" width="64" height="60" aria-hidden="true"></canvas>';

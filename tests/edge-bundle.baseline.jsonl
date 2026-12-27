@@ -430,3 +430,4 @@
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
 {"id":"b392e4d9","on":"2026-12-27","fn":"hr-accrue","bytes":47,"why":"the Goblin Digger's row says his blast is 0.6 of a Brute's (roomPm, src/data/monsters.js, Tyler 2026-12-26)"}
 {"id":"c21859e5","on":"2026-12-27","fn":"hr-accrue","bytes":3816,"why":"a free front hero goes to help a back-row hero with enemies on it, and that hero backs up to the party (src/core/hunt/help.js)"}
+{"id":"0a8882e4","on":"2026-12-27","fn":"hr-accrue","bytes":227,"why":"the hook that keeps what a helper turned (status.js keepHelped)"}

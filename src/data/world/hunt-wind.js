@@ -88,4 +88,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.4, [24, 5], 6, 'flake', 'atmos-ash-pale', 'atmos-stream')),
     dust: box(dust('atmos-ash-pale', 2, 3, 56, 35)),
   }),
+  /* Carter's Rest: what the pines let go of, over the yard and the road */
+  carters_rest: row({
+    drift: box(drift(0.7, [16, 8], 7, 'leaf', 'atmos-leaf-brown', 'atmos-leaf-rust')),
+    dust: box(dust('atmos-dust', 1, 37, 58, 3)),
+  }),
 });

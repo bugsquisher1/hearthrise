@@ -42,13 +42,16 @@
 //         every hero (owner 2026-12-25: "min/max hits")
 //   IL-24 an imbuement over the hero's Level reads whole in the Inventory and the Shop, in three languages: the card says what it does with the Level under it,
 //         marked as short; the picked item's facts never stand on each other or leave their window (2026-12-25: its effect ran over "Required Level")
+//   IL-26 a plain Steel Sword beside a Fine one says whose upgrade its Masterwork is, on the card under the pointer, in the open window and in View Upgrades; one that is nobody's says nothing
+//         (Tyler 2026-12-27: "know when it's worth to increase base items")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
-// mutant-anchors: src/shell/pair-view.js src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js src/shell/windows/shop-iron.js
+// mutant-anchors: src/shell/made-better.js src/shell/pair-view.js src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js src/shell/windows/shop-iron.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 
 const B = '[data-hs-win="inventory"] ', RARE = '44444444-4444-4444-8444-444444444444';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -521,6 +524,20 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-26')) for (const [weapon, want] of [['steel_sword_fine', 'Masterwork Steel Sword Upgrade for Maren, Oswin'], ['mithril_sword', '']]) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, names: { 0: 'Maren', 1: 'Oswin', 2: 'Tilda', 3: 'Corvin' },
+        each: (e, slot) => { e.equipment = { weapon: slot < 2 ? weapon : 'willow_wand' }; }, mutateEnv: (e) => { town(e); e.state.level_xp = charXpForLevel(52); e.inventory = { ...e.inventory, iron_helm: 1, steel_sword: 1 }; e.pieces.pieces = []; } });
+      const at = ' beside a ' + weapon;
+      if (!up || !(await openBag(page))) { fails.push('IL-26 CONTROL: the Inventory did not open'); await ctx.close(); continue; }
+      const flat = (q) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText.replace(/\s+/g, ' ')).filter((x) => /Masterwork/.test(x)).join(' / '), q);
+      await page.hover(B + '.hw-pocket[data-item="steel_sword"]'); await page.waitForTimeout(400);
+      const tip = await flat('.hw-tip.is-on .hw-tip-line.is-row');
+      await go(page, B + '.hw-pocket[data-item="steel_sword"]');
+      const win = await flat(B + '.iv-item.is-on .it-made');
+      await shot(page, 'item-made-' + weapon);
+      if (tip !== want || win !== want) fails.push('IL-26 a plain Steel Sword' + at + ' reads ' + JSON.stringify([tip, win]) + ', want ' + JSON.stringify(want));
+      await ctx.close();
+    }
     if (runs('IL-17')) {
       const sig = (n, base, signature) => ({ id: RARE.slice(0, -1) + n, base, slot: 'necklace', rarity: 'signature', signature, traits: [], il: 60, worn: null, escrow: null, sell: 900 });
       for (const [what, weapon, ability, red] of /* an old bar's Flame Strike plays as the sword's own Kindled Edge; a weapon with neither reads both */
@@ -643,6 +660,7 @@ const MUTANTS = [
   ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
+  ['IL-26 a good base says nothing', 'src/shell/made-better.js', 'return names.length ?', 'return 0 ?'],
   ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
   ['IL-15 every hero says three numbers', INV + 'iron-item.js', 'while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);', 'shown = bothWays(main, 9, up);'],
   ['IL-15 a label never folds', SHEET, '.it-body .ik-row > :first-child { min-width: 0; white-space: normal; ', '.it-body .ik-row > :first-child { '],

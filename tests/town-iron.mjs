@@ -14,6 +14,7 @@
 //         four materials stand in view by name at 1366×768, short or ready, with an answer's line under them too
 //   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
+//   TI-10 the Tavern's owner stands over its counter with a name and one line; a press on her says the next, every line before one comes back, and sends nothing; no other tab shows her
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
 //   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
 //         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
@@ -27,6 +28,8 @@
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
 // mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
+import { FOLK } from '../src/data/world/town/folk.js';
+import { t as playerText } from '../src/render/player-text.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
@@ -337,6 +340,22 @@ async function havoraRules(open, fails, runs) {
   }
 }
 
+async function ownerRule(open, fails) {
+  const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account }), got = await town(page, true), at = w('havora') + '.ti-owner';
+  if (!up || !(await show(page, 'havora'))) fails.push('TI-10 CONTROL: Havora did not open');
+  else {
+    if (await page.$(at)) fails.push('TI-10 the owner of the Tavern stands over the Hearth');
+    await page.click(w('havora') + '.ti-flag[data-tab="round"]');
+    await wait(page, (e) => !!document.querySelector(e), at, 5000);
+    const n = got.length, heard = [], lines = FOLK.town_common.find((f) => f.id === 'tavern_keeper').says.map((id) => playerText(id));
+    for (let i = 0; i < lines.length; i++) { heard.push(await page.$eval(at + ' .ti-owner-say', (e) => e.textContent)); await page.click(at); await page.waitForTimeout(150); }
+    const name = await page.$eval(at + ' b', (e) => e.textContent), back = await page.$eval(at + ' .ti-owner-say', (e) => e.textContent);
+    if (heard.slice().sort().join('|') !== lines.slice().sort().join('|') || back !== heard[0] || name !== playerText('people.tavern_keeper') || got.length !== n) fails.push('TI-10 the owner ' + name + ' says ' + JSON.stringify(heard.concat(back)) + ' and sent ' + (got.length - n));
+  }
+  if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 async function switchOff(open, fails) {
   const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
   await town(page, true);
@@ -383,6 +402,7 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-9')) await heldRoomRule(open, shot, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
+    if (runs('TI-10')) await ownerRule(open, fails);
     if (runs('TI-6')) await switchOff(open, fails);
     if (runs('TI-8')) await liveFacts(open, fails);
     if (runs('TI-7')) await trophyRules(open, shot, fails);
@@ -425,6 +445,8 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-10 a press on the owner says nothing new', 'src/shell/windows/havora-iron.js', "if (action === 'owner') { said = (said + 1) % KEEPER_SAYS.length;", "if (action === 'owner') {"],
+  ['TI-10 the owner stands over every tab', 'src/shell/windows/havora-iron.js', "!== tab, tab === 'round');", '!== tab, true);'],
   ['TI-2 a retired crop stands locked for good', 'src/shell/windows/farm-iron.js', "Object.keys(CROPS).filter((id) => !('retired' in CROPS[id]))", 'Object.keys(CROPS)'],
   ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],

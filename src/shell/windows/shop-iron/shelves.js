@@ -34,7 +34,7 @@ const WARE_W = 138;
 /* a name in this many may stand on two boards; more, and every ware stands wider */
 const FEW = 8;
 /* the padding left and right of a name on its board, css px (iron-shop.css .sp-bd) */
-const BOARD_SIDES = 4;
+const BOARD_SIDES = 2;
 /* the categories, in order; one with nothing in it has no tab */
 const CATS = Object.freeze([['all', 'shell.all'], ['weapon', 'shop.shelf_weapons'], ['armor', 'shop.shelf_armor'], ['jewelry', 'shop.shelf_jewelry'], ['tool', 'town.tools'], ['seed', 'town.seeds'], ['mount', 'stall.shelf_mounts']]);
 
@@ -123,7 +123,7 @@ export function shelfHtml(cols, s, wares, kind = '', wide = []) {
     + boardsOf(cols, wares, wide) + '</' + SHELF + '>';
 }
 
-/* Is the name on this board cut: its words against the room inside the board's 2 px sides, to the part of a px (scrollWidth is whole px, and half a px
+/* Is the name on this board cut: its words against the room inside the board's 1 px sides, to the part of a px (scrollWidth is whole px, and half a px
    too many already ends a name in "…"). By share of the board, so a window still opening at a smaller scale measures the same. */
 function cutsName(b) {
   const words = b.ownerDocument.createRange(), w = b.offsetWidth;
@@ -134,8 +134,9 @@ function cutsName(b) {
 /** Draw the case at as many wares a shelf as its width takes. A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through
     fin2 3: "Escudo de Borda de Bron…" in Portuguese): where `spans`, a few long names stand on two boards each, so three of them do not cost every
     shelf two wares; past that, or where two boards are still too short, the shelves stand one column fewer, down to two. What is found is kept while the
-    width and `what` stands on the shelves stay the same, so a repaint draws once. */
-export function fitShelves(box, what, draw, spans = false) {
+    width and `what` stands on the shelves stay the same, so a repaint draws once. Names measured in a stand-in face are measured `again` once the
+    game's own has come. */
+export function fitShelves(box, what, draw, spans, again) {
   const width = box.clientWidth || 830, key = width + '|' + what, kept = box.spCols && box.spCols.key === key ? box.spCols : null;
   const cut = () => [...box.querySelectorAll('.sp-bd')].filter(cutsName).map((b) => b.parentElement.getAttribute('data-item'));
   let cols = kept ? kept.cols : Math.max(3, Math.floor(width / WARE_W)), wide = kept ? kept.wide : [];
@@ -146,6 +147,10 @@ export function fitShelves(box, what, draw, spans = false) {
     draw(cols, wide);
   }
   box.spCols = { key, cols, wide };
+  const faces = box.ownerDocument.fonts;
+  if (!faces || faces.status === 'loaded' || box.spLate) return;
+  box.spLate = true;
+  faces.ready.then(() => { box.spLate = false; box.spCols = null; if (box.isConnected) again(); });
 }
 
 /** Draw the Buy side: `st` is the Shop's read of the server ({ shop, gold }), `view` the window's own picks ({ cat, pick }). */
@@ -163,7 +168,7 @@ export function patchShelves(host, ctx, st, view) {
     /* the town's mounts stand last, on a shelf of their own */
     if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelfHtml(cols, { head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
     markup(box, shown.join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
-  }, true);
+  }, true, () => ctx.refresh('shop'));
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
   paintMounts(box, ctx.doc);
 }

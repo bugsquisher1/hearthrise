@@ -18,6 +18,7 @@ import { t } from '../render/player-text.js';
 import '../data/text/late/hearth.js';
 import { itemNameFor } from './widgets/bits.js';
 import { dec } from '../data/lang.js';
+import { SPARE_BONES } from '../data/spare-bones.js';
 
 /** Milli-points as points to the tenth, floored ("20", "12.5"): the panel never shows more fire than the server holds. */
 export function tenth(mpts) {
@@ -29,11 +30,18 @@ export function tenth(mpts) {
 let inputs = null;
 const tradeInputs = () => inputs || (inputs = new Set(jobRecipes().flatMap((j) => Object.keys(j.inputs || {}))));
 
-/** The server's fuel in two lists of ids, lowest band first: `drops`, what Auto-Burn takes as a hunt drops it, and `hand`, what only the Burn press takes
-    (a player on Keep Full asked why the fire stayed low, 2026-12-24: the hunt dropped nothing but Bones). */
+/** The server's fuel in three lists of ids, lowest band first: `drops`, what Auto-Burn takes as a hunt drops it, `start`, what it takes when a hunt
+    begins (the spare Bones, while that is on), and `hand`, what only the Burn press takes (a player on Keep Full asked why the fire stayed low, 2026-12-24). */
 export function autoFuelOf(flame) {
   const ids = Object.keys(flame.fuel).sort((a, b) => flame.fuel[a] - flame.fuel[b] || (a < b ? -1 : 1));
-  return { drops: ids.filter((id) => !tradeInputs().has(id)), hand: ids.filter((id) => tradeInputs().has(id)) };
+  const start = ids.filter((id) => id === SPARE_BONES.item && flame.keepBones !== null && flame.keepBones !== undefined && flame.burnBones);
+  return { drops: ids.filter((id) => !tradeInputs().has(id)), start, hand: ids.filter((id) => tradeInputs().has(id) && !start.includes(id)) };
+}
+
+/** The amount a player typed for the Bones to keep, held to the setting's most, or null when it is no number. */
+export function keepTyped(raw) {
+  const d = String(raw === undefined || raw === null ? '' : raw).replace(/\D/g, '');
+  return d ? Math.min(SPARE_BONES.keepMax, Number(d)) : null;
 }
 
 export function hearthModel(flame, bag, pending) {
@@ -58,5 +66,7 @@ export function hearthModel(flame, bag, pending) {
     keeps: Object.freeze(STOKE_KEEPS.map((k) => Object.freeze({ keep: k, label: t('hearth.keep_' + k), on: k === flame.keep, can: !pending && k !== flame.keep }))),
     /* the stoke rule's "Sell the rest" as the server holds it (1250-flame-sell-rest.sql); a press sends the other state */
     sellRest: Object.freeze({ on: flame.sellRest === true, label: t('hearth.sell_rest'), can: !pending && !!flame.keep }),
+    /* the spare Bones a hunt's start burns (3186-hearth-spare-bones.sql), or null while the server names no amount */
+    bones: flame.keepBones === null || flame.keepBones === undefined ? null : Object.freeze({ on: flame.burnBones, keep: flame.keepBones, can: !pending && !!flame.keep }),
   });
 }

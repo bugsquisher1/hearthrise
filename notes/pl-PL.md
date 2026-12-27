@@ -16,10 +16,18 @@
 
 **Harry i Ellie są przy Wielkim Palenisku.** Kliknij ich, aby porozmawiać.
 
+**Kiara jest właścicielką tawerny Miedziany Kufel.** Kliknij ją przy drzwiach tawerny, aby porozmawiać.
+
+**Otwórz cały stos skrzynek naraz.** Szybkie otwieranie zachowuje z każdej skrzynki nagrodę o najwyższej wartości w sklepie. Zatrzymuje się przy rzadkich przedmiotach i ulepszeniach, abyś mógł wybrać. Znajdziesz je po kliknięciu skrzynki w torbie.
+
+**Spalaj zbędne Kości.** Automatyczne spalanie zużywa teraz także Kości. Na początku polowania Kości powyżej zachowanej liczby spalają się w Wielkim Palenisku i zwiększają Szczęście. Na start zachowujesz wszystkie Kości, które masz teraz. Liczbę zmienisz, a spalanie wyłączysz przy Wielkim Palenisku.
+
 **Mniejsze poprawki.**
 - Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
 - Okno Polowania otwiera się na łowisku zalecanym dla twojej drużyny, nawet gdy wskazówka mówi o łatwiejszym.
 - „Działanie Cech” nie pokazuje już dziwnych symboli zamiast apostrofów.
+- Na małym ekranie laptopa okno Polowania pokazuje teraz łowisko, które klikniesz podczas polowania.
+- Szansa trafienia i długie nazwy łowisk nie są już ucinane.
 
 ## v0.3.53 — 2026-12-26 (Kolejne odnowione łowiska i potrójny trening)
 

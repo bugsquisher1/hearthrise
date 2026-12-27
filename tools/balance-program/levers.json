@@ -19376,6 +19376,22 @@
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
   },
   {
+   "at": "src/core/hunt/group-up.js#AROUND_TANK",
+   "why": "geometry: the eight tiles beside one tile"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#GROUP_TILES",
+   "why": "geometry: how near its mark a stray stands to be brought in; how many come is the ability row's and CHALLENGE_GROUPS"
+  },
+  {
+   "at": "src/core/hunt/group-up.js#groupUp",
+   "why": "the order free tiles are picked in (beside the tank first, then beside the off-tank): ranks, no size reads them"
+  },
+  {
+   "at": "src/data/spare-bones.js#SPARE_BONES",
+   "why": "the bounds of a player's own setting (Bones to Keep), not a price or a rate: what a Bone feeds the fire is FLAME's"
+  },
+  {
    "at": "src/core/hunt/drag.js#hookAim",
    "why": "the order Far Hook picks its monster in (0 first to 4 last): ranks, no size reads them; its reach, blow and stun are its ability and status rows"
   },

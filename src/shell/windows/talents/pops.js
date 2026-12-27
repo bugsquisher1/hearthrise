@@ -128,6 +128,7 @@ function weaponsPop(v) {
     return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon, facts: bigsOf(w) ? [['', bigsOf(w), 'big']] : null }; }) };
 }
 
+/** @returns {{ title: string, parts: any[], acts: any[], sub?: string, wide?: boolean, top?: boolean } | null} the open pop, or null */
 export function popOf(v, sc, now) {
   switch (sc.pop) {
     case 'commit': return sc.commit ? commitPop(v, sc) : null;

@@ -116,6 +116,7 @@ export function patchIronReport(root, ctx, { cur, climb, room = null, name, rare
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
     STAGE.body.patchStage(root, stage, ctx, { cur, climb, room, rares: rares || [], mates, loot, newest, town, sc, risk, first });
+    fitTitle(root.querySelector('.hsum-title'), ctx);   // once the figures beside it have taken their room
     growLeft(cols);
   }
   return on;
@@ -180,6 +181,17 @@ export function whoRow(el, who) {
   prop(el, 'hidden', !who);
   text(el.querySelector('.ir-who-k'), who ? t('summary.ir_found_by') : '');
   text(el.querySelector('b'), who || '');
+}
+
+const FITTED = new WeakMap();
+/** A ground's name whole in its column: at its own size, else a size down (is-mid), else two (is-long). Measured once a name, width and set of faces
+    ("Głogowy Labir..." at 2560 wide, the 50-party audit 2026-12-26: its length alone said it fits). */
+function fitTitle(el, ctx) {
+  const w = el.clientWidth, key = el.textContent + '|' + w + '|' + ctx.doc.fonts?.status;
+  if (!w || FITTED.get(el) === key) return;
+  FITTED.set(el, key);
+  cls(el, 'is-mid', false); cls(el, 'is-long', false);
+  for (const step of ['is-mid', 'is-long']) if (el.scrollWidth > w) cls(el, step, true);
 }
 
 const TITLES = Object.freeze({ train: 'early.re_title_train', climb: 'early.re_title_climb', descent: 'early.re_title_descent' });

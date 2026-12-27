@@ -16,10 +16,18 @@
 
 **Harry e Ellie estão na Grande Fogueira.** Clique neles para conversar.
 
+**Kiara é a dona da taverna A Caneca de Cobre.** Clique nela, perto da porta da taverna, para conversar.
+
+**Abra uma pilha de baús de uma vez.** A Abertura Rápida guarda a recompensa de maior Valor na Loja de cada baú. Ela para ao encontrar um Raro ou uma melhoria para você escolher. Clique em um baú na mochila para encontrá-la.
+
+**Queime seus Ossos de sobra.** A Queima Automática agora também usa Ossos. Quando uma caçada começa, os Ossos acima da sua reserva queimam na Grande Fogueira e aumentam sua Sorte. No início, a reserva guarda todos os Ossos que você tem agora. Mude a quantidade ou desligue na Grande Fogueira.
+
 **Correções menores.**
 - Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
 - Caçadas abre na área de caça recomendada para o seu grupo, mesmo quando uma dica fala de uma mais fácil.
 - Efeitos dos Traços não mostra mais símbolos estranhos no lugar dos apóstrofos.
+- Em telas pequenas de notebook, Caçadas agora mostra a área em que você clicou durante uma caçada.
+- Chance de Acerto e nomes longos de áreas de caça não aparecem mais cortados.
 
 ## v0.3.53 — 2026-12-26 (Mais áreas redesenhadas e treino triplo)
 

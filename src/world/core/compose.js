@@ -50,7 +50,7 @@ import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
 import { seatOf, RIDER_CUT } from './riding.js';
 import { breathFrame } from '../../render/motion.js';
 import { inFight } from './close-fight.js';
-import { ashOf, rageOf } from './boss-state.js';
+import { ashOf, rageOf, veilOf } from './boss-state.js';
 
 /** Wall height: rock tops and capstones are raised by it. */
 export const WALL_FACE_PX = 48;
@@ -605,6 +605,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* a boss enraged, or breaking up (src/hunt-view/boss-moments.js; render/boss-look.js draws it) */
     if (u.rage !== undefined) d.rage = rageOf(u.rage, { anim, dir, i }, state);
     if (u.ash) d.ash = ashOf(u.ash, state);
+    if (u.veil) d.veil = veilOf(u.veil);
     if (close && !who) d.rim = 'foe';
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.

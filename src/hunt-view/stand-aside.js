@@ -26,7 +26,7 @@ const APART = 0.85;         // ...and stand this share of their two half widths 
 const APART_MOST = 0.45;
 const NEAR_FIGHT = 2.5;     // ...while a hero is this near (tiles)
 const HERO_WIDE = 0.75;     // a hero's body, and BODY_WIDE a monster's by its art's class (tiles)
-export const BODY_WIDE = Object.freeze({ brute: 1, brute_wide: 1.2, beast_wide: 1.35, hound: 1.15, crown: 1.1 }), BODY = 0.8;
+export const BODY_WIDE = Object.freeze({ brute: 1, brute_wide: 1.2, beast_wide: 1.35, hound: 1.15, crown: 1.1, champion: 1.5, miniboss: 1.5, boss: 1.6 }), BODY = 0.8;
 const STALE_MS = 250;  // A3: a monster not drawn for this long stands at its spot at once
 
 export function createStandAside() {
@@ -59,7 +59,8 @@ export function createStandAside() {
     };
     for (const h of heroes) from(h.x, h.y, HERO_WIDE, 1);
     for (const [v, s] of spots) if (v !== u && now - s.at <= STALE_MS) from(s.x + s.to, s.y, s.wide, 0.5);
-    return Math.max(-APART_MOST, Math.min(APART_MOST, to + right - left));
+    const most = Math.max(APART_MOST, Math.abs(to));   // a big body A4 moved further keeps that
+    return Math.max(-most, Math.min(most, to + right - left));
   };
   return {
     /** Monster `u`'s sideways shift at place `p`, `heroes` the heroes drawn this frame, `foe` the unit it fights, `clear` a big body's room (A4; 0 for a one-tile body), `wide` its body in tiles (A5). */
@@ -79,11 +80,11 @@ export function createStandAside() {
         if (d > best) { best = d; to = c; }
         if (d >= MIN_GAP - 1e-6) break;
       }
-      if (!clear && !p.moving && heroes.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= NEAR_FIGHT)) {
+      if (clear && !p.moving) to = clearOf(p, heroes, clear) || to;
+      if (!p.moving && heroes.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= NEAR_FIGHT)) {
         const apart = givesWay(u, p, to, wide, heroes, now);
         to = was && Math.abs(was.to - apart) < 0.06 ? was.to : apart;   // a hair's change moves nobody
       }
-      if (clear && !p.moving) to = clearOf(p, heroes, clear) || to;
       const step = was ? (SLIDE * (now - was.at)) / 1000 : Infinity;
       const shift = was ? was.shift + Math.max(-step, Math.min(step, to - was.shift)) : to;
       spots.set(u, { x: p.x, y: p.y, to, shift, side: Math.sign(to) || side, wide, at: now });

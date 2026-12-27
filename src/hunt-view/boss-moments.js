@@ -37,5 +37,5 @@ export function fallPose(sprite, age) {
 
 export function bossCues(ev, row) {
   if (ev.type !== 'kill' || !row) return [[ev, 0]];
-  return [...row.sounds.map(([ms, sound]) => [{ type: 'boss_fall', sound, t: ev.t }, ms]), [ev, row.lootMs]];
+  return [...row.sounds.map(([ms, sound]) => [{ type: 'boss_fall', sound, t: ev.t }, ms]), [{ ...ev, own: true }, row.lootMs]];
 }

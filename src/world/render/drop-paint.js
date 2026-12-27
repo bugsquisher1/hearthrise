@@ -6,7 +6,7 @@ import { PIXEL_DIR } from '../../data/item-art.js';
 import { LOOT_FALL, MOMENT_LIGHT, SEAL_FALL } from '../../data/hunt-vfx.js';
 import { lightAt, lightBox, paintLight } from './moment-light.js';
 
-const SPARKS = 6;
+const SPARKS = 6, THROUGH = 0.45;
 let pad = null;
 /** What `paint(g)` draws in the w by h box at x, y, with whoever stands there in front of it: laid on a scratch, cut by `stand`, then on the world. */
 export function layUnder(ctx, [x, y, w, h], paint, stand, doc) {
@@ -41,8 +41,10 @@ export function createDropPaint(o) {
   function shine(ctx, d, x, foot, k, stand) {
     const lit = d.beam ? lightAt(d.rare, d.beam, d) : null, dot = 2 * k;
     if (!lit) return;
+    const gold = MOMENT_LIGHT[d.rare].gold ? [o.tone('drop-' + d.rare), o.tone('pillar'), o.tone('pillar-core')] : null, paint = (g) => paintLight(g, lit, o.tone('drop-' + d.rare), x, foot, dot, d.turn, gold);
     ctx.globalAlpha = d.alpha;
-    layUnder(ctx, lightBox(d.rare, x, foot, dot), (g) => paintLight(g, lit, o.tone('drop-' + d.rare), x, foot, dot, d.turn, MOMENT_LIGHT[d.rare].gold ? [o.tone('drop-' + d.rare), o.tone('pillar'), o.tone('pillar-core')] : null), stand, o.doc);
+    layUnder(ctx, lightBox(d.rare, x, foot, dot), paint, stand, o.doc);
+    if (gold) { ctx.globalAlpha = d.alpha * THROUGH; paint(ctx); }   // a find's gold shows faintly through a body in front of it, so a crowd never hides it
   }
   const iconOf = (id, rare) => {
     if (!icons.has(id)) {

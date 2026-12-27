@@ -454,7 +454,7 @@ for (const iron of [true, false]) {
 /* SND-7 */
 const scene = readFileSync(join(ROOT, 'src/hunt-view/scene.js'), 'utf8');
 const onEvent = scene.slice(scene.indexOf('function onEvent('), scene.indexOf('return true;\n  }', scene.indexOf('function onEvent(')));
-ok(/^ {4}huntCue\(ev, \{ start: land, now, drawnAt, read, isHero, isBoss, kindOf \}\);/m.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
+ok(/^ {4}for \(const \[cue, ms\] of bossCues\(ev, fallRow\(spriteOf\(ev\.t\)\)\)\) huntCue\(cue, \{ start: land \+ ms, now, drawnAt, read, isHero, isBoss, kindOf \}\);/m.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
 ok(onEvent.indexOf('keys.has(ev.key)') < onEvent.indexOf('huntCue('), 'SND-7 huntCue runs after the once-per-key check');
 ok(/num\(ev\.t, ev\.amount, land = hit\(ev, start\)\)/.test(onEvent) && onEvent.indexOf('dead.has(ev.t)) return true') < onEvent.indexOf('huntCue('), 'SND-7 a shot sounds as it lands, and a second death of one corpse is silent');
 const bootSrc = readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8'), halfSrc = readFileSync(join(ROOT, 'src/app/game-half.js'), 'utf8');

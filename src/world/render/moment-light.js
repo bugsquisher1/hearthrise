@@ -10,6 +10,7 @@ const BANDS = Object.freeze([[1, 0.2, 0.7], [0.55, 0.32, 0.87], [0.14, 0.85, 1]]
 /* each mote: its place across the column (-1..1), where it starts and its pace */
 const MOTES = Object.freeze([[-0.8, 0.1, 1], [0.7, 0.45, 2], [-0.3, 0.7, 1], [0.95, 0.85, 1], [0.25, 0.3, 2], [-1.1, 0.55, 1], [1.2, 0.2, 1], [-0.55, 0.9, 2]]);
 const MOTES_AT = Object.freeze({ full: Infinity, less: 2, off: 0 });
+const GOLD_THICK = 1.6;   // a find's pillar of gold stands out more than a Level's light
 const RING_DOTS = 44, FLAT = 0.42;
 
 /** The light at `age` ms: { tall, wide } in art px, its opacity, the motes it keeps, and its ring's reach and opacity (null: none). Pure. */
@@ -41,10 +42,11 @@ export function paintLight(g, lit, color, x, foot, k, turn, gold = null) {
   }
   for (const [n, [share, alpha, high]] of BANDS.entries()) {
     if (gold) g.fillStyle = gold[n];
+    const thick = gold ? Math.min(1, alpha * GOLD_THICK) : alpha;
     const half = Math.max(1, Math.round(lit.wide * share)), h = Math.round(lit.tall * high), top = Math.round(h / 4);
-    g.globalAlpha = base * lit.alpha * alpha;
+    g.globalAlpha = base * lit.alpha * thick;
     g.fillRect(x - half * k, foot - (h - top) * k, 2 * half * k, (h - top) * k);
-    g.globalAlpha = base * lit.alpha * alpha * 0.45;   // its last quarter thins out in one step
+    g.globalAlpha = base * lit.alpha * thick * 0.45;   // its last quarter thins out in one step
     g.fillRect(x - half * k, foot - h * k, 2 * half * k, top * k);
   }
   if (gold) g.fillStyle = gold[2];

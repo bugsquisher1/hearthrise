@@ -165,11 +165,23 @@ const SOUNDS = {
     take(o, 0.85, 'fire-4', { v: 0.3, pre: 0.2, len: 1.4 });
     return space(o, 0.9, 0.35, 3500);
   },
+  /* A BOSS ENRAGES: a breath drawn in, then fire taking all of him at once over a low drum */
+  enrage: () => { const o = buf(2.4); grit(o, 0, { lo: 90, hi: 900, v: 0.35, a: 0.34, d: 0.05, rough: 0.5 }); take(o, 0.38, 'fire-2', { v: 1, p: 0.7, pre: 0.3, len: 1.5 }); take(o, 0.4, 'fire-4', { v: 0.6, p: 0.6, pre: 0.2, len: 1.6 }); take(o, 0.38, 'body-hit-10', { v: 0.7, p: 0.5, len: 0.9 }); weight(o, 0.38, 0.8, 0.6, 0.16); return space(press(o, 1.4), 0.8, 0.4, 2200); },
+  /* CAPTAIN HASK DIES: both knees on the stone with the whole of his mail on them */
+  'boss-kneel': () => { const o = buf(1.6); take(o, 0.03, 'fall-2', { v: 0.9, p: 0.75, pre: 0.02, len: 0.6 }); weight(o, 0.03, 0.8, 0.7, 0.1); take(o, 0.05, 'mail-1', { v: 0.6, p: 0.8, len: 0.7 }); take(o, 0.17, 'body-hit-12', { v: 0.5, p: 0.7, len: 0.4 }); weight(o, 0.17, 0.4, 0.75, 0.08); take(o, 0.2, 'mail-2', { v: 0.4, p: 0.8, len: 0.7 }); return space(o, 0.8, 0.45, 2400); },
+  /* his sword on the stone: it strikes, it rings, it lies still */
+  'boss-blade': () => { const o = buf(1.9); take(o, 0.03, 'metal-fall', { v: 0.9, p: 0.92, pre: 0.02, len: 1.1 }); take(o, 0.03, 'blade-2', { v: 0.5, p: 0.75, len: 0.7 }); take(o, 0.34, 'blade-1', { v: 0.22, p: 0.85, len: 0.4 }); return space(o, 1.1, 0.5, 4200); },
+  /* he comes apart: a cold breath going up, ice letting go in it */
+  'boss-ashes': () => { const o = buf(3); grit(o, 0, { lo: 500, hi: 3800, v: 0.5, a: 0.5, d: 0.42, rough: 0.7 }); grit(o, 0.05, { lo: 120, hi: 700, v: 0.4, a: 0.7, d: 0.3 }); [[0.12, 1], [0.38, 2], [0.7, 3], [1.02, 1]].forEach(([at, k], i) => take(o, at, 'ice-crack-' + k, { v: 0.4 - i * 0.07, p: 1.2 + i * 0.12, len: 0.4 })); return space(o, 1.3, 0.6, 5000); },
+  /* ...and the town's bell for him, once */
+  'boss-end': () => { const o = buf(3.6); take(o, 0.03, 'church-bell', { v: 0.8, p: 0.75, pre: 0.02, len: 3.4, lp: 3600 }); weight(o, 0.03, 0.5, 0.7, 0.12); return space(o, 1, 0.4, 3000); },
+  /* a find's pillar of light: small bells climbing in a breath of air */
+  pillar: () => { const o = buf(2.2); grit(o, 0, { lo: 900, hi: 5200, v: 0.18, a: 0.3, d: 0.25 }); [[0.03, 1.5], [0.14, 1.89], [0.25, 2.25], [0.38, 3]].forEach(([at, p], i) => take(o, at, 'church-bell', { v: 0.4 - i * 0.05, p, pre: 0.01, len: 1.5, hp: 300, lp: 6000 })); return space(o, 0.9, 0.5, 5000); },
 };
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, signature: -19, levelup: -20, victory: -19, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, signature: -19, levelup: -20, victory: -19, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, enrage: -21, 'boss-kneel': -21, 'boss-blade': -22, 'boss-ashes': -24, 'boss-end': -20, pillar: -24 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

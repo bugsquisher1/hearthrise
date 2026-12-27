@@ -11,3 +11,6 @@ export const rageOf = (age, f, state) => ({ ...f, bits: bitsOf(state), step: sta
 
 /** Broken up by `share` (0..1), in whole steps. Reduced Motion: it fades out from its edges and nothing flies. */
 export const ashOf = (share, state) => ({ k: Math.max(1, Math.round(share * ASH_STEPS)) / ASH_STEPS, bits: state.stillIdle === true ? 'off' : bitsOf(state) });
+
+/** How dim the fight is round a boss that dies (src/data/boss-look.js veilAt), in eighths. */
+export const veilOf = (share) => Math.round(share * 8) / 8;

@@ -7,10 +7,11 @@
 //                                  combat-juice.js weightOf); a blow ON the viewed hero: hurt.
 //                                  A status tick and a blow by someone else: none
 //                          cast    Topple and All Together, whoever makes one; the first blow of a Give It Back
-//                          kill    a boss falls: boss; any other monster: kill; the viewed hero falls: death
+//                          kill    a boss falls: boss (one with a death of his own: boss_end, once he is gone); any other monster: kill; the viewed hero falls: death
 //                          level   the viewed hero's Level (a skill level is a log line, no sound)
 //                          boss_phase  a boss enrages: enrage
 //                          boss_fall  a beat of a boss's own death (boss-moments.js bossCues): its row
+//                          pillar  a find's column of light rises
 //                          rare_drop  any rare drop in the hunt (the party shares the moment)
 //   cueDue(start, now, drawnAt)   PURE: whether an event sounds now: its scene drew a frame within ON_SCREEN_MS (it is on
 //                        screen) and it is not more than LATE_MS behind (a catch-up replay), so a reload or a switch back never
@@ -40,11 +41,12 @@ export function huntSoundOf(ev, r) {
     case 'kill':
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
-      return r.isBoss(ev.t) ? 'boss' : 'kill';
+      return r.isBoss(ev.t) ? (ev.own ? 'boss_end' : 'boss') : 'kill';
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
     case 'boss_phase': return ev.phase === 'enrage' ? 'enrage' : null;
     case 'boss_fall': return ev.sound;
+    case 'pillar': return 'pillar';
     default: return null;
   }
 }

@@ -108,6 +108,8 @@
 //   SC-45 A LEVEL STANDS IN LIGHT (level-moment.js): the viewed hero's and the same player's others', each once, never one gained off the screen, by no
 //         setting hidden; only the viewed one is `own` (the chime, the big words)
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
+//   SC-46 CAPTAIN HASK'S DEATH (Tyler 2026-12-27, src/data/boss-look.js): under his enrage line he burns; as he dies he kneels facing you, drawn among the living and
+//         never faded, breaks up, and is gone; no puff hides him, his name and his drops come when he has broken up, the drops of a rat at once
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
@@ -344,6 +346,27 @@ async function rules(M) {
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }
     ok('SC-37', !bad.length, 'a boss falls unsaid, or a rat is announced (at 0.6, 2.8 and 3.6 s): ' + bad.join('; '));
+  }
+
+  { // SC-46: Captain Hask enraged, and his own death
+    const LOOK = await import(pathToFileURL(join(ROOT, 'src/data/boss-look.js')).href + V), row = LOOK.BOSS_FALL.captain_hask;
+    const play = async (kind, hp) => {
+      const clock = { t: C0 }, body = envelope(7, S0), u = body.hunt.pose.units.find((x) => x.u === 103);
+      Object.assign(u, { kind, hp, hp_max: 100 });
+      const cs = session(M, clock, [body]); await cs.load();
+      return { clock, v: viewer(M, cs) };
+    };
+    for (const [hp, want] of [[24, true], [40, false]]) {
+      const { clock, v } = await play('captain_hask', hp); clock.t = C0 + DELAY + 60000;
+      const q = unitOf(v.at(clock.t), 103); ok('SC-46', !!q && (q.rage !== undefined) === want, 'at ' + hp + '% health he is ' + (want ? 'calm' : 'enraged'));
+    }
+    const { clock, v } = await play('captain_hask', 24), died = clock.t = C0 + DELAY + 60000; v.at(died);
+    v.scene.onEvent({ key: 'i:sc46', id: 'sc46', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
+    const look = (ms) => { clock.t = died + ms; const f = v.at(clock.t); return { q: unitOf(f, 103), f }; }, puff = look(80).f.fx.map((e) => e.id), a = look(600), b = look(row.heldMs - 50), c = look(row.heldMs + row.ashMs / 2), d = look(row.allMs + 50);
+    ok('SC-46', a.q && a.q.anim === 'kneel' && a.q.dir === 's' && b.q.frame === 6 && b.q.ash === 0 && b.q.alpha === 1 && b.q.veil === 1 && c.q.ash > 0.4 && c.q.alpha === 1 && !d.q, 'he dies as ' + JSON.stringify([a.q, b.q, c.q, d.q].map((q) => q && [q.anim, q.dir, q.frame, q.ash, q.alpha, q.veil])));
+    ok('SC-46', !puff.length, 'a puff hides him: ' + puff);
+    const placed = M.K.composeFrame(M.map, M.book, { hero: null, units: [a.q], t: 0 }, { ox: 0, oy: 0, w: 1200, h: 1200 }, M.tables, 32).sprites.find((s) => s.id === 'captain_hask');
+    ok('SC-46', placed && placed.row > 0 && placed.veil, 'he lies under everyone\'s feet as he dies');
   }
 
   { // SC-21: a monster on the tile straight north of the standing hero is drawn aside (scene.js S12), never on his head
@@ -1563,6 +1586,10 @@ const MUTANTS = [
   ['a number is a new one every frame (SC-22)', 'src/hunt-view/scene.js', 'map((e) => ({ id: e, text: e.text', 'map((e) => ({ id: {}, text: e.text'],
   ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + aside.last(u), y: p.y, dx: 0, dy: big', 'x: p.x, y: p.y, dx: 0, dy: big'],
   ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
+  ['Captain Hask falls as any boss does (SC-46)', 'src/hunt-view/scene.js', 'corpse = fallPose(id, age) || hook.fallAt', 'corpse = hook.fallAt'],
+  ['a puff hides him (SC-46)', 'src/hunt-view/scene.js', "!(ev.type === 'kill' && fallRow(spriteOf(ev.t)))", 'true'],
+  ['he dies under their feet (SC-46)', 'src/world/core/compose.js', 'u.under && u.ash === undefined ? -UNDER', 'u.under ? -UNDER'],
+  ['nobody sees him enraged (SC-46)', 'src/hunt-view/scene.js', 'if (mad !== null) out.rage = mad;', ''],
   ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
   ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
   ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
@@ -1577,7 +1604,7 @@ const MUTANTS = [
   ['a recoil goes toward the blow (SC-15)', 'src/hunt-view/scene.js', 'a && b ? Math.round((b.x - a.x) / d) : 0,', 'a && b ? Math.round((a.x - b.x) / d) : 0,'],
   ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil) { ', 'if (u.recoil) { d.grey = 0.7; '],
   ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', '(place(u.id, u.x, u.y, { anim, dir, i,', '(place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, { anim, dir, i,'],
-  ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under ? -UNDER : 0,", 'bias: 0,'],
+  ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under && u.ash === undefined ? -UNDER : 0,", 'bias: 0,'],
   ['the bleed badge ignores the toggle', 'src/hunt-view/scene.js', "(hero ? read.mine(u) : read.shown('bleed_badge', isBoss(u)))", '(true)'],
   ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u), u, by)) return;\n', ''],
   ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
@@ -1593,7 +1620,7 @@ const MUTANTS = [
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
-  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);', '          corpse = null;'],
+  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);', '          corpse = null;'],
   ['a Level rise plays no moment', 'src/hunt-view/scene.js', '      if (p) floats.push({ text: t(\'battle.level_3\', { lv: level }),', '      if (false) floats.push({ text: t(\'battle.level_3\', { lv: level }),'],
   ['a Level rise rings no chime', 'src/hunt-view/scene.js', "if (own) huntCue({ type: 'level',", "if (false) huntCue({ type: 'level',"],
   ['a mount plays a level-up it never saw', 'src/hunt-view/level-moment.js', 'if (watched && was !== undefined && level > was && ', 'if (level > (was || 0) && '],   // both guards gone: a mount was not watched either
@@ -1616,7 +1643,7 @@ const MUTANTS = [
   ['nothing says a boss was interrupted (SC-16)', 'src/hunt-view/scene.js', "if (ev.why === 'interrupted' && isBoss(ev.u)) say(", 'if (false) say('],
   ['nothing says a boss can not be interrupted (SC-16)', 'src/hunt-view/scene.js', 'if (ev.firm === true) say(', 'if (false) say('],
   ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && wide)', 'false)'],
-  ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide)', 'upright, now)'],
+  ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide, BODY_WIDE[sp.class])', 'upright, now, false, BODY_WIDE[sp.class])'],
   ['a boss between two heroes is drawn over one of them (SC-44)', 'src/hunt-view/stand-aside.js', 'if (side && s !== side) return 0;', ''],
   ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
@@ -1656,7 +1683,7 @@ const MUTANTS = [
   ['the seal lies under the gold (SC-41)', 'src/world/core/compose.js', "Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))", '0'],
   ['the seal falls at the bag picture\'s size (SC-41)', 'src/data/hunt-vfx.js', "art: 'assets/ui/iron/report/seal-'", "art: 'assets/ui/iron/report/bag-'"],
   ['a seal falls in no light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: !!sealOf(drop)', 'beam: false'],
-  ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 58', 'rare: light({ tall: 84'],
+  ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 118', 'rare: light({ tall: 132'],
   ['a light flashes with Flashing Effects off (SC-41)', 'src/world/render/moment-light.js', 'ring: !calm && r < 1', 'ring: r < 1'],
   ['a Level gained off the screen is told on the way back (SC-45)', 'src/hunt-view/level-moment.js', 'if (watched && was', 'if (was'],
   ['a unit taken for another hero gains a Level (SC-45)', 'src/hunt-view/level-moment.js', 'last.get(slot);\n      last.set(slot, level);', 'last.get(unit);\n      last.set(unit, level);'],

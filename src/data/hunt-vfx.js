@@ -105,9 +105,9 @@ export const SEAL_FALL = Object.freeze({
    pillar of light rising from the dropped item"): a Rare item or seal's is over in two seconds. */
 const light = (o) => Object.freeze(o);
 export const MOMENT_LIGHT = Object.freeze({
-  rare: light({ tall: 118, wide: 9, riseMs: 340, holdMs: 1200, motes: 6, ring: 26, gold: true }),
+  rare: light({ tall: 118, wide: 11, riseMs: 340, holdMs: 1200, motes: 6, ring: 26, gold: true }),
   level: light({ tall: 88, wide: 17, riseMs: 320, holdMs: 1500, motes: 8, ring: 34 }),
-  epic: light({ tall: 132, wide: 12, riseMs: 440, holdMs: 4600, motes: 6, ring: 30, gold: true }),
+  epic: light({ tall: 132, wide: 13, riseMs: 440, holdMs: 4600, motes: 6, ring: 30, gold: true }),
   unique: light({ tall: 150, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36, gold: true }),
 });
 export const MOMENT_FADE_MS = 500, MOMENT_RING_MS = 560;

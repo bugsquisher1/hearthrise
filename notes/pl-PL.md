@@ -1,3 +1,34 @@
+## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
+
+**W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
+
+**Mniejsze poprawki.**
+- Ulepszenia polecają zbroję, której bohater dobrze używa, nawet gdy jej Cecha lepiej pasuje do innego bohatera.
+- Zakładanie z Magazynu działa w mieście przy pełnej torbie. Stara część trafia do Magazynu.
+- Polowanie z przyjacielem na „Śmiałe” rozpoczyna się teraz także wtedy, gdy zamkniesz grę zaraz po naciśnięciu startu.
+- Raport z polowania nie otwiera się już pod górnym paskiem, a jego przyciski mieszczą się w jednej linii w każdym języku.
+- Pasek akcji pokazuje Nowy Poziom, zamiast zatrzymywać się na 99% XP.
+- Wskazówka o Talentach czeka na powrót do miasta i nie zasłania polowania.
+- Przy nadawaniu imion pierwszym bohaterom widać, z iloma porcjami jedzenia zaczynasz.
+- Lista klanu pokazuje Poziom głównego bohatera każdego członka.
+- „Graj” na stronie głównej otwiera za pierwszym razem zakładanie konta, a gdy już logowano się na tym urządzeniu, logowanie.
+- Zaproszenie od przyjaciela mówi, który z twoich bohaterów opuści drużynę, a który może ją opuścić.
+- Zaczęty plan Talentów zostaje także po zamknięciu okna.
+- Talenty otwierają stronę Paleniska od góry, ze Specjalizacją w pancerzu na widoku.
+- Raport z polowania ma jeden pasek przewijania, a przycisk „Załóż ulepszenia” jest zawsze widoczny w Płonącej Wieży.
+- Błędny e-mail? Na ekranie potwierdzenia jest teraz „Zmień e-mail”.
+- Praca pokazuje najpierw zajęcia, które możesz rozpocząć.
+- Okna nie zasłaniają już przycisków Paska akcji na małych laptopach.
+- Listę zmian można czytać w grze: otwórz Menu i wybierz „Lista zmian”.
+- W oknie Wszyscy bohaterowie jednym kliknięciem sprzedasz zbędny sprzęt z Magazynu.
+- W oknie Wszyscy bohaterowie przedmioty z Magazynu sprzedają się teraz także przy zaznaczeniu kilku naraz, również treningowe.
+- Przyciski i napisy nie wychodzą już poza swoje ramki, w każdym języku i przy większym interfejsie.
+- Gdy wszystkie torby są pełne i nie ma czego sprzedać, okno Polowania proponuje powiększenie torby.
+- Na małych laptopach skrzynka pokazuje w całości swoje trzy nagrody.
+- Otwarcie drugiego rzędu zdolności nie przesuwa już Paska akcji na Łupy i Czat.
+- Zmiana broni na próbę i powrót do poprzedniej zachowuje kolejność zdolności.
+- Bohaterowie powyżej Poziomu 26, którzy mają tylko jedną zdolność, znów dostają wskazówkę o drugiej zdolności.
+
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 
 **Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.

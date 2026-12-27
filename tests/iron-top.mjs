@@ -58,6 +58,8 @@
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 //   IT-31 in town the viewed hero's Work Time stands right under Stamina: two bars of one length, the time left of the day's town jobs as the server counts it, what
 //         it is and when it resets on its hover, whole at 1366x768 in three languages; gone in a hunt and on a server without a work day (owner 2026-12-24)
+//   IT-37 the plus on the Work Time row (Tyler 2026-12-27: "why is there no easy buy button for work time?") reads the hero again before it names a price, then one Buy
+//         sends one hr_time_buy at the price on the button; the panel is whole on the screen, says why when the day is too short, and goes on Escape
 //   IT-32 Shift and a number shows that hero of the row, by where the key sits, the open window staying open; a number alone, and one typed in a field, do not; each hero's
 //         hover names its key (four-hero review 2026-12-24)
 //   IT-33 in a hunt every hero of yours with no seat in it stands under Your Heroes, below the party's cards and over the action bar: what it does, a job's time left;
@@ -1044,6 +1046,40 @@ async function plateNewsRule({ fails, open, shot }) {
 }
 
 const WORKDAY = (used, cap) => (e) => { inTown(e); const day = new Date().toISOString().slice(0, 10); e.work_day = { cap_ms: cap, today_ms: used, left_ms: cap - used, premium: false, today: day, day, used_ms: used, base_ms: cap, extra_ms: 0, bought: {} }; };
+async function workBuyRule({ fails, open, shot }) {
+  const H = 3600000, ROW = '.hi-town > .hi-stam.is-work', PLUS = ROW + ' .hb-stam-buy', BOX = ROW + ' .hb-buy', say = (what) => fails.push('IT-37 ' + what);
+  const block = (o) => ({ work: Object.assign({ at: new Date().toISOString(), available: true, block_ms: 2 * H, price: 1200, bought: 0, per_day: 4 }, o) });
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    /* the page holds an answer hours old (the day is too short); the server now sells one at 1,300 */
+    const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); },
+      mutateEnv: (e) => { WORKDAY(9.5 * H, 10 * H)(e); e.state = Object.assign({}, e.state, { gold: 400000, gold_v: 1 }); e.time_blocks = block({ available: false, why: 'day_ending', price: null }); } });
+    if (!o.up || !(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.offsetHeight > 0; }, PLUS, 8000))) { say('no plus beside Work Time in ' + lang); await o.ctx.close(); continue; }
+    await o.page.evaluate(() => document.fonts.ready);
+    o.s.env.time_blocks = block({ price: 1300 });
+    o.s.answer = { hr_time_buy: () => { o.s.env.time_blocks = block({ price: 1950, bought: 1 }); Object.assign(o.s.env.work_day, { cap_ms: 12 * H, left_ms: 2.5 * H }); return { ok: true, at: o.s.env.now, envelope: o.s.next() }; } };
+    await o.page.click(PLUS);
+    const goes = (price) => wait(o.page, ([q, n]) => { const g = document.querySelector(q + ' .hb-buy-go'); return g.offsetHeight > 0 && !g.disabled && new RegExp('1.?' + n).test(g.textContent); }, [BOX, price], 5000);
+    if (!(await goes(300))) { say('the plus names an old answer in ' + lang + ': ' + JSON.stringify(await o.page.$eval(BOX, (e) => e.innerText))); await o.ctx.close(); continue; }
+    await shot(o.page, 'work-buy-' + lang);
+    const r = await o.page.$eval(BOX, (e) => { const b = e.getBoundingClientRect(); return { in: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, cut: [...e.querySelectorAll('p, b, span, button')].filter((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth).map((x) => x.textContent), text: e.innerText }; });
+    if (!r.in || r.cut.length || (lang === 'en' && !/Buy 2h more Work Time today for 1,300 gp\?/.test(r.text))) say('the panel in ' + lang + ' reads ' + JSON.stringify(r));
+    const bought = () => sent(o.s, 'hr_time_buy').map((c) => c.body);
+    if (bought().length) say('the plus itself bought');
+    await o.page.click(BOX + ' .hb-buy-go');
+    if (!(await goes(950)) || bought().length !== 1 || bought()[0].p_kind !== 'work' || bought()[0].p_price !== 1300) say('Buy in ' + lang + ' sent ' + JSON.stringify(bought()));
+    if (!/^2.*h.*30/.test(await o.page.$eval(ROW + ' > b', (e) => e.textContent))) say('the bought time is not on the row in ' + lang);
+    if (lang === 'en') {
+      await o.page.keyboard.press('Escape');
+      if (!(await wait(o.page, (q) => !document.querySelector(q).offsetHeight, BOX, 2000))) say('Escape leaves the panel up');
+      o.s.env.time_blocks = block({ available: false, why: 'day_ending', price: null, bought: 1 });
+      await o.page.click(PLUS);
+      if (!(await wait(o.page, (q) => /The day ends before 2h more could be used/.test(document.querySelector(q).innerText) && !document.querySelector(q + ' .hb-buy-go').offsetHeight, BOX, 5000))) say('a day too short does not say so: ' + JSON.stringify(await o.page.$eval(BOX, (e) => e.innerText)));
+    }
+    if (o.errors.length) say('console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+}
+
 async function workTimeRule({ fails, open, shot }) {
   const H = 3600000, ROW = '.hi-town > .hi-stam.is-work';
   for (const [lang, word, reset] of [['en', 'Work Time', /\nResets in \d+/], ['pt-BR', 'Tempo de Serviço', /\nReinicia em \d+/], ['pl-PL', 'Czas pracy', /\nOdnowienie za \d+/]]) {
@@ -1158,6 +1194,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-29')) { await plateNewsRule(k); await longNameRule(k); }
     if (k.runs('IT-30')) await wholeRule(k);
     if (k.runs('IT-31')) await workTimeRule(k);
+    if (k.runs('IT-37')) await workBuyRule(k);
     if (k.runs('IT-32')) await heroKeyRule(k);
     if (k.runs('IT-33')) { await elsewhereRule(k); await crowdRule(k); }
     if (k.runs('IT-35')) await onlineRule(k);
@@ -1560,6 +1597,9 @@ const MUTANTS = [
   ['IT-15 the HUD\'s words select under a drag', 'src/styles/iron-hud.css', '.app.is-game { -webkit-user-select: none; user-select: none; }', '.app.is-game { }'],
   ['IT-31 Work Time is never read', 'src/shell/widgets/iron-bar.js', 'if (!hero) patchWorkRow(el, ctx);', ''],
   ['IT-31 the two bars are two lengths', 'src/styles/iron-hud.css', 'grid-column: 1 / -1; grid-template-columns: subgrid;', 'grid-column: 1 / -1;'],
+  ['IT-37 the plus names the answer the page held', 'src/shell/widgets/work-time-buy.js', 'answerWithin(() => cs.load())', 'answerWithin(() => Promise.resolve())'],
+  ['IT-37 the plus is drawn and goes nowhere', 'src/shell/widgets/action-bar.js', "if (action.startsWith('wtime-'))", "if (action.startsWith('no-wtime-'))"],
+  ['IT-37 a day too short gives no reason', 'src/shell/widgets/work-time-buy.js', "s.reading ? '' : workQuoteWords(q, purse, now)", "''"],
   ['IT-30 no card moves closer', 'src/shell/hud-room.js', 'if (!phone && uiIron(el.ownerDocument)) fitCards(el, body, avail);', ''],
   ['IT-30 the cards stay close for good', 'src/shell/hud-room.js', 'void (at(0) || at(1) || at(2));', 'void (at(1) || at(2));'],
   ['IT-15 the Analyzer stays under Tasks and the gold', 'src/shell/widget-move.js', 'if (onCorner(el)) hud.putBack(id); else ', ''],

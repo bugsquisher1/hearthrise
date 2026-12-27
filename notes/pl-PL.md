@@ -21,6 +21,7 @@
 **Mniejsze zmiany.**
 - Analiza polowania pokazuje, do której godziny polowanie trwa przy zamkniętej grze.
 - „Wszyscy bohaterowie” w Ekwipunku nazywa się teraz „Wszystkie ekwipunki”. Przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
+- Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
 - Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
 - Na małych laptopach raport z polowania bez przewijania pokazuje, komu Rzadki przedmiot przyda się bardziej.
 - Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.

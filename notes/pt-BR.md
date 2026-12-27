@@ -21,6 +21,7 @@
 **Mudanças menores.**
 - O Analisador de Caçada mostra até quando a caçada continua com o jogo fechado.
 - Todos os Heróis, no Inventário, agora se chama Todos os Inventários. O botão Equipar Tudo equipa todos os heróis de uma vez.
+- Compre Tempo de Serviço com o + ao lado dele na cidade, ou ao lado do tempo restante em Trabalho.
 - Fechar uma janela não traz mais de volta a que estava aberta antes dela.
 - Em notebooks pequenos, o Relatório da Caçada mostra para quem um Raro é melhor sem precisar rolar a tela.
 - Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.

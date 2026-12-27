@@ -3,7 +3,7 @@
 // more (stamina-buy.js, its one dialog). It stands in the Hunt Analyzer while the hero hunts and over the action bar in town, so a hero's
 // Stamina is on one piece of the HUD at a time (owner 2026-12-21). Every value is the server's `stamina` section, drawn, never kept.
 // Under it in town, THE WORK TIME ROW (owner 2026-12-24: "make work hours more visible on the UI when in town ... below it"): what the viewed
-// hero has left of the day's town jobs, the Work window's own reading (trade-sections.js workDayAt).
+// hero has left of the day's town jobs, the Work window's own reading (trade-sections.js workDayAt), and its own plus (work-time-buy.js; owner 2026-12-27).
 // Under it in a hunt, THE OFFLINE HUNTING ROW (2026-12-27: new players closed the game with nothing on screen saying the party hunts on, or when to look
 // in again): the hour the hero's hunt runs out of stamina, in the player's own clock.
 // ════════════════════════════════════════════════════════════════════════
@@ -17,6 +17,8 @@ import { shortTime, dayLeft, localWhen } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { staminaPlusHtml, staminaBuyHtml, patchStaminaBuy } from './stamina-buy.js';
+import { workPlusHtml, workBuyHtml, patchWorkBuy } from './work-time-buy.js';
+export { actWorkBuy } from './work-time-buy.js';
 
 /** The row and the dialog its plus opens. */
 export function staminaRowHtml() {
@@ -35,19 +37,20 @@ export function patchStaminaRow(el, ctx) {
   patchStaminaBuy(el, ctx);
 }
 
-/** The Work Time row: the Stamina row's own parts, with nothing to press. */
+/** The Work Time row: the Stamina row's own parts, and the plus that buys more. */
 export function workRowHtml() {
-  return '<div class="hi-stam is-work" hidden><span>' + t('ironhud.work_time') + '</span>' + IK.bar('job', 0, '', 'thin') + '<b></b></div>';
+  return '<div class="hi-stam is-work" hidden><span>' + t('ironhud.work_time') + '</span>' + IK.bar('job', 0, '', 'thin') + '<b></b>' + workPlusHtml() + workBuyHtml() + '</div>';
 }
 
 /** Patch it from the viewed hero's envelope; hidden on a server with no work day. */
 export function patchWorkRow(el, ctx) {
   const row = el.querySelector('.hi-stam.is-work'), srv = serverNowOf(ctx.character), now = Number.isFinite(srv) ? srv : Date.now(), day = workDayAt(ctx.character, now);
   prop(row, 'hidden', !day);
+  patchWorkBuy(el, row, ctx);
   if (!day) return;
-  text(row.querySelector('b'), shortTime(day.leftMs));
+  text(row.querySelector(':scope > b'), shortTime(day.leftMs));
   style(row.querySelector('.ik-bar > i'), 'width', (day.capMs > 0 ? Math.min(1, day.leftMs / day.capMs) * 100 : 0).toFixed(1) + '%');
-  attr(row, 'title', t('ironhud.work_time_tip', { left: shortTime(day.leftMs), cap: shortTime(day.capMs), reset: dayLeft(now) }));
+  attr(row, 'title', row.querySelector('.hb-buy.is-on') ? null : t('ironhud.work_time_tip', { left: shortTime(day.leftMs), cap: shortTime(day.capMs), reset: dayLeft(now) }));
 }
 
 const STEP_MS = 5 * 60000;

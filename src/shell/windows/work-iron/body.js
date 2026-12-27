@@ -5,7 +5,7 @@
 //   the rack      the nine trades hang on a rail, each with the company's Level
 //   the left      the trade's jobs, the trade's Level and XP (what the order on the board adds), and its workstation with the next tier
 //   the board     the job as a conversion on its work surface, the order under it, or the job the picked hero works (./order.js)
-//   the foot      the purse, the picked hero's work time left, when the day turns, Buy Job Time
+//   the foot      the purse, the picked hero's work time left with what 2 h more costs beside it, when the day turns
 //   the supplies  what the party uses an hour of hunting and the job that makes it, over the main (./supplies.js)
 //   the ready     over a hunt on the smallest laptop screen, the jobs the hero can start after it (./after.js)
 //
@@ -38,7 +38,7 @@ import { shutWords, opensNow, startJobBlock } from '../../job-words.js';
 import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { tradeProgress } from '../skills.js';
 import { leadRow, answerLine } from '../work-jobs.js';
-import { workBlocksPaneHtml } from '../time-rule-pane.js';
+import { workBlocksPaneHtml, askWorkBlock, workBuyLabel } from '../time-rule-pane.js';
 import { paintFaces, faceHtml, heroesOf, span } from '../shop-iron/parts.js';
 import { typeWords } from '../inventory/item-facts.js';
 import { patchBoard, actBoard, orderXp, pickFor } from './order.js';
@@ -92,8 +92,8 @@ function build(root) {
     + '<div class="wk-steps" aria-hidden="true"></div><p class="wk-bn-next"></p><p class="wk-bn-all">' + IK.btn(t('bench.all_stations'), { act: 'wtiers', link: true, cls: 'wk-link' }) + '</p></div>'
     + '</div><div class="wk-board"></div></div>' + afterHtml()
     + '<div class="wk-foot"><span class="wk-coin"><i class="wk-coin-i" aria-hidden="true"></i><b class="wk-purse"></b></span><i class="ik-vdiv" aria-hidden="true"></i>'
-    + '<span class="wk-dayw"></span><i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
-    + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + afterPress() + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '</div>'
+    + '<span class="wk-dayw"></span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '<i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
+    + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + afterPress() + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
     + tiersHtml() + tiersAskHtml() + suppliesHtml()
@@ -294,6 +294,7 @@ export function patchIron(root, ctx, st0) {
   markup(root.querySelector('.wk-resets'), st.day ? esc(t('bench.resets_in')) + ' <b>' + esc(span((Math.floor(now / 86400000) + 1) * 86400000 - now)) + '</b>' : '');
   prop(root.querySelector('.wk-blocks'), 'hidden', !view.blocks);
   attr(root.querySelector('.wk-buytime'), 'aria-pressed', String(!!view.blocks));
+  text(root.querySelector('.wk-buytime'), workBuyLabel(cs));
   /* THE WORKSTATIONS panel over the main (./benches.js) */
   patchTiers(root.querySelector('.wk-tiers'), ctx, st, view, trade);
   patchSupplies(root.querySelector('.wk-kit'), ctx, st, view, { goods: (x) => goodsName(x.face, x.name) });
@@ -342,7 +343,13 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   }
   if (action === 'wtiers') { view.tiers = !view.tiers; view.ask = null; sc.msg = ''; repaint(); return true; }
   if (action === 'wtiers-close') { view.tiers = false; view.ask = null; repaint(); return true; }
-  if (action === 'wblocks') { view.blocks = !view.blocks; repaint(); return true; }
+  if (action === 'wblocks') {
+    view.blocks = !view.blocks;
+    sc.wblockConfirm = null;
+    if (view.blocks) { sc.msg = ''; askWorkBlock(cs, sc); }
+    repaint();
+    return true;
+  }
   if (action === 'wtier') view.tiers = true;
   return actTiers(ctx, st, view, action, el, repaint);
 }

@@ -28,6 +28,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Smaller changes.**
 - The Hunt Analyzer shows when the hunt will end with the game closed.
 - All Heroes in the Inventory is now called All Inventories. Its Equip All button gears up every hero in one press.
+- Buy Work Time with the + beside it in town, or beside the time left in Work.
 - Upgrade Bag is now called Expand Bag.
 - Closing a window no longer brings back the one you had open before it.
 - On small laptops, the Hunt Report shows who a Rare is better for without scrolling.

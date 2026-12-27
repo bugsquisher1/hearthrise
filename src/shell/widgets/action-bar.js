@@ -497,6 +497,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
   if (action === 'effects' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.wm.openTab('settings', 'effects'); return; }
   if (action.startsWith('stam-')) { actStaminaBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }
+  if (action.startsWith('wtime-')) { if (iron) iron.actWorkBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }
   if (action === 'panel' && ev.type === 'click') { setPanel(ctx, el, !PANEL.has(el)); return; }
   if (action === 'drop' && ev.type === 'click') {
     const d = DROP.get(el);

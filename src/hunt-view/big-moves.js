@@ -274,6 +274,8 @@ export function hopOf(hop, now) {
   return k > 0 && k < 1 ? Math.round(Math.sin(k * Math.PI) * HOP_PX) : 0;
 }
 
+/* conditions that name who gave them and are drawn by another file: no pages fly for them */
+const OWN_LOOK = Object.freeze(['living_flame', 'not_yet']);
 /** What a leap's or a gather's cast draws of its own; `spot(u, at)` is where unit `u` is drawn at client time `at`. */
 export function bigFx(ev, start, spot, open) {
   const own = ultimateFx(ev, start, spot);
@@ -290,7 +292,7 @@ export function bigFx(ev, start, spot, open) {
     const at = spot(ev.t, start);
     return at ? [{ start, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, FIRE, alpha, 0.5) }] : [];
   }
-  if (ev.type === 'status_on' && Number.isInteger(ev.from)) {
+  if (ev.type === 'status_on' && Number.isInteger(ev.from) && !OWN_LOOK.includes(ev.status)) {
     const a = spot(ev.from, start), b = spot(ev.t, start), n = ev.status === 'last_page' ? PAGE.few : PAGE.n;
     return a && b ? [{ start, life: PAGE.flyMs + n * PAGE.eachMs, lift: 0.7, by, x: a.x, y: a.y, paint: (_, age, alpha, mid) => {
       const to = spot(ev.t, start + age) || b;

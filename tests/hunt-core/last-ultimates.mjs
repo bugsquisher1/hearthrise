@@ -143,6 +143,11 @@ const cases = {
     const y = await start(4000); y.took(500); if (holds(y.h, 'not_yet')) return 'it starts by itself at full strength';
     y.fire('not_yet', y.h); if (!holds(y.h, 'not_yet') || y.took(90000) !== 1) return 'used, it does not hold'; return null;
   },
+  'no-pages': async (M) => {
+    const { bigFx } = await of(M, 'src/hunt-view/big-moves.js'), fly = (status) => (bigFx({ type: 'status_on', atMs: 0, t: 1, from: 2, status }, 0, () => ({ x: 1, y: 1 }), () => true) || []).length;
+    if (!fly('bleed')) return 'no pages fly for a curse passed on';
+    const wrong = ['not_yet'].filter(fly); return wrong.length ? 'loose pages fly for ' + wrong.join() : null;
+  },
   'tree-slot': async (M) => {
     for (const id of ['turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through', 'sentry_turret', 'not_yet']) {
       const row = M.AD.ABILITIES[id], got = (n) => M.AD.learnedMove(id, { [row.tree]: n });

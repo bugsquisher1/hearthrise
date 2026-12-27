@@ -260,31 +260,9 @@ Growth a month at 1,000 mixed accounts (4,506 journal rows an account a day, REA
 
 ---
 
-## 7. The exploit surface, for the one pre-Early-Access Security review (question 7)
+## 7. Security review
 
-Every OPEN item of requirement 9 in the four finished dives, the audit's two, and this dive's, by the function a reviewer opens. Combat, items and retention add theirs when they land.
-
-| # | RPC or surface | The hole | From | State |
-|---|---|---|---|---|
-| 1 | `game_events`, `clan_members`, `session_claims` (table grants) | client-writable shared tables with no caller | audit row 1 | staged: 1003 |
-| 2 | `hr_action_set_options`, `hr_hunt_preset_apply`, `hr_blessing_buy` | the client holds 32 s of combat seeds: buy a Blessing or swap a bar only when a death is coming | audit row 3 | staged: 1005 |
-| 3 | the Hearth Chest open (`2027-04-27-tower-chest.sql`) | a hero that never climbed opens keys passed through Storage: 18 more opens a week from three bought slots | 22 | OPEN, ruled direction in 22 #5 |
-| 4 | Tower start and settle | die and retry on the top landing for XP at Levels 10 to 30; a real climb ended by `value_over` refusals, unexplained | 22 | OPEN, Systems |
-| 5 | `scaled_hunt_buy` | gold for faster Levels through the Warrens until the fit lands; an hour whose rare rows fall faster sits beside "buying more rare drops" | 22 | OPEN, legal list |
-| 6 | `hr_market_list`, `hr_market_buy` | the day caps (50 listings, 2M spent) sit under item prices: a piece over 2M can never be bought; gold moved to an alt through junk at the price floor is held by day caps only | 24 | OPEN |
-| 7 | the Crowns book | a second escrow and a second set of caps: reviewed as its own surface | 24 | not built |
-| 8 | `hr_chat_send` | gold sellers at 1,000: needs report-from-menu and a new-account rate | 25 | OPEN |
-| 9 | `clan_work_labour` | labour ticks are client-sent | 25 | OPEN until the server counts hunted minutes |
-| 10 | the castle's contributor gate | three alts with one Rat Tail each pass tier 2 | 25 | OPEN: a contributor counts with 5% of the bundle and a Level 20 hero |
-| 11 | clan leadership | no succession; a leader can kick everyone when the castle is done | 25 | OPEN |
-| 12 | `hr_unlock_buy` (rooms, properties) | owned as the account's highest over its heroes, filed on the hero that paid: a single-hero delete must leave the rows with the account | 26 | OPEN at account deletion |
-| 13 | mounts (Trophy room rebuild), curing | a mount must not duplicate an item; a cancelled cure returns materials, never the fee | 26 | OPEN at build |
-| 14 | the play cap (`hr_play_claim`, `hr_play_net_hash`) | four heroes an account and four a hashed network. One account a player is RULED (10-17) and enforced only by the network count: a second account on a second network (a phone's data) is free. Every alt-fed item above leans on it | this dive | OPEN: decide whether the rule is enforced or only declared (section 11) |
-| 15 | change 2, if built | the edge answers a viewer from uncommitted state: nothing a purchase, a gate or another player can read may come from it, and a commit must replay the same seeds | this dive | a design condition, and the reason step 10's concurrency gate comes first |
-| 16 | `hr_put_client_state` | 21 KB of WAL a call at a 1.5 s debounce: a script can write 40 a minute. Bounded by `hr_rate_gate`? UNVERIFIED | this dive | check the rate line |
-| 17 | `hr_gm_grant_gold`, `_item`, `_level` | faucets, walled to GM accounts | inventory | review the wall; `hr_gm_log` is immutable |
-| 18 | `bug_report_submit` and the bridge | an unauthenticated-adjacent write with free text | this dive | bounds exist (`bounds.js`); in the review's list |
-| 19 | account deletion (`2027-05-08-account-delete.sql`) | deletes from `auth.users`; a held name, a clan it leads, a market escrow, rooms filed on a hero | this dive, 26 | staged; on the list by its own note |
+Kept with the pre-Early-Access Security review.
 
 ---
 

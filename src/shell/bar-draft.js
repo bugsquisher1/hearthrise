@@ -154,10 +154,10 @@ export function conditionsAfterPick(conds, was, next) {
 /* every slot a default bar writes (rule-subjects.js ROLE_RULES) */
 const DEFAULT_SLOTS = Object.values(ROLE_RULES).flat();
 
-/** The rule a pick takes while the heroes wait at the Gnawler's door (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
-    nothing else. Null anywhere else, or for any other action. `door`: the live view's lessonDoor. */
-export function doorRule(door, a) {
-  return door === 'interrupt' && !!a && a.type === 'ability' && Object.values(WEAPON_LESSONS).some((r) => r.stop === a.id) ? [{ metric: 'target_winding_up', op: 'eq', value: true }] : null;
+/** The rule a pick takes while the tutorial teaches the interrupt (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
+    nothing else. Null at any other time, or for any other action. `taught`: the tip up now is that lesson's. */
+export function lessonRule(taught, a) {
+  return taught && !!a && a.type === 'ability' && Object.values(WEAPON_LESSONS).some((r) => r.stop === a.id) ? [{ metric: 'target_winding_up', op: 'eq', value: true }] : null;
 }
 
 /** A fresh condition on the registry's first test. */

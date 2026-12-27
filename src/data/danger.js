@@ -483,8 +483,8 @@ export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, 
    deeper at the same Level and kit on every four-hunted ground but the Sewer (8 shallower there, so its top stays the mixed four's by
    hand: a top never caps a four under its own hold): the given four stood at Depth 20 of 20 on Hask's Ford at Level 40 in 0.8 to 1.6
    hours (8 of 8 seeds), and at its reference Level it read Depth 14 to 20 on every such ground, where C-10 asks 1 to 3 days at the top
-   Level. tools/new-ground.mjs plays it (tests/new-ground.mjs NG-11; tests/bands.mjs BD-8 and BD-9 read it). The Mill Cellar is the first
-   hero's alone (its band ends under src/data/recruits.js RECRUITS.atLevel) and keeps the mixed four's cut */
+   Level. tools/new-ground.mjs plays it (tests/new-ground.mjs NG-11; tests/bands.mjs BD-8 and BD-9 read it). The Mill Cellar is the
+   tutorial's (its band ends under the Sewer's floor) and keeps the mixed four's cut */
 export const DEPTH_FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
 
 /**

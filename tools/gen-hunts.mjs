@@ -82,7 +82,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): his room joins hr_hunts, once 2785-clan-boss.sql's door stands, whole after 1633. */
 /* THE FIRST ADVENTURE (2026-12-25): 2786 is history. The Mill Cellar's new vermin join its spawn rows once 3120-first-adventure-items-catalogue has named them in hr_activities,
    beside the two it stopped fielding (security, 2026-12-26: either engine's save is accepted). */
-export const OUT_NAME = '3122-mill-cellar-vermin-hunts-catalogue.generated.sql';
+export const OUT_NAME = '3231-party-start-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -347,7 +347,7 @@ const MUTANTS = [
   ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
   ['TI-11 the drawing keeps its 2 px an art px', 'src/styles/iron-tower.css', 'position: relative; zoom: var(--art-z); width: 354px;', 'position: relative; width: 354px;'],
   ['TI-11 the shaft scrolls by the drawing\'s px', 'src/shell/windows/tower-iron/shaft.js', '.y(f) * zoomOf(box) - ', '.y(f) - '],
-  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, room, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, room, name:'],
+  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
   ['TI-10 a party climb whose gold was never counted does not open', 'src/shell/windows/hunt-summary.js', 'filter((f) => f && (f.key', 'filter((f) => (f.key'],
   ['TI-10 a run another hero is still on reads complete', 'src/shell/windows/report-side.js', '!cur.live && runsOn(cs);', 'false;'],
   ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],

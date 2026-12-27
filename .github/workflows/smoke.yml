@@ -4631,7 +4631,7 @@ jobs:
           node tests/find-timing.mjs
           node tools/mutant-gate.mjs node tests/find-timing.mjs --mutate
       # tests/first-minute.mjs
-      - name: First minute - a new hero stands at the Hearth with its task taken, its task and steps in the hunt bar
+      - name: First minute - a new hero's first screen picks the party, its task and steps in the hunt bar
         if: ${{ !cancelled() }}
         background: true
         run: |

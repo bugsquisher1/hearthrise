@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf, staminaOf } from '../session/hunt-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
+import { bossEnding } from '../session/boss-hold.js';
 import { firstTownOf } from './coach-rest.js';
 import { coachCovered, offerOwnsCoach } from './launcher-coach.js';
 
@@ -20,11 +21,12 @@ const STAMINA_MS = 30 * 60000;
 const SEEN = new WeakMap();
 
 const hunts = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
-/** Has the player on screen nothing going on: a new hero in town with stamina to hunt, no job, and none of the player's heroes out? */
+/** Has the player on screen nothing going on: a new hero in town with stamina to hunt, no job, none of the player's heroes out, and no Hunt Report about to
+    open on the boss that just fell? */
 export function idleNow(ctx) {
   const cs = ctx.character, st = cs ? staminaOf(cs) : null;
   return !!st && st.shownMs >= STAMINA_MS && firstTownOf(cs) && !openJobOf(cs) && !ctx.peers().some(hunts)
-    && !coachCovered(ctx.wm) && !offerOwnsCoach(ctx);
+    && !bossEnding(cs, Date.now()) && !coachCovered(ctx.wm) && !offerOwnsCoach(ctx);
 }
 
 export const idleLit = (cs) => !!(cs && (SEEN.get(cs) || {}).lit);

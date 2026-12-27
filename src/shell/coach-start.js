@@ -1,25 +1,33 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/coach-start.js — THE TUTORIAL'S OWN BUTTON (Tyler 2026-12-25: the Mill Cellar "is designed to not be a chosen hunt, it's strictly for the
-// tutorial"). The welcome card starts the first hunt, the recruits' card starts the Gnawler's fight,
+// tutorial"). The first screen (./windows/recruit.js) recruits the party and starts it there, the welcome card does so for a party already made,
 // and the first real hunt, The Sewer, starts from its card too; none goes through the Hunts window.
 //
 //   startTutorial(ctx, card, el)   the press: the same intents Hunts sends (a lone hero's enter, a party's start); a refusal is said on the card,
-//                                  and one for a hero still at a job opens Hunts, where Stop Job is
+//                                  and one for a hero still at a job opens Hunts, where Stop Job is. While the first party is still to come it opens
+//                                  that screen instead: the first hunt is fought by four (Tyler 2026-12-26)
+//   startFirstHunt(ctx, el)        the first screen's own start, once its heroes are seated
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf } from '../session/item-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
+import { firstPartyOf } from '../session/recruit-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { settleTownActivity, startPartyHunt } from '../session/party-intents.js';
 import { wearForStart } from '../session/carry-on-intents.js';
+import { uiIron } from '../render/ui-skin.js';
 import { packFor } from './hunt-list.js';
 import { refusalText } from './intent-words.js';
 import { jobHolders } from './job-words.js';
 
 const GOING = new WeakSet();
+const FIRST_HUNT = 'mill_cellar';
+
+export const startFirstHunt = (ctx, el) => startTutorial(ctx, { start: FIRST_HUNT }, el);
 
 export async function startTutorial(ctx, card, el) {
   const cs = ctx.character;
   if (!cs || !card || !card.start || GOING.has(cs)) return;
+  if ([cs, ...ctx.peers()].some((c) => firstPartyOf(c))) { ctx.wm.open(uiIron(ctx.doc) ? 'recruit' : 'characters'); return; }
   GOING.add(cs);
   const b = el.querySelector('[data-hs-act="coach-start"]'), party = partyMembershipOf(cs), s = settingsOf(cs);
   if (b) b.disabled = true;

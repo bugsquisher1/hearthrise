@@ -160,7 +160,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Recruits */
   top_recruits: 'Recruits',
-  top_recruits_1: 'Each account starts with one hero. {recruitN} more can be recruited at Level {recruitAt}.',
+  top_recruits_1: 'Each account starts with one hero and recruits {recruitN} more before the first hunt.',
   top_recruits_2: 'All {heroes} heroes play at once and join the party automatically.',
 
   /* Death */

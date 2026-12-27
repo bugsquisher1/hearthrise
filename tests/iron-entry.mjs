@@ -34,7 +34,8 @@ const GUARD = 'tests/iron-entry.mjs';
 const NOW = Date.parse('2026-12-22T20:00:00Z'), HOUR = 3600000;
 const OWNER = { tagline: 'Every adventure begins at the hearth.', genre: 'An idle MMORPG. Play solo or with friends.', rule_1: 'Your weapon determines how you fight.',
   rule_2: 'Train any combat skill and switch weapons freely in town.', rule_3: 'Your hero can master them all.',
-  party_grow: 'Start with one hero. Reach Level {level} to recruit three more and build your own party of four.' };
+  /* the four start together (Tyler 2026-12-26, "Party of four fights first") */
+  party_grow: 'Three more heroes join before the first hunt.' };
 
 async function pure(base) {
   const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);

@@ -43,8 +43,9 @@ const OPEN_IDS = OPEN_HUNTS.map((h) => h.id);
 /** Where a ground's drop past its last Level is judged, off which grounds are open. */
 export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
 /* A number Tyler ruled on, kept whatever the ground's plays solve. The Mill Cellar's gold (Tyler, 2026-12-26: "mill cellar doesn't matter it's just a
-   tutorial"): the tutorial's slower Cellar solves to 150,980 and keeps what it paid before. */
-export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900 }) });
+   tutorial"): the tutorial's slower Cellar solves to 150,980 and keeps what it paid before. Its Level XP too (Tyler, 2026-12-26: "Party of four fights
+   first"): one walk of its five rooms takes a new party of four from Level 1 to the Sewer's Level 5, whatever its weapons. */
+export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900, xpPm: 2000 }) });
 const solved = (g, reading) => {
   const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY, RATE_RULE, FADE_MOST[g]);
   return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...HELD[g], ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };

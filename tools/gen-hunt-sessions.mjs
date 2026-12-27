@@ -502,7 +502,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 3180-tree-abilities-hunt-sessions-catalogue (claude/project-thread-pohvtp, 2026-12-26): 3150 is staged before it and this forward file carries it whole. hr_hunt_abilities
    and hr_hunt_action_ids gain the three abilities a Talent Tree teaches (Give It Back, All Together, Topple), each beside a pair as its third, and the world shape moves with
    their status. EDGE: this file FIRST, then the engine. */
-export const OUT_NAME = '3180-tree-abilities-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '3233-party-start-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

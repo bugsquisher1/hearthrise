@@ -22,11 +22,13 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
-import { recruitsOf } from '../../session/recruit-sections.js';
+import { firstPartyOf, recruitsOf } from '../../session/recruit-sections.js';
+import { startFirstHunt } from '../coach-start.js';
 import { recruitCompany, finishSeats } from '../../session/recruit-intents.js';
 import { bringOwnHeroes } from '../../session/party-intents.js';
 import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
+import '../../data/text/late/early.js';
 import '../../data/text/late/roster.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
@@ -87,9 +89,10 @@ export function patchRecruits(root, ctx) {
   const name = (first && nameOf(first)) || t('away.your_hero');
   const count = o ? o.slots.length : 0;
   /* the line above the press says why it is off until the first hero reaches the Level (say-why) */
-  text(el.querySelector('.hw-recruits-lead'), !o || o.ready ? '' : t('heroes.recruits_wait', { count, name, at: o.at }));
+  const start = !!x && !!firstPartyOf(x.cs);   // a new player's first screen (src/app/first-entry.js): its press starts the first hunt too
+  text(el.querySelector('.hw-recruits-lead'), start ? t('early.rc_first') : !o || o.ready ? '' : t('heroes.recruits_wait', { count, name, at: o.at }));
   /* ready: two rows, never a dot chain (iron play-test P1-4) */
-  prop(el.querySelector('.hw-recruits-facts'), 'hidden', !(o && o.ready));
+  prop(el.querySelector('.hw-recruits-facts'), 'hidden', !(o && o.ready) || start);
   text(el.querySelector('[data-recruits="count"]'), o && o.ready ? whole(count) : '');
   text(el.querySelector('[data-recruits="level"]'), o && o.ready ? whole(o.level) : '');
   /* EACH RECRUIT'S WAY (1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): every way a first hero may pick, the
@@ -120,7 +123,7 @@ export function patchRecruits(root, ctx) {
     },
   });
   const go = el.querySelector('[data-hs-act="recruit-go"]');
-  text(go, sc.pending ? t('heroes.recruiting') : t(uiIron(ctx.doc) ? 'roster.recruits_go' : 'heroes.recruits_go', { count }));
+  text(go, sc.pending ? t('heroes.recruiting') : start ? t('coach.start_sewer_go') : t(uiIron(ctx.doc) ? 'roster.recruits_go' : 'heroes.recruits_go', { count }));
   prop(go, 'disabled', sc.pending || !o || !o.ready);
 }
 
@@ -155,6 +158,7 @@ export function actRecruits(ctx, body, action, repaint) {
   const x = offerOf(ctx);
   const sc = scratchOf(ctx.character);
   if (!x || !x.o.ready || sc.pending) return true;
+  const start = !!firstPartyOf(x.cs);
   const fields = Array.from(body.querySelectorAll('.hw-recruits .hw-recruit-name'));
   /* one name typed twice is this press's own clash, said before it is sent: the server would answer name_taken, as for another player's hero */
   const again = sameTyped(fields.map((f) => f.value));
@@ -164,7 +168,8 @@ export function actRecruits(ctx, body, action, repaint) {
     repaint();
     return true;
   }
-  sendRecruits(ctx, { x, sc, typed: fields.map((f) => f.value), ways: pickedWays(body), repaint, refused: (i) => { if (fields[i]) fields[i].focus(); } });
+  sendRecruits(ctx, { x, sc, typed: fields.map((f) => f.value), ways: pickedWays(body), repaint, refused: (i) => { if (fields[i]) fields[i].focus(); } })
+    .then((r) => { if (r && r.ok && start) { ctx.wm.close('characters'); startFirstHunt(ctx, body); } });
   return true;
 }
 

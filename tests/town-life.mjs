@@ -49,6 +49,7 @@
 //             past the clip the chest holds its loop
 //   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
+//   TL-GATE   a tap on the drawn town gate opens Hunts
 //   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
 //             9 px wide and wider): in each frame the flames end in a point, and every fuel's fire has the plain one's shape
 //   TL-SEASON the season's decoration (src/data/world/season.js, src/world/town-season.js; Tyler 2026-12-23, "a christmas tree with some presents
@@ -587,6 +588,16 @@ export function problems(env) {
     }
   }
 
+  /* TL-GATE: a tap on the drawn gatehouse, its arch and its towers, opens Hunts (a new player pressed the gate for a fight, 2026-12-26) */
+  {
+    const gate = town.objects.find((o) => o.id === 'havora_gatehouse');
+    const view = { ox: (gate.x - 4) * T, oy: (gate.y - 4) * T, w: 24 * T, h: 16 * T }, list = env.composeFrame(town, book, { t: 0 }, view, tables, T);
+    for (const [part, dx] of [['west tower', 1], ['arch', gate.fw / 2], ['east tower', gate.fw - 1]]) {
+      const X = Math.round((gate.x + dx) * T), Y = Math.round((gate.y + gate.fh - 0.5) * T);
+      const act = tapAction(town, { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: env.hitsUnder(list, X, Y) }, { opens: Object.assign({}, TAP_OPENS, env.sinkTaps), sites: SITE_OPENS, maps: {} });
+      if (act.kind !== 'window' || act.window !== 'hunts') bad('TL-GATE', 'a tap on the town gate\'s ' + part + ' acts ' + JSON.stringify(act) + ', want the Hunts window');
+    }
+  }
   /* TL-CHEST */
   const cs = book.sprite('hearth_chest'), cl = (cs && cs.anims) || {};
   const seat = town.ambient.find((a) => a.id === 'hearth_chest');
@@ -835,6 +846,7 @@ function selftest() {
     'compose ignores the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, Object.assign({}, st, { ambientPlay: null }), ...r) },
     'the chest takes no tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y) },
     'the chest lies under the Hearth in a tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y).concat(hitsUnder(Object.assign({}, l, { sprites: [], decals: [] }), X, Y)) },
+    'the town gate does nothing': { sinkTaps: Object.assign({}, SINK_TAPS, { havora_gatehouse: undefined }) },
     'the chest opens the Tower on Climb': { sinkTaps: Object.assign({}, SINK_TAPS, { hearth_chest: { open: 'window', window: 'tower' } }) },
     'compose names no tile of the chest': { composeFrame: (...a) => { const l = composeFrame(...a); return Object.assign({}, l, { fx: l.fx.map((e) => Object.assign({}, e, { shade: null })) }); } },
     'the smoke bumps through the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, st.ambientPlay ? Object.assign({}, st, { ambientPlay: { hearth_chest: st.ambientPlay.hearth_chest } }) : st, ...r) },

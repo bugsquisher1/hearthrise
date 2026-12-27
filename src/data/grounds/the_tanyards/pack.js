@@ -81,7 +81,7 @@ export default definePack({
       /* the common majority: a rat the size of a calf, fat on hide scraps from the pits. Quick, and there are always more */
       role: 'swarm',
       drops: [{ id: 'bone_chips', everyHours: 0.03, ch: 0.606, band: 'common' }, { id: 'pit_rat_tail', everyHours: 0.2, ch: 0.0909, band: 'uncommon' },
-        { id: 'ember_boots', everyHours: 1.5, ch: 0.0121, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.5, ch: 0.0121, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.5, ch: 0.0121, band: 'scarce' }],
+        { id: 'ember_boots', everyHours: 1.6, ch: 0.0114, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.6, ch: 0.0114, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.6, ch: 0.0114, band: 'scarce' }],
       hp: 138, atk: 93, aim: 96, evasion: 36, def: 4, xp: 1225, gp: [20, 61], formula: true },
     hide_slinger: {
       name: 'Hide Slinger', icon: '🪨', tier: 6, level: 99, cls: 'human', family: 'Human', speed: 3400,

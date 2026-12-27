@@ -428,3 +428,5 @@
 {"id":"136ce351","on":"2026-12-27","fn":"hr-accrue","bytes":6917,"why":"Capture the Flag: its rules (src/core/hunt/arena-flags.js), its yard's grid and the jobs (src/data/arena.js)"}
 {"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
+{"id":"ecc174f3","on":"2026-12-27","fn":"hr-accrue","bytes":5975,"why":"Packs at rest (Tyler, 2026-12-26): the 22 open grounds' standing tiles (src/data/grounds/dens.js, 4 KB) and the pull that starts when the leader is seen"}
+{"id":"9e8978ef","on":"2026-12-27","fn":"hr-accrue","bytes":393,"why":"natural packs: where each pack stands (dens.js), and the leader walking on into the room as it runs in"}

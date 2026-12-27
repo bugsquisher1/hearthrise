@@ -3,11 +3,13 @@
 // tools/ground-rates.mjs — SET WHAT EVERY HUNTING GROUND PAYS BY PLAYING IT (claude/project-thread-66k4qs, 2026-12-24; tools/lib/ground-rates.mjs is the rule).
 //
 //   node tools/ground-rates.mjs                         check: src/data/ground-rates.js is exactly what the kept readings give (exit 1 if not)
-//   node tools/ground-rates.mjs --play [--shard K/N]    play every ground once, an hour a party, and refuse one that strays from the rule
+//   node tools/ground-rates.mjs --play [--shard K/N]    play every ground once, an hour a party, and refuse one that strays from the rule there and in full
 //   node tools/ground-rates.mjs --write [--all]         play every ground in full, solve the ones out of band (--all: every one), write both files and
 //                                                       the drop chances that follow a kill rate. About 25 minutes on 4 cores
 //   node tools/ground-rates.mjs --solve                 write the numbers the kept readings give (the wage moved, nothing else)
 //   node tools/ground-rates.mjs --past                  solve every ground's fadeSteps again off the pay the Hunts list tells (ground-pay.js), after that table or the open grounds change
+//   node tools/ground-rates.mjs --stands                play the grounds whose monsters moved (GR-3) as --play does: one still inside its band keeps its pay and its reading,
+//                                                       and its print alone is written; one that strays is refused, and --write is owed. For monsters that stand elsewhere
 //   --grounds a,b  only those grounds · --workers N · --json <file>  every ground's reading as played
 //
 // After a change to combat, gear or a ground's monsters this is the whole re-pricing: nobody reads a number off a report and types it on a row.
@@ -49,6 +51,11 @@ export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900,
 /** What a played hour says against a ground: null inside the band, or where the gold is ruled (HELD). The Mill Cellar's is one two-minute walk in a hero's
     life, about 480 gp a hero, so an hour of it is no hunt anyone plays; its walk's whole purse is pinned instead (tests/hunt-core/drop-tables.mjs). */
 export const strays = (g, gold, held = HELD) => (held[g]?.coinPm !== undefined || Math.abs(gold - 1) <= PLAY_BAND ? null : `${g} pays ${gold.toFixed(2)} of the gold every ground pays: node tools/ground-rates.mjs --write`);
+/** One hour is one hunt, and a ground near its band's edge reads either side of it: one that strays is played again in full, and that reading is the verdict. */
+async function playOnce(grounds, workers) {
+  const w = workers ? { workers } : {}, got = await play(grounds, { seeds: 1, hours: 1, ...w }), again = grounds.filter((g) => strays(g, against(g, got[g]).gold));
+  return again.length ? { ...got, ...(await play(again, w)) } : got;
+}
 const solved = (g, reading) => {
   const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY, RATE_RULE, FADE_MOST[g]);
   return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...HELD[g], ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };
@@ -163,11 +170,25 @@ async function main() {
     console.log(`ground-rates: ${moved.length} of ${only.length} solved again. Owed when any moved: the whole-catalogue files and the pay rows (tools/balance-program/redesign/ground-pay.mjs)`);
     return;
   }
+  if (has('stands')) {
+    const kept = readings(), moved = only.filter((g) => kept[g] && kept[g].print !== printOf(g)), off = [];
+    const got = moved.length ? await playOnce(moved, workers) : {};
+    if (arg('json')) writeFileSync(arg('json'), JSON.stringify(got, null, 1) + '\n');
+    for (const g of moved) {
+      const stray = strays(g, against(g, got[g]).gold);
+      console.log('  ' + line(g, got[g]) + (stray ? '' : '  stands'));
+      if (stray) off.push(stray); else kept[g] = { ...kept[g], print: printOf(g) };
+    }
+    write(kept);
+    for (const p of off) console.log('  ✗ ' + p);
+    console.log(`ground-rates: ${moved.length - off.length} of ${moved.length} moved grounds pay what they did`);
+    process.exit(off.length ? 1 : 0);
+  }
   const red = problems().filter((p) => only.some((g) => p.startsWith(g)));
   if (has('play') && !red.length) {
     const [k, n] = (arg('shard') || '1/1').split('/').map(Number), mine = only.filter((_, i) => i % n === k - 1);
     if (!(k >= 1 && k <= n) || !mine.length) { console.error('ground-rates: --shard ' + arg('shard') + ' holds no ground'); process.exit(2); }
-    const got = await play(mine, { seeds: 1, hours: 1, ...(workers ? { workers } : {}) });
+    const got = await playOnce(mine, workers);
     if (arg('json')) writeFileSync(arg('json'), JSON.stringify(got, null, 1) + '\n');
     for (const g of mine) {
       const a = against(g, got[g]);

@@ -41,7 +41,7 @@ export const GAME_MODULES = Object.freeze([
   'src/data/grounds/bellstone_cut/grid.js', 'src/data/grounds/bellstone_cut/pack.js',
   'src/data/grounds/carters_rest/grid.js', 'src/data/grounds/carters_rest/pack.js', 'src/data/grounds/charwood/grid.js',
   'src/data/grounds/charwood/pack.js', 'src/data/grounds/cobalt_delvings/grid.js',
-  'src/data/grounds/cobalt_delvings/pack.js', 'src/data/grounds/gallowgate/grid.js',
+  'src/data/grounds/cobalt_delvings/pack.js', 'src/data/grounds/dens.js', 'src/data/grounds/gallowgate/grid.js',
   'src/data/grounds/gallowgate/pack.js', 'src/data/grounds/greenfire_smelter/grid.js',
   'src/data/grounds/greenfire_smelter/pack.js', 'src/data/grounds/hasks_ford/grid.js',
   'src/data/grounds/hasks_ford/pack.js', 'src/data/grounds/hobbs_fell/grid.js', 'src/data/grounds/hobbs_fell/pack.js',

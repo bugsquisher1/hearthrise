@@ -89,10 +89,12 @@ async function load(root) {
   M.lab = (o) => P.paired({ hunt: GROUND, L: LEVEL, ...o }).S;
   return M;
 }
-/* PLAY A SHORT HUNT, THEN A LONG ONE FOR WHAT IT COULD NOT READ. `play(names, spanMs)` answers { name: why or null }; most claims read in 25 seconds */
+/* PLAY A SHORT HUNT, THEN A LONG ONE FOR WHAT IT COULD NOT READ, then one three times as long. `play(names, spanMs)` answers { name: why or null }; most claims
+   read in 25 seconds. (The third, 2026-12-27: 10 more chance in 100 of a critical hit read 18 of 192 blows, 16 of them whole, one short of nine in ten) */
 function readAll(names, play, spanMs = 300000) {
-  const first = play(names, 25000), left = names.filter((n) => first[n]);
-  return left.length ? { ...first, ...play(left, spanMs) } : first;
+  let read = play(names, 25000);
+  for (const span of [spanMs, 3 * spanMs]) { const left = names.filter((n) => read[n]); if (left.length) read = { ...read, ...play(left, span) }; }
+  return read;
 }
 
 /* A PARTY WITH THE TESTED HERO IN IT: { roles (as the fixture plays them), seat, base } for a kit of effect-lab.mjs gearAt */
@@ -265,11 +267,12 @@ const MOVES = Object.freeze({
   wave: { bar: 'circle_of_renewal', share: (hits, basic) => [hits.reduce((a, h) => a + h.n, 0), basic * hits.length, hits.length], stuns: true },
 });
 const ARMOR = ['brute', 'warder'], ROOM = 0.2; // how far the share may miss, as a share of it: every blow rolls its own damage
-function readMove(M, kit, [name, was, now], e) {
+function readMove(M, kit, ask, e, spanMs = 300000) {
+  const [name, was, now] = ask;
   const mv = MOVES[e.k], at = partyFor(M, kit), sum = [0, 0, 0], basics = [], casts = [];
   let plain = 0, stuns = 0;
   at.base.bar = (r, i) => (i === at.seat ? [slot(mv.bar)] : null);
-  M.lab({ ...at, spanMs: 300000, windowMs: 4000, force: SCENES.full, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
+  M.lab({ ...at, spanMs, windowMs: 4000, force: SCENES.full, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
     if (n !== 'now') return;
     const castOf = (list) => list.find((x) => x.type === 'cast' && x.u === w.me && x.ability === mv.bar), c = castOf(w.b), c0 = castOf(w.a);
     const blows = (list, k) => list.filter((x) => x.type === 'dmg' && x.u === w.me && x.ability === mv.bar && x.atMs === k.atMs).map((x) => ({ t: x.t, n: x.crit ? x.amount / CRIT : x.amount }));
@@ -284,6 +287,8 @@ function readMove(M, kit, [name, was, now], e) {
   } });
   const basic = basics.reduce((a, x) => a + x, 0) / basics.length;
   for (const hits of casts) if (hits.length > 1) mv.share(hits, basic).forEach((x, i) => { sum[i] += x; });
+  /* (too few of its blows found a second enemy beside the first: a hunt three times as long) */
+  if (sum[2] < 10 && spanMs === 300000) return readMove(M, kit, ask, e, 3 * spanMs);
   const got = sum[0] / sum[1], want = e.bp / 10000;
   const why = sum[2] < 10 ? 'only ' + sum[2] + ' blows of it in ' + casts.length + ' casts' : near(got, want) > ROOM * want ? sum[2] + ' blows land ' + (100 * got).toFixed(0) + '% where the card says ' + 100 * want + '%'
     : mv.stuns && stuns * 2 < casts.length ? 'it Stuns in ' + stuns + ' of ' + casts.length + ' casts' : plain ? 'the ability does it without the pick' : null;

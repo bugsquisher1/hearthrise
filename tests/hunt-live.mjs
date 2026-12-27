@@ -1224,8 +1224,8 @@ function rules(M) {
     // him (6 casts a lap). In BOTH modes the holder now makes the pull: under "Take turns" the lap's holder, under "One
     // tank holds: Fremulon" Fremulon every lap (a world opened with the pick pulls with it from its first lap).
     // BROWSER CLOSED: at every commit the pull leader is the holder (it changes only when the lap ends) and every pack in
-    // a fight is held by it; the monsters swing at the holder only; no tank casts Challenge, since nothing ever sits on
-    // Apollo (the control: 0 swings at him). VIEWED: Apollo's browser predicts every commit and plays the same laps.
+    // a fight is held by it; the monsters swing at the holder only; the holder casts no Challenge, since nothing ever sits on
+    // Apollo (the control: 0 swings at him). The other tank's groups what still runs in from round the room (group-up.js strays, 2026-12-27). VIEWED: Apollo's browser predicts every commit and plays the same laps.
     const andy = (hold) => {
       const row = (user, seat, levelXp, skills, equipment, weaponType, lead) => {
         const mi = memberOf(M, user, seat, 'tank', 6);
@@ -1254,11 +1254,11 @@ function rules(M) {
       const laps = [];
       const startsLap = lapCounter(M.HG.huntGroundOf(hunt).ground.route);
       for (const e of evs) {
-        if (startsLap(e)) laps.push({ at: {}, casts: 0 });
+        if (startsLap(e)) laps.push({ at: {}, casts: 0, by: {} });
         const lap = laps[laps.length - 1];
         if (!lap) continue;
         if ((e.type === 'dmg' || e.type === 'miss') && !ids.includes(e.u) && ids.includes(e.t)) lap.at[e.t] = (lap.at[e.t] || 0) + 1;
-        if (e.type === 'cast' && e.ability === 'challenge') lap.casts++;
+        if (e.type === 'cast' && e.ability === 'challenge') { lap.casts++; lap.by[e.u] = (lap.by[e.u] || 0) + 1; }
       }
       return laps;
     };
@@ -1291,7 +1291,7 @@ function rules(M) {
       const laps = tally(evs.sort((x, y) => x.atMs - y.atMs), ids);
       const lapWords = (ls) => ls.map((l) => ['E', 'F', 'A'].map((n, i) => n + (l.at[ids[i]] || 0)).join('/') + ' c' + l.casts).join(', ');
       const offHolder = laps.reduce((n, l, i) => n + Object.entries(l.at).filter(([u]) => Number(u) !== holderOf(ids, i)).reduce((m, [, k]) => m + k, 0), 0);
-      const casts = laps.reduce((n, l) => n + l.casts, 0), onApollo = laps.reduce((n, l) => n + (l.at[ids[2]] || 0), 0);
+      const casts = laps.reduce((n, l, i) => n + (l.by[holderOf(ids, i)] || 0), 0), onApollo = laps.reduce((n, l) => n + (l.at[ids[2]] || 0), 0);
       console.log(`  LV-PULL ${mode}, closed (Andy's party, Warrens d5, 1,500 s): ${laps.length} lap(s) [${lapWords(laps)}]; pull leader off the holder at ${wrongLeader} of ${commits} commits, ${wrongHolder} pack(s) held by another`);
       ok('LV-PULL', laps.length >= 3 && wrongLeader === 0 && wrongHolder === 0, `${mode}, closed: over ${laps.length} lap(s) the pull leader was not the holder at ${wrongLeader} of ${commits} commits and ${wrongHolder} pack(s) were held by another tank (want 3+ laps, 0, 0)`);
       ok('LV-PULL', onApollo === 0 && casts === 0 && offHolder === 0, `${mode}, closed: ${casts} Challenge cast(s), ${offHolder} monster swing(s) off the holder, ${onApollo} at Apollo (want 0, 0; control 0)`);
@@ -1310,7 +1310,7 @@ function rules(M) {
       const vids = [vm[0].unitId, vm[1].unitId, vm[2].unitId];
       const vlaps = tally(v.fed.events.slice().sort((x, y) => x.atMs - y.atMs), vids);
       const vOff = vlaps.reduce((n, l, i) => n + Object.entries(l.at).filter(([u]) => Number(u) !== holderOf(vids, i)).reduce((m, [, k]) => m + k, 0), 0);
-      const vCasts = vlaps.reduce((n, l) => n + l.casts, 0), unmatched = v.verdicts.filter((x) => x.v !== 'match').length;
+      const vCasts = vlaps.reduce((n, l, i) => n + (l.by[holderOf(vids, i)] || 0), 0), unmatched = v.verdicts.filter((x) => x.v !== 'match').length;
       const firstOff = v.verdicts.find((x) => x.v !== 'match');
       /* the browser's key of each peer's row as it lands (through JSON) is the server's (a mismatch would restart it every commit) */
       const sp = v.srv.live(vm[2].user, 0), keys = M.HS.huntPeerKeys(v.srv.inst, [vm[0], vm[1], vm[2]]);
@@ -1454,10 +1454,11 @@ function rules(M) {
     // empty swings forever. The real LiveLink frame step, VIEWED (the death played live) and on a RELOAD (a start
     // point from before the death, caught up across it), runs in a child process: a frame that never returns is
     // a timeout there, not a hung test.
+    // (At Hask's Ford since 2026-12-27: the Warrens' first pack runs in one after another now, and a Level 3 tank lived through it.)
     const mis = [memberOf(M, 'a', 0, 'tank', 3), memberOf(M, 'b', 1, 'melee_dps', 30)];
-    for (const m of mis) m.huntId = 'coppercap_warrens';
+    for (const m of mis) m.huntId = 'hasks_ford';
     mis[0].hp = 30;
-    const where = M.HG.huntGroundOf('coppercap_warrens');
+    const where = M.HG.huntGroundOf('hasks_ford');
     const accrue = () => M.AC.accrueHunt({ instance: { id: 'i-live', nextSwingAtMs: T0, world: null, worldSwing: 0 }, window: { fromMs: T0, toMs: T0 + 16000 },
       secret: SECRET, ground: where.ground, grid: where.grid, items: M.ITEMS, monsters: M.MONSTERS, members: clone(mis) });
     /* THE VIEWER'S OWN END AT THE BOUNDARY THE TANK'S DEATH ENDS AT (a death sends only the tank home since lane/bag-full-party,
@@ -1475,7 +1476,7 @@ function rules(M) {
       const M = await H.load(o.base);
       const { LiveLink, loadLiveEngine } = await import(pathToFileURL(join(o.base, 'src/session/live-link.js')).href);
       const mis = o.mis;
-      const srv = H.server(M, mis, { hunt: 'coppercap_warrens' });
+      const srv = H.server(M, mis, { hunt: 'hasks_ford' });
       const start = srv.live('b');   // the server never settles: the start point stays the one before the death
       /* THE ENGINE ON NEED (live-link.js): a start point that lands before the engine predicts nothing, and seeds it when it arrives */
       const early = new LiveLink({ timeline: M.TL.createTimeline(), now: () => o.T0, emit: () => {} });

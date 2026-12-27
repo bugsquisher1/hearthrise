@@ -225,6 +225,16 @@ export const DECLARED_SHIFTS = Object.freeze([
     mult: Object.freeze({ coinPerH: 1.01, takenPerH: 0.918, healedPerH: 0.767, storePerH: 0.979 }) }),
   Object.freeze({ after: '2026-12-23', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'each weapon type its own abilities, none shared (Tyler 2026-12-23)',
     mult: Object.freeze({ takenPerH: 0.997 }), played: Object.freeze({ takenPerH: 0.938 }) }),
+  /* (14) THE PACKS STAND ROUND THEIR ROOMS AND RUN AT WHOEVER LEADS (Tyler 2026-12-26; src/data/grounds/dens.js, monster-roles.js runsIn). MEASURED by this
+     guard's own replay (2 h x 4 seeds, v0.3.55 against the change, sim over sim): Krell's fours kill x0.984 and x0.981 and take x1.095 and x1.087, on the
+     played profile x0.904 and x0.883. WHO bleeds moves most: a Hask's Lookout used to stand in the ring beside the hammer and now shoots the back row from where
+     it stood watch, so the hammer's share falls 96 to 66 and the bow and the staff take 13 and 19 of a hundred; the party's sum hardly moves. The Warrens'
+     lone hero takes x1.042 and heals x1.10; its coin reads x1.000 on four seeds and x0.943 on this guard's two (the dice), so 0.97 here. */
+  Object.freeze({ after: '2026-12-26', grounds: Object.freeze(['coppercap_warrens']), why: 'the packs stand round their rooms (Tyler 2026-12-26)',
+    mult: Object.freeze({ coinPerH: 0.97, takenPerH: 1.042, healedPerH: 1.1, storePerH: 1.019 }) }),
+  Object.freeze({ after: '2026-12-26', grounds: Object.freeze(['krells_hold']), why: 'the packs stand round their rooms (Tyler 2026-12-26)',
+    mult: Object.freeze({ killsPerH: 0.983, levelXpPerH: 0.983, dealtPerH: 0.983, takenPerH: 1.091 }), played: Object.freeze({ takenPerH: 0.883 }),
+    seatPts: Object.freeze([-29, 13.3, 18.6, -2.8]) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

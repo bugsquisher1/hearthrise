@@ -91,7 +91,8 @@ const LIMIT_MS = 20 * 60000;
    2026-11-30, lane/nk2-heal-cap: its basic magic shot rolls otherwise in the browser, from the first commit, on every ground), so the four
    cannot be viewed; the pair meets the same Pyre Priests in the same pulls */
 const PAIR = ['tank', 'ranger'];
-const VIEW_MS = 280000;
+/* (the pull that spends the book ends at 285 s since a pack comes from all round its room, 2026-12-27) */
+const VIEW_MS = 320000;
 /* the seed whose Steady hunt the Mend held 52 minutes before the cap (measured, lane/nk2-heal-cap) */
 const STALL_SEED = '-4611686018427387903';
 

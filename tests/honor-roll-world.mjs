@@ -77,12 +77,12 @@ try {
   await b.createHero('Osric');
   await a.enterHunt('mill_cellar');
   await b.enterHunt('mill_cellar');
-  await world.skip(5);
-  const skipped = await world.skip(10);
+  await world.skip(0.8);
+  const skipped = await world.skip(0.8);   // short: the Mill Cellar ends itself in about two minutes
   const heroesXp = () => sql(`select n.name, ps.level_xp::bigint as xp, public.hr_char_level(ps.level_xp) as level
                           from public.player_state ps join public.character_names n using (user_id, slot) order by ps.level_xp desc, n.name`);
   const before = await heroesXp();
-  step('HW-1 both heroes hunted and the server settled them', skipped.lagMs < 100000 && before.length === 2 && before.every((r) => Number(r.xp) > 0),
+  step('HW-1 both parties hunted and the server settled them', skipped.lagMs < 100000 && before.length === 8 && before.every((r) => Number(r.xp) > 0),
     JSON.stringify({ skipped, before }));
   const ended = (p) => p.page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''),
     null, { timeout: 60000 }).then(() => true, () => false);
@@ -98,9 +98,9 @@ try {
   // ── HW-2 / HW-3 ──
   await a.page.keyboard.press('Escape');                 // the hunt summary
   await a.page.keyboard.press('z');
-  const opened = await waitRoll(a.page, () => document.querySelectorAll('[data-hs-win="honor"] .hr-roll:not(.hr-near) > .hr-line').length === 2);
+  const opened = await waitRoll(a.page, () => document.querySelectorAll('[data-hs-win="honor"] .hr-roll:not(.hr-near) > .hr-line').length === 8);
   const r1 = await readRoll(a.page);
-  step('HW-2 Z opens Leaderboards on the Level board with both heroes', opened && r1 && r1.title === 'Level' && r1.lines.length === 2, JSON.stringify(r1));
+  step('HW-2 Z opens Leaderboards on the Level board with both parties', opened && r1 && r1.title === 'Level' && r1.lines.length === 8, JSON.stringify(r1));
   /* The server's order (rank: score, then a stable tiebreak) and its places (a tie is one place twice); each level must
      also be hr_char_level of that hero's Level XP in player_state, the column the settle writes. */
   const ranked = await sql(`select name, level, place from public.leaderboard_ranked where board = 'level' order by rank`);
@@ -112,10 +112,10 @@ try {
   const theirs = r1 && r1.lines.find((l) => l.name === 'Osric');
   step('HW-3 the viewer\'s hero is marked "Your hero"; the other is not', mineLine && mineLine.viewed && mineLine.tag === 'You'
     && theirs && !theirs.viewed && theirs.tag === '', JSON.stringify(r1 && r1.lines));
-  const myPlace = xp[0].name === 'Brannoc' || xp[0].xp === xp[1].xp ? 1 : 2;
-  step('HW-3 the count, the stamp and the standing line', r1 && r1.count === '2 heroes on this board' && /^Updated (just now|\d+ minutes? ago)$/.test(r1.fresh)
-    && (myPlace === 1 ? /^Rank: (tied )?1st of 2$/.test(r1.you) : /^Rank: 2nd of 2$/.test(r1.you)
-      && /^Next up: Osric, [\d,]+ XP ahead$/.test(r1.next)), JSON.stringify(r1));
+  /* the standing line gives the best place of the account's own four */
+  const own = Number((ranked.find((r) => r.name === 'Brannoc') || {}).place);
+  step('HW-3 the count, the stamp and the standing line', r1 && r1.count === '8 heroes on this board' && /^Updated (just now|\d+ minutes? ago)$/.test(r1.fresh)
+    && new RegExp('^Rank: (tied )?' + ordinal(own) + ' of 8$').test(r1.you) && (own === 1 || /^Next up: \S+, [\d,]+ XP ahead$/.test(r1.next)), JSON.stringify(r1));
   await a.shot('honor-level-desktop');
   // ── HW-4 ──
   const fishing = await pick(a.page, 'trade:fishing');
@@ -126,12 +126,12 @@ try {
   await a.shot('honor-fishing-empty');
   const total = await pick(a.page, 'total_level');
   const r3 = await readRoll(a.page);
-  step('HW-4 Total level lists both heroes', total && r3.lines.length === 2 && r3.lines.every((l) => /^Total level \d+$/.test(l.value)), JSON.stringify(r3));
+  step('HW-4 Total level lists both parties', total && r3.lines.length === 8 && r3.lines.every((l) => /^Total Level \d+$/.test(l.value)), JSON.stringify(r3));
   // ── HW-5 ──
   await b.page.keyboard.press('Escape');
   /* a phone opens it from the bar: the Social group's sheet, then its line (tests/_bar.mjs) */
   await pressBar(b.page, 'honor', { tap: true }).catch(() => null);
-  const phone = await waitRoll(b.page, () => document.querySelectorAll('[data-hs-win="honor"] .hr-roll:not(.hr-near) > .hr-line').length === 2);
+  const phone = await waitRoll(b.page, () => document.querySelectorAll('[data-hs-win="honor"] .hr-roll:not(.hr-near) > .hr-line').length === 8);
   await b.page.waitForTimeout(600);   // the 120 ms slide-in ends and the World makes room for the sheet
   const r4 = await readRoll(b.page);
   const osric = r4 && r4.lines.find((l) => l.name === 'Osric');
@@ -148,10 +148,10 @@ try {
   await a.page.keyboard.press('z');
   const one = await waitRoll(a.page, () => {
     const w = document.querySelector('[data-hs-win="honor"]');
-    return w && w.querySelector('select').value === 'total_level' && w.querySelectorAll('.hr-roll:not(.hr-near) > .hr-line').length === 1;
+    return w && w.querySelector('select').value === 'total_level' && w.querySelectorAll('.hr-roll:not(.hr-near) > .hr-line').length === 4;
   });
   const r5 = await readRoll(a.page);
-  step('HW-6 a hidden account holds no place', one && r5.lines.map((l) => l.name).join() === 'Brannoc' && r5.count === '1 hero on this board', JSON.stringify(r5));
+  step('HW-6 a hidden account holds no place', one && r5.lines.every((l) => /^(You|Same Account)$/.test(l.tag)) && r5.lines.some((l) => l.name === 'Brannoc') && r5.count === '4 heroes on this board', JSON.stringify(r5));
   // ── HW-7 ──
   step('HW-2 no console errors on either screen', a.errors.length === 0 && b.errors.length === 0, [...a.errors, ...b.errors].slice(0, 5).join(' | '));
   step('HW-7 nothing left the machine', a.offsite.length === 0 && b.offsite.length === 0 && world.offsite.length === 0,

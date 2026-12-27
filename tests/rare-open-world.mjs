@@ -57,11 +57,7 @@ try {
   let s = (await sql(last, [uid]))[0];
   for (let i = 0; i < 12 && !s.ended_at; i++) { await world.skip(5); s = (await sql(last, [uid]))[0]; }
   step('CONTROL the first hunt ended', !!s.ended_at, JSON.stringify(s));
-  /* the rest of the company, so the stage holds four */
-  await p.page.waitForSelector(WIN + ' [data-hs-act="next-ground"]', { timeout: 60000 });
-  await press('[data-hs-act="next-ground"]');
-  await p.page.click('[data-hs-win="characters"] [data-hs-act="recruit-go"]', { timeout: 20000 });
-  await p.page.waitForTimeout(3000);
+  await p.page.waitForSelector(WIN + ' .hsum-card.is-on', { timeout: 60000 });   // the four hunted it together, so the stage holds four
 
   await enter('?ui=iron');
   step('RW-1 the default is written: this account opens by hand', (await section()).auto_open === false, JSON.stringify(await section()));
@@ -106,7 +102,7 @@ try {
   await open();
   await p.shot('rare-none-waiting');
   await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[2][0]]);
-  await enter('?ui=off');
+  await enter('?ui=off'); if (process.env.DBG) { await open(); await p.page.screenshot({ path: '/tmp/rep/off.png' }); console.log(await p.page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"]').outerHTML.slice(0, 1500))); await p.page.keyboard.press('Escape'); }
   await p.page.waitForTimeout(1500);
   await open();
   step('RW-6 with the switch off what waits is opened, and the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
@@ -114,6 +110,7 @@ try {
   /* a hunt open, by hand again: what waits opens there as it does in town */
   await enter('?ui=iron');
   await open();
+  if (process.env.DBG) { await p.page.screenshot({ path: '/tmp/rep/on.png' }); console.log(await p.page.evaluate(() => { const e = document.querySelector('.rr-auto'); return e && JSON.stringify([e.disabled, e.getBoundingClientRect(), document.elementFromPoint(e.getBoundingClientRect().x + 5, e.getBoundingClientRect().y + 5)?.outerHTML.slice(0, 200)]); })); }
   await press('.rr-auto');
   await p.page.waitForTimeout(1200);
   await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[1][0]]);

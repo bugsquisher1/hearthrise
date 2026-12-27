@@ -5,6 +5,17 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.56 — 2026-12-27 (Better Crafted Items)
+
+**Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.
+
+**Make Masterwork gear.** Smithing and Woodcrafting can turn a plain piece into a Masterwork, 10 Item Levels higher. It takes bars or planks and never fails. The first five are the Steel Sword, Steel Warhammer, Steel Platebody, Willow Staff and Willow Longbow. Carry Over can put a Rare's Trait on a Masterwork.
+
+**Tempering is twice as strong.** Each rank now adds 4 Item Levels instead of 2, including the ranks you already have. Ranks 2 to 5 open at Levels 50, 75, 100 and 125, down from 80, 120, 160 and 200. Prices are the same.
+
+**Smaller fixes.**
+- Cooked Shrimp and Grilled Pikeperch no longer list a Gathering Speed bonus. It never did anything.
+
 ## v0.3.55 — 2026-12-27 (Simpler Gear and a Faster Start)
 
 **Gear is simpler.** Fine, Fitted, Reinforced, Heavy and True pieces no longer drop, so plain gear stacks in your bag. The ones you own still work and sell as before. Every Rare is now 3 Item Levels higher, including the ones you own.

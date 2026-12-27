@@ -1,3 +1,14 @@
+## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
+
+**Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.
+
+**Twórz Mistrzowski ekwipunek.** Kowalstwo i Stolarstwo pozwalają zmienić zwykłą część ekwipunku w Mistrzowską, o 10 poziomów przedmiotu wyższą. Praca zużywa sztabki lub deski i zawsze się udaje. Pierwsze pięć to Stalowy Miecz, Stalowy Młot Bojowy, Stalowy Napierśnik, Wierzbowy Kostur i Wierzbowy Długi Łuk. Możesz też przenieść Cechę z przedmiotu Rzadkiego na przedmiot Mistrzowski.
+
+**Hartowanie jest dwa razy mocniejsze.** Każda ranga daje teraz 4 poziomy przedmiotu zamiast 2, także te, które już masz. Rangi od 2 do 5 otwierają się na poziomach 50, 75, 100 i 125 zamiast 80, 120, 160 i 200. Ceny się nie zmieniły.
+
+**Mniejsze poprawki.**
+- Gotowana Krewetka i Grillowany Sandacz nie pokazują już premii do Szybkości zbierania. Ta premia nigdy nie działała.
+
 ## v0.3.55 — 2026-12-27 (Prostszy ekwipunek i szybszy start)
 
 **Ekwipunek jest prostszy.** Przednie, Dopasowane, Wzmocnione, Ciężkie i Wyważone części już nie wypadają, więc zwykły ekwipunek układa się w torbie w stosy. Te, które masz, działają i sprzedają się jak dotąd. Każdy rzadki przedmiot ma teraz poziom przedmiotu wyższy o 3, także te, które już masz.

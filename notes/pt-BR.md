@@ -1,3 +1,14 @@
+## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
+
+**Comidas, bebidas e munição fabricadas têm efeitos próprios.** O Suco de Cenoura dá 11% de Velocidade de Ataque por 20 segundos. A Lagosta Cozida reduz em 10% o dano que você recebe por um minuto. Monstros atingidos por Flechas de Aço causam 7% menos dano por 4 segundos. Virotes e pedras de amolar fabricados também têm efeitos. As versões da Loja não têm. O cartão de cada item mostra o efeito e os números.
+
+**Faça equipamento Obra-Prima.** Com Forja e Marcenaria, você transforma uma peça comum em Obra-Prima, com 10 Níveis de Item a mais. O trabalho gasta barras ou tábuas e nunca falha. As cinco primeiras são a Espada de Aço, o Martelo de Guerra de Aço, o Peitoral de Aço, o Cajado de Salgueiro e o Arco Longo de Salgueiro. Você também pode transferir o Traço de um Raro para uma Obra-Prima.
+
+**A Têmpera está duas vezes mais forte.** Cada grau agora dá 4 Níveis de Item em vez de 2, inclusive os graus que você já tem. Os graus 2 a 5 abrem nos Níveis 50, 75, 100 e 125, em vez de 80, 120, 160 e 200. Os preços continuam iguais.
+
+**Correções menores.**
+- O Camarão Cozido e o Lúcio-perca Grelhado não mostram mais um bônus de Velocidade de Coleta. Ele nunca fez nada.
+
 ## v0.3.55 — 2026-12-27 (Equipamento mais simples e um começo mais rápido)
 
 **O equipamento ficou mais simples.** Peças Finas, Ajustadas, Reforçadas, Pesadas e Certeiras não caem mais, então o equipamento comum se empilha na bolsa. As que você já tem continuam funcionando e sendo vendidas como antes. Todo Raro agora tem 3 Níveis de Item a mais, inclusive os que você já tem.

@@ -188,6 +188,17 @@ function pastPractice(o) {
  *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {
+  /* ONE ANSWER WHILE NOTHING MOVED: the Hunt Report asks for four heroes and the Shop's whole shelf, several times over, on every tick, and one plan is up to 20 ms (the
+     report held the page 400 ms as it opened and 105 ms of every 250 while it stood open, 2026-12-27). What it was read from is the key, read whole */
+  const key = JSON.stringify(o), had = PLANS.get(key), plan = had || planOf(o);
+  PLANS.delete(key);
+  PLANS.set(key, plan);   // the last asked is the last to go
+  if (PLANS.size > PLANS_KEPT) PLANS.delete(PLANS.keys().next().value);
+  return plan;
+}
+/** @type {Map<string, ReturnType<typeof planOf>>} */
+const PLANS = new Map(), PLANS_KEPT = 32;
+function planOf(o) {
   const p = pickUpgrades({ ...pastPractice(o), asRare });
   /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);

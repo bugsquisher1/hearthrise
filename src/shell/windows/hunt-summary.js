@@ -48,6 +48,7 @@ import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, homeFirst, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
+import { gearRead } from '../gear-use.js';
 import { townStepsOf, depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
 import { RELIEF, bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
@@ -109,6 +110,28 @@ const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.byS
    the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
 const ownTown = (ctx, h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent, ctx.peers());
 const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(ctx, h, sc, id, spent));
+/* THE REPORT OPENS FIRST, ITS SPARE GEAR IS COUNTED BEHIND IT (2026-12-27): weighing every hero's bag was over half of what held the page as the report opened. So a
+   card's first paint under ?ui=iron leaves the town rows and the loot's marks out (`waits`), then a hero is weighed a task (each answer is kept: ../loot-for.js, ../upgrade-plan.js) and the card
+   is painted whole. The window itself still opens in the server answer's own turn (WK-6). */
+const WEIGHED = new WeakMap();
+export function townIn(ctx, cs, sc, id) {
+  const view = ctx.doc && ctx.doc.defaultView, had = WEIGHED.get(cs);
+  if (had && had.id === id ? had.done : !ironOn(ctx) || !view || !view.requestAnimationFrame) return townOf(ctx, cs, sc, id);
+  if (!had || had.id !== id) {
+    const at = { id, done: false }, left = [cs, ...crewOf(ctx.peers(), cs)];
+    WEIGHED.set(cs, at);
+    const next = () => {
+      if (WEIGHED.get(cs) !== at) return;
+      const h = left.shift();
+      if (h) { ownTown(ctx, h, sc, id, 0); view.setTimeout(next); return; }
+      gearRead(ctx);
+      at.done = true;
+      view.setTimeout(() => ctx.refresh('hunt-summary'));
+    };
+    view.requestAnimationFrame(() => view.setTimeout(next));
+  }
+  return { steps: [], primary: 'again', waits: true };
+}
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it), Level
    XP per hour with no party or solo bonus (hud.an_raw_xp_h) only when the server sent it. The headline figures lead the card in the result
@@ -345,7 +368,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur, ctx.character) : t('summary.again_off', { why: againOffWords(cur, ctx.character) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
-    const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
+    const town = ironTown(ctx, cur === list[0] && !huntOpen ? townIn(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
     if (blessAsked(sc) && !/^(leave$|regear:)/.test(sc.asked.key) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,

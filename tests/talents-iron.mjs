@@ -70,9 +70,9 @@ const PRICE = 8315, GOLD = 48210;
 const COACH = { coach: { read: ['talent_point'], taught: [] } };
 const LANGS = ['en', 'pt-BR', 'pl-PL'];
 const iron = (lang) => (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang || 'en');
-const FIRST = FIRST_ROAD.sword, [, SECOND] = roadsOf('sword').map((r) => r.id);
+const FIRST = FIRST_ROAD.spirit_blades, [, SECOND] = roadsOf('spirit_blades').map((r) => r.id);
 /* a hero of `level` holding `talents` (tests/_talents.mjs), in town or in the stub's hunt */
-const hero = (level, talents, { town = true, weapon = 'mithril_sword' } = {}) => (e) => {
+const hero = (level, talents, { town = true, weapon = 'mithril_spirit_blades' } = {}) => (e) => {
   if (town) { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); }
   e.now = new Date().toISOString();
   e.name = 'Maela';
@@ -85,9 +85,9 @@ const hero = (level, talents, { town = true, weapon = 'mithril_sword' } = {}) =>
 };
 const PAID = { reset: { available: true, price: PRICE, free: null, paid_today: 0, level: 64 } };
 /* a Level 22 hero with Level 18's points placed: 2 Road Points and 2 Hearth Points left */
-const MID = autoBuild('sword', 18), AT22 = talentsAt(22, 'sword', [MID]), STEP = MID.steps[FIRST], LEFT = { road: pointsAt(22).road - spentRoad(MID), hearth: pointsAt(22).hearth - spentHearth(MID) };
+const MID = autoBuild('spirit_blades', 18), AT22 = talentsAt(22, 'spirit_blades', [MID]), STEP = MID.steps[FIRST], LEFT = { road: pointsAt(22).road - spentRoad(MID), hearth: pointsAt(22).hearth - spentHearth(MID) };
 /* a Level 64 hero with everything placed but the Vow */
-const FULL = autoBuild('sword', 64), AT64 = talentsAt(64, 'sword', [FULL], PAID);
+const FULL = autoBuild('spirit_blades', 64), AT64 = talentsAt(64, 'spirit_blades', [FULL], PAID);
 
 const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['laptop-hunt', 1366, 641, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
 /* the window as a player sees it, and what stands out of its box or on its neighbour */
@@ -182,10 +182,10 @@ async function checks(overrides, shots, opts) {
     /* a server that answers a verb with `change` made to the hero's section */
     const says = (s, change) => (b) => { const got = change(s.env.talents, b); if (got && got.ok === false) return got; s.env.talents = { ...s.env.talents, ...got }; return Object.assign(s.next(), { ok: true, spent: (got && got.n) || 0 }); };
     if (runs('TI-0')) {
-      const SWORD = handBuild('sword', { [FIRST]: 12, [SECOND]: 5 }, FULL.hearth, { both: [FIRST + '.c1'], bonus: { [FIRST]: 3 } }), STAFF = autoBuild('restoration', 64);
-      const sections = [[2, talentsAt(2, 'sword')], [61, talentsAt(61, 'sword', [autoBuild('sword', 61), STAFF])], [1000, talentsAt(1000, 'sword', [SWORD, STAFF], { favored: 'brutes' })]];
+      const SWORD = handBuild('spirit_blades', { [FIRST]: 12, [SECOND]: 5 }, FULL.hearth, { both: [FIRST + '.c1'], bonus: { [FIRST]: 3 } }), STAFF = autoBuild('restoration', 64);
+      const sections = [[2, talentsAt(2, 'spirit_blades')], [61, talentsAt(61, 'spirit_blades', [autoBuild('spirit_blades', 61), STAFF])], [1000, talentsAt(1000, 'spirit_blades', [SWORD, STAFF], { favored: 'brutes' })]];
       await Promise.all(LANGS.map(async (lang) => {
-        const { ctx, page, up } = await start({ lang, mutateEnv: hero(22, AT22) }), r = up ? await page.evaluate(EVERYTHING, [sections, 'sword']) : { bad: ['CONTROL: the page did not open'], n: 0 };
+        const { ctx, page, up } = await start({ lang, mutateEnv: hero(22, AT22) }), r = up ? await page.evaluate(EVERYTHING, [sections, 'spirit_blades']) : { bad: ['CONTROL: the page did not open'], n: 0 };
         if (r.bad.length || r.n < 1000) fails.push('TI-0 ' + lang + ': ' + r.bad.length + ' faults of ' + r.n + ' looks: ' + r.bad.slice(0, 4).join(' · '));
         await ctx.close();
       }));
@@ -254,13 +254,13 @@ async function checks(overrides, shots, opts) {
       else {
         const left = await said(page, '.itl-left'), tabs = await said(page, '.itl-tabs'), foot = await said(page, '.itl-foot');
         if (!new RegExp('Tree Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
-        if (!new RegExp('Sword ?' + spentRoad(MID) + ' .*Hearth ?' + spentHearth(MID), 'i').test(tabs)) fails.push('TI-2 the tabs say ' + tabs);
+        if (!new RegExp('Spirit Blades ?' + spentRoad(MID) + ' .*Hearth ?' + spentHearth(MID), 'i').test(tabs)) fails.push('TI-2 the tabs say ' + tabs);
         if (!/Free Until Level 40/i.test(foot) || !/Auto-Allocate.*Off/i.test(foot)) fails.push('TI-2 the foot says ' + foot);
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
       }
       await ctx.close();
       /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Tree Points Available 0") */
-      const h = await start({ mutateEnv: hero(22, talentsAt(22, 'sword', [{ ...autoBuild('sword', 22), hearth: MID.hearth }])) });
+      const h = await start({ mutateEnv: hero(22, talentsAt(22, 'spirit_blades', [{ ...autoBuild('spirit_blades', 22), hearth: MID.hearth }])) });
       if (!h.up || !(await opened(h.page))) fails.push('TI-2 CONTROL: the window did not open for a hero with Hearth Points');
       else {
         const r = await h.page.evaluate((w) => ({ left: document.querySelector(w + '.itl-left').textContent, lit: [...document.querySelectorAll(w + '.itl-tabs .has-left')].map((e) => e.getAttribute('data-view') + e.getAttribute('aria-selected')).join() }), W);
@@ -314,7 +314,7 @@ async function checks(overrides, shots, opts) {
         const left = async () => Number((/(\d+)$/.exec(await said(page, '.itl-left')) || [])[1]), asks = () => sent(s, 'hr_talent_learn').map((c) => c.body);
         await press(page, act('tl-take'), 700);
         const [one] = asks();
-        if (asks().length !== 1 || one.p_slot !== 0 || one.p_weapon !== 'sword' || one.p_build.steps[FIRST] !== STEP + 1 || Object.keys(one.p_build.steps).length !== Object.keys(MID.steps).length || JSON.stringify(one.p_hearth) !== JSON.stringify(MID.hearth)) {
+        if (asks().length !== 1 || one.p_slot !== 0 || one.p_weapon !== 'spirit_blades' || one.p_build.steps[FIRST] !== STEP + 1 || Object.keys(one.p_build.steps).length !== Object.keys(MID.steps).length || JSON.stringify(one.p_hearth) !== JSON.stringify(MID.hearth)) {
           fails.push('TI-3 Learn sent ' + JSON.stringify(asks()).slice(0, 300) + ', the Road stands at ' + STEP); }
         if (await left() !== LEFT.road) fails.push('TI-3 a refused Talent took a point: ' + await left());
         if (!/No Talent Points available/i.test(await said(page, '.itl-foot'))) fails.push('TI-3 a refused Talent says ' + await said(page, '.itl-foot'));
@@ -325,7 +325,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-3 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
       /* the eighth step holds the hero to that Road: the panel says so before anything is sent */
-      const c = await start({ mutateEnv: hero(40, talentsAt(40, 'sword', [handBuild('sword', { [FIRST]: 7, [SECOND]: 2 })])) });
+      const c = await start({ mutateEnv: hero(40, talentsAt(40, 'spirit_blades', [handBuild('spirit_blades', { [FIRST]: 7, [SECOND]: 2 })])) });
       if (!c.up || !(await opened(c.page))) fails.push('TI-3 CONTROL: the window did not open at the seventh step');
       else {
         await press(c.page, at('s|' + FIRST + '|7'));
@@ -376,7 +376,7 @@ async function checks(overrides, shots, opts) {
         await press(page, pop('auto'));
         if (auto() !== '[]' || !(await page.$(W + '.itl-pop'))) fails.push('TI-4 Auto-Allocate places the points before it asks: ' + auto());
         await press(page, act('tl-auto-on'), 900);
-        if (auto() !== JSON.stringify([[0, 'sword', FIRST]])) fails.push('TI-4 Follow sent ' + auto());
+        if (auto() !== JSON.stringify([[0, 'spirit_blades', FIRST]])) fails.push('TI-4 Follow sent ' + auto());
         await press(page, pop('reset'));
         const box = await said(page, '.itl-pop'), n = spentRoad(FULL) + spentHearth(FULL);
         if (sent(s, 'hr_talent_reset').length || !box.includes('Reset Cost ' + gold(PRICE)) || !box.includes(gold(GOLD - PRICE)) || !new RegExp('\\b' + n + '\\b').test(box)) fails.push('TI-4 the reset does not ask first, at the server\'s price: ' + box);
@@ -451,7 +451,7 @@ async function checks(overrides, shots, opts) {
       await b.ctx.close();
     }));
     if (runs('TI-5')) {
-      const kept = (o) => ({ name: null, weapon: 'sword', used: true, active: false, build: stored(MID), hearth: MID.hearth, ...o }), list = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Long Night' })];
+      const kept = (o) => ({ name: null, weapon: 'spirit_blades', used: true, active: false, build: stored(MID), hearth: MID.hearth, ...o }), list = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Long Night' })];
       const { ctx, page, s, up } = await start({ mutateEnv: hero(22, { ...AT22, active: 1, builds: 2 }) });
       let refuse = true;
       const answer = (change) => () => { change(); s.env.talents = { ...s.env.talents, builds: list.length }; return Object.assign(s.next(), { ok: true, builds: structuredClone(list) }); };
@@ -471,7 +471,7 @@ async function checks(overrides, shots, opts) {
         refuse = false;
         await press(page, act('tl-plan-save'), 900);
         const [one] = bodies('hr_talent_build_save');
-        if (bodies('hr_talent_build_save').length !== 1 || one.p_id !== null || one.p_weapon !== 'sword' || !one.p_build || one.p_build.steps[FIRST] !== 12) fails.push('TI-5 Save Build sent ' + JSON.stringify(bodies('hr_talent_build_save')).slice(0, 300));
+        if (bodies('hr_talent_build_save').length !== 1 || one.p_id !== null || one.p_weapon !== 'spirit_blades' || !one.p_build || one.p_build.steps[FIRST] !== 12) fails.push('TI-5 Save Build sent ' + JSON.stringify(bodies('hr_talent_build_save')).slice(0, 300));
         const saved = await said(page, '.itl-pop');
         await shot(page, 'talents-iron-saved');
         if (!/Long Night/.test(saved) || (await page.$$(W + act('tl-build'))).length !== 3) fails.push('TI-5 the saved builds read ' + saved.slice(0, 300));
@@ -494,12 +494,12 @@ async function checks(overrides, shots, opts) {
         /* what is learned is saved as learned: sent with a build it would be a planned one, never used, and dear to come back to */
         await press(page, act('tl-save'), 900);
         const own = bodies('hr_talent_build_save').at(-1);
-        if (own.p_id !== null || own.p_weapon !== 'sword' || own.p_build !== null || own.p_hearth !== null) fails.push('TI-5 Save Current Build sent ' + JSON.stringify(own).slice(0, 300));
+        if (own.p_id !== null || own.p_weapon !== 'spirit_blades' || own.p_build !== null || own.p_hearth !== null) fails.push('TI-5 Save Current Build sent ' + JSON.stringify(own).slice(0, 300));
       }
       await ctx.close();
       /* a build the hero has outgrown says its price and why, before the press; a finished one and a new one do not */
       const far = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Old Oak', used: false, learned: true, unspent: 14 }), kept({ id: 3, name: 'Long Night', learned: true, unspent: 3 })];
-      const p = await start({ mutateEnv: hero(56, talentsAt(56, 'sword', [MID], { active: 1, builds: 3, made: { sword: 3 }, reset: { available: true, price: 5000, free: null, paid_today: 0, level: 56 } })), answer: { hr_talent_builds: () => ({ ok: true, builds: structuredClone(far) }) } });
+      const p = await start({ mutateEnv: hero(56, talentsAt(56, 'spirit_blades', [MID], { active: 1, builds: 3, made: { sword: 3 }, reset: { available: true, price: 5000, free: null, paid_today: 0, level: 56 } })), answer: { hr_talent_builds: () => ({ ok: true, builds: structuredClone(far) }) } });
       if (!p.up || !(await opened(p.page))) fails.push('TI-5 CONTROL: the window did not open at Level 56');
       else {
         await press(p.page, pop('saved'), 900);
@@ -566,7 +566,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('TI-10')) {
-      const build = (id) => ({ id, name: 'Long Night ' + id, weapon: 'sword', used: true, active: id === 1, build: stored(FULL), hearth: FULL.hearth });
+      const build = (id) => ({ id, name: 'Long Night ' + id, weapon: 'spirit_blades', used: true, active: id === 1, build: stored(FULL), hearth: FULL.hearth });
       const PANEL = (w) => {
         const box = (e) => e.getBoundingClientRect(), root = document.querySelector(w + '.itl'), over = root.querySelector('.itl-over-foot'), a = box(root), b = box(over), last = [...over.querySelectorAll('button')].filter((e) => e.closest('.itl-act'));
         over.scrollTop = 0;
@@ -790,8 +790,8 @@ async function pure(base = ROOT) {
   for (const L of [40, 41, 57, 64, 100, 150]) for (const n of [0, 1, 2, 3, last]) at.push([L, n, resetPrice(L, n), null, n + 1]);
   at.push([64, 0, 0, 'first', 0], [64, 2, 0, 'premium', 2]);
   for (const [level, paid, price, free, then] of at) {
-    const sec = talentsAt(level, 'sword', [autoBuild('sword', level)], { reset: { available: true, price, free, paid_today: paid, per_day: TALENT_RESET.perDay, level } });
-    const v = viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: 'sword', weapon: 'sword', sel: null, pick: null, side: 'talent', plan: null, pop: null });
+    const sec = talentsAt(level, 'spirit_blades', [autoBuild('spirit_blades', level)], { reset: { available: true, price, free, paid_today: paid, per_day: TALENT_RESET.perDay, level } });
+    const v = viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: 'spirit_blades', weapon: 'spirit_blades', sel: null, pick: null, side: 'talent', plan: null, pop: null });
     const next = resetPrice(level, then), want = next === null ? undefined : gold(next);
     const card = (footOf(v, {}).priceCard.rows.find(([k]) => k === 'Next Reset') || [])[1], panel = (popOf(v, { pop: 'reset' }, Date.now()).parts.find((p) => p.label === 'Next Reset') || {}).value;
     if (card !== want || panel !== want) fails.push('TI-10 at Level ' + level + ' with ' + paid + ' paid today' + (free ? ' and a free one (' + free + ')' : '') + ' the next reset reads ' + card + ' and ' + panel + ', the server charges ' + want);
@@ -808,10 +808,10 @@ async function pure(base = ROOT) {
   /* TI-13 */
   const { bigOf, bigIn, skillOf, bigBuild, BIG_AT, BIG_ELSEWHERE, BIG_LEVEL } = await imp('src/shell/windows/talents/reading.js'), { stepBlock, autoSpend } = await imp('src/core/roads.js'), big = ROADS.filter(bigOf);
   const names = big.map((r) => r.weapon).sort().join();
-  if (names !== 'club,crossbow,dual_axe,grimoire,javelin,ranged,restoration,sword' || Object.keys(BIG_ELSEWHERE).sort().join() !== 'destruction,shield') fails.push('TI-13 the weapon types with a big move read ' + names);
+  if (names !== 'club,crossbow,dual_axe,grimoire,javelin,ranged,restoration' || Object.keys(BIG_ELSEWHERE).sort().join() !== 'destruction,shield') fails.push('TI-13 the weapon types with a big move read ' + names);
   /* an ability a Road teaches comes with its eighth step: it has no Talent to pick, and the window names it as it names the others */
   const taught = ROADS.filter((r) => skillOf(r.id)), both = taught.filter(bigOf).map((r) => r.id);
-  if (taught.map((r) => r.id).sort().join() !== 'gatehouse,pathfinder,siege' || both.length || taught.some((r) => !bigIn(r))) fails.push('TI-13 the Roads that teach an ability read ' + taught.map((r) => r.id + ' ' + bigIn(r)).join() + ', and a Talent beside one on ' + both.join());
+  if (taught.map((r) => r.id).sort().join() !== 'gatehouse,near_at_hand,pathfinder,pinwheel,siege,true_flight' || both.length || taught.some((r) => !bigIn(r))) fails.push('TI-13 the Roads that teach an ability read ' + taught.map((r) => r.id + ' ' + bigIn(r)).join() + ', and a Talent beside one on ' + both.join());
   /* nearly every hero is on Auto-Allocate, which never takes one: with nothing left to spend the window opens on it; with a point to spend, or by hand, on the next step */
   const opensOn = (o, steps) => { const sec = talentsAt(51, 'javelin', [handBuild('javelin', steps, {}, o.b)], { auto: o.auto }), sc = { view: 'javelin', weapon: 'javelin', sel: null, pick: null }; settle(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, sc), sc); return sc.sel; };
   const ALL = { long_throw: 12, pinned_down: 7, rear_guard: 6 }, TAKEN = { pinned_down: 12, long_throw: 7, rear_guard: 6 }, spot = stepSel('pinned_down', BIG_AT);

@@ -70,6 +70,8 @@ export const STARTER_PICKS = Object.freeze([
     cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
   pick('grimoire', 'Grimoire', 'Curses monsters from the back row', 'Uses mana and Poison runes', {
     cost: 'Curses use Poison runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for ' + CHARGE_SHEAF + ' casts.' }),
+  pick('spirit_blades', 'Spirit Blades', 'Three blades circle you and cut up close', 'Uses mana and Fire runes', {
+    cost: 'Burning Blades uses Fire runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', {
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
        THE KIT IS CRAFTED (20-v030-the-roads.md 1.4): runes are made in town, the store's the fallback a hunt buys as it casts */
@@ -95,6 +97,8 @@ export const HOW_YOU_FIGHT = Object.freeze([
     'Casts spells', 'Uses mana and drinks'),
   style('curse', 'mage', ['practice_grimoire'], 'Grimoire',
     'Curses monsters from the back row', 'Uses mana and Poison runes'),
+  style('circle', 'melee_dps', ['practice_spirit_blades'], 'Spirit Blades',
+    'Three blades circle you and cut up close', 'Uses mana and Fire runes'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
     'Heals the party', 'Uses mana and drinks'),
 ]);
@@ -118,7 +122,7 @@ export const HELP_NOTES = Object.freeze([
     'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, either a Tree Point or a Hearth Point. Later points come less often.\nTree Points go to the 3 Talent Trees of your weapon type. Hearth Points raise the 6 attributes every hero has.\n'
     + 'Auto-Allocate spends points on the Talent Tree you choose first, then on the other Trees, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
   note('weapon', 'Weapons and styles',
-    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA scythe pulls monsters in and cuts them down.\nA bow or crossbow shoots from range.\nA javelin and shield attack from medium range and take hits well.\nA wand and spellbook cast spells.\nA grimoire curses monsters.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
+    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA scythe pulls monsters in and cuts them down.\nA bow or crossbow shoots from range.\nA javelin and shield attack from medium range and take hits well.\nA wand and spellbook cast spells.\nA grimoire curses monsters.\nSpirit Blades circle you and cut monsters up close.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
     'Food heals and drink restores mana.\nSupplies you carry are used first and cost nothing.\nStore supplies cost gold each time you use one, and the hunt ends when your gold runs out.\nFor raw fish and meat, press Cook in your bag to open its Cooking job.'),
   note('bar', 'Action Bar',

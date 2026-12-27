@@ -231,7 +231,7 @@ const cases = {
     /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
     const BATCH_7 = ['quarry_chain'], KLUB = ['klappas_club'];   // (Tyler's own, 2026-12-24)
     /* THE MOVES (2026-12-25): a Signature that changes how a move moves the pack */
-    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'bellowsmouth_wand'];
+    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'the_fourth_blade', 'lantern_moths', 'bellowsmouth_wand'];   // (Spirit Blades' two, 2026-12-27)
     const ids = Object.keys(M.SG.SIGNATURES);
     if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB, MOVES).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7, the Klub and the moves';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */

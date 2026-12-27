@@ -92,7 +92,7 @@ export default definePack({
       /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The odd staff, wand, book and grimoire */
       role: 'brute',
       drops: [{ id: 'magic_essence', everyHours: 0.33, ch: 0.404, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.103, band: 'uncommon' },
-        { id: 'maple_staff', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_grimoire', everyHours: 21.9, ch: 0.00609, band: 'rare' }],
+        { id: 'maple_staff', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_grimoire', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'mithril_spirit_blades', everyHours: 21.9, ch: 0.00609, band: 'rare' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
     camp_boar: {
       name: 'Camp Boar', icon: '🐗', tier: 4, level: 66, cls: 'mammal', family: 'Mammal', speed: 4400,

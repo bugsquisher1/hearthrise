@@ -14,6 +14,7 @@ export const DETAILS = {
   weapon_staff: 'Kostur',
   weapon_wand: 'Różdżka',
   weapon_grimoire: 'Grymuar',
+  weapon_spirit_blades: 'Duchowe Ostrza',
   weapon_scythe: 'Kosa',
   weapon_javelin: 'Oszczep',
   weapon_censer: 'Kadzielnica',

@@ -56,13 +56,13 @@ const STEP_LORE = Object.freeze({
   cerecloth: 'Cerecloth is the waxed linen the Keepers wrap the dead in',
 });
 const stepWordOf = (it, mat) => (it.armourClass === 'leather' ? mat.words.leather[0] : it.armourClass === 'cloth' || it.slot === 'cape' ? mat.words.cloth[0]
-  : it.discipline === 'javelin' ? mat.id   // a javelin is named for its metal head
+  : it.discipline === 'javelin' || it.discipline === 'spirit_blades' ? mat.id   // a javelin is named for its metal head
   : it.weaponType === 'ranged' || it.weaponType === 'magic' || it.offhand === 'spellbook' ? mat.words.wood[0] : mat.id);
 const STEP_DESC = Object.fromEntries(Object.entries({ ...GEAR_ITEMS, ...SHIELD_ITEMS, ...SLOT_ITEMS }).filter(([, it]) => it && Number.isInteger(it.step) && STEP_MATERIALS.some((m) => m.step === it.step)).map(([id, it]) => {
   const mat = STEP_MATERIALS.find((m) => m.step === it.step), word = mat ? stepWordOf(it, mat) : null;
   if (!word || !STEP_LORE[word]) throw new Error('item-descriptions.js: ' + id + ' is a step-tier piece whose word (' + word + ') has no STEP_LORE line');
   const n = it.n.toLowerCase();
-  return [id, (/s$/.test(n) ? 'A pair of ' + n : (/^[aeiou]/.test(n) ? 'An ' : 'A ') + n) + '. ' + STEP_LORE[word]];
+  return [id, (/blades$/.test(n) ? 'Three ' + n : /s$/.test(n) ? 'A pair of ' + n : (/^[aeiou]/.test(n) ? 'An ' : 'A ') + n) + '. ' + STEP_LORE[word]];
 }));
 
 export const ITEM_DESC = {
@@ -420,6 +420,7 @@ export const ITEM_DESC = {
   'practice_spellbook': 'Carry it next to a wand. It has the first spells every mage learns',
   'practice_scythe': 'Hold it in both hands to pull monsters off their feet and cut them down up close. It\'s a hay scythe tied to a well chain',
   'practice_grimoire': 'Hold it in both hands to curse monsters from the back row. It\'s a school copybook, and the handwriting is terrible',
+  'practice_spirit_blades': 'Fight up close with empty hands while three blades circle you. They\'re blunt tin blades on a borrowed charm',
   'practice_staff': 'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff',
   'klappas_club': 'It went into the Hearth twice. It came back out twice',
   'oak_practice_blade': 'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing',
@@ -585,5 +586,5 @@ const CUT_LINES_BOOK = Object.freeze({
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
   if (ITEMS[c.base]) ITEM_DESC[id] = (ITEMS[c.base].discipline === 'grimoire' ? CUT_LINES_BOOK : namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
-    .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
+    .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /(hatchets|blades)$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

@@ -6,10 +6,12 @@
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
+import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
+
 const row = (start, crowd, stop) => Object.freeze({ start, crowd, stop });
 export const WEAPON_LESSONS = Object.freeze({
   shield: row('flame_strike', 'stand_fast', 'power_strike'),
-  sword: row('lunge', 'cross_cut', 'parry'),
+  ...(SWORD_ALONE.archived ? {} : { sword: row('lunge', 'cross_cut', 'parry') }),
   club: row('crack_plate', 'turning_cut', 'stagger'),
   dual_axe: row('rend', 'harrow', 'red_harvest'),
   ranged: row('hunters_mark', 'flame_volley', 'precision_shot'),
@@ -18,6 +20,7 @@ export const WEAPON_LESSONS = Object.freeze({
   scythe: row('reap', 'full_circle', 'long_cut'),
   destruction: row('arcane_barrier', 'fireball', 'frost_lance'),
   grimoire: row('slow_rot', 'turn_the_page', 'unwrite'),
+  ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: row('there_and_back', 'called_home', 'there_and_back') } : {}),
   restoration: row('greater_mend', 'green_sickness', 'green_sickness'),
 });
 

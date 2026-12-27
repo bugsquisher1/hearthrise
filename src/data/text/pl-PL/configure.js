@@ -31,6 +31,8 @@ export const CONFIGURE = {
   test_party_cursed: 'Drużyna jest przeklęta',
   test_party_poisoned: 'Drużyna jest zatruta',
   test_target_stacks: 'Ładunki na celu',
+  test_blades_home: 'Ostrza przy bohaterze',
+  test_blades_away: 'Ostrza wysłane',
   test_last_move: 'Ostatnia zdolność',
   pct_lt: 'Poniżej',
   pct_lte: 'Najwyżej',

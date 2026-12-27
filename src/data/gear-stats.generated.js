@@ -53,6 +53,7 @@ export const GEAR_STATS = f({
   "banded_robe_pants": f({ iL: 30, defB: 5, atkB: -4, rangeAtkB: -3, magicAtkB: 9, magicStrB: 2 }),
   "banded_scythe": f({ iL: 30, atkB: 12, strB: 19 }),
   "banded_signet": f({ iL: 20, atkB: 2, strB: 2, rangeAtkB: 2, rangeStrB: 2, magicAtkB: 2, magicStrB: 2 }),
+  "banded_spirit_blades": f({ iL: 30, magicAtkB: 13, magicStrB: 19 }),
   "banded_staff": f({ iL: 30, magicAtkB: 12, magicStrB: 16 }),
   "banded_sword": f({ iL: 30, atkB: 14, strB: 11 }),
   "banded_wand": f({ iL: 30, magicAtkB: 14, magicStrB: 15 }),

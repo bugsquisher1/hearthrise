@@ -372,7 +372,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'interrupt', of: 'stagger', do: 'shield', pm: 100 }] }),
   ledgehide_breeches: sig({ id: 'ledgehide_breeches', n: 47, name: 'Ledgehide Breeches', slot: 'pants', move: 'parry',
     home: { kind: 'monster', id: 'ledge_wyvern' }, best: { seat: 'melee_dps', ground: 'wyvern_roost' },
-    tip: 'Parry can also counter an attack that an adjacent enemy aims at an ally',
+    tip: '{by} can also counter an attack that an adjacent enemy aims at an ally',
     tipFor: { javelin: 'When you use {by}, heal for 8% of your max health' },
     reacts: [{ on: 'windup', within: 1, do: 'cast', move: 'parry' }, { on: 'cast', of: 'shield_brace', do: 'heal', to: 'self', pm: 80 }] }),
   troll_pickers_hooks: sig({ id: 'troll_pickers_hooks', n: 48, name: 'Troll Picker\'s Hooks', slot: 'weapon', weapon: 'axe', move: 'gash',
@@ -456,6 +456,15 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'moss_hag' }, best: { seat: 'mage', ground: 'sallow_moss' },
     tip: 'Last Page also hits every enemy affected by your Slow Rot or Kindling Page',
     also: { of: ['last_page'], to: 'cursed' }, reacts: [] }),
+  /* SPIRIT BLADES' TWO (Tyler, 2026-12-27). THE GHOST guards nothing and hits for less ("subject to balance testing"): a part of each basic attack lands a second time */
+  the_fourth_blade: sig({ id: 'the_fourth_blade', n: 63, name: 'The Fourth Blade', slot: 'weapon', weapon: 'magic',
+    home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'melee_dps', ground: 'hasks_ford' },
+    tip: 'A fourth, ghostly blade strikes with each of your basic attacks for 20% of its damage. It gives no damage reduction',
+    reacts: [{ on: 'hit', of: 'basic', itself: true, do: 'echo', pm: 200, ms: 300 }] }),
+  lantern_moths: sig({ id: 'lantern_moths', n: 64, name: 'Lantern Moths', slot: 'weapon', weapon: 'magic',
+    home: { kind: 'monster', id: 'walking_vine' }, best: { seat: 'melee_dps', ground: 'mosslight_glade' },
+    tip: 'When your hit kills an enemy, a blade flies on to the nearest enemy within 4 tiles and deals 100% of a basic attack',
+    reacts: [{ on: 'kill', do: 'fly', pm: 1000, r: 4 }] }),
   /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
      The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */
   bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Updraft', slot: 'weapon', weapon: 'magic', move: 'fireball',
@@ -524,6 +533,9 @@ export const SIGNATURE_DROPS = Object.freeze({
   sowers_regret: drop('ash_gardens', 'rune_scythe'),
   old_splinter: drop('the_tanyards', 'ember_javelin'),
   hags_long_list: drop('sallow_moss', 'duskwood_grimoire'),
+  /* Spirit Blades' */
+  the_fourth_blade: drop('hasks_ford', 'steel_spirit_blades'),
+  lantern_moths: drop('mosslight_glade', 'iron_spirit_blades'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

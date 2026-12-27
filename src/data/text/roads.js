@@ -199,6 +199,7 @@ export const ROADS_TEXT = Object.freeze({
   weapon_restoration: 'Staff',
   weapon_destruction: 'Wand',
   weapon_grimoire: 'Grimoire',
+  weapon_spirit_blades: 'Spirit Blades',
   weapon_scythe: 'Chain Scythe',
   points_n: Object.freeze({ one: '{count} Point', other: '{count} Points' }),
   map_label: 'Talent Map',

@@ -53,7 +53,7 @@ No fact is copied. The formulas and their edges stay in `formulas-architecture.j
 | Typed edges (one writes what another reads) | 325 |
 | Edges the formula register declares | 191 |
 | Calls between formula homes, read from the code | 41 |
-| Levers joined, and knobs | 297, 29 |
+| Levers joined, and knobs | 298, 29 |
 | Targets joined, and how many reach a measured outcome | 100, 37 |
 <!-- /graph:counts -->
 
@@ -215,7 +215,7 @@ CAREER      over many hunts, through earned XP becoming Levels and skill, it als
 <!-- graph:source -->
 Measured data: sensitivity-matrix, GitHub run 44969087150,44971044252,44972398698,44976040886, tree 0,1,2,3, 68 cells, 0+4 seeds. Rule: the sensitivity lane's own rule: an effect is resolved beyond Student's t times its standard error over the seeds, and beyond half a percent.
 
-Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 272 of 297.
+Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 273 of 298.
 <!-- /graph:source -->
 
 **How a direction is predicted.** A quantity's depth is the fewest mechanics between the lever and it. Its predicted direction is the direction of its shortest paths. If two shortest paths disagree the answer is "mixed" and the graph does not call it. A longer path that disagrees is kept and printed as the counter-path. This is a reading of a graph. It knows directions, never sizes.
@@ -378,15 +378,15 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 | 6 | `GF-6088a728` | carrier | C-MON-STATS / C-RUN-ROOM | 22 | The register says C-MON-STATS feeds C-RUN-ROOM, and C-MON-STATS writes nothing C-RUN-ROOM reads (C-MON-STATS writes mon.hp, mon.atk, mon.aim, mon.evasion, mon.def) |
 | 7 | `GF-88907c52` | carrier | C-MON-STATS / C-BOSS-ROOM | 22 | The register says C-MON-STATS feeds C-BOSS-ROOM, and C-MON-STATS writes nothing C-BOSS-ROOM reads (C-MON-STATS writes mon.hp, mon.atk, mon.aim, mon.evasion, mon.def) |
 | 8 | `GF-f278d21d` | writers | C-BOSS-PHASE / C-MON-STATS | 22 | C-BOSS-PHASE and C-MON-STATS both write mon.atk, mon.aim. The register holds no edge between them |
-| 9 | `GF-12adb5f8` | feeds | C-JEWEL-PERKS / E18 | 15 | C-JEWEL-PERKS writes hero.regen and E18 reads it. The register holds no edge between them |
+| 9 | `GF-12adb5f8` | feeds | C-JEWEL-PERKS / E18 | 16 | C-JEWEL-PERKS writes hero.regen and E18 reads it. The register holds no edge between them |
 | 10 | `GF-3bf19fff` | writers | C-RESIST-HERO / C-STATUS | 15 | C-RESIST-HERO and C-STATUS both write status.wither. The register holds no edge between them |
 | 11 | `GF-b4a6d538` | feeds | C-RESIST-HERO / C-STATUS | 15 | C-RESIST-HERO writes hero.resist and C-STATUS reads it. The register holds no edge between them |
-| 12 | `GF-31fd7de7` | carrier | P22 / C-RUN-ROOM | 14 | The register says P22 feeds C-RUN-ROOM, and P22 writes nothing C-RUN-ROOM reads (P22 writes xp.share) |
-| 13 | `GF-79a35d6a` | writers | P22 / P25 | 14 | P22 and P25 both write xp.share. The register holds no edge between them |
-| 14 | `GF-7fe0b651` | writers | P22 / P23 | 14 | P22 and P23 both write xp.share. The register holds no edge between them |
-| 15 | `GF-6be2c714` | writers | P21 / P25 | 14 | P21 and P25 both write xp.share. The register holds no edge between them |
-| 16 | `GF-9cebc99a` | writers | P21 / P23 | 14 | P21 and P23 both write xp.share. The register holds no edge between them |
-| 17 | `GF-c6a7d6ac` | feeds | C-JEWEL-PERKS / C-HERO-POWER | 14 | C-JEWEL-PERKS writes hero.skill, hero.buff and C-HERO-POWER reads it. The register holds no edge between them |
+| 12 | `GF-c6a7d6ac` | feeds | C-JEWEL-PERKS / C-HERO-POWER | 15 | C-JEWEL-PERKS writes hero.skill, hero.buff and C-HERO-POWER reads it. The register holds no edge between them |
+| 13 | `GF-31fd7de7` | carrier | P22 / C-RUN-ROOM | 14 | The register says P22 feeds C-RUN-ROOM, and P22 writes nothing C-RUN-ROOM reads (P22 writes xp.share) |
+| 14 | `GF-79a35d6a` | writers | P22 / P25 | 14 | P22 and P25 both write xp.share. The register holds no edge between them |
+| 15 | `GF-7fe0b651` | writers | P22 / P23 | 14 | P22 and P23 both write xp.share. The register holds no edge between them |
+| 16 | `GF-6be2c714` | writers | P21 / P25 | 14 | P21 and P25 both write xp.share. The register holds no edge between them |
+| 17 | `GF-9cebc99a` | writers | P21 / P23 | 14 | P21 and P23 both write xp.share. The register holds no edge between them |
 | 18 | `GF-01b793ed` | feeds | P01 / C-REF-HERO | 13 | P01 writes hero.level and C-REF-HERO reads it. The register holds no edge between them |
 | 19 | `GF-5b325892` | carrier | C-BASIC-BLOW / E18 | 13 | The register says C-BASIC-BLOW feeds E18, and C-BASIC-BLOW writes nothing E18 reads (C-BASIC-BLOW writes hero.blow) |
 | 20 | `GF-87f815b0` | feeds | P01 / E36 | 13 | P01 writes hero.level and E36 reads it. The register holds no edge between them |
@@ -403,13 +403,13 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 | 31 | `GF-52cf6242` | writers | C-WEAKNESS / E44 | 12 | C-WEAKNESS and E44 both write drop.chance. The register holds no edge between them |
 | 32 | `GF-21c102d6` | feeds | P01 / P37 | 12 | P01 writes hero.level and P37 reads it. The register holds no edge between them |
 | 33 | `GF-2bcdd401` | feeds | C-SPELL-SHELL / E18 | 11 | C-SPELL-SHELL writes hero.manaCost and E18 reads it. The register holds no edge between them |
-| 34 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 10 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
-| 35 | `GF-27240a11` | feeds | C-HURT / E18 | 10 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
-| 36 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
-| 37 | `GF-631efa95` | feeds | C-MON-DEF / C-HERO-POWER | 10 | C-MON-DEF writes mon.defCut and C-HERO-POWER reads it. The register holds no edge between them |
-| 38 | `GF-6872e027` | feeds | E18 / O-SUSTAIN | 10 | E18 writes supplies.used and O-SUSTAIN reads it. The register holds no edge between them |
-| 39 | `GF-6bf926a5` | feeds | E18 / O-REGENSHARE | 10 | E18 writes supplies.used and O-REGENSHARE reads it. The register holds no edge between them |
-| 40 | `GF-6ee0cbba` | feeds | C-WEAKNESS / E45 | 10 | C-WEAKNESS writes drop.chance and E45 reads it. The register holds no edge between them |
+| 34 | `GF-b03c80a2` | feeds | C-JEWEL-PERKS / C-MON-SPELL | 11 | C-JEWEL-PERKS writes gear.guard and C-MON-SPELL reads it. The register holds no edge between them |
+| 35 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 10 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
+| 36 | `GF-27240a11` | feeds | C-HURT / E18 | 10 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
+| 37 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
+| 38 | `GF-631efa95` | feeds | C-MON-DEF / C-HERO-POWER | 10 | C-MON-DEF writes mon.defCut and C-HERO-POWER reads it. The register holds no edge between them |
+| 39 | `GF-6872e027` | feeds | E18 / O-SUSTAIN | 10 | E18 writes supplies.used and O-SUSTAIN reads it. The register holds no edge between them |
+| 40 | `GF-6bf926a5` | feeds | E18 / O-REGENSHARE | 10 | E18 writes supplies.used and O-REGENSHARE reads it. The register holds no edge between them |
 
 228 ghost edges in all. The rest: `node tools/balance-program/graph.mjs --findings`.
 <!-- /graph:ghosts -->
@@ -443,7 +443,7 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 - **Rule code outside every formula's home.**
 
 <!-- graph:unhomed -->
-436 top-level bindings in 268 files of the rule code write a field that is a quantity's token and sit in no formula's home. The largest: `src/data/grounds/krells_hold/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/greenfire_smelter/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/unmarked_catacombs/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/wyvern_roost/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/carters_rest/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ox_road/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/pyre_field/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/the_slake/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/charwood/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ash_gardens/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/bellstone_cut/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/cobalt_delvings/pack.js#default` (pull, respawnMs, level, ch, hp, ...).
+438 top-level bindings in 269 files of the rule code write a field that is a quantity's token and sit in no formula's home. The largest: `src/data/grounds/krells_hold/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/greenfire_smelter/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/unmarked_catacombs/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/wyvern_roost/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/carters_rest/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ox_road/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/pyre_field/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/the_slake/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/charwood/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ash_gardens/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/bellstone_cut/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/cobalt_delvings/pack.js#default` (pull, respawnMs, level, ch, hp, ...).
 <!-- /graph:unhomed -->
 
   These are mostly content tables (ground packs, the ability rows, the monster rows) and the plumbing that carries a hero's stats onto a unit. The check does not read them. A number added there is caught by the lever registry's check, not by this one.

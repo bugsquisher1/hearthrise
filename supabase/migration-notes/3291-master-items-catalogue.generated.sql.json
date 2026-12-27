@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (the Level 30 rings and earrings, src/data/master-pieces.js, claude/project-thread-jirztm, 2026-12-27; waits for Tyler's yes and a Security read): the item catalogue whole with five rows added; no row moves. ORDER: first of 3291 to 3294, after 3120. EDGE-ORDER: before. Undo: a newly generated list (tools/gen-catalogues.mjs) without the five, once no hero owns one."
+}

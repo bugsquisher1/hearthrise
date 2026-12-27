@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -12503,6 +12503,61 @@
    "authored": "f73d67ae18140226"
   },
   {
+   "id": "gear.master",
+   "category": "equipment",
+   "name": "The Level 30 rings and earrings (the Shop's gold step after Level 20)",
+   "sites": [
+    {
+     "file": "src/data/master-pieces.js",
+     "text": "export const MASTER = Object.freeze({ level: 30, iL: 40, tier: 3 });",
+     "binding": "MASTER"
+    },
+    {
+     "file": "src/data/master-pieces.js",
+     "text": "const ROWS = Object.freeze({",
+     "binding": "ROWS"
+    }
+   ],
+   "definition": "three rings and two pairs of earrings, each one plain jewel perk at tier 3, worn from Level 30 at item Level 40; sold in the armory at SHOP_ARMORY.masterHoursPm, three hours of wage each",
+   "range": "item Level over the Level 15 step's 25 and under the tier 4 jewelry's; the perk's tier 2 to 3",
+   "touches": "a hero from Level 30, and what gold buys from Level 21 up",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-JEWEL-PERKS"
+   ],
+   "reach": {
+    "feeds": 4,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them",
+    "from": [
+     "src/data/master-pieces.js: export const MASTER = Object.freeze({ level: 30, iL: 40, tier: 3 });",
+     "src/data/master-pieces.js: const ROWS = Object.freeze({"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (four real parties, Levels 28 to 45, Bold at Depth 25, 2026-12-27: +4.2 to +4.9% Level XP an hour, no deaths)",
+   "authored": "8fcea132c4fa4b89"
+  },
+  {
    "id": "gear.special-attributes",
    "category": "equipment",
    "name": "Special attributes on chest gear",
@@ -12618,7 +12673,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12626,7 +12681,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12708,15 +12763,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
-      "carrying": 1267,
+      "rows": 1693,
+      "carrying": 1272,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -15666,7 +15721,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15674,7 +15729,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1688,
+      "rows": 1693,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -19400,6 +19455,10 @@
    "why": "item words"
   },
   {
+   "at": "src/data/master-pieces.js#MASTER_DESC",
+   "why": "item words"
+  },
+  {
    "at": "src/data/live-events.js#LIVE_EVENT_SHOWN",
    "why": "when the event banner shows"
   },
@@ -22440,6 +22499,23 @@
    ],
    "typed": 5
   },
+  "src/data/master-pieces.js#MASTER": {
+   "pin": "count",
+   "keys": [
+    "iL",
+    "level",
+    "tier"
+   ],
+   "typed": 3
+  },
+  "src/data/master-pieces.js#ROWS": {
+   "pin": "count",
+   "keys": [
+    "cistern_drops",
+    "plumb_drops"
+   ],
+   "typed": 2
+  },
   "src/data/special-attributes.js#SPECIAL_ATTRIBUTES": {
    "pin": "count",
    "keys": [
@@ -22846,9 +22922,10 @@
   "src/data/supply-basics.js#SHOP_ARMORY": {
    "pin": "count",
    "keys": [
-    "hoursPm"
+    "hoursPm",
+    "masterHoursPm"
    ],
-   "typed": 1
+   "typed": 2
   },
   "src/data/core-model.js#FOOD_HEAL_SCALE": {
    "pin": "count",

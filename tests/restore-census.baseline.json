@@ -2372,7 +2372,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1574,
+   "replay": 1579,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2428,17 +2428,17 @@
   },
   "hr_item_levels": {
    "class": "seeded",
-   "replay": 1209,
+   "replay": 1214,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/items.js): each gear row's item Level (a scale drop's iL, else its Level requirement), which prices Temper and imbuement fees and seats Temper. Empty, every piece reads as no piece (no_piece); rebuilt from repo, never restored."
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 1275,
+   "replay": 1283,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1655,
+   "replay": 1660,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2753,7 +2753,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 117,
+   "replay": 122,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2873,17 +2873,17 @@
   },
   "hr_tally_materials": {
    "class": "seeded",
-   "replay": 52,
+   "replay": 90,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql from src/data/tally-tasks.js): each kill task's materials, Tamsin's pick once every piece of its ground is given. Rebuilt from repo, never restored."
   },
   "hr_tally_pieces": {
    "class": "seeded",
-   "replay": 135,
+   "replay": 267,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql, derived from the loot bands: the Scarce armour rows of each ground's monsters): every piece Tamsin can give on a ground, with its weight, slot and tier. Rebuilt from repo, never restored."
   },
   "hr_tally_tasks": {
    "class": "seeded",
-   "replay": 22,
+   "replay": 41,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql from src/data/tally-tasks.js TALLY_TASKS): each kill task's ground, monster, count and gold. UPSERTED; hero_tally_tasks references it. Rebuilt from repo, never restored."
   },
   "hr_tally_tiers": {

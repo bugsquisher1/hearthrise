@@ -1352,4 +1352,9 @@ export const ITEM_DESCRIPTIONS = {
   'A brass ring from a smith\'s bellows. It stays warm for an hour after you take it off': 'Mosiężny pierścień z kowalskiego miecha. Po zdjęciu pozostaje ciepły jeszcze przez godzinę',
   'Two iron studs shaped like anvils, given to an apprentice who can hit the same spot twice': 'Dwa żelazne kolczyki w kształcie kowadeł, dawane uczniowi, który potrafi dwa razy trafić w to samo miejsce',
   'Blue glass drops from a lantern maker\'s bench. They catch any light there is': 'Krople niebieskiego szkła z warsztatu wytwórcy latarni. Łapią nawet najsłabsze światło',
+  'A sailmaker\'s steel ring with a groove for the needle. It has pushed through worse than canvas': 'Stalowy pierścień żaglomistrza z rowkiem na igłę. Przebijał już gorsze rzeczy niż płótno',
+  'A bronze ring cut like a mill wheel. Turn it once and it keeps going': 'Pierścień z brązu w kształcie młyńskiego koła. Obróć go raz, a będzie się kręcił dalej',
+  'A blue stone held back by iron. Put it to your ear and you can hear the river': 'Niebieski kamień zamknięty za żelazem. Przyłóż go do ucha, a usłyszysz rzekę',
+  'Two weights from a mason\'s plumb line. They hang straight even when the wearer doesn\'t': 'Dwa ciężarki z murarskiego pionu. Wiszą prosto, nawet gdy właściciel się chwieje',
+  'Drops of clear glass, always cold and always a little wet. Nobody in Havora has found the leak': 'Krople przejrzystego szkła, zawsze zimne i zawsze trochę mokre. Nikt w Havorze nie znalazł przecieku',
 };

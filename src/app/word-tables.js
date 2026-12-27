@@ -104,6 +104,7 @@ import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_I
 import { LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
 import { LIVE_EVENTS as data_live_events_LIVE_EVENTS, WORDS as data_live_events_WORDS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
+import { MASTER_DESC as data_master_pieces_MASTER_DESC, MASTER_ITEMS as data_master_pieces_MASTER_ITEMS } from '../data/master-pieces.js';
 import { MONSTER_CLASSES as data_monster_classes_MONSTER_CLASSES } from '../data/monster-classes.js';
 import { MONSTER_ROLES as data_monster_roles_MONSTER_ROLES } from '../data/monster-roles.js';
 import { MONSTER_SPELLS as data_monster_spells_MONSTER_SPELLS } from '../data/monster-spells.js';
@@ -280,6 +281,7 @@ export const WORD_TABLES = [
   data_library2_items_LIB2_ITEMS,
   data_live_events_LIVE_EVENTS, data_live_events_WORDS,
   data_loot_bands_LOOT_GROUPS,
+  data_master_pieces_MASTER_DESC, data_master_pieces_MASTER_ITEMS,
   data_monster_classes_MONSTER_CLASSES,
   data_monster_roles_MONSTER_ROLES,
   data_monster_spells_MONSTER_SPELLS,

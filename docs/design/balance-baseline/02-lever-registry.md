@@ -34,13 +34,13 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster HP, damage, armor, resistances and behavior | 42 | 18 | 9 | 6 | 9 | 5 | 27 | 31 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
-| Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
+| Equipment stats and progression | 35 | 13 | 5 | 14 | 3 | 0 | 21 | 25 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
-| **All** | **297** | 165 | 30 | 74 | 28 | 25 | 168 | 188 |
+| **All** | **298** | 165 | 30 | 75 | 28 | 25 | 168 | 188 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->

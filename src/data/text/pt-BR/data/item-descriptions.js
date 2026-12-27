@@ -1352,4 +1352,9 @@ export const ITEM_DESCRIPTIONS = {
   'A brass ring from a smith\'s bellows. It stays warm for an hour after you take it off': 'Um anel de latão que veio do fole de um ferreiro. Continua morno por uma hora depois que sai do dedo',
   'Two iron studs shaped like anvils, given to an apprentice who can hit the same spot twice': 'Dois brincos de ferro em forma de bigorna, dados ao aprendiz que acerta duas vezes o mesmo ponto',
   'Blue glass drops from a lantern maker\'s bench. They catch any light there is': 'Gotas de vidro azul da bancada de um fabricante de lanternas. Brilham com qualquer fiapo de luz',
+  'A sailmaker\'s steel ring with a groove for the needle. It has pushed through worse than canvas': 'Anel de aço de quem costura velas de navio, com um sulco para a agulha. Já atravessou coisa pior que lona',
+  'A bronze ring cut like a mill wheel. Turn it once and it keeps going': 'Um anel de bronze com o formato de uma roda de moinho. Gire uma vez e ele não para mais',
+  'A blue stone held back by iron. Put it to your ear and you can hear the river': 'Uma pedra azul presa atrás de ferro. Encoste no ouvido e dá para ouvir o rio',
+  'Two weights from a mason\'s plumb line. They hang straight even when the wearer doesn\'t': 'Dois pesos do fio de prumo de um pedreiro. Ficam retos mesmo quando quem usa não fica',
+  'Drops of clear glass, always cold and always a little wet. Nobody in Havora has found the leak': 'Gotas de vidro transparente, sempre frias e sempre um pouco molhadas. Ninguém em Havora achou o vazamento',
 };

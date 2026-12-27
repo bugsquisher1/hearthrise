@@ -507,7 +507,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    price for the pieces heroes own. EDGE-ORDER: either. */
 /* 3233-party-start-hunt-sessions-catalogue (claude/project-thread-8xbuj5, 2026-12-26; Tyler's yes to "Party of four fights first"): 3197 is staged before it and this forward file
    carries it whole, with the Mill Cellar as the party of four plays it. EDGE: this file FIRST, then the engine. */
-export const OUT_NAME = '3233-party-start-hunt-sessions-catalogue.generated.sql';
+/* 3294-master-hunt-sessions-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3233 is STAGED before it and this forward file carries it whole.
+   The five join the prices a hunt values its gear at; no ground moves. ORDER: after 3233 and 3291. */
+export const OUT_NAME = '3294-master-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

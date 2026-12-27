@@ -153,8 +153,9 @@ export function gainsOf(before, after, cost = false) {
     out.push({ label: label[k], text: sign + (k === 'steady' || k === 'might' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
   }
   if (cost) return out;
-  /* a perk gained or raised, by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */
-  for (const p of perksIn(after, before)) if (perkOf(after, p) > perkOf(before, p)) out.push({ label: JEWEL_PERKS[p].name, perk: p, text: t('shop.upgrade_adds_perk', { perk: JEWEL_PERKS[p].name }) });
+  /* a perk gained, or raised by how much (a Level 30 ring over the Level 15 one of its perk), by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */
+  for (const p of perksIn(after, before)) if (perkOf(after, p) > perkOf(before, p)) out.push({ label: JEWEL_PERKS[p].name, perk: p, text: perkOf(before, p) > 0
+    ? '+' + dec((perkOf(after, p) - perkOf(before, p)) / 10) + '% ' + JEWEL_PERKS[p].name : t('shop.upgrade_adds_perk', { perk: JEWEL_PERKS[p].name }) });
   /* a bane gained: listed after the stats, so the preview's first gain stays the accuracy or damage it adds */
   for (const c of MONSTER_CLASSES) if (after.banes[c] > before.banes[c] + EPS) out.push({ label: 'bane', bane: c, text: t('item.bane_more', { pct: banePctOf(after.banes[c]), kind: baneKindName(c) }) });
   /* a resistance gained where it plays, last for the same reason */

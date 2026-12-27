@@ -133,7 +133,8 @@ function gearBuy(o) {
   const p = gearPicks(o)[0];
   if (!p) return null;
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
-  const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
+  /* a jewel's perk is what its price buys, so it is named before the point of accuracy beside it */
+  const gains = p.gains.filter((g) => g.perk).concat(p.gains.filter((g) => !g.perk)).slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
   const w = what(itemName(p.id), p.gold);
   return { kind: 'gear', gold: p.gold, what: w, title: buyLine(w),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })

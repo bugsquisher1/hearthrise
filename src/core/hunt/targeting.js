@@ -340,7 +340,7 @@ export function looseOnAlly(inst, u, m) {
 
 const TURN_TILES = 3;
 /** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
-    so do the nearest loose ones within TURN_TILES of it that `may` be turned, up to `n` in all. Answers the ones that turned.
+    so do the nearest loose ones within TURN_TILES of it that `may` be turned, up to `n` in all. Answers those that turned.
  * @param {(m: any) => boolean} [may] */
 export function turnFrom(inst, sc, u, m, ms, n, may = () => true) {
   const loose = (o) => o.alive && looseOnAlly(inst, u, o) && may(o);

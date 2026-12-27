@@ -69,7 +69,6 @@ import { heldCard, tipsOn } from '../launcher-coach.js';
 import { reportStep } from '../iron-steps.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
-
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */
 const SHELF_MAX = 24, LINES = Object.freeze([4, 8]), TALL_PX = 900, NAME_CH = 14;

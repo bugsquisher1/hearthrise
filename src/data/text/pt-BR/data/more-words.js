@@ -662,6 +662,7 @@ export const MORE_WORDS = {
   'Stunned': 'Atordoamento',
   'Burning': 'Queimadura',
   'Burning Ground': 'Chão em Chamas',
+  'Blinded': 'Cegueira',
   'Guarded': 'Protegido',
   'Emboldened': 'Encorajado',
   'Renewing': 'Renovando',

@@ -139,6 +139,7 @@
 :root[data-ph-page="storage"] #app #panel-world .stg-find { height: auto; gap: 8px; }
 :root[data-ph-page="storage"] #app #panel-world .stg-find > .ik-search { flex: 1 1 110px; min-width: 96px; }
 :root[data-ph-page="storage"] #app #panel-world .stg-find > button { flex: 0 1 auto; min-width: 0; min-height: 44px; height: auto; margin: 0; padding-inline: 4px; white-space: normal; line-height: 1.1; }
+:root[data-ph-page] #app #panel-world .rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }   /* Hunt Preparation ran from edge to edge */
 
 /* ── the town's pages ── */
 :root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 0; }

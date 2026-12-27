@@ -6,6 +6,8 @@
 
 **Melhorar Item Exclusivo funciona com mais equipamentos.** Agora aceita armaduras, escudos, cintos e capas. O item Exclusivo recebe o Nível e os atributos de um item melhor e mantém o próprio efeito. O item melhor é destruído.
 
+**Quatro novas Habilidades Supremas.** Virou Sapo fica na árvore de talentos Definhamento, Tamanho Dobrado em Bigorna, Reflexo em Água Parada e Peso Morto em Corrente Curta. Cada uma é liberada com o oitavo ponto na sua árvore. Peso Morto puxa um inimigo, dando prioridade aos que atacam seus curandeiros e heróis de ataque à distância.
+
 **Ponto de Ignição está mais forte.** Este Talento da Varinha agora causa 15% mais dano a inimigos acima de 80% de Vida. Antes eram 11%.
 
 **Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem uma animação de morte própria, e os espólios dele surgem das cinzas. A primeira vitória sobre um chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.

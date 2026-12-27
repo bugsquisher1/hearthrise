@@ -155,6 +155,7 @@ export function coachIcon(card, open) {
 const MORE = ['start', 'stays', 'lesson', 'ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced', 'hooksFirst'];
 const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && typeof v === 'object' ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
 /* `next`: the card's action for the hunt summary's Next press (NEXT_ACTION below), only where its title says what happened, not what to do */
+/** @type {(id: string, title: string, text: string, anchor: string, done: object, more?: object) => Readonly<Record<string, any>>} */
 const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title, text, anchor, done: freeze(done),
   ...Object.fromEntries(MORE.filter((k) => more && more[k] !== undefined).map((k) => [k, freeze(more[k])])),
   ...(Object.hasOwn(NEXT_ACTION, id) ? { next: NEXT_ACTION[id] } : {}) });

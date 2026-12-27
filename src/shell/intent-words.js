@@ -261,7 +261,7 @@ export function playCapOf(r) {
  * `busy` shows while the server works, and the answer's words replace it
  * (the play cap's answer is the popup's, so nothing here).
  * The window's numbers change only from the re-read envelope.
- * @param {{pending:boolean, msg:string}} sc   the window's scratch
+ * @param {{pending:boolean, msg:string, refused?:object}} sc   the window's scratch
  * @param {() => void} repaint
  * @param {() => Promise<{ok:boolean, error?:string}>} send
  * @param {string} busy                        e.g. 'Selling…'

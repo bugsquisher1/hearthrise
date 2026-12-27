@@ -336,7 +336,7 @@ try {
       /* several picked: every press under them holds its own words ("Clear Selection" ran out of its button, Tyler 2026-12-27) */
       const presses = async (what, width, height, least) => {
         await page.setViewportSize({ width, height }); await page.waitForTimeout(500);
-        const press = await page.evaluate((w) => [...document.querySelectorAll(w + '.ah-aside .ah-foot > button, ' + w + '.ah-aside .ah-mv > button')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return { says: e.textContent, out: t.left < b.left || t.right > b.right }; }), W);
+        const press = await page.evaluate((w) => [...document.querySelectorAll(w + '.ah-aside .ah-foot > button, ' + w + '.ah-aside .ah-mv > button, ' + w + '.ah-aside .ah-col > button')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return { says: e.textContent, out: t.left < b.left || t.right > b.right }; }), W);
         step('AH-25 at ' + width + 'x' + height + ' in ' + lang.slice(0, 2) + ' every press for ' + what + ' holds its words', press.length >= least && !press.some((x) => x.out), press.filter((x) => x.out || press.length < least));
       };
       const SIZES = [[1920, 1080], [1366, 641], [1229, 584], [955, 936]];
@@ -344,6 +344,10 @@ try {
       for (const [w, h] of SIZES) await presses('one picked', w, h, 4);
       await cell('b:0:iron_ore').click({ modifiers: ['Control'] });
       for (const [w, h] of SIZES) { await presses('several picked', w, h, 7); if (w === 1366) await a.shot('many-' + lang.slice(0, 2)); }
+      await page.locator(W + '.ah-aside [data-view="sell"]').click(); await page.waitForTimeout(300);
+      for (const [w, h] of SIZES) await presses('a sale waiting for a yes', w, h, 1);
+      await a.shot('many-ask-' + lang.slice(0, 2));
+      await page.locator(W + '.ah-aside [data-hs-act="ah-back"]').click(); await page.waitForTimeout(300);
       await page.locator(W + '[data-hs-act="ah-lock"]').click(); await idle();
       await presses('several locked', 955, 936, 7);
       await a.shot('many-half-' + lang.slice(0, 2));

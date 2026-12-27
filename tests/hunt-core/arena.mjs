@@ -9,6 +9,7 @@
 //                 side's deaths, the first to rules.toKills ends it, and the film has every life and the same score
 //   AF-FLAG       Capture the Flag: a flag is dropped where its carrier falls and goes home when touched by its own or left lying, a capture needs the carrier's own
 //                 flag at its stand, a carrier runs slower, the third capture ends it, four guards never leave for the other flag, and the film shows each where it is
+//   AF-LEAD       a leader on Follow the Leader goes for the lowest HP, so a party on it does what one on Lowest HP does; three alike deal less, and each mode has its own row
 //   AF-FADE       healing fades: nothing before ARENA_FIGHT.fadeFromMs, never past fadeMostPm
 //   AF-FREE       a fight reads no hero: a pick naming a Level, gear or gold is the same fight without them
 //   AF-PARTY      readParty takes four different heroes with a known weapon and target, and nothing else a request carries
@@ -28,8 +29,8 @@ async function load(root) {
 
 const four = (weapons, target = 'leader', after = 'nearest') => ({ after, heroes: weapons.map((weapon) => ({ weapon, target })) });
 const EVEN = four(['shield', 'sword', 'ranged', 'restoration']);
-/* hand to hand, where acting first tells the most */
-const BRAWL = four(['shield', 'club', 'dual_axe', 'restoration']);
+/* four hand to hand, each on its nearest, where acting first tells the most (5% of 60 with the planted fault, 45% without) */
+const BRAWL = four(['sword', 'club', 'dual_axe', 'scythe'], 'nearest');
 const RED = four(['shield', 'destruction', 'dual_axe', 'restoration'], 'healer');
 const said = (f) => JSON.stringify([f.winner, f.places, f.ms, f.why, f.heroes, f.events]);
 
@@ -47,6 +48,14 @@ const cases = {
     for (let i = 0; i < N; i++) { const f = F.arenaFight({ mode: 'duel', parties: [BRAWL, BRAWL], seed: 'even' + i }); if (f.winner === 0) won++; else if (f.winner === null) drawn++; }
     const pct = Math.round((100 * (won + drawn / 2)) / N);
     return pct < 30 || pct > 70 ? 'the first of two identical parties won ' + pct + '% of ' + N : null;
+  },
+  'AF-LEAD'({ F, D }) {
+    const lead = (target) => ({ heroes: ['shield', 'sword', 'ranged', 'restoration'].map((weapon, i) => ({ weapon, target: i ? 'leader' : target })) });
+    const [follow, weakest, nearest] = ['leader', 'weakest', 'nearest'].map((t) => said(F.arenaFight({ mode: 'duel', parties: [lead(t), EVEN], seed: 'lead' })));
+    if (follow === nearest || follow !== weakest) return 'a leader on Follow the Leader does not go for the lowest HP';
+    const bows = (n) => D.arenaDealt('deathmatch', four([...Array(n).fill('ranged'), ...['shield', 'sword', 'club'].slice(0, 4 - n)]).heroes, 0);
+    if (!(bows(1) === bows(2) && bows(2) > bows(3) && bows(3) > bows(4))) return 'one to four Bows deal ' + [1, 2, 3, 4].map(bows);
+    return D.arenaDealt('ranked', EVEN.heroes, 1) !== D.arenaDealt('duel', EVEN.heroes, 1) || D.arenaDealt('flag', EVEN.heroes, 1) === D.arenaDealt('duel', EVEN.heroes, 1) ? 'a mode reads another mode’s damage' : null;
   },
   'AF-ENDS'({ F, D, P }) {
     for (const [mode, parties] of [['duel', [EVEN, RED]], ['last_party', [EVEN, RED, EVEN, RED]], ['duel', [four(['shield', 'shield', 'restoration', 'restoration']), four(['shield', 'shield', 'restoration', 'restoration'])]]]) {
@@ -149,6 +158,8 @@ const cases = {
 const STEP = 'src/core/hunt/arena-step.js', FLAGS = 'src/core/hunt/arena-flags.js', PARTY = 'src/core/arena/party.js', FIGHT = 'src/core/arena/fight.js';
 const mutants = [
   { name: 'the first party always acts first, whole', case: 'AF-EVEN', edits: [[STEP, '  w.units = units; staleIndex(inst);', '  w.units = all.flat(); staleIndex(inst);']] },
+  { name: 'the leader goes for its nearest', case: 'AF-LEAD', edits: [['src/core/hunt/targeting.js', 'if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest(inst, u);', '']] },
+  { name: 'four alike deal as one', case: 'AF-LEAD', edits: [['src/data/arena.js', '1000, 1000, 1000, 950, 850', '1000, 1000, 1000, 1000, 1000']] },
   { name: 'a kept fight draws other dice', case: 'AF-SAME', edits: [[FIGHT, "hashSeed('arena', seed)", "hashSeed('arena', seed + keep)"]] },
   { name: 'the winner is the first of the best', case: 'AF-ENDS', edits: [[FIGHT, 'winner: best.length === 1 ? best[0] : null', 'winner: 0']] },
   { name: 'a kill is nobody’s', case: 'AF-ENDS', edits: [[PARTY, 'if (from) from.kills++;', '']] },

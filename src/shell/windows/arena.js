@@ -9,7 +9,7 @@
 // ═══════════════════════════════════════════════════════════
 import '../../data/text/late/arena.js';
 import '../../data/text/late/ability.js';
-import { ARENA_AFTER, ARENA_DEALT, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import { ARENA_AFTER, arenaDealt, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
 import { ITEMS } from '../../data/items.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
@@ -116,7 +116,7 @@ function patchParty(root, ctx, p, heroes) {
   prop(pick.querySelector('.ar-jobs'), 'hidden', !ARENA_MODES[p.tab].toFlags);
   const said = pick.querySelectorAll('.ar-said b');
   text(said[0], t('ability.arm_' + h.weapon));
-  text(said[1], Math.round(ARENA_DEALT[h.weapon] / 10) + '%');
+  text(said[1], Math.round(arenaDealt(p.tab, mine, p.sel) / 10) + '%');
   const bench = heroes.filter((cs) => !mine.some((x) => x.slot === cs.slot)), swap = pick.querySelector('.ar-swap');
   prop(swap, 'hidden', !bench.length);
   markup(swap.querySelector('.ar-opts'), bench.map((cs) => press('ar-swap', cs.slot, t('arena.swap_in', { name: nameOf(cs) }))).join(''));

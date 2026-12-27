@@ -80,8 +80,10 @@ const ORDER = Object.freeze({
   /* Highest % life first, compared as integers (b.hp / b.maxHp vs a.hp / a.maxHp, cross-multiplied). */
   highest_pct: () => (a, b) => b.hp * a.maxHp - a.hp * b.maxHp,
   strongest: () => (a, b) => b.maxHp - a.maxHp,
-  /* The monster the leader fights first (followed, TG-04), then nearest. */
+  /* The monster the leader fights first (followed, TG-04), then nearest. (In an arena the leader itself goes for the lowest HP: its nearest is always the
+     other side's shield hero, and a party that followed it there lost to every one that went past.) */
   follow: (inst, u) => {
+    if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest(inst, u);
     const lt = followed(inst, u);
     return (a, b) => Number(b.id === lt) - Number(a.id === lt);
   },

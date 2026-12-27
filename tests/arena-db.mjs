@@ -278,7 +278,7 @@ export const MUTANTS = [
   { name: 'a saved party goes out as it is stored', file: EDGE, find: 'heroes: f.heroes.map((x) => ({ weapon: x.weapon, target: x.target, ...(x.job ? { job: x.job } : {}) })), people: f.people })', put: 'heroes: f.heroes, people: f.people, id: f.id })', want: 'AD-PRIVATE' },
   { name: 'a saved party’s jobs are lost', file: EDGE, find: ', ...(x.job ? { job: x.job } : {}) })), people: f.people })', put: ' })), people: f.people })', want: 'AD-SAVED' },
   { name: 'an opponent’s id is any words', file: 'supabase/functions/hr-accrue/request.js', find: "(typeof foe !== 'string' || !(UUID_RE.test(foe) || ARENA_HOUSE.some((h) => h.id === foe)))", put: "typeof foe !== 'string'", want: 'AD-WIRE' },
-  { name: 'every fight is kept', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', 'offset c_keep', 'offset c_keep + 100'], want: 'AD-SAVED' },
+  { name: 'every fight is kept', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', 'o.user_id = x.user_id order by o.at desc limit c_keep', 'o.user_id = x.user_id order by o.at desc limit c_keep + 100'], want: 'AD-SAVED' },
   { name: 'an account may fight its own party', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', 'a.id = p_foe and a.user_id <> p_user', 'a.id = p_foe'], want: 'AD-REFUSE' },
   { name: 'the rate is not held', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', 'c_min constant int := 6', 'c_min constant int := 600'], want: 'AD-REFUSE' },
   { name: 'the page leaves out what each hero is to do', file: 'src/session/edge-intents.js', find: ', ...(h.job ? { job: h.job } : {}) })), after', put: ' })), after', want: 'AD-SAVED' },

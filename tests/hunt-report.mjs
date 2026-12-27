@@ -66,7 +66,7 @@ async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
-    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'),
+    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'), SUMT: await u('src/shell/windows/hunt-summary-town.js'),
     HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
 }
 
@@ -563,7 +563,7 @@ const ARMS = {
     /* the first paint leaves the bags unweighed; each hero is weighed in a task of its own, then the card is painted whole, once */
     const jobs = [], took = [], view = { requestAnimationFrame: (f) => jobs.push(f), setTimeout: (f) => jobs.push(f) };
     const ctx = { character: cs, iron: () => true, doc: { defaultView: view, documentElement: { getAttribute: () => 'iron' } }, peers: () => [cs], refresh: (id) => took.push(id), account: null };
-    const sc = { did: new Map(), sold: { id: null, bySlot: {} } }, open = () => X.SUMW.townIn(ctx, cs, sc, 's1');
+    const sc = { did: new Map(), sold: { id: null, bySlot: {} } }, open = () => X.SUMT.townIn(ctx, cs, sc, 's1');
     if (!open().waits || !open().waits) out.push('the first paint weighs every bag');
     let tasks = 0;
     while (jobs.length && tasks < 20) { jobs.shift()(); tasks++; }
@@ -691,8 +691,8 @@ const MUTANTS = [
   ['a kept plan forgets the Level', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'const key = JSON.stringify(o)', 'const key = JSON.stringify({ ...o, level: 0 })'],
   ['a find reads the whole hero', 'HR-OPEN', 'src/shell/loot-for.js', '  if (had) return had;\n', ''],
   ['a find is judged by the record before', 'HR-OPEN', 'src/shell/loot-for.js', '.filter((r) => r.record === cs.record)', ''],
-  ['the report weighs every bag as it opens', 'HR-OPEN', 'src/shell/windows/hunt-summary.js', "return { steps: [], primary: 'again', waits: true };", 'return townOf(ctx, cs, sc, id);'],
-  ['the card is never painted whole', 'HR-OPEN', 'src/shell/windows/hunt-summary.js', "      view.setTimeout(() => ctx.refresh('hunt-summary'));", ''],
+  ['the report weighs every bag as it opens', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "return { steps: [], primary: 'again', waits: true };", 'return townOf(ctx, cs, sc, id);'],
+  ['the card is never painted whole', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "      view.setTimeout(() => ctx.refresh('hunt-summary'));", ''],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

@@ -48,9 +48,9 @@ import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, homeFirst, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { gearRead } from '../gear-use.js';
-import { townStepsOf, depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
-import { RELIEF, bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { didOf, ownTown, townOf, townIn } from './hunt-summary-town.js';
+import { depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
+import { RELIEF, bagHeroOf, crewOf, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';
@@ -100,38 +100,6 @@ const floorOf = (cs, s) => (Number.isSafeInteger(s.floor) ? s.floor : goldFloorO
 /* Every character the account opens is recorded from its first envelope by the recorder itself (../../hunt-view/summary-recorder.js), so this window can load on its first open. */
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, drawn: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };
-/* The Back in town steps pressed on this card (by its session id), each with its title as pressed, so a step with nothing left reads
-   Done and stays saying what it did. Display only. */
-const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.did.clear(); sc.did.set(id, d); } return d; };
-/* The junk this card's Sell took with no plan (its step's `fresh`), what "Always sell these" offers, by hero slot (a company row sells each
-   hero's own). Display only: a reload forgets the offer, never a plan (the plans are the server's). */
-const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
-/* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
-   the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-const ownTown = (ctx, h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent, ctx.peers());
-const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(ctx, h, sc, id, spent));
-/* THE REPORT OPENS FIRST, ITS SPARE GEAR IS COUNTED BEHIND IT (2026-12-27): weighing every hero's bag was over half of what held the page as the report opened. So a
-   card's first paint under ?ui=iron leaves the town rows and the loot's marks out (`waits`), then a hero is weighed a task (each answer is kept: ../loot-for.js, ../upgrade-plan.js) and the card
-   is painted whole. The window itself still opens in the server answer's own turn (WK-6). */
-const WEIGHED = new WeakMap();
-export function townIn(ctx, cs, sc, id) {
-  const view = ctx.doc && ctx.doc.defaultView, had = WEIGHED.get(cs);
-  if (had && had.id === id ? had.done : !ironOn(ctx) || !view || !view.requestAnimationFrame) return townOf(ctx, cs, sc, id);
-  if (!had || had.id !== id) {
-    const at = { id, done: false }, left = [cs, ...crewOf(ctx.peers(), cs)];
-    WEIGHED.set(cs, at);
-    const next = () => {
-      if (WEIGHED.get(cs) !== at) return;
-      const h = left.shift();
-      if (h) { ownTown(ctx, h, sc, id, 0); view.setTimeout(next); return; }
-      gearRead(ctx);
-      at.done = true;
-      view.setTimeout(() => ctx.refresh('hunt-summary'));
-    };
-    view.requestAnimationFrame(() => view.setTimeout(next));
-  }
-  return { steps: [], primary: 'again', waits: true };
-}
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it), Level
    XP per hour with no party or solo bonus (hud.an_raw_xp_h) only when the server sent it. The headline figures lead the card in the result

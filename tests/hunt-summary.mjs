@@ -1720,10 +1720,10 @@ async function runTests(M) {
     const pick = (slots) => ({ id: 'choose', per: slots.map((slot) => ({ slot, name: '', step: {} })) });
     eq([CC.bagHeroOf(pick([2]), 0), CC.bagHeroOf(pick([0, 2]), 0), CC.bagHeroOf({ id: 'choose' }, 0), CC.bagHeroOf({ id: 'sell', per: [{ slot: 2 }] }, 0)], [2, null, null, null], 'whose bag a Choose opens');
     /* the window folds the crew in and presses through it */
-    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8'), townSrc = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary-town.js'), 'utf8');
     ok(win.includes("if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }"), 'the summary does not go to that hero');
     ok(/if \(ask && !askStands\(sc, ask\.key\)\) \{ armAsk[^\n]*return; \}[\s\S]*companyPress\(ctx, cs, sc/.test(win) && (await import(pathToFileURL(join(M.ROOT, 'src/shell/back-in-town.js')).href)).townAsk({ id: 'room', cost: 3000 }).key === 'room:3000', 'Expand spends gold on one press');
-    ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, { ...s, per },'), 'the summary does not fold the crew in, or its press does not go through it');
+    ok(townSrc.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, { ...s, per },'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
        the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
        the server's own number (the day before any of these presses). */
@@ -1895,7 +1895,7 @@ const MUTANTS = [
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: 'return f !== null && f !== a.passed;', to: 'return f !== null;' },
   { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
-  { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
+  { test: 'T10', file: 'src/shell/windows/hunt-summary-town.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "filter((r) => !plans[r.id])", to: "filter(() => true)" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "const near = !!(o.near && o.near.near)", to: "const near = !!o.near" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "near && !o.did.has('room')", to: "near" },

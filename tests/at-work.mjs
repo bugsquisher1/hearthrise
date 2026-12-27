@@ -23,7 +23,9 @@
 //   Tyler 2026-12-27: "the pickaxes are not in their hands lol", "all the tools are floating", "The arms look fake af hahaha".
 //   AW-12 at its work a hero is its own attack clip seen from the side, on every frame its own fist is where its tool is held, on every look and
 //         facing both ways, and every look's tool comes down on the same place. Until the sheet of its body is in, it stands there
-//   AW-13 each stroke is heard as it lands, by its trade's own sound: a blow in the frame its tool comes down, a cast with the rod, a splash with the
+//   AW-13 a hand is on the handle at every moment, not just at the blow (the coordinator, same day: a miner's pick stood over its helmet, both hands at
+//         its waist): on every look at every job the tool is in sight from the fist out, and only a hand raised to the face swings it overhead
+//   AW-14 each stroke is heard as it lands, by its trade's own sound: a blow in the frame its tool comes down, a cast with the rod, a splash with the
 //         splash; a rod held in the row behind is silent (src/world/job-cues.js)
 //   AW-11 a hero's job ends and its weapon is back, and it stands on its stand again
 //
@@ -151,7 +153,7 @@ async function rules(root) {
         for (const j of heard) {
           told++; blows.add(j);
           const right = !fishes ? blow && j === row.sound : j === W.FISHING.sounds.cast ? RODS[tool.frame] === 'cast' : j === W.FISHING.sounds.splash && mineParts.some((x) => x.id === W.FISHING.splash && x.age < 60);
-          if (!right) fail('AW-13', what + ' is heard as ' + j + ' with its ' + tool?.id + ' at ' + (tool && (fishes ? RODS[tool.frame] : W.TOOLS[tool.id].at[tool.frame])));
+          if (!right) fail('AW-14', what + ' is heard as ' + j + ' with its ' + tool?.id + ' at ' + (tool && (fishes ? RODS[tool.frame] : W.TOOLS[tool.id].at[tool.frame])));
         }
         if (blow) down++;
         for (const q of Object.keys(f.struck || {})) hit.add(q);
@@ -166,8 +168,8 @@ async function rules(root) {
       }
       if (!frames) return;   // out with its goods the whole time: tests/town-trips.mjs
       if (held !== frames) fail('AW-7', what + ' has its tool in hand on ' + held + ' of ' + frames + ' frames');
-      if (fishes ? first && frames > 400 && !told : down > 20 && seen.size > 1 && !told) fail('AW-13', what + ' works in silence');
-      if (fishes && !first && told) fail('AW-13', what + ' only holds its rod, and is heard');
+      if (fishes ? first && frames > 400 && !told : down > 20 && seen.size > 1 && !told) fail('AW-14', what + ' works in silence');
+      if (fishes && !first && told) fail('AW-14', what + ' only holds its rod, and is heard');
       if (fishes) { if (first && seen.size < 3 && frames > 400) fail('AW-9', what + ' only ever holds the rod one way'); return; }
       if (first && frames > 60 && seen.size < 2) fail('AW-7', what + ' holds its tool and never uses it');
       for (const q of hit) if (!props.has(q)) fail('AW-7', what + ' strikes ' + q + ', no part of its station');
@@ -176,7 +178,7 @@ async function rules(root) {
     });
   }
   globalThis.dispatchEvent = page.said;
-  for (const j of new Set([...Object.values(W.TRADES).flatMap((t) => [t.sound, ...Object.values(t.by).map((q) => q.sound || t.sound)]), ...Object.values(W.FISHING.sounds)])) if (!blows.has(j)) fail('AW-13', 'no hero in town is ever heard at ' + j);
+  for (const j of new Set([...Object.values(W.TRADES).flatMap((t) => [t.sound, ...Object.values(t.by).map((q) => q.sound || t.sound)]), ...Object.values(W.FISHING.sounds)])) if (!blows.has(j)) fail('AW-14', 'no hero in town is ever heard at ' + j);
   if (!catches.fish || catches.boot * 4 > catches.fish) fail('AW-9', 'the catch is ' + JSON.stringify(catches));
 
   /* AW-10 */
@@ -233,6 +235,41 @@ async function rules(root) {
     for (const xs of falls.values()) if (Math.max(...xs) - Math.min(...xs) > 2) fail('AW-12', 'looks at one rock hold their picks at ' + [...xs].join(', '));   // 2 px: a low hand leans less
   }
 
+  /* AW-13: every look at every job, through a whole turn, as it is drawn: the body over a tool behind it. The tool's own drawing says which way it points */
+  const lie = new Map(), way = (tool) => {
+    const key = tool.id + tool.anim + tool.dir + tool.frame;
+    if (!lie.has(key)) {
+      const [w, h] = sprites[tool.id].frame, [ax, ay] = sprites[tool.id].anchor, px = pixels(tool.id, tool.anim, tool.dir, tool.frame), on = [];
+      for (let i = 0; i < w * h; i++) if (px[4 * i + 3] > 40) on.push([i % w - ax, ay - Math.floor(i / w)]);
+      const x = on.reduce((a, q) => a + q[0], 0) / on.length, y = on.reduce((a, q) => a + q[1], 0) / on.length;
+      lie.set(key, { on, deg: (Math.atan2(y, Math.abs(x) * Math.sign(x * (tool.dir === 'w' ? -1 : 1))) * 180) / Math.PI });
+    }
+    return lie.get(key);
+  };
+  const drawn = new Map(), body = (d) => {
+    const key = d.id + d.frame + '|' + d.bare.lean + '|' + d.bare.down + '|' + d.bare.side;
+    if (!drawn.has(key)) { const px = pixels(d.id, 'attack', 'e', d.frame), [w, h] = sprites[d.id].frame; workFrame(px, w, h, sprites[d.id].anchor, d.bare); drawn.set(key, px); }
+    return drawn.get(key);
+  };
+  const RAISED = 28;   // art px over the feet: the chin of most looks
+  for (const id of [...Object.keys(W.TRADES), 'river_bank']) {
+    const jobs = new Map();
+    for (const p of by[id].stands.slice(0, by[id].primary)) { const j = trade.jobOf(p, id); jobs.set(j ? j.row.tool : 'rod', p); }
+    for (const p of jobs.values()) for (const look of worn) {
+      const still = { to: (s) => ({ x: s ? s[0] : 0, y: s ? s[1] : 0, there: true }) }, seen = new Set();
+      for (let k = 0; k < (id === 'river_bank' ? 400 : 100); k++) {
+        const u = trade.pose(p, id, T0 + k * 40, still, 1000, look), tool = u.units.find((x) => /^work_(?!chips|catch)/.test(x.id)), key = tool.frame + '|' + u.draw.frame + '|' + u.draw.bare.lean;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const { on, deg } = way(tool), s = sprites[u.draw.id], [w] = s.frame, px = body(u.draw), hand = fist(u.draw.id, u.draw.frame, u.draw.bare), behind = tool.y < u.y, what = look + ' at ' + id + ', ' + tool.id + ' frame ' + tool.frame;
+        if (!hand) { fail('AW-13', what + ': no hand on it'); continue; }
+        if (tool.id !== 'work_rod' && deg > 72 && hand[1] < RAISED) fail('AW-13', what + ' stands upright (' + Math.round(deg) + ' degrees) in a hand at its waist or chest, ' + hand[1] + ' px up');
+        const free = behind ? on.filter(([x, y]) => { const cx = s.anchor[0] + hand[0] + x, cy = s.anchor[1] - hand[1] - y; return cx < 0 || cx >= w || cy < 0 || !(px[4 * (cy * w + cx) + 3] > 40); }).length : on.length;
+        if (free < on.length * 0.7) fail('AW-13', what + ' shows ' + free + ' of its ' + on.length + ' pixels, the rest behind the hero');
+      }
+    }
+  }
+
   /* AW-11 */
   { const p = by.mine.stands[0], cast = m.createTownCast(map, { sprites }), at = (work, now) => cast.frame([walker(p, 'mine', { work })], now, T0 + now).find((x) => x.ref);
     for (let k = 0; k < 60; k++) at(true, 1000 + k * 50);
@@ -269,8 +306,8 @@ const MUTANTS = [
   ['a rock never shivers', 'AW-7', 'src/world/at-work.js', 'if (row.shake && off.there', 'if (false && off.there'],
   ['a tool is timed by who watches', 'AW-8', 'src/world/at-work.js', 't = ((clock + (seedOf(at) % turn))', 't = ((clock + Math.floor(Math.random() * 900) + (seedOf(at) % turn))'],
   ['a line lands on the pier', 'AW-9', 'src/data/world/town/at-work.js', 'westOf: 61 + WEST', 'westOf: 50 + WEST'],
-  ['a blow is heard before it lands', 'AW-13', 'src/world/at-work.js', 'since = u - m.lands;', 'since = u - m.lands + 200;'],
-  ['a rock is struck in silence', 'AW-13', 'src/world/at-work.js', 'if (row.sound && off.there', 'if (false && off.there'],
+  ['a blow is heard before it lands', 'AW-14', 'src/world/at-work.js', 'since = u - m.lands;', 'since = u - m.lands + 200;'],
+  ['a rock is struck in silence', 'AW-14', 'src/world/at-work.js', 'if (row.sound && off.there', 'if (false && off.there'],
   ['every catch is a boot', 'AW-9', 'src/world/at-work.js', '% F.bootIn === 0', '% 1 === 0'],
   ['a weapon stays in the hand', 'AW-10', 'src/world/render/bare-hands.js', 'if (!whole[i]) { px[4 * i + 3] = 0; continue; }', 'if (!whole[i]) continue;'],
   ['the tool floats beside the hand', 'AW-12', 'src/world/at-work.js', '[side * x, up], deg > 90', '[side * (x + 3), up], deg > 90'],
@@ -279,6 +316,8 @@ const MUTANTS = [
   ['a long arm lands past the rock', 'AW-12', 'src/world/at-work.js', 'off.x -= side * (handOf(b.hit)[0] - HAND[0]);', ''],
   ['it works in a sheet that is not in', 'AW-12', 'src/world/at-work.js', 'can = b && (!ready || ready(b.id))', 'can = b'],
   ['it stands idle at its work', 'AW-12', 'src/world/walk-scene.js', "anim: draw ? 'attack' : anim", 'anim'],
+  ["a miner's pick stands over its helmet", 'AW-13', 'src/data/world/town/at-work.js', 'up: 30, hit: 21', 'up: 12, hit: 21'],
+  ['a tool goes behind its hero', 'AW-13', 'src/world/at-work.js', 'deg > 90 ? -1 : over', 'deg > 20 ? -1 : over'],
   ['a look has no body', 'AW-10', 'src/data/world/town/work-bodies.js', "  witch: {", "  witches: {"],
   ['a bit of a spear hangs in the air', 'AW-10', 'src/data/world/town/work-bodies.js', '[0, 18, 8, 28], ', '[6, 22, 8, 25], '],
   ['the feet go with the sword', 'AW-10', 'src/world/render/bare-hands.js', 'if (near || head || legs)', 'if (near || head)'],

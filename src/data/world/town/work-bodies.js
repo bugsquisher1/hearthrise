@@ -33,7 +33,7 @@ const BODIES = {
     up: { frame: 1, hand: [38, 38], cut: [[37, 24, 43, 35], [40, 34, 43, 42], [37, 41, 43, 48]], mend: [[35, 29, 35, 34, -2, 0]] },
     hit: { frame: 3, hand: [43, 31], cut: [[36, 15, 47, 28], [45, 28, 47, 34], [36, 34, 47, 44]] } },
   bellfounder_staff: {
-    up: { frame: 1, hand: [36, 41], cut: [[36, 19, 41, 29], [36, 29, 38, 37]] },
+    up: { frame: 1, hand: [34, 42], cut: [[36, 19, 41, 29], [36, 29, 38, 37]] },
     hit: { frame: 3, hand: [37, 40], cut: [[6, 34, 20, 40], [39, 40, 53, 47]] } },
   bellfounder_twohand: {
     up: { frame: 2, hand: [37, 45], cut: [[39, 41, 50, 51]] },
@@ -42,17 +42,17 @@ const BODIES = {
     up: { frame: 3, hand: [38, 41], cut: [[40, 39, 46, 43], [19, 42, 23, 46]], mend: [[30, 41, 37, 43, 0, -3]] },
     hit: { frame: 4, hand: [37, 43], cut: [[39, 44, 49, 48], [22, 42, 24, 46]], mend: [[31, 45, 38, 47, 0, -4]] } },
   bellstone_quarryman: {
-    up: { frame: 2, hand: [36, 34], cut: [[15, 29, 24, 42]] },
-    hit: { frame: 4, hand: [32, 44], cut: [[37, 41, 46, 56], [34, 44, 37, 47]] } },
+    up: { frame: 2, hand: [32, 34], cut: [[15, 29, 24, 42]] },
+    hit: { frame: 4, hand: [29, 43], cut: [[37, 41, 46, 56], [34, 44, 37, 47]] } },
   berserker: {
     up: { frame: 3, hand: [38, 42], cut: [[40, 41, 48, 49]] },
     hit: { frame: 4, hand: [38, 42], cut: [[40, 41, 48, 49]] } },
   brute: {
-    up: { frame: 3, hand: [35, 41], cut: [[36, 42, 45, 50], [34, 46, 36, 51]] },
+    up: { frame: 3, hand: [34, 40], cut: [[36, 42, 45, 50], [34, 46, 36, 51]] },
     hit: { frame: 4, hand: [33, 41], cut: [[35, 43, 44, 52]] } },
   copper_delver: {
-    up: { frame: 2, hand: [35, 39], cut: [[14, 26, 25, 37]] },
-    hit: { frame: 3, hand: [32, 45], cut: [[37, 37, 47, 49]], mend: [[31, 43, 36, 44, 0, -2]] } },
+    up: { frame: 2, hand: [32, 46], cut: [[14, 26, 25, 37]] },
+    hit: { frame: 3, hand: [29, 45], cut: [[37, 37, 47, 49]], mend: [[31, 43, 36, 44, 0, -2]] } },
   dawnward: {
     up: { frame: 2, hand: [40, 25], cut: [[30, 10, 38, 19], [36, 20, 37, 21]] },
     hit: { frame: 4, hand: [41, 42], cut: [[43, 41, 52, 49]] } },
@@ -79,13 +79,13 @@ const BODIES = {
     hit: { frame: 0, hand: [40, 36], cut: [[37, 26, 44, 34]] } },
   harvest_reeve: {
     up: { frame: 1, hand: [34, 40], cut: [[38, 26, 47, 34], [36, 31, 38, 41]] },
-    hit: { frame: 3, hand: [34, 42], cut: [[36, 42, 45, 53]] } },
+    hit: { frame: 3, hand: [32, 43], cut: [[36, 42, 45, 53]] } },
   hearth_flamewarden: {
     up: { frame: 1, hand: [37, 35], cut: [[14, 22, 24, 32], [37, 40, 46, 47]] },
     hit: { frame: 3, hand: [36, 45], cut: [[16, 34, 20, 39], [38, 46, 49, 56]] } },
   hold_captain: {
     up: { frame: 1, hand: [41, 41], cut: [[40, 43, 47, 57]] },
-    hit: { frame: 3, hand: [36, 41], cut: [[38, 38, 46, 43]], mend: [[30, 39, 37, 43, 0, -4]] } },
+    hit: { frame: 5, hand: [35, 43], cut: [[37, 40, 53, 48]] } },
   javelin: {
     up: { frame: 2, hand: [11, 24], cut: [[33, 15, 49, 21], [0, 18, 8, 28], [14, 20, 23, 23]] },
     hit: { frame: 3, hand: [46, 31] } },
@@ -102,8 +102,8 @@ const BODIES = {
     up: { frame: 5, hand: [37, 47], cut: [[14, 47, 23, 52], [39, 42, 50, 53]] },
     hit: { frame: 3, hand: [37, 49], cut: [[14, 45, 23, 50], [39, 45, 48, 56]] } },
   pine_feller: {
-    up: { frame: 1, hand: [35, 36], cut: [[17, 21, 26, 31], [26, 26, 28, 31], [37, 35, 39, 41]] },
-    hit: { frame: 4, hand: [33, 43], cut: [[35, 41, 46, 52]] } },
+    up: { frame: 1, hand: [34, 36], cut: [[17, 21, 26, 31], [26, 26, 28, 31], [37, 35, 39, 41]] },
+    hit: { frame: 4, hand: [28, 44], cut: [[35, 41, 46, 52]] } },
   pyre_stoker: {
     up: { frame: 5, hand: [37, 43], cut: [[14, 38, 23, 46], [38, 43, 48, 47]] },
     hit: { frame: 4, hand: [37, 44], cut: [[14, 34, 24, 44], [38, 44, 48, 49]] } },
@@ -123,14 +123,14 @@ const BODIES = {
     up: { frame: 2, hand: [36, 38], cut: [[36, 25, 42, 36]] },
     hit: { frame: 3, hand: [38, 43], cut: [[13, 36, 21, 42], [40, 41, 49, 50], [38, 45, 40, 49]] } },
   santa: { of: 'santa_twohand',
-    up: { frame: 5, hand: [39, 37], cut: [[41, 26, 57, 36], [44, 26, 57, 39], [16, 44, 21, 48]] },
+    up: { frame: 5, hand: [40, 39], cut: [[41, 26, 57, 36], [44, 26, 57, 39], [16, 44, 21, 48]] },
     hit: { frame: 3, hand: [41, 41], cut: [[8, 34, 11, 39], [39, 43, 55, 53]], mend: [[26, 41, 38, 43, 0, 3]] } },
   slake_corsair: {
-    up: { frame: 3, hand: [33, 42], cut: [[37, 36, 45, 42]] },
+    up: { frame: 3, hand: [31, 42], cut: [[37, 36, 45, 42]], mend: [[35, 39, 36, 42, 0, 4]] },
     hit: { frame: 2, hand: [34, 43], cut: [[36, 41, 48, 47]] } },
   snowman: { of: 'snowman_twohand',
     up: { frame: 5, hand: [39, 36], cut: [[42, 25, 58, 40], [19, 48, 23, 55]], mendLine: [[24, 52, 34, 42, 3, 5, 4]] },
-    hit: { frame: 3, hand: [40, 43], cut: [[9, 38, 20, 43], [43, 40, 57, 53]] } },
+    hit: { frame: 3, hand: [31, 44], mend: [[33, 41, 43, 45, 0, 5]], cut: [[9, 38, 20, 43], [43, 40, 57, 53]] } },
   sorcerer: {
     up: { frame: 5, hand: [43, 36], cut: [[44, 24, 56, 29], [45, 30, 56, 38]] },
     hit: { frame: 2, hand: [43, 45], cut: [[45, 30, 56, 55]] } },
@@ -138,8 +138,8 @@ const BODIES = {
     up: { frame: 3, hand: [42, 37] },
     hit: { frame: 1, hand: [41, 38] } },
   witch: {
-    up: { frame: 3, hand: [39, 43], cut: [[41, 39, 50, 45]] },
-    hit: { frame: 2, hand: [38, 44], cut: [[40, 42, 48, 48]] } },
+    up: { frame: 3, hand: [35, 44], cut: [[38, 39, 50, 46]] },
+    hit: { frame: 2, hand: [33, 44], cut: [[37, 41, 48, 48]] } },
 };
 for (const b of Object.values(BODIES)) { Object.freeze(b.up); Object.freeze(b.hit); Object.freeze(b); }
 Object.freeze(BODIES);

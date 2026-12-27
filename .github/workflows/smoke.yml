@@ -9791,6 +9791,16 @@ jobs:
         run: |
           node tests/legacy-keys.mjs
           node tools/mutant-gate.mjs node tests/legacy-keys.mjs --selftest
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/request-budget.mjs
+      - name: Request budget - one count an account, refused past the dial, POST alone (3111)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/request-budget.mjs
+          node tools/mutant-gate.mjs node tests/request-budget.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
 

@@ -1162,7 +1162,7 @@ const ARMS = {
     await ask('hr_block_set($1, false)', ['Quiet Second']);
     const offer = await ask("hr_offer_send(0, gen_random_uuid(), $1, 1, $2, 'Quiet Second')", [good.item_id, good.each]);
     await db.query('set role hr_engine'); const mine = await one(db, 'select public.hr_market_mine($1::uuid, 0)', [A]); await db.query('reset role'); heard.push(JSON.stringify(mine));
-    is('an offer to it', [offer.ok, offer.to, ((await ask('hr_offer_view(0)')).yours || []).map((o) => o.to), ((mine || {}).listings || []).map((l) => l.for)], [true, 'Quiet Second', ['Adventurer'], ['Adventurer']]);
+    is('an offer to it', [offer.ok, offer.to, ((await ask('hr_offer_view(0)')).yours || []).map((o) => o.to), ((mine || {}).listings || []).map((l) => l.for)], [true, 'Quiet Second', ['Quiet Second'], ['Quiet Second']]);
     await ask('hr_block_set($1, true)', ['Quiet Second']);
     if (heard.some((t) => t.includes(B) || t.includes('Quiet First'))) bad.push('an answer names the account or its other hero: ' + heard.find((t) => t.includes(B) || t.includes('Quiet First')).slice(0, 300));
     /* asked by the id, the row has the id */
@@ -1346,8 +1346,8 @@ const MUTANTS = [
   { arm: 'SL-NAMED', name: 'a page is asked before a line that is in no conversation yet', sql: () => planted('public.hr_whispers_with(uuid,uuid)', "and w.from_id = v_uid and (not w.named_only or public.hr_whisper_row_to(v_uid, w)->>'to_id' is not null)));", 'and w.from_id = v_uid));') },
   { arm: 'SL-NAMED', name: 'an answered line still names no account', sql: () => planted('public.hr_whisper_row_to(uuid,chat_whispers)', 'w.named_only and not exists', 'w.named_only and true or not exists') },
   { arm: 'SL-NAMED', name: 'an offer\'s answer names the first hero', sql: () => planted('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', "public.hr_social_person_to(v_uid, v_for, n.hero_slot, n.named_only)->>'name'", 'public.hr_social_name(v_for)') },
-  { arm: 'SL-NAMED', name: 'the offers sent name the first hero', sql: () => planted('public.hr_offer_view(integer)', "public.hr_social_person_to(v_uid, l.reserved_for, null, false)->>'name'", 'public.hr_social_name(l.reserved_for)') },
-  { arm: 'SL-NAMED', name: 'the seller\'s listings name the first hero', sql: () => planted('public.hr_market_mine(uuid,integer)', "public.hr_social_person_to(v_uid, l.reserved_for, null, false)->>'name'", 'public.hr_social_name(l.reserved_for)') },
+  { arm: 'SL-NAMED', name: 'the offers sent name the first hero', sql: () => planted('public.hr_offer_view(integer)', 'public.hr_social_person_to(v_uid, l.reserved_for, l.for_slot, true)', 'public.hr_social_person_to(v_uid, l.reserved_for, null, false)') },
+  { arm: 'SL-NAMED', name: 'the seller\'s listings name the first hero', sql: () => planted('public.hr_market_mine(uuid,integer)', 'public.hr_social_person_to(v_uid, l.reserved_for, l.for_slot, true)', 'public.hr_social_person_to(v_uid, l.reserved_for, null, false)') },
   { arm: 'SL-NAMED', name: 'every account\'s profile is read', sql: 'create policy "profiles readable" on public.profiles for select using (true)' },
   { arm: 'SL-NAMED', name: 'a sent line\'s receiver is read from the table', sql: 'create policy "whispers sent" on public.chat_whispers for select using (auth.uid() = from_id)' },
   { arm: 'SL-NAMED', name: 'a block\'s account is read from the table', sql: 'create policy "blocks all" on public.chat_blocks for select using (auth.uid() = blocker_id)' },

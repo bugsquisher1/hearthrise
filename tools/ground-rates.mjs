@@ -46,11 +46,18 @@ const OPEN_IDS = OPEN_HUNTS.map((h) => h.id);
 export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
 /* A number Tyler ruled on, kept whatever the ground's plays solve. The Mill Cellar's gold (Tyler, 2026-12-26: "mill cellar doesn't matter it's just a
    tutorial"): the tutorial's slower Cellar solves to 150,980 and keeps what it paid before. Its Level XP too (Tyler, 2026-12-26: "Party of four fights
-   first"): one walk of its five rooms takes a new party of four from Level 1 to the Sewer's Level 5, whatever its weapons. */
-export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900, xpPm: 2000 }) });
-/** What a played hour says against a ground: null inside the band, or where the gold is ruled (HELD). The Mill Cellar's is one two-minute walk in a hero's
+   first"): one walk of its five rooms takes a new party of four from Level 1 to the Sewer's Level 5, whatever its weapons. Cobalt Delvings' gold and Level XP
+   (Tyler, 2026-12-27, on packs that rest about their rooms: "Yes, and leave gold and XP as they are"): a four with no tank kills slower there now. */
+export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900, xpPm: 2000 }), cobalt_delvings: Object.freeze({ coinPm: 4700, xpPm: 850 }) });
+/* What a played hour of a ruled ground gave of the rule's gold when Tyler ruled: it is judged round that instead of round 1, so a later loss still shows. */
+export const RULED_HOUR = Object.freeze({ cobalt_delvings: 0.76 });
+/** What a played hour says against a ground: null inside the band, or where the gold is ruled with no hour of its own (HELD). The Mill Cellar's is one two-minute walk in a hero's
     life, about 480 gp a hero, so an hour of it is no hunt anyone plays; its walk's whole purse is pinned instead (tests/hunt-core/drop-tables.mjs). */
-export const strays = (g, gold, held = HELD) => (held[g]?.coinPm !== undefined || Math.abs(gold - 1) <= PLAY_BAND ? null : `${g} pays ${gold.toFixed(2)} of the gold every ground pays: node tools/ground-rates.mjs --write`);
+export const strays = (g, gold, held = HELD, hours = RULED_HOUR) => {
+  const ruled = held[g]?.coinPm !== undefined, aim = ruled ? hours[g] : 1;
+  if ((ruled && aim === undefined) || Math.abs(gold / aim - 1) <= PLAY_BAND) return null;
+  return `${g} pays ${gold.toFixed(2)} of the gold every ground pays` + (ruled ? `, ${aim} when its pay was ruled: measure it again and ask Tyler` : ': node tools/ground-rates.mjs --write');
+};
 /** One hour is one hunt, and a ground near its band's edge reads either side of it: one that strays is played again in full, and that reading is the verdict. */
 async function playOnce(grounds, workers) {
   const w = workers ? { workers } : {}, got = await play(grounds, { seeds: 1, hours: 1, ...w }), again = grounds.filter((g) => strays(g, against(g, got[g]).gold));

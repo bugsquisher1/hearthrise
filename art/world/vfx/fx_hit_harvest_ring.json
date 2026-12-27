@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_harvest_ring",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_harvest_ring.png",
+  "frame": [
+    45,
+    29
+  ],
+  "anchor_px": [
+    22,
+    12
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Harvest Ring: a gold ring goes round and ears of wheat fly up."
+}

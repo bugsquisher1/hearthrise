@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_skewer",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_skewer.png",
+  "frame": [
+    57,
+    31
+  ],
+  "anchor_px": [
+    27,
+    15
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Skewer: one long bolt runs in at one side and out at the other."
+}

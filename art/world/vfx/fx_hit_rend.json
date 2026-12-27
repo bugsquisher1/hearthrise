@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_rend",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_rend.png",
+  "frame": [
+    35,
+    40
+  ],
+  "anchor_px": [
+    17,
+    18
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Rend: three red claw marks torn down through the body."
+}

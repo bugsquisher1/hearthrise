@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_ember_bed",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_ember_bed.png",
+  "frame": [
+    37,
+    46
+  ],
+  "anchor_px": [
+    18,
+    26
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Ember Bed: coals glow underfoot and small flames stand on them."
+}

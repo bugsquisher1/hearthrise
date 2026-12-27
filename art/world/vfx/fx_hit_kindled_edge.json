@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_kindled_edge",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_kindled_edge.png",
+  "frame": [
+    38,
+    46
+  ],
+  "anchor_px": [
+    18,
+    29
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Kindled Edge: one cut upward, its line taking fire from end to end."
+}

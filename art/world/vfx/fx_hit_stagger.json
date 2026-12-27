@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_stagger",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_stagger.png",
+  "frame": [
+    53,
+    43
+  ],
+  "anchor_px": [
+    25,
+    21
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Stagger: two jagged rings of shock go out through the body."
+}

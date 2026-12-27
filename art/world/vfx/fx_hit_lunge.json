@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_lunge",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_lunge.png",
+  "frame": [
+    56,
+    21
+  ],
+  "anchor_px": [
+    25,
+    10
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "Lunge: a straight thrust that ends in one bright point."
+}

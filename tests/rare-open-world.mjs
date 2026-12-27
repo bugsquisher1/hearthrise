@@ -57,11 +57,7 @@ try {
   let s = (await sql(last, [uid]))[0];
   for (let i = 0; i < 12 && !s.ended_at; i++) { await world.skip(5); s = (await sql(last, [uid]))[0]; }
   step('CONTROL the first hunt ended', !!s.ended_at, JSON.stringify(s));
-  /* the rest of the company, so the stage holds four */
-  await p.page.waitForSelector(WIN + ' [data-hs-act="next-ground"]', { timeout: 60000 });
-  await press('[data-hs-act="next-ground"]');
-  await p.page.click('[data-hs-win="characters"] [data-hs-act="recruit-go"]', { timeout: 20000 });
-  await p.page.waitForTimeout(3000);
+  await p.page.waitForSelector(WIN + ' .hsum-card.is-on', { timeout: 60000 });   // the four hunted it together, so the stage holds four
 
   await enter('?ui=iron');
   step('RW-1 the default is written: this account opens by hand', (await section()).auto_open === false, JSON.stringify(await section()));

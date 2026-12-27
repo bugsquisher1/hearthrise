@@ -5,6 +5,42 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.55 — 2026-12-27 (Simpler Gear and a Faster Start)
+
+**Gear is simpler.** Fine, Fitted, Reinforced, Heavy and True pieces no longer drop, so plain gear stacks in your bag. The ones you own still work and sell as before. Every Rare is now 3 Item Levels higher, including the ones you own.
+
+**Choose your Armor Expertise.** It's a new free bonus in Talents. Pick 8% less damage taken, 8% Dodge Chance or 5% Critical Chance for each hero. You can change it in town. It starts on the one that fits your weapon.
+
+**Monsters past Level 50 have more Health.** It starts small at The Icehouse and grows to 25% more at hunting grounds for Level 100 and up. XP and gold per kill stay the same, so leveling is slower: about 5% at Level 60 and 20% at Level 100. Hunting grounds before The Icehouse are unchanged.
+
+**New players start with a party of four.** Name your heroes and start your first hunt from one screen. Tips about Talents, food and tasks come later, one each time you return to town.
+
+**Heroes train in the Training Yard.** They no longer stand at the hunting gate. Heroes on Work jobs now face what they're working on, and nobody walks outside a bridge's railing.
+
+**Nine new people live in Havora.** They include a lamplighter, a miner and a fisherman. The quarry has a new floor, and rock you can't cross now has a raised edge.
+
+**Signature Effects are easier to read.** Each one now names the abilities your hero uses.
+
+**Sell Spare Gear when full bags stop a hunt.** The button is right there and shows every hero's spare gear.
+
+**Smaller fixes.**
+- Bring All and Enter now always takes your party to the hunting ground you picked.
+- Buy and Equip All no longer stops for everyone when one hero's bag is full. The Shop names the hero with the full bag.
+- Equip Upgrades works with a nearly full bag. Old pieces go to Storage.
+- Rings, necklaces, earrings and capes from the Shop go to the hero on screen.
+- In the Market, the Suggested price never pays you less than the Shop does.
+- Welcome Back stays closed once you close it.
+- In Hunts on a small laptop, the Depth numbers stay in view when you pick Bold.
+- The world no longer goes black after your graphics card restarts, for example when your computer wakes up.
+- Food and drinks you add during a hunt now show on the Action Bar with their count.
+- The Hunt Report says at the top when heroes left early, and why.
+- Work shows every material and amount on small laptops, and the Cache window keeps its buttons in view.
+- Hunts tells you before you start when a hero's bag and Storage are both nearly full.
+- The Out of Stamina tip only shows when Stamina is low.
+- Your browser asks before it closes the page while a Bold party hunt waits to start.
+- Hunt Report buttons fit in Portuguese and Polish.
+- Many windows now fit small laptops and half a screen.
+
 ## v0.3.54 — 2026-12-26 (Wider Windows and Bigger Fights)
 
 **Your tank can be knocked down.** A Brute's heavy attack can knock your tank down for 1.5 seconds, at most once every 20 seconds. The nearest other Tank, Melee DPS or Off-Tank then gains Stepped Up for 20 seconds: basic attacks are 100% faster and it takes 7% less damage. Up to 2 enemies attacking the tank turn on that hero. Interrupting the attack or using Stand Fast prevents the knockdown. It doesn't happen in World Boss or Clan Boss fights.

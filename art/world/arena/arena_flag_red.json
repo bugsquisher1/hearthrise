@@ -1,0 +1,31 @@
+{
+  "id": "arena_flag_red",
+  "class": "part",
+  "style": "s1",
+  "material": "native",
+  "source": "arena_flag_red.png",
+  "frame": [
+    36,
+    54
+  ],
+  "anchor_px": [
+    8,
+    53
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 7,
+      "loop": true,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "drawn": "tools/world-art/arena-flags.mjs",
+  "notes": "A flag of Capture the Flag, painted by rule by tools/world-art/arena-flags.mjs: a waving swallow-tailed cloth with a flame sewn on it."
+}

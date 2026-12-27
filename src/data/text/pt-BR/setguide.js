@@ -119,7 +119,7 @@ export const SETGUIDE = {
   top_chest_r3: 'Limite Semanal',
   top_chest_v3: '{towerWeek} Chaves da Torre e {crypts} Chaves das Catacumbas',
   top_recruits: 'Recrutas',
-  top_recruits_1: 'Cada conta começa com um herói. No Nível {recruitAt}, dá para recrutar mais {recruitN}.',
+  top_recruits_1: 'Cada conta começa com um herói e recruta mais {recruitN} antes da primeira caçada.',
   top_recruits_2: 'Os {heroes} heróis jogam ao mesmo tempo e entram no grupo automaticamente.',
   top_death: 'Morte',
   top_death_1: 'Os heróis só podem morrer no Ousado. No Cauteloso e no Firme, o grupo recua antes de uma morte.',

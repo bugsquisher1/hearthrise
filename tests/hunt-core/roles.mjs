@@ -175,7 +175,7 @@ const OPEN_CASES = Object.freeze([
 ]);
 
 /* the packs a party meets on `g`: every one, or on a ground of rooms the party's own */
-const partyRoute = (g) => new Set(g.rooms === true ? [g.route[g.partyRoom]] : g.route);
+const partyRoute = (g) => new Set(g.route);
 
 const cases = {
   /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "we need to fix pathing so that the tank doesn't stand next to the
@@ -795,13 +795,13 @@ const mutants = [
   { name: 'with no clear tile a healer leaves the tank out of its reach', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '  if (!to && holds && !(lost && near)) {', '  if (!to && holds) {']] },
   { name: 'a healer goes in for a tile that never reaches the tank', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '!(lost && near)', '!lost']] },
   { name: 'a healer in range of its target alone looks no farther (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));\n', ''], [R, '!(lost && near)', 'true']] },
-  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
-  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
   { name: 'the healer row does not tend', case: 'no-ground-hides-the-leader-from-the-healer', edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
-  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = fronted(inst) ? leaderOf(inst) : null;']] },
+  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = fronted(inst, h) ? leaderFor(inst, h) : null;']] },
   { name: 'with nobody in front a ranged hero keeps out of the ring all the same', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!front) return;\n', '']] },
-  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst) ? leaderOf', 'row.tends ? leaderOf']] },
-  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front')", "some((x) => x.role === 'tank')"]] },
+  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst, h) ? leaderFor', 'row.tends ? leaderFor']] },
+  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front' &&", "some((x) => x.role === 'tank' &&"]] },
   { name: 'reach is range alone, walls or not', case: 'healer-keeps-the-leader-in-reach', edits: [[R, ' <= row.range * row.range && los(inst.grid, { x, y }, k);', ' <= row.range * row.range;']] },
   { name: 'the kiting healer never looks for the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '    if (reaches && !reaches(h.x, h.y)) {', '    if (false) {']] },
   { name: 'a healer with no tile that reaches the tank gives up its own', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  if (!near && shoots) { stand(); return; }\n', '']] },

@@ -134,6 +134,10 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.36,
   }),
   /* the rest, each its own hour and air */
+  /* the arena's three grounds are fought by day, and show both parties whole */
+  arena: row({ ambient: 'day' }),
+  arena_flags: row({ ambient: 'day' }),
+  arena_great: row({ ambient: 'day' }),
   ash_gardens: row({ ambient: 'ash', haze: Object.freeze(['ash', 0.08]) }),
   bellstone_cut: row({ ambient: 'bellstone' }),
   burning_tower: row({ ambient: 'tower' }),

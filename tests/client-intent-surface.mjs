@@ -112,6 +112,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
   hr_death_facts: 'a read: what a death in one of this account\'s own hunts was made of, for the hunt report\'s button; a session id; writes nothing (src/shell/why-died.js, 2200)',
   hr_death_replay: 'a read: the last half minute before each death of a hunt the caller could read, for Watch Replay on the hunt report; writes nothing (src/shell/death-replay.js, 2700)',
+  hr_arena_ranked: 'a read: this account\'s arena rating, rank and record this season, and the fifty highest; writes nothing (src/session/arena.js, 3201)',
+  hr_arena: 'a read: this account\'s arena party and last ten practice fights, and three other saved parties to fight; writes nothing (src/session/arena.js, 3200)',
   hr_hunt_log: 'a read: this account\'s kills a monster and items obtained a ground, for the Hunts window; writes nothing (src/session/hunt-records.js, 1647)',
   hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
@@ -304,6 +306,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE TALENTS (1946-talent-roads.sql; src/session/talent-intents.js): a build as it should stand, by the table's ids; never a point count or a
      Level. The two prices are only compared with the server's own (quote_changed); MONEY, on the pre-EA Security list */
   hr_talent_learn: 'the Talents of one weapon type, the Hearth and the Favored Enemy as they should stand; the server counts the points, keeps what is learned (needs_reset) and judges every step against its table (talent-intents.js learnTalents)',
+  hr_talent_expertise_set: 'which of the three free bonuses a hero has, by its id, in town only; the server keeps the list (talent-intents.js setExpertise)',
   hr_talent_auto_set: 'auto-spend on one Road of a weapon type, or off; on, the server places every point left and each new one, never a Vow (talent-intents.js setTalentAuto)',
   hr_talent_reset: 'every Talent point back, in town, at the price the section\'s `reset` quote names (0 for a free one): the price only compared under the hero\'s lock, the day\'s cap and the gold the server\'s; journalled (talent-intents.js resetTalents)',
   hr_talent_build_save: 'a saved build: what is learned, a planned one checked whole against the table (it teaches nothing), or a name of up to 24 characters. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',
@@ -431,6 +434,8 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   gm_stop: ['gm'],
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out by slot; the server picks every piece. */
   company_wear: ['slots'],
+  /* an arena practice fight (hr-accrue arena.js, 3200-arena.sql): slots, weapon types, targets and an opponent's id; nothing is paid or spent */
+  arena_fight: ['arena'],
 });
 
 /* The `market` object's subfields per verb (edge-intents.js MARKET_FIELDS = hr-accrue request.js readMarket). */

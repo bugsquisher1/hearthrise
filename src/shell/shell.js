@@ -53,7 +53,7 @@ import { readyKey } from './ready-marks.js';
 import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, createPlateTall, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
-import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
+import { fitDocked, dockedHeight, dropOf, trimEnds, onWindow } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
@@ -77,7 +77,7 @@ import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
 import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
-import { placeInWindows, ringAndStand } from './coach-ring.js';
+import { placeInWindows, ringAndStand, noteIdle } from './coach-ring.js';
 import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
@@ -318,7 +318,7 @@ export function mountShell(root, o) {
   function roomForCoach() {
     const bar = worldHud.querySelector('[data-hs-widget="action-bar"]');
     const floor = bar && bar.offsetWidth ? bar.getBoundingClientRect().top : worldHud.getBoundingClientRect().bottom;
-    const alert = phoneMq.matches && screenHud.querySelector('.hw-alerts:not(.is-empty)');
+    const alert = phoneMq.matches && !worldHud.querySelector('.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)') && screenHud.querySelector('.hw-alerts:not(.is-empty)');   // the Cellar waits for its tip: a notice waits behind it (windows.css)
     const at = alert && alert.getBoundingClientRect();
     for (const w of [worldHud, screenHud].flatMap((b) => Array.from(b.querySelectorAll(COACH_HOSTS)))) {
       const card = alert && w.querySelector('.hs-pointer');
@@ -387,7 +387,7 @@ export function mountShell(root, o) {
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
       const v = at.max === null ? '' : Math.max(at.max, minH) + 'px';
-      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < minH);   // it lies on a panel: no panel's words read through it (hunt.css)
+      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', (at.max !== null && at.max < minH) || onWindow(w, layer));   // it lies on a panel or a window: no words read through it (hunt.css)
     }
   }
   /* A widget the dock moved -> its home left: the camera inset reads it there (windows never move the World). */
@@ -449,7 +449,7 @@ export function mountShell(root, o) {
     if (tick && id !== coachShown) paintWidgets(); coachShown = id;
     const ring = ringAndStand(ctx, card, ringRoots, layer, !!card && card.near === true && uiIron(doc) && !phoneMq.matches);
     if (card && ring !== doorRing) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
-    doorRing = ring;
+    doorRing = ring; if (noteIdle(ctx, card, ring)) paintWidgets();   // nothing lit and nobody out: Hunts glows (idle-ring.js)
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
     if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
   }

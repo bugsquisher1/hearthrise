@@ -25,7 +25,7 @@ import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 async function pure(base) {
   const fails = [], ok = (rule, yes, why) => { if (!yes) fails.push(rule + ' ' + why); };
   const imp = (p) => import(pathToFileURL(join(base, p)).href + sourceQuery(base));
-  const TT = await imp('src/shell/trait-tip.js'), RS = await imp('src/shell/windows/report-stage.js'), SC = await imp('src/shell/windows/shop-iron/compare.js');
+  const TT = await imp('src/shell/trait-tip.js'), RS = await imp('src/shell/windows/report-stage.js'), { signatureRuleOf } = await imp('src/shell/item-lore.js'), SC = await imp('src/shell/windows/shop-iron/compare.js');
   const { TRAITS } = await imp('src/data/gear-steps.js'), { SIGNATURES } = await imp('src/data/signatures.js'), { traitRule } = await imp('src/render/source-names.js');
   const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;|&#039;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
 
@@ -37,7 +37,7 @@ async function pure(base) {
 
   /* TT-2 */
   for (const id of Object.keys(TRAITS)) for (const rank of [1, 2, 3]) ok('TT-2', plain(TT.traitCard(TT.traitMark([{ id, rank }]))).includes(traitRule(id, rank) || '\0'), id + ' ' + rank + ' has no rule on its card');
-  for (const id of Object.keys(SIGNATURES)) ok('TT-2', !!SIGNATURES[id].tip && /hw-tip-line">[^<]/.test(TT.traitCard('sig:' + id)), id + ' has no rule on its card');
+  for (const id of Object.keys(SIGNATURES)) ok('TT-2', !!signatureRuleOf(id) && plain(TT.traitCard('sig:' + id)).includes(signatureRuleOf(id)), id + ' has no rule on its card');
 
   /* TT-3: a pair of boots with a Trait worn, a Signature pair picked */
   const NOW = 1_800_000_000_000, raw = (n, base_, o) => ({ id: '1111111' + n + '-1111-4111-8111-111111111111', base: base_, slot: 'boots', rarity: 'rare', traits: [], signature: null, il: 30, ground: 'mill_cellar', depth: 1, found_by: 0, session: null, at_ms: NOW, worn: null, escrow: null, sell: 10, give: null, given: null, ...o });

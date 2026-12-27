@@ -3,6 +3,8 @@
 
 export const GIFT_TEXT = Object.freeze({
   note: 'Thanks for playing Hearthrise, it means a lot. Pick a skin, it\'s on me. It\'s yours for good, and only people playing this Christmas will ever have one.',
+  note_all: 'Thanks for playing Hearthrise this early, it means a lot. All three Christmas skins are yours for good, and only people playing this Christmas will ever have them.',
+  per_hero: 'Each hero can wear a different one',
   skins: 'Christmas Skins',
   preview_on: 'Preview On',
   limit: 'One per account',

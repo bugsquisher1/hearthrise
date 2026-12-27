@@ -278,6 +278,9 @@ const cases = {
     const near = mk(2 + T.regroupRadius);
     if (steps(near, T.regroupMs / 100 - 1) !== 'regroup') return 'regroup ended before regroupMs';
     if (steps(near, 1) !== 'travel' || near.world.routeIdx !== 1) return 'regroup did not move on to the next pocket';
+    /* a rest saved longer than any this engine gives (ten minutes at a Cellar door, before 2026-12-27) is over in its own length */
+    const door = mk(3); door.world.phaseMs = 600000;
+    if (steps(door, T.regroupMs / 100) !== 'travel') return 'a saved rest of ten minutes was waited out';
     if (steps(mk(3 + T.regroupRadius), 100) !== 'regroup') return 'regroup left a hero ' + (T.regroupRadius + 1) + ' tiles behind';
     return steps(mk(4, true), 100) === 'regroup' ? null : 'regroup moved on with a dead hero still in the world (it leaves at its boundary)';
   },
@@ -576,6 +579,8 @@ const mutants = [
     edits: [['src/core/hunt/targeting.js', "    if (Number.isInteger(m.target) || !(inst.world.packs[m.pocket] && inst.world.packs[m.pocket].aggro)) continue;\n", '    continue;\n']] },
   { name: 'a spawn ignores who stands there', case: 'spawn-free-tile',
     edits: [[P, '  const taken = (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)) || inst.occ.hero.has(tileKey(inst.grid, x, y)) || !inArea(inst, p, x, y);', '  const taken = (x, y) => !inArea(inst, p, x, y);']] },
+  { name: 'a saved door wait is waited out', case: 'regroup-waits-for-all',
+    edits: [[P, 'Math.min(w.phaseMs, restMs(inst)) - sc.dtMs', 'w.phaseMs - sc.dtMs']] },
   { name: 'regroup ignores the stragglers', case: 'regroup-waits-for-all',
     edits: [[P, '    const together = heroes(inst).every((h) => h.alive && cheb(h, k) <= HUNT_TUNING.regroupRadius);', '    const together = true;']] },
   { name: 'a wipe leaves the pack aggro', case: 'wipe-resets-pack',

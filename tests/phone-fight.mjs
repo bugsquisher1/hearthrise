@@ -17,6 +17,8 @@
 //   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
+//   PF-9  what the second party audit found cut on a phone, at 375x553 in Portuguese and 393x659 in Polish: the Farm's and the Shop's presses, the Market's tools, the Depth figures,
+//         Hunt Preparation with four heroes, Choose a Side, and the game's name over the sign-in window
 //   PF-8  a lesson and what it leads to, upright: its card stands whole on the page with and without the hero's sheet; a control this look keeps out of
 //         sight is led to by the hero's face, the hearth or the place line; Supplies and Configure Action open whole, the abilities as wide as the page
 //   PF-6  the screens before the game, upright: the Heroes window, its Play, and hero creation with its Enter stand whole on the page
@@ -63,6 +65,17 @@ const WIDER = (q) => {
     return e.getBoundingClientRect().right > b.right + 1.5;
   }).slice(0, 3).map((e) => e.className || e.tagName);
 };
+/* what is said in `q` and stands past its own box, or whose word breaks a letter a line */
+const TIGHT = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).flatMap((e) => {
+  const r = document.createRange(), box = e.getBoundingClientRect(); r.selectNodeContents(e); const t = r.getBoundingClientRect();
+  return t.left < box.left - 1 || t.right > box.right + 1 || (/\p{L}{4}/u.test(e.textContent) && box.width < 40) ? [e.textContent.trim().slice(0, 40) + ' (' + Math.round(t.width) + ' in ' + Math.round(box.width) + ')'] : [];
+});
+/* a side not chosen yet (hr_faction_section), so the window opens by itself */
+const SIDES = (e) => { const H = 3600000; e.factions = { faction: null, can_join: true, joined_at: null, swap: null, swap_ready_at: null, standing: { last_ember: 0, first_flame: 0 }, today_ms: 0, day_cap_ms: 24 * H,
+  pieces: [['flamebearer', 'first_flame', 25], ['emberkeeper', 'last_ember', 25]].map(([id, faction, h]) => ({ id, faction, need_ms: h * H, held: false })), swap_need_ms: 10 * H, cooldown_ms: 168 * H }; };
+const IDLE = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
+const FOUR = (e) => { IDLE(e); e.stamina = { ms: 32400000, at: e.now, max_ms: 43200000, hunting: false }; e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: null, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
+  members: [['Aldric', 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']].map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level: 7, weapon, role, hunting: false, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 32400000 })) }; };
 const NEWS = () => ({ look: document.documentElement.getAttribute('data-phone'), ui: document.documentElement.getAttribute('data-ui'), hud: !!document.querySelector('.ph'),
   asked: performance.getEntriesByType('resource').filter((e) => /phone-hud|phone\.css/.test(e.name)).length });
 
@@ -72,7 +85,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const off = await page.evaluate(NEWS);
     if (off.look || off.ui || off.hud || off.asked) fails.push('PF-1 a phone that never asked draws or fetches the new screens: ' + JSON.stringify(off));
     const go = async (word) => { await page.goto(page.url().split('?')[0] + '?phone=' + word, { waitUntil: 'domcontentloaded' }); await reloadAndPlay(page); await page.waitForTimeout(400); };
-    await go('new');
+    await go('New');
     const kept = await page.evaluate(() => localStorage.getItem('hr-phone-look'));
     await page.goto(page.url().split('?')[0], { waitUntil: 'domcontentloaded' });
     await reloadAndPlay(page);
@@ -109,6 +122,59 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       }
     }
     await ctx.close();
+  }
+  /* PF-9: the windows the second party audit found cut on a phone (2026-12-27), at the smallest phone too and in the longer languages */
+  if (runs('PF-9')) {
+    for (const [w, h, lang] of [[375, 553, 'pt-BR'], [393, 659, 'pl-PL']]) {
+      const at = w + 'x' + h + ' ' + lang, viewport = { width: w, height: h }, before = async (pg) => { await NEW(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); };
+      const tight = async (page, what, q) => { for (const l of await page.evaluate(TIGHT, q)) fails.push('PF-9 ' + at + ' ' + what + ': ' + l); };
+      const a = await open({ viewport, touch: true, before, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); } });
+      const menu = async (id) => { await a.page.locator('.ph-hearth').tap(); await a.page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap(); return wait(a.page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.trim().length > 12; }, '[data-hs-win="' + id + '"] .hs-win-body'); };
+      const shut = async (id) => { await a.page.locator('[data-hs-win="' + id + '"] .hs-close').tap(); await a.page.waitForTimeout(250); };
+      await wait(a.page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+      if (!await menu('farm')) fails.push('PF-9 CONTROL ' + at + ': no Farm'); else { await a.page.waitForTimeout(600); await tight(a.page, 'Farm', '.ti-acts > button'); await shut('farm'); }
+      if (!await menu('shop')) fails.push('PF-9 CONTROL ' + at + ': no Shop'); else { await wait(a.page, () => !!document.querySelector('.sp-sign')); await a.page.waitForTimeout(600); await tight(a.page, 'Shop', '.sp-sign'); for (const l of await a.page.evaluate(LOST, ['.sp-sign'])) fails.push('PF-9 ' + at + ' Shop: ' + l); await shut('shop'); }
+      if (!await menu('market')) fails.push('PF-9 CONTROL ' + at + ': no Market'); else {
+        await wait(a.page, () => !!document.querySelector('.mk-book')); await a.page.waitForTimeout(600);
+        for (const l of await a.page.evaluate(LOST, ['.mk-tools > .ik-search', '.mk-tools button'])) fails.push('PF-9 ' + at + ' Market: ' + l);
+        await shut('market'); }
+      if (!await menu('hunts')) fails.push('PF-9 CONTROL ' + at + ': no Hunts'); else {
+        await a.page.locator('[data-hs-win="hunts"] .hw-hunt').nth(1).tap(); await wait(a.page, () => !!document.querySelector('.hd-guide')); await a.page.waitForTimeout(600);
+        await tight(a.page, 'Hunts', '.hd-guide, .hd-read i');
+        const cut = await a.page.evaluate(() => { const p = document.querySelector('.hw-hd-page').getBoundingClientRect(); return [...document.querySelectorAll('.hd-guide, .hd-read > span')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > p.right + 1).map((e) => e.textContent); });
+        if (cut.length) fails.push('PF-9 ' + at + ' Hunts: cut at the right: ' + cut.join(', '));
+        await a.page.locator('[data-hs-act="to-ready"]').first().tap();
+        if (!await wait(a.page, () => document.querySelectorAll('.rdy-who h3').length === 4)) fails.push('PF-9 CONTROL ' + at + ': Hunt Preparation shows no party of four');
+        else {
+          await a.page.waitForTimeout(600); await shot(a.page, 'ready-' + w);
+          await tight(a.page, 'Hunt Preparation', '.rdy-who h3, .rdy-lv > span, .rdy .hf-risk-go > span, .rdy .hp-gives');
+          const tall = await a.page.evaluate(() => [...document.querySelectorAll('.rdy-who h3')].filter((e) => e.getBoundingClientRect().height > 40).length), named = await a.page.evaluate(() => (document.querySelector('.rdy-loads > [data-slot]') || document.body).getAttribute('data-hero'));
+          if (tall || named !== await a.page.evaluate(() => document.querySelector('.rdy-who h3').textContent)) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + tall + ' names stand a letter a line, the Loadout is under "' + named + '"');
+          for (const l of await a.page.evaluate(LOST, ['.rdy .hw-hunt-enter'])) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + l);
+        }
+      }
+      await a.ctx.close();
+      const b = await open({ viewport, touch: true, before, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: (e) => { FOUR(e); SIDES(e); } });
+      if (!await wait(b.page, () => document.querySelectorAll('[data-hs-win="faction-join"] .ti-side').length === 2, null, 12000)) fails.push('PF-9 CONTROL ' + at + ': Choose a Side never opened');
+      else {
+        await b.page.waitForTimeout(600); await shot(b.page, 'side-' + w);
+        await tight(b.page, 'Choose a Side', '.ti-side h3 > *, .ti-between button, .ti-side button');
+        const lay = await b.page.evaluate(() => { const all = [...document.querySelectorAll('.ti-between, .ti-side')].map((e) => e.getBoundingClientRect()), hidden = [...document.querySelectorAll('.is-alerts')].every((e) => getComputedStyle(e).visibility === 'hidden'); return { over: all.some((x, i) => all.some((y, k) => k > i && x.top < y.bottom - 1 && y.top < x.bottom - 1)), thin: all.some((r) => r.width < innerWidth / 2), hidden }; });
+        if (lay.over || lay.thin || !lay.hidden) fails.push('PF-9 ' + at + ' Choose a Side: ' + JSON.stringify(lay));
+      }
+      /* the page before a sign-in: the game's name stands whole over the window */
+      const door = await b.ctx.browser().newContext({ viewport, hasTouch: true, isMobile: true }), front = await door.newPage();
+      await NEW(front); await front.route(/supabase\.co/, (r) => r.abort());
+      await front.goto(new URL(b.page.url()).origin + '/play.html', { waitUntil: 'domcontentloaded' });
+      if (!await wait(front, () => !!document.querySelector('.idoor.is-lit .id-win'), null, 15000)) fails.push('PF-9 CONTROL ' + at + ': the sign-in page never came');
+      else {
+        await front.waitForTimeout(900); await shot(front, 'door-' + w);
+        const name = await front.evaluate(() => { const n = document.querySelector('.id-name'), r = n.getBoundingClientRect(), win = document.querySelector('.id-win .ik-plate, .id-win').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), win: Math.round(win.top), seen: getComputedStyle(n).visibility }; });
+        if (name.seen !== 'visible' || name.top < 0 || name.left < 0 || name.right > w || name.bottom > name.win) fails.push('PF-9 ' + at + ' sign-in: the name stands ' + JSON.stringify(name));
+      }
+      await door.close();
+      await b.ctx.close();
+    }
   }
   if (runs('PF-7')) {
     const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: TOWN, residue: { coach: { hidden: true } } });
@@ -270,6 +336,32 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await shot(page, side + '-8-report');
         await say('PF-5', ['[data-hs-win="hunt-summary"] .hsum-actions > button', '[data-hs-win="hunt-summary"] .hs-close']);
         const cols = await page.evaluate(() => { const e = document.querySelector('.hsum-card.is-on .rr-cols'); return { h: e.clientHeight, w: e.scrollWidth - e.clientWidth }; });
+        /* read on a phone (Tyler, 2026-12-27: "Hunt report is hard to read"): every hero across the page, the hunt's figures a size up, no press cut, and more of
+           the page to the report than to its presses */
+        const hard = await page.evaluate(() => {
+          const card = document.querySelector('.hsum-card.is-on'), all = (q) => [...card.querySelectorAll(q)].filter((e) => e.getClientRects().length), out = [], wide = card.getBoundingClientRect();
+          for (const e of all('.rr-heroes > li, .rr-facts > section, .rp-figs dd')) { const r = e.getBoundingClientRect(); if (r.left < wide.left - 1 || r.right > wide.right + 1) out.push((e.className || e.tagName) + ' off the page'); }
+          for (const b of all('.hsum-actions > button')) if (b.scrollWidth > b.clientWidth + 1) out.push(b.innerText + ' cut');
+          const px = Math.min(...all('.rp-figs dd:not(.rp-sub)').map((e) => parseFloat(getComputedStyle(e).fontSize))), up = innerHeight > innerWidth;
+          if (px < (up ? 22 : 18)) out.push('figures of ' + px + ' px');
+          if (!all('.rp-figs dd').length || !all('.rr-heroes > li').length) out.push('no figures or no heroes to read');
+          if (wide.height < card.closest('.hs-win-body').clientHeight - 40) out.push('the report is ' + Math.round(wide.height) + ' px tall in a page of ' + card.closest('.hs-win-body').clientHeight);
+          const free = card.querySelector('.hsum-foot').getBoundingClientRect().top - wide.top, page = up ? card.clientHeight : card.querySelector('.rr-cols').clientHeight;
+          if ((up && getComputedStyle(card).overflowY !== 'auto') || free < page * .6) out.push('the report has ' + Math.round(free) + ' px over its presses');
+          return out.join(', ');
+        });
+        if (hard) fails.push('PF-5 ' + side + ': the report is hard to read: ' + hard);
+        if (side === 'upright') {   // the smallest phone, with Portuguese's three presses (the second party audit, 2026-12-27)
+          await page.setViewportSize({ width: 375, height: 553 }); await page.waitForTimeout(400);
+          const row = await page.evaluate(() => {
+            const acts = document.querySelector('[data-hs-win="hunt-summary"] .hsum-actions'), was = [...acts.children], pads = [['rp-spare', 'Vender Equipamento de Sobra por 23.700 gp'], ['', 'Voltar à Cidade'], ['', 'Caçar de Novo']].map(([c, x]) => Object.assign(document.createElement('button'), { className: 'hh-tool ' + c, textContent: x }));
+            acts.replaceChildren(...pads);
+            const range = document.createRange(), tops = new Set(pads.map((b) => Math.round(b.getBoundingClientRect().top))).size, cut = pads.filter((b) => { range.selectNodeContents(b); const t = range.getBoundingClientRect(), r = b.getBoundingClientRect(); return t.left < r.left + 2 || t.right > r.right - 2 || r.right > innerWidth; }).map((b) => b.textContent);
+            acts.replaceChildren(...was); return { tops, cut };
+          });
+          if (row.tops !== 2 || row.cut.length) fails.push('PF-5 the report\'s three Portuguese presses at 375x553: ' + JSON.stringify(row));
+          await page.setViewportSize(viewport); await page.waitForTimeout(300);
+        }
         if (cols.h < 150 || cols.w > 1) fails.push('PF-5 ' + side + ': the report\'s page is ' + cols.h + ' px tall and ' + cols.w + ' px too wide');
       }
     }
@@ -288,6 +380,13 @@ const MUTANTS = [
   ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/item-tip.js', "phone = touch && phoneLook(doc)", 'phone = false'],
   ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
   ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
+  ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .06em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
+  ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],
+  ['PF-9 Choose a Side keeps its three columns', CSS, '.ti-sides { flex: 0 1 auto; display: flex;', '.ti-sides { flex: 0 1 auto; display: grid;'],
+  ['PF-9 the Farm\'s words run out of their press', CSS, '.ti-acts > button { padding-inline: 4px; white-space: normal;', '.ti-acts > button { padding-inline: 24px; white-space: nowrap;'],
+  ['PF-9 the Market\'s tools run off the page', CSS, '.mk-tools { flex-wrap: wrap;', '.mk-tools { flex-wrap: nowrap;'],
+  ['PF-9 six Depth figures on one line', CSS, '.hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr));', '.hd-read { row-gap: 6px;'],
+  ['PF-9 the window covers the name on the sign-in page', 'src/app/iron/stage.js', 'PLATE_H = 22', 'PLATE_H = -60'],
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
@@ -295,6 +394,7 @@ const MUTANTS = [
   ['PF-8 a notice takes the lesson\'s room', CSS, 'margin: 0 auto; max-height: max(150px, 100dvh - 300px);', 'margin: 0 auto;'],
   ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
+  ['PF-5 the party is a strip off the page again', CSS, '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%;', '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 580px;'],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',

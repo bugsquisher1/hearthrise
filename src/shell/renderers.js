@@ -50,7 +50,7 @@ import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
 import { lazySheet, summarySheet, characterSheet, sheets } from './lazy-sheet.js';
 import { windowDoor } from './window-door.js';
-import { awayLinesOf } from './return-report.js';
+import { awayLinesOf, visitOf } from './return-report.js';
 import { factionOf } from '../session/faction-sections.js';
 
 /* The World's data that a window behind a door reads too, and nothing else of the town: named here so the site keeps it in the chunk the game and
@@ -83,6 +83,7 @@ const renderDeath = windowDoor('death', new URL('./windows/death.js', import.met
 const renderRecruit = windowDoor('recruit', new URL('./windows/recruit.js', import.meta.url).href + stamp, (m) => m.renderRecruit, earlySheet);
 const heroesSheet = lazySheet(new URL('../styles/all-heroes.css', import.meta.url).href + stamp, 'all-heroes');
 const renderAllHeroes = windowDoor('all-heroes', new URL('./windows/all-heroes/index.js', import.meta.url).href + stamp, (m) => m.renderAllHeroes, heroesSheet);
+const renderArena = windowDoor('arena', new URL('./windows/arena.js', import.meta.url).href + stamp, (m) => m.renderArena, lazySheet(new URL('../styles/arena.css', import.meta.url).href + stamp, 'arena'));
 const renderCache = windowDoor('cache', new URL('./windows/cache.js', import.meta.url).href + stamp, (m) => m.renderCache, earlySheet);
 const renderHuntReady = windowDoor('hunt-ready', new URL('./windows/hunt-ready.js', import.meta.url).href + stamp, (m) => m.renderHuntReady, lazySheet(new URL('../styles/hunt-ready.css', import.meta.url).href + stamp, 'hunt-ready'));
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
@@ -94,6 +95,7 @@ const renderMonster = windowDoor('monster', new URL('./windows/monster.js', impo
 const renderAway = windowDoor('away', new URL('./windows/away.js', import.meta.url).href + stamp, (m) => m.renderAway, summarySheet, ironName('away.ir_title'));
 renderAway.follow = renderAway.followWhen((ctx, fn) => {
   if (!ctx.alerts || typeof ctx.alerts.subscribe !== 'function') return () => {};
+  visitOf(ctx);   // its watch starts with the page, before the card's code comes
   const offs = [ctx.alerts.subscribe(fn), ctx.wm.subscribe(fn)];
   return () => { for (const off of offs) off(); };
 }, (ctx) => awayLinesOf(ctx).length > 0 || ctx.wm.isOpen('away'));   // opened with nothing to tell, its follow shuts it
@@ -122,6 +124,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   house: renderHouse,
   training: renderTraining,
   tower: renderTower,
+  arena: renderArena,
   talents: renderTalents,
   'hunt-ready': renderHuntReady,
   'hunt-prep': renderHuntPrep,

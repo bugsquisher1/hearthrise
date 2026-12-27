@@ -114,12 +114,14 @@ export function patchBody(host, ctx) {
 const STANDS = new WeakMap();   // the window's root -> what it shows, watched since its first fit
 function fit(root, sc, v) {
   const view = root.querySelector('.itl-view'), tall = view.clientHeight, short = tall > 0 && tall < PLACE.h, win = root.ownerDocument.defaultView;
-  cls(root, 'is-short', short);
-  const at = short ? sc.view + '|' + sc.sel : null, place = short ? placeOf(v, sc.sel) : null;
+  const wide = view.clientWidth, slim = wide > 0 && wide < PLACE.w;
+  cls(root, 'is-short', short); cls(root, 'is-slim', slim);
+  const at = short || slim ? sc.view + '|' + sc.sel : null, place = at ? placeOf(v, sc.sel) : null;
   /* the picked press itself in the middle of what shows: an ability's place is its first stop, 48 px over its card, and its row's points stood under the foot at 1366x641 */
   const cur = place && view.querySelector('.itl-map [aria-pressed="true"]'), box = cur ? cur.getBoundingClientRect() : null;
   const mid = box && box.height ? box.top + box.height / 2 - view.getBoundingClientRect().top + view.scrollTop : place && place[1];
   if (sc.shown !== at && short) view.scrollTop = place ? Math.max(0, mid - tall / 2) : PLACE.h;
+  if (sc.shown !== at && slim && place) view.scrollLeft = place[0] - wide / 2;
   sc.shown = at;
   const watched = STANDS.has(root);
   STANDS.set(root, [sc, v]);

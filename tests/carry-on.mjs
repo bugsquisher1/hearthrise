@@ -1368,8 +1368,8 @@ async function regearArm(db, M) {
       const r = await as(db, A, `select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid)`, [s, CELLAR, JSON.stringify([{ item: FOOD, qty: 20 }]), idem()]);
       if (!r || r.ok !== true) return ['CO-REGEAR HARNESS: hero ' + s + ' could not enter: ' + JSON.stringify(r)];
     }
-    /* two minutes in, an hour of stamina left each: both still hunting after the world tick */
-    await backdate(db, A, 2, 3600000);
+    /* a minute in, an hour of stamina left each: both still hunting after the world tick, and under the Cellar's exit Level when the press goes back in */
+    await backdate(db, A, 1, 3600000);
     await tickUntilHome(db, M, A, { toMs: await nowMs(db) });
     const first = await openOf(db, A);
     if (first.length !== 2) return ['CO-REGEAR HARNESS: the heroes are not out: ' + JSON.stringify(first)];

@@ -317,12 +317,12 @@ function memberOf(m) {
     eating: bool(m.eating), drinking: bool(m.drinking), aggro: bool(m.aggro),
   };
 }
-
+export const MOST_SEATS = 64;   // heroes a party's lists are read for: an arena film seats every life of a deathmatch (src/hunt-view/arena-film.js)
 /** `party`: own membership plus instance-scoped peers. A solo hunt is a party of one. */
 export function partyOf(cs) {
   const p = section(cs, 'party');
   if (!p) return null;
-  const members = list(p.members, memberOf, 8);
+  const members = list(p.members, memberOf, MOST_SEATS);
   if (!members.length) return null;
   return { leader: int(p.leader), self: int(p.self), leaderSeat: int(p.leader_seat), selfSeat: int(p.self_seat), open: p.open !== false, members };
 }

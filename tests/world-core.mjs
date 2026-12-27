@@ -72,6 +72,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+const PITS = new Set(['arena', 'arena_flags', 'arena_great']);   // the arena's maps: no hunt stands on them (src/data/arena.js)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -175,7 +176,8 @@ async function check(M) {
     for (const id of Object.keys(rows)) {
       /* the map's middle: a hunt camera is the hero's middle at every edge (camera.js), so a start in a corner shows a quarter of the map */
       const cm = compiled(id), f = frame(id, { x: Math.floor(cm.w / 2), y: Math.floor(cm.h / 2) }, {}, wide);
-      ok('Z3', f.sprites.length > 10 && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
+      /* the arena's pits are bare sand (their fighters are what is drawn), so they are only held to the order */
+      ok('Z3', (f.sprites.length > 10 || PITS.has(id)) && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
     }
   });
 
@@ -599,7 +601,7 @@ async function check(M) {
     ok('L0', new Set(ids).size === ids.length, 'two maps share an id');
     for (const m of M.maps.WORLD_MAPS) for (const p of M.mapc.lintMap(m, tables)) ok('L0', false, p.code + ' ' + p.msg);
     for (const [kind, id] of Object.entries(M.maps.SCENE_MAPS)) ok('L0', rows[id] && rows[id].kind === kind, 'SCENE_MAPS.' + kind + ' is not a ' + kind + ' map');
-    for (const m of M.maps.WORLD_MAPS) for (const h of m.hunts) ok('L0', !!M.hunts.HUNT_INDEX[h], m.id + ' renders unknown hunt ' + h);
+    for (const m of M.maps.WORLD_MAPS) for (const h of m.hunts) ok('L0', !!M.hunts.HUNT_INDEX[h] || (PITS.has(m.id) && h === m.id), m.id + ' renders unknown hunt ' + h);
     /* A STAGED map (maps/index.js STAGED_MAPS: a staged hunt's, its painted ground still to come) passes every
        rule but the ground art's: lintMap without `terrains`. Opening it is tests/hunt-core/forest-cave.mjs staged-until-art. */
     const stagedTables = Object.assign({}, tables, { terrains: null });
@@ -829,7 +831,7 @@ async function check(M) {
           : k === 'drawImage' ? (...a) => log.push('d' + (a[0] && typeof a[0].id === 'string' ? a[0].id : '?') + ':' + a.slice(1).join(','))
           : () => g),
       });
-      const c = { width: 0, height: 0, log, getContext: () => g, addEventListener() {}, setAttribute() {}, remove() {},
+      const c = { width: 0, height: 0, log, getContext: () => g, heard: {}, addEventListener(type, fn) { this.heard[type] = fn; }, setAttribute() {}, remove() {},
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) };
       canvases.push(c);
       return c;
@@ -912,6 +914,17 @@ async function check(M) {
     ok('W5', typeof onResize === 'function' && resizedHeld >= 1 && blanked === 0 && firstSize === '1440x900' && shown.width === 1440 && shown.height === 800,
       'a resize met while a frame is held must keep the last frame (' + blanked + ' of ' + resizedHeld + ' held frame(s) resized, so cleared, the shown canvas from '
       + firstSize + '; after the paint ' + shown.width + 'x' + shown.height + ', want 1440x800)');
+    /* W5 (report #82: "Black screened again while fishing. Zooming in/out resolved"): the graphics card starts again and blanks every kept
+       picture, telling only the ones a frame draws on. The ground's chunks are not told: each must be baked again, or the ground stays black under a hero who stands. */
+    const chunk = (c) => c.width === 16 * T && c.height === 16 * T, blank = canvases.slice(paneFrom).filter(chunk), madeBefore = canvases.length;
+    for (const c of canvases.slice()) if (c.width && c.heard.contextrestored) c.heard.contextrestored();
+    let again = 0;
+    while (!cb.ready(state) && again < 10000) again++;
+    cb.sync(state);
+    const fresh2 = canvases.slice(madeBefore).filter(chunk).length;
+    ok('W5', again >= 1 && fresh2 > 0 && blank.every((c) => !c.width),
+      'a graphics card that starts again blanks the kept ground: ' + blank.filter((c) => c.width).length + ' of ' + blank.length + ' blank chunk(s) still drawn, ' + fresh2 + ' baked again');
+    ok('W5', blank.length > 0, 'CONTROL: no chunk was kept when the graphics card started again');
     /* W5 A FIGHT IS NOT READ EVERY FRAME (2026-12-24): while each frame differs most are painted unread, every one of them is painted, and a scene that
        comes to rest is held within a few frames */
     const k0 = cb.snapshot().kept;
@@ -1717,6 +1730,7 @@ const MUTANTS = [
   ['W6', 'a frame places every object of the map again', 'src/world/core/compose.js', [['    if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;\n', '']]],
   ['W6', 'the cull drops art that reaches into the view from its west edge', 'src/world/core/compose.js', [['if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;', 'if (!near(b[4 * i], b[4 * i + 1], 0, b[4 * i + 3])) continue;']]],
   ['W5', 'the World closes in between two pulls and out again in each', 'src/world/render/canvas-backend.js', [['const ZOOM_IN_HOLD_MS = 20000;', 'const ZOOM_IN_HOLD_MS = 1500;']]],
+  ['W5', 'the ground stays black once the graphics card starts again', 'src/world/render/canvas-backend.js', [['    ground.again(); hold = true;', '    hold = true;']]],
   ['W5', 'the backend keeps no lean: a kiting party jerks the view', 'src/world/render/canvas-backend.js', [['lead: hunt ? lead : undefined,', 'lead: undefined,']]],
   ['W5', 'a fight is read whole every frame', 'src/world/render/canvas-backend.js', [['if (moving >= MOVING_FRAMES) {', 'if (false) {']]],
   ['W5', 'an unread frame stands on old ground', 'src/world/render/canvas-backend.js', [['    if (floorChanged(list.decals, fv.view)) floorTurn++;', '    if (unread <= 0 && floorChanged(list.decals, fv.view)) floorTurn++;']]],

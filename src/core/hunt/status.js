@@ -41,7 +41,7 @@ import { stepsOn, healAmount, chainHeal } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
 import { brim } from './shields.js';
-import { isHero, isEnemy, isMonster } from './sides.js';
+import { isHero, isEnemy, isMonster, isFoeOf, inFight } from './sides.js';
 import { isBossRow } from '../../data/bosses.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
@@ -392,7 +392,7 @@ export function tickStatuses(inst, sc) {
 /* WHAT A HERO HELD BACK (statuses.js `releases`, Give It Back): each stack's share of its blow, on every monster in the fight within that many tiles */
 function release(inst, sc, u, held) {
   const row = rowOf(held[0]), amount = Math.floor(held.reduce((a, st) => a + st.scale, 0) / 1000);
-  for (const m of inst.world.units.filter((o) => o.alive === true && isMonster(o) && Number.isInteger(o.target) && cheb(o, u) <= row.releases).sort((a, b) => a.id - b.id)) {
+  for (const m of inst.world.units.filter((o) => o.alive === true && isFoeOf(u, o) && inFight(o) && cheb(o, u) <= row.releases).sort((a, b) => a.id - b.id)) {
     if (m.alive === true) noteMove(inst, u, 'give_it_back', landHit(inst, sc, u, m, Math.max(1, amount), null, { id: 'give_it_back' }).dmg);
   }
 }

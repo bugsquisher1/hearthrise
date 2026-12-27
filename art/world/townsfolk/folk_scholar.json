@@ -1,0 +1,54 @@
+{
+  "id": "folk_scholar",
+  "class": "character",
+  "style": "s1",
+  "material": "native",
+  "source": "folk_scholar.png",
+  "anchor_px": [
+    32,
+    58
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 5,
+      "loop": true,
+      "dirs": {
+        "s": 4,
+        "e": 4,
+        "n": 4,
+        "w": 4,
+        "se": 4,
+        "sw": 4,
+        "ne": 4,
+        "nw": 4
+      }
+    },
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": true,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
+        "nw": 6
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "805fd41a-1bb8-48d6-a08b-7a5e1bc3bd0e",
+    "n_directions": 8,
+    "repoured_from": "outfit_grimoire"
+  },
+  "notes": "A scholar who reads as she walks: black hair, a green gown (town-people-2026-12-26.mjs). No generation."
+}

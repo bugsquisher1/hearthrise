@@ -11,6 +11,7 @@
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { DANGER, DANGER_GROUNDS } from '../../src/data/danger.js';
+import { HUNT_GROUNDS } from '../../src/data/hunt-grounds.js';
 
 /* the combat skills a career records: the runner's (src/data/skills.js COMBAT_SKILLS), never a typed list */
 
@@ -55,8 +56,9 @@ export function runCareer(R, job) {
   let going = null;
   while (hours < job.maxHours && Math.min(...hunting().map(lv)) < job.targetLevel) {
     const levels = hunting().map(lv);
-    const chunkH = chunkOf(Math.min(...levels));
-    const ground = job.ground || rec(levels);
+    const ground = job.ground || rec(levels), walk = HUNT_GROUNDS[ground];
+    /* a party walks a ground of rooms once and goes home (life.mjs, the same three minutes) */
+    const chunkH = on > 1 && walk && walk.rooms === true ? 0.05 : chunkOf(Math.min(...levels));
     /* (job.tier, the party-levelled line's harder tier, left with the tier rows: lane/retire-tier-chain 2026-11-26; a chunk plays the ground) */
     const cell = { id: job.id + ':' + chunk, ground, party: job.party.slice(0, on), startBySeat: hunting().map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })),
       hours: chunkH, seeds: 1, seedBase: (job.seed || 0) * 100000 + chunk, segmentH: chunkH, windowMs: 600000,

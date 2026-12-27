@@ -459,7 +459,7 @@ async function checks(overrides, shots, opts) {
         const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop does not buy this item", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
-        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 90')   /* (a Rare is 10 over its base, a Signature 30: gear-steps.js rarityLevels) */
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 73' || a.rows[1].words !== 'Item Level 93')   /* (a Rare is 13 over its base, a Signature 33: gear-steps.js rarityLevels) */
           fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
         if (shots) await shot(page, 'alpha-1440x900-shop-rares');
         /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
@@ -939,7 +939,7 @@ async function checks(overrides, shots, opts) {
           const plan = { ok: true, go: 2, gold: 0, heroes: all.map((cs) => ({ slot: cs.slot, state: 'go', name: cs.read('name'), hunt: far })) };
           const account = { characters: () => all, character: (n) => all.find((o) => o.slot === n) || null, lastRoster: () => [], server: { rpc: async () => ({ ok: true, body: plan }) } };
           const ctx = { doc: document, glyphs: {}, character: all[0], account, peers: () => all, now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
-            alerts: { list: () => list, mark() {}, dismiss() {}, subscribe: () => () => {} }, wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+            alerts: { list: () => list, mark() {}, dismiss() {}, subscribe: () => () => {} }, wm: { isOpen: (id) => id === 'away', openIds: () => ['away'], open() {}, close() {}, subscribe: () => () => {} } };
           const host = document.createElement('div');
           host.className = 'hs-shell'; host.style.cssText = 'position:fixed;left:200px;top:60px;width:420px;height:320px;z-index:999';
           host.innerHTML = '<section class="hs-win" data-hs-win="away" style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="hs-win-body" data-hs-body style="flex:1 1 auto;min-height:0;overflow-y:auto"></div></section>';

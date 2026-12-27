@@ -1,3 +1,39 @@
+## v0.3.55 — 2026-12-27 (Prostszy ekwipunek i szybszy start)
+
+**Ekwipunek jest prostszy.** Przednie, Dopasowane, Wzmocnione, Ciężkie i Wyważone części już nie wypadają, więc zwykły ekwipunek układa się w torbie w stosy. Te, które masz, działają i sprzedają się jak dotąd. Każdy rzadki przedmiot ma teraz poziom przedmiotu wyższy o 3, także te, które już masz.
+
+**Wybierz Specjalizację w pancerzu.** To nowa darmowa premia w Talentach. Dla każdego bohatera wybierz o 8% mniej otrzymywanych obrażeń, 8% szansy na unik lub 5% szansy na trafienie krytyczne. Możesz ją zmienić w mieście. Na początku ustawiona jest ta, która pasuje do broni.
+
+**Potwory powyżej poziomu 50 mają więcej Zdrowia.** Wzrost zaczyna się od niewielkiego na łowisku Lodownia i sięga 25% na łowiskach od poziomu 100. XP i złoto za zabicie się nie zmieniają, więc zdobywanie poziomów trwa dłużej: o około 5% na poziomie 60 i 20% na poziomie 100. Łowiska przed Lodownią pozostają bez zmian.
+
+**Nowi gracze zaczynają z drużyną czterech bohaterów.** Nazwij bohaterów i rozpocznij pierwsze polowanie z jednego ekranu. Wskazówki o Talentach, jedzeniu i zadaniach pojawiają się później, po jednej przy każdym powrocie do miasta.
+
+**Bohaterowie trenują na Placu Treningowym.** Nie stoją już przy bramie na polowania. Bohaterowie w pracy patrzą teraz na to, co robią, a nikt nie chodzi za barierką mostu.
+
+**W Havorze mieszka dziewięć nowych osób.** Są wśród nich latarnik, górnik i rybak. Kamieniołom ma nowe podłoże, a skała, przez którą nie przejdziesz, ma teraz uniesioną krawędź.
+
+**Unikatowe efekty łatwiej przeczytać.** Każdy wymienia teraz zdolności, których używa twój bohater.
+
+**Sprzedaj zbędny sprzęt, gdy pełne torby zatrzymają polowanie.** Przycisk jest od razu pod ręką i pokazuje zbędny sprzęt każdego bohatera.
+
+**Mniejsze poprawki.**
+- „Weź wszystkich i wejdź” zawsze zabiera teraz drużynę na wybrany teren łowiecki.
+- „Kup i załóż wszystko” nie zatrzymuje się już dla wszystkich, gdy jeden bohater ma pełną torbę. Sklep podaje, który to bohater.
+- „Załóż ulepszenia” działa przy prawie pełnej torbie. Stare części trafiają do Magazynu.
+- Pierścienie, naszyjniki, kolczyki i peleryny ze Sklepu trafiają do bohatera na ekranie.
+- Na Targu sugerowana cena nigdy nie daje mniej niż Sklep.
+- „Witaj ponownie” pozostaje zamknięte, gdy je zamkniesz.
+- W oknie Polowania na małym laptopie liczby Głębi pozostają widoczne po wybraniu ryzyka „Śmiałe”.
+- Świat nie robi się już czarny po restarcie karty graficznej, na przykład gdy komputer się wybudza.
+- Jedzenie i napoje dodane podczas polowania są teraz widoczne na Pasku akcji wraz z liczbą sztuk.
+- Raport z polowania podaje na górze, że bohaterowie odeszli wcześniej i dlaczego.
+- Praca pokazuje wszystkie materiały i ilości na małych laptopach, a okno Skrzynki ma przyciski zawsze na widoku.
+- Okno Polowania ostrzega przed startem, gdy torba bohatera i Magazyn są prawie pełne.
+- Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało.
+- Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
+- Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.
+- Wiele okien mieści się teraz na małych laptopach i na połowie ekranu.
+
 ## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)
 
 **Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach z Bossem świata ani bossem klanu.

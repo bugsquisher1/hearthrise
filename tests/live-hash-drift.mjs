@@ -827,6 +827,8 @@ export const UNREAD_PATCHERS = {
   '2672-hearth-molds.sql': { patches: ['hr_hunt_instance_read', 'hr_hunt_apply_instance', 'hr_trait_pieces_view', 'hr_reroll_refusal', 'hr_market_pieces', 'hr_market_mine',
     'hr_piece_give', 'hr_piece_sell', 'hr_store_buyback', 'hr_world_notice_rare'],
     why: 'the same loop as 1705, over the bodies its edit list names, each md5-pinned before; its other functions are plain create or replace' },
+  '3226-training-in-its-yard.sql': { patches: ['hr_town_doing', 'hr_town_held', 'hr_town_bodies_at', 'hr_town_note_move', 'hr_town_moves_settle', 'hr_town_view', 'hr_town_here', 'hr_town_move', 'hr_town_go'],
+    why: 'the same loop as 1705, over the nine bodies its list names, each md5-pinned before' },
   '2835-carry-item-lock.sql': { patches: ['hr_carry_target'],
     why: 'the same loop as 1705, over one body, md5-pinned before' },
   '2836-signature-own-price.sql': { patches: ['hr_piece_sell', 'hr_trait_pieces_view', 'hr_market_piece_list'],

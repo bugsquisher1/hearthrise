@@ -20,7 +20,10 @@
 //         pile, ore to the ore pile, fish and crops to the cook fires; every place is within 16 tiles of the fire, has its thing beside each spot, no
 //         spot is a stand heroes are seated at (nobody is at a counter's) or a townsperson's stop, and sixty heroes at work seldom rest two on a tile
 //
-// mutant-anchors: src/world/town-trips.js src/data/world/town/trips.js src/world/town-scene.js src/world/walk-scene.js
+//   TR-9  the bridges (Tyler 2026-12-26, "people walking right on the edge of the bridge and bypassing the railing"): on every bridge drawn with
+//         railings the hero on screen, sent across from every row of either bank, keeps to the planks between them
+//
+// mutant-anchors: src/world/core/map-compile.js src/data/world/town/sites.js src/world/town-trips.js src/data/world/town/trips.js src/world/town-scene.js src/world/walk-scene.js
 // ci-step: in-page-24 | Town trips - a hero at work carries its goods past the Hearth, the same in every browser
 // ci-run: node tests/town-trips.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-trips.mjs --mutate
@@ -161,6 +164,22 @@ async function rules(root) {
   }
   if (two / 2000 > 0.35) fail('TR-8', 'two of sixty heroes rest on one tile ' + Math.round(two / 20) + '% of the time');
 
+  /* TR-9: the bridges; a railing in the span's first row, another from its fifth (art/world/havora/havora_bridge_span.png) */
+  const spans = map.objects.filter((o) => o.id === 'havora_bridge_span');
+  if (spans.length !== 3) fail('TR-9', 'HARNESS: ' + spans.length + ' bridges with railings, not 3');
+  for (const o of spans) for (const west of [true, false]) for (let y = o.y; y < o.y + 6; y++) {
+    const a = o.x - 1, b = o.x + o.fw, from = [west ? a : b, y], to = [west ? b : a, y];
+    if (solid(...from) || solid(...to)) continue;
+    const go = m.createWalkScene(map, { at: from, sprites: m.sprites, openClasses: m.open, maps: {} });
+    go.frame({ walkers: [], me: null, clock: T0 }, 1000); go.tap({ tile: to, hits: [] }, 1001);
+    let last = null;
+    for (let i = 1; i < 200; i++) {
+      last = go.frame({ walkers: [], me: null, clock: T0 + i * FRAME }, 1000 + i * FRAME).hero;
+      if (last.x > a + 0.5 && last.x < b - 0.5 && (last.y < o.y + 0.9 || last.y > o.y + 3.1)) fail('TR-9', 'crossing the bridge at ' + [o.x, o.y] + ' from ' + from + ' it walks on the railing at ' + [last.x.toFixed(1), last.y.toFixed(1)]);
+    }
+    if (last.x !== to[0] || last.y !== to[1]) fail('TR-9', 'it does not get across the bridge at ' + [o.x, o.y] + ' from ' + from);
+  }
+
   /* TR-6: what a player at the fire sees */
   const near = (n) => {
     const who = Array.from({ length: n }, (_, i) => stands[(i * 53 + 11) % stands.length]);
@@ -184,6 +203,8 @@ const MUTANTS = [
   ['its trip is told to the server', 'TR-5', 'src/world/walk-scene.js', 'place: { map: map.id, x: here[0]', 'place: { map: map.id, x: Math.round(at.x)'],
   ['ore goes to Storage again', 'TR-8', 'src/data/world/town/trips.js', "goods('load_ore', 'ore_pile')", "goods('load_ore', 'storage')"],
   ['everybody warms up on one tile', 'TR-8', 'src/world/town-trips.js', 'warm = pick(rules.fire, 13)', 'warm = rules.fire[0]'],
+  ['the railings are walked on', 'TR-9', 'src/world/core/map-compile.js', 'of row.rails || []', 'of []'],
+  ['the near railing is walked on', 'TR-9', 'src/data/world/town/sites.js', '+ 1 + BRIDGE_PLANKS, 8, 5 - BRIDGE_PLANKS', '+ 2 + BRIDGE_PLANKS, 8, 1'],
   ['a tap takes it from its stand', 'TR-5', 'src/world/walk-scene.js', "act.kind === 'window') land(now);", "act.kind === 'window') feet.at(null);"],
 ];
 

@@ -4,7 +4,7 @@
 // tests/ground-caches.mjs holds their worth. Nothing under src/core/hunt imports this file: the settle only drops the sealed cache.
 //
 //   cacheRowsOf(ground)   { hunt, item, step, fee, coin, rows: [{ kind, item, qty, keys }], traits: [{ trait, slot, base, seat }] }
-//     gear    every Fine plain piece the ground drops at its base item Level; `keys` the role keys (ROLE_KEYS) whose heroes wear
+//     gear    every plain piece the ground drops at its base item Level; `keys` the role keys (ROLE_KEYS) whose heroes wear
 //             it, what the server fits to the opener's worn set
 //     parts   CACHE.parts of each of the ground's own parts
 //     bench   benchOf: the Temper kit of the ground's tier (from Level 40, where Temper opens), the imbuements nearest its Level, the
@@ -75,8 +75,7 @@ export function cacheRowsOf(id, bidOf) {
   const bases = traitBasesOf(ground, GEAR_STEPS.traitSlots, d.gearLevel);
   const coin = wagePrice(CACHE.coinHoursPm, step), rows = [];
   for (const b of [...new Set(Object.values(bases).flat())].sort()) {
-    const fine = own(CUT_IDS, b) ? CUT_IDS[b].fine : null, it = fine ? ITEMS[fine] : null;
-    if (it) rows.push({ kind: 'gear', item: fine, qty: 1, keys: gearKeysOf(it) });
+    if (own(CUT_IDS, b) && ITEMS[b]) rows.push({ kind: 'gear', item: b, qty: 1, keys: gearKeysOf(ITEMS[b]) });
   }
   for (const p of carryPartsOfGround(id)) rows.push({ kind: 'parts', item: p, qty: CACHE.parts, keys: null });
   for (const [item, qty] of Object.entries(benchOf(id, wagePrice(CACHE.feeHoursPm, step), bidOf)).sort()) rows.push({ kind: 'bench', item, qty, keys: null });

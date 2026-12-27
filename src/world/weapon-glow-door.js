@@ -47,6 +47,8 @@ export function createGlowDoor(o) {
     ring(id, row, image, sx, sy, w, h, g) { if (!glow) { want(); return null; } return glow.ring(id, row, image, sx, sy, w, h, g); },
     /** The pulse's phase at ms `t` (0 until the glow has loaded). */
     phase(t) { return glow && pulse > 0 ? Math.floor(t / pulse) % 2 : 0; },
+    /** The browser blanked the kept glows: each is made again. */
+    forget() { if (glow) glow.forget(); },
     /** Has the body loaded (a test probe). */
     loaded: () => !!glow,
   };

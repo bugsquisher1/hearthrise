@@ -152,5 +152,7 @@
   :root[data-ui="iron"] .cb-party > li > div { grid-column: 2; }
   :root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]) { min-height: calc(294 * var(--m-ap)); }
 }
+/* lower still (1366x641): the page scrolls under its presses, which stay in view (the second party audit, 2026-12-27) */
+:root[data-ui="iron"] .cb-foot { position: sticky; z-index: 1; bottom: calc(-6 * var(--m-ap)); background: var(--k-body); }
 /* the card tells the death and carries the way back: its alert line and the slain hero's own Rejoin Party wait until it is closed */
 :root[data-ui="iron"]:has(.hs-win[data-hs-win="death"]:not(.is-leaving)) :is(.hw-alert[data-kind="death"], .hp-fell > .hp-main > :is(.hh-tool, .hp-fell-msg)) { display: none; }

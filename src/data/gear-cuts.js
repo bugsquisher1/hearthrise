@@ -2,19 +2,13 @@
 // src/data/gear-cuts.js — THE CUTS OF A PLAIN PIECE: THE SAME SLOT AND ITEM LEVEL IN ANOTHER SHAPE (loot sidegrades, 2026-12-13;
 // docs/design/redesign/30-gear-cuts.md).
 //
-// The owner, 2026-12-12: "when i get back from a hunt i expect some upgrades and choices to make. right now i just either know what those
-// choices are going to be or the gear to be so 'progressive' that there are no real decisions to make." A plain piece was its slot and
-// item Level and nothing else, so every later copy of a ground's piece was vendor gold. Now every plain armor piece and weapon a ground
-// drops lands in one of three cuts (src/core/drops.js cutOfDrop, read off the drop's own die, no new draw):
-//   the standard piece       as before
+// RETIRED FROM THE DROPS (Tyler, 2026-12-26: "an Iron Platebody is just an Iron Platebody, so they stack"): a plain row lands as itself
+// (src/core/drops.js), and what a cut chose is the hero's one Armor Expertise (src/data/roads.js EXPERTISE). The rows stay for the pieces heroes
+// own: worn, sold and read as before.
 //   Reinforced / Fitted      armor: more armor and less of the weight's aim, or the other way (src/data/gear-profiles.js GEAR_CUTS)
 //   True / Heavy             weapons: more accuracy and less damage, or the other way
-//   Fine                     either: the standard shape three item Levels up (lane/hunt-drops, gear-profiles.js FINE). Not a cut: a plain
-//                            upgrade on its base, at the same wear Level, never cut as well. Its row says `fine: true` and no `cut`
-// A cut is a SIDEGRADE: same budget, another shape. Which one a hero wants is the seat it plays and the ground it hunts, so a four comes
-// home to "the Reinforced boots are the tank's, the Fitted ones the ranger's", and Wear upgrades never puts one on by itself (a trade is
-// the player's call: src/core/upgrade-pick.js). A cut sells for its base's price exactly (supabase/functions/hr-accrue/catalogue.js
-// vendorPriceOf), so the coin a hunt pays is unmoved.
+//   Fine                     either: the standard shape three item Levels up (gear-profiles.js FINE). Not a cut: its row says `fine: true`
+// A cut sells for its base's price exactly (supabase/functions/hr-accrue/catalogue.js vendorPriceOf), a Fine piece for FINE.salePm of it.
 //
 // A CUT ROW is its base's row (every field: weight, family, hands, tier, book, rarity, Level) with `cut`, `cutOf` (the base's id) and
 // `statsAs` (the base: its item Level, step and wear, src/data/items.js ITEM_LEVELS), its name the cut's word before the base's, and its
@@ -32,8 +26,6 @@ import { CUT_STEPS, FINE_STEPS } from './gear-stats.generated.js';
 export const CUT_WORDS = Object.freeze({ reinforced: 'Reinforced', fitted: 'Fitted', true: 'True', heavy: 'Heavy', fine: 'Fine' });
 /* the cuts each kind of piece comes in, in the order a drop's die lands them after the standard piece */
 export const CUTS_BY_KIND = Object.freeze({ armor: Object.freeze(['reinforced', 'fitted', 'fine']), weapon: Object.freeze(['true', 'heavy', 'fine']) });
-/* the share of a plain drop each shape takes, permille */
-const dropPmOf = (c) => (c === 'fine' ? FINE.dropPm : GEAR_CUTS[c].dropPm);
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -64,23 +56,6 @@ export const CUT_OF = Object.freeze(Object.fromEntries(Object.entries(CUT_IDS).f
 
 /** The base piece of `id` (itself when it is no cut). */
 export const baseOfCut = (id) => (own(CUT_OF, id) ? CUT_OF[id].base : id);
-
-/**
- * WHICH CUT A DROPPED PIECE LANDS AS: `u` in [0, 1) is where the drop's own die fell inside the row's chance (src/core/drops.js: the draw
- * that landed the drop, over the chance, so no new draw moves the seeded stream). The standard piece takes what the cuts leave, then each
- * cut its GEAR_CUTS dropPm (Fine its own) in CUTS_BY_KIND's order. A piece no cut fits is itself.
- */
-export function cutOfDrop(id, u) {
-  if (!own(CUT_IDS, id)) return id;
-  const cuts = CUT_IDS[id];
-  const list = Object.keys(cuts);
-  const cutsPm = list.reduce((n, c) => n + dropPmOf(c), 0);
-  const x = Math.max(0, Math.min(0.999999, Number(u) || 0)) * 1000;
-  let edge = 1000 - cutsPm;
-  if (x < edge) return id;
-  for (const c of list) { edge += dropPmOf(c); if (x < edge) return cuts[c]; }
-  return cuts[list[list.length - 1]];
-}
 
 /**
  * A CUT'S STATS, OFF ITS BASE (no table of cut rows ships: the town loads none it does not show). The formula (src/core/gear-stats.js gearStats)
@@ -144,14 +119,5 @@ export function cutRowsOf(items, statFields) {
   return out;
 }
 
-/** Every id a drop row naming `id` can land as: the piece itself and each of its cuts (the settle's item bounds name each one, one unit a row:
-    tools/gen-hunt-sessions.mjs hr_hunt_kill_bounds). */
+/** The piece `id` and each of its cuts, the ids a bag may hold it as (the Shop keeps a bid for every one: tools/gen-hunt-sessions.mjs). */
 export const landsAs = (id) => (own(CUT_IDS, id) ? [id, ...Object.values(CUT_IDS[id])] : [id]);
-
-/** The share of a row naming `id` each id it lands as takes, in permille: [[id, pm], ...] summing to 1000 (cutOfDrop's slices), the piece
-    itself first. A boss call's page lists each (tools/gen-hunt-sessions.mjs hr_boss_calls.drops: what the page says is what the settle lets drop). */
-export function landShares(id) {
-  if (!own(CUT_IDS, id)) return [[id, 1000]];
-  const cuts = Object.entries(CUT_IDS[id]).map(([c, cid]) => [cid, dropPmOf(c)]);
-  return [[id, 1000 - cuts.reduce((n, [, pm]) => n + pm, 0)], ...cuts];
-}

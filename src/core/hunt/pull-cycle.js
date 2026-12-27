@@ -44,10 +44,6 @@ import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
 import { dangerOn, pullBegins, pullEnds, readyToPull, respawnMsOf, breaksOff, packDown, packWhole } from './danger.js';
-import { LESSON_WAIT_MS, lessonMet } from '../../data/cellar-lessons.js';
-import { pointsAt, spentRoad } from '../roads.js';
-import { SUPPLIES } from '../../data/supplies.js';
-import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { SIDE, sideOf, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
@@ -301,38 +297,13 @@ export function pullLeader(inst) {
   return holderTank(inst).id;
 }
 
-/* THE ROOM'S LESSON (hunt-grounds.js `rooms`, src/data/cellar-lessons.js): the wait before the next room, LESSON_WAIT_MS at most, over as soon
-   as the leader's bar answers it. phaseMs carries it (a rest longer than regroupMs), so the world holds no new field. */
-const HEALS = (id) => (!!SUPPLIES[id] && SUPPLIES[id].kind === 'heal') || (!!BASIC_INDEX[id] && BASIC_INDEX[id].kind === 'heal');
-/** How long the heroes rest before the room `pocket`: its lesson's wait on top of a regroup (hunt-spawn.js, a party's first room). */
-export const roomRestMs = (pocket) => HUNT_TUNING.regroupMs + (pocket && pocket.lesson ? LESSON_WAIT_MS : 0);
-/* the last step of the route these heroes walk: a lone hero's stops short of the party's room, a party never leaves it */
-const lastStep = (inst) => { const n = inst.ground.partyRoom, end = routeOf(inst).length - 1; return Number.isInteger(n) && inst.world.routeIdx < n ? n - 1 : end; };
-/* the room the rest is before: the next one, or, for a party still at the door of its first, that one (its boss stands there, unpulled) */
-function roomAhead(inst) {
-  if (inst.ground.rooms !== true) return null;
-  const r = routeOf(inst), i = inst.world.routeIdx;
-  return inst.world.regroupNext ? (i < lastStep(inst) ? inst.ground.pockets[r[i + 1]] : null) : inst.ground.pockets[r[i]];
-}
-/** The lesson the heroes of `world` stand at a door for right now ('food', 'crowd', 'interrupt'), or null: the wait is over a regroup's own length only while the bar has no answer. */
-export function lessonDoor(ground, world) {
-  if (!world || world.phase !== PHASE.REGROUP || !(world.phaseMs > HUNT_TUNING.regroupMs)) return null;
-  const room = roomAhead(/** @type {any} */ ({ ground, world }));
-  return (room && room.lesson) || null;
-}
+/* a ground walked room by room (hunt-grounds.js `rooms`): the last step of its route */
+const lastStep = (inst) => routeOf(inst).length - 1;
 /* the last room of these heroes' walk, cleared: the lap counts at the kill, so the next save ends the hunt, and the room stays empty until then
    (played 2026-12-25: spiders, then a second Gnawler, stood up before the way home) */
 const END_REST_MS = 40000;
 const lastCleared = (inst) => inst.ground.rooms === true && inst.world.regroupNext && inst.world.routeIdx === lastStep(inst);
-const restMs = (inst) => (lastCleared(inst) ? END_REST_MS : inst.world.regroupNext ? roomRestMs(roomAhead(inst)) : HUNT_TUNING.regroupMs);
-/* the first Talent lesson: a hero that never spent a Road Point holds one, and no Road is followed (one followed spends it by itself) */
-const pointWaits = (h, k) => !!h && !!h.build && !h.build.follow && spentRoad(h.build) === 0 && pointsAt(k.heroLv).road > 0;
-/* the bar a room asks is the party leader's own hero's, never the tank's that pulls */
-function lessonAnswered(inst, k) {
-  const room = roomAhead(inst), all = inst.heroes || {}, h = Object.values(all).find((x) => x && x.lead === true) || all[k.id];
-  if (room && room.lesson === 'talents') return !pointWaits(h, k);
-  return (!room && !lastCleared(inst)) || (!!room && !room.lesson) || (!!room && !!h && lessonMet(room.lesson, (h.slots || []).map((r) => r.slot), HEALS));
-}
+const restMs = (inst) => (lastCleared(inst) ? END_REST_MS : HUNT_TUNING.regroupMs);
 
 function nextPocket(inst, k, sc) {
   const w = inst.world, last = inst.ground.rooms === true ? lastStep(inst) : -1;
@@ -480,7 +451,7 @@ function awaitPack(inst, k, p) {
    regains that permille of max HP a second on top, while hurt, in a fight or out of one, never
    multiplied by the regen rate (a wiki formula, per 100 ms sub-step, carried below one HP in hpMilli):
      milli-HP += floor(maxHp x (rate x regenPm + selfHealPm x 1000) x 100 / 1,000,000) */
-function tickHeroes(inst, sc) {
+export function tickHeroes(inst, sc) {
   const rate = inst.world.phase !== PHASE.FIGHT ? HUNT_TUNING.oocRegenPermillePerS : VITALS.inFightRegenPermillePerS;
   for (const h of heroes(inst)) {
     if (!h.alive) continue;
@@ -543,11 +514,8 @@ export function runPhase(inst, sc) {
     return;
   }
   if (w.phase === PHASE.REGROUP) {
-    w.phaseMs = Math.max(0, w.phaseMs - sc.dtMs);
-    /* a lesson's door is a rest: the hero goes on with a full mana bar, so the ability it just added can be used (a Staff walked to the spiders at 10 of 126 and never cast it, 2026-12-25) */
-    /* (a door's wait is no quiet hunt: at ten minutes the hero went home from it, action-rules.js no_fight) */
-    if (inst.ground.rooms === true && w.phaseMs > HUNT_TUNING.regroupMs) { w.fightAt = sc.atMs; for (const h of heroes(inst)) if (h.alive && h.maxMana > 0) h.mana = h.maxMana; }
-    if (w.phaseMs > HUNT_TUNING.regroupMs && lessonAnswered(inst, k)) w.phaseMs = HUNT_TUNING.regroupMs;
+    /* never longer than this rest's own length: a hunt saved at a Cellar door, by the engine that waited there, walks on */
+    w.phaseMs = Math.max(0, Math.min(w.phaseMs, restMs(inst)) - sc.dtMs);
     const together = heroes(inst).every((h) => h.alive && cheb(h, k) <= HUNT_TUNING.regroupRadius);
     /* PULLS ON READINESS (danger.js readyToPull): on the Danger scale the next pull waits for the party's HP; off it, always ready */
     if (w.phaseMs === 0 && together && readyToPull(inst, heroes(inst))) {

@@ -145,7 +145,7 @@ export function patchIron(root, ctx, sc, repaint) {
   if (noteOpenChest(root, own ? own.id : null, !!own && (fill.get(own.id) || 0) >= own.cap, hunt ? null : storeIn(root, ctx, sc, repaint)) && typeof ctx.refresh === 'function') queueMicrotask(() => ctx.refresh('inventory'));
   attr(root, 'data-mode', at.mode);
   attr(root, 'data-art', String(at.art));
-  cls(root, 'is-pending', sc.pending);
+  cls(root, 'is-pending', sc.pending); cls(root, 'is-hunt', hunt);
   for (const b of root.querySelectorAll('.stg-tabs .ik-tab')) { const id = b.getAttribute('data-cat'); text(b.querySelector('.ik-n'), whole(shown.counts[id] || 0)); attr(b, 'aria-selected', String(id === prefs.cat)); }
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', sc.query);

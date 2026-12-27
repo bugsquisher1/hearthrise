@@ -464,3 +464,24 @@
 @container wk-board (min-width: 900px) and (min-height: 380px) {
   :root[data-ui="iron"] .wk-conv:not(:has(.wk-in:nth-child(3))) { --m-ap: 3px; }
 }
+/* THE LOWEST BOARD (1366x641 over a hunt, 1280x593 with a tip over the page): the materials showed as pictures alone, their amounts under the fold. A tip stands
+   in the frame's own band, as it does in Hunts, and what goes in and what comes out read beside their pictures, in view over Start */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"]:not(.is-floating) > .hs-win-coach:not(:empty) { position: relative; z-index: 4; margin: calc(-15 * var(--m-ap)) 0 calc(-1 * var(--m-ap)); }
+  :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"]:not(.is-floating) > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
+}
+/* 1366x641 in town: four materials beside the order, their names on two lines without the workstation's picture, so Start stays whole under them */
+@container wk-board (max-height: 300px) {
+  :root[data-ui="iron"] .wk-conv.wk-conv:has(.wk-in:nth-child(4)) .wk-station { display: none; }
+  :root[data-ui="iron"] .wk-conv.wk-conv:has(.wk-in:nth-child(4)) :is(.wk-in, .wk-out) { width: 100px; }
+  :root[data-ui="iron"] .wk-conv.wk-conv:has(.wk-in:nth-child(4)) .wk-ins { gap: 4px; }
+}
+@container wk-board (max-height: 240px) {
+  :root[data-ui="iron"] :is(.wk-name, .wk-station) { display: none; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv { gap: calc(6 * var(--m-ap)); margin-top: 0; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv > .wk-ins { display: grid; grid-template-columns: repeat(2, auto); gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv :is(.wk-in, .wk-out) { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; justify-items: start; gap: 0 calc(3 * var(--m-ap)); width: auto; min-width: 0; max-width: 270px; text-align: left; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv :is(.wk-in, .wk-out) > :not(.wk-sock) { grid-column: 2; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv .wk-sock { grid-row: 1 / span 2; width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv .wk-sock .hh-icon { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+}

@@ -48,7 +48,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1996-full-party-start (claude/party-start, 2026-12-24): 1944's rows as they stand, the opening step read from 1995's hr_danger_opens. */
 /* one pay rule (claude/project-thread-66k4qs, 2026-12-24): every ground's gold by one rule, and the four measured again. */
 /* the drop past a ground's last Level, solved (2026-12-25): the rows past each band. */
-export const OUT_NAME = '3011-past-last-level-gold-estimate.generated.sql';
+/* 3240-late-health-gold-estimate (claude/project-thread-7voeps, 2026-12-26; Tyler's yes the same day): 3011 is APPLIED; the grounds past Level 48 pay less an hour, since their monsters have more Health. */
+export const OUT_NAME = '3240-late-health-gold-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 
@@ -138,7 +139,7 @@ export function buildSql(r) {
 -- COST: per envelope, the party's seats (at most 5: a Level, a role and a set each), one pass of hr_danger_grounds and one array read a ground (a second, the own bar's,
 -- on a ground its Level is measured on and only where a hero plays a bar of its own). Every function is plpgsql: PostgreSQL 17 re-plans a SET-clause SQL body on every call
 -- (tests/settle-budget.mjs SB-3). No row written.
--- REVERSIBLE: re-apply 1944-weapon-abilities-gold-estimate.generated.sql, before anything 1995-full-party-start.sql made is dropped.
+-- REVERSIBLE: re-apply 3011-past-last-level-gold-estimate.generated.sql.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

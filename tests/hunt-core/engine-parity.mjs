@@ -43,6 +43,9 @@ const SEED = '-4611686018427387904';
 
 /* The live-shaped hard grounds at a full box (density 8), a lone kiting ranger, and a melee + healer pair on another map:
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
+/* RE-PINNED 2026-12-26 (claude/project-thread-jubq88, PLAIN PIECES DROP AS THEMSELVES): tallies and timelines of all five, no kill and no world:
+   a drop names the plain piece where it named a Fine or cut one. Proof: the src/core/drops.js, src/data/gear-cuts.js and src/data/gear-profiles.js of v0.3.52 (then v0.3.54) laid over
+   this tree hold every pin. */
 /* RE-PINNED 2026-12-25 (claude/project-thread-f9bg8m, EVERY WEAPON INTERRUPTS): worlds, timelines, tallies and kills moved where a hero casts
    Power Strike, Precision Shot, Frost Lance or Pestilence at a monster winding up, which now lands nothing (src/data/abilities.js `interrupts`).
    Proof: an archive of 3b08b83d8d, the commit before the change, holds every pin here (red on index-writers alone, the leap's line below).
@@ -530,7 +533,7 @@ if (!process.argv.includes('--no-audit')) {
 /* THE WRITERS (unit-index.js header). [file, the line as written, why the index stays true]. */
 const WRITERS = [
   ['src/core/hunt-spawn.js', 'world.units = units;', 'a new world, between swings'],
-  ['src/core/hunt-spawn.js', 'for (let p = 0; p < ground.pockets.length; p++) if (ground.rooms !== true || p === ground.route[first]) spawnPack(inst, p, null); else world.packs[p].alive = false;', 'a new world, between swings (a pack is no unit)'],
+  ['src/core/hunt-spawn.js', 'for (let p = 0; p < ground.pockets.length; p++) if (ground.rooms !== true || p === ground.route[0]) spawnPack(inst, p, null); else world.packs[p].alive = false;', 'a new world, between swings (a pack is no unit)'],
   ['src/core/hunt-spawn.js', 'world.units.push(heroUnit(id, hero, roles, ground.start[Math.max(0, seat) % ground.start.length]));', 'a hero joins between swings'],
   ['src/core/hunt-spawn.js', 'world.units = world.units.filter((u) => u.id !== unitId);', 'a hero leaves between swings'],
   ['src/core/hunt-spawn.js', 'for (const u of world.units) if (u.target === unitId) u.target = null;', 'a hero leaves between swings'],
@@ -542,6 +545,9 @@ const WRITERS = [
   ['src/core/hunt/leash.js', 'for (const u of inst.world.units) if (gone.has(u.target)) u.target = null;', 'healPack drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.units.push(u);', 'placeRow drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = true;', 'a pack\'s alive, not a unit\'s'],
+  ['src/core/arena/fight.js', 'world.units = units;', 'an arena\'s new world, before its first swing'],
+  ['src/core/arena/fight.js', 'world.units = world.units.filter((o) => o.id !== u.id).concat(back);', 'a fallen hero comes back between swings (an arena\'s ground only)'],
+  ['src/core/hunt/arena-step.js', 'w.units = units; staleIndex(inst);', 'the two sides turn about (an arena\'s ground only)'],
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],

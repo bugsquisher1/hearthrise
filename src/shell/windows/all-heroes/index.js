@@ -19,7 +19,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
-import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { equipUpgrades, withStored } from '../../widgets/upgrade-line.js';
 import { runIntent } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
@@ -239,7 +239,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
-    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
+    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = withStored(t('allheroes.upgraded', { hero: heroName(cs) }), r); repaint(); } }); } return true; }
     default: pressAside(ctx, sc, action, el, repaint); return true;
   }
 };

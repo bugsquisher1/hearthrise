@@ -6,7 +6,7 @@
 //   node tests/town-stands.mjs --load     + the synthetic load: 60 viewers reading every 2 s over 240 bodies
 //   node tests/town-stands.mjs --mutate   every planted defect in the migration must turn a rule RED
 //
-// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1513-hearth-arrivals-town-stations.generated.sql, supabase/migrations/1358-job-walk.sql, supabase/migrations/1514-death-hearth.sql, supabase/migrations/1653-hidden-hero-doors.sql
+// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/3225-training-stands-town-stations.generated.sql, supabase/migrations/1358-job-walk.sql, supabase/migrations/1514-death-hearth.sql, supabase/migrations/1653-hidden-hero-doors.sql, supabase/migrations/3226-training-in-its-yard.sql
 //
 // supabase/migrations/2027-01-28-town-stands.sql proves its contract inside ONE
 // transaction (its §6, on every replay). This guard plays it the way the game
@@ -34,6 +34,9 @@
 //         time is a SQL body PostgreSQL 17 plans again on every call, and hr_town_bodies_at answers what 1358-job-walk.sql's body answered,
 //         over a town of standing, walking, steered, working, hidden, visiting and released bodies, whole, since a cursor, and hero by hero
 //   TS-10 A HERO AT A JOB is sent to its whole town, wherever the viewer looks (3130-town-work-walks.sql); prints what 60 of them cost a read
+//   TS-11 A HERO IN TRAINING STANDS IN THE YARD (Tyler 2026-12-26, 3226-training-in-its-yard.sql): with no page open each skill's hero is seen at
+//         its own station by another player; its page is answered (keepalive, read, publish, a counter and back) as any hero's in town; it stays
+//         there when the training ends, and a hero back from a hunt that then trains goes from the gate to the yard; a hunt still takes it out
 //   TS-3  OUT AND BACK: a parked hero that starts a hunt is refused a keepalive and is
 //         `gone` from a delta read made with the real cursor; when the hunt ends it is
 //         set down on the arrival stand; once a cursor is more than the 5 s commit
@@ -473,7 +476,7 @@ async function hiders(db) {
 /* TS-8: THE TOWN READ KEEPS ITS PLANS. The replay's PostgreSQL keeps a SQL function's plan, production's 17 does not, so the shape is what is held:
    what a read reaches is plpgsql. The few SQL bodies left are not asked on an ordinary read. */
 const PLANNED_EACH_CALL = {
-  hr_town_look: 'once a minute a hero', hr_title_of: 'in the look', hr_town_lock: 'no table: one lock, only where a body is placed', hr_town_release: 'a hunter leaving town',
+  hr_town_look: 'once a minute a hero', hr_title_of: 'in the look', hr_gift_all_before: 'in the look (hr_outfit_owned): one constant, no table', hr_town_lock: 'no table: one lock, only where a body is placed', hr_town_release: 'a hunter leaving town',
   hr_town_back_at: 'a hunt that ended', hr_town_visit_hold: 'a visit begun', hr_town_visit_span: 'a hearth errand',
 };
 async function plans(db) {
@@ -597,6 +600,56 @@ async function walks(db) {
   return fails;
 }
 
+/* TS-11: A HERO IN TRAINING STANDS IN THE YARD (3226-training-in-its-yard.sql), each step its own transaction. */
+async function trainees(db) {
+  const fails = [], fail = (m) => fails.push('TS-11 ' + m), V = U(5), P = U(4);
+  await people(db, 5);
+  const stand = (u) => standOf(db, u, 0), j = JSON.stringify;
+  async function start(u, hunt) {
+    const inst = await one(db, 'select gen_random_uuid()');
+    await db.query('insert into public.hunt_instances (id, hunt_id, settled_to, next_swing_at) values ($1, $2, now(), now())', [inst, hunt]);
+    await db.query('insert into public.hunt_sessions (id, user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id) values (gen_random_uuid(), $1, 0, $2, now(), now(), now(), now(), $3)', [u, hunt, inst]);
+    await db.query('select public.hr_hunt_point($1, 0, $2)', [u, hunt]);
+  }
+  async function stop(u) {
+    await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where user_id = $1 and slot = 0 and ended_at is null", [u]);
+    await db.query('select public.hr_hunt_point($1, 0, null)', [u]);
+  }
+  /* no page: the settle's writes alone, read by another player */
+  const WANT = [[U(1), 'training_yard_ranged', 'training_range'], [U(2), 'training_yard_magic', 'training_runes'], [U(3), 'training_house_melee', 'training_yard']];
+  for (const [u, hunt] of WANT) await start(u, hunt);
+  await view(db, V, 0, 0, 0); let seen = await view(db, V, 0, 0, 0);
+  for (const [u, hunt, want] of WANT) {
+    const w = seen.walkers.find((x) => x.id === u);
+    if (!w || w.station !== want || w.work !== true) fail('a hero on ' + hunt + ' is seen ' + (w ? 'at ' + w.station + (w.work ? '' : ', not at work') : 'nowhere') + ', not at ' + want);
+  }
+  /* back from a hunt, then training, its page open */
+  await start(P, 'mill_cellar'); await stop(P);
+  const gate = await as(db, P, "select public.hr_town_here(array[0], 'town_common')");
+  await start(P, 'training_yard_melee');
+  const here = await as(db, P, "select public.hr_town_here(array[0], 'town_common')"), mine = await view(db, P, 0, 90, 70);
+  if (gate.me['0'].station === 'training_yard') fail('HARNESS: the hero trained before it trained');
+  if (!here.me || !here.me['0'] || here.me['0'].station !== 'training_yard' || here.me['0'].work !== true) fail('its keepalive answers ' + j(here).slice(0, 200));
+  if (!mine || mine.ok !== true || !mine.me || mine.me.station !== 'training_yard') fail('its own read answers ' + j(mine).slice(0, 200));
+  const moved = await as(db, P, "select public.hr_town_move(0, 'town_common', $1, $2, $1, $2, 'n')", [mine.me.x ?? mine.me.at?.[0], mine.me.y ?? mine.me.at?.[1]]);
+  if (!moved || moved.ok !== true) fail('its step is refused: ' + j(moved));
+  const shop = await as(db, P, "select public.hr_town_go(0, 'shop')");
+  if (!shop || shop.ok !== true) fail('the counter refuses it: ' + j(shop));
+  const back = await as(db, P, 'select public.hr_town_go(0, null)');
+  if (!back || back.ok !== true || (await stand(P)).station_id !== 'training_yard') fail('it does not come back to the yard: ' + j(back) + ' ' + j(await stand(P)));
+  /* the end of the training, and of one with no page */
+  await stop(P); await stop(U(1)); await db.query('delete from public.hr_rate_counters');
+  await as(db, P, "select public.hr_town_here(array[0], 'town_common')");
+  const after = await stand(P);
+  if (!after || after.station_id !== 'training_yard' || after.why !== 'idle') fail('when the training ends it stands at ' + j(after));
+  /* a real hunt */
+  await start(P, 'mill_cellar');
+  await view(db, V, 0, 0, 0); seen = await view(db, V, 0, 0, 0);
+  const out = await as(db, P, "select public.hr_town_here(array[0], 'town_common')");
+  if (seen.walkers.some((w) => w.id === P) || (out.refused || {})['0'] !== 'hunting') fail('a hero out hunting is still in town: ' + j(out).slice(0, 200));
+  return fails;
+}
+
 /* ── THE MUTANTS: each plants one defect in the migration (the chain replays to it); a rule or its §6 must go red. ── */
 const MUTANTS = [
   ['a hunter keeps its stand', "      perform public.hr_town_release(r.user_id, r.slot);\n      delete from public.town_seen where user_id = r.user_id and slot = r.slot;", '      null;'],
@@ -613,17 +666,17 @@ const MUTANTS = [
 /* ...and in the next generated catalogue (TS-4): [name, file, from, to]. A regenerated catalogue keeps these lines
    (tools/gen-town-stations.mjs writes them); a new OUT_FILE moves the file named here (the harness refuses a mismatch). */
 const NEXT_MUTANTS = [
-  ['a released worker is not noted again', 'supabase/migrations/1513-hearth-arrivals-town-stations.generated.sql',
+  ['a released worker is not noted again', 'supabase/migrations/3225-training-stands-town-stations.generated.sql',
     "       where (ps.active_kind in ('gather', 'artisan', 'training')\n", "       where (false and ps.active_kind in ('gather', 'artisan', 'training')\n"],
-  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1513-hearth-arrivals-town-stations.generated.sql',
+  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/3225-training-stands-town-stations.generated.sql',
     '       where b.station_id is not null\n         and not exists', '       where false and b.station_id is not null\n         and not exists'],
 ];
 /* ...and in 1358-job-walk.sql's bodies (TS-5): [name, function, from, to], planted in the replayed database (the file's own pins refuse a
    moved body before any rule could) */
 const JOB_MUTANTS = [
-  ['an open job is not read', 'public.hr_town_doing(uuid,integer)', "then 'trade' else", "then 'idle' else"],
+  ['an open job is not read', 'public.hr_town_doing(uuid,integer)', "then 'trade' when", "then 'idle' when"],
   ['a job is never noted', 'public.hr_town_note_job()', 'insert into public.town_moves (user_id, slot, from_hunt, at) values (new.user_id, new.slot, null, now());', 'null;'],
-  ['a worker at a job needs a page', 'public.hr_town_bodies_at(text,integer,timestamp with time zone,uuid,integer)', "then 'trade' else", "then 'idle' else"],
+  ['a worker at a job needs a page', 'public.hr_town_bodies_at(text,integer,timestamp with time zone,uuid,integer)', "then 'trade' when", "then 'idle' when"],
   ['closing the page drops the job\'s stand', 'public.hr_town_move(integer,text,integer,integer,integer,integer,text)', 'where public.hr_town_work_kind(d.kind)', 'where false'],
   ['a settled job still works', 'public.hr_town_doing(uuid,integer)', 'and j.settled_at is null', 'and true'],
   ['a trade is hosted nowhere', 'public.hr_town_station_for(text,text,text)', 'h.kind = p_kind', "h.kind = p_kind and h.kind <> 'trade'"],
@@ -659,7 +712,15 @@ const WALK_MUTANTS = [
   ['every step of the view sends the whole town again', VIEW, "or (b.why = 'work' and not (", "or (false and not ("],
   ['walking up to the stands sends nobody', VIEW, "or (b.why = 'work' and not (", "or b.why = 'work' or (b.why = 'work' and not ("],
 ];
-const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]), BLOCK_MUTANTS.map((m) => [...m, blocked]), WALK_MUTANTS.map((m) => [...m, walks]));
+/* ...and in 3226-training-in-its-yard.sql's (TS-11); a fifth value is how many times the function holds the text */
+const YARD_MUTANTS = [
+  ['a hero in training leaves town (the bug)', 'public.hr_town_moves_settle(text,integer,uuid,integer)', 'h.ended_at is null and public.hr_hunt_away(h.hunt_id)', 'h.ended_at is null', 2],
+  ['its page is refused the town', VIEW, 'h.ended_at is null and public.hr_hunt_away(h.hunt_id)', 'h.ended_at is null', 2],
+  ['its training is no work', 'public.hr_town_doing(uuid,integer)', "then 'training' else", "then 'combat' else"],
+  ['its body is not read without a page', BODIES, "then 'training' else", "then 'combat' else"],
+  ['training ends at the gate', 'public.hr_town_note_move()', 'and public.hr_hunt_away(old.active_id)', ''],
+];
+const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]), BLOCK_MUTANTS.map((m) => [...m, blocked]), WALK_MUTANTS.map((m) => [...m, walks]), YARD_MUTANTS.map(([n, fn, from, to, times]) => [n, fn, from, to, trainees, times]));
 /* every mutant as [name, migration file, from, to] */
 const ALL_MUTANTS = MUTANTS.map(([n, f, t]) => [n, FILE, f, t]).concat(NEXT_MUTANTS.map(([n, p, f, t]) => [n, p.split('/').pop(), f, t]));
 
@@ -670,11 +731,11 @@ async function main() {
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   /* ONE MUTANT, IN ITS OWN PROCESS (the parent's --mutate spawns this): exit 0 caught, 10 escaped, 20 a harness fault */
   if (process.argv.includes('--mutant') && Number(process.argv[process.argv.indexOf('--mutant') + 1]) >= ALL_MUTANTS.length) {
-    const [name, fn, from, to, rule] = DB_MUTANTS[Number(process.argv[process.argv.indexOf('--mutant') + 1]) - ALL_MUTANTS.length];
+    const [name, fn, from, to, rule, times = 1] = DB_MUTANTS[Number(process.argv[process.argv.indexOf('--mutant') + 1]) - ALL_MUTANTS.length];
     const { db } = await bootReplay();
     const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn]));
-    if (def.split(from).length !== 2) { console.log('harness: anchor matches ' + (def.split(from).length - 1) + ' times'); process.exit(20); }
-    await db.exec(def.replace(from, () => to));
+    if (def.split(from).length !== times + 1) { console.log('harness: anchor matches ' + (def.split(from).length - 1) + ' times'); process.exit(20); }
+    await db.exec(def.split(from).join(to));
     let fails;
     try { fails = await rule(db); } catch (e) { fails = ['refused: ' + e.message]; }
     console.log(fails.length ? fails[0].slice(0, 90) : 'NOT caught: ' + name);
@@ -699,7 +760,7 @@ async function main() {
     process.exit(fails.length ? 0 : 10);
   }
   if (process.argv.includes('--mutate')) {
-    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db), ...await blocked((await bootReplay()).db), ...await walks((await bootReplay()).db)];
+    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db), ...await blocked((await bootReplay()).db), ...await walks((await bootReplay()).db), ...await trainees((await bootReplay()).db)];
     if (clean.length) { console.log('  ✗ clean control RED: ' + clean.join('; ')); process.exit(1); }
     console.log('  ✓ clean control green');
     /* the chain up to the migration under test, on disk once, so every mutant's process restores it instead of replaying it */
@@ -719,7 +780,7 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   const { db } = await bootReplay();
-  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db), ...await blocked((await bootReplay()).db), ...await walks((await bootReplay()).db)];
+  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db), ...await blocked((await bootReplay()).db), ...await walks((await bootReplay()).db), ...await trainees((await bootReplay()).db)];
   for (const f of fails) console.log('  ✗ ' + f);
   if (process.argv.includes('--load')) {
     const { db: ldb } = await bootReplay();

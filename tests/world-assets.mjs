@@ -732,6 +732,7 @@ function selftest(atlases) {
   s1('an effect naming a drawing script that is not in the tree', 's1-source', planted({ class: 'vfx', drawn: 'tools/world-art/no-such-script.mjs' }));
   s1('a world sprite claiming a drawing script', 's1-source', planted({ class: 'barrel', drawn: 'tools/world-art/glance-spark.mjs' }));
   s1('a standing sprite claiming the season\'s script', 's1-source', planted({ class: 'tree', drawn: 'tools/world-art/season-art.mjs' }));
+  s1('a standing sprite claiming the flags\' script', 's1-source', planted({ class: 'part', drawn: 'tools/world-art/arena-flags.mjs' }));
   s1('a building claiming the town-life script', 's1-source', planted({ class: 'lot', drawn: 'tools/world-art/town-life.mjs' }));
   /* a floor painted by rule is one of the named, by its own script, and a floor */
   s1('a floor nobody named, claiming a painter', 's1-source', planted({ class: 'terrain', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));

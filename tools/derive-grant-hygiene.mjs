@@ -515,6 +515,14 @@ export const LINKS = [
     target: '2700-death-replay.sql',
     patchIds: ['death_replay'],
   },
+  /* Link 34 (claude/project-thread-nigdgf, 2026-12-26) — ONE INSERTION, NO REMOVAL. 3200-arena.sql gives the engine the arena's two doors at the
+     HEAD of c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 33's TARGET. It is the new
+     last toucher. */
+  {
+    base: '2700-death-replay.sql',
+    target: '3200-arena.sql',
+    patchIds: ['arena'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -634,6 +642,22 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 34 — THE ARENA (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'arena',
+    name: 'the c_engine_allow array head (link 34, the arena)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-26 — ARENA (3200-arena.sql) ─────────────────────────
+    -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES. The first answers the
+    -- named account's own heroes' looks and other saved parties by an opaque id
+    -- (hero names and looks, no account); it writes that account's rate counters.
+    -- The second stores that account's party and a fight the engine just judged,
+    -- its newest ten.
+    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)',
+    'hr_arena_put(uuid,jsonb,jsonb,uuid)',
+`,
+    where: 'after',
   },
   /* ── LINK 33 — A DEATH'S LAST HALF MINUTE IS KEPT (an insertion at the head of c_engine_allow) ── */
   {

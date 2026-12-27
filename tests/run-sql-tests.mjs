@@ -738,6 +738,11 @@ const ALSO_LINTED = [
   /* THE REPLAY OF A DEATH (claude/project-thread-eh27b3, 2026-12-24): link 33 of HR_GRANT_HYGIENE_CHAIN, the server-only clips, the engine's door and
      the client's read: their revokes. */
   '2700-death-replay.sql',
+  /* THE ARENA (claude/project-thread-nigdgf, 2026-12-26): link 34 of HR_GRANT_HYGIENE_CHAIN, two server-only tables, the engine's two doors and the
+     client's read: their revokes. */
+  '3200-arena.sql',
+  /* THE ARENA'S LADDER (the same thread): two server-only tables, 3200's engine doors restated and the client's read: their revokes. */
+  '3201-arena-ladder.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1160,8 +1165,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET..
   '2180-claude-spend.sql',
   // link 33 (claude/project-thread-eh27b3, 2026-12-24) — the replay of a death: one engine entry INSERTED at the head of c_engine_allow, so its
-  // declared-removals list stays EMPTY. Its base is link 32's TARGET. It is the new last toucher.
+  // declared-removals list stays EMPTY. Its base is link 32's TARGET.
   '2700-death-replay.sql',
+  // link 34 (claude/project-thread-nigdgf, 2026-12-26) — the arena: two engine entries INSERTED at the head of c_engine_allow, so its declared-removals
+  // list stays EMPTY. Its base is link 33's TARGET. It is the new last toucher.
+  '3200-arena.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [
@@ -1384,6 +1392,10 @@ const code = new Map([...sources].map(([f, sql]) => [f, stripComments(sql)]));
 // code BEFORE sign-up — and a single-role map could only express that by
 // weakening the anon rule for everybody.)
 const CLIENT_CALLABLE = new Map([
+  /* THE ARENA (3200-arena.sql, 3201-arena-ladder.sql; claude/project-thread-nigdgf, 2026-12-26): two reads. The caller's own arena party and last ten
+     fights with three other saved parties by an opaque id; its own rating and record with the fifty highest. No account named, nothing written. */
+  ['hr_arena', ['authenticated']],
+  ['hr_arena_ranked', ['authenticated']],
   ['hr_load', ['authenticated']],
   /* WHY A HERO DIED (2200-death-why.sql): a read of the caller's own hunt, on the hunt gate. */
   ['hr_death_facts', ['authenticated']],

@@ -13,7 +13,7 @@
 // One parse an envelope: the section is replaced whole by each one.
 // ════════════════════════════════════════════════════════════════════════
 import { bothAt, buildOn, cleanBuild, pointsAt, spentHearth, spentRoad, grantsOf, standingBuild } from '../core/roads.js';
-import { FAVORED, FIRST_ROAD, ROAD_RULES, roadOf, STEPS } from '../data/roads.js';
+import { expertiseOf, FAVORED, FIRST_ROAD, ROAD_RULES, roadOf, STEPS } from '../data/roads.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -33,7 +33,7 @@ function sectionOf(sec) {
     hand: isWeapon(sec.hand) ? sec.hand : null,
     points: { road: count(P.road, at.road), hearth: count(P.hearth, at.hearth), both: count(P.both, bothAt(level)) },
     weapons: isObj(sec.weapons) ? sec.weapons : {}, hearth: isObj(sec.hearth) ? sec.hearth : {},
-    favored: FAVORED.some((f) => f.id === sec.favored) ? sec.favored : null,
+    favored: FAVORED.some((f) => f.id === sec.favored) ? sec.favored : null, expertise: expertiseOf(sec.expertise) ? sec.expertise : null,
     made: isObj(sec.made) ? sec.made : {}, active: count(sec.active, null), builds: count(sec.builds, 0),
     reset: quoteFrom(sec.reset), on: new Map(),
   };

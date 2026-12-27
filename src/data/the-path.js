@@ -56,10 +56,10 @@ export const THE_PATH = Object.freeze([
     'Level 2: first Talent point, spent in the Talents window.', 'talent_point'),
   row('first_leave', event('first_leave', 4), ['end_card', 'hunt-summary', 'blessings', 'loot_plan'], null, 'account',
     'Giant Rat task complete. Collect the gear reward from Tamsin.'),
-  /* the recruit press (Tyler RD-Q6 a, 2026-11-22; src/data/recruits.js, 1053-recruits.sql): the company comes in one press at Level 5 */
+  /* the recruit press (Tyler RD-Q6 a, 2026-11-22; src/data/recruits.js, 1053-recruits.sql): the company comes in one press before the first hunt, which ends at Level 5 */
   row('first_level_5', event('first_level_5', 5), ['characters', 'hero_strip', 'party_plan', 'storage'],
     ref('src/data/recruits.js', 'RECRUITS', undefined, ['live']), 'account',
-    '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.'),
+    'The Mill Cellar is clear. The Sewer is the next hunting ground.'),
   row('sewer', level(HUNTS('millrace_sewer')), ['hunts'], null, 'hero', 'Level 5: The Sewer unlocks for parties.'),
   /* the Risk pick at the first party ground on the scale (20 sections 1.2 and 3.1), its coach card hunt-tutorial.js risk_pick */
   row('risk', level(HUNTS('millrace_sewer')), ['hunts'], ON_SCALE('millrace_sewer'), 'account',

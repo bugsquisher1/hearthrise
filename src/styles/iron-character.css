@@ -12,8 +12,8 @@
 :root[data-ui="iron"] .ic .ik-row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"]:not(:lang(en)) .ic .ik-row > :first-child { white-space: normal; line-height: 1.15; }
 /* XP into the Level by the XP it needs: seven digits a side left 2 px at 1366, and eight (near Level 160) do not fit: the gap goes first, then the
-   numbers take a line of their own, never the label */
-:root[data-ui="iron"] .ic-under > .ik-row { flex-wrap: wrap; gap: 0 calc(1.5 * var(--m-ap)); }
+   numbers take a line of their own (`.ic-over .ik-row` below), never the label */
+:root[data-ui="iron"] .ic-under > .ik-row { gap: 0 calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-under > .ik-row > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .ic [data-ic-tip]:not(button) { cursor: help; }
 :root[data-ui="iron"] .ic-gap { height: calc(3 * var(--m-ap)); }
@@ -105,7 +105,7 @@
 :root[data-ui="iron"] .ic-skill > em { margin-left: calc(-2 * var(--m-ap)); font-style: normal; font-weight: 700; color: var(--k-gain); }
 :root[data-ui="iron"] .ic-from { margin-right: calc(4 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); }
 /* a name too long for its sum keeps the line, the sum and its total go under it ("Hit C...", the 50-party audit 2026-12-26) */
-:root[data-ui="iron"] .ic .ik-row:has(> b > .ic-from) { flex-wrap: wrap; row-gap: 0; }
+:root[data-ui="iron"] .ic :is(.ic-over .ik-row, .ik-row:has(> b > .ic-from)) { flex-wrap: wrap; row-gap: 0; }
 :root[data-ui="iron"] .ic .ik-row > b { margin-left: auto; }
 :root[data-ui="iron"] .ic-skill > i { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ic-skill > [data-skill="melee"] { background-image: url('../../assets/ui/iron/character/skill-melee.png'); }
@@ -149,7 +149,7 @@
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="boots"] { --ic-c: 2; --ic-r: 3; }
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="ring2"] { --ic-c: 3; --ic-r: 3; }
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="ring1"] { --ic-c: 4; --ic-r: 3; }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ik-row { column-gap: calc(2 * var(--m-ap)); }   /* "Elemental Protection" whole beside a hero's 28.3% */
+:root[data-ui="iron"] .ic-over .ik-row { column-gap: calc(2 * var(--m-ap)); }   /* "Elemental Protection" whole beside a hero's 28.3% */
 :root[data-ui="iron"] .ic[data-form="short"] .ic-skills { margin-top: 0; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-skill { height: calc(14 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-under { margin-top: calc(4 * var(--m-ap)); }

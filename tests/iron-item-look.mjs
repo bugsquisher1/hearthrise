@@ -373,7 +373,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE + '"]');
         const boots = await said();
         await shot(page, 'item-' + viewport.width + '-rare-one');
-        if (!/Item Level 11(?!\d)/i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
+        if (!/Item Level 14(?!\d)/i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
         await go(page, B + '.hw-pocket[data-item="iron_whetstone"]');
         const stone = await said();
         await shot(page, 'item-' + viewport.width + '-whetstone');

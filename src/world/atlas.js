@@ -22,7 +22,7 @@
 // SHEET_RETRY_MS.length more times, each LOAD_TRIES requests (src/render/images.js), then only by retry(): never a loop.
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
-import { atlasPaths, openManifest, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
+import { atlasPaths, openManifest, sheetOf, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
 import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../data/world/drawn.js';
 import { createBook, STUB_SPRITE } from './core/book.js';
 /* Each atlas image loads once per page (src/render/images.js): a remounted pane and the Character
@@ -71,6 +71,14 @@ export async function loadAtlasSet(o, set) {
   const [manifest, image] = await Promise.all([loadAtlasManifest(o, set), loadAtlasImage(o, set)]);
   return { manifest, image };
 }
+
+/** ONE set with every page's image, page 1 first (a set that outgrew one sheet): a sprite is cut from images[(its `page` || 1) - 1]. */
+export async function loadAtlasPages(o, set) {
+  const { manifest, image } = await loadAtlasSet(o, set);
+  return { manifest, image, images: [image, ...await Promise.all(sheetsIn(set, manifest).slice(1).map((sheet) => loadAtlasImage(o, sheet)))] };
+}
+/** Every sheet of a set, page 1 first. */
+const sheetsIn = (set, m) => [set, ...(m.pages || []).map((_, i) => sheetOf(set, i + 2))];
 
 /** The tables a base-grid map compiles and draws with: the terrain rows and the book's sprites (one missing compiles as a stub). */
 export function baseTables(book) {
@@ -134,6 +142,6 @@ export function createSceneImages(o) {
 export async function loadAtlases(o) {
   const manifests = await loadManifests(o, FIRST_OPEN_SETS);
   const art = createSceneImages(o);
-  await art.ensure(Object.keys(manifests));
+  await art.ensure(Object.keys(manifests).flatMap((set) => sheetsIn(set, manifests[set])));
   return { book: createBook(manifests), images: art.images };
 }

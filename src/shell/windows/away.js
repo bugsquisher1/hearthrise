@@ -51,14 +51,15 @@ import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPr
 import { renderNeeds, patchNeeds, rankNeeds, needsRowsOf } from '../needs-you.js';
 import { needNow, pressNeed } from '../needs-you/press.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
-import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
+import { ruleWords } from '../item-lore.js';
+import { pieceName, traitWords, standingWord, standingClass, reportWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, bossLineOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
-import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
+import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf, visitOf } from '../return-report.js';
 import { patchIronAway, ironAwayTitle, rowsShown } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
@@ -360,7 +361,7 @@ renderAway.patch = function patchAway(body, ctx) {
         key: (p) => p.id,
         build: (p) => element(ctx.doc, '<li class="haway-best ' + standingClass(p) + '"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
         /* ...and what its Traits do (QA pass 18 P2-5: the effect stood only in the bag's tooltip) */
-        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), ruleWords(p)); },
+        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), ruleWords(p, own(a))); },
       });
       /* ...and a job's words are its row in the jobs table, never said again here */
       /* ...nor the yard's end, which the head says whole ("Training ended (no gold for the next hour)" read as a third answer) */
@@ -515,7 +516,7 @@ async function restart(ctx, body, a) {
 renderAway.follow = function followAway(ctx, refresh) {
   const centre = ctx.alerts;
   if (!centre || typeof centre.subscribe !== 'function') return () => {};
-  const shown = new Set();
+  const shown = new Set(), visit = visitOf(ctx);
   /* `at`: the window this return is told in, the card or (?ui=iron) the hunt report of the hunt it tells (../return-report.js); the card opened over it leads back to it */
   let open = false, busy = false, at = 'away', behind = false;   // `behind`: the report is what the card's Back returns to
   const step = () => {
@@ -525,7 +526,9 @@ renderAway.follow = function followAway(ctx, refresh) {
     else if (open && !up) { dismissAll(ctx, at !== 'away'); at = 'away'; }
     open = up;
     const list = linesOf(ctx);
-    if (!up && list.some((a) => !shown.has(a.key)) && !ctx.wm.isOpen('death')) {
+    const told = !shown.size && visit.shut();   // closed while it still loaded: read, as any report the player closes
+    if (!up && list.length && told) { for (const a of list) shown.add(a.key); dismissAll(ctx, true); return; }
+    if (!up && list.some((a) => !shown.has(a.key)) && !ctx.wm.isOpen('death') && !visit.busy()) {
       for (const a of list) shown.add(a.key);
       open = true;
       at = returnOf(ctx) ? 'hunt-summary' : 'away';

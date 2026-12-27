@@ -193,8 +193,12 @@ async function fightArm(boot) {
   await db.query('update public.hr_clan_boss_fighters set countered = countered || jsonb_build_object($1::text, $2::int) where user_id = $3', [FIRST, c.breakEach[FIRST] * 2, A]);
   await tick(db); await tick(db);
   if (await lines(db, 'broke the Rat King%') !== 1 || !same(await one(db, 'select public.hr_clan_boss_broken($1)', [B]), [FIRST])) bad.push('CB-BROKEN one break made ' + await lines(db, 'broke the Rat King%') + ' lines, the engine reads ' + JSON.stringify(await one(db, 'select public.hr_clan_boss_broken($1)', [B])));
+  /* the poison he left on a four just before the break may still be cured, once, in the first 90 seconds (2026-12-27: Brena's healer does); after that never again */
+  const [a1b, b1b] = [await fighter(db, A), await fighter(db, B)];
+  await hunt(db, M, A, 'closed', from + 30 * 60000, 1.5); await hunt(db, M, B, 'viewed', from + 30 * 60000, 1.5);
   const [a2, b2] = [await fighter(db, A), await fighter(db, B)];
-  await hunt(db, M, A, 'closed', from + 30 * 60000, 30); await hunt(db, M, B, 'viewed', from + 30 * 60000, 30);
+  for (const [u, x, y] of [[A, a1b, a2], [B, b1b, b2]]) if (y.countered[FIRST] - x.countered[FIRST] > 1) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (y.countered[FIRST] - x.countered[FIRST]) + ' times in its first 90 seconds');
+  await hunt(db, M, A, 'closed', from + 31.5 * 60000, 28.5); await hunt(db, M, B, 'viewed', from + 31.5 * 60000, 28.5);
   const [a3, b3] = [await fighter(db, A), await fighter(db, B)];
   for (const [u, x, y] of [[A, a2, a3], [B, b2, b3]]) {
     if (y.countered[FIRST] !== x.countered[FIRST]) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (y.countered[FIRST] - x.countered[FIRST]) + ' more times');

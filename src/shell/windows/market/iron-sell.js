@@ -20,7 +20,7 @@ import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
 import { askDemand, demandOf, pieceDemandOf } from '../../market-demand.js';
 import { viewOf, readItem, readNamed, readLow, stackPick, calming } from './state.js';
-import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
+import { stacksOf, sellSuggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces, freeToSell } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
 import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, wantedAt } from './iron-parts.js';
@@ -129,7 +129,7 @@ export function patchSellSheet(v) {
   const g = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
   patchWell(sheet, ctx.doc, 'ms-qty', g ? g.qty : f.qty, off); patchWell(sheet, ctx.doc, 'ms-ask', g ? g.ask : f.ask, off);
   for (const b of sheet.querySelectorAll('[data-hs-act="ms-share"]')) prop(b, 'disabled', off);
-  const sug = suggested(id, s), mine = lastAsk(sc, id);
+  const sug = sellSuggested(sc, id, s, bid, whole0(f.qty)), mine = lastAsk(sc, id);
   patchChip(sheet, 'suggested', sug === null ? '' : t('market.suggested_2', { sug: whole(sug) }), off); patchChip(sheet, 'last', mine === null ? '' : t('market.mi_my_last', { n: whole(mine) }), off);
   const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), { tot, cut, fee, sold } = saleOf(r, qty, ask, bids), setup = setupHolding(cs, id);
   const why = s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : (bagRulesOf(cs) || { locked: new Set() }).locked.has(id) ? [t('market.mi_locked'), null, 'warn']
@@ -158,7 +158,7 @@ export function patchSellRare(v) {
   const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null, best = rareWant(cs, p);
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
   patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('market.mi_nothing_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
-    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);
+    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)], cs);
   /* a Wanted at this price or over takes the Rare at once, at its own price and with no fee, as a stack's does (saleOf) */
   const ask = g ? g.ask : whole0(f.pask), sold = best !== null && ask > 0 && ask <= best, pays = sold ? best : ask, cut = r ? pays - netEachOf(r, pays) : 0, fee = r && ask && !sold ? feeOf(r, 1, ask) : 0;
   const shut = !!p.locked && !g, why = p.locked ? [t('market.mi_locked'), null, 'warn'] : p.sell === null ? [t('market.mi_untradeable'), null, 'warn'] : !ask ? [t('market.mi_enter_price'), null, 'warn'] : ask < p.sell ? [t('market.mi_min_price'), gp(p.sell), 'warn'] : top !== null && ask > top ? [t('market.mi_max_price'), gp(top), 'warn']

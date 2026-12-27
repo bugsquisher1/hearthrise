@@ -33,6 +33,8 @@
 // `--play` runs each ground ONCE on the real engine (supabase/functions/hr-accrue accrueHunt, the world
 // tick's settle): a fresh solo hero from the start kit in the forest, a four-hero party in the cave,
 // thirty sim-minutes each, and prints falls and gold against supplies. Evidence, not a gate.
+import { tougherPm } from '../../tools/lib/ground-rates.mjs';
+import { DANGER_GROUNDS, lateHealthPm } from '../../src/data/danger.js';
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -481,14 +483,15 @@ cases['harder-pays-more'] = async (M) => {
   }).filter(Boolean)];
   for (const [L, roles, low, high, fullSet] of climbs) {
     if (ON_DEPTHS.includes(high)) {
-      /* (the Tanyards' four is not held: at 95 alone, the Ash Gardens' last band Level, it reads 1139 there and 1100 here, and the Tanyards lead from 96
-         on, as they did before the defaults moved: 1096 and 1070) */
-      for (const [size, who] of [[1, 'a lone tank'], ...(high !== 'the_tanyards' ? [[4, 'a party of 4']] : [])]) {
-        const [a, b] = [low, high].map((g) => payPm(g, { level: L, size, role: 'tank', own: 0, open: 4000 }));
-        console.log('    ' + who + ' at L' + L + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
+      /* (the Tanyards' four leads the Ash Gardens' from 95 on, 920 to 873, and is held there since 2026-12-26. A tank alone draws level with it over the Ash Gardens' last Levels, 480 to
+         504 at 95 and to 494 at 98: monsters have a quarter more Health from Level 100, so he is read at 98, and the harder ground is asked that much less, tougherPm) */
+      for (const [size, who] of [[1, 'a lone tank'], [4, 'a party of 4']]) {
+        const at = size === 1 && high === 'the_tanyards' ? L + 3 : L;
+        const [a, b] = [low, high].map((g) => payPm(g, { level: at, size, role: 'tank', own: 0, open: 4000 }));
+        console.log('    ' + who + ' at L' + at + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
         /* A TIE IS NOT A LOSS: the rows are kept to the nearest 10 permille, so a gap under one step of the table (614 against 610: the lone tank at 95
            on the rule's pay, ground-rates.js, 2026-12-25) reads nothing. A whole step under is still red (HOLD_GRAIN) */
-        if (!(a && b && b.xp > a.xp - HOLD_GRAIN)) bad.push(who + ' at L' + L + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+        if (!(a && b && b.xp > (a.xp * tougherPm(low, high, DANGER_GROUNDS, lateHealthPm)) / 1000 - HOLD_GRAIN)) bad.push(who + ' at L' + at + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
       }
       continue;
     }
@@ -509,7 +512,7 @@ cases['harder-pays-more'] = async (M) => {
 
 /* The glade put back to STAGED as a whole (flag + map), so the two leak mutants below have a staged hunt to leak. */
 const RESTAGE = [['src/data/hunts.js', "art: 'carrion_crow', travelS: 0, pull: 4, respawnMs: 60000,", "art: 'carrion_crow', travelS: 0, pull: 4, respawnMs: 60000, staged: true,"],
-  ['src/data/world/maps/index.js', "meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);", "meadowbrookThicket, coppercapWarrens, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);"],
+  ['src/data/world/maps/index.js', "meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, arena, arenaGreat, arenaFlags, sandboxHd64, ...packMaps('open')]);", "meadowbrookThicket, coppercapWarrens, wickstead, burningTower, arena, arenaGreat, arenaFlags, sandboxHd64, ...packMaps('open')]);"],
   ['src/data/world/maps/index.js', "export const STAGED_MAPS = Object.freeze([...packMaps('staged')]);", "export const STAGED_MAPS = Object.freeze([mosslightGlade, ...packMaps('staged')]);"]];
 const mutants = [
   /* an open pack's body drawn as another (HUNT_ART_ALIAS) whose sprite no atlas carries: the renderer would draw nothing */
@@ -564,9 +567,9 @@ const mutants = [
   { name: 'the Lime Kilns\' two commons pay half the XP (a lone ranger levels faster on the Tanyards)', case: 'harder-pays-more',
     edits: [['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1419,', 'def: 4, xp: 710,'], ['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1381,', 'def: 4, xp: 690,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,500,600,110,610,710,60,178]', '[[95,500,600,110,280,710,60,178]']] },
+    edits: [['src/data/ground-pay.js', '[[95,400,470,-20,480,560,-90,178]', '[[95,400,470,-20,220,560,-90,178]']] },
   { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', 'four: [[157,1110,1190,1030,1200,1410,1230,140]', 'four: [[157,1110,1190,1030,400,1410,1230,140]']] },
+    edits: [['src/data/ground-pay.js', 'four: [[157,890,990,830,970,1180,1000,140]', 'four: [[157,890,990,830,320,1180,1000,140]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */

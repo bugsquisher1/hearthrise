@@ -49,3 +49,22 @@ export const isHero = (u) => !!u && u.side === HERO;
 
 /** Is `u` a monster (a MONSTERS row), whatever side it stands on? */
 export const isMonster = (u) => !!u && u.side === MON;
+
+/* ── AN ARENA'S HEROES (src/core/arena/fight.js): each is placed on a side, so a hero can stand against a hero. No hunt places one,
+   so in a hunt isRival is never true and the three below read exactly as isMonster and "holds a target" do. ── */
+
+/** Is `u` a hero placed on a side: one of the eight of an arena fight? */
+export const isRival = (u) => isHero(u) && isPlaced(u);
+
+/** Is `u` something a hero's blow works on and that strikes heroes back: a monster, or a hero placed on a side? */
+export const isFoe = (u) => isMonster(u) || isRival(u);
+
+/** Is `o` such a unit, and against `u`? */
+export const isFoeOf = (u, o) => isFoe(o) && isEnemy(u, o);
+
+/** Is `u` in the fight now: a monster once it holds a target (its pull), an arena's hero from the first moment? */
+export const inFight = (u) => isRival(u) || Number.isInteger(u.target);
+
+/** WHICH WAY ROUND `u` READS THE FIELD when two tiles tie (grid.js TURNS): 0 in every hunt; in an arena its side's own (`ground.turns`), so a
+    side that starts across the field, or in another corner, plays the mirror of what the first one plays. */
+export const turnOf = (inst, u) => (inst.ground.arena === true ? inst.ground.turns[sideOf(u)] : 0);

@@ -7,11 +7,11 @@
   "source": "work_hammer.png",
   "frame": [
     29,
-    27
+    26
   ],
   "anchor_px": [
     14,
-    15
+    14
   ],
   "footprint": [
     1,
@@ -23,8 +23,8 @@
       "fps": 0,
       "loop": false,
       "dirs": {
-        "e": 8,
-        "w": 8
+        "e": 9,
+        "w": 9
       }
     }
   ],

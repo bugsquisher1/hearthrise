@@ -23,6 +23,8 @@
 //   Tyler 2026-12-27: "the pickaxes are not in their hands lol", "all the tools are floating", "The arms look fake af hahaha".
 //   AW-12 at its work a hero is its own attack clip seen from the side, on every frame its own fist is where its tool is held, on every look and
 //         facing both ways, and every look's tool comes down on the same place. Until the sheet of its body is in, it stands there
+//   AW-13 a hand is on the handle at every moment, not just at the blow (the coordinator, same day: a miner's pick stood over its helmet, both hands at
+//         its waist): on every look at every job the tool is in sight from the fist out, and only a hand raised to the face swings it overhead
 //   AW-11 a hero's job ends and its weapon is back, and it stands on its stand again
 //
 // mutant-anchors: src/world/at-work.js src/world/render/bare-hands.js src/data/world/town/at-work.js src/world/town-scene.js src/world/walk-scene.js src/world/core/compose.js src/data/world/stations.js
@@ -218,6 +220,41 @@ async function rules(root) {
     for (const xs of falls.values()) if (Math.max(...xs) - Math.min(...xs) > 2) fail('AW-12', 'looks at one rock hold their picks at ' + [...xs].join(', '));   // 2 px: a low hand leans less
   }
 
+  /* AW-13: every look at every job, through a whole turn, as it is drawn: the body over a tool behind it. The tool's own drawing says which way it points */
+  const lie = new Map(), way = (tool) => {
+    const key = tool.id + tool.anim + tool.dir + tool.frame;
+    if (!lie.has(key)) {
+      const [w, h] = sprites[tool.id].frame, [ax, ay] = sprites[tool.id].anchor, px = pixels(tool.id, tool.anim, tool.dir, tool.frame), on = [];
+      for (let i = 0; i < w * h; i++) if (px[4 * i + 3] > 40) on.push([i % w - ax, ay - Math.floor(i / w)]);
+      const x = on.reduce((a, q) => a + q[0], 0) / on.length, y = on.reduce((a, q) => a + q[1], 0) / on.length;
+      lie.set(key, { on, deg: (Math.atan2(y, Math.abs(x) * Math.sign(x * (tool.dir === 'w' ? -1 : 1))) * 180) / Math.PI });
+    }
+    return lie.get(key);
+  };
+  const drawn = new Map(), body = (d) => {
+    const key = d.id + d.frame + '|' + d.bare.lean + '|' + d.bare.down + '|' + d.bare.side;
+    if (!drawn.has(key)) { const px = pixels(d.id, 'attack', 'e', d.frame), [w, h] = sprites[d.id].frame; workFrame(px, w, h, sprites[d.id].anchor, d.bare); drawn.set(key, px); }
+    return drawn.get(key);
+  };
+  const RAISED = 28;   // art px over the feet: the chin of most looks
+  for (const id of [...Object.keys(W.TRADES), 'river_bank']) {
+    const jobs = new Map();
+    for (const p of by[id].stands.slice(0, by[id].primary)) { const j = trade.jobOf(p, id); jobs.set(j ? j.row.tool : 'rod', p); }
+    for (const p of jobs.values()) for (const look of worn) {
+      const still = { to: (s) => ({ x: s ? s[0] : 0, y: s ? s[1] : 0, there: true }) }, seen = new Set();
+      for (let k = 0; k < (id === 'river_bank' ? 400 : 100); k++) {
+        const u = trade.pose(p, id, T0 + k * 40, still, 1000, look), tool = u.units.find((x) => /^work_(?!chips|catch)/.test(x.id)), key = tool.frame + '|' + u.draw.frame + '|' + u.draw.bare.lean;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const { on, deg } = way(tool), s = sprites[u.draw.id], [w] = s.frame, px = body(u.draw), hand = fist(u.draw.id, u.draw.frame, u.draw.bare), behind = tool.y < u.y, what = look + ' at ' + id + ', ' + tool.id + ' frame ' + tool.frame;
+        if (!hand) { fail('AW-13', what + ': no hand on it'); continue; }
+        if (tool.id !== 'work_rod' && deg > 72 && hand[1] < RAISED) fail('AW-13', what + ' stands upright (' + Math.round(deg) + ' degrees) in a hand at its waist or chest, ' + hand[1] + ' px up');
+        const free = behind ? on.filter(([x, y]) => { const cx = s.anchor[0] + hand[0] + x, cy = s.anchor[1] - hand[1] - y; return cx < 0 || cx >= w || cy < 0 || !(px[4 * (cy * w + cx) + 3] > 40); }).length : on.length;
+        if (free < on.length * 0.7) fail('AW-13', what + ' shows ' + free + ' of its ' + on.length + ' pixels, the rest behind the hero');
+      }
+    }
+  }
+
   /* AW-11 */
   { const p = by.mine.stands[0], cast = m.createTownCast(map, { sprites }), at = (work, now) => cast.frame([walker(p, 'mine', { work })], now, T0 + now).find((x) => x.ref);
     for (let k = 0; k < 60; k++) at(true, 1000 + k * 50);
@@ -262,6 +299,8 @@ const MUTANTS = [
   ['a long arm lands past the rock', 'AW-12', 'src/world/at-work.js', 'off.x -= side * (handOf(b.hit)[0] - HAND[0]);', ''],
   ['it works in a sheet that is not in', 'AW-12', 'src/world/at-work.js', 'can = b && (!ready || ready(b.id))', 'can = b'],
   ['it stands idle at its work', 'AW-12', 'src/world/walk-scene.js', "anim: draw ? 'attack' : anim", 'anim'],
+  ["a miner's pick stands over its helmet", 'AW-13', 'src/data/world/town/at-work.js', 'up: 30, hit: 21', 'up: 12, hit: 21'],
+  ['a tool goes behind its hero', 'AW-13', 'src/world/at-work.js', 'deg > 90 ? -1 : over', 'deg > 20 ? -1 : over'],
   ['a look has no body', 'AW-10', 'src/data/world/town/work-bodies.js', "  witch: {", "  witches: {"],
   ['a bit of a spear hangs in the air', 'AW-10', 'src/data/world/town/work-bodies.js', '[0, 18, 8, 28], ', '[6, 22, 8, 25], '],
   ['the feet go with the sword', 'AW-10', 'src/world/render/bare-hands.js', 'if (near || head || legs)', 'if (near || head)'],

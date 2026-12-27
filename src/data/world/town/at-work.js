@@ -77,12 +77,13 @@ export const TRADES = Object.freeze({
   rune_block: trade({ tool: 'work_mallet', chips: 'work_chips_rune', moves: 'tap', strokes: 4, reach: 20, far: 84, left: true }),
 });
 /* ANGLES: a tool's own way at each named moment, degrees up from straight ahead when the hero faces right; the art script draws a frame for each
-   (tools/world-art/work-tools-2026-12-27.mjs), turned round the hand. Over 90 the tool goes behind the body. A hero whose hands stay low in its raised
-   frame takes the `Low` row, so the tool isn't lost behind its back, and one whose hands stay high at the blow the `High` row, so it still
+   (tools/world-art/work-tools-2026-12-27.mjs), turned round the hand. Over 90 the tool goes behind the body. Only a look that lifts its hands to
+   its face swings overhead. The rest, most of them, take the `Low` row: a shorter swing in front of the chest, the handle in sight all the way from
+   the fist (a miner's pick stood over its helmet with both hands at its waist). One whose hands stay high at the blow the `High` row, so it still
    comes down onto the work (src/world/at-work.js). `len`: from the hand to the part that strikes. */
 const tool = (len, angles) => Object.freeze({ len, angles: Object.freeze(angles), at: Object.freeze(Object.keys(angles)) });
-const swung = (len, blow, after) => tool(len, { rest: 38, high: 100, back: 114, highLow: 80, backLow: 97, fall: 58, blow, after, blowHigh: blow - 26, afterHigh: after - 20 });
-const tapped = (len) => tool(len, { rest: 45, high: 98, highLow: 76, fall: 52, blow: -4, after: 20, blowHigh: -30, afterHigh: -4 });
+const swung = (len, blow, after) => tool(len, { rest: 38, high: 100, back: 114, highLow: 54, backLow: 66, fall: 58, fallLow: 36, blow, after, blowHigh: blow - 26, afterHigh: after - 20 });
+const tapped = (len) => tool(len, { rest: 45, high: 98, highLow: 62, fall: 52, fallLow: 36, blow: -4, after: 20, blowHigh: -30, afterHigh: -4 });
 export const TOOLS = Object.freeze({
   work_pick: swung(14, -4, 14),
   work_axe: swung(14, 0, 18),
@@ -93,15 +94,15 @@ export const TOOLS = Object.freeze({
   work_ladle: tool(12, { rest: 14, blow: 2, after: 8 }),
   work_peel: tool(20, { rest: 6, blow: 0 }),
 });
-/* a hand this many art px over the feet or more is a high one: raised, at the blow */
-export const HIGH = Object.freeze({ up: 21, hit: 21 });
+/* a hand this many art px over the feet or more is a high one: raised (at the face), at the blow */
+export const HIGH = Object.freeze({ up: 30, hit: 21 });
 /* the hand the works are laid out for, art px from the feet; a look whose hand is further out at the blow stands that much further back */
 export const HAND = Object.freeze([6, 15]);
 
 /* FISHING. A hero in the row behind the bank's first holds its rod and waits. The rod's clip at each bank (`river`: water beside it, `shore`: water below it), its bobber, art px from the feet: [across, down], and its catch.
    ROD: its frames in order, each with its body and the rod's angle. The line hangs from the hand, so a bobber is that far from HAND whoever fishes */
 const beat = (body, deg, lean = 0) => Object.freeze({ body, deg, lean });
-export const ROD = Object.freeze({ wait: beat('hit', 38), dip: beat('hit', 38), bite: beat('hit', 32), back: beat('up', 118, -1), cast: beat('hit', 40, 1), pull: beat('hit', 70, -1), lift: beat('up', 80, -1), hold: beat('hit', 62) });
+export const ROD = Object.freeze({ wait: beat('hit', 38), dip: beat('hit', 38), bite: beat('hit', 32), back: beat('up', 84, -1), cast: beat('hit', 40, 1), pull: beat('hit', 70, -1), lift: beat('up', 80, -1), hold: beat('hit', 62) });
 export const FISHING = Object.freeze({
   at: Object.freeze({ river_bank: 'river', shore: 'shore' }),
   tool: 'work_rod', bob: Object.freeze({ river: Object.freeze([49, 0]), shore: Object.freeze([32, 34]) }),

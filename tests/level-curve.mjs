@@ -103,7 +103,9 @@ const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 2, C7_HOURS = 2;
 const C7_AT_DEPTH = 1.4;
 /* RULED BY TYLER (2026-12-27, 18:10Z, by card: "Let leveling at Muster Barrows go 6% faster at Level 70, for stronger Tempering?" "Yes, allow it"): this one cell reads
    1.89 with a Tempering rank at 4 Item Levels, 1.79 before, over the band's 1.83. It is judged, in the same band, round what it read before, so a rise past 2.15 is red. */
-const C7_RULED = { muster_barrows: { 70: 1.79 } };
+/* RULED BY TYLER (2026-12-27, on packs that rest about their rooms: "Yes, and leave gold and XP as they are"): a four with no tank kills slower on these two late
+   grounds and their Level XP is not raised for it. Each cell is judged, in the same band, round what it read at the ruling, so a further loss is still red. */
+const C7_RULED = { ash_gardens: { 95: 0.91, 99: 0.86 }, cobalt_delvings: { 142: 0.75 }, muster_barrows: { 70: 1.79 } };
 /* A HUNT OF ROOMS HAS NO HELD DEPTH (`rooms`, src/data/hunt-grounds.js: the Mill Cellar since The First Adventure, 2026-12-25): its five rooms are cleared once and
    its boss ends the hunt, so nobody stands there at a depth for hours, which is all this claim measures. Its pace is a first hour's, and tests/early-pace.mjs holds
    that: Level 5 in 0.05 to 0.085 h, no Level cheaper than the one before. */

@@ -53,7 +53,7 @@ No fact is copied. The formulas and their edges stay in `formulas-architecture.j
 | Typed edges (one writes what another reads) | 325 |
 | Edges the formula register declares | 191 |
 | Calls between formula homes, read from the code | 41 |
-| Levers joined, and knobs | 299, 29 |
+| Levers joined, and knobs | 300, 29 |
 | Targets joined, and how many reach a measured outcome | 100, 37 |
 <!-- /graph:counts -->
 
@@ -215,7 +215,7 @@ CAREER      over many hunts, through earned XP becoming Levels and skill, it als
 <!-- graph:source -->
 Measured data: sensitivity-matrix, GitHub run 44969087150,44971044252,44972398698,44976040886, tree 0,1,2,3, 68 cells, 0+4 seeds. Rule: the sensitivity lane's own rule: an effect is resolved beyond Student's t times its standard error over the seeds, and beyond half a percent.
 
-Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 274 of 299.
+Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 275 of 300.
 <!-- /graph:source -->
 
 **How a direction is predicted.** A quantity's depth is the fewest mechanics between the lever and it. Its predicted direction is the direction of its shortest paths. If two shortest paths disagree the answer is "mixed" and the graph does not call it. A longer path that disagrees is kept and printed as the counter-path. This is a reading of a graph. It knows directions, never sizes.
@@ -403,13 +403,13 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 | 31 | `GF-52cf6242` | writers | C-WEAKNESS / E44 | 12 | C-WEAKNESS and E44 both write drop.chance. The register holds no edge between them |
 | 32 | `GF-21c102d6` | feeds | P01 / P37 | 12 | P01 writes hero.level and P37 reads it. The register holds no edge between them |
 | 33 | `GF-2bcdd401` | feeds | C-SPELL-SHELL / E18 | 11 | C-SPELL-SHELL writes hero.manaCost and E18 reads it. The register holds no edge between them |
-| 34 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 10 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
-| 35 | `GF-27240a11` | feeds | C-HURT / E18 | 10 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
-| 36 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
-| 37 | `GF-631efa95` | feeds | C-MON-DEF / C-HERO-POWER | 10 | C-MON-DEF writes mon.defCut and C-HERO-POWER reads it. The register holds no edge between them |
-| 38 | `GF-6872e027` | feeds | E18 / O-SUSTAIN | 10 | E18 writes supplies.used and O-SUSTAIN reads it. The register holds no edge between them |
-| 39 | `GF-6bf926a5` | feeds | E18 / O-REGENSHARE | 10 | E18 writes supplies.used and O-REGENSHARE reads it. The register holds no edge between them |
-| 40 | `GF-6ee0cbba` | feeds | C-WEAKNESS / E45 | 10 | C-WEAKNESS writes drop.chance and E45 reads it. The register holds no edge between them |
+| 34 | `GF-e5134636` | carrier | E10 / E12 | 11 | The register says E10 feeds E12, and E10 writes nothing E12 reads (E10 writes pull.rows) |
+| 35 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 10 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
+| 36 | `GF-167b8a1b` | call | C-REGEN / E12 | 10 | E12 reaches `tickHeroes` in the home of C-REGEN (src/core/hunt/pull-cycle.js:503), and no quantity is declared between them (C-REGEN writes hero.regen) |
+| 37 | `GF-27240a11` | feeds | C-HURT / E18 | 10 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
+| 38 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
+| 39 | `GF-631efa95` | feeds | C-MON-DEF / C-HERO-POWER | 10 | C-MON-DEF writes mon.defCut and C-HERO-POWER reads it. The register holds no edge between them |
+| 40 | `GF-6872e027` | feeds | E18 / O-SUSTAIN | 10 | E18 writes supplies.used and O-SUSTAIN reads it. The register holds no edge between them |
 
 228 ghost edges in all. The rest: `node tools/balance-program/graph.mjs --findings`.
 <!-- /graph:ghosts -->

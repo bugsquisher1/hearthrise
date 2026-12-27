@@ -433,3 +433,5 @@
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"b392e4d9","on":"2026-12-27","fn":"hr-accrue","bytes":47,"why":"the Goblin Digger's row says his blast is 0.6 of a Brute's (roomPm, src/data/monsters.js, Tyler 2026-12-26)"}
 {"id":"1c87c4dc","on":"2026-12-27","fn":"hr-accrue","bytes":473,"why":"473 bytes: monsters hit harder past Depth 25 from The Icehouse up (DEEP_BLOWS in src/data/danger.js, deepBlows in src/core/hunt/danger.js), Tyler's yes of 2026-12-27; a blow is priced in the engine"}
+{"id":"ecc174f3","on":"2026-12-27","fn":"hr-accrue","bytes":5975,"why":"Packs at rest (Tyler, 2026-12-26): the 22 open grounds' standing tiles (src/data/grounds/dens.js, 4 KB) and the pull that starts when the leader is seen"}
+{"id":"9e8978ef","on":"2026-12-27","fn":"hr-accrue","bytes":393,"why":"natural packs: where each pack stands (dens.js), and the leader walking on into the room as it runs in"}

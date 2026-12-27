@@ -85,6 +85,12 @@
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
 //   SC-44 THE WIND ON AN OPEN GROUND (src/data/world/hunt-wind.js): each row names a real hunting ground and real tones, its ripples lie on open brook only,
 //         its wheat bends as a gust passes and stands up again, dust rises only from walking feet in a dirt yard, and Particles off leaves the brook alone
+//   SC-45 WHAT NEVER QUITE STANDS STILL (src/data/world/hunt-stir.js): water, steam, sparks, mist. Every row names things its ground has; a moved piece of painted water
+//         stays on open water inside one square of the canvas and off whatever lies on it; steam and smoke never cross a body; Particles off leaves the water alone
+//   SC-46 A GROUND'S OTHER LOOKS (src/data/world/ground-looks.js): picked from the server's clock, so every party there sees the same one, and kept while it is on screen; most of the time the ground is as it is; a look changes no tile a
+//         hero walks, no monster and nothing that stands there, and its paint covers its own part of the ground only
+//   SC-47 NO FIGHT STANDS IN A STILL PICTURE (a real hunt filmed 2026-12-27: nothing moved at the Tanyards' first fight): round every pack of every ground, in the part of the picture
+//         no window covers, the ground itself moves
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
 //         client_state holds it) draws each effect at its OWNER's opacity: the viewed hero's, another hero's, a monster's (0 draws
@@ -162,8 +168,15 @@ async function load(base) {
     RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
     MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
+    HL: await u('src/data/world/hunt-light.js'),
+    PL: await u('src/data/world/pool-light.js'),
     WI: await u('src/world/core/wind.js'),
     WID: await u('src/data/world/hunt-wind.js'),
+    ST: await u('src/world/core/stir.js'),
+    GR: await u('src/data/hunt-grounds.js'),
+    STD: await u('src/data/world/hunt-stir.js'),
+    GL: await u('src/data/world/ground-looks.js'),
+    HD: await u('src/world/hunt-door.js'),
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
@@ -1251,10 +1264,13 @@ async function rules(M) {
     ok('SC-31', list.atmos && list.atmos.floor.length === d0.floor.length, 'the hunt\'s draw list must carry its air');
   }
 
+  /* a row's map: a ground's own, or one of its looks ('<map>:<look>') */
+  const rowNamed = (id, maps = M.MAPS.WORLD_MAPS) => { const row = maps.find((m) => m.id === id.split(':')[0]); return row && id.includes(':') ? M.GL.lookRows(row)[id] : row; };
+
   { // SC-44: THE WIND (src/data/world/hunt-wind.js, src/world/core/wind.js), over every ground that has a row
     const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
     for (const [id, row] of Object.entries(M.WID.HUNT_WIND)) {
-      const src = [...M.MAPS.WORLD_MAPS, ...M.MAPS.STAGED_MAPS].find((m) => m.id === id);   // a ground painted before it opens has its wind waiting for it
+      const src = rowNamed(id, [...M.MAPS.WORLD_MAPS, ...M.MAPS.STAGED_MAPS]);   // a ground painted before it opens has its wind waiting for it
       ok('SC-44', !!src && src.kind === 'hunt', id + ' must be a hunting ground');
       const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 };
       const at = (t, o) => M.WI.windDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o), all = (d) => d.floor.concat(d.air, d.glow);
@@ -1273,6 +1289,82 @@ async function rules(M) {
     const farm = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'wickstead'), M.tables), [wx, wy, ww, wh] = M.WID.HUNT_WIND.wickstead.gust.beds[0].box;
     const ears = Array.from({ length: 80 }, (_, k) => M.WI.windDraws(farm, k * 125, { ox: wx * 32, oy: wy * 32, w: ww * 32, h: wh * 16 }, 32, { floor: [], air: [], glow: [] }).floor.filter((r) => r.tone === 'atmos-ear').length);
     ok('SC-44', Math.max(...ears) > 20 && Math.min(...ears) === 0, 'the wheat must bend and stand up again: ' + Math.min(...ears) + ' to ' + Math.max(...ears) + ' ears');
+  }
+
+  { // SC-45: WHAT NEVER QUITE STANDS STILL (src/data/world/hunt-stir.js, src/world/core/stir.js), over every ground that has a row
+    const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8'), beat = M.WID.WIND_BEAT_MS, SQUARE = 512, all = (d) => d.floor.concat(d.air, d.glow);
+    for (const [id, row] of Object.entries(M.STD.HUNT_STIR)) {
+      const src = rowNamed(id);
+      ok('SC-45', !!src && src.kind === 'hunt', id + ' must be an open hunting ground');
+      const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 }, at = (t, o) => M.ST.stirDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o);
+      for (const q of [...(row.rise || []), ...(row.wink || [])]) ok('SC-45', !!q.at || map.objects.some((o) => o.id === q.of), id + ': nothing called ' + q.of + ' stands there');
+      const some = all(at(9000)), off = all(at(9000, { bits: 'off' })), less = all(at(9000, { bits: 'less' })), wet = row.swell || row.foam || row.flow || row.bubble;
+      ok('SC-45', some.length > 0 && some.every((r) => [r.x, r.y, r.w, r.h, r.n].every(Number.isInteger) && r.w > 0 && r.h > 0 && css.includes('--world-' + r.tone + ':')), id + ': every piece is whole art px in a tone of tokens.css');
+      ok('SC-45', wet ? off.length > 0 && off.length <= less.length && less.length <= some.length : !off.length && less.length < some.length, id + ': Particles off leaves the water alone, Fewer draws fewer: ' + [off.length, less.length, some.length]);
+      ok('SC-45', JSON.stringify(at(9000)) === JSON.stringify(at(9000 + beat / 2)) && [1, 2, 3, 4, 5, 6].some((k) => JSON.stringify(at(9000)) !== JSON.stringify(at(9000 + k * beat))), id + ': it moves on its beat and only on it');
+      /* the water: moved inside one square of the canvas, on open water that nothing lies on */
+      const on = (row.swell || {}).on, lies = new Set(map.objects.flatMap((o) => Array.from({ length: (o.fw || 1) * (o.fh || 1) }, (_, k) => (o.x + (k % (o.fw || 1))) + ',' + (o.y + Math.floor(k / (o.fw || 1))))));
+      for (const t of [9000, 9000 + 3 * beat, 9000 + 6 * beat]) for (const r of all(at(t, { bits: 'off' })).filter((q) => q.take)) {
+        const [x0, x1] = [Math.min(r.x, r.x - r.take), Math.max(r.x, r.x - r.take) + r.w - 1], one = (a, b) => Math.floor(a / SQUARE) === Math.floor(b / SQUARE);
+        ok('SC-45', one(r.x - r.take, r.x - r.take + r.w - 1) && one(r.y, r.y + r.h - 1), id + ': a strip is taken from inside one square of the ground: ' + JSON.stringify(r));
+        if (on && !row.swell.boxes) for (let x = Math.floor(x0 / 32); x <= Math.floor(x1 / 32); x++) { const y = Math.floor(r.y / 32); ok('SC-45', map.ground[y * map.w + x] === on && !lies.has(x + ',' + y), id + ': painted water moves on open water, off what lies on it: ' + [x, y]); }
+      }
+      /* steam and smoke keep off a body standing right over them */
+      const puffs = (row.rise || []).filter((q) => q.kind !== 'spark' && q.of), stand = puffs.flatMap((q) => map.objects.filter((o) => o.id === q.of).map((o) => ({ x: o.x + ((o.fw || 1) - 1) / 2, y: o.y - 0.4 })));
+      const crossing = (units) => { let n = 0; for (let k = 0; k < 12; k++) n += at(9000 + k * 500, { units }).air.filter((r) => stand.some((u) => r.x < (u.x + 0.5) * 32 + 12 && r.x + r.w > (u.x + 0.5) * 32 - 12 && r.y < (u.y + 1) * 32 && r.y + r.h > (u.y + 1) * 32 - 44)).length; return n; };
+      if (stand.length) ok('SC-45', crossing([]) > 0 && crossing(stand) === 0, id + ': steam rises where nobody stands and never over a body: ' + [crossing([]), crossing(stand)]);
+    }
+  }
+
+  { // SC-46: A GROUND'S OTHER LOOKS (src/data/world/ground-looks.js)
+    const { GROUND_LOOKS, LOOK_BOX, LOOK_MS, lookOf, lookRows } = M.GL, NOW = Date.UTC(2026, 11, 27), times = Array.from({ length: 4000 }, (_, k) => NOW + k * LOOK_MS);
+    const rows = { 'hunt-stir': M.STD.HUNT_STIR, 'hunt-wind': M.WID.HUNT_WIND, 'hunt-light': M.HL.HUNT_LIGHT, 'pool-light': M.PL.LIT_SPOTS };
+    for (const [file, r] of Object.entries(rows)) for (const key of Object.keys(r).filter((k) => k.includes(':'))) ok('SC-46', !!rowNamed(key), file + '.js has a row for ' + key + ', which is no look of any ground');
+    for (const [id, looks] of Object.entries(GROUND_LOOKS)) {
+      const src = M.MAPS.WORLD_MAPS.find((m) => m.id === id), base = M.MC.compileMap(src, M.tables), all = lookRows(src), seen = {};
+      for (const at of times) { const got = lookOf(id, at); seen[got] = (seen[got] || 0) + 1; }
+      ok('SC-46', times.every((at) => lookOf(id, at) === lookOf(id, at + LOOK_MS - 1)) && lookOf(id, null) === id && lookOf('mill_cellar', NOW) === 'mill_cellar', id + ': every party finds the same look for the whole stretch, and a ground with no looks has none');
+      ok('SC-46', seen[id] >= times.length * 0.6, id + ': most of the time it must show the ground as it is: ' + JSON.stringify(seen));
+      const cells = (map) => new Map(M.K.groundOf(map, M.book, M.tables, 32).tiles.map((q) => [q.x / 32 + ',' + q.y / 32, q.set + ' ' + q.sx + ',' + q.sy])), plain = cells(base), [bx, by, bw, bh] = LOOK_BOX[id];
+      for (const l of looks) {
+        const key = id + ':' + l.id, map = M.MC.compileMap(all[key], M.tables), own = cells(map), n = (seen[key] || 0) / times.length * 100, t = l.paint && M.book.terrains[l.paint];
+        ok('SC-46', Math.abs(n - l.of) < 2.5, key + ': ' + l.of + ' stretches in a hundred must have it, ' + n.toFixed(1) + ' do');
+        ok('SC-46', map.id === id && map.maskHash === base.maskHash && JSON.stringify([map.path, map.spawns, map.start, map.objects]) === JSON.stringify([base.path, base.spawns, base.start, base.objects]), key + ': a look changes no tile a hero walks and nothing that stands there');
+        ok('SC-46', !l.paint || (!!t && t.cycle[0] === bw && t.cycle[1] === bh), key + ': its paint must be a terrain ' + bw + ' by ' + bh + ' tiles');
+        const changed = [...own].filter(([at, q]) => plain.get(at) !== q).map(([at]) => at.split(',').map(Number)), inBox = changed.filter(([x, y]) => x >= bx && y >= by && x < bx + bw && y < by + bh);
+        ok('SC-46', own.size === plain.size && changed.length === inBox.length && (l.paint ? inBox.length > bw * bh * 0.2 : !inBox.length), key + ': its paint covers its own part of the ground and nothing else: ' + changed.length + ' tiles changed, ' + inBox.length + ' of them its own');
+        ok('SC-46', !!(l.paint || M.HL.HUNT_LIGHT[key]) && !!M.STD.HUNT_STIR[key], key + ': it must look unlike an ordinary day, and move as it should');
+      }
+    }
+    const boot = readFileSync(join(M.base, 'src/world/world-boot.js'), 'utf8'), door = readFileSync(join(M.base, 'src/world/hunt-maps.js'), 'utf8');
+    ok('SC-46', /map: lookOf\(sc\.map, at \|\| Date\.now\(\)\)/.test(boot) && /rows: Object\.assign\(\{\}, \.\.\.DRAWN_MAPS\.map\(\(m\) => lookRows\(m\)\)\), of: lookOf/.test(door), 'the World must ask for the look of the ground it shows, on the server\'s clock');
+    const { ROW_OF, openHunts, lookOf: hereNow } = M.HD, times2 = times.slice(0, 200), odd = times2.find((at) => lookOf('wickstead', at) !== 'wickstead'), even = times2.find((at) => lookOf('wickstead', at) === 'wickstead');
+    openHunts([], {}, null, { rows: lookRows(M.MAPS.WORLD_MAPS.find((m) => m.id === 'wickstead')), of: lookOf });
+    const first = hereNow('wickstead', odd), later = hereNow('wickstead', even); hereNow('town_common', even);
+    ok('SC-46', first !== 'wickstead' && !!ROW_OF[first] && later === first && hereNow('wickstead', even) === 'wickstead', 'a ground must keep the look it opened with while it is on screen, and look again the next time: ' + [first, later]);
+  }
+
+  { // SC-47: NO FIGHT STANDS IN A STILL PICTURE: the ground's own movement (wind, stir, air) seen from every pack, 1440 by 810 at two px a px, the windows of a hunt left out
+    const { HUNT_GROUNDS } = M.GR, W = 360, H = 202.5, hold = (v, half, tiles) => Math.min(tiles * 32 - half, Math.max(half, v)), still = [];
+    for (const src of M.MAPS.WORLD_MAPS.filter((m) => m.kind === 'hunt' && HUNT_GROUNDS[m.id])) {
+      const map = M.MC.compileMap(src, M.tables);
+      for (const [n, p] of Object.values(HUNT_GROUNDS[src.id].pockets).entries()) {
+        const [px, py] = p.pull || [p.spawns[0].x, p.spawns[0].y], cx = hold((px + 0.5) * 32, W, map.w), cy = hold((py + 0.5) * 32, H, map.h), view = { ox: cx - W, oy: cy - H, w: 2 * W, h: 2 * H }, moved = new Set();
+        for (let k = 0; k < 16; k++) {
+          const t = 30000 + k * 375, d = M.AT.atmosDraws(map, t, view, 32, {});
+          M.ST.stirDraws(map, t, view, 32, M.WI.windDraws(map, t, view, 32, d, {}), {});
+          for (const r of d.floor.concat(d.air, d.glow)) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+            const u = x - cx, v = y - cy;   // off the party's frames, the analyzer and the bars below
+            if (Math.abs(u) < W && v > -H && v < 127 && !(u < -195 && v < 27) && !(u > 215 && v < -88)) moved.add(y * 8192 + x);
+          }
+        }
+        /* a flame or a wheel that turns by itself, or a light that flickers, is movement too */
+        const open = (x, y) => { const u = (x + 0.5) * 32 - cx, v = (y + 0.5) * 32 - cy; return Math.abs(u) < W && v > -H && v < 127 && !(u < -195 && v < 27) && !(u > 215 && v < -88); };
+        const turns = map.lights.some((l) => open(l.x - 0.5, l.y - 0.5)) || map.objects.some((o) => open(o.x, o.y) && (!!M.PL.LIT_PROPS[o.id] || !!M.TER.LIGHTS[o.id]) || open(o.x, o.y) && Object.values((M.book.sprite(o.id) || {}).anims || {}).some((a) => a.fps > 0));
+        if (moved.size < 250 && !turns) still.push(src.id + ' ' + n + ' at ' + [px, py] + ': ' + moved.size);
+      }
+    }
+    ok('SC-47', still.length === 0, 'fights where nothing moves round the party (art px in six seconds, 250 at least): ' + still.join('; '));
   }
 
   { // SC-17: the Effects sliders, set in Settings, put with the residue, back on a reload, drawn by owner
@@ -1621,6 +1713,16 @@ const MUTANTS = [
   ['a ripple runs up the bank (SC-44)', 'src/world/core/wind.js', '.every(([i, j]) => brook(x + i, y + j))', '.some(([i, j]) => brook(x + i, y + j))'],
   ['a hero standing still raises dust (SC-44)', 'src/world/core/wind.js', "if (!u || u.anim !== 'walk') continue;", 'if (!u) continue;'],
   ['the wheat never stands up again (SC-44)', 'src/world/core/wind.js', 'into < long ? Math.sin((Math.PI * into) / long) : 0', '1'],
+  ['painted water is dragged over what lies on it (SC-45)', 'src/world/core/stir.js', ' && !covered.has(y * map.w + x), out = []', ', out = []'],
+  ['painted water is dragged up the bank (SC-45)', 'src/world/core/stir.js', 'is(x, y) && is(x - 1, y) && is(x + 1, y) && is(x, y - 1) && is(x, y + 1) &&', 'is(x + 1, y) &&'],
+  ['steam hides a hero (SC-45)', 'src/world/core/stir.js', 'if (clear(X + i, Y + j, w, d)) haze(', 'haze('],
+  ['each party finds a look of its own (SC-46)', 'src/data/world/ground-looks.js', 'let n = (h >>> 0) % 100;', 'let n = Math.random() * 100;'],
+  ['the field changes under a fight (SC-46)', 'src/world/hunt-door.js', 'if (!here || here.map !== map) here', 'here'],
+  ['a look paints past its own field (SC-46)', 'src/world/core/compose.js', 'x < r.x + r.w && y < r.y + r.h) : null', 'y < r.y + r.h) : null'],
+  ['a look moves what stands there (SC-46)', 'src/data/world/ground-looks.js', 'Object.freeze({ ...row, look:', 'Object.freeze({ ...row, objects: row.objects.slice(1), look:'],
+  ['the World never asks for the look (SC-46)', 'src/world/world-boot.js', 'map: lookOf(sc.map, at || Date.now())', 'map: sc.map'],
+  ['the Tanyards\' first fight stands still (SC-47)', 'src/data/world/hunt-stir.js', "kind: 'steam', n: 7, up: 46, wide: 22", "kind: 'steam', n: 0, up: 46, wide: 22"],
+  ['the fires burn on with Particles off (SC-45)', 'src/world/core/stir.js', 'less: 3, off: 0', 'less: 3, off: 1'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) dropsOf(', 'if (spot && 0) dropsOf('],

@@ -16,7 +16,7 @@
 //                no enemy itself and has an attack or a Challenge whose rule is "an enemy is attacking" that hero (condition-metrics.js enemy_attacking) goes to
 //                the hunters of a hero more than HELP.far tiles from the front, the nearest such helper alone. Chase off or the back row: it stays.
 //   HE-4 PULL    an attack with that rule turns what it hits onto its hero for HELP.holdMs: the one it is aimed at, or up to HELP.takes for one that hits or
-//                pulls several (abilities.js effect). Never a boss. An ability with a turning of its own (Pinning Throw, Shield Throw) keeps its own.
+//                pulls several (abilities.js effect). Never a boss, and never onto a back-row hero. An ability with a turning of its own (Pinning Throw, Shield Throw) keeps its own.
 //
 // No arena hero is ever moved or turned by this (sides.js isPlaced).
 // PURE ESM, dual-runtime. No DOM, no clock, and it draws no die.
@@ -89,11 +89,11 @@ export function isSetFor(inst, u, t, id) {
   return setToHelp(h).some((s) => (id === undefined || s.id === id) && (s.who === 'ranged' ? !!roleOf(t) && !roleOf(t).melee : s.who === t.role) && (!s.unlock || !h.skills || levelOf(h.skills, s.skill) >= s.unlock));
 }
 
+/* Does hero `u` fight in front: a melee hero or an off-tank, not set to the back row? */
+const inFront = (u) => { const r = roleOf(u); return !!r && (r.melee || r.leads) && (r.leads ? u.row !== 'back' : rowOf(u) === 'front'); };
+
 /** Could hero `u` be sent to help: it stands in front, isn't the front `k` itself, and may leave its place (Chase)? */
-export const couldHelp = (u, k) => {
-  const r = roleOf(u);
-  return !!r && (r.melee || r.leads) && u !== k && u.alive && u.chase && (r.leads ? u.row !== 'back' : rowOf(u) === 'front');
-};
+export const couldHelp = (u, k) => inFront(u) && u !== k && u.alive && !!u.chase;
 
 /* May it go now: free to walk, and nothing it would fight beside it is on it? */
 const mayHelp = (inst, u, k) => couldHelp(u, k) && !hasEffect(u, 'stuns')
@@ -122,7 +122,7 @@ export function helpFor(inst, u) {
 
 /** HE-4: which enemies ability row `row` of hero `u` turns onto it: a test of one enemy, or null for none. */
 export function pullsOff(inst, u, row) {
-  if (isPlaced(u) || row.turnsMs || row.target === 'taunt' || !setToHelp(inst.heroes && inst.heroes[u.id]).some((s) => s.id === row.id)) return null;
+  if (isPlaced(u) || !inFront(u) || row.turnsMs || row.target === 'taunt' || !setToHelp(inst.heroes && inst.heroes[u.id]).some((s) => s.id === row.id)) return null;
   const by = new Map(livingHeroesOf(inst).map((a) => [a.id, a]));
   return (m) => !isBoss(inst, m) && looseOnAlly(inst, u, m) && isSetFor(inst, u, by.get(m.target), row.id);
 }

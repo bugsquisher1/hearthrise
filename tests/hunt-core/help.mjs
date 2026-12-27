@@ -4,6 +4,7 @@
 //   goes         a free front hero with an attack set to "an enemy is attacking" a ranged hero goes to the enemy on a mage far from the tank, and that attack turns it
 //   by-choice    with no such rule, with one for somebody else, or on an ability it has not learned, it stays (Tyler: "a decision people need to make")
 //   several      a pull set so turns every enemy it brings in, an attack on one enemy only that one, and the same ability without the rule turns none
+//   back-row     a Mage, a Ranger or a Healer with the rule on its attack turns nothing onto itself, and so does a front hero set to the back row
 //   near         it stays with the tank while the mage is near enough for the tank to answer
 //   busy         a front hero with an enemy of its own on it stays, and so does one with Chase off, or in the back row
 //   one-helper   of two free front heroes only the nearer goes
@@ -72,6 +73,15 @@ const cases = {
       x.h.x = 9; x.h.y = 5; let most = 0;
       await play(M, x, 3000, () => { most = Math.max(most, x.mons.slice(1).filter((m) => m.target === 1).length); });
       if (most !== want) return id + (conditions ? ' without the rule' : '') + ' turned ' + most + ', not ' + want;
+    }
+    return null;
+  },
+  'back-row': async (M) => {
+    const H = await of(M, 'src/core/hunt/help.js'), A = (await of(M, 'src/data/abilities.js')).ABILITIES;
+    for (const [role, row, id, want] of [['melee_dps', undefined, 'crack_plate', true], ['skirmisher', undefined, 'crack_plate', true], ['mage', undefined, 'crack_plate', false], ['ranger', undefined, 'crack_plate', false],
+      ['healer', undefined, 'crack_plate', false], ['melee_dps', 'back', 'crack_plate', false]]) {
+      const x = scene(M, [[14, 5, 3]], { role, row }), turns = H.pullsOff(x.inst, x.h, A[id]);
+      if ((!!turns && turns(x.mons[1])) !== want) return 'a ' + role + (row ? ' in the back row' : '') + (want ? ' turns nothing' : ' turns it');
     }
     return null;
   },
@@ -147,6 +157,7 @@ const mutants = [
   { name: 'one attack turns them all', case: 'several', edits: [[AB, '(m) => hit.has(m) && turner(m)', 'turner']] },
   { name: 'a pull turns only its aim', case: 'several', edits: [[AB, 'HELP.takes, (m)', '1, (m)']] },
   { name: 'every attack turns', case: 'several', edits: [[HE, " || !setToHelp(inst.heroes && inst.heroes[u.id]).some((s) => s.id === row.id)) return null;", ') return null;'], [HE, ' && isSetFor(inst, u, by.get(m.target), row.id);', ';']] },
+  { name: 'a mage pulls them onto itself', case: 'back-row', edits: [[HE, ' || !inFront(u) || row.turnsMs', ' || row.turnsMs']] },
   { name: 'it leaves the tank for anybody', case: 'near', edits: [[HE, ' || cheb(t, k) <= HELP.far', '']] },
   { name: 'it leaves its own enemy', case: 'busy', edits: [[HE, '&& !engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));', ';']] },
   { name: 'both go', case: 'one-helper', edits: [[HE, '&& isAlly(o, u) && isSetFor(inst, o, t) && mayHelp(inst, o, k)', '&& false']] },

@@ -432,3 +432,4 @@
 {"id":"42962be7","on":"2026-12-27","fn":"hr-accrue","bytes":5577,"why":"a back-row hero with enemies on it backs up to the tank, and a front hero with an attack set to \"an enemy is attacking\" goes and pulls them off (src/core/hunt/help.js)"}
 {"id":"d26b4e6c","on":"2026-12-27","fn":"hr-accrue","bytes":67,"why":"help.js says apart who could be sent to help (couldHelp), for the page's tip that nobody is set to (back-row-watch.js)"}
 {"id":"6c1201b2","on":"2026-12-27","fn":"hr-accrue","bytes":1,"why":"turnFrom's own type note stands on its function, one line break more (typecheck-ratchet: targeting.js)"}
+{"id":"de192b86","on":"2026-12-27","fn":"hr-accrue","bytes":50,"why":"an attack set to help turns enemies onto a front hero only (security's read)"}

@@ -10,8 +10,10 @@ export const ATTACKS = Object.freeze({ gateMs: 12000 });
    hunt plays exactly as it did before them. The rows stay as written, so every guard reads the same tables. An edge deploy and a client push flip
    it, never a migration, and the three staged files go first. MUTABLE LIKE SPELL_SWITCH: a test or a what-if turns it on for its own run, before its first hunt.
    OFF until the owner has played it. ITS PRICE, paid in the same change (measured 2026-12-24, Levels 5-7, bars as handed out: the Sewer paid
-   5% less XP and gold on Careful with its attacks on, up to 11% on Steady): balance-sheet.js GROUND_XP_FIT millrace_sewer 0.9 to 0.95. `waiting`: the bosses that stay as they were when it goes on, each taken off this list by its own yes. */
-export const ATTACK_SWITCH = { live: false, waiting: ['rook_poacher', 'chief_coppercap', 'captain_hask', 'smolder', 'lord_krell'] };
+   5% less XP and gold on Careful with its attacks on, up to 11% on Steady): balance-sheet.js GROUND_XP_FIT millrace_sewer 0.9 to 0.95. `waiting`: the bosses that stay as they were when it goes on, each taken off this list by its own yes.
+   ONE ACCOUNT FIRST (3350-early-features.sql, the server's switch `boss_attacks`): a hunt with a hero of such an account in it plays with them (withAttacks,
+   the instance's own word, the same for the engine and the browser); `mine` is the page's, whether the signed-in account may set a condition about one. */
+export const ATTACK_SWITCH = { live: false, mine: false, waiting: ['rook_poacher', 'chief_coppercap', 'captain_hask', 'smolder', 'lord_krell'] };
 
 const row = (o) => Object.freeze({ element: null, ...o });
 
@@ -109,8 +111,18 @@ const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const NONE = Object.freeze([]);
 /** Is `id` one of these attacks (a spell row with a Counter)? */
 export const isAttack = (id) => typeof id === 'string' && own(FOE_ATTACK_SPELLS, id);
-/** Does creature `kind` use its attacks now: the switch is on and it is not one still waiting? */
-export const attacksOn = (kind) => ATTACK_SWITCH.live === true && !ATTACK_SWITCH.waiting.includes(kind);
+/* the fight being played: true or false, null outside one (a page's window, which reads the account's own) */
+let FIGHT = null;
+/** Run `fn`, one stretch of a fight whose hunt the server says plays with them (`on`), synchronous: the word stands for that call alone. */
+export function withAttacks(on, fn) {
+  const was = FIGHT;
+  FIGHT = on === true;
+  try { return fn(); } finally { FIGHT = was; }
+}
+/** Are they on at all, here: for everyone, or for the fight being played, or for the account reading a window? */
+export const attacksLive = () => ATTACK_SWITCH.live === true || (FIGHT === null ? ATTACK_SWITCH.mine === true : FIGHT);
+/** Does creature `kind` use its attacks now: they are on here and it is not one still waiting? */
+export const attacksOn = (kind) => attacksLive() && !ATTACK_SWITCH.waiting.includes(kind);
 /** The attacks of monster `kind`, in order ([] for one with none, and for every one that is switched off). */
 export const attacksOf = (kind) => (attacksOn(kind) && typeof kind === 'string' && own(FOE_ATTACKS, kind) ? FOE_ATTACKS[kind] : NONE);
 /** The spell boss `kind` casts faster once enraged (his row's `phases.hasten`), or null: his attacks, while they are on, take that spell's place. */
@@ -120,7 +132,7 @@ export const CALLERS = Object.freeze(Object.keys(FOE_ATTACKS).filter((k) => FOE_
 
 /** Called monster `kind`'s attacks while the switch is on: { spells, spellRows } to lay over its row, or null for one with none. */
 export function callAttacksOf(kind) {
-  const c = ATTACK_SWITCH.live === true && typeof kind === 'string' && own(CALL_ATTACKS, kind) ? CALL_ATTACKS[kind] : null;
+  const c = attacksLive() && typeof kind === 'string' && own(CALL_ATTACKS, kind) ? CALL_ATTACKS[kind] : null;
   if (!c || !attacksOn(c.of)) return null;
   const spells = FOE_ATTACKS[c.of].map((a) => a.id);
   return { spells, spellRows: Object.freeze(Object.fromEntries(spells.map((id) => [id, Object.freeze({ ...FOE_ATTACK_SPELLS[id], ...c.rows[id] })]))) };

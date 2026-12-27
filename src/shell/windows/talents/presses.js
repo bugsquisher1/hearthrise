@@ -16,6 +16,7 @@ import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setExpertise, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
+import { testBuild } from '../../../session/talent-test.js';
 import { refusalText, runIntent } from '../../intent-words.js';
 import { putTreeSkill } from '../../bar-assign.js';
 import { atRank, BIG_AT, bigBuild, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
@@ -23,7 +24,7 @@ import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js'
 import { followed, quoteOf, savedRow } from './pops.js';
 
 const SCRATCH = new WeakMap();
-const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'talent', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, pickedAt: 0, msg: '' });
+const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'talent', plan: null, pop: null, follow: null, commit: null, test: null, builds: null, buildsWhy: '', build: null, pulse: null, pickedAt: 0, msg: '' });
 export function scratchOf(cs) {
   let sc = SCRATCH.get(cs);
   if (!sc) { sc = { ...START, pending: false }; SCRATCH.set(cs, sc); }
@@ -151,6 +152,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-plan-big': { const id = el.getAttribute('data-road'); shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null, expertise: v.tl.expertise }; plan(sc, v, bigBuild(v, id)); pick(sc, stepSel(id, BIG_AT)); repaint(); return true; }
     case 'tl-unplan': shut(sc); Object.assign(sc, { plan: null, sel: null, pick: null }); repaint(); return true;
     case 'tl-clear': plan(sc, v, cleanBuild({ weapon: v.weapon })); Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
+    case 'tl-test': shut(sc); runIntent(sc, repaint, () => testBuild(cs, { ...v.b, weapon: v.weapon }, v.tl.favored), t('roads.testing'), (r) => { Object.assign(sc, { test: r.result, pop: 'test' }); return ''; }, cs); return true;
     case 'tl-plan-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.b }), (r) => { keep(r); Object.assign(sc, { plan: null, sel: null, pop: 'saved', build: null }); return t('roads.build_saved'); }); return true;
     default: return false;
   }

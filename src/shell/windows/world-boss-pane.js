@@ -75,6 +75,13 @@ function factsOf(cs, b, ref) {
 
 const openHunt = (cs) => { const h = huntOf(cs); return h && !h.ended ? h.huntId : null; };
 
+/** The hero an Enter goes through: a party of this account's own goes whichever of its heroes is on screen, as Start Hunt does; only a friend's party waits for its leader.
+ *  `peers`: this account's heroes. */
+export function goerOf(cs, peers) {
+  const party = partyMembershipOf(cs);
+  return !party || party.isLeader ? cs : (peers || []).find((p) => { const o = partyMembershipOf(p); return !!o && o.id === party.id && o.isLeader; }) || cs;
+}
+
 /** Why Enter is off, or '': the hero's own hunt, a party's member, a hero at a job or in training (named: the server's answer was "Bryn is not
     ready", and "Party still hunting" of a hero at the yard, played 2026-12-23), a party still out, its Level. The server decides again. */
 export function offWhy(cs, b, peers) {
@@ -126,7 +133,7 @@ export function patchWorldBoss(host, ctx, v) {
     text(li.querySelector('small'), m.none ? '' : m.claimed ? t('boss.claimed') : b.points >= m.points ? t('boss.ready') : '');
     cls(li, 'is-ready', !m.none && !m.claimed && b.points >= m.points);
   } });
-  const why = b.live ? offWhy(cs, b, ctx.peers()) : '', enter = box.querySelector('[data-hs-act="boss-enter"]'), claim = box.querySelector('[data-hs-act="boss-claim"]');
+  const why = b.live ? offWhy(goerOf(cs, ctx.peers()), b, ctx.peers()) : '', enter = box.querySelector('[data-hs-act="boss-enter"]'), claim = box.querySelector('[data-hs-act="boss-claim"]');
   prop(enter, 'hidden', !b.live);
   prop(enter, 'disabled', !!why || v.pending);
   text(box.querySelector('.hw-boss-why'), why);
@@ -145,7 +152,7 @@ function paidWords(r) {
 export function actWorldBoss(ctx, action, repaint, run) {
   if (action !== 'boss-enter' && action !== 'boss-claim') return false;
   const cs = ctx.character;
-  if (action === 'boss-enter') run((told) => enterWorldBoss(ctx.account, cs, told), t('boss.entering'), () => '', true);
+  if (action === 'boss-enter') run((told) => enterWorldBoss(ctx.account, goerOf(cs, ctx.peers()), told), t('boss.entering'), () => '', true);
   else run(() => claimWorldBoss(ctx.account, cs), t('boss.claiming'), paidWords, false);
   repaint();
   return true;

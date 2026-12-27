@@ -18,6 +18,7 @@ import { SIGNATURES } from '../../../data/signatures.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { HUNT_ART_ALIAS } from '../../../data/monster-art.js';
 import { DANGER_GROUNDS, RISKS, openStepOf } from '../../../data/danger.js';
+import { attacksOf, FOE_ATTACK_SPELLS } from '../../../data/foe-attacks.js';
 import { GLOSSARY, glossRow } from '../../../data/glossary.js';
 import { t, hasText } from '../../../render/player-text.js';
 import { sealOf } from '../../loot-odds.js';
@@ -107,10 +108,17 @@ export const LISTS = Object.freeze({
 export function recordOf(ctx, again) {
   const cs = ctx.character, log = cs ? huntLog(ctx, again) : null, mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}, lv = cs ? levelOf(cs) : null, story = chronicleOf(cs), titles = cs ? titlesOf(cs) : null;
   const kills = (id) => mine[id] || 0, hung = [...mostKills(ctx, log)].filter(([id, o]) => o.slot !== cs.slot && masteryRank(id, o.kills) >= MASTERY.length && masteryRank(id, kills(id)) < MASTERY.length);
-  return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null),
+  return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, wins: log && log.wins, most: (id) => Math.max(0, ...Object.values(log ? log.kills : {}).map((k) => k[id] || 0)), kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null),
     level: lv ? lv.level : null, titles: titles ? titles.rows : [], slayer: !!titles && titles.slayer, ready: log ? readyTitles(titles, mine) : [], story,
     trophies: Object.fromEntries(hung.map(([id, o]) => [id, { name: o.by, kills: o.kills }])) };
 }
 
+/** The attacks of creature `id` that a Counter stops, while this account has them: [{ id, name, does, counter, risk | kills }]. `counter` is the ability's id once
+ *  learned, by a win on that attack's Risk or by one hero's kills; null until then, and while the server has not said. */
+export const attackRows = (rec, id) => attacksOf(id).map((a) => {
+  const known = a.risk ? !!rec.wins && (rec.wins[id] || []).includes(a.risk) : rec.log && rec.most(id) >= a.kills, { n, counter } = FOE_ATTACK_SPELLS[a.id];
+  return { ...a, name: n, counter: known ? counter : null };
+});
+
 /** Everything of the record a page shows, as one string: the open page is drawn again when it changes. */
-export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held, x.worn]), r.slayer, r.trophies, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);
+export const recordKey = (r) => JSON.stringify([r.log, r.wins, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held, x.worn]), r.slayer, r.trophies, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);

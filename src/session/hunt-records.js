@@ -7,6 +7,7 @@
 // Level XP and profit an hour (null for a hunt too short to count). Nothing here computes a figure; a server that won't say answers null.
 // ════════════════════════════════════════════════════════════════════════
 import { baseOfCut } from '../data/gear-cuts.js';
+import { attacksLive } from '../data/foe-attacks.js';
 import { STANCE_IDS, onScale } from './danger-sections.js';
 
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -36,9 +37,16 @@ export function logOf(body) {
     items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string').map(baseOfCut)) };
 }
 
-/** The server's log of this account, or null with no answer. */
+/** Each boss beaten, { boss: [the Risks it fell on] } at the hero with the most wins, or null (hr_boss_lore, 2771-boss-wins.sql). Pure. */
+export function winsOf(body) {
+  if (!body || body.ok !== true || !body.wins || typeof body.wins !== 'object') return null;
+  return Object.fromEntries(Object.entries(body.wins).map(([boss, by]) => [boss, STANCE_IDS.filter((risk) => nat((by || {})[risk]) > 0)]));
+}
+
+/** The server's log of this account, or null with no answer. Its boss wins (`wins`, null unless told) teach their attacks' Counters: asked only while there are any. */
 export async function readHuntLog(account) {
   if (!account || !account.server) return null;
-  const ans = await account.server.rpc('hr_hunt_log', {});
-  return ans && ans.ok ? logOf(ans.body) : null;
+  const [ans, lore] = await Promise.all([account.server.rpc('hr_hunt_log', {}), attacksLive() ? account.server.rpc('hr_boss_lore', {}) : null]);
+  const log = ans && ans.ok ? logOf(ans.body) : null;
+  return log && { ...log, wins: lore && lore.ok ? winsOf(lore.body) : null };
 }

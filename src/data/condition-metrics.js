@@ -57,7 +57,7 @@ import { HUNT_ROLES } from './hunt-roles.js';
 import { STATUSES } from './statuses.js';
 import { ABILITIES } from './abilities.js';
 import { loc } from './lang.js';
-import { ATTACK_SWITCH, attacksOn } from './foe-attacks.js';
+import { attacksLive, attacksOn } from './foe-attacks.js';
 
 /* Three, all of which must match (Tyler's ruling, 2026-10-19 audit C2; a stop rule may still join
    "any"). The `pass` bitmask is one bit a condition. Server: 2026-10-26-bar-three-conditions.sql. */
@@ -196,4 +196,4 @@ export const NAMES_MOVE = new Set(METRICS.filter((m) => m.value === 'move').map(
 export const VALUE_IDS = Object.freeze({ effect: EFFECT_IDS, move: MOVE_IDS });
 
 /** The tests a player may pick: `attack` rows wait for the attacks they read (foe-attacks.js ATTACK_SWITCH), and for the bosses they name. */
-export const offeredMetrics = () => METRICS.filter((m) => !m.attack || (ATTACK_SWITCH.live === true && (m.attack === true || m.attack.some(attacksOn))));
+export const offeredMetrics = () => METRICS.filter((m) => !m.attack || (attacksLive() && (m.attack === true || m.attack.some(attacksOn))));

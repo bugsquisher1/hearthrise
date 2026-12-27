@@ -917,7 +917,7 @@ async function pure(base = ROOT) {
   if (MD.tradingShut(hero3) || MD.tradingShut(hero2)) fails.push('SW-5 the market\'s reopening is not read for every hero');
   /* SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (played 2026-12-23: with Bryn at a job the server said "Bryn is not ready", with Hew at the yard
      "Party still hunting"): the hero at a job, the hero in training, then a party still out; a member is told whose press it is; ready is '' */
-  const { offWhy } = await imp('src/shell/windows/world-boss-pane.js');
+  const { goerOf, offWhy } = await imp('src/shell/windows/world-boss-pane.js');
   const PID = '00000000-0000-4000-a000-0000000000b6', NAMES = ['Bryn', 'Hew'];
   const seat = (i, o = {}) => ({ slot: i, serverNow: () => 0, read: (k) => ({ name: NAMES[i], level: { xp: 9000, level: o.lv || 20, into: 1, need: 99 },
     party: { id: PID, max: 4, leader_seat: o.leads === 1 ? 1 : 0, self_seat: i, members: [0, 1].map((n) => ({ seat: n, name: NAMES[n], hunting: o.out === n, level: o.mate && n === 1 ? o.mate : 20 })) },
@@ -927,6 +927,9 @@ async function pure(base = ROOT) {
   const held = { ready: why({}, {}), job: why({}, { job: true }), yard: why({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), mine: why({ hunt: 'training_yard_melee', out: 0 }, { out: 0 }),
     out: why({ out: 1 }, { hunt: 'millrace_sewer', out: 1 }), member: why({ leads: 1 }, { leads: 1 }), low: why({ lv: 12 }, {}), mate: why({ mate: 12 }, { lv: 12, mate: 12 }) };
   const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Party still hunting', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  /* ...and with the account's own Hew leading, the press goes through him: only a friend's party is waited for (played 2026-12-27, the party's leader not on screen) */
+  const goes = (peers, o = { leads: 1 }) => goerOf(seat(0, o), peers).slot;
+  if ([goes([seat(0, { leads: 1 }), seat(1, { leads: 1 })]), goes([seat(0, { leads: 1 })]), goes([seat(0), seat(1)], {})].join() !== '1,0,0') fails.push('SW-6 a boss\'s Enter goes through the wrong hero');
   for (const k of Object.keys(said)) if (held[k] !== said[k]) fails.push('SW-6 Enter with ' + k + ' reads ' + JSON.stringify(held[k]));
   return fails;
 }
@@ -1055,6 +1058,7 @@ async function checks(over, withScreens) {
 
 /* [name, file, from, to, browser?] */
 const MUTANTS = [
+  ['SW-6 a party of one account waits for its leader on screen', 'src/shell/windows/world-boss-pane.js', 'return !party || party.isLeader ? cs :', 'return party ? cs :'],
   ['a Shop buy drops its refusal (runIntent swapped for a bare call)', 'src/shell/windows/shop.js',
     "runIntent(sc, repaint, () => cs.edgeIntent('shop_buy'", "void ((...a) => a[2]())(sc, repaint, () => cs.edgeIntent('shop_buy'"],
   ['the item menu greys Cook all with no words (the 10-25 bug)', 'src/shell/windows/inventory/menu.js',

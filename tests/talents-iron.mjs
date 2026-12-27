@@ -41,6 +41,7 @@
 //         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
 //   TI-14 (Tyler, 2026-12-26) an ability a Road teaches at its eighth step is found the same way, in three languages: its name and gold frame on the map, learned or
 //         not, first in its panel, in the planner by one press, and in the list of weapon types
+//   TI-19 Test Build in the planner: when it can be pressed, the one thing it sends, and each number it says (no browser: `--pure`)
 //   TI-15 Armor Expertise: the map shows the bonus the hero has (its weapon type's own until it chooses), a press sends ONE hr_talent_expertise_set and
 //         moves it only on the answer, and in a hunt the press is off and says why; a planned build keeps it. A phone has the same press
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
@@ -786,6 +787,22 @@ async function pure(base = ROOT) {
       if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== r[STEPS[n]].length) fails.push(what + ': ' + two.length + ' of the ' + r[STEPS[n]].length + ' Talents can be learned');
     }
   }
+  /* TI-19: a planned build is tried in the hero's own hands, at a Level it has, by an account with the switch; the press sends the plan and nothing else, and the panel says
+     each number of the server's answer, one that is not clearly different as such */
+  {
+    const { testBuild } = await imp('src/session/talent-test.js'), { edgeBody } = await imp('src/session/edge-intents.js'), sec = talentsAt(30, 'sword', [autoBuild('sword', 30)]), bad = (what, v) => fails.push('TI-19 ' + what + ': ' + JSON.stringify(v));
+    const foot = (weapon, L, on = true) => footOf(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : k === 'features' && on ? ['talent_test'] : undefined) }, { view: weapon, weapon, plan: L ? autoBuild(weapon, L) : handBuild(weapon, {}) }), {}).test;
+    const offs = [foot('sword', 30), foot('sword', 0), foot('sword', 60), foot('ranged', 30), foot('sword', 30, false)].map((x) => x && x.off);
+    if (offs.join() !== 'false,true,true,true,') bad('it can be pressed when', offs);
+    const sent = [], n = (a, b, clear) => ({ current: { value: a, spread: 5 }, preview: { value: b, spread: 5 }, change: { value: b - a, spread: 5 }, clear }), plan = autoBuild('sword', 30);
+    const cs = { edgeIntent: async (verb, body) => { sent.push([verb, edgeBody(0, verb, body, '00000000-0000-4000-8000-000000000001')]); return { ok: true, body: { ok: true, hunt: 'millrace_sewer', fights: 16, metrics: { damage: n(1000, 1200, true), healing: n(0, 0, false), taken: n(500, 550, true), mana: n(80, 82, false) } } }; } };
+    const r = await testBuild(cs, plan, null), v = viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: 'sword', weapon: 'sword', plan }), rows = popOf(v, { pop: 'test', test: r.result }, 0).parts;
+    if (sent.length !== 1 || sent[0][0] !== 'talent_test' || JSON.stringify((sent[0][1] || {}).draft) !== JSON.stringify({ weapon: 'sword', build: { steps: plan.steps, picks: plan.picks, both: plan.both, bonus: plan.bonus }, hearth: plan.hearth, favored: null }) || !Object.keys(plan.picks).length) bad('the press sent', sent);
+    const says = rows.filter((x) => x.label).map((x) => (x.p === 'change' ? [x.label, x.from, x.to, x.good] : [x.label, x.value]).join('|')).join(' · ');
+    if (says !== 'Damage Dealt|1,000|1,200|true · Damage Taken|500|550|false · Mana Used|80 (No Clear Difference) · Hunting Ground|The Sewer · Practice Fights|16') bad('the panel says', says);
+    const lost = await testBuild({ edgeIntent: async () => ({ ok: true, body: { ok: true } }) }, plan, null);
+    if (lost.ok || lost.verb !== 'talent_test') bad('an answer with no numbers', lost);
+  }
   const last = TALENT_RESET.perDay - 1, at = [];
   for (const L of [40, 41, 57, 64, 100, 150]) for (const n of [0, 1, 2, 3, last]) at.push([L, n, resetPrice(L, n), null, n + 1]);
   at.push([64, 0, 0, 'first', 0], [64, 2, 0, 'premium', 2]);
@@ -882,10 +899,15 @@ const MUTANTS = [
   ['TI-14 the map names the Talents and not the ability', DIR + 'iron-map.js', "kind === 'c2' ? skillOf(r.id) : null", 'null'],
   ['TI-14 no way to an ability a Road teaches', DIR + 'panel.js', "c === 'c2' && bigIn(r) && !v.plan", "c === 'c2' && bigOf(r) && !v.plan"],
   ['TI-14 an ability a Road teaches has no name', DIR + 'reading.js', "a ? abilityName(a.id) : ''", "''"],
+  ['TI-19 a build past the hero\'s Level can be tried', DIR + 'pops.js', "needs > v.now ? 'roads.test_level' : null", 'null'],
+  ['TI-19 a Talent\'s place is not a name the wire takes', 'src/session/edge-intents.js', '/^[a-z0-9_.]{1,40}$/', '/^[a-z0-9_]{1,40}$/'],
+  ['TI-19 less damage taken reads as a loss', 'src/session/talent-test.js', "['taken', false]", "['taken', true]"],
+  ['TI-19 a difference too small to tell reads as one', 'src/session/talent-test.js', 'x.clear === true && ', ''],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
   pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-13 a hero on Auto-Allocate': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
+Object.assign(G.judges, { 'TI-19': planted });
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

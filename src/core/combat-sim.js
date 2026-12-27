@@ -61,6 +61,7 @@ import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/tra
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, heroCount } from './hunt/danger.js';
+import { withAttacks } from '../data/foe-attacks.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
 import { syncParty } from './hunt/road-rows.js';
@@ -257,7 +258,7 @@ function lootStreams(ctx, sw) {
 /**
  * THE HUNT INSTANCE'S SPAN (spec §1.1 engine contract).
  *
- * @param inst { world (decoded world-state world, or null before anyone
+ * @param {any} inst { world (decoded world-state world, or null before anyone
  *        arrived), nextSwingAtMs (the instance clock), members: [m] in key order }
  *        m = { key, seat, unitId (int or null: not in the world yet), hs
  *        (action-rules.js newHuntSession), state { skills, levelXp, playerHp,
@@ -268,7 +269,7 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, broken?: any, moldDrops?: any, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, onSwing?: (at: { world: any, atMs: number, events: any[], ending: boolean }) => boolean | void, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, broken?: any, attacks?: boolean, moldDrops?: any, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, onSwing?: (at: { world: any, atMs: number, events: any[], ending: boolean }) => boolean | void, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId), dmgPmOf?(members, atMs) (a Tavern round's party damage, permille),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
@@ -278,12 +279,15 @@ function lootStreams(ctx, sw) {
  *        the server says the fire is lit; the server walks the fire from it, 1074-inner-flame-luck.sql; no die is drawn),
  *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws), onSwing?({ world, atMs, events, ending }) (after each boundary, reads only; true ends the span there as a `toMs` there would: hunt-look.js),
  *        broken? (the clan boss's attack ids the server says are Broken for this clan's fight, hr_hunt_instance_read `broken`: left out of his row),
+ *        attacks? (true: bosses use the attacks with a Counter in this hunt, hr_hunt_instance_read `boss_attacks`: src/data/foe-attacks.js withAttacks),
  *        towerFloor? (the Burning Tower, src/core/hunt/tower.js: the floor whose room stands, or stands next, at this span's start: the
  *        server's read, hr_hunt_instance_read `tower_floor`; required on the Tower's ground, never read elsewhere) }
- * @returns { world, nextSwingAtMs, swings, track, events, kinds, members: { [key]: summary (on the Tower, `tower`: { floors: the floors
+ * Answers { world, nextSwingAtMs, swings, track, events, kinds, members: { [key]: summary (on the Tower, `tower`: { floors: the floors
  *            this member cleared standing, in order }) } }
  */
-export function simulateHuntInstance(inst, ctx) {
+export function simulateHuntInstance(inst, ctx) { return withAttacks(ctx.attacks === true, () => runInstance(inst, ctx)); }
+/** @param {any} inst @param {any} ctx @returns {any} */
+function runInstance(inst, ctx) {
   const tick = Number.isInteger(ctx.tickMs) && ctx.tickMs > 0 ? ctx.tickMs : COMBAT_BALANCE.tickMs;
   const toMs = Math.floor(Number(ctx.toMs) || 0);
   const members = inst.members;

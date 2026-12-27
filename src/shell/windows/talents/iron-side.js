@@ -53,7 +53,7 @@ export function footHtml(v, sc, book) {
   if (f.plan) {
     return '<b class="itl-planning">' + esc(t('roads.planner')) + '</b>' + IK.vdiv() + '<span class="itl-key"><i class="is-learned"></i>' + esc(t('roads.learned')) + '</span><span class="itl-key"><i class="is-planned"></i>' + esc(t('roads.planned')) + '</span>'
       + IK.vdiv() + '<span class="itl-key">' + esc(t('roads.required_level')) + ' <b>' + whole(f.needs) + '</b></span>' + says
-      + IK.btn(t('roads.clear'), { act: 'tl-clear', off: f.empty || f.busy }) + IK.btn(t('roads.cancel'), { act: 'tl-unplan' }) + IK.btn(t('roads.save_build'), { act: 'tl-plan-save', primary: !f.empty && !f.busy, off: f.empty || f.busy });
+      + (f.test ? IK.btn(t('roads.test'), { act: 'tl-test', off: f.test.off, attrs: book.add('test', f.test.card) }) : '') + IK.btn(t('roads.clear'), { act: 'tl-clear', off: f.empty || f.busy }) + IK.btn(t('roads.cancel'), { act: 'tl-unplan' }) + IK.btn(t('roads.save_build'), { act: 'tl-plan-save', primary: !f.empty && !f.busy, off: f.empty || f.busy });
   }
   return '<button type="button" class="itl-auto" data-hs-act="tl-pop" data-pop="auto" aria-haspopup="dialog" aria-expanded="' + (sc.pop === 'auto') + '" data-on="' + f.on + '" data-ic-tip="' + book.add('auto', f.autoCard)['data-ic-tip'] + '"' + (f.busy ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto')) + ' <b>' + esc(f.road) + '</b></button>' + IK.vdiv()
     + pop('reset', t('roads.reset'), !f.reset || f.busy) + (f.price ? '<span class="itl-price' + (f.gold ? ' is-gold' : '') + '" data-ic-tip="' + book.add('price', f.priceCard)['data-ic-tip'] + '">' + esc(f.price) + '</span>' : '') + says

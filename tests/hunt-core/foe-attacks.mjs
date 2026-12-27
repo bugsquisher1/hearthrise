@@ -13,6 +13,8 @@
 //   conditions    each condition holds only while its attack stands, in reach
 //   lore          a win on each Risk is counted (src/core/attack-lore.js), never by a boss on another list
 //   switch        off (ATTACK_SWITCH, as it ships) no creature has an attack, no called room changes and no condition about one is offered
+//   account       on for one account (3350-boss-attacks-early.sql): a fight told so has them and the next one, on the same engine, has none; the page's own
+//                 word opens the Action Bar's conditions and never reaches a fight
 //   called        the called Rat King uses the ground's three in place of his row's spells, at the called numbers, and his adds are as written
 //   broken        an attack Broken by a clan is gone from the clan Rat King's row in that fight alone, and nothing else of him changes
 //   even          an attack is as strong from an enraged boss as from a fresh one; a plain spell is not
@@ -407,6 +409,26 @@ cases.switch = (M) => {
   } finally { S.waiting = []; }
 };
 
+cases.account = (M) => {
+  const S = M.FA.ATTACK_SWITCH, W = M.FA.withAttacks, offered = () => M.CM.offeredMetrics().some((m) => m.attack);
+  const casts = () => ['drain_ambush', M.MS.castsOf(M.rows.swingRows('millrace_sewer', M.rows.huntPlayOf('millrace_sewer'), true).rat_king)].reduce((id, l) => l.includes(id));
+  const room = () => !!M.rows.huntPlayOf('millrace_sewer_called').monsters;
+  const sim = (attacks) => { const seen = []; try { M.cs.simulateHuntInstance({ members: [] }, { toMs: 0, get ground() { seen.push(M.FA.attacksOn('rat_king')); throw new Error('read'); }, attacks }); } catch (e) { if (e.message !== 'read') throw e; } return seen[0]; };
+  S.live = false;
+  try {
+    const got = [casts(), W(true, casts), W(false, casts), W(true, casts), W(true, room), W(false, room)].join();
+    if (got !== 'false,true,false,true,true,false') return 'fights side by side read ' + got;
+    if (W(true, () => W(false, casts)) || !W(true, () => { W(false, casts); return casts(); })) return 'one fight inside another leaves its word behind';
+    try { W(true, () => { throw new Error('x'); }); } catch { /* the fight failed */ }
+    if (casts()) return 'a fight that failed left them on';
+    if (sim(true) !== true || sim(undefined) !== false) return 'the engine plays a hunt told so with ' + sim(true) + ', and one told nothing with ' + sim(undefined);
+    if (offered()) return 'the Action Bar offers them to everyone';
+    S.mine = true;
+    if (!offered()) return 'the account that has them is offered no condition';
+    return sim(undefined) === false && sim(true) === true ? null : "the page's word reached a fight";
+  } finally { S.live = true; S.mine = false; }
+};
+
 cases.broken = (M) => {
   const play = M.rows.huntPlayOf('great_drain'), rowsOf = (list) => M.rows.swingRows('great_drain', play, true, list), king = (list) => rowsOf(list).rat_king_clan;
   const all = M.MS.castsOf(king(undefined));
@@ -644,8 +666,11 @@ const mutants = [
   { name: 'a boss on another list teaches', case: 'lore', edits: [['src/core/attack-lore.js', '  return list.every((a) => casts.includes(a.id));', '  return true;']] },
   { name: 'the report counts no Counter', case: 'report', edits: [['src/core/hunt/report.js', "|| (ev.type === 'counter' && ev.ok === true))", ')']] },
   { name: 'a boss beaten is not written', case: 'play', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '  for (const op of bossWinOps(s.bossWins)) progress.push(op);\n', '']] },
-  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'ATTACK_SWITCH.live === true && !ATTACK_SWITCH.waiting', '!ATTACK_SWITCH.waiting']] },
-  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || (ATTACK_SWITCH.live === true && ', '!m.attack || (true && ']] },
+  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'attacksLive() && !ATTACK_SWITCH.waiting', '!ATTACK_SWITCH.waiting']] },
+  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || (attacksLive() && ', '!m.attack || (true && ']] },
+  { name: 'one ground table for both kinds of hunt', case: 'account', edits: [['src/core/hunt/monster-formula.js', "groundId + (attacksLive() ? '+attacks' : '')", 'groundId']] },
+  { name: "the page's word reaches a fight", case: 'account', edits: [['src/data/foe-attacks.js', '(FIGHT === null ? ATTACK_SWITCH.mine === true : FIGHT)', '(ATTACK_SWITCH.mine === true || FIGHT === true)']] },
+  { name: 'the engine drops the word', case: 'account', edits: [['src/core/combat-sim.js', 'withAttacks(ctx.attacks === true,', 'withAttacks(false,']] },
   { name: 'a Broken attack is still used', case: 'broken', edits: [['src/core/hunt/play-rows.js', '!broken.includes(id)', 'true']] },
   { name: 'the called Rat King keeps his old spells', case: 'called', edits: [['src/core/hunt/play-rows.js', ' || callTable(groundId)', '']] },
   { name: 'the called numbers are the ground ones', case: 'called', edits: [['src/data/foe-attacks.js', '...FOE_ATTACK_SPELLS[id], ...c.rows[id]', '...FOE_ATTACK_SPELLS[id]']] },

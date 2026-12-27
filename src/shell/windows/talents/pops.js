@@ -19,6 +19,8 @@ import { t } from '../../../render/player-text.js';
 import { dayLeft, gold, whole } from '../../../render/format.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-sections.js';
+import { canTest } from '../../../session/talent-test.js';
+import { huntName } from '../../../session/party-sections.js';
 import { abilitySays } from '../../ability-says.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { costWords, pressOf, vowSays } from './panel.js';
@@ -38,7 +40,12 @@ const priceWords = (v, q) => (v.now < FREE_TO ? t('roads.free_until', { level: F
 
 // ── THE FOOT ────────────────────────────────────────────────────────────
 export function footOf(v, sc) {
-  if (v.plan) return { plan: true, needs: neededLevel(v.b), empty: !spentRoad(v.b) && !spentHearth(v.b), busy: v.busy };
+  if (v.plan) {
+    const needs = neededLevel(v.b), empty = !spentRoad(v.b) && !spentHearth(v.b);
+    /* a build is tried in the hero's own hands: the weapon type it holds, at a Level it has */
+    const why = v.weapon !== v.tl.hand ? 'roads.test_hand' : needs > v.now ? 'roads.test_level' : null;
+    return { plan: true, needs, empty, busy: v.busy, test: canTest(v.cs) ? { off: empty || v.busy || !!why, card: { name: t('roads.test'), sub: t('roads.free'), lines: [t(why || 'roads.test_tip', { level: needs, weapon: weaponName(v.weapon) })] } } : null };
+  }
   const road = v.tl.auto && v.tl.hand ? buildOf(v.tl, v.tl.hand).follow : null, q = quoteOf(v), spent = spentAll(v.tl) > 0;
   const next = v.now >= FREE_TO && q ? nextPrice(v, q) : null;
   return { plan: false, busy: v.busy, on: !!v.tl.auto, road: road ? roadOf(road).n : t(v.tl.auto ? 'roads.on' : 'roads.off'), reset: !!q, hunting: v.hunting,
@@ -96,6 +103,15 @@ function savedPop(v, sc) {
     : [btn(t('roads.save_current'), 'tl-save', { off: v.busy || !list || list.length >= ROAD_RULES.savedBuildsMax || !spentRoad(buildOf(v.tl, v.weapon)) })] };
 }
 
+/* two builds over the same practice fights, a number a minute: the learned one's, then the planned one's */
+function testPop(sc) {
+  const r = sc.test;
+  if (!r) return null;
+  return { title: t('roads.test'), sub: t('roads.per_minute'), acts: [btn(t('controls.close'), 'tl-pop', { attrs: { 'data-pop': '' } })], parts: [
+    ...r.rows.map((x) => (x.clear ? { p: 'change', label: t('roads.test_' + x.id), from: whole(x.from), to: whole(x.to), good: x.good } : row(t('roads.test_' + x.id), t('roads.test_same', { n: whole(x.from) }), { tone: 'mut' }))),
+    { p: 'gap' }, row(t('roads.test_ground'), huntName(r.hunt)), row(t('roads.test_fights'), whole(r.fights))] };
+}
+
 /* what a first step past the seventh means: the other Roads stop there */
 function commitPop(v, sc) {
   const id = sc.commit, deep = deepRoads(v.b).concat(id), rest = roadsOf(v.weapon).filter((r) => !deep.includes(r.id)), lost = rest.filter(bigIn), q = v.tl.reset;
@@ -134,6 +150,7 @@ export function popOf(v, sc, now) {
     case 'commit': return sc.commit ? commitPop(v, sc) : null;
     case 'vow': return sc.commit ? vowPop(v, sc) : null;
     case 'weapons': return weaponsPop(v);
+    case 'test': return v.plan ? testPop(sc) : null;
     case 'reset': return v.plan ? null : resetPop(v, now);
     case 'auto': return v.plan || !v.tl.hand ? null : autoPop(v, sc);
     case 'saved': return v.plan ? null : savedPop(v, sc);

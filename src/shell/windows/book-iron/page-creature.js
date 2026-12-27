@@ -16,9 +16,9 @@ import { dec } from '../../../data/lang.js';
 import { TITLES } from '../../../data/titles.js';
 import { SLAYER_TITLES, slayerTitleId, titleName } from '../../../data/slayer-titles.js';
 import { MASTERY, masteryKills } from '../../../data/mastery.js';
-import { elementName } from '../../widgets/bits.js';
+import { elementName, abilityName } from '../../widgets/bits.js';
 import { hover, tipCard, tipRow, tipLine, span, oddsWords, rankName } from './bits.js';
-import { isRareBand, groupBy, TARGETS } from './model.js';
+import { isRareBand, groupBy, attackRows, TARGETS } from './model.js';
 import { medal, killBar, swash, stamp, tracks, goldInitial } from './marks.js';
 import { illustration, leastHeight, poses, bones } from './journal.js';
 import { copyOf } from './inks.js';
@@ -51,7 +51,7 @@ export function creaturePage(k, L, R, o) {
   /* a creature too tall for the page even so is drawn half as large, and the medals come back */
   if (over() > 1) { L.classList.remove('is-tight', 'is-tighter'); look.half = true; lower(); tighten(); }
   if (over() > 1) L.classList.add('is-tightest');   // one with a drawing of its own keeps it, and the four medals under the bar go
-  facts(k, R, c, short ? titles : []);
+  facts(k, R, c, [...counters(k, c, rec), ...(short ? titles : [])]);
   drops(k, R, c, o);
   const drawn = studies(k, c, o, known, rank);
   R.append(drawn);
@@ -123,6 +123,17 @@ function mastery(k, c, o) {
   const medals = k.el('div', 'bk-medals', ...shown.map((i) => { const d = k.el('div', rank > i ? 'is-on' : '', k.picture(medal(k.doc, i, rank > i)), k.el('b', '', rankName(i)), k.el('span', '', whole(marks[i]))); hover(d, () => rankTip(i)); return d; }));
   if (c.once) return k.el('section', 'bk-mastery', k.head(t(rank ? 'book.mastery' : 'book.kills'), count), rank > 0 && medals);
   return k.el('section', 'bk-mastery', k.head(t('book.mastery'), count), next, killBar(k.doc, kills, o.w, marks), medals);
+}
+
+/* its attacks and the ability that stops each: learned by winning on that Risk or by kills, and named by what teaches it until then */
+function counters(k, c, rec) {
+  const list = attackRows(rec, c.id), learn = (a) => (a.risk ? t('book.counter_win', { risk: t('hunts.stance_' + a.risk) }) : t('book.kills_n', { count: a.kills, n: whole(a.kills) }));
+  if (!list.length) return [];
+  return [k.head(t('book.attacks'), t('book.counter')), ...list.map((a) => {
+    const r = k.row(a.name, a.counter ? abilityName(a.counter) : t('book.unknown'));
+    hover(r, () => tipCard(a.name, t('book.attack'), tipLine(a.does) + (a.counter ? tipRow(t('book.counter'), abilityName(a.counter)) : tipRow(t('book.learned_by'), learn(a)))));
+    return r;
+  })];
 }
 
 /* ── HOW IT FIGHTS, WHERE IT LIVES, WHAT A KILL PAYS ── */

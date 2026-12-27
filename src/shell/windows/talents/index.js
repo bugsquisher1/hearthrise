@@ -110,7 +110,7 @@ function sideHtml(v, sc, now) {
 function footHtml(v, sc) {
   const f = footOf(v, sc), says = '<p class="hh-intent-msg" role="status" aria-live="polite">' + esc(sc.msg) + '</p>', pop = (id, label, off = false) => press(label, 'tl-pop', { off, attrs: { 'data-pop': id, 'aria-expanded': String(sc.pop === id) } });
   if (f.plan) {
-    return '<p class="rw-plan"><b>' + esc(t('roads.planner')) + '</b> <span>' + esc(t('roads.required_level')) + '</span> <b>' + whole(f.needs) + '</b></p>' + says + press(t('roads.clear'), 'tl-clear', { off: f.empty || f.busy }) + press(t('roads.cancel'), 'tl-unplan') + press(t('roads.save_build'), 'tl-plan-save', { primary: true, off: f.empty || f.busy });
+    return '<p class="rw-plan"><b>' + esc(t('roads.planner')) + '</b> <span>' + esc(t('roads.required_level')) + '</span> <b>' + whole(f.needs) + '</b></p>' + says + (f.test ? press(t('roads.test'), 'tl-test', { off: f.test.off }) : '') + press(t('roads.clear'), 'tl-clear', { off: f.empty || f.busy }) + press(t('roads.cancel'), 'tl-unplan') + press(t('roads.save_build'), 'tl-plan-save', { primary: true, off: f.empty || f.busy });
   }
   return pop('auto', t('roads.auto') + ': ' + f.road, f.busy) + pop('reset', t('roads.reset'), !f.reset || f.busy) + says + pop('saved', t('roads.saved')) + press(t('roads.planner'), 'tl-planner', { off: f.busy });
 }

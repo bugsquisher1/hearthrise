@@ -37,7 +37,7 @@ import { HUNT_GROUNDS, WORLD_BOSS_GROUNDS, monstersOn } from '../../data/hunt-gr
 import { aimFor, evasionFor } from '../../data/to-hit.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { spellsOf, spellRow, mends, SPELL_ROLL, SPELL_BOUNDS } from '../../data/monster-spells.js';
-import { attacksOf, callAttacksOf } from '../../data/foe-attacks.js';
+import { attacksLive, attacksOf, callAttacksOf } from '../../data/foe-attacks.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { powStep, formulaBasePull, formulaStepOf, REF_HEROES } from './danger.js';
 
@@ -193,13 +193,13 @@ const TABLES = new Map();
     on the ground on its derived row. Null when the switch is off, so every other hunt reads exactly what it always read. */
 export function formulaTable(groundId, base) {
   if (!formulaOn(groundId) || !base) return null;
-  const hit = TABLES.get(groundId);
+  const key = groundId + (attacksLive() ? '+attacks' : ''), hit = TABLES.get(key);   // a hunt with the attacks and one without share an engine
   if (hit && hit.base === base) return hit.table;
   const ground = own(HUNT_GROUNDS, groundId) ? HUNT_GROUNDS[groundId] : own(WORLD_BOSS_GROUNDS, groundId) ? WORLD_BOSS_GROUNDS[groundId] : null;
   if (!ground) return null;
   const table = Object.assign({}, base);
   for (const id of monstersOn(ground)) { const r = formulaRow(base[id], groundId, id); if (r) table[id] = r; }
-  if (TABLES.size < 64) TABLES.set(groundId, { base, table });
+  if (TABLES.size < 64) TABLES.set(key, { base, table });
   return table;
 }
 

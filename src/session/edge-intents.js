@@ -15,6 +15,7 @@
 //                                                                      switches. No town run is left to start: no gathering
 //                                                                      node (09 4.17), no fuel run (2026-12-05)
 //   arena_fight       { arena: { mode, party, foe } }                 a practice fight, played and judged by the server
+//   talent_test       { draft: { weapon, build, hearth, favored } }   the same practice fights with a planned build and with the learned one
 //   gm_stop           { gm: { target, slot, reason } }                the Game Master stops a hero (gm-intents.js)
 //   market_*          { market: { ... } }                             the Weighhouse (market lane 2): list,
 //                                                                      cancel, buy and three reads, each with
@@ -71,6 +72,8 @@ export const EDGE_INTENTS = Object.freeze({
   company_wear: Object.freeze(['slots']),
   /* An arena practice fight (hr-accrue arena.js): a mode, four hero slots each with a weapon type and a target, and an opponent's id. A read here: nothing of a hero moves. */
   arena_fight: Object.freeze(['arena']),
+  /* A talent build tried before its points are spent (hr-accrue talent-test.js): the build's rows by id. A read: nothing of a hero moves. */
+  talent_test: Object.freeze(['draft']),
 });
 
 /* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional, and the Wanted read's (no item named: everything wanted). */
@@ -98,6 +101,7 @@ export const EDGE_LIMITS = Object.freeze({ sellLines: 64, qty: 1000, marketQty: 
 const ID = /^[a-z0-9_]{1,64}$/;
 const OFFER = /^[a-z0-9_]{1,40}(?:\.[a-z0-9_]{1,40}){1,3}$/;
 const SLOT = /^[a-z0-9_]{1,32}$/;
+const NODE = /^[a-z0-9_.]{1,40}$/;   // a Road, or its choice: 'vanguard.c1'
 const qtyOk = (n) => Number.isInteger(n) && n >= 1 && n <= EDGE_LIMITS.qty;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /* the most Traits a piece Wanted names (any of them fills it) */
@@ -182,6 +186,14 @@ const FIELD = Object.freeze({
     if (!p || !word(v.mode) || !word(p.after) || !Array.isArray(p.heroes) || p.heroes.length !== 4 || !(v.foe === null || word(v.foe) || UUID.test(v.foe))) return null;
     if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target) && (h.job === undefined || word(h.job)))) return null;
     return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target, ...(h.job ? { job: h.job } : {}) })), after: p.after }, foe: v.foe };
+  },
+  /* { weapon, build: { steps, picks, both, bonus }, hearth, favored }: rows and counts by id; the server judges it against the hero's own Level */
+  draft(v) {
+    const obj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), word = (x) => typeof x === 'string' && SLOT.test(x), node = (x) => typeof x === 'string' && NODE.test(x), rank = (n) => Number.isInteger(n) && n >= 0 && n <= 4000;
+    const rows = (o, ok) => (obj(o) && Object.keys(o).length <= 12 && Object.entries(o).every(([k, x]) => node(k) && ok(x)) ? { ...o } : null), b = v && v.build;
+    if (!obj(v) || !word(v.weapon) || !obj(b) || !(v.favored === null || word(v.favored)) || !Array.isArray(b.both) || b.both.length > 12 || !b.both.every(node)) return null;
+    const build = { steps: rows(b.steps, rank), picks: rows(b.picks, word), both: b.both.slice(), bonus: rows(b.bonus, rank) }, hearth = rows(v.hearth, rank);
+    return build.steps && build.picks && build.bonus && hearth ? { weapon: v.weapon, build, hearth, favored: v.favored } : null;
   },
   gm(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.target !== 'string' || !UUID.test(v.target)

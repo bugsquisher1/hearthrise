@@ -114,6 +114,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_death_replay: 'a read: the last half minute before each death of a hunt the caller could read, for Watch Replay on the hunt report; writes nothing (src/shell/death-replay.js, 2700)',
   hr_arena_ranked: 'a read: this account\'s arena rating, rank and record this season, and the fifty highest; writes nothing (src/session/arena.js, 3201)',
   hr_arena: 'a read: this account\'s arena party and last ten practice fights, and three other saved parties to fight; writes nothing (src/session/arena.js, 3200)',
+  hr_boss_lore: 'a read: the Risks each boss has fallen on for this account\'s heroes, which teach its attacks\' Counters; writes nothing (src/session/hunt-records.js, 2771)',
   hr_hunt_log: 'a read: this account\'s kills a monster and items obtained a ground, for the Hunts window; writes nothing (src/session/hunt-records.js, 1647)',
   hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
@@ -436,6 +437,8 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   company_wear: ['slots'],
   /* an arena practice fight (hr-accrue arena.js, 3200-arena.sql): slots, weapon types, targets and an opponent's id; nothing is paid or spent */
   arena_fight: ['arena'],
+  /* a planned talent build in the same practice fights (hr-accrue talent-test.js, 1946-talent-roads.sql): rows and counts by id; nothing is paid or spent */
+  talent_test: ['draft'],
 });
 
 /* The `market` object's subfields per verb (edge-intents.js MARKET_FIELDS = hr-accrue request.js readMarket). */

@@ -94,7 +94,7 @@ export const SLAYER_TITLES = {
   'the Color Sergeant Slayer': 'Pogromca Sierżantów Chorążych',
   'the Pit Rat Slayer': 'Pogromca Szczurów z Dołów',
   'the Tanyard Flesher Slayer': 'Pogromca Mizdrowników z Garbarni',
-  'the Hide Slinger Slayer': 'Pogromca Miotaczy Skór',
+  'the Hide Slinger Slayer': 'Pogromca Procarzy z Garbarni',
   'the Yard Bull Slayer': 'Pogromca Byków z Garbarni',
   'the Slayer of Mother Brannock': 'Pogromca Matki Brannock',
   'the Lost Visitor Slayer': 'Pogromca Zagubionych Gości',

@@ -1581,7 +1581,7 @@ export const CATALOGUE_COHERENCE = {
   'Old Sallow': 'Stary Sallow',
   'Tanyard Flesher': 'Mizdrownik z Garbarni',
   'Pit Rat': 'Szczur z Dołów',
-  'Hide Slinger': 'Miotacz Skór',
+  'Hide Slinger': 'Procarz z Garbarni',
   'Yard Bull': 'Byk z Garbarni',
   'Mother Brannock': 'Matka Brannock',
   'Fine Bronze Helm': 'Doskonały Brązowy Hełm',

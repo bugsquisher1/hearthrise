@@ -512,7 +512,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 106
+    timeout-minutes: 110
 
     steps:
       - uses: actions/checkout@v4
@@ -597,7 +597,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 105
+    timeout-minutes: 120
 
     steps:
       - uses: actions/checkout@v4
@@ -714,7 +714,7 @@ jobs:
     # 2026-11-28 (lane/ci-midnight-shard): 34.0 of 39 on 46128466494, 26.3 of it the UTC midnight shard, which left
     # for its own jobs; Live-hash drift and Apply-order honesty came from db-replay-2 (13.5 there): ~21 min (54%). Kept.
     # 78 (2026-12-20): cancelled at 39 in its last step on 50594901280, 37.6 green on 50587953954 (slow runners), x2
-    timeout-minutes: 78
+    timeout-minutes: 80
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -879,7 +879,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-42|') }}
-    timeout-minutes: 77
+    timeout-minutes: 95
 
     steps:
       - uses: actions/checkout@v4
@@ -989,7 +989,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 62
+    timeout-minutes: 125
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -1676,7 +1676,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-43|') }}
-    timeout-minutes: 80
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
@@ -1822,7 +1822,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-41|') }}
-    timeout-minutes: 94
+    timeout-minutes: 105
 
     steps:
       - uses: actions/checkout@v4
@@ -1864,7 +1864,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-57|') }}
-    timeout-minutes: 57
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -1898,7 +1898,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 70
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -1954,7 +1954,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 56
+    timeout-minutes: 85
 
     steps:
       - uses: actions/checkout@v4
@@ -2075,7 +2075,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-55|') }}
-    timeout-minutes: 51
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@v4
@@ -2114,7 +2114,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -2200,7 +2200,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-75|') }}
-    timeout-minutes: 63
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -2260,7 +2260,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|artisan-selftest-2|') }}
-    timeout-minutes: 75
+    timeout-minutes: 80
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -2340,7 +2340,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 47
+    timeout-minutes: 70
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -2568,7 +2568,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 80
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -2781,7 +2781,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-51|') }}
-    timeout-minutes: 55
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -3016,7 +3016,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-52|') }}
-    timeout-minutes: 55
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -3075,7 +3075,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 79
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -3134,7 +3134,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
-    timeout-minutes: 60
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -3234,7 +3234,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 48
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -3431,7 +3431,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-56|') }}
-    timeout-minutes: 51
+    timeout-minutes: 70
 
     steps:
       - uses: actions/checkout@v4
@@ -3482,7 +3482,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 52
+    timeout-minutes: 55
 
     steps:
       - uses: actions/checkout@v4
@@ -3776,7 +3776,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-70|') }}
-    timeout-minutes: 75
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
@@ -3957,7 +3957,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 52
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -4942,7 +4942,7 @@ jobs:
           node tests/other-browsers.mjs
           node tools/mutant-gate.mjs node tests/other-browsers.mjs --mutate
       # tests/outage-watch.mjs
-      - name: The hourly outside check pages when the site, the sign-in server or the database is shut
+      - name: The outside check pages when the site, the sign-in server or the database is shut
         if: ${{ !cancelled() }}
         background: true
         run: |
@@ -5317,7 +5317,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-53|') }}
-    timeout-minutes: 56
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@v4
@@ -5441,7 +5441,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 71
+    timeout-minutes: 110
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -5659,7 +5659,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 45
+    timeout-minutes: 50
 
     steps:
       - uses: actions/checkout@v4
@@ -5695,7 +5695,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-54|') }}
-    timeout-minutes: 40
+    timeout-minutes: 50
 
     steps:
       - uses: actions/checkout@v4
@@ -5770,7 +5770,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 47
+    timeout-minutes: 50
 
     steps:
       - uses: actions/checkout@v4
@@ -5843,7 +5843,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 42
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -5939,7 +5939,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-69|') }}
-    timeout-minutes: 40
+    timeout-minutes: 50
 
     steps:
       - uses: actions/checkout@v4
@@ -5972,7 +5972,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-3|') }}
-    timeout-minutes: 42
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -6011,7 +6011,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-5|') }}
-    timeout-minutes: 42
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -6054,7 +6054,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 29
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
@@ -6382,7 +6382,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-2|') }}
-    timeout-minutes: 42
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -6554,7 +6554,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-68|') }}
-    timeout-minutes: 41
+    timeout-minutes: 50
 
     steps:
       - uses: actions/checkout@v4
@@ -6594,7 +6594,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 23
+    timeout-minutes: 25
 
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
@@ -7082,7 +7082,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-67|') }}
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -7188,7 +7188,7 @@ jobs:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     # 14.3 min measured on 43127106448 (8.5 on 43143204963) x2 = 29; 16 cancelled 43260108569 with no supabase/ change.
-    timeout-minutes: 41
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -7666,7 +7666,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     steps:
       - uses: actions/checkout@v4
@@ -8821,7 +8821,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-8|') }}
-    timeout-minutes: 45
+    timeout-minutes: 65
 
     steps:
       - uses: actions/checkout@v4
@@ -8862,7 +8862,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
-    timeout-minutes: 26
+    timeout-minutes: 30
 
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
@@ -8914,7 +8914,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-7|') }}
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4

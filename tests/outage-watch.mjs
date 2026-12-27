@@ -7,7 +7,7 @@
 //   OW-3  a door that fails once and then answers pages nobody
 //   OW-4  no webhook: still red (a watch that dies green is no watch)
 // --mutate: the script's own lines broken one at a time; each must turn a rule red.
-// ci-step: client-guards | The hourly outside check pages when the site, the sign-in server or the database is shut
+// ci-step: client-guards | The outside check pages when the site, the sign-in server or the database is shut
 // ci-run: node tests/outage-watch.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/outage-watch.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════

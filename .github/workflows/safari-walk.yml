@@ -1,5 +1,5 @@
 # ============================================================
-# .github/workflows/safari-walk.yml — THE GAME IN SAFARI'S ENGINE, ONCE A NIGHT.
+# .github/workflows/safari-walk.yml — THE GAME IN SAFARI'S ENGINE, ONCE A WEEK.
 #
 # tools/qa/safari-walk.mjs plays the real page in WebKit at iPhone and iPad sizes on a private local world: sign-in, town, every window,
 # a hunt, a reload. Its header holds the rules. One job, beside the release path like nightly-loop.yml: it is not in smoke.yml, it never
@@ -10,7 +10,7 @@ name: safari-walk
 
 on:
   schedule:
-    - cron: '41 7 * * *'   # daily, clear of the 03:17 sweep and the 06:00 loop
+    - cron: '41 7 * * 1'   # Mondays (a private repository pays for its minutes), clear of the 03:17 sweep and the 06:00 loop
   workflow_dispatch: {}
 
 permissions:

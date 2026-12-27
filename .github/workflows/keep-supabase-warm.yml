@@ -1,5 +1,5 @@
 # ============================================================
-# .github/workflows/keep-supabase-warm.yml — EVERY HOUR: THE SITE, THE SIGN-IN SERVER AND THE DATABASE ANSWER, OR DISCORD HEARS IT.
+# .github/workflows/keep-supabase-warm.yml — EVERY THREE HOURS: THE SITE, THE SIGN-IN SERVER AND THE DATABASE ANSWER, OR DISCORD HEARS IT.
 #
 # THE GAP THIS FILLS (bad-day check, 2026-12-24). The database's own watch posts to Discord within minutes when the game is broken
 # (2027-02-22-alert-relay.sql), but it runs inside the database: when the database is the thing that is down, nothing speaks. This
@@ -19,8 +19,8 @@ name: Keep Supabase Warm
 
 on:
   schedule:
-    # Hourly, off the busy top of the hour
-    - cron: '23 * * * *'
+    # Every three hours (hourly until 2026-12-27: a private repository pays a minute a run), off the busy top of the hour
+    - cron: '23 */3 * * *'
   workflow_dispatch: {}  # also runnable manually from the Actions UI
 
 # Least privilege: read one file of this repository, then call three URLs. No write-capable token in a scheduled job.

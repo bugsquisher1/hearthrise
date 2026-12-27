@@ -1620,8 +1620,9 @@
    "replay": 115
   },
   "hr_call_config": {
-   "class": "UNCLASSIFIED — decide and edit",
-   "replay": 1
+   "class": "seeded",
+   "replay": 1,
+   "note": "3111-request-budget.sql: the one row of the request budget's dial, calls_per_minute 240 as the file seeds it. Rebuilt from repo; a row lost reads as 240 too (the function's own coalesce)."
   },
   "hr_carry_parts": {
    "class": "seeded",

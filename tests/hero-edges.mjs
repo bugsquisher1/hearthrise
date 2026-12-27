@@ -73,7 +73,7 @@ async function rules(base) {
 }
 
 const K = 'src/world/core/compose.js', MUTANTS = [
-  ['monsters wear an edge (HE-1)', K, "|| u.plate.kind === 'gm') ? 'peer' : null", "|| u.plate.kind === 'gm' || u.plate.kind === 'ambient') ? 'peer' : null"],
+  ['monsters wear an edge (HE-1)', K, "|| u.plate.kind === 'gm') ? 'peer' : u.plate", "|| u.plate.kind === 'gm' || u.plate.kind === 'ambient') ? 'peer' : u.plate"],
   ['a stranger in town reads as the party (HE-2)', K, "map.kind === 'hunt' || u.party", "true"],
   ['the hovered hero looks like the rest (HE-3)', K, "key === edges.over || key === edges.chosen", "key === edges.chosen"],
   ['a press marks nobody (HE-3)', 'src/world/hero-edges.js', 'state.chosen = heroOf(pick);', ''],

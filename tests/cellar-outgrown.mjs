@@ -247,7 +247,8 @@ const MUTANTS = [
     find: "      when 'outgrown' then exists (select 1 from public.hr_hunt_grounds g", replace: "      when 'outgrown' then true or exists (select 1 from public.hr_hunt_grounds g" },
   { name: 'the engine never ends a hunt outgrown', arm: 'engine', want: /^CO-ENGINE a tank twenty rats under/, src: [['src/core/action-rules.js',
     '  outgrown: (hs) => Number.isInteger(hs.endsAtLevel) && Number.isInteger(hs.levelNow) && hs.levelNow >= hs.endsAtLevel,', '  outgrown: () => false,']] },
-  { name: 'the engine ends a Level early', arm: 'engine', want: /^CO-ENGINE (a hero|the hunt ended at Level|a tank)/, src: [['src/core/action-rules.js',
+  /* the pair's: the lone tank walks its five rooms once before any exit (2026-12-25) and is Level 5 by then, so only the friend two Levels under shows it */
+  { name: 'the engine ends a Level early', arm: 'engine', want: /^CO-(ENGINE (a hero|the hunt ended at Level|a tank)|FRIENDS two friends)/, src: [['src/core/action-rules.js',
     'hs.levelNow >= hs.endsAtLevel,', 'hs.levelNow >= hs.endsAtLevel - 1,']] },
   { name: 'the first friend to the exit ends the hunt for both', arm: 'engine', want: /^CO-FRIENDS two friends/, src: [['src/core/combat-sim.js',
     'levelNow: lowest });', 'levelNow: lowest === null ? null : charLevelFromXp(m.state.levelXp) });']] },

@@ -400,12 +400,12 @@ async function cut(boot) {
 async function bounds(boot) {
   const problems = [];
   const { db } = await boot();
-  const run = await prepare({ heroes: 4, windows: 6, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture({ lit: CHAIN }) });
+  const run = await prepare({ heroes: 4, windows: 16, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture({ lit: CHAIN }) });
   const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
   const M = await H.loadEdge(H.ROOT);
   const ex = exec(db);
   let found = null;
-  for (let w = 1; w <= 6 && !found; w++) {
+  for (let w = 1; w <= 16 && !found; w++) {
     const plan = await M.HS.readHuntSettle({ exec: ex, user: run.users[0], slot: 0, atMs: run.fromMs + w * 90000 }, 'tick');
     if (plan.answer) return ['FS-4 CONTROL: window ' + w + ' skipped (' + plan.answer.reason + ')'];
     const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
@@ -414,7 +414,7 @@ async function bounds(boot) {
     const res = await M.HS.commitHuntSettle(ex, { ...p.commit, project: null });
     if (!res || res.ok !== true) return ['FS-4 CONTROL: window ' + w + ' refused ' + canon(res).slice(0, 160)];
   }
-  if (!found) return ['FS-4 CONTROL: no proposal claimed two Remains in 6 windows'];
+  if (!found) return ['FS-4 CONTROL: no proposal claimed two Remains in 16 windows'];
   const fire = async () => canon((await db.query('select user_id, height_mpts, flame_points, carry_ms from public.company_flame order by user_id')).rows);
   const before = await fire();
   EVIDENCE.push('FS-4 a claim of ' + found.p.commit.members[found.i].flame.length + ' Remains tampered four ways');

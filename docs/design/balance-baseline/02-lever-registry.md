@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 41 | 17 | 9 | 6 | 9 | 5 | 26 | 30 |
+| Monster HP, damage, armor, resistances and behavior | 42 | 18 | 9 | 6 | 9 | 5 | 27 | 31 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
 | Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
@@ -40,7 +40,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
-| **All** | **296** | 164 | 30 | 74 | 28 | 25 | 167 | 187 |
+| **All** | **297** | 165 | 30 | 74 | 28 | 25 | 168 | 188 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -273,6 +273,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.friend-pay` Heroes of two or more accounts at a kill earn a little more Level XP | Monster XP and loot values | the balance runs play own fours, which never read it |
 | not-in-runs | `danger.ground-rates` What every hunting ground pays, by one rule | Monster XP and loot values | solved by tools/ground-rates.mjs --write, which plays every ground |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
+| not-in-runs | `danger.late-health` Monster Health past Level 48 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties/leveling) |
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
 | not-in-runs | `danger.open-gap` A start ground pays from its opening step | Monster XP and loot values | played by tests/early-pace.mjs on the new player's life (tools/balance-sim/life.mjs) |
 | not-in-runs | `danger.party-pay` A party pays each head more Level XP than alone | Monster XP and loot values | no fight reads it: a party cell's Level XP times it |

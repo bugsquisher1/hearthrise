@@ -3,7 +3,7 @@
 // The ash stays bare where the fights are; what the fire left lies at the foot of the pyres and along the wood.
 export default Object.freeze([
   /* the Great Pyre: the bones the fire could not take */
-  { ids: ['bones', 'skull'], near: { id: 'pf_great_pyre', r: 8 }, where: 'floor', clusters: 2, per: [2, 3], spread: 1, gap: 7, seed: 2 },
+  { ids: ['bones', 'skull'], near: { id: 'pf_great_pyre', r: 8 }, where: 'floor', clusters: 2, per: [2, 3], spread: 1, gap: 7, seed: 1 },
   /* the pyre rows' feet: raked cinders, a beam that rolled off, a helm the fire was not hot enough for */
   { ids: ['pf_charred_beam', 'pf_ember_pile', 'pf_ash_mound'], where: 'edge', clusters: 7, per: [2, 3], spread: 1, gap: 9, seed: 11 },
   { ids: ['pf_ash_ring', 'pf_cinder_ring', 'bones'], where: 'edge', clusters: 4, per: [2, 3], spread: 1, gap: 11, seed: 12 },

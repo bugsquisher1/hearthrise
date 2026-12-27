@@ -103,9 +103,9 @@ export function trialFight({ hero, room, group, board, seed, keep = false, stop 
     ...(keep ? { events, track, chunks, startMs: TRIAL_START_MS, seats: Object.fromEntries(sides.map((s, i) => [s.member.unitId, [i, inputs[i]._weaponType || null, inputs[i].hero.role || null]])) } : {}) };
 }
 
-/** A TRY: TRIAL.fights fights from one seed, its score their mean, whole. Answers { score, fights: [{ score, ms, ended }] }, or null for one stopped. */
+/** A TRY: TRIAL.fights fights from one seed, its score their mean, whole; `done`: the ones already played. Answers { score, fights: [{ score, ms, ended }] }; one stopped has no score (null) and the fights it finished. */
 export function trialTry(o) {
-  const fights = [];
-  for (let i = 0; i < TRIAL.fights; i++) { const f = trialFight({ ...o, seed: o.seed + ':' + i }); if (!f) return null; fights.push({ score: f.score, ms: f.ms, ended: f.ended }); }
+  const fights = [...(o.done || [])];
+  for (let i = fights.length; i < TRIAL.fights; i++) { const f = trialFight({ ...o, seed: o.seed + ':' + i }); if (!f) return { score: null, fights }; fights.push({ score: f.score, ms: f.ms, ended: f.ended }); }
   return { score: Math.round(fights.reduce((a, f) => a + f.score, 0) / fights.length), fights };
 }

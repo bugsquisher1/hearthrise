@@ -11,7 +11,8 @@
 // A SECOND PAGE of the same try plays the same fight twice and the database keeps the first score: both are the same number.
 //
 // THE COST: about 0.7 s of engine time a try, on the worker's one meter with every hunt it settles (hunt-settle.js WORKER_SAFE_MS). A worker with no
-// room, or a try still going at TRIAL_MOST_MS or at the end of its room, answers test_busy: the try stays open and the next press plays the same dice. A film plays one fight.
+// room, or a try still going at TRIAL_MOST_MS or at the end of its room, answers test_busy: the
+// fights it finished are kept with the open try, and the same press asked again (src/session/boss-trials.js) plays the rest. A film plays one fight.
 // PURE ESM behind the injected one-statement `exec` seam. No `?v=`.
 // ============================================================================
 
@@ -63,11 +64,11 @@ export async function runTrialFight(o) {
   if (r.done) return { status: 200, body: { ok: true, verb, score: r.score, fights: r.fights, view: r.view } };
   const setup = setupOf(r);
   if (!setup) return no(verb, 409, INTENT_ERRORS.NO_ROLE);
-  const t = meteredRun((stop) => trialTry({ ...setup, stop }), TRIAL_MOST_MS, o.worker, o.clock);
-  if (!t) return no(verb, 503, INTENT_ERRORS.TEST_BUSY);
+  const t = meteredRun((stop) => trialTry({ ...setup, stop, done: r.fights }), TRIAL_MOST_MS, o.worker, o.clock);
   const [close] = await o.exec(TRIAL_CLOSE_SQL, [o.user, r.try, t.score, JSON.stringify(t.fights), JSON.stringify(r.member)]);
   const c = close && close.r;
   if (!c || c.ok !== true) return refused(verb, c);
+  if (t.score === null) return no(verb, 503, INTENT_ERRORS.TEST_BUSY);
   return { status: 200, body: { ok: true, verb, score: c.score, fights: c.fights, was: c.was ?? null, title: c.title ?? null, view: c.view, boss: r.boss, film: !workerReady(o.worker) ? null : await filmOf(o, setup, bestOf(t.fights)) } };
 }
 

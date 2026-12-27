@@ -89,6 +89,8 @@ if (isMain(import.meta.url)) {
     process.exit(missed ? 1 : 0);
   }
   const bad = check(), t = trialTry({ hero: () => trialHeroOf(seatOf('P7', 'tank')), room: TRIAL_BOSSES[0], group: TRIAL_GROUPS[2], board: 'absorbed', seed: 'try' });
+  const rest = trialTry({ hero: () => trialHeroOf(seatOf('P7', 'tank')), room: TRIAL_BOSSES[0], group: TRIAL_GROUPS[2], board: 'absorbed', seed: 'try', done: t.fights.slice(0, 3) });
+  if (JSON.stringify(rest) !== JSON.stringify(t)) bad.push('BT-1 a try played in two calls is another score');
   if (t.fights.length !== TRIAL.fights || !(t.score > 0)) bad.push('BT-1 a try');
   if (bad.length) { console.error('boss-trials: RED\n  ' + bad.join('\n  ')); process.exit(1); }
   console.log('boss-trials: PASS (a try of ' + TRIAL.fights + ' scored ' + t.score + ')');

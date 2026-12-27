@@ -12,7 +12,7 @@
 //   TS-FILM    the caller's best plays again to the same score; another account has nothing to play
 //   TS-REFUSE  off, open to another account only, a board that is not one, no key, a hero the account does not have, a fourth try: refused by name
 //   TS-ROWS    the database's bosses, tries and groups are src/data/trials.js's
-//   TS-ROOM    a worker with no room plays nothing; a try too long for one is stopped, charged, and played by the next press; a film plays one fight
+//   TS-ROOM    a worker with no room plays nothing; a try too long for one is stopped and charged, its finished fights kept, the rest played by the next press; a film plays one fight
 //   TS-SLOT    the board names the hero that fought, whichever hero a later press opened the try with
 //   TS-DAY     a try left open is not kept for another day
 //   TS-WEEK    the week's end titles the top three once and takes it back a week later; nobody hidden keeps one, and none is given while switched off
@@ -107,10 +107,11 @@ async function arms({ db }) {
   const forB = { user: B }, full = workerMeter(), open = async () => one(db, 'select count(*)::int from public.hr_trial_tries where user_id = $1', [B]);
   full.cpuMs = WORKER_SAFE_MS;
   need(why(await press('healing', 21, { ...forB, worker: full })) === 'test_busy' && (await open()) === 0, 'TS-ROOM a full worker played a try');
-  let tick = 0; const slow = { worker: workerMeter(), clock: () => (tick += 100) }, was = slow.worker.cpuMs;
+  let tick = 0; const slow = { worker: workerMeter(), clock: () => (tick += 50) }, was = slow.worker.cpuMs;
   need(why(await press('healing', 21, { ...forB, ...slow })) === 'test_busy' && slow.worker.cpuMs - was >= TRIAL_MOST_MS && slow.worker.cpuMs - was < TRIAL_MOST_MS + 400 && (await open()) === 1, 'TS-ROOM a long try ran on: ' + (slow.worker.cpuMs - was) + ' ms charged');
+  const part = (await one(db, 'select fights from public.hr_trial_tries where user_id = $1', [B])) || [];
   const after = (await press('healing', 22, { ...forB, worker: workerMeter() })).body;
-  need(after.ok === true && (await open()) === 1 && after.view.mine.healing.left === 2, 'TS-ROOM the stopped try answered ' + JSON.stringify({ ...after, film: undefined }).slice(0, 300));
+  need(part.length > 0 && part.length < TRIAL.fights && after.ok === true && JSON.stringify(after.fights.slice(0, part.length)) === JSON.stringify(part) && after.fights.length === TRIAL.fights && (await open()) === 1 && after.view.mine.healing.left === 2, 'TS-ROOM the stopped try kept ' + part.length + ' fights and answered ' + JSON.stringify({ ...after, film: undefined }).slice(0, 300));
 
   /* the hero that fought: the try opened with one, opened again with another, and scored by the first */
   const call = async (sql, args) => { await db.query('delete from public.hr_rate_counters'); return (await db.query(sql, args)).rows[0].r; };
@@ -153,6 +154,7 @@ const FN = 'public.hr_trial_open(uuid,integer,text,uuid)', CLOSE = 'public.hr_tr
 const TURN = 'public.hr_trial_turn()';
 export const MUTANTS = [
   { name: 'a later press moves the score to another hero', fn: CLOSE, from: "v_t.slot := coalesce((p_member->>'slot')::int, v_t.slot);", to: '', want: 'TS-SLOT' },
+  { name: 'a stopped try starts over', fn: CLOSE, from: 'set fights = p_fights where t.id', to: 'set fights = t.fights where t.id', want: 'TS-ROOM' },
   { name: 'tries are saved up', fn: FN, from: "(v_t.day <> v_day and v_t.opened_at < now() - interval '10 minutes')", to: 'false', want: 'TS-DAY' },
   { name: 'a hidden account keeps its title', fn: TURN, from: 'h.user_id = p.user_id and', to: 'false and', want: 'TS-WEEK' },
   { name: 'titles while switched off', fn: TURN, from: "f.scope <> 'off'", to: 'true', want: 'TS-WEEK' },

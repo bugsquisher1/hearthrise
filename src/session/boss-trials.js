@@ -57,13 +57,16 @@ export function readTrials(account, cs, board, group) {
 const filmIn = (b) => (plain(b.film) && typeof b.film.clip === 'string' ? Object.freeze({ clip: b.film.clip, fight: count(b.film.fight) || 0, score: count(b.film.score) || 0, ms: count(b.film.ms) || 0 }) : null);
 const fightsIn = (b) => Object.freeze((Array.isArray(b.fights) ? b.fights : []).map((f) => count(f && f.score) || 0));
 
+const BUSY_ASKS = 6, BUSY_MS = 600;
+
 export function tryTrial(cs, board) {
   if (!cs || typeof cs.edgeIntent !== 'function' || !TRIAL_BOARD_IDS.includes(board)) return Promise.resolve({ ok: false, error: 'bad_intent' });
   const key = globalThis.crypto.randomUUID();
   return askVia(cs, 'trial_fight', async () => {
     const ask = () => cs.edgeIntent('trial_fight', { board }, true, key);
     let r = await ask();
-    if (!r.ok && UNHEARD.has(r.error)) r = await ask();
+    /* a busy server keeps the fights it finished: the same press asked again plays the rest */
+    for (let i = 0; !r.ok && (r.error === 'test_busy' || (i < 1 && UNHEARD.has(r.error))) && i < BUSY_ASKS; i++) { await new Promise((go) => setTimeout(go, BUSY_MS)); r = await ask(); }
     if (!r.ok) return Object.assign({}, r, { verb: 'boss_trials' });
     const b = r.body;
     if (typeof b.title === 'string') cs.load();   // the hero's titles are the envelope's

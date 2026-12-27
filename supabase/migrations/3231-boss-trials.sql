@@ -178,17 +178,17 @@ end $fn$;
 create or replace function public.hr_trial_open(p_user uuid, p_slot integer, p_board text, p_idem uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
-  c_tries constant int := 3; c_min constant int := 6;
+  c_tries constant int := 3; c_min constant int := 12; c_hour constant int := 60;   -- a try may take a few calls (hr-accrue trial.js, a busy worker)
   v_week int := public.hr_trial_week(now()); v_day date := (now() at time zone 'utc')::date; v_t public.hr_trial_tries%rowtype; v_s public.hunt_sessions%rowtype; v_m jsonb; v_over int;
 begin
   -- BOSS-TRIALS (3231-boss-trials.sql): spends one of the day's tries on a board and answers the hero it is fought with.
   if p_user is null or p_slot is null or not public.hr_admitted(p_user) then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
   if not public.hr_feature_on('boss_trials', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
   if p_board is null or p_board not in ('damage', 'absorbed', 'healing') or p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
-  if not public.hr_rate_ok(p_user, 'boss_trial', c_min, interval '1 minute') then
-    v_over := public.hr_rate_over(p_user, 'boss_trial') - c_min;
+  if not public.hr_rate_ok(p_user, 'boss_trial', c_min, interval '1 minute') or not public.hr_rate_ok(p_user, 'boss_trial_hour', c_hour, interval '1 hour') then
+    v_over := greatest(public.hr_rate_over(p_user, 'boss_trial') - c_min, public.hr_rate_over(p_user, 'boss_trial_hour') - c_hour);
     if public.hr_rate_sample_weight(v_over) > 0 then
-      perform public.hr_record_rejection(p_user, p_slot, 'boss_trial', 'rate_limited', jsonb_build_object('limit', c_min, 'per', '1 minute'), public.hr_rate_sample_weight(v_over)); end if;
+      perform public.hr_record_rejection(p_user, p_slot, 'boss_trial', 'rate_limited', jsonb_build_object('limit', c_min, 'hour', c_hour), public.hr_rate_sample_weight(v_over)); end if;
     return jsonb_build_object('ok', false, 'error', 'rate_limited');
   end if;
   perform pg_advisory_xact_lock(hashtextextended('boss_trial:' || p_user::text, 0));
@@ -206,7 +206,7 @@ begin
     insert into public.hr_trial_tries (user_id, slot, week, day, board, grp, idem, seed)
       values (p_user, p_slot, v_week, v_day, p_board, public.hr_trial_group(p_user, v_week), p_idem, replace(gen_random_uuid()::text, '-', '')) returning * into v_t;
   elsif v_t.slot <> p_slot then
-    update public.hr_trial_tries set slot = p_slot where id = v_t.id returning * into v_t;
+    update public.hr_trial_tries set slot = p_slot, fights = null where id = v_t.id returning * into v_t;   -- another hero starts it over, on the same dice
   end if;
 
   -- THE HERO, as hr_talent_test_read answers one: a session that is never stored, by the hunt read's own functions
@@ -218,21 +218,24 @@ begin
   v_m := jsonb_build_object('user', p_user, 'slot', p_slot, 'seat', 0, 'session', public.hr_hunt_member_read(v_s), 'perks', public.hr_perks_of(p_user, p_slot),
     'state', public.hr_hunt_member_state(p_user, p_slot) || jsonb_build_object('talents', public.hr_talents_live_of(p_user, p_slot)),
     'worn_traits', public.hr_worn_traits_of(p_user, p_slot), 'worn_signature', public.hr_worn_signature_of(p_user, p_slot), 'worn_imbues', public.hr_worn_imbues_of(p_user, p_slot));
-  return jsonb_build_object('ok', true, 'try', v_t.id, 'week', v_week, 'boss', (public.hr_trial_boss(v_week)).boss, 'board', v_t.board, 'group', v_t.grp, 'seed', v_t.seed, 'member', v_m);
+  return jsonb_build_object('ok', true, 'try', v_t.id, 'week', v_week, 'boss', (public.hr_trial_boss(v_week)).boss, 'board', v_t.board, 'group', v_t.grp, 'seed', v_t.seed, 'fights', coalesce(v_t.fights, '[]'::jsonb), 'member', v_m);
 end $fn$;
 
 create or replace function public.hr_trial_close(p_user uuid, p_try uuid, p_score bigint, p_fights jsonb, p_member jsonb)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare v_t public.hr_trial_tries%rowtype; v_was bigint; v_boss public.hr_trial_bosses; v_title text;
 begin
-  -- BOSS-TRIALS (3231-boss-trials.sql): the engine's score for a try it opened, once.
-  if p_score is null or p_score < 0 or p_score > 1000000000 or jsonb_typeof(p_fights) is distinct from 'array' or jsonb_array_length(p_fights) > 20 or length(p_member::text) > 200000 then
+  -- BOSS-TRIALS (3231-boss-trials.sql): the engine's score for a try it opened, once. No score: the fights played so far, for the next call to go on from.
+  if p_score < 0 or p_score > 1000000000 or jsonb_typeof(p_fights) is distinct from 'array' or jsonb_array_length(p_fights) > 20 or length(p_member::text) > 200000 then
     return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   perform pg_advisory_xact_lock(hashtextextended('boss_trial:' || p_user::text, 0));
   select * into v_t from public.hr_trial_tries t where t.id = p_try and t.user_id = p_user for update;
   if not found then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   if v_t.score is not null then return jsonb_build_object('ok', true, 'score', v_t.score, 'fights', v_t.fights, 'view', public.hr_trial_view(p_user, v_t.board, null)); end if;
   if v_t.week <> public.hr_trial_week(now()) then return jsonb_build_object('ok', false, 'error', 'trial_over'); end if;
+  if p_score is null then
+    update public.hr_trial_tries t set fights = p_fights where t.id = v_t.id and t.slot = (p_member->>'slot')::int and jsonb_array_length(p_fights) > coalesce(jsonb_array_length(t.fights), 0);
+    return jsonb_build_object('ok', true, 'score', null); end if;
   v_t.slot := coalesce((p_member->>'slot')::int, v_t.slot);   -- the hero that fought it, whichever one a later press moved the open try to
   update public.hr_trial_tries set slot = v_t.slot, score = p_score, fights = p_fights, closed_at = now() where id = v_t.id;
   select b.score into v_was from public.hr_trial_best b where b.week = v_t.week and b.board = v_t.board and b.user_id = p_user;

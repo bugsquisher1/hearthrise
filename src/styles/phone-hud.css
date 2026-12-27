@@ -68,6 +68,11 @@
 :root[data-phone] .ph-pic > i[data-nav="bestiary"] { background-image: url('../../assets/ui/iron/hud/nav-bestiary.png'); }
 :root[data-phone] .ph-pic > i[data-nav="work"] { background-image: url('../../assets/ui/iron/hud/nav-work.png'); }
 :root[data-phone] .ph-nav > span { position: relative; z-index: 1; max-width: 100%; white-space: nowrap; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: 0; color: var(--k-label); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-phone]:not(:lang(en)) .ph-nav > span { letter-spacing: clamp(-.9px, calc((100vw - 433px) * .015), 0px); }   /* Personagem ran into Inventário */
+:root[data-phone]:not(:lang(en)) .ph-place > b { font-size: var(--t-small); letter-spacing: 0; }   /* Os Túmulos da Companhia */
+:root[data-phone]:not(:lang(en)) .hi-target-name { letter-spacing: 0; }
+:root[data-phone] body:has(.hi-menu.is-open) .hi-target { visibility: hidden; }   /* it lay over the slot menu's title */
+:root[data-phone]:not(:lang(en)) .ph .ph-acts > .hh-tool { letter-spacing: 0; font-size: var(--t-micro); white-space: normal; line-height: 1.05; }
 :root[data-phone] .ph-nav[aria-pressed="true"] > span { color: var(--k-btn-sel); }
 :root[data-phone] .ph :is(.ph-nav, .ph-cell):active > :is(i, .ph-pic), :root[data-phone] .ph-face:active > canvas { transform: translateY(1px); }
 :root[data-phone] .ph :is(.ph-nav, .ph-cell) > em { position: absolute; z-index: 1; left: calc(50% + 10px); top: 0; min-width: 20px; box-sizing: border-box; padding: 0 4px; border: 2px solid var(--k-void); background: var(--k-ember-3); box-shadow: inset 0 0 0 1px var(--k-ember-2); font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-btn-sel); text-align: center; }

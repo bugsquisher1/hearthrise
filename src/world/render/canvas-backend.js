@@ -37,7 +37,11 @@ import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
 import { createDropPaint } from './drop-paint.js';
 import { createLightPaint } from './light-paint.js';
+import { BOSS_FALL, BOSS_VEIL, RAGE_BLADE, RAGE_LOOK } from '../../data/boss-look.js';
+import { bossLook } from '../boss-look-door.js';
 
+const FLOATS_DIM = 0.75;
+const BEHIND = 0.45;   // how much of a hero's edge shows through the monster in front of it (hero-rim.js behindFoes)
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
 const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
 const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
@@ -88,6 +92,8 @@ export function createCanvasBackend(o) {
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
   let hands = null;   // heroes at a job with their weapons put away (bare-hands.js)
   const bareHands = () => hands || (extras() ? hands = extras().createBareHands({ doc }) : null);
+  let looks = null;
+  const boss = () => looks || (bossLook() ? looks = bossLook().createBossLook({ doc, tone, rows: { BOSS_FALL, RAGE_BLADE, RAGE_LOOK } }) : null);   // enraged, and Captain Hask's end (boss-look.js), fetched as the first boss is drawn
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), casts = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
@@ -109,6 +115,7 @@ export function createCanvasBackend(o) {
     drawDrops = dropPaint();
     if (edge) edge.forget();
     if (hands) hands.forget();
+    if (looks) looks.forget();
     if (glow) glow.forget();
   }
   function invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); }
@@ -199,8 +206,11 @@ export function createCanvasBackend(o) {
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
+    const own = d.cls === 'boss' || d.rage || d.ash ? boss() : null;
     drawEdge(g, d, view, s);
-    drawCut(g, s.img, s.sx, s.sy, d, view);
+    if (own && d.rage) own.under(g, d, s, view);
+    if (own && d.ash) own.ash(g, d, s, view, 'body'); else drawCut(g, s.img, s.sx, s.sy, d, view);
+    if (own && d.rage) own.over(g, d, s, view);
     if (d.glow && glow && !d.bare) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
 
@@ -578,11 +588,12 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
+    const dim = Math.max(0, ...list.sprites.map((d) => d.veil || 0));   // a boss dies: the blows round him step back too (veil)
     const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, word: f.kind === 'ability' || f.kind === 'supply' })), {
       plates: laid.map(({ box }) => box).concat(markHits).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: barBoxes, gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
     floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
       const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
-      ctx.globalAlpha = f.alpha;
+      ctx.globalAlpha = f.alpha * (f.kind === 'kill' ? 1 : 1 - FLOATS_DIM * dim);
       const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
       if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
@@ -849,6 +860,18 @@ export function createCanvasBackend(o) {
     return c;
   }
 
+  /* A BOSS DIES (src/data/boss-look.js BOSS_VEIL): the fight goes dim, and the boss and the party are drawn again over it, lit */
+  function veil(g, list, view) {
+    const dying = list.sprites.filter((d) => d.veil);
+    if (!dying.length) return;
+    g.globalAlpha = BOSS_VEIL.most * Math.max(...dying.map((d) => d.veil));
+    g.fillStyle = tone('void');
+    g.fillRect(0, 0, view.w, view.h);
+    const share = Math.max(...dying.map((d) => d.veil));   // it comes back to the light as it came out of it
+    for (const d of list.sprites) if (d.veil || (d.kind === 'unit' && d.rim && d.rim !== 'foe')) { g.globalAlpha = share * (d.alpha == null ? 1 : d.alpha); blit(g, d, view); if (d.ash && looks) looks.ash(g, d, source(d), view, 'specks'); }
+    g.globalAlpha = 1;
+  }
+
   function draw(state) {
     const t0 = win.performance.now();
     if (dirty) measure();
@@ -896,11 +919,15 @@ export function createCanvasBackend(o) {
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
       paint.panes(g, d, view, L.dusk);
     }
+    g.globalAlpha = BEHIND;
+    if (heroRim() && map.kind === 'hunt') for (const d of heroRim().behindFoes(list.sprites)) drawEdge(g, d, view);
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
     g.globalAlpha = 1;
     if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
+    if (looks) for (const d of list.sprites) if (d.rage || d.ash) { const s = source(d); if (d.rage) looks.eyes(g, d, s, view); else looks.ash(g, d, s, view, 'specks'); }   // over the ground's light: they are lights
+    veil(g, list, view);
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
     pixels(g, (/** @type {any[]} */ (list.chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);

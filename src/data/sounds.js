@@ -32,7 +32,7 @@ const JOBS = Object.freeze(['pick', 'axe', 'hoe', 'anvil', 'bench', 'knife', 'ru
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds, and Background Sound for the town's
     work: `place`); any id not here is the interface's. */
 export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
-  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', mend: 'fight', guard: 'fight', ward: 'fight', block: 'fight', challenge: 'fight', warn: 'fight', broken: 'fight', slam: 'fight', whirl: 'fight', wave: 'fight', blast: 'fight', enrage: 'fight', boss_kneel: 'fight', boss_blade: 'fight', boss_ashes: 'fight',
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', mend: 'fight', guard: 'fight', ward: 'fight', block: 'fight', challenge: 'fight', warn: 'fight', broken: 'fight', slam: 'fight', whirl: 'fight', wave: 'fight', blast: 'fight', enrage: 'fight', boss_kneel: 'fight', boss_blade: 'fight', boss_ashes: 'fight', boss_end: 'fight',
   loot: 'loot', rare: 'loot', levelup: 'loot', find: 'loot', pillar: 'loot', ...Object.fromEntries(JOBS.map((j) => ['job_' + j, 'place'])) });
 
 /* a row with three versions */
@@ -69,6 +69,7 @@ export const SOUNDS = Object.freeze({
   boss: row({ file: 'boss.mp3', gapMs: 1500 }),
   /* a boss turns, and how Captain Hask ends: to his knees, his blade let go, ashes. A light over a rare find sits under its chime */
   enrage: row({ file: 'enrage.mp3', gapMs: 1500, gain: 0.8 }), boss_kneel: row({ file: 'boss-kneel.mp3', gapMs: 1500 }), boss_blade: row({ file: 'boss-blade.mp3', gapMs: 1500, gain: 0.8 }), boss_ashes: row({ file: 'boss-ashes.mp3', gapMs: 1500, gain: 0.8 }),
+  boss_end: row({ file: 'boss-end.mp3', gapMs: 1500 }),   // ...and the town's bell for him, once
   pillar: row({ file: 'pillar.mp3', gapMs: 800, gain: 0.7 }),
   work: row({ file: 'work.mp3', gapMs: 300 }),
   refuse: row({ file: 'refuse.mp3', gapMs: 300 }),

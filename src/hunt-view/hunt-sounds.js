@@ -12,8 +12,11 @@
 //                          heal    a heal a hero's own ability gave (never a tick or a bite of food): mend
 //                          challenge   the tank's
 //                          spell   a monster draws a heavy attack back: warn. A big one broken off, or its Counter found: broken
-//                          kill    a boss falls: boss; any other monster: kill; the viewed hero falls: death
+//                          kill    a boss falls: boss (one with a death of his own: boss_end, once he is gone); any other monster: kill; the viewed hero falls: death
 //                          level   the viewed hero's Level (a skill level is a log line, no sound)
+//                          boss_phase  a boss enrages: enrage
+//                          boss_fall  a beat of a boss's own death (boss-moments.js bossCues): its row
+//                          pillar  a find's column of light rises
 //                          rare_drop  any rare drop in the hunt (the party shares the moment)
 //   mateSoundOf(ev, r)   PURE: the sound of a blow by another of the party, or null: heard further off (src/data/sounds.js FAR). A fight of four
 //                        used to sound like one hero's
@@ -78,9 +81,12 @@ export function huntSoundOf(ev, r) {
     case 'kill':
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
-      return r.isBoss(ev.t) ? 'boss' : 'kill';
+      return r.isBoss(ev.t) ? (ev.own ? 'boss_end' : 'boss') : 'kill';
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
+    case 'boss_phase': return ev.phase === 'enrage' ? 'enrage' : null;
+    case 'boss_fall': return ev.sound;
+    case 'pillar': return 'pillar';
     default: return null;
   }
 }

@@ -121,7 +121,15 @@
         "ne": 1,
         "nw": 1
       }
+    },
+    {
+      "name": "kneel",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
     }
   ],
-  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/captain_hask); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/captain_hask); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn. His own fall (`kneel`) is cut from his south one by tools/world-art/hask-fall-2026-12-27.mjs."
 }

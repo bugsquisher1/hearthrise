@@ -3470,6 +3470,14 @@ jobs:
         run: |
           node tests/boot-path-merge.mjs
           node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest
+      # tests/boss-look.mjs
+      - name: A boss's big moments - enraged on his own body, Captain Hask's death, the close fight drawn apart, a find's pillar
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/boss-look.mjs
+          node tools/world-art/boss-eyes.mjs --check
+          node tools/mutant-gate.mjs node tests/boss-look.mjs --mutate
       # tests/fx-settings.mjs
       - name: Combat effect settings - small effects go first, danger marks and numbers never do
         if: ${{ !cancelled() }}

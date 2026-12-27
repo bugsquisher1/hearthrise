@@ -326,7 +326,7 @@ export async function bootWorld(panel, opts) {
     tl.advance(now);
     const f = scene.frame(now);
     noteHuntFrame(character, Date.now(), f.fall);   // fall-hold.js: the hero's fall plays before the town (F1, F2)
-    if (f.bossFell) { const h = huntOf(character); if (h && !h.ended) noteBossFell(character, h.sessionId, Date.now()); }   // boss-hold.js: his loot falls before the town
+    if (f.bossFell) { const h = huntOf(character); if (h && !h.ended) noteBossFell(character, h.sessionId, Date.now(), f.bossLate); }   // boss-hold.js: his loot falls before the town
     noteFinds(f.finds, Date.now());   // find-hold.js: the alert, the chat and the feed tell a find as it falls
     /* A unit whose sheet has not landed is asked for and drawn when it lands, never a stub box (the Tower's rooms name monsters its scene's sheets lack). */
     const units = f.units.filter((u) => {

@@ -411,7 +411,8 @@ const blow = (who, at, sign = -1) => (e, p, x) => e.type === 'dmg' && !!x.was &&
 const less = (at) => (p) => 1 - p[at] / 100, more = (at) => (p) => 1 + p[at] / 100;
 const LOW = { hp: 0.4, mana: 1 }, HALF = { hp: 0.5, mana: 1 }, DYING = { foes: 0.04 };
 const SIGS = Object.freeze({
-  cairn_belt: { kit: 'tank', hp: 0.32, held: true, does: shell(1) },
+  /* on a bar with no shield of its own: with one, the belt's fired in 17 windows of 199, or in 1 once the mages stood elsewhere, the same hunt otherwise */
+  cairn_belt: { kit: 'tank', bar: ['frost_slam'], hp: 0.32, held: true, does: shell(1) },
   barrow_knights_blade: { kit: 'swordsman', bar: ['cross_cut', 'power_strike', 'lunge'], does: shell(0) },
   ossuary_helm: { kit: 'tank', bar: ['frost_slam'], does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
   grave_lantern: { kit: 'tank', free: true, spanMs: 400000, windowMs: 6000, does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },

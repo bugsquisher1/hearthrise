@@ -36,6 +36,7 @@ export const SHELL = {
   is_out_of: '{name}: skończył się zapas, {item}.',
   no_ammo: '{name} nie może atakować bez amunicji.',
   select_ammo: 'Wybierz amunicję',
+  cut_off: 'Wrogowie atakują bohatera {name} z dala od drużyny. Aby wysłać na pomoc bohatera {helper}, dodaj atak do pustego miejsca i ustaw warunek Wróg atakuje: Dowolnego bohatera dystansowego.',
   rare_drop_for: 'Rzadki łup, {name}: {item}.',
   slot_takes_over: ': działa teraz miejsce {slot} ({item}).',
   next_used: '. Teraz w użyciu: {item}.',

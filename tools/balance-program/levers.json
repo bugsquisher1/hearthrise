@@ -16154,6 +16154,7 @@
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
      "src/data/hunt-roles.js#BOSS_FRONT",
+     "src/data/hunt-roles.js#HELP",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
@@ -16168,7 +16169,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "f7bad45aad7d3d32"
+   "authored": "e65dca38e273d510"
   },
   {
    "id": "party.size",
@@ -21040,6 +21041,18 @@
     "step"
    ],
    "typed": 1
+  },
+  "src/data/hunt-roles.js#HELP": {
+   "pin": "count",
+   "keys": [
+    "far",
+    "gather",
+    "holdMs",
+    "stray",
+    "takes",
+    "weightStray"
+   ],
+   "typed": 6
   },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",

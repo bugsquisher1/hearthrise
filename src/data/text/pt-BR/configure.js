@@ -76,6 +76,8 @@ export const CONFIGURE = {
   risk_tip: 'Um só golpe pode matar antes do uso.',
   never: 'Nunca Usada',
   waits: 'Não Usada com Menos de {n} Alvos',
+  kept: 'Não Usado em Outras Lutas',
+  kept_tip: 'O herói causa menos dano enquanto este ataque espera. Para usá-lo também em todas as lutas, coloque-o em um segundo espaço.',
   slots: 'Barra de Ação',
   list: 'Ações',
   show_all: 'Mostrar Todas: {n}',

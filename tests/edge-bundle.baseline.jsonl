@@ -435,3 +435,7 @@
 {"id":"1c87c4dc","on":"2026-12-27","fn":"hr-accrue","bytes":473,"why":"473 bytes: monsters hit harder past Depth 25 from The Icehouse up (DEEP_BLOWS in src/data/danger.js, deepBlows in src/core/hunt/danger.js), Tyler's yes of 2026-12-27; a blow is priced in the engine"}
 {"id":"ecc174f3","on":"2026-12-27","fn":"hr-accrue","bytes":5975,"why":"Packs at rest (Tyler, 2026-12-26): the 22 open grounds' standing tiles (src/data/grounds/dens.js, 4 KB) and the pull that starts when the leader is seen"}
 {"id":"9e8978ef","on":"2026-12-27","fn":"hr-accrue","bytes":393,"why":"natural packs: where each pack stands (dens.js), and the leader walking on into the room as it runs in"}
+{"id":"42962be7","on":"2026-12-27","fn":"hr-accrue","bytes":5577,"why":"a back-row hero with enemies on it backs up to the tank, and a front hero with an attack set to \"an enemy is attacking\" goes and pulls them off (src/core/hunt/help.js)"}
+{"id":"d26b4e6c","on":"2026-12-27","fn":"hr-accrue","bytes":67,"why":"help.js says apart who could be sent to help (couldHelp), for the page's tip that nobody is set to (back-row-watch.js)"}
+{"id":"6c1201b2","on":"2026-12-27","fn":"hr-accrue","bytes":1,"why":"turnFrom's own type note stands on its function, one line break more (typecheck-ratchet: targeting.js)"}
+{"id":"de192b86","on":"2026-12-27","fn":"hr-accrue","bytes":50,"why":"an attack set to help turns enemies onto a front hero only (security's read)"}

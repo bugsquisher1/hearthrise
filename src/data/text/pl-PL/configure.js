@@ -76,6 +76,8 @@ export const CONFIGURE = {
   risk_tip: 'Jeden cios może zabić, zanim to zostanie użyte.',
   never: 'Nigdy nie zadziała',
   waits: 'Nieużywane poniżej {n} celów',
+  kept: 'Nieużywany w innych walkach',
+  kept_tip: 'Bohater zadaje mniej obrażeń, gdy ten atak czeka. Aby używać go także w każdej walce, dodaj go do drugiego miejsca.',
   slots: 'Pasek akcji',
   list: 'Akcje',
   show_all: 'Pokaż wszystkie: {n}',

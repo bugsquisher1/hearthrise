@@ -56,6 +56,8 @@
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
+//   HU-53 no party yet, a ground picked that is neither the last hunted nor the recommended one: Bring All and Enter goes to that ground, on a computer, a small laptop and the new phone
+//         look (the second party audit, 2026-12-27: it went into another)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
@@ -261,9 +263,9 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, bars: !!o.bars, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each });
+      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
-      const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
+      const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half || o.phone ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
@@ -818,6 +820,25 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-5', it);
     }));
+    /* no party yet, a ground picked by hand that is neither the last hunted nor the recommended one, then Bring All and Enter: a safe ground is entered, a dangerous one still asks about itself */
+    if (runs('HU-53')) for (const viewport of [SIZES[1], { width: 1280, height: 593 }, { width: 393, height: 659 }]) await Promise.all(['wickstead', 'coppercap_warrens'].map(async (ground) => {
+      const at = 'HU-53 ' + ground + ' at ' + viewport.width + 'x' + viewport.height, seats = [0];
+      const it = await show(viewport, { phone: viewport.width < 500, each: (e, slot) => { Object.assign(e, { hero_slots: [0, 1, 2, 3], account: { ...e.account, max_concurrent: 4 }, name: ['Aldric', 'Brannoc', 'Maela', 'Tamsin'][slot] }); if (seats.length < 2 || !seats.includes(slot)) delete e.party; else Object.assign(e.party, { self_seat: slot, members: e.party.members.filter((m) => seats.includes(m.seat)) }); },
+        answer: { hr_hunt_party_invite_own: (b) => { seats.push(b.p_other_slot); return { ok: true, envelope: it.s.next(b.p_slot) }; } } }), { page, s } = it;
+      const press = () => page.evaluate((w) => { const g = document.querySelector(w + '.hw-hunt-enter'); return g && g.getClientRects().length ? [g.dataset.hunt, g.textContent] : null; }, W);
+      const opened = await page.evaluate((w) => (document.querySelector(w + '.hw-hunt-enter') || { dataset: {} }).dataset.hunt, W);
+      if (!it.ok || opened === ground || !(await pick(page, ground))) { fails.push('HU-53 CONTROL: ' + at + ' ' + JSON.stringify([it.ok, opened])); await it.ctx.close(); return; }
+      await page.waitForTimeout(300);
+      const from = s.calls.length;
+      await page.click(W + '.hw-hunt-enter');
+      if (!(await wait(page, (w) => /^Bring All/.test((document.querySelector(w + '.hw-hunt-enter') || {}).textContent || ''), W, 4000))) fails.push('HU-53 CONTROL: ' + at + ' does not offer Bring All: ' + JSON.stringify(await press()));
+      await page.click(W + '.hw-hunt-enter');
+      await wait(page, () => false, null, 2000);
+      await shot(page, 'hunts-iron-bring-' + viewport.width + '-' + ground);
+      const after = await press(), sent = acts(s, from), went = s.calls.slice(from).filter((c) => /enter|start/.test(c.name) || (c.body && /enter|start/.test(c.body.verb || ''))).map((c) => c.body.p_hunt || JSON.stringify(c.body));
+      if (seats.length !== 4 || !after || after[0] !== ground || (ground === 'wickstead' ? went.join() !== ground : went.length || after[1] !== 'Enter Anyway')) fails.push(at + ' was picked and the party reads ' + JSON.stringify({ seats, after, went, sent }));
+      await done('HU-53', it);
+    }));
     /* a Level 5 party in a fight, to a ground far above it: the comparison's own press is the answer to the warning beside it (H91) */
     if (runs('HU-18')) await Promise.all(['.hc-go', '.hw-hunt-enter', 'friend'].map(async (by) => {
       const it = await show(SIZES[0], { now: 'meadowbrook_thicket', level: 5, alone: by !== 'friend' }), { page, s } = it, press = by === 'friend' ? '.hc-go' : by;
@@ -1208,6 +1229,7 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-53 a party just formed starts on the advice', 'src/shell/windows/hunt-scratch.js', 'if (own && !PARTY_SCRATCH.has(party.id))', 'if (false)'],
   ['HU-16 the longest ground is cut beside a wide scrollbar', 'src/styles/hunts-iron.css', 'letter-spacing: .02em; color: var(--k-value); white-space: normal;', 'letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['HU-30 the party waits for its heroes at jobs', 'src/shell/stop-jobs.js', "!heroes.includes(cs) ? heroes : [];", "false ? heroes : [];"],
   ['HU-30 the heroes leave and nobody starts', 'src/shell/stop-jobs.js', "if (r && r.ok) go();", ""],

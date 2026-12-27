@@ -18,6 +18,8 @@
 //   CG-6  an account that owns all three (the first players', 3220-gift-looks-all.sql): told so once under its own mark, though it saw the old popup;
 //         no pick, no question, nothing sent but one hr_outfit_set a press; a different skin on each of two heroes, each shown by what it wears;
 //         all three on the Outfit tab's list, with no door; every word and press in view on a laptop and a phone
+//   CG-7  it stands still at every height, scrollbars drawn as a player's browser draws them: over a second the picture and the window keep one size, and
+//         a press on a skin picks it (a player, 2026-12-27: it moved up and down and no skin could be clicked)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (each page picks its interface by itself)
 // ci-step: in-page-73 | The Christmas gift - opens once in town, one pick asked about first, never on a hunt
@@ -215,6 +217,24 @@ async function checks(overrides, shots, opts) {
         await o.ctx.close();
       }
     }
+    if (runs('CG-7')) {
+      const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: 1280, height: 593 }, shippedFonts: true, bars: true, before: iron });
+      if (!(await opens(page))) need('CG-7', false, 'the popup did not open');
+      else for (const [w, h] of [[1280, 593], [1100, 560], [1366, 620], [1366, 638], [1366, 641], [1440, 900]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(500);
+        const sizes = await page.evaluate((q) => new Promise((done) => {
+          const seen = new Set(), from = performance.now(), win = document.querySelector(q);
+          const look = () => { seen.add(win.querySelector('canvas').offsetHeight + ' in ' + win.offsetWidth + 'x' + win.offsetHeight + ' at ' + win.offsetTop); if (performance.now() - from < 1000) requestAnimationFrame(look); else done([...seen]); };
+          look();
+        }), W);
+        need('CG-7', sizes.length === 1, w + 'x' + h + ': it moves: ' + sizes.join(' | '));
+        const id = GIFTS[h % GIFTS.length];
+        await page.click(W + ' [data-look="' + id + '"]', { timeout: 2000 }).catch(() => {});
+        need('CG-7', await page.$eval(W + ' [data-look="' + id + '"]', (b) => b.getAttribute('aria-pressed') === 'true'), w + 'x' + h + ': a press on a skin does not pick it');
+      }
+      await ctx.close();
+    }
     if (runs('CG-5')) {
       for (const [w, h, skin] of [[1440, 900, 'iron'], [1366, 641, 'iron'], [1280, 720, 'today'], [922, 423, 'today']]) {
         const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined });
@@ -256,6 +276,7 @@ const MUTANTS = [
   ['CG-6 an early account reads that it picks one', 'src/shell/windows/gift.js', "t(all.length ? 'gift.note_all' : 'gift.note')", "t('gift.note')"],
   ['CG-6 the skin goes on the hero in view, not the one shown', 'src/shell/windows/gift.js', '() => cs.saveOutfit(look)', '() => ctx.character.saveOutfit(look)'],
   ['CG-6 a hero is shown by the last skin pressed', 'src/shell/windows/gift.js', 'if (giftsAll(ctx).length) sc.look = null;', ''],
+  ['CG-7 the picture is sized by the box its own scrollbar narrows', 'src/shell/windows/gift-scene.js', 'const scale = sceneScale(doc.defaultView)', 'const scale = wide < 600 ? 2 : 3'],
   ['CG-5 the picture pushes the presses out of view', 'src/shell/windows/gift-scene.js', 'const H = 84,', 'const H = 260,'],
 ];
 

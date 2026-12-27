@@ -66,10 +66,16 @@ function backdrop(doc, w, ink) {
   return cv;
 }
 
+/* The picture's scale comes from the screen alone, never from the box it stands in: the taller picture brings the window's scrollbar, the bar narrows the
+   box, and a scale read from that width flipped the picture between two heights at every frame (a player, 2026-12-27: no skin could be clicked).
+   TALL_PX: the window whole at scale 3 (550) and the World's edges. WIDE_PX, SLIM_PX: its 680 and its sides, and a phone held upright. */
+const TALL_PX = 640, WIDE_PX = 700, SLIM_PX = 460;
+const sceneScale = (win) => (win.innerWidth < SLIM_PX ? 1 : win.innerHeight < TALL_PX || win.innerWidth < WIDE_PX ? 2 : 3);
+
 function draw(s, now) {
   const { canvas, o } = s, doc = canvas.ownerDocument, box = canvas.parentElement, wide = box.clientWidth;
   if (!wide) return;
-  const scale = doc.defaultView.innerHeight < 560 || wide < 600 ? (wide < 400 ? 1 : 2) : 3, w = Math.ceil(wide / scale);
+  const scale = sceneScale(doc.defaultView), w = Math.ceil(wide / scale);
   if (canvas.width !== w || canvas.height !== H) { canvas.width = w; canvas.height = H; canvas.style.width = w * scale + 'px'; canvas.style.height = H * scale + 'px'; s.back = null; }
   const ink = s.ink || (s.ink = inksOf(canvas));
   if (!s.back) s.back = backdrop(doc, w, ink);

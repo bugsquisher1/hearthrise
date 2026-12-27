@@ -9,7 +9,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last are at Gallowgate.
 
-**Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for about 45,000 gp each.
+**Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for 45,000 gp each.
 
 **Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
 

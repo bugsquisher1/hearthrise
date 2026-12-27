@@ -2,7 +2,7 @@
 
 **Dezenove novas tarefas da Tamsin.** Todo campo de caça aberto agora tem pelo menos uma. As últimas ficam no Portão da Forca.
 
-**Anéis e brincos do Nível 30.** A Loja vende três novos anéis e dois novos pares de brincos por cerca de 45.000 gp cada.
+**Anéis e brincos do Nível 30.** A Loja vende três novos anéis e dois novos pares de brincos por 45.000 gp cada.
 
 **Melhorar Item Exclusivo funciona com mais equipamentos.** Agora aceita armaduras, escudos, cintos e capas. O item Exclusivo recebe o Nível e os atributos de um item melhor e mantém o próprio efeito. O item melhor é destruído.
 

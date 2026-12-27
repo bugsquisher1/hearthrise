@@ -2,7 +2,7 @@
 
 **Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
 
-**Pierścienie i kolczyki na 30. Poziom.** Sklep sprzedaje trzy nowe pierścienie i dwie nowe pary kolczyków po około 45 000 gp.
+**Pierścienie i kolczyki na 30. Poziom.** Sklep sprzedaje trzy nowe pierścienie i dwie nowe pary kolczyków po 45 000 gp.
 
 **„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
 

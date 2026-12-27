@@ -15,6 +15,7 @@ import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml } from '../../widgets/bits.js';
+import { buybackNote } from '../../buyback-note.js';
 import { pieceName } from '../../piece-words.js';
 import { pickWords } from '../inventory/rare-picks.js';
 import { stackPieces } from '../inventory/doll.js';
@@ -77,7 +78,7 @@ export function manyHtml(ctx, sc, view, sales) {
 export function manyAsk(c, sales) {
   const by = new Map(sales.pieces.filter((s) => s.why === null).map((s) => [s.piece.id, s.piece])), list = c.rares.map((id) => by.get(id));
   if (list.some((p) => !p) || list.length > sales.left || list.reduce((n, p) => n + p.sell, 0) !== c.total) return null;
-  return { list, q: t('stall.sell_ask', { item: pickWords(0, list), price: gold(c.total) }), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') };
+  return { list, q: t('stall.sell_ask', { item: pickWords(0, list), price: gold(c.total) }), note: buybackNote(list.length), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') };
 }
 
 /** Its presses; true when one was its own. */

@@ -39,7 +39,7 @@
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
+// mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js src/shell/buyback-note.js
 // ════════════════════════════════════════════════════════════════════════
 import { UID } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -273,7 +273,7 @@ async function manyRares(open, shot, fails) {
       if (r2.on !== '1,6,8') fails.push('SI-18 a square taken out, a locked one and a Signature pressed: picked ' + r2.on);
       await go(act('sell-rares'));
       const q = await look(page);
-      if (!/^Sell 1 Signature, 3 Rares for 10,650 gp\?/.test(q.foot)) fails.push('SI-18 the question reads ' + JSON.stringify(q.foot));
+      if (!/^Sell 1 Signature, 3 Rares for 10,650 gp\?/.test(q.foot) || /Buy Back/.test(q.foot)) fails.push('SI-18 the question reads ' + JSON.stringify(q.foot));
       await shot(page, 'si18-ask');
       await go(act('confirm-no'));
       if (asks()) fails.push('SI-18 Cancel sold ' + asks());
@@ -321,6 +321,9 @@ async function manyRares(open, shot, fails) {
       const b = await cut(), r = await look(page); await shot(page, 'si18-low-' + lang);
       if (a.length || b.length) fails.push('SI-18 cut at 1366x641 ' + lang + ': ' + JSON.stringify([a, b]));
       if (lang === 'en' && !/Quantity 20 of 35 .*Over the Daily Limit 15 .*Sell 20 for/i.test(r.foot)) fails.push('SI-18 more than the day has left reads ' + JSON.stringify(r.foot));
+      await page.click(act('sell-rares')); await page.waitForTimeout(200);
+      const c = await cut(), ask = (await look(page)).foot; await shot(page, 'si18-low-ask-' + lang);
+      if (c.length || !new RegExp({ en: 'keeps only the last 10 sales, for 1 hour', 'pt-BR': 'apenas as últimas 10 vendas', 'pl-PL': 'tylko ostatnie 10 sprzedaży' }[lang]).test(ask)) fails.push('SI-18 twenty at once ask, ' + lang + ': ' + JSON.stringify([c, ask]));
     }
     await ctx.close();
   }
@@ -573,6 +576,7 @@ const MUTANTS = [
   ['SI-18 a saved loadout loses its Rare', 'src/shell/windows/shop-iron/spare-rares.js', 'saved.has(p.id) || read', 'read'],
   ['SI-18 no copy is kept for the hero who could wear it', 'src/shell/windows/shop-iron/spare-rares.js', '.length * places', '.length * 0'],
   ['SI-18 the other heroes are never opened', 'src/shell/windows/shop-iron/sell.js', "if (sales.pieces.length) openRest(ctx, 'shop');", ''],
+  ['SI-18 a sale of many never says ten can be bought back', 'src/shell/buyback-note.js', 'n > BUYBACK_LINES', 'false'],
   ['SI-18 a locked Rare is picked', 'src/shell/windows/shop-iron/sell-rares.js', 'const open = (stack) => !stack.locked && stack.price !== null;', 'const open = () => true;'],
   ['SI-18 more is sent than the day has left', 'src/shell/windows/shop-iron/sell-rares.js', 'all.slice(0, sales.left)', 'all.slice()'],
   ['SI-18 a plain press opens the square while picking', 'src/shell/windows/shop-iron/sell-rares.js', 'view.rares || ctrl || shift', 'ctrl || shift'],

@@ -499,7 +499,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
       /* a build the hero has outgrown says its price and why, before the press; a finished one and a new one do not */
       const far = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Old Oak', used: false, learned: true, unspent: 14 }), kept({ id: 3, name: 'Long Night', learned: true, unspent: 3 })];
-      const p = await start({ mutateEnv: hero(56, talentsAt(56, 'spirit_blades', [MID], { active: 1, builds: 3, made: { sword: 3 }, reset: { available: true, price: 5000, free: null, paid_today: 0, level: 56 } })), answer: { hr_talent_builds: () => ({ ok: true, builds: structuredClone(far) }) } });
+      const p = await start({ mutateEnv: hero(56, talentsAt(56, 'spirit_blades', [MID], { active: 1, builds: 3, made: { spirit_blades: 3 }, reset: { available: true, price: 5000, free: null, paid_today: 0, level: 56 } })), answer: { hr_talent_builds: () => ({ ok: true, builds: structuredClone(far) }) } });
       if (!p.up || !(await opened(p.page))) fails.push('TI-5 CONTROL: the window did not open at Level 56');
       else {
         await press(p.page, pop('saved'), 900);

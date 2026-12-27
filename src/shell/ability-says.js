@@ -58,6 +58,9 @@ export function abilityNumbers(id) {
   if (r.tree && r.patch) out.secs = secs(STATUSES[r.patch].durationMs);   // (the storm's own time, not the Chill's)
   if (r.drains) { out.more = (r.drains - 1000) / 10; out.tiles = r.r; }
   if (r.spendsSaved) { out.more = r.spendsSaved / r.hitPm * 10; out.need = r.savedLeast / 10; out.cap = SAVED.most / 10; }
+  if (r.hexes) out.worse = heldMorePct(left.takenPm);
+  if (self && self.sweeps) out.tiles = self.sweeps;
+  if (r.slams) { out.tiles = r.slams.r; out.hold = secs(r.slams.turnsMs); }
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }

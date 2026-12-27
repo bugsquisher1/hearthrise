@@ -47,7 +47,7 @@ const FUSE_END_MS = 620;
 
 function castSoundOf(ev, r) {
   if (!r.isHero(ev.u)) return null;
-  const move = ev.ability === 'white_out' ? 'white_out' : MOVE_SOUND[ev.how];
+  const move = CAST_SOUND[ev.ability] || MOVE_SOUND[ev.how];
   if (move) return move;
   if (!ev.plain) {
     if (ev.leap) return 'slam';
@@ -60,7 +60,9 @@ function castSoundOf(ev, r) {
 }
 
 /* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
-const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go' });
+const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight' });
+/* ...and one that throws nothing, by its name */
+const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror' });
 
 /**
  * @param {object} ev  a timeline event

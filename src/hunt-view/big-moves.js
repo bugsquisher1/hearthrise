@@ -28,6 +28,7 @@
 //   HM-19 A TANK ON THE GROUND (a Brute's heavy hit, src/core/hunt/knockdown.js): it falls by its own death clip, lies there and gets up the same
 //        way (layAt), out of its `status_on`.
 //   THE NEXT FIVE ULTIMATE ABILITIES are ultimate-fx.js's (UF-1 to UF-6).
+//   THE LAST TREES' are last-ultimates-fx.js's (LF-1 to LF-4).
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { ABILITIES } from '../data/abilities.js';
 import { GATHER_MOTION } from '../data/world/motion.js';
@@ -39,6 +40,7 @@ import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
 import { BIG_MOVE_LOOK, FIRE, GOLD, GRIT, HAIL, axePixels, blastPixels, clangPixels, gatherPixels, javelinPixels, orbPixels, pagePixels, shadePixels, shieldPixels, slamPixels, slashPixels, wavePixels } from '../render/big-move-marks.js';
 import { landsAtEnd, runOf as coverRun, strikesNobody, ultimateFx } from './ultimate-fx.js';
+import { LAST_PASS, lastHops } from './last-ultimates-fx.js';
 
 const { flyMs, slideMs, riseMs, boomMs, outMs, up, wide, deep, turn } = GATHER_MOTION, HOP_PX = 34, TAU = Math.PI * 2;
 /* the javelins (HM-5): out and home, ms, the tug a foe takes; the wave (HM-6): how far and how high it throws a foe, tiles and art px, and out, down and back, ms */
@@ -52,6 +54,8 @@ const gaveBack = (e) => e.type === 'dmg' && e.ability === 'give_it_back';
 const talentName = (k) => { for (const r of ROADS) for (const o of r.c2) if (o.fx.some((e) => e.k === k)) return o.n; return ''; };
 /** HM-18 A BIG MOVE GOES BY ITS OWN NAME: what stands over its hero at cast `ev`, Through the Ranks and not Cross Cut; '' for an ordinary cast, one that
     found nobody to throw at too. A Signature's javelin (`spit`) and a thrown shield keep their ability's. */
+/* An Ultimate Ability's name prints gold over its hero, stays longer, and is kept before blows and later names (budgetFloats, big). */
+export const isUltimate = (id) => !!(ABILITIES[id] || {}).tree;
 export const bigName = (ev) => (ev.plain ? '' : ev.leap ? talentName('leap') : ev.wave ? talentName('wave') : ev.gather ? SIGNATURES.bellowsmouth_wand.name : ev.loop && ev.how && !(ABILITIES[ev.ability] || {}).tree ? talentName(ev.how) : '');   // (an Ultimate Ability has a name of its own)
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
@@ -151,7 +155,7 @@ const spitOf = (foes, by, place) => rowOf(foes, by, place).map(({ t, d }) => { c
 const meetOf = (foes, by, place, ms) => foes.filter((t) => place(t)).map((t) => ({ t, out: ms, back: ms }));
 /* how long a shield holds back (statuses.js holding_back) */
 const HELD_MS = STATUSES.holding_back.durationMs;
-const PASS = { maul: meetOf, meet: meetOf, dry: landsAtEnd, pour: landsAtEnd, toss: tossOf, spit: spitOf, loop: throwOf, rip: ripOf, fling: flungOf, fuse: fuseOf, dash: dashOf };
+const PASS = { maul: meetOf, meet: meetOf, dry: landsAtEnd, pour: landsAtEnd, ...LAST_PASS, toss: tossOf, spit: spitOf, loop: throwOf, rip: ripOf, fling: flungOf, fuse: fuseOf, dash: dashOf };
 
 function throwBlows(events, i, placeAt) {
   const c = events[i], place = placeAt && ((u) => placeAt(u, c.atMs)), run = runOf(events, i), struck = (e) => e.type === 'dmg' || e.type === 'miss';
@@ -211,6 +215,8 @@ export function hopsOf(ev, start, spot, open) {
     });
   }
   if (ev.how === 'cover') return coverRun(ev, start, spot);
+  const last = lastHops(ev, start, spot);
+  if (last) return last;
   if (/^(meet|dry|pour)$/.test(ev.how || '')) return [];
   if (ev.how === 'toss' || ev.how === 'maul') {
     const by = spot(ev.u, start), { far, up: high, outMs: o, stayMs, backMs } = ev.how === 'maul' ? FELLED : DOWN;
@@ -263,7 +269,7 @@ export function layAt(hop, now) {
 export function hopOf(hop, now) {
   const k = hop ? (now - hop.at) / hop.ms : 0;
   if (hop && hop.by) return Math.round(heldBy(hop, now - hop.at) * up);
-  if (hop && (hop.path || hop.lies)) return 0;
+  if (hop && (hop.path || hop.lies)) return hop.rise ? hop.rise(now - hop.at) : 0;
   if (hop && hop.push) { const q = (now - hop.at) / (hop.airMs || hop.ms); return q > 0 && q < 1 ? Math.round(Math.sin(q * Math.PI) * hop.up) : 0; }
   return k > 0 && k < 1 ? Math.round(Math.sin(k * Math.PI) * HOP_PX) : 0;
 }
@@ -271,7 +277,7 @@ export function hopOf(hop, now) {
 /** What a leap's or a gather's cast draws of its own; `spot(u, at)` is where unit `u` is drawn at client time `at`. */
 export function bigFx(ev, start, spot, open) {
   const own = ultimateFx(ev, start, spot);
-  if (own) return own;
+  if (own || ev.how === 'slam') return own || [];   // (that one is last-ultimates-fx.js's)
   const wait = holdMs(ev), by = ev.u;
   if (ev.type === 'dmg' && ev.ability === 'gatekeepers_answer') {
     const a = spot(ev.u, start), b = spot(ev.t, start);

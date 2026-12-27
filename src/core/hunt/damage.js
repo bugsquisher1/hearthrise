@@ -77,6 +77,7 @@ import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
 import { turnPages } from './big-moves.js';
+import { sweptBy } from './last-ultimates.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
 import { coverOf, spreadFlame } from './ultimates.js';
 
@@ -611,6 +612,9 @@ export function resolveAttacks(inst, sc) {
     /* (a crafted arrow, bolt or whetstone leaves its metal's own effect on each it lands on: supply-perks.js) */
     const line = row.melee ? honeLine(h) : paid === true ? null : paid;
     for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (line) grantShot(inst, u, m, line, stepsOn(inst) ? PIPE_TOP : u.maxHit, sc); }
+    /* (TWICE THE SIZE, last-ultimates.js: the same swing on everything near) */
+    const wide = row.melee && u.roads ? sweptBy(inst, u, aim) : null;
+    if (wide) for (const m of wide.foes) if (m.alive) { const r = blow(inst, sc, u, h, m, shot.pick.price, sharePm); if (r) noteMove(inst, u, 'twice_the_size', r.dmg); }
     /* (the saved shot's count: a shot that spent the credit back to 0, a shot of an arrow that landed one more) */
     if (cost && cost.ammo && typeof u.signature === 'string') noteShot(u, paid !== true && 'saved' in paid && paid.saved === true, landed);
     if (isRival(u)) spendOnce(u, sc);

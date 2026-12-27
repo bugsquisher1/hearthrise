@@ -41,8 +41,9 @@ export function pullable(inst, u, row, skip) {
     .sort((a, b) => (+is(inst, b, FAR) - +is(inst, a, FAR)) || (dist2(b, u) - dist2(a, u)) || (a.id - b.id));
 }
 
-/** Monster `m` onto the free tile nearest it beside hero `u` (two tiles out when all eight are taken), marked `pulled`. False when no tile is free. */
-export function dragTo(inst, u, m, sc) {
+/** Monster `m` onto the free tile nearest it beside hero `u` (two tiles out when all eight are taken), marked `pulled`. False when no tile is free.
+    `from`: the ally it was after, for a pull that peels: the free tile farthest from that ally instead. */
+export function dragTo(inst, u, m, sc, from = null) {
   const { mon, hero } = occupancy(inst);
   let best = null; const turn = turnOf(inst, u), sx = turn & 1 ? -1 : 1, sy = turn & 2 ? -1 : 1;
   for (let r = 1; r <= 2 && !best; r++) for (let j = 0 - r; j <= r; j++) for (let i = 0 - r; i <= r; i++) {
@@ -50,7 +51,7 @@ export function dragTo(inst, u, m, sc) {
     if (cheb({ x, y }, u) !== r || !landable(inst, m, x, y) || !los(inst.grid, u, { x, y })) continue;
     const k = tileKey(inst.grid, x, y);
     if ((mon.get(k) && mon.get(k) !== m) || (hero.get(k) || 0) > 0) continue;
-    const d = dist2({ x, y }, m);
+    const d = from ? -dist2({ x, y }, from) : dist2({ x, y }, m);
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;

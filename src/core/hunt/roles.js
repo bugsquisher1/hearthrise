@@ -39,6 +39,7 @@ import { inArea } from './leash.js';
 import { atRest, unitById, leaderOf, leaderFor, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { standByTank } from './group-up.js';
+import { backUp, helpFor, keepsTo, strayCost } from './help.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isAlly, isPlaced, turnOf } from './sides.js';
@@ -433,6 +434,9 @@ function rangedPos(inst, h, mons, marked) {
   const want = h.dist;
   const living = foesOf(inst, sideOf(h));
   if (h.dist === 1) { closeQuarters(inst, h, tgt, marked); return; }
+  /* (an enemy that hunts it: it backs up to its front, never off into a corner alone: help.js) */
+  const home = keepsTo(inst, h);
+  if (home && backUp(inst, h, home, tgt.pocket, (x, y) => !(marked && marked(x, y)) && !living.some((m) => m.target !== h.id && cheb(m, { x, y }) <= 1))) return;
   /* STOP TO SHOOT: not walking to a spot, its target in range and no farther than its band's far edge, no monster beside it, no
      mark under it and the tile its own, it stands there and claims the tile. A target come nearer moves it no more (only a monster
      beside it does): its band is where it walks to, never a reason to walk (QA 2026-12-06 #5: a follower backed off at every pull and
@@ -455,7 +459,7 @@ function rangedPos(inst, h, mons, marked) {
   /* (the distances written out: every candidate tile of every re-search, lane/engine-cold-cost) */
   const far2 = (x, y, o) => Math.sqrt((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y));
   const score = (x, y) => {
-    let s = Math.abs(far2(x, y, tgt) - want) * SPOT.weightOffDistance + far2(x, y, h) * SPOT.weightWalk;
+    let s = Math.abs(far2(x, y, tgt) - want) * SPOT.weightOffDistance + far2(x, y, h) * SPOT.weightWalk + (home ? strayCost(home, x, y) : 0);
     for (const m of mons) s -= Math.min(far2(x, y, m), SPOT.roomCap) * SPOT.weightRoomPerMonster;
     return s;
   };
@@ -690,7 +694,7 @@ export function positionHeroes(inst, sc) {
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }
     if ((row.tank || row.melee || standsFront(inst, h)) && h.chase && !kites(h) && stepToFront(inst, h, mons)) continue;
-    if (!kites(h) && standByTank(inst, h, mons, marked)) continue;
+    if (!kites(h) && !(row.leads && helpFor(inst, h)) && standByTank(inst, h, mons, marked)) continue;
     if (row.tank || standsFront(inst, h)) tankPos(inst, h, mons);
     else if (row.melee) meleePos(inst, h, mons);
     else {

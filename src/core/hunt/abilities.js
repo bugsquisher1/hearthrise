@@ -58,7 +58,7 @@ import { roadHeal } from './road-rows.js';
 import { challengeable, renewable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
-import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
+import { applyStatus, keepOn, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
 import { answers, counterLands, counterLifts } from './foe-attacks.js';
@@ -483,16 +483,6 @@ export function firstUsable(inst, hero, sc, only) {
   const shot = shotOnce(inst, hero, h, sc.atMs);
   const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null, shot), sc, 'ability');
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
-}
-
-/* What a throw or a leap turned stays for all `ms` of its hold, a Stalker too (statuses.js `kept`). */
-function keepOn(inst, sc, u, turned, ms) {
-  for (const m of turned) {
-    /* (whoever turned it last holds it: the one before may have fallen) */
-    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');
-    applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
-    stretchStatus(m, 'kept', u.id, Math.max(0, ms - statusRow('kept').durationMs));
-  }
 }
 
 /**

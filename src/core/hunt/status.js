@@ -304,6 +304,16 @@ export function stretchStatus(m, id, src, ms) {
   for (const st of stacksOf(m)) if (st.s === id && st.src === src && st.left === full) st.left = full + ms;
 }
 
+/** What a throw, a leap or a hero stepping in turned stays for all `ms` of its hold, a Stalker too (statuses.js `kept`). */
+export function keepOn(inst, sc, u, turned, ms) {
+  for (const m of turned) {
+    /* (whoever turned it last holds it: the one before may have fallen) */
+    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');
+    applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+    stretchStatus(m, 'kept', u.id, Math.max(0, ms - statusRow('kept').durationMs));
+  }
+}
+
 /** TUNE THE STACKS of status `id` that unit `src` holds on `unit` (a branch's status strength, talent-rows.js moddedRow): `pw` permille of
     what it does (status-effects.js; a Bleed's tick, tickOne), `wu` permille of its slow on a monster's wind-up. A field absent is left as
     it is. A ticking status keeps each stack's own strength: only the stack this cast just laid takes `pw`, so a plain Gash never weakens

@@ -1,0 +1,94 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/core/hunt/help.js — A BACK-ROW HERO WITH ENEMIES ON IT IS NOT LEFT ALONE (Tyler, 2026-12-27, live at Muster Barrows: "ray hold kinda stuck over
+// here til the other ones die, the off tank should be trying to help him i think")
+//
+// What happened: Cairn Wights go for the lowest max Health and break off a Challenge halfway (monster-roles.js stalker). The mage they were after kept
+// its distance by walking away from the party, ended in a corner up to 12 tiles off, past the Challenge's 6, and no rule sent anybody there: the tank held
+// the rest and the second front hero followed the tank's target.
+//
+//   HE-1 WHO     HUNTERS are the enemies after a back-row hero that fight from beside it and stand within HELP.near of it: no boss, and nothing that shoots.
+//                The party's FRONT is the lap's holding tank, else the pull leader when it stands in the front row. With no front, nothing here applies.
+//   HE-2 BACK UP a ranged hero with a hunter on it that is more than HELP.stray tiles from the front walks back to within HELP.gather of it, off every other
+//                enemy's side, and while hunted it chooses its spots there first (roles.js rangedPos). A monster that pins holds it where it was caught; Chase
+//                off, Distance 1 and keeping away stand as they did.
+//   HE-3 GO      a front hero that isn't the front of HE-1 (a Melee DPS, a second tank, an off-tank) and holds no enemy itself goes to the hunters of a hero more
+//                than HELP.far tiles from the front, the nearest helper alone. Chase off or the back row: it stays.
+//   HE-4 STEP IN beside one of them, it turns it and up to HELP.takes in all onto itself for HELP.holdMs (targeting.js turnFrom, as Pinning Throw does). Any
+//                tank's Challenge takes them from there. An off-tank that stands off turns them with its throw instead.
+//
+// No arena hero is ever moved or turned by this (sides.js isPlaced).
+// PURE ESM, dual-runtime. No DOM, no clock, and it draws no die.
+// ════════════════════════════════════════════════════════════════════════
+import { isBossRow } from '../../data/bosses.js';
+import { HELP, SURROUND } from '../../data/hunt-roles.js';
+import { MONSTERS } from '../../data/monsters.js';
+import { cheb, dist2, los } from './grid.js';
+import { rowOf } from './monster-roles.js';
+import { goToNearest, leaderFor, standable } from './movement.js';
+import { rangeOf } from './shooters.js';
+import { isAlly, isPlaced } from './sides.js';
+import { keepOn } from './status.js';
+import { hasEffect } from './status-effects.js';
+import { engaged, holderTank, roleOf, turnFrom } from './targeting.js';
+import { livingHeroesOf } from './unit-index.js';
+
+/** The hero `h`'s party gathers on (HE-1), or null: nobody stands in front, or it is `h` itself. */
+export function frontOf(inst, h) {
+  if (isPlaced(h)) return null;
+  const k = holderTank(inst, h) || leaderFor(inst, h);
+  return k && k.alive && k !== h && (roleOf(k).leads || rowOf(k) === 'front') ? k : null;
+}
+
+/** The enemies that hunt hero `h` now (HE-1). */
+export const huntersOf = (inst, h) => engaged(inst, h).filter((m) => m.target === h.id && m.alive && cheb(m, h) <= HELP.near && !rangeOf(inst, m)
+  && !isBossRow((inst.monsters || MONSTERS)[m.kind]));
+
+/** HE-2: the front a hunted ranged hero `h` keeps to, or null. */
+export const keepsTo = (inst, h) => { const k = frontOf(inst, h); return k && huntersOf(inst, h).length ? k : null; };
+
+/** HE-2: what a tile costs a hunted hero for its distance from its front `k` (roles.js rangedPos `score`). */
+export const strayCost = (k, x, y) => Math.max(0, cheb({ x, y }, k) - HELP.gather) * HELP.weightStray;
+
+/** HE-2: hunted hero `h` walks back to its front `k`. True while it walks; `clear(x, y)`: a tile beside no other enemy and under no mark. */
+export function backUp(inst, h, k, pocket, clear) {
+  const near = (x, y) => cheb({ x, y }, k) <= HELP.gather && clear(x, y);
+  if (h.spot && h.goal && h.path.length && h.goal[0] === h.spot[0] && h.goal[1] === h.spot[1] && near(h.goal[0], h.goal[1])) return true;
+  if (cheb(h, k) <= HELP.stray) return false;
+  const to = goToNearest(inst, h, (x, y) => near(x, y) && standable(inst, h, pocket, x, y) && los(inst.grid, { x, y }, k), null, SURROUND.wayRound);
+  if (!to) return false;
+  h.spot = [to[0], to[1]];
+  return true;
+}
+
+/* May hero `u` leave its place to help: it stands in front, is free to walk and nothing it would fight beside it is on it? */
+const mayHelp = (inst, u, k) => {
+  const r = roleOf(u);
+  return !!r && (r.melee || r.leads) && u !== k && u.alive && u.chase && (r.leads ? u.row !== 'back' : rowOf(u) === 'front') && !hasEffect(u, 'stuns')
+    && !engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));
+};
+
+/** HE-3: the enemy front hero `u` goes to, off a back-row hero it helps, or null. The one it is on already comes first. */
+export function helpFor(inst, u) {
+  const r = roleOf(u);
+  if (!r || !(r.melee || r.leads) || !u.chase) return null;
+  const k = frontOf(inst, u);
+  if (!k || !mayHelp(inst, u, k)) return null;
+  let best = null;
+  for (const t of livingHeroesOf(inst)) {
+    if (t === u || t === k || !isAlly(t, u) || rowOf(t) !== 'back' || roleOf(t).leads || cheb(t, k) <= HELP.far) continue;
+    const on = huntersOf(inst, t);
+    if (!on.length) continue;
+    const mine = dist2(u, t);
+    if (livingHeroesOf(inst).some((o) => o !== u && o !== t && (dist2(o, t) < mine || (dist2(o, t) === mine && o.id < u.id)) && isAlly(o, u) && mayHelp(inst, o, k))) continue;
+    for (const m of on) {
+      const s = m.id === u.target ? -1 : dist2(m, u);
+      if (!best || s < best.s || (s === best.s && m.id < best.m.id)) best = { m, s };
+    }
+  }
+  return best ? best.m : null;
+}
+
+/** HE-4: helper `u` beside enemy `m` turns it, and the ones by it, onto itself. */
+export function stepIn(inst, sc, u, m) {
+  if (roleOf(u).melee && cheb(u, m) <= 1) keepOn(inst, sc, u, turnFrom(inst, sc, u, m, HELP.holdMs, HELP.takes), HELP.holdMs);
+}

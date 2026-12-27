@@ -1,0 +1,119 @@
+// tests/hunt-core/help.mjs — A BACK-ROW HERO WITH ENEMIES ON IT IS NOT LEFT ALONE (src/core/hunt/help.js; Tyler, 2026-12-27: a mage stood in a corner
+// with two Cairn Wights on it while both front heroes fought on the far side). Run by run-all.mjs.
+//
+//   goes         the free front hero takes the enemy on a mage far from the tank, walks to it, turns it and holds it there
+//   near         it stays with the tank while the mage is near enough for the tank to answer
+//   busy         a front hero with an enemy of its own on it stays, and so does one with Chase off, or in the back row
+//   one-helper   of two free front heroes only the nearer goes
+//   off-tank     an off-tank behind the tank goes too, rather than stand beside it
+//   backs-up     the hunted mage walks to the tank, and never further off
+//   pinned       a mage a Swarm holds stays where it was caught
+//   left-alone   with nobody on it, with a boss on it, with no front hero standing or Chase off, the mage's spots are as they were
+//   both-paths   the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, with help given in it
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { suiteH4, oneHero, supplySession } from './fixtures/h4.js';
+import { hero } from './fixtures/h1.js';
+import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+
+const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
+const BIG = Object.freeze({ hp: 50000, maxHp: 50000 });
+const KINDS = Object.freeze({ stalker: { role: 'stalker', xp: 10 }, swarm: { role: 'swarm', xp: 10 }, chief: { role: 'stalker', xp: 10, boss: true } });
+const far = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/* the free front hero (hero 1) and the tank (hero 2) on the left with an enemy on the tank; the mage (hero 3) at `mage`; `on`: [x, y, target, kind] */
+const scene = (M, on, { role = 'melee_dps', chase = true, row, mage = [13, 5], mageChase = true, tank = true, extra = [] } = {}) => {
+  const x = oneHero(M, { ...BIG, maxHit: 1, role, chase, dist: 1, x: 4, y: 4 }, { range: 1, hs: supplySession(M, { bag: {} }) },
+    [[3, 5, tank ? 2 : 1, 'swarm'], ...on].map(([a, b, target, kind]) => ({ ...BIG, x: a, y: b, target, kind: kind || 'stalker' })));
+  if (row) x.h.row = row;
+  x.inst.ground = { ...x.inst.ground, pockets: x.inst.ground.pockets.map((p) => ({ ...p, room: [1, 1, 18, 6] })) };   // one area, both rooms
+  x.inst.monsters = KINDS; x.w.runs = 0; x.w.risk = 'bold'; x.w.danger = 0;
+  if (tank) x.w.units.push(x.k = hero(M, 2, 3, 4, { ...BIG, role: 'tank' }));
+  x.w.units.push(x.m = hero(M, 3, mage[0], mage[1], { ...BIG, role: 'mage', dist: mageChase ? 4 : 1, chase: mageChase }));
+  for (const [id, a, b, o] of extra) x.w.units.push(hero(M, id, a, b, { ...BIG, ...o }));
+  x.w.phase = 'fight'; Object.assign(x.w.packs[0], { aggro: true, holder: 2 }); x.w.leader = tank ? 2 : 3;
+  x.h.nearTank = true;
+  x.mons = x.w.units.filter((u) => u.side === 'mon');
+  x.sc.rng = { int: (lo) => lo, chance: () => true };
+  return x;
+};
+/* targets, places and steps for `ms`; `each` sees every sub-step */
+const play = async (M, x, ms, each) => {
+  const T = await of(M, 'src/core/hunt/targeting.js'), R = await of(M, 'src/core/hunt/roles.js'), V = await of(M, 'src/core/hunt/movement.js');
+  for (let t = 0; t < ms; t += 100) { x.sc.atMs += 100; T.chooseTargets(x.inst, x.sc); V.occupancy(x.inst); R.positionHeroes(x.inst, x.sc); V.moveAll(x.inst, x.sc); if (each) each(); }
+  return x;
+};
+const goesTo = async (M, x, id = 1) => { await play(M, x, 100); return x.w.units.find((u) => u.id === id).target; };
+
+const cases = {
+  goes: async (M) => {
+    const x = scene(M, [[14, 5, 3], [13, 6, 3]], { mageChase: false }), [, a, b] = x.mons;
+    if (![a.id, b.id].includes(await goesTo(M, x))) return 'it fights ' + x.h.target;
+    let turned = 0; await play(M, x, 6000, () => { if (a.target === 1 && b.target === 1) turned += 100; });
+    return turned >= 2000 ? null : 'it held both for ' + turned + ' ms';
+  },
+  near: async (M) => { const x = scene(M, [[8, 5, 3]], { mage: [7, 5], mageChase: false }); const H = await of(M, 'src/core/hunt/help.js'), at = H.helpFor(x.inst, x.h); return at ? 'it left the tank for enemy ' + at.id : null; },
+  busy: async (M) => {
+    const H = await of(M, 'src/core/hunt/help.js');
+    for (const [why, o, more] of [['an enemy on it', {}, [[5, 4, 1, 'swarm']]], ['Chase off', { chase: false }, []], ['the back row', { row: 'back' }, []]]) {
+      const x = scene(M, [[14, 5, 3], ...more], { mageChase: false, ...o });
+      if (H.helpFor(x.inst, x.h)) return 'with ' + why + ' it went all the same';
+    }
+    return null;
+  },
+  'one-helper': async (M) => {
+    const x = scene(M, [[14, 5, 3]], { mageChase: false, extra: [[4, 6, 4, { role: 'melee_dps', chase: true }]] });
+    const H = await of(M, 'src/core/hunt/help.js'), y = x.w.units.find((u) => u.id === 4), one = H.helpFor(x.inst, x.h), two = H.helpFor(x.inst, y);
+    y.x = 2;
+    return !one && two === x.mons[1] && !H.helpFor(x.inst, y) && H.helpFor(x.inst, x.h) === two ? null : 'who goes: ' + [one, two].map((m) => m && m.id);
+  },
+  'off-tank': async (M) => { const x = scene(M, [[14, 5, 3]], { role: 'skirmisher', mageChase: false }); x.h.dist = 3; const was = far(x.h, x.m); await play(M, x, 2500); return x.h.target === x.mons[1].id && far(x.h, x.m) < was - 2 ? null : 'it fights ' + x.h.target + ', ' + far(x.h, x.m) + ' tiles from the mage'; },
+  'backs-up': async (M) => {
+    const x = scene(M, [[14, 5, 3]], { chase: false }), was = far(x.m, x.k); let most = 0;
+    x.m.target = x.mons[1].id;
+    await play(M, x, 5000, () => { most = Math.max(most, far(x.m, x.k)); });
+    return most <= was && far(x.m, x.k) <= 4 ? null : 'it went from ' + was + ' to ' + far(x.m, x.k) + ' tiles from the tank, ' + most + ' at most';
+  },
+  pinned: async (M) => { const x = scene(M, [[14, 5, 3, 'swarm']], { chase: false }); x.m.target = x.mons[1].id; await play(M, x, 2000); return x.m.x === 13 && x.m.y === 5 ? null : 'it walked to ' + x.m.x + ',' + x.m.y; },
+  'left-alone': async (M) => {
+    const H = await of(M, 'src/core/hunt/help.js');
+    const k = (on, o) => { const x = scene(M, on, o); return H.keepsTo(x.inst, x.m); };
+    if (!k([[14, 5, 3]], {})) return 'a hunted mage has no front to keep to';
+    if (k([[14, 5, 2]], {})) return 'with nobody after it, it keeps to the tank';
+    if (k([[14, 5, 3, 'chief']], {})) return 'with a boss on it, it keeps to the tank';
+    if (k([[14, 5, 3]], { tank: false })) return 'with nobody in front it keeps to somebody';
+    const x = scene(M, [[14, 5, 3]], { chase: false, mageChase: false }); x.m.target = x.mons[1].id; await play(M, x, 2000);
+    return x.m.x === 13 && x.m.y === 5 ? null : 'with Chase off it walked';
+  },
+  'both-paths': async (M) => {
+    let FREE = 0;   // the free front hero's unit: the next to join after the tank
+    const { DANGER_GROUNDS } = await of(M, 'src/data/danger.js');
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href), P = await loadPlay(M.root), ground = 'muster_barrows';
+    const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+    const go = (windowMs, seen) => P.run(ground, 60, ['tank', 'melee_dps', 'mage', 'mage'], { plan: { risk: 'bold', danger: DANGER_GROUNDS[ground].refStep }, spanMs: 600000, windowMs, secret: '-4611686018427387904',
+      bag: () => Object.fromEntries(['fire', 'ice', 'water', 'rupture', 'earth', 'poison'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }])),
+      equipment: (role, i, L) => (role === 'melee_dps' ? { ...P.kitFor(L, 'tank', true), shield: undefined, ...P.kitFor(L, role) } : P.kitFor(L, role, true)), bar: () => P.refBar(ground), onWindow: (out) => { FREE = FREE || Math.min(...(out.events || []).filter((e) => e.type === 'cast' && e.u > 1).map((e) => e.u)); for (const e of out.events || []) seen.push(e); } });
+    const shut = [], seen = [], closed = go(600000, shut), viewed = go(100000, seen), sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members });
+    if (sig(closed) !== sig(viewed)) return 'settled in 10-minute and 100-second windows it played two hunts';
+    if (canon(shut) !== canon(seen)) return 'the closed and the viewed windows told two stories (' + shut.length + ' and ' + seen.length + ' events)';
+    /* helped: an enemy after a mage turns on the free front hero in a moment that hero casts nothing */
+    const on = new Map(), casts = new Set(shut.filter((e) => e.type === 'cast').map((e) => e.u + '@' + e.atMs)); let helped = 0;
+    for (const e of shut) if (e.type === 'target') { const was = on.get(e.u); if (was > FREE && e.t === FREE && !casts.has(e.t + '@' + e.atMs)) helped++; on.set(e.u, e.t); }
+    return helped ? null : 'ten minutes at the ' + ground + ' helped nobody';
+  },
+};
+
+const HE = 'src/core/hunt/help.js', RO = 'src/core/hunt/roles.js', TA = 'src/core/hunt/targeting.js';
+const mutants = [
+  { name: 'nobody goes', case: 'goes', edits: [[TA, 'const at = helpFor(inst, u);', 'const at = null;']] },
+  { name: 'it turns nothing', case: 'goes', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) keepOn', 'if (false) keepOn']] },
+  { name: 'it leaves the tank for anybody', case: 'near', edits: [[HE, ' || cheb(t, k) <= HELP.far', '']] },
+  { name: 'it leaves its own enemy', case: 'busy', edits: [[HE, '&& !engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));', ';']] },
+  { name: 'both go', case: 'one-helper', edits: [[HE, '&& isAlly(o, u) && mayHelp(inst, o, k)', '&& false']] },
+  { name: 'an off-tank stands by', case: 'off-tank', edits: [[RO, '!(row.leads && helpFor(inst, h)) && standByTank', 'standByTank']] },
+  { name: 'it backs off alone', case: 'backs-up', edits: [[RO, 'const home = keepsTo(inst, h);', 'const home = null;']] },
+  { name: 'a pin lets go', case: 'pinned', edits: [[RO, 'if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h))', 'if (false)']] },
+  { name: 'a boss moves the party', case: 'left-alone', edits: [[HE, '\n  && !isBossRow((inst.monsters || MONSTERS)[m.kind]));', ');']] },
+  { name: 'nobody helps in a real hunt', case: 'both-paths', edits: [[HE, 'if (roleOf(u).melee && cheb(u, m) <= 1) keepOn', 'if (false) keepOn']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
+];
+
+await suiteH4('hunt-core/help', cases, mutants);

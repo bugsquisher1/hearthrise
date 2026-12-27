@@ -31,7 +31,7 @@ import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, ste
 
 const FIRE = Object.freeze({ w: 72, h: 60 });
 const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 459, 588]), FAVORED_W = Object.freeze([57, 78, 86]), FAVORED_Y = 38,
-  EXPERT_X = FAVORED_X, EXPERT_W = FAVORED_W, EXPERT_Y = 96;
+  EXPERT_X = Object.freeze([352, 463, 588]), EXPERT_W = Object.freeze([61, 74, 86]), EXPERT_Y = 96;
 
 export const mapHtml = () => '<div class="itl-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="itl-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
   + '<canvas class="itl-hearth" width="' + FIRE.w + '" height="' + FIRE.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span></div><div class="itl-sum"></div><div class="itl-over"></div></div>';

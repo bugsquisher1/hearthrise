@@ -324,6 +324,7 @@ cases['shop-outfits-defense'] = async (M) => {
   const { bandedFrom } = await imp('src/data/banded-weapons.js');
   const { bandedArmorFrom } = await imp('src/data/banded-armor.js');
   const { JOURNEYMAN_PIECES } = await imp('src/data/journeyman-pieces.js');
+  const { MASTER_PIECES } = await imp('src/data/master-pieces.js');
   const dropsPlain = new Set();
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
     for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
@@ -334,12 +335,12 @@ cases['shop-outfits-defense'] = async (M) => {
     /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no plain piece of their own. The drop still
        wins: the family's (or the weight and slot's) next plain piece a walked ground drops is the better one, by item Level */
     const iron = bandedFrom(o.item) || bandedArmorFrom(o.item);
-    if (JOURNEYMAN_PIECES.includes(o.item)) {
-      /* THE LEVEL 15 STEP (src/data/journeyman-pieces.js, 2026-12-22): rings and earrings, the slots no monster fills, so it undercuts no drop; every
+    if (JOURNEYMAN_PIECES.includes(o.item) || MASTER_PIECES.includes(o.item)) {
+      /* THE LEVEL 15 AND LEVEL 30 STEPS (src/data/journeyman-pieces.js, master-pieces.js): rings and earrings, the slots no monster fills, so it undercuts no drop; every
          piece the slot has past it is the better one by item Level */
       const it = ITEMS[o.item], beyond = Object.values(ITEMS).filter((x) => x.slot === it.slot && x.reqLv > it.reqLv && Number.isInteger(x.step));
-      if (!['ring', 'earrings'].includes(it.slot) || dropped.has(keyOf(o.item))) bad.push(o.item + ': a Level 15 piece in a slot a walked ground drops');
-      if (!beyond.length || !beyond.every((x) => x.iL > it.iL)) bad.push(o.item + ': a Level 15 piece that is not under the next one of its slot');
+      if (!['ring', 'earrings'].includes(it.slot) || dropped.has(keyOf(o.item))) bad.push(o.item + ': a Level ' + it.reqLv + ' piece in a slot a walked ground drops');
+      if (!beyond.length || !beyond.every((x) => x.iL > it.iL)) bad.push(o.item + ': a Level ' + it.reqLv + ' piece that is not under the next one of its slot');
     } else if (iron) {
       /* gloves and a belt are no ground's regular drop, so armor is held under the plain ladder's own next step */
       const it = ITEMS[o.item], pool = it.type === 'armor' ? Object.keys(ITEMS).filter((id) => Number.isInteger(ITEMS[id].step) && !ITEMS[id].cutOf && !ITEMS[id].statsAs) : [...dropsPlain];

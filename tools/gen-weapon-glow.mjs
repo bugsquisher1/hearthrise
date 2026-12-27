@@ -34,7 +34,7 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1100-weapon-glow-catalogue.generated.sql is APPLIED history. 3295 (2026-12-27): Ember Glow 150 h to 20 h, Steel Glow 300 h to 430 h; two prices, no
+/* 1100-weapon-glow-catalogue.generated.sql is APPLIED history. 3361 (2026-12-27): Ember Glow 150 h to 20 h, Steel Glow 300 h to 430 h; two prices, no
    function body, no row of any player. */
 export const OUT_NAME = '3361-glow-price-weapon-glow-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

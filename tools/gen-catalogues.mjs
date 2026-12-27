@@ -257,7 +257,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    whole. The Banded Scythe, Javelin and Grimoire are added; no row moves. ORDER: before 2931 to 2934. EDGE: after the engine that plays them. */
 /* 3120-first-adventure-items-catalogue (The First Adventure, 2026-12-25): 2930 is history by then and this forward file carries it whole. */
 /* 3311-masterwork-items-catalogue (2026-12-27): 3120 is history and this forward file carries it whole, with the five Masterwork pieces. */
-const OUT = join(ROOT, 'supabase', 'migrations', '3311-masterwork-items-catalogue.generated.sql');
+/* 3362-master-items-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3311 is staged before it and this forward file carries it whole. Five rows are
+   added, the Level 30 rings and earrings; no row moves. ORDER: first of the four, 3362 to 3365. EDGE: before the engine. */
+const OUT = join(ROOT, 'supabase', 'migrations', '3362-master-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

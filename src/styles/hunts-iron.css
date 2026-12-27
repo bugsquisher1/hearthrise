@@ -619,6 +619,6 @@
   :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-note { display: none; }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-risks { gap: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 3 * var(--m-ap)); column-gap: calc(2.5 * var(--m-ap)); padding-inline: calc(3 * var(--m-ap)) 0; }
-  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-now:not([hidden]) { column-gap: calc(3 * var(--m-ap)); padding-inline: 0; }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)) 0; letter-spacing: -.015em; }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-now:not([hidden]) { column-gap: calc(2 * var(--m-ap)); padding-inline: 0; letter-spacing: -.015em; }
 }

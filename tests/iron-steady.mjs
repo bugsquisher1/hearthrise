@@ -87,9 +87,9 @@ function pure() {
   const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
   const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();
   if (held !== '150,150,0,0,600,50') bad.push('IY-12 the pace of a twelve-picture fire, a breath, a quick motion, one that ends, a beat and a fast fire: ' + held);
-  /* the first hunt's card has its own button, Start Tutorial (Tyler 2026-12-25: the Mill Cellar is never picked in Hunts): it names no press of the Hunts window in either look */
+  /* the first hunt is started on the first screen (src/app/first-entry.js), never picked in Hunts: the card names no other window, and inside it only that window's own press */
   const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
-  if (cellar.start !== 'mill_cellar' || /Start Hunt|Enter|Hunts window/.test(say(cellar, false, false, true) + say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
+  if (cellar.start !== 'mill_cellar' || /Enter|Hunts/.test(say(cellar, false, false, true) + say(inCellar, true, false, true)) || say(inCellar, true, false, true) !== 'Press Start Hunt.') bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify([say(cellar, false, false, true), say(inCellar, true, false, true)]));
   if (say(cellar, false, false, false) !== cellar.text) bad.push('IY-0 today\'s first hunt tip changed its words');
   /* Town / Home: the place on screen wears the HUD's selected colour, the other the muted label (copy-tonight QA #4: Home looked lit in Havora) */
   const css = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');

@@ -314,7 +314,14 @@ ${hRows.join(',\n')};
 -- server's own activity catalogue, hr_activities.req_skill), then its kind; an activity no host names (and
 -- idle) stands on the map's idle station. Owner-only: a catalogue reader for the town-stands RPCs.
 create or replace function public.hr_town_station_for(p_map text, p_kind text, p_id text)
-returns text language plpgsql stable security definer parallel unsafe set search_path = public, pg_catalog as $plc$
+ returns text
+ language plpgsql
+ stable
+ security definer
+ parallel unsafe
+ cost 100
+ set search_path = public, pg_catalog
+as $plc$
 -- PLAN-CACHE (2220-town-plan-cache.generated.sql): the SQL body below, verbatim, planned once per backend.
 #variable_conflict use_column
 begin

@@ -6,6 +6,9 @@
 //   dead-weight    a Brute is taken before what is healthier, brought beside the hero through the others and knocked down; a boss stays where it stands and hits nobody
 //   ram            everything in the line is hit and knocked down, and the hero stands past them; a boss is never knocked down
 //   straight       what is left after a kill lands on the next enemy, and stops with the first it doesn't kill; no kill, no second hit
+//   crossbow       it shoots every 1.2 s for 12 s from where it was put down, whatever its hero does, and stops
+//   not-yet        a hit that would kill the hero leaves it at 1 HP and starts six seconds: nothing kills it, it attacks twice as fast and its attacks heal it; a hit that leaves
+//                  it under a quarter starts them too; not again for a minute, when a hit kills as ever; a hero without it dies
 //   tree-slot      each plays from step 8 of its tree in the place of the one it blocks, and none blocks a Counter
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -112,8 +115,36 @@ const cases = {
     if (z.aim('straight_through') !== z.mons[2]) return 'it starts with the one at ' + (z.aim('straight_through') || {}).x;
     return Math.abs(100 + 100 + lost(c) - whole) <= 3 ? null : 'of ' + whole + ' it landed ' + (200 + lost(c));
   },
+  crossbow: async (M) => {
+    const x = await facing(M, [{ x: 14, y: 3 }, { x: 20, y: 3 }], { role: 'ranger', arm: 'crossbow' }, 7), [near, far] = x.mons; x.inst.heroes[1].slots = [];
+    x.fire('sentry_turret', x.h); x.h.x = 19;
+    const shots = []; let n = x.sc.events.length; x.step(15000, () => { M.abilities.castAbilities(x.inst, x.sc); for (const e of x.sc.events.slice(n)) if (e.type === 'dmg' && e.ability === 'sentry_turret') shots.push(e); n = x.sc.events.length; });
+    if (shots.length < 9 || shots.length > 10) return 'it shot ' + shots.length + ' times';
+    if (shots.some((e) => e.t !== near.id) || lost(far)) return 'it shot from where its hero went';
+    return x.counts('sentry_turret') === lost(near) ? null : 'the report counts ' + x.counts('sentry_turret') + ' of ' + lost(near);
+  },
+  'not-yet': async (M) => {
+    const L = await of(M, LU), Setup = await of(M, 'src/core/hunt-spawn.js'), start = async (hp, bar = ['not_yet']) => {
+      const x = await facing(M, [{ x: 13, y: 3 }], { role: 'melee_dps', arm: 'axe' }, 1), [RR, R] = [await of(M, 'src/core/hunt/road-rows.js'), await of(M, 'src/core/roads.js')];
+      RR.syncRoads(x.h, RR.partyRoads([R.grantsOf(R.cleanBuild({ weapon: 'dual_axe', steps: { old_scars: 8 } }))])[0], x.h.maxHp); x.h.maxHp = 5000; x.h.hp = hp;
+      x.inst.heroes[1].slots = Setup.heroSetup({ weaponType: 'dual_axe', options: {}, level: 40, roads: { weapons: { dual_axe: { steps: { old_scars: 8 } } } }, bar: bar.map((id) => ({ action: { type: 'ability', id }, conditions: [] })) }).slots;   // (the shape a hunt hands the engine)
+      x.took = (n) => { M.damage.landHit(x.inst, x.sc, x.mons[0], x.h, n, null, null); return x.h.alive ? x.h.hp : 'dead'; }; return x;
+    };
+    const plain = await start(100, ['red_harvest']); if (plain.took(9000) !== 'dead') return 'a hero without it lives on';
+    const x = await start(100); if (x.took(9000) !== 1 || !holds(x.h, 'not_yet')) return 'the hit that would kill left it at ' + x.h.hp;
+    if (x.took(9000) !== 1) return 'it fell inside the six seconds';
+    const said = []; x.sc.emit = ((e) => (ev) => { said.push(ev); e(ev); })(x.sc.emit); x.h.hp = 300; x.took(40); x.took(9000); const hits = said.filter((e) => e.type === 'dmg' && e.t === x.h.id);
+    if (hits.map((e) => e.saved || '-').join() !== '-,not_yet') return 'the hits say ' + hits.map((e) => e.saved || '-').join() + ', where only the second would have killed';
+    L.biteBack(x.inst, x.h, x.sc); if (x.h.hp < 200) return 'its attack gave it ' + (x.h.hp - 1);
+    if (x.counts('not_yet') !== x.h.hp - 1) return 'the report counts ' + x.counts('not_yet');
+    const E = await of(M, 'src/core/hunt/status-effects.js'); if (E.effectPm(x.h, 'quickPm') !== 1000) return 'it is no faster';
+    x.step(6100); if (holds(x.h, 'not_yet')) return 'it lasts for good';
+    if (x.took(9000) !== 'dead') return 'it held out twice on one use';
+    const y = await start(4000); y.took(500); if (holds(y.h, 'not_yet')) return 'it starts by itself at full strength';
+    y.fire('not_yet', y.h); if (!holds(y.h, 'not_yet') || y.took(90000) !== 1) return 'used, it does not hold'; return null;
+  },
   'tree-slot': async (M) => {
-    for (const id of ['turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through']) {
+    for (const id of ['turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through', 'sentry_turret', 'not_yet']) {
       const row = M.AD.ABILITIES[id], got = (n) => M.AD.learnedMove(id, { [row.tree]: n });
       if (got(7) !== row.pair || got(8) !== id || !M.AD.rivalsOf(row.pair).includes(id)) return id + ' plays ' + got(7) + ' at step 7, ' + got(8) + ' at 8';
       if (M.AD.ABILITIES[row.pair].type === 'reaction') return id + ' blocks a Counter';
@@ -139,10 +170,16 @@ const mutants = [
   { name: 'it is shot with nobody to fell', case: 'straight', edits: [[AB, 'if (fresh.length > 1 && !fresh.some((o) => isBoss(inst, o))) return null;', '']] },
   { name: 'the arrow stops at the first', case: 'straight', edits: [[AB, 'if (!next) break;', 'break;']] },
   { name: 'it goes on with its whole blow', case: 'straight', edits: [[AB, 'landHit(inst, sc, u, next, r.over, el,', 'landHit(inst, sc, u, next, r.over * 2, el,']] },
+  { name: 'the crossbow follows its hero', case: 'crossbow', edits: [[LU, 'at = { x: k % 65536, y: Math.floor(k / 65536) };', 'at = { x: u.x, y: u.y };']] },
+  { name: 'it shoots twice as often', case: 'crossbow', edits: [[LU, 'stood % row.shotMs) return null;', 'stood % (row.shotMs / 2)) return null;']] },
   { name: 'it lands on the side it came from', case: 'dead-weight', edits: [['src/core/hunt/drag.js', 'from ? -dist2({ x, y }, from) :', '']] },
   { name: 'the scythe leaves the back line to itself', case: 'dead-weight', edits: [[LU, '(loose(b) - loose(a)) || ', '']] },
   { name: 'what it took off the mage goes back to it', case: 'dead-weight', edits: [['src/core/hunt/abilities.js', 'if (row.slams && t.alive === true && !isBoss(inst, t) && looseOnAlly', 'if (false && looseOnAlly']] },
   { name: 'the arrow starts with whoever is nearest', case: 'straight', edits: [[LU, 'mons.filter((m) => int(m.hp) <= roll &&', 'mons.filter((m) => int(m.hp) < 0 &&']] },
+  { name: 'a hero falls inside the six seconds', case: 'not-yet', edits: [[LU, "  const st = stackWith(t, 'undying'), on = !!st && STATUSES[st.s].undying === true;", '  const on = false;']] },
+  { name: 'a hit it stopped looks like any other', case: 'not-yet', edits: [['src/core/hunt/damage.js', ': r.kept ? { saved: r.kept } : {}', ': {}']] },
+  { name: 'it holds out again and again', case: 'not-yet', edits: [[LU, '[NOT_YET.id]: sc.atMs + NOT_YET.cdMs', '[NOT_YET.id]: 0']] },
+  { name: 'it holds out for a hero without it', case: 'not-yet', edits: [[LU, 'r.killed && holdsOut(inst, t, sc.atMs)', 'r.killed']] },
 ];
 
 await suiteH4('hunt-core/last-ultimates', cases, mutants);

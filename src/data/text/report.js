@@ -93,6 +93,8 @@ export const REPORT_TEXT = Object.freeze({
   move_dead_weight: '{n} damage to surrounding enemies',
   move_battering_ram: { one: '{n} enemy stunned', other: '{n} enemies stunned' },
   move_straight_through: '{n} damage past the first enemy',
+  move_sentry_turret: '{n} damage dealt by the turret',
+  move_not_yet: '{n} health restored',
   move_living_flame: { one: 'Spread to {n} enemy', other: 'Spread to {n} enemies' },
   ledger_heal: 'Healing Done: {list}',
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */

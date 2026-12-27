@@ -23,7 +23,7 @@ import { blowSoundOf } from '../data/sounds.js';
 /* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
 const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight', ram: 'ram', pierce: 'straight_through' });
 /* ...and one that throws nothing, by its name */
-const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror' });
+const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror', sentry_turret: 'crossbow_set' });
 
 /**
  * @param {object} ev  a timeline event
@@ -37,6 +37,7 @@ export function huntSoundOf(ev, r) {
     case 'cast': return CAST_SOUND[ev.ability] || MOVE_SOUND[ev.how] || null;   // (its file holds the swing, then the blow as it lands)
     case 'dmg':
       if (ev.first && ev.ability === 'give_it_back') return 'give_back';
+      if (ev.saved === 'not_yet') return 'not_yet';
       if (ev.dot || !(ev.amount > 0) || v === null) return null;
       if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon);
       return ev.t === v ? 'hurt' : null;
@@ -44,7 +45,7 @@ export function huntSoundOf(ev, r) {
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
       return r.isBoss(ev.t) ? 'boss' : 'kill';
-    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : null;
+    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : ev.status === 'not_yet' ? 'not_yet' : null;
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
     default: return null;

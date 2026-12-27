@@ -165,6 +165,10 @@ const SOUNDS = {
   ram: () => { const o = buf(1.6); for (const [t, n] of [[0.03, 1], [0.15, 2], [0.42, 1]]) take(o, t, 'mail-' + n, { v: 0.35, len: 0.16 }); take(o, 0.24, 'shield-2', { v: 0.9, p: 0.75, len: 0.5 }); take(o, 0.36, 'body-hit-7', { v: 0.7, p: 0.8, len: 0.3 }); take(o, 0.5, 'shield-3', { v: 1, p: 0.7, len: 0.6 }); weight(o, 0.24, 0.5, 0.9, 0.05); weight(o, 0.5, 0.7, 0.8, 0.07); return space(press(o, 1.4), 0.35, 0.3, 2600); },
   /* Straight Through: a bow bent as far as it goes, and an arrow that does not stop */
   'straight-through': () => { const o = buf(1.2); take(o, 0.02, 'bow-shoot-2', { v: 1, p: 0.75, len: 0.4 }); grit(o, 0.03, { lo: 900, hi: 6000, v: 0.3, a: 0.02, d: 0.09 }); take(o, 0.2, 'arrow-target-1', { v: 0.7, p: 0.8, len: 0.25 }); take(o, 0.22, 'meat', { v: 0.5, p: 0.9, len: 0.3 }); take(o, 0.48, 'arrow-target-3', { v: 0.8, p: 0.75, len: 0.4 }); weight(o, 0.48, 0.4, 0.9, 0.05); return space(press(o, 1.3), 0.35, 0.3, 3400); },
+  /* Sentry Turret: wood set down, and its string drawn back until it catches */
+  'crossbow-set': () => { const o = buf(1.1); take(o, 0.08, 'wood-2', { v: 0.8, p: 0.8, len: 0.3 }); weight(o, 0.08, 0.4, 0.9, 0.04); take(o, 0.36, 'creak-1', { v: 0.4, p: 1.1, len: 0.3 }); take(o, 0.6, 'latch', { v: 0.7, len: 0.2 }); return space(o, 0.25, 0.25, 3000); },
+  /* Not Yet: one heavy heartbeat, and everything catches fire again */
+  'not-yet': () => { const o = buf(1.8); weight(o, 0.06, 0.9, 0.55, 0.06); weight(o, 0.3, 1, 0.6, 0.08); take(o, 0.52, 'metal-hit', { v: 0.45, p: 0.6, len: 0.7, lp: 3000 }); take(o, 0.54, 'fire-2', { v: 0.8, p: 0.75, len: 0.9 }); grit(o, 0.4, { lo: 200, hi: 1800, v: 0.35, a: 0.14, d: 0.12, rough: 0.5 }); return space(press(o, 1.4), 0.45, 0.35, 2600); },
   /* town work starts: a hammer on a nail, twice */
   work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
   /* the server said no: a latch that will not lift */
@@ -174,7 +178,7 @@ const SOUNDS = {
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

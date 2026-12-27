@@ -28,7 +28,7 @@
 //   HM-19 A TANK ON THE GROUND (a Brute's heavy hit, src/core/hunt/knockdown.js): it falls by its own death clip, lies there and gets up the same
 //        way (layAt), out of its `status_on`.
 //   THE NEXT FIVE ULTIMATE ABILITIES are ultimate-fx.js's (UF-1 to UF-6).
-//   THE LAST TREES' are last-ultimates-fx.js's (LF-1 to LF-6).
+//   THE LAST TREES' are last-ultimates-fx.js's (LF-1 to LF-7).
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { ABILITIES } from '../data/abilities.js';
 import { GATHER_MOTION } from '../data/world/motion.js';

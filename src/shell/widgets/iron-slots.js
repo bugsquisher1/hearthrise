@@ -189,6 +189,8 @@ export function effectRows(k) {
     + (self && self.takenPm > 0 ? IK.row(t('ironhud.taken'), t('ironhud.more_for', { pct: heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.takenPm < 0 ? IK.row(t('ironhud.taken'), self.each ? t('ironhud.taken_less_hits', { pct: -heldMorePct(self.takenPm), n: r.selfStacks, secs: secsNum(self.durationMs) }) : t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.thorns ? IK.row(t('ironhud.to_attackers'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    /* what an Ultimate Ability leaves standing strikes for: a turret's shot */
+    + (self && self.shotPm ? IK.row(t('ironhud.damage'), t('ironhud.of_basic', { pct: hitPct(self.shotPm, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.releases ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')
       + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')

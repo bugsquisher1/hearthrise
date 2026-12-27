@@ -106,7 +106,10 @@ export function tellEffect(x, n, hero) {
   if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
   if (r.stuns) return t('ironhud.fx_down');
   if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
-  return r.armorPm ? t('ironhud.fx_armor', { n: pct(r.armorPm) }) : '';
+  if (r.armorPm) return t('ironhud.fx_armor', { n: pct(r.armorPm) });
+  /* (an Ultimate Ability's own) */
+  const big = Object.values(ABILITIES).find((a) => a.tree && (a.selfStatus === x.id || a.id === x.id));
+  return big ? abilitySays(big.id) : '';
 }
 
 const secs = (ms) => { const s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? t('ironhud.secs', { n: s }) : t('ironhud.fx_mins', { n: Math.ceil(s / 60) }); };

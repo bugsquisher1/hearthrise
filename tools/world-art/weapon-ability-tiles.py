@@ -719,6 +719,31 @@ def straight_through(im):
     for k in range(5): line(a, 24 + k, 12 + k - (k > 3), 24 + k, 19 - k + (k > 3), 'ffffff' if k < 2 else 'c4ccd2', 1)
     for y in (13, 18): line(a, 3, y, 6, y, 'fff3c4', 1)
     put(im, outline(a)); sparks(im, ((12, 8), (19, 23), (26, 8), (13, 24)), 'ffd36a')
+@icon
+def sentry_turret(im):
+    g = layer(); line(g, 3, 27, 28, 27, '6b5236', 2); put(im, g)
+    l = layer()
+    for x in (7, 15, 23): line(l, 15, 17, x, 26, '6b3f1c' if x != 15 else '9a6c3c', 2)
+    put(im, outline(l)); b = layer(); fill(b, 5, 13, 22, 16, '9a6c3c'); fill(b, 5, 13, 22, 13, 'c49a5c'); fill(b, 5, 16, 22, 16, '6b3f1c'); fill(b, 8, 17, 9, 19, '5c6c7a')
+    for t in range(-9, 10):
+        x = 23 - round((abs(t) / 9) ** 2 * 5); fill(b, x, 14 + t, x + 1, 14 + t, 'dfe6ea' if t < 0 else '8a9aa8')
+    line(b, 18, 5, 12, 14, 'e6dcbc', 1); line(b, 12, 14, 18, 23, 'e6dcbc', 1); line(b, 12, 12, 27, 12, 'ffd36a', 1); fill(b, 26, 11, 28, 13, 'dfe6ea')
+    put(im, outline(b))
+@icon
+def not_yet(im):
+    b = layer()
+    for u in range(-9, 10):
+        for v in range(-9, 10):
+            x, y = u / 9.0, -(v - 1) / 9.0
+            if (x * x + y * y - 0.62) ** 3 - x * x * y ** 3 * 1.5 <= 0: dot(b, 15.5 + u, 14 + v, 'ff7a5a' if u < -3 and v < -2 else 'd8321e' if u < 2 else '9c1c18')
+    put(im, outline(b)); c = layer()
+    for x, y in ((16, 6), (15, 8), (17, 10), (14, 12), (16, 14), (15, 16), (17, 18), (15, 20)): dot(c, x, y, '1a0a0a'); dot(c, x, y + 1, '1a0a0a')
+    put(im, c)
+    for y in (12,):
+        s = layer(); line(s, 9, y, 22, y + 1, 'dfe6ea', 2); line(s, 9, y + 2, 22, y + 3, '8a9aa8', 1)
+        for x in (10, 21): dot(s, x, y + 1, '2a2f36')
+        put(im, outline(s))
+    for args in ((6, 28, 9, 2.4), (25, 28, 9, 2.4), (11, 28, 5, 2), (20, 28, 5, 2)): l = layer(); flame(l, *args); put(im, outline(l))
 names = sys.argv[3:] or list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

@@ -63,6 +63,8 @@ export function abilityNumbers(id) {
   if (self && self.sweeps) out.tiles = self.sweeps;
   if (r.slams) { out.tiles = r.slams.r; out.hold = secs(r.slams.turnsMs); }
   if (r.carries) out.tiles = r.carries;
+  if (self && self.shotMs) out.every = secs(self.shotMs);
+  if (self && self.bitesPm) out.back = self.bitesPm / 10;
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }

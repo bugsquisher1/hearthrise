@@ -66,6 +66,8 @@ export const REPORT = {
   move_dead_weight: '{n} de dano a inimigos ao redor',
   move_battering_ram: { one: '{n} inimigo atordoado', other: '{n} inimigos atordoados' },
   move_straight_through: '{n} de dano além do primeiro inimigo',
+  move_sentry_turret: '{n} de dano da torreta',
+  move_not_yet: '{n} de Vida restaurada',
   move_living_flame: { one: 'Espalhou-se para {n} inimigo', other: 'Espalhou-se para {n} inimigos' },
   ledger_heal: 'Cura Realizada: {list}',
   ledger_heal_party: 'Cura Realizada pelo Grupo: {list}',

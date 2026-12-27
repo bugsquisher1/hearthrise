@@ -144,7 +144,7 @@ const cases = {
     const amounted = amountText(M.root), amounts = /\bcastAmount\(/.test(engine) && /\bhitRange\(blow, row\)/.test(engine);
     const listed = listText(M.root), lists = /\bmoveOf\(discipline\b/.test(strip(readFileSync(join(M.root, 'src/core/hunt-spawn.js'), 'utf8')));
     const counted = countText(M.root), paired = fnText(readFileSync(join(M.root, 'src/data/abilities.js'), 'utf8'), 'export const pairOf = ', '\n');
-    /* (the engine rolls every hit through hitRange(blow, row): another caller, the big arrow's aim, is no hit, which calls blowShare: the share's reader) */
+    /* (the engine rolls every hit through hitRange(blow, row): another caller, the sentry turret or the big arrow's aim, is no hit, which calls blowShare: the share's reader) */
     const shaped = shapeText(M.root), shapes = /\bareaSpec\(/.test(engine) && /\bhitRange\(blow, row\)/.test(engine);
     const partied = partyText(M.root), parties = /\bpartyOnly\(/.test(engine);
     const dead = [];

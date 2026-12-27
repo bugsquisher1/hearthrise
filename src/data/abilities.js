@@ -355,6 +355,9 @@ export const ABILITIES = Object.freeze([
   /* BLEED THEM DRY, the Bloodletting's (`tree`): every wound the hero has open gives what it had left, now. */
   ab({ id: 'bleed_them_dry', n: 'Bleed Them Dry', type: 'area', pair: 'harrow', tree: 'bloodletting', disciplines: ['dual_axe'], lane: 'offense', cdMs: 14000, mana: 14,
     target: 'ring', r: 2, maxHits: 8, hitPm: 600, drains: 1700, shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
+  /* NOT YET, the Old Scars' (`tree`, last-ultimates.js): six seconds in which the hero will not fall, and one that would fall while it is ready starts it itself. */
+  ab({ id: 'not_yet', n: 'Not Yet', type: 'recovery', pair: 'red_harvest', tree: 'old_scars', disciplines: ['dual_axe'], lane: 'support', cdMs: 30000, mana: 14,
+    target: 'self', selfStatus: 'not_yet', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 2 }] }),
   ab({ id: 'red_wager', n: 'Red Wager', type: 'recovery', pair: 'red_harvest', disciplines: ['dual_axe'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'wagered', costHpPm: 100, trigger: [{ metric: 'self_hp_pct', op: 'gt', value: 60 }, { metric: 'in_fight', op: 'eq', value: true }] }),
   /* STAGGER, THE HAMMER'S ANSWER TO A WIND-UP (23-spell-audit.md sections 4 and 7, wave 3: Quarry Blow, a copy of Flame Strike with its
@@ -411,6 +414,9 @@ export const ABILITIES = Object.freeze([
   /* STRAIGHT THROUGH, the Long Shot's (`tree`, last-ultimates.js): one arrow, and what a kill left of it flies on. */
   ab({ id: 'straight_through', n: 'Straight Through', type: 'area', pair: 'raking_shot', tree: 'long_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 14000, mana: 18, ammo: 1,
     target: 'enemy', hitPm: 3600, carries: 5, shownMs: 500, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* SENTRY TURRET, the Long Watch's (`tree`, last-ultimates.js): it needs no bolts and nobody to hold it. */
+  ab({ id: 'sentry_turret', n: 'Sentry Turret', type: 'area', pair: 'skewer', tree: 'long_watch', disciplines: ['crossbow'], lane: 'support', cdMs: 24000, mana: 12,
+    target: 'self', selfStatus: 'sentry_turret', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it at the same moment. */
   ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: 15000, mana: 20, ammo: 1,
     target: 'enemy', hitPm: 2400, calls: true, shownMs: 460, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),

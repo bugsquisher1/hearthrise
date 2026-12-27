@@ -1,7 +1,7 @@
 // tests/hunt-core/ultimates.mjs — THE NEXT FIVE ULTIMATE ABILITIES IN THE FIGHT (src/core/hunt/ultimates.js; Tyler, 2026-12-27). Run by run-all.mjs.
 //
 //   living-flame     a fire ability of a hero with Living Flame sets what it hits alight; what falls burning sets the nearest three within two tiles alight, not through
-//                    a fourth tile; fire that has moved on three times goes no farther; a hero without it lights nobody
+//                    a fourth tile; fire that has moved on three times goes no farther, whatever tick kills; a hero without it lights nobody
 //   behind-me        half of each monster's blow at the covered hero lands on the tank, the report counts it, and what was loose on that hero turns on the tank; nobody
 //                    changes tile; it takes the most hurt other hero under 70% Health, never the tank itself, nobody when all are well; a dead tank covers nobody
 //   snow-blind       a monster that shoots and stands in White Out can't from where it is, and can again after it; a boss always can
@@ -50,7 +50,18 @@ const cases = {
     if (x.counts('living_flame') !== 3) return 'the report counts ' + x.counts('living_flame');
     if (gen(x.mons[1]) !== 1) return 'the fire that moved on is of step ' + gen(x.mons[1]);
     for (const m of x.mons.slice(1)) for (const s of m.statuses || []) s.gen = FLAME.steps;
-    fell(x.mons[3]); return alight().slice(4) === '00' ? null : 'fire past its last step moved on: ' + alight();
+    fell(x.mons[3]); if (alight().slice(4) !== '00') return 'fire past its last step moved on: ' + alight();
+    /* the burn itself kills it, on each of its ticks, the last one too */
+    for (const last of [1, 2, 3, 4]) for (const g of [FLAME.steps, 0]) {
+      const y = facing(M, row, { role: 'mage' }, 7); await walked(M, y, 'destruction', 'wildfire'); U.kindle(y.inst, y.sc, y.h, y.mons[0]);
+      const st = y.mons[0].statuses.find((s) => s.s === 'living_flame'), all = Math.round(st.left / 1000); st.gen = g;
+      if (all !== 4) return 'the burn has ' + all + ' ticks, not 4: play each of them';
+      y.run((last - 1) * 1000); if (!y.mons[0].alive) return 'it fell before tick ' + last;
+      y.mons[0].hp = 1; y.run(1000); if (y.mons[0].alive) return 'tick ' + last + ' did not kill it';
+      const n = y.mons.slice(1).filter((m) => holds(m, 'living_flame')).length, want = g ? 0 : FLAME.most;
+      if (n !== want) return 'dead on tick ' + last + ' with fire of step ' + g + ', it moved on to ' + n + ', not ' + want;
+    }
+    return null;
   },
   'behind-me': async (M) => {
     const x = facing(M, [{ x: 13, y: 3 }, { x: 16, y: 5 }], { role: 'tank' }, 1), mage = x.mate(2, 15), healer = x.mate(3, 14, { role: 'healer' }), [front, loose] = x.mons;
@@ -118,6 +129,7 @@ const cases = {
 const mutants = [
   { name: 'a hero without Living Flame lights them', case: 'living-flame', edits: [[UL, 'if (u.roads && u.roads.flame > 0 && m.alive === true) light(', 'if (m.alive === true) light(']] },
   { name: 'the fire never stops', case: 'living-flame', edits: [[UL, '    if (gen > FLAME.steps) continue;\n', '']] },
+  { name: 'a burn that kills on its last tick forgets how far it came', case: 'living-flame', edits: [[UL, '(st) => fire(st) && st.src === u.id);', '(st) => burns(st) && st.src === u.id);']] },
   { name: 'the fire takes the whole pack', case: 'living-flame', edits: [[UL, '.slice(0, FLAME.most)', '']] },
   { name: 'the tank takes nothing', case: 'behind-me', edits: [[UL, 'return took > 0 ? { u, n: took } : null;', 'return null;']] },
   { name: 'a dead tank covers', case: 'behind-me', edits: [[UL, "x.id === st.src && x.alive === true) : null;\n  const took", "x.id === st.src) : null;\n  const took"]] },

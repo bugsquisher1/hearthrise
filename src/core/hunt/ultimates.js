@@ -26,7 +26,7 @@ import { engaged, turnFrom } from './targeting.js';
 
 const int = (v) => Math.floor(Number(v) || 0);
 const stacks = (m) => (Array.isArray(m.statuses) ? m.statuses : []);
-const burns = (st) => st.left > 0 && !!STATUSES[st.s] && STATUSES[st.s].key === 'burning';
+const fire = (st) => !!STATUSES[st.s] && STATUSES[st.s].key === 'burning', burns = (st) => st.left > 0 && fire(st);
 
 /* ── Living Flame ── */
 const blowOf = (inst, u) => (stepsOn(inst) ? PIPE_TOP : Math.max(1, int(u.maxHit)));
@@ -42,7 +42,8 @@ export function kindle(inst, sc, u, m) { if (u.roads && u.roads.flame > 0 && m.a
 export function spreadFlame(inst, sc, dead, by, element) {
   for (const u of inst.world.units) {
     if (!u.roads || !(u.roads.flame > 0) || u.alive !== true) continue;
-    const own = stacks(dead).filter((st) => burns(st) && st.src === u.id);
+    /* (its last tick can be what killed it: that burn has no time left and still says how far the fire has come) */
+    const own = stacks(dead).filter((st) => fire(st) && st.src === u.id);
     if (!own.length && !(by === u && element === 'ember')) continue;
     const gen = own.length ? Math.min(...own.map((st) => int(st.gen))) + 1 : 1;
     if (gen > FLAME.steps) continue;

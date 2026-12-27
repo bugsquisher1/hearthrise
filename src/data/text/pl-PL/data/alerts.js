@@ -17,6 +17,8 @@ export const ALERTS = {
   'Low Supplies': 'Kończą się zapasy',
   'Start again': 'Zacznij od nowa',
   'While Away': 'Podczas nieobecności',
+  'Cut-Off Heroes': 'Odcięci bohaterowie',
+  'Configure Action': 'Ustaw akcję',
   'Heroes Hunting Apart': 'Bohaterowie polują osobno',
   'Invite all': 'Zaproś wszystkich',
   'Party Invitations': 'Zaproszenia do drużyny',

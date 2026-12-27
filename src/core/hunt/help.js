@@ -65,8 +65,11 @@ export function backUp(inst, h, k, pocket, clear) {
   return true;
 }
 
+/** What an ability must aim at for the rule to send its hero (HE-3). */
+export const STRIKES = Object.freeze(['enemy', 'area', 'line', 'ring', 'taunt']);
+
 /* The abilities on a bar with the rule "an enemy is attacking" somebody, and whom (kept by the bar itself: it is replaced, never changed in place). */
-const SET = new WeakMap(), NONE = Object.freeze([]), STRIKES = Object.freeze(['enemy', 'area', 'line', 'ring', 'taunt']);
+const SET = new WeakMap(), NONE = Object.freeze([]);
 function setToHelp(h) {
   if (!h || !Array.isArray(h.slots)) return NONE;
   let list = SET.get(h.slots);
@@ -86,12 +89,15 @@ export function isSetFor(inst, u, t, id) {
   return setToHelp(h).some((s) => (id === undefined || s.id === id) && (s.who === 'ranged' ? !!roleOf(t) && !roleOf(t).melee : s.who === t.role) && (!s.unlock || !h.skills || levelOf(h.skills, s.skill) >= s.unlock));
 }
 
-/* May hero `u` leave its place to help: it stands in front, is free to walk and nothing it would fight beside it is on it? */
-const mayHelp = (inst, u, k) => {
+/** Could hero `u` be sent to help: it stands in front, isn't the front `k` itself, and may leave its place (Chase)? */
+export const couldHelp = (u, k) => {
   const r = roleOf(u);
-  return !!r && (r.melee || r.leads) && u !== k && u.alive && u.chase && (r.leads ? u.row !== 'back' : rowOf(u) === 'front') && !hasEffect(u, 'stuns')
-    && !engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));
+  return !!r && (r.melee || r.leads) && u !== k && u.alive && u.chase && (r.leads ? u.row !== 'back' : rowOf(u) === 'front');
 };
+
+/* May it go now: free to walk, and nothing it would fight beside it is on it? */
+const mayHelp = (inst, u, k) => couldHelp(u, k) && !hasEffect(u, 'stuns')
+  && !engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));
 
 /** HE-3: the enemy front hero `u` goes to, off a back-row hero it helps, or null. The one it is on already comes first. */
 export function helpFor(inst, u) {

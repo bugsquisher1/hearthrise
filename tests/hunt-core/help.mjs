@@ -12,6 +12,8 @@
 //   boss-stays   an enemy and a boss on the mage: the helper turns the enemy, and the boss stays on the mage
 //   pinned       a mage a Swarm holds stays where it was caught
 //   left-alone   with nobody on it, with a boss on it, with no front hero standing or Chase off, the mage's spots are as they were
+//   told         with nobody set, the hero cut off and the nearest front hero that could go are named for the page's tip; with one set, near the tank or
+//                Chase off, nobody is
 //   both-paths   the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, with help given in it
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -111,6 +113,13 @@ const cases = {
     const x = scene(M, [[14, 5, 3]], { chase: false, mageChase: false }); x.m.target = x.mons[1].id; await play(M, x, 2000);
     return x.m.x === 13 && x.m.y === 5 ? null : 'with Chase off it walked';
   },
+  told: async (M) => {
+    const H = await of(M, 'src/hunt-view/pack-hold.js'), none = [{ ...RULE('crack_plate'), conditions: [] }];
+    const at = (o = {}) => { const u = H.unhelped(scene(M, [o.on || [14, 5, 3]], { mageChase: false, bar: none, ...o }).inst); return u ? u.hero.id + ' by ' + u.helper.id : 'nobody'; };
+    for (const [why, got, want] of [['nobody set', at(), '3 by 1'], ['a nearer front hero', at({ extra: [[4, 9, 5, { role: 'melee_dps', chase: true }]] }), '3 by 4'], ['one set', at({ bar: [RULE('crack_plate')] }), 'nobody'],
+      ['near the tank', at({ mage: [7, 5], on: [8, 5, 3] }), 'nobody'], ['Chase off', at({ chase: false }), 'nobody'], ['a boss on it', at({ on: [14, 5, 3, 'chief'] }), 'nobody']]) if (got !== want) return why + ': it names ' + got;
+    return null;
+  },
   'both-paths': async (M) => {
     let FREE = 0;   // the free front hero's unit: the next to join after the tank
     const { DANGER_GROUNDS } = await of(M, 'src/data/danger.js');
@@ -129,7 +138,7 @@ const cases = {
   },
 };
 
-const HE = 'src/core/hunt/help.js', AB = 'src/core/hunt/abilities.js', RO = 'src/core/hunt/roles.js', TA = 'src/core/hunt/targeting.js';
+const HE = 'src/core/hunt/help.js', PH = 'src/hunt-view/pack-hold.js', AB = 'src/core/hunt/abilities.js', RO = 'src/core/hunt/roles.js', TA = 'src/core/hunt/targeting.js';
 const mutants = [
   { name: 'nobody goes', case: 'goes', edits: [[TA, 'const at = helpFor(inst, u);', 'const at = null;']] },
   { name: 'it turns nothing', case: 'goes', edits: [[AB, 'if (struck.length) {', 'if (false) {']] },
@@ -146,6 +155,8 @@ const mutants = [
   { name: 'it takes the boss too', case: 'boss-stays', edits: [[HE, '(m) => !isBoss(inst, m) && looseOnAlly', '(m) => looseOnAlly']] },
   { name: 'a pin lets go', case: 'pinned', edits: [[RO, 'if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h))', 'if (false)']] },
   { name: 'a boss moves the party', case: 'left-alone', edits: [[HE, '\n  && !isBoss(inst, m));', ');']] },
+  { name: 'it names a hero with help set', case: 'told', edits: [[PH, ' || could.some((o) => isSetFor(inst, o, t))', '']], also: ['src/hunt-view'] },
+  { name: 'it names the farther hero', case: 'told', edits: [[PH, 'dist2(b, t) < dist2(a, t)', 'dist2(b, t) > dist2(a, t)']], also: ['src/hunt-view'] },
   { name: 'nobody helps in a real hunt', case: 'both-paths', edits: [[AB, 'if (struck.length) {', 'if (false) {']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
 ];
 

@@ -36,6 +36,7 @@ export const SHELL = {
   is_out_of: 'Acabou {item} de {name}.',
   no_ammo: '{name} não pode atacar sem munição.',
   select_ammo: 'Selecionar Munição',
+  cut_off: '{name} está longe do grupo e sob ataque. Para {helper} ir ajudar, configure um ataque com Inimigo Atacando: Qualquer Herói de Ataque à Distância.',
   rare_drop_for: 'Item Raro para {name}: {item}.',
   slot_takes_over: ': o espaço {slot} ({item}) assume.',
   next_used: '. Em uso agora: {item}.',

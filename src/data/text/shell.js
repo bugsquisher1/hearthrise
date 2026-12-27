@@ -10,6 +10,8 @@ export const SHELL_TEXT = Object.freeze({
   is_out_of: '{name} is out of {item}.',
   no_ammo: '{name} cannot attack without ammunition.',
   select_ammo: 'Select Ammo',
+  /* back-row-watch.js: the condition as Configure Action names it (that text loads with its window; tests/back-row-tip.mjs BR-WORDS holds the two together) */
+  cut_off: '{name} is cut off from the party and under attack. To send {helper} to help, set an attack to Enemy Attacking: Any Ranged Hero.',
   rare_drop_for: 'Rare drop for {name}: {item}.',
   slot_takes_over: ': slot {slot} ({item}) takes over.',
   next_used: '. {item} is used next.',   // ?ui=iron: its action bar numbers no slot

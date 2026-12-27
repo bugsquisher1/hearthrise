@@ -4518,6 +4518,13 @@ jobs:
         background: true
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/back-row-tip.mjs
+      - name: A cut-off back-row hero nobody is set to help - said once a hero, its press opens that hero's slot
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/back-row-tip.mjs
+          node tools/mutant-gate.mjs node tests/back-row-tip.mjs --mutate
       # tests/balance-readings.mjs
       - name: Balance readings - which kept measurements are out of date (a warning), and none without a date
         if: ${{ !cancelled() }}

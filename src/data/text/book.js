@@ -216,6 +216,8 @@ export const BOOK_TEXT = Object.freeze({
   help_scythe_1: '{reap} pulls in up to {n} creatures from within {tiles} tiles, Shooters and Casters first. They keep their target, but melee and area attacks can reach them.',
   help_javelin: 'Javelin',
   help_javelin_1: '{pinning} forces up to {n} creatures attacking anyone but a tank to attack the thrower for {secs} seconds. Shooters and Casters then stay on the thrower. Stalkers ignore it.',
+  help_set: 'Melee and Javelin Heroes',
+  help_set_1: 'An attack set to Enemy Attacking: Any Ranged Hero sends the hero to help a back-row hero who is cut off from the party. For {secs} seconds, up to {n} creatures hit by the attack will switch to the helping hero. Bosses ignore this. Chase must be on.',
 
   /* TRAITS */
   trait_rank: 'Trait Rank',

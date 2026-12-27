@@ -208,6 +208,8 @@ export const BOOK = Object.freeze({
   help_scythe_1: '{reap} puxa para perto do herói até {n} criaturas em um raio de {tiles} quadrados, começando por Atiradores e Conjuradores. Elas mantêm o alvo, mas ficam ao alcance de ataques corpo a corpo e em área.',
   help_javelin: 'Dardo',
   help_javelin_1: 'Por {secs} segundos, {pinning} força até {n} criaturas que atacam qualquer herói que não seja tanque a atacar quem arremessou. Depois, Atiradores e Conjuradores continuam em quem arremessou. Os Espreitadores ignoram o efeito.',
+  help_set: 'Heróis Corpo a Corpo e de Dardo',
+  help_set_1: 'Um ataque configurado com Inimigo Atacando: Qualquer Herói de Ataque à Distância leva o herói até um aliado da linha de trás que ficou longe do grupo. Por {secs} segundos, até {n} criaturas atingidas passam a atacar esse herói. Não funciona com chefes, e Perseguir precisa estar ligado.',
 
   trait_rank: 'Grau do Traço',
   rank_n: 'Grau {rank}',

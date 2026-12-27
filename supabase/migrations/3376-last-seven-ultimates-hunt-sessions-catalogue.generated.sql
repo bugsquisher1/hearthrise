@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: e9ec641ab175513aa407b317620c7b0e11f2206670a298fb7914769035959d89
+--   digest: a5e82e44490f272f3be609af73aea21d8f6e579b431ece508ad11185318d7b1f
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1579 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 113 abilities, 10 action-set options, 39 hunt grounds
@@ -1302,7 +1302,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('nothing_wasted', array['restoration']::text[], 'offense', 15000, 20, null, 0, true, 109, null, 'green_sickness'),
   ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 18, null, null),
   ('pinning_throw', array['javelin']::text[], 'offense', 10000, 8, null, 0, true, 61, null, null),
-  ('powder_keg', array['crossbow']::text[], 'offense', 20000, 16, null, 1, true, 56, null, 'firepot'),
+  ('powder_keg', array['crossbow']::text[], 'offense', 20000, 16, null, 1, true, 56, null, 'skewer'),
   ('power_strike', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 4, null, null),
   ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 43, null, null),
   ('press_on', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 19, null, 'lunge'),

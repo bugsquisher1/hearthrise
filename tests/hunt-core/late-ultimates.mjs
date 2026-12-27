@@ -57,6 +57,10 @@ const cases = {
     if (!x.sc.events.slice(n).some((e) => e.type === 'kill' && e.t === t.id)) return 'nobody was told';
     if (x.h.cds.crossed_out !== undefined) return 'the ability is not ready again';
     if (x.counts('crossed_out') !== 1) return 'the report counts ' + x.counts('crossed_out');
+    const p = await start(16000), m = p.mons[0], was = p.sc.events.length; p.inst.ground = { ...(p.inst.ground || {}), practice: { floorPm: 100 } }; p.hit(m, m.hp - 9000);
+    if (!m.alive || m.hp !== m.maxHp) return 'in a practice fight it stands at ' + m.hp + ' of ' + m.maxHp;
+    if (p.sc.events.slice(was).some((e) => e.type === 'kill' || e.type === 'xp')) return 'a practice fight counts a kill';
+    if (p.h.cds.crossed_out !== undefined) return 'in a practice fight the ability is not ready again';
     const y = await start(16000, 'boss'); if (holds(y.mons[0], 'crossed')) return 'a boss is crossed out'; y.hit(y.mons[0], 9000); if (!y.mons[0].alive) return 'a boss fell to it';
     const z = await start(16000); z.step(10100); z.hit(z.mons[0], z.mons[0].hp - 5000); return z.mons[0].alive ? null : 'it lasts for good';
   },
@@ -115,6 +119,7 @@ const mutants = [
   { name: 'the copy stays with the first', case: 'ink', edits: [[LT, "  put(u, INK, m.y * 65536 + m.x);\n  noteMove", '  noteMove'], [LT, "=> dist2(a, at) - dist2(b, at) || a.id - b.id)[0];\n  if (!m) return;\n", "=> dist2(b, at) - dist2(a, at) || a.id - b.id)[0];\n  if (!m) return;\n"]] },
   { name: 'only its own hero is safe', case: 'thrown', edits: [[LT, '(x === t || isAlly(x, t)) && stackWith', 'x === t && stackWith']] },
   { name: 'a blow from beside it comes back too', case: 'thrown', edits: [[LT, ' || cheb(m, t) <= 1) return false;', ') return false;']] },
+  { name: 'a practice fight kills what is crossed out', case: 'crossed', edits: [[LT, 'if (standsAgain(inst, m)) r.felled = true; else r.killed = true;', 'r.killed = true;']] },
   { name: 'every kill is a meal', case: 'supper', edits: [[LT, 'if (had < SUPPER.kills) continue;', '']] },
   { name: 'one hero eats alone', case: 'supper', edits: [[LT, '!(h === u || isAlly(h, u))', 'h !== u']] },
   { name: 'nobody is faster for it', case: 'supper', edits: [['src/data/statuses.js', 'durationMs: 10000, maxStacks: 1, quickPm: 400', 'durationMs: 10000, maxStacks: 1, quickPm: 1']] },

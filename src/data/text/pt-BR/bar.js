@@ -44,6 +44,7 @@ export const BAR = {
   target_ward: 'Protege o aliado com menos vida',
   target_party_shield: 'Protege todos os heróis perto de você',
   target_status_enemy_parried: 'Apara o ataque do alvo',
+  target_status_enemy_toad: 'Transforma o alvo em sapo',
   effect_mark: 'O alvo sofre {pct}% mais dano por {secs} s',
   effect_blow: 'Cada monstro atingido: {pct}% do dano de um ataque básico',
   effect_blow_el: 'Cada monstro atingido: {pct}% do dano de um ataque básico, como dano de {element}',

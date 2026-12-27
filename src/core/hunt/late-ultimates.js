@@ -21,6 +21,7 @@ import { landHit, PIPE_TOP } from './damage.js';
 import { makeEvent } from './events.js';
 import { cheb, dist2, los } from './grid.js';
 import { healTaken } from './heal-cut.js';
+import { standsAgain } from './practice.js';
 import { noteMove } from './imbue-tally.js';
 import { isBoss, stackWith } from './last-ultimates.js';
 import { isAlly, isHero, isMonster } from './sides.js';
@@ -85,7 +86,9 @@ export function blowKeg(inst, sc, m) {
 export function crossOut(inst, m, r) {
   const st = !r.killed && !r.felled && r.dmg > 0 ? stackWith(m, 'endsPm') : null;
   if (!st || int(m.hp) * 1000 > int(m.maxHp) * STATUSES[st.s].endsPm) return;
-  r.dmg += Math.max(0, int(m.hp)); m.hp = 0; r.killed = true;
+  r.dmg += Math.max(0, int(m.hp)); m.hp = 0;
+  /* (a practice fight's monster stands whole again, as after any blow that fells it: practice.js) */
+  if (standsAgain(inst, m)) r.felled = true; else r.killed = true;
   const u = inst.world.units.find((x) => x.id === st.src);
   if (u) { drop(u, 'crossed_out'); noteMove(inst, u, 'crossed_out', 1); }
 }

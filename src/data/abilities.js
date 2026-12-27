@@ -418,7 +418,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'sentry_turret', n: 'Sentry Turret', type: 'area', pair: 'skewer', tree: 'long_watch', disciplines: ['crossbow'], lane: 'support', cdMs: 24000, mana: 12,
     target: 'self', selfStatus: 'sentry_turret', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* POWDER KEG, the Breach's (`tree`, late-ultimates.js): what the party does to it goes in, and all of it comes out at once. */
-  ab({ id: 'powder_keg', n: 'Powder Keg', type: 'primary', pair: 'firepot', tree: 'breach', disciplines: ['crossbow'], lane: 'offense', cdMs: 20000, mana: 16, ammo: 1,
+  ab({ id: 'powder_keg', n: 'Powder Keg', type: 'area', pair: 'skewer', tree: 'breach', disciplines: ['crossbow'], lane: 'offense', cdMs: 20000, mana: 16, ammo: 1,
     target: 'enemy', hitPm: 600, status: 'keg', kegs: Object.freeze({ r: 2, hitPm: 900 }), shownMs: 420, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it at the same moment. */
   ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: 15000, mana: 20, ammo: 1,
@@ -454,7 +454,7 @@ export const ABILITIES = Object.freeze([
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
   /* DON'T LET GO, the Long Throw's (`tree`, late-ultimates.js; Tyler, 2026-12-27: "a good peel ability to stop mobs from chasing backline"). */
   ab({ id: 'dont_let_go', n: 'Don\u2019t Let Go', type: 'primary', pair: 'impale', tree: 'long_throw', disciplines: ['javelin'], lane: 'offense', cdMs: 18000, mana: 14,
-    target: 'enemy', reach: 8, hitPm: 2200, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+    target: 'enemy', reach: 7, hitPm: 2200, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* THROWN BACK, the Rear Guard's (`tree`, late-ultimates.js): they shoot at the party and hit themselves. */
   ab({ id: 'thrown_back', n: 'Thrown Back', type: 'protection', pair: 'shield_brace', tree: 'rear_guard', disciplines: ['javelin'], lane: 'support', cdMs: 24000, mana: 14,
     target: 'self', selfStatus: 'thrown_back', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),

@@ -1,7 +1,7 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
--3rEbnO2 -5Fxb0aN -jqC9EXr 0mQE14G5 237gt1YG 3DBZBe7G 5CZxGKrQ 6HDc3s0A 71uFD8SX 88sncUbG 8dqQ6Okz 8q5Ra4Ip 9131XNVW A4IQRdry AQmxwa35 ARpeV5z7
-Bpvo0GuR CFWbmKpa CvhpRDfn CwF3SSBA Dj0sL-9j E6WAD3Vt EOqsoeTn ERH0Tjlw EpOk9jYU Ey1iWxoT FJ0_Mnx9 GsMVIw9M I3CU7Ypm J_I2elrr K3k13ORK MA-qaH3s
-N65Il1QB NR9IEezf OQosadf0 P35swKlq QFr5nLqa Qc7f0wPx TtlEGScp TxJx1FcE TykPDVZb UPv48sWK VlcH_Bsm W9sxteQi X5ec0HE- XA1_xWtC XQ_FbWdc Xq264hOK
-ZWx8PSgO ZixsjTgV _qjwXmlM _ubb_vT2 aG_ajY0z aZhDGxNq ag5ag149 bDXRfbwT bGZ4So3i bPRNKeo6 c2JGc1TR cSnuxYqy cj9AH0gJ cnGloAk3 dKlVrhPr d_72Diee
-eFzT8pne el-i6g3j fpNImKQv hqf9w3XX jQPSGkxA jzTfvCR_ kXq2bUCQ kZzEraG0 mKwzm10Y nCLWuDO4 o0e8X03F oSW4Jexm ofkl9Q-r qtDOoW5i r4MLGKYX rFH8P2f9
-shiPoh5q sl01GOtD tIXnrY09 uWzFL4F8 vXAfWXHZ vZqDThwv xWBE5b9a xhw4ON5D yVneczJ1
+-3rEbnO2 -5Fxb0aN -jqC9EXr 0mQE14G5 237gt1YG 3DBZBe7G 4xE2DdfC 5CZxGKrQ 6HDc3s0A 71uFD8SX 88sncUbG 8dqQ6Okz 8q5Ra4Ip 9131XNVW A4IQRdry AQmxwa35
+ARpeV5z7 Bpvo0GuR CFWbmKpa CvhpRDfn CwF3SSBA Dj0sL-9j E6WAD3Vt EOqsoeTn ERH0Tjlw EpOk9jYU Ey1iWxoT FJ0_Mnx9 FtCSv0Mc GsMVIw9M I3CU7Ypm J_I2elrr
+K3k13ORK MA-qaH3s N65Il1QB NR9IEezf OQosadf0 P35swKlq QFr5nLqa Qc7f0wPx TtlEGScp TxJx1FcE TykPDVZb UPv48sWK VlcH_Bsm W9sxteQi X5ec0HE- XA1_xWtC
+XQ_FbWdc Xq264hOK ZWx8PSgO ZixsjTgV _qjwXmlM _ubb_vT2 aG_ajY0z aZhDGxNq ag5ag149 bDXRfbwT bGZ4So3i bPRNKeo6 c2JGc1TR cSnuxYqy cj9AH0gJ cnGloAk3
+dKlVrhPr d_72Diee eFzT8pne el-i6g3j fpNImKQv hqf9w3XX jQPSGkxA jzTfvCR_ kXq2bUCQ kZzEraG0 mKwzm10Y nCLWuDO4 o0e8X03F o7A5fVmE oSW4Jexm ofkl9Q-r
+qtDOoW5i r4MLGKYX rFH8P2f9 shiPoh5q sl01GOtD tIXnrY09 uWzFL4F8 vXAfWXHZ vZqDThwv xWBE5b9a xhw4ON5D yVneczJ1

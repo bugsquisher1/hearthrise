@@ -79,6 +79,7 @@ export const BAR_TEXT = Object.freeze({
   target_party_shield: 'Shields every hero near you',
   /* one target that lands only its status (Parry: the status's own words, one row a status) */
   target_status_enemy_parried: 'Parries the target',
+  target_status_enemy_toad: 'Turns the target into a toad',
 
   /* A spell's effect lines. */
   effect_mark: 'Target takes {pct}% more damage for {secs}s',

@@ -76,7 +76,7 @@ export const AMOUNT = Object.freeze({
   hitRoll: true,
   rollSpreadPm: 200,
   fitLevel: 60,
-  blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),
+  blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, spirit_blades: 520, neutral: 580 }),
   firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),
   pressurePm: 450,
   defenseSplit: Object.freeze({

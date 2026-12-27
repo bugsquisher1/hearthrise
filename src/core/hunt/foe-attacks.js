@@ -21,8 +21,8 @@ import { isAdd } from './leash.js';
 import { RISKS } from '../../data/danger.js';
 import { dangerOn } from './danger.js';
 
-/** Is `ability` the Counter `counter` asks for: that one, or the wand's other half of its pair (abilities.js `pair`: a hero carries one of the two)? */
-export const meets = (ability, counter) => ability === counter || (!!ABILITIES[ability] && ABILITIES[ability].counter === true && !!counter && ABILITIES[ability].pair === counter);
+/** Is `ability` the Counter `counter` asks for: that one, or the wand's other half of its pair (abilities.js `pair`: a hero carries one of the two), or a Counter that took its place (`takes`)? */
+export const meets = (ability, counter) => ability === counter || (!!ABILITIES[ability] && ABILITIES[ability].counter === true && !!counter && (ABILITIES[ability].pair === counter || ABILITIES[ability].takes === counter));
 
 /* the ability ids that counter something, so a cast of any other asks nothing here: what a status row names, and what an attack's row does */
 const NAMED = Object.values(STATUSES).map((s) => /** @type {any} */ (s).counter).filter(Boolean);

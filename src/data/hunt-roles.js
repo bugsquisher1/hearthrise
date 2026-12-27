@@ -22,6 +22,7 @@
 
 import { isShield } from './shields.js';
 import { FIST_LINE } from './fists.js';
+import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
 
 /* role id → row.
    melee     true = attacks only from an adjacent tile, and only standing on it (RO-19)
@@ -74,7 +75,7 @@ export const ROLE_KEYS = Object.freeze({
   /* a one-hand melee weapon with a shield: the anchor, the tank (Tyler 2026-10-23: the SHIELD makes the tank) */
   shield: key(['tank'], 'shield'),
   /* a sword ALONE: Melee damage, the blade's own strikes (Tyler 2026-10-23) */
-  sword: key(['melee_dps'], 'sword'),
+  sword: key(['melee_dps'], SWORD_ALONE.archived ? 'shield' : 'sword'),
   dual_axe: key(['melee_dps'], 'dual_axe'),
   /* a pair of axes (the Practice Hatchets): weaponType 'axe', the Melee family (skills.js FAMILY_SKILL) */
   axe: key(['melee_dps'], 'dual_axe'),
@@ -94,6 +95,8 @@ export const ROLE_KEYS = Object.freeze({
   scythe: key(['melee_dps'], 'scythe'),
   /* a book in both hands: a Mage on its own list, of curses and Afflictions */
   grimoire: key(['mage'], 'grimoire'),
+  /* Spirit Blades (src/data/spirit-blades.js), Magic from the front row; only while they are live */
+  ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: key(['melee_dps'], SPIRIT_BLADES.key) } : {}),
   /* wraps: the fist line (src/data/fists.js), a Melee seat on its own list; only while the sample is live */
   ...(FIST_LINE.live ? { [FIST_LINE.family]: key(['melee_dps'], FIST_LINE.family) } : {}),
 });
@@ -108,7 +111,7 @@ export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
 
 /* The magic disciplines' role keys (Tyler 2026-10-19). */
 const RANGED_KEYS = Object.freeze(['crossbow', 'javelin']);
-const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff', grimoire: 'grimoire' });
+const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff', grimoire: 'grimoire', ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: SPIRIT_BLADES.key } : {}) });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
  *  (wand / staff), a ranged one of the crossbow's discipline 'crossbow', an axe of the scythe's 'scythe', any other by its weaponType; 'neutral' for no weapon. Every magic weapon

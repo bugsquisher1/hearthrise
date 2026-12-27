@@ -124,6 +124,7 @@
 import { versionStep } from './runes.js';
 import { SHAPE_BOUNDS } from './shape-kinds.js';
 import { FIST_LINE, FIST_ELEMENTS } from './fists.js';
+import { SPIRIT_BLADES, SWORD_ALONE, BLADE_ABILITIES } from './spirit-blades.js';
 import { NECROTIC_STORM } from './necrotic-storm.js';
 
 /* THE ABILITY LANES and their lockouts (AB-02; Tyler 2026-10-19: attack, support and healing are separate
@@ -140,7 +141,7 @@ export const ABILITY_LANES = Object.freeze({ offense: 2000, support: 2000, heal:
    (roadmap p15: the club is its own discipline; no "exactly three" count). */
 export const DISCIPLINES = Object.freeze({
   shield: Object.freeze({ skill: 'melee' }), // a one-hand blade and a shield: the tank (Challenge)
-  sword: Object.freeze({ skill: 'melee' }), // a sword alone: Melee damage, the blade's own strikes
+  ...(SWORD_ALONE.archived ? {} : { sword: Object.freeze({ skill: 'melee' }) }), // a sword alone: Melee damage, the blade's own strikes
   dual_axe: Object.freeze({ skill: 'melee' }), // two axes: bleed
   club: Object.freeze({ skill: 'melee' }), // a two-handed club: crush (no stagger, Tyler 2026-10-23)
   ranged: Object.freeze({ skill: 'ranged' }), // a bow
@@ -150,6 +151,8 @@ export const DISCIPLINES = Object.freeze({
   grimoire: Object.freeze({ skill: 'magic' }), // a book in both hands: curses and Afflictions, a Mage
   destruction: Object.freeze({ skill: 'magic' }), // a wand (and its spellbook): the Mage
   restoration: Object.freeze({ skill: 'magic' }), // a staff: the Healer
+  /* blades of light round a hero with nothing in its hands: Magic from the front row (src/data/spirit-blades.js), only while they are live */
+  ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: Object.freeze({ skill: 'magic' }) } : {}),
   /* wraps: the fist line (src/data/fists.js), its blows on Melee, its strikes naming Magic; only while the sample is live */
   ...(FIST_LINE.live ? { [FIST_LINE.family]: Object.freeze({ skill: 'melee' }) } : {}),
 });
@@ -548,6 +551,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'held_breath', n: 'Held Breath', type: 'emergency', pair: 'spring_tide', disciplines: ['restoration'], lane: 'support', cdMs: 60000, mana: 120, unlock: 60,
     rune: 'chalked_water_rune', target: 'party', radius: 8, allyStatus: 'held_breath', magicXpMult: 1600, versions: [120, 144, 173, 207, 249],
     trigger: [{ metric: 'party_hp_pct', op: 'lt', value: 85 }, { metric: 'in_fight', op: 'eq', value: true }, { metric: 'self_mana_pct', op: 'gte', value: 50 }] }),
+  ...(SPIRIT_BLADES.live ? BLADE_ABILITIES.map(ab) : []),
   /* THE FIST LINE'S TWO STRIKES (itemization plan §7, phase 1; src/data/fists.js: HIDDEN, in this table only while the sample is
      live). One target each, no area. Each comes in fire, ice and poison (FIST_ELEMENTS): the element is the player's choice, the
      row its bar slots, and it lands half a weakness's bonus (weakPm 500). Both name MAGIC as their own skill (`skill`): their
@@ -604,7 +608,7 @@ export const ABILITIES = Object.freeze([
     ab({ id: 'blight', n: 'Blight', type: 'area', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 25, rune: 'chalked_bone_rune', unlock: 40,
       target: 'area', hitPm: 420, base: [4, 7], element: 'necrotic', status: 'withered', magicXpMult: 1600, versions: [25, 30, 36, 43, 52] }),
   ] : []),
-].reduce((acc, r) => { acc[r.id] = r; return acc; }, Object.create(null)));
+].filter((r) => !(SWORD_ALONE.archived && r.disciplines.join() === SWORD_ALONE.key)).reduce((acc, r) => { acc[r.id] = r; return acc; }, Object.create(null)));
 /* The targets that strike a SHAPE (src/core/hunt/shapes.js): an action set that skips area abilities skips them all,
    and a new slot of one starts "when it would hit at least ABILITY_RULES.areaMin". */
 export const AREA_TARGETS = Object.freeze(['area', 'line', 'ring']);

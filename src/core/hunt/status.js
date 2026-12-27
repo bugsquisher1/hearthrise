@@ -79,7 +79,7 @@ export function stackScale(row, source, unit) {
   if (!Number.isInteger(tier) || tier < 1 || tier > row.tierPermille.length) {
     throw new Error('status: rune tier ' + tier + ' is outside 1..' + row.tierPermille.length + ' for ' + row.id);
   }
-  if (!ticks(row) && !row.thorns && !row.releases) return row.tierPermille[tier - 1];
+  if (!ticks(row) && !row.thorns && !row.releases && !row.edges) return row.tierPermille[tier - 1];
   return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));
 }
 
@@ -355,6 +355,16 @@ function tickOne(inst, sc, unit, row, st, units, part = 1) {
     return;
   }
   const source = st.src === null ? null : (units.find((u) => u.id === st.src) || null);
+  /* A BLADE THAT CIRCLES ITS HOLDER (`circles`: Every Blade, One for Each) cuts every enemy near it, wherever it walks, for the hero that sent it;
+     its last cut lands `fallsPm` of a plain one */
+  if (row.circles) {
+    const pm = row.fallsPm && st.left <= 0 ? row.fallsPm : 1000;
+    let cut = 0;
+    for (const m of units) if (m.alive === true && isEnemy(unit, m) && inFight(m) && cheb(m, unit) <= row.circles.r) cut += landHit(inst, sc, source, m, piped ? (amount * pm) / 1000 : Math.floor((amount * pm) / 1000), row.damageType, { id: st.s, dot: true }).dmg || 0;
+    if (source && cut) noteMove(inst, source, st.s, cut);
+    sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: cut, element: row.damageType, x: unit.x, y: unit.y }));
+    return;
+  }
   if (!piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount, element: row.damageType }));
   const hit = landHit(inst, sc, source, unit, amount, row.damageType, { id: st.s, dot: true, ...(row.pierces ? { pierces: true } : {}) });
   if (piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: hit.dmg || 0, element: row.damageType }));

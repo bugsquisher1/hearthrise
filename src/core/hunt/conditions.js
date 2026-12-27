@@ -74,6 +74,8 @@ import { typePmOf } from '../combat.js';
 import { bared, heldThere } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
 import { isBare } from './status-effects.js';
+import { SPIRIT_BLADES } from '../../data/spirit-blades.js';
+import { bladesHome, bladesAway } from './spirit-blades.js';
 import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
@@ -755,6 +757,11 @@ const EVAL = Object.freeze({
   enemy_raised: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.dealtPm > 0)),
   party_cursed: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => !!r.counter && !!r.healCutPm)),
   party_poisoned: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => r.damageType === 'poison')),
+  /* SPIRIT BLADES, home and away (spirit-blades.js); null, no answer, for a hero that holds none */
+  ...(SPIRIT_BLADES.live ? {
+    blades_home: (cx) => (cx.u.blades > 0 && Number.isInteger(cx.atMs) ? bladesHome(cx.u, cx.atMs) : null),
+    blades_away: (cx) => (cx.u.blades > 0 && Number.isInteger(cx.atMs) ? bladesAway(cx.u, cx.atMs) : null),
+  } : {}),
   target_stacks: (cx, c) => {
     const t = foeTarget(cx);
     const id = c.subject || Object.keys(METRIC.get('target_stacks').subject)[0];

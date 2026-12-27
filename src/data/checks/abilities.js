@@ -10,6 +10,7 @@ import { FIST_LINE } from '../fists.js';
 import { MONSTER_ROLES } from '../monster-roles.js';
 import { AURAS } from '../auras.js';
 import { STATUSES } from '../statuses.js';
+import { SPIRIT_BLADES } from '../spirit-blades.js';
 import { ABILITY_LANES, DISCIPLINES, DISCIPLINE_IDS, ABILITY_TYPES, ABILITY_RULES, ABILITIES, AREA_TARGETS, landsBlow, heals, shells, areaSpec, countersOf, DISCIPLINE_SKILL } from '../abilities.js';
 
 /* a line no player meets (the wraps sample, src/data/fists.js): it plays the shield's free strike and has no Counter */
@@ -66,6 +67,13 @@ export function validate(rows = ABILITIES) {
     if (r.drags !== undefined && !(r.reach && permille(r.drags, 1, 4) && landsBlow(r))) bad('drags is 1..4 monsters on a row with a reach that lands blows');
     if (r.hooks !== undefined && !(r.hooks === true && r.reach && !r.drags && landsBlow(r))) bad('hooks is true on a row with a reach that lands blows and drags nothing');
     if (r.links !== undefined && !(r.target === 'enemy' && permille(r.links, 1, 6) && STATUSES[r.status] && STATUSES[r.status].linkPm)) bad('links is 1..6 tiles on a row whose status chains (linkPm)');
+    /* (SPIRIT BLADES: how many leave and for how long; the ones that come home; the shapes only a blade flies) */
+    if ((r.blades !== undefined || r.awayMs !== undefined) && !(permille(r.blades, 1, SPIRIT_BLADES.count) && Number.isInteger(r.awayMs) && r.awayMs > 0 && r.awayMs % step === 0 && r.disciplines.join() === SPIRIT_BLADES.key)) bad('blades is 1..' + SPIRIT_BLADES.count + ' beside a whole awayMs, on Spirit Blades alone');
+    if (r.recalls !== undefined && !(r.recalls === true && r.blades === undefined && r.disciplines.join() === SPIRIT_BLADES.key)) bad('recalls is true on a Spirit Blades row that sends none');
+    if (r.perBlade !== undefined && !(r.perBlade === true && r.recalls && landsBlow(r))) bad('perBlade is true on a row that recalls and lands blows');
+    if (r.returns !== undefined && !(r.returns === true && r.blades && AREA_TARGETS.includes(r.target) && landsBlow(r))) bad('returns is true on a shape a blade flies');
+    if (r.darts !== undefined && !(r.darts === r.blades && r.reach && landsBlow(r))) bad('darts is its blades, on a row with a reach that lands blows');
+    if (r.lends !== undefined && !(r.lends === true && r.blades && r.target === 'party' && r.allyStatus)) bad('lends is true on a party row with blades and an allyStatus');
     if (r.hastens !== undefined && !(r.hastens && rows[r.hastens.move] && Number.isInteger(r.hastens.ms) && r.hastens.ms > 0 && r.hastens.ms % step === 0 && AREA_TARGETS.includes(r.target))) bad('hastens is { move, ms } on a shape');
     if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');
     if (r.selfStatus !== undefined && !(r.target === 'self' && Object.prototype.hasOwnProperty.call(STATUSES, r.selfStatus))) bad('selfStatus is a statuses.js id on a self row');

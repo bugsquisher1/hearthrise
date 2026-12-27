@@ -191,9 +191,9 @@ async function main() {
     await p.enterHunt('mill_cellar');
     await world.skip(0.8);
     await world.skip(0.8);
-    const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
     await home(page);
     const summed = await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
+    const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
     await shot(page, 'first-summary');
     step('WW-8 Level 1, and the real engine fights its first hunt through to a summary', levelAtStart.lv === 1 && Number(fought.xp) > Number(levelAtStart.xp) && summed, JSON.stringify({ levelAtStart, fought, summed }));
 

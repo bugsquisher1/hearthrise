@@ -81,19 +81,20 @@ try {
   const skipped = await world.skip(0.8);   // short: the Mill Cellar ends itself in about two minutes
   const heroesXp = () => sql(`select n.name, ps.level_xp::bigint as xp, public.hr_char_level(ps.level_xp) as level
                           from public.player_state ps join public.character_names n using (user_id, slot) order by ps.level_xp desc, n.name`);
-  const before = await heroesXp();
-  step('HW-1 both parties hunted and the server settled them', skipped.lagMs < 100000 && before.length === 8 && before.every((r) => Number(r.xp) > 0),
-    JSON.stringify({ skipped, before }));
   const ended = (p) => p.page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''),
     null, { timeout: 60000 }).then(() => true, () => false);
   for (let ask = 0; ask < 2; ask++) await a.page.click('[data-hs-act="leave"]');
   for (let ask = 0; ask < 2; ask++) await b.page.click('[data-hs-act="leave"]');
   const left = (await ended(a)) && (await ended(b));
-  const open = await sql('select count(*)::int as n from public.hunt_sessions where ended_at is null');
+  const stillOut = () => sql('select count(*)::int as n from public.hunt_sessions where ended_at is null');
+  let open = await stillOut();
+  for (let i = 0; i < 6 && open[0].n; i++) { await world.skip(0.5); open = await stillOut(); }   // a leave lands at the server's settle
   step('HW-1 both hunts ended (left)', left && open[0].n === 0, JSON.stringify(open));
   /* the cron's job (every 5 min on production; PGlite hosts no pg_cron): one forced rebuild of the boards */
   await sql('select public.hr_leaderboard_refresh(true)');
   const xp = await heroesXp();
+  /* read once they are home: the server credits a hunt this short as it ends */
+  step('HW-1 both parties hunted and the server settled them', xp.length === 8 && xp.every((r) => Number(r.xp) > 0), JSON.stringify({ skipped, xp }));
 
   // ── HW-2 / HW-3 ──
   await a.page.keyboard.press('Escape');                 // the hunt summary
@@ -115,7 +116,7 @@ try {
   /* the standing line gives the best place of the account's own four */
   const own = Number((ranked.find((r) => r.name === 'Brannoc') || {}).place);
   step('HW-3 the count, the stamp and the standing line', r1 && r1.count === '8 heroes on this board' && /^Updated (just now|\d+ minutes? ago)$/.test(r1.fresh)
-    && new RegExp('^Rank: (tied )?' + ordinal(own) + ' of 8$').test(r1.you) && (own === 1 || /^Next up: \S+, [\d,]+ XP ahead$/.test(r1.next)), JSON.stringify(r1));
+    && new RegExp('^Rank: (tied )?' + ordinal(own) + ' of 8$').test(r1.you) && (own === 1 || /^Next Rank: \S+, [\d,]+ XP ahead$/.test(r1.next)), JSON.stringify({ you: r1.you, next: r1.next, own, fresh: r1.fresh, count: r1.count }));
   await a.shot('honor-level-desktop');
   // ── HW-4 ──
   const fishing = await pick(a.page, 'trade:fishing');

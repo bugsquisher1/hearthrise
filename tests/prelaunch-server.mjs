@@ -33,6 +33,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { parseBoard } from '../src/session/honor-roll.js';
+import { RECRUITS } from '../src/data/recruits.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-000013400001';
@@ -264,7 +265,7 @@ const ARMS = {
     if (await one(db, `select count(*)::int from public.hr_client_rpc_baseline where proname = 'hr_create_character'`) !== 0) bad.push('the client baseline still approves hr_create_character');
     for (const slot of [1, 2, 3]) {
       const r = await hero(db, slot, 'Probe Early ' + 'abcd'[slot]);
-      if (!r.v || r.v.error !== 'recruits_not_ready' || r.v.at !== 5) bad.push(`a Level 1 account's hero in slot ${slot} answered ${JSON.stringify(r)}`);
+      if (!r.v || r.v.error !== 'recruits_not_ready' || r.v.at !== RECRUITS.atLevel) bad.push(`a hero made by hand in slot ${slot} before the recruit press answered ${JSON.stringify(r)}`);
     }
     if (await count() !== 1) bad.push(`the account holds ${await count()} heroes before its press, want 1`);
     /* a hero that is there without a name (the old door, as its owner) is still named */
@@ -276,7 +277,7 @@ const ARMS = {
     if (!named.v || named.v.ok !== true || named.v.created !== false) bad.push('a hero with no name could not be named: ' + JSON.stringify(named));
     await db.query('rollback to savepoint ps_old');
     /* the press, at its Level */
-    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = $1', [A]);
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1', [A, RECRUITS.atLevel]);
     const press = await as(db, 'authenticated', A, 'select public.hr_recruit_company(null, $1::uuid)', [crypto.randomUUID()]);
     if (!press.v || press.v.ok !== true || await count() !== 4) bad.push(`the recruit press answered ${JSON.stringify(press).slice(0, 200)}, ${await count()} heroes`);
     const full = await hero(db, 2, 'Probe Again');

@@ -50,8 +50,8 @@ export const columnsHtml = () => four('rdy-stage') + four('rdy-who')
 function places(root, ctx, v, name, html, own) {
   rows(root.querySelector(name), v.seats, {
     key: (s) => s.key + (s.cs ? '' : '-'),
-    build: (s) => element(ctx.doc, '<div class="rdy-at">' + (s.cs ? html : '') + '</div>'),
-    patch: (el, s) => { if (!s.cs) return; attr(el, 'data-slot', String(s.cs.slot)); own(el, s.cs, s); },
+    build: (s) => element(ctx.doc, '<div class="rdy-at">' + (s.cs ? '<b class="rdy-of"></b>' + html : '') + '</div>'),
+    patch: (el, s) => { if (!s.cs) return; attr(el, 'data-slot', String(s.cs.slot)); text(el.firstElementChild, s.name); own(el, s.cs, s); },
   });
 }
 
@@ -191,14 +191,14 @@ export function patchColumns(root, ctx, v) {
   });
   paintFigures(root.querySelector('.rdy-stage'), ctx.doc);
   patchWho(root, ctx, v);
-  places(root, ctx, v, '.rdy-loads', '<select class="hh-select" data-hs-act="ready-loadout" aria-label="' + esc(t('hunts.ir_go_as')) + '"></select><button type="button" class="hh-tool is-link rdy-ups" data-hs-act="ready-upgrades"></button>', (el, h, s) => { attr(el.firstElementChild, 'aria-label', s.name + ': ' + t('hunts.ir_go_as')); patchLoad(el, ctx, v, h); });
+  places(root, ctx, v, '.rdy-loads', '<select class="hh-select" data-hs-act="ready-loadout" aria-label="' + esc(t('hunts.ir_go_as')) + '"></select><button type="button" class="hh-tool is-link rdy-ups" data-hs-act="ready-upgrades"></button>', (el, h, s) => { attr(el.querySelector('select'), 'aria-label', s.name + ': ' + t('hunts.ir_go_as')); patchLoad(el, ctx, v, h); });
   let bars = 0;
   places(root, ctx, v, '.rdy-sups', supHtml, (el, h) => { bars += patchSupply(el, ctx, v, h); });
   const all = root.querySelector('.hp-all');
   prop(all, 'hidden', bars < 2);
   prop(all, 'disabled', v.off);
   places(root, ctx, v, '.rdy-afters', '<select class="hh-select" data-hs-act="ready-after"></select><p class="rdy-lock"></p><p class="rdy-note"></p>', (el, h, s) => {
-    const c = afterChoices(h), [pick, lock, note] = el.children;
+    const c = afterChoices(h), [, pick, lock, note] = el.children;
     prop(pick, 'hidden', !c || !!v.now);
     prop(lock, 'hidden', !v.now);
     attr(pick, 'aria-label', s.name + ': ' + t('away.when_ends'));

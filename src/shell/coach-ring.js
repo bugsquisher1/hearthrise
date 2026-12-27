@@ -11,6 +11,8 @@ import { coachWindow } from '../data/hunt-tutorial.js';
 import { fitCoachLine, placeCoach, ringCoach, windowCoachHtml } from './launcher-coach.js';
 import { standInWindow } from './iron-tip.js';
 
+export { noteIdle } from './idle-ring.js';
+
 const slotsOf = (layer) => layer.querySelectorAll('[data-hs-win] > .hs-win-coach');
 
 export function placeInWindows(ctx, card, layer) {

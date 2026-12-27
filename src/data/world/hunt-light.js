@@ -40,10 +40,88 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.82, 1.02, 1.22]), n: Object.freeze([2, 2, 2]) }),
   }),
-  /* the Pyre Field: day through smoke, a warm haze */
+  /* the Muster Barrows: a clear night over stone; the cold doors are the only lights, and the far mounds go into the dark */
+  muster_barrows: row({
+    ambient: 'barrows',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* Hobb's Fell: the last of the light, green under the pines; the lanterns are lit */
+  hobbs_fell: row({
+    ambient: 'fell',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* Krell's Hold: after dark in a stone castle, a torch on every wall */
+  krells_hold: row({
+    ambient: 'hold',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Pyre Field: night under the smoke, and the pyres light the field */
   pyre_field: row({
     ambient: 'pyre',
-    shadow: 0.45,
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Lime Kilns: a clear night on white chalk, and every kiln burning */
+  lime_kilns: row({
+    ambient: 'kilns',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* Gallowgate: the last of a winter's day */
+  gallowgate: row({
+    ambient: 'gallowgate',
+    shadow: 0.5,
+  }),
+  /* the Unmarked Catacombs: cold stone, and wax; dim but not the Sewer's dark, there are too many candles for that */
+  unmarked_catacombs: row({
+    ambient: 'catacombs',
+    shadow: 0.55,
+    rim: row({ at: Object.freeze([0.84, 1.04, 1.24]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Wyvern Roost: the last of the sun, and it is all from one side */
+  wyvern_roost: row({
+    ambient: 'roost',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.9, 1.1, 1.3]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Ox Road: a clear night on a bare hill; the coals and the runners' lanterns are what there is to see by */
+  ox_road: row({
+    ambient: 'oxroad',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* Carter's Rest: night on the road, the rain gone over, and every lamp in the inn lit */
+  carters_rest: row({
+    ambient: 'carters',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Saltings: a clear night, and the salt is as bright as the moon */
+  the_saltings: row({
+    ambient: 'saltings',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Cobalt Delvings: deep under, lit by the seam */
+  cobalt_delvings: row({
+    ambient: 'cobalt',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Charwood: dusk under the smoke, and the trees glow */
+  charwood: row({
+    ambient: 'charwood',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
+  /* the Sallow Moss: no moon, and the drowned company's lights still burning */
+  sallow_moss: row({
+    ambient: 'moss',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
   }),
   /* the Thicket: green shade under the canopy */
   meadowbrook_thicket: row({
@@ -63,18 +141,10 @@ export const HUNT_LIGHT = Object.freeze({
   ash_gardens: row({ ambient: 'ash', haze: Object.freeze(['ash', 0.08]) }),
   bellstone_cut: row({ ambient: 'bellstone' }),
   burning_tower: row({ ambient: 'tower' }),
-  charwood: row({ ambient: 'charwood', haze: Object.freeze(['charwood', 0.12]) }),
-  cobalt_delvings: row({ ambient: 'cobalt' }),
-  gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
   greenfire_smelter: row({ ambient: 'smelter' }),
   hasks_ford: row({ ambient: 'ford' }),
-  hobbs_fell: row({ ambient: 'fell' }),
-  krells_hold: row({ ambient: 'hold' }),
-  lime_kilns: row({ ambient: 'kilns' }),
   mosslight_glade: row({ ambient: 'mosslight' }),
-  muster_barrows: row({ ambient: 'barrows' }),
   quickthorn_maze: row({ ambient: 'maze' }),
-  sallow_moss: row({ ambient: 'moss', haze: Object.freeze(['moss', 0.14]) }),
   the_icehouse: row({ ambient: 'icehouse' }),
   the_tanyards: row({ ambient: 'tanyards' }),
   wickstead: row({ ambient: 'wickstead' }),

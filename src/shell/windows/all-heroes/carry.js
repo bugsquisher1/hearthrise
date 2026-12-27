@@ -17,9 +17,10 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { refusalWords, runIntent } from '../../intent-words.js';
 import { pieceGem } from '../inventory/iron-item.js';
-import { carryOffWhy, carryRows, traitHtml } from '../inventory/carry.js';
+import { carryOffWhy, carryRows, jobHold, traitHtml } from '../inventory/carry.js';
 import { heroesOf, heroName } from './state.js';
 import { outHunting } from '../../training-words.js';
+import { stopJobWords, stopHeroJob } from '../../stop-jobs.js';
 import '../../../data/text/late/allheroes.js';
 
 const STATE = Object.freeze({ '': 0, gold: 1, parts: 2 });
@@ -51,7 +52,7 @@ export function carryAside(ctx, sc, x) {
   const head = '<header class="ah-co"><div><span class="ik-sock ' + pieceGem(p) + '">' + itemIconHtml(ctx.glyphs, p) + '</span><b>' + esc(pieceName(p)) + '</b><u class="is-loss">' + esc(t('carry.old')) + '</u></div><i aria-hidden="true">→</i><div>'
     + (on ? '<span class="ik-sock ' + pieceGem(p) + '">' + itemIconHtml(ctx.glyphs, Object.assign({}, p, { base: on.base })) + '</span><b>' + esc(itemName(on.base)) + '</b><u>' + esc(place(on)) + '</u>' : '<span class="ik-sock is-empty"></span>') + '</div></header>';
   if (!on) return head + '<p class="ah-hint">' + esc(waits ? t('carry.asking') : why ? refusalWords(why) : t('allheroes.carry_none')) + '</p>';
-  const q = on.quote, was = (id) => (p.traits.find((y) => y.id === id) || { rank: 0 }).rank, off = carryOffWhy({ cs: on.cs }, on.c, q, {}), ask = sc.ask === askKey(p, on);
+  const q = on.quote, was = (id) => (p.traits.find((y) => y.id === id) || { rank: 0 }).rank, off = carryOffWhy({ cs: on.cs }, on.c, q, { named: true }), stop = off && off === jobHold(on.cs, true) ? stopJobWords(on.cs, [], false) : '', ask = sc.ask === askKey(p, on);
   const poor = on.state === 'gold';
   const cost = (poor ? IK.row(t('carry.price'), gold(q.fee), { tone: 'loss' }) : '') + (q.parts || []).map((r) => IK.row(t('carry.parts'), t('carry.parts_of', { need: whole(r.need), ground: huntName(r.ground) }), { tone: r.have < r.need ? 'loss' : undefined })).join('')
     + (on.c.work.needMs !== null ? IK.row(t('carry.work'), hoursWords(on.c.work.needMs) + ' (' + heroName(on.cs) + ')', { sub: true }) : '');
@@ -59,7 +60,12 @@ export function carryAside(ctx, sc, x) {
     + '<ul class="ah-crs">' + list.map((r) => '<li class="ah-cr is-pick' + (r === on ? ' is-on' : '') + (r.state ? ' is-off' : '') + '" data-hs-act="ah-carry-pick" data-key="' + esc(r.key) + '" role="button" tabindex="0" aria-pressed="' + (r === on) + '"><span class="ik-sock">'
       + itemIconHtml(ctx.glyphs, r.base) + '</span><div class="ah-crw"><p class="ah-w">' + esc(itemName(r.base)) + '</p><p class="ah-d"><u>' + esc(place(r) + (r.state ? ', ' + t('carry.row_' + r.state) : '')) + '</u></p></div></li>').join('') + '</ul>'
     + cost + '<p class="ah-hint">' + esc(ask ? t('carry.ask', { name: pieceName(p) }) : off) + '</p>'
-    + '<div class="ah-col">' + IK.btn(ask ? t('controls.sure') : poor ? t('carry.row_gold') : q.fee !== null ? t('carry.pay', { gold: gold(q.fee) }) : t('bag.carry'), { act: 'ah-carry-go', primary: true, off: sc.pending || !!off, attrs: { 'data-key': on.key, 'data-off-why': off || null } }) + '</div>';
+    + '<div class="ah-col">' + (stop ? IK.btn(stop, { act: 'ah-carry-stop', off: sc.pending, attrs: { 'data-key': on.key } }) : '') + IK.btn(ask ? t('controls.sure') : poor ? t('carry.row_gold') : q.fee !== null ? t('carry.pay', { gold: gold(q.fee) }) : t('bag.carry'), { act: 'ah-carry-go', primary: true, off: sc.pending || !!off, attrs: { 'data-key': on.key, 'data-off-why': off || null } }) + '</div>';
+}
+/** End the job of the hero whose carry it holds. */
+export function carryStop(ctx, sc, x, key, repaint) {
+  const to = targetsOf(ctx, x.piece).list.find((r) => r.key === key);
+  if (to && !sc.pending) stopHeroJob(ctx.account, to.cs, (send, busy, done) => runIntent(sc, repaint, send, busy, done, to.cs));
 }
 export function carryNow(ctx, sc, x, key, repaint) {
   const p = x.piece, to = targetsOf(ctx, p).list.find((r) => r.key === key);

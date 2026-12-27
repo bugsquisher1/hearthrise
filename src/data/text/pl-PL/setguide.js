@@ -119,7 +119,7 @@ export const SETGUIDE = {
   top_chest_r3: 'Limit tygodniowy',
   top_chest_v3: 'Klucze Wieży: {towerWeek}, Klucze z Katakumb: {crypts}',
   top_recruits: 'Rekruci',
-  top_recruits_1: 'Każde konto zaczyna z jednym bohaterem. Na Poziomie {recruitAt} można zrekrutować jeszcze {recruitN}.',
+  top_recruits_1: 'Każde konto zaczyna z jednym bohaterem i przed pierwszym polowaniem rekrutuje jeszcze {recruitN}.',
   top_recruits_2: 'Wszyscy bohaterowie ({heroes}) grają jednocześnie i sami dołączają do drużyny.',
   top_death: 'Śmierć',
   top_death_1: 'Bohaterowie mogą zginąć tylko na Śmiałym. Na Ostrożnym i Zwykłym drużyna cofa się przed śmiercią.',

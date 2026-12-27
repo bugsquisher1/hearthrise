@@ -1,0 +1,54 @@
+{
+  "id": "folk_farmhand",
+  "class": "character",
+  "style": "s1",
+  "material": "unit",
+  "source": "folk_farmhand.png",
+  "anchor_px": [
+    32,
+    58
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 5,
+      "loop": true,
+      "dirs": {
+        "s": 4,
+        "e": 4,
+        "n": 4,
+        "w": 4,
+        "se": 4,
+        "sw": 4,
+        "ne": 4,
+        "nw": 4
+      }
+    },
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": true,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
+        "nw": 6
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e",
+    "n_directions": 8,
+    "repoured_from": "outfit_salt_boiler_garb"
+  },
+  "notes": "A farmhand: a straw-coloured cap, an ochre shirt, a green apron, a hay rake (town-people-2026-12-26.mjs). No generation."
+}

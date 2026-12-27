@@ -416,6 +416,11 @@
 {"id":"3b4b243f","on":"2026-12-26","fn":"hr-accrue","bytes":77,"why":"No tank falls in a World or Clan boss's room, and a reaction casts nothing from the ground (security's read)"}
 {"id":"fdbb4d3e","on":"2026-12-26","fn":"hr-accrue","bytes":3862,"why":"off-tanks group enemies up (group-up.js, Tyler 2026-12-26): the taunt drags to the tank, and a free tile beside it is found"}
 {"id":"7335496a","on":"2026-12-26","fn":"hr-accrue","bytes":20,"why":"only the javelin steps up beside the tank, never a second sword and shield (group-up.js)"}
+{"id":"13fd424c","on":"2026-12-26","fn":"hr-accrue","bytes":325,"why":"More monster Health from Level 50 (Tyler 2026-12-26): LATE_HEALTH, its curve and why, in danger.js, read by monster-formula.js"}
+{"id":"5dcb0bd7","on":"2026-12-27","fn":"hr-accrue","bytes":-4433,"why":"cut locked in (4433 bytes)"}
+{"id":"f14a6634","on":"2026-12-27","fn":"hr-accrue","bytes":865,"why":"The action bar's walk keeps the elements a bar strikes with and the ammo its shots loose, so each is worked out once a bar or once a walk."}
+{"id":"e15b9470","on":"2026-12-27","fn":"hr-accrue","bytes":-3867,"why":"cut locked in (3867 bytes)"}
+{"id":"b583ae43","on":"2026-12-27","fn":"hr-accrue","bytes":3896,"why":"Two joined branches each wrote down the same 3867 byte cut, so the ceiling counted it twice; the rest is a note beside the new party's pace."}
 {"id":"0d465321","on":"2026-12-26","fn":"hr-accrue","bytes":27275,"why":"The arena's practice fights (arena.js, src/core/arena, src/data/arena.js, two pit walk grids): a new verb that plays a whole fight, +27 KB. One engine, so nothing is a second copy."}
 {"id":"b412c89b","on":"2026-12-26","fn":"hr-accrue","bytes":9,"why":"The arena's word on the list of what a request carries."}
 {"id":"e90f69cc","on":"2026-12-26","fn":"hr-accrue","bytes":18097,"why":"Boss Trials: a try, its three scores, the allies and boss at each Level group, and the recorded fight (trial.js, trial-hero.js, core/arena/trial.js, trial-clip.js, data/trials.js)"}

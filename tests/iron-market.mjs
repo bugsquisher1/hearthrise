@@ -32,6 +32,7 @@
 //         goods it names; goods not held have no press; a double press on
 //         Sell lists nothing, and a Rare opens on the cheapest that fits
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
+//   IM-18 History at 1366x641 in three languages: a fee's price and the date read whole, each cell clear of the next (the 50-party audit, 2026-12-26)
 //   IM-14 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off (1803)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -117,8 +118,13 @@ const LOOK = (w) => {
   if (win.right > innerWidth + 1 || win.bottom > innerHeight + 1 || win.left < -1 || win.top < -1) out.push('the window leaves the screen');
   for (const e of [...root.querySelectorAll('.mk-book, .mk-foot, .mk-tabx, .ik-tab, .mk-tools button, .mk-deal, .mk-deal button, .mk-deal input')].filter(seen)) {
     const b = box(e);
-    if (b.left < win.left || b.right > win.right || b.bottom > win.bottom) out.push('outside the window: ' + name(e));
+    if (b.left < win.left || b.right > win.right || b.bottom > win.bottom - (e.matches('.mk-tabx') ? 16 : 0)) out.push('outside the window: ' + name(e));
   }
+  for (const e of [...root.querySelectorAll('.mk-terms > .ik-row > b')].filter(seen)) if (e.scrollWidth > e.clientWidth + 1) out.push('cut: ' + e.parentElement.innerText.replace(/\s+/g, ' '));
+  /* three headings side by side, each its own words, and the glance on the sheet */
+  const ink = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, sheet = root.querySelector('.mk-sheet');
+  for (const h of [...root.querySelectorAll('.mk-ah')].filter(seen)) { const c = [...h.children].map(ink).filter((x) => x.width); if (c.some((x, i) => i && x.left < c[i - 1].right + 3)) out.push('run together: ' + h.innerText.replace(/\s+/g, ' ')); }
+  for (const e of [...root.querySelectorAll('.mk-glance > div')].filter(seen)) if (box(e).right > box(sheet).right + 1) out.push('past the sheet: ' + name(e));
   const under = document.querySelector('.is-under-dock > .hi-piece');
   if (under && getComputedStyle(under).visibility !== 'hidden') out.push('the chat lines lie over the window');
   const row = [...root.querySelectorAll('.mk-tools button, .mk-tools input, .mk-foot > *')].filter(seen);
@@ -134,7 +140,7 @@ const PAST_DEAL = (w) => { const d = [...document.querySelectorAll(w + '.mk-deal
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
-      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
+      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.gold) { e.gold = o.gold; e.state = Object.assign({}, e.state, { gold: o.gold }); } if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
       A.s.answer = { 'hr-accrue': stub(A.s, o) };
       const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
       if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }
@@ -155,16 +161,39 @@ async function checks(overrides, shots, opts) {
       await end('IM-1', A);
     }
     /* a small laptop: the browser's own bars leave 641 px, and a hunt's plate and action bar take 180 more. A Storage of two rows. */
-    if (runs('IM-14')) for (const [lang, hunt, height = 641] of [['en', false], ['pt-BR', false], ['en', true], ['pl-PL', true], ['en', true, 768], ['en', true, 936]]) {
-      const A = await start('IM-14', { lang: lang === 'en' ? null : lang, hunt, bank: STORE }, { width: height > 900 ? 1911 : 1366, height });
+    if (runs('IM-14')) for (const [lang, hunt, height = 641] of [['en', false], ['pt-BR', false], ['en', true], ['pl-PL', true], ['en', true, 768], ['en', true, 936], ['en', true, 593], ['pt-BR', true, 593], ['pl-PL', true, 593], ['pt-BR', false, 593], ['pl-PL', false, 593]]) {
+      const A = await start('IM-14', { lang: lang === 'en' && height > 600 ? null : lang, hunt, bank: STORE, gold: height < 600 ? 2156640 : 0 }, { width: height > 900 ? 1911 : height < 600 ? 1280 : 1366, height });
       if (!A) continue;
       const { page } = A, where = (hunt ? ' in a hunt' : ' in town') + ' at ' + height + ', ' + lang;
       const look = async (what) => { const bad = await page.evaluate(LOOK, W); if (bad.length) fails.push('IM-14 ' + what + where + ': ' + bad.slice(0, 3).join(' | ')); await shot(page, 'iron-market-' + height + '-' + (hunt ? 'hunt-' : '') + what + '-' + lang); };
-      await look('browse'); await rares(page); await look('rares');
+      await look('browse');
+      /* a long name keeps its words, the kind beside it gives way */
+      if (height < 600) { const long = await page.evaluate((w) => { const e = document.querySelector(w + '.mk-t'); e.textContent = 'Manoplas de Ferro Justas'; const r = { wide: e.scrollWidth, room: e.clientWidth }; e.textContent = ''; return r; }, W); if (long.wide > long.room + 1) fails.push('IM-14 a long name is cut' + where + ': ' + JSON.stringify(long)); }
+      await rares(page); await look('rares');
       await tab(page, 'sell'); await look('sell');
       await tab(page, 'offers'); await page.click(W + '[data-hs-act="mi-new"]'); await page.waitForTimeout(400); await look('new-offer');
       if (await page.evaluate((w) => document.querySelectorAll(w + '.mk-socks > .ik-sock').length, W) < 15) fails.push('IM-14 CONTROL: Storage is not two rows');
       await end('IM-14', A);
+    }
+    if (runs('IM-18')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const A = await start('IM-18', { lang, back: { at: new Date(Date.now() - 65e3).toISOString(), hero: 0, what: 'listed', item_id: 'steel_warhammer_heavy', qty: 2, gold: -11, each: 550 } }, { width: 1366, height: 641 });
+      if (!A) continue;
+      await tab(A.page, 'history');
+      await A.page.waitForTimeout(300);
+      await shot(A.page, 'iron-market-history-' + lang);
+      const r = await A.page.evaluate((w) => {
+        const list = [...document.querySelectorAll(w + '.mk-lr.mk-g-hist')], out = [], ink = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        for (const li of list) {
+          for (const e of li.querySelectorAll('.mk-nm > *, [data-c]')) if (e.scrollWidth > e.clientWidth + 1) out.push('cut: ' + e.textContent);
+          const cells = [...li.children].filter((e) => ink(e).width).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+          if (cells.some((c, i) => i && c.left < cells[i - 1].right - 1)) out.push('over each other: ' + li.textContent);
+          const head = li.closest('.mk-rows').previousElementSibling.children[2].getBoundingClientRect(), at = li.querySelector('[data-c="at"]').getBoundingClientRect();
+          if (Math.abs(head.left - at.left) > 24) out.push('the date is not under its head: ' + li.textContent);
+        }
+        return { n: list.length, out };
+      }, W);
+      if (r.n < 7 || r.out.length) fails.push('IM-18 History in ' + lang + ' ' + JSON.stringify(r));
+      await end('IM-18', A);
     }
     if (runs('IM-11')) for (const lang of ['pl-PL', 'pt-BR']) {
       const A = await start('IM-11', { lang, dear: true, items: ['duskwood_wand_heavy', 'warlock_gloves_fitted', 'drakehide_gloves_reinforced', 'wolf_pelt'] });
@@ -335,6 +364,7 @@ async function checks(overrides, shots, opts) {
         await tab(page, 'sell');
         await page.click(W + '[data-l="stacks"] [data-item="wolf_pelt"]'); await page.waitForTimeout(500);
         const ask = page.locator(W + '[data-hs-act="ms-ask"]'), first = await ask.inputValue(), sheet = await says(page, '.mk-sheet');
+        if (/Shop Pays More/i.test(sheet)) fails.push('IM-7 the sheet opens at ' + first + ', under what the Shop pays: ' + sheet.slice(-260));
         if (first === '45' || !/Wanted ?45 gp each/i.test(sheet)) fails.push('IM-7 the first price is ' + first + ' with a Wanted at 45 beside it; the sheet reads: ' + sheet.slice(-260));
         await ask.fill('44'); await page.waitForTimeout(250);
         const n = Number(await page.locator(W + '[data-hs-act="ms-qty"]').inputValue()), pays = await says(page, '.mk-sum'), sale = n * 45, cut = Math.ceil(sale * 0.04);
@@ -528,6 +558,7 @@ async function plantedWatch(over) {
 
 const WLIST = 'src/shell/windows/market/iron-wanted.js', RARES = 'src/shell/windows/market/iron-rares.js', SELL = 'src/shell/windows/market/iron-sell.js', WATCH = 'src/shell/market-watch.js', BOOKS = 'src/shell/windows/market/iron-books.js', IRON = 'src/shell/windows/market/iron.js';
 const MUTANTS = [
+  ['IM-18 a fee\'s line keeps to the name\'s column', 'src/styles/iron-market.css', '.mk-g-hist:not(:has(button)) > .mk-nm', '.mk-g-hist:has(.none) > .mk-nm'],
   ['IM-13 a price is wider than its press', 'src/styles/iron-market.css', 'letter-spacing: 0; line-height: .9; white-space: normal; }', '}'],
   ['IM-11 a long name under the pan runs over the plate', 'src/shell/windows/market/iron-scales.js', 'if (c.offsetWidth > room) text(c, S.few);', ''],
   ['IM-13 the scales stay beside the ledger on half a screen', 'src/styles/iron-market.css', '@container market (max-width: 1120px)', '@container market (max-width: 300px)'],
@@ -572,6 +603,7 @@ const MUTANTS = [
   ['IM-8 Escape closes the Market over its open list', IRON, "if (e.key === 'Escape' && !root.querySelector('.mk-pop').hidden", "if (false && !root.querySelector('.mk-pop').hidden"],
   ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n    const every', '    const every'],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
+  ['IM-14 three headings run together', 'src/styles/iron-market.css', 'minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.15fr); padding-inline: calc(2 * var(--m-ap));', 'minmax(0, 1.8fr) minmax(0, .4fr) minmax(0, .7fr); padding-inline: calc(3 * var(--m-ap));'],
   ['IM-14 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
   ['IM-14 New Offer opens its whole store on a short screen', 'src/styles/iron-market.css', '.is-short .mk-socks { max-height: calc(24 * var(--m-ap));', '.is-short .mk-socks { max-height: none;'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],

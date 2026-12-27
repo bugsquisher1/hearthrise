@@ -300,7 +300,7 @@ function contract(R, cs, body, tl) {
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks
   const rc = R.RC.recruitsOf(cs);
-  need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at > 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
+  need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at >= 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
     && !rc.slots.includes(rc.first) && rc.sets.length === 3 && new Set(rc.sets).size === 3,
     'recruitsOf yields ' + JSON.stringify(rc) + ' from ' + JSON.stringify(body.recruits));
   // the hero's own counters (`progress`, 1533-lifetime-hunting.sql): its finished hunts, their time and its Rares, the Character screen's lifetime rows

@@ -49,9 +49,33 @@
   "the engine answer is re-read (two round trips)": 10,
   "the doll wears the item before the server confirms": 10,
   "Esc leaves the item menu over the stack (AW-9)": 32,
-  "the find list builds its own rows from this hero's Storage again (AW-75)": 34
+  "the find list builds its own rows from this hero's Storage again (AW-75)": 34,
+  "AW-142 the Key Ring has no way back": 10,
+  "AW-142 the first key goes, whichever was pressed": 7,
+  "AW-143 a page keeps its heading in one row's height": 11,
+  "AW-143 four rows are the least the bag has": 10,
+  "AW-143 Upgrade Bag stays under the frame": 10,
+  "AW-141 the window keeps its six rows whatever the room (P0-2)": 23,
+  "AW-141 a slot's list takes its room from the bag (P1-3)": 6,
+  "AW-141 the slots leave their Rares unsaid (H152)": 3,
+  "AW-141 the bag leaves its Rares out": 3,
+  "AW-141 the keys are lost with the press that closed a list": 7,
+  "AW-141 a list's X shuts Item Details too": 6,
+  "AW-141 a covering Item Details hides the list it opened": 10,
+  "AW-141 Apply Loot Rules is offered in a hunt (P2-15)": 3,
+  "AW-21 a doll slot draws its pieces into the first list of its line": 81,
+  "AW-21 a hunt turns every piece off again": 80,
+  "AW-21 the bag offers a bow for the worn sword in a hunt": 77,
+  "AW-21 a piece put on in a hunt goes to the town equip": 89,
+  "AW-21 the Shop's Equip upgrades scrolls away from the answer": 75,
+  "select: Lock locks the stacks one at a time": 1,
+  "plan copy: a hero with no loot plan is offered": 1
  },
  "added": [
-  "2026-11-19, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-inventory.mjs --mutate tests/alpha-windows-inventory.mjs --local --write"
+  "2026-11-19, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-inventory.mjs --mutate tests/alpha-windows-inventory.mjs --local --write",
+  "2026-12-27, tools/mutant-times.mjs: measured here (linux), node tests/alpha-windows-inventory.mjs --mutate --only=AW-14",
+  "2026-12-27, tools/mutant-times.mjs: measured here (linux), node tests/alpha-windows-inventory.mjs --mutate --only=AW-21 ",
+  "2026-12-27, tools/mutant-times.mjs: measured here (linux), node tests/alpha-windows-inventory.mjs --mutate --only=select: Lock",
+  "2026-12-27, tools/mutant-times.mjs: measured here (linux), node tests/alpha-windows-inventory.mjs --mutate --only=plan copy"
  ]
 }

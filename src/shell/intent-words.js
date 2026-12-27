@@ -261,7 +261,7 @@ export function playCapOf(r) {
  * `busy` shows while the server works, and the answer's words replace it
  * (the play cap's answer is the popup's, so nothing here).
  * The window's numbers change only from the re-read envelope.
- * @param {{pending:boolean, msg:string}} sc   the window's scratch
+ * @param {{pending:boolean, msg:string, refused?:object}} sc   the window's scratch
  * @param {() => void} repaint
  * @param {() => Promise<{ok:boolean, error?:string}>} send
  * @param {string} busy                        e.g. 'Selling…'
@@ -277,6 +277,7 @@ export async function runIntent(sc, repaint, send, busy, done, cs) {
   try { r = await send(); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
   sc.msg = r.ok ? (done ? done(r) : '') : playCapOf(r) ? '' : refusalText(r, cs);
+  sc.refused = r.ok ? null : { said: sc.msg, r };   // what the line's words are about (make-room.js)
   repaint();
   answerAges(sc, repaint);
   return r;

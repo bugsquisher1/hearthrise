@@ -19,7 +19,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
-import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { equipUpgrades, withStored } from '../../widgets/upgrade-line.js';
 import { runIntent } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
@@ -35,7 +35,7 @@ import { markCells } from './cells.js';
 import { openCellMenu } from './cell-menu.js';
 import { actPair } from '../../pair-view.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
-import { askAll, carryNow } from './carry.js';
+import { askAll, carryNow, carryStop } from './carry.js';
 import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
@@ -166,6 +166,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
     case 'ah-market': return listIt(ctx, x);
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
+    case 'ah-carry-stop': return carryStop(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-carry-go': return (upgrades(x.piece) ? upgradeNow : carryNow)(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-break': {
       const parts = breakParts(x.piece) || [];
@@ -239,7 +240,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
-    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
+    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = withStored(t('allheroes.upgraded', { hero: heroName(cs) }), r); repaint(); } }); } return true; }
     default: pressAside(ctx, sc, action, el, repaint); return true;
   }
 };

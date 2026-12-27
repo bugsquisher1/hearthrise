@@ -50,8 +50,17 @@
 //   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
+//   HU-48 on half a screen (955x936) Hunt Preparation's Gold Reserve is whole in the three languages, a six-figure amount and its gp
+//   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, no Risk's line is cut (the same audit), and Bold's tooltip keeps its values inside
+//   HU-52 on Bold the comparison before a switch counts Depths to the Depth Limit, as the rest of the page does (the third party audit, 2026-12-27)
+//   HU-50 in a browser on a small laptop (1280x593) in Portuguese and Polish no region's tab lies on the ground's name and every tab of its page is whole (the same audit)
+//   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
+//   HU-54 in town, a party with the bag and Storage nearly full: the line over Start Hunt names who, before any press and in Hunt Preparation too, whole and in view on small
+//         screens in three languages, with Sell Spare Gear; a full hero reads full; with room in Storage, or in a hunt, no such line (the second party audit, 2026-12-27)
+//   HU-53 no party yet, a ground picked that is neither the last hunted nor the recommended one: Bring All and Enter goes to that ground, on a computer, a small laptop and the new phone
+//         look (the second party audit, 2026-12-27: it went into another)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
@@ -121,7 +130,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   if (falls) e.party.fall_together = false;   // a server that says the party's answer for a death or a full bag
   if (home) Object.assign(e.party, { hunt: home, hunt_risk: theirs, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
-  e.danger = { risk, limit: 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
+  e.danger = { risk, limit: 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, ...(risk === 'bold' ? { limit: 25 } : {}), start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (both) e.hunt_bests.grounds.mosslight_glade.solo = { xp_h: 30100, balance_h: 2200, supply_h: 310, deep: stepOf('mosslight_glade', 6) };   // hunted alone too: the party's record still counts
   if (deep) e.hunt_bests.grounds[now] = { party: { xp_h: 11556, balance_h: 3979, supply_h: 1371, deep: stepOf(now, deep) } };
@@ -257,9 +266,9 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, bars: !!o.bars, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each });
+      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
-      const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
+      const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half || o.phone ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
@@ -814,6 +823,62 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-5', it);
     }));
+    /* no party yet, a ground picked by hand that is neither the last hunted nor the recommended one, then Bring All and Enter: a safe ground is entered, a dangerous one still asks about itself */
+    if (runs('HU-54')) for (const two of [[[null, 1280, 593], ['pt-BR', 1280, 593]], [['pl-PL', 1280, 593], [null, 1920, 1080]], [['pl-PL', 393, 659], ['pt-BR', 1366, 641]]]) await Promise.all(two.map(async ([lang, width, height]) => {
+      const at = 'HU-54 ' + (lang || 'en') + ' at ' + width + 'x' + height + ': ', st = { bag: [40, 95, 90, 20], store: 97 }, kinds = Object.keys(CONSUMABLES);
+      const each = (e, slot) => {
+        heldParty({ all: true })(e, slot);
+        e.inventory = Object.fromEntries(Array.from({ length: st.bag[slot] || 1 }, (_, i) => ['spare_' + i, 1]));
+        e.state = { ...e.state, bank_cap: 100 }; e.depot = { used: st.store, cap: 100, reserved: 0, next: null }; e.bank = { [kinds[0]]: 1 };
+      };
+      const it = await show({ width, height }, { lang, each, ...(width < 500 ? { phone: true } : {}) }), { page } = it;
+      const line = (w) => page.evaluate((q) => {
+        const e = [...document.querySelectorAll(q + ' .hw-hd-foot > .hh-intent-msg')].find((x) => x.getClientRects().length), b = e && e.querySelector('.hw-make-room'), go = e && e.parentElement.querySelector('.hw-hunt-enter');
+        const inView = (x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+        return !e ? null : { says: e.firstChild ? e.firstChild.textContent : '', press: !!b && inView(b), go: inView(go), cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1 };
+      }, w);
+      const want = { null: 'Bag and Storage Nearly Full: Brannoc', 'pt-BR': 'Bolsa e Depósito quase cheios: Brannoc', 'pl-PL': 'Torba i Magazyn prawie pełne: Brannoc' }[lang];
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
+      else {
+        await wait(page, (q) => !!document.querySelector(q + '.hw-make-room'), W, 6000);
+        const a = await line(W + '.hw-hunts');
+        await shot(page, 'hunts-iron-tight-' + (lang || 'en') + '-' + width);
+        if (!a || !a.says.startsWith(want) || !a.says.includes('Maela') || a.says.includes('Aldric') || !a.press || !a.go || a.cut) fails.push(at + 'Hunts reads ' + JSON.stringify(a));
+        await ready(page); await page.waitForTimeout(400);
+        const b = await line(R);
+        await shot(page, 'hunts-iron-tight-prep-' + (lang || 'en') + '-' + width);
+        if (!b || !b.says.startsWith(want) || !b.press || !b.go || b.cut) fails.push(at + 'Hunt Preparation reads ' + JSON.stringify(b));
+      }
+      await done('HU-54', it);
+      if (lang || width < 1900) return;
+      for (const [name, bag, store, says] of [['a full hero', [40, 100, 90, 20], 100, /^Bag and Storage Full: Brannoc /], ['room in Storage', [40, 100, 90, 20], 50, /^$/]]) {
+        Object.assign(st, { bag, store });
+        const two = await show({ width, height }, { each });
+        if (!two.ok || !(await pick(two.page, 'bellstone_cut'))) fails.push(at + 'CONTROL: ' + name);
+        await two.page.waitForTimeout(1200);
+        const got = await two.page.$eval(W + '.hw-hd-foot > .hh-intent-msg', (e) => e.textContent);
+        if (!says.test(got)) fails.push(at + name + ' reads ' + JSON.stringify(got));
+        await done('HU-54', two);
+      }
+    }));
+    if (runs('HU-53')) for (const viewport of [SIZES[1], { width: 1280, height: 593 }, { width: 393, height: 659 }]) await Promise.all(['wickstead', 'coppercap_warrens'].map(async (ground) => {
+      const at = 'HU-53 ' + ground + ' at ' + viewport.width + 'x' + viewport.height, seats = [0];
+      const it = await show(viewport, { phone: viewport.width < 500, each: (e, slot) => { Object.assign(e, { hero_slots: [0, 1, 2, 3], account: { ...e.account, max_concurrent: 4 }, name: ['Aldric', 'Brannoc', 'Maela', 'Tamsin'][slot] }); if (seats.length < 2 || !seats.includes(slot)) delete e.party; else Object.assign(e.party, { self_seat: slot, members: e.party.members.filter((m) => seats.includes(m.seat)) }); },
+        answer: { hr_hunt_party_invite_own: (b) => { seats.push(b.p_other_slot); return { ok: true, envelope: it.s.next(b.p_slot) }; } } }), { page, s } = it;
+      const press = () => page.evaluate((w) => { const g = document.querySelector(w + '.hw-hunt-enter'); return g && g.getClientRects().length ? [g.dataset.hunt, g.textContent] : null; }, W);
+      const opened = await page.evaluate((w) => (document.querySelector(w + '.hw-hunt-enter') || { dataset: {} }).dataset.hunt, W);
+      if (!it.ok || opened === ground || !(await pick(page, ground))) { fails.push('HU-53 CONTROL: ' + at + ' ' + JSON.stringify([it.ok, opened])); await it.ctx.close(); return; }
+      await page.waitForTimeout(300);
+      const from = s.calls.length;
+      await page.click(W + '.hw-hunt-enter');
+      if (!(await wait(page, (w) => /^Bring All/.test((document.querySelector(w + '.hw-hunt-enter') || {}).textContent || ''), W, 4000))) fails.push('HU-53 CONTROL: ' + at + ' does not offer Bring All: ' + JSON.stringify(await press()));
+      await page.click(W + '.hw-hunt-enter');
+      await wait(page, () => false, null, 2000);
+      await shot(page, 'hunts-iron-bring-' + viewport.width + '-' + ground);
+      const after = await press(), sent = acts(s, from), went = s.calls.slice(from).filter((c) => /enter|start/.test(c.name) || (c.body && /enter|start/.test(c.body.verb || ''))).map((c) => c.body.p_hunt || JSON.stringify(c.body));
+      if (seats.length !== 4 || !after || after[0] !== ground || (ground === 'wickstead' ? went.join() !== ground : went.length || after[1] !== 'Enter Anyway')) fails.push(at + ' was picked and the party reads ' + JSON.stringify({ seats, after, went, sent }));
+      await done('HU-53', it);
+    }));
     /* a Level 5 party in a fight, to a ground far above it: the comparison's own press is the answer to the warning beside it (H91) */
     if (runs('HU-18')) await Promise.all(['.hc-go', '.hw-hunt-enter', 'friend'].map(async (by) => {
       const it = await show(SIZES[0], { now: 'meadowbrook_thicket', level: 5, alone: by !== 'friend' }), { page, s } = it, press = by === 'friend' ? '.hc-go' : by;
@@ -925,6 +990,86 @@ async function checks(overrides, shots, opts) {
         if (!back.map || back.pins !== 'the_slake') fails.push('HU-47 the map with room again reads ' + JSON.stringify(back));
       }
       await done('HU-47', it);
+    }
+    if (runs('HU-51')) for (const [w, h] of [[1366, 641], [1280, 593]]) await Promise.all(['en', 'pt-BR', 'pl-PL'].map(async (lang) => {
+      const it = await show({ width: w, height: h }, { now: 'bellstone_cut', risk: 'bold', level: 40, lang }), { page } = it, at = 'HU-51 Bold at ' + w + 'x' + h + ' in a hunt ' + lang;
+      {
+        if (!(await wait(page, (q) => { const e = document.querySelector(q + '.hf-pen'); return !!e && !e.hidden; }, W, 6000))) fails.push('HU-51 CONTROL: Bold shows no cost ' + lang);
+        await page.waitForTimeout(600);
+        await page.evaluate(() => document.fonts.ready.then(() => 0));   // a slow machine still draws the wider stand-in letters here
+        const r = await page.evaluate((q) => {
+          const one = (s) => document.querySelector(q + s), box = (e) => e.getBoundingClientRect(), v = box(one('.hw-hd-page')), win = box(one('.hw-hunt-detail'));
+          const inside = (e, o) => { const b = box(e); return b.height > 8 && b.top >= o.top - 1 && b.bottom <= o.bottom + 1 && b.left >= o.left - 1 && b.right <= o.right + 1; };
+          const cells = [...document.querySelectorAll(q + '.hf-pen span')].map((e) => { const k = document.createRange(); k.selectNodeContents(e); return k.getBoundingClientRect(); }).filter((b) => b.width), pen = box(one('.hf-pen'));
+          const laid = [...document.querySelectorAll(q + '.hw-hd-foot button, ' + q + '.hw-limit-set')].filter((e) => e.getClientRects().length && !one('.hf-pen').contains(e)).filter((e) => { const b = box(e); return b.left < pen.right - 1 && b.right > pen.left + 1 && b.top < pen.bottom - 1 && b.bottom > pen.top + 1; }).map((e) => e.textContent);
+          return { page: ['.dp-bar', '.dp-ends', '.hd-read'].filter((s) => !inside(one(s), v)), foot: ['.hf-pen', '.hf-risks', '.hw-hunt-enter'].filter((s) => !inside(one(s), win)), laid,
+            cut: [...document.querySelectorAll(q + '.hf-risk-go span, ' + q + '.hd-now > b')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), close: cells.filter((b, i) => i && b.left < cells[i - 1].right + 4).length };
+        }, W.trim() + ' ');
+        await shot(page, 'hunts-iron-bold-' + w + '-' + lang);
+        if (r.page.length || r.foot.length || r.laid.length || r.cut.length || r.close) fails.push(at + ' reads ' + JSON.stringify(r));
+        await page.hover(W + '[data-risk="bold"]'); await page.waitForTimeout(200);
+        const tip = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'), edge = e && e.getBoundingClientRect().right; return e ? { rows: e.querySelectorAll('.is-row').length, past: [...e.querySelectorAll('.is-row')].filter((x) => { const k = document.createRange(); k.selectNodeContents(x); return k.getBoundingClientRect().right > edge - 4; }).map((x) => x.textContent) } : null; });
+        await shot(page, 'hunts-iron-bold-tip-' + w + '-' + lang);
+        if (!tip || tip.rows < 6 || tip.past.length) fails.push(at + ': a value of Bold\'s tooltip stands past its edge ' + JSON.stringify(tip));
+      }
+      await done('HU-51', it);
+    }));
+    if (runs('HU-50')) for (const [lang, width, height] of [['pt-BR', 1280, 593], ['pl-PL', 1280, 593], ['pt-BR', 1366, 641], ['pl-PL', 1366, 641]]) {
+      const it = await show({ width, height }, { lang, half: true }), { page } = it;
+      if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-50 CONTROL: the window did not open in ' + lang);
+      else {
+        await page.waitForTimeout(500);
+        await shot(page, 'hunts-iron-small-' + width + '-' + lang);
+        const r = await page.evaluate((w) => { const vis = (e) => e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)].filter(vis), win = box(document.querySelector(w + '.hs-win-body')), name = box(document.querySelector(w + '.hw-hd-name'));
+          const tabs = all('.hw-hd-tab'), regions = all('.hmap-tabs > *'), page = box(document.querySelector(w + '.hw-hunt-detail'));
+          return { off: tabs.filter((e) => box(e).right > page.right + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), over: regions.filter((e) => { const b = box(e); return b.right > name.left && b.left < name.right && b.bottom > name.top && b.top < name.bottom; }).map((e) => e.textContent), cut: regions.filter((e) => e.scrollWidth > e.clientWidth + 1 || box(e).right > win.right).map((e) => e.textContent), tabs: tabs.length, regions: regions.length }; }, W);
+        if (r.tabs < 5) fails.push('HU-50 CONTROL: ' + JSON.stringify(r));
+        if (r.off.length || r.over.length || r.cut.length) fails.push('HU-50 at ' + width + 'x' + height + ' in ' + lang + ': ' + JSON.stringify(r));
+      }
+      await done('HU-50', it);
+    }
+    if (runs('HU-52')) {
+      const it = await show(SIZES[1], { now: 'mosslight_glade', risk: 'bold' }), { page } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-52 CONTROL: the window did not open');
+      else {
+        await page.click(W + '.hw-hunt-enter');
+        await wait(page, (w) => !!document.querySelector(w + '.hc-table') && document.querySelector(w + '.hc-table').childElementCount > 1, W, 5000);
+        const depths = await page.evaluate((w) => { const e = document.querySelector(w + '.hc-table'); return e ? e.innerText.match(/\d+\/\d+/g) : null; }, W);
+        await shot(page, 'hunts-iron-bold-compare');
+        if (!depths || depths.length !== 3 || depths.some((x) => !/\/25$/.test(x))) fails.push('HU-52 switching on Bold with a Depth Limit of 25 the comparison counts ' + JSON.stringify(depths));
+      }
+      await done('HU-52', it);
+    }
+    if (runs('HU-49')) for (const [id, seats, room] of [['a full bag', [['Brannoc', 'bag_full'], ['Tyler', 'bag_full']], true], ['an away hero', [['Brannoc', 'away']], false], ['a full bag of another player', [['Brannoc', 'bag_full']], false]]) {
+      const refuse = () => ({ ok: false, error: 'not_ready', seats: seats.map(([name, error]) => ({ name, error })) });
+      const it = await show(SIZES[1], { both: true, answer: { hr_hunt_party_start: refuse, hr_hunt_enter: refuse } }), { page } = it, F = W + '.hw-hd-foot > .hh-intent-msg';
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-49 CONTROL: the window did not open');
+      else {
+        for (let i = 0; i < 2 && !(await page.evaluate((q) => /Hunt not started/.test(document.querySelector(q).textContent), F)); i++) { await page.click(W + '.hw-hunt-enter'); await page.waitForTimeout(900); }
+        await (room ? wait(page, (q) => !!document.querySelector(q + ' .hw-make-room'), F, 5000) : page.waitForTimeout(600));   // its module comes with the first such answer
+        const said = await page.evaluate((q) => { const e = document.querySelector(q), b = e.querySelector('.hw-make-room'), r = b && b.getBoundingClientRect(); return { says: e.textContent, press: b ? b.textContent : null, seen: !!b && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; }, F);
+        await shot(page, 'hunts-iron-refused-' + id.replace(/ /g, '-'));
+        if (!/Hunt not started/.test(said.says)) fails.push('HU-49 CONTROL: ' + id + ' reads ' + JSON.stringify(said));
+        else if (room ? said.press !== 'Sell Spare Gear' || !said.seen : said.press !== null) fails.push('HU-49 ' + id + ' reads ' + JSON.stringify(said));
+        else if (room) {
+          await page.click(F + ' .hw-make-room');
+          if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="all-heroes"] [data-tab="gear"], [data-hs-win="all-heroes"] [data-v="gear"]'); return !!b && /true/.test(b.getAttribute('aria-selected') || b.getAttribute('aria-pressed') || ''); }, null, 8000))) fails.push('HU-49 Sell Spare Gear does not open All Heroes on Gear: ' + await page.evaluate(() => { const w = document.querySelector('[data-hs-win="all-heroes"]'); return w ? w.innerHTML.slice(0, 900) : 'no window'; }));
+          await shot(page, 'hunts-iron-refused-all-heroes');
+        }
+      }
+      await done('HU-49', it);
+    }
+    if (runs('HU-48')) for (const lang of [null, 'pt-BR', 'pl-PL']) {
+      const it = await show({ width: 955, height: 936 }, { lang, half: true }), { page } = it, at = 'HU-48 ' + (lang || 'en') + ': ';
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
+      else {
+        await ready(page);
+        const r = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-sups .hb-pl-row.is-gold')].filter((e) => e.getClientRects().length).map((e) => { const i = e.querySelector('input'); i.value = '1000000'; const b = e.closest('.rdy-at').getBoundingClientRect(), u = e.lastElementChild.getBoundingClientRect(); return { past: Math.round(u.right - b.right), typed: Math.round(i.clientWidth), wide: Math.round(b.width) }; }), W);
+        await shot(page, 'hunts-iron-half-reserve-' + (lang || 'en'));
+        if (process.env.HU_SAY) console.log(at, JSON.stringify(r));
+        if (!r.length || r.some((x) => x.past > 0 || x.typed < 56)) fails.push(at + 'the Gold Reserve stands ' + JSON.stringify(r));
+      }
+      await done('HU-48', it);
     }
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
       const it = await show(SIZES[1], said ? { both: true, answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
@@ -1141,6 +1286,9 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-54 a party goes with no room, unsaid', 'src/shell/windows/hunts.js', "sc.going = page && !now && !follower ?", "sc.going = false ?"],
+  ['HU-54 room in Storage is not counted', 'src/shell/windows/company-pane.js', "(lootRoomOf(h) || {}).near", "(lootRoomOf(h) || {}).used > 80"],
+  ['HU-53 a party just formed starts on the advice', 'src/shell/windows/hunt-scratch.js', 'if (own && !PARTY_SCRATCH.has(party.id))', 'if (false)'],
   ['HU-16 the longest ground is cut beside a wide scrollbar', 'src/styles/hunts-iron.css', 'letter-spacing: .02em; color: var(--k-value); white-space: normal;', 'letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['HU-30 the party waits for its heroes at jobs', 'src/shell/stop-jobs.js', "!heroes.includes(cs) ? heroes : [];", "false ? heroes : [];"],
   ['HU-30 the heroes leave and nobody starts', 'src/shell/stop-jobs.js', "if (r && r.ok) go();", ""],
@@ -1150,6 +1298,12 @@ const MUTANTS = [
   ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-51 a long value leaves the tooltip', 'src/styles/iron.css', 'flex: 0 99 auto; text-align: left;', 'flex: none;'],
+  ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0;', '.hf-pen:not([hidden]) { position: static;'],
+  ['HU-52 the comparison counts to 20 on Bold', 'src/shell/windows/hunt-compare.js', '? ofDepths(n, most)', '? ofDepths(n)'],
+  ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
+  ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],
+  ['HU-49 a full bag\'s refusal has no way out', 'src/shell/make-room.js', 'if (!last || !sc.msg || last.said !== sc.msg) return null;', 'return null;'],
   ['HU-47 a hidden map keeps another region\'s grounds', 'src/shell/windows/hunt-map.js', 'if (!w || !h) { st.L = null; return; }', 'if (!w || !h) return;'],
   ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['HU-27 the page keeps one column', 'src/styles/hunts-iron.css', '[data-pane="overview"] > * { grid-column: 2; }', '[data-pane="overview"] > * { grid-column: 1 / 3; }'],

@@ -91,7 +91,7 @@ export const apart = (a, b) => Math.abs((a & 255) - (b & 255)) + Math.abs(((a >>
 export const SHADE = 13;
 
 const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6, SAND = 7, ROCK = 8, FACE = 9;
-const CLIFF = 26;   // px: how tall a peak's face stands
+const CLIFF = 26, LEDGE = 15;   // px: how tall a peak's face stands, and the low edge of the rock below it
 /* what a square between four looks can hold (steps) */
 const WET = 1, STONES = 2, PLOWED = 4, PEBBLES = 8, ROCKY = 16, SANDY = 32, SHORE = 64, NEEDS_WET = WET | PEBBLES | SHORE | SANDY;
 
@@ -108,7 +108,7 @@ const WET = 1, STONES = 2, PLOWED = 4, PEBBLES = 8, ROCKY = 16, SANDY = 32, SHOR
  * @param {(x: number, y: number) => boolean} [o.keep]  is tile (x, y) drawn by the map's own tiles
  */
 export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () => false, w, h, T = 32 }) {
-  const dark = shift(pal, 0.72), deep = shift(pal, 0.52), lit = shift(pal, 1.16), dry = shift(pal, 1.1, 6), wet = shift(pal, 0.8, -8);
+  const dark = shift(pal, 0.72), deep = shift(pal, 0.52), lit = shift(pal, 1.16), dry = shift(pal, 1.1, 6), wet = shift(pal, 0.8, -8), earthy = shift(pal, 0.82, 14);
   const px = (p) => [p[0] * T, p[1] * T];
   const lines = (what) => plan.roads.filter((r) => r.of === what).flatMap((r) => r.pts.slice(1).map((q, i) => ({ p: px(r.pts[i]), q: px(q), half: r.w * T / 2 })));
   const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
@@ -118,6 +118,8 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
   const most = { sand: mostOf(S.sand.lum), dirt: mostOf(S.dirt.lum) };
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
   const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
+  /* rock blocks a step: each tile's middle is drawn as what it is, so no hero stands on it and no gap in it looks closed */
+  if (by) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const what = plan.by(x, y), i = y * w + x; by.rock[i] = (by.rock[i] + (what === 'rock' || what === 'peak' ? 2 : 0)) / 3; }
   function depth({ lines: L, boxes: B }, x, y) {
     let d = -400;
     for (const l of L) d = Math.max(d, l.half - toLine(x, y, l.p, l.q));
@@ -134,7 +136,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
     (x, y) => noise(x, y, 150, 11) + (noise(x, y, 40, 12) - 0.5) * 0.5,   // how lush the grass, how damp the dirt
     (x, y) => noise(x, y, 90, 13),   // where a street has lost its stones, where the bank is stony
     (x, y) => tiled('sand', x, y, 0) + (noise(x, y, 70, 21) - 0.5) * 30 + (noise(x, y, 24, 22) - 0.5) * 12,
-    (x, y) => tiled('rock', x, y, 0) + (noise(x, y, 80, 23) - 0.5) * 34 + (noise(x, y, 26, 24) - 0.5) * 16,
+    (x, y) => tiled('rock', x, y, 5) + (noise(x, y, 80, 23) - 0.5) * 16 + (noise(x, y, 26, 24) - 0.5) * 8,
     (x, y) => tiled('peak', x, y, 0) + (noise(x, y, 60, 25) - 0.5) * 20 + (noise(x, y, 18, 26) - 0.5) * 12,
     (x, y, L) => depth(L.plots, x, y) + (noise(x, y, 40, 27) - 0.5) * 7 + (noise(x, y, 12, 28) - 0.5) * 6,
   ];
@@ -166,7 +168,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
 
   const area = plan.area ? plan.area.map((v) => v * T) : null;
   function* steps(x0, y0, size, out) {
-      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = [], L = nearby(x0 - M, y0 - M, x0 + size + M + 2 * STEP, y0 + size + M + 2 * STEP);
+      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 3, side = size + 2 * M, grid = [], L = nearby(x0 - M, y0 - M, x0 + size + M + 2 * STEP, y0 + size + M + 2 * STEP);
       for (const f of fields) {
         const a = new Float32Array(n * n);
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = f(x0 - M + i * STEP, y0 - M + j * STEP, L);
@@ -234,12 +236,14 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
           const fv = may & PLOWED ? on(ff, i) : 0;
           if (fv > 0) { const c = S.field.px[yField + xField[i]]; kind[o] = DIRT; col[o] = fv < 3 ? deep[c] : lush < 0.3 ? dark[c] : c; continue; }
           const rv = may & (PEBBLES | ROCKY) ? on(fr, i) : -99, gi = yGravel + xGravel[i];
-          if (may & PEBBLES && Math.max(on(fg, i), wv + 30, rv < 14 ? rv + 14 : -99) > -30 && holds(S.gravel, stonyAt, gi, x, y, 2, 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
+          if (may & PEBBLES && rv <= 0 && Math.max(on(fg, i), wv + 30, rv + 14) > -30 && holds(S.gravel, stonyAt, gi, x, y, 2, 0)) { kind[o] = GRAVEL; const c = S.gravel.px[gi]; col[o] = on(fm, i) + (noise(x, y, 20, 36) - 0.5) * 0.4 + (noise(x, y, 5, 37) - 0.5) * 0.3 > 0.62 ? earthy[c] : c; continue; }
           if (rv > 0) {
             const pv = on(fp, i), q = yRock + xRock[i], c = S.rock.px[q], up = at(fp, i, j - CLIFF);
             if (pv > 0) { kind[o] = ROCK; col[o] = pv < 3 + S.rock.lum[q] * 0.1 ? lit[lit[c]] : lit[c]; }
             else if (up > 0) { const f = S.rock.px[spot(S.rock, x, y >> 1)]; kind[o] = FACE; col[o] = up > CLIFF - 5 || noise(x, y >> 2, 7, 29) > 0.72 ? deep[f] : dark[f]; }
-            else { kind[o] = ROCK; col[o] = c; }
+            /* rock blocks a step, so it stands up from the floor: a lit rim behind, a face in front (its foot is the last px of the rock: open ground is never covered) */
+            else if (at(fr, i, j + LEDGE) <= 0) { const foot = at(fr, i, j + 3) <= 0, f = S.rock.px[spot(S.rock, x, y >> 1)]; kind[o] = FACE; col[o] = foot || noise(x, y >> 2, 7, 29) > 0.74 ? deep[f] : dark[f]; }
+            else { kind[o] = ROCK; col[o] = at(fr, i, j + LEDGE + 3) <= 0 || at(fr, i, j - 3) <= 0 ? lit[lit[c]] : c; }
             continue;
           }
           const sv = may & SANDY ? on(fs, i) : -99;

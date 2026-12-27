@@ -51,7 +51,7 @@ import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
 import { lazySheet, summarySheet, characterSheet, sheets } from './lazy-sheet.js';
 import { windowDoor } from './window-door.js';
-import { awayLinesOf } from './return-report.js';
+import { awayLinesOf, visitOf } from './return-report.js';
 import { factionOf } from '../session/faction-sections.js';
 
 /* The World's data that a window behind a door reads too, and nothing else of the town: named here so the site keeps it in the chunk the game and
@@ -96,6 +96,7 @@ const renderMonster = windowDoor('monster', new URL('./windows/monster.js', impo
 const renderAway = windowDoor('away', new URL('./windows/away.js', import.meta.url).href + stamp, (m) => m.renderAway, summarySheet, ironName('away.ir_title'));
 renderAway.follow = renderAway.followWhen((ctx, fn) => {
   if (!ctx.alerts || typeof ctx.alerts.subscribe !== 'function') return () => {};
+  visitOf(ctx);   // its watch starts with the page, before the card's code comes
   const offs = [ctx.alerts.subscribe(fn), ctx.wm.subscribe(fn)];
   return () => { for (const off of offs) off(); };
 }, (ctx) => awayLinesOf(ctx).length > 0 || ctx.wm.isOpen('away'));   // opened with nothing to tell, its follow shuts it

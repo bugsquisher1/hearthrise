@@ -49,6 +49,7 @@
 //             past the clip the chest holds its loop
 //   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
+//   TL-GATE   a tap on the drawn town gate opens Hunts
 //   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
 //             9 px wide and wider): in each frame the flames end in a point, and every fuel's fire has the plain one's shape
 //   TL-SEASON the season's decoration (src/data/world/season.js, src/world/town-season.js; Tyler 2026-12-23, "a christmas tree with some presents
@@ -351,7 +352,7 @@ export function problems(env) {
       const short = FACES.filter((d) => !(s.anims.idle.dirs || {})[d] || !(s.anims.walk.dirs || {})[d]);
       if (short.length) bad('TL-FOLK', r.id + ': its body ' + r.body + ' has no idle or walk facing ' + short.join(', ') + ' (a walker paths in eight directions)');
     }
-    if (book.frame(r.body).set !== 'townsfolk') bad('TL-FOLK', r.id + ': its body ' + r.body + ' is not a townsperson of its own (art/world/townsfolk)');
+    if (book.frame(r.body).set.split('.')[0] !== 'townsfolk') bad('TL-FOLK', r.id + ': its body ' + r.body + ' is not a townsperson of its own (art/world/townsfolk)');
     if (r.dye !== undefined) bad('TL-FOLK', r.id + ': its body ' + r.body + ' is dyed ' + r.dye + ' (a dye pulls the colour masks into the town)');
     if (wornBy.has(r.body)) bad('TL-FOLK', r.id + ' wears the body of ' + wornBy.get(r.body) + ', ' + r.body);
     wornBy.set(r.body, r.id);
@@ -587,6 +588,16 @@ export function problems(env) {
     }
   }
 
+  /* TL-GATE: a tap on the drawn gatehouse, its arch and its towers, opens Hunts (a new player pressed the gate for a fight, 2026-12-26) */
+  {
+    const gate = town.objects.find((o) => o.id === 'havora_gatehouse');
+    const view = { ox: (gate.x - 4) * T, oy: (gate.y - 4) * T, w: 24 * T, h: 16 * T }, list = env.composeFrame(town, book, { t: 0 }, view, tables, T);
+    for (const [part, dx] of [['west tower', 1], ['arch', gate.fw / 2], ['east tower', gate.fw - 1]]) {
+      const X = Math.round((gate.x + dx) * T), Y = Math.round((gate.y + gate.fh - 0.5) * T);
+      const act = tapAction(town, { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: env.hitsUnder(list, X, Y) }, { opens: Object.assign({}, TAP_OPENS, env.sinkTaps), sites: SITE_OPENS, maps: {} });
+      if (act.kind !== 'window' || act.window !== 'hunts') bad('TL-GATE', 'a tap on the town gate\'s ' + part + ' acts ' + JSON.stringify(act) + ', want the Hunts window');
+    }
+  }
   /* TL-CHEST */
   const cs = book.sprite('hearth_chest'), cl = (cs && cs.anims) || {};
   const seat = town.ambient.find((a) => a.id === 'hearth_chest');
@@ -701,8 +712,8 @@ function selftest() {
   };
   const withLife = (fn) => (row, objects, ground, sp, w, h, T) => fn(lifeOf(row, objects, ground, sp, w, h, T), { row, objects, ground, w, h, T });
   const firstGlint = (l) => l.find((a) => /^water_glint/.test(a.id));
-  /* a copy of the town's townsfolk with person i edited; a stand tile of a station */
-  const folkWith = (i, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === i ? Object.assign({}, r, edit(r)) : r)) });
+  /* a copy of the town's townsfolk with one person edited, by place in the list or by id; a stand tile of a station */
+  const folkWith = (who, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === who || r.id === who ? Object.assign({}, r, edit(r)) : r)) });
   const stand = (id) => { const st = STATIONS.find((x) => x.id === id || x.kind === id); return [st.stands[0][0], st.stands[0][1], 9000, 's']; };
   const fire = (edit) => (book, id, n) => { const f = fireFrame(book, id, n); return { w: f.w, h: f.h, px: edit(f, id, n) }; };
   const mutants = {
@@ -764,9 +775,9 @@ function selftest() {
       return Object.assign(s, { folk_carter: Object.assign({}, b, { anims: Object.assign({}, b.anims, { walk: Object.assign({}, b.anims.walk, { dirs }) }) }) });
     }) },
     'a townsperson of its own body dyed': { folk: folkWith(3, () => ({ dye: '2.5.0.0' })) },
-    'the hearth-hand has no lines': { folk: folkWith(7, () => ({ says: undefined })) },
-    'a named one rests right in front of a hero\'s stand': { folk: folkWith(7, (r) => { const [x, y] = STATIONS.find((q) => q.id === 'hearth').stands[0]; return { route: [[x, y + 1, 9000, 'n'], ...r.route.slice(1)] }; }) },
-    'the wood hauler says one line over': { folk: folkWith(6, (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
+    'the hearth-hand has no lines': { folk: folkWith('hearth_hand', () => ({ says: undefined })) },
+    'a named one rests right in front of a hero\'s stand': { folk: folkWith('hearth_hand', (r) => { const [x, y] = STATIONS.find((q) => q.id === 'hearth').stands[0]; return { route: [[x, y + 1, 9000, 'n'], ...r.route.slice(1)] }; }) },
+    'the wood hauler says one line over': { folk: folkWith('wood_hauler', (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
     'a press walks through a named townsperson': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.says)) }, o) },
     'a named townsperson takes the press of a hero before them': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.player)) }, o) },
     'two townsfolk in one body': { folk: folkWith(1, () => ({ body: 'folk_market_woman', dye: undefined })) },
@@ -835,6 +846,7 @@ function selftest() {
     'compose ignores the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, Object.assign({}, st, { ambientPlay: null }), ...r) },
     'the chest takes no tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y) },
     'the chest lies under the Hearth in a tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y).concat(hitsUnder(Object.assign({}, l, { sprites: [], decals: [] }), X, Y)) },
+    'the town gate does nothing': { sinkTaps: Object.assign({}, SINK_TAPS, { havora_gatehouse: undefined }) },
     'the chest opens the Tower on Climb': { sinkTaps: Object.assign({}, SINK_TAPS, { hearth_chest: { open: 'window', window: 'tower' } }) },
     'compose names no tile of the chest': { composeFrame: (...a) => { const l = composeFrame(...a); return Object.assign({}, l, { fx: l.fx.map((e) => Object.assign({}, e, { shade: null })) }); } },
     'the smoke bumps through the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, st.ambientPlay ? Object.assign({}, st, { ambientPlay: { hearth_chest: st.ambientPlay.hearth_chest } }) : st, ...r) },

@@ -171,7 +171,9 @@ export function paceTargetsOf(k = LEVEL_HOURS) {
 export const LEVEL_PACE = Object.freeze({
   targets: paceTargetsOf(),
   tolerance: 0.1,
-  early: Object.freeze({ level: 5, hours: Object.freeze([0.05, 0.085]), aim: 0.077 }),
+  /* 0.05-0.085 h was one hero's walk; since 2026-12-26 the party walks it (Tyler: "The four heroes start together and fight the rats after one screen", shown
+     Level 5 in about two minutes) */
+  early: Object.freeze({ level: 5, hours: Object.freeze([0.025, 0.05]), aim: 0.037 }),
   /* RE-PINNED 2026-11-08 (lane/b-one-difficulty) to the measured ladder on the re-tuned rows (plan ladder: the Cellar at 4.5 8,774, the Thicket at
      10 24,883, Wickstead at 13 33,760, the Glade at 23.5 84,781, the Warrens at 47.5 222,774): was 1019 x L^1.365, which read the Glade's and the
      Warrens' band middles 1.12x and the Cellar's 1.10x (C5: -10.6% against the ladder at Level 100). Each now reads 0.93-1.05x.
@@ -182,7 +184,7 @@ export const LEVEL_PACE = Object.freeze({
   /* ONE KIND OF HUNT (Tyler 2026-12-12, re-pinned on the card the same day): the new player is a company, a tank first hero alone to the recruits'
      Level and then its recruits (tools/balance-sim/plans.mjs companyOf('tank'); src/data/recruits.js), on Steady as the server plays the Danger
      scale. Measured 2026-12-12: Level 10 at 2.29 h, every step to 9 under 0.8 h, 10 to 15 under 2.3 h (was a lone tank with no stance, 6.07 h) */
-  newPlayer: Object.freeze({ party: Object.freeze(['tank', 'healer', 'bow', 'hammer']), recruits: true, risk: 'steady', policy: 'new', level: 10, aim: 2, hours: Object.freeze([1.5, 3]),
+  newPlayer: Object.freeze({ party: Object.freeze(['tank', 'healer', 'bow', 'hammer']), recruits: true, risk: 'steady', policy: 'new', level: 10, aim: 1.5, hours: Object.freeze([1.3, 3]),
     steps: Object.freeze([Object.freeze({ from: 1, to: 9, aim: 0.5, h: 1 }), Object.freeze({ from: 10, to: 15, aim: 2, h: 3 })]) }),
 });
 

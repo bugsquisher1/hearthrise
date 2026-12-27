@@ -5,7 +5,7 @@ export const THE_PATH = {
   'Depth # of #. Rewards per kill increase with Depth.': 'Głębia # z #. Każda kolejna Głębia daje większe nagrody za zabójstwo.',
   'Level #: first Talent point, spent in the Talents window.': 'Poziom #: pierwszy punkt talentu do wydania w oknie Talenty.',
   'Giant Rat task complete. Collect the gear reward from Tamsin.': 'Zlecenie na Wielkie Szczury ukończone. Odbierz nagrodę w sprzęcie u Tamsin.',
-  '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.': '{Name}: Piwnica Młyna to już za mało. Trzech rekrutów czeka, by dołączyć, a Kanały wymagają drużyny.',
+  'The Mill Cellar is clear. The Sewer is the next hunting ground.': 'Piwnica Młyna jest wolna od szczurów. Następne łowisko to Kanały.',
   'Level #: Meadowbrook Thicket unlocks.': 'Poziom #: odblokowuje Gąszcz Meadowbrook.',
   'Level #: The Sewer unlocks for parties.': 'Poziom #: odblokowuje Kanały dla drużyn.',
   'Level #: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.': 'Poziom #: wybierz Ryzyko dla Kanałów. Domyślne jest Zwykłe. Zginąć można tylko na Śmiałym.',

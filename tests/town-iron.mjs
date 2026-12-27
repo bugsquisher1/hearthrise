@@ -15,6 +15,8 @@
 //   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-10 the Tavern's owner stands over its counter with a name and one line; a press on her says the next, every line before one comes back, and sends nothing; no other tab shows her
+//   TI-11 a townsperson the art build put on the set's second page is cut from that page in the town windows (2026-12-26: the set outgrew one sheet, and
+//         the Tavern's owner was about to be cut from the wrong one)
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
 //   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
 //         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
@@ -26,7 +28,7 @@
 // ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/town-iron/strip.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
 import { FOLK } from '../src/data/world/town/folk.js';
 import { t as playerText } from '../src/render/player-text.js';
@@ -350,6 +352,19 @@ async function ownerRule(open, fails) {
     const n = got.length, heard = [], lines = FOLK.town_common.find((f) => f.id === 'tavern_keeper').says.map((id) => playerText(id));
     for (let i = 0; i < lines.length; i++) { heard.push(await page.$eval(at + ' .ti-owner-say', (e) => e.textContent)); await page.click(at); await page.waitForTimeout(150); }
     const name = await page.$eval(at + ' b', (e) => e.textContent), back = await page.$eval(at + ' .ti-owner-say', (e) => e.textContent);
+    /* TI-11: her art as the window cuts it, against the same frames cut here from the page of the set she is packed on */
+    const off = await page.evaluate(async () => {
+      const src = (f) => performance.getEntriesByType('resource').map((r) => r.name).find((u) => u.includes(f)), { folk } = await import(src('/town-iron/strip.js')), { loadAtlasPages } = await import(src('/world/atlas.js'));
+      const { manifest, images } = await loadAtlasPages({ doc: document, version: new URL(src('/world/atlas.js')).searchParams.get('v') }, 'townsfolk'), wrong = [];
+      for (const [id, row] of Object.entries(manifest.sprites)) {
+        const [w, h] = row.frame, [sx, sy] = row.anims.idle.dirs.s[0], c = document.createElement('canvas'), got = folk(id).image.getContext('2d').getImageData(0, 0, w, h).data;
+        c.width = w; c.height = h; c.getContext('2d').drawImage(images[(row.page || 1) - 1], sx, sy, w, h, 0, 0, w, h);
+        const want = c.getContext('2d').getImageData(0, 0, w, h).data;
+        if (!want.some(Boolean) || want.some((v, i) => v !== got[i])) wrong.push(id);
+      }
+      return images.length < 2 ? ['CONTROL: the townsfolk fit one page'] : wrong;
+    });
+    if (off.length) fails.push('TI-11 drawn from the wrong page of the townsfolk: ' + off.join(', '));
     if (heard.slice().sort().join('|') !== lines.slice().sort().join('|') || back !== heard[0] || name !== playerText('people.tavern_keeper') || got.length !== n) fails.push('TI-10 the owner ' + name + ' says ' + JSON.stringify(heard.concat(back)) + ' and sent ' + (got.length - n));
   }
   if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -402,7 +417,7 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-9')) await heldRoomRule(open, shot, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
-    if (runs('TI-10')) await ownerRule(open, fails);
+    if (runs('TI-10') || runs('TI-11')) await ownerRule(open, fails);
     if (runs('TI-6')) await switchOff(open, fails);
     if (runs('TI-8')) await liveFacts(open, fails);
     if (runs('TI-7')) await trophyRules(open, shot, fails);
@@ -446,6 +461,7 @@ async function trophyRules(open, shot, fails) {
 }
 const MUTANTS = [
   ['TI-10 a press on the owner says nothing new', 'src/shell/windows/havora-iron.js', "if (action === 'owner') { said = (said + 1) % KEEPER_SAYS.length;", "if (action === 'owner') {"],
+  ['TI-11 a townsperson on page 2 is cut from page 1', 'src/shell/windows/town-iron/strip.js', 'art.images[(row.page || 1) - 1]', 'art.images[0]'],
   ['TI-10 the owner stands over every tab', 'src/shell/windows/havora-iron.js', "!== tab, tab === 'round');", '!== tab, true);'],
   ['TI-2 a retired crop stands locked for good', 'src/shell/windows/farm-iron.js', "Object.keys(CROPS).filter((id) => !('retired' in CROPS[id]))", 'Object.keys(CROPS)'],
   ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],

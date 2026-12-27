@@ -107,7 +107,7 @@ export const SCENERY = Object.freeze([
      reads as worked in: each forge's quench trough (west of it) and bellows (east), a tool rack, charcoal sacks, crates
      and barrels between the units; the cook yard's
      barrels, flour and a bucket; hay, an armour stand and barrels round the training dummies; the quarry's spoil by the mine
-     mouth (a broken barrel, sacks, a wheel, rubble) and loose stone round the heaps; a woodpile and a chopping block at the Westwood's edge; hay,
+     mouth (a broken barrel, sacks, a wheel) and pebbles round the heaps; a woodpile and a chopping block at the Westwood's edge; hay,
      a basket, sacks and a trough among the farm plots */
   ['water_trough', 62, 37], ['bellows', 64, 37], ['water_trough', 67, 38], ['bellows', 69, 38], ['water_trough', 60, 42], ['bellows', 62, 42],
   ['water_trough', 65, 43], ['bellows', 67, 43], ['weapon_rack', 65, 37], ['crates', 70, 38], ['sack_pile', 59, 43], ['barrels', 64, 42],
@@ -117,17 +117,17 @@ export const SCENERY = Object.freeze([
      three fighters to each) on a ring of raked sand (ground.js). A MELEE ROW along the north edge (banners, the sword rack with the arms
      master beside it, a sparring pad, the quintain and two pells), the ARCHERY LANE down the west side running north-south, its butts at the
      north end (the small one on the grass fringe) and the archers standing south of them between the range posts, and a RUNE CORNER on the
-     south edge (the ward ring and the scorch where a spell landed, the lectern), with benches and the trough beside it. */
-  ['ty_butt_small', 58, 62], ['ty_archery_butt', 60, 62], ['ty_banner', 62, 62], ['ty_sword_rack', 64, 62], ['npc_arms_master', 65, 63],
+     south edge (the ward ring and the scorch where a spell landed, the lectern), with benches and the trough beside it. The butts and the lectern are
+     their stations' own (stations.js training_range, training_runes). */
+  ['ty_banner', 62, 62], ['ty_sword_rack', 64, 62], ['npc_arms_master', 65, 63],
   ['ty_sparring_pad', 66, 62], ['ty_quintain', 68, 62], ['ty_pell', 73, 62], ['ty_pell', 75, 62], ['ty_banner', 77, 62],
   ['ty_range_marker', 59, 69], ['ty_range_marker', 59, 73], ['ty_arrow_stand', 61, 69],
-  ['ty_bench', 62, 75], ['ty_scorch', 65, 75], ['ty_ward_ring', 68, 75], ['ty_rune_lectern', 71, 75], ['ty_trough', 73, 75], ['ty_bench', 76, 75],
+  ['ty_bench', 62, 75], ['ty_scorch', 65, 75], ['ty_ward_ring', 68, 75], ['ty_trough', 73, 75], ['ty_bench', 76, 75],
   /* the gate sergeant, at the gatehouse's door where the heroes come back from a hunt */
   ['npc_gate_sergeant', 85, 15],
   ['barrel_broken', 137, 36], ['sack_tall', 136, 35], ['cart_wheel', 142, 38],
-  ['corner_rubble', 142, 36], ['pebbles', 147, 34], ['pebbles', 157, 37], ['havora_scree_b', 156, 43], ['havora_scree_a', 150, 36],
-  ['havora_scree_c', 146, 38], ['pebbles', 152, 33], ['havora_scree_d', 157, 35], ['corner_rubble', 151, 42], ['pebbles', 159, 41],
-  ['havora_scree_a', 154, 46], ['pebbles', 149, 47], ['havora_scree_b', 144, 40],
+  /* small loose stones only: a boulder on the floor is ore or it blocks, never one a hero walks through (Tyler 2026-12-26, "janky to walk through") */
+  ['pebbles', 147, 34], ['pebbles', 157, 37], ['pebbles', 152, 33], ['pebbles', 159, 41], ['pebbles', 149, 47],
   ['woodpile', -5, 45], ['chopping_block', -3, 44],
   ['hay_bale', 53, 83], ['basket', 30, 84], ['water_trough', 53, 87], ['sack_stack', 44, 84],
   /* THE ARRIVAL YARD south of the gatehouse (heroes back from a hunt stand at x78-89 y16-19, stations.js): lamps
@@ -148,6 +148,12 @@ export const SCENERY = Object.freeze([
 export const SHOWPIECES = Object.freeze([
   Object.freeze({ id: 'great_hearth', x: 112, y: 45, near: Object.freeze([102, 37, 27, 14]), fade: 6, cuts: Object.freeze([63, 82, 187]) }),
 ]);
+
+/** THE BRIDGES' RAILINGS, [x, y, w, h] in plan tiles: closed to a step, so everyone crosses on the planks between them (Tyler 2026-12-26: "people walking
+    right on the edge of the bridge and bypassing the railing"). Each bridge is a havora_bridge_span below its first row: a railing in its first
+    row, three rows of planks, then the near railing and what hangs under it. */
+export const BRIDGE_PLANKS = 3;
+export const RAILS = Object.freeze(SCENERY.filter(([id]) => id === 'havora_bridge_span').flatMap(([, x, y]) => [[x, y, 8, 1], [x, Number(y) + 1 + BRIDGE_PLANKS, 8, 5 - BRIDGE_PLANKS]].map((r) => Object.freeze(r))));
 
 /* the ways out of town onto a hunting ground's map: the mill's cellar hatch, the sewer grate */
 export const EXITS = Object.freeze([

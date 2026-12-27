@@ -83,6 +83,10 @@ renderFriends.patch = function patchFriends(body, ctx) {
   /* Blocked players in Settings opens this window on its block list (window-manager.js openTab) */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('friends') : null;
   if (want) { st.tab = want; st.pick = null; }
+  /* "Request sent" stays while a sent request waits: a yes takes it down */
+  const sent = social ? social.friends.outgoing().length : 0;
+  if (sent < st.sent && st.msg === ASK_WORDS.requested) st.msg = '';
+  st.sent = sent;
   if (host) {
     if (social) { askLink(body, ctx, st); IRON.patch(host, () => renderFriends.patch(body, ctx), (m) => m.patchIron(host, ctx, st)); }
     else text(host, t('social.friends_unavailable'));

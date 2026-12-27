@@ -35,6 +35,8 @@
 :root[data-ui="iron"] .rp-place { clip-path: inset(-100vh -100vw -100vh -2px); }
 :root[data-ui="iron"] .rp-place .hsum-reason { margin-right: 14px; }
 :root[data-ui="iron"] .rp-depth { position: relative; }
+:root[data-ui="iron"] .rp-gone { order: 5; flex: 1 0 100%; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-warn); }
+:root[data-ui="iron"] .rp-gone[hidden] { display: none; }
 :root[data-ui="iron"] .rp-dot { position: absolute; right: 100%; width: 24px; text-align: center; }
 :root[data-ui="iron"] .hsum-reason[hidden] + .rp-depth > .rp-dot { display: none; }
 :root[data-ui="iron"] .rp-figs { display: flex; margin: 0; }
@@ -47,6 +49,19 @@
 /* ── the two columns ── */
 :root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(330 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .is-staged > .rr-left { position: relative; contain: size; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-5 * var(--m-ap)); padding-right: 6px; }   /* its bar's room is always kept, in the space beside the stage: a bar that came took 10 px from the rows, their lines broke anew and the window's height with them (H93). As tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
+/* a browser on half the screen (the 50-party audit, 2026-12-26: "+385,118 g" and a bar under the column): the stage gives the column what its longest lines take, a line
+   still too long has its answer under it, and the squares wrap */
+@media (max-width: 1180px) {
+  :root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-staged > .rr-left { overflow-x: hidden; }
+  :root[data-ui="iron"] .rr-left .ik-row { flex-wrap: wrap; row-gap: 0; }
+  :root[data-ui="iron"] .rr-left .ik-row > b { margin-left: auto; text-align: right; white-space: normal; }
+  :root[data-ui="iron"] .rr-left .rp-shelf { grid-template-columns: repeat(4, calc(22 * var(--m-ap))); }
+  :root[data-ui="iron"] .rr-cols > .rr { width: calc(294 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-cols > .rr > .rr-row { width: calc(73.5 * var(--rr-n, 4) * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-cols > .rr > .rr-sheet { margin-inline: calc(-26 * var(--m-ap)) calc(-10 * var(--m-ap)); }   /* the scroll keeps its whole scale: it reaches over the column's edge, and what stands beside it keeps clear */
+  :root[data-ui="iron"] .is-staged > .rr-left > :is(.rp-seals, .rp-loot) { max-width: 200px; }
+}
 /* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
 :root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-finds, .hsum-rares, .hsum-loot, .hsum-series, .hsum-loss) { display: none; }
 :root[data-ui="iron"] .rr-left > :is(.rp-boss, .rp-seals) { order: 0; }
@@ -94,10 +109,11 @@
 :root[data-ui="iron"] .rr-wax[data-r="unique"] { background-image: url('../../assets/ui/iron/report/bag-unique.png'); }
 :root[data-ui="iron"] .rr-auto { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
 :root[data-ui="iron"] .rr-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
-:root[data-ui="iron"] .rr-auto > i { width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .rr-auto > i { flex: none; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
 :root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(19 * var(--m-ap)); }
-:root[data-ui="iron"] .rp-more { display: flex; gap: 8px; margin-top: 6px; }
+:root[data-ui="iron"] .rp-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+:root[data-ui="iron"] .rp-more > button { flex: 1 0 auto; min-width: min-content; }   /* two long presses take a line each (Polish, 2026-12-27) */
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
 :root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */
 :root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
@@ -159,6 +175,10 @@
 :root[data-ui="iron"] .rr-name.is-wide { width: calc(211 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats { top: calc(9.5 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
+:root[data-ui="iron"] .rr-name.is-least { top: calc(6 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
+:root[data-ui="iron"] .rr-name.is-least > b { font-size: var(--t-lead); line-height: 1.05; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 2px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits li + li { margin-top: 1px; }
 /* a Very Rare or a Signature just opened: the item, then each Trait on its own beat (report-stage.js `is-fresh`) */
 :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: rr-inked .32s steps(4) both; }
 :root[data-ui="iron"] .rr-ink.is-fresh .rr-traits li { animation-delay: .5s; }
@@ -261,7 +281,7 @@
 :root[data-ui="iron"] .rr.is-put > .rr-row { flex: 1; }
 :root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-:root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; color: var(--k-count); }
+:root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; text-align: center; color: var(--k-count); }
 :root[data-ui="iron"] .rr-heroes > li.is-sel b { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin-bottom: calc(-7 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin-bottom: calc(-9 * var(--m-ap)); }
@@ -295,7 +315,7 @@
 :root[data-ui="iron"] .rr-worn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: center; min-height: calc(22 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-worn small { display: block; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 :root[data-ui="iron"] .rr-worn b { display: block; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .rr-verdict { display: flex; align-items: center; gap: 5px; min-height: 20px; }
+:root[data-ui="iron"] .rr-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 20px; }   /* Compare drops under a verdict too long to stand beside it: a column is counted in frame px, a fifth narrower at 125 % while its words are not (andyklappa, 2026-12-26) */
 :root[data-ui="iron"] .rr-verdict > i { flex: none; width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/report/side.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-verdict[data-mark="up"] > i { background-image: url('../../assets/ui/iron/report/up.png'); }
 :root[data-ui="iron"] .rr-verdict[data-mark="down"] > i { background-image: url('../../assets/ui/iron/report/down.png'); }
@@ -314,10 +334,10 @@
 
 /* ── the foot: its facts at the left, or in their place the line that answers a press, and the presses at the right in one order, so nothing moves under
    the pointer (review 2026-12-23 H26: "Rejoin", then "Hunt again, all four (Steady)", and every press moved with it) ── */
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: calc(8 * var(--m-ap));
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; display: grid; grid-template-columns: minmax(min(200px, 24%), 1fr) minmax(0, auto); align-content: center; align-items: center; column-gap: calc(8 * var(--m-ap));
   min-height: calc(2.5 * var(--t-small) + 4px); }   /* two lines and their edges, so an answer never makes the window grow */
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; margin: 4px 2px; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; justify-content: flex-end; margin: 4px 2px; }   /* four long presses take a second line (Portuguese, 2026-12-27) */
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }   /* one line of words: level with them, never on the rail */
@@ -338,6 +358,7 @@
 :root[data-ui="iron"] .rp-purse[hidden] { display: none; }
 :root[data-ui="iron"] .rp-purse b { margin-left: 4px; font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rp-purse .is-out b { color: var(--k-loss); }
+:root[data-ui="iron"] .rp-purse > :not(.rp-unfit) { white-space: nowrap; }
 :root[data-ui="iron"] .rp-purse > .rp-unfit { flex: 1 0 100%; }   /* a return's piece the hunt keeps off: its own line under the figures */
 
 /* a new party's next step (report-foot.js), in the facts' place */

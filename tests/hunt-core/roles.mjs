@@ -175,7 +175,7 @@ const OPEN_CASES = Object.freeze([
 ]);
 
 /* the packs a party meets on `g`: every one, or on a ground of rooms the party's own */
-const partyRoute = (g) => new Set(g.rooms === true ? [g.route[g.partyRoom]] : g.route);
+const partyRoute = (g) => new Set(g.route);
 
 const cases = {
   /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "we need to fix pathing so that the tank doesn't stand next to the

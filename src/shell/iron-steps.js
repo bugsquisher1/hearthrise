@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/iron-steps.js — THE FIRST STEPS AFTER RECRUITING, ONE PRESS AT A TIME (?ui=iron; owner 2026-12-23).
 //
-// The owner's order: close the Hunt Report, see the talents explained and Auto-Allocate Points pointed out, close Talents, open Tasks, take the Rat
-// King for the whole party, then The Sewer. The steps are the tutorial's own cards (src/data/hunt-tutorial.js talent_point, sewer_task, go_below), so
+// The first trip home: put on the Gnawler's gear, close the Hunt Report, follow a Talent Tree, then The Sewer. Food and tasks each have a later trip of their
+// own (./coach-trips.js; Tyler 2026-12-26). The steps are the tutorial's own cards (src/data/hunt-tutorial.js talent_point, sewer_task, go_below), so
 // the server says which is next and one the player has done, hid or read is passed by. This says where the card stands and what is pressed next: a
 // window left open over it says to close it, so no step waits unseen behind one. Nothing is stored: every answer is the card's and the open windows'.
 //
@@ -25,8 +25,8 @@ const SEWER = 'millrace_sewer', REPORT = 'hunt-summary';
 /* Each step's own window, the windows a step before it left open, and what a line to close one says comes next. */
 const STEPS = Object.freeze({
   talent_point: { win: 'talents', after: [REPORT], next: 'early.gs_next_talents', report: 'early.gs_report_talents' },
-  cook_first: { win: 'skills-trade', after: [REPORT, 'talents'], next: 'coach.cook_first_title', report: 'early.gs_report_cook' },
-  sewer_task: { win: 'tally', after: [REPORT, 'talents', 'skills-trade'], next: 'early.gs_next_tasks', report: 'early.gs_report_tasks' },
+  cook_first: { win: 'skills-trade', after: ['talents'], next: 'coach.cook_first_title' },
+  sewer_task: { win: 'tally', after: ['talents', 'skills-trade'], next: 'early.gs_next_tasks' },
   roast_wait: { after: ['tally'], next: 'coach.cook_first_title' },
   first_roast: { after: ['tally', 'skills-trade'], next: 'coach.first_roast_title' },
   go_below: { win: 'hunts', after: ['tally', 'talents', 'skills-trade'], next: 'early.gs_next_hunt' },
@@ -74,7 +74,7 @@ export function stepCard(ctx, card) {
   /* the interrupt is picked and its condition is not set: the words name the list the ring stands on, no longer the pick */
   if (card.needs && ctx.wm.isOpen(CFG)) {
     const d = draftOf(ctx.character).draft, tests = ((d && d.conditions) || []).map((c) => c.metric);
-    if (d && d.action && d.action.id === card.spell && !tests.includes(card.needs)) return { ...card, textIn: t('coach.cellar_interrupt_rule') };
+    if (d && d.action && d.action.id === card.spell && !tests.includes(card.needs)) return { ...card, textIn: t('coach.interrupt_rule') };
   }
   const id = RULES[card.id], step = STEPS[card.id];
   if (id) {
@@ -84,15 +84,13 @@ export function stepCard(ctx, card) {
   if (HEROES[card.id] && card.who) {
     return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
-  if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.last_room_report'), textIn: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
-  if (card.id === 'cellar_talents') return topOf(ctx.wm) === 'talents' ? { ...talentsCard(card), textIn: null } : card;
   /* under the title, never beside its button: there it hid the third hero's weapons (Tyler 2026-12-25) */
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: false, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,
     rings: [inWin('recruit', '[data-hs-act="recruit-send"]:not([disabled])')] };
   if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, textIn: null, ...recruitPress(ctx.doc) };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: phoneLook(ctx.doc) ? PHONE_BOARD : BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
-  if (step.after.includes(top) && isFirst(ctx.character)) {
+  if (step.after.includes(top) && (top !== REPORT || isFirst(ctx.character))) {
     if (top === REPORT && !reportWaits(ctx)) return card;
     if (top === REPORT && prizeWaits(ctx)) return { ...card, said: true, part: 'gear', win: REPORT, whole: false, holdOpen: true, near: false, door: true, title: t('coach.first_gear_t'), textIn: null, ...prizeStep(ctx.doc) };
     if (top === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
@@ -111,7 +109,7 @@ const reportWaits = (ctx) => { const offer = recruitsOf(ctx.character); return !
     home before The Sewer: cooking, Talents and the first task all stand in Havora (blind newcomers, 2026-12-25: both pressed Travel and learned none of them). */
 export function reportStep(ctx, card, tips = false) {
   const step = card && STEPS[card.id];
-  if (!tips || !isFirst(ctx.character) || !reportWaits(ctx) || (card && card.id === 'last_room')) return null;
+  if (!tips || !isFirst(ctx.character) || !reportWaits(ctx)) return null;
   if (prizeWaits(ctx)) return { title: t('early.gs_next_gear'), text: t('early.gs_report_gear') };
   return step && step.report ? { title: t(step.next), text: t(step.report) } : { title: t('early.gs_next_home'), text: t('early.gs_report_home') };
 }

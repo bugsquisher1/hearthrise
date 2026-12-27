@@ -165,8 +165,9 @@
 :root[data-ui="iron"] .bt-door .hw-after > h4 { grid-area: 1 / 1; }
 :root[data-ui="iron"] .bt-door .hw-after-pick { grid-area: 2 / 1; }
 :root[data-ui="iron"] .bt-door .hw-after-note { grid-area: 2 / 2; margin: 0; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .bt-door .hw-after-wear { grid-area: 1 / 2; display: flex; align-items: center; gap: calc(2 * var(--m-ap)); margin: 0; font: 500 var(--t-micro)/1 var(--f-ui); }
+:root[data-ui="iron"] .bt-door .hw-after-wear { grid-area: 1 / 2; display: flex; flex-wrap: nowrap; align-items: center; gap: calc(2 * var(--m-ap)); margin: 0; font: 500 var(--t-micro)/1 var(--f-ui); }
 :root[data-ui="iron"] .bt-door .hw-after-wear[hidden] { display: none; }
+:root[data-ui="iron"] .bt-door .hw-after-wear > .hw-after-wear-name { min-width: 0; font: inherit; line-height: 1.15; }   /* On and Off are one switch, side by side: a long name takes two lines (Portuguese) */
 /* its arrow, over the plate */
 :root[data-ui="iron"] .bt-start { position: relative; }
 :root[data-ui="iron"] :is(.bt-start, .bt-door .hw-after)::after { content: ''; pointer-events: none; width: 10px; height: 6px; background: var(--k-ember-2); clip-path: polygon(0 0, 100% 0, 50% 100%); }

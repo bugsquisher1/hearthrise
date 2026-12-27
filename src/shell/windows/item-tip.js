@@ -58,10 +58,10 @@ export function tipHtml(id, o) {
   const fl = worn ? '' : flavourOf(id);
   if (fl) h += '<i class="hw-tip-flavour">' + esc(iron && !/[.!?]$/.test(fl) ? fl + '.' : fl) + '</i>';
   /* a Signature is its one fixed rule: the tooltip names it under the kind line (visual read 2026-11-26: it named none) */
-  const rule = signatureRuleOf(id, opt.piece);
+  const hero = { equipment: opt.equipment, bar: opt.bar }, rule = signatureRuleOf(id, opt.piece, hero);
   if (rule) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.sig_rule')) + '</small>' + esc(rule) + '</p>';
   /* the ability its rule starts from, red when this hero can't play it (`equipment`, `bar`: the hero's, both the server's) */
-  const starts = rule ? signatureNeedOf(id, opt.piece, { equipment: opt.equipment, bar: opt.bar }) : null;
+  const starts = rule ? signatureNeedOf(id, opt.piece, hero) : null;
   if (starts) h += '<p class="hw-tip-line hw-tip-needs' + (starts.short ? ' is-short' : '') + '"><small>' + esc(t('item.sig_needs')) + '</small>' + esc(starts.text) + '</p>';
   /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';

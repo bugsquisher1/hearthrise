@@ -92,11 +92,11 @@ async function pure(base) {
   { // QW-GOLD
     const at = (hunt, under, risk) => (HL.rangeWords(row(hunt), row(hunt).band[0] - under, 0, risk) || '').split('\n')[1];
     const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, little XP or gold', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
-    const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [24, CAN], [25, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [10, CAN], [34, CAN], [35, LOSES]]],
-      ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[25, CAN], [29, CAN], [30, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
-      ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[10, CAN], [29, CAN], [30, LOSES]]],
-      ['mosslight_glade', 'steady', [[9, NEAR], [11, CAN], [15, CAN]]], ['mosslight_glade', 'careful', [[12, LOW], [13, CAN]]], ['pyre_field', 'steady', [[19, CAN], [20, LOSES]]], ['pyre_field', 'careful', [[29, CAN], [30, LOSES]]], ['coppercap_warrens', 'careful', [[26, CAN], [27, LOSES]]],
-      ['the_icehouse', 'steady', [[9, NEAR], [15, CAN], [16, LOSES]]], ['the_icehouse', 'careful', [[10, CAN], [44, CAN]]], ['ash_gardens', 'steady', [[15, CAN], [16, LOSES]]], ['ash_gardens', 'careful', [[10, CAN], [34, CAN], [35, LOSES]]]];
+    const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [17, CAN], [18, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [15, LOW], [16, CAN], [26, CAN], [27, LOSES]]],
+      ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[22, CAN], [23, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
+      ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[22, LOW], [23, CAN], [24, CAN], [25, LOSES]]],
+      ['mosslight_glade', 'steady', [[9, NEAR], [11, CAN], [15, CAN]]], ['mosslight_glade', 'careful', [[12, LOW], [13, CAN]]], ['pyre_field', 'steady', [[17, CAN], [18, LOSES]]], ['pyre_field', 'careful', [[24, CAN], [25, LOSES]]], ['coppercap_warrens', 'careful', [[26, CAN], [27, LOSES]]],
+      ['the_icehouse', 'steady', [[9, NEAR], [15, CAN], [16, LOSES]]], ['the_icehouse', 'careful', [[10, LOW], [11, CAN], [29, CAN], [30, LOSES]]], ['ash_gardens', 'steady', [[22, CAN], [23, LOSES]]], ['ash_gardens', 'careful', [[10, CAN], [34, CAN], [35, LOSES]]]];
     for (const [hunt, risk, list] of want) for (const [under, words] of list) if (at(hunt, under, risk) !== words) fails.push('QW-GOLD ' + under + ' Levels under ' + hunt + ' on ' + risk + ' reads ' + JSON.stringify(at(hunt, under, risk)));
     /* every ground a hero can stand 10 Levels under has its own lines, and one with none promises no pay */
     for (const r of rows) if (r.band[0] > 10 && !HL.LOSES_GOLD_UNDER[r.hunt]) fails.push('QW-GOLD ' + r.hunt + ' has no measured lines');

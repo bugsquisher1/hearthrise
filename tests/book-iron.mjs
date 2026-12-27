@@ -380,6 +380,7 @@ async function checks(overrides, shots, opts) {
       const claims = () => page.evaluate((w) => [...document.querySelectorAll(w + '.bk-claim')].map((b) => [b.getAttribute('data-pick'), b.disabled].join()), W), text = async () => (await words(page, '.bk-leaf')).join(' ');
       if (it.ok) {
         await go(page, 'bestiary', 'gray_wolf');
+        await wait(page, (w) => !!document.querySelector(w + '.bk-claim[data-pick="gray_wolf"]'), W, 4000);   // a slow machine draws the page after the press; never there is red below
         const on = await claims(), wolf = await text(), fits = await page.evaluate(PAGE, W);
         await shot(page, 'book-iron-claim-' + viewport.width);
         if (on.join() !== 'gray_wolf,false' || !/Gray Wolf Slayer/i.test(wolf) || fits.over > 1) fails.push('BK-9 the earned title at ' + viewport.width + ': ' + JSON.stringify([on, fits.over, wolf.slice(0, 900)]));

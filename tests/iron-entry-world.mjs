@@ -19,6 +19,8 @@
 //         with a refusal standing the two lines are whole or gone, never half behind the window
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 //   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
+//   EW-12 in a browser on half the screen (955x936) no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
+//   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -106,6 +108,8 @@ try {
     await page.click('[data-id-go="create"]');
     await screen('create');
     await small(lang + ' account', false);
+    const age = { en: W, 'pt-BR': PT, 'pl-PL': PL }[lang].age;
+    step('EW-13 Create Account says the age to play, ' + lang, !!age && (await page.textContent('.id-agree')).includes(age), age);
     await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
     await says();
     await small(lang + ' refused', true);
@@ -157,6 +161,7 @@ try {
   step('EW-3 a short name is said and sends nothing', !!short && (await heroes()).length === 0, short);
   await shot('create-hero');
 
+  const lost12 = [];
   for (const lang of ['pt-BR', 'pl-PL', 'en']) {
     await read(lang);
     await page.waitForSelector('.id-create');
@@ -169,7 +174,18 @@ try {
       for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
     }
     await shot('create-hero-' + lang);
+    await page.setViewportSize({ width: 955, height: 936 });
+    await page.waitForTimeout(500);
+    const names = await page.evaluate(() => [...document.querySelectorAll('.id-plaque')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.innerText.replace(/\s+/g, ' '), l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
+    if (names.length !== 5 || names.some((x) => !x.n)) lost12.push(lang + ' CONTROL: ' + names.length + ' names');
+    for (const [i, x] of names.entries()) {
+      if (x.l < 0 || x.r > 955) lost12.push(lang + ' off the page: ' + x.n);
+      for (const y of names.slice(i + 1)) if (x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b) lost12.push(lang + ' ' + x.n + ' lies on ' + y.n);
+    }
+    await shot('create-hero-half-' + lang);
+    await page.setViewportSize({ width: 1366, height: 768 });
   }
+  step('EW-12 no fighter\'s name lies on another in a half-width window', !lost12.length, lost12.join(' | '));
   step('EW-8 no word or press is cut in three languages', !lost8.length, lost8.join(' | '));
 
   await page.fill('[name=hero]', NAME);

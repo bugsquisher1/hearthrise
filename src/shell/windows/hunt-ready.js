@@ -103,6 +103,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   if (gone(ctx, sc, h, now)) return;
   const rejoin = rejoinOf(party, now), r = groundOf(cs, sc, now, rejoin), seats = stripSeats(cs, peers), own = seats.filter((s) => s.cs).map((s) => s.cs), lv = levelOf(cs), out = !!now || !!rejoin;
   cls(root, 'is-out', out);
+  attr(root.querySelector('.rdy-page'), 'data-hs-ends', root.ownerDocument.documentElement.hasAttribute('data-phone') ? '' : null);   // the phone look's page scrolls to the sheet's foot (window-fit.js)
   patchColumns(root, ctx, { seats, own, hunt: r.hunt, now: out, off: sc.pending, ups: out ? new Map() : upgradesFor(own),
     bring: freeHeroes(cs, peers), split: splitHere(ctx.account, cs, r.hunt), may: !out && (!party || (party.isLeader && !party.full)) });
   text(root.querySelector('.rdy-ground > h3'), r.name);
@@ -111,7 +112,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   patchPage(root, ctx, sc, { r, level: lv ? lv.level : null, size: party ? party.seats.length : 1, party, follower: !!party && !party.isLeader, now, bests: huntBestsOf(cs), rejoin, shown, ready: true });
   prop(root.querySelector('.rdy-party'), 'hidden', root.querySelector('.hw-after').hidden);
   cls(root, 'is-pending', sc.pending);
-  sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc);
+  sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc, ctx);
   stand(root);
   if (attr(root, 'data-set', '1')) new ResizeObserver(() => { if (root.isConnected) stand(root); }).observe(root.querySelector('.rdy-page'));   // its letters and the frame's room may come after the first paint
 };

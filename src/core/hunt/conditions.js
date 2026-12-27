@@ -73,6 +73,7 @@ import { elementPermille } from '../elements.js';
 import { typePmOf } from '../combat.js';
 import { bared, heldThere } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
+import { isBare } from './status-effects.js';
 import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
@@ -619,13 +620,33 @@ export function strikes(a) {
   return !!a && (a.type === 'attack_with_item' || !!row && (Number.isInteger(row.hitPm) || !!row.element));
 }
 
-/* Does the hero's target resist what any living hero of the party strikes with: its basic attack, or an ability on its bar? */
+/* The elements the attacks among one bar's ability rows strike with, each once, kept by the rows themselves (slotsFor: a bar is replaced, never changed). */
+const STRUCK = new WeakMap();
+function struckWith(rows) {
+  let els = STRUCK.get(rows);
+  if (!els) STRUCK.set(rows, (els = [...new Set(rows.filter((r) => strikes(r.slot.action)).map((r) => ABILITIES[r.slot.action.id].element))]));
+  return els;
+}
+/* Does a monster of row `m` take less from a blow of `element` from a weapon of `type` (answerPm on one that is not bare)? Both answers are the
+   row's own, so each pair is worked out once and kept by the row. */
+const LESS = new WeakMap();
+function takesLess(m, element, type) {
+  let by = LESS.get(m);
+  if (!by) LESS.set(m, (by = new Map()));
+  let of = by.get(type);
+  if (!of) by.set(type, (of = new Map()));
+  let v = of.get(element);
+  if (v === undefined) of.set(element, (v = (element ? elementPermille(m, element) : 1000) * (type ? typePmOf(m, type) : 1000) < 1000000));
+  return v;
+}
+
+/* Does the hero's target resist what any living hero of the party strikes with: its basic attack, or an ability on its bar? A bare one resists nothing. */
 function resistsParty(cx) {
   const t = foeTarget(cx);
-  if (!isMonster(t) || !MONSTERS[t.kind]) return false;
+  if (!isMonster(t) || !MONSTERS[t.kind] || isBare(t)) return false;
   return alliesOf(cx.inst, cx.u).some((a) => {
-    const h = (cx.inst.heroes && cx.inst.heroes[a.id]) || (a === cx.u ? cx.h : null), under = (el) => answerPm(t, el, a.weaponType) < 1000;
-    return under(a.element) || slotsFor(h, 'ability').some((r) => strikes(r.slot.action) && under(ABILITIES[r.slot.action.id].element));
+    const h = (cx.inst.heroes && cx.inst.heroes[a.id]) || (a === cx.u ? cx.h : null), under = (el) => takesLess(MONSTERS[t.kind], el, a.weaponType);
+    return under(a.element) || struckWith(slotsFor(h, 'ability')).some(under);
   });
 }
 

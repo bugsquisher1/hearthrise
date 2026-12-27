@@ -14,6 +14,7 @@
 //   SI-6  the town's mounts: no shelf, tab or press without the server's `mounts` section; with it each is drawn at its price, an owned one is Owned and never sold
 //         again, Buy asks first, Cancel sends nothing, the yes sends ONE hr_mount_buy of that mount at the shown price, and the bought one reads Equipped
 //   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
+//   SI-17 a hero whose bag is full is named over the Party Upgrades and left out of Buy and Equip All, which the others keep (the 50-party audit, 2026-12-26)
 //   SI-7  Party Upgrades (play-through fin2 5): a hero with more upgrades than the row holds draws five or fewer, apart and clear of the price,
 //         and counts the rest, at both sizes
 //   SI-8  the shelves fill the window: the list gives up less than one row of wares and a shelf's name to end on a whole row
@@ -438,6 +439,18 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-17')) for (const viewport of [{ width: 955, height: 936 }, { width: 1366, height: 768 }]) {
+      const at = ' at ' + viewport.width, bag = { oak_log: 1, raw_shrimp: 1 };
+      const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: kitted, names: { 0: 'Corin', 1: 'Tansy' },
+        each: (e, slot) => { e.inventory = slot === 1 ? { ...bag } : {}; e.state = Object.assign({}, e.state, { bank_cap: slot === 1 ? 2 : 100 }); } });
+      if (!up || !(await openShop(page)) || !(await wait(page, (w) => !!document.querySelector(w + '.sp-pu .sp-its'), W, 6000))) fails.push('SI-17 the Party Upgrades did not draw' + at);
+      else {
+        const r = await page.evaluate((w) => { const e = document.querySelector(w + '.sp-full'); return { rows: [...document.querySelectorAll(w + '.sp-pu > b:nth-child(2)')].map((b) => b.textContent), says: e && e.textContent, whole: !!e && e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height > 8, press: !!document.querySelector(w + '[data-hs-act="outfit"]') }; }, W);
+        if (r.rows.join() !== 'Corin' || r.says !== 'Tansy: Bag full' || !r.whole || !r.press) fails.push('SI-17 beside a full bag the Party Upgrades read ' + JSON.stringify(r) + at);
+        await shot(page, 'si17-' + viewport.width);
+      }
+      await ctx.close();
+    }
     if (runs('SI-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1600, height: 800 }]) {
       const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: shelved });
       if (!up || !(await openShop(page))) fails.push('SI-8 the Shop did not open' + at);
@@ -462,6 +475,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-17 a full bag\'s pieces are offered', 'src/shell/party-outfit.js', 'picks = all.filter((p) => bagTakes(h, p.id));', 'picks = all;'],
   ['SI-13 Compare at the counter opens nothing', 'src/shell/windows/shop-iron.js', 'if (actPair(ctx, action, ev, el)) return false;', ''],
   ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],
   ['SI-16 the Shop is as narrow as it was', 'src/data/shell-windows.js', "width: 480, object: 'ledger', help: 'windows.help_shop'", "width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop'"],

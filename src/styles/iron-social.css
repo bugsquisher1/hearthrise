@@ -402,6 +402,11 @@
 :root[data-ui="iron"] .so-profile { height: 452px; }
 :root[data-ui="iron"] .so-profile[data-short] { height: 423px; }
 :root[data-ui="iron"] .so-pf { flex: 1; display: grid; grid-template-columns: 200px 190px 1fr; column-gap: 24px; min-height: 0; padding-top: 6px; }
+/* the longer languages: an item's name is two lines at most under its slot's (the 50-party audit, 2026-12-26: "Martelo de Guerra Superior de Ferro" lay over the next) */
+:root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 168px 1fr; column-gap: 14px; }
+:root[data-ui="iron"]:not(:lang(en)) .so-gears { column-gap: 8px; }
+:root[data-ui="iron"]:not(:lang(en)) .so-gear { gap: 6px; }
+:root[data-ui="iron"]:not(:lang(en)) .so-gear b { letter-spacing: -.015em; }
 :root[data-ui="iron"] .so-pf .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .so-gears { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
 :root[data-ui="iron"] .so-gear { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
@@ -419,6 +424,10 @@
 :root[data-ui="iron"] .so[data-short="hunt"] { height: 337px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-camp { height: 130px; margin-top: 4px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-guide-at > span { top: 106px; }
+/* a browser on a small laptop (1280×593 in town, 1366×641 in a hunt; the 50-party audit, 2026-12-26: Leave Party lay under the plates' presses): the plates and the foot, no camp */
+:root[data-ui="iron"] .so-party[data-low][data-tab="party"] { height: auto; }
+:root[data-ui="iron"] .so-party[data-low] .so-camp { display: none; }
+:root[data-ui="iron"] .so-party[data-low] .so-seats { margin-top: 6px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-fire { margin-top: -36px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"][data-tab="invites"] > .so-foot { height: 24px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-p-invites { padding-top: 6px; }

@@ -64,7 +64,7 @@ async function pure(base) {
     if (!town.split('\n').includes('Stop a job before you start a hunt.') || /stops the job/i.test(town)) fails.push('QW-HELP Help\'s job rule is not Hunts\' (Stop the job first): ' + JSON.stringify(town));
     if (!/Stop the job first/.test(t('work.block_job', { name: 'Cook Shrimp' }))) fails.push('QW-HELP Hunts no longer says Stop the job first');
     if (!town.includes('Crafting uses materials from your bag first, then Storage.') || /uses the bag$/m.test(town)) fails.push('QW-HELP crafting reads ' + JSON.stringify(town));
-    if (heroes.split('\n')[0] !== 'You start with one hero.' || !heroes.includes('At Level ' + RECRUITS.atLevel + ', ') || /from the start/.test(heroes)) fails.push('QW-HELP heroes read ' + JSON.stringify(heroes));
+    if (heroes.split('\n').slice(0, 2).join('|') !== 'You start with one hero.|' + RECRUITS.count + ' more join before the first hunt.' || /from the start/.test(heroes)) fails.push('QW-HELP heroes read ' + JSON.stringify(heroes));
     if (HELP_NOTES.some((n) => /Cook all|Axes or hammer|and tools/.test(n.text))) fails.push('QW-HELP a note names a press, a weapon or a Shop row the game does not have');
   }
 
@@ -134,7 +134,7 @@ const MUTANTS = [
   ['QW-RECAP the rule\'s count stands for its food', 'src/shell/hunt-report.js', 'out.push([uses, own || n, kind, pm]);', 'out.push([uses, n, kind, pm]);'],
   ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Supplies Purchased per Hour at Depth {depth}: {gold}',", "ledger_sup: 'Supplies an hour at Depth {depth}: {gold}',"],
   ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nStop a job before you start a hunt.\\n', '\\nStarting a hunt stops the job.\\n'],
-  ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero.\\nAt Level '", "'All 4 hero slots are yours from the start.\\nAt Level '"],
+  ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero.\\n' + ", "'All 4 hero slots are yours from the start.\\n' + "],
   ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', ': st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', ': st.capMs;'],
   ['QW-STAM under the cap reads the bought day', 'src/shell/widgets/stamina-buy.js', 'const day = st.shownMs <= st.capMs ? st.capMs :', 'const day = false ? st.capMs :'],
   ['QW-STAM over the day reads "of"', 'src/shell/widgets/stamina-buy.js', 'return st.shownMs <= day ?', 'return true ?'],

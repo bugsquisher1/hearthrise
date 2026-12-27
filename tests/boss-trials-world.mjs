@@ -70,11 +70,12 @@ try {
   await p.reload(); await p.enterHunt('mill_cellar');
   await page.evaluate(() => window.HearthriseStorage.set('hr-ui-skin', 'iron'));
   await page.setViewportSize({ width: 1366, height: 768 });
+  const hunting = async () => (await sql("select coalesce(string_agg(id::text, ',' order by id), '') as ids from public.hunt_sessions where ended_at is null"))[0].ids, before = await hunting();   // every hero of the four
   await board(); await toTrials();
   const tried = await fight();
   const press = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="trl-fight"]').getBoundingClientRect(), f = document.querySelector(w + '.hs-win-body').getBoundingClientRect(); return { bottom: b.bottom, frame: f.bottom }; }, W);
-  const [hunt] = await sql('select count(*)::int as n from public.hunt_sessions where ended_at is null');
-  step('BW-5 on a hunt the press is on the screen, a try works, the hunt goes on', tried && press.bottom <= press.frame && hunt.n === 1, JSON.stringify({ tried, press, hunt }));
+  const hunt = await hunting();
+  step('BW-5 on a hunt the press is on the screen, a try works, the hunt goes on', tried && press.bottom <= press.frame && before && hunt === before, JSON.stringify({ tried, press, before, hunt }));
   await p.shot('trials-hunt');
   /* a slow machine answers "busy" and is asked again: the browser notes each such answer */
   const errors = p.errors.filter((e) => !/status of 503/.test(String(e)));

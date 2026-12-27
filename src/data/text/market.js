@@ -102,6 +102,7 @@ export const MARKET_TEXT = Object.freeze({
   nothing: 'No Shop Offer',
   each_for_sale: '{lowest} gp each ({forSale} listed)',
   never_yet: 'None',
+  never_priced: 'None',   // of a price or a count, whose word is masculine in Portuguese
   each_2: '{lastEach} gp each, {lastAt}{line}',
   suggested: 'Suggested',
   suggested_2: 'Suggested {sug}',

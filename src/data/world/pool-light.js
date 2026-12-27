@@ -9,16 +9,44 @@
 
 /** Lit things already drawn on the grounds that cast no light of their own: sprite id -> [radius in tiles, tint]. A cold-drawn fire is not here. */
 export const LIT_PROPS = Object.freeze({
-  gg_watch_brazier: [4, 'brazier'], kh_brazier: [4, 'brazier'], kh_hall_fire: [4, 'hearth'], lk_draw_kiln: [4, 'hearth'],
-  gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [3, 'ember'], cd_kobold_shrine: [3, 'torch'],
-  bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [2.5, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
-  cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
+  gg_watch_brazier: [4, 'brazier'], kh_brazier: [4, 'brazier'], kh_hall_fire: [4, 'hearth'], lk_draw_kiln: [5, 'hearth'],
+  gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [6, 'ember'], cd_kobold_shrine: [7, 'cobaltglow'],
+  bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [4, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
+  cw_small_clamp: [2.5, 'ember'], cd_blue_caps: [3, 'cobaltglow'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
   /* the Sewer: what the town washed down glows a sickly green, low, under the outfalls and in the caps and slime */
   sw_outfall: [2.5, 'sludge'], pipe_outflow: [2, 'sludge'], drowned_lantern: [2.5, 'sludge'], sw_moss_mound: [2, 'sludge'], sw_slime_barrel: [2, 'sludge'], sw_sludge_pool: [1.5, 'sludge'],
   /* the Smelter: green where the fire comes up, orange where the copper is still hot */
   gs_vent: [2.5, 'greenfire'], gs_vent_low: [2, 'greenfire'], gs_crucible: [1.5, 'greenfire'], gs_crucible_split: [2, 'greenfire'], gs_moulds_hot: [1.5, 'ember'], gs_bars_hot: [1.5, 'ember'],
   /* the Icehouse: Krell's braziers along the sled road */
   ih_brazier: [4, 'brazier'],
+  /* the Unmarked Catacombs: the fire in the Keeper's hands */
+  uc_keeper_fire: [7, 'hearth'],
+  /* the Wyvern Roost: the burn */
+  wr_hot_glass: [3, 'ember'],
+  /* the Ox Road: what the runners dropped */
+  ox_live_coals: [2, 'ember'],
+  /* Carter's Rest: the hearth, the torches by the doors, and the lanterns down the yard */
+  cr_hearth_logs: [8, 'hearth'], cr_wall_torch: [5, 'torch'], cr_lantern_post_inn: [5, 'lamp'], mh_lantern_post: [4, 'lamp'], cr_brew_kettle: [2, 'ember'],
+  /* the Saltings: the chapel's torches, and the fire under the boiling shed's pan */
+  salt_wall_torch: [5, 'torch'], salt_boiling_shed: [4, 'hearth'],
+  /* the Muster Barrows: the lanterns left on the graves burn cold */
+  mu_grave_lantern: [5, 'gravelight'],
+  /* Hobb's Fell: lanterns down the yards, and the pitch on the boil */
+  fell_lantern_post: [5, 'lamp'], fell_pitch_fire: [4, 'hearth'],
+  /* the Pyre Field: the Great Pyre, the pyres still alight, and the priests' braziers */
+  pf_great_pyre: [8, 'hearth'], pf_pyre_fire: [6, 'hearth'], pf_pyre_fire_turned: [6, 'hearth'], pf_brazier: [3, 'brazier'],
+  /* the Lime Kilns: a fire in every open mouth, and the burners' baskets of coals */
+  lk_kiln_fire: [6, 'hearth'], lk_kiln_fire_turned: [6, 'hearth'], lk_burners_kiln: [5, 'hearth'], lk_coal_basket: [3.5, 'brazier'],
+  /* the Charwood: trees burning at the foot, and Smolder's pit */
+  cw_wood_fire: [5.5, 'ember'], cw_wood_fire_turned: [5.5, 'ember'], cw_coal_tin: [2, 'ember'],
+  /* Gallowgate: what the body-takers dig by */
+  gg_bank_torch: [5, 'torch'], gg_lantern_post: [3, 'torch'],
+  /* the Cobalt Delvings: the miners' torches, and the heap under the shrine */
+  cd_wall_lamp: [5, 'torch'], cd_cap_cluster: [2.5, 'cobaltglow'],
+  /* the Sallow Moss: what the drowned company carried, still burning, and the rings round the Stone */
+  sm_cold_torch: [6, 'marshlight'], sm_cold_brazier: [5, 'marshlight'], sm_drowned_lantern: [5, 'marshlight'], sm_drowned_stone: [7, 'marshlight'], sm_rushlight_post: [2.5, 'candle'],
+  /* Krell's Hold: torches on the walls, candles in the Crypt */
+  kh_wall_torch: [5, 'torch'], kh_candle_stand: [3, 'candle'], kh_gatehouse: [4, 'torch'],
   /* the Warrens: the goblins' lanterns, and the copper on the boil */
   cw_lantern_post: [3.5, 'lamp'], cw_melting_pot: [4.5, 'hearth'], cw_stew: [1.5, 'ember'], cw_candle_skull: [1.5, 'candle'],
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],
@@ -37,7 +65,7 @@ export const POOL = Object.freeze({ steps: 12, fall: 1.2, rag: 3, wall: 1.2, squ
  * middle]. Light added to the picture, not a share of it, so it shows over dark roofs and trees too. `steps` flat rings, no blur.
  */
 export const GLOW = Object.freeze({ steps: 7, tints: Object.freeze({
-  lamp: [52, 0.5], torch: [36, 0.4], brazier: [48, 0.46], hearth: [72, 0.42], window: [24, 0.4], ember: [26, 0.24], greenfire: [34, 0.3], candle: [16, 0.24], bluecap: [20, 0.3],
+  lamp: [52, 0.5], torch: [36, 0.4], brazier: [48, 0.46], hearth: [72, 0.42], window: [24, 0.4], ember: [26, 0.24], greenfire: [34, 0.3], candle: [16, 0.24], bluecap: [20, 0.3], gravelight: [46, 0.42],
 }) });
 
 /** Window panes [x, y, w, h] in each building's own sprite (atlas-common, atlas-havora), for the town after dark. `lit` panes are drawn lit already. */

@@ -33,11 +33,16 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
+//   TI-17 the first question Talents asks shows all three Talent Trees and both presses whole at 1366x641 in three languages (the third party audit, 2026-12-27)
+//   TI-15 on half a screen (955x936, the 50-party audit, 2026-12-26) the picked Talent, its press and both tabs of the side are whole in three languages, and
+//         the map slides to the Talent picked
 //   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Ultimate Ability before it is learned, its
 //         panel says what it takes and never a Level the hero needn't wait for, and Plan Build fills the planner with it and sends nothing until
 //         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
 //   TI-14 (Tyler, 2026-12-26) an ability a Road teaches at its eighth step is found the same way, in three languages: its name and gold frame on the map, learned or
 //         not, first in its panel, in the planner by one press, and in the list of weapon types
+//   TI-15 Armor Expertise: the map shows the bonus the hero has (its weapon type's own until it chooses), a press sends ONE hr_talent_expertise_set and
+//         moves it only on the answer, and in a hunt the press is off and says why; a planned build keeps it. A phone has the same press
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
 //         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -165,6 +170,7 @@ const EVERYTHING = async ([sections, hold]) => {
       if (w !== hold) continue;
       for (const h of S.HEARTH) for (const rank of [1, 10]) look({ view: 'hearth', sel: P.rankSel(h.id, rank) }, h.id + ' rank ' + rank);
       for (const f of S.FAVORED) look({ view: 'hearth', sel: 'f|' + f.id }, 'Favored Enemy ' + f.id);
+      for (const x of S.EXPERTISE) look({ view: 'hearth', sel: 'e|' + x.id }, 'Armor Expertise ' + x.id);
     }
   }
   return { bad, n };
@@ -184,6 +190,21 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }));
     }
+    /* TI-17 the first question Talents asks, on a small laptop: every Talent Tree and both presses whole in the panel (the third party audit, 2026-12-27) */
+    if (runs('TI-17')) await Promise.all(LANGS.map(async (lang) => {
+      const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(5, { ...AT22, weapons: {}, hearth: {}, asks: true, refunded: 0 }), shippedFonts: true });
+      if (!up || !(await opened(page)) || !(await wait(page, (w) => document.querySelectorAll(w + '.itl-pop .itl-choice').length > 2, W, 20000))) fails.push('TI-17 CONTROL: the question did not open in ' + lang);
+      else {
+        await page.waitForTimeout(500);
+        await shot(page, 'talents-iron-first-' + lang);
+        const r = await page.evaluate((w) => {
+          const box = (e) => e.getBoundingClientRect(), pop = document.querySelector(w + '.itl-pop'), host = box(pop.closest('.itl-over-foot')), win = box(document.querySelector(w + '.hs-win-body')), all = [...pop.querySelectorAll('.itl-choice, .itl-act > button')];
+          return { n: all.length, out: all.filter((e) => { const b = box(e); return b.left < host.left - 1 || b.right > host.right + 1 || b.top < host.top - 1 || b.bottom > Math.min(host.bottom, win.bottom) + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 30)) };
+        }, W);
+        if (r.n !== 5 || r.out.length) fails.push('TI-17 at 1366x641 in ' + lang + ' (' + r.n + ' read) these are cut or out of sight: ' + r.out.join(' · '));
+      }
+      await ctx.close();
+    }));
     /* two pages at a time: four starve a four-core runner */
     const looks = SCREENS.map((x) => [...x, 'en']).concat(LANGS.slice(1).map((lang) => ['1366-town', 1366, 768, true, lang]));
     if (runs('TI-1')) for (const pair of [looks.slice(0, 2), looks.slice(2, 4), looks.slice(4)]) await Promise.all(pair.map(async ([size, width, height, town, lang]) => {
@@ -210,6 +231,23 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-1 console errors at ' + where + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }));
+    if (runs('TI-15')) for (const lang of LANGS) {
+      const { ctx, page, errors, up } = await start({ lang, viewport: { width: 955, height: 936 }, mutateEnv: hero(22, AT22, { town: true }), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-15 CONTROL: the window did not open in ' + lang);
+      else for (const end of ['first', 'last']) {
+        await page.evaluate(([w, e]) => { const l = [...document.querySelectorAll(w + '.itl-over .itl-n:not(.is-road)')].sort((a, b) => parseFloat(getComputedStyle(a).left) - parseFloat(getComputedStyle(b).left)); l[e === 'first' ? 0 : l.length - 1].click(); }, [W, end]);
+        await page.waitForTimeout(500);
+        const r = await page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), side = q('.itl-side').getBoundingClientRect(), view = q('.itl-view').getBoundingClientRect(), on = q('.itl-map [aria-pressed="true"]').getBoundingClientRect();
+          const cut = [...document.querySelectorAll(w + '.itl-side :is(button, h3, p, b)')].filter((e) => e.getClientRects().length).filter((e) => { const b = e.getBoundingClientRect(); return b.left < side.left - 1 || b.right > side.right + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'; });
+          return { side: Math.round(side.width), cut: cut.map((e) => e.textContent.trim().slice(0, 30)), seen: on.left >= view.left - 1 && on.right <= view.right + 1 };
+        }, W);
+        await shot(page, 'talents-iron-half-' + end + '-' + lang);
+        if (r.cut.length || !r.seen) fails.push('TI-15 the ' + end + ' Talent at 955x936 in ' + lang + ' reads ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('TI-15 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('TI-2')) {
       const { ctx, page, up } = await start({ mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
@@ -301,6 +339,33 @@ async function checks(overrides, shots, opts) {
         if (JSON.stringify(went) !== '[8]') fails.push('TI-3 the answer to that question sent ' + JSON.stringify(went));
       }
       await c.ctx.close();
+    }
+    if (runs('TI-15')) {
+      const view = act('tl-view', '[data-view="hearth"]'), asks = (s) => JSON.stringify(sent(s, 'hr_talent_expertise_set').map((c) => [c.body.p_slot, c.body.p_expertise]));
+      const { ctx, page, s, up } = await start({ mutateEnv: hero(64, AT64), shippedFonts: true });
+      s.answer = { hr_talent_expertise_set: says(s, (_, b) => ({ expertise: b.p_expertise })) };
+      const on = () => page.$$eval(W + '.itl-over [data-sel^="e|"].is-learned', (l) => l.map((e) => e.dataset.sel).join());
+      if (!up || !(await opened(page))) fails.push('TI-13 CONTROL: the window did not open');
+      else {
+        await press(page, view);
+        if (await on() !== 'e|crit') fails.push('TI-15 a sword starts on ' + await on());
+        await press(page, at('e|dodge'));
+        if (asks(s) !== '[]' || !/8% chance to dodge/.test(await said(page, '.itl-side'))) fails.push('TI-15 a look sends ' + asks(s) + ' or says nothing: ' + await said(page, '.itl-side'));
+        await press(page, act('tl-expert'), 900);
+        if (asks(s) !== '[[0,"dodge"]]' || await on() !== 'e|dodge') fails.push('TI-15 Choose sent ' + asks(s) + ' and the map shows ' + await on());
+        await shot(page, 'armor-expertise');
+        await press(page, act('tl-planner'));
+        if (await on() !== 'e|dodge') fails.push('TI-15 the planner forgets the bonus: ' + await on());
+      }
+      await ctx.close();
+      const h = await start({ mutateEnv: hero(64, AT64, { town: false }) });
+      if (!h.up || !(await opened(h.page))) fails.push('TI-15 CONTROL: the window did not open in a hunt');
+      else {
+        await press(h.page, view);
+        await press(h.page, at('e|defense'));
+        if (await h.page.$eval(W + act('tl-expert'), (e) => e.disabled).catch(() => 'missing') !== true || !/Requires Town/i.test(await said(h.page, '.itl-side'))) fails.push('TI-15 the bonus can be changed in a hunt: ' + await said(h.page, '.itl-side'));
+      }
+      await h.ctx.close();
     }
     if (runs('TI-4')) {
       const { ctx, page, s, up } = await start({ mutateEnv: hero(64, AT64) });
@@ -766,6 +831,9 @@ const planted = (over) => tickerMutant(over, pure);
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-17 the Talent Trees stand one under the other', 'src/shell/windows/talents/pops.js', "across: true, rows: list })", "rows: list })"],
+  ['TI-15 the side gets what the map leaves', 'src/styles/iron-talents.css', 'minmax(0, 700px) minmax(240px, 1fr)', '700px minmax(0, 1fr)'],
+  ['TI-15 the map stays where it was', 'src/shell/windows/talents/iron.js', 'if (sc.shown !== at && slim && place) view.scrollLeft', 'if (false) view.scrollLeft'],
   ['TI-0 a Talent has no mark of its own', DIR + 'iron-art.js', "thresher: ['harrow', 'area', 'area+echo',", "thresher: ['harrow', 'area', 'area+ecko',"],
   ['TI-0 a line of a Vow has no words', DIR + 'panel.js', "t('roads.vow'), ...stepState", "t('roads.vows'), ...stepState"],
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
@@ -779,6 +847,8 @@ const MUTANTS = [
   ['TI-12 a Road names two Traits that don\'t add', 'src/data/road-says.js', "['worrier', 'rat_catcher', 'lingering_wounds']", "['worrier', 'rat_catcher', 'seam_sense']"],
   ['TI-3 Learn sends the Talent twice', DIR + 'presses.js', "if (!asks) { learn(ctx, sc, v, p, repaint, o);", "if (!asks) { learn(ctx, {}, v, p, repaint, o); learn(ctx, sc, v, p, repaint, o);"],
   ['TI-3 the eighth step is sent before it asks', DIR + 'presses.js', "commits(v, p.id, p.k) ? 'commit' : null", 'null'],
+  ['TI-15 the bonus can be changed in a hunt', DIR + 'panel.js', "act: 'tl-expert', off: on || !!wait || v.busy", "act: 'tl-expert', off: on || v.busy"],
+  ['TI-15 the map moves the bonus before the answer', DIR + 'presses.js', "run(() => setExpertise(who, cs, id), () => '');", "v.tl.expertise = 'crit'; v.tl.on.clear();"],
   ['TI-4 Auto-Allocate places the points before it asks', DIR + 'presses.js', "sc.pop = id && id !== was ? id : null;", "sc.pop = id && id !== was ? id : null; if (id === 'auto') setTalentAuto(who, cs, v.tl.hand, followed(v, sc));"],
   ['TI-4 the reset sends a price of its own', DIR + 'presses.js', 'resetTalents(who, cs, q.price)', 'resetTalents(who, cs, 0)'],
   ['TI-4 a reset can be pressed in a hunt', DIR + 'pops.js', "off: short || v.hunting || v.busy })], parts: [", "off: short || v.busy })], parts: ["],

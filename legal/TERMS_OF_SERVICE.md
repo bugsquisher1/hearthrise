@@ -14,15 +14,15 @@ These Terms of Service ("Terms") govern your access to and use of Hearthrise, a 
 
 You must be at least 13 years old (or 16 where the law sets that age) to play Hearthrise. If you are younger than the age of majority where you live, a parent or guardian must agree to these Terms for you.
 
-<!-- DECISION / LAWYER: the minimum age is the old draft's. The sign-up asks for no age. -->
+<!-- DECISION / LAWYER: the minimum age is the old draft's. The Create Account screen says players must be at least 13 (src/data/text/entry.js `age`). It asks for no age. -->
 
 ## 2. Your account and characters
 
 You sign in with an email address and a password. You are responsible for keeping them secure. Do not share, sell or transfer your account. We may suspend or end accounts that break these Terms or that we reasonably believe are being used fraudulently.
 
-Every account has two character slots. You can buy more with in-game gold, up to five characters in all. Up to four characters on an account can play at once (hunt, gather, craft), and the game also limits how many can play at once from one network.
+Every account can have four characters, at no cost. All four can play at once (hunt, gather, craft), and the game also limits how many can play at once from one network.
 
-<!-- Verified: two owned slots per account, more bought with gold up to five (src/session, CHANGELOG v0.2.86 prices), maxConcurrentCharacters 4 and the per-network cap (supabase/migrations/2027-01-19-play-cap.sql). The old draft said "five characters per account" unlocked by milestones, a "Hearth Hall Premium pack" or an in-app purchase: none of those exist. -->
+<!-- Verified 2026-12-27: four slots per account from the start, none for sale (src/data/shops.js HERO_SLOTS, public.hr_hero_slots), maxConcurrentCharacters 4 and the per-network cap (supabase/migrations/2027-01-19-play-cap.sql). The old draft said "five characters per account" unlocked by milestones, a "Hearth Hall Premium pack" or an in-app purchase: none of those exist. -->
 
 ## 3. License
 
@@ -122,7 +122,7 @@ You agree to defend and protect the Developer against claims, losses, damages an
 
 ## 13. Ending your account
 
-You can stop playing at any time. To have your account deleted, ask us (see the Privacy Policy). We may suspend or end your account or your access to online services for any reason, including breaking these Terms, with or without notice. When your account ends, your license ends and we may delete your account's characters and data.
+You can stop playing at any time. You can delete your account in Settings, under Account (see the Privacy Policy). We may suspend or end your account or your access to online services for any reason, including breaking these Terms, with or without notice. When your account ends, your license ends and we may delete your account's characters and data.
 
 ## 14. Changes to these Terms
 

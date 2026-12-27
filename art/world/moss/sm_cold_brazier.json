@@ -1,0 +1,38 @@
+{
+  "id": "sm_cold_brazier",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "sm_cold_brazier.png",
+  "frame": [
+    32,
+    43
+  ],
+  "anchor_px": [
+    16,
+    42
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 8,
+      "loop": true,
+      "dirs": {
+        "s": 4
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "edit_image_pro_flash (text, palette held) on a modelled still",
+    "image": "973313b5-f15b-553a-ab3d-44ca1b48b283",
+    "job": "388a50a7",
+    "sketch": "art/review/morrow-kit/ox-props4/cage-still.png"
+  },
+  "notes": "The Sallow Moss: one of the company's braziers, alight with the same cold fire (morrow/mh_vigil_brazier, every line of it its own).",
+  "drawn": "tools/world-art/moss-ground.mjs",
+  "of": "morrow/mh_vigil_brazier"
+}

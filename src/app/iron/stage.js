@@ -15,7 +15,7 @@ import { createScene, NAME_Y } from './scene.js';
 import { standAt } from './parts.js';
 import '../../data/text/late/entry.js';
 
-const TIGHT_W = 1500, LOW_H = 860, SOUND_H = 52, EDGE = 5, LOW_TAG = 18, SAID = 30;   // SAID: a refusal's line in a form
+const TIGHT_W = 1500, LOW_H = 860, SOUND_H = 52, EDGE = 5, LOW_TAG = 18, SAID = 30, PLATE_H = 22;   // SAID: a refusal's line in a form
 /* the forged name's sheet: three heats beside each other, and the art px of it that hangs on the banner's pole */
 const NAME = Object.freeze({ w: 309, h: 54, mid: 181 });
 
@@ -45,7 +45,17 @@ export function createStage(win, version) {
     frame.style.top = top + 'px';
     tag.style.top = top - over + 'px';
     tag.style.visibility = top - over < EDGE ? 'hidden' : '';
+    if (now.door && el.classList.contains('is-up')) crest(top, over);
     el.classList.toggle('is-snug', top + tall > H - SOUND_H);
+  };
+  /* UPRIGHT, THE NAME STANDS OVER THE WINDOW, never behind it (the second party audit, 2026-12-27): above the tagline, or in its place where the page has
+     no room for both */
+  const crest = (top, over) => {
+    const both = top - over - NAME.h - 6 >= 4, alone = top - PLATE_H - NAME.h >= 4;
+    if (!both && alone) tag.style.visibility = 'hidden';
+    mark.style.visibility = both || alone ? '' : 'hidden';
+    mark.style.left = Math.round((self.size().w - NAME.w) / 2) + 'px';
+    mark.style.top = Math.round(both ? top - over - NAME.h - 6 : top - PLATE_H - NAME.h) + 'px';
   };
   /* a form that grew after it was laid out (the servers' line, a refusal) and pushed the tagline out is laid out again, once at that height */
   const grows = win.ResizeObserver ? new win.ResizeObserver(() => { seat(); if (now.door && tag.style.visibility && frame.offsetHeight !== laid) self.layout(); }) : null;
@@ -66,6 +76,7 @@ export function createStage(win, version) {
       z = Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
       scene.look({ W, H, z, fx: 800, fy: 590, px: free / 2, py: up ? Math.max(H - frame.offsetHeight - 90, 239) : Math.max(H * 0.645, 239 * z) });
       const [hx, ty] = scene.at(800, NAME_Y);
+      mark.style.visibility = '';
       mark.style.left = Math.round(hx - NAME.mid * z) + 'px';
       mark.style.top = Math.round(ty) + 'px';
       mark.style.setProperty('--z', String(z));

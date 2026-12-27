@@ -21,10 +21,10 @@ export const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 
 /* AN ABILITY'S STEP WITH ANOTHER SLOT OPEN (a phone, 2026-12-26): "pick Stand Fast, then press Save" over the food's slot took the food off the bar, and
    the ring stood on a slot the window covers. The window shuts first. */
 export const CFG = 'configure-action';
-const SLOT_STEPS = new Set(['cellar_crowd', 'cellar_interrupt']);
+const SLOT_STEPS = new Set(['crowd_ability', 'king_ahead']);
 export function otherSlot(ctx, card) {
   if (!SLOT_STEPS.has(card.id) || !Number.isInteger(card.barSlot) || !ctx.wm.isOpen(CFG)) return null;
   const open = draftOf(ctx.character).open;
   return open === null || open === card.barSlot ? null
-    : { ...card, said: true, part: 'other_slot', win: CFG, whole: true, holdOpen: true, text: t('coach.cellar_other_slot'), textIn: null, rings: [inWin(CFG, '.ca-close'), inWin(CFG, '.hs-win-head [data-hs-close]')] };
+    : { ...card, said: true, part: 'other_slot', win: CFG, whole: true, holdOpen: true, text: t('coach.other_slot'), textIn: null, rings: [inWin(CFG, '.ca-close'), inWin(CFG, '.hs-win-head [data-hs-close]')] };
 }

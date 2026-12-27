@@ -38,11 +38,11 @@ import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
-import { backToFight, inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
 import { replayCard, replayPress } from './coach-replay.js';
-import { roomWaiting } from './last-room.js';
+import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 
 /**
@@ -142,7 +142,7 @@ export function coachFactsOf(cs, account) {
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
-    roomWaits: !!roomWaiting({ account }, cs),   // the Gnawler, for a party that has not fought him (last-room.js)
+    lesson: tripLesson(cs, open),   // one lesson a trip to town (coach-trips.js)
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
     grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
@@ -246,23 +246,21 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, backToFight(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c))); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
 /** Does the phone's report leave the next step to that tip? */
-export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'last_room' && c.id !== 'go_below'; };
+export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'go_below'; };
 function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
-  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && (must.door || must.start) ? must : null; }   // but a lesson the hunt waits for, and the tutorial's own button
+  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && must.start ? must : null; }   // but the tutorial's own button
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined;
-  /* a meal that finishes while the player is choosing the hunt waits: the tip for Hunts gave way to the food's, which no sheet over the World shows (played on a phone, 2026-12-26) */
-  if (sh && ctx.wm && ctx.wm.isOpen('hunts')) sh = { ...sh, hid: new Set([...(sh.hid || []), 'roast_wait', 'first_roast']) };
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined;
   const without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
   if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
   const had = HELD.get(cs);
-  const show = (c, since) => { if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c); HELD.set(cs, { card: c, since }); return c; };
+  const show = (c, since) => { if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c); HELD.set(cs, { card: c, since }); if (!had || had.card.id !== c.id) noteLesson(cs, c, ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : []); return c; };
   if (!card) { HELD.delete(cs); return null; }
   if (!had || had.card.id === card.id) return show(card, had ? had.since : now);
   return show(card, now);
@@ -298,8 +296,8 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      teaches (residue `coach.read`, markCoachRead) and hides one a server fact finishes (residue `coach.hid`, markCoachHid:
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
-  /* a door's card (hunt-tutorial.js `door`) has no foot: it goes when its press is made or the room begins */
-  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door ? ''
+  /* (a `door` card, one beside the press it asks for, has no foot) */
+  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
     + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
@@ -395,7 +393,7 @@ function sameCardWords(have, html) {
 /** The coach's fold, open, Got it and close presses, from wherever it is drawn (this row, the hunt top bar, a window).
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
-  if (actTimeOffer(ctx, el, action, ev)) return true;
+  if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;
   if (action === 'coach-start') { if (ev.type === 'click') startTutorial(ctx, heldCard(ctx), el); return true; }
   if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;
   if (ev.type !== 'click') return true;
@@ -437,12 +435,12 @@ export function actCoach(ctx, el, action, ev) {
   const doc = el.ownerDocument;
   const hadFocus = !!doc && !!doc.activeElement && el.contains(doc.activeElement);
   /* Opening clears the mark: the card the player now sees is the one they have seen. The reads are the account's and do not move. */
-  /** @type {{ back?: string, backAt?: number, hid?: string[], hidIn?: string, quiet?: string, quietIn?: string }} */
+  /** @type {{ back?: string, backAt?: number, hid?: string[], hidIn?: string, quiet?: string, quietIn?: string, lesson?: string, lessonIn?: string }} */
   const keep = {};
   const r = cs.record && cs.record.residue && cs.record.residue.coach;
   if (r && r.back) { keep.back = r.back; if (Number.isSafeInteger(r.backAt)) keep.backAt = r.backAt; }
   if (r && Array.isArray(r.hid) && r.hid.length && typeof r.hidIn === 'string') { keep.hid = r.hid.slice(); keep.hidIn = r.hidIn; } // a fold keeps this visit's hides
-  if (r && typeof r.quiet === 'string' && typeof r.quietIn === 'string') { keep.quiet = r.quiet; keep.quietIn = r.quietIn; }   // ...and its quiet card
+  for (const k of ['quiet', 'quietIn', 'lesson', 'lessonIn']) if (r && typeof r[k] === 'string') keep[k] = r[k];   // ...its quiet card, and this trip's lesson
   cs.setResidue('coach', Object.assign(action === 'coach-min' ? { min: true, seen: card.id } : { seen: card.id }, keep));
   /* The box is redrawn on the residue change (one repaint per task): keep the keyboard on the coach's control. */
   if (hadFocus) queueMicrotask(() => { const b = el.querySelector('[data-hs-act^="coach-"]'); if (b) b.focus(); });

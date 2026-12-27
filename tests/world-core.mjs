@@ -831,7 +831,7 @@ async function check(M) {
           : k === 'drawImage' ? (...a) => log.push('d' + (a[0] && typeof a[0].id === 'string' ? a[0].id : '?') + ':' + a.slice(1).join(','))
           : () => g),
       });
-      const c = { width: 0, height: 0, log, getContext: () => g, addEventListener() {}, setAttribute() {}, remove() {},
+      const c = { width: 0, height: 0, log, getContext: () => g, heard: {}, addEventListener(type, fn) { this.heard[type] = fn; }, setAttribute() {}, remove() {},
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) };
       canvases.push(c);
       return c;
@@ -914,6 +914,17 @@ async function check(M) {
     ok('W5', typeof onResize === 'function' && resizedHeld >= 1 && blanked === 0 && firstSize === '1440x900' && shown.width === 1440 && shown.height === 800,
       'a resize met while a frame is held must keep the last frame (' + blanked + ' of ' + resizedHeld + ' held frame(s) resized, so cleared, the shown canvas from '
       + firstSize + '; after the paint ' + shown.width + 'x' + shown.height + ', want 1440x800)');
+    /* W5 (report #82: "Black screened again while fishing. Zooming in/out resolved"): the graphics card starts again and blanks every kept
+       picture, telling only the ones a frame draws on. The ground's chunks are not told: each must be baked again, or the ground stays black under a hero who stands. */
+    const chunk = (c) => c.width === 16 * T && c.height === 16 * T, blank = canvases.slice(paneFrom).filter(chunk), madeBefore = canvases.length;
+    for (const c of canvases.slice()) if (c.width && c.heard.contextrestored) c.heard.contextrestored();
+    let again = 0;
+    while (!cb.ready(state) && again < 10000) again++;
+    cb.sync(state);
+    const fresh2 = canvases.slice(madeBefore).filter(chunk).length;
+    ok('W5', again >= 1 && fresh2 > 0 && blank.every((c) => !c.width),
+      'a graphics card that starts again blanks the kept ground: ' + blank.filter((c) => c.width).length + ' of ' + blank.length + ' blank chunk(s) still drawn, ' + fresh2 + ' baked again');
+    ok('W5', blank.length > 0, 'CONTROL: no chunk was kept when the graphics card started again');
     /* W5 A FIGHT IS NOT READ EVERY FRAME (2026-12-24): while each frame differs most are painted unread, every one of them is painted, and a scene that
        comes to rest is held within a few frames */
     const k0 = cb.snapshot().kept;
@@ -1579,8 +1590,9 @@ async function check(M) {
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
-      const row = rows[id];
+      const row = rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
       ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
+      if (!row) continue;
       if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
       if (r.haze) ok('HL', new RegExp('--world-haze-' + r.haze[0] + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss) && r.haze[1] > 0 && r.haze[1] <= 0.15, id + ': haze ' + r.haze + ' has no --world-haze token, or is thick enough to hide a floor');
       if (r.rim) ok('HL', r.rim.at.length === r.rim.n.length && r.rim.at.every((a, i) => i === 0 || a > r.rim.at[i - 1]), id + ': rim bands must step outward');
@@ -1718,6 +1730,7 @@ const MUTANTS = [
   ['W6', 'a frame places every object of the map again', 'src/world/core/compose.js', [['    if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;\n', '']]],
   ['W6', 'the cull drops art that reaches into the view from its west edge', 'src/world/core/compose.js', [['if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;', 'if (!near(b[4 * i], b[4 * i + 1], 0, b[4 * i + 3])) continue;']]],
   ['W5', 'the World closes in between two pulls and out again in each', 'src/world/render/canvas-backend.js', [['const ZOOM_IN_HOLD_MS = 20000;', 'const ZOOM_IN_HOLD_MS = 1500;']]],
+  ['W5', 'the ground stays black once the graphics card starts again', 'src/world/render/canvas-backend.js', [['    ground.again(); hold = true;', '    hold = true;']]],
   ['W5', 'the backend keeps no lean: a kiting party jerks the view', 'src/world/render/canvas-backend.js', [['lead: hunt ? lead : undefined,', 'lead: undefined,']]],
   ['W5', 'a fight is read whole every frame', 'src/world/render/canvas-backend.js', [['if (moving >= MOVING_FRAMES) {', 'if (false) {']]],
   ['W5', 'an unread frame stands on old ground', 'src/world/render/canvas-backend.js', [['    if (floorChanged(list.decals, fv.view)) floorTurn++;', '    if (unread <= 0 && floorChanged(list.decals, fv.view)) floorTurn++;']]],
@@ -1788,6 +1801,7 @@ const MUTANTS = [
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
   ['W5', 'a ground opens at x2 and cuts to its auto zoom later (the jumpy tower entry)', 'src/world/render/canvas-backend.js', [['        autoZoom(state, win.performance.now(), true);', '        void 0;']]],
   ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
+  ['HL', 'a light row names a ground no map has', 'src/data/world/hunt-light.js', [['  the_saltings: row({', '  the_saltmarsh: row({']]],
   ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];

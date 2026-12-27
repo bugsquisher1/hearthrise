@@ -410,10 +410,16 @@ export function wardRefund(u, row, mana, pm, inst, t) {
 const MEND_TARGETS = Object.freeze(['self', 'ally', 'party']);
 const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
 
+/* What every shot of one walk of the bar looses (castShotOf), worked out at the first slot that asks: nothing moves until the walk's pick is fired. */
+function shotOnce(inst, hero, h, atMs) {
+  let id;
+  return () => (id === undefined ? (id = castShotOf(inst, hero, h, atMs)) : id);
+}
+
 /* ONE SLOT'S PICK for `hero` (firstUsable's test of a slot, and castNow's): `row` as the hero casts it, its gates, its target, its
    supplies, its version and mana. Answers { row, target, lines, version, mana, pm }, a wait ({ why }) or null (not tested). `react`, a
-   reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
-function tryCast(inst, hero, h, own, slot, cx, sc, react) {
+   reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. `shot`: the walk's shotOnce. */
+function tryCast(inst, hero, h, own, slot, cx, sc, react, shot) {
     const row = shapeNow(hero, own, sc.atMs);   // (a throw, run or burst is up, or it is the ordinary one: talent-rows.js)
     const gate = gateOf(hero, h, row, sc.atMs, inst);
     /* (a Counter is always ready for the attack it stops: foe-attacks.js answers) */
@@ -431,7 +437,7 @@ function tryCast(inst, hero, h, own, slot, cx, sc, react) {
     /* A slot whose supplies the purse cannot pay WAITS (gold_short) and the next slot is tried. It never
        ends the hunt from here: out of gold ends a hunt only for the action actually taken (Tyler 10-14),
        and a slot that cannot pay is never taken (fire() pays what this answered affordable). */
-    const s = suppliesFor(h, row, slot.action, row.ammo > 0 ? castShotOf(inst, hero, h, sc.atMs) : null);
+    const s = suppliesFor(h, row, slot.action, row.ammo > 0 ? shot() : null);
     /* OUT OF RUNES, AND THE SLOT SAYS LEAVE (Tyler 2026-11-08): its turn came with none of its ticked runes left, so the hunt
        ends `runes_out` at the hero's next boundary (action-rules.js END_ORDER; a flag of the span, as goldOut), naming the spell. */
     if (s.why === 'runes_out' && typeof h.hs.runesOut !== 'string') h.hs.runesOut = row.id;
@@ -474,7 +480,8 @@ export function firstUsable(inst, hero, sc, only) {
     && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))
   );
   if (!rows.length) return null;
-  const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null), sc, 'ability');
+  const shot = shotOnce(inst, hero, h, sc.atMs);
+  const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null, shot), sc, 'ability');
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
 }
 
@@ -503,6 +510,7 @@ export function castNow(inst, sc, u, move, o) {
   const R = rowsFor(u);
   const solo = aloneIn(inst.world, u);
   const t = o && o.target ? o.target : null;
+  const shot = shotOnce(inst, u, h, sc.atMs);
   for (const r of slotsFor(h, 'ability')) {
     const row = R[r.slot.action.id];
     if (!row || row.target === 'aura' || !(move === '*heal' ? heals(row) : isMove(row.id, move))) continue;
@@ -510,7 +518,7 @@ export function castNow(inst, sc, u, move, o) {
     if (t && row.target === 'self' && t !== u) continue;
     if (t && row.target === 'party' && !(t === u || dist2(t, u) <= row.radius * row.radius)) continue;
     const foe = o && o.foe && row.target === 'enemy' ? o.foe : null;
-    const pick = tryCast(inst, u, h, row, r.slot, t && row.target === 'ally' ? { ally: t } : foe ? { guard: foe } : null, sc, { free: !!(o && o.free) });
+    const pick = tryCast(inst, u, h, row, r.slot, t && row.target === 'ally' ? { ally: t } : foe ? { guard: foe } : null, sc, { free: !!(o && o.free) }, shot);
     if (!pick || pick.why) continue;
     /* (a reaction's monster or nothing: never another monster in its place) */
     if (foe && !('target' in pick && pick.target === foe)) continue;

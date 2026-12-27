@@ -81,8 +81,10 @@ export function patchHero(el, ctx, sc, cs) {
   attr(st, 'title', doing(sum));
   cls(st, 'is-hunt', sum.doing.kind === 'hunting');
   cls(st, 'is-work', !['hunting', 'idle'].includes(sum.doing.kind));
-  prop(el.querySelector('.ah-worn'), 'hidden', im);
-  if (!im) markup(el.querySelector('.ah-worn'), wornHtml(ctx, sc, cs));
+  /* worn gear is no answer to Food, Materials or Valuables: over the bag it hid what the tab was pressed for (the 50-party audit, 2026-12-26) */
+  const dressed = sc.tab === 'all' || sc.tab === 'gear';
+  prop(el.querySelector('.ah-worn'), 'hidden', !dressed);
+  if (dressed) markup(el.querySelector('.ah-worn'), wornHtml(ctx, sc, cs));
   prop(el.querySelector('.ah-imb'), 'hidden', !im);
   prop(el.querySelector('.ah-body'), 'hidden', im);
   if (im) { markup(el.querySelector('.ah-imb'), imbHtml(ctx, cs)); return; }

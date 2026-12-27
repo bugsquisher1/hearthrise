@@ -18,7 +18,7 @@
 // Authored in plan coordinates (town/plan.js) and stored as map tiles.
 //
 // ACTIVITY → STATION (stationFor): which station a hero's town activity stands it at: the Great
-// Hearth's fuel run → the Hearth; training → the yard; a hunt → its departure; anything else → the
+// Hearth's fuel run → the Hearth; training → the yard (by its skill); a hunt → its departure; anything else → the
 // square. Since the bench cut (09-crafting 4.17) no gathering or bench activity exists: the yards
 // where the trades were worked keep their props and taps and host no body.
 //
@@ -96,6 +96,9 @@ const FIRES = [['havora_cook_spit', 61, 32], ['havora_cook_spit', 66, 31], ['hav
 /* the training yard: 8 dummies scattered over the yard, three fighters to a dummy */
 const DUMMIES = [['ty_straw_dummy', 62, 64], ['ty_straw_dummy_helm', 66, 66], ['ty_straw_dummy', 71, 63], ['ty_straw_dummy_split', 75, 65],
   ['ty_straw_dummy_helm', 63, 70], ['ty_straw_dummy', 68, 71], ['ty_straw_dummy_split', 73, 69], ['ty_straw_dummy', 76, 72]];
+/* the archery lane's two butts at the yard's north-west corner, and the rune corner's lectern on its south edge */
+const BUTTS = [['ty_butt_small', 58, 62], ['ty_archery_butt', 60, 62]];
+const RUNES = [['ty_rune_lectern', 71, 75]];
 /* the quarry: 24 rock nodes in small clusters that hug the mountain (lane/b-havora-polish 2026-10-26): veins under the north
    face, a heap either side of the cart path by the mine mouth, a cluster round the outcrop in the middle of the floor, coal
    seams along the east face and by the low outcrop; copper nearest the mouth, the Common's rocks in the middle, coal at the
@@ -164,9 +167,14 @@ const ROWS = [
   { id: 'tavern_kitchen', district: 'tavern', kind: 'artisan', opens: work(), props: FIRES,
     stands: FIRES.flatMap(([, x, y]) => [[x, y + 1], [x + 1, y + 1]]),
     overflow: [[65, 31], [68, 30], [64, 32], [68, 32], [69, 31], [63, 31], [67, 33], [62, 31], [70, 31], [67, 34], [63, 34], [61, 30], [66, 35], [68, 34]], fallback: 'square_benches' },
-  /* THE TRAINING YARD: three to a dummy */
+  /* THE TRAINING YARD: three to a dummy; archers south of the butts between the range posts, casters by the rune corner a throw south of the
+     dummies (Tyler 2026-12-26: "Training needs to not be at the hunting gate"). A full lane or corner takes its next hero to the dummies */
   { id: 'training_yard', district: 'training', kind: 'training', opens: win('training'), props: DUMMIES,
     stands: DUMMIES.flatMap(([, x, y]) => [[x, y + 1], [x - 1, y + 1], [x + 1, y + 1]]), overflow: [], fallback: 'square_benches' },
+  { id: 'training_range', district: 'training', kind: 'training', opens: win('training'), props: BUTTS,
+    stands: [[61, 67], [58, 67], [60, 70], [58, 69], [62, 69], [61, 74], [59, 70], [61, 72]], overflow: [], fallback: 'training_yard' },
+  { id: 'training_runes', district: 'training', kind: 'training', opens: win('training'), props: RUNES,
+    stands: [[69, 74], [67, 74], [72, 73], [65, 73], [74, 73], [70, 76], [73, 74], [64, 74]], overflow: [], fallback: 'training_yard' },
   /* GATHERING: one hero to a tree, a rock, a stretch of shore or a plot */
   { id: 'westwood', district: 'westwood', kind: 'gather', opens: work(), props: TREES,
     stands: treeStands(TREES), overflow: [], fallback: 'square_benches' },
@@ -207,9 +215,11 @@ export const TAP_WINDOWS = Object.freeze(Array.from(new Set(Object.values(TAP_OP
    (lane/cloud-retire-flame-skill, 2026-12-05): the Hearth keeps its stands for a named fuel's visit (hr_town_place 'visit'). */
 export const ACTIVITY_STATIONS = Object.freeze({
   artisan: Object.freeze({}),
-  trade: Object.freeze({ mining: 'mine', woodcutting: 'westwood', fishing: 'shore', farming: 'farm', cooking: 'tavern_kitchen',
+  trade: Object.freeze({ mining: 'mine', woodcutting: 'westwood', fishing: 'river_bank', farming: 'farm', cooking: 'tavern_kitchen',
     smithing: 'smithy_forges', woodcrafting: 'smithy_benches', artificing: 'smithy_benches', runecutting: 'rune_block' }),
+  /* a hero in training, at the yard or on its house's dummy: by the skill it trains, else (Melee, Defense) at the dummies */
   training: 'training_yard',
+  trainingSkill: Object.freeze({ ranged: 'training_range', magic: 'training_runes' }),
   /* a hunt leaves from its map's way in: the cellar hatch, the sewer grate, else the gatehouse */
   hunt: Object.freeze({ mill_cellar: 'mill_hatch', millrace_sewer: 'sewer_grate' }),
   huntDefault: 'gatehouse',
@@ -227,7 +237,7 @@ export function stationFor(a) {
   if (!a || typeof a.kind !== 'string') return A.idle;
   if (a.kind === 'artisan') return A.artisan[a.skill] || A.idle;
   if (a.kind === 'trade') return (Object.hasOwn(A.trade, a.trade) && A.trade[a.trade]) || A.idle;
-  if (a.kind === 'training') return A.training;
+  if (a.kind === 'training') return (Object.hasOwn(A.trainingSkill, a.skill) && A.trainingSkill[a.skill]) || A.training;
   if (a.kind === 'hunt') return (a.map && A.hunt[a.map]) || A.huntDefault;
   if (a.kind === 'arrival') return A.arrival;
   return A.idle;

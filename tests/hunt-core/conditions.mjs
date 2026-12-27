@@ -455,6 +455,34 @@ const cases = {
     if (!vs('ink_lash', 'target_resists') || vs('ink_lash', 'target_weak')) return 'Ink Lash at ' + stone + ', which resists magic, does not read as resisted';
     return vs('blood_ledger', 'target_resists') ? 'an ability that strikes nothing reads as resisted' : null;
   },
+  /* A FULL BAR COSTS WHAT A SHORT ONE DOES: 20 slots, each asking three times what the party strikes with, read the party's bars once, not once a
+     question; and a bar of shots with nothing to shoot works out its ammo once a walk, not once a shot. Counted, never timed. */
+  'a-full-bar-reads-the-party-once': (M) => {
+    const h = hero(M, 1, 12, 3, { role: 'mage', target: 10 }), mate = hero(M, 2, 13, 3, { role: 'mage' }), slime = mon(M, 10, 0, 13, 4, { kind: 'slime', target: 1 });
+    const inst = instOf(M, world(M, [h, mate, slime])), ask = c('target_resists_party', 'eq', true);
+    let reads = 0;
+    const counted = (list) => rows(list).map((r) => Object.defineProperty({ rule: r.rule, at: r.at }, 'slot', { enumerable: true, get: () => { reads++; return r.slot; } }));
+    const full = Array.from({ length: 20 }, () => ab('unwrite', [ask, ask, ask])), row = heroRow(M, { range: 6, slots: rows(full) });
+    h.weaponType = mate.weaponType = 'neutral';
+    inst.heroes = { 1: row, 2: heroRow(M, { range: 6, slots: counted(full) }) };
+    if (row.slots.length !== 21) return 'the full bar was not taken as saved';
+    const walk = () => { reads = 0; for (const r of row.slots) M.cond.testSlot(inst, h, row, r.slot, 1000); return reads; };
+    walk();
+    const again = walk();
+    if (again) return 'a walk of 20 slots read a party mate\'s bar ' + again + ' times after the first';
+    const dry = (n) => {
+      const u = hero(M, 1, 12, 3, { role: 'ranger', target: 10 }), foe = mon(M, 10, 0, 14, 3, { target: 1 }), x = instOf(M, world(M, [u, foe], { phase: 'fight' }));
+      let asked = 0;
+      const shots = Array.from({ length: n }, () => ab('precision_shot')), hr = heroRow(M, { range: 6, ammo: null, slots: rows(shots).map((r) => (r.rule === 'd_attack'
+        ? { rule: r.rule, slot: Object.defineProperty({ action: r.slot.action, join: 'and' }, 'conditions', { get: () => { asked++; return []; } }) } : r)) });
+      x.grid = openGrid(M); x.heroes = { 1: hr }; u.mana = u.maxMana = 500;
+      M.abilities.firstUsable(x, u, { atMs: T0, emit() {} });
+      return asked;
+    };
+    const one = dry(1), many = dry(20);
+    if (!one) return 'the shot never looked for its ammo: the case tests nothing';
+    return many !== one ? '20 shots with no ammo read the ammo slots ' + many + ' times, one shot ' + one : null;
+  },
   /* ENEMY ATTACKING (owner 2026-12-25: "if enemy is attacking x character"): who the enemy is after, in the ability's reach; the attack goes to that enemy */
   'whom-an-enemy-is-after': (M) => {
     const h = hero(M, 1, 12, 3, { role: 'melee_dps', target: 10 }), tank = hero(M, 2, 13, 3, { role: 'tank' }), healer = hero(M, 3, 8, 3, { role: 'healer' });
@@ -1469,6 +1497,9 @@ const mutants = [
   { name: '[in range] a saved count on what hits one reads one again (Never Used)', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '    if (areaTopOf(cx.slot, cx.h) === 1) return inRangeOf(cx);\n', '']] },
   { name: '[in range] the weapon\'s range stands for a long arm\'s', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', 'range = (row && row.reach) || (cx.h && cx.h.range), aims', 'range = cx.h && cx.h.range, aims']] },
   { name: '[in range] Turn the Page hits one', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '  if (own && own.spreads) return (2 * own.spreads + 1) ** 2;\n', '']] },
+  { name: '[full bar] a mate\'s bar is read again at every question', case: 'a-full-bar-reads-the-party-once', edits: [['src/core/hunt/conditions.js', '  if (!els) STRUCK.set(rows, (els =', '  STRUCK.set(rows, (els =']] },
+  { name: '[full bar] every shot works its ammo out again', case: 'a-full-bar-reads-the-party-once', edits: [['src/core/hunt/abilities.js', '(id === undefined ? (id = castShotOf(inst, hero, h, atMs)) : id)', 'castShotOf(inst, hero, h, atMs)']] },
+  { name: '[resists] a bare target still resists', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '!MONSTERS[t.kind] || isBare(t)) return false;', '!MONSTERS[t.kind]) return false;']] },
   { name: '[resists] only the hero\'s own attacks are asked', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '  return alliesOf(cx.inst, cx.u).some((a) => {', '  return [cx.u].some((a) => {']] },
   { name: '[resists] the weapon type is left out', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', 'answerPm(t, el, cx.u.weaponType) : null', 'answerPm(t, el, null) : null']] },
   { name: 'slots fire in reverse order', case: 'priority-fallback', edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot']] },
@@ -1577,7 +1608,7 @@ const mutants = [
     edits: [['src/data/hunt-grounds.js', "  const lead = list.find((h) => h.lead === true)\n    || list", "  const lead = list.filter((h) => h.density > 0).sort((a, b) => a.density - b.density)[0]\n    || list"]] },
   { name: 'the lowest seat chooses, not the leader', case: 'density-pull', edits: [['src/data/hunt-grounds.js', "  const lead = list.find((h) => h.lead === true)\n    || list", "  const lead = list"]] },
   { name: 'the settle never hands the member its leader flag', case: 'density-pull', edits: [['src/core/member.js', ' density: h.density || 0, lead: h.lead === true,', ' density: h.density || 0,']] },
-  { name: 'the first packs spawn at the opening hero\'s pick alone', case: 'density-pull', edits: [['src/core/combat-sim.js', ', density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw', ', tier, monsters: monsOf(!!plan), ...(tw']] },
+  { name: 'the first packs spawn at the opening hero\'s pick alone', case: 'density-pull', edits: [['src/core/combat-sim.js', '{ density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw', '{ tier, monsters: monsOf(!!plan), ...(tw']] },
   { name: 'respawns read every member\'s pick, smallest first (Andy 10-20, v0.2.20)', case: 'density-laps',
     edits: [['src/core/combat-sim.js', '        pickOf(members.filter((m) => !m.left && m.unitId !== null)));', '        Math.min(...members.filter((m) => !m.left && m.unitId !== null).map((m) => m.hero.density)));']] },
   { name: 'a full box walls the leader off the pull tile (no pull from the ring\'s edge)', case: 'density-laps',

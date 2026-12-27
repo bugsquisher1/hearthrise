@@ -9,12 +9,7 @@ export const GEAR = {
   view: 'Zobacz ulepszenia',
   upgrade_for: '{hero}: ulepszenie',
   key_level: 'Poziom przedmiotu',
-  key_fine: 'Doskonałe: o 3 wyższy Poziom przedmiotu',
   key_short: 'Za niski Poziom',
   key_up: 'Ulepszenie dla tego bohatera',
   key_who: 'Ulepszenie dla innego bohatera',
-  key_reinforced: 'Wzmocnione: więcej ochrony, mniej celności',
-  key_fitted: 'Dopasowane: więcej celności, mniej ochrony',
-  key_heavy: 'Ciężkie: więcej obrażeń, mniej celności',
-  key_true: 'Wyważone: więcej celności, mniej obrażeń',
 };

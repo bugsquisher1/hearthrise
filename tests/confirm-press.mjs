@@ -708,7 +708,7 @@ async function checks(overrides, shots, opts = {}) {
           const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
             alerts: { list: () => list, mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } }, dismiss() {}, subscribe: () => () => {} },
             /* the alert line is pressed first with no card up (while the card stands no line stands beside it: widgets/alerts.js), then the card */
-            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, open() {}, close() {}, subscribe: () => () => {} } };
+            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, openIds() { return this.up ? ['away'] : []; }, open() {}, close() {}, subscribe: () => () => {} } };
           const out = {}, threw = [];
           window.addEventListener('unhandledrejection', (e) => threw.push(String((e.reason && e.reason.stack) || e.reason)));
           const click = { type: 'click' };

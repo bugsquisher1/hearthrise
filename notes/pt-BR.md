@@ -1,3 +1,48 @@
+## v0.3.55 — 2026-12-27 (Equipamento mais simples e um começo mais rápido)
+
+**O equipamento ficou mais simples.** Peças Finas, Ajustadas, Reforçadas, Pesadas e Certeiras não caem mais, então o equipamento comum se empilha na bolsa. As que você já tem continuam funcionando e sendo vendidas como antes. Todo Raro agora tem 3 Níveis de Item a mais, inclusive os que você já tem.
+
+**Escolha sua Especialidade em Armadura.** É um novo bônus grátis nos Talentos. Escolha 8% menos dano recebido, 8% de Chance de Esquiva ou 5% de Chance de Crítico para cada herói. Você pode trocar na cidade. Ela começa na opção que combina com a sua arma.
+
+**Monstros depois do Nível 50 têm mais Vida.** O aumento começa pequeno em A Casa do Gelo e chega a 25% nas áreas de caça de Nível 100 ou mais. A XP e o ouro por abate continuam iguais, então subir de nível fica mais lento: cerca de 5% no Nível 60 e 20% no Nível 100. As áreas de caça antes de A Casa do Gelo não mudam.
+
+**Novos jogadores começam com um grupo de quatro.** Dê nome aos seus heróis e comece a primeira caçada em uma só tela. As dicas sobre Talentos, comida e tarefas vêm depois, uma a cada volta à cidade.
+
+**Os heróis treinam no Pátio de Treino.** Eles não ficam mais parados no portão de caça. Os heróis em trabalhos agora olham para o que estão fazendo, e ninguém anda por fora da grade das pontes.
+
+**Nove novas pessoas moram em Havora.** Entre elas, um acendedor de lampiões, um minerador e um pescador. A pedreira tem um chão novo, e a rocha que você não pode atravessar agora tem uma borda elevada.
+
+**Mais nove áreas de caça redesenhadas.** Os Túmulos da Companhia, a Derrubada do Hobb, o Campo das Piras, a Fortaleza do Krell, os Fornos de Cal, o Charco do Salgueiro, a Mata Carbonizada, as Minas de Cobalto e o Portão da Forca têm novo chão, novas paredes e nova luz. Os cinco monstros dos Fornos de Cal também foram redesenhados. Os caminhos, os lugares dos monstros e os espólios continuam iguais.
+
+**Quem jogou desde cedo tem os três visuais de Natal.** Se você criou sua conta até 26 de dezembro, Papai Noel, Krampus e Boneco de Neve são seus para sempre.
+
+**Os Efeitos Exclusivos ficaram mais fáceis de ler.** Cada um agora cita as habilidades que o seu herói usa.
+
+**Venda Equipamento de Sobra quando bolsas cheias pararem uma caçada.** O botão aparece ali mesmo e mostra o equipamento de sobra de cada herói.
+
+**Correções menores.**
+- Levar Todos e Entrar agora sempre leva o seu grupo para a área de caça que você escolheu.
+- Comprar e Equipar Tudo não para mais para todos quando a bolsa de um herói está cheia. A Loja diz qual herói está com a bolsa cheia, e um só clique compra o conjunto inteiro.
+- Equipar Melhorias funciona com a bolsa quase cheia. As peças antigas vão para o Depósito.
+- Anéis, colares, brincos e capas da Loja vão para o herói na tela.
+- No Mercado, o preço Sugerido nunca paga menos do que a Loja.
+- Boas-vindas de Volta continua fechada depois que você a fecha.
+- Em Caçadas, em um notebook pequeno, os números de Profundidade continuam à vista quando você escolhe Ousado.
+- O mundo não fica mais preto quando a placa de vídeo reinicia, por exemplo quando o computador volta da suspensão.
+- Comida e bebidas que você adiciona durante uma caçada agora aparecem na Barra de Ação com a quantidade.
+- O Relatório da Caçada diz no topo quando heróis saíram antes da hora, e por quê.
+- Trabalho mostra todos os materiais e quantidades em notebooks pequenos, e a janela do Baú mantém os botões à vista.
+- Caçadas avisa antes de começar quando a bolsa de um herói e o Depósito estão quase cheios.
+- Transferir avisa quando o herói está em um serviço, e você pode parar o serviço ali mesmo.
+- O Relatório da Caçada não fica mais embolado quando a tela ou o navegador está em 125%.
+- Sair da Caçada diz “Pressione de novo para sair” depois do primeiro clique.
+- As três Árvores de Talentos cabem lado a lado em todos os idiomas.
+- Um herói que sai de uma caçada em grupo agora recebe a dica Volte ao Grupo.
+- A dica Sem Vigor só aparece quando o Vigor está baixo, e indica Trabalho antes de mais tempo de caça.
+- O navegador pergunta antes de fechar a página enquanto uma caçada em grupo Ousada espera para começar.
+- Os botões do Relatório da Caçada cabem em português e polonês.
+- Muitas janelas agora cabem em notebooks pequenos e em metade da tela.
+
 ## v0.3.54 — 2026-12-26 (Janelas maiores e lutas mais intensas)
 
 **Seu tanque pode ser derrubado.** O golpe pesado de um Brutamontes pode derrubar seu tanque por 1,5 segundo, no máximo uma vez a cada 20 segundos. O outro Tanque, DPS Corpo a Corpo ou Segundo Tanque mais próximo recebe então Na Linha de Frente por 20 segundos: ataques básicos 100% mais rápidos e 7% menos dano recebido. Até 2 inimigos que atacavam o tanque passam a atacar esse herói. Interromper o golpe ou usar Firmar Posição evita a queda. Isso não acontece nas lutas contra o Chefe Mundial ou o Chefe do Clã.

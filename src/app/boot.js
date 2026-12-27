@@ -419,8 +419,7 @@ function startApp(win, site) {
         if (a !== account) return false;
         roster = read;
         rosterSlots = read.filter((r) => r.exists).map((r) => r.slot);
-        /* THE FIRST MINUTE (first-entry.js): the hero just made opens in town at the Great Hearth, its rat task taken */
-        return play(slot, rosterSlots, true);
+        return play(slot, rosterSlots);
       },
       back: () => showCharacters(),
     };
@@ -429,7 +428,7 @@ function startApp(win, site) {
 
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
      open). False when it could not open. */
-  async function play(slot, others = rosterSlots, first = false) {
+  async function play(slot, others = rosterSlots) {
     const a = account;
     const r = await a.open(slot);
     if (!r.ok) {
@@ -441,9 +440,6 @@ function startApp(win, site) {
     }
     if (a !== account) return false;
     a.view(slot);
-    /* taken before the game shows, so the coach's first card is the hunt; a call with no answer stops waiting (first-entry.js FIRST_WAIT_MS) */
-    if (first) await G.firstTaskWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
-    if (a !== account) return false;
     const next = new Set(others);
     soon = next;
     await showGame();
@@ -451,6 +447,7 @@ function startApp(win, site) {
     /* the account's other characters play too (in town for everyone), unviewed */
     if (account === a) await a.openOthers(others);
     if (account === a) G.finishRecruits(a, alerts);   // seats a Recruit press still owes
+    if (account === a && pane) G.openFirstScreen(pane.shell, a, uiIron(doc));   // a new player's party, picked before anything else (first-entry.js)
     /* any it could not open (the server's limit, a failed load) now show in the strip as not open, with Play */
     if (soon === next) { soon = new Set(); if (strip) strip.patch(); }
     /* The game screen is reported only now, with every hero this page opens read: the player's choice about being recorded

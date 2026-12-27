@@ -43,13 +43,13 @@ const STILL = Object.freeze({ at: () => null, land: () => false, load: () => nul
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.
  * @param {object} map  compileMap() output for a town map
- * @param {{sprites: object, limits?: object, trips?: any}} o  the atlas book's sprites (for the walk clip's length)
+ * @param {{sprites: object, limits?: object, trips?: any, atWork?: any}} o  the atlas book's sprites (for the walk clip's length)
  */
 export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
   const people = new Map();   // id -> { steer, goal: [x, y], dir, w, seat (its place in the breath), feet }
-  const late = extras(), trips = o.trips || (late && late.createTownTrips(map));
+  const late = extras(), trips = o.trips || (late && late.createTownTrips(map)), atWork = o.atWork || (late && late.createAtWork(map));
 
   function place(w, now) {
     const at = standOn(map, [w.x, w.y]);
@@ -98,9 +98,11 @@ export function createTownCast(map, o) {
         const trip = p.feet.at(works ? p.goal : null, p.w.station, clock), at = trip || step, load = p.feet.load();
         if (load && o.sprites[load.id]) units.push(load);
         const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);
-        const { anim, age } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
+        /* at its work it faces it (at-work.js), whatever way it walked up; the server's facing is only its last step's */
+        const cell = p.w.work === true && atWork && !trip && !step.moving ? p.steer.cell() : null, face = cell && atWork.face(cell, p.w.station);
+        const { anim, age } = (face && atWork.swing(cell, p.w.station, clock, o.sprites[id])) || walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
         units.push({
-          id, x: onPixel(at.x), y: onPixel(at.y), dir: trip || at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age: anim === 'idle' ? age + breathOffset(p.seat) : age,
+          id, x: onPixel(at.x), y: onPixel(at.y), dir: face ? face.dir : trip || at.moving ? at.dir : p.dir, diag: face ? face.diag : at.moving ? at.diag : null, anim, age: anim === 'idle' ? age + breathOffset(p.seat) : age,
           /* its own colors, as the server's walker named them (dye indices, src/world/hero-dye.js draws them) */
           dye: p.w.dye,
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */

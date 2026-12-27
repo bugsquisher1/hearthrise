@@ -14,6 +14,7 @@ import { SIGNATURES } from '../../../data/signatures.js';
 import { boostRow, chancePpm } from '../../../core/chest-odds.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { itemName } from '../../widgets/bits.js';
+import { playOf, signatureRuleOf } from '../../item-lore.js';
 import { signatureShown } from '../tower-chest.js';
 import { showTip, showHtml, hideTip } from '../item-tip.js';
 import { pct, mult, spanWords, piecesOf, contentsOf } from './chest-model.js';
@@ -64,7 +65,7 @@ const CARDS = {
   spent: (m) => card(t('hearthchest.spent'), '', para(m.n > 1 ? t('hearthchest.tip_each', { n: whole(m.boost.cost), count: m.n }) : t('hearthchest.tip_per_chest', { n: whole(m.boost.cost) })) + (m.n > 1 ? para(t('hearthchest.tip_start', { n: whole(m.sum.upfront) })) : '')),
   found: () => card(t('hearthchest.found'), '', para(t('hearthchest.tip_found'))),
   sig: (m, id) => { const s = m.k.signatures.find((x) => x.signature === id), x = signatureShown(id);
-    return x ? card(x.name, signatureKind(id), (s ? line(t('hearthchest.tip_per'), pct(s.ppm)) + para(t('hearthchest.tip_separate')) : '') + (SIGNATURES[id].tip ? para(SIGNATURES[id].tip) : '')) : ''; },
+    return x ? card(x.name, signatureKind(id), (s ? line(t('hearthchest.tip_per'), pct(s.ppm)) + para(t('hearthchest.tip_separate')) : '') + para(signatureRuleOf(id, null, playOf(m.cs)))) : ''; },
   log: (m, words) => card(t('hearthchest.warmth'), '', para(words)),
 };
 

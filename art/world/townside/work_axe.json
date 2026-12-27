@@ -6,11 +6,11 @@
   "material": "native",
   "source": "work_axe.png",
   "frame": [
-    39,
-    26
+    43,
+    25
   ],
   "anchor_px": [
-    19,
+    21,
     20
   ],
   "footprint": [

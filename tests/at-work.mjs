@@ -19,6 +19,9 @@
 //   AW-8  two players see the same tool in the same place at the same server time
 //   AW-9  a fisher casts, waits, gets a bite and pulls up a catch, its bobber always on water; mostly fish
 //   AW-10 the weapon comes off every hero look by its shape: thin things go, the head and the feet stay
+//   Tyler 2026-12-27: "the pickaxes are not in their hands lol", "all the tools are floating".
+//   AW-12 on every frame the hero's own hand is where its tool is held, on a big look too, and on all looks an unbroken arm reaches from the
+//         body to that hand; a look whose north-west view shows its face is turned over
 //   AW-11 a hero's job ends and its weapon is back, and it stands on its stand again
 //
 // mutant-anchors: src/world/at-work.js src/world/render/bare-hands.js src/data/world/town/at-work.js src/world/town-scene.js src/world/walk-scene.js src/world/core/compose.js src/data/world/stations.js
@@ -103,7 +106,12 @@ async function rules(root) {
         if (h.x !== u.x || h.y !== u.y) fail('AW-8', what + ': two players see it stand apart');
         frames++;
         const tool = mineParts.find((x) => /^work_(?!chips|catch)/.test(x.id));
-        if (tool && h.bare === true && u.bare === true) held++;
+        if (tool && h.bare && h.bare.hand && JSON.stringify(h.bare) === JSON.stringify(u.bare)) {
+          held++;
+          /* AW-12: the hero's own hand is where the tool is held, frame for frame */
+          const hand = [Math.round((h.x - p[0]) * T + h.bare.side * h.bare.hand[0] + (h.recoil ? h.recoil[0] : 0)), Math.round((h.y - p[1]) * T - h.bare.hand[1])], on = [Math.round((tool.x - p[0]) * T), Math.round((tool.y - p[1]) * T - tool.hop)];
+          if (hand[0] !== on[0] || hand[1] !== on[1]) fail('AW-12', what + ' holds its ' + tool.id + ' at ' + on + ' with its hand at ' + hand + ' (frame ' + tool.frame + ')');
+        }
         for (const x of mineParts) if (!sprites[x.id] || !sprites[x.id].anims[x.anim]) fail('AW-7', what + ' draws ' + x.id + ' ' + x.anim + ', which is not in the art');
         at = [h.x, h.y];
         if (tool) seen.add(tool.frame);
@@ -112,7 +120,7 @@ async function rules(root) {
         if (c) caught = c.id;
         if (!c && caught) { catches[/boot/.test(caught) ? 'boot' : 'fish']++; caught = null; }
         if (fishes && tool && tool.frame < 3) {
-          const [bx, down] = W.FISHING.bob[W.FISHING.at[id]], spot = [p[0] + 0.5 + ((h.dir === 'w' ? -1 : 1) * (W.HAND[0] + bx)) / T, p[1] + 1 + (down - W.HAND[1] - 1) / T];
+          const [bx, down] = W.FISHING.bob[W.FISHING.at[id]], spot = [p[0] + 0.5 + ((h.dir === 'w' ? -1 : 1) * bx) / T, p[1] + 1 + (down - 1) / T];
           if (!wet(spot)) fail('AW-9', what + ' has its bobber on dry land, at ' + spot);
           if (map.objects.some((o) => /pier/.test(o.id) && spot[0] >= o.x && spot[0] < o.x + o.fw && spot[1] >= o.y && spot[1] < o.y + o.fh)) fail('AW-9', what + ' fishes in the planks of the pier');
         }
@@ -129,7 +137,7 @@ async function rules(root) {
   if (!catches.fish || catches.boot * 4 > catches.fish) fail('AW-9', 'the catch is ' + JSON.stringify(catches));
 
   /* AW-10 */
-  const { bareFrame } = await import(pathToFileURL(join(root, 'src/world/render/bare-hands.js')).href), pages = {}, kept = {};
+  const { bareFrame, armFrame } = await import(pathToFileURL(join(root, 'src/world/render/bare-hands.js')).href), pages = {}, kept = {};
   for (const [id, s] of Object.entries(sprites)) {
     if (!/^outfit_/.test(id) || /_(mask|weapon)$/.test(id) || !s.anims.idle) continue;
     const set = book.frame(id, 'idle', 'e', 0).set, page = pages[set] || (pages[set] = decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png')))), [w, h] = s.frame;
@@ -144,9 +152,31 @@ async function rules(root) {
       kept[id + '.' + dir] = now.n / was.n;
       if (now.n < was.n * 0.5) fail('AW-10', id + ' ' + dir + ' keeps ' + now.n + ' of ' + was.n + ' pixels: more than a weapon is gone');
       if (now.low < was.low - 3) fail('AW-10', id + ' ' + dir + ' loses its feet');
+      /* AW-12: an unbroken arm from the body to the hand, on every look, for every way a tool is held */
+      const big = W.BIG.looks.test(id) ? W.BIG : { out: 0, up: 0 }, side = /w/.test(dir) ? -1 : 1, bare = px.slice();
+      for (const [tool, clips] of Object.entries(W.GRIPS)) for (const [i, [, across, up]] of Object.values(clips).flat().entries()) {
+        const arm = armFrame(bare.slice(), w, h, s.anchor, { hand: [across + big.out, up + big.up], far: null, side, up: big.up, back: /n/.test(dir) }), at = (s.anchor[1] - up - big.up) * w + s.anchor[0] + side * (across + big.out);
+        const seen = new Uint8Array(w * h), way = arm[4 * at + 3] > 40 ? [at] : [];
+        let body = false;
+        for (let k = 0; k < way.length && !body; k++) { body = way[k] % w === s.anchor[0] - side * 2; for (const o of [1, -1, w, -w]) { const n = way[k] + o; if (n >= 0 && n < w * h && !seen[n] && arm[4 * n + 3] > 40) { seen[n] = 1; way.push(n); } } }
+        if (!body) fail('AW-12', id + ' ' + dir + ' does not reach its ' + tool + ' (grip ' + i + ')');
+      }
     }
   }
   for (const id of ['outfit_sorcerer.ne', 'outfit_reaper.ne', 'outfit_santa_staff.ne']) if (!(kept[id] < 0.97)) fail('AW-10', id + ' still holds its weapon (' + kept[id] + ' kept)');
+
+  /* AW-12: a big look, and the one that is turned over */
+  for (const outfit of ['santa', null]) for (const p of by.mine.stands.slice(0, 6)) {
+    const cast = m.createTownCast(map, { sprites });
+    for (let k = 0; k < 200; k++) {
+      const us = cast.frame([walker(p, 'mine', outfit ? { outfit } : { role: 'ranger' })], 1000 + k * 60, T0 + k * 60), u = us.find((x) => x.ref), tool = us.find((x) => x.id === 'work_pick');
+      if (!u.bare || !u.bare.hand || !tool) continue;
+      const hand = [(u.x - p[0]) * T + u.bare.side * u.bare.hand[0] + (u.recoil ? u.recoil[0] : 0), (u.y - p[1]) * T - u.bare.hand[1]], on = [(tool.x - p[0]) * T, (tool.y - p[1]) * T - tool.hop];
+      if (Math.abs(hand[0] - on[0]) > 0.01 || Math.abs(hand[1] - on[1]) > 0.01) fail('AW-12', u.id + ' holds its pick at ' + on + ' with its hand at ' + hand);
+      if (tool.y <= u.y) fail('AW-12', u.id + ' is drawn over its own pick');
+      if (u.id === 'outfit_ranger' && u.diag === 'nw') fail('AW-12', u.id + ' works with its face to the camera');
+    }
+  }
 
   /* AW-11 */
   { const p = by.mine.stands[0], cast = m.createTownCast(map, { sprites }), at = (work, now) => cast.frame([walker(p, 'mine', { work })], now, T0 + now).find((x) => x.ref);
@@ -180,13 +210,17 @@ const MUTANTS = [
   ['another player sees the last step', 'AW-1', 'src/world/town-scene.js', 'face = cell && atWork.face(cell, p.w.station);', 'face = null;'],
   ['a thing behind it turns it round', 'AW-1', 'src/world/at-work.js', '(t[1] > y ? 1e6 : 0)', '0'],
   ['a fisher looks at the camera', 'AW-2', 'src/world/at-work.js', "? 'w' : 'e') : null", "? 'w' : 's') : null"],
-  ['a hero at a trade keeps its weapon out', 'AW-7', 'src/world/walk-scene.js', 'bare: !!pose,', 'bare: false,'],
+  ['a hero at a trade keeps its weapon out', 'AW-7', 'src/world/walk-scene.js', 'bare: pose ? pose.arms || true : null,', 'bare: null,'],
   ['a hero steps into the one beside it', 'AW-7', 'src/world/at-work.js', 'const ROOM = 0.85;', 'const ROOM = 0;'],
   ['a rock never shivers', 'AW-7', 'src/world/at-work.js', 'if (row.shake && off.there', 'if (false && off.there'],
   ['a tool is timed by who watches', 'AW-8', 'src/world/at-work.js', 't = ((clock + (seedOf(at) % turn))', 't = ((clock + Math.floor(Math.random() * 900) + (seedOf(at) % turn))'],
   ['a line lands on the pier', 'AW-9', 'src/data/world/town/at-work.js', 'westOf: 61 + WEST', 'westOf: 50 + WEST'],
   ['every catch is a boot', 'AW-9', 'src/world/at-work.js', '% F.bootIn === 0', '% 1 === 0'],
   ['a weapon stays in the hand', 'AW-10', 'src/world/render/bare-hands.js', 'if (!whole[i]) { px[4 * i + 3] = 0; continue; }', 'if (!whole[i]) continue;'],
+  ['the tool floats beside the hand', 'AW-12', 'src/world/at-work.js', 'part(id, at, off, [side * (x + lean), up], 1 + lift,', 'part(id, at, off, [side * (x + lean + 3), up], 1 + lift,'],
+  ['the arm stops short of the hand', 'AW-12', 'src/world/render/bare-hands.js', '  limb([sx, su], hand, sleeve, true);', '  limb([sx, su], [sx, su - 4], sleeve, true);'],
+  ['a big body leaves its tool behind', 'AW-12', 'src/world/at-work.js', 'at[0] + (off.x - (big ? p.arms.side * big.out : 0)) / T', 'at[0] + off.x / T'],
+  ['the archer looks at the camera', 'AW-12', 'src/world/at-work.js', "if (p.diag === 'nw' && TURNED.includes(look))", "if (p.diag === 'none' && TURNED.includes(look))"],
   ['the feet go with the sword', 'AW-10', 'src/world/render/bare-hands.js', 'if (near || head || legs)', 'if (near || head)'],
   ['it never steps back', 'AW-11', 'src/world/town-scene.js', 'p.stance.to(null, now)', 'p.stance.to([9, 9], now)'],
   ['the server hears the last step', 'AW-2', 'src/world/walk-scene.js', 'gy: goal ? goal.y : here[1], dir }', 'gy: goal ? goal.y : here[1], dir: at.dir }'],

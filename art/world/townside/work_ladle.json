@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_ladle.png",
   "frame": [
-    35,
-    20
+    27,
+    19
   ],
   "anchor_px": [
-    17,
-    15
+    13,
+    14
   ],
   "footprint": [
     1,

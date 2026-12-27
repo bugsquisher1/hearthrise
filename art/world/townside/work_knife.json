@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_knife.png",
   "frame": [
-    23,
-    18
+    21,
+    13
   ],
   "anchor_px": [
-    11,
-    13
+    10,
+    8
   ],
   "footprint": [
     1,

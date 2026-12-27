@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_hammer.png",
   "frame": [
-    29,
-    21
+    31,
+    20
   ],
   "anchor_px": [
-    14,
-    15
+    15,
+    14
   ],
   "footprint": [
     1,

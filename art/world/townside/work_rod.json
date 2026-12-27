@@ -6,11 +6,11 @@
   "material": "native",
   "source": "work_rod.png",
   "frame": [
-    103,
-    73
+    99,
+    79
   ],
   "anchor_px": [
-    51,
+    49,
     23
   ],
   "footprint": [

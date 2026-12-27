@@ -6,11 +6,11 @@
   "material": "native",
   "source": "work_pick.png",
   "frame": [
-    35,
-    24
+    37,
+    25
   ],
   "anchor_px": [
-    17,
+    18,
     18
   ],
   "footprint": [

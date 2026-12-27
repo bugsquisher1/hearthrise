@@ -7,13 +7,13 @@
 //   createAtWork(map)  -> { face(at, station), swing(at, station, clock, look), pose(at, station, clock), struck() }
 //   face([x, y], 'mine')   -> { dir, diag, aim: [x, y]|null }, or null for a tile that is no stand of that station
 //   swing(...)             -> { anim, age } while its attack clip plays, else null. A pure function of the stand and the server's clock
-//   pose(...)              -> a hero at a trade: { dir, diag, shift: [dx, dy] art px it stands off its stand, lean, units: its tool and what flies }
+//   pose(...)              -> a hero at a trade: { dir, diag, x, y, lean, arms: where its hands are (render/bare-hands.js), still: hold its breath, units: its tool and what flies }
 //   createStance()         -> { to(shift, now) } one hero's shuffle up to its work and back, eased
 //   struck()               -> { 'x,y': ms into its shake } for the things struck since the last call, or null
 // PURE: no DOM, no window, no G.
 // ════════════════════════════════════════════════════════════════════════
 import { STATION_BY_ID } from '../data/world/stations.js';
-import { FACES, STRIKES, BLOW_FRAME, TRADES, MOTIONS, SHUFFLE, HAND, FISHING } from '../data/world/town/at-work.js';
+import { FACES, STRIKES, BLOW_FRAME, TRADES, MOTIONS, SHUFFLE, GRIPS, BOTH, SECOND, BIG, TURNED, FISHING } from '../data/world/town/at-work.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { diagonalOf } from './core/facing.js';
 
@@ -41,9 +41,9 @@ function nearest([x, y], things) {
 /** A stand's own number, the same in every browser. @param {number[]} at */
 const seedOf = ([x, y]) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 /* where a tool worked against a thing beside the hero lands (its `side` clip), art px from its feet */
-const BESIDE = Object.freeze([22, 14]);
-/** The way a hero at its work looks. */
-const looks = (job) => job.face || ({ dir: job.beside ? (job.side > 0 ? 'e' : 'w') : 'n', diag: job.beside ? null : job.side > 0 ? 'ne' : 'nw', aim: null });
+const BESIDE = Object.freeze([23, 13]);
+/** The way a hero at its work looks: half away from the camera, also at a thing right beside it. */
+const looks = (job) => job.face || ({ dir: 'n', diag: job.side > 0 ? 'ne' : 'nw', aim: null });
 
 /** One hero's shuffle from its stand up to its work and back again: whole art px, never a jump. */
 export function createStance() {
@@ -117,7 +117,15 @@ export function createAtWork(map) {
    * @param {string} id @param {number[]} at @param {{x: number, y: number}} off @param {number[]} spot @param {number} over @param {object} more @returns {any} */
   const part = (id, at, off, [x, up], over, more) => ({ id, x: at[0] + (off.x + x) / T, y: at[1] + (off.y + over) / T, dir: 's', hop: up + over, ...more });
 
-  function trade(at, clock, off, job) {
+  /** A tool in a hero's hands and the hero's own arms, which reach for the same places: `lean` is how far the body leans into it.
+   * @param {string} id @param {string} clip @param {number} frame @param {number[]} at @param {{x: number, y: number}} off @param {string} dir @param {number} lean @param {any} big */
+  function held(id, clip, frame, at, off, dir, lean, big) {
+    const [deg, x, up] = GRIPS[id][clip][frame], side = dir === 'w' ? -1 : 1, a = (deg * Math.PI) / 180, out = big ? big.out : 0, lift = big ? big.up : 0;
+    const hand = [x + out, up + lift], far = BOTH.includes(id) ? [Math.round(hand[0] + SECOND * Math.cos(a)), Math.round(hand[1] + SECOND * Math.sin(a))] : null;
+    return { tool: part(id, at, off, [side * (x + lean), up], 1 + lift, { anim: clip, dir, frame }), arms: { hand, far, side, up: lift } };
+  }
+
+  function trade(at, clock, off, job, big) {
     const { row, side, tip } = job, m = MOTIONS[row.moves], turn = m.ms * row.strokes + row.restMs, t = ((clock + (seedOf(at) % turn)) % turn + turn) % turn;
     const dir = side > 0 ? 'e' : 'w', units = [];
     let frame = 0, lean = 0;
@@ -130,18 +138,19 @@ export function createAtWork(map) {
         if (row.shake && off.there && since < SHAKE_MS && job.hit) (hits = hits || {})[job.hit[0] + ',' + job.hit[1]] = since;
       }
     }
-    units.unshift(part(row.tool, at, off, [side * (HAND[0] + lean), HAND[1]], 1, { anim: job.clip, dir, frame }));
-    return { ...looks(job), lean: side * lean, units: units.filter((u) => u.id !== row.chips || u.age < row.chipsMs) };
+    const h = held(row.tool, job.clip, frame, at, off, dir, lean, big);
+    units.unshift(h.tool);
+    return { ...looks(job), lean: side * lean, arms: { ...h.arms, back: !job.face }, still: t < m.ms * row.strokes, units: units.filter((u) => u.id !== row.chips || u.age < row.chipsMs) };
   }
 
-  function fish(at, station, clock, off, side) {
+  function fish(at, station, clock, off, side, big) {
     const s = STATION_BY_ID[station];
     const F = FISHING, bank = F.at[station], seed = seedOf(at), [lo, hi] = F.waitMs, wait = lo + (seed % (hi - lo));
     const turn = F.backMs + F.castMs + wait + F.biteMs + F.pullMs + F.flyMs + F.holdMs, on = clock + (seed % turn), t = ((on % turn) + turn) % turn, dir = side > 0 ? 'e' : 'w';
-    const [bx, down] = F.bob[bank], water = [side * (HAND[0] + bx), HAND[1] - down], units = [];
+    const [bx, down] = F.bob[bank], water = [side * bx, -down], units = [];
     let frame = 7, lean = 0, u = t;
     const during = (ms) => { if (u < ms) return true; u -= ms; return false; };
-    if (s.stands.findIndex((q) => q[0] === at[0] && q[1] === at[1]) >= s.primary) return { dir, diag: null, lean: 0, units: [part(F.tool, at, off, [side * HAND[0], HAND[1]], 1, { anim: bank, dir, frame })] };
+    if (s.stands.findIndex((q) => q[0] === at[0] && q[1] === at[1]) >= s.primary) { const h = held(F.tool, bank, frame, at, off, dir, 0, big); return { dir, diag: null, lean: 0, arms: h.arms, still: false, units: [h.tool] }; }
     if (during(F.backMs)) { frame = 3; lean = -1; }
     else if (during(F.castMs)) { frame = 4; lean = 1; }
     else if (during(wait)) { frame = Math.floor(u / F.bobMs) % 2; if (u < 400) units.push(part(F.splash, at, off, water, T, { anim: 'play', age: u })); }
@@ -154,20 +163,24 @@ export function createAtWork(map) {
       units.push(part(caught, at, off, [Math.round(water[0] + (hand[0] - water[0]) * k), Math.round(water[1] + (hand[1] - water[1]) * k + 60 * k * (1 - k))], 2, { anim: 'play', age: u < F.flyMs + 900 ? u : 0 }));
       if (u < 400) units.push(part(F.splash, at, off, water, T, { anim: 'play', age: u }));
     }
-    units.unshift(part(F.tool, at, off, [side * (HAND[0] + lean), HAND[1]], 1, { anim: bank, dir, frame }));
-    return { dir, diag: null, lean: side * lean, units };
+    const h = held(F.tool, bank, frame, at, off, dir, lean, big);
+    units.unshift(h.tool);
+    return { dir, diag: null, lean: side * lean, arms: h.arms, still: false, units };
   }
 
   return {
     face,
     /** A hero at its trade now, its tool in its hands and `stance` its shuffle up to its work. Null where there is no tool to it: it only faces it. */
-    pose(at, station, clock, stance, now) {
+    pose(at, station, clock, stance, now, look = '') {
       if (!Number.isFinite(clock)) return null;
       const f = face(at, station), job = FISHING.at[station] ? null : jobOf(at, station);
       if (!f || (!job && !FISHING.at[station])) return null;
-      const off = stance.to(job && job.shift, now), p = job ? trade(at, clock, off, job) : fish(at, station, clock, off, f.dir === 'w' ? -1 : 1);
-      if (!off.there) return { ...p, units: [], lean: 0, walk: clock, x: at[0] + off.x / T, y: at[1] + off.y / T };   // stepping up to it
-      return { ...p, x: at[0] + off.x / T, y: at[1] + off.y / T };
+      const off = stance.to(job && job.shift, now), big = BIG.looks.test(look) ? BIG : null, p = job ? trade(at, clock, off, job, big) : fish(at, station, clock, off, f.dir === 'w' ? -1 : 1, big);
+      /* stepping up to it, its hands empty */
+      if (!off.there) return { ...p, units: [], arms: null, still: false, lean: 0, walk: clock, x: at[0] + off.x / T, y: at[1] + off.y / T };
+      if (p.diag === 'nw' && TURNED.includes(look)) Object.assign(p, { diag: 'ne', arms: { ...p.arms, over: true } });
+      /* a big body stands back from its tool, which lands where everyone's does */
+      return { ...p, x: at[0] + (off.x - (big ? p.arms.side * big.out : 0)) / T, y: at[1] + (off.y + (big ? big.up : 0)) / T };
     },
     /** How a stand's hero works, or null (a test probe). */
     jobOf,

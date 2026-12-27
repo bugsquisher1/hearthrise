@@ -6,12 +6,12 @@
   "material": "native",
   "source": "work_peel.png",
   "frame": [
-    45,
-    31
+    37,
+    26
   ],
   "anchor_px": [
-    22,
-    26
+    18,
+    21
   ],
   "footprint": [
     1,
@@ -19,7 +19,7 @@
   ],
   "anims": [
     {
-      "name": "stir",
+      "name": "up",
       "fps": 0,
       "loop": false,
       "dirs": {

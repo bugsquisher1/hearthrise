@@ -164,7 +164,7 @@ export function createCanvasBackend(o) {
 
   /** The source to blit a draw-list entry from: its atlas image, or a stub box. */
   function source(d) {
-    if (d.bare && images[d.set] && bareHands()) return bareHands().of(drawnFrom(d), d.w, d.h);
+    if (d.bare && images[d.set] && bareHands()) return bareHands().of(drawnFrom(d), d.w, d.h, d.bare, book.sprite(d.id).anchor);
     return drawnFrom(d);
   }
   function drawnFrom(d) {

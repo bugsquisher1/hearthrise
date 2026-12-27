@@ -101,12 +101,12 @@ export function createTownCast(map, o) {
         /* at its work it faces it (at-work.js), whatever way it walked up; the server's facing is only its last step's */
         const cell = p.w.work === true && atWork && !trip && !step.moving ? p.steer.cell() : null, face = cell && atWork.face(cell, p.w.station);
         /* ...and does it, a tool in its hands (pose): off its stand by a step, eased back as it leaves */
-        const pose = face && atWork.pose(cell, p.w.station, clock, p.stance, now), off = pose || !p.stance ? null : p.stance.to(null, now), T = map.T || GRIDS.base.T;
+        const pose = face && atWork.pose(cell, p.w.station, clock, p.stance, now, id), off = pose || !p.stance ? null : p.stance.to(null, now), T = map.T || GRIDS.base.T;
         if (pose) units.push(...pose.units.filter((x) => o.sprites[x.id]));
         const { anim, age } = (pose && pose.walk && { anim: 'walk', age: pose.walk }) || (face && atWork.swing(cell, p.w.station, clock, o.sprites[id])) || walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
         units.push({
-          id, x: pose ? pose.x : onPixel(at.x) + (off ? off.x / T : 0), y: pose ? pose.y : onPixel(at.y) + (off ? off.y / T : 0), bare: !!pose, recoil: pose && pose.lean ? [pose.lean, 0] : null,
-          dir: pose ? pose.dir : face ? face.dir : trip || at.moving ? at.dir : p.dir, diag: pose ? pose.diag : face ? face.diag : at.moving ? at.diag : null, anim, age: anim === 'idle' ? age + breathOffset(p.seat) : age,
+          id, x: pose ? pose.x : onPixel(at.x) + (off ? off.x / T : 0), y: pose ? pose.y : onPixel(at.y) + (off ? off.y / T : 0), bare: pose ? pose.arms || true : null, recoil: pose && pose.lean ? [pose.lean, 0] : null,
+          dir: pose ? pose.dir : face ? face.dir : trip || at.moving ? at.dir : p.dir, diag: pose ? pose.diag : face ? face.diag : at.moving ? at.diag : null, anim, age: pose && pose.still ? 0 : anim === 'idle' ? age + breathOffset(p.seat) : age,
           /* its own colors, as the server's walker named them (dye indices, src/world/hero-dye.js draws them) */
           dye: p.w.dye,
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */

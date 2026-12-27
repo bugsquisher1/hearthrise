@@ -128,12 +128,12 @@ export function createWalkScene(map, o) {
       const heroId = (o.heroSprite && o.heroSprite()) || OUTFITS.knight;
       /* at its work it faces it (at-work.js), and in training it swings; `place` says the same facing to everyone else */
       const face = works && !trip && atWork ? atWork.face(on, me.station) : null, dir = face ? face.dir : at.dir;
-      const pose = face && atWork.pose(on, me.station, env.clock, stance, now), off = pose || !stance ? null : stance.to(null, now);
+      const pose = face && atWork.pose(on, me.station, env.clock, stance, now, heroId), off = pose || !stance ? null : stance.to(null, now);
       if (pose) units.push(...pose.units.filter((u) => o.sprites[u.id]));
       const { anim, age } = (pose && pose.walk && { anim: 'walk', age: pose.walk }) || (face && atWork.swing(on, me.station, env.clock, o.sprites[heroId])) || walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
       return {
         hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: pose ? pose.x : hx + (off ? off.x / T : 0), y: pose ? pose.y : hy + (off ? off.y / T : 0),
-          bare: !!pose, recoil: pose && pose.lean ? [pose.lean, 0] : null, dir: pose ? pose.dir : dir, diag: pose ? pose.diag : face ? face.diag : at.diag, anim, age,
+          bare: pose ? pose.arms || true : null, recoil: pose && pose.lean ? [pose.lean, 0] : null, dir: pose ? pose.dir : dir, diag: pose ? pose.diag : face ? face.diag : at.diag, anim, age: pose && pose.still ? 0 : age,
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,

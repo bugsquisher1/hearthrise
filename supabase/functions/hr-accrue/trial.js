@@ -65,6 +65,7 @@ export async function runTrialFight(o) {
   const setup = setupOf(r);
   if (!setup) return no(verb, 409, INTENT_ERRORS.NO_ROLE);
   const t = meteredRun((stop) => trialTry({ ...setup, stop, done: r.fights }), TRIAL_MOST_MS, o.worker, o.clock);
+  if (!t) return no(verb, 503, INTENT_ERRORS.TEST_BUSY);
   const [close] = await o.exec(TRIAL_CLOSE_SQL, [o.user, r.try, t.score, JSON.stringify(t.fights), JSON.stringify(r.member)]);
   const c = close && close.r;
   if (!c || c.ok !== true) return refused(verb, c);

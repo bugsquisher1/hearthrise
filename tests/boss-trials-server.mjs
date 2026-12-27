@@ -110,6 +110,8 @@ async function arms({ db }) {
   const forB = { user: B }, full = workerMeter(), open = async () => one(db, 'select count(*)::int from public.hr_trial_tries where user_id = $1', [B]);
   full.cpuMs = WORKER_SAFE_MS;
   need(why(await press('healing', 21, { ...forB, worker: full })) === 'test_busy' && (await open()) === 0, 'TS-ROOM a full worker played a try');
+  const crowd = workerMeter(), filling = async (sql, args) => { const rows = await exec(sql, args); if (sql === TRIAL_OPEN_SQL) crowd.cpuMs = WORKER_SAFE_MS; return rows; };
+  need(why(await press('healing', 21, { ...forB, worker: crowd, exec: filling })) === 'test_busy' && crowd.cpuMs === WORKER_SAFE_MS && (await open()) === 1, 'TS-ROOM a try ran in a worker other calls had filled since: ' + crowd.cpuMs);
   let tick = 0; const slow = { worker: workerMeter(), clock: () => (tick += 50) }, was = slow.worker.cpuMs;
   need(why(await press('healing', 21, { ...forB, ...slow })) === 'test_busy' && slow.worker.cpuMs - was >= TRIAL_MOST_MS && slow.worker.cpuMs - was < TRIAL_MOST_MS + 400 && (await open()) === 1, 'TS-ROOM a long try ran on: ' + (slow.worker.cpuMs - was) + ' ms charged');
   const part = (await one(db, 'select fights from public.hr_trial_tries where user_id = $1', [B])) || [];

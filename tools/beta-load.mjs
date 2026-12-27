@@ -17,6 +17,7 @@
 //                                           function. The program and how to start it: tools/perf/edge-host.mjs
 //   --pools=<n>           hr_tick_config.save_pools: the tick deals the saves over n copies and each call goes to the copy its url names (one --edge url)
 //   --signins=<n>         players opening the game a minute (hr_boot, the page's start read), beside the open pages' own Market, chat and social reads
+//   --trials=<n>          Boss Trials presses a minute (hr-accrue trial.js), by the players with a page open, as the page asks (boss-trials.js); with --page-edge
 //   --live-wall           a round of calls ends no sooner than on the live host: the slowest copy's engine time plus a live call's own reads and
 //                         network, drawn from live's measured spread
 //   --bodies=<n>          hr_tick_config.hunt_bodies_max: the most hunt calls one fire posts
@@ -301,6 +302,20 @@ async function workerMain() {
     return v.body;
   });
 
+  let trialN = 0;
+  const trial = (a) => invoke('trial', async (s) => {
+    a.token = a.token || await signToken(workerData.pageKey, a.uid); a.presses = (a.presses || 0) + 1;
+    const body = JSON.stringify({ slot: a.viewed, verb: 'trial_fight', intentId: randomUUID(), board: ['damage', 'absorbed', 'healing'][a.presses % 3] });
+    s.outcomes = s.outcomes || {};
+    for (let i = 0; i < 6; i++) {
+      const r = await fetch(workerData.pageEdge.split(',')[0], { method: 'POST', headers: { Authorization: 'Bearer ' + a.token, 'Content-Type': 'application/json' }, body });
+      const b = await r.json().catch(() => null), k = r.status === 200 ? 'scored' : 'http ' + r.status + ' ' + ((b && (b.error || b.code)) || '?'); s.outcomes[k] = (s.outcomes[k] || 0) + 1;
+      if (r.status === 200) return b;
+      if (!b || b.error !== 'test_busy') break;
+      await new Promise((ok) => setTimeout(ok, 600));
+    }
+    throw new Error('no score');
+  });
   const market = (a) => invoke('market', async (s) => {
     const x = execOf(s, null);
     const [b] = await x(`select public.hr_market_browse($1::uuid, $2::int, $3::text::text[], $4::text, $5::int) as res`, [a.uid, a.viewed, null, null, 50]);
@@ -324,6 +339,9 @@ async function workerMain() {
       const a = accounts[Math.floor(Math.random() * accounts.length)];
       return rpc('sign_in', a.uid, 'select public.hr_boot(p_slots => $1::int[], p_view => $2::int, p_roster => true) as r', [a.slots, a.viewed]);
     });
+    /* --trials=<a minute>: a press on one of the three boards, asked again while the worker is busy (src/session/boss-trials.js) */
+    const open = accounts.filter((a) => a.online && a.kind !== 'town');
+    if (workerData.trialsPerMin > 0 && workerData.pageEdge && open.length) every(60000 / workerData.trialsPerMin, () => trial(open[trialN++ % open.length]));
     for (const a of accounts) {
       if (!a.online) continue;
       if (a.kind === 'town') {
@@ -867,6 +885,7 @@ async function main() {
   }
   const fromBySession = new Map((await admin.unsafe(`select id, floor(extract(epoch from hunt_from) * 1000)::bigint as f from public.hunt_sessions`)).map((r) => [r.id, Number(r.f)]));
 
+  if (Number(arg('trials', 0)) > 0) await admin.unsafe("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'boss_trials'");
   const purse0 = await purseBase(admin);
 
   /* Production's pool: 15 server connections to hr_engine through the pooler (Small's default_pool_size, ASSUMED; the
@@ -876,7 +895,7 @@ async function main() {
   const workers = [];
   for (let i = 0; i < W; i++) {
     const w = new Worker(fileURLToPath(import.meta.url), { workerData: { hrBetaLoad: true, pageEdge, pageKey, dbName: name, root: join(fileURLToPath(new URL('..', import.meta.url))),
-      signinsPerMin: Number(arg('signins', 0)) / W, unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
+      signinsPerMin: Number(arg('signins', 0)) / W, trialsPerMin: Number(arg('trials', 0)) / W, unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
       accounts: world.accounts.filter((_, k) => k % W === i) } });
     await new Promise((res, rej) => { w.once('message', res); w.once('error', rej); });
     w.setMaxListeners(0);
@@ -1132,7 +1151,7 @@ async function main() {
   }
   if (pageEdge) {
     const h = rows.hello || {}; const e = rows.hello_early || {}; const line = (k, r) => `${k} ${r.n || 0} answered, ${r.errors || 0} failed, wall p50 ${Math.round(r.p50 || 0)} p95 ${Math.round(r.p95 || 0)} ms ${JSON.stringify(r.outcomes || {})}`;
-    log(`PAGES ${world.accounts.filter((a) => a.online).length} open: ${line('polls', h)}; ${line('early asks', e)}`);
+    log(`PAGES ${world.accounts.filter((a) => a.online).length} open: ${line('polls', h)}; ${line('early asks', e)}${rows.trial ? '; ' + line('trials', rows.trial) : ''}`);
   }
   if (drillLog.length) report.drill = { log: drillLog, lag: lagSeries.map((r) => ({ s: Math.round((r.t - tMeasure) / 1000), mx: Math.round(r.mx), p95: Math.round(r.p95), stalled: r.stalled })) };
   /* THE BENCH (Linux): the box's busy cores, the postgres processes', each edge worker's event-loop share */

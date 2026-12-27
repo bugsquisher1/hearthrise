@@ -31,6 +31,24 @@
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
+**A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
+
+**Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
+
+**As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
+
+**Três áreas do início têm nova luz e novos detalhes.** Wickstead, Matagal de Meadowbrook e O Esgoto.
+
+**Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
+
+**Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam luta ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
+
+**O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
+
+**Curandeiros e heróis à distância ficam na luta.** Quando os monstros enchiam uma passagem, às vezes eles davam a volta no mapa inteiro. Agora eles esperam.
+
+**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
+
 **Correções menores.**
 - Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
 - Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.

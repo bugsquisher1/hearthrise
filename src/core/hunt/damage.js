@@ -69,7 +69,7 @@ import { linkOf } from './drag.js';
 import { healTaken } from './heal-cut.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
-import { noteImbuedBlow, noteLeech } from './imbue-tally.js';
+import { noteImbuedBlow, noteLeech, noteMove } from './imbue-tally.js';
 import { growShield } from './shields.js';
 import { actOf, countTo, countOff, shareOf } from './trait-acts.js';
 import { shotCredit, noteShot } from './signature-costs.js';
@@ -78,6 +78,7 @@ import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
 import { turnPages } from './big-moves.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
+import { coverOf, spreadFlame } from './ultimates.js';
 
 /* what a meal takes off a blow with an element at its hero (statuses.js wardPm, under 0) */
 const wardPmOf = (t, element) => (element && element !== 'physical' && isHero(t) ? effectPm(t, 'wardPm') : 0);
@@ -260,6 +261,9 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
 function landOn(inst, target, source, n, exact) {
+  /* GET BEHIND ME (ultimates.js coverOf): the covering hero's share of a monster's blow never reaches this one */
+  const guard = isHero(target) && isMonster(source) && !exact ? coverOf(inst, target, n) : null;
+  if (guard) n -= guard.n;
   const absorbed = Number.isInteger(target.shield) && target.shield > 0 ? Math.min(target.shield, n) : 0;
   if (absorbed) target.shield -= absorbed;
   /* A TRAINING DUMMY (src/core/hunt/training.js): its blow never takes a hero under the floor, and it never falls (whole again before anyone reads a kill). */
@@ -269,7 +273,7 @@ function landOn(inst, target, source, n, exact) {
   /* A PRACTICE FIGHT (src/core/hunt/practice.js): a monster brought down stands again at once; `felled` keeps the moment for what answers a kill */
   const felled = standsAgain(inst, target);
   /* `over`: what the blow had past the HP it took (an overkill, reactions.js carry) */
-  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), over: Math.max(0, n - absorbed - dmg) };
+  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), ...(guard ? { guard } : {}), over: Math.max(0, n - absorbed - dmg) };
 }
 
 /** The key, among a hero's cooldowns, of the monster its cast of an `again` row struck last (abilities.js, Press On): this and the row's id. */
@@ -380,7 +384,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) { target.fellAtMs = sc.atMs; target.fellTo = source ? sideOf(source) : null; focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
-  if ((r.killed || r.felled) && isFoe(target)) { burstOf(inst, sc, target); turnPages(inst, sc, target); }
+  if ((r.killed || r.felled) && isFoe(target)) { burstOf(inst, sc, target); turnPages(inst, sc, target); spreadFlame(inst, sc, target, source, element); }
   if (r.dmg > 0 && isFoe(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
@@ -392,7 +396,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
       if (source.alive === true) landHit(inst, sc, by, source, stepsOn(inst) ? th.amount : Math.max(1, Math.floor(th.amount)), th.type, { id: th.id, dot: true });
     }
   }
-  /* THE GUARD'S SHARE (landOn `guard`, Bodyguard): what it took off this blow lands on the guard as it is, after it */
+  /* THE GUARD'S SHARE (landOn `guard`, Get Behind Me): what it took off this blow lands on the guard as it is, after it */
+  if (r.guard && r.guard.u.alive === true) noteMove(inst, r.guard.u, 'get_behind_me', landHit(inst, sc, source, r.guard.u, r.guard.n, element, { id: (ability && ability.id) || 'basic', dot: true, exact: true }).dmg);
   if (reactorsOf(inst).length) noteMoments(inst, source, target, before, r, ability, crit, shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0) ? shieldBy : null, shieldBy);
   /* (the save's fall back: the pull breaks off now, on the scale, in a fight: fall-save.js fallBackNow) */
   if (saved) fallBackNow(inst, sc);

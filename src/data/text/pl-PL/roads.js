@@ -209,6 +209,8 @@ export const ROADS = {
   upper: 'Wyższe talenty',
   skill_add: 'Dodaj do paska akcji',
   skill_on: 'Na pasku akcji',
+  kind: 'Rodzaj',
+  passive: 'Pasywna',
   skill_quiet: 'Efekt nieaktywny',
   one_road: 'Jedno drzewko',
   two_roads: 'Dwa drzewka talentów',

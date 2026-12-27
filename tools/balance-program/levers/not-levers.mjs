@@ -154,6 +154,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/hunt/amount.js#damageRange', why: 'the hero sheet\'s words for a basic attack, no outcome reads it: units (10000)' },
   { at: 'src/core/hunt/amount.js#healAmount', why: 'units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top' },
   { at: 'src/core/hunt/damage.js#landHit', why: 'units: a hero\'s Dodge in hundredths of a percent read as permille (10)' },
+  { at: 'src/core/hunt/ultimates.js#drain', why: 'units: a wound\'s mean tick (the sum of its two ends over 2) times its strength in permille (1000): 2000000; the lever is the ability\'s row' },
   { at: 'src/core/hunt/damage.js#pipedBlow', why: 'units: two permille factors multiplied (1000000)' },
   { at: 'src/core/hunt/danger.js#REF_HEROES', why: 'the reference company is four heroes by definition (04 section 1), and a party has at most four: a shape, as TIER_SIZES' },
   { at: 'src/core/hunt/monster-formula.js#formulaTable', why: 'a memo bound (64 derived tables kept): a cache size, no outcome reads it' },

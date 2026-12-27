@@ -86,6 +86,7 @@ import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-ru
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
 import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { bleedsFor, comeAtMe, drain, kindle, savedOf, spendSaved } from './ultimates.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
 import { CHALLENGE_GROUPS, groupUp, strays } from './group-up.js';
 import { pullsOff } from './help.js';
@@ -180,6 +181,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || (row.turnsMs && strays(inst, hero, hero).find((m) => fresh.includes(m))) || fresh[0] || null;
     }
     case 'area': {
+      if (row.spendsSaved && savedOf(hero) < row.savedLeast) return null;
       if (cx && cx.foe && cx.foe.alive) return cx.foe;
       if (cx && cx.aim && cx.aim.alive) return cx.aim;
       const b = bestAim(inst, hero, h.range, areaSpec(row).n, cx && cx.slot);
@@ -187,6 +189,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     }
     /* A LINE through its best aim, a RING round the hero (conditions.js shapedAim, the count enemies_in_aoe reads). */
     case 'line': case 'ring': {
+      /* (Bleed Them Dry waits for a wound of the hero's own on two at least) */
+      if (row.drains && mons.filter((m) => cheb(m, hero) <= row.r && bleedsFor(hero, m)).length < 2) return null;
       if (cx && cx.aim && cx.aim.alive) return cx.aim;
       const b = shapedAim(inst, hero, h.range, row, cx && cx.slot);
       return b && b.count >= 1 ? b.aim : null;
@@ -200,6 +204,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
       return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
+      /* (Get Behind Me: the most hurt other hero in its reach, whoever its conditions found) */
+      if (row.rescues) return allies(inst, hero).filter((a) => a !== hero && a.alive && pct(a) < row.whenBelowPct && inReach(inst, hero, row.reach, a)).sort((a, b) => pct(a) - pct(b) || a.id - b.id)[0] || null;
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
          row's own more (fx.range: Long Reach); whom it takes first, the row's pick (allyOrder: the lowest share of health, or most held). */
@@ -608,6 +614,8 @@ function effect(inst, u, row, t, sc, v) {
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
     if (row.leechPm) leechBack(inst, u, row, r.dmg, sc);
+    /* (LIVING FLAME: what a fire ability hits burns, ultimates.js) */
+    if (el === 'ember') kindle(inst, sc, u, m);
     /* (ready again once this monster falls: `again`, Press On; damage.js landHit reads it, its lane still waits) */
     if (row.again) u.cds = Object.assign({}, u.cds || {}, r.killed || r.felled ? { [row.id]: sc.atMs } : { [AGAIN + row.id]: m.id });
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
@@ -739,14 +747,19 @@ function effect(inst, u, row, t, sc, v) {
       if (pulls) gather(inst, u, s, pulls, sc);
       const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y) && (!loop || !loop.r || inThrow(inst, u, o))).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
+      /* (everything healed past full Health, in this one burst: Nothing Wasted) */
+      const saved = row.spendsSaved ? spendSaved(u, row) : undefined, had = saved ? reached.reduce((n, m) => n + int(m.hp), 0) : 0;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
       for (const m of reached) {
-        if (landsBlow(row)) strike(m, loop && loop.restPm && m !== t ? loop.restPm : undefined);   // (a burst: the ones round its target take a share)
+        if (landsBlow(row)) strike(m, loop && loop.restPm && m !== t ? loop.restPm : saved);   // (a burst: the ones round its target take a share)
         afflict(m);
       }
       /* (A MOVE THAT STRIKES TWICE hits what still stands again, for its share, and a launch Stuns it until it lands: big-moves.js) */
       if (loop) { again(u, row, sc.atMs); for (const m of reached) if (m.alive === true) { strike(m, loop.sharePm); if (loop.how === 'fling' && movable(inst, m)) stunFrom(inst, sc, u, m, loop.ms); } }
+      if (row.tree && row.patch) noteMove(inst, u, row.id, reached.length);
+      if (saved) noteMove(inst, u, row.id, had - reached.reduce((n, m) => n + Math.max(0, int(m.hp)), 0));
+      if (row.drains) for (const m of reached) if (m.alive === true) noteMove(inst, u, row.id, drain(inst, sc, u, m, row.drains));
       for (const m of reached) answer(m);
       /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast
          (a shape that lands only its status, Hush, strikes nothing and has no hit to share) */
@@ -781,6 +794,7 @@ function effect(inst, u, row, t, sc, v) {
     /* AN ALLY row lands on its target, and with more targets (fx.extra, Twin Ward) on the next the row's own rule takes; a shell with pieces
        through heal-rules.js landShell (its per-target output, a heal of it) */
     case 'ally':
+      if (row.rescues) { lay(row.allyStatus, t); comeAtMe(inst, sc, u, t); break; }
       if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); break; }
       /* (a ward that also lays a status: `allyStatus`, Thorn Ward) */
       if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);
@@ -944,9 +958,9 @@ export function fire(inst, u, pick, sc) {
     /* (the Magic XP basis apart from the mana spent, when a worn Signature or a Talent changed what the cast paid: hunt-rewards.js reads it) */
     ...(xpMana !== undefined ? { xpMana } : {}),
     ...(back > 0 ? { back } : {}),
-    ...(took ? { took } : {}),
+    ...(took ? { took } : {}), ...(row.spendsSaved ? { poured: savedOf(u) } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : 'maul' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : row.topplesMs ? 'maul' : row.rescues ? 'cover' : row.drains ? 'dry' : 'pour' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

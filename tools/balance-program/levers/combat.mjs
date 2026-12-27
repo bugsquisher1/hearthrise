@@ -483,6 +483,15 @@ export const COMBAT = [
     tests: [['tests/hunt-core/big-moves.mjs', 'every move, watched and with the browser closed']], testReads: ['LEAP', 'FLING', 'WAVE'],
     perturb: NP('not-built', 'no played bar picks one yet'),
     ev: 'CONFIRMED (read; tests/hunt-core/big-moves.mjs)' }),
+  L('spell.ultimates', 'spells', 'content', 'The Ultimate Abilities that burn, cover and save', {
+    at: [at('src/data/roads.js', 'export const FLAME = '), at('src/data/roads.js', 'export const SAVED = '), at('src/data/roads.js', 'wildfire: always(')],
+    def: 'Living Flame: how far fire moves on (r tiles), to how many (most), how many times (steps), always on from step 8 of its tree (10000 is on); Nothing Wasted: the most healing kept, permille of a full Health bar (most); Get Behind Me: how many enemies turn on the tank (turns)',
+    range: 'tiles 1..8; counts whole; most whole permille',
+    touches: 'burning on a pack, one hit of saved healing, blows moved to the tank, for a party that picks one; settled on real parties 2026-12-27', out: [...KILL, 'takenPerH'], f: ['C-AREA'],
+    rows: rows('the two caps on one line', [home('src/data/roads.js#SAVED', 'count'), home('src/data/roads.js#COVER', 'count')]),
+    tests: [['tests/hunt-core/ultimates.mjs', 'living-flame, behind-me, nothing-wasted']], testReads: ['FLAME', 'SAVED', 'COVER'],
+    perturb: NP('not-built', 'no played bar picks one yet'),
+    ev: 'CONFIRMED (read; tests/hunt-core/ultimates.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
     at: [at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
     rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count')]),

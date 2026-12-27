@@ -571,6 +571,71 @@ def held_breath(im):
     art(l, ["....hhhhhh....", "..hhhhhhhhhh..", ".hhhhhhhhhhhh.", ".hhfffffffohh.", ".hffffffffooh.", ".fbbbffffbbbo.", ".ffffffffffoo.", "fkkkffoffkkkoo", "ffffffoofffooo", "fRRffffffoRRoo", "fRRRffkkfRRRoo", ".fRRffffffRoo.", "..ffffffoooo..", "....oooooo...."], 9, 8,
         {'h': '6b3f1c', 'f': 'f0c090', 'o': 'c88a5a', 'k': '3a2010', 'b': '4a2a12', 'R': 'e88a70'})
     put(im, outline(l)); sparks(im, ((5, 5), (26, 6), (27, 25), (4, 25)), 'dff3ff')
+# THE NEXT FIVE ULTIMATE ABILITIES (2026-12-27)
+def blob(im, rows, x, y, pal, s=1):
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch in pal:
+                for a in range(s):
+                    for b in range(s): dot(im, x + i * s + a, y + j * s + b, pal[ch])
+def flame(im, cx, by, h, w):
+    for v in range(h):
+        k = v / h; half = w * (1 - k) ** 0.8 * (0.75 + 0.45 * math.sin(k * 3.0)); sw = math.sin(k * 5) * w * 0.22
+        for u in range(-round(half), round(half) + 1):
+            e = abs(u) / max(1, half); dot(im, round(cx + sw + u), by - v, 'fff3c4' if e < 0.35 and k < 0.45 else 'ffd36a' if e < 0.6 and k < 0.65 else 'f08a2c' if e < 0.9 else 'b8401c')
+@icon
+def living_flame(im):
+    for args in ((11, 27, 21, 6.5), (24, 27, 11, 3.6)): l = layer(); flame(l, *args); put(im, outline(l))
+    a = layer(); arc(a, 18, 15, 9, 235, 345, 'ffd36a', 1); put(im, a)
+    l = layer(); flame(l, 25, 14, 6, 2); put(im, outline(l)); sparks(im, ((5, 6), (17, 5), (20, 10), (28, 19)), 'ffd36a')
+@icon
+def get_behind_me(im):
+    h = layer()
+    blob(h, ["..hhhh..", ".hhhhhh.", ".ffffff.", ".fkffkf.", ".ffffff.", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb"], 18, 6, {'h': '6b3f1c', 'f': 'f0c090', 'k': '3a2010', 'b': '3f7a4a'}); put(im, outline(h))
+    s = layer()
+    for v in range(20):
+        w = 8 if v < 11 else 8 * (1 - ((v - 10) / 10) ** 1.6)
+        for u in range(-round(w), round(w) + 1):
+            e = abs(u) >= round(w) - 0.5 or v == 0; c = 'e0a030' if e else 'a02c24' if (u < 0) == (v < 9) else 'dfe6ea'
+            dot(s, 12 + u, 7 + v, 'ffd75a' if e and u < 0 else c)
+    for q in range(-2, 3):
+        for r in range(-2, 3):
+            if abs(q) + abs(r) < 4: dot(s, 12 + q, 16 + r, 'ffd75a' if q + r < 0 else 'c47a22')
+    put(im, outline(s))
+@icon
+def bleed_them_dry(im):
+    d = layer()
+    for v in range(20):
+        w = 0.2 + (v / 13) ** 1.5 * 6.4 if v < 13 else 6.6 * math.sqrt(max(0, 1 - ((v - 13) / 6.6) ** 2))
+        for u in range(-round(w), round(w) + 1): dot(d, 15.5 + u, 7 + v, 'ff8a7a' if -4 <= u <= -3 and 12 <= v <= 15 else 'e0402e' if u < 1 else 'b02020' if u < 4 else '7a1414')
+    put(im, outline(d))
+    for f in (0, 1):
+        a = layer(); X = lambda x: 31 - x if f else x
+        for k, c in enumerate(('ffffff', 'c4ccd2', '8a9aa8')):
+            for t in range(-7 + k, 8 - k): dot(a, X(5 + k + round(abs(t) * 0.25)), 13 + t, c)
+        line(a, X(8), 8, X(8), 27, '6b3f1c', 1); line(a, X(9), 8, X(9), 27, '9a6c3c', 1); put(im, outline(a))
+@icon
+def white_out(im):
+    b = layer()
+    for y in range(3, 29):
+        for x in range(3, 29): dot(b, x, y, ('5f7f98', '7fa3bb', 'a8c8dc', 'cfe4ee')[min(3, max(0, (y + int(3 * math.sin(x * 0.5))) // 8))])
+    put(im, b); e = layer()
+    for u in range(-9, 10):
+        h = 5.4 * math.sqrt(1 - (u / 9.6) ** 2)
+        for v in range(-round(h), round(h) + 1): dot(e, 15.5 + u, 14 + v, 'ffffff' if math.hypot(u, v) > 5 else '4fa8e0' if math.hypot(u, v) > 3.4 else 'a6e4ff' if math.hypot(u, v) > 1.5 else 'ffffff')
+    put(im, outline(e)); s = layer()
+    for x, y, n in ((3, 7, 11), (16, 5, 12), (4, 12, 9), (19, 13, 10), (3, 17, 14), (14, 19, 13), (5, 23, 12), (17, 25, 11)): line(s, x, y + 2, x + n, y, 'ffffff', 1); line(s, x + 2, y + 3, x + n, y + 1, 'dff3ff', 1)
+    put(im, s)
+@icon
+def nothing_wasted(im):
+    c = layer()
+    blob(c, ["yyyyyyyyyyyy", "yYYYYYYYYYYo", ".yYYYYYYYYo.", ".yYYYYYYYYo.", "..yYYYYYYo..", "...yYYYYo...", ".....yo.....", ".....yo.....", "....yYYo....", "..yYYYYYYo.."], 10, 18, {'y': 'ffd75a', 'Y': 'e0a030', 'o': 'a8641c'}); put(im, outline(c))
+    g = layer()
+    for v in range(14):
+        w = 5.5 - 0.35 * v + 1.2 * math.sin(v * 0.9)
+        for u in range(-round(w), round(w) + 1): dot(g, 15.5 + u, 17 - v, 'f4ffd8' if abs(u) < w * 0.35 else '9fe86a' if abs(u) < w * 0.7 else '4fb83c')
+    for x, y in ((8, 19), (8, 22), (23, 19), (23, 21), (23, 24)): dot(g, x, y, '9fe86a'); dot(g, x, y + 1, '4fb83c')
+    put(im, outline(g)); plus(im, 7, 10); plus(im, 25, 9); sparks(im, ((5, 15), (27, 15), (10, 5), (21, 5)), 'f4ffd8')
 names = list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

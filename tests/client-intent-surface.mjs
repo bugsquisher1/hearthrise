@@ -155,6 +155,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_carry_on: 'ONE press sends the caller\'s own heroes back to their last hunt through the existing doors: the slots (or none for the account), the Blessings gold the plan showed (it only refuses: quote_changed) and a key; no ground, count, item or price (carry-on-intents.js carryOn)',
   /* Tyler RD-Q6 a (1053-recruits.sql): a GRANT once an account. The Level, XP, jobs, slots, kit and colors are the server's. */
   hr_recruit_company: 'the recruit press, once an account: a name the player typed (or none: the server names that recruit) and a practice set id (or none: the offered job; 1214-recruit-way-pick.sql) for each recruit and a key; no Level, XP, slot or count (recruit-intents.js recruitCompany)',
+  hr_bank_wear: 'one unit the account holds in Storage onto its own hero with a full Inventory; what comes off goes to Storage, value-neutral, all or nothing (storage-intents.js wearStored)',
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   hr_key_ring_store: 'move a count of one chest key off this hero\'s Key Ring into the home storage, value-neutral (storage-intents.js storeRingKey)',
   hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',

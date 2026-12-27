@@ -82,6 +82,8 @@
 //   PF-TOLD     (1912-party-told-before-bold.sql) a Start on Bold tells each friend first and opens nothing: the friend reads the ground and the
 //               Risk, the leader's page counts ten seconds down and presses again by itself; Steady, a friend whose game is closed and one who leaves meanwhile hold
 //               nobody; a pick already told is not waited on twice
+//   PF-KEPT     (3260-start-kept.sql) the leader's page closes inside that countdown: the server starts the hunt itself, once, with the friend told its whole ten
+//               seconds; an open page's own press goes first; a dropped pick, another Risk, a hero gone out and two minutes start nothing; a boss's door is never kept
 //   PF-OWN-PRESS (2130-party-start-rules.sql) a friend that died on the leader's Start stays in town on Bold until its own player joins or takes the seat again, told
 //               once, named in `left`; Steady takes it and changes nothing, 22 hunts long; the leader's own heroes always go; a fall in the Tower is no death; a Start's key answers one ground
 //   PF-SHOWN    (1912) a join names the Risk its page showed; the running hunt on another refuses it risk_changed with the Risk as it is, nobody in
@@ -119,6 +121,7 @@ import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 import { pressTold } from './_told-party.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
+const ONLY = (process.argv.find((a) => a.startsWith('--arm=')) || '').slice(6);   // one arm while it is being written; GitHub names none
 /* The real client modules PF-MENU drives (the town walker reader, the menu, its providers). */
 const client = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const CLIENT = { TP: await client('src/session/town-presence.js'), MP: await client('src/shell/menu-providers.js'), CM: await client('src/shell/context-menu.js') };
@@ -1378,6 +1381,114 @@ const ARMS = {
     return p;
   },
 
+  /* THE PAGE CLOSED IN THE COUNTDOWN (3260-start-kept.sql; the second party audit, 2026-12-27, number 47): the Start that waits for a friend is kept, and the server's own sweep makes the
+     second press the page never sent. */
+  'PF-KEPT': async (db) => {
+    const p = [];
+    const { hunt, other } = await world(db);
+    await named(db, [B]);
+    const GI = await client('src/session/party-intents.js');
+    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const out = async () => (await db.query('select user_id, slot from public.hunt_sessions where ended_at is null')).rows.map((h) => 'ABC'[U.indexOf(h.user_id)] + h.slot).sort().join();
+    const kept = async () => (await db.query('select hunt_id, risk, tries, extract(epoch from due_at - pressed_at)::int as sec from public.hunt_start_kept')).rows;
+    const later = async (sec) => {
+      await db.query("update public.party_notices set at = at - make_interval(secs => $1::int), read_at = read_at - make_interval(secs => $1::int) where kind = 'ground_warn'", [sec]);
+      await db.query('update public.hunt_start_kept set pressed_at = pressed_at - make_interval(secs => $1::int), due_at = due_at - make_interval(secs => $1::int)', [sec]);
+    };
+    const sweep = () => one(db, 'select public.hr_start_kept_sweep(20)');
+    const home = async () => {
+      await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.ended_at is null");
+      await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now()");
+      await db.query('delete from public.party_notices'); await db.query('delete from public.hr_rate_counters'); await db.query('delete from public.hunt_start_kept');
+      await db.query("delete from public.player_intents where intent like 'hunt_party_start%'");   // one transaction, one now(): the sweep's key is the press's own moment
+      if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Bold was refused');
+    };
+    const loads = () => as(db, B, 'select public.hr_load(0)');
+    const press = async (g = hunt) => { const v = await start(db, A, g); if (err(v) !== 'party_told') p.push('HARNESS: the press on Bold answered ' + JSON.stringify(v).slice(0, 160)); return v; };
+    p.push(...await threeOf(db));
+
+    /* THE BROWSER CLOSED: one press, no page after it */
+    await home();
+    let v = await press();
+    if (v.kept !== true || JSON.stringify(await kept()) !== JSON.stringify([{ hunt_id: hunt, risk: 'bold', tries: 0, sec: 18 }])) p.push('the press kept ' + JSON.stringify([v.kept, await kept()]));
+    await loads(); await later(17);
+    if (await sweep() !== 0 || await out()) p.push('the server pressed before an open page had its turn: out ' + await out());
+    await later(1);
+    const claim = await one(db, "select current_setting('request.jwt.claims', true)");
+    if (await sweep() !== 1 || await out() !== 'A0,A1,B0' || (await kept()).length) p.push('the page closed in the countdown: out ' + await out() + ', kept ' + JSON.stringify(await kept()));
+    if ((await one(db, "select current_setting('request.jwt.claims', true)") || '') !== (claim || '')) p.push('the sweep left the leader\'s account on its own transaction');
+    const by = await one(db, 'select started_by_user from public.hunt_sessions where user_id = $1 and ended_at is null', [B]);
+    if (by !== A) p.push('the friend\'s hunt is not on the leader\'s press: ' + by);
+    if (await sweep() !== 0) p.push('a second sweep started something');
+
+    /* A FRIEND'S TEN SECONDS ARE WHOLE: read a second before the server's press, it waits ten more, and the press stays kept, three times at most */
+    await home(); await press(); await later(17); await loads(); await later(1);
+    if (await sweep() !== 0 || await out() || (await kept())[0]?.tries !== 1) p.push('a line read a second ago: out ' + await out() + ', kept ' + JSON.stringify(await kept()));
+    await later(18);
+    if (await sweep() !== 1 || await out() !== 'A0,A1,B0') p.push('ten seconds after that: out ' + await out());
+    await home(); await press();
+    for (let n = 0; n < 4; n++) { await later(18); await db.query("update public.party_notices set at = now(), read_at = now() where kind = 'ground_warn'"); await sweep(); }
+    if ((await kept()).length || await out()) p.push('a press that never gets its turn is kept for good: ' + JSON.stringify(await kept()));
+
+    /* THE PAGE OPEN: its own second press starts the hunt and the kept one is over */
+    await home();
+    const sent = [], { cs, server } = await pages(db, A, [0, 1], sent);
+    let asked = 0; const add = globalThis.addEventListener, rem = globalThis.removeEventListener;
+    globalThis.addEventListener = (k) => { if (k === 'beforeunload') asked++; }; globalThis.removeEventListener = () => {};
+    let r, first = true;
+    try { r = await GI.startPartyHunt({ server, character: (s) => cs[s] || null, characters: () => cs }, cs[0], hunt, null, async (ms) => { if (first) { first = false; await loads(); } await later(ms / 1000); }); }
+    finally { globalThis.addEventListener = add; globalThis.removeEventListener = rem; }
+    if (!r.ok || await out() !== 'A0,A1,B0' || (await kept()).length) p.push('the open page: ' + JSON.stringify(r.error || r.ok) + ', out ' + await out() + ', kept ' + JSON.stringify(await kept()));
+    if (asked) p.push('the page asks before it closes though the server keeps the Start');
+    await later(60); if (await sweep() !== 0) p.push('the server pressed after the page');
+
+    /* WHAT ENDS IT: nothing starts, nothing stays kept */
+    for (const [what, act] of [
+      ['the pick was dropped', () => as(db, A, 'select public.hr_hunt_party_warn(0, null, $1::uuid)', [idem()])],
+      ['another ground was picked', () => as(db, A, 'select public.hr_hunt_party_warn(0, $1, $2::uuid)', [other, idem()])],
+      ['the Risk is Steady now', () => risk('steady')],
+      ['two minutes passed', async () => { await later(103); await db.query("update public.party_notices set at = now() where kind = 'ground_warn'"); }],
+      ['the friend left the party', () => leave(db, B)],
+    ]) {
+      await home(); await press(); await loads(); await act(); await later(18);
+      if (await sweep() !== 0 || await out() || (await kept()).length) p.push(what + ': out ' + await out() + ', kept ' + JSON.stringify(await kept()));
+      if (what === 'the friend left the party' && (err(await invite(db, A, 'Flow B')) !== 'ok' || err(await accept(db, B)) !== 'ok')) p.push('HARNESS: the friend did not come back');
+    }
+    /* the leader's hero went out by itself in between: its own choice stands */
+    await home(); await press(); await loads();
+    await db.query("insert into public.hunt_sessions (id, user_id, slot, hunt_id, preset, entered_at, hunt_from, settled_to, next_swing_at) values ($1, $2, 0, $3, 0, now(), now(), now(), now())", [idem(), A, other]);
+    await later(18);
+    if (await sweep() !== 0 || await out() !== 'A0' || (await kept()).length) p.push('the leader\'s hero went elsewhere: out ' + await out() + ', kept ' + JSON.stringify(await kept()));
+
+    /* ASKED AGAIN, NOT LOST: the account's own rate gate is shut for this sweep, or the Start raises; ten seconds later it goes */
+    const gate = await one(db, "select pg_get_functiondef('public.hr_rpc_gate(text)'::regprocedure)");
+    for (const [what, body] of [['a busy account', 'select false'], ['a press that raises', "select (1 / (p_verb is null)::int) = 1"]]) {
+      await home(); await press(); await loads(); await later(18);
+      await db.query(gate.replace(/\bLANGUAGE plpgsql\b/i, 'LANGUAGE sql').replace(/AS \$function\$[\s\S]*\$function\$/, () => 'AS $function$ ' + body.replace('p_verb', '$1') + ' $function$'));
+      const n = await sweep(), k = await kept();
+      await db.query(gate);
+      if (n !== 0 || await out() || k.length !== 1) p.push(what + ': out ' + await out() + ', kept ' + JSON.stringify(k));
+      await later(9); if (await sweep() !== 0) p.push(what + ' is asked again at once');
+      await later(1); if (await sweep() !== 1 || await out() !== 'A0,A1,B0') p.push(what + ', ten seconds later: out ' + await out());
+    }
+    /* NEVER A DOOR'S START: it charges, or judges the party, after this. The world boss stands on the Mill Pond, a ground like any other, so each door's own name decides */
+    const DOORS = ['boss_call', 'boss_hall', 'tower', 'world_boss', 'clan_boss'];
+    for (const door of DOORS) {
+      await home();
+      await db.query("select set_config('hr.' || $1, $2, true)", [door, hunt]);
+      v = await start(db, A, hunt);
+      await db.query("select set_config('hr.' || $1, '', true)", [door]);
+      if (err(v) !== 'party_told' || v.kept || (await kept()).length) p.push('a Start under hr.' + door + ': ' + JSON.stringify(v).slice(0, 200) + ', kept ' + JSON.stringify(await kept()));
+    }
+    const callers = (await db.query("select proname, prosrc from pg_proc where prosrc ~ 'hr_hunt_party_start\\(' and proname <> all (array['hr_hunt_party_start', 'hr_start_kept_sweep'])")).rows;
+    const nameless = callers.filter((f) => !DOORS.some((d) => new RegExp("set_config\\('hr\\." + d + "', [a-z]").test(f.prosrc))).map((f) => f.proname);
+    if (callers.length < DOORS.length || nameless.length) p.push('doors that start a party and name themselves in none of ' + DOORS.join() + ': ' + (nameless.join() || 'only ' + callers.length + ' found'));
+    /* a hunt nobody dies in keeps nothing */
+    await home(); await risk('steady'); await start(db, A, hunt);
+    if ((await kept()).length) p.push('a Start on Steady is kept');
+    return p;
+  },
+
   /* AFTER A DEATH ON THE LEADER'S START, THE FRIEND'S OWN PLAYER SENDS IT (2130-party-start-rules.sql): until then a Start on Bold goes with the others and names it, its player is
      told once, and the leader's own heroes go on every press. */
   'PF-OWN-PRESS': async (db) => {
@@ -1979,6 +2090,31 @@ MUTANTS.push(
     find: '  perform public.hr_party_told_read(v_uid, v_open);', repl: '' },
   { arm: 'PF-TOLD', fn: 'hr_hunt_party_start', why: 'a second ground\'s line stands beside the first',
     find: "      delete from public.party_notices n where n.user_id = v_m.user_id and n.slot = v_m.slot and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot;\n", repl: '' },
+  /* 3260-start-kept.sql: the Start the page never pressed again */
+  { arm: 'PF-KEPT', fn: 'hr_hunt_party_start', why: 'the press is not kept (the finding)',
+    find: 'if v_n < 3 and exists', repl: 'if false and exists' },
+  { arm: 'PF-KEPT', fn: 'hr_hunt_party_start', why: 'a press nobody hears is kept for good',
+    find: 'if v_n < 3 and exists', repl: 'if exists' },
+  ...['boss_call', 'boss_hall', 'tower', 'world_boss', 'clan_boss'].map((d) => ({ arm: 'PF-KEPT', fn: 'hr_hunt_party_start', why: 'a Start of the ' + d + ' door is kept, and its price or entry rule passed by',
+    find: "current_setting('hr." + d + "', true)", repl: "''" })),
+  { arm: 'PF-KEPT', fn: 'hr_hunt_party_start', why: 'the page\'s own press leaves the kept one standing',
+    find: '  delete from public.hunt_start_kept k where k.user_id = v_uid and k.slot = p_slot;\n', repl: '' },
+  { arm: 'PF-KEPT', fn: 'hr_hunt_party_start', why: 'the server presses before the page had its turn',
+    find: '(v_wait + 8000)', repl: '(v_wait)' },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a press before its time',
+    find: 'where k.due_at <= now()', repl: 'where true' },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a press two minutes old still goes',
+    find: "v_k.pressed_at < now() - interval '2 minutes'", repl: 'false' },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a dropped pick still starts',
+    find: 'or not exists (select 1 from public.party_notices n', repl: 'or false and not exists (select 1 from public.party_notices n' },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a press on Bold starts on another Risk',
+    find: 'is distinct from v_k.risk', repl: 'is null' },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a busy moment loses the press',
+    find: "if v_r->>'error' in ('rate_limited', 'intent_in_flight') then", repl: 'if false then' },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a press that raised is asked every ten seconds from the top of the line',
+    find: "      raise warning 'hr_start_kept_sweep: % for %/%', sqlerrm, v_k.user_id, v_k.slot;\n      update public.hunt_start_kept k set due_at = now() + interval '10 seconds'", repl: "      update public.hunt_start_kept k set due_at = k.due_at" },
+  { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'the leader\'s account stays on the sweep\'s own transaction',
+    find: "set_config('request.jwt.claims', coalesce(v_claims, ''), true)", repl: "set_config('request.jwt.claims', current_setting('request.jwt.claims', true), true)" },
   /* 2130-party-start-rules.sql: whose press a friend goes on after a death, and what a Start's receipt names */
   { arm: 'PF-OWN-PRESS', fn: 'hr_hunt_party_start', why: 'the leader\'s next Start takes the friend it lost',
     find: 'if v_id is not null then\n          v_left', repl: 'if false then\n          v_left' },
@@ -2163,11 +2299,11 @@ async function main() {
   try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 400)); process.exit(2); }
   if (!MUTATE) {
     let bad = dead.length ? 1 : 0;
-    for (const name of Object.keys(ARMS)) {
+    for (const name of Object.keys(ARMS).filter((a) => !ONLY || a === ONLY)) {
       const p = await runArm(db, name);
       if (p.length) { bad++; for (const x of p) console.error(`✗ ${name}: ${x}`); } else console.log(`✓ ${name}`);
     }
-    console.log(bad ? `party-flow: ${bad} of ${Object.keys(ARMS).length + 1} arms red` : `party-flow: green — ${Object.keys(ARMS).length} arms + PF-PLANT`);
+    console.log(bad ? `party-flow: ${bad} of ${Object.keys(ARMS).length + 1} arms red` : `party-flow: green — ${ONLY || Object.keys(ARMS).length + ' arms'} + PF-PLANT`);
     await db.close().catch(() => {});
     process.exit(bad ? 1 : 0);
   }
@@ -2176,7 +2312,7 @@ async function main() {
   const live = async (name) => (await db.query(`select replace(prosrc, chr(13), '') s from pg_proc
                                                  where pronamespace = 'public'::regnamespace and proname = $1`, [name])).rows.map((r) => r.s);
   const plans = [];
-  for (const mu of MUTANTS) {
+  for (const mu of MUTANTS.filter((m) => !ONLY || m.arm === ONLY)) {
     if (mu.fn) {
       /* A body a later file splices in place: read it from the chain end and plant there (tests/alpha-server.mjs plantLive). */
       const defs = (await db.query(`select replace(pg_get_functiondef(p.oid), chr(13), '') d from pg_proc p
@@ -2210,7 +2346,7 @@ async function main() {
     else { console.error(`✗ ${mu.arm} MISSED: ${mu.why}`); missed++; }
   }
   await db.close().catch(() => {});
-  console.log(missed ? `party-flow --mutate: ${missed} missed or red` : `party-flow --mutate: all ${MUTANTS.length} mutants caught`);
+  console.log(missed ? `party-flow --mutate: ${missed} missed or red` : `party-flow --mutate: all ${plans.length} mutants caught`);
   process.exit(missed ? 1 : 0);
 }
 

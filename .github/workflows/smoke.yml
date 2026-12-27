@@ -5634,6 +5634,13 @@ jobs:
         run: |
           node tests/steady-after-a-wipe.mjs
           node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
+      # tests/wear-from-storage.mjs
+      - name: Equip from Storage — a full Inventory and a full Storage swap one piece for another, all or nothing
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/wear-from-storage.mjs
+          node tools/mutant-gate.mjs node tests/wear-from-storage.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:

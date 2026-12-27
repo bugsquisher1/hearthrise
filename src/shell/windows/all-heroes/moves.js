@@ -16,7 +16,7 @@ import { whole } from '../../../render/format.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { wornPiecesOf, pieceById } from '../../../session/piece-sections.js';
 import { storePieces, wearPiece } from '../../../session/piece-intents.js';
-import { giveItem, moveStorageMany } from '../../../session/storage-intents.js';
+import { giveItem, moveStorageMany, wearStored } from '../../../session/storage-intents.js';
 import { giveMany } from '../../../session/give-many.js';
 import { putInChest, chestStoreOf } from '../../../session/storage-chests.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
@@ -115,6 +115,8 @@ function moveSteps(ctx, x, place, qty) {
     const slot = place.wear || slotOn(to, x), on = () => wearStep(ctx, to, x.piece ? Object.assign({}, x, { piece: freed() }) : x, slot);
     if (x.kind === 'w') return x.piece ? [() => offStep(ctx, x.cs, x.slot), on] : [() => offStep(ctx, x.cs, x.slot), () => giveStep(ctx, x.cs, to, x.id, 1), on];
     if (x.piece || x.cs === to) return [on];
+    /* no space for it to pass through: the server swaps the two in one ask, one piece for one */
+    if (x.kind === 's' && !hasRoom(to, x.id) && Object.keys(equipOps(slot, x.id, equipmentOf(to))).length === 1) return [() => send(() => wearStored(ctx.account, to, x.id, slot), null)];
     return [x.kind === 's' ? () => bankStep(ctx, to, x.id, 1, 'withdraw') : () => giveStep(ctx, x.cs, to, x.id, 1), on];
   }
   if (x.kind === 'w') {

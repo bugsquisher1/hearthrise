@@ -35,6 +35,7 @@
 //         every Road of every weapon type, a press that is gray says why
 //   TI-15 on half a screen (955x936, the 50-party audit, 2026-12-26) the picked Talent, its press and both tabs of the side are whole in three languages, and
 //         the map slides to the Talent picked
+//   TI-16 in a hunt on a small laptop (1366x641, the second party audit's number 38) what a Talent is and what it needs are read whole in three languages, whichever is picked
 //   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Ultimate Ability before it is learned, its
 //         panel says what it takes and never a Level the hero needn't wait for, and Plan Build fills the planner with it and sends nothing until
 //         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
@@ -232,6 +233,24 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-15 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('TI-16')) await Promise.all(LANGS.map(async (lang) => {
+      const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(28, talentsAt(28, 'club', [autoBuild('club', 26)]), { town: false, weapon: 'steel_warhammer' }), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-16 CONTROL: the window did not open in ' + lang);
+      else {
+        const r = await page.evaluate(async (w) => {
+          const n = document.querySelectorAll(w + '.itl-over .itl-n').length, out = [];
+          for (let i = 0; i < n; i++) {
+            document.querySelectorAll(w + '.itl-over .itl-n')[i].click(); await new Promise((ok) => setTimeout(ok, 60));
+            const head = document.querySelector(w + '.itl-side .itl-head'), body = document.querySelector(w + '.itl-body').getBoundingClientRect();
+            for (const e of head.querySelectorAll('h3, .itl-kind > *')) { const q = document.createRange(); q.selectNodeContents(e); const b = q.getBoundingClientRect(); if (b.right > body.left + document.querySelector(w + '.itl-body').clientWidth + 1) out.push(e.textContent.trim()); }
+          }
+          return { n, out };
+        }, W);
+        await shot(page, 'talents-iron-laptop-hammer-' + lang);
+        if (r.n < 9 || r.out.length) fails.push('TI-16 at 1366x641 in a hunt in ' + lang + ' (' + r.n + ' read) these run out of the panel: ' + [...new Set(r.out)].slice(0, 4).join(' · '));
+      }
+      await ctx.close();
+    }));
     if (runs('TI-2')) {
       const { ctx, page, up } = await start({ mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
@@ -865,10 +884,11 @@ const MUTANTS = [
   ['TI-14 the map names the Talents and not the ability', DIR + 'iron-map.js', "kind === 'c2' ? skillOf(r.id) : null", 'null'],
   ['TI-14 no way to an ability a Road teaches', DIR + 'panel.js', "c === 'c2' && bigIn(r) && !v.plan", "c === 'c2' && bigOf(r) && !v.plan"],
   ['TI-14 an ability a Road teaches has no name', DIR + 'reading.js', "a ? abilityName(a.id) : ''", "''"],
+  ['TI-16 what a Talent needs runs out of the panel', 'src/styles/iron-talents.css', '.itl-kind > b { flex: 0 1 auto;', '.itl-kind > b { flex: none; white-space: nowrap;'],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-13 a hero on Auto-Allocate': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: { 'TI-16 what a Talent needs runs out of the panel': ['src/styles/iron-talents.css', 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;', 'display: flex; justify-content: space-between; gap: 8px;'] }, judges: { 'TI-13 a hero on Auto-Allocate': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

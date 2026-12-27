@@ -419,8 +419,8 @@ const mutants = [
      the health is a Cellar a fresh hero cannot clear at pace */
   /* RE-AIMED onto the scale (one kind of hunt, 2026-12-12): the first hero plays the Steady start, where the Cellar's rows are the formula's at every
      step, so its hand rows' health moved nothing. Its own health dial is the ground row's hpPm: MEASURED at twenty times (400 -> 8000) the tank, the
-     mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180 */
-  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
+     mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180. RE-AIMED 2026-12-27: the four start together (Tyler 2026-12-26), so the Cellar is theirs to clear */
+  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh four cannot clear it', case: 'four-mill_cellar',
     edits: [['src/data/danger.js', 'hpPm: 380, openStep: 0,', 'hpPm: 8000, openStep: 0,']] },
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
   /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */

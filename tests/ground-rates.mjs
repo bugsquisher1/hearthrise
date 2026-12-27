@@ -19,7 +19,7 @@
 //   GR-10 a gentler drop never lowers an estimate past a ground's last Level where a kill pays no less (ground-pay.mjs refaded), and one lower play still shows where it pays less
 //   GR-11 more monster Health on a later ground is never paid back: an hour that fell by it reads as the rule's, and solves to the numbers it was paid by
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
-//         moved a ground's pay is refused here, and one command sets it right
+//         moved a ground's pay is refused here, and one command sets it right. A ground whose gold is ruled (HELD: the Mill Cellar alone) is not judged by it
 //   node tests/ground-rates.mjs             GR-1 to GR-4
 //   node tests/ground-rates.mjs --play --shard=K/N   GR-5 on every Nth ground
 //   node tests/ground-rates.mjs --mutate    every fault planted, each must be refused
@@ -38,7 +38,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
-import { pastOf, problems, readings } from '../tools/ground-rates.mjs';
+import { HELD, pastOf, problems, readings, strays } from '../tools/ground-rates.mjs';
 import { refaded } from '../tools/balance-program/redesign/ground-pay.mjs';
 import { RATE_RULE, againstRule, barePast, bareEntry, leansOf, nextPast, solveEntrySteps, solveFadeSteps, FADE_MOST, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
 
@@ -147,7 +147,15 @@ if (argv.includes('--play')) {
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'ground-rates.mjs'), '--play', '--shard', shard], { cwd: ROOT, stdio: 'inherit' });
   process.exit(r.status === null ? 2 : r.status);
 }
-const base = judge();
+/* GR-5's own verdict, with no hunt played: a ground over or under the band is refused, the one ruled ground is not, and no other ground is ruled */
+const playedHolds = (strays_ = strays, held = HELD) => {
+  const out = [], other = Object.keys(DANGER_GROUNDS).find((g) => g !== 'mill_cellar');
+  if (Object.keys(held).join() !== 'mill_cellar') out.push('GR-5 the grounds with ruled pay are ' + Object.keys(held).join(', ') + ': only the Mill Cellar is');
+  if (!strays_(other, 1.68, held) || !strays_(other, 0.5, held) || strays_(other, 1.1, held)) out.push('GR-5 a ground that strays from the rule is not told from one that keeps it');
+  if (strays_('mill_cellar', 1.68, held)) out.push('GR-5 the Mill Cellar\'s ruled gold is refused');
+  return out;
+};
+const base = [...judge(), ...playedHolds()];
 if (argv.includes('--mutate')) {
   if (base.length) { console.log('ground-rates: CONTROL red on the tree as it stands:\n  ' + base.join('\n  ')); process.exit(2); }
   const kept = readings(), one = Object.keys(DANGER_GROUNDS).find((g) => !isStart(DANGER_GROUNDS[g])), row = SRC.match(new RegExp('^  ' + one + ': ground\\(\\{ ', 'm'))[0];
@@ -194,8 +202,11 @@ if (argv.includes('--mutate')) {
     ['an hour more Health took read as a poor ground', { healthAgainst: (r, w, g) => againstRule({ ...r, played: { ...r.played, healthPm: undefined } }, w, g) }, 'GR-11'],
   ];
   let missed = 0;
+  for (const [name, w] of [['every ground passes as played', [() => null]], ['the ruled gold judged by the hour', [(g, x) => strays(g, x, {})]], ['a second ground ruled', [strays, { ...HELD, [one]: { coinPm: 1 } }]]]) {
+    const hit = playedHolds(...w).length > 0; if (!hit) missed++; console.log((hit ? '  ok   ' : '  MISS ') + 'GR-5 ' + name);
+  }
   for (const [name, w, id] of planted) { const hit = judge(w).some((x) => x.startsWith(id)); if (!hit) missed++; console.log((hit ? '  ok   ' : '  MISS ') + id + ' ' + name); }
-  console.log(`ground-rates --mutate: ${planted.length - missed} of ${planted.length} refused`);
+  console.log(`ground-rates --mutate: ${planted.length + 3 - missed} of ${planted.length + 3} refused`);
   process.exit(missed ? 1 : 0);
 }
 for (const p of base) console.log('  ✗ ' + p);

@@ -68,15 +68,10 @@ try {
   await page.waitForSelector('.hsum-card', { timeout: 60000 });
   at('the Cellar ended');
   await settle();
-  await page.click('[data-hs-win="hunt-summary"] button.is-primary');
-  await settle();
-  await page.click('[data-hs-act="recruit-go"]');
-  await settle(5000);
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
   await settle();
-  await page.click('[data-hs-open="hunts"]');
-  await settle();
-  for (let i = 0; i < 2; i++) { const e = await page.$('[data-hs-win="hunts"] [data-hs-act="enter"]:not([disabled])'); if (!e) break; await e.click(); await settle(4000); }
+  await p.enterHunt('millrace_sewer');
+  await settle(4000);
   const four = await sql(`select count(*)::int as n from public.hunt_sessions where ended_at is null and hunt_id = 'millrace_sewer'`);
   step('WD-2 four heroes hunt the Sewer', four[0].n === 4, JSON.stringify(four));
   at('the party entered the Sewer');

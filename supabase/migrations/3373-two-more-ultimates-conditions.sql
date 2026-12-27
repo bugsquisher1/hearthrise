@@ -1,13 +1,13 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3373-four-more-ultimates-conditions.sql: THE LAST SKILL USED MAY BE ONE OF THE LAST TREES' ULTIMATE ABILITIES
+-- supabase/migrations/3373-two-more-ultimates-conditions.sql: THE LAST SKILL USED MAY BE ONE OF THE LAST TREES' ULTIMATE ABILITIES
 --
--- STATUS: supabase/migration-notes/3373-four-more-ultimates-conditions.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3373-two-more-ultimates-conditions.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). It runs after 3371 and after any other full replace of the metric rows: re-derive
 -- the block from the merged registry (below) when a lane between them changed it. BEFORE the hr-accrue deploy and the client that saves it.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- hr_hunt_condition_metrics  ⟦metrics⟧ full replace from src/data/condition-metrics.js (`node tests/hunt-core/conditions.mjs --print`, pinned
---   equal by its sql-rows): last_move may name turned_to_a_toad, twice_the_size, reflection, dead_weight, battering_ram, straight_through, spare_crossbow and not_yet; every other row is what 3341 wrote.
+--   equal by its sql-rows): last_move may name turned_to_a_toad, twice_the_size, reflection, dead_weight, battering_ram and straight_through; every other row is what 3341 wrote.
 -- hr_hunt_place_bar  the list of the most each area ability can hit (3341-ultimate-abilities-conditions.sql) gains battering_ram, so a saved
 --   "at least this many" still fits when a slot plays it. One literal replaced; read only.
 -- No other function, grant, table or player row moves. EXPLOIT SURFACE: none new, a condition only decides when a hero casts, and each is checked
@@ -59,7 +59,7 @@ insert into public.hr_hunt_condition_metrics (metric, kind, ops, lo, hi, subject
   ('party_cursed', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
   ('party_poisoned', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
   ('target_stacks', 'count', array['lt', 'lte', 'gt', 'gte', 'eq', 'ne']::text[], 0, 5, array['bleed']::text[], false, '{}'::text[]),
-  ('last_move', 'move', array['eq', 'ne']::text[], null, null, '{}'::text[], false, array['challenge', 'frost_slam', 'shelter', 'flame_strike', 'power_strike', 'stand_fast', 'mend', 'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'battering_ram', 'give_it_back', 'get_behind_me', 'lunge', 'kindled_edge', 'cross_cut', 'turning_cut', 'reprisal', 'parry', 'press_on', 'rimed_edge', 'half_moon', 'measured_guard', 'crack_plate', 'dig_in', 'anvil_drop', 'quake_line', 'grudge', 'twice_the_size', 'topple', 'harrow', 'red_harvest', 'rend', 'gash', 'butchers_cut', 'windrow', 'bleed_them_dry', 'not_yet', 'red_wager', 'stagger', 'hunters_mark', 'flame_volley', 'precision_shot', 'raking_shot', 'bind_wounds', 'barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'straight_through', 'spare_crossbow', 'all_together', 'caltrops', 'limepot', 'dug_in', 'pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground', 'reap', 'long_cut', 'full_circle', 'shackle', 'gather_in', 'far_hook', 'harvest_ring', 'tangle', 'last_sheaf', 'dead_weight', 'ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page', 'fireball', 'frost_lance', 'hoarfrost', 'arcane_barrier', 'ember_dart', 'hailfall', 'ember_bed', 'white_out', 'hush', 'reflection', 'greater_mend', 'circle_of_renewal', 'clear_spring', 'spring_tide', 'green_sickness', 'protective_ward', 'slow_water', 'thorn_ward', 'nothing_wasted', 'turned_to_a_toad', 'nettle_field', 'held_breath']::text[])
+  ('last_move', 'move', array['eq', 'ne']::text[], null, null, '{}'::text[], false, array['challenge', 'frost_slam', 'shelter', 'flame_strike', 'power_strike', 'stand_fast', 'mend', 'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'battering_ram', 'give_it_back', 'get_behind_me', 'lunge', 'kindled_edge', 'cross_cut', 'turning_cut', 'reprisal', 'parry', 'press_on', 'rimed_edge', 'half_moon', 'measured_guard', 'crack_plate', 'dig_in', 'anvil_drop', 'quake_line', 'grudge', 'twice_the_size', 'topple', 'harrow', 'red_harvest', 'rend', 'gash', 'butchers_cut', 'windrow', 'bleed_them_dry', 'red_wager', 'stagger', 'hunters_mark', 'flame_volley', 'precision_shot', 'raking_shot', 'bind_wounds', 'barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'straight_through', 'all_together', 'caltrops', 'limepot', 'dug_in', 'pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground', 'reap', 'long_cut', 'full_circle', 'shackle', 'gather_in', 'far_hook', 'harvest_ring', 'tangle', 'last_sheaf', 'dead_weight', 'ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page', 'fireball', 'frost_lance', 'hoarfrost', 'arcane_barrier', 'ember_dart', 'hailfall', 'ember_bed', 'white_out', 'hush', 'reflection', 'greater_mend', 'circle_of_renewal', 'clear_spring', 'spring_tide', 'green_sickness', 'protective_ward', 'slow_water', 'thorn_ward', 'nothing_wasted', 'turned_to_a_toad', 'nettle_field', 'held_breath']::text[])
 -- ⟦/metrics⟧
 ;
 
@@ -68,7 +68,8 @@ do $mig$
 declare
   v_def text := replace(pg_get_functiondef('public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure), chr(13), '');
   c_was constant text := $o$'{"arrowfall": 25, "bleed_them_dry": 8, "caltrops": 9, "cross_cut": 3, "ember_bed": 9, "fireball": 9, "firepot": 9, "flame_volley": 9, "frost_slam": 8, "full_circle": 8, "gash": 8, "green_sickness": 9, "hailfall": 25, "half_moon": 8, "harrow": 8, "harvest_ring": 8, "hoarfrost": 9, "hush": 25, "impale": 2, "limepot": 9, "lunge": 2, "nettle_field": 9, "nothing_wasted": 9, "quake_line": 4, "raking_shot": 4, "red_harvest": 8, "rime_volley": 9, "skewer": 3, "spear_volley": 9, "turning_cut": 8, "white_out": 25, "windrow": 4}'::jsonb$o$;
-  c_now constant text := $n$'{"arrowfall": 25, "battering_ram": 8, "bleed_them_dry": 8, "caltrops": 9, "cross_cut": 3, "ember_bed": 9, "fireball": 9, "firepot": 9, "flame_volley": 9, "frost_slam": 8, "full_circle": 8, "gash": 8, "green_sickness": 9, "hailfall": 25, "half_moon": 8, "harrow": 8, "harvest_ring": 8, "hoarfrost": 9, "hush": 25, "impale": 2, "limepot": 9, "lunge": 2, "nettle_field": 9, "nothing_wasted": 9, "quake_line": 4, "raking_shot": 4, "red_harvest": 8, "rime_volley": 9, "skewer": 3, "spear_volley": 9, "turning_cut": 8, "white_out": 25, "windrow": 4}'::jsonb$n$;
+  /* (added after the list, not into it: 3341 finds its own list again when an apply is tried twice) */
+  c_now constant text := c_was || $n$ || '{"battering_ram": 8}'::jsonb$n$;
 begin
   if strpos(v_def, c_now) > 0 then return; end if;
   if (length(v_def) - length(replace(v_def, c_was, ''))) <> length(c_was) then
@@ -82,7 +83,7 @@ declare t text; w text;
 begin
   if (select count(*) from public.hr_hunt_condition_metrics) <> 32 then
     raise exception 'VERIFY: % metric rows, want 32', (select count(*) from public.hr_hunt_condition_metrics); end if;
-  foreach w in array array['turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through', 'spare_crossbow', 'not_yet', 'white_out', 'topple'] loop
+  foreach w in array array['turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through', 'white_out', 'topple'] loop
     t := public.hr_hunt_cond_check(jsonb_build_object('metric', 'last_move', 'op', 'eq', 'value', w), false);
     if t is not null then raise exception 'VERIFY: % as the last skill used was refused: %', w, t; end if;
   end loop;

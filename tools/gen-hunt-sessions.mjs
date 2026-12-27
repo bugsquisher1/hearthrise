@@ -513,9 +513,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    Bleed Them Dry, White Out and Nothing Wasted in hr_hunt_abilities and hr_hunt_action_ids */
 /* 3370-last-ultimates-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3340 is staged before it and this forward file carries it, with the last trees'
    Ultimate Abilities (src/core/hunt/last-ultimates.js) in hr_hunt_abilities and hr_hunt_action_ids */
-/* 3372-four-more-ultimates-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3370 is staged before it and this forward file carries it, with Battering Ram,
-   Straight Through, Spare Crossbow and Not Yet */
-export const OUT_NAME = '3372-four-more-ultimates-hunt-sessions-catalogue.generated.sql';
+/* 3372-two-more-ultimates-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3370 is staged before it and this forward file carries it, with Battering Ram
+   and Straight Through */
+export const OUT_NAME = '3372-two-more-ultimates-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -880,8 +880,6 @@ export const MORE_WORDS = {
   'Dead Weight': 'Peso Morto',
   'Battering Ram': 'Aríete',
   'Straight Through': 'Atravessar',
-  'Not Yet': 'Ainda Não',
-  'Spare Crossbow': 'Besta Reserva',
   'Bleed Them Dry': 'Sangria Total',
   'All Together': 'Todos Juntos',
   Topple: 'Derrubar',

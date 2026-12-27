@@ -3,7 +3,6 @@
 // PURE, a function of the effect's age alone; what they are for is src/hunt-view/last-ultimates-fx.js's.
 //   toad    the toad that sits where an enemy stood: it breathes, blinks, and hops on its spot now and then
 //   glass   the pane of water a reflection steps out of
-//   stand   the spare crossbow on its three legs, turned to the side it shoots
 import { BIG_MOVE_LOOK, sheet } from './big-move-marks.js';
 
 const { flat } = BIG_MOVE_LOOK;
@@ -38,21 +37,6 @@ export const glassPixels = (x, y, age, ms, alpha) => sheet(alpha, (put) => {
       if (rim) put(x + u, y - H - 1 + v, 'snow'); else if (wave > 0.55) put(x + u, y - H - 1 + v, 'frost', 13); else put(x + u, y - H - 1 + v, 'steel', 6);
     }
   }
-});
-
-const BOW_TONE = Object.freeze({ k: 'steel-edge', w: 'dust', W: 'dust-dark', s: 'steel', l: 'steel-lit', c: 'spark', b: 'ember' });
-/* facing right: the bow across the end of its stock, a bolt on it, three legs */
-const STAND = Object.freeze(['..............kk....', '.............klsk...', '............kcksk...', '...........kc.ksk...', '..kkkkkkkkkcwkklkkk.', '.kwwwwwwwwwwwbbbbblk', '.kWWWWWWWWWWWkklkkk.', '..kkkkkWkkkck.ksk...', '......kwkk.kckksk...', '.....kwkWwk.kclsk...', '....kwk.kwk..kkk....', '...kwk.kWkwk........', '..kwk..kWk.kwk......', '.kwk...kWk..kwk.....', 'kwk....kWk...kwk....', 'kk.....kkk....kk....']);
-/** The spare crossbow at (x, y), `age` of `ms`, `since` ms after its last shot: it is set down, kicks as it shoots, and folds. */
-export const standPixels = (x, y, age, ms, since, flip, alpha) => sheet(alpha, (put) => {
-  if (age < 0 || age >= ms) return;
-  const drop = age < 160 ? Math.round((1 - age / 160) * 14) : 0, kick = since >= 0 && since < 140 ? Math.round((1 - since / 140) * 3) : 0, n = Math.round(16 * clamp((ms - age) / 250));
-  for (let u = -9; u <= 9; u++) put(x + u, y + 1, 'steel-edge', 6);
-  picture(put, STAND, BOW_TONE, x + (flip ? kick : -kick), y - drop, flip, n);
-});
-/** Its bolt on the way, `trail` its spots, the newest first. */
-export const boltPixels = (trail, alpha) => sheet(alpha, (put) => {
-  for (let i = trail.length - 1; i >= 0; i--) { const n = Math.round(16 * (1 - i / trail.length)); put(trail[i][0], trail[i][1], i < 2 ? 'steel-lit' : i < 5 ? 'spark' : 'dust', n); put(trail[i][0], trail[i][1] + 1, i < 2 ? 'steel-dark' : 'dust-dark', n); }
 });
 
 /** The ground's rush under a giant's feet, or before a ram: `k` 0 to 1, dust thrown back along (dx, dy). */

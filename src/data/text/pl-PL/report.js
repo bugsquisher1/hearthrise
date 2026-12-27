@@ -66,8 +66,6 @@ export const REPORT = {
   move_dead_weight: 'obrażenia zadane wrogom wokół: {n}',
   move_battering_ram: 'ogłuszeni wrogowie: {n}',
   move_straight_through: 'obrażenia zadane kolejnym wrogom: {n}',
-  move_spare_crossbow: 'obrażenia zadane przez kuszę: {n}',
-  move_not_yet: 'przywrócone zdrowie: {n}',
   move_living_flame: 'podpaleni kolejni wrogowie: {n}',
   ledger_heal: 'Wykonane leczenie: {list}',
   ledger_heal_party: 'Wykonane leczenie drużyny: {list}',

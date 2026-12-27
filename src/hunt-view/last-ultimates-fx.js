@@ -7,16 +7,13 @@
 //   LF-4 DEAD WEIGHT: the enemy is taken on the chain, swung once round the hero, each enemy struck as it is swung past, and slammed down beside it.
 //   LF-5 BATTERING RAM: the hero runs the whole line, what it passes thrown aside.
 //   LF-6 STRAIGHT THROUGH: one arrow flies on from each enemy it kills to the next.
-//   LF-7 SPARE CROSSBOW: it stands where it was put down for its whole time and shoots from there.
-//   LF-8 NOT YET: fire breaks out round the hero and stands round its feet for as long as it cannot fall.
 import { STATUSES } from '../data/statuses.js';
-import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
-import { boltPixels, dustPixels, glassPixels, standPixels, streakPixels, toadPixels } from '../render/last-ultimate-marks.js';
+import { BIG_MOVE_LOOK, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
+import { dustPixels, glassPixels, streakPixels, toadPixels } from '../render/last-ultimate-marks.js';
 import { chainPixels } from '../render/reap-marks.js';
-import { lickPixels } from '../render/ultimate-marks.js';
 
 const TAU = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
-const PUFF = Object.freeze(['flame-hot', 'venom', 'venom', 'toad', 'toad-dark']), GLASS_MS = 520, BOLT_MS = 150;
+const PUFF = Object.freeze(['flame-hot', 'venom', 'venom', 'toad', 'toad-dark']), GLASS_MS = 520;
 /* how far beside the mage its reflection stands, tiles */
 const BESIDE = 1.05;
 /* one swing (LF-4), shares of its time: the enemy comes in, goes round, comes down; how far out and how high it is swung, tiles and art px */
@@ -77,10 +74,10 @@ export function lastHops(ev, start, spot) {
   return ev.how === 'pierce' ? [] : null;
 }
 
-/** What a hunt's scene keeps of these: who is a toad, twice its size or reflected, and where a crossbow stands. One a scene. */
+/** What a hunt's scene keeps of these: who is a toad, twice its size or reflected. One a scene. */
 export function createLooks() {
-  /** status -> unit -> { from, to, side?, x?, y?, shot?, flip? } */
-  const on = { toad: new Map(), giant: new Map(), reflected: new Map(), spare_crossbow: new Map() }, echoes = new Map();
+  /** status -> unit -> { from, to, flip } */
+  const on = { toad: new Map(), giant: new Map(), reflected: new Map() }, echoes = new Map();
   const held = (s, u, now) => { const h = on[s].get(u); return h && now >= h.from && now < h.to ? h : null; };
 
   /** Take event `ev`, playing at client time `start`, and answer what it draws: a list for the scene's effects. */
@@ -89,27 +86,15 @@ export function createLooks() {
     if (ev.type === 'cast' && ev.echo) echoes.set(ev.u, ev.atMs);
     if ((ev.type === 'status_off') && Object.hasOwn(on, ev.status)) { const h = on[ev.status].get(ev.t); if (h) h.to = Math.min(h.to, start); return []; }
     if (ev.type === 'status_on' && Object.hasOwn(on, ev.status)) {
-      const ms = STATUSES[ev.status].durationMs, at = spot(ev.t, start), book = on[ev.status], h = { from: start, to: start + ms, side: 1, x: at ? at.x : 0, y: at ? at.y : 0, shot: -Infinity, flip: false };
+      const ms = STATUSES[ev.status].durationMs, at = spot(ev.t, start), book = on[ev.status], h = { from: start, to: start + ms, flip: false };
       if (book.size > 64) for (const [u, o] of book) if (o.to < start) book.delete(u);
       book.set(ev.t, h);
       if (!at) return [];
       const puff = (when, size, tones) => ({ start: when, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, tones, alpha, size) });
       if (ev.status === 'toad') { const foe = Number.isInteger(ev.u) && spot(ev.u, start); h.flip = !!foe && foe.x < at.x; return [puff(start, 0.55, PUFF), { start, life: ms, lift: 0, by, follow: ev.t, ends: ev.t, solo: 'toad:' + ev.t, paint: ([x, y], age, alpha) => (start + age < h.to ? toadPixels(x, y, age, ms, h.flip, alpha) : []) }]; }
       if (ev.status === 'giant') return [{ start, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.3) }, puff(start, 0.7, GRIT)];
-      if (ev.status === 'reflected') return [{ start, life: GLASS_MS, lift: 0, by, x: at.x + BESIDE, y: at.y, paint: ([x, y], age, alpha) => glassPixels(x, y, age, GLASS_MS, alpha) },
+      return [{ start, life: GLASS_MS, lift: 0, by, x: at.x + BESIDE, y: at.y, paint: ([x, y], age, alpha) => glassPixels(x, y, age, GLASS_MS, alpha) },
         { start: start + ms - GLASS_MS / 2, life: GLASS_MS, lift: 0, by, follow: ev.t, ends: ev.t, paint: (_, age, alpha, mid) => { const p = spot(ev.t, start + ms - GLASS_MS / 2 + age); return p ? glassPixels(...mid(p.x + BESIDE, p.y), age, GLASS_MS, alpha) : []; } }];
-      return [{ start, life: ms, lift: 0, by, x: at.x, y: at.y, solo: 'xbow:' + ev.t, paint: ([x, y], age, alpha) => standPixels(x, y, age, ms, start + age - h.shot, h.flip, alpha) }];
-    }
-    if (ev.type === 'status_on' && ev.status === 'not_yet') {
-      const ms = STATUSES.not_yet.durationMs, at = spot(ev.t, start);
-      return at ? [{ start, life: BIG_MOVE_LOOK.blastMs, lift: 0.5, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, FIRE, alpha, 0.8) },
-        { start, life: ms, lift: 0, by, follow: ev.t, ends: ev.t, solo: 'notyet:' + ev.t, paint: ([x, y], age, alpha) => lickPixels(x, y, age, ms, alpha) }] : [];
-    }
-    if (ev.type === 'dmg' && ev.ability === 'spare_crossbow') {
-      const h = on.spare_crossbow.get(ev.u), to = spot(ev.t, start);
-      if (!h || !to) return [];
-      h.shot = start; h.flip = to.x < h.x;
-      return [{ start: start - BOLT_MS, life: BOLT_MS, lift: 0.45, by, x: h.x, y: h.y, paint: (_, age, alpha, mid) => boltPixels(Array.from({ length: 12 }, (_x, i) => clamp((age - i * 5) / BOLT_MS)).map((k) => mid(h.x + (to.x - h.x) * k, h.y + (to.y - h.y) * k)), alpha) }];
     }
     if (ev.type === 'dmg' && ev.ability === 'basic' && !ev.follow && !ev.dot && held('giant', ev.u, start)) {
       const at = spot(ev.t, start);

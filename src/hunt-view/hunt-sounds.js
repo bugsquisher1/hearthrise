@@ -23,7 +23,7 @@ import { blowSoundOf } from '../data/sounds.js';
 /* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
 const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight', ram: 'ram', pierce: 'straight_through' });
 /* ...and one that throws nothing, by its name */
-const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror', spare_crossbow: 'crossbow_set' });
+const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror' });
 
 /**
  * @param {object} ev  a timeline event
@@ -44,7 +44,7 @@ export function huntSoundOf(ev, r) {
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
       return r.isBoss(ev.t) ? 'boss' : 'kill';
-    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : ev.status === 'not_yet' ? 'not_yet' : null;
+    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : null;
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
     default: return null;

@@ -891,8 +891,6 @@ export const MORE_WORDS = {
   'Dead Weight': 'Martwy Ciężar',
   'Battering Ram': 'Taran',
   'Straight Through': 'Na Wylot',
-  'Not Yet': 'Jeszcze Nie',
-  'Spare Crossbow': 'Zapasowa Kusza',
   'Bleed Them Dry': 'Do Ostatniej Kropli',
   'All Together': 'Wszyscy Razem',
   Topple: 'Powalenie',

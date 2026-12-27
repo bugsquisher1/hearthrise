@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (the last trees' Ultimate Abilities, claude/project-thread-18vgak, 2026-12-27; Tyler's yes to each): the whole hunt sessions catalogue with Turned to a Toad, Twice the Size, Reflection, Dead Weight, Battering Ram and Straight Through in hr_hunt_abilities and hr_hunt_action_ids. No ground, kill bound, price or limit moves. A release that leaves one out, or that carries another hunt list, generates this file again. ORDER: after 3340. EDGE-ORDER: before. This file and 3373 first, then the hr-accrue carrying the same src/data/abilities.js, then the client, whose bars name them."
+}

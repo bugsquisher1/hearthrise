@@ -183,12 +183,8 @@ export const ABILITY_TEXT = Object.freeze({
   hint_battering_ram: 'Strongest against packs of enemies.',
   does_straight_through: 'Strikes a single enemy with a heavy arrow. If that enemy dies, the remaining damage strikes the next enemy within {tiles} tiles, and so on until an enemy survives. Used when it can kill an enemy, or on a boss or a lone enemy.',
   hint_straight_through: 'Strongest against groups of wounded enemies.',
-  does_spare_crossbow: 'Sets up a second crossbow where you stand for {secs} seconds. It shoots the nearest enemy every {every} seconds and requires no bolts.',
-  hint_spare_crossbow: 'Use it at the start of a fight.',
   /* ...and the one that is always on (roads.js ALWAYS_ON) */
   does_living_flame: 'Your fire abilities set enemies on fire for {secs} seconds. When a burning enemy dies, the fire spreads to up to {most} enemies within {tiles} tiles. The fire can spread {steps} times.',
-  does_not_yet: 'You cannot die for {secs} seconds. During this time you attack twice as fast, and each basic attack that hits restores {back}% of your maximum health. Also activates by itself when a hit would kill you.',
-  hint_not_yet: 'Use it when several enemies are near you.',
   does_butchers_cut: 'Strikes a single enemy and opens a wound that deals damage over {secs} seconds. The wound stacks with each hit you land on that enemy, up to {stacks} times.',
   hint_butchers_cut: 'Strongest against enemies with a lot of health.',
   does_windrow: 'Strikes up to {max} enemies in a line and inflicts Bleed.',

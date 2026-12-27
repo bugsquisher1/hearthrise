@@ -92,7 +92,7 @@ import { CHALLENGE_GROUPS, groupUp, strays } from './group-up.js';
 import { unitById } from './movement.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect, coolOf } from './status-effects.js';
-import { carriesTo, crossbowShot, echoAfter, echoDue, hexAim, isBoss, pierceAim, ramThrough, setCrossbow, swungInto, weightAim } from './last-ultimates.js';
+import { carriesTo, echoAfter, echoDue, hexAim, isBoss, pierceAim, ramThrough, swungInto, weightAim } from './last-ultimates.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -553,7 +553,7 @@ function situationPm(inst, u, row, m) {
 }
 
 /* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes || !!r.shotMs;
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -813,7 +813,6 @@ function effect(inst, u, row, t, sc, v) {
       to = u;
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
       if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) lay(row.selfStatus, u);
-      if (row.selfStatus && statusRow(row.selfStatus).shotMs) setCrossbow(u);
       /* (the hero's Talents on a guard: its strength, and the same guard on the ally with the lowest Health, `coverPm`: talent-rows.js moddedRow) */
       if (row.guardPm !== undefined) tuneStacks(u, row.selfStatus, u.id, row.guardPm);
       if (row.coverPm) { const o = weakestAlly(inst, u); if (o) { lay(row.selfStatus, o); tuneStacks(o, row.selfStatus, u.id, row.coverPm); } }
@@ -1123,11 +1122,6 @@ export function castAbilities(inst, sc) {
     if (after) castExtra(inst, u, after.move, after.pm, sc);
     const again = u.roads ? echoDue(u, sc.atMs) : null;
     if (again) castExtra(inst, u, again.move, again.pm, sc, true);
-    const shot = u.roads && inst.heroes[u.id] ? crossbowShot(inst, u, inst.heroes[u.id].range) : null;
-    if (shot) {
-      const r = hitRange(unitOf(inst, u), { hitPm: shot.row.shotPm });
-      noteMove(inst, u, 'spare_crossbow', landHit(inst, sc, u, shot.t, stepsOn(inst) ? (r[0] + r[1]) / 2 : roll(sc, r), null, { id: 'spare_crossbow' }).dmg);
-    }
     const pick = firstUsable(inst, u, sc, engaged(inst, u).length ? null : mends);
     if (pick) fire(inst, u, pick, sc);
   }

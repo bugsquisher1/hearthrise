@@ -20,6 +20,8 @@
 //   AD-HIDDEN   a hidden hero and a blocked name are 'Name hidden', a hidden account's party is offered to nobody, and neither it nor a Game Master
 //               moves another account's rating
 //   AD-WORKER   a fight's engine time goes on the worker's meter, and a worker with no room answers busy before anything is read
+//   AD-ONLY     open to one account, the server answers every other one feature_off at each door (the fight in every mode, both reads, the write), sends it
+//               no section, and offers its party to nobody
 //   AD-WIRE     the body carries a mode, a party and an opponent; unknown modes, weapons, slots and shapes are no fight
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -101,6 +103,17 @@ export async function arms({ db, L }) {
   if (r.body.error !== 'feature_off') bad.push('AD-REFUSE switched off, a fight answered ' + say(r));
   if (!(await one(db, "select count(*)::int from public.hr_rate_counters where user_id = $1 and bucket = 'arena_fight'", [A]))) bad.push('AD-REFUSE switched off, a press is not counted');
   if (await one(db, 'select public.hr_arena_view($1::uuid, 0)', [A]) !== null) bad.push('AD-REFUSE switched off, the section is sent');
+  /* AD-ONLY: open to A alone, as when its owner tries it on live before anyone else */
+  await openTo(db, [A]);
+  await fresh(db);
+  const doors = {}, as = async (u, sql) => { await db.query('begin'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [u]); const v = await one(db, sql); await db.query('commit'); return v && v.error; };
+  for (const [mode, foe] of [['duel', 'weighhouse'], ['ranked', null], ['deathmatch', 'weighhouse'], ['flag', 'weighhouse'], ['last_party', null]]) doors[mode] = (await press(db, L, B, { mode, party: party(), foe })).body.error;
+  doors.read = await as(B, 'select public.hr_arena()'); doors.board = await as(B, 'select public.hr_arena_ranked()');
+  doors.look = (await one(db, 'select public.hr_arena_read($1::uuid, 0, $$last_party$$, null, $2::text::jsonb, 3)', [B, JSON.stringify(party().heroes)])).error;   // the engine's own first read: a refusal later would already have told names
+  doors.put = (await one(db, 'select public.hr_arena_put($1::uuid, $2::text::jsonb, $3::text::jsonb)', [B, JSON.stringify(party()), JSON.stringify({ mode: 'duel' })])).error;
+  if (Object.values(doors).some((x) => x !== 'feature_off')) bad.push('AD-ONLY another account got ' + JSON.stringify(doors));
+  if (await one(db, 'select public.hr_arena_view($1::uuid, 0)', [B]) !== null || await one(db, 'select public.hr_arena_view($1::uuid, 0)', [A]) === null) bad.push('AD-ONLY the section is sent to the wrong account');
+  if (await as(A, 'select public.hr_arena()') || await one(db, 'select ((select count(*) from public.arena_parties) + (select count(*) from public.arena_fights) + (select count(*) from public.arena_ranks))::int') !== 0) bad.push('AD-ONLY the one account is refused, or another left something behind');
   await openTo(db, [A, B]);
   /* AD-FIGHT, AD-NOTHING */
   const before = await shot(db);
@@ -243,12 +256,18 @@ export const MUTANTS = [
   { name: 'a fight is not on the meter', file: EDGE, find: '{ mode, parties, seed, cut }), ARENA_MOST_MS, o.worker)', put: '{ mode, parties, seed, cut }), ARENA_MOST_MS, null)', want: 'AD-WORKER' },
   { name: 'a full worker plays on', file: EDGE, find: "if (!workerReady(o.worker)) return no(503, 'busy');", put: '', want: 'AD-WORKER' },
   { name: 'a press while it is off is free', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', "if p_user is null or p_slot is null or not public.hr_admitted(p_user)", "if p_user is null or p_slot is null or not public.hr_feature_on('arena', p_user) or not public.hr_admitted(p_user)"], want: 'AD-REFUSE' },
+  { name: 'a fight is open to everyone', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', "if not public.hr_feature_on('arena', p_user) then", 'if false then'], want: 'AD-ONLY' },
+  { name: 'a fight is kept for everyone', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', "or not public.hr_feature_on('arena', p_user) then", 'then'], want: 'AD-ONLY' },
+  { name: 'the board is open to everyone', sql: ['hr_arena_ranked()', "if not public.hr_feature_on('arena', v_uid) then", 'if false then'], want: 'AD-ONLY' },
+  { name: 'the arena is read by everyone', sql: ['hr_arena()', "if not public.hr_feature_on('arena', v_uid) then", 'if false then'], want: 'AD-ONLY' },
+  { name: 'the section goes to everyone', sql: ['hr_arena_view(uuid,integer)', "when public.hr_feature_on('arena', p_user) then", 'when true then'], want: 'AD-ONLY' },
   { name: 'a fight pays gold', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', "  insert into public.arena_parties", "  update public.account_wallet set gold = gold + 1 where user_id = p_user;\n  insert into public.arena_parties"], want: 'AD-NOTHING' },
 ];
 
 async function mutate() {
   let miss = 0;
-  for (const mu of MUTANTS) {
+  const only = process.argv.find((x) => x.startsWith('--only='));
+  for (const mu of MUTANTS.filter((m) => !only || m.want === only.slice(7))) {
     let root = ROOT, dir = null, out;
     if (mu.file) {
       dir = mkdtempSync(join(tmpdir(), 'arena-db-'));

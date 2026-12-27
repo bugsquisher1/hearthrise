@@ -193,8 +193,8 @@
 
 /* what the game tells you: across the page, under the place line */
 :root[data-phone] #app .hs-widget.is-alerts { left: 8px; right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
-:root[data-phone] #app .hs-shell:has(.hs-win) .hs-widget.is-alerts { top: calc(4px + env(safe-area-inset-top)); }   /* over an open window's name, not its tabs */
 :root[data-phone] .is-alerts > .hw-alerts { width: 100%; }
+:root[data-phone]:has(.hs-win:not(.is-leaving)) #app .hs-widget.is-alerts { visibility: hidden; }   /* a notice waits for the window to close */
 
 /* a card waits until the tap is done: one whose tap opened something over it is put away unseen (windows/item-tip.js) */
 :root[data-phone] .hw-tip.is-on { animation: ph-tip 200ms steps(1); }
@@ -231,6 +231,10 @@
 :root[data-phone] #panel-world .is-iron .hf-risk-go > span:not(:last-child) { display: none; }
 :root[data-phone] #panel-world .is-iron .hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }
 
+:root[data-phone] #panel-world .is-iron .hd-head { flex-wrap: wrap; row-gap: 4px; }
+:root[data-phone] #panel-world .is-iron .hd-trip { font-size: var(--t-micro); }
+:root[data-phone] #panel-world .is-iron .hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr)); gap: 6px; }   /* Polish and Portuguese ran out at the right, six on a line */
+:root[data-phone] #panel-world .is-iron .hf-risk:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hf-risk-head { visibility: hidden; }   /* the Depth Limit takes the line of the heading: the three Risks name themselves */
 :root[data-phone] #panel-world .is-iron .hd-perf-best { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 :root[data-phone] #panel-world .is-iron .hd-perf-best > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .is-iron .hd-perf-best > div > b { margin-left: auto; }
@@ -250,6 +254,45 @@
 :root[data-phone] #panel-world .rr-cols > .rr-left { contain: none; flex: none; overflow: visible; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .rr-cols > .rr { flex: none; order: -1; width: 100%; overflow: auto hidden; scrollbar-width: none; }
 :root[data-phone] #panel-world .rr > * { width: 580px; }
+/* the party two by two, each hero over what the hunt gave them (Tyler on an iPhone, 2026-12-27: "Hunt report is hard to read"): it was a strip 580 px
+   wide, two of the four off the page */
+:root[data-phone] #panel-world .rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%; min-height: 0; margin: 0; }
+:root[data-phone] #panel-world .rr > .rr-row:not(:has(> .rr-heroes > li + li)) { grid-template-columns: minmax(0, 1fr); }
+:root[data-phone] #panel-world .rr-row > :is(.rr-heroes, .rr-facts) { display: contents; }
+:root[data-phone] #panel-world .rr-row > .rr-ledge { display: none; }
+:root[data-phone] #panel-world .rr-heroes > li { grid-row: 1; }
+:root[data-phone] #panel-world .rr-heroes > li:nth-child(n + 3) { grid-row: 3; margin-top: 12px; }
+:root[data-phone] #panel-world .rr .rr-heroes canvas { width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); margin: 0; }
+:root[data-phone] #panel-world .rr-heroes > li b { font-size: var(--t-body); }
+:root[data-phone] #panel-world .rr-heroes > li:not(.is-sel) b { color: var(--k-label); }
+:root[data-phone] #panel-world .rr-facts > section { display: block; grid-row: 2; padding: 4px 0 0; box-shadow: 0 -1px 0 var(--k-groove); font-size: var(--t-small); line-height: 1.35; }
+:root[data-phone] #panel-world .rr-facts > section:nth-child(n + 3) { grid-row: 4; }
+/* sealed Rares lie at one px an art px, so every stack is on the page. An opened one is read on a sheet of the page's own width: the item, its name and
+   Traits, its stats under them. The presses stand under it */
+:root[data-phone] #panel-world .rr > .rr-sheet { height: auto; }
+:root[data-phone] #panel-world .rr > :is(.rr-sheet.is-inked, .rr-tabs) { width: 100%; }
+:root[data-phone] #panel-world .is-inked > :is(.rr-paper, .rr-stacks) { display: none; }
+:root[data-phone] #panel-world .is-inked > .rr-ink:not([hidden]) { position: static; display: grid; grid-template-columns: calc(48 * var(--m-ap)) minmax(0, 1fr); gap: 8px 12px; padding: 12px; background: var(--m-paper-1); border-block: calc(2 * var(--m-ap)) solid var(--m-paper-3); font-size: var(--t-small); }
+:root[data-phone] #panel-world .rr-ink > :is(.rr-item, .rr-name, .rr-stats) { position: static; width: auto; }
+:root[data-phone] #panel-world .rr-ink > .rr-item { width: calc(48 * var(--m-ap)); }
+:root[data-phone] #panel-world .rr-ink > .rr-stats { grid-column: 1 / -1; margin: 0; }
+:root[data-phone] #panel-world .rr-ink > .rr-name.is-wide + .rr-stats > div { display: flex; }
+:root[data-phone] #panel-world .rr-ink :is(.rr-traits li, .rr-trait-name) { font-size: var(--t-small); line-height: 1.3; }
+:root[data-phone] #panel-world .rr:has(> .rr-sheet:not(.is-inked)) { overflow: hidden; }
+:root[data-phone] #panel-world .rr > .rr-sheet:not(.is-inked) { width: calc(165 * var(--m-ap)); margin: 0 calc(50% - 82.5 * var(--m-ap)); padding-top: 14px; }
+:root[data-phone] #panel-world .rr-sheet:not(.is-inked) > .rr-presses { box-sizing: border-box; padding-inline: 7px; }
+:root[data-phone] #panel-world .rr-sheet:not(.is-inked) > .rr-paper { display: block; height: calc(49 * var(--m-ap)); }
+:root[data-phone] #panel-world .rr-sheet:not(.is-inked) > .rr-stacks { top: 0; }
+:root[data-phone] #panel-world .rr-sheet > .rr-presses:has(> :not([hidden])) { position: sticky; left: 0; right: auto; top: auto; flex-wrap: wrap; justify-content: flex-start; gap: 6px; width: min(100%, 100cqi); margin-top: 6px; }
+:root[data-phone] #panel-world .rr-sheet > .rr-presses > * { flex: 1 1 auto; min-height: 40px; }
+/* one size up: the hunt's own figures, then every row */
+:root[data-phone] #panel-world .hsum-card .rp-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+:root[data-phone] #panel-world .hsum-card .rp-figs dt { font-size: var(--t-small); }
+:root[data-phone] #panel-world .hsum-card .rp-figs dd:not(.rp-sub) { font-size: var(--t-h2); }
+:root[data-phone] #panel-world .hsum-card .rp-figs dd.rp-sub { min-height: 0; font-size: var(--t-small); white-space: normal; }
+:root[data-phone] #panel-world .rp-rows > .ik-row { font-size: var(--t-body); line-height: 1.45; }
+:root[data-phone] #panel-world .rp-act :is(b, small) { font-size: var(--t-small); }
+:root[data-phone] #panel-world .rp-loot > .rp-act.is-away { display: none; }
 :root[data-phone] #panel-world .rp-shelf { grid-template-columns: repeat(auto-fill, 44px); }
 
 /* ── held sideways: the same pieces, side by side ── */
@@ -293,10 +336,13 @@
 /* the Market: the ledger with the columns a narrow page holds, then the deal, which scrolls */
 :root[data-phone] #panel-world .is-iron .mk-in { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) auto / minmax(0, 1fr); }
 :root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-in { grid-template-rows: auto minmax(0, 1fr) 0 auto; }
+:root[data-phone] #panel-world .is-iron .mk-in:has(> .mk-ctr > .mk-sheet:empty) { grid-template-rows: auto minmax(0, 1fr) 0 auto; }   /* nothing on the counter: the ledger takes the page */
 :root[data-phone] #panel-world .mk-in > .mk-ctr { height: auto; margin: 0; }
-:root[data-phone] #panel-world .mk-top > :is(.ik-tabs, .mk-tools) { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .mk-top > .ik-tabs { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .mk-top > .mk-tools { flex-wrap: wrap; row-gap: 4px; height: auto; }
 :root[data-phone] #panel-world .mk-top .ik-tab { flex: none; }
-:root[data-phone] #panel-world .mk-tools > .ik-search { flex: 1 0 120px; }
+:root[data-phone] #panel-world .mk-tools > .ik-search { flex: 1 0 100%; }
+:root[data-phone] #panel-world .mk-tools > :is(.ik-btn, .hh-tool, .mk-drops) { flex: 1 1 0; }
 :root[data-phone] #panel-world .is-iron .mk-idx { top: auto; overflow: auto hidden; scrollbar-width: none; }
 :root[data-phone] #panel-world .is-iron .mk-idx > .mk-tabx { flex: none; padding-block: 5px; }
 :root[data-phone] #panel-world .is-iron .mk-leaves { inset: 16px 18px; }
@@ -312,7 +358,6 @@
 :root[data-phone] #panel-world .mk-sheet > * { flex: none; }
 :root[data-phone] #panel-world .mk-sheet > .mk-deal { order: 1; }
 :root[data-phone] #panel-world .mk-sheet > :is(.mk-cols, .mk-scr) { order: 2; overflow: visible; }
-:root[data-phone] #panel-world .mk-tools > .mk-drops { flex: none; }
 :root[data-phone] #panel-world .mk-deal .mk-sum { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
 :root[data-phone] #panel-world .mk-deal .mk-terms { min-height: 0; }
 :root[data-phone] #panel-world .mk-in > .mk-foot { height: auto; min-height: 32px; flex-wrap: wrap; gap: 4px 10px; }
@@ -332,6 +377,37 @@
 :root[data-phone] #panel-world .is-one .bk-foot.is-right { left: auto; right: 34px; }
 :root[data-phone] #panel-world :is(.is-one .bk-more, .is-one .bk-ribbons, .is-one .bk-foot:not(.is-right) > span, .is-one.is-list :is(.bk-spread, .bk-foot), .is-one:not(.is-list) .bk-index) { display: none; }
 
+/* a press with two words takes two lines before it runs out of its frame */
+:root[data-phone] #panel-world .ti-acts > button { padding-inline: 4px; white-space: normal; line-height: 1.1; }
+
+/* Hunt Preparation: two heroes on a line, each part of the list under its hero's name, and the ground, the Risk and the Start under one another */
+:root[data-phone] #panel-world .hs-win-body:has(> .rdy) { flex: 1 1 0; }
+:root[data-phone] #panel-world .rdy-page { max-height: none !important; overscroll-behavior: contain; }
+:root[data-phone] #panel-world .rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+:root[data-phone] #panel-world .rdy-plate { align-items: flex-start; gap: 6px; padding: 5px; }
+:root[data-phone] #panel-world .rdy-plate h3 { font-size: var(--t-small); }
+:root[data-phone] #panel-world .rdy-name { flex-wrap: wrap; }
+:root[data-phone] #panel-world :is(.rdy-loads, .rdy-sups, .rdy-afters) > .rdy-at::before { content: attr(data-hero); position: static; display: block; flex: 1 0 100%; width: auto; margin-bottom: 4px; background: none; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-head); overflow-wrap: anywhere; }
+:root[data-phone] #panel-world :is(.rdy-loads, .rdy-sups, .rdy-afters) > .rdy-at:empty { display: none; }
+:root[data-phone] #panel-world .rdy :is(select, .rdy-ups, .rdy-all) { min-height: 36px; height: auto; }
+:root[data-phone] #panel-world .rdy .hp-gives { white-space: normal; text-align: center; }
+:root[data-phone] #panel-world .rdy-party .hw-after { grid-template-columns: minmax(0, 1fr); }
+:root[data-phone] #panel-world .rdy-foot { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+:root[data-phone] #panel-world .rdy-ground { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+:root[data-phone] #panel-world .rdy-ground > * { margin: 0; }
+
+/* Choose a Side: the camp, the terms, then a side at a time */
+:root[data-phone] #panel-world .ti-join > .ti-scene { height: 150px; }
+:root[data-phone] #panel-world .ti-sides { flex: 0 1 auto; display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+:root[data-phone] #panel-world .ti-sides > * { flex: none; }
+:root[data-phone] #panel-world .ti-between { order: -1; }
+
+@media (max-height: 420px) {
+  :root[data-phone] #panel-world .ti-join { overflow: hidden auto; }
+  :root[data-phone] #panel-world .ti-sides { flex: none; display: grid; grid-template: auto auto / repeat(2, minmax(0, 1fr)); gap: 12px 20px; overflow: visible; }
+  :root[data-phone] #panel-world .ti-between { grid-column: 1 / -1; }
+}
+
 /* sideways, a window's page and its foot stand side by side */
 @container phone-win (min-width: 560px) {
   :root[data-phone] #panel-world .is-iron:not(.is-paged) > .hw-hunts-cols { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 190px; column-gap: 12px; }
@@ -345,12 +421,20 @@
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-more { grid-row: 3; align-self: end; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 1 / 2 / 4 / 3; align-self: end; margin: 0; }
   :root[data-phone] #panel-world .is-iron .hf-risk-head { padding-right: 18px; }
-  :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: grid; grid-template: minmax(0, 1fr) auto / 236px minmax(0, 1fr); gap: 0 14px; }
-  :root[data-phone] #panel-world .hsum-card > .rp-head { grid-area: 1 / 1; align-content: start; border: 0; }
-  :root[data-phone] #panel-world .hsum-card .rp-figs { grid-template-columns: 1fr 1fr; }
-  :root[data-phone] #panel-world .hsum-card > .rr-cols { grid-area: 1 / 2 / 3 / 3; }
-  :root[data-phone] #panel-world .hsum-card > .hsum-foot { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); }
-  :root[data-phone] #panel-world .hsum-card > .hsum-foot > .hsum-actions { grid-area: 2 / 1; }
+  :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: grid; grid-template: minmax(0, 1fr) auto / 236px minmax(0, 1fr); gap: 6px 14px; }
+  :root[data-phone] #panel-world .hsum-card > .rp-head { grid-area: 1 / 1; align-content: start; min-height: 0; margin: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
+  :root[data-phone] #panel-world .hsum-card > .rr-cols { grid-area: 1 / 2; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot { grid-area: 2 / 1 / 3 / 3; grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot > .hsum-actions:not(#hs-none) { grid-area: auto / 1; margin: 0; }
+  :root[data-phone] #panel-world .hsum-actions > button { flex: 1 1 auto; min-height: 40px; }
+  :root[data-phone] #panel-world .hsum-card .rp-figs { grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; }
+  :root[data-phone] #panel-world .hsum-card .rp-figs dt, :root[data-phone] #panel-world .hsum-card .rp-figs dd.rp-sub { font-size: var(--t-micro); }
+  :root[data-phone] #panel-world .hsum-card .rp-figs dd:not(.rp-sub) { font-size: var(--t-lead); }
+
+  :root[data-phone] #panel-world .rdy:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; column-gap: 14px; }
+  :root[data-phone] #panel-world .rdy > .rdy-page { grid-area: 1 / 1 / 3 / 2; }
+  :root[data-phone] #panel-world .rdy > .hw-hunt-warn { grid-area: 1 / 2; }
+  :root[data-phone] #panel-world .rdy > .rdy-foot { grid-area: 2 / 2; align-self: end; border: 0; }
 
   /* the windows held sideways */
   :root[data-phone] #panel-world .is-iron .mk-in { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
@@ -405,15 +489,16 @@
   :root[data-phone] #panel-world .itl-main { flex: 1 1 0; grid-template: minmax(0, 1.3fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; }
   :root[data-phone] #panel-world .itl .itl-view { overflow: auto; overscroll-behavior: contain; }
   :root[data-phone] #panel-world .itl-foot { flex-wrap: wrap; }
+  :root[data-phone] #panel-world .rdw-door > .itl { overflow: hidden auto; }   /* a tip on a low phone: the presses are a swipe down, never cut off */
   :root[data-phone] #panel-world .itl > .itl-over-foot { left: 0; right: 0; top: auto; bottom: 0; width: auto; min-width: 0; max-width: none; max-height: 100%; }
   :root[data-phone] #panel-world .itl :is(.itl-grid, .itl-three) { grid-template-columns: minmax(0, 1fr); }
-  :root[data-phone] #panel-world .itl .itl-foot { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 6px; }
+  :root[data-phone] #panel-world .itl .itl-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
   :root[data-phone] #panel-world .itl-foot > .ik-vdiv { display: none; }
-  :root[data-phone] #panel-world .itl-foot > .itl-auto { grid-column: 1 / 3; }
-  :root[data-phone] #panel-world .itl-foot > .itl-price { grid-area: 1 / 3; text-align: right; }
-  :root[data-phone] #panel-world .itl-foot > .itl-says { grid-area: 3 / 1 / 4 / 4; white-space: normal; }
+  :root[data-phone] #panel-world .itl-foot > .itl-auto { grid-column: 1 / 4; min-width: 0; }
+  :root[data-phone] #panel-world .itl-foot > .itl-price { grid-area: 2 / 1 / 3 / 4; }
+  :root[data-phone] #panel-world .itl-foot > .itl-says { grid-area: 4 / 1 / 5 / 4; white-space: normal; }
   :root[data-phone] #panel-world .itl-foot > .itl-says:empty { display: none; }
-  :root[data-phone] #panel-world .itl-foot > button:not(.itl-auto) { min-width: 0; padding-inline: 2px; letter-spacing: 0; font-size: var(--t-micro); }
+  :root[data-phone] #panel-world .itl-foot > button:not(.itl-auto) { min-width: 0; white-space: normal; line-height: 1.1; padding-inline: 2px; letter-spacing: 0; font-size: var(--t-micro); }
 
   /* an ability's name and its rune take the room the numbers leave */
   :root[data-phone] #panel-world .ic-hit-table { column-gap: 8px; align-items: baseline; line-height: 1.25; row-gap: 5px; }
@@ -452,8 +537,9 @@
   /* Shop: the signs, the shelves, then what stands on the counter */
   :root[data-phone] #panel-world .hs-win-body > .sp { flex: 1 1 0; height: auto; display: flex; flex-direction: column; }
   :root[data-phone] #panel-world .sp > .sp-awning { flex: none; height: 74px; }
-  :root[data-phone] #panel-world .sp-signs { left: 0; right: 0; justify-content: center; gap: 6px; }
+  :root[data-phone] #panel-world .sp-signs { left: 0; right: 0; justify-content: safe center; gap: clamp(2px, (100vw - 366px) / 4, 6px); }
   :root[data-phone] #panel-world .sp .sp-sign { padding-inline: 4px; letter-spacing: 0; }
+  @container phone-win (max-width: 400px) { :root[data-phone] #panel-world .sp .sp-sign { padding-inline: 0; font-size: var(--t-micro); } }
   :root[data-phone] #panel-world .sp > .sp-left { flex: 1.25 1 0; }
   :root[data-phone] #panel-world .sp .sp-cats { overflow: auto hidden; scrollbar-width: none; }
   :root[data-phone] #panel-world .sp-cats > .ik-tab { flex: none; min-height: 40px; }
@@ -539,6 +625,7 @@
 }
 
 /* a finger's room round the small presses of a window's head and the plus marks */
+:root[data-phone] #panel-world .hs-win-head.is-long > .hs-win-title { left: 50%; max-width: calc(100% - 96px); letter-spacing: 0; font-size: var(--t-small); }
 :root[data-phone] .hs-win-head > :is(.hs-close, .hs-help, .hs-back) { position: relative; overflow: visible; }
 :root[data-phone] .hs-win-head > :is(.hs-close, .hs-help, .hs-back)::after { content: ''; position: absolute; inset: -12px 0 -10px -14px; }
 :root[data-phone] .hs-win-head > .hs-close::after { inset: -12px -22px -6px 0; }
@@ -578,6 +665,11 @@
 
 /* ── a party's report: the roles to come under one another, the presses on their own line under the words */
 @media (orientation: portrait) {
+  /* the whole report is one page to scroll, its presses at the foot: the head and the foot took 380 of 670 px */
+  :root[data-phone] #panel-world .hsum > .hsum-card.is-on { overflow: hidden auto; scrollbar-width: none; }
+  :root[data-phone] #panel-world .hsum-card > .rp-head { flex: none; }
+  :root[data-phone] #panel-world .hsum-card > .rr-cols { flex: none; overflow: visible; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; background: var(--k-body); }
   :root[data-phone] #panel-world .rr > .rn-next { width: auto; margin-inline: 0; }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot:not(:has(.hsum-actions > :not([hidden])), :has(> .rp-guide:not([hidden])), :has(> .hh-intent-msg:not(:empty))) { display: none; }
   :root[data-phone] #panel-world .rr > .rn-party:not([hidden]) { width: auto; grid-template-columns: minmax(0, 1fr); gap: 10px 0; margin: 0; }
@@ -588,7 +680,8 @@
   :root[data-phone] #panel-world .hsum-card > .hsum-foot { flex: none; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot > .rp-guide { justify-self: start; }
   :root[data-phone] #panel-world .hsum-card > .hsum-foot > .hsum-actions:not(#hs-none) { grid-area: auto / 1; flex-wrap: wrap; gap: 6px; margin: 0; }
-  :root[data-phone] #panel-world .hsum-actions > button { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+  :root[data-phone] #panel-world .hsum-actions > button { flex: 1 1 40%; min-width: 0; min-height: 44px; padding-inline: 8px; letter-spacing: 0; white-space: normal; line-height: 1.1; }
+  :root[data-phone] #panel-world .hsum-actions > .rp-spare { flex-basis: 100%; }   /* the long one on its own line, the two that leave the report side by side */
   :root[data-phone] #panel-world .rp-place .hsum-title { white-space: normal; }
 
   /* Recruit Heroes: one under the other, the hero at the left */
@@ -623,6 +716,7 @@
   :root[data-phone] .cb-offers .cb-offer { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 10px; align-content: center; }
   :root[data-phone] .cb-offer > .cb-pic { grid-area: 1 / 1 / 6 / 2; align-self: center; height: auto; margin: 0; }
   :root[data-phone] .cb-offer > .cb-pic > .hh-icon { width: 96px; height: 96px; }
+  :root[data-phone] .cb-offer > .cb-pic > canvas { width: 78px; height: 54px; }
   :root[data-phone] .cb-pic > .cb-ups { right: 0; top: 0; }
   :root[data-phone] .cb .cb-offer > :not(.cb-pic) { grid-column: 2; padding: 0; }
   :root[data-phone] .cb .cb-line { min-height: 0; }

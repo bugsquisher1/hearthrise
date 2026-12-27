@@ -25,6 +25,7 @@ export const ALLHEROES = {
   bag_empty: 'Pusty Ekwipunek',
   no_match: 'Nie znaleziono przedmiotów',
   equip_all_n: 'Załóż ulepszenia ({n})',
+  equip_every_n: 'Załóż wszystko ({n})',
   equip_all_short: 'Załóż ({n})',
   storage: 'Magazyn',
   all_chests: 'Wszystko',

@@ -25,6 +25,7 @@ export const ALLHEROES = {
   bag_empty: 'Inventário Vazio',
   no_match: 'Nenhum Item Encontrado',
   equip_all_n: 'Equipar Melhorias ({n})',
+  equip_every_n: 'Equipar Tudo ({n})',
   equip_all_short: 'Equipar ({n})',
   storage: 'Depósito',
   all_chests: 'Tudo',

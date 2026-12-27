@@ -49,7 +49,7 @@ import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, ef
 import { firstTargetHtml } from './first-target.js';
 import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
-import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
+import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
@@ -74,7 +74,7 @@ const secsOf = (ms) => t('ironhud.secs', { n: dec(ms / 1000) });
 
 /* one rail press and the pop-up it opens; `tip` is its tooltip (fight-tips.js), `hook` the coach's */
 const popHtml = (id, label, body, hook = '', cls2 = '') => '<div class="hi-pop is-' + id + '"><button type="button" class="hh-tool hi-pop-go" data-hs-act="hi-pop" data-x="' + id + '" aria-expanded="false" aria-haspopup="true"'
-  + (hook ? ' data-coach-hook="' + hook + '"' : '') + ' aria-label="' + esc(label) + '"><i class="hi-g" data-g="' + GLYPH[id] + '" aria-hidden="true"></i><span></span></button>'
+  + (hook ? ' data-coach-hook="' + hook + '"' : '') + ' aria-label="' + esc(label) + '"><i class="hi-g" data-g="' + GLYPH[id] + '" aria-hidden="true"></i>' + (id === 'more' ? '' : '<small>' + esc(label) + '</small> ') + '<span></span></button>'
   + '<div class="ik-panel hi-pop-list ' + cls2 + '" role="group" aria-label="' + esc(label) + '"><b class="hi-pop-h">' + esc(label) + '</b>' + body + '</div></div>';
 
 const groupHtml = (side, body, id, label = '') => '<div class="hi-gp is-' + id + '"><h3 class="hi-gh" data-hs-act="hi-head" data-x="' + side + '">' + label + '</h3>' + body + '</div>';
@@ -118,7 +118,8 @@ function patchControlsRail(el, cs, s) {
   const set = s && s.presets.find((p) => p.preset === s.preset);
   word('target', !s ? '–' : mode === 'follow' ? follow.words : (TARGET_MODES[mode] || { label: '–' }).label);
   word('stance', s && HUNT_STANCES[s.stance] ? HUNT_STANCES[s.stance].label : '–');
-  word('preset', set ? loadoutName(set.name) : s ? t('ironhud.loadout_n', { n: s.preset + 1 }) : '–');
+  const unnamed = !set || /^Preset \d+$/.test(set.name);
+  word('preset', !s ? '–' : unnamed ? String(s.preset + 1) : set.name);   // under its label Loadout
   word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: s.distance }));
   word('more', t('hud.more'));
   const pop = el.querySelector('.hi-pop.is-preset');

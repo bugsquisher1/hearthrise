@@ -274,7 +274,7 @@ async function pure(base) {
   ok('AF-18', /sale\.n && sale\.unsold \? .*'allheroes\.unsold_stay'/.test(src('shell/windows/all-heroes/aside.js')), 'the page says how many have no Shop price');
   /* AF-19: a sale of more than Buy Back holds says so first, with the server's own number, on each screen that sells many */
   const note = await mod('shell/buyback-note.js'), most = /c_most constant int := (\d+);/.exec(readFileSync(join(ROOT, 'supabase/migrations/1992-store-buyback.sql'), 'utf8'))[1];
-  ok('AF-19', note.buybackNote(Number(most)) === '' && note.buybackNote(Number(most) + 1).includes(' ' + most + ' sales'), 'the line stands from the first sale past the server\'s number', [most, note.buybackNote(11)]);
+  ok('AF-19', note.buybackNote(Number(most)) === '' && note.buybackNote(Number(most) + 1).includes(' ' + most + ' items sold'), 'the line stands from the first sale past the server\'s number', [most, note.buybackNote(11)]);
   ok('AF-19', ['shell/windows/all-heroes/aside.js', 'shell/windows/inventory/state.js', 'shell/windows/shop-iron/sell-rares.js'].every((f) => src(f).includes('buybackNote(')), 'the three screens say it');
   ok('AF-17', sell.storedOff(shut, sale) !== '', 'with every bag full the press is off');
   const room = src('shell/make-room.js');

@@ -323,7 +323,7 @@ async function manyRares(open, shot, fails) {
       if (lang === 'en' && !/Quantity 20 of 35 .*Over the Daily Limit 15 .*Sell 20 for/i.test(r.foot)) fails.push('SI-18 more than the day has left reads ' + JSON.stringify(r.foot));
       await page.click(act('sell-rares')); await page.waitForTimeout(200);
       const c = await cut(), ask = (await look(page)).foot; await shot(page, 'si18-low-ask-' + lang);
-      if (c.length || !new RegExp({ en: 'keeps only the last 10 sales, for 1 hour', 'pt-BR': 'apenas as últimas 10 vendas', 'pl-PL': 'tylko ostatnie 10 sprzedaży' }[lang]).test(ask)) fails.push('SI-18 twenty at once ask, ' + lang + ': ' + JSON.stringify([c, ask]));
+      if (c.length || !new RegExp({ en: 'keeps only the last 10 items sold, for 1 hour', 'pt-BR': 'apenas os últimos 10 itens vendidos', 'pl-PL': 'tylko 10 ostatnio sprzedanych przedmiotów' }[lang]).test(ask)) fails.push('SI-18 twenty at once ask, ' + lang + ': ' + JSON.stringify([c, ask]));
     }
     await ctx.close();
   }

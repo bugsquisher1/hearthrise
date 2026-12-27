@@ -9,6 +9,24 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
+**The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
+
+**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
+
+**The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
+
+**Three early grounds have new light and detail.** Wickstead, Meadowbrook Thicket and The Sewer.
+
+**Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
+
+**Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
+
+**The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
+
+**Healers and ranged heroes stay with the fight.** When monsters filled a doorway, they sometimes walked around the whole map to get past. Now they wait.
+
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+
 **Smaller fixes.**
 - Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
 - Equip from Storage works with a full bag in town. The old piece goes to Storage.

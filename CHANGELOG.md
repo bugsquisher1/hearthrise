@@ -35,6 +35,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Food and drinks you add during a hunt now show on the Action Bar with their count.
 - The Hunt Report says at the top when heroes left early, and why.
 - Work shows every material and amount on small laptops, and the Cache window keeps its buttons in view.
+- Hunts tells you before you start when a hero's bag and Storage are both nearly full.
 - The Out of Stamina tip only shows when Stamina is low.
 - Your browser asks before it closes the page while a Bold party hunt waits to start.
 - Hunt Report buttons fit in Portuguese and Polish.

@@ -28,6 +28,7 @@
 - Comida e bebidas que você adiciona durante uma caçada agora aparecem na Barra de Ação com a quantidade.
 - O Relatório da Caçada diz no topo quando heróis saíram antes da hora, e por quê.
 - Trabalho mostra todos os materiais e quantidades em notebooks pequenos, e a janela do Baú mantém os botões à vista.
+- Caçadas avisa antes de começar quando a bolsa de um herói e o Depósito estão quase cheios.
 - A dica Sem Vigor só aparece quando o Vigor está baixo.
 - O navegador pergunta antes de fechar a página enquanto uma caçada em grupo Ousada espera para começar.
 - Os botões do Relatório da Caçada cabem em português e polonês.

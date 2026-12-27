@@ -28,6 +28,7 @@
 - Jedzenie i napoje dodane podczas polowania są teraz widoczne na Pasku akcji wraz z liczbą sztuk.
 - Raport z polowania podaje na górze, że bohaterowie odeszli wcześniej i dlaczego.
 - Praca pokazuje wszystkie materiały i ilości na małych laptopach, a okno Skrzynki ma przyciski zawsze na widoku.
+- Okno Polowania ostrzega przed startem, gdy torba bohatera i Magazyn są prawie pełne.
 - Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało.
 - Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
 - Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.

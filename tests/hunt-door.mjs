@@ -11,12 +11,15 @@
 //   HD-4  a pane opened later finds them in and asks for nothing
 //   HD-5  a pane closed while the line is down asks no more
 //   HD-6  asked for soon, they wait for the page's first frame and then for an idle moment
+//   HD-7  the ground a player is about to enter is fetched behind the town (src/world/next-ground.js): named for a second, once the town has all
+//         its own sheets, once each; one clicked past is not, and one left part way is asked for again. The World's own wiring: the pane names the
+//         Mill Cellar while a first party is to come, else the ground picked in Hunts, and its sheets and the live engine come
 // --selftest: one defect per rule in a copy of the modules, each caught by its rule, after a clean control.
 // ════════════════════════════════════════════════════════════════════════
 // ci-step: client-guards | World - the hunting grounds load behind the town, and a lost file is asked for again
 // ci-run: node tests/hunt-door.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-door.mjs --selftest
-// mutant-anchors: src/world/hunt-door.js src/world/atlas.js src/world/hunt-maps.js
+// mutant-anchors: src/world/hunt-door.js src/world/atlas.js src/world/hunt-maps.js src/world/next-ground.js src/world/world-boot.js src/app/world-pane.js
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -99,6 +102,24 @@ async function check(base) {
     const was = b.door.ready();
     await Promise.race([b.door.load(), settle()]);
     ok('HD-4', was && asked.length === 0 && want.every((s) => b.sets.has(s)), 'a pane opened later was not ready at once (' + was + ') or asked for ' + asked.length + ' files again');
+
+    /* HD-7 */
+    const N = await imp('src/world/next-ground.js'), got = [];
+    let clock = 0, named = null, whole = false, release = null;
+    const g = N.createNextGround({ next: () => named, whole: () => whole, now: () => clock, bring: (h, still) => { got.push(h); return new Promise((res) => { release = () => res(still()); }); } });
+    const at7 = (ms) => { clock = ms; g.look(); return got.join(); };
+    at7(0); named = 'a'; at7(10); at7(5000);
+    ok('HD-7', got.length === 0, 'a ground is fetched while the town still waits for its own sheets');
+    whole = true; at7(5010); at7(5020);
+    ok('HD-7', got.join() === 'a', 'the ground named for a second is asked for ' + got.length + ' times, not once');
+    named = 'b'; at7(6000); named = 'c'; at7(6500); at7(6600);
+    ok('HD-7', got.join() === 'a', 'a ground clicked past is fetched: ' + got.join());
+    release(); await settle(); named = 'a'; at7(7000);
+    ok('HD-7', at7(8100) === 'a,a', 'a ground left part way is never asked for again');
+    release(); await settle();
+    ok('HD-7', at7(9900) === 'a,a', 'a ground already in is fetched again');
+    const boot = readFileSync(join(base, 'src/world/world-boot.js'), 'utf8'), pane7 = readFileSync(join(ROOT, 'src/app/world-pane.js'), 'utf8');
+    ok('HD-7', /nextGround\.look\(\);/.test(boot) && /sheets\.ensure\(sets\), loadLiveEngine\(\)/.test(boot) && /firstPartyOf\(c\)\) \? FIRST_HUNT : pickedHuntOf\(character\)/.test(pane7) && /bootWorld\(pane, \{ view, next,/.test(pane7), 'the World never asks for the ground the pane names');
   } catch (e) { fails.push('HARNESS ' + (e && e.stack || e)); } finally { globalThis.fetch = real; console.warn = warn; }
   return fails;
 }
@@ -116,6 +137,12 @@ const MUTANTS = [
   ['HD-6', 'they never come on their own', 'src/world/hunt-door.js', 'idle.call(p.win, go, { timeout: 4000 });', 'void idle;'],
   ['HD-5', 'a closed pane asks for ever', 'src/world/hunt-door.js', 'if (p.live()) again(null);', 'again(null);'],
 ];
+MUTANTS.push(
+  ['HD-7', 'the next ground races the town for the line', 'src/world/next-ground.js', ' || !o.whole()) return;', ') return;'],
+  ['HD-7', 'every ground clicked past is fetched', 'src/world/next-ground.js', ' || t - since < SETTLE_MS', ''],
+  ['HD-7', 'one left part way is forgotten', 'src/world/next-ground.js', 'had.delete(hunt);', 'void 0;'],
+  ['HD-7', 'the World never looks for it', 'src/world/world-boot.js', '      nextGround.look();\n', ''],
+);
 const COPY = ['src/world', 'src/data', 'src/core', 'src/session', 'src/utils', 'src/render', 'src/build-info.js'];
 async function inCopy(edit) {
   const dir = mkdtempSync(join(tmpdir(), 'hunt-door-'));

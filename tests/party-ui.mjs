@@ -915,6 +915,17 @@ async function pureRules(M, base) {
     const invites = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_invite_own').map((c) => c[1].p_other_slot).join();
     const all = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
     if (!all.ok || all.joined.join() !== '1,2,3' || invites() !== '1,2,3') return 'Bring all sent ' + invites() + ' and answered ' + JSON.stringify(all);
+    /* ONE READ A HERO, AFTER THE LAST SEAT (2026-12-27: a new player's Start Hunt waited for nine reads between three seats, 2 s on a slow line) */
+    const sent = srv.calls.map((c) => c[0]), read = srv.calls.filter((c) => c[0] === 'hr_load').map((c) => c[1].p_slot);
+    if (sent.slice(0, 3).some((n) => n !== 'hr_hunt_party_invite_own') || new Set(read).size !== read.length || !read.includes(0) || !read.includes(1)) return 'Bring all sends every seat, then reads each hero once: ' + JSON.stringify([sent, read]);
+    /* a seat refused after another was taken: the answer is the refusal, and who did join is read */
+    srv.calls.length = 0;
+    { const was = srv.rpc;
+      srv.rpc = async (n, args) => (args && args.p_other_slot === 2 ? (srv.calls.push([n, args]), { ok: true, body: { ok: false, error: 'party_full' } }) : was(n, args));
+      const half = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+      srv.rpc = was;
+      if (half.ok || half.error !== 'party_full' || half.joined.join() !== '1' || invites() !== '1,2' || !srv.calls.some((c) => c[0] === 'hr_load' && c[1].p_slot === 1)) return 'a Bring all refused on its second seat answered ' + JSON.stringify([half, srv.calls]);
+    }
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'party_full' };
     const stop = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);

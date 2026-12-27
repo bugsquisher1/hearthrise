@@ -232,16 +232,19 @@ export async function cancelInvite(account, cs, invite) {
     async () => settled(cs, await account.server.rpc('hr_hunt_party_invite_cancel', { p_slot: cs.slot, p_invite: String(invite), p_idem: newIdem() }), peers));
 }
 
+/* The own hero `slot` names beside `cs`, or undefined for a slot no invite can carry. */
+const besideOf = (account, cs, slot) => (Number.isInteger(slot) && slot >= 0 && slot <= MAX_SLOT && slot !== cs.slot
+  ? (typeof account.character === 'function' ? account.character(slot) : null) || null : undefined);
+const sendOwn = (account, cs, slot) => account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: slot, p_idem: newIdem() });
+
 /** One of this account's own characters joins `cs`'s party at once (the party is made if `cs` has none). */
 export async function inviteOwn(account, cs, otherSlot) {
-  if (!usable(account, cs) || !Number.isInteger(otherSlot) || otherSlot < 0 || otherSlot > MAX_SLOT || otherSlot === cs.slot) {
-    return { ok: false, error: 'bad_intent', seats: [] };
-  }
-  const other = typeof account.character === 'function' ? account.character(otherSlot) : null;
+  const other = usable(account, cs) ? besideOf(account, cs, otherSlot) : undefined;
+  if (other === undefined) return { ok: false, error: 'bad_intent', seats: [] };
   /* the joiner and, when Bring moves it out of another party of this account's own (1238), the heroes it leaves there */
   const peers = partyPeersOf(account, cs).concat(other ? partyPeersOf(account, other) : []);
   return askVia(cs, 'hunt_party_invite_own', async () => {
-    const r = await settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), peers);
+    const r = await settled(cs, await sendOwn(account, cs, otherSlot), peers);
     if (r.ok) seatDone(account.userId, otherSlot);
     return r;
   });
@@ -251,17 +254,35 @@ export async function inviteOwn(account, cs, otherSlot) {
  * BRING THE PARTY IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): each of `slots` joins `cs`'s party, one server intent
  * (hr_hunt_party_invite_own) after another, in order. The first refusal stops it and is the answer, with the names already seated
  * counted in `joined`. No new server verb: every seat is the server's own answer to its own intent.
+ * EVERY HERO TOUCHED IS READ ONCE, after the last answer: read again after each seat, three recruits cost nine reads one behind another, 2 of the
+ * 10 s from Start Hunt to the first hunt on a slow line (2026-12-27).
  * @returns {Promise<{ok:boolean, error?:string, joined:number[]}>}
  */
 export async function bringOwnHeroes(account, cs, slots) {
   const joined = [];
-  for (const slot of Array.isArray(slots) ? slots : []) {
-    const r = await inviteOwn(account, cs, slot);
-    if (!r || !r.ok) return { ...(r || {}), ok: false, error: (r && r.error) || 'refused', joined };
-    joined.push(slot);
-  }
-  return { ok: joined.length > 0, joined, ...(joined.length ? {} : { error: 'bad_intent' }) };
+  const bad = (error) => ({ ok: false, error, seats: [], joined });
+  if (!usable(account, cs) || !Array.isArray(slots) || !slots.length) return bad('bad_intent');
+  const r = await askVia(cs, 'hunt_party_invite_own', async () => {
+    const touched = new Set(partyPeersOf(account, cs));
+    for (const slot of slots) {
+      const other = besideOf(account, cs, slot);
+      let ans = null;
+      if (other !== undefined) try { ans = await sendOwn(account, cs, slot); } catch { ans = { ok: false, error: 'network' }; }
+      if (!ans || !ans.ok || !ans.body || ans.body.ok !== true) {
+        const no = ans ? await settled(cs, ans, []) : bad('bad_intent');
+        if (joined.length) await settled(cs, SEATED, touched);
+        return no;
+      }
+      seatDone(account.userId, slot);
+      joined.push(slot);
+      if (other) for (const o of partyPeersOf(account, other)) touched.add(o);
+    }
+    return settled(cs, SEATED, touched);
+  });
+  return { ...r, joined };
 }
+/* what bringOwnHeroes re-reads its heroes by: every seat in, no envelope carried */
+const SEATED = Object.freeze({ ok: true, body: Object.freeze({ ok: true }) });
 
 /**
  * MAY BRING MOVE THIS OWN HERO (1238 hr_party_seat_own): `o` sits in no party, or in a party of its account's heroes only that is not

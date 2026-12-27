@@ -55,7 +55,9 @@ import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
 import { folkExtras } from './town-folk.js';
 import { createCanvasBackend } from './render/canvas-backend.js';
 import { createGlowDoor, devGlowOf } from './weapon-glow-door.js';
-import { createHuntDoor, huntOfMap, openHunt, ROW_OF } from './hunt-door.js';
+import { createHuntDoor, huntIndex, huntOfMap, openHunt, ROW_OF } from './hunt-door.js';
+import { createNextGround } from './next-ground.js';
+import { loadLiveEngine } from '../session/live-link.js';
 import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
@@ -159,6 +161,7 @@ function createEnvReader(homeNow, town, character) {
  * @param {(kind: string, detail: object) => boolean} [opts.emit]  what a tap names: 'entrance' {hunt},
  *        'station' {skill}, 'room' {room}, 'house' {room}; true when the pane opened something
  * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
+ * @param {() => (string|null)} [opts.next]  the hunt this pane's hero would enter, or null (next-ground.js: its files are fetched behind the town)
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
  * @param {(() => void)|null} [opts.onFirst]  the first frame was just drawn (src/app/boot.js: the sign-in picture goes)
@@ -243,6 +246,16 @@ export async function bootWorld(panel, opts) {
   };
   /* THE TOWN OPENS ON ITS VIEW, its other sheets behind it (view-sheets.js) */
   const viewSheets = createViewSheets({ win, sheets, needs, town: opts.town || null, missing: (cast) => backend.missing(cast), wake: () => { if (!running) sync(); }, whole: () => hunts.soon() });
+  /* THE GROUND THE PLAYER IS ABOUT TO ENTER, fetched behind the town (next-ground.js) */
+  const nextGround = createNextGround({ next: () => (typeof opts.next === 'function' ? opts.next() : null), now: () => win.performance.now(),
+    whole: () => opened && needs.has(SCENE_MAPS.town) && sheets.ready(needs.get(SCENE_MAPS.town)),
+    bring: async (hunt, still) => {
+      await hunts.load();
+      const id = huntIndex()[hunt];
+      if (gone || !still() || !ROW_OF[id]) return;
+      const sets = await setsOf(id);
+      if (!gone && still()) await Promise.all([sheets.ensure(sets), loadLiveEngine()]);
+    } });
   /* A SCENE MADE READY: its sheets (the town's, as its frames name them), those sheets loaded, its ground binned for the chunks (tests/perf-budget.mjs PB-HELD) */
   const prepareScene = async (id) => {
     /* your own look's worn set (worn-sets.js), asked for beside the scene's sheets: a first frame never stands your hero in another look */
@@ -512,6 +525,7 @@ export async function bootWorld(panel, opts) {
     } else {
       hunt = null; huntMap = null; lastHunt = null; endLive();
       cast = walkState(G, map, now);
+      nextGround.look();
     }
     heroNow = cast.hero;
     const still = qaAt || (opts.frame ? opts.frame(stage, cast) : null);

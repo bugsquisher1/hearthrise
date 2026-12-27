@@ -13,7 +13,7 @@
 // ci-run: node tests/keep-going.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
 // ci-run: node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
-// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/3100-keep-going-own-records.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
+// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/3390-keep-going-own-records.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
 //
 //   KG-DATA    the server's copy is the data's: tools/gen-keep-going.mjs --check (the ends, the floor, the road and the pick's constants from
 //              src/data/keep-going.js and src/shell/hunt-list.js), every refusal of the generator bites, the list never names an end it may not
@@ -22,8 +22,10 @@
 //   KG-PICK    THE TWIN: hr_road_pick / hr_road_next against hunt-list.js recommendation / nextGroundFrom on 600 drawn companies (Levels,
 //              pays, the ground left), and hr_keep_going_ground against nextGroundFrom(hunt, adviceOf(cs)) on real heroes read from their
 //              own envelopes (alone and in parties, a Level about to come included)
-//   KG-OWN     THE PARTY'S OWN HUNTS (3100-keep-going-own-records.sql): hr_road_proven against hunt-list.js provenGround on 600 drawn companies, and real heroes
+//   KG-OWN     THE PARTY'S OWN HUNTS (3390-keep-going-own-records.sql): hr_road_proven against hunt-list.js provenGround on 600 drawn companies, and real heroes
 //              with records of their own: Keep Going names the very ground the list recommends off the one they left, or stays (Tyler 2026-12-25)
+//   KG-SAFE    NEVER ONTO HARDER GROUND UNPROVEN (2026-12-27): no step up, by the records or the estimate, without a hunt of ten minutes there or on harder ground
+//              with no death in its party, on the same Risk or a higher one (hr_road_safe)
 //   KG-CLOSED  BOTH PATHS, THE BROWSER CLOSED: the world tick's engine ends a Mill Cellar hunt `outgrown`. Switch off: nothing starts (GR-81).
 //              Switch on: the hero waits (keep, its job untouched), the after-hunt sweep sends it to the end card's next ground (the twin's
 //              answer, the client's too), once; that hunt runs on the server with nobody watching and ends on stamina, and nothing
@@ -134,6 +136,19 @@ async function clientNext(db, uid, slot, hunt) {
   const advice = L.adviceOf(csOf(await envOf(db, uid, slot), slot));
   const row = advice ? L.nextGroundFrom(hunt, advice) : null;
   return row ? row.hunt : null;
+}
+/* A hunt on `hunt` that `slot` ended two days ago after `min` minutes with nobody dead: the proof hr_road_safe reads (3390). `risk` it stood on (`to` at its end), `deaths` its own,
+   `mate` the deaths of another of the account's heroes in the same hunt. */
+const TOP = 'muster_barrows';
+async function proof(db, uid, slot, hunt = TOP, { min = 60, risk = 'bold', to = risk, deaths = 0, end = 'left', mate = null } = {}) {
+  const inst = idem();
+  await db.query(`insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values ($1, $2, 'party', now(), now())`, [inst, hunt]);
+  for (const [s, seat, died, why] of [[slot, 0, deaths, end], ...(mate === null ? [] : [[slot + 1, 1, mate, 'left']])]) {
+    const id = await one(db, `insert into public.hunt_sessions (user_id, slot, hunt_id, instance_id, seat, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason)
+      select $1, $2, $3, $4, $5, t.fin - make_interval(mins => $6), t.fin - make_interval(mins => $6), t.fin, t.fin, t.fin, $7 from (select now() - interval '2 days' as fin) t returning id`, [uid, s, hunt, inst, seat, min, why]);
+    await db.query('update public.hunt_sessions set risk_from = $2, risk_end = $3, danger_end = 25 where id = $1', [id, risk, to]);
+    await db.query('insert into public.hunt_session_tally (session_id, user_id, slot, kills, deaths) values ($1, $2, $3, 5, $4) on conflict (session_id) do update set deaths = excluded.deaths', [id, uid, s, died]);
+  }
 }
 const serverNext = (db, uid, slot, hunt) => one(db, 'select public.hr_keep_going_ground($1, $2, $3)', [uid, slot, hunt]);
 
@@ -257,6 +272,7 @@ async function pickArm(db) {
     await heroes(db, A, 4);
     const pinned = [[0, 4, 10], [1, 9, 10], [2, 15, 40], [3, 33, 0]];
     for (const [s, lv, short] of pinned) await levelTo(db, A, s, lv, short);
+    for (const [s] of pinned) await proof(db, A, s);   // the pick alone here: each has hunted the hardest ground without a death (KG-SAFE is the cap)
     const read = async (tag, s, hunt) => {
       const [sv, cl] = [await serverNext(db, A, s, hunt), await clientNext(db, A, s, hunt)];
       if (sv !== cl) bad.push(`KG-PICK ${tag}: hero ${s} off ${hunt}: the server goes to ${sv}, the client says ${cl}`);
@@ -312,9 +328,21 @@ async function closedArm(db, M) {
     await sweep(db);
     if ((await openOf(db, A)).length || (last.after_done && last.after_done.state === 'keep')) bad.push('KG-CLOSED with the switch off a hunt started or waited: ' + JSON.stringify([await openOf(db, A), last.after_done]));
   });
-  /* THE SWITCH ON */
+  /* THE SWITCH ON, no hunt on harder ground behind it: the Cellar takes nobody past its exit and nothing harder is proven (3390), so it waits in town */
   await H.inTx(db, async () => {
     await heroes(db, A, 1);
+    await keepOn(db, A, true);
+    await cellarToExit(db, A);
+    await backdate(db, A, CELLAR_MIN, 36000000);
+    await tickUntilHome(db, M, A);
+    await sweep(db);
+    const done = (await lastOf(db, A, 0)).after_done;
+    if ((await openOf(db, A)).length || !done || done.state !== 'waited') bad.push('KG-CLOSED a hero went out on harder ground nobody proved: ' + JSON.stringify([await openOf(db, A), done]));
+  });
+  /* THE SWITCH ON, with one */
+  await H.inTx(db, async () => {
+    await heroes(db, A, 1);
+    await proof(db, A, 0);
     const k = await keepOn(db, A, true);
     if (!k || k.ok !== true) { bad.push('KG-CLOSED the switch answered ' + JSON.stringify(k).slice(0, 200)); return; }
     await cellarToExit(db, A);
@@ -347,12 +375,57 @@ async function closedArm(db, M) {
   return bad;
 }
 
+/* ── KG-SAFE ──────────────────────────────────────────────────────────── */
+async function safeArm(db) {
+  const bad = [];
+  await H.inTx(db, async () => {
+    await heroes(db, A, 2);
+    for (const s of [0, 1]) await levelTo(db, A, s, 44, 0);
+    const best = (hunt, xp) => db.query(`insert into public.hunt_bests (user_id, slot, hunt_id, mode, xp_h, balance_h, xp_session, balance_session) values ($1, 0, $2, 'solo', $3, 20000, gen_random_uuid(), gen_random_uuid())`, [A, hunt, xp]);
+    await best('greenfire_smelter', 200000);
+    await best('hasks_ford', 400000);
+    const from = 'greenfire_smelter', up = 'hasks_ford';
+    if (await clientNext(db, A, 0, from) !== up) bad.push('KG-SAFE CONTROL: his records do not name Hask\'s Ford');
+    const is = async (what, want, seed) => {
+      await db.query('savepoint kg_safe');
+      if (seed) await seed();
+      const got = await serverNext(db, A, 0, from);
+      if (got !== want) bad.push(`KG-SAFE ${what}: Keep Going names ${got}, want ${want}`);
+      await db.query('rollback to savepoint kg_safe');
+    };
+    const ran = (risk) => proof(db, A, 0, from, { risk, deaths: 1 });   // the hunt that just ended here, which is its own ground's proof whatever came of it
+    await is('never hunted up there', null);
+    await is('hunted there for an hour, nobody dead', up, () => proof(db, A, 0, up));
+    await is('hunted harder ground, nobody dead', up, () => proof(db, A, 0, TOP));
+    await is('hunted an easier ground only', null, () => proof(db, A, 0, THICKET));
+    await is('died there', null, () => proof(db, A, 0, up, { deaths: 1 }));
+    await is('died there, then an hour with nobody dead', up, async () => { await proof(db, A, 0, up, { deaths: 1 }); await proof(db, A, 0, up); });
+    await is('another of the party died there', null, () => proof(db, A, 0, up, { mate: 1 }));
+    await is('the party came home with nobody dead', up, () => proof(db, A, 0, up, { mate: 0 }));
+    await is('fell back there', null, () => proof(db, A, 0, up, { end: 'fell_back' }));
+    await is('two minutes there', null, () => proof(db, A, 0, up, { min: 2 }));
+    await is('Careful there, Bold here', null, async () => { await ran('bold'); await proof(db, A, 0, up, { risk: 'careful' }); });
+    await is('turned down to Careful there, Bold here', null, async () => { await ran('bold'); await proof(db, A, 0, up, { risk: 'bold', to: 'careful' }); });
+    await is('Bold there, Steady here', up, async () => { await ran('steady'); await proof(db, A, 0, up); });
+    await is('another hero\'s hunt', null, () => proof(db, A, 1, up));
+    /* the estimate's own step up is held to the same */
+    await db.query('delete from public.hunt_bests where user_id = $1', [A]);
+    const est = await clientNext(db, A, 0, THICKET);
+    if (!est) bad.push('KG-SAFE CONTROL: a Level 44 hero is not advised off the Thicket');
+    if (await serverNext(db, A, 0, THICKET) !== null) bad.push('KG-SAFE the estimate moves a hero to ' + est + ', never hunted');
+    await proof(db, A, 0, est);
+    if (await serverNext(db, A, 0, THICKET) !== est) bad.push('KG-SAFE the estimate no longer moves a hero to a ground hunted without a death');
+  });
+  return bad;
+}
+
 /* ── KG-PARTY ──────────────────────────────────────────────────────────── */
 async function partyArm(db, M) {
   const bad = [];
   const two = async (falls) => {
     await heroes(db, A, 2);
     await keepOn(db, A, true);
+    await proof(db, A, 0);
     if (falls) await setLine(db, A, 'if_one_falls', falls);
     const exit = Number(await one(db, 'select ends_at_level::text from public.hr_hunt_grounds where hunt_id = $1', [CELLAR]));
     await levelTo(db, A, 0, exit - 1, 1);
@@ -433,6 +506,7 @@ async function viewedArm(db, M) {
     const HS = await imp('src/session/hunt-sections.js');
     const { huntName } = await imp('src/session/party-sections.js');
     await heroes(db, A, 1);
+    await proof(db, A, 0);
     const server = bridge(db, A);
     const cs = new C.CharacterSession({ slot: 0, uid: A, server, setTimer: () => 0, clearTimer: () => {}, viewed: true });
     const account = { server, character: (s) => (s === 0 ? cs : null), characters: () => [cs] };
@@ -558,7 +632,7 @@ async function shortArm(db) {
   });
 }
 
-const ARMS = { data: dataArm, lines: linesArm, pick: pickArm, closed: closedArm, party: partyArm, viewed: viewedArm, never: neverArm, short: shortArm };
+const ARMS = { data: dataArm, lines: linesArm, pick: pickArm, safe: safeArm, closed: closedArm, party: partyArm, viewed: viewedArm, never: neverArm, short: shortArm };
 
 /* ── --mutate: each planted defect must turn its arm red ─────────────── */
 const MUTANTS = [
@@ -576,6 +650,17 @@ const MUTANTS = [
     find: '    if v_proven is not null and found', replace: '    if false and found' },
   { name: 'its own hunts send it down the road', arm: 'pick', want: /KG-(PICK|OWN)/, fn: 'public.hr_keep_going_ground(uuid,integer,text)',
     find: 'where g.hunt_id = v_proven and g.band_lo > v_was.band_lo', replace: 'where g.hunt_id = v_proven' },
+  ...[['a harder ground needs no proof (own hunts)', 'and g.band_lo > v_was.band_lo and g.band_lo <= v_safe', 'and g.band_lo > v_was.band_lo'],
+    ['a harder ground needs no proof (the estimate)', 'where g.hunt_id = v_proven and g.band_lo <= v_safe)', 'where g.hunt_id = v_proven)']]
+    .map(([name, find, replace]) => ({ name, arm: 'safe', want: /KG-SAFE/, fn: 'public.hr_keep_going_ground(uuid,integer,text)', find, replace })),
+  ...[['a hunt with a death proves the ground', 't.deaths > 0', 't.deaths > 99'],
+    ['only the hero\'s own death counts', 'where o.instance_id = s.instance_id', 'where o.id = s.id'],
+    ['falling back proves the ground', "s.end_reason is distinct from 'fell_back'", 'true'],
+    ['two minutes prove the ground', '>= public.hr_hunt_best_min()', ">= interval '0'"],
+    ['Careful proves Bold', '>= coalesce((select rank from was), 0)', '>= 0'],
+    ['the Risk it began on is enough', 'select min(t.rank)', 'select max(t.rank)'],
+    ['another hero\'s hunt proves the ground', 'where s.user_id = p_uid and s.slot = p_slot and s.ended_at - s.entered_at', 'where s.user_id = p_uid and s.ended_at - s.entered_at']]
+    .map(([name, find, replace]) => ({ name, arm: 'safe', want: /KG-SAFE/, fn: 'public.hr_road_safe(uuid,integer,text)', find, replace })),
   { name: 'a ground past a hero\'s Levels counts by its record', arm: 'pick', want: /KG-OWN/, fn: 'public.hr_road_proven(integer[],text,jsonb,jsonb,boolean)',
     find: 'or (g.band_lo <= lv.lo and lv.top <= g.band_hi))),', replace: 'or true)),' },
   { name: 'a ground closed since is named by its record', arm: 'pick', want: /KG-OWN a closed/, fn: 'public.hr_road_proven(integer[],text,jsonb,jsonb,boolean)',

@@ -208,7 +208,7 @@ export const AWAY = {
   line_wear: 'Zakładaj lepszy sprzęt',
   line_wear_tip: 'Przed każdym polowaniem zakłada lepszy sprzęt z torby.',
   line_keep: 'Kontynuuj polowanie',
-  line_keep_tip: 'Gdy polowanie się kończy, następne zaczyna się na Zalecanym łowisku.',
+  line_keep_tip: 'Gdy polowanie się kończy, następne zaczyna się na Zalecanym łowisku. Jeśli jest ono trudniejsze niż wszystkie, na których polowano bez śmierci przy tym samym Ryzyku, następne zaczyna się znów na tym samym łowisku.',
   line_on: 'Wł.',
   line_off: 'Wył.',
   line_falls: 'Gdy skończy się wigor lub zapasy',

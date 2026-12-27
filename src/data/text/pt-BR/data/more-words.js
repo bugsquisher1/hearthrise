@@ -660,6 +660,7 @@ export const MORE_WORDS = {
   'Weakened': 'Enfraquecido',
   'Silenced': 'Silenciado',
   'Stunned': 'Atordoamento',
+  'Blinded': 'Cegueira',
   'Burning': 'Queimadura',
   'Burning Ground': 'Chão em Chamas',
   'Guarded': 'Protegido',

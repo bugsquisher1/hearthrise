@@ -1749,7 +1749,7 @@
   },
   "hr_chest_weapon_families": {
    "class": "seeded",
-   "replay": 408,
+   "replay": 412,
    "note": "Generated catalogue (2027-04-27-tower-chest-catalogue.generated.sql, tools/gen-chests.mjs from src/data/chests.js): every weapon item's family, read for the family the hero wears. Empty, every weapon rolls even over its key's families (the worn family loses its half). Rebuilt from repo, never restored."
   },
   "hr_chest_weapons": {
@@ -2374,7 +2374,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1574,
+   "replay": 1579,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2384,7 +2384,7 @@
   },
   "hr_hunt_weapons": {
    "class": "seeded",
-   "replay": 408,
+   "replay": 412,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): weapon item -> weapon type, the role a hero plays (hr_hunt_weapon_of). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_world_shape": {
@@ -2890,7 +2890,7 @@
   },
   "hr_tally_tiers": {
    "class": "seeded",
-   "replay": 710,
+   "replay": 711,
    "note": "Generated catalogue (2027-04-08-tally-worn.generated.sql by tools/gen-tally-tasks.mjs from src/data/items.js and gear-tiers.js): the gear tier of every item a hero can wear in one of Tamsin's slots, read by hr_tally_pick to skip a slot the hero already wears at the piece's tier or better. Rebuilt from repo, never restored. Empty, her pick fails open to paying a piece the hero wears (the pre-2027-04-08 behaviour, no extra mint)."
   },
   "hr_temper_kits": {

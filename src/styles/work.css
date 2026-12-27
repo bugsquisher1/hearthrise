@@ -110,7 +110,7 @@
   .hs-win .hw-jobs-cats-more[hidden] { display: none; }
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
-  .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
+  .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job:not(.takes-gear) .hw-job-inputs { display: none; }   /* a Masterwork's stays: it takes a weapon or armor */
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-spans { display: none; }   /* no room: the Amount box says the same */
   .hs-win .hw-jpick { min-height: 40px; }
   /* THE LIST'S ROOM (QA phone pass 2026-12-11: the list showed 20 px at 667x375 and 35 at 844x390, never one whole job). The running job's

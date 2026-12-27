@@ -851,6 +851,8 @@ export const UNREAD_PATCHERS = {
     why: 'one anchored line held in a variable, md5-pinned before, so the reader sees `execute replace(v_def, v_was, ...)` and no name' },
   '3186-hearth-spare-bones.sql': { patches: ['hr_flame_stoke_set'],
     why: 'its splice takes the body by a regprocedure held in a variable (v_sig), which the reader cannot follow; the other bodies it writes are created literally' },
+  '3317-work-item-lock.sql': { patches: ['hr_trade_open_of'],
+    why: 'the same loop as 1705, over one body, whose signature and md5 stand in its own list of edits (v_edits)' },
 };
 
 /**

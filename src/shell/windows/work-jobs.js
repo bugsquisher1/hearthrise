@@ -360,7 +360,7 @@ const saidOf = (cs, s, v) => (s.picked && !s.picked.asking && !s.quote ? offWord
 const offWhyOf = (v, said) => v.why || (v.job ? t('work.jobs_one') : v.offWhy) || said || null;
 
 function patchRow(cs, li, r, sc, v) {
-  text(li.querySelector('.hw-job-name'), r.name);
+  text(li.querySelector('.hw-job-name'), r.name); cls(li, 'takes-gear', (KINDS[r.kind] || {}).budget === 'finish');   // a Masterwork takes a worn piece: a phone says so too (work.css)
   text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, [imbueJobLine(r.face, (levelOf(cs) || {}).level), inputWords(r)].filter(Boolean).join('. ')));
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */

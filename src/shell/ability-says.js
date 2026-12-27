@@ -13,6 +13,7 @@ import '../data/text/late/ironhud.js';
 import { ABILITIES, ABILITY_RULES, alonePmOf } from '../data/abilities.js';
 import { dec } from '../data/lang.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
+import { ALWAYS_ON, COVER, FLAME, SAVED } from '../data/roads.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { heldLessPct, heldMorePct } from '../core/hunt/amount.js';
 import { MINUS } from '../render/format.js';
@@ -53,6 +54,10 @@ export function abilityNumbers(id) {
   if (r.hastens) out.sooner = secs(r.hastens.ms);
   if (r.stunMs || r.topplesMs) out.down = secs(r.stunMs || r.topplesMs);
   if (self && self.releases) { out.cap = self.maxStacks; out.tiles = self.releases; }
+  if (left && left.coversPm) { out.share = left.coversPm / 10; out.low = r.whenBelowPct; out.turns = COVER.turns; }
+  if (r.tree && r.patch) out.secs = secs(STATUSES[r.patch].durationMs);   // (the storm's own time, not the Chill's)
+  if (r.drains) { out.more = (r.drains - 1000) / 10; out.tiles = r.r; }
+  if (r.spendsSaved) { out.more = r.spendsSaved / r.hitPm * 10; out.need = r.savedLeast / 10; out.cap = SAVED.most / 10; }
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }
@@ -65,7 +70,9 @@ function selfNumbers(s, out) {
   if (s.stallsMs) out.delay = secs(s.stallsMs);
 }
 /* (every interrupt says the boss's limit: monster-spells.js interrupt) */
-export const abilitySays = (id) => t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : '');
+/** What an Ultimate Ability that takes no slot does (roads.js ALWAYS_ON). */
+export const alwaysSays = () => t('ability.does_living_flame', { secs: secs(STATUSES[FLAME.status].durationMs), most: FLAME.most, tiles: FLAME.r, steps: FLAME.steps });
+export const abilitySays = (id) => (Object.values(ALWAYS_ON).some((a) => a.id === id) ? alwaysSays() : t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : ''));
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');
 export const abilitySub = (id) => t('ability.type_' + ABILITIES[id].type) + ' · ' + ABILITIES[id].disciplines.map((d) => t('ability.arm_' + d)).join(', ');
 

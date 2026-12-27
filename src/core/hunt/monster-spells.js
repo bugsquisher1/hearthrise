@@ -178,7 +178,8 @@ function castTarget(inst, u, sp) {
   const t = unitById(inst, u.target);
   if (!t || !t.alive || !isEnemy(u, t)) return null;
   const d = cheb(u, t);
-  return d > sp.range || (d > 1 && !los(inst.grid, u, t)) ? null : t;
+  /* (blinded, White Out: only what it can touch) */
+  return d > (hasEffect(u, 'blinds') ? 1 : sp.range) || (d > 1 && !los(inst.grid, u, t)) ? null : t;
 }
 
 /* Start spell `id` (row `sp`) when its caster can: in a fight, standing, with a target (castTarget). Its shape is placed now; a

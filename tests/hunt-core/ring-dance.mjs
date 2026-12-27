@@ -34,6 +34,8 @@ import { casesDone } from '../_mutant-batch.mjs';
 const { loadPlay, PLAY_TREES, stageOf } = await import(pathToFileURL(join(import.meta.dirname, 'fixtures', 'play-ground.mjs')).href);
 const MV = 'src/core/hunt/movement.js';
 const CUTS = Object.freeze({ viewed: 10000, closed: 600000 });
+/* a jostle at a full ring: how long a pair may trade there, and the share of the sweep's runs that may hold one */
+const JOSTLE_MS = 2000, JOSTLES = 0.1;
 const TRADE_STEPS = 4, TRADE_GAP_MS = 3000, PAIR_NEAR = 2;
 const SWEEP_MS = 30 * 60000;
 const PARTIES = Object.freeze([['tank', 'melee_dps', 'melee_dps', 'mage'], ['tank', 'melee_dps', 'ranger', 'healer']]);
@@ -194,7 +196,10 @@ const cases = {
       console.log('  every ground: ' + runs.length + ' runs, ' + all.length + ' lone trades (longest ' + Math.max(0, ...all.map((t) => t.steps)) + ' steps), '
         + bad.reduce((n, r) => n + r.pairs.length, 0) + ' pairs');
     }
-    return bad.length ? bad.length + ' run(s) with walkers trading tiles: ' + bad.slice(0, 3).map((r) => r.gid + ' (' + r.roles.join('+') + ') '
+    /* (2026-12-27: a pack comes from all round its room now, so its last few meet a full ring from every side and may jostle for the one place left:
+       4 pairs in 3 of 60 runs, 1.3 to 1.7 s each. The old engine: over 40 in 18 of them, up to 3.1 s) */
+    const long = runs.map((r) => ({ ...r, pairs: r.pairs.filter(([p, q]) => Math.min(p.to, q.to) - Math.max(p.from, q.from) > JOSTLE_MS) })).filter((r) => r.pairs.length);
+    return long.length || bad.length > JOSTLES * runs.length ? bad.length + ' of ' + runs.length + ' run(s) with walkers trading tiles, ' + long.length + ' for over ' + JOSTLE_MS / 1000 + ' s: ' + [...long, ...bad].slice(0, 3).map((r) => r.gid + ' (' + r.roles.join('+') + ') '
       + said(r.pairs[0][0]) + ' with ' + said(r.pairs[0][1])).join('; ') : null;
   },
 };

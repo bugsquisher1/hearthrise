@@ -24,7 +24,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
+import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEEP_BLOWS, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -89,7 +89,7 @@ function basePull(ground) {
  * THE DIAL OF STEP `step` ON `ground` (read through src/core/hunt/dial.js atTier / levelAtTier by every engine reader):
  *   pull   monsters a pull, one entry per party size (the same for every size, as a tier's)
  *   hpPm   each monster's health, permille of its row: the step's ratio over the pull, times the as-built mean over this pull's size
- *   dmgPm  each monster's blow, the same share
+ *   dmgPm  each monster's blow, the same share, and past Depth 25 on a later ground deepBlows more
  *   aimPm, lvPm  1000: its aim and its Level stay the row's, so the step's growth is the ratio exactly, once on health and once on blow
  *   xpPm   1000: a kill's Level XP on the scale is a share of each killer's own Level (levelShareXp, xp-share.js), never its row's
  *   coinPm a kill's coin: PAY.coinPm x the pull's share (coinShareAt) x the depth ratio at COIN_STEP (hunt-rewards.js payKill): a pull of any
@@ -111,7 +111,8 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
   dial.dropPm = dropPmAt(ground, s, n0);
-  return formulaPull(ground, s, heroes, dial);
+  const out = formulaPull(ground, s, heroes, dial), harder = deepBlows(ground, s);
+  return harder === 1 ? out : { ...out, dmgPm: out.dmgPm * harder };
 }
 /* A KILL'S COIN SHARE OF ITS PULL (systems audit, 2026-12-23): a pull of any size pays one pull's coin, so an hour's coin moves with the depth ratio
    alone. On the formula the share is the pull the four FIGHTS over its own at the reference step, as its drops read it; at the reference it is the
@@ -222,6 +223,11 @@ const deepOn = (ground, step) => {
   const row = groundRow(ground);
   return row ? Math.max(0, stepOn(ground, step) - row.topStep) : 0;
 };
+/* HOW MUCH HARDER A BLOW LANDS past DEEP_BLOWS.fromDepth on a ground of its Level or later: 1 anywhere else, to the bit. */
+function deepBlows(ground, step) {
+  const row = groundRow(ground), past = deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP_BLOWS.fromDepth - DEPTHS);
+  return past > 0 && row.refLevel >= DEEP_BLOWS.fromLevel ? powStep(1 + DEEP_BLOWS.perStep, past) : 1;
+}
 /* WHAT THE DEEP STEPS PAY OVER PAY.payStepXp, where a DEEP row sets its own rate (none does yet: 1). Kept whole a row, so the answer is a product of whole powers. */
 function deepRate(ground, step) {
   let left = deepOn(ground, step), from = DEPTHS, r = 1;

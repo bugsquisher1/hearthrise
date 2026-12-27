@@ -330,7 +330,7 @@ body[data-theme="hearthlight"] {
   --world-light-millcellar: #857a6c;
   --world-light-warrens: #b4b6a3;
   --world-light-pyre:    #c8b6b2;
-  --world-light-thicket: #dfe8d4;
+  --world-light-thicket: #d8dcc6;
   --world-light-slake:   #d4dbe0;
   /* every other ground's, and the town's evening and night (core/town-hour.js) */
   --world-light-ash: #d4d0d8;
@@ -356,6 +356,7 @@ body[data-theme="hearthlight"] {
   --world-light-icehouse: #c8d8f0;
   --world-light-tanyards: #decaac;
   --world-light-wickstead: #f6ead2;
+  --world-light-wickstead-rain: #b4c0c6;
   --world-light-evening: #ceb2b0;
   --world-light-night: #7682ac;
   /* a ground's haze (hunt-light.js `haze`), laid on its floor under every actor */
@@ -373,6 +374,7 @@ body[data-theme="hearthlight"] {
   --world-light-marshlight: #56a898;
   --world-light-cobaltglow: #2c6aa0;
   --world-light-sludge: #3f8a2c;
+  --world-light-well: #205226;
   --world-light-hero: #4d4538;
   --world-light-window: #805926;
   --world-light-fire: #80471a;
@@ -460,11 +462,21 @@ body[data-theme="hearthlight"] {
   --world-atmos-ash-pale:  #c9bfa0;
   --world-atmos-ember:     #f2a03a;
   --world-atmos-stream:    #4f7a80;
+  --world-atmos-stain:     #8e1f1f;
+  --world-atmos-steam:     #aaa49a;
+  --world-atmos-rain:      #8a9aa8;
+  --world-atmos-pool:      #3a4652;
+  --world-atmos-pool-sky:  #5c6c7a;
+  --world-atmos-smoke:     #8a867d;
+  --world-atmos-vapor:     #557a3e;
+  --world-atmos-sludge:    #73944c;
+  --world-atmos-bubble:    #7ccf4a;
   --world-atmos-ear:       #ffd36a;
   --world-atmos-spore:     #c8e6e0;
   --world-chip-ember:    #ffd36a;
   --world-chip-frost:    #a8e4ff;
   --world-chip-venom:    #7ccf4a;
+  --world-chip-snow:     #eef6fa;
   --world-chip-blood:    #8e1f1f;
   --world-chip-spark:    #e6dcbc;
   --world-chip-steel-lit: #c4ccd2;

@@ -183,6 +183,11 @@ export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, sh
    past 40 it is a lap of the Catacombs, begun while a monster stood in the short way and left again half a second later. */
 export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2, wayRound: 20 });
 
+/* A BACK-ROW HERO WITH ENEMIES ON IT (src/core/hunt/help.js; Tyler 2026-12-27), in tiles. `near`: how close an enemy after it counts as on it. It walks back
+   to within `gather` of its front once it is more than `stray` off, and while hunted a tile further than `gather` costs it `weightStray` a tile. A free
+   front hero goes once it is more than `far` from the front, turns up to `takes` enemies and holds them `holdMs`. */
+export const HELP = Object.freeze({ near: 2, gather: 3, stray: 4, weightStray: 3, far: 4, takes: 3, holdMs: 5000 });
+
 /* A BOSS FROM THE FRONT: `south`, how many tiles south of a boss a Melee leader walks to pull him (src/core/hunt/pull-cycle.js travel); `step`, how many
    steps a Melee hero beside a boss left alone walks round him to its place in front (roles.js stepToFront). */
 export const BOSS_FRONT = Object.freeze({ south: 2, step: 3 });

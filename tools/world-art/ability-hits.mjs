@@ -339,6 +339,26 @@ export const ABILITY_HITS = Object.freeze({
     });
     if (k > 1 && k < 6) f.sparks(8, 0, 4, 11 + k * 2, ['v', 'w'], 44, 190, 350);
   }), 13, 'Nettle Field: nettles shoot up round the legs and sting.'],
+  // ---- the Ultimate Abilities of Deep Frost, Bloodletting and Reckoning
+  fx_hit_white_out: [make(7, (f, k) => {
+    const r = at([5, 11, 16, 19, 21, 23, 24], k), turn = k * 34;
+    for (let i = 0; i < 3; i++) f.arc(0, 10, r, r * 0.42, turn + i * 120, turn + i * 120 + at([80, 85, 80, 70, 55, 40, 25], k), at([3, 4, 4, 3, 3, 2, 1], k), k < 4 ? ['w', 'B', 'b'] : ['B', 'b'], 0.7);
+    if (k > 0 && k < 6) [[-10, -4, 0], [9, -9, 1], [1, 2, 2]].forEach(([x, y, d]) => { if (k >= d) f.stamp(['..w..', 'w.B.w', '.BwB.', 'w.B.w', '..w..'], x + (k - d) * 2, y - (k - d)); });
+    f.sparks(9, 0, 6, 8 + k * 3, ['w', 'B'], 61, 170, 370, -k);
+  }), 14, 'White Out: snow whirls round the legs and flakes blow past the face.'],
+  fx_hit_bleed_them_dry: [make(7, (f, k) => {
+    const c = at([13, 11, 8, 4, 0, 0, 0], k);
+    if (k < 4) for (let i = 0; i < 6; i++) { const a = rad(i * 60 + 15 + k * 12), r1 = 8 + c, r0 = c; f.slash(Math.cos(a) * r1 * 1.2, Math.sin(a) * r1, Math.cos(a) * r0, Math.sin(a) * r0, 3.4, ['w', 'r', 'R'], 0, 1, 3); }
+    if (k >= 3 && k < 6) f.ball(0, 0, at([0, 0, 0, 4, 7, 4], k), ['w', 'r', 'r', 'R', 'c']);
+    if (k >= 4) [[-1, -0.7], [1, -0.8], [-0.6, 0.5], [0.7, 0.4], [0, -1.1]].forEach(([x, y], i) => { const s = k - 3; f.stamp(DROP, x * s * 6, y * s * 6 + s * s * 1.6, {}, i % 2 === 0); });
+    f.sparks(6, 0, 0, k < 4 ? 22 - k * 5 : k * 4, ['r', 'R'], 67, 0, 360, k > 3 ? k * 2 : 0);
+  }), 15, 'Bleed Them Dry: the blood is pulled in from all round and bursts.'],
+  fx_hit_nothing_wasted: [make(7, (f, k) => {
+    [[0, 1, 0], [-7, 0.6, 1], [7, 0.66, 1]].forEach(([x, t, d]) => { const h = at([12, 27, 32, 28, 18, 8, 0], k - d) * t; if (k >= d && h) spike(f, x, 16, h, at([5, 9, 10, 9, 7, 4, 0], k - d) * (0.5 + t / 2), x * 0.5, k < 4 ? ['w', 'w', 'v', 'l'] : ['w', 'v', 'l', 'L']); });
+    if (k > 0) f.arc(0, 15, 5 + k * 3, (5 + k * 3) * 0.38, 0, 360, at([0, 4, 4, 3, 2, 2, 1], k), k < 4 ? ['w', 'v', 'l'] : ['v', 'l']);
+    if (k > 1 && k < 6) [[-13, 0], [12, 1]].forEach(([x, d]) => { const s = k - 1 - d; if (s >= 0) f.stamp(['..v..', '..v..', 'vvwvv', '..v..', '..v..'], x, 6 - s * 5); });
+    f.sparks(7, 0, 4, 7 + k * 3, ['G', 'w', 'v'], 71, 190, 350, -k * 1.5);
+  }), 14, 'Nothing Wasted: the stored healing bursts up as light and spreads along the ground.'],
 });
 
 export const hitsOf = (id) => { const [frames, fps, notes] = ABILITY_HITS[id]; return packed(id, frames(), { sits: 'mid', fps, loop: false, drawn: DRAWN, notes, middle: [C, C] }); };

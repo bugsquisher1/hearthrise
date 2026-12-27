@@ -11,7 +11,7 @@ import { HUNT_LIGHT, EDGE_VEIL } from '../../data/world/hunt-light.js';
 
 /** The light row of compiled `map` (a hunt), or null. */
 export function lightOf(map, rows = HUNT_LIGHT) {
-  return (map && map.kind === 'hunt' && rows[map.id]) || null;
+  return (map && map.kind === 'hunt' && (rows[map.look] || rows[map.id])) || null;
 }
 
 /**

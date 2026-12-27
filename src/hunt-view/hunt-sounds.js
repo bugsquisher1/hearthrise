@@ -54,6 +54,9 @@ function castSoundOf(ev, r) {
   return a && (a.type === 'protection' || a.type === 'recovery') && !a.hitPm ? GUARD_OF[a.disciplines[0]] || null : null;
 }
 
+/* an Ultimate Ability by how its cast is drawn (big-moves.js, ultimate-fx.js) */
+const MOVE_SOUND = Object.freeze({ cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go' });
+
 /**
  * @param {object} ev  a timeline event
  * @param {{viewed: number|null, heavy: boolean, isHero: (u: number) => boolean, isBoss: (u: number) => boolean, weapon?: string|null, shield?: boolean}} r
@@ -63,7 +66,7 @@ export function huntSoundOf(ev, r) {
   if (!ev || !r) return null;
   const v = r.viewed;
   switch (ev.type) {
-    case 'cast': return castSoundOf(ev, r);   // (Topple's and All Together's files hold the swing, then the blow as it lands)
+    case 'cast': return ev.ability === 'white_out' ? 'white_out' : MOVE_SOUND[ev.how] || castSoundOf(ev, r);   // (Topple's and All Together's files hold the swing, then the blow as it lands)
     case 'heal': return ev.amount > 0 && !ev.dot && r.isHero(ev.t) && r.isHero(ev.u) && ABILITIES[ev.ability] ? 'mend' : null;
     case 'challenge': return 'challenge';
     case 'miss': return v !== null && ev.t === v && r.shield && !ev.dodge && !ev.hidden && !r.isHero(ev.u) ? 'block' : null;
@@ -79,6 +82,7 @@ export function huntSoundOf(ev, r) {
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
       return r.isBoss(ev.t) ? 'boss' : 'kill';
+    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : null;
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
     default: return null;

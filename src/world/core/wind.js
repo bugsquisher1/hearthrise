@@ -30,7 +30,7 @@ const within = ([x0, y0, w, h], x, y) => x > x0 && y > y0 && x < x0 + w && y < y
 export function windOf(map, T, rows = HUNT_WIND) {
   const at = kept.get(map);
   if (at && at.T === T && at.rows === rows) return at.wind;
-  const r = rows[map.id] || null;
+  const r = rows[map.look] || rows[map.id] || null;
   let wind = null;
   if (r) {
     /* the brook's own tiles, water on every side: the banks are drawn ragged */
@@ -97,7 +97,7 @@ export function windDraws(map, t, view, T, out, o = {}) {
     if (shape === 'leaf') {
       put(out.air, x + 1, y + 12, 2, 1, 'atmos-leaf-shade');   // its shadow on the ground under it
       for (const [dx, dy, w, h] of LEAF[((beat >> 1) + p.p) & 3]) put(out.air, x + dx, y + dy, w, h, p.tone);
-    } else put(out.air, x, y, 1 + (p.p % 3), 1 + ((p.p >> 1) & 1), p.tone);
+    } else put(p.tone === 'atmos-ember' || p.tone === 'atmos-glint' ? out.glow : out.air, x, y, 1 + (p.p % 3), 1 + ((p.p >> 1) & 1), p.tone);   // an ember is its own light
   }
   /* dust: three puffs behind a walking body's feet, each older one lower on life and further back */
   if (a.row.dust) for (const u of o.units || []) {

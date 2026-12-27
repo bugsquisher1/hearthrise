@@ -70,6 +70,9 @@ export function condTip(c) {
     + (isNumber(m) || !value ? '' : IK.row(t(m.value === 'move' ? 'configure.move' : 'configure.effect'), value)));
 }
 
+/** What the conditions come to (../../slot-waits.js setupState), as the block's note and its tooltip name it. */
+export const noteName = (note) => (note.k === 'waits' ? t('configure.waits', { n: note.need }) : t(note.k === 'kept' ? 'configure.kept' : 'configure.never'));
+
 function lineHtml(c, i, bad, hit, a, discipline) {
   const m = metricOf(c), num = isNumber(m), ids = valueIds(m, discipline, c.value, a), subject = m.subject ? subjectsFor(m, a, c.subject || Object.keys(m.subject)[0]) : null;
   const who = subject ? select('subject', i, subject.map((k) => [k, whoName(m, k)]), c.subject || subject[0], t('configure.whose'), 'is-who') : '';
@@ -94,7 +97,7 @@ export function whenHtml(d, { risk, note, bad, discipline }) {
   const shot = d.action.type === 'attack_with_item', c = d.conditions;
   const at = risk ? c.findIndex((x) => x.metric === 'self_hp_pct' && (x.op === 'lt' || x.op === 'lte')) : -1;
   const said = risk ? '<span class="cfa-note is-bad" tabindex="0" data-hs-act="cfg-tip" data-tip="risk">' + esc(t('configure.hit_taken')) + ' <b>' + whole(risk.hit) + '</b> ' + esc(t('configure.at_use')) + ' <b>' + whole(risk.at) + '</b></span>'
-    : note.k ? '<span class="cfa-note' + (note.k === 'waits' ? '' : ' is-bad') + '" tabindex="0" data-hs-act="cfg-tip" data-tip="note">' + esc(note.k === 'waits' ? t('configure.waits', { n: note.need }) : t('configure.never')) + '</span>' : '';
+    : note.k ? '<span class="cfa-note' + (note.k === 'waits' || note.k === 'kept' ? '' : ' is-bad') + '" tabindex="0" data-hs-act="cfg-tip" data-tip="note">' + esc(noteName(note)) + '</span>' : '';
   const add = c.length < MAX_CONDITIONS ? '<li class="cfa-line is-add">' + (c.length ? '<span class="cfa-glue"></span>' : '<b>' + esc(t(shot ? 'ironhud.every_shot' : 'ironhud.when_ready')) + '</b>')
     + IK.btn('+ ' + t('configure.add'), { act: 'cfg', link: true, cls: 'cfa-add', attrs: { 'data-x': 'add', 'data-focus': 'add' } }) + '</li>' : '';
   return { head: IK.sec(t('ironhud.use_when')) + said, list: d.action.id ? c.map((x, i) => lineHtml(x, i, bad === i, i === at ? Math.min(100, (risk.hit / risk.max) * 100) : null, d.action, discipline)).join('') + add : '' };

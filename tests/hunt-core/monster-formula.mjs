@@ -306,6 +306,16 @@ const CASES = {
     const hp = M.tiers.atTier(M.mf.formulaRow(row, 'pyre_field'), M.danger.dangerDial(M.grounds.HUNT_GROUNDS.pyre_field, M.danger.formulaStepOf(g), 4)).hp, bare = M.mf.roleStats(row.role, g, row.boss === true ? 'boss' : 'pull').hp;
     return close(hp / bare, 1.154, 0.01) ? null : id + ' stands at ' + (hp / bare).toFixed(3) + ' of its role on the Pyre Field, not 1.154';
   },
+  /* THE GOBLIN DIGGER'S BLAST (Tyler 2026-12-26, "40% weaker"): it still hits all four, at 0.6 of what the Foreman's heavy hit, a Brute's in the same pack, takes; his Health
+     and his plain blow stay a Brute's */
+  digger(M) {
+    const [d, f] = ['goblin_digger', 'hobgoblin_foreman'].map((id) => M.mf.formulaRow(M.MONSTERS[id], 'coppercap_warrens'));
+    const a = d.spellRows && d.spellRows.blasting_charge, b = f.spellRows && f.spellRows.lash_sweep;
+    if (!a || !b) return 'CONTROL: the Digger or the Foreman winds up no blow';
+    if (a.shape !== 'group') return 'the blast is a ' + a.shape + ', no longer at all four';
+    if (d.hp !== f.hp || d.atk !== f.atk) return 'the Digger is no plain Brute: ' + d.hp + ' Health and ' + d.atk + ' a blow, the Foreman ' + f.hp + ' and ' + f.atk;
+    return close(a.hitPm / b.hitPm, 0.6, 0.005) ? null : 'the blast hits for ' + (a.hitPm / b.hitPm).toFixed(3) + ' of a Brute\'s heavy hit, not 0.6';
+  },
   'tower-on'(M) { return M.towerData.TOWER_RULES.monsters === 'formula' ? CASES.tower(M) : 'CONTROL: the Tower is not switched on'; },
   ramp(M) {
     const hask = M.mf.formulaRow(M.MONSTERS.captain_hask, 'muster_barrows'), knight = M.mf.formulaRow(M.MONSTERS.muster_knight, 'muster_barrows');
@@ -409,6 +419,7 @@ const MUTANTS = [
   { name: 'the pull ignores the party', case: 'dial', on: true, edits: [['src/core/hunt/danger.js', 'const nf = formulaBasePull(fg, heroes);', 'const nf = formulaBasePull(fg, REF_HEROES);']] },
   { name: 'coin follows the formula\'s pull', case: 'dial', on: true, edits: [['src/core/hunt/danger.js', '  return { ...dial, whole, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };', '  return { ...dial, whole, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each, coinPm: dial.coinPm * (nf / pull) };']] },
   { name: 'the row is not written over the dial', case: 'dial', on: true, edits: [['src/core/hunt/monster-formula.js', 'const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm * own1.hp / 1e6)),', 'const out = { ...row, hp: Math.max(1, Math.round(s.hp * hpPm * own1.hp / 1e6)),']] },
+  { name: 'the Goblin Digger blasts at full strength', case: 'digger', on: true, edits: [['src/data/monsters.js', "role: 'brute', roomPm: { hp: 1000, atk: 1000, windup: 600 },", "role: 'brute',"]] },
   { name: 'the later grounds get no more Health', case: 'late', on: true, edits: [['src/core/hunt/monster-formula.js', '(ownPm * lateHealthPm(L)) / 1000', 'ownPm']] },
   { name: 'monsters get more Health from Level 40', case: 'late', on: true, edits: [['src/data/danger.js', 'LATE_HEALTH = Object.freeze({ from: 48,', 'LATE_HEALTH = Object.freeze({ from: 40,']] },
   { name: 'more Health past what Tyler said yes to', case: 'late', on: true, edits: [['src/data/danger.js', 'to: 100, pm: 250 })', 'to: 100, pm: 300 })']] },

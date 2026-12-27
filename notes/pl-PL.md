@@ -1,5 +1,12 @@
 ## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 
+**Pięć nowych Zdolności ostatecznych.** Każda odblokowuje się przy ósmym punkcie w swoim drzewku talentów. Żywy Płomień działa zawsze. Pozostałe cztery dodasz do paska akcji w oknie Talenty.
+- **Żywy Płomień** (Dziki Ogień): twoje zdolności ognia podpalają wrogów. Gdy płonący wróg ginie, ogień przenosi się na maksymalnie 3 wrogów w pobliżu.
+- **Za Mną** (Mur Tarcz): przez 5 sekund chroni najciężej rannego sojusznika. Połowę obrażeń od ataków potworów na tego sojusznika otrzymuje bohater, który użył tej zdolności.
+- **Biała Zamieć** (Głęboki Mróz): trafia obszar mrozem i zostawia zamieć. Wrogowie w zamieci nie mogą atakować z dystansu, z wyjątkiem bossów.
+- **Do Ostatniej Kropli** (Upust Krwi): twoje Krwawienie na pobliskich wrogach zadaje naraz wszystkie pozostałe obrażenia, zwiększone o 70%.
+- **Nic na Marne** (Rozrachunek): leczenie ponad pełne zdrowie jest gromadzone. Użyj go, aby zadać obrażenia wszystkim wrogom na obszarze.
+
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
 **Prace nad mistrzowskimi przedmiotami pokazują przed startem, co zyska każdy bohater.** Zwykły przedmiot podpowiada też, kiedy jego mistrzowska wersja byłaby ulepszeniem.
@@ -7,6 +14,24 @@
 **Każda zdolność, która trafia, ma teraz własny efekt.** 42 z nich są nowe, więc widać, która zdolność trafiła.
 
 **W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
+
+**Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
+
+**Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
+
+**Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
+
+**Trzy wczesne łowiska mają nowe światło i szczegóły.** Wickstead, Gąszcz Meadowbrook i Kanały.
+
+**Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
+
+**Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
+
+**Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
+
+**Uzdrowiciele i bohaterowie dystansowi zostają przy walce.** Gdy potwory zapełniały przejście, czasem obchodzili całą mapę. Teraz czekają.
+
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
 
 **Mniejsze poprawki.**
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.

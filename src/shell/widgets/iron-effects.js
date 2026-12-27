@@ -118,6 +118,7 @@ export function tellEffect(x, n, hero) {
   /* every part of a row that holds several (Stepped Up, Dug In, Hask's Price, Slip Away), a sentence each */
   return [r.quickPm && t('ironhud.fx_quick', { n: row(r.quickPm) }),
     r.takenPm && t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) }),
+    r.coversPm && t('ironhud.fx_takes_less', { n: pct(r.coversPm) }),   // (Get Behind Me: that share of each monster attack hits whoever cast it)
     r.unseen && t('ironhud.fx_unseen'),
     r.dealtPm && t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) }),
     r.healCutPm && t('ironhud.fx_heal_cut', { n: row(r.healCutPm.hero) }),

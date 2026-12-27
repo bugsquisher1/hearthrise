@@ -97,7 +97,7 @@ async function load(base) {
   ].map(imp));
   await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
   const townMaps = await imp('src/data/world/maps/town-maps.js');
-  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
+  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js'), looks = await imp('src/data/world/ground-looks.js');
   const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
@@ -106,7 +106,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
+    hl, hlData, looks, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
     bootSrc: readFileSync(join(base, 'src/world/world-boot.js'), 'utf8'), canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -1603,7 +1603,7 @@ async function check(M) {
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
-      const row = rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
+      const own = id.split(':')[0], row = id.includes(':') && rows[own] ? M.looks.lookRows(rows[own])[id] : rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
       ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
       if (!row) continue;
       if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');

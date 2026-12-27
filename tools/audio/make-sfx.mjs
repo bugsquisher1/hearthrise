@@ -146,6 +146,16 @@ const SOUNDS = {
   topple: () => { const o = buf(1.7); take(o, 0.22, 'heavy-swing-2', { v: 0.55, p: 0.8, hp: 150 }); take(o, 0.38, 'body-hit-12', { v: 1, p: 0.75, len: 0.5 }); take(o, 0.38, 'shield-2', { v: 0.45, p: 0.7, lp: 3000 }); weight(o, 0.38, 0.6, 0.75, 0.07); take(o, 0.62, 'fall-1', { v: 0.8, p: 0.75, len: 0.8 }); return space(press(o, 1.4), 0.4, 0.35, 2200); },
   /* All Together: the string, then every weapon at once (460 ms in) */
   together: () => { const o = buf(1.5); take(o, 0.03, 'bow-shoot-2', { v: 0.6, p: 0.8, len: 0.2 }); take(o, 0.4, 'sword-swing-1', { v: 0.35, hp: 300 }); for (const [n, v, p] of [['arrow-target-1', 0.9, 0.85], ['sword-cut', 0.5, 0.95], ['body-hit-5', 1, 0.85], ['shield-1', 0.4, 0.9]]) take(o, 0.46, n, { v, p, len: 0.45 }); weight(o, 0.46, 0.5, 0.85, 0.06); return space(press(o, 1.4), 0.45, 0.4, 3000); },
+  /* THE SECOND SIX. Living Flame: fire catching something dry, near and quick */
+  'flame-jump': () => { const o = buf(0.9); take(o, 0.16, 'fire-3', { v: 0.8, p: 1.15, len: 0.6, pre: 0.14 }); grit(o, 0.01, { lo: 200, hi: 1400, v: 0.35, a: 0.12, d: 0.05, rough: 0.5 }); take(o, 0.24, 'branch', { v: 0.35, p: 1.2, len: 0.2 }); return space(o, 0.2, 0.25, 3000); },
+  /* Get Behind Me: a run in mail (210 ms), then the shield driven into the ground */
+  'behind-me': () => { const o = buf(1.3); take(o, 0.04, 'mail-1', { v: 0.4, len: 0.16 }); take(o, 0.13, 'mail-2', { v: 0.45, len: 0.16 }); take(o, 0.21, 'shield-1', { v: 1, p: 0.78, len: 0.6 }); take(o, 0.21, 'rock-hit', { v: 0.55, p: 0.8, len: 0.4 }); weight(o, 0.21, 0.6, 0.8, 0.07); return space(press(o, 1.4), 0.35, 0.35, 2600); },
+  /* Bleed Them Dry: a wet pull, then every cut at once (420 ms) */
+  'bleed-dry': () => { const o = buf(1.3); take(o, 0.2, 'slime-2', { v: 0.6, p: 0.8, pre: 0.16, len: 0.3, lp: 3500 }); take(o, 0.42, 'slice-1', { v: 0.8, p: 0.85 }); take(o, 0.43, 'meat', { v: 0.9, p: 0.8, len: 0.5 }); take(o, 0.42, 'body-hit-10', { v: 0.8, p: 0.8, len: 0.4 }); weight(o, 0.42, 0.45, 0.8, 0.06); return space(press(o, 1.4), 0.3, 0.3, 2400); },
+  /* White Out: the wind comes down, and ice under it */
+  'white-out': () => { const o = buf(2.6); take(o, 0.7, 'loop-wind', { v: 1, p: 1.1, pre: 0.68, len: 1.8 }); grit(o, 0.02, { lo: 900, hi: 5200, v: 0.3, a: 0.5, d: 0.22, rough: 0.3 }); take(o, 0.12, 'ice-crack-1', { v: 0.6, len: 0.5 }); take(o, 0.4, 'ice-crack-3', { v: 0.4, p: 0.85, len: 0.5 }); return space(o, 0.5, 0.35, 5000); },
+  /* Nothing Wasted: water drawn up (460 ms), then all of it let go */
+  'let-go': () => { const o = buf(1.6); take(o, 0.24, 'drop-2', { v: 0.4, p: 1.1 }); take(o, 0.34, 'drop-3', { v: 0.5, p: 1.3 }); grit(o, 0.02, { lo: 500, hi: 3200, v: 0.35, a: 0.42, d: 0.03, rough: 0.2 }); take(o, 0.46, 'fire-2', { v: 0.7, p: 0.8, len: 0.7 }); take(o, 0.46, 'body-hit-12', { v: 0.8, p: 0.7, len: 0.5 }); take(o, 0.47, 'church-bell', { v: 0.3, p: 1.9, pre: 0.01, len: 0.9, lp: 4000 }); weight(o, 0.46, 0.55, 0.7, 0.09); return space(press(o, 1.4), 0.5, 0.4, 3200); },
   /* town work starts: a hammer on a nail, twice */
   work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
   /* the server said no: a latch that will not lift */
@@ -214,7 +224,7 @@ const SOUNDS = {
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22,
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22,
   challenge: -26, broken: -25, slam: -22, whirl: -26, wave: -24, blast: -22, enrage: -22, 'boss-kneel': -21, 'boss-blade': -22, 'boss-ashes': -27, pillar: -32, wear: -28, learn: -26, open: -27 };
 /* a sound with turns, by its name before the number */
 const FAMILY = { hurt: -31, mend: -30, ward: -30, guard: -29, block: -31, warn: -25, 'job-cast': -34, 'job-stir': -34, 'job-grind': -33, 'job-oven': -32, 'job-knife': -32 };

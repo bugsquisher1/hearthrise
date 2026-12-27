@@ -256,6 +256,7 @@ function* groundSteps(map, book, tables, T) {
   const kindAt = (x, y) => (x >= 0 && y >= 0 && x < map.w && y < map.h ? vkind[y * map.w + x] : -1);
   const openFor = (k) => (cx, cy) => kindAt(cx - 1, cy - 1) === k && kindAt(cx, cy - 1) === k && kindAt(cx - 1, cy) === k && kindAt(cx, cy) === k;
   const opens = vkind ? vars.map((_, k) => openFor(k)) : null;
+  const over = painted ? (map.patches || []).filter((p) => book.terrains[p.terrain]) : [];   // a hunting ground's look: part of its sheet, painted again
   for (let y = 0; y < (map.groundTerrain === null ? 0 : map.h); y++) {
     for (let x = 0; x < map.w; x++) {
       if (solid(x, y)) { voids.push({ x: x * T, y: y * T }); continue; }
@@ -264,6 +265,8 @@ function* groundSteps(map, book, tables, T) {
         const t = varietyTile(book, vars[k], vmemo[k], map.w + 3, opens[k], x, y);
         if (t) { tiles.push({ set: t.set, sx: t.sx, sy: t.sy, x: x * T, y: y * T }); continue; }
       }
+      const p = over.length ? over.find(({ rect: r }) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) : null;
+      if (p) { const t = book.tile(p.terrain, '1111', (y - p.rect.y) * p.rect.w + x - p.rect.x); if (t) tiles.push({ set: t.set, sx: t.sx, sy: t.sy, x: x * T, y: y * T }); continue; }
       /* A fill is one periodic field cut into a cols x rows cycle: lay it in order so it tiles seamlessly. */
       const n = fill ? (y % fill[1]) * fill[0] + (x % fill[0]) : cellHash(x, y);
       const t = book.tile(map.groundTerrain, fill ? '1111' : tileKey(g, map.w, x, y), n);

@@ -13,7 +13,7 @@
 // where the tank is never whole) the healer that casts Greater Mend least casts at least `mendFloorPm` of the most. Before the fixes, these
 // spans: the Glade 870 of the XP and 600 of the casts, the Sewer 911 of the XP.
 //
-// mutant-anchors: src/core/hunt/roles.js src/data/hunt-roles.js
+// mutant-anchors: src/core/hunt/roles.js src/data/hunt-roles.js src/data/grounds/dens.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
@@ -41,7 +41,8 @@ const HUNTS = Object.freeze([
   { ground: 'millrace_sewer', level: 7, fromStep: 135, spanMs: 30 * 60000, xpFloorPm: 970, mendFloorPm: 0, far: true, orders: [
     ['tank', 'mage', 'healer', 'ranger'], ['tank', 'healer', 'ranger', 'mage'], ['tank', 'ranger', 'healer', 'mage'],
   ] },
-  { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, xpFloorPm: 930, mendFloorPm: 850, far: true, orders: [
+  /* (its three hunts too, 2026-12-27: it played one, and one read 925) */
+  { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, secrets: [null, '303', '505'], xpFloorPm: 930, mendFloorPm: 850, far: true, orders: [
     ['tank', 'melee_dps', 'healer', 'ranger'], ['tank', 'healer', 'melee_dps', 'ranger'], ['tank', 'ranger', 'healer', 'melee_dps'],
     ['tank', 'melee_dps', 'ranger', 'healer'], ['tank', 'healer', 'ranger', 'melee_dps'], ['tank', 'ranger', 'melee_dps', 'healer'],
   ] },
@@ -79,13 +80,18 @@ function judge(P, hunt, say) {
   if (say) console.log('    ' + seen.map((s) => s.name.replace('tank/', '') + ' ' + s.xp + ' XP, ' + s.mends + ' mends').join(' | '));
   return null;
 }
-const [, , SEWER, GLADE] = HUNTS;
+const GLADE = HUNTS[3];
 
+/* ON A PACK THAT STANDS IN THE RING (2026-12-27): the open grounds' packs rest round their room now and run at the tank, so neither fault costs an order
+   anything there. The closed grounds' packs still stand in the ring, so each is planted on the Glade as it stood then, played so with no fault first. */
+const DENS = 'src/data/grounds/dens.js';
+const ringOf = (hunt) => [DENS, '  ' + hunt.ground + ": '", '  ' + hunt.ground + "_was: '"];
 const R = 'src/core/hunt/roles.js';
 const MUTANTS = [
   { name: 'a healer never asks if it reaches the tank', hunt: GLADE, edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
   { name: 'the healer row does not tend', hunt: GLADE, edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
-  { name: 'a ranged hero walks through the ring to its tile', hunt: SEWER, edits: [[R, '  if (!h.path.some(([x, y]) => off(x, y))) return;', '  return;']] },
+  /* (a ranged hero that walks through the ring costs no order its hunt since 2026-12-27, in the ring or out of it; the same planted fault is caught by
+     tests/hunt-core/roles.mjs ranged-keeps-out-of-the-ring) */
 ];
 
 const rep = makeReport('hunt-core/seat-order');
@@ -94,10 +100,14 @@ for (const hunt of HUNTS) {
   const why = judge(P, hunt, true);
   rep.ok(!why, 'no-seat-order-is-punished: ' + why);
 }
+for (const hunt of [GLADE]) {
+  const p = plant([ringOf(hunt)], [...PLAY_TREES, 'tests/hunt-core/fixtures']);
+  try { const why = judge(await loadPlay(p.root), hunt, true); rep.ok(!why, 'no-seat-order-is-punished, in the ring: ' + why); } finally { p.done(); }
+}
 casesDone(rep);
 for (const mu of MUTANTS) {
   let got;
-  const p = plant(mu.edits, [...PLAY_TREES, 'tests/hunt-core/fixtures']);
+  const p = plant([...mu.edits, ringOf(mu.hunt)], [...PLAY_TREES, 'tests/hunt-core/fixtures']);
   try { got = judge(await loadPlay(p.root), mu.hunt, false); } catch (e) { got = 'threw ' + (e && e.stack || e); } finally { p.done(); }
   rep.ok(caughtBy(got), 'mutant "' + mu.name + '" was NOT caught' + missWhy(got));
 }

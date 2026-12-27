@@ -1,5 +1,12 @@
 ## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
 
+**Cinco novas Habilidades Supremas.** Cada uma é liberada no oitavo ponto da sua árvore de talentos. Chama Viva está sempre ativa. Adicione as outras quatro à Barra de Ação pela janela Talentos.
+- **Chama Viva** (Fogo Selvagem): suas habilidades de fogo incendeiam os inimigos. Quando um inimigo em chamas morre, o fogo se espalha para até 3 inimigos próximos.
+- **Atrás de Mim** (Muralha de Escudos): protege por 5 segundos o seu aliado mais ferido. Metade do dano dos ataques de monstros contra esse aliado atinge o herói que usa a habilidade.
+- **Nevasca Cegante** (Geada Profunda): atinge uma área com gelo e deixa uma nevasca. Os inimigos dentro dela não podem atacar à distância, exceto os chefes.
+- **Sangria Total** (Sangria): o seu Sangramento nos inimigos próximos causa de uma vez todo o dano que restava, aumentado em 70%.
+- **Nada se Perde** (Acerto de Contas): a cura que passa da Vida cheia é acumulada. Use-a para causar dano a todos os inimigos em uma área.
+
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
 **Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Uma peça comum também avisa quando a Obra-Prima dela seria uma melhoria.
@@ -7,6 +14,24 @@
 **Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
 
 **As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
+
+**A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
+
+**Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
+
+**As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
+
+**Três áreas do início têm nova luz e novos detalhes.** Wickstead, Matagal de Meadowbrook e O Esgoto.
+
+**Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
+
+**Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam luta ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
+
+**O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
+
+**Curandeiros e heróis à distância ficam na luta.** Quando os monstros enchiam uma passagem, às vezes eles davam a volta no mapa inteiro. Agora eles esperam.
+
+**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
 
 **Correções menores.**
 - As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.

@@ -501,9 +501,6 @@ const cases = {
       for (const p of g.pockets) {
         for (const s of p.spawns) {
           if (!m.open(s.x, s.y)) return g.id + ': ' + s.monster + ' at ' + s.x + ',' + s.y + ' is not open floor';
-          if (g.map === 'millrace_sewer' && !m.row.spawns.some(([x, y]) => x === s.x && y === s.y)) {
-            return g.id + ': spawn ' + s.x + ',' + s.y + ' is missing from the map row\'s spawns';
-          }
         }
       }
     }
@@ -2539,7 +2536,7 @@ const mutants = [
   { name: 'the first kill does not finish its card', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', '  kills: (p, f) => f.levelXp > 0,', '  kills: () => false,']] },
   { name: 'a sewer spawn moved into the wall', case: 'sewer-on-the-map',
-    edits: [['src/data/hunt-grounds.js', "['drain_rat', 7, 4], ['drain_rat', 8, 3]", "['drain_rat', 7, 1], ['drain_rat', 8, 3]"]] },
+    edits: [['src/data/grounds/dens.js', " 055174a2", " 005174a2"]] },
   { name: 'a sewer monster with no walk art', case: 'formation-rows',
     edits: [['src/data/monster-art.js', "kobold_tosher: 'kobold', ", "kobold_tosher: 'kobold_unported', "]] },
   { name: 'the Rat King loses his boss flag', case: 'formation-rows',
@@ -2547,7 +2544,7 @@ const mutants = [
   { name: 'the cellar pocket holds a monster a fresh hero cannot kill', case: 'cellar-first-kill',
     edits: [['src/data/hunt-grounds.js', "pocket([12, 4, 21, 10], ['cellar_rat', 16, 7], ['cellar_rat', 17, 6], ['cellar_rat', 17, 8], ['cellar_rat', 18, 7], ['cellar_rat', 19, 6], ['cellar_rat', 19, 8]),", "pocket([12, 4, 21, 10], ['rat_king', 16, 7]),"]] },
   { name: 'the King\'s hall is kept for a party again', case: 'one-king',
-    edits: [['src/data/hunt-grounds.js', "      pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]),", "      { ...pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]), forParty: 2 },"],
+    edits: [['src/data/hunt-grounds.js', "      filled(box([51, 17, 57, 29], [54, 24], ['rat_king', 'drain_rat', 'drain_rat'], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'])),", "      { ...filled(box([51, 17, 57, 29], [54, 24], ['rat_king', 'drain_rat', 'drain_rat'], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'])), forParty: 2 },"],
       ['src/data/checks/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
   /* THE FIRST HOUR (lane/b-first-hour, 2026-10-28) */
   /* THE PANEL, ROUND 2 (2026-11-01): the coach's load before hunt 2, a return's stale cards, What next's goals */

@@ -34,12 +34,19 @@ export function huntOfMap(map) {
 
 let half = null;   // { index, open } once ./hunt-maps.js has loaded
 /** ./hunt-maps.js: its maps, its hunt -> map index and the hunt its first map renders. */
-export function openHunts(maps, index, open) {
+export function openHunts(maps, index, open, looks) {
   for (const m of maps) ROW_OF[m.id] = m;
-  half = { index, open };
+  if (looks) Object.assign(ROW_OF, looks.rows);
+  half = { index, open, looks };
 }
 /** The map each hunt and each hunt's monster is fought on ({} until the hunting grounds are in). */
 export const huntIndex = () => (half ? half.index : {});
+let here = null;   // the map last asked for, and the look it had then
+/** The map to draw for `map` at server time `at`: some days a ground looks otherwise (src/data/world/ground-looks.js). It keeps the look it opened with until another map is asked for. */
+export function lookOf(map, at) {
+  if (!here || here.map !== map) here = { map, look: half && half.looks ? half.looks.of(map, at) : map };
+  return here.look;
+}
 /** The hunt the first hunt map renders ({ id, name, spawns }), or null until the hunting grounds are in. */
 export const openHunt = () => (half ? half.open : null);
 

@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 95,
+     "rows": 99,
+     "carrying": 99,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,8 +2356,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 62,
+     "rows": 99,
+     "carrying": 65,
      "distinct": 36,
      "low": 150,
      "high": 2400
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 99,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,7 +2488,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 99,
      "carrying": 66,
      "distinct": 12,
      "low": 2,
@@ -2549,8 +2549,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 95,
+     "rows": 99,
+     "carrying": 99,
      "distinct": 17,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2611,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 95,
-      "distinct": 16,
+      "rows": 99,
+      "carrying": 99,
+      "distinct": 17,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,7 +2679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 99,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,15 +2748,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 12,
+      "rows": 99,
+      "carrying": 13,
       "distinct": 5,
       "low": 2,
       "high": 8
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 6,
       "distinct": 3,
       "low": 2,
@@ -2764,7 +2764,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 5,
       "distinct": 1,
       "low": 8,
@@ -3490,6 +3490,80 @@
    "authored": "3c5acdb62a2bddac"
   },
   {
+   "id": "spell.ultimates",
+   "category": "spells",
+   "name": "The Ultimate Abilities that burn, cover and save",
+   "sites": [
+    {
+     "file": "src/data/roads.js",
+     "text": "export const FLAME = Object.freeze({ status: 'living_flame', r: 2, most: 3, steps: 3 });",
+     "binding": "FLAME"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const SAVED = Object.freeze({ most: 2000 }), COVER = Object.freeze({ turns: 3 });",
+     "binding": "COVER"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "wildfire: always('living_flame', [Object.freeze({ k: 'flame', bp: 10000 })]),",
+     "binding": "ALWAYS_ON"
+    }
+   ],
+   "definition": "Living Flame: how far fire moves on (r tiles), to how many (most), how many times (steps), always on from step 8 of its tree (10000 is on); Nothing Wasted: the most healing kept, permille of a full Health bar (most); Get Behind Me: how many enemies turn on the tank (turns)",
+   "range": "tiles 1..8; counts whole; most whole permille",
+   "touches": "burning on a pack, one hit of saved healing, blows moved to the tank, for a party that picks one; settled on real parties 2026-12-27",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH"
+   ],
+   "formulas": [
+    "C-AREA"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/ultimates.mjs",
+      "what": "living-flame, behind-me, nothing-wasted",
+      "reads": [
+       "FLAME",
+       "SAVED"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "no played bar picks one yet",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "the two caps on one line",
+    "homes": [
+     "src/data/roads.js#SAVED",
+     "src/data/roads.js#COVER"
+    ]
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read; tests/hunt-core/ultimates.mjs)",
+   "authored": "1f5840d83c343aa7"
+  },
+  {
    "id": "spell.default-bar",
    "category": "spells",
    "name": "When the default bar casts",
@@ -3597,7 +3671,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3605,7 +3679,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3613,7 +3687,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3671,7 +3745,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 99,
      "carrying": 3,
      "distinct": 2,
      "low": 9,
@@ -4493,7 +4567,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4501,15 +4575,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
+      "rows": 99,
+      "carrying": 6,
       "distinct": 4,
       "low": 3,
       "high": 7
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4517,7 +4591,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4525,7 +4599,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4584,7 +4658,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 5,
       "distinct": 5,
       "low": 900,
@@ -4592,7 +4666,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4656,7 +4730,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 99,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5527,7 +5601,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5535,7 +5609,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5543,7 +5617,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 99,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -7948,6 +8022,48 @@
    "authored": "5de64c415e032ae1"
   },
   {
+   "id": "spawn.pack-notice",
+   "category": "spawn",
+   "name": "How near a resting pack sees the leader",
+   "sites": [
+    {
+     "file": "src/data/hunt-tuning.js",
+     "text": "packNotice: 3,",
+     "binding": "HUNT_TUNING"
+    }
+   ],
+   "definition": "a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room's open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)",
+   "range": "whole tiles, 1 or more",
+   "touches": "how far the party walks into a room before its pull, so pulls an hour",
+   "outcomes": [
+    "killsPerH",
+    "levelXpPerH"
+   ],
+   "formulas": [
+    "E12"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/hunt-tuning.js: packNotice: 3,"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)",
+   "authored": "3a4b3df45d8cfeaf"
+  },
+  {
    "id": "danger.power-step",
    "category": "monster-stats",
    "name": "Danger power step",
@@ -10227,6 +10343,63 @@
    "flags": [],
    "evidence": "MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths",
    "authored": "cd5b410e7c95004d"
+  },
+  {
+   "id": "danger.deep-blows",
+   "category": "monster-stats",
+   "name": "Monster blows past Depth 25",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });",
+     "binding": "DEEP_BLOWS"
+    }
+   ],
+   "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
+   "range": "at most 40% at Depth 35: the owner's yes, 2026-12-27",
+   "touches": "how often a hero dies past Depth 25",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "blows: harder past Depth 25 from The Icehouse up, and nothing before it",
+      "reads": [
+       "DEEP_BLOWS",
+       "dangerDial",
+       "dmgPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt",
+   "authored": "c4271f1bc600d2a5"
   },
   {
    "id": "danger.power-skill",
@@ -16055,10 +16228,12 @@
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
      "src/data/hunt-roles.js#BOSS_FRONT",
+     "src/data/hunt-roles.js#HELP",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
      "src/core/hunt/roles.js#ROOM_MAX",
+     "src/core/hunt/roles.js#WALK_ON",
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
      "src/core/hunt/roles.js#inBand",
@@ -16068,7 +16243,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "8d59b4ab39d41f14"
+   "authored": "e65dca38e273d510"
   },
   {
    "id": "party.size",
@@ -19636,6 +19811,10 @@
    "why": "units: a hero's Dodge in hundredths of a percent read as permille (10)"
   },
   {
+   "at": "src/core/hunt/ultimates.js#drain",
+   "why": "units: a wound's mean tick (the sum of its two ends over 2) times its strength in permille (1000): 2000000; the lever is the ability's row"
+  },
+  {
    "at": "src/core/hunt/damage.js#pipedBlow",
    "why": "units: two permille factors multiplied (1000000)"
   },
@@ -20038,6 +20217,7 @@
     "cdMs",
     "cleanse",
     "drags",
+    "drains",
     "durMs",
     "healHpPm",
     "healPm",
@@ -20057,9 +20237,11 @@
     "pm",
     "radius",
     "reach",
+    "savedLeast",
     "selfStacks",
     "shieldPm",
     "shownMs",
+    "spendsSaved",
     "stunMs",
     "topplesMs",
     "tossMs",
@@ -20170,6 +20352,20 @@
     "v",
     "warband_bulwark"
    ]
+  },
+  "src/data/roads.js#SAVED": {
+   "pin": "count",
+   "keys": [
+    "most"
+   ],
+   "typed": 1
+  },
+  "src/data/roads.js#COVER": {
+   "pin": "count",
+   "keys": [
+    "turns"
+   ],
+   "typed": 1
   },
   "src/data/rule-subjects.js#RAKING_WHEN": {
    "pin": "count",
@@ -20953,6 +21149,18 @@
    ],
    "typed": 1
   },
+  "src/data/hunt-roles.js#HELP": {
+   "pin": "count",
+   "keys": [
+    "far",
+    "gather",
+    "holdMs",
+    "stray",
+    "takes",
+    "weightStray"
+   ],
+   "typed": 6
+  },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",
    "keys": [
@@ -20982,6 +21190,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/core/hunt/roles.js#WALK_ON": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/core/hunt/roles.js#tankPos": {
    "pin": "count",
@@ -21593,6 +21808,7 @@
     "castPm",
     "coolPm",
     "costPm",
+    "coversPm",
     "dealtPm",
     "drinksPm",
     "durationMs",
@@ -21608,6 +21824,7 @@
     "mendsPm",
     "monster",
     "quickPm",
+    "r",
     "shellsPm",
     "slowPm",
     "speedPm",
@@ -21617,7 +21834,7 @@
     "tierPermille",
     "wardPm"
    ],
-   "typed": 190
+   "typed": 198
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21720,6 +21937,21 @@
    "pin": "count",
    "keys": [
     "·"
+   ],
+   "typed": 1
+  },
+  "src/data/roads.js#FLAME": {
+   "pin": "count",
+   "keys": [
+    "most",
+    "steps"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#ALWAYS_ON": {
+   "pin": "count",
+   "keys": [
+    "bp"
    ],
    "typed": 1
   },
@@ -21834,6 +22066,7 @@
     "followRepathMs",
     "liveSeeds",
     "oocRegenPermillePerS",
+    "packNotice",
     "partyShareRangePm",
     "passNotice",
     "pathNodeCap",
@@ -21842,7 +22075,7 @@
     "trailLen",
     "worldMaxBytes"
    ],
-   "typed": 15
+   "typed": 16
   },
   "src/core/vitals.js#REGEN_BASE_PM": {
    "pin": "count",
@@ -22250,6 +22483,15 @@
     "pm"
    ],
    "typed": 2
+  },
+  "src/data/danger.js#DEEP_BLOWS": {
+   "pin": "count",
+   "keys": [
+    "fromDepth",
+    "fromLevel",
+    "perStep"
+   ],
+   "typed": 3
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

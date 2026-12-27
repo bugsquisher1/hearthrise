@@ -1,0 +1,27 @@
+{
+ "calls": {
+  "left": {
+   "slots_n": 16,
+   "job": "b3880316-b199-4bb5-a1b5-988aba394305",
+   "object": "d59e7be7-fcf2-48ee-8100-072ea31bf0ac",
+   "styles": [
+    "../gen-2026-12-25-icons/styles/brook_bear.png",
+    "../gen-2026-12-25-icons/styles/chief_coppercap.png",
+    "../gen-2026-12-25-icons/styles/rat.png"
+   ],
+   "ids": [
+    "reek",
+    "dead_collier",
+    "kobold_delver",
+    "gibbet_crow"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 890,
+   "balance_after_submit": 890,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 880
+}

@@ -1,0 +1,38 @@
+{
+  "id": "fell_firewood",
+  "class": "wreck",
+  "style": "s1",
+  "material": "native",
+  "source": "fell_firewood.png",
+  "frame": [
+    62,
+    48
+  ],
+  "anchor_px": [
+    31,
+    46
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "name": "town3/street-a",
+    "image": "acf10a7d-eaf4-4656-b539-3b64fc6379f5",
+    "seed": 1115
+  },
+  "notes": "Hobb's Fell: split pine, stacked (townside/town_firewood, every line of it its own).",
+  "drawn": "tools/world-art/fell-ground.mjs",
+  "of": "townside/town_firewood"
+}

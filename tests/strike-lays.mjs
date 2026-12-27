@@ -86,18 +86,18 @@ export function check(T, book = sheets()) {
 
 const real = { LAYS, FLINCHES, FALLS, TIDY };
 if (process.argv.includes('--selftest')) {
-  const book = sheets().filter((b) => ['the_burnmaster', 'dead_collier'].includes(b.of));
+  const book = sheets().filter((b) => ['body_taker', 'dead_collier'].includes(b.of));
   const only = (t) => Object.fromEntries(Object.entries(t).filter(([id]) => book.some((b) => b.of === id)));
   const base = Object.fromEntries(Object.entries(real).map(([k, t]) => [k, only(t)]));
   const plant = (over) => ({ ...base, ...over });
   const cases = [
     ['nothing planted', base, null],
     ['a row for a sprite no one drew', plant({ LAYS: { ...base.LAYS, no_such: { s: '012345' } } }), 'SL-1'],
-    ['a frame past the row', plant({ LAYS: { the_burnmaster: { ...base.LAYS.the_burnmaster, s: '123490' } } }), 'SL-1'],
-    ['a row that is the drawn order', plant({ LAYS: { the_burnmaster: { ...base.LAYS.the_burnmaster, s: '012345' } } }), 'SL-3'],
-    ['a swing with no blow place', plant({ LAYS: { the_burnmaster: { ...base.LAYS.the_burnmaster, s: '124' } } }), 'SL-3'],
-    ['an order the atlas was not built to', plant({ LAYS: { the_burnmaster: { ...base.LAYS.the_burnmaster, s: '023140' } } }), 'SL-2'],
-    ['a flinch showing the burst again', plant({ FLINCHES: { the_burnmaster: { ...base.FLINCHES.the_burnmaster, s: '01231' } } }), 'SL-5'],
+    ['a frame past the row', plant({ LAYS: { body_taker: { ...base.LAYS.body_taker, n: '123490' } } }), 'SL-1'],
+    ['a row that is the drawn order', plant({ LAYS: { body_taker: { ...base.LAYS.body_taker, n: '012345' } } }), 'SL-3'],
+    ['a swing with no blow place', plant({ LAYS: { body_taker: { ...base.LAYS.body_taker, n: '124' } } }), 'SL-3'],
+    ['an order the atlas was not built to', plant({ LAYS: { body_taker: { ...base.LAYS.body_taker, n: '023140' } } }), 'SL-2'],
+    ['a flinch showing the burst again', plant({ FLINCHES: { body_taker: { ...base.FLINCHES.body_taker, s: '01231' } } }), 'SL-5'],
     ['a fall as a facing that falls as another', plant({ FALLS: { dead_collier: { s: 'n', n: 'e' } } }), 'SL-1'],
     ['a fall that lies as another facing than its table', plant({ FALLS: { dead_collier: { s: 'sw' } } }), 'SL-4'],
   ];

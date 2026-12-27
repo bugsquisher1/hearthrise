@@ -5,7 +5,6 @@
   "painted": true,
   "style": "s1",
   "material": "native",
-  "shade": 2,
   "source": "muster_barrows_ground.png",
   "lower": "painted",
   "upper": "painted",

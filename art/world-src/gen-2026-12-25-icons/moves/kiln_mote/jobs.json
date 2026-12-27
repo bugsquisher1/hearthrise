@@ -1,0 +1,73 @@
+{
+ "rot": {
+  "job": "98d482d1-7a04-4088-a9fc-eabd7db3d2f7",
+  "dir": "south-east",
+  "words": "A heavy low round lump of black crusty slag like a rough snail shell, cracks in the shell glowing orange, bright orange molten slag pouring out of its wide open front like a mouth and spreading under it like the foot of a snail.",
+  "seed": 950,
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "88243267-13a8-4ce4-98ad-710b6fc0d9fc",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "367435a5-c075-4e02-bae0-a894b569eab1",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "9e6d1b0d-1d5f-456d-8aee-afb7d9542c7c",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "53c3fdb1-9859-462a-a588-0967e09705eb",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "8bc29ef3-deb0-487b-8003-395273711aec",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "15b551d9-f7c3-4e39-82e1-362c79c1f6dd",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "160830d5-3d35-48e5-b688-2a6ae5d23aaf",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "032924a4-f1cb-4d51-ad9f-df0aa492bf05",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "e1804002-c0bc-4c88-a7ab-a94d9caf8b51",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "a1218e61-cd90-4e24-b998-affff4e5b95c",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "f822fa4a-aa1e-449c-9147-37e0399b11b6",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "4f302635-bc62-4fb6-865b-a437a5f9d5c5",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "5ae41551-defc-43d9-a8f3-f35fdccc5df8",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "b2097a1d-8265-48b4-9c43-c8910045b879",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "740a6cf5-8e1b-4b69-b849-701cd0033097",
+  "usage": 1
+ },
+ "walk.9 north-east": {
+  "job": "75f181b2-6ebd-4118-bdc7-ce083dc95473",
+  "usage": 1
+ }
+}

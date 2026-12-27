@@ -1,0 +1,57 @@
+{
+ "rot": {
+  "object": "d9b5d64c-25e9-4820-ad40-29f39374c36d",
+  "job": "22fb3585-4834-42e4-905f-d0b365f0bfa9",
+  "words": "A gaunt bald dead man, bleached bone white, walled up in a big broken square slab of red brown brick wall that he carries around his body and on his back, his white head, two thin white arms and two thin white legs sticking out of the bricks, a very long black iron rake held in both hands.",
+  "seed": 951,
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "2c80c2f0-7898-401c-9610-cc9de5d90590",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "c43a9e8a-0370-420b-b6da-9cc658501493",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "cf1d4be6-6ea0-4f17-8bb1-03f26b1961dc",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "b35be138-c178-4a31-8d43-a50a15e4ae3f",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "ba7e6268-d3d1-433a-87fc-553ca8ae4113",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "cb0f0b4c-1886-4f39-9307-b295eced8041",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "29b3c53d-cb67-4ae2-87d8-6f5cb360ac31",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "c645a8be-d992-4576-a3e1-bbbe29bec3f8",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "e8272bca-0297-4110-9ec0-7c4840693781",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "386f3765-bde1-4c97-8d08-b8c8237ce4d0",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "3d6e9abb-936d-44ce-9db7-4f233a580055",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "9e33a952-1eef-4f72-90c1-cfc5b4b49bd7",
+  "usage": 1
+ }
+}

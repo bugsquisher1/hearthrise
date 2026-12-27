@@ -42,4 +42,65 @@ export const HUNT_WIND = Object.freeze({
     dust: box(dust('atmos-dust', 34, 28, 13, 8)),
     stream: row({ way: 'e', every: 3, under: box(box(28, 19, 9, 5), box(55, 19, 5, 5)) }),
   }),
+  /* the barrows by night: no wind gets down between the walls; what comes out of the open doors drifts about, pale and slow */
+  muster_barrows: row({
+    drift: box(drift(1.8, [6, -4], 7, 'flake', 'atmos-stream', 'atmos-spore')),
+    dust: box(dust('atmos-ash', 2, 6, 17, 8), dust('atmos-ash', 35, 7, 20, 8), dust('atmos-ash', 41, 24, 14, 6), dust('atmos-ash', 21, 16, 12, 7), dust('atmos-ash', 5, 24, 9, 6), dust('atmos-ash', 20, 30, 12, 6)),
+  }),
+  /* the fell: the wind comes down the log slide with the sawdust on it, and dust under every load */
+  hobbs_fell: row({
+    drift: box(drift(1.5, [16, 12], 8, 'flake', 'atmos-leaf-gold', 'atmos-blade-lit')),
+    dust: box(dust('atmos-dust', 5, 28, 14, 8), dust('atmos-leaf-gold', 29, 28, 17, 8), dust('atmos-dust', 45, 20, 13, 8), dust('atmos-dust', 31, 12, 14, 8), dust('atmos-dust', 3, 12, 13, 9), dust('atmos-dust', 10, 3, 17, 7)),
+  }),
+  /* the pyres: ash comes down like snow and never stops, and an ember goes up now and then */
+  pyre_field: row({
+    drift: box(drift(2.6, [9, 11], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(0.7, [8, -20], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 53, 34)),
+  }),
+  /* the Lime Kilns: lime dust off the raked beds, and what goes up the kilns */
+  lime_kilns: row({
+    drift: box(drift(1.6, [10, 4], 7, 'flake', 'atmos-ash-pale'), drift(0.9, [6, -22], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
+  }),
+  /* the Moss: no wind at all; pale specks off the water, going up */
+  sallow_moss: row({
+    drift: box(drift(1.7, [3, -6], 8, 'flake', 'atmos-stream', 'atmos-spore')),
+    dust: box(dust('atmos-stream', 41, 23, 16, 14), dust('atmos-dust', 3, 3, 54, 33)),
+    stream: row({ way: 'e', every: 5 }),
+  }),
+  /* the Charwood: ash coming down through the trees, and embers going up past it */
+  charwood: row({
+    drift: box(drift(1.8, [7, 9], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(1.1, [5, -20], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
+  }),
+  /* the Delvings: no wind; stone dust in the lamps' light, sinking */
+  cobalt_delvings: row({
+    drift: box(drift(1.2, [2, 5], 6, 'flake', 'atmos-dust', 'atmos-stream')),
+    dust: box(dust('atmos-dust', 3, 3, 54, 33)),
+  }),
+  /* Gallowgate: more snow coming, on a wind out of the north */
+  gallowgate: row({
+    drift: box(drift(2.8, [15, 20], 9, 'flake', 'atmos-ash-pale', 'atmos-ash-pale', 'atmos-stream')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
+  }),
+  /* the Saltings: a dry wind over the flat, with the top of the salt in it */
+  the_saltings: row({
+    drift: box(drift(1.4, [24, 5], 6, 'flake', 'atmos-ash-pale', 'atmos-stream')),
+    dust: box(dust('atmos-ash-pale', 2, 3, 56, 35)),
+  }),
+  /* Carter's Rest: what the pines let go of, over the yard and the road */
+  carters_rest: row({
+    drift: box(drift(0.7, [16, 8], 7, 'leaf', 'atmos-leaf-brown', 'atmos-leaf-rust')),
+    dust: box(dust('atmos-dust', 1, 37, 58, 3)),
+  }),
+  /* the Ox Road: sparks off the coal path, going over the hill */
+  ox_road: row({
+    drift: box(drift(1.1, [14, -9], 6, 'flake', 'atmos-ember'), drift(0.5, [18, 5], 8, 'flake', 'atmos-ash-pale')),
+    dust: box(dust('atmos-dust', 0, 20, 59, 2)),
+  }),
+  /* the Wyvern Roost: nothing between here and the next mountain; sparks off the burn, and dust off everything */
+  wyvern_roost: row({
+    drift: box(drift(1.2, [38, 7], 5, 'flake', 'atmos-ash-pale', 'atmos-dust'), drift(0.6, [30, -12], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash', 44, 5, 13, 11), dust('atmos-dust', 0, 3, 60, 33)),
+  }),
 });

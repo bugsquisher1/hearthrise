@@ -210,8 +210,10 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-26 to 53 MB: v0.3.52 with Greenfire Smelter redrawn is 50.04 MB as copied, 47.9 MB as served, and the five redrawn grounds
    after it add about 0.4 MB each (a ground's sheets are fetched only on a hunt there); the last deploy step took 8 s (run 51838549113).
    Raised 2026-12-26 to 54 MB: 53.07 MB as copied with Wickstead, the Meadowbrook Thicket and the Mosslight Glade each one painted sheet
-   (1.05 MB more, a sheet fetched only on a hunt there) in place of a floor painted in the browser; five pieces no ground lays are gone. */
-export const SITE_BUDGET_BYTES = 54 * 1024 * 1024;
+   (1.05 MB more, a sheet fetched only on a hunt there) in place of a floor painted in the browser; five pieces no ground lays are gone.
+   Raised 2026-12-26 to 58 MB: 56.93 MB as copied with the last nine open grounds painted, the Muster Barrows to Gallowgate (about 0.4 MB each, every
+   atlas squeezed, a sheet fetched only on a hunt there); v0.3.53's deploy step took 8 s (run 51994621609). The closed grounds' sheets stay home. */
+export const SITE_BUDGET_BYTES = 58 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read
@@ -280,9 +282,11 @@ export async function artFacts(root = ROOT, opened = []) {
   const [{ ITEMS }, art, { BASIC_SUPPLIES }, sets, { atlasPaths }, mart] = await Promise.all([
     at('src/data/items.js'), at('src/data/item-art.js'), at('src/data/supply-basics.js'), at('src/data/world/atlas-sets.js'), at('src/data/world/art-budget.js'), at('src/data/monster-art.js')]);
   const png = (dir, ids) => ids.map((id) => dir + id + '.png');
-  const closed = await closedSheets(root, opened), { SHEETS } = await at('src/shell/windows/town-iron/brush.js');
+  /* a sheet a town window paints with is on every player's screen, whatever ground it was drawn for: the road to Morrow is Choose a Side's (2026-12-26) */
+  const { SHEETS } = await at('src/shell/windows/town-iron/brush.js'), town = Array.from(new Set(Object.values(SHEETS).flat())).filter((s) => s !== 'props').map((s) => atlasPaths(s).image);
+  const closed = (await closedSheets(root, opened)).filter((p) => !town.includes(p));
   return {
-    closed, town: Array.from(new Set(Object.values(SHEETS).flat())).filter((s) => s !== 'props').map((s) => atlasPaths(s).image),
+    closed, town,
     artSet: art.ITEM_ART_SET,
     item: png(art.PIXEL_DIR, Object.keys(ITEMS).concat(art.ITEM_ART_AHEAD)),
     head: png(mart.HEAD_DIR, mart.HEAD_ART.concat(mart.HEAD_ART_AHEAD)),

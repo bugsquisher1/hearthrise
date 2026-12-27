@@ -1,0 +1,36 @@
+{
+  "id": "sm_turf_ricks",
+  "class": "stall",
+  "style": "s1",
+  "material": "native",
+  "source": "sm_turf_ricks.png",
+  "frame": [
+    114,
+    49
+  ],
+  "anchor_px": [
+    57,
+    48
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_1_direction_object",
+    "image": "gen-2026-12-14/sallow_moss/picks/pieces/sm_turf_stacks"
+  },
+  "notes": "The Sallow Moss: the second of the turf stacks in the yard (moss/sm_turf_stacks, every line of it its own).",
+  "drawn": "tools/world-art/moss-ground.mjs",
+  "of": "moss/sm_turf_stacks"
+}

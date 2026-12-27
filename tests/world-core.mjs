@@ -1590,8 +1590,9 @@ async function check(M) {
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
-      const row = rows[id];
+      const row = rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
       ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
+      if (!row) continue;
       if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
       if (r.haze) ok('HL', new RegExp('--world-haze-' + r.haze[0] + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss) && r.haze[1] > 0 && r.haze[1] <= 0.15, id + ': haze ' + r.haze + ' has no --world-haze token, or is thick enough to hide a floor');
       if (r.rim) ok('HL', r.rim.at.length === r.rim.n.length && r.rim.at.every((a, i) => i === 0 || a > r.rim.at[i - 1]), id + ': rim bands must step outward');
@@ -1800,6 +1801,7 @@ const MUTANTS = [
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
   ['W5', 'a ground opens at x2 and cuts to its auto zoom later (the jumpy tower entry)', 'src/world/render/canvas-backend.js', [['        autoZoom(state, win.performance.now(), true);', '        void 0;']]],
   ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
+  ['HL', 'a light row names a ground no map has', 'src/data/world/hunt-light.js', [['  the_saltings: row({', '  the_saltmarsh: row({']]],
   ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];

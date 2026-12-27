@@ -1,20 +1,19 @@
-// src/data/world/dressing/hobbs_fell.js — HOBB'S FELL: a hill ogres' logging camp on a pine slope. Rows read by ./dress.js.
-// Lore (hobbs_fell/pack.js): "Hill ogres cut pine here for Lord Krell's pyres, and the trees they tapped for pitch walk." The pockets
-// are the pack's: the Skid Road, the Sawpit, the Flume, the Pitch Kilns, the Stacks and Hobb's Bunkhouse. The standing pieces (the log
-// stacks, the wood carts, the bunk tents, the dog posts, the pines) are the map row's own; these are what lies on the ground.
+// src/data/world/dressing/hobbs_fell.js — HOBB'S FELL: a hill ogres' logging camp on a mountain it has half stripped. Rows read by ./dress.js.
+// Lore (hobbs_fell/pack.js): "Hill ogres cut pine here for Lord Krell's pyres, and the trees they tapped for pitch walk." The log stacks, the carts, the tents and the
+// pines are the map row's own and the stumps on the slopes are the ground's paint: these are what lies about, along the banks and off the trodden middle of each yard.
 export default Object.freeze([
-  /* the Skid Road (south-west): the buckers cut the logs to length where the road comes in */
-  { ids: ['fell_log_single', 'fell_stump', 'fell_wedge_maul'], box: [3, 27, 20, 36], where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 6, seed: 1 },
-  /* the Sawpit and its yard: sawn logs, fresh stumps and the splitting block, the camp's busiest ground */
-  { ids: ['fell_log_single', 'fell_wedge_maul', 'fell_stump', 'fell_log_single'], box: [29, 27, 45, 36], where: 'floor', clusters: 3, per: [2, 3], spread: 2, gap: 5, seed: 2 },
-  /* the Flume: logs that jumped the chute, and the old stumps of the first cut */
-  { ids: ['fell_log_single', 'fell_stump_old'], box: [46, 17, 57, 36], where: 'floor', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 3 },
-  /* the Pitch Kilns: the tapped stumps with their pots */
-  { ids: ['fell_pitch_pot', 'fell_stump', 'fell_pitch_pot'], box: [30, 12, 46, 20], where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 6, seed: 4 },
-  /* the Stacks: split logs the hurlers throw down, and the maul they split them with */
-  { ids: ['fell_log_single', 'fell_wedge_maul', 'fell_stump'], box: [3, 11, 16, 22], where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 5, seed: 5 },
-  /* Hobb's Bunkhouse: Krell pays in salt, and the crew's supper was something with bones */
-  { ids: ['fell_salt_sacks', 'fell_salt_sacks', 'bone_pile'], box: [8, 2, 28, 9], where: 'floor', clusters: 1, per: [2, 3], spread: 2, gap: 4, seed: 6 },
-  /* the ground: old stumps along the rock, a tuft where the duff thins */
-  { ids: ['fell_stump_old', 'fell_stump', 'square_decal_tuft_a', 'square_decal_tuft_b'], where: 'edge', clusters: 4, per: [1, 2], spread: 2, gap: 8, seed: 7 },
+  /* the Skid Road: logs that rolled off the pile, a maul left in the last one */
+  { ids: ['fell_log_single', 'fell_wedge_maul', 'fell_stump'], box: [3, 27, 20, 36], where: 'edge', clusters: 3, per: [2, 3], spread: 1, gap: 6, seed: 1 },
+  /* the Sawpit's yard: sawn ends along the log wall */
+  { ids: ['fell_log_single', 'fell_wedge_maul', 'fell_stump'], box: [31, 27, 45, 36], where: 'edge', clusters: 3, per: [2, 3], spread: 1, gap: 5, seed: 2 },
+  /* the Flume: logs that jumped the trough, and the gray stumps of the first cut */
+  { ids: ['fell_log_single', 'fell_stump_old', 'fell_stump'], box: [46, 17, 57, 36], where: 'edge', clusters: 3, per: [2, 3], spread: 1, gap: 6, seed: 3 },
+  /* the Pitch Kilns: a pot under every tapped stump */
+  { ids: ['fell_pitch_pot', 'fell_stump', 'fell_pitch_pot'], box: [30, 12, 46, 20], where: 'edge', clusters: 3, per: [2, 3], spread: 1, gap: 5, seed: 4 },
+  /* the Stacks: what the hurlers throw */
+  { ids: ['fell_log_single', 'fell_wedge_maul', 'fell_stump_old'], box: [3, 11, 21, 22], where: 'edge', clusters: 3, per: [2, 3], spread: 1, gap: 5, seed: 5 },
+  /* Hobb's Bunkhouse: the crew's supper was something with bones */
+  { ids: ['bone_pile', 'fell_stump', 'fell_log_single'], box: [8, 2, 25, 10], where: 'edge', clusters: 2, per: [2, 3], spread: 1, gap: 6, seed: 6 },
+  /* the ground: ferns and grass coming back along the banks */
+  { ids: ['mb_fern', 'square_decal_tuft_a', 'square_decal_tuft_b'], where: 'edge', clusters: 4, per: [2, 3], spread: 1, gap: 9, seed: 7 },
 ]);

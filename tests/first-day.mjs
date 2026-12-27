@@ -310,7 +310,7 @@ const MUTANTS = [
   ['a task sends the party back where it died', 'src/shell/hunt-list.js', "const paid = tasked && !(last && last.endReason === 'died') ?", 'const paid = tasked ?', 'FD-TASK'],
   ['the next place is one the hero can enter already', 'src/shell/next-unlock.js', 'PLACES.find((x) => x.level > level &&', 'PLACES.find((x) => x.level >= level &&', 'FD-UNLOCK'],
   ['the hunted ground is named as the next', 'src/shell/next-unlock.js', ' && (!here || x.hunt !== here)', '', 'FD-UNLOCK'],
-  ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
+  ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ hunt: null, name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
   ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
   ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
   ['Bold is offered to a party on Bold', 'src/data/hunt-tutorial.js', " && !!f.danger && f.danger.risk !== 'bold'", '', 'FD-CARDS'],

@@ -103,6 +103,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   if (gone(ctx, sc, h, now)) return;
   const rejoin = rejoinOf(party, now), r = groundOf(cs, sc, now, rejoin), seats = stripSeats(cs, peers), own = seats.filter((s) => s.cs).map((s) => s.cs), lv = levelOf(cs), out = !!now || !!rejoin;
   cls(root, 'is-out', out);
+  attr(root.querySelector('.rdy-page'), 'data-hs-ends', root.ownerDocument.documentElement.hasAttribute('data-phone') ? '' : null);   // the phone look's page scrolls to the sheet's foot (window-fit.js)
   patchColumns(root, ctx, { seats, own, hunt: r.hunt, now: out, off: sc.pending, ups: out ? new Map() : upgradesFor(own),
     bring: freeHeroes(cs, peers), split: splitHere(ctx.account, cs, r.hunt), may: !out && (!party || (party.isLeader && !party.full)) });
   text(root.querySelector('.rdy-ground > h3'), r.name);

@@ -148,7 +148,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         else {
           await a.page.waitForTimeout(600); await shot(a.page, 'ready-' + w);
           await tight(a.page, 'Hunt Preparation', '.rdy-who h3, .rdy-lv > span, .rdy .hf-risk-go > span, .rdy .hp-gives');
-          const tall = await a.page.evaluate(() => [...document.querySelectorAll('.rdy-who h3')].filter((e) => e.getBoundingClientRect().height > 40).length), named = await a.page.evaluate(() => (document.querySelector('.rdy-loads > [data-slot]') || document.body).getAttribute('data-hero'));
+          const tall = await a.page.evaluate(() => [...document.querySelectorAll('.rdy-who h3')].filter((e) => e.getBoundingClientRect().height > 40).length), named = await a.page.evaluate(() => ((document.querySelector('.rdy-loads > [data-slot] > .rdy-of') || {}).innerText || ''));
           if (tall || named !== await a.page.evaluate(() => document.querySelector('.rdy-who h3').textContent)) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + tall + ' names stand a letter a line, the Loadout is under "' + named + '"');
           for (const l of await a.page.evaluate(LOST, ['.rdy .hw-hunt-enter'])) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + l);
         }

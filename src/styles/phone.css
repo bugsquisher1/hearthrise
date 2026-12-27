@@ -382,12 +382,13 @@
 
 /* Hunt Preparation: two heroes on a line, each part of the list under its hero's name, and the ground, the Risk and the Start under one another */
 :root[data-phone] #panel-world .hs-win-body:has(> .rdy) { flex: 1 1 0; }
-:root[data-phone] #panel-world .rdy-page { max-height: none !important; overscroll-behavior: contain; }
+:root[data-phone] #panel-world .rdy-page { overscroll-behavior: contain; }
 :root[data-phone] #panel-world .rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
 :root[data-phone] #panel-world .rdy-plate { align-items: flex-start; gap: 6px; padding: 5px; }
 :root[data-phone] #panel-world .rdy-plate h3 { font-size: var(--t-small); }
 :root[data-phone] #panel-world .rdy-name { flex-wrap: wrap; }
-:root[data-phone] #panel-world :is(.rdy-loads, .rdy-sups, .rdy-afters) > .rdy-at::before { content: attr(data-hero); position: static; display: block; flex: 1 0 100%; width: auto; margin-bottom: 4px; background: none; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-head); overflow-wrap: anywhere; }
+:root[data-phone] #panel-world :is(.rdy-loads, .rdy-sups, .rdy-afters) > .rdy-at::before { display: none; }
+:root[data-phone] #panel-world .rdy-at > .rdy-of { display: block; flex: 1 0 100%; width: auto; margin-bottom: 4px; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-head); overflow-wrap: anywhere; }
 :root[data-phone] #panel-world :is(.rdy-loads, .rdy-sups, .rdy-afters) > .rdy-at:empty { display: none; }
 :root[data-phone] #panel-world .rdy :is(select, .rdy-ups, .rdy-all) { min-height: 36px; height: auto; }
 :root[data-phone] #panel-world .rdy .hp-gives { white-space: normal; text-align: center; }

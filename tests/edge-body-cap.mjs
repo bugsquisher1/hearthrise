@@ -76,6 +76,8 @@ async function main() {
     const base = mkdtempSync(join(tmpdir(), 'hr-cap-'));
     try {
       cpSync(join(ROOT, FN), join(base, FN), { recursive: true });
+      /* what the request reader imports from outside the edge: the arena's names, and the party reader */
+      for (const dir of ['src/core', 'src/data']) cpSync(join(ROOT, dir), join(base, dir), { recursive: true });
       const p = join(base, FN, file);
       const s = readFileSync(p, 'utf8');
       if (s.split(from).length !== 2) { console.error(`harness: anchor for "${name}" not found once`); process.exit(2); }

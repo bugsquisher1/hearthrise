@@ -8,7 +8,6 @@
 // Every number is read off the effect's own row (src/data/statuses.js) as the hunt lands it (core/hunt/amount.js heldMorePct, heldLessPct), so a
 // changed strength changes the words with it. Pure.
 // ════════════════════════════════════════════════════════════════════════
-import '../data/text/late/perk.js';
 import { STATUSES } from '../data/statuses.js';
 import { MEAL_PERKS, CHARGE_PERKS, perkOf } from '../data/supply-perks.js';
 import { heldLessPct, heldMorePct } from '../core/hunt/amount.js';

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-ble8uh, 2026-12-27): the whole Hearthfind catalogue. Tempering at 4 item Levels a rank moves three boss kill rates (elk_king 142 -> 148, grim_reaper 170 -> 176, dragon 117 -> 120 kills/h, tests/hearthfind-boss-rate.mjs), so their one_in moves and the expected hours stay 250, 220 and 180. None of the three stands on an open ground, so no player can roll one. After 1030. EDGE-ORDER: either."
+}

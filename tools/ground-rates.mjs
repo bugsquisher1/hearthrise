@@ -201,8 +201,10 @@ async function main() {
     const got = await playOnce(mine, workers);
     if (arg('json')) writeFileSync(arg('json'), JSON.stringify(got, null, 1) + '\n');
     for (const g of mine) {
-      const a = against(g, got[g]);
+      let a = against(g, got[g]);
       console.log('  ' + line(g, got[g]));
+      /* one hour a party can be an unlucky one: a ground it puts out of the band is played for the rule's own hours, and those are judged by the same band */
+      if (strays(g, a.gold)) { const long = (await play([g], workers ? { workers } : {}))[g]; a = against(g, long); console.log('  ' + line(g, long) + ', over the rule\'s own hours'); }
       const off = strays(g, a.gold);
       if (off) red.push(off);
     }

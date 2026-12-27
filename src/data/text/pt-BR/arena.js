@@ -42,7 +42,7 @@ export const ARENA = {
   job_run: 'Pegar a Bandeira',
   job_guard: 'Defender a Bandeira',
   job_fight: 'Lutar',
-  no_runner: 'Nenhum herói vai pegar a bandeira.',
+  no_runner: 'Nenhum herói foi escolhido para pegar a bandeira, então {name} vai pegá-la.',
   after: 'Grupo Rival',
   after_nearest: 'Mais Próximo',
   after_weakest: 'Abaixo de 35% de Vida',

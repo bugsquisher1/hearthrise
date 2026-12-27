@@ -13,6 +13,7 @@
 //
 //   AI-SIZE    a fight is drawn at full size or more in every window a computer has, the pit whole where it fits, the sand's near edge on screen where not
 //   AI-WEAPON  a hero starts on the weapon in its hands, whatever its role
+//   AI-RUNNER  with nobody set to take the flag, the window names the hero that does and shows its job
 //   AI-FITS    at 1366x641 nothing of the party's side is under the edge, in a duel and with the flags' extra row, and Fight covers none of it
 //   AI-MET     a ranked fight somebody brought to this account's party says so, with the result and the opponent from this side, here and in its results
 //   AI-AGAIN   the window opened again, and its Ranked Duel and Recent Fights tabs pressed, read the server again and show its newest numbers; the pick stays
@@ -89,6 +90,13 @@ async function checks(overrides, shots, opts = {}) {
     if (!(await wait(page, () => document.querySelector('[data-rank="rating"]').textContent === '1,025', null, 3000))) fails.push('AI-AGAIN the window opened again still reads ' + (await rating()));
     if (reads('hr_arena') !== had + 1) fails.push('AI-AGAIN the window opened again asked for its fights ' + (reads('hr_arena') - had) + ' times');
     if (await page.evaluate(() => document.querySelector('[data-hs-act="ar-weapon"].is-sel').getAttribute('data-id')) !== 'crossbow') fails.push('AI-AGAIN the window opened again put another weapon in the hero\'s hands than the one picked');
+    /* four Crossbows, all on guard: who runs all the same is said and shown (data/arena.js arenaJobs) */
+    await tab(page, 'flag'); await page.waitForTimeout(300);
+    const flags = await page.evaluate(async () => { const rest = () => new Promise((r) => setTimeout(r, 60));
+      for (const b of [...document.querySelectorAll('.ar-hero')]) { b.click(); await rest(); document.querySelector('[data-hs-act="ar-weapon"][data-id="crossbow"]').click(); await rest(); document.querySelector('[data-hs-act="ar-job"][data-id="guard"]').click(); await rest(); }
+      return [...document.querySelectorAll('.ar-hero .ar-aim')].map((x) => x.textContent).join() + '|' + document.querySelector('.ar-msg').textContent; });
+    await shot(page, 'arena-guards');
+    if (flags !== 'Take the Flag,Fight,Defend the Flag,Defend the Flag|No hero is assigned to take the flag, so Bram takes it.') fails.push('AI-RUNNER four on guard read ' + flags);
     const before = reads('hr_arena');
     live.met = [MET];
     await tab(page, 'fights'); await page.waitForTimeout(400); await shot(page, 'arena-fights');
@@ -106,6 +114,7 @@ const MUTANTS = [
   ['AI-WEAPON a hero starts on a sword', WIN, "return w && ARENA_WEAPONS.includes(w) ? w : 'sword';", "return 'sword';"],
   ['AI-FITS the target is under the edge', CSS, '  :root[data-ui="iron"] .ar-mine { margin-bottom: -44px; }', '  :root[data-ui="iron"] .ar-mine { margin-bottom: 0; }'],
   ['AI-MET a challenge reads as the challenger’s', WIN, 'outcomeOf(m, m.side), others = m.parties.filter((_, n) => n !== m.side)', 'outcomeOf(m, 0), others = m.parties.slice(1)'],
+  ['AI-RUNNER a hero reads its own job, not what it does', WIN, "'arena.job_' + arenaJobs(mine)[i]", "'arena.job_' + h.job"],
   ['AI-AGAIN the window keeps its first numbers', WIN, 'p.root = root; p.asked = false; p.rankAsked = false;', 'p.root = root;'],
   ['AI-AGAIN the tab keeps its first numbers', WIN, 'else if (ARENA_MODES[id].ranked) p.rankAsked = false;', ''],
   ['AI-AGAIN Recent Fights keeps its first list', WIN, "if (id === 'fights') p.asked = false;", "if (id === 'fights' && !p.data) p.asked = false;"],

@@ -48,7 +48,7 @@ export const ARENA_TEXT = Object.freeze({
   job_run: 'Take the Flag',
   job_guard: 'Defend the Flag',
   job_fight: 'Fight',
-  no_runner: 'No hero is assigned to take the flag.',
+  no_runner: 'No hero is assigned to take the flag, so {name} takes it.',
   after: 'Rival Party',
   after_nearest: 'Nearest',
   after_weakest: 'Below 35% Health',

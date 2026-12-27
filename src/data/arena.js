@@ -59,6 +59,17 @@ export const ARENA_MODES = Object.freeze({
 export const ARENA_JOBS = Object.freeze(['run', 'guard', 'fight']);
 const JOBS = Object.freeze({ shield: 'run', javelin: 'run', ranged: 'guard', crossbow: 'guard' });
 export const ARENA_JOB_OF = (weapon) => JOBS[weapon] || 'fight';
+/** WHAT EACH HERO OF A PARTY REALLY DOES there: its own job, but a party always has a runner. With none, the first that fights runs, else the first of the
+    others, a healer last; and where all four guarded, one more fights (one runner alone never got past three guards: 0 of 18 decided, 12 of 18 with it).
+    Four Crossbows all guard: against four more nobody met, and no party without a Shield or a Javelin could ever score. */
+export function arenaJobs(heroes) {
+  const jobs = heroes.map((h) => (ARENA_JOBS.includes(h.job) ? h.job : ARENA_JOB_OF(h.weapon)));
+  if (jobs.includes('run')) return jobs;
+  const late = (n) => (heroes[n].weapon === 'restoration' ? 2 : 0) + (jobs[n] === 'fight' ? 0 : 1), order = heroes.map((_, n) => n).sort((a, b) => late(a) - late(b) || a - b);
+  if (!jobs.includes('fight') && order.length > 2) jobs[order[1]] = 'fight';
+  jobs[order[0]] = 'run';
+  return jobs;
+}
 /** A FIGHT NOBODY IS HAVING ENDS after this long without a blow, a cast or a flag moved, as if its time were up. The longest lull of a real one is about 5 s. */
 export const ARENA_QUIET_MS = 30000;
 /** THE FLAGS: how fast a carrier runs beside its own pace, how long a dropped flag lies before it goes home by itself, how far a hero leaves its fight to

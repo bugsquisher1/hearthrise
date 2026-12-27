@@ -46,6 +46,14 @@ const LEGAL_LINE = Object.freeze({
   'sign-in': '<p class="auth-legal is-links">' + legalLink('privacy') + legalLink('terms') + legalLink('credits') + '</p>',
 });
 
+const HERE_KEY = 'hr-signed-in-here';
+/** This device has signed in before: the window says Welcome Back, and the front page's Play opens Sign In. Nothing is gated on it. */
+export const knownHere = (win) => win.HearthriseStorage.get(HERE_KEY) === '1';
+export const rememberHere = (win) => win.HearthriseStorage.set(HERE_KEY, '1');
+/** The first screen of a page nobody is signed in on: Create Account for someone who pressed Play on the front page (play.html?new) on a device that never
+    signed in (third party audit 69: almost everyone from a store page has no account), else Sign In. Each has the other's press under it. */
+export const firstMode = (win) => (/[?&]new\b/.test(win.location.search) && !knownHere(win) ? 'create' : 'sign-in');
+
 const RESEND = say('Send the email again');
 
 const SCREENS = Object.freeze({

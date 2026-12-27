@@ -12,7 +12,8 @@
 :root[data-ui="iron"] .game #panel-world { padding: 0; }
 :root[data-ui="iron"] #panel-world .world-stage { border: 0; }
 :root[data-ui="iron"] #panel-world .world-stage > .hs-shell { top: 63px; right: 9px; bottom: 9px; left: 9px; }
-:root[data-ui="iron"] #panel-world[data-scene="hunt"] .world-stage > .hs-shell { top: 2px; right: 2px; left: 2px; }
+/* ...while its own bar is up: between Leave Hunt and the town the strip is back over a finished report, and lay on its X (third party audit 63) */
+:root[data-ui="iron"] #panel-world[data-scene="hunt"]:where(:has(.ht-bar)) .world-stage > .hs-shell { top: 2px; right: 2px; left: 2px; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) > .char-strip { display: none; }
 
 /* ── a framed piece ── */

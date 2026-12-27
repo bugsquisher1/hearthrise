@@ -120,6 +120,10 @@ export async function rules(base) {
     for (let i = 0; i < 4; i++) { const x = P.pagedCard(c, task); told.push(x.page || x.id); if (!x.page) break; P.turnPage(c, x); }
     is('FD-STEPS', 'a page read once, then its card', told, ['tasks', 'sewer_task']);
     is('FD-STEPS', 'a page about the World with a window over it', P.pagedCard(ctx(['hunt-summary']), card('cook_first')).page || null, null);
+    /* a page in the middle of the screen never lies on a fight: it waits for town (third party audit 70) */
+    const out = ctx(); out.doc.querySelectorAll = () => [];
+    out.character.read = (k) => (k === 'hunt' ? { session_id: 'h1', hunt_id: 'sewer' } : null);
+    is('FD-STEPS', 'a page in the middle of a fight', [P.pagedCard(out, card('talent_point')).page || null, P.pagedCard(c, card('talent_point')).page], [null, 'talents']);
     is('FD-STEPS', 'the foot of a page and of the button', [/coach-got/.test(P.stepFoot({ page: 'tasks', got: 'Next' })), /coach-start/.test(P.stepFoot(P.pagedCard(c, first)))], [true, true]);
     const rows = H.huntRows(), cellar = rows.find((r) => r.hunt === 'mill_cellar'), pays = Object.fromEntries(rows.map((r) => [r.hunt, r.hunt === 'mill_cellar' ? 1000 : 1]));
     is('FD-STEPS', 'the Mill Cellar in Hunts: its tag, and whether it is recommended where it pays most', [H.adviceTag(cellar, null, null), H.recommendation([1], rows, pays).row.hunt === 'mill_cellar'], ['Tutorial', false]);
@@ -290,6 +294,7 @@ const MUTANTS = [
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
   ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
+  ['a page lies on the fight', 'src/shell/coach-pages.js', '!(out && !p.win && !p.hooks) && ', '', 'FD-STEPS'],
   ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],
   ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],
   ['a page is never read', 'src/shell/coach-pages.js', 'TURNED.get(cs).add(card.page);', '', 'FD-STEPS'],

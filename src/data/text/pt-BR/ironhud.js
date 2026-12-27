@@ -222,6 +222,7 @@ export const IRONHUD = {
   xp_label: 'XP',
   next_level: 'Próximo Nível',
   xp_pct: '{pct}% XP',
+  level_up: 'Subiu de Nível',
   show_second: 'Mostrar Segunda Fileira',
   hide_second: 'Ocultar Segunda Fileira',
   show_controls: 'Mostrar Regras de Combate',

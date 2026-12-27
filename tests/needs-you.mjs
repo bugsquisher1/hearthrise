@@ -468,7 +468,7 @@ const MUTANTS = [
   ['a landed piece keeps the press off', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'p.landsAtMs > now', 'p.landsAtMs > 0'],
   ['one Rare is offered to two heroes', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', '  for (const p of cut.picks) if (p.piece) taken.add(p.piece);\n', ''],
   ['a Rare no Start puts on is never said', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '|| plan.picks.some((p) => p.piece || p.byHand) || plan', '|| plan'],
-  ['the press sends one Rare for two heroes', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', 'const { ops, now } = upgradesIn(cs, taken);', 'const { ops, now } = upgradesIn(cs);'],
+  ['the press sends one Rare for two heroes', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', 'const { ops, now } = upgradesIn(cs, taken, party);', 'const { ops, now } = upgradesIn(cs);'],
   ['one refusal stops every hero', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', '    if (answerLost(r)) return { on, stop: stop || r };', '    return { on, stop: r };'],
   ['a lost answer sends the rest', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', '    if (answerLost(r)) return { on, stop: stop || r };\n', ''],
   ['the rows lose the data\'s order', 'NY-RANK', 'src/shell/needs-you.js', '  const all = [...byKind.values()].sort((a, b) => RANK.get(a.kind) - RANK.get(b.kind));', '  const all = [...byKind.values()];'],

@@ -167,6 +167,9 @@ async function townRule({ fails, open, shot, runs }) {
     const b = await boxes(o.page, { world: '.world-canvas', shell: '.world-stage > .hs-shell', heroes: '.it-heroes' });
     if (!b.world || b.world.l || b.world.t || b.world.r !== 1366 || b.world.b !== 768) fails.push('IT-2 the World does not fill the screen: ' + JSON.stringify(b.world));
     if (!b.shell || b.shell.t < b.heroes.b) fails.push('IT-2 the windows start under the bar: ' + JSON.stringify(b));
+    /* the hunt over and its bar gone, the World still the hunt's: the strip is back, and the report opens under it (third party audit 63) */
+    const after = await o.page.evaluate(() => { const p = document.querySelector('#panel-world'), was = p.getAttribute('data-scene'); p.setAttribute('data-scene', 'hunt'); const t = p.querySelector('.world-stage > .hs-shell').getBoundingClientRect().top; if (was === null) p.removeAttribute('data-scene'); else p.setAttribute('data-scene', was); return t; });
+    if (after < b.heroes.b) fails.push('IT-2 a finished hunt\'s report starts under the bar, at ' + after);
   }
   if (o.errors.length) fails.push('IT-1 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
@@ -1452,6 +1455,7 @@ const MUTANTS = [
   ['IT-28 its tooltip lies over the fight', 'src/shell/widgets/iron-bleed.js', '() => bleedTipHtml(n), false, true);', '() => bleedTipHtml(n));'],
   ['IT-28 the Bleed over, his frame keeps it', 'src/shell/widgets/iron-bleed.js', "else if (ev.type === 'status_off') w.on.delete(ev.t);", ''],
   ['IT-28 the World\'s tooltip stays as the mark goes', 'src/world/world-boot.js', '    if (pointer || marked) readMark();\n', ''],
+  ['IT-2 a finished hunt\'s report lies under the bar', 'src/styles/iron-top.css', '[data-scene="hunt"]:where(:has(.ht-bar)) .world-stage', '[data-scene="hunt"] .world-stage'],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
   ['IT-24 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],

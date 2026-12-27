@@ -28,6 +28,9 @@
 //              the work day's cap reads 8 h more
 //   WB-DAY-END A BLOCK IS TODAY'S: at 21:00 UTC a spent day buys one block (2 h fit in the 3 h left) and the next is day_ending, quoted
 //              and refused; at 23:00 the first is day_ending
+//   WB-MID-JOB A JOB THAT RUNS COUNTS (3390; Tyler on live, 2026-12-27: Work Time could not be bought): at 20:50 a hero nine hours into a job, with
+//              22 minutes of its day left, is quoted a block, buys it through CharacterSession.buyTime and its job runs on into it; the standing rule
+//              buys for it with no press once 8 minutes are left; a hero 50 minutes into a job still reads day_ending
 //   WB-RULE-WORK THE DONE LINE (rule), BOTH DOORS: a hero on the hearth's fuel run (the one town run the bench cut keeps) with "up to 1 a day" and 8 minutes of its day left is bought ONE work
 //              block by the server's sweep (no press: meta.auto), never while the purse would fall under the reserve; the job then works
 //              past the free day without a work_cap end, on the world tick (browser closed) and the viewed settle alike; a second sweep
@@ -286,6 +289,38 @@ const ARMS = {
     return p;
   },
 
+  'WB-MID-JOB': async (db) => {
+    const p = [];
+    const works = async (usedMin, startAt) => {   // a hero at a job begun at `startAt`, `usedMin` of today's work charged before it
+      const u = await makeHero(db);
+      await setPurse(db, u, 1000000000);
+      await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, usedMin * MIN]);
+      await db.query(`insert into public.trade_jobs (id, user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, pace, tail, started_at, ends_at)
+        select gen_random_uuid(), $1, 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 1, 100000, 0, r.inputs, '{}'::jsonb, 1, 1000, 0, $2::timestamptz,
+          public.hr_trade_work_stop($1, 0, $2::timestamptz) from public.hr_trade_recipes r where r.r_level = 1 and r.band = 0 order by r.recipe limit 1`, [u, startAt]);
+      return u;
+    };
+    const quote = (u) => one(db, 'select public.hr_work_block_quote($1::uuid, 0)', [u]);
+    await pin(db, at('20:50'));
+    const base = Number(await one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [await makeHero(db)])) / MIN;
+    const start = new Date(Date.parse(at('20:50')) - (base - 50) * MIN).toISOString();   // 28 or 42 minutes of the day were charged before it
+    const u = await works(28, start), q1 = await quote(u);
+    if (!q1 || q1.available !== true || q1.left_ms !== 22 * MIN) p.push('22 minutes from the end of its day, at a job, the hero is quoted ' + js(q1) + ', want a block with 22 minutes left');
+    const { cs } = viewedClient(db, u);
+    await cs.load();
+    const b = workBlockOf(cs), r = b && b.available ? await cs.buyTime('work', b.price) : null;
+    const ends = await one(db, "select public.hr_trade_jobs_view($1::uuid, 0)->'job'->>'ends_at'", [u]);
+    if (!r || r.ok !== true || (await blockRows(db, u, 'work')).length !== 1) p.push('the press answered ' + js(r) + ' on ' + js(b));
+    else if (Date.parse(ends) !== Date.parse(at('20:50')) + (22 + TB.TIME_BLOCKS.work.blockMin) * MIN) p.push('the job ends at ' + ends + ', want the block worked by it');
+    const v = await works(42, start);
+    await as(db, v, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
+    await sweep(db);
+    if ((await blockRows(db, v, 'work')).length !== 1) p.push('with 8 minutes left at a job the standing rule bought ' + js(await blockRows(db, v, 'work')));
+    const w = await works(0, at('20:00')), q3 = await quote(w);
+    if (!q3 || q3.why !== 'day_ending' || q3.left_ms !== (base - 50) * MIN) p.push('50 minutes into a job at 20:50 the hero is quoted ' + js(q3) + ', want day_ending');
+    return p;
+  },
+
   'WB-RULE-WORK': async (db, M, edge) => {
     const p = [];
     await pin(db, at('10:00'));
@@ -530,6 +565,8 @@ const MUTANTS = [
     find: "'time_blocks', public.hr_time_blocks_view(v_uid, p_slot), 'envelope', v_a);", repl: "'time_blocks', public.hr_time_blocks_view(v_uid, p_slot), 'envelope', null);" },
   { arm: 'WB-DAY-END', name: 'a work block sold whatever is left of the day', fn: 'public.hr_work_block_quote(uuid,integer)',
     find: "when greatest(0, v_cap - v_used) + v_block > v_room then 'day_ending'", repl: "when false then 'day_ending'" },
+  { arm: 'WB-MID-JOB', name: 'the job that runs is not counted (live before 3390)', fn: 'public.hr_work_block_quote(uuid,integer)',
+    find: "if (v_fold->>'day')::date = v_today then", repl: 'if false then' },
   { arm: 'WB-RULE-WORK', name: 'the rule buys past its count', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: "if (v_q->>'bought')::int >= v_up then return", repl: "if false then return" },
   { arm: 'WB-RULE-WORK', name: 'the rule spends under the reserve', fn: 'public.hr_time_auto_buy(uuid,integer,text)',

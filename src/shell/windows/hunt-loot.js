@@ -22,6 +22,7 @@ import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { raresOf, gearOf, materialsOf } from '../hunt-ground-facts.js';
 import { readingAt } from '../depth-math.js';
+import { playOf, signatureRuleOf } from '../item-lore.js';
 import { dropScale, oddsAt, partyShare, sealOf, signaturesOn } from '../loot-odds.js';
 import { barHtml, mountBar, hover, tipCard, tipLine, tipRow, ofDepths } from './depth-bits.js';
 import { findsOn } from '../live-events-view.js';
@@ -133,7 +134,7 @@ function wireTips(pane, body) {
     WIRED.add(el);
     hover(el, () => {
       const v = READ.get(pane), sign = el.getAttribute('data-sign'), id = el.getAttribute('data-item'), by = el.getAttribute('data-by');
-      if (sign) { const x = v.signs.find((s) => s.id === sign); return x ? tipCard(x.name, t('depth.signature', { slot: slotWord(x.slot) }), tipLine(x.rule)) : ''; }
+      if (sign) { const x = v.signs.find((s) => s.id === sign); return x ? tipCard(x.name, t('depth.signature', { slot: slotWord(x.slot) }), tipLine(signatureRuleOf(sign, null, playOf(v.ctx.character)))) : ''; }
       if (!id) return tipCard(t('depth.rare_seal'), '', tipLine(t('depth.seal_tip')) + tipLine(t('depth.seal_pity')));
       const x = [...v.lists.rares, ...v.lists.gear, ...v.lists.materials].find((i) => i.id === id && (!by || (i.carrier && i.carrier.id === by)));
       return x ? itemTip(v.ctx.character, v, x) : '';

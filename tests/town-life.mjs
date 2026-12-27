@@ -352,7 +352,7 @@ export function problems(env) {
       const short = FACES.filter((d) => !(s.anims.idle.dirs || {})[d] || !(s.anims.walk.dirs || {})[d]);
       if (short.length) bad('TL-FOLK', r.id + ': its body ' + r.body + ' has no idle or walk facing ' + short.join(', ') + ' (a walker paths in eight directions)');
     }
-    if (book.frame(r.body).set !== 'townsfolk') bad('TL-FOLK', r.id + ': its body ' + r.body + ' is not a townsperson of its own (art/world/townsfolk)');
+    if (book.frame(r.body).set.split('.')[0] !== 'townsfolk') bad('TL-FOLK', r.id + ': its body ' + r.body + ' is not a townsperson of its own (art/world/townsfolk)');
     if (r.dye !== undefined) bad('TL-FOLK', r.id + ': its body ' + r.body + ' is dyed ' + r.dye + ' (a dye pulls the colour masks into the town)');
     if (wornBy.has(r.body)) bad('TL-FOLK', r.id + ' wears the body of ' + wornBy.get(r.body) + ', ' + r.body);
     wornBy.set(r.body, r.id);

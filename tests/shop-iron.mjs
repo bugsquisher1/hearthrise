@@ -14,6 +14,7 @@
 //   SI-6  the town's mounts: no shelf, tab or press without the server's `mounts` section; with it each is drawn at its price, an owned one is Owned and never sold
 //         again, Buy asks first, Cancel sends nothing, the yes sends ONE hr_mount_buy of that mount at the shown price, and the bought one reads Equipped
 //   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
+//   SI-17 a hero whose bag is full is named over the Party Upgrades and left out of Buy and Equip All, which the others keep (the 50-party audit, 2026-12-26)
 //   SI-7  Party Upgrades (play-through fin2 5): a hero with more upgrades than the row holds draws five or fewer, apart and clear of the price,
 //         and counts the rest, at both sizes
 //   SI-8  the shelves fill the window: the list gives up less than one row of wares and a shelf's name to end on a whole row
@@ -308,12 +309,17 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('SI-16')) for (const [lang, width] of [['en', 1920], ['en', 2560], ['pt-BR', 1920], ['pl-PL', 1920]]) {
-      const at = ' at ' + width + 'x911 in a hunt ' + lang, { ctx, page, up } = await open({ viewport: { width, height: 911 }, residue: { hudFolds: { 'hb.second': true } }, mutateEnv: inHunt(stalled), shippedFonts: true,
-        before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    /* `late`: the game's own faces come after the Shop is open, as on a first visit over a slow line; the shelves were measured in the stand-in face until then */
+    if (runs('SI-16')) for (const [lang, width, late] of [['en', 1920], ['en', 2560], ['pt-BR', 1920], ['pl-PL', 1920], ['pt-BR', 1920, true]]) {
+      const at = ' at ' + width + 'x911 in a hunt ' + lang + (late ? ' with its faces late' : '');
+      let go; const facesGo = new Promise((r) => { go = r; });
+      const { ctx, page, up } = await open({ viewport: { width, height: 911 }, residue: { hudFolds: { 'hb.second': true } }, mutateEnv: inHunt(stalled), shippedFonts: true,
+        before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+          if (late) await pg.route('**/*.woff2', async (r) => { await facesGo; await r.continue(); }); } });
       if (!up || !(await openShop(page))) fails.push('SI-16 the Shop did not open' + at);
       else {
         await page.waitForTimeout(700);
+        go();
         let r = await page.evaluate(WIDE, W);
         for (let i = 0; i < 12 && r.seen < 16; i++) { await page.waitForTimeout(500); r = await page.evaluate(WIDE, W); }   // a busy runner lays the long names out later than 0.7 s (run 52004852527); a shelf that stays short is still red
         await shot(page, 'si16-' + width + '-' + lang);
@@ -433,6 +439,18 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-17')) for (const viewport of [{ width: 955, height: 936 }, { width: 1366, height: 768 }]) {
+      const at = ' at ' + viewport.width, bag = { oak_log: 1, raw_shrimp: 1 };
+      const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: kitted, names: { 0: 'Corin', 1: 'Tansy' },
+        each: (e, slot) => { e.inventory = slot === 1 ? { ...bag } : {}; e.state = Object.assign({}, e.state, { bank_cap: slot === 1 ? 2 : 100 }); } });
+      if (!up || !(await openShop(page)) || !(await wait(page, (w) => !!document.querySelector(w + '.sp-pu .sp-its'), W, 6000))) fails.push('SI-17 the Party Upgrades did not draw' + at);
+      else {
+        const r = await page.evaluate((w) => { const e = document.querySelector(w + '.sp-full'); return { rows: [...document.querySelectorAll(w + '.sp-pu > b:nth-child(2)')].map((b) => b.textContent), says: e && e.textContent, whole: !!e && e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height > 8, press: !!document.querySelector(w + '[data-hs-act="outfit"]') }; }, W);
+        if (r.rows.join() !== 'Corin' || r.says !== 'Tansy: Bag full' || !r.whole || !r.press) fails.push('SI-17 beside a full bag the Party Upgrades read ' + JSON.stringify(r) + at);
+        await shot(page, 'si17-' + viewport.width);
+      }
+      await ctx.close();
+    }
     if (runs('SI-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1600, height: 800 }]) {
       const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: shelved });
       if (!up || !(await openShop(page))) fails.push('SI-8 the Shop did not open' + at);
@@ -457,10 +475,12 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-17 a full bag\'s pieces are offered', 'src/shell/party-outfit.js', 'picks = all.filter((p) => bagTakes(h, p.id));', 'picks = all;'],
   ['SI-13 Compare at the counter opens nothing', 'src/shell/windows/shop-iron.js', 'if (actPair(ctx, action, ev, el)) return false;', ''],
   ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],
   ['SI-16 the Shop is as narrow as it was', 'src/data/shell-windows.js', "width: 480, object: 'ledger', help: 'windows.help_shop'", "width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop'"],
   ['SI-16 one long name costs every shelf its wares', 'src/shell/windows/shop-iron/shelves.js', 'const FEW = 8;', 'const FEW = 999;'],
+  ['SI-16 what the stand-in face measured is kept', 'src/shell/windows/shop-iron/shelves.js', 'box.spCols = null; if (box.isConnected) again();', ''],
   ['SI-16 a wide Shop leaves black beside the rooms', 'src/styles/iron-shop.css', 'grid-template-columns: 836px minmax(0, 1fr);', 'grid-template-columns: minmax(0, 1fr) 372px;'],
   ['SI-16 the categories keep a line of their own', 'src/styles/iron-shop.css', 'height: 34px; margin: -36px 0 2px;', 'height: 34px; margin: 0 0 2px;'],
   ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],

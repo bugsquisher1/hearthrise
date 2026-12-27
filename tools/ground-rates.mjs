@@ -18,7 +18,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 import { isMain } from '../tests/_is-main.mjs';
-import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
+import { DANGER_GROUNDS, PAY, lateHealthPm } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { HUNT_GROUNDS, monstersOn } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX, OPEN_HUNTS } from '../src/data/hunts.js';
@@ -26,7 +26,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { wage } from '../src/data/wage.js';
 import { payPm } from '../src/core/gold-estimate.js';
 import { packPrint } from './lib/danger-band.mjs';
-import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates, FADE_MOST } from './lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates, tougherPm, FADE_MOST } from './lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'src', 'data', 'ground-rates.js'), READINGS = join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json');
@@ -81,12 +81,12 @@ const entryOfRef = (g, got) => {
 
 /**
  * What staying pays the four past ground `g`'s last Level and what the best ground that follows pays it, as the Hunts list tells it: [{ level, stay, best, next }],
- * one a Level. `stay` is bare of the ground's own steps, so a table played on other steps gives the same answer.
+ * one a Level. `best` is on monsters of `g`'s own Health (tougherPm), so more Health on the later grounds never makes this one drop faster. `stay` is bare of the ground's own steps, so a table played on other steps gives the same answer.
  */
 export function pastReading(g, pay = payPm) {
   const told = (id, level) => { const e = pay(id, { level, size: 4, role: null, own: 0, open: PAST_HOLD }); return (e.xp + e.net) / 2; }, row = DANGER_GROUNDS[g];
   return pastOf(g).map(({ level, next }) => {
-    const pays = next.map((n) => [told(n, level), n]).sort((a, b) => b[0] - a[0]);
+    const pays = next.map((n) => [(told(n, level) * 1000) / tougherPm(g, n, DANGER_GROUNDS, lateHealthPm), n]).sort((a, b) => b[0] - a[0]);
     return { level, stay: Math.round(barePast(told(g, level), row.fadeSteps, level, row, PAY)), best: Math.trunc(pays[0][0]), next: pays[0][1] };
   });
 }
@@ -102,7 +102,7 @@ export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE
     const mean = (f) => each.reduce((a, x) => a + f(x), 0) / each.length;
     out[g] = { xp: round(mean((x) => x.xpHeadH) / table, 4), coinH: Math.round(mean((x) => x.coinHeadH)), lootH: Math.round(mean((x) => x.incomeHeadH - x.coinHeadH)),
       played: { refKillsHead: DANGER_GROUNDS[g].refKillsHead ?? PAY.refKillsHead, coinPm: DANGER_GROUNDS[g].coinPm ?? PAY.coinPm,
-        ...(DANGER_GROUNDS[g].xpPm ? { xpPm: DANGER_GROUNDS[g].xpPm } : {}) },
+        ...(DANGER_GROUNDS[g].xpPm ? { xpPm: DANGER_GROUNDS[g].xpPm } : {}), ...(lateHealthPm(L) > 1000 ? { healthPm: lateHealthPm(L) } : {}) },
       killsHead: Math.round(mean((x) => x.killsH / 4)), deaths: each.reduce((a, x) => a + x.deaths, 0), byParty: Object.fromEntries(RATE_RULE.parties.map((s, i) => [s[0], { xp: round(each[i].xpHeadH / table, 3), goldH: Math.round(each[i].incomeHeadH) }])),
       ...(hasEntry(g) ? { entry: round(bareEntry(entryOfRef(g, got), DANGER_GROUNDS[g], PAY), 3) } : {}), print: printOf(g) };
   }

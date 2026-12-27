@@ -116,7 +116,7 @@ import { RECRUIT_FAMILY as data_recruits_RECRUIT_FAMILY, RECRUIT_GIVEN as data_r
 import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_WORDS as data_refusal_words_REFUSAL_VERB_WORDS, REFUSAL_WORDS as data_refusal_words_REFUSAL_WORDS } from '../data/refusal-words.js';
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
 import { ROAD_SAYS as data_road_says_ROAD_SAYS } from '../data/road-says.js';
-import { FAVORED as data_roads_FAVORED, HEARTH as data_roads_HEARTH, ROADS as data_roads_ROADS } from '../data/roads.js';
+import { EXPERTISE as data_roads_EXPERTISE, FAVORED as data_roads_FAVORED, HEARTH as data_roads_HEARTH, ROADS as data_roads_ROADS } from '../data/roads.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
 import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, PAST_LINES as data_server_words_PAST_LINES, TOWN_LINES as data_server_words_TOWN_LINES } from '../data/server-words.js';
@@ -289,7 +289,7 @@ export const WORD_TABLES = [
   data_refusal_words_REFUSAL_FAMILIES, data_refusal_words_REFUSAL_VERB_WORDS, data_refusal_words_REFUSAL_WORDS,
   data_report_reasons_REPORT_REASONS,
   data_road_says_ROAD_SAYS,
-  data_roads_FAVORED, data_roads_HEARTH, data_roads_ROADS,
+  data_roads_EXPERTISE, data_roads_FAVORED, data_roads_HEARTH, data_roads_ROADS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
   data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_PAST_LINES, data_server_words_TOWN_LINES,

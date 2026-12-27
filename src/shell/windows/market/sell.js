@@ -79,6 +79,18 @@ export function suggested(id, s) {
   return Math.min(s.ceiling === null ? book : s.ceiling, Math.max(s.floor === null ? book : s.floor, book));
 }
 
+/** Suggested on the Sell sheet for `qty`: never a price that leaves less than the Shop pays (`bid`) once the cut and the fee are off. The crate the Shop
+    buys at 570 was suggested at 570 beside "Shop Pays More, Match at 600 gp" (the 50-party audit, 2026-12-26). The Shop's price is the server's too, so no
+    player steers this either. Null until the cut and the fee are read. */
+export function sellSuggested(sc, id, s, bid, qty) {
+  const book = suggested(id, s), pays = bid === null && s ? s.floor : bid;   // the item's lowest price is the same number (iron-parts.js shopBid)
+  if (book === null || pays === null) return book;
+  if (!sc.rules) return null;
+  const even = Math.max(book, evenListAsk(sc.rules, Math.max(1, qty || 0), pays));
+  return s.ceiling === null ? even : Math.min(s.ceiling, even);
+}
+const bidOf = (cs, id) => { const shop = shopOf(cs); return shop && shop.bids.has(id) ? shop.bids.get(id) : null; };
+
 /* What this player last asked for this item (their own history). */
 export function lastAsk(sc, id) {
   const row = sc.mine ? sc.mine.history.find((h) => h.what === 'listed' && h.item === id && Number.isSafeInteger(h.each)) : null;
@@ -109,7 +121,7 @@ function setupNaming(cs, id) {
 /** The sheet's first quantity (all of it, and never again once the player cleared the box: `emptied`) and price: the best Wanted where one beats the shop's `bid`, so List sells at once, else the
     catalogue's once the server has said what it may be. Answers that Wanted's price each, or null. */
 export function fillPrice(sc, id, s, bids, bid, have) {
-  const f = sc.sell, sug = suggested(id, s), bidEach = bids && (bid === null || bids.bestEach > bid) ? bids.bestEach : null;
+  const f = sc.sell, sug = sellSuggested(sc, id, s, bid, whole0(f.qty) || have), bidEach = bids && (bid === null || bids.bestEach > bid) ? bids.bestEach : null;
   if (bidEach !== null && f.bidFor !== id && f.typed !== id) { f.ask = String(bidEach); f.filled = id; f.bidFor = id; }
   if (f.filled !== id && sug !== null) { f.ask = String(sug); f.filled = id; }
   if (f.emptied !== id) { f.emptied = null; if (f.qty === '') f.qty = String(have); }
@@ -132,15 +144,14 @@ function patchSheet(pane, v, have, source) {
   text(sheet.querySelector('.hw-mk-name'), itemName(id));
   text(sheet.querySelector('.hw-mk-kind'), whole(have.qty) + (source === 'storage' ? ' ' + t('market.in_storage') : ' ' + t('market.in_s_bag')));
   const s = sc.known.get(id) || null;
-  const shop = shopOf(cs);
-  const bid = shop && shop.bids.has(id) ? shop.bids.get(id) : null;
+  const bid = bidOf(cs, id);
   const page = sc.page && sc.page.id === id ? sc.page : null;
   const sample = page ? priceSample(page) : null;
   text(sheet.querySelector('[data-f="shop"]'), bid === null ? t('market.nothing') : goldWords(bid));
   text(sheet.querySelector('[data-f="low"]'), !s ? '…' : s.forSale ? t('market.each_for_sale', { lowest: whole(s.lowest), forSale: whole(s.forSale) }) : t('market.no_one_is_selling_these'));
   /* A number from history carries its sample; it is not a press (market review change 5). */
   text(sheet.querySelector('[data-f="last"]'), !s ? '…' : s.lastEach === null ? t('market.never_yet') : t('market.each_2', { lastEach: whole(s.lastEach), lastAt: ageWords(s.lastAt, Date.now()), line: sample ? '. ' + sample.line : '' }));
-  const sug = suggested(id, s);
+  const sug = sellSuggested(sc, id, s, bid, whole0(f.qty));
   const mine = lastAsk(sc, id);
   /* A PLAYER WANTS IT (market release 1): the sheet leads with the best Wanted beside the shop, and the price starts at it, so List sells
      at once. Only a bid above the shop's: a Wanted is another account's number, and the sheet never starts a seller under the shop. */
@@ -304,7 +315,7 @@ export function actSell(o, action, ev, el) {
   }
   if (action === 'ms-chip') {
     const s = sc.known.get(f.pick) || null;
-    const n = el.getAttribute('data-chip') === 'last' ? lastAsk(sc, f.pick) : suggested(f.pick, s);
+    const n = el.getAttribute('data-chip') === 'last' ? lastAsk(sc, f.pick) : sellSuggested(sc, f.pick, s, bidOf(cs, f.pick), whole0(f.qty));
     if (n !== null) { f.ask = String(n); f.filled = f.pick; f.typed = f.pick; repaint(); }
     return true;
   }

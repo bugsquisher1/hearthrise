@@ -57,7 +57,6 @@ export const BOSSFIGHT = Object.freeze({
   no_pay: 'Sem XP nem Ouro',
   every_win: 'Toda Vitória',
   call_only: 'Só ao Chamar o Chefe',
-  versions: '{n} Versões',
   per_win: 'Chance por Vitória',
   in_wins: 'Chance em {n} Vitórias',
   gear: '{slot} · Nível {level}',

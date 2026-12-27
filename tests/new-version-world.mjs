@@ -33,7 +33,7 @@ try {
   let release = 0, loads = 0, last = 0;
   await page.route(/build-info\.js\?n=/, (r) => (release ? r.fulfill({ status: 200, contentType: 'text/javascript', body: "  version:   '99.0." + release + "'," }) : r.continue()));
   page.on('load', () => { loads++; });
-  const ready = async () => { await page.waitForSelector('.hs-launchers', { timeout: 60000 }); await page.waitForSelector('.hs-win[data-hs-win="chat"], #panel-world[data-scene="hunt"]', { timeout: 30000 }); await page.waitForTimeout(1500); };
+  const ready = async () => { await page.waitForSelector('.hs-launchers', { timeout: 60000 }); await page.waitForSelector('.hs-win[data-hs-win="chat"], #panel-world[data-scene="hunt"]', { timeout: 30000 }); await page.waitForTimeout(1500); await a.shutFirstScreen(); };
   const banner = () => page.locator('.new-version:not(.site-notice)').count();
   /* one press, then time passes: hidden and shown again, or on screen the whole while (the next check is then asked by the focus) */
   const pass = (hidden) => page.evaluate(([ms, away]) => {

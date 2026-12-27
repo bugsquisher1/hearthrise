@@ -154,6 +154,8 @@ async function refusals(boot) {
   const under = async (sql, undo, press) => { await db.query(sql); try { return await press(); } finally { await db.query(undo); } };
   const theirs = await open(db, b, fee);
   if (!theirs || theirs.ok !== true) return ['GC-2 CONTROL: another account\'s first open refused ' + brief(theirs)];
+  /* a draw leaves no mark when none of its three is gear (one in four), so a press that must not draw is pressed six times */
+  const often = async (press) => { let r; for (let i = 0; i < 6; i++) r = await press(); return r; };
   const cases = [
     ['quote_changed', () => open(db, a, fee + 1), (r) => r.fee === fee],
     ['bad_quote', () => open(db, a, -1)],
@@ -165,8 +167,8 @@ async function refusals(boot) {
     ['no_offer', () => pick(db, a, theirs.cache.offer.id, 0)],
     ['not_open', () => under("update public.hr_flags set enabled = false where key = 'ground_caches'", ON, () => open(db, a, fee))],
     ['cache_day_cap', () => under(`insert into public.cache_days (user_id, day, opened) values ('${a}', (now() at time zone 'utc')::date, ${CACHE.dayMax})`,
-      `delete from public.cache_days where user_id = '${a}'`, () => open(db, a, fee))],
-    ['insufficient_gold', () => under('update public.account_wallet set gold = ' + (fee - 1), 'update public.account_wallet set gold = ' + GOLD, () => open(db, a, fee)), (r) => !r.cache],
+      `delete from public.cache_days where user_id = '${a}'`, () => often(() => open(db, a, fee)))],
+    ['insufficient_gold', () => under('update public.account_wallet set gold = ' + (fee - 1), 'update public.account_wallet set gold = ' + GOLD, () => often(() => open(db, a, fee))), (r) => !r.cache],
     ['hunt_open', () => under(`insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at) values ('${a}', 0, '${GROUND}', now(), now(), now())`, `delete from public.hunt_sessions where user_id = '${a}'`, () => open(db, a, fee))],
   ];
   for (const [want, press, more] of cases) {
@@ -458,9 +460,15 @@ async function keepBest(boot) {
   if (total !== 60 || presses > 30) problems.push('GC-9 60 caches took ' + presses + ' presses, ' + total + ' opened');
   if (!kinds.has('coin') || kinds.size < 2) problems.push('GC-9 CONTROL: only ' + [...kinds].join() + ' kept from 60 caches');
   /* never more than the player confirmed */
-  await give(db, a, CACHE_ID, 10); await free();
-  { const r = await best(db, a, fee, idem(), 0, 3), o = r && r.opened;
-    if (!o || o.n > 3 || (!o.stop && o.n !== 3)) problems.push('GC-9 asked for 3 at most, opened ' + brief(o || r));
+  { let o = null;
+    /* a Rare among the first three (about one pile in five) stops it there and judges nothing: asked again until one runs its length */
+    for (let i = 0; i < 12 && (i === 0 || (o && o.stop && o.n <= 3)); i++) {
+      await clear(); await free(); await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [a, CACHE_ID]);
+      await give(db, a, CACHE_ID, 10);
+      const r = await best(db, a, fee, idem(), 0, 3); o = r && r.opened;
+      if (!o || o.n > 3 || (!o.stop && o.n !== 3)) problems.push('GC-9 asked for 3 at most, opened ' + brief(o || r));
+    }
+    if (o && o.stop && o.n <= 3) problems.push('GC-9 CONTROL: no pile of 3 ran its length');
     await clear(); await free();
     for (const bad of [0, -1, null]) { const no = await best(db, a, fee, idem(), 0, bad); if (!no || no.error !== 'bad_intent') problems.push('GC-9 at most ' + bad + ' answered ' + brief(no)); }
     await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [a, CACHE_ID]); }
@@ -531,10 +539,14 @@ async function keepBest(boot) {
   for (let i = 0; i < 25 && !put; i++) { await free(); await clear(); await give(db, a, CACHE_ID, 40); const r = await best(db, a, fee); if (r && r.opened && Object.keys(r.opened.items).length) put = r; }
   if (!put || brief(put.opened.stored) !== brief(put.opened.items) || await stored(db, a, Object.keys(put.opened.items)) !== Object.values(put.opened.items).reduce((x, y) => x + Number(y), 0)) problems.push('GC-9 what the bag had no space for reads ' + brief(put && put.opened));
   /* what a press pays for, and every refusal */
-  await clear(); await free(); await give(db, a, CACHE_ID, 40);
-  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee * 2 + 1]);
-  const poor = await best(db, a, fee);
-  if (!poor || poor.ok !== true || poor.opened.n > 2) problems.push('GC-9 a purse of two fees opened ' + brief(poor && (poor.opened || poor)));
+  await db.query('delete from public.account_bank where user_id = $1', [a]);   // Storage has room again: only a Rare or an upgrade can stop these piles short
+  let poor = null;
+  for (let i = 0; i < 12 && (i === 0 || (poor && poor.opened && poor.opened.stop && poor.opened.n <= 2)); i++) {
+    await clear(); await free(); await give(db, a, CACHE_ID, 40);
+    await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee * 2 + 1]);
+    poor = await best(db, a, fee);
+    if (!poor || poor.ok !== true || poor.opened.n > 2) problems.push('GC-9 a purse of two fees opened ' + brief(poor && (poor.opened || poor)));
+  }
   await clear();
   await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, GOLD]);
   await db.query('update public.cache_days set opened = $2 where user_id = $1', [a, CACHE.dayMax - 1]);

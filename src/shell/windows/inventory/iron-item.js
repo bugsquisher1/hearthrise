@@ -98,11 +98,11 @@ function stackHtml(tr, item, mine, rows) {
 }
 const stackTip = (id) => { const l = stackMates(id).map(traitName).concat(traitUse(id).party ? [t('details.no_stack_party')] : []); return l.length ? t('details.no_stack') + ': ' + l.join(', ') : ''; };
 function traitsHtml(st, id, piece, mine, rows) {
-  const sig = signatureRuleOf(id, piece), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
+  const hero = { equipment: st.eq, bar: barAbilities(st.cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : ''), tip = '') => '<p class="it-trait ' + c + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
-  const need = sig ? signatureNeedOf(id, piece, { equipment: st.eq, bar: barAbilities(st.cs) }) : null;
+  const need = sig ? signatureNeedOf(id, piece, hero) : null;
   return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
     + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text, undefined, stackTip(item.traits[i].id)) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')

@@ -80,7 +80,7 @@ import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_CURVE, LEVEL_PACE, LEVEL_HOURS, levelHoursOf } from '../src/data/core-model.js';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, GEAR_STEPS, lateHealthPm } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
 import { HANDOFF_MAX_H } from './early-pace.mjs';
@@ -235,7 +235,8 @@ function judge(w) {
   for (const { ground: g, L } of cellsOf(w.scaleGrounds, w.shard)) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
-    const want = (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / 1000;   // a ground that leans teaches its lean more or less (ground-rates.js)
+    /* a ground that leans teaches its lean more or less, and one with more monster Health is asked that much less of its hour (tools/lib/ground-rates.mjs) */
+    const want = (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / lateHealthPm(refLevelOf(g));
     if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x)`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */
@@ -321,6 +322,7 @@ const MUTANTS = [
   ['C1', 'the curve was re-tuned without re-measuring', { curve: (w) => { const c = JSON.parse(JSON.stringify(w.curve)); c.brackets[2].bend += 1; return c; }, rowsFollow: true }],
   ['C1', 'a Glade monster pays double XP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'xp', 2) }],
   ['C1', 'a Glade monster has 20% more HP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'hp', 1.2) }],
+  ['C1', 'the Slake has more monster Health since the measurement', { fingerprint: (w) => paceFingerprint({ ...w.D, healthPm: (g) => w.D.healthPm(g) + (g === 'the_slake' ? 100 : 0) }, w.snap.ceiling) }],
   ['C1', 'the Hunts window sends a company to the Warrens from Level 41', { fingerprint: (w) => paceFingerprint({ ...w.D, recommend: (L) => (L >= 41 ? 'coppercap_warrens' : w.D.recommend(L)) }, w.snap.ceiling) }],
   ['C1', 'a new ground opens under the ceiling (Levels 25-40)', { fingerprint: (w) => withGround(w, [25, 40]) }],
   ['C1', 'a new ground opens one Level under the ceiling', { fingerprint: (w) => withGround(w, [w.snap.ceiling - 1, w.snap.ceiling + 15]) }],

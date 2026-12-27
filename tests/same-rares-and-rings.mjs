@@ -97,10 +97,17 @@ async function pure(base) {
   must(words(twin.html())[0] === 'Replace Seam Jasper Band' && !/Replace Flint/.test(twin.html()), 'SR-4 a second Flint Ring offers ' + words(twin.html()).join());
 
   /* SR-5 */
-  const wearer = (slot, equipment) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment, inventory: {}, skills: {}, level: { xp: 1, level: 64, into: 0, need: 100 }, state: { gold: 5, name: 'H' + slot } })[k] });
+  const wearer = (slot, equipment, level = 64) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment, inventory: {}, skills: {}, level: { xp: 1, level, into: 0, need: 100 }, state: { gold: 5, name: 'H' + slot } })[k] });
   const rich = wearer(0, { weapon: 'steel_sword', ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', body: 'mithril_platebody' }), bare = wearer(1, { weapon: 'steel_sword' });
   const goes = (item) => C.buyerOf(C.fitsOf([rich, bare], item), rich).slot;
   must(goes('flint_ring') === 0, 'SR-5 a Flint Ring bought on the hero with better plain rings goes to hero ' + goes('flint_ring'));
+  /* a copy for the other hand, a pair already on, a Level still to reach: the hero on screen all the same, whichever of the party it is */
+  for (const [what, item, eq, lvl] of [['a copy of the worse ring it wears', 'flint_ring', { ring1: 'flint_ring', ring2: 'seam_jasper_band' }, 64], ['a third copy', 'flint_ring', { ring1: 'flint_ring', ring2: 'flint_ring' }, 64], ['a ring for a later Level', 'seam_jasper_band', {}, 1], ['the first ring', 'flint_ring', {}, 64]]) {
+    for (const at of [0, 1, 2, 3]) {
+      const party = [0, 1, 2, 3].map((n) => (n === at ? wearer(n, { weapon: 'steel_sword', ...eq }, lvl) : wearer(n, { weapon: 'steel_sword' }))), to = C.buyerOf(C.fitsOf(party, item), party[at]).slot;
+      must(to === at, 'SR-5 ' + what + ' bought on hero ' + at + ' goes to hero ' + to);
+    }
+  }
   must(goes('steel_platebody') === 1, 'SR-5 a weaker body armor goes to hero ' + goes('steel_platebody') + ', not the one it helps');
   return out;
 }
@@ -114,6 +121,7 @@ const MUTANTS = [
   ['SR-3 one Rare of the cell is deposited', W + 'item-acts.js', 'putAway(st, [], sub.same, chest)', 'putAway(st, [], [p], chest)'],
   ['SR-4 the press forgets its slot', W + 'item-acts.js', "repaint, false, el.getAttribute('data-slot'))", 'repaint)'],
   ['SR-4 one press for two rings', 'src/shell/item-verdicts.js', 'if (all.length < 2 || item.worn', 'if (all.length < 9 || item.worn'],
+  ['SR-5 a copy goes to another hero', 'src/shell/windows/shop-iron/compare.js', 'WORN_ON.includes(mine.slot)', "(WORN_ON.includes(mine.slot) && mine.verdict !== 'worn')"],
   ['SR-5 a perk ring goes to whoever it helps most', 'src/shell/windows/shop-iron/compare.js', "Object.freeze(['ring1', 'ring2', 'necklace', 'earrings', 'cape'])", 'Object.freeze([])'],
 ];
 

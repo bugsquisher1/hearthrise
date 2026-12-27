@@ -72,7 +72,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const off = await page.evaluate(NEWS);
     if (off.look || off.ui || off.hud || off.asked) fails.push('PF-1 a phone that never asked draws or fetches the new screens: ' + JSON.stringify(off));
     const go = async (word) => { await page.goto(page.url().split('?')[0] + '?phone=' + word, { waitUntil: 'domcontentloaded' }); await reloadAndPlay(page); await page.waitForTimeout(400); };
-    await go('new');
+    await go('New');
     const kept = await page.evaluate(() => localStorage.getItem('hr-phone-look'));
     await page.goto(page.url().split('?')[0], { waitUntil: 'domcontentloaded' });
     await reloadAndPlay(page);
@@ -270,6 +270,21 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await shot(page, side + '-8-report');
         await say('PF-5', ['[data-hs-win="hunt-summary"] .hsum-actions > button', '[data-hs-win="hunt-summary"] .hs-close']);
         const cols = await page.evaluate(() => { const e = document.querySelector('.hsum-card.is-on .rr-cols'); return { h: e.clientHeight, w: e.scrollWidth - e.clientWidth }; });
+        /* read on a phone (Tyler, 2026-12-27: "Hunt report is hard to read"): every hero across the page, the hunt's figures a size up, no press cut, and more of
+           the page to the report than to its presses */
+        const hard = await page.evaluate(() => {
+          const card = document.querySelector('.hsum-card.is-on'), all = (q) => [...card.querySelectorAll(q)].filter((e) => e.getClientRects().length), out = [], wide = card.getBoundingClientRect();
+          for (const e of all('.rr-heroes > li, .rr-facts > section, .rp-figs dd')) { const r = e.getBoundingClientRect(); if (r.left < wide.left - 1 || r.right > wide.right + 1) out.push((e.className || e.tagName) + ' off the page'); }
+          for (const b of all('.hsum-actions > button')) if (b.scrollWidth > b.clientWidth + 1) out.push(b.innerText + ' cut');
+          const px = Math.min(...all('.rp-figs dd:not(.rp-sub)').map((e) => parseFloat(getComputedStyle(e).fontSize))), up = innerHeight > innerWidth;
+          if (px < (up ? 22 : 18)) out.push('figures of ' + px + ' px');
+          if (!all('.rp-figs dd').length || !all('.rr-heroes > li').length) out.push('no figures or no heroes to read');
+          if (wide.height < card.closest('.hs-win-body').clientHeight - 40) out.push('the report is ' + Math.round(wide.height) + ' px tall in a page of ' + card.closest('.hs-win-body').clientHeight);
+          const free = card.querySelector('.hsum-foot').getBoundingClientRect().top - wide.top, page = up ? card.clientHeight : card.querySelector('.rr-cols').clientHeight;
+          if ((up && getComputedStyle(card).overflowY !== 'auto') || free < page * .6) out.push('the report has ' + Math.round(free) + ' px over its presses');
+          return out.join(', ');
+        });
+        if (hard) fails.push('PF-5 ' + side + ': the report is hard to read: ' + hard);
         if (cols.h < 150 || cols.w > 1) fails.push('PF-5 ' + side + ': the report\'s page is ' + cols.h + ' px tall and ' + cols.w + ' px too wide');
       }
     }
@@ -295,6 +310,7 @@ const MUTANTS = [
   ['PF-8 a notice takes the lesson\'s room', CSS, 'margin: 0 auto; max-height: max(150px, 100dvh - 300px);', 'margin: 0 auto;'],
   ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
+  ['PF-5 the party is a strip off the page again', CSS, '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%;', '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 580px;'],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',

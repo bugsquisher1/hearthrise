@@ -10,7 +10,8 @@
 //   outfitPress(...)            each hero's own `shop_buy` intents, one after another at the price the Shop showed, then its Equip
 //   outfitWear(cs, bought)      that Equip: the hero's upgrades, and every piece the press paid for, a tie with a piece of the bag's or not. Pure
 // The total is on the button before the press, as on every Buy. Every price is the server's and the server judges every buy; the first
-// refusal stops the buying and is the answer, and what was bought before it still goes on.
+// refusal stops the buying and is the answer, and what was bought before it still goes on. A hero whose bag has no space is left out of the plan
+// and named (`full`), and the rest are served: one full bag stopped the whole party's buy (the 50-party audit, 2026-12-26, 15 of 50 parties).
 // ════════════════════════════════════════════════════════════════════════
 import { bagTakes, nameOf } from '../session/item-sections.js';
 import { huntEquip } from '../session/hunt-equip-intents.js';
@@ -31,7 +32,7 @@ export const KEEP_GP = 500;
 /**
  * What one press buys for `heroes` ([{ slot, name, picks }], picks as next-buy.js gearPicks gives them) out of `purse`, or null when that is
  * fewer than two pieces (one piece is the Next buy row's).
- * @returns {{ buys: {slot:number, at:string, offer:string, id:string, gold:number}[], total: number, left: number, names: string[], title: string } | null}
+ * @returns {{ buys: {slot:number, at:string, offer:string, id:string, gold:number}[], total: number, left: number, names: string[], title: string, full?: string[] } | null}
  */
 export function outfitPlan(heroes, purse) {
   if (!Number.isSafeInteger(purse)) return null;
@@ -44,30 +45,61 @@ export function outfitPlan(heroes, purse) {
   if (took.length < 2) return null;
   const per = heroes.map((h) => ({ h, ids: took.filter((x) => x.h === h).map((x) => itemName(x.p.id)) })).filter((x) => x.ids.length);
   return { buys: per.flatMap(({ h }) => took.filter((x) => x.h === h).map((x) => ({ slot: h.slot, at: x.p.slot, offer: x.p.offer, id: x.p.id, gold: x.p.gold }))), total: purse - KEEP_GP - left, left: left + KEEP_GP,
-    names: per.map((x) => x.h.name), title: per.map((x) => x.h.name + ': ' + x.ids.join(', ')).join('\n') };
+    names: per.map((x) => x.h.name), title: per.map((x) => x.h.name + ': ' + x.ids.join(', ')).join('\n'), full: heroes.filter((h) => h.full).map((h) => h.name) };
 }
 
-/** The account's heroes as outfitPlan reads them, the viewed one first. A hero whose sections are not read yet is left out, never guessed. */
+/** The account's heroes as outfitPlan reads them, the viewed one first. A hero whose sections are not read yet is left out, never guessed.
+    `full`: the bag has no space for a piece the hero would wear, so those are not offered: they would go to Storage (2346-shop-to-storage.sql). */
 export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) => o && o !== cs)).filter(Boolean)
-  .map((h) => ({ slot: h.slot, name: nameOf(h) || '', picks: gearPicksOf(h, upgradeOf(h)) }));
+  .map((h) => { const all = gearPicksOf(h, upgradeOf(h)), picks = all.filter((p) => bagTakes(h, p.id)); return { slot: h.slot, name: nameOf(h) || '', picks, full: picks.length < all.length }; });
+
+/** "Tansy: Bag full": the heroes a full bag leaves out, or ''. */
+export const fullWords = (names) => (names && names.length ? listWords(names, 4) + ': ' + t('party.seat_bag') : '');
 
 /** The row's words: whose gear it is, and what the purse keeps. */
-export const outfitWords = (plan) => t('shop.outfit_words', { who: listWords(plan.names, 4), left: gold(plan.left) });
+export const outfitWords = (plan) => [t('shop.outfit_words', { who: listWords(plan.names, 4), left: gold(plan.left) }), fullWords(plan.full)].filter(Boolean).join(' · ');
 
-/* The buys of `plan`, one after another; `got` gathers each hero's new pieces (hero -> buys), `tick(n)` says which is out. The first refusal ends it, and so does
-   a full bag: these are bought to be worn, and the server would send one the bag has no space for to Storage (2346-shop-to-storage.sql). */
-async function buyEach(plan, heroAt, got, tick) {
-  let n = 0;
-  for (const [i, b] of plan.buys.entries()) {
-    const h = heroAt(b.slot);
-    if (!h) continue;
-    tick(i + 1);
-    if (!bagTakes(h, b.id)) return { ok: false, error: 'bag_full', verb: 'shop_buy', bought: n };
+/* The pieces of `left` the hero's bag has space for, bought into `took`; answers the first refusal, or null */
+async function buySome(h, left, took, tick) {
+  for (const b of left) {
+    if (!bagTakes(h, b.id)) continue;
+    tick();
     const r = await h.edgeIntent('shop_buy', { offer: b.offer, qty: 1, shown: b.gold });
-    if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });
-    got.set(h, (got.get(h) || []).concat(b)); n += 1;
+    if (!r || !r.ok) return r || { ok: false, error: 'network' };
+    took.push(b);
   }
-  return { ok: true };
+  return null;
+}
+
+/* One hero's buys, `mine`: as many as its bag has space for, put on, then the rest into the space that made (what comes off goes to Storage when the bag is
+   full: wear-room.js). `no`: the first refusal of a buy, which ends the press; `worn`: of an Equip; `full`: pieces are left and the bag takes none. */
+async function buyFor(account, h, mine, tick) {
+  let left = mine, n = 0;
+  while (left.length) {
+    const took = [];
+    const no = await buySome(h, left, took, tick);
+    if (!took.length) return { n, no, full: !no };
+    n += took.length;
+    const worn = await putOn(account, h, took);
+    if (no || !worn || !worn.ok) return { n, no, worn: worn && worn.ok ? null : worn || { ok: false, error: 'network' } };
+    left = left.filter((b) => !took.includes(b));
+  }
+  return { n };
+}
+
+/* Every hero's, one hero after another; `stuck` gathers the names a full bag stopped */
+async function buyAll(account, plan, heroAt, tick, stuck) {
+  let bought = 0, worn = null;
+  for (const slot of new Set(plan.buys.map((b) => b.slot))) {
+    const h = heroAt(slot);
+    if (!h) continue;
+    const r = await buyFor(account, h, plan.buys.filter((b) => b.slot === slot), tick);
+    bought += r.n;
+    if (r.no) return Object.assign({}, r.no, { bought });
+    if (r.worn && !worn) worn = r.worn;
+    if (r.full) stuck.push(nameOf(h) || '');
+  }
+  return worn || (stuck.length ? { ok: false, error: 'bag_full', verb: 'shop_buy', bought } : { ok: true });
 }
 
 /**
@@ -93,28 +125,20 @@ async function putOn(account, h, bought) {
   return wearPlan(account, h, up.ops, up.wear);
 }
 
-async function putOnEach(account, got) {
-  for (const [h, bought] of got) {
-    const r = await putOn(account, h, bought);
-    if (!r || !r.ok) return r || { ok: false, error: 'network' };
-  }
-  return { ok: true };
-}
+/** THE RECEIPT (playtest loop 14: a 45,900 gp press never said what it got): the count and total, then each hero's pieces;
+    `short` (a phone, where 24 pieces filled the Shop: the 50-party audit, 2026-12-26) stops at the count and total. Pure. */
+export const doneWords = (plan, short = false) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...(short ? [] : plan.title.split('\n'))].join('. ') + '.';
 
-/** THE RECEIPT (playtest loop 14: a 45,900 gp press never said what it got): the count and total, then each hero's pieces. Pure. */
-export const doneWords = (plan) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...plan.title.split('\n')].join('. ') + '.';
-
-/** THE PRESS: `plan` bought as shown, then each hero that got something puts it on, what was bought before a refusal too. */
+/** THE PRESS: `plan` bought as shown, a hero at a time, each putting on what it got, what was bought before a refusal too. */
 export function outfitPress(ctx, cs, sc, repaint, plan) {
   const heroAt = (slot) => (slot === cs.slot ? cs : ctx.peers().find((o) => o.slot === slot) || null);
-  const count = plan.buys.length, tick = (n) => { sc.msg = t('shop.outfit_busy', { n, count }); repaint(); };
-  return runIntent(sc, repaint, async () => {
-    const got = new Map(), bought = await buyEach(plan, heroAt, got, tick), worn = await putOnEach(ctx.account, got);
-    return bought.ok ? worn : bought;
-  }, t('town.buying'), () => doneWords(plan), cs).then((r) => {
+  const count = plan.buys.length;
+  let out = 0;
+  const tick = () => { out += 1; sc.msg = t('shop.outfit_busy', { n: out, count }); repaint(); }, stuck = [];
+  return runIntent(sc, repaint, () => buyAll(ctx.account, plan, heroAt, tick, stuck), t('town.buying'), () => doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), cs).then((r) => {
     /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
     const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
-    if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }
+    if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [(r.error === 'bag_full' && fullWords(stuck.filter(Boolean))) || sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }
     return r;
   });
 }

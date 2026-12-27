@@ -194,10 +194,14 @@ async function fightArm(boot) {
   await tick(db); await tick(db);
   if (await lines(db, 'broke the Rat King%') !== 1 || !same(await one(db, 'select public.hr_clan_boss_broken($1)', [B]), [FIRST])) bad.push('CB-BROKEN one break made ' + await lines(db, 'broke the Rat King%') + ' lines, the engine reads ' + JSON.stringify(await one(db, 'select public.hr_clan_boss_broken($1)', [B])));
   const [a2, b2] = [await fighter(db, A), await fighter(db, B)];
-  await hunt(db, M, A, 'closed', from + 30 * 60000, 30); await hunt(db, M, B, 'viewed', from + 30 * 60000, 30);
+  /* (one already laid on the four as it breaks may still be countered: at most one, in the first settle, and none after) */
+  await hunt(db, M, A, 'closed', from + 30 * 60000, 3); await hunt(db, M, B, 'viewed', from + 30 * 60000, 3);
+  const [am, bm] = [await fighter(db, A), await fighter(db, B)];
+  await hunt(db, M, A, 'closed', from + 33 * 60000, 27); await hunt(db, M, B, 'viewed', from + 33 * 60000, 27);
   const [a3, b3] = [await fighter(db, A), await fighter(db, B)];
-  for (const [u, x, y] of [[A, a2, a3], [B, b2, b3]]) {
-    if (y.countered[FIRST] !== x.countered[FIRST]) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (y.countered[FIRST] - x.countered[FIRST]) + ' more times');
+  for (const [u, x, m, y] of [[A, a2, am, a3], [B, b2, bm, b3]]) {
+    if (m.countered[FIRST] > x.countered[FIRST] + 1) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (m.countered[FIRST] - x.countered[FIRST]) + ' times in the first settle');
+    if (y.countered[FIRST] !== m.countered[FIRST]) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (y.countered[FIRST] - m.countered[FIRST]) + ' more times');
     if (!(Number(y.milli) > Number(x.milli))) bad.push('CB-FIGHT ' + NAMES[u] + '\'s next half hour added nothing');
   }
   if ((await viewOf(db, A)).fight.attacks.find((a) => a.id === FIRST).counter === null) bad.push('CB-BROKEN a broken attack\'s Counter is still hidden');

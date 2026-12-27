@@ -33,6 +33,7 @@ import { goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
 import { deeper, limitHtml, limitNow, limitStep, pastTop, patchLimit } from './depth-limit.js';
 import { asksFirst } from '../armed-ask.js';
+import { lateImport } from '../../utils/late-import.js';
 import { planAskOf } from '../go-ask.js';
 import { trainsNow } from '../training-words.js';
 
@@ -110,10 +111,14 @@ export function stanceSavedWords(d, risk, out = null) {
   return t((d && d.playing) || out ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
 }
 
+const ROOM_URL = new URL('../make-room.js', import.meta.url).href + new URL(import.meta.url).search;
+let room = null;
 /** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head, and so is "Press again to go."
     alone, which its press says by its new words: the new page keeps it for a screen reader (hunts-iron.css). */
-export function sayFoot(line, sc) {
-  text(line, sc.msg);
+export function sayFoot(line, sc, ctx) {
+  /* a start refused for a full bag carries the way out (../make-room.js, asked for by the first such answer) */
+  if (!room && sc.refused && sc.refused.said === sc.msg && /"bag_full"/.test(JSON.stringify(sc.refused.r))) lateImport(ROOM_URL).then((m) => { room = m; if (line.isConnected) m.sayWithRoom(line, sc, ctx); }, () => {});
+  if (room) room.sayWithRoom(line, sc, ctx); else text(line, sc.msg);
   attr(line, 'data-of', !sc.msg ? null : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
 }
 

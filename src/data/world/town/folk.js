@@ -4,7 +4,7 @@
 // Tyler 2026-11-16: "it doesn't feel 'alive' what so ever." People going about their work, each in a body of their own
 // (art/world/townsfolk, tools/world-art/import-townsfolk-2026-11-16.mjs): a carter hauling between the arrival yard's crates
 // and the trough, a water carrier between the well and Hearth Square, a dock porter on the quay, a market woman looking about
-// at her stall, a sweeper working the lane in front of the stalls and a fishwife at the harbour. src/world/town-folk.js walks
+// at her stall, a sweeper working the lane in front of the stalls and a fishwife at the harbour; nine more since 2026-12-26. src/world/town-folk.js walks
 // them; nothing here is read by the server, spends, gates or blocks a step, no one can be fought or hurt, and no one is a player: no player menu.
 //
 //   FOLK_TICK_HZ   everything a townsperson shows (where it stands, its walk and idle frames) changes on
@@ -53,6 +53,34 @@ export const FOLK = Object.freeze({
     /* the fishwife at the harbour's stalls */
     person({ id: 'fishmonger', body: 'folk_fishmonger', speed: 1, offsetMs: 3000,
       route: [stop(122, 85, 10000, 'e'), stop(122, 85, 6000, 's'), stop(122, 85, 8000, 'e')] }),
+    /* NINE MORE (Tyler 2026-12-26: "we obviously need more npcs than we have lmfao"; tools/world-art/town-people-2026-12-26.mjs), each by the
+       work they do. The lamplighter: the two braziers at the ring's south corners, one and then the other */
+    person({ id: 'lamplighter', body: 'folk_lamplighter', speed: 1, offsetMs: 9000,
+      route: [stop(110, 57, 22000, 'ne'), stop(123, 57, 20000, 'nw')] }),
+    /* the flower girl: from the lane west of the ring to the paving in front of it, quick on her feet */
+    person({ id: 'flower_girl', body: 'folk_girl', speed: 1.7, offsetMs: 15000,
+      route: [stop(106, 54, 16000, 'e'), stop(117, 60, 9000, 'n'), stop(117, 60, 9000, 'w')] }),
+    /* the scholar: reading behind the benches, a few steps and then the next page */
+    person({ id: 'scholar', body: 'folk_scholar', speed: 0.8, offsetMs: 2000,
+      route: [stop(124, 60, 26000, 'sw'), stop(130, 60, 22000, 's')] }),
+    /* the merchant: up and down in front of the bank */
+    person({ id: 'merchant', body: 'folk_merchant', speed: 1.1, offsetMs: 5000,
+      route: [stop(111, 23, 19000, 's'), stop(121, 23, 16000, 'nw')] }),
+    /* the miner: on the mine road, between the quarry floor and the square */
+    person({ id: 'miner', body: 'folk_miner', speed: 1.3, offsetMs: 12000,
+      route: [stop(134, 41, 12000, 'w'), stop(141, 41, 18000, 'ne')] }),
+    /* the old traveler: in the arrival yard, watching who comes back through the gate */
+    person({ id: 'old_traveler', body: 'folk_old_traveler', speed: 0.9, offsetMs: 0,
+      route: [stop(80, 25, 24000, 'n'), stop(78, 30, 15000, 's')] }),
+    /* the woodcutter: on the high street, in from the Westwood */
+    person({ id: 'woodcutter', body: 'folk_woodcutter', speed: 1.4, offsetMs: 18000,
+      route: [stop(68, 51, 15000, 's'), stop(78, 51, 13000, 'e')] }),
+    /* the fisherman: on the boardwalk, looking out over the river mouth */
+    person({ id: 'fisherman', body: 'folk_fisherman', speed: 1, offsetMs: 8000,
+      route: [stop(111, 88, 21000, 's'), stop(117, 88, 17000, 'se')] }),
+    /* the farmhand: between the plots with the hay rake */
+    person({ id: 'farmhand', body: 'folk_farmhand', speed: 1.1, offsetMs: 11000,
+      route: [stop(41, 85, 19000, 'n'), stop(48, 86, 16000, 's')] }),
     /* Harry (docs/design/redesign/25-factions.md): firewood from his cart on the square's west side to the Great Hearth's wood bay, and back */
     person({ id: 'wood_hauler', body: 'folk_wood_hauler', name: 'people.harry', says: Object.freeze(['people.say_harry_1', 'people.say_harry_2', 'people.say_harry_3']), speed: 1.3, offsetMs: 4000,
       route: [stop(106, 44, 15000, 'n'), stop(110, 50, 17000, 'n')] }),

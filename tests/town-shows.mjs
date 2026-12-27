@@ -464,6 +464,7 @@ const ARMS = {
       for (const [file, fn] of PINNED_LATER) await db.exec(ownBody(MIG(file), fn));
       await asOldLadder((sql) => db.exec(sql), async () => { for (const f of CHAIN) await db.exec(PARTS[f] ? PARTS[f].map((fn) => ownBody(plantIn(f), fn)).join(String.fromCharCode(10)) : plantIn(f)); });
       await plannedHelpers(db);
+      await db.exec(MIG('3226-training-in-its-yard.sql'));   // over the planned helpers' images, as a replay does
     } catch (e) {
       out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180));
       await db.exec('rollback to savepoint again');

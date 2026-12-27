@@ -16,7 +16,7 @@ import { LIVE_EVENTS } from '../../src/data/live-events.js';
 import { huntName } from '../../src/session/party-sections.js';
 import { roleName } from '../../src/shell/role-name.js';
 import { statLines } from '../../src/shell/bag-model.js';
-import { kindWords, sourcesOf, usesOf, wherePlaces } from '../../src/shell/item-lore.js';
+import { kindWords, signatureRuleOf, sourcesOf, usesOf, wherePlaces } from '../../src/shell/item-lore.js';
 import { dropWhereWords } from '../../src/shell/hunt-ground-facts.js';
 import { signaturesOn } from '../../src/shell/loot-odds.js';
 import { groundPages } from '../../src/shell/wiki-model.js';
@@ -39,7 +39,7 @@ export function discordBook() {
     const from = sources(id, carried.get(id));
     if (!from.length) return null;
     return { id, name: ITEMS[id].n, kind: kindWords(id), level: ITEMS[id].reqSkill === 'level' ? ITEMS[id].reqLv || null : null, line: ITEM_DESC[id] || '',
-      art: PIXEL_DIR + fileFor(id), stats: statLines(id).map((s) => `${s.label} ${s.text}`), rule: SIGNATURES[id] ? SIGNATURES[id].tip : null, from, uses: usesOf(id) };
+      art: PIXEL_DIR + fileFor(id), stats: statLines(id).map((s) => `${s.label} ${s.text}`), rule: signatureRuleOf(id) || null, from, uses: usesOf(id) };
   }).filter(Boolean);
   const names = Object.fromEntries(Object.entries(ITEMS).map(([id, r]) => [id, r.n]));
   for (const [id, s] of Object.entries(SIGNATURES)) names[id] = s.name;

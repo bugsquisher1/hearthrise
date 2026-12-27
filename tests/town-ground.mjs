@@ -14,6 +14,8 @@
 //         paints the same picture, one that hands back made-up pixels (Tor, LibreWolf) gets the map's own tiles
 //   TG-9  a square once painted is kept for the page: painted for the next hero's town it is copied, the same px, and a town with its houses elsewhere
 //         never gets the old one's ground
+//   TG-10 the quarry can be walked by eye (Tyler, 2026-12-26: "kinda janky to walk through and see your character"): its floor is quieter than a street, rock is drawn
+//         in the middle of the tiles that block and of no tile a hero stands on, and no boulder lies where a hero would walk through it
 //
 //   node tests/town-ground.mjs            the rules
 //   node tests/town-ground.mjs --mutate   each planted defect turns its rule red
@@ -176,6 +178,24 @@ export function findings(o = {}) {
   if (again) say('TG-9', 'the next hero\'s town paints ' + again + ' slices of a square this page has painted');
   if (one.some((v, i) => v !== two[i] || v !== plainly[i])) say('TG-9', 'a square kept for the page is not the one that was painted');
   if (!one.some((v, i) => v !== bare[i])) say('TG-9', 'a town without its houses is given the ground of the one with them');
+  /* TG-10 */
+  const spread = (id) => { const t = TERRAINS[id], [cols, rows] = t.cycle, L = []; for (const [sx, sy] of t.tiles['1111'].slice(0, cols * rows)) for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const v = SHEET.px[(sy + y) * SHEET.w + sx + x]; L.push(0.3 * (v & 255) + 0.59 * ((v >> 8) & 255) + 0.11 * ((v >> 16) & 255)); } const m = L.reduce((a, v) => a + v, 0) / L.length; return Math.sqrt(L.reduce((a, v) => a + (v - m) ** 2, 0) / L.length); };
+  const loud = spread(o.floor || 'townside_gravel'), street = spread('townside_cobble');
+  if (loud > street * 0.75) say('TG-10', 'the quarry\'s floor varies by ' + loud.toFixed(1) + ' in light, a street by ' + street.toFixed(1) + ': a hero is lost on it');
+  const R = NAMES.indexOf('rock') * 3, stone = new Set(pal.slice(R, R + 3)), blocks = (x, y) => ['rock', 'peak'].includes(plan.by(x, y)), Q = o.quarry || P;
+  let wrong = 0, asked = 0, first = '';
+  for (const [cx, cy] of [[10, 1], [11, 1], [10, 2], [11, 2]]) {
+    const px = Q.paint(cx * SIZE, cy * SIZE, SIZE, new Uint32Array(SIZE * SIZE));
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = cx * 16 + x, Y = cy * 16 + y;
+      if (X >= map.w || Y < 29 || Y >= 53 || !(blocks(X, Y) || own(X, Y) === 'gravel')) continue;
+      asked++;
+      if (stone.has(px[(y * T + 16) * SIZE + x * T + 16]) !== blocks(X, Y)) { wrong++; first = first || X + ',' + Y; }
+    }
+  }
+  if (asked < 300) say('TG-10', 'only ' + asked + ' tiles of the quarry looked at: it has moved');
+  if (wrong) say('TG-10', wrong + ' tiles of the quarry look open and block, or look like rock and are open, such as ' + first);
+  for (const b of o.things || map.objects) if (/^(havora_scree|corner_rubble)/.test(b.id) && own(b.x, b.y) === 'gravel') say('TG-10', b.id + ' at ' + [b.x, b.y] + ' looks like ore and a hero walks through it');
   return bad;
 }
 
@@ -194,6 +214,9 @@ const MUTANTS = [
   ['TG-8', 'colors shifted further than the palette can put right', () => ({ shift: 64 })],
   ['TG-9', 'nothing is kept', () => ({ forgets: true })],
   ['TG-9', 'one ground for every town', () => ({ oneTown: true })],
+  ['TG-10', 'a floor as busy as a street', () => ({ floor: 'townside_cobble' })],
+  ['TG-10', 'rock drawn a tile off what blocks', () => { const p = painter(); return { quarry: { paint: (x, y, s, out) => p.paint(x + T, y, s, out) } }; }],
+  ['TG-10', 'a boulder on the quarry\'s floor', () => ({ things: [{ id: 'havora_scree_a', x: 178, y: 42 }] })],
   ['TG-7', 'a birch in front of the path to the bridge', () => ({ trees: [{ id: 'town_birch', x: 25, y: 8 }] })],
 ];
 

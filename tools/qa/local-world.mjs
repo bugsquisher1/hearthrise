@@ -1051,11 +1051,17 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('[data-hs-win="settings"]'));
     },
+    /** The first screen (src/app/first-entry.js) stands over a new party's hero on every entry until its hunt begins: put it away, as a player who shuts it. */
+    async shutFirstScreen() {
+      const first = '.hs-win:is([data-hs-win="characters"], [data-hs-win="recruit"]):not([hidden], .is-leaving)';
+      for (let i = 0; i < 3 && await page.$(first); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+    },
     /** Hunts window -> the ground -> Enter (the same two presses a player makes). Entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
       const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
       const { HUNT_INDEX } = await import('../../src/data/hunts.js');
       if (here && (await page.evaluate(() => document.querySelector('.ht-name')?.textContent || '')) === (HUNT_INDEX[huntId] || {}).name) return;
+      await this.shutFirstScreen();
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');

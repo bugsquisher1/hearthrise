@@ -218,7 +218,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const sell = readFileSync(join(base, SELL), 'utf8');
   const chips = sell.match(/data-hs-act="ms-chip" data-chip="[a-z]+"/g) || [];
   ok('W8', chips.length === 2 && chips.every((c) => /suggested|last/.test(c)), 'the sheet\'s one-press chips are Suggested and Your last price only: ' + chips.join(' '));
-  ok('W8', /lastAsk\(sc, f\.pick\) : suggested\(f\.pick, s\)/.test(sell), 'a chip reads the player\'s own price or the catalogue, never the market');
+  ok('W8', /lastAsk\(sc, f\.pick\) : sellSuggested\(sc, f\.pick, s, bidOf\(cs, f\.pick\), whole0\(f\.qty\)\)/.test(sell), 'a chip reads the player\'s own price or the catalogue, never the market');
 
   /* W9 no name crosses */
   const row = M.summaryOf({ item_id: 'coal', seller_name: 'Marlow', seller_user_id: 'u', listable: true, lowest: 3, for_sale: 1 });
@@ -243,6 +243,14 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W11', S.suggested(HALL, wide) === hallmarked, 'a Hallmarked ring suggests ' + S.suggested(HALL, wide) + ', not ' + shop + ' + ' + tierRow.hallmark.gold + " + the gem's book = " + hallmarked);
   const low = hallmarked - 100;
   ok('W11', S.suggested(plainId, wide) === book && S.suggested(HALL, { floor: 1, ceiling: low }) === low, 'the plain ring keeps its book, and a ceiling still clamps');
+
+  /* ...and on the Sell sheet never under what the Shop pays, the cut and the fee taken (the 50-party audit, 2026-12-26: 570 for a crate the Shop buys at 570) */
+  const keeps = (qty, ask) => M.netLotOf(RULES, qty, ask) - M.feeOf(RULES, qty, ask), sheet = { rules: RULES, sell: { ask: '', qty: '' } };
+  for (const qty of [1, 3]) { const a = S.sellSuggested(sheet, plainId, wide, book, qty); ok('W11', keeps(qty, a) >= qty * book && keeps(qty, a - 1) < qty * book, qty + ' the Shop buys at ' + book + ' are suggested at ' + a); }
+  ok('W11', S.sellSuggested(sheet, plainId, wide, 1, 1) === book && S.sellSuggested(sheet, plainId, wide, null, 1) === book, 'a Shop that pays little moves the Suggested price');
+  ok('W11', S.sellSuggested({ rules: null }, plainId, wide, book, 1) === null && S.sellSuggested(sheet, plainId, { floor: 1, ceiling: book }, book, 1) === book, 'before the fee is read, or at the ceiling, Suggested is ' + S.sellSuggested({ rules: null }, plainId, wide, book, 1));
+  S.fillPrice(sheet, plainId, wide, null, book, 3);
+  ok('W11', sheet.sell.ask === String(S.sellSuggested(sheet, plainId, wide, book, 3)), 'the sheet opens at ' + sheet.sell.ask);
 
   /* W12 the Sell sheet's head stays on screen (screen 09 of the jewelry sample: a graded name cut at the top) */
   const css = readFileSync(join(base, 'src/styles/market.css'), 'utf8');
@@ -521,7 +529,8 @@ const MUTANTS = [
   { test: 'W6', file: GESTURE, from: "r.error === 'network' || ", to: '', why: 'a dropped connection reads as a refusal, so the next press is a NEW gesture and buys twice' },
   { test: 'W6', file: CATCH, from: "if (/^market_/.test(String(body.verb))) return server.accrue(body); ", to: '', why: 'the catch-up retry takes a key the window never saw' },
   { test: 'W7', file: NEWS, from: 'h.at > seenAt && ', to: '', why: 'every old sale is told again' },
-  { test: 'W8', file: SELL, from: "el.getAttribute('data-chip') === 'last' ? lastAsk(sc, f.pick) : suggested(f.pick, s)", to: "el.getAttribute('data-chip') === 'last' ? s.lastEach : suggested(f.pick, s)", why: 'one press prices a good from a number a wash pair can print' },
+  { test: 'W11', file: SELL, from: 'const even = Math.max(book, evenListAsk(sc.rules, Math.max(1, qty || 0), pays));', to: 'const even = book;', why: 'Suggested pays less than the Shop' },
+  { test: 'W8', file: SELL, from: "el.getAttribute('data-chip') === 'last' ? lastAsk(sc, f.pick) : sellSuggested(", to: "el.getAttribute('data-chip') === 'last' ? s.lastEach : sellSuggested(", why: 'one press prices a good from a number a wash pair can print' },
   { test: 'W9', file: MODEL, from: "return { id: raw.item_id, listable: raw.listable === true,", to: "return { ...raw, id: raw.item_id, listable: raw.listable === true,", why: 'the row keeps whatever the read carried' },
   { test: 'W11', file: SELL, from: 'const book = jewelSuggestedAsk(id, ITEMS) ?? (ITEMS[id] && Number(ITEMS[id].v));', to: 'const book = ITEMS[id] && Number(ITEMS[id].v);', why: 'a Hallmarked ring suggests its 260 book' },
   { test: 'W12', file: 'src/styles/market.css', from: '.hw-mk-sell .hw-mk-head { position: sticky; top: 0; z-index: 1; background: var(--fill-1); }', to: '', why: 'the price field scrolls the picked name out of sight' },

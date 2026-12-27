@@ -660,6 +660,7 @@ export const MORE_WORDS = {
   Weakened: 'Osłabienie',
   Silenced: 'Uciszenie',
   Stunned: 'Ogłuszenie',
+  'Blinded': 'Oślepienie',
   'Burning': 'Podpalenie',
   'Burning Ground': 'Płonąca Ziemia',
   'Blinded': 'Oślepienie',

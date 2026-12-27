@@ -39,6 +39,13 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
 
+**Five new Ultimate Abilities.** Each unlocks at the eighth point in its talent tree. Living Flame is always on. Add the other four to your Action Bar from Talents.
+- **Living Flame** (Wildfire): your fire abilities set enemies on fire. When a burning enemy dies, the fire spreads to up to 3 enemies nearby.
+- **Get Behind Me** (Shieldwall): protects your most injured ally for 5 seconds. Half the damage from monster attacks on that ally hits the hero using it instead.
+- **White Out** (Deep Frost): hits an area with frost and leaves a snowstorm. Enemies in it can't attack from range, except bosses.
+- **Bleed Them Dry** (Bloodletting): your Bleeding on nearby enemies deals all of its remaining damage at once, increased by 70%.
+- **Nothing Wasted** (Reckoning): healing past full health is stored. Use it to damage all enemies in an area.
+
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
 **The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.

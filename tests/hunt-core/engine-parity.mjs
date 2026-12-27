@@ -543,6 +543,7 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'w.units.push(u);', 'placeRow drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = true;', 'a pack\'s alive, not a unit\'s'],
   ['src/core/arena/fight.js', 'world.units = units;', 'an arena\'s new world, before its first swing'],
+  ['src/core/arena/fight.js', 'world.units = world.units.filter((o) => o.id !== u.id).concat(back);', 'a fallen hero comes back between swings (an arena\'s ground only)'],
   ['src/core/hunt/arena-step.js', 'w.units = units; staleIndex(inst);', 'the two sides turn about (an arena\'s ground only)'],
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],

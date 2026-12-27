@@ -74,7 +74,8 @@ const cases = {
       if (f.why === 'score') won++;
       const fell = new Map(f.events.filter((e) => e.type === 'kill').map((e) => [e.t, e.atMs - f.fromMs])), t = P.arenaTally(f);
       const deaths = [0, 1].map((n) => t.slice(n * 4, n * 4 + 4).reduce((s, r) => s + r.deaths, 0));
-      if (f.why === 'score' && (Math.max(...f.score) !== R.toKills || f.ms !== Math.max(...f.events.filter((e) => e.type === 'kill').map((e) => e.atMs - f.fromMs)))) return 'played on to ' + f.score + ' after it was won';
+      /* (two may fall at the instant that wins it: 16 to 14 is a score, 15 kept from before that instant is not) */
+      if (f.why === 'score' && (Math.max(...V.scoreAt(f, f.ms - 1)) >= R.toKills || f.ms !== Math.max(...f.events.filter((e) => e.type === 'kill').map((e) => e.atMs - f.fromMs)))) return 'played on to ' + f.score + ' after it was won';
       if (f.score[0] !== deaths[1] || f.score[1] !== deaths[0]) return 'score ' + f.score + ' for ' + deaths + ' deaths';
       for (let h = 0; h < 8; h++) {
         const l = f.lives.filter((x) => x.hero === h);

@@ -76,7 +76,8 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('arena_parties', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
   ('arena_parties', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('arena_fights', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key. The opponents'' hero names in it go within 14 days.'),
-  ('arena_fights', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.')
+  ('arena_fights', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('arena_fights', 'idem', 'none', 'no', '{}', '{}', 'The key of a press. Names no account.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 comment on table public.arena_parties is '3200-arena.sql: the party an account last fought with in the arena, which others meet. Server-only.';
 comment on table public.arena_fights is '3200-arena.sql: an account''s newest ten arena fights: parties, seed and what the engine judged. Server-only, kept 14 days.';

@@ -269,17 +269,17 @@ async function huntRule({ fails, open, shot, runs }) {
     await o.page.waitForTimeout(400);
   }
   if (runs('IT-7')) {
-    const said = () => o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.textContent.trim().toLowerCase(), asks: getComputedStyle(e.querySelector('.ht-leave-q')).visibility }));
+    const said = () => o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.textContent.trim().toLowerCase(), asks: getComputedStyle(e.querySelector('.ht-leave-q')).visibility, line: document.querySelector('.ht-bar > .hh-intent-msg').textContent }));
     const was = await said();
     await o.page.click('.ht-tools > .is-leave');
     const asked = await said();
-    if (!/leave hunt/.test(was.says) || was.asks !== 'hidden' || asked.asks !== 'visible' || asked.says !== was.says || asked.w !== was.w) fails.push('IT-7 Leave Hunt pressed once: ' + JSON.stringify([was, asked]));
+    if (!/leave hunt/.test(was.says) || was.asks !== 'hidden' || asked.asks !== 'visible' || asked.says !== was.says || asked.w !== was.w || was.line || asked.line !== 'Press again to leave') fails.push('IT-7 Leave Hunt pressed once: ' + JSON.stringify([was, asked]));
     /* confirmed, the plate itself says the wait at its own width: "Leave Hunt" stood gray beside "Leaving in 5s" (town review, eleventh check) */
     o.s.answer = Object.assign({}, o.s.answer, { hr_hunt_leave: () => { const h = o.s.env.hunt, session = Object.assign({}, h.session, { id: h.session_id, leave_at: new Date(o.s.env.hunt_server_now_ms + 45000).toISOString(), phase: 'leaving' }); o.s.env.hunt = Object.assign({}, h, { session }); return { ok: true, pending: true, session }; } });
     await o.page.click('.ht-tools > .is-leave');
     await wait(o.page, () => /Leaving in \d+s/.test(document.querySelector('.ht-tools').innerText), null, 5000);
     const going = await o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.innerText.trim(), all: e.parentElement.innerText.trim(), why: (document.querySelector('.hs-widget.is-hunt-topbar .ht-why:not([hidden])') || {}).textContent || '' }));
-    if (!/^Leaving in \d+s$/.test(going.says) || /leave hunt/i.test(going.all) || going.why || going.w !== was.w) fails.push('IT-7 Leave Hunt confirmed: ' + JSON.stringify([was, going]));
+    if (!/^Leaving in \d+s$/.test(going.says) || /leave hunt/i.test(going.all) || going.why || going.w !== was.w || (await said()).line) fails.push('IT-7 Leave Hunt confirmed: ' + JSON.stringify([was, going]));
   }
   if (runs('IT-4')) {
     const look = await o.page.$eval('.hi-analyzer', (e) => { const s = getComputedStyle(e), before = getComputedStyle(e, '::before'), tabs = e.querySelector('.ha-tabs');
@@ -1511,6 +1511,7 @@ const MUTANTS = [
   ['IT-7 a line hangs over the Analyzer while it counts', 'src/shell/widgets/hunt-topbar.js', "</span></div>' + hud.targetHtml();", "</span></div>' + hud.targetHtml() + '<p class=\"ht-why\" hidden>' + t('hud.leave_why') + '</p>';"],
   ['IT-7 the plate shrinks once confirmed', 'src/shell/widgets/hunt-topbar.js', "going ? leave.offsetWidth + 'px' : ''", "''"],
   ['IT-1 Invite All takes a hero\'s name', 'src/styles/iron-top.css', 'flex: none; width: min-content; align-self: stretch;', 'flex: none; align-self: stretch;'],
+  ['IT-7 the first press says nothing of the second', 'src/shell/widgets/hunt-topbar.js', 'if (!msg.textContent) text(msg, again);', ''],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', ".ht-leave-q { font-style: normal; visibility: hidden; }", ".is-leave:not([data-sure]) > .ht-leave-q { display: none; }"],
   ['IT-10 four suggestions stand over the hunting task', 'src/shell/widgets/iron-tasks.js', 'const SUGGESTED_MIN = 2;', 'const SUGGESTED_MIN = 9;'],
   ['IT-10 the list runs on under the Chat', 'src/shell/hud-room.js', '[...bars, c] : bars', 'bars : bars'],

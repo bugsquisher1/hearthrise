@@ -33,6 +33,7 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
+//   TI-17 the first question Talents asks shows all three Talent Trees and both presses whole at 1366x641 in three languages (the third party audit, 2026-12-27)
 //   TI-15 on half a screen (955x936, the 50-party audit, 2026-12-26) the picked Talent, its press and both tabs of the side are whole in three languages, and
 //         the map slides to the Talent picked
 //   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Ultimate Ability before it is learned, its
@@ -189,6 +190,21 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }));
     }
+    /* TI-17 the first question Talents asks, on a small laptop: every Talent Tree and both presses whole in the panel (the third party audit, 2026-12-27) */
+    if (runs('TI-17')) await Promise.all(LANGS.map(async (lang) => {
+      const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(5, { ...AT22, weapons: {}, hearth: {}, asks: true, refunded: 0 }), shippedFonts: true });
+      if (!up || !(await opened(page)) || !(await wait(page, (w) => document.querySelectorAll(w + '.itl-pop .itl-choice').length > 2, W, 20000))) fails.push('TI-17 CONTROL: the question did not open in ' + lang);
+      else {
+        await page.waitForTimeout(500);
+        await shot(page, 'talents-iron-first-' + lang);
+        const r = await page.evaluate((w) => {
+          const box = (e) => e.getBoundingClientRect(), pop = document.querySelector(w + '.itl-pop'), host = box(pop.closest('.itl-over-foot')), win = box(document.querySelector(w + '.hs-win-body')), all = [...pop.querySelectorAll('.itl-choice, .itl-act > button')];
+          return { n: all.length, out: all.filter((e) => { const b = box(e); return b.left < host.left - 1 || b.right > host.right + 1 || b.top < host.top - 1 || b.bottom > Math.min(host.bottom, win.bottom) + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 30)) };
+        }, W);
+        if (r.n !== 5 || r.out.length) fails.push('TI-17 at 1366x641 in ' + lang + ' (' + r.n + ' read) these are cut or out of sight: ' + r.out.join(' · '));
+      }
+      await ctx.close();
+    }));
     /* two pages at a time: four starve a four-core runner */
     const looks = SCREENS.map((x) => [...x, 'en']).concat(LANGS.slice(1).map((lang) => ['1366-town', 1366, 768, true, lang]));
     if (runs('TI-1')) for (const pair of [looks.slice(0, 2), looks.slice(2, 4), looks.slice(4)]) await Promise.all(pair.map(async ([size, width, height, town, lang]) => {
@@ -815,6 +831,7 @@ const planted = (over) => tickerMutant(over, pure);
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-17 the Talent Trees stand one under the other', 'src/shell/windows/talents/pops.js', "across: true, rows: list })", "rows: list })"],
   ['TI-15 the side gets what the map leaves', 'src/styles/iron-talents.css', 'minmax(0, 700px) minmax(240px, 1fr)', '700px minmax(0, 1fr)'],
   ['TI-15 the map stays where it was', 'src/shell/windows/talents/iron.js', 'if (sc.shown !== at && slim && place) view.scrollLeft', 'if (false) view.scrollLeft'],
   ['TI-0 a Talent has no mark of its own', DIR + 'iron-art.js', "thresher: ['harrow', 'area', 'area+echo',", "thresher: ['harrow', 'area', 'area+ecko',"],

@@ -71,6 +71,9 @@
 :root[data-phone]:not(:lang(en)) .ph-nav > span { letter-spacing: clamp(-.9px, calc((100vw - 433px) * .015), 0px); }   /* Personagem ran into Inventário */
 :root[data-phone]:not(:lang(en)) .ph-place > b { font-size: var(--t-small); letter-spacing: 0; }   /* Os Túmulos da Companhia */
 :root[data-phone]:not(:lang(en)) .hi-target-name { letter-spacing: 0; }
+:root[data-phone] #panel-world .hi-pop > .hi-pop-go > small { display: block; margin: 0; letter-spacing: 0; }   /* the sheet has room for what each Combat Rule sets over what it is set to */
+:root[data-phone] #panel-world .hi-pop > .hi-pop-go > small + span { margin: 0; }
+:root[data-phone] #panel-world .hi-pop > .hi-pop-go { min-height: 46px; }
 :root[data-phone] body:has(.hi-menu.is-open) .hi-target { visibility: hidden; }   /* it lay over the slot menu's title */
 :root[data-phone]:not(:lang(en)) .ph .ph-acts > .hh-tool { letter-spacing: 0; font-size: var(--t-micro); white-space: normal; line-height: 1.05; }
 :root[data-phone] .ph-nav[aria-pressed="true"] > span { color: var(--k-btn-sel); }

@@ -181,6 +181,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
           await tight(a.page, 'Hunt Preparation', '.rdy-who h3, .rdy-lv > span, .rdy .hf-risk-go > span, .rdy .hp-gives');
           const tall = await a.page.evaluate(() => [...document.querySelectorAll('.rdy-who h3')].filter((e) => e.getBoundingClientRect().height > 40).length), named = await a.page.evaluate(() => ((document.querySelector('.rdy-loads > [data-slot] > .rdy-of') || {}).innerText || ''));
           if (tall || named !== await a.page.evaluate(() => document.querySelector('.rdy-who h3').textContent)) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + tall + ' names stand a letter a line, the Loadout is under "' + named + '"');
+          const edge = await a.page.evaluate(() => { const r = [...document.querySelectorAll('.rdy-plate, .rdy .hw-hunt-enter')].map((e) => e.getBoundingClientRect()); return Math.round(Math.min(...r.map((x) => Math.min(x.left, innerWidth - x.right)))); });
+          if (edge < 10) fails.push('PF-9 ' + at + ' Hunt Preparation runs to the edge of the page: ' + edge + ' px');
           for (const l of await a.page.evaluate(LOST, ['.rdy .hw-hunt-enter'])) fails.push('PF-9 ' + at + ' Hunt Preparation: ' + l);
         }
       }
@@ -592,7 +594,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   }
   for (const [side, viewport] of Object.entries(SIZES)) {
     if (!runs('PF-2', 'PF-3', 'PF-4', 'PF-5')) break;
-    const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } },
+    const { ctx, page, errors } = await open({ viewport, touch: true, shippedFonts: true, before: NEW, residue: { coach: { hidden: true } },
       mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'))) { fails.push('PF-2 ' + side + ': the heroes and the hearth never came'); await ctx.close(); continue; }
     await page.waitForTimeout(600);
@@ -618,6 +620,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       const five = await page.evaluate(() => [...document.querySelectorAll('.hi-bar .hi-pop-go')].filter((e) => e.getBoundingClientRect().width >= 90 && e.scrollWidth <= e.clientWidth + 1).length);
       if (five !== 5) fails.push('PF-3 ' + side + ': Combat Rules shows ' + five + ' of its 5 settings whole');
       await say('PF-3', ['.hi-bar .hi-pop-go']);
+      if (await page.evaluate(() => [...document.querySelectorAll('.hi-bar .hi-pop-go > small')].some((e) => !e.getClientRects().length))) fails.push('PF-3 ' + side + ': a setting of Combat Rules does not say what it sets');
     }
 
     await page.evaluate(() => document.documentElement.removeAttribute('data-sheet'));
@@ -711,6 +714,7 @@ const MUTANTS = [
   ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
   ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
   ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .06em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
+  ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
   ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],
   ['PF-9 Choose a Side keeps its three columns', CSS, '.ti-sides { flex: 0 1 auto; display: flex;', '.ti-sides { flex: 0 1 auto; display: grid;'],
   ['PF-9 the Farm\'s words run out of their press', CSS, '.ti-acts > button { padding-inline: 4px; white-space: normal;', '.ti-acts > button { padding-inline: 24px; white-space: nowrap;'],

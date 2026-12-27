@@ -13,7 +13,7 @@
 // ci-run: node tests/keep-going.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
 // ci-run: node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
-// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/3390-keep-going-own-records.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
+// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/3392-keep-going-own-records.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
 //
 //   KG-DATA    the server's copy is the data's: tools/gen-keep-going.mjs --check (the ends, the floor, the road and the pick's constants from
 //              src/data/keep-going.js and src/shell/hunt-list.js), every refusal of the generator bites, the list never names an end it may not
@@ -22,7 +22,7 @@
 //   KG-PICK    THE TWIN: hr_road_pick / hr_road_next against hunt-list.js recommendation / nextGroundFrom on 600 drawn companies (Levels,
 //              pays, the ground left), and hr_keep_going_ground against nextGroundFrom(hunt, adviceOf(cs)) on real heroes read from their
 //              own envelopes (alone and in parties, a Level about to come included)
-//   KG-OWN     THE PARTY'S OWN HUNTS (3390-keep-going-own-records.sql): hr_road_proven against hunt-list.js provenGround on 600 drawn companies, and real heroes
+//   KG-OWN     THE PARTY'S OWN HUNTS (3392-keep-going-own-records.sql): hr_road_proven against hunt-list.js provenGround on 600 drawn companies, and real heroes
 //              with records of their own: Keep Going names the very ground the list recommends off the one they left, or stays (Tyler 2026-12-25)
 //   KG-SAFE    NEVER ONTO HARDER GROUND UNPROVEN (2026-12-27): no step up, by the records or the estimate, without a hunt of ten minutes there or on harder ground
 //              with no death in its party, on the same Risk or a higher one (hr_road_safe)
@@ -137,7 +137,7 @@ async function clientNext(db, uid, slot, hunt) {
   const row = advice ? L.nextGroundFrom(hunt, advice) : null;
   return row ? row.hunt : null;
 }
-/* A hunt on `hunt` that `slot` ended two days ago after `min` minutes with nobody dead: the proof hr_road_safe reads (3390). `risk` it stood on (`to` at its end), `deaths` its own,
+/* A hunt on `hunt` that `slot` ended two days ago after `min` minutes with nobody dead: the proof hr_road_safe reads (3392). `risk` it stood on (`to` at its end), `deaths` its own,
    `mate` the deaths of another of the account's heroes in the same hunt. */
 const TOP = 'muster_barrows';
 async function proof(db, uid, slot, hunt = TOP, { min = 60, risk = 'bold', to = risk, deaths = 0, end = 'left', mate = null } = {}) {
@@ -328,7 +328,7 @@ async function closedArm(db, M) {
     await sweep(db);
     if ((await openOf(db, A)).length || (last.after_done && last.after_done.state === 'keep')) bad.push('KG-CLOSED with the switch off a hunt started or waited: ' + JSON.stringify([await openOf(db, A), last.after_done]));
   });
-  /* THE SWITCH ON, no hunt on harder ground behind it: the Cellar takes nobody past its exit and nothing harder is proven (3390), so it waits in town */
+  /* THE SWITCH ON, no hunt on harder ground behind it: the Cellar takes nobody past its exit and nothing harder is proven (3392), so it waits in town */
   await H.inTx(db, async () => {
     await heroes(db, A, 1);
     await keepOn(db, A, true);

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════
--- 3390-keep-going-own-records.sql: KEEP GOING READS THE PARTY'S OWN HUNTS, AS THE HUNTS LIST DOES
+-- 3392-keep-going-own-records.sql: KEEP GOING READS THE PARTY'S OWN HUNTS, AS THE HUNTS LIST DOES
 --
 -- STAGED, NOT APPLIED. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4. A second apply is byte-identical.
 -- Tyler 2026-12-25: "why is greenfire recommended over hasks's if my exp at hasks was better?". The Hunts list now goes by the party's own best hunts
@@ -25,7 +25,7 @@ begin
   if to_regprocedure('public.hr_road_pick(integer[],jsonb)') is null or to_regprocedure('public.hr_hunt_bests_view(uuid,integer)') is null then
     raise exception 'PRECONDITION: apply 1219-one-hunt-road-pick.sql and 1643-hunt-depth-records.sql first'; end if;
   select replace(prosrc, chr(13), '') into v from pg_proc where oid = 'public.hr_keep_going_ground(uuid,integer,text)'::regprocedure;
-  if md5(v) not in ('d84d4a3ee3b3a1cbcd2c260bbe93ab1a', '4d6f944c645a8e745618862b791db1e9') then
+  if md5(v) not in ('d84d4a3ee3b3a1cbcd2c260bbe93ab1a', '999f23d1cc6d2ede4d51627d7974f7ed') then
     raise exception 'PRECONDITION: hr_keep_going_ground is not the body this file restates (%): derive it again', md5(v); end if;
 end $pre$;
 
@@ -128,7 +128,7 @@ begin
                      else array[v_soon] end;
     v_pick := public.hr_road_pick(v_levels, v_pays);
   end if;
-  -- OWN-RECORDS (3390-keep-going-own-records.sql): where the hero's own hunts name the ground that paid most (adviceOf's `proven`), that one is the next, or
+  -- OWN-RECORDS (3392-keep-going-own-records.sql): where the hero's own hunts name the ground that paid most (adviceOf's `proven`), that one is the next, or
   -- none when it is this ground or an easier one. A ground closed to them (an exit at or under their top Level) is left by the road's pick, as before.
   if coalesce(v_pick->>'said' = 'true', false) then
     v_proven := public.hr_road_proven(v_levels, v_pick->>'hunt', v_gr -> (v_pick->>'hunt'), public.hr_hunt_bests_view(p_uid, p_slot)->'grounds',

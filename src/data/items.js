@@ -256,13 +256,13 @@ export const ITEMS={
   steel_platebody:{n:'Steel Platebody',icon:'🦺',v:1500,type:'armor',slot:'body'},
 
   /* ── Recipe outputs: cooking ──
-     Each cooked food heals more than its raw form AND grants a stacking buff
-     when eaten via the Eat Now flow. Buff durations scale with tier so the
-     player invests cooking XP for longer effects.
+     Each cooked food heals more than its raw form. A crafted meal's own effect
+     in a hunt is its supply perk (src/data/supply-perks.js), never a `buff`
+     here: no food carries one since 2026-12-27.
 
      b220 — `foodClass` (crafting-cooking-taxonomy §5): every cooked food is
      either a PROVISION (`healing`) or a FEAST/DRAUGHT (`buff`). The split is by
-     ROLE, not by "has a buff", because every cooked food carries one:
+     ROLE:
        • healing — the staple you eat to get HP back. This is the ONLY pool
          auto-eat may draw from (auto-eat = heal only, design law).
        • buff    — a prepared dish or drink you time deliberately, like a
@@ -293,15 +293,12 @@ export const ITEMS={
   },
   cooked_trout: {
     n:'Cooked Trout', icon:'🐠', v:5, heals:168, foodTier:2, foodClass:'healing',
-    buff:{type:'all_xp', magnitude:2,  durationMs:180000},
   },
   cooked_lobster: {
     n:'Cooked Lobster', icon:'🦞', v:10, heals:300, foodTier:3, foodClass:'healing',
-    buff:{type:'drop_rate', magnitude:3,  durationMs:300000},
   },
   cooked_shark: {
     n:'Cooked Shark', icon:'🍣', v:29, heals:528, foodTier:4, foodClass:'healing',
-    buff:{type:'damage', magnitude:4, durationMs:360000},
   },
 
   /* ── Recipe outputs: smithing (bars) ── */
@@ -395,8 +392,7 @@ export const ITEMS={
   duskwood_plank: {n:'Duskwood Plank', icon:'🪵', v:250},
   /* Fishing gap-fillers (10 / 66) */
   frostfin:        {n:'Raw Frostfin', icon:'❄️', v:70, heals:216},
-  cooked_frostfin: {n:'Frostfin Supper', icon:'🍲', v:21, heals:456, foodTier:4, foodClass:'healing',
-    buff:{type:'defense', magnitude:5, durationMs:360000}},
+  cooked_frostfin: {n:'Frostfin Supper', icon:'🍲', v:21, heals:456, foodTier:4, foodClass:'healing'},
   /* ── "Reed & Tide" (game-designer ruling, 2026-09-13) ─────────────────
      The four fish that close the Trout(20)→Lobster(40) silence, their cooked
      forms, and the two multi-input dishes that give late cooking a reason to
@@ -417,8 +413,7 @@ export const ITEMS={
   roast_wolf:            {n:'Roast Wolf', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},
   bear_steak:            {n:'Bear Steak', icon:'🍖', v:2, heals:210, foodTier:2, foodClass:'healing'},
   goldgill:              {n:'Raw Goldgill', icon:'🐟', v:20, heals:132},
-  cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing',
-    buff:{type:'drop_rate', magnitude:2, durationMs:300000}},
+  cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing'},
   /* Fishing (55 / 90) — swordfish also fills the old 40→76 dead zone.
      ── "DEEP WATERS" HEAL CLIMB (game-designer ruling, content pack 8) ──────
      A higher fish is better food: Lobster 25 < Swordfish 32 < Frostfin 38
@@ -439,11 +434,9 @@ export const ITEMS={
           still prefers the CHEAPEST food that covers the deficit first.
      v / foodTier / foodClass / buff are unchanged. */
   swordfish:        {n:'Raw Swordfish', icon:'🐠', v:40, heals:168},
-  cooked_swordfish: {n:'Swordfish Steak', icon:'🍥', v:13, heals:384, foodTier:3, foodClass:'healing',
-    buff:{type:'damage', magnitude:3, durationMs:300000}},
+  cooked_swordfish: {n:'Swordfish Steak', icon:'🍥', v:13, heals:384, foodTier:3, foodClass:'healing'},
   moonfish:         {n:'Raw Moonfish', icon:'🌙', v:110, heals:288},
-  cooked_moonfish:  {n:'Moonfish Fillet', icon:'🍣', v:32, heals:600, foodTier:4, foodClass:'healing',
-    buff:{type:'all_xp', magnitude:3, durationMs:420000}},
+  cooked_moonfish:  {n:'Moonfish Fillet', icon:'🍣', v:32, heals:600, foodTier:4, foodClass:'healing'},
   /* Farming (62 / 75 / 88) */
   goldenroot:      {n:'Goldenroot', icon:'🥕', v:260, heals:144},
   goldenroot_seed: {n:'Goldenroot Seed', icon:'🌱', v:90,  seed:'goldenroot'},

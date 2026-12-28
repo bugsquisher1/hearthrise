@@ -41,6 +41,7 @@ import { cardNow } from './coach-card.js';
 import { inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
+import { actQuest, questCoach, questFootHtml } from './quest-door.js';
 import { replayCard, replayPress } from './coach-replay.js';
 import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
@@ -234,9 +235,7 @@ function noteCard(cs, from, to) {
   if (ORDER.has(to.id)) trackOnce('tutorial_card', { slot, card: to.id, state: 'shown' }, slot + ':' + to.id + ':shown');
 }
 
-/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts), or one still being read (above). */
-/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened ("Next: Better gear
-    found", QA pass 9): src/data/hunt-tutorial.js nextActionOf. '' with no step. */
+/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened (src/data/hunt-tutorial.js nextActionOf). '' with none. */
 export const nextPressWords = (card) => (card ? t('summary.coach_next', { action: nextActionOf(card) }) : '');
 
 /** The held card when it is a STEP to take (the summary's Next press), null for a tip: a knowledge card only teaches, and
@@ -246,7 +245,9 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+/* The card the coach shows now, where it stands over the windows open: ?ui=iron ./iron-steps.js, else ./phone-steps.js, after its pages */
+const standNow = (ctx, c) => { const hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };
+export const heldCard = (ctx) => replayCard(ctx) || questCoach(ctx, { tips: tipsOn(ctx), stand: standNow, usual: serverCard });   // a new account's quest first (./quest-door.js)
 /** Does the phone's report leave the next step to that tip? */
 export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'go_below'; };
 function serverCard(ctx) {
@@ -297,7 +298,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
   /* (a `door` card, one beside the press it asks for, has no foot) */
-  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
+  const foot = card.quest && !card.page && !card.shuts ? questFootHtml(card) : card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
     + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
@@ -394,6 +395,7 @@ function sameCardWords(have, html) {
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
   if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;
+  if (actQuest(ctx, action, ev)) return true;
   if (action === 'coach-start') { if (ev.type === 'click') startTutorial(ctx, heldCard(ctx), el); return true; }
   if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;
   if (ev.type !== 'click') return true;

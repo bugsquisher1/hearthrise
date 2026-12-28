@@ -118,6 +118,7 @@ export const SHELL_TEXT = Object.freeze({
   windows: 'Windows',
   dont_pick_up: 'Don\'t Pick Up',
   key_locked: 'Unlocks at Level {level}',
+  key_locked_all: 'Hidden windows can be turned on in Settings.',
   sell_kit_from_inventory: 'Sell starting kit items from the Inventory',
   shop_wont_buy_this: 'The Shop does not buy this item',
   dispatch_loot_works_in_town: 'Loot rules can be applied only in town',

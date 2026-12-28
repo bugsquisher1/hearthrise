@@ -1,5 +1,13 @@
 # Handoffs
 
+### 2026-12-28 · SYSTEMS + BACKEND (claude/project-thread-ngx7ed) → COORDINATOR, SECURITY · quests for new accounts, a menu at a time (STAGED; the owner said yes to the rewards)
+Base v0.3.58's db10c5d92e. For the update after it. EDGE: none.
+1. **What it is.** Thirteen starter quests, one a system, Levels 1 to 14 (`src/data/quests.js`). One card at a time, its press ringed, its reward claimed from the card or the Tasks list. A new account's windows open about one a Level with the quest that teaches them; Settings' Show every window opens them all at once, and a locked key's note says so. An account from before keeps every window and has no quests.
+2. **Apply (Lane C):** `3505-account-quests.sql`, before the client push. New tables and functions only, no existing body restated.
+3. **Security:** S-453. The rewards are item mints; the owner said yes to them on 2026-12-28.
+4. **Visual gate:** the quest card (town and beside a window), the Quests group in the Tasks list, the locked key's note; desktop and phone.
+5. **Played** from a new account: all thirteen at 1366x768, seven at 844x390 in the older look. NOT played: a real phone, two accounts claiming at once, the Hearth, Havora, Fishing, Training and House quests on a phone.
+
 ### 2026-12-22 · SYSTEMS (claude/project-thread-ss455g, Mossback the first world boss) → COORDINATOR, SECURITY, ART · the server's first shared event, built and switched off (LANE DONE)
 Base `origin/set/v0.3.37` 8faa189e2. Backlog brief 3 (2026-12-22-old-ideas). `event_world_boss` stays OFF until the owner has played it and said yes. With it off nothing opens, nothing is written and no player sees a trace (played locally on December 31 and January 1; a Level 63 four opened every window on January 1).
 1. **What it is.** Each account sends its own four into the Mill Pond (Level 13 up, one door, `hr_world_boss_enter`; the ordinary Enter refuses). Every account's falls come off one pool. A fall's points follow the step he fell at against the party's highest Level, about 1,000 an hour for a four on Steady at any Level. Pool: 12 party hours, or 3 times the week's active accounts if that is more; the next window moves by at most 25%. His cloaks stop at the best plain cloak a player can get (Level 30 tier, 12 cloaks); a higher rung joins world-boss.js once its plain cloak has a source (WB-DATA holds it). Marks at 2,000, 6,000 and 12,000 of the account's own points: +5% damage for 7 days and his Claw, a Mossback Cloak, 7 more days. Marks are still paid after he falls, until the next window opens. The minute's cron (`hr-world-boss`) adds up the pool and sends hunts home when the window ends.

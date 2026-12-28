@@ -38,9 +38,9 @@ export function besideSpot(ring, panel, h, width, height, gap, lo = gap, w = DOO
     : { x, y: Math.round(ring.top + ring.height + DOOR_GAP), side: 'top', tip: inside(mid - x, 14, w - 14) };
 }
 
-/** The control the coach rings now on the World and its frame (`doc`), never one inside a window, with the panel it stands in, or null. */
+/** The control the coach rings now on the World and its frame (`doc`), never one inside a window or on the card itself (a quest's Claim), with the panel it stands in, or null. */
 export function ringedOnHud(doc) {
-  const ring = Array.from(doc.querySelectorAll('[data-coach-ring]')).find((e) => e.getClientRects().length && !e.closest('.hs-win'));
+  const ring = Array.from(doc.querySelectorAll('[data-coach-ring]')).find((e) => e.getClientRects().length && !e.closest('.hs-win, .hs-pointer'));
   return ring ? { ring, panel: ring.closest('.hi-supwin, .hi-menu, .hs-launch-menu') || (ring.offsetHeight > TALL ? ring : null), bar: ring.closest('[data-hs-widget="action-bar"]'), dock: ring.closest('.hi-dock') } : null;
 }
 

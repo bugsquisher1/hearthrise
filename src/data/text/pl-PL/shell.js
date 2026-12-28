@@ -119,6 +119,7 @@ export const SHELL = {
   windows: 'Okna',
   dont_pick_up: 'Nie podnoś',
   key_locked: 'Odblokuje się na Poziomie {level}',
+  key_locked_all: 'Ukryte okna można włączyć w Ustawieniach.',
   sell_kit_from_inventory: 'Sprzedaj sprzęt startowy z Ekwipunku',
   dispatch_loot_works_in_town: 'Zasady łupów można zastosować tylko w mieście',
   loading_bag: 'Wczytywanie torby…',

@@ -33,7 +33,8 @@ export function pagedCard(ctx, card) {
   /* a page that points at nothing stands in the middle of the screen, on the heroes: in a hunt it waits for town, and the card itself stands beside its control
      (third party audit 70: "Talents" lay on a fight for 20 minutes) */
   const h = huntOf(ctx.character), out = !!h && !h.ended;
-  const at = rows.find((p) => !(out && !p.win && !p.hooks) && !isRead(ctx.character, p.id) && (!p.win || !top || p.win === top) && onScreen(ctx.doc, p.on === true ? p.hooks : p.on));
+  const at = rows.find((p) => !(card.quest && !p.win) && !(out && !p.win && !p.hooks) && !isRead(ctx.character, p.id) && (!p.win || !top || p.win === top) && onScreen(ctx.doc, p.on === true ? p.hooks : p.on));
+  /* (a quest's card says what its place is: only the pages inside the window are read, ./quest-card.js) */
   /* a page about the World waits for the window over it to close: the report's own card, or the last step's, sends the player there */
   const win = at && (at.win || (card.beside ? top : null));   // (a phone always has a sheet open: its page stands beside it, phone-steps.js)
   if (!at || (!win && top)) return begun(card);

@@ -5218,6 +5218,13 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/quests.mjs
+      - name: Quests - a new account is led by quests that pay, its windows open by Level, an older account loses nothing
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/quests.mjs
+          node tools/mutant-gate.mjs node tests/quests.mjs --selftest
       # tests/rare-lock-client.mjs
       - name: Rare lock - Lock Item on a Rare, what is off while it is locked, and no sale or deposit of several takes it
         if: ${{ !cancelled() }}

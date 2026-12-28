@@ -6,6 +6,9 @@
 // the Level (levelOf), the grounds hunted (hunt_bests), a party seat, a hunt that ended on stamina, a trade job. An event row is also
 // reached at its own expectLevel, so a hero who is past it never loses a window it has earned.
 //
+// AN ACCOUNT LED BY QUESTS (src/data/quests.js) opens them by the quests' Levels instead, about one a Level.
+// An account made before the quests keeps the rows above, so no window it has goes.
+//
 // FAIL OPEN, NEVER SHUT (CLAUDE.md section 6): until the server has told any open hero's Level, nothing is hidden. A window no Path row
 // opens is always shown (the Menu's rows, the Book). The Settings switch Show every window (SHOW_EVERY_WINDOW) shows them all.
 // Display only: a hidden window's icon and key are quiet, and the server still decides every press. Nothing here gates a capability.
@@ -19,6 +22,8 @@ import { tradeJobsOf } from './trade-sections.js';
 import { switchOn } from './player-switch.js';
 import { benchLevelOf } from './tutorial-sections.js';
 import { marketOpenFor, WEIGHHOUSE_LEVEL } from '../data/hunt-tutorial.js';
+import { questWindowLevel } from '../data/quests.js';
+import { questLed } from './quest-sections.js';
 
 /* The data a level row may read here. A row whose file is not listed has no Level (levelsOf answers []), so it counts as reached. */
 const MODS = Object.freeze({ 'src/data/hunts.js': Object.freeze({ HUNTS }) });
@@ -50,7 +55,8 @@ export const OPENED_BY = (() => {
 /**
  * The account's facts as the server projects them for the open heroes, or null when no hero's Level is known yet.
  * { level: the highest Level, events: Set of the Path events the server shows happened, waiting: Set of the window ids holding an answer the
- * server waits for (WAITING), gates: Set of the window ids whose server gate the projection shows met (GATED) }. Pure.
+ * server waits for (WAITING), gates: Set of the window ids whose server gate the projection shows met (GATED), quests: the account is led by
+ * quests }. Pure.
  */
 export function pathFactsOf(heroes) {
   let level = 0;
@@ -69,7 +75,7 @@ export function pathFactsOf(heroes) {
     for (const [w, holds] of Object.entries(WAITING)) if (holds(cs)) waiting.add(w);
     for (const [w, open] of Object.entries(GATED)) if (open(cs, lv.level)) gates.add(w);
   }
-  return level > 0 ? { level, events, waiting, gates } : null;
+  return level > 0 ? { level, events, waiting, gates, quests: questLed(heroes) } : null;
 }
 
 /** Has the account reached Path row `r`? An event row by its event or its expectLevel, a level row by its first Level. Pure. */
@@ -85,14 +91,16 @@ const ROW_BY_ID = new Map(THE_PATH.map((r) => [r.id, r]));
 export function windowShownFor(id, facts) {
   if (!facts) return true;
   if (facts.waiting && facts.waiting.has(id)) return true;
+  if (facts.quests && questWindowLevel(id)) return facts.level >= questWindowLevel(id);
   if (facts.gates && facts.gates.has(id)) return true;
   const by = OPENED_BY.get(id);
   if (!by) return true;
   return by.some((rid) => rowReached(ROW_BY_ID.get(rid), facts));
 }
 
-/** The Level window `id` is shown at whatever else happens first, or 0 for one no Path row opens or whose rows name none. Pure. */
-export function opensAtLevel(id) {
+/** The Level window `id` is shown at whatever else happens first, or 0 for one no Path row opens or whose rows name none. `quests`: for an account led by quests. Pure. */
+export function opensAtLevel(id, quests = false) {
+  if (quests && questWindowLevel(id)) return questWindowLevel(id);
   const at = (OPENED_BY.get(id) || []).map((rid) => { const r = ROW_BY_ID.get(rid); return r.opener.kind === 'level' ? Math.min(...levelsOf(r, MODS)) : r.opener.expectLevel; })
     .concat(id === 'market' ? WEIGHHOUSE_LEVEL : []).filter(Number.isFinite);   // the server's own gate (GATED above) opens the Market sooner than its row
   return at.length ? Math.min(...at) : 0;

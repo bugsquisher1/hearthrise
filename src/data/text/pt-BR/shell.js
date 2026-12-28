@@ -119,6 +119,7 @@ export const SHELL = {
   windows: 'Janelas',
   dont_pick_up: 'Não Pegar',
   key_locked: 'Desbloqueia no Nível {level}',
+  key_locked_all: 'As janelas ocultas podem ser ativadas nas Configurações.',
   sell_kit_from_inventory: 'Venda os itens do kit inicial pelo Inventário',
   dispatch_loot_works_in_town: 'As regras de espólios só podem ser aplicadas na cidade',
   loading_bag: 'Carregando a bolsa…',

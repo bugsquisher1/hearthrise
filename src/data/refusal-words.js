@@ -292,6 +292,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
   hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
+  quest_claim: Object.freeze({ bag_full: 'Bag and Storage full' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
@@ -709,6 +710,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_version: 'No version for this weapon',
   gift_taken: 'Skin already chosen on this account',
   gift_closed: 'Christmas gift ended',
+  quest_level: 'Level Too Low',
+  quest_unfinished: 'Quest Not Complete',
+  unknown_quest: 'Quest Not Available',
   /* the Crowns store (1263-crowns-book.sql): closed until Crowns can be bought; a balance short of the price */
   crowns_closed: 'Crowns store not open yet',
   short_crowns: 'Not enough Crowns',

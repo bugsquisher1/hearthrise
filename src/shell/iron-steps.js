@@ -112,5 +112,5 @@ export function reportStep(ctx, card, tips = false) {
   const step = card && STEPS[card.id];
   if (!tips || !isFirst(ctx.character) || !reportWaits(ctx)) return null;
   if (prizeWaits(ctx)) return { title: t('early.gs_next_gear'), text: t('early.gs_report_gear') };
-  return step && step.report ? { title: t(step.next), text: t(step.report) } : { title: t('early.gs_next_home'), text: t('early.gs_report_home') };
+  return step && step.report && !card.quest ? { title: t(step.next), text: t(step.report) } : { title: t('early.gs_next_home'), text: t('early.gs_report_home') };
 }

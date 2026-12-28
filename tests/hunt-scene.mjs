@@ -1639,7 +1639,7 @@ async function rules(M) {
     const rises = M.LM.createLevelMoment(), lvls = (a, b) => [{ slot: 0, unit: 1, level: a }, { slot: 2, unit: 4, level: b }];
     const said = [rises(lvls(5, 9), 1, true), rises(lvls(6, 9), 1, true), rises(lvls(6, 10), 1, true), rises(lvls(6, 10), 1, true), rises(lvls(7, 11), 1, false), rises(lvls(7, 11), 1, true), rises([{ slot: 2, unit: 1, level: 11 }], 1, true)].map((l) => l.map((r) => [r.unit, r.level, r.own].join(' ')).join('|'));
     ok('SC-45', said.join() === ',1 6 true,4 10 false,,,,', 'the Levels told are ' + JSON.stringify(said));
-    const glow = M.LM.levelLight(1, S0), shown = M.SF.effectsAt([glow], S0 + 400, { first: [], drawn: new Map([[1, { x: 5, y: 6 }]]), tl: {}, alphaOf: () => 1, soft: true })[0];
+    const glow = M.LM.levelLight(1, S0), shown = M.SF.effectsAt([glow], S0 + 400, { first: [], drawn: new Map([[1, { x: 5, y: 6 }]]), tl: { positionAt: () => ({ x: 5, y: 6 }) }, alphaOf: () => 1, soft: true })[0];
     ok('SC-45', shown && shown.drop === 'light:level' && shown.x === 5 && shown.beam === 400 && shown.calm === true && !M.FQ.hiddenFx(glow, 'peer', { party: 'strong', basic: false, bits: 'off' }), 'the light a Level stands in is not drawn at the hero, or a setting hides it: ' + JSON.stringify(shown));
     ok('SC-41', seal(await fallen({ very_rare: 1 }, 'value')).length === 1 && seal(await fallen({ very_rare: 1 }, 'none')).length === 0, 'Valuables hides a seal, or Hidden shows one');
     ok('SC-41', seal(await fallen(null)).length === 0, 'a seal falls with none found');

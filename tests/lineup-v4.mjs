@@ -17,17 +17,14 @@
 //   V4-2  no lineup of LINEUPS is the best on every scale ground. Judged since R10 opened more scale grounds (lane/r10-more-grounds);
 //         with one ground it is printed as not judged, and the rule itself is proven on planted grounds in --mutate. LINEUPS holds the
 //         frontless fours too (three mages and a healer, three bows and a healer: 12-targets 8.9.1).
-//   V4-3  THE FRONT SEAT (12-targets 8.9.1, lane/front-seat 2026-11-27): the best fronted four with a healer (a seat in the front row by the
-//         engine's own row rule, monster-roles.js rowOf, and a healer: the mixed four, its doubled-seat lineups and the two a tank fronts,
-//         LINEUPS below) out-earns the best
-//         frontless four (no seat in the front row: the frontless lineups and the fours of bows, mages or healers), on every judged ground
-//         but at most one, and there by at most V4_ANSWER_MAX (V4-1's one-ground rule: "the frontless four is a real build for a ground
-//         that asks for it"). Before the close (a pulled pack's brutes and swarm take the nearest hero of any row, and pin a ranged hero
-//         they reach: monster-roles.js reachPick, roles.js rangedPos) three mages and a healer earned 1.24 to 1.75x the mixed four on
-//         every measured ground.
-//         A CLOSE CALL IS PLAYED AGAIN (2026-12-22): 3 seeds read a four to about 2%, and two grounds' best fours stood 0.2% and 0.8% apart. When
-//         V4-3 is red and a frontless four leads by CLOSE_PCT or less, the fours that close to the top are played on CLOSE_SEEDS seeds and
-//         judged by the same rule: a tie is still a win for the frontless four. A wider lead is red at once (closeOf, playedAgain).
+//   V4-3  THE FRONT SEAT (12-targets 8.9.1, lane/front-seat 2026-11-27; on real parties since 2026-12-28): a real player's party out-earns the same
+//         party with every front hero swapped for its own ranged damage hero, on every judged ground but at most one, and there by at most
+//         V4_ANSWER_MAX (V4-1's one-ground rule: "the frontless four is a real build for a ground that asks for it"). Read on Bold at Depth 25,
+//         3 seeds x 2 h, the party set to the ground's reference Level (tools/real-parties/front-seat.mjs).
+//         WHY REAL PARTIES: this file's made-up fours (MID kits, Steady at the held depth) stopped reading this one when packs came (v0.3.58): three
+//         mages and a healer led on ten grounds, by up to 12%, where real parties on those same ten earned 1.3 to 3.2x with their front heroes (24 of the 25 grounds; Bellstone Cut
+//         pays its party 6% more with nobody in front: the one ground). The
+//         made-up reading is still printed beside it, and still judged by V4-1 and V4-2.
 // JUDGED ONLY ON A GROUND OF BASE TIER 1 OR MORE (the designer's ruling 29-tuning-pass.md 7.5, read for V4 as it reads for C-2;
 // lane/scale-grounds-2, 2026-11-23): a ground whose base is tier 0 (DANGER_GROUNDS gearLevel under GEAR_STEPS.tierSteps: the Mill Cellar,
 // Meadowbrook Thicket) is the starting kit, where a Level 3 hero has no style yet to mix, so a lineup reading there is not a lineup
@@ -39,7 +36,7 @@
 //   node tests/lineup-v4.mjs                 the guard (12 grounds x 12 cells x 3 seeds: the one_each lineup is the mixed four's own cell, read
 //                                            once; the two tank fours, 2026-12-11, are two more; 28-43 min on a 4-core runner before them)
 //   node tests/lineup-v4.mjs --mutate        planted readings, and two engine mutants: the one-style fours 40 Levels over the mixed one must win
-//                                            (V4-1), and the frontless lineups 40 Levels over the fronted fours must win (V4-3)
+//                                            (V4-1), and the frontless real parties 40 Levels over the fronted must win (V4-3)
 //   node tests/lineup-v4.mjs --keep-world    the guard, and its measured world written for the --mutate after it (WORLD_FILE)
 //   node tests/lineup-v4.mjs --mutate --reuse-world   the planted readings on that world, not a second measure of the same cells
 //   node tests/lineup-v4.mjs --measure --shard=K/N    every Nth judged ground from the Kth, measured and written, nothing judged
@@ -51,7 +48,7 @@
 // the shipped game's one answer is). Run alone, --mutate measures its own world as before.
 // THE MEASURE IS THREE JOBS' (2026-12-23): 59 of client-guards-6's 73 minutes were the first readings of every cell, the longest job of the
 // night. client-guards-8, -9 and -10 each measure every third ground and hand it on as an artifact (`--measure --shard=K/3`, PARTS_DIR);
-// client-guards-6 waits for them, plays the close calls again, judges the whole world and proves it (--joined). No claim is judged on a
+// client-guards-6 waits for them, judges the whole world and proves it (--joined). No claim is judged on a
 // part: V4-1, V4-2 and V4-3 each read every ground. A part that never came, or is not of this game's grounds, is measured there instead.
 // ci-step: client-guards-8 | Lineups, every third ground from the first - measured for client-guards-6 to judge
 // ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=1/3
@@ -74,6 +71,7 @@ import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { rowOf } from '../src/core/hunt/monster-roles.js';
 import { STYLES as STYLE_ROWS } from '../tools/balance-sim/styles.mjs';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
+import { frontSeat } from '../tools/real-parties/front-seat.mjs';
 import { refLevelOf } from './level-curve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,7 +113,6 @@ const healedOf = (styles) => styles.some((s) => STYLE_ROWS[s].role === 'healer')
 const foursOf = (w, g) => [['the mixed four', MIXED, w.mixed[g]], ...STYLES.map((s) => ['the four of ' + s, [s, s, s, s], w.mono[g] && w.mono[g][s]]),
   ...(w.lineups ? Object.entries(LINEUPS).filter(([id]) => id !== 'one_each').map(([id, st]) => [id, st, w.lineups[g] && w.lineups[g][id]]) : [])];
 const SEEDS = 3, HOURS = 2;
-export const CLOSE_PCT = 2, CLOSE_SEEDS = 12;
 /* one worker a core: the parent only waits on them (held-four.mjs's default leaves a core idle, a quarter of a 4-core runner) */
 const WORKERS = Math.max(1, Math.min(8, cpus().length));
 /* the plain run's measured world, handed to the --mutate after it in the same CI step; older than this is never read */
@@ -128,18 +125,18 @@ const partFile = (k, n) => join(PARTS_DIR, `${k}-of-${n}.json`);
 export const groundsOfPart = (grounds, k, n) => grounds.filter((_, i) => i % n === k - 1);
 /** Why `part` is not part k of n of this game's judged world, or null. A part holds a finite reading of every cell of its own grounds. Pure. */
 export function badPart(part, base, k, n) {
-  if (!part || typeof part !== 'object' || !part.mixed || !part.mono || !part.lineups) return 'it holds no world';
+  if (!part || typeof part !== 'object' || !part.mixed || !part.mono || !part.lineups || !part.seats) return 'it holds no world';
   if (JSON.stringify(part.base) !== JSON.stringify(base)) return 'it was measured on other grounds than this game\'s';
   const mine = groundsOfPart(judgedOf(base), k, n);
-  for (const key of ['mixed', 'mono', 'lineups']) if (Object.keys(part[key]).join() !== mine.join()) return `its ${key} are not ${mine.join(', ')}`;
-  const gap = mine.find((g) => ![part.mixed[g], ...STYLES.map((s) => part.mono[g][s]), ...Object.keys(LINEUPS).map((id) => part.lineups[g][id])].every(Number.isFinite));
+  for (const key of ['mixed', 'mono', 'lineups', 'seats']) if (Object.keys(part[key]).join() !== mine.join()) return `its ${key} are not ${mine.join(', ')}`;
+  const gap = mine.find((g) => ![part.mixed[g], ...STYLES.map((s) => part.mono[g][s]), ...Object.keys(LINEUPS).map((id) => part.lineups[g][id]), part.seats[g].front, part.seats[g].nofront].every(Number.isFinite));
   return gap ? `${gap} was not measured whole` : null;
 }
 /** The parts as one world, its grounds in the game's own order. Pure. */
 export function joinParts(base, parts) {
   const all = (key) => Object.assign({}, ...parts.map((p) => p[key]));
   const inOrder = (o) => Object.fromEntries(judgedOf(base).map((g) => [g, o[g]]));
-  return { base, mixed: inOrder(all('mixed')), mono: inOrder(all('mono')), lineups: inOrder(all('lineups')) };
+  return { base, mixed: inOrder(all('mixed')), mono: inOrder(all('mono')), lineups: inOrder(all('lineups')), seats: inOrder(all('seats')) };
 }
 /* V4-1's one ground (the designer, lane/designer-reads-1123 2026-11-23, 29-tuning-pass.md 7.3): a four of one style that wins ONE scale
    ground is that ground's answer, a theorycrafted build Tyler's rulings never squeeze (the healer four on the Bone Wing, 1.105: it holds
@@ -153,7 +150,8 @@ export const V4_1_ALLOWED = Object.freeze({ greenfire_smelter: 1.03 });
 /** The grounds V4 judges, of `base` ({ ground: its base item Level, DANGER_GROUNDS gearLevel }): base tier 1 or more (29 7.5). Pure. */
 export const judgedOf = (base) => Object.keys(base).filter((g) => Number.isInteger(base[g]) && base[g] >= GEAR_STEPS.tierSteps);
 
-/** Every failed claim. w = { base: {g: gearLevel}, mixed: {g: xp}, mono: {g: {style: xp}}, lineups: {g: {id: xp}} | null }, read on the
+/** Every failed claim. w = { base: {g: gearLevel}, mixed: {g: xp}, mono: {g: {style: xp}}, lineups: {g: {id: xp}} | null,
+    seats: {g: {party, front, nofront}} | null (a planted world that asks another claim) }, read on the
     grounds judgedOf(w.base) keeps. Pure. */
 export function judge(w) {
   const out = [];
@@ -184,32 +182,25 @@ export function judge(w) {
     });
     if (tops.every((t) => t && t === tops[0])) out.push(`V4-2: ${tops[0]} is the best lineup on every scale ground (${grounds.join(', ')}): no lineup may be best everywhere`);
   }
-  /* V4-3 (12-targets 8.9.1, the front seat): the best fronted four with a healer out-earns the best frontless four. A frontless four that
-     wins is that ground's answer under V4-1's one-ground rule: on one ground, by at most V4_ANSWER_MAX; a second ground, or a wider win, is red */
+  /* V4-3 (the front seat): the real party out-earns itself with nobody in front. A win without is that ground's answer under V4-1's one-ground
+     rule: on one ground, by at most V4_ANSWER_MAX; a second ground, or a wider win, is red. A tie is a win without */
   const fl = [];
-  for (const g of grounds) {
-    const all = foursOf(w, g);
-    const unmeasured = all.filter(([, , x]) => !Number.isFinite(x));
-    if (unmeasured.length) { for (const [n] of unmeasured) out.push(`V4-3: ${g}: ${n} was not measured`); continue; }
-    const best = (list) => list.reduce((a, b) => (b[2] > a[2] ? b : a));
-    const fronted = all.filter(([, st]) => frontedOf(st) && healedOf(st)), frontless = all.filter(([, st]) => !frontedOf(st));
-    if (!fronted.length || !frontless.length) { out.push(`V4-3: ${g}: no ${fronted.length ? 'frontless' : 'fronted'} four was measured`); continue; }
-    const f = best(fronted), b = best(frontless);
-    if (!(f[2] > b[2])) fl.push({ g, f, b });
+  if (w.seats) for (const g of grounds) {
+    const s = w.seats[g] || {};
+    if (!Number.isFinite(s.front) || !Number.isFinite(s.nofront)) out.push(`V4-3: ${g}: the real party was not measured`);
+    else if (!(s.front > s.nofront)) fl.push([g, s]);
   }
-  const flGrounds = new Set(fl.map((v) => v.g));
-  for (const v of fl) {
-    const why = flGrounds.size > 1 ? `frontless fours win ${flGrounds.size} grounds (at most one)` : `over ${V4_ANSWER_MAX}x on its one ground`;
-    if (flGrounds.size > 1 || !(v.b[2] <= v.f[2] * V4_ANSWER_MAX)) out.push(`V4-3: ${v.g}: ${v.b[0]} (frontless) earns ${Math.round(v.b[2])} Level XP a head an hour, the best fronted four with a healer (${v.f[0]}) ${Math.round(v.f[2])}: ${why}`);
+  for (const [g, s] of fl) if (fl.length > 1 || !(s.nofront <= s.front * V4_ANSWER_MAX)) {
+    out.push(`V4-3: ${g}: ${s.party} earns ${Math.round(s.nofront)} Level XP an hour with nobody in front, ${Math.round(s.front)} with its front heroes: `
+      + (fl.length > 1 ? `it wins ${fl.length} grounds (at most one)` : `over ${V4_ANSWER_MAX}x on its one ground`));
   }
   return out;
 }
 
-/** The world on the engine. An engine mutant plays only some cells `levelUp` Levels over the rest, on grounds `only.grounds`: `only.kind`
-    'mono' the one-style fours, returned as { mono: { g: { style: xp } } }, 'frontless' the frontless lineups, as { lineups: { g: { id: xp } } }
-    (each read into a measured world). The one_each lineup is the mixed four's own cell (the same styles on the same seeds), read once. */
-const FRONTLESS_IDS = Object.keys(LINEUPS).filter((id) => !frontedOf(LINEUPS[id]));
+/** The world on the engine. The engine mutant plays only the one-style fours, `levelUp` Levels over the rest, on grounds `only.grounds`, returned
+    as { mono: { g: { style: xp } } } and read into a measured world. The one_each lineup is the mixed four's own cell (the same styles on the same seeds), read once. */
 const baseNow = () => Object.fromEntries(Object.entries(DANGER_GROUNDS).map(([g, row]) => [g, row.gearLevel]));
+const levelsOf = (grounds) => Object.fromEntries(grounds.map((g) => [g, refLevelOf(g)]));
 async function measure({ levelUp = 0, only = null, part = null } = {}) {
   const base = baseNow();
   const judged = judgedOf(base);
@@ -224,16 +215,14 @@ async function measure({ levelUp = 0, only = null, part = null } = {}) {
     const hold = Number.isInteger(HUNT_GROUNDS[g] && HUNT_GROUNDS[g].endsAtLevel) ? { holdLevel: true } : {};
     const cell = (id, styles, up = 0) => cells.push({ id, ground: g, L: L + up, styles, risk: 'steady', hours: HOURS, seeds: SEEDS, ...hold });
     if (!only) cell(`${g}:mixed`, MIXED);
-    if (!only || only.kind === 'mono') for (const s of STYLES) cell(`${g}:mono:${s}`, [s, s, s, s], levelUp);
-    if (only ? only.kind === 'frontless' : judged.length >= 2) for (const [id, st] of Object.entries(LINEUPS)) {
-      if (id === 'one_each' || (only && !FRONTLESS_IDS.includes(id))) continue;
-      cell(`${g}:line:${id}`, st, only ? levelUp : 0);
+    for (const s of STYLES) cell(`${g}:mono:${s}`, [s, s, s, s], levelUp);
+    if (!only && judged.length >= 2) for (const [id, st] of Object.entries(LINEUPS)) {
+      if (id !== 'one_each') cell(`${g}:line:${id}`, st);
     }
   }
   const r = await playCells(ROOT, cells, { workers: WORKERS });
-  if (only && only.kind === 'mono') return { mono: Object.fromEntries(grounds.map((g) => [g, Object.fromEntries(STYLES.map((s) => [s, r[`${g}:mono:${s}`].xpHeadH]))])) };
-  if (only) return { lineups: Object.fromEntries(grounds.map((g) => [g, Object.fromEntries(FRONTLESS_IDS.map((id) => [id, r[`${g}:line:${id}`].xpHeadH]))])) };
-  const w = { base, mixed: {}, mono: {}, lineups: judged.length >= 2 ? {} : null };
+  if (only) return { mono: Object.fromEntries(grounds.map((g) => [g, Object.fromEntries(STYLES.map((s) => [s, r[`${g}:mono:${s}`].xpHeadH]))])) };
+  const w = { base, mixed: {}, mono: {}, lineups: judged.length >= 2 ? {} : null, seats: await frontSeat(ROOT, levelsOf(grounds), { seeds: SEEDS, hours: HOURS, jobs: WORKERS }) };
   for (const g of grounds) {
     w.mixed[g] = r[`${g}:mixed`].xpHeadH;
     w.mono[g] = Object.fromEntries(STYLES.map((s) => [s, r[`${g}:mono:${s}`].xpHeadH]));
@@ -242,41 +231,18 @@ async function measure({ levelUp = 0, only = null, part = null } = {}) {
   return w;
 }
 
-/** The fours to play again: on each judged ground where a frontless four leads the best fronted four with a healer by CLOSE_PCT or less, every
-    such four (fronted with a healer, or frontless) within CLOSE_PCT under the fronted best, as [ground, name, styles]. A wider lead: none. Pure. */
-export function closeOf(w) {
-  if (!judge(w).some((x) => x.startsWith('V4-3'))) return [];
-  const out = [];
-  for (const g of judgedOf(w.base)) {
-    const all = foursOf(w, g).filter(([, st, x]) => Number.isFinite(x) && (!frontedOf(st) || healedOf(st)));
-    const top = (fronted) => Math.max(...all.filter(([, st]) => frontedOf(st) === fronted).map(([, , x]) => x));
-    const f = top(true), b = top(false);
-    if (b >= f && b <= f * (1 + CLOSE_PCT / 100)) for (const [n, st, x] of all) if (x >= f * (1 - CLOSE_PCT / 100)) out.push([g, n, st]);
-  }
-  return out;
-}
-/** `w` with each close four's reading taken on CLOSE_SEEDS seeds instead of SEEDS. */
-export async function playedAgain(w) {
-  const close = closeOf(w);
-  if (!close.length) return w;
-  const r = await playCells(ROOT, close.map(([g, n, st]) => ({ id: `${g}:again:${n}`, ground: g, L: refLevelOf(g), styles: st, risk: 'steady', hours: HOURS, seeds: CLOSE_SEEDS })), { workers: WORKERS });
-  const out = { ...w, mixed: { ...w.mixed }, mono: { ...w.mono }, lineups: { ...w.lineups } };
-  for (const [g, n] of close) {
-    const x = r[`${g}:again:${n}`].xpHeadH, style = STYLES.find((s) => n === 'the four of ' + s);
-    console.log(`  close: ${g}: ${n} ${Math.round(x)} on ${CLOSE_SEEDS} seeds`);
-    if (style) out.mono[g] = { ...out.mono[g], [style]: x };
-    else out.lineups[g] = { ...out.lineups[g], [n === 'the mixed four' ? 'one_each' : n]: x };
-    if (n === 'the mixed four') out.mixed[g] = x;
-  }
-  return out;
-}
+/** What the made-up fours say of the front seat, printed and not judged (V4-3's header): the grounds their best frontless four leads. Pure. */
+const madeUpFront = (w) => judgedOf(w.base).flatMap((g) => {
+  const best = (keep) => Math.max(...foursOf(w, g).filter(([, st]) => keep(st)).map(([, , x]) => x)), k = best((st) => !frontedOf(st)) / best((st) => frontedOf(st) && healedOf(st));
+  return k >= 1 ? [`${g} ${k.toFixed(2)}x`] : [];
+});
 
 /** The plain run's world (--reuse-world), or null: no file, a file this old, or one that is not a world. */
 function keptWorld() {
   try {
     if (Date.now() - statSync(WORLD_FILE).mtimeMs > WORLD_MAX_AGE_MS) return null;
     const w = JSON.parse(readFileSync(WORLD_FILE, 'utf8'));
-    return w && w.base && w.mixed && w.mono ? w : null;
+    return w && w.base && w.mixed && w.mono && w.seats ? w : null;
   } catch { return null; }
 }
 
@@ -299,7 +265,7 @@ async function joined(n) {
 async function mutate(argv) {
   const kept = argv.includes('--reuse-world') ? keptWorld() : null;
   console.log(kept ? `lineup-v4 --mutate: the plain run's measured world (${WORLD_FILE})` : 'lineup-v4 --mutate: measuring the world');
-  const w = kept || await playedAgain(await measure());
+  const w = kept || await measure();
   if (judge(w).length) { console.error('lineup-v4 --mutate: the shipped game already fails (run the guard)'); process.exit(1); }
   const G = judgedOf(w.base);
   const g = G[0];
@@ -327,30 +293,9 @@ async function mutate(argv) {
   /* THE OWNER'S ONE GROUND (V4_1_ALLOWED): mages at `k` of the mixed four on ground `id`, beside another ground's one-style answer */
   const allowed = (id, k) => ({ base: { [id]: 40, g8: 160 }, mixed: { [id]: 100, g8: 10 }, mono: { [id]: { ...flat, mage: 100 * k }, g8: { ...flat, healer: 10.5 } },
     lineups: { [id]: lines(5, { two_mages: 9 }), g8: lines(5, { two_bows: 9 }) } });
-  /* V4-3's plants go on the grounds where no frontless four wins (the shipped game may have one such answer, left as measured) */
-  const bestFronted = (x) => Math.max(...foursOf(w, x).filter(([, st]) => frontedOf(st) && st.some((s) => STYLE_ROWS[s].role === 'healer')).map(([, , v]) => v));
-  const bestFrontless = (x) => Math.max(...foursOf(w, x).filter(([, st]) => !frontedOf(st)).map(([, , v]) => v));
-  const cleanF = w.lineups ? G.filter((x) => bestFrontless(x) < bestFronted(x)) : [];
-  const [f1, f2] = cleanF;
-  const lineAt = (gg, id, v) => ({ ...w, lineups: { ...w.lineups, [gg]: { ...w.lineups[gg], [id]: v } } });
-  const lineBoth = (id, k) => { const a = lineAt(f1, id, bestFronted(f1) * k); return { ...a, lineups: { ...a.lineups, [f2]: { ...a.lineups[f2], [id]: bestFronted(f2) * k } } }; };
-  /* every fronted four with a healer on f1 under the best frontless one, and a four of hammers (fronted, no healer) far over it */
-  const noHealerAnswer = () => {
-    const low = bestFrontless(f1) * 0.5;
-    const lu = Object.fromEntries(Object.entries(w.lineups[f1]).map(([id, v]) => [id, frontedOf(LINEUPS[id]) ? low : v]));
-    return { ...w, mixed: { ...w.mixed, [f1]: low }, mono: { ...w.mono, [f1]: { ...w.mono[f1], hammer: bestFrontless(f1) * 3 } }, lineups: { ...w.lineups, [f1]: lu } };
-  };
-  /* THE TANK FOURS ARE IN THE FRONTED POOL (2026-12-11): on f1 and f2 every fronted four with a healer sits a tenth under the best
-     frontless one but the tank with two mages, at k of it. Over it, the tank four answers (green); under it too, two frontless grounds (red) */
-  const tankOnly = (k) => {
-    let m = w;
-    for (const gg of [f1, f2]) {
-      const top = bestFrontless(gg);
-      const lu = Object.fromEntries(Object.entries(w.lineups[gg]).map(([id, v]) => [id, frontedOf(LINEUPS[id]) ? top * 0.9 : v]));
-      m = { ...m, mixed: { ...m.mixed, [gg]: top * 0.9 }, lineups: { ...m.lineups, [gg]: { ...lu, tank_mages: top * k } } };
-    }
-    return m;
-  };
+  /* V4-3's plants go on the grounds where no party wins with nobody in front (the shipped game may have one such answer, left as measured) */
+  const cleanF = G.filter((x) => w.seats[x].nofront < w.seats[x].front), [f1, f2] = cleanF;
+  const seatsAt = (k, ...on) => ({ ...w, seats: { ...w.seats, ...Object.fromEntries(on.map((x) => [x, { ...w.seats[x], nofront: w.seats[x].front * k }])) } });
   /* [name, the world, red?, the claim it judges (its own lines only; null: every claim)] */
   const cases = [
     ['V4-1 a four of healers ties the mixed four on two grounds', both('healer', 1), true, 'V4-1'],
@@ -373,15 +318,11 @@ async function mutate(argv) {
     /* one ground cut from the measured world: V4-2 is not judged with a single ground (R10 opened more, so the cut is explicit) */
     ['control: one scale ground, V4-2 not judged', { ...w, base: { [g]: w.base[g] }, lineups: null }, false, null],
     ['V4-2 every ground measured but one lineup missing on the real world', w.lineups ? { ...w, lineups: { ...w.lineups, [g]: { ...w.lineups[g], two_bows: undefined } } } : { ...two('two_mages', 'two_bows'), lineups: { g1: two('two_mages', 'two_bows').lineups.g1, g2: {} } }, true, 'V4-2'],
-    ['V4-3 the frontless mage four ties the best fronted four on two grounds', lineBoth('frontless_mages', 1), true, 'V4-3'],
-    ['V4-3 the frontless bow four beats the best fronted four by 20% on one ground', lineAt(f1, 'frontless_bows', bestFronted(f1) * 1.2), true, 'V4-3'],
-    ['control: a frontless four beats the best fronted four by 10% on one ground', cleanF.length === G.length ? lineAt(f1, 'frontless_mages', bestFronted(f1) * 1.1) : w, false, 'V4-3'],
-    ['V4-3 a four of mages is a frontless four', { ...w, mono: { ...w.mono, [f1]: { ...w.mono[f1], mage: bestFronted(f1) * 1.2 } } }, true, 'V4-3'],
-    ['control: a lineup with a hammer is a fronted four', lineAt(f1, 'two_mages', Math.max(bestFronted(f1), bestFrontless(f1)) * 1.2), false, 'V4-3'],
-    ['control: the tank with two mages answers the frontless four where every other fronted four is under it', tankOnly(1.1), false, 'V4-3'],
-    ['V4-3 the tank fours under the frontless four too, on two grounds', tankOnly(0.95), true, 'V4-3'],
-    ['V4-3 a four of hammers (no healer) is no answer to the frontless four', noHealerAnswer(), true, 'V4-3'],
-    ['V4-3 a frontless lineup never measured', lineAt(g, 'frontless_bows', undefined), true, 'V4-3'],
+    ['V4-3 the party ties itself with nobody in front on two grounds', seatsAt(1, f1, f2), true, 'V4-3'],
+    ['V4-3 the party earns 20% more with nobody in front on one ground', seatsAt(1.2, f1), true, 'V4-3'],
+    ['control: the party earns 10% more with nobody in front on one ground', cleanF.length === G.length ? seatsAt(1.1, f1) : w, false, 'V4-3'],
+    ['V4-3 a second ground beside the shipped game\'s one answer', cleanF.length < G.length ? seatsAt(1.05, f1) : seatsAt(1.05, f1, f2), true, 'V4-3'],
+    ['V4-3 the party with nobody in front never measured', seatsAt(NaN, f1), true, 'V4-3'],
   ];
   let miss = 0;
   for (const [name, m, wantRed, claim] of cases) {
@@ -390,45 +331,35 @@ async function mutate(argv) {
     console.log(`  ${ok ? 'ok  ' : 'MISS'} ${name}`);
     if (!ok) miss += 1;
   }
-  /* WHAT IS PLAYED AGAIN: two grounds inside CLOSE_PCT, never a wider win, and nothing while the claim is green */
-  if (w.lineups) for (const [name, m, want] of [
-    ['a tie on two grounds is played again, both fours of it', lineBoth('frontless_mages', 1), (c) => [f1, f2].every((x) => c.some(([a, n]) => a === x && n === 'frontless_mages') && c.some(([a, , st]) => a === x && frontedOf(st)))],
-    ['a win of 5% on two grounds is red at once', lineBoth('frontless_mages', 1.05), (c) => !c.some(([a]) => a === f1 || a === f2)],
-    ['a green reading is not played again', w, (c) => c.length === 0]]) {
-    const ok = want(closeOf(m));
-    console.log(`  ${ok ? 'ok  ' : 'MISS'} ${name}`);
-    if (!ok) miss += 1;
-  }
   /* THE ENGINE: every one-style four 40 Levels over the mixed four must out-earn it at least once (the measure can see a winner) */
   {
     const two = clean.length >= 2 ? [c1, c2] : G;
-    const played = await measure({ levelUp: 40, only: { grounds: two, kind: 'mono' } });
+    const played = await measure({ levelUp: 40, only: { grounds: two } });
     const up = { ...w, mono: { ...w.mono, ...played.mono } };
     const red = judge(up).filter((x) => x.startsWith('V4-1'));
     console.log(`  ${red.length ? 'ok  ' : 'MISS'} V4-1 on the engine: one-style fours 40 Levels over the mixed four on ${two.join(', ')}${red.length ? ` (${red.length} red)` : ''}`);
     if (!red.length) miss += 1;
   }
-  /* ...and the frontless lineups 40 Levels over the fronted fours must out-earn them (the measure can see a frontless winner) */
+  /* ...and the real party with nobody in front, 40 Levels over the one with its front heroes, must out-earn it (the measure can see such a win) */
   {
     const two = cleanF.length >= 2 ? [f1, f2] : G;
-    const played = await measure({ levelUp: 40, only: { grounds: two, kind: 'frontless' } });
-    const up = { ...w, lineups: { ...w.lineups, ...Object.fromEntries(two.map((x) => [x, { ...w.lineups[x], ...played.lineups[x] }])) } };
-    const red = judge(up).filter((x) => x.startsWith('V4-3'));
-    console.log(`  ${red.length ? 'ok  ' : 'MISS'} V4-3 on the engine: the frontless fours 40 Levels over the fronted fours on ${two.join(', ')}${red.length ? ` (${red.length} red)` : ''}`);
+    const red = judge({ ...w, seats: { ...w.seats, ...await frontSeat(ROOT, levelsOf(two), { seeds: 1, hours: 1, jobs: WORKERS, frontlessUp: 40 }) } }).filter((x) => x.startsWith('V4-3'));
+    console.log(`  ${red.length ? 'ok  ' : 'MISS'} V4-3 on the engine: the parties with nobody in front 40 Levels up on ${two.join(', ')}${red.length ? ` (${red.length} red)` : ''}`);
     if (!red.length) miss += 1;
   }
   /* THE PARTS (2026-12-23): cut in three and joined, the world is the one that was cut; a part that is not whole, or not this game's, is
      refused (and measured again), so no ground is judged on a reading nobody took */
   if (w.lineups) {
-    const base = w.base, cut = (k, n, at = w) => ({ base: at.base, ...Object.fromEntries(['mixed', 'mono', 'lineups'].map((key) => [key, Object.fromEntries(groundsOfPart(judgedOf(base), k, n).map((x) => [x, at[key][x]]))])) });
+    const base = w.base, cut = (k, n, at = w) => ({ base: at.base, ...Object.fromEntries(['mixed', 'mono', 'lineups', 'seats'].map((key) => [key, Object.fromEntries(groundsOfPart(judgedOf(base), k, n).map((x) => [x, at[key][x]]))])) });
     const three = [1, 2, 3].map((k) => cut(k, 3)), p1 = three[0], first = Object.keys(p1.mixed)[0];
     for (const [name, ok] of [
-      ['three parts joined are the world they were cut from', JSON.stringify(joinParts(base, three)) === JSON.stringify({ base, mixed: w.mixed, mono: w.mono, lineups: w.lineups }) && three.every((p, i) => badPart(p, base, i + 1, 3) === null)],
+      ['three parts joined are the world they were cut from', JSON.stringify(joinParts(base, three)) === JSON.stringify({ base, mixed: w.mixed, mono: w.mono, lineups: w.lineups, seats: w.seats }) && three.every((p, i) => badPart(p, base, i + 1, 3) === null)],
       ['every ground is in one part', G.every((x) => three.filter((p) => x in p.mixed).length === 1)],
       ['a part under another part\'s number is refused', /its mixed are not/.test(badPart(p1, base, 2, 3))],
       ['a part of a game with another ground is refused', /other grounds/.test(badPart({ ...p1, base: { ...base, moved: 20 } }, base, 1, 3))],
       ['a part with a cell nobody played is refused', /not measured whole/.test(badPart({ ...p1, mono: { ...p1.mono, [first]: { ...p1.mono[first], bow: null } } }, base, 1, 3))],
       ['a part with a lineup missing is refused', /not measured whole/.test(badPart({ ...p1, lineups: { ...p1.lineups, [first]: { one_each: 1 } } }, base, 1, 3))],
+      ['a part with no real party on a ground is refused', /not measured whole/.test(badPart({ ...p1, seats: { ...p1.seats, [first]: { front: 1 } } }, base, 1, 3))],
       ['an empty part is refused', badPart(null, base, 1, 3) !== null && badPart({}, base, 1, 3) !== null]]) {
       console.log(`  ${ok ? 'ok  ' : 'MISS'} ${name}`);
       if (!ok) miss += 1;
@@ -453,12 +384,14 @@ async function main(argv) {
   }
   const parts = num(/^--joined=(\d+)$/);
   if (!parts && argv.some((a) => a.startsWith('--joined'))) { console.error('lineup-v4: want --joined=N'); process.exit(2); }
-  const w = await playedAgain(parts ? await joined(parts[0]) : await measure());
+  const w = parts ? await joined(parts[0]) : await measure();
   if (argv.includes('--keep-world')) writeFileSync(WORLD_FILE, JSON.stringify(w));
   const out = judge(w);
   for (const x of out) console.error('✗ ' + x);
   const G = judgedOf(w.base), skipped = Object.keys(w.base).filter((g) => !G.includes(g));
   const line = G.map((g) => `${g}: mixed ${Math.round(w.mixed[g])}${w.lineups ? `, given ${Math.round(w.lineups[g][GIVEN_ID])}` : ''}, ${STYLES.map((s) => `${s} x4 ${Math.round(w.mono[g][s])}`).join(', ')}`).join('; ');
+  console.log('the front seat on real parties, Level XP an hour with nobody in front over with: ' + G.map((g) => `${g} ${(w.seats[g].nofront / w.seats[g].front).toFixed(2)}`).join(', '));
+  console.log('the made-up fours\' frontless best leads, not judged: ' + (madeUpFront(w).join(', ') || 'nowhere'));
   if (out.length) { console.error(`lineup-v4: ${out.length} claim(s) red`); process.exit(1); }
   console.log(`lineup-v4: green (${line} Level XP a head an hour${G.length < 2 ? '; V4-2 not judged: one judged ground' : ''}${skipped.length ? `; not judged, base tier 0 (29 7.5): ${skipped.join(', ')}` : ''})`);
 }

@@ -30,6 +30,6 @@ export function patchFace(box, ctx, cs, m) {
   Promise.all([outfitArt(ctx.doc, v, [sprite]), colors ? outfitMasks(ctx.doc, v, [sprite]).catch(() => null) : null]).then(([art, masks]) => {
     const at = outfitHead(art, sprite, ctx.doc);
     if (!at || canvas.getAttribute('data-face-of') !== sig) return;
-    drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes: dyesOf(colors, ctx.doc), masks, crop: [Math.max(0, at.cx - SIDE / 2), Math.max(0, at.top - 1), SIDE, SIDE] });
+    drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes: dyesOf(colors, ctx.doc), masks, crop: [Math.max(0, at.cx - SIDE / 2), Math.max(0, at.top - 2), SIDE, SIDE] });
   }).catch(() => { canvas.removeAttribute('data-face-of'); });   // asked again on the next paint
 }

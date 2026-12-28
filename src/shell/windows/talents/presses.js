@@ -138,7 +138,8 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-follow': sc.follow = el.getAttribute('data-road'); repaint(); return true;
     case 'tl-auto-on': { const road = followed(v, sc); shut(sc); sc.sel = null; run(() => setTalentAuto(who, cs, v.tl.hand, road), spent); return true; }
     case 'tl-auto-off': shut(sc); run(() => setTalentAuto(who, cs, v.tl.hand, null), () => ''); return true;
-    case 'tl-reset': { const q = quoteOf(v); shut(sc); sc.sel = null; if (q) run(() => resetTalents(who, cs, q.price), () => ''); else repaint(); return true; }
+    /* a reset turns Auto-Allocate off at the server, so a hero that had it on is asked for its Talent Tree again (2026-12-28: a player spent every point after it by hand) */
+    case 'tl-reset': { const q = quoteOf(v), was = !!v.tl.auto && !!v.tl.hand; shut(sc); sc.sel = null; if (q) run(() => resetTalents(who, cs, q.price), () => { if (was) Object.assign(sc, { pop: 'auto', follow: null }); return ''; }); else repaint(); return true; }
     case 'tl-build': { const id = Number(el.getAttribute('data-build')); sc.build = sc.build === id ? null : id; repaint(); return true; }
     case 'tl-use': {
       const b = (sc.builds || []).find((x) => x.id === sc.build), s = b && savedRow(v, b);

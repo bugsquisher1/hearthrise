@@ -240,6 +240,14 @@ export const DECLARED_SHIFTS = Object.freeze([
   Object.freeze({ after: '2026-12-26', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'the packs stand round their rooms (Tyler 2026-12-26)',
     mult: Object.freeze({ killsPerH: 0.984, levelXpPerH: 0.985, dealtPerH: 0.985, takenPerH: 1.075 }), played: Object.freeze({ takenPerH: 0.895 }),
     seatPts: Object.freeze([-22.8, 0, 24.6, -1.8]) }),
+  /* (15) A SWORD WITH NO SHIELD PLAYS SWORD AND SHIELD'S (Tyler 2026-12-28; src/data/spirit-blades.js SWORD_ALONE). Both recorded front heroes hold a
+     Rune Sword alone, so Shield Throw and Stand Fast come in the place of its own. MEASURED by this guard's own replay (2 h x 2 seeds, the same commit
+     with `archived` false against true): kills, Level XP and coin inside the dice, damage taken x0.969 and x0.954, on the played profile x0.826
+     and x0.899. */
+  Object.freeze({ after: '2026-12-28', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:1']), why: 'a sword with no shield plays Sword and Shield\'s abilities (Tyler 2026-12-28)',
+    mult: Object.freeze({ takenPerH: 0.969 }), played: Object.freeze({ takenPerH: 0.826 }) }),
+  Object.freeze({ after: '2026-12-28', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'a sword with no shield plays Sword and Shield\'s abilities (Tyler 2026-12-28)',
+    mult: Object.freeze({ takenPerH: 0.954 }), played: Object.freeze({ takenPerH: 0.899 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

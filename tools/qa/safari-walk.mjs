@@ -42,8 +42,9 @@ const ENGINES = opt('--engines', 'webkit').split(',');
 const DEVICES = opt('--devices', 'iPhone 15 landscape,iPad Pro 11 landscape,iPad Mini').split(',').map((s) => s.trim());
 const OUT = resolve(opt('--out', join(tmpdir(), 'safari-walk')));
 const HUNT = 'millrace_sewer';
-/* no icon and no word of their own here: the return card needs an absence, and Configure action is a page of Hunt Preparation with its own Back */
-const NOT_ALONE = new Set(['away', 'configure-action']);
+/* no icon and no word of their own here: the return card needs an absence, and Configure action is a page of Hunt Preparation with its own Back.
+   The Christmas gift is only for accounts made before 2026-12-27 06:00 UTC (3220-gift-looks-all.sql): for the walk's brand-new one it closes itself */
+const NOT_ALONE = new Set(['away', 'configure-action', 'gift']);
 const SELFTEST = argv.includes('--selftest');
 for (const d of DEVICES) if (!devices[d]) { console.error('safari-walk: Playwright knows no device "' + d + '"'); process.exit(2); }
 

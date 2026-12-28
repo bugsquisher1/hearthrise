@@ -19,8 +19,8 @@
 //         no reset left (no browser: `--pure`)
 //   TI-3  Learn sends ONE hr_talent_learn with the build as it should stand, and the window changes only from the answer; a refused one changes
 //         nothing and says why; the first step past the seventh asks first, with what it closes
-//   TI-4  Auto-Allocate asks for a Road, then sends one hr_talent_auto_set; the reset asks first and sends the server's price, and neither it
-//         nor a switched Talent can be pressed in a hunt
+//   TI-4  Auto-Allocate asks for a Road, then sends one hr_talent_auto_set; the reset asks first and sends the server's price, and
+//         asks for a Road again when it turned Auto-Allocate off; neither it nor a switched Talent can be pressed in a hunt
 //   TI-5  the planner sends nothing until Save Build, which saves ONE planned build; a saved build is used, named and deleted by its number, one
 //         press each, at the price shown; a list that can't be read says why
 //   TI-6  the arrows walk the map; Escape shuts the panel first, never the window
@@ -405,7 +405,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('TI-4')) {
       const { ctx, page, s, up } = await start({ mutateEnv: hero(64, AT64) });
-      s.answer = { hr_talent_auto_set: says(s, (_, b) => ({ auto: b.p_road !== null })), hr_talent_reset: says(s, () => ({ weapons: {}, hearth: {} })) };
+      s.answer = { hr_talent_auto_set: says(s, (_, b) => ({ auto: b.p_road !== null })), hr_talent_reset: says(s, () => ({ auto: false, weapons: {}, hearth: {} })) };
       if (!up || !(await opened(page))) fails.push('TI-4 CONTROL: the window did not open');
       else {
         const auto = () => JSON.stringify(sent(s, 'hr_talent_auto_set').map((c) => [c.body.p_slot, c.body.p_weapon, c.body.p_road]));
@@ -419,6 +419,17 @@ async function checks(overrides, shots, opts) {
         await press(page, act('tl-reset'), 900);
         const reset = JSON.stringify(sent(s, 'hr_talent_reset').map((c) => [c.body.p_slot, c.body.p_price]));
         if (reset !== '[[0,' + PRICE + ']]') fails.push('TI-4 Confirm Reset sent ' + reset);
+        const again = await said(page, '.itl-pop');
+        if (!/Follow a Talent Tree/i.test(again) || !(await page.$(W + act('tl-auto-on')))) fails.push('TI-4 a reset turned Auto-Allocate off and asked for no Talent Tree: ' + again);
+        await shot(page, 'after-reset');
+        await press(page, act('tl-auto-on'), 900);
+        if (sent(s, 'hr_talent_auto_set').length !== 2) fails.push('TI-4 Follow after a reset sent ' + auto());
+        s.env.talents = { ...s.env.talents, weapons: AT64.weapons, hearth: AT64.hearth };   // points to give back once more
+        await press(page, pop('auto'));
+        await press(page, act('tl-auto-off'), 900);
+        await press(page, pop('reset'));
+        await press(page, act('tl-reset'), 900);
+        if (sent(s, 'hr_talent_reset').length !== 2 || await page.$(W + '.itl-pop')) fails.push('TI-4 a hero that spends its points by hand is asked for a Talent Tree after a reset: ' + await said(page, '.itl-pop'));
         if (!new RegExp(' ' + pointsAt(64).road + '$').test(await said(page, '.itl-left'))) fails.push('TI-4 the points did not come back: ' + await said(page, '.itl-left'));
       }
       await ctx.close();
@@ -868,6 +879,7 @@ const MUTANTS = [
   ['TI-15 the map moves the bonus before the answer', DIR + 'presses.js', "run(() => setExpertise(who, cs, id), () => '');", "v.tl.expertise = 'crit'; v.tl.on.clear();"],
   ['TI-4 Auto-Allocate places the points before it asks', DIR + 'presses.js', "sc.pop = id && id !== was ? id : null;", "sc.pop = id && id !== was ? id : null; if (id === 'auto') setTalentAuto(who, cs, v.tl.hand, followed(v, sc));"],
   ['TI-4 the reset sends a price of its own', DIR + 'presses.js', 'resetTalents(who, cs, q.price)', 'resetTalents(who, cs, 0)'],
+  ['TI-4 a reset turned Auto-Allocate off', DIR + 'presses.js', "if (was) Object.assign(sc, { pop: 'auto', follow: null });", ''],
   ['TI-4 a reset can be pressed in a hunt', DIR + 'pops.js', "off: short || v.hunting || v.busy })], parts: [", "off: short || v.busy })], parts: ["],
   ['TI-5 the planner learns as it plans', DIR + 'presses.js', 'onward(sc, p); repaint(); return; }', 'onward(sc, p); repaint(); }'],
   ['TI-5 the learned build is saved as a planned one', DIR + 'presses.js', 'saveBuild(who, cs, { weapon: v.weapon })', 'saveBuild(who, cs, { weapon: v.weapon, build: v.own })'],

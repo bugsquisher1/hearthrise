@@ -1175,7 +1175,7 @@ async function heroDoor(page, tag, fails) {
     await page.setViewportSize(vp);
     await page.waitForTimeout(150);
     const f = await how();
-    if (f.ways !== 9) fails.push('PH-28 [' + tagOf(vp) + '] CONTROL: ' + f.ways + ' ways to fight');
+    if (f.ways !== 10) fails.push('PH-28 [' + tagOf(vp) + '] CONTROL: ' + f.ways + ' ways to fight');
     if (f.over > 0) fails.push('PH-28 [' + tagOf(vp) + '] How this hero fights is cut: its first way ends ' + f.over + ' px below the step');
     if (f.below > 1 && !f.cue) fails.push('PH-28 [' + tagOf(vp) + '] a way is ' + f.below + ' px below the step with no sign of it');
     if (f.leadOver > 0) fails.push('PH-28 [' + tagOf(vp) + '] the lead is cut: it ends ' + f.leadOver + ' px below the step');
@@ -2775,21 +2775,21 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       else { await configureTownFits(o.page, tag, fails); await shot(o.page, 'configure-town-' + tag); }
       await done(o, tag + ' in town');
     }
-    if (run('configure')) { // PH-1 on a desktop: the fixture's Shield hero, then a Sword hero at the server's Melee one under Cross Cut's level and at it
+    if (run('configure')) { // PH-1 on a desktop: the fixture's Shield hero, then a Dual Axes hero at the server's Melee one under Gash's level and at it
       const desk = { width: 1440, height: 900 }, tag = tagOf(desk);
       const o = await open(desk, HUNT);
       if (!o.up) fails.push('PH-1 [' + tag + '] the hunt did not mount');
       else { await configureDesk(o.page, tag, fails, HUNT.hunt_settings.discipline); await shot(o.page, 'configure-spells-' + tag); }
       await done(o, tag);
-      const lvl = ABILITIES.cross_cut.unlock;
+      const lvl = ABILITIES.gash.unlock;
       for (const [lv, need] of [[lvl - 1, 'Melee ' + lvl], [lvl, '']]) {
-        const sword = await open(desk, HUNT, (env) => { env.hunt_settings.discipline = 'sword'; env.hunt_settings.role = 'melee_dps'; env.skills = Object.assign({}, env.skills, { melee: { xp: 0, level: lv } }); });
+        const axes = await open(desk, HUNT, (env) => { env.hunt_settings.discipline = 'dual_axe'; env.hunt_settings.role = 'melee_dps'; env.skills = Object.assign({}, env.skills, { melee: { xp: 0, level: lv } }); });
         const at = tag + ' Melee ' + lv;
-        if (!sword.up) { fails.push('PH-1 [' + at + '] the hunt did not mount'); await sword.ctx.close(); continue; }
-        const rows = await configureDesk(sword.page, at, fails, 'sword');
-        const cut = (rows || []).find((r) => r.id === 'cross_cut');
-        if (!cut || cut.locked !== !!need || cut.need !== need) fails.push('PH-1 [' + at + '] a Sword hero at the server\'s Melee ' + lv + ' sees Cross Cut ' + JSON.stringify(cut) + ' (want ' + (need ? 'locked, needing "' + need + '"' : 'open') + ')');
-        await done(sword, at);
+        if (!axes.up) { fails.push('PH-1 [' + at + '] the hunt did not mount'); await axes.ctx.close(); continue; }
+        const rows = await configureDesk(axes.page, at, fails, 'dual_axe');
+        const cut = (rows || []).find((r) => r.id === 'gash');
+        if (!cut || cut.locked !== !!need || cut.need !== need) fails.push('PH-1 [' + at + '] a Dual Axes hero at the server\'s Melee ' + lv + ' sees Gash ' + JSON.stringify(cut) + ' (want ' + (need ? 'locked, needing "' + need + '"' : 'open') + ')');
+        await done(axes, at);
       }
     }
     for (const vp of run('hunt') ? [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 1440, height: 900 }] : []) { // PH-2

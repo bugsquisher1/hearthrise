@@ -22,6 +22,7 @@ export const CARRY_TEXT = Object.freeze({
   rank_up_aria: 'Rank {rank} of 3, up from rank {from}',
   /* the pieces to choose from */
   onto: 'Target Item',
+  pick: 'Select an Item',
   row_parts: 'Not Enough Parts',
   row_gold: 'Not Enough Gold',
   cant: Object.freeze({ one: '1 Incompatible Item', other: '{count} Incompatible Items' }),

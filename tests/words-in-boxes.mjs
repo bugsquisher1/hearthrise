@@ -18,7 +18,7 @@
 // ci-step: in-page-74 | Words in Boxes - no text or button runs out of its box, English, Portuguese and Polish, zoomed laptop
 // ci-run: node tests/words-in-boxes.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --mutate
-// ci-step: in-page-63 | Words in Boxes by night - every kind of control pressed once at four sizes, English
+// ci-step: in-page-77 | Words in Boxes by night - every kind of control pressed once at four sizes, English
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=en
 // ci-step: in-page-70 | Words in Boxes by night - every kind of control pressed once at four sizes, Portuguese
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=pt

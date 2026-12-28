@@ -47,6 +47,10 @@ const BODIES = {
   berserker: {
     up: { frame: 3, hand: [38, 42], cut: [[40, 41, 48, 49]] },
     hit: { frame: 4, hand: [38, 42], cut: [[40, 41, 48, 49]] } },
+  /* its hands are empty in every frame: nothing to rub out */
+  bladecaller: {
+    up: { frame: 3, hand: [42, 37] },
+    hit: { frame: 1, hand: [40, 38] } },
   brute: {
     up: { frame: 3, hand: [34, 40], cut: [[36, 42, 45, 50], [34, 46, 36, 51]] },
     hit: { frame: 4, hand: [33, 41], cut: [[35, 43, 44, 52]] } },

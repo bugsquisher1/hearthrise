@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/qa/stress-scene.mjs — THE BUSIEST FIGHT THE GAME CAN SHOW, ON DEMAND, IN THE REAL GAME (the owner's readability test, 2026-12-25).
 //
-// Four heroes of the ground's own Level (36 at least) in full gear, finds and Talents (a tank, a bow, a wand, a staff) with full action bars, on Bold at Depth 25, against packs of eight and more or a
+// Four heroes of the ground's own Level (36 at least) in full gear, finds and Talents (a tank, a bow, a wand, a staff) with full action bars, at Depth 25, against packs of eight and more or a
 // ground's boss. The real play.html and engine over the replayed chain (tools/qa/local-world.mjs); only this process's own database is written.
 //
 //   node tools/qa/stress-scene.mjs [--ground wickstead] [--depth 25] [--sizes 1920x1080,1366x768,phone] [--secs 12] [--out DIR] [--boss]
@@ -25,6 +25,10 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { chromium } from 'playwright';
+import { launchOptions } from '../../tests/_chrome.mjs';
+import { signIn } from '../../tests/_client-harness.mjs';
 import { openWorld, LOCAL_PASSWORD } from './local-world.mjs';
 import { moveSlot } from '../../src/shell/basic-setup.js';
 import { HUNT_INDEX } from '../../src/data/hunts.js';
@@ -89,9 +93,9 @@ const LEVEL = 36, SKILL = 60, levelOn = (ground) => Math.max(LEVEL, (HUNT_INDEX[
 const ACCOUNT = 'stress';
 
 /** The account's four heroes, geared and set; their Skills high enough that every move on the bar is open. */
-async function settleParty(p, sql, level) {
-  await p.createHero(PARTY[0].name);
-  const uid = (await sql('select user_id from public.character_names where name = $1', [PARTY[0].name]))[0].user_id;
+async function settleParty(rpc, sql, uid, level) {
+  await sql("insert into public.account_quests (user_id, quest_id, slot, paid) select $1, q.quest_id, 0, '{0,1,2,3}' from public.hr_quests q on conflict do nothing", [uid]);   // done with its quests, so every window answers
+  await rpc('hr_create_hero', { p_slot: 0, p_name: PARTY[0].name, p_colors: { head: 0, body: 0, legs: 0, feet: 0 } });
   const cols = (await sql("select column_name c from information_schema.columns where table_schema = 'public' and table_name = 'player_state' and is_generated = 'NEVER' order by ordinal_position"))
     .map((r) => r.c).filter((c) => c !== 'slot').join(', ');
   const known = new Set((await sql('select item_id from public.hr_items')).map((r) => r.item_id));
@@ -128,71 +132,68 @@ async function settleParty(p, sql, level) {
       on conflict (user_id, slot, preset) do update set slots = excluded.slots`, [uid, s, JSON.stringify(slots)]);
   }
   await sql('update public.account_wallet set gold = 412380 where user_id = $1', [uid]);
-  return uid;
 }
 
-/** The fight, up and open: a world, the party on `ground` at `depth` on Bold. */
-export async function openStress({ ground = 'wickstead', depth = 25, boss = false, site, level = levelOn(ground) } = {}) {
+/** The fight, up and open: a world, the party on `ground` at `depth`. */
+export async function openStress({ ground = 'wickstead', depth = 25, boss = false, site, liveFiles = false, level = levelOn(ground) } = {}) {
   if (!HUNT_INDEX[ground]) throw new Error('stress-scene: no hunting ground ' + ground);
   const call = callFromGround(ground);
   if (boss && !call) throw new Error('stress-scene: no boss can be called out on ' + ground + ' (src/data/boss-calls.js)');
-  const world = await openWorld({ site });
+  const world = await openWorld({ site, liveFiles });
   const sql = async (q, v) => (await world.db.query(q, v || [])).rows;
-  let p = await world.play({ account: ACCOUNT, ...SIZES['1366x768'] });
-  const uid = await settleParty(p, sql, level);
-  p.page.setDefaultTimeout(20000);
-  await p.reload();
-  await p.page.waitForSelector('.hs-launchers');
-  await p.page.click('[data-app="invite-all"]');
-  await p.page.waitForTimeout(2500);
-  await sql('update public.player_state set stamina_ms = 28800000, stamina_at = now() where user_id = $1', [uid]);   // before the hunt opens: a change under an open one is refused
-  await p.page.click('[data-hs-open="hunts"]');
-  await p.page.locator('.hw-hunt[data-hunt="' + ground + '"]').first().click();
-  const hunting = () => p.page.locator('[data-hs-act="leave"]:visible').first().isVisible().catch(() => false);
-  const onGround = async () => {
-    const row = p.page.locator('.hw-hunt[data-hunt="' + ground + '"]:visible').first();
-    for (let i = 0; i < 4 && !(await row.isVisible().catch(() => false)); i++) { await p.page.click('[data-hs-open="hunts"]'); await p.page.waitForTimeout(1200); }   // the press closes a window already up
-    await row.click();
+  const post = async (path, body, token) => (await fetch(world.origin + path, { method: 'POST', headers: { 'content-type': 'application/json', connection: 'close', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) })).json().catch(() => null);
+  const email = ACCOUNT + '@local-world.test', password = LOCAL_PASSWORD;
+  await post('/auth/v1/signup', { email, password });
+  const login = await post('/auth/v1/token?grant_type=password', { email, password }), uid = login.user.id;
+  /* the game's own server calls, as the page makes them */
+  const rpc = async (fn, args) => {
+    await sql('delete from public.hr_rate_counters where user_id = $1', [uid]);
+    const r = await post('/rest/v1/rpc/' + fn, { ...args, p_idem: randomUUID() }, login.access_token);
+    if (!r || r.ok !== true) throw new Error('stress-scene: ' + fn + ' ' + JSON.stringify(r).slice(0, 400));
+    return r;
   };
-  /* Call Out, until it asks no more (it warns once): the party stands in the boss's room */
-  const callOut = async () => {
-    await onGround();
-    for (let i = 0; i < 4 && !(await hunting()); i++) {
-      await p.page.locator('[data-hs-act="call-go"]:visible, [data-hs-act="call-warn"]:visible, [data-hs-act="call-now"]:visible').first().click();
-      await p.page.waitForTimeout(1500);
-    }
-  };
-  /* Leave Hunt, which asks once */
-  const leave = async () => { for (let i = 0; i < 4 && (await hunting()); i++) { await p.page.locator('[data-hs-act="leave"]:visible').first().click(); await p.page.waitForTimeout(1500); } };
+  await settleParty(rpc, sql, uid, level);
+  await sql('update public.player_state set hp = 1000000, stamina_ms = 28800000, stamina_at = now() where user_id = $1', [uid]);   // before the hunt opens: a change under an open one is refused
+  for (let s = 1; s < PARTY.length; s++) await rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s });
   if (boss) {   // the wins that open the call, for all four; each `watch` calls him out afresh, so every film starts with him whole
     for (let i = 0; i < PARTY.length; i++) await sql(`insert into public.player_progress (user_id, slot, kind, key, value, period_key, state, updated_at)
       values ($1, $2, 'stat', $3, $4, '', 'done', now()) on conflict do nothing`, [uid, i, 'ev:kill_monster:' + call.of, call.wins]);
   } else {
-    await onGround();
-    await p.page.click('[data-hs-act="stance"][data-risk="bold"]');
-    await p.page.click('[data-hs-act="enter"]');
-    await p.page.waitForSelector('[data-hs-act="leave"]:not([hidden])');
+    await rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: ground });
     await sql('update public.hunt_instances set danger = $1, danger_top = $1 where id = (select id from public.hunt_instances order by created_at desc limit 1)', [dangerAt(ground, depth)]);
   }
+  const callOut = async () => {
+    await rpc('hr_hunt_leave', { p_slot: 0 }).catch(() => {});
+    await rpc('hr_boss_call', { p_slot: 0, p_call: call.id, p_fights: 1, p_price: call.fight.fee });
+  };
+  const browser = await chromium.launch(launchOptions({ headless: true }));
+  let page = null;
   return {
-    world, sql, uid,
-    /** The account signed in at one of SIZES (or a size of your own), the fight on its screen. The page before it closes: one session an account. */
+    world, sql, rpc, uid,
+    /** The account signed in at one of SIZES (or a size of your own), the fight on its screen. The page before it closes: one session an account. A computer draws the new interface. */
     async watch(size) {
-      if (boss) await leave();
-      await p.close();
-      p = await world.play({ account: ACCOUNT, ...(typeof size === 'string' ? SIZES[size] : size) });
-      const row = p.page.locator('.char-row').first();
-      if (await row.isVisible().catch(() => false)) await row.click();
-      await p.page.waitForSelector('.hs-launchers', { state: 'attached' });
+      if (page) await page.context().close();
+      const z = typeof size === 'string' ? SIZES[size] : size;
+      const ctx = await browser.newContext({ viewport: z.viewport, deviceScaleFactor: z.scale || 1, hasTouch: !!z.touch, isMobile: !!z.touch, reducedMotion: 'no-preference' });
+      await ctx.route((u) => u.origin !== world.origin && u.protocol.startsWith('http'), (r) => r.abort());
+      page = await ctx.newPage();
+      page.setDefaultTimeout(40000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(world.url + (z.touch ? '' : '?ui=iron'));
+      await signIn(page, email, password);
       if (boss) await callOut();
-      await p.page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { state: 'attached' });
-      await p.page.waitForTimeout(boss ? 1000 : 5000);
+      const play = z.touch ? page.locator('.char-row').first() : page.locator('text=Play ' + PARTY[0].name).first();
+      await play.waitFor();
+      await play.click();
+      await page.waitForSelector('[data-hs-act="leave"]', { state: 'attached' });
+      await page.waitForTimeout(boss ? 1000 : 4000);
       /* the coach's cards and toasts off the fight, as a player who has read them has them */
-      await p.page.evaluate(() => { for (const b of document.querySelectorAll('.hs-pointer button')) if (/Got It/i.test(b.textContent)) b.click(); });
-      return p;
+      await page.evaluate(() => { for (const b of document.querySelectorAll('.hs-pointer button')) if (/Got It/i.test(b.textContent)) b.click(); });
+      return { page, errors };
     },
     film,
-    close: () => world.close(),
+    close: async () => { await browser.close(); await world.close(); },
   };
 }
 

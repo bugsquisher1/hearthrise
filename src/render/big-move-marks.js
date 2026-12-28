@@ -19,6 +19,7 @@ export const BIG_MOVE_LOOK = Object.freeze({
   flat: 0.62,        // how flat a circle lies on the ground
   orbUp: 16,         // art px the Fireball rises on its way
   gatherR: 62, blastR: 62,
+  axeTurnMs: 42, axeTrailMs: 11,   // a thrown axe: ms for an eighth of a turn, ms between two spots of its streak
 });
 /* hottest first */
 export const FIRE = Object.freeze(['flame-hot', 'ember', 'flame', 'flame-deep', 'flame-dark']);
@@ -65,17 +66,35 @@ export const slamPixels = (x, y, age, alpha, size = 1) => sheet(alpha, (put) => 
   }
 });
 
-/* an axe, its haft along x: from, to, the row, its tone */
-const AXE = /** @type {[number, number, number, string][]} */ ([[-6, 5, 0, 'dust'], [3, 5, -1, 'steel'], [2, 6, -2, 'steel'], [2, 6, -3, 'steel'], [1, 7, -4, 'steel'], [1, 6, -5, 'steel-lit']]).flatMap(([a, b, y, tone]) => Array.from({ length: b - a + 1 }, (_, i) => /** @type {[number, number, string]} */ ([a + i, y, y === -4 && (i === 0 || a + i === b) ? 'steel-lit' : tone])));
-const AXE_SIZE = 2.6;
+/* A THROWN AXE: a bearded hatchet a little over half its hero's height, drawn by hand upright and an eighth of a turn on. Quarter turns of the two are the whole spin, so no frame is a
+   smeared rotation. E the honed edge, S the head, B its band, W the haft, R the leather on the grip. The outline and the light (from the upper left, however it has turned) are laid
+   as it is drawn. `at`: the spot it turns about, by the head, as a thrown axe does. */
+const AXE = Object.freeze([
+  { at: [7, 7], rows: ['.......WW..', '.EE...SWW..', 'ESSSSSSBBSS', 'ESSSSSSBBSS', 'ESSSSSSBBSS', 'ESSSS.SWWS.', 'ESSS...WW..', '.ESS...WW..', '..EE...WW..',
+    '.......WW..', '.......WW..', '.......WW..', '.......WW..', '.......RR..', '.......RR..', '.......RR..', '.......WW..'] },
+  { at: [8, 6], rows: ['....W.SS........', '...WWBSSS.......', '...SSBBSS.......', '...SSBBBS.......', '..SSSSSWW.......', 'ESSSSSSWWW......', 'ESSSSS..WWW.....', 'ESSSS....WWW....',
+    '.ESSSS....WWW...', '..ESSSE....WWR..', '...EEE......RRR.', '.............RRW', '..............WW'] },
+].map(({ at: [ax, ay], rows }) => rows.flatMap((row, y) => [...row].flatMap((m, x) => (m === '.' ? [] : [{ u: x + 0.5 - ax, v: y + 0.5 - ay, m }])))));
+/* each stuff's tone in the light, plain and in the shade */
+const AXE_TONES = Object.freeze({ E: ['steel-white', 'steel-white', 'steel-lit'], S: ['steel-lit', 'steel', 'steel-dark'], B: ['steel', 'steel-dark', 'steel-dark'], W: ['wood-lit', 'wood', 'wood-dark'], R: ['blood', 'blood', 'flame-dark'] });
+const NEXT = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
 
-/** A thrown axe: `trail` its spots, the newest first, `age` ms in the air; the two spin opposite ways (`side`). The turn is by eighths, so its pixels stay hard. */
+/** A thrown axe: `trail` its spots, the newest first, `axeTrailMs` apart, `age` ms in the air; the two spin opposite ways (`side`), each edge first. The streak is the
+    path its edge cut through the air, so it curls round as the axe turns. */
 export const axePixels = (trail, age, side, alpha) => sheet(alpha, (put) => {
-  for (let i = trail.length - 1; i > 0; i--) { const k = 1 - i / trail.length, [x, y] = trail[i]; disc(put, x, y, 2 + 7 * k, (d) => (d > 0.75 ? 'flame-deep' : d > 0.4 ? 'flame' : 'ember'), Math.round(12 * k)); }
-  const [px, py] = trail[0], a = (Math.round(age / 70) * Math.PI / 4) * (side ? 1 : -1), c = Math.cos(a), s = Math.sin(a), body = new Map();
-  for (const [x, y, tone] of AXE) for (let u = 0; u < 1; u += 0.25) for (let v = 0; v < 1; v += 0.25) { const X = (x + u) * AXE_SIZE, Y = (y + v + 2) * AXE_SIZE, gx = Math.round(px + X * c - Y * s), gy = Math.round(py + X * s + Y * c); body.set(gx + ',' + gy, [gx, gy, tone]); }
-  for (const [x, y] of body.values()) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!body.has((x + u) + ',' + (y + v))) put(x + u, y + v, 'steel-edge');
-  for (const [x, y, tone] of body.values()) put(x, y, tone);
+  const { axeTurnMs, axeTrailMs } = BIG_MOVE_LOOK, flip = side ? -1 : 1, step = Math.floor(age / axeTurnMs), body = new Map(), [px, py] = trail[0].map(Math.round);
+  for (let i = (trail.length - 1) * 8; i > 0; i--) {   // the streak, an eighth of a spot at a time, thin and faint at its tail
+    const j = Math.floor(i / 8), q = i / 8 - j, a = trail[j], b = trail[Math.min(j + 1, trail.length - 1)], k = 1 - i / (trail.length * 8), turn = -0.2 + ((step - (i * axeTrailMs) / 8 / axeTurnMs) * Math.PI) / 4;
+    for (let r = 9; r > 7.6 - 5.6 * k; r -= 0.6) put(a[0] + (b[0] - a[0]) * q - Math.cos(turn) * r * flip, a[1] + (b[1] - a[1]) * q + Math.sin(turn) * r, r > 7.6 ? 'steel-white' : r > 5.4 ? 'steel-lit' : 'steel', Math.min(16, Math.round((r > 7.6 ? 34 : r > 5.4 ? 22 : 12) * k)));
+  }
+  for (const { u, v, m } of AXE[step & 1]) {
+    let x = u, y = v;
+    for (let n = (step >> 1) & 3; n > 0; n--) [x, y] = [y, -x];
+    body.set(Math.floor(x * flip) + ',' + Math.floor(y), { x: Math.floor(x * flip), y: Math.floor(y), m });
+  }
+  const is = (x, y, m) => { const o = body.get(x + ',' + y); return !!o && (o.m === m || (m === 'S' && o.m === 'E')); };
+  for (const { x, y } of body.values()) for (const [u, v] of NEXT) if (!body.has((x + u) + ',' + (y + v))) put(px + x + u, py + y + v, 'steel-edge');
+  for (const { x, y, m } of body.values()) put(px + x, py + y, AXE_TONES[m][!is(x, y - 1, m) || !is(x - 1, y, m) ? 0 : !is(x, y + 1, m) || !is(x + 1, y, m) ? 2 : 1]);
 });
 
 /** A thrown shield: `trail` its spots, the newest first, `age` ms in the air. It lies tilted and spins, so its rivets run round its rim. */
@@ -101,7 +120,8 @@ export const javelinPixels = (x, y, a, way, far, alpha) => sheet(alpha, (put) =>
   if (way) for (let i = 0; i < 30; i++) { const d = way > 0 ? i : -LONG - i, w = 2 * (1 - i / 30); for (let j = -w; j <= w; j++) put(x + c * d - s * j, y + s * d + c * j, 'spark', Math.round(10 * (1 - i / 30))); }
   for (const [thick, edge] of /** @type {[number, boolean][]} */ ([[3, true], [1.5, false]])) for (let d = 0; d <= LONG; d += 0.5) for (let j = -thick; j <= thick; j += 0.5) {
     const head = d < 10, wide = head ? (thick * Math.min(1, d / 4 + 0.2) * (d > 6 ? 1.4 : 1)) : thick * 0.8;
-    if (Math.abs(j) <= wide) put(x - c * d - s * j, y - s * d + c * j, edge ? 'steel-edge' : head ? (j < 0 ? 'steel-lit' : 'steel') : 'dust');
+    const lit = j * (s - c);   // above 0 on the side toward the light, the upper left
+    if (Math.abs(j) <= wide) put(x - c * d - s * j, y - s * d + c * j, edge ? 'steel-edge' : head ? (lit > 0 ? 'steel-lit' : 'steel') : d < 12 ? 'steel-dark' : d > LONG * 0.55 && d < LONG * 0.72 ? (lit < -0.6 ? 'flame-dark' : 'blood') : lit > 0.6 ? 'wood-lit' : lit < -0.6 ? 'wood-dark' : 'wood');
   }
 });
 

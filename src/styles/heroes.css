@@ -50,6 +50,7 @@
 :root[data-ui="iron"] .hz-bars { display: grid; gap: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-bars .xp > i { background: linear-gradient(var(--k-bronze) 0 2px, var(--k-bronze-d) 2px 4px, var(--k-bronze-dd) 4px); }   /* the light words of Stamina stand on dark gold, their gap kept (hunting review H104) */
 :root[data-ui="iron"] .hz-bars .ik-bar > span { word-spacing: .18em; white-space: pre; }
+:root[data-ui="iron"]:lang(en) .hz-bars { --t-micro: calc(14.5px * var(--ui-scale, 1)); }   /* the floor, not the window's larger English size: at 1920 x 1080 that stood taller than its bar (HI-6) */
 :root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-acts > .hh-tool { padding-inline: var(--m-ap); }
 :root[data-ui="iron"] .hz-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--m-ap); }

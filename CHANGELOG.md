@@ -44,11 +44,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
 
 **Smaller changes.**
-- In the Inventory, Upgrade Bag is now called Expand Bag, and All Heroes is now All Inventories. Its new Equip All button gears up every hero in one press.
+- In the Inventory, Upgrade Bag is now called Expand Bag. All Heroes has a new Equip All button that gears up every hero in one press.
 - Buy Work Time with the + beside it in town, or beside the time left in Work.
 - Closing a window no longer brings back the one you had open before it.
 - Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
-- View Hero in the Heroes window is now called Switch.
 - A boss that is too strong for your party shows Low Chance to Win before you start.
 - A dog plays on the bridge in town. Watch your step.
 - Hunts start faster and the town shows up sooner, most of all on slower computers.

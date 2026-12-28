@@ -131,7 +131,7 @@ export const STALL_TEXT = Object.freeze({
   pick_spare: 'Select Spare Rares ({n})',
   pick_spare_tip: 'Rares no hero needs, now or at a higher Level, including extra copies. Loadout Rares, Signatures and Very Rares are left out.',
   pick_rares: 'Select Rares',
-  buyback_keeps: 'Buy Back in All Inventories keeps only the last {n} items sold, for 1 hour.',
+  buyback_keeps: 'Buy Back in All Heroes keeps only the last {n} items sold, for 1 hour.',
   rares_picked: 'Rares Selected',
   over_day: 'Over the Daily Limit',
   sell_n_for: 'Sell {n} for {price}',

@@ -311,8 +311,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/mount-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  /* ...and Bring All, one ask for all its seats (2026-12-27) */
-  'src/session/party-intents.js': { rule: 15, rpcs: 14 },
+  /* Bring All asks through inviteOwn, a seat at a time, and reads its heroes once (readSeated) */
+  'src/session/party-intents.js': { rule: 14, rpcs: 14 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },

@@ -32,7 +32,7 @@ export const ROSTER = {
   name_reset: 'Mistrz Gry usunął imię tego bohatera. Nowe imię jest bezpłatne.',
   new_name: 'Nowe imię',
   recruits_go: 'Zrekrutuj {count} [bohatera|bohaterów|bohaterów]',
-  view: 'Przełącz',
+  view: 'Pokaż bohatera',
   view_tip: 'Przełącza widok gry na tego bohatera. Pozostali bohaterowie dalej polują i pracują.',
   view_sheet: 'Pokaż postać',
   alert_count: '{count} [powiadomienie|powiadomienia|powiadomień]',

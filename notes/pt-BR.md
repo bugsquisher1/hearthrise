@@ -37,11 +37,10 @@
 **As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
 
 **Mudanças menores.**
-- Todos os Heróis, no Inventário, agora se chama Todos os Inventários. O botão Equipar Tudo equipa todos os heróis de uma vez.
+- Em Todos os Heróis, no Inventário, o novo botão Equipar Tudo equipa todos os heróis de uma vez.
 - Compre Tempo de Serviço com o + ao lado dele na cidade, ou ao lado do tempo restante em Trabalho.
 - Fechar uma janela não traz mais de volta a que estava aberta antes dela.
 - Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.
-- Ver Herói, na janela Heróis, agora se chama Trocar.
 - Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
 - Um cachorro brinca na ponte da cidade. Olhe por onde anda.
 - As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.

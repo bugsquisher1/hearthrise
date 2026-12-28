@@ -37,11 +37,10 @@
 **W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
 
 **Mniejsze zmiany.**
-- „Wszyscy bohaterowie” w Ekwipunku nazywa się teraz „Wszystkie ekwipunki”. Przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
+- W oknie „Wszyscy bohaterowie” w Ekwipunku nowy przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
 - Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
 - Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
 - Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
-- „Pokaż bohatera” w oknie Bohaterowie nazywa się teraz „Przełącz”.
 - Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
 - Po moście w mieście biega pies. Patrz pod nogi.
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.

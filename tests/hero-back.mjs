@@ -124,6 +124,14 @@ async function rules(db) {
     if (h.risk !== 'bold') bad.push('HB-AGAIN CONTROL: the hunt itself was to read bold');
     if (!x.done || x.done.state === 'back' || h.limit !== start) bad.push('HB-AGAIN a hunt left on Steady brings its dead back all night: ' + JSON.stringify([x.done, h]));
   });
+  /* one save, closed by slot: the hero that fell on Steady is closed before the one that fell first, on Bold */
+  await inTx(db, async (s) => {
+    const save = (inst) => db.query("select set_config('hr.danger_window', $1, true)", [JSON.stringify({ instance: inst, ends: { [s[1].id]: { risk: 'steady', step: 0 }, [s[2].id]: { risk: 'bold', step: 0 } } })]);
+    await save(s[0].inst);
+    await ends(db, s[1], 'died', 'steady'); await ends(db, s[2], 'died', 'bold');
+    const both = await seats(db);
+    if (![both[1], both[2]].every((x) => x.done && x.done.state === 'back')) bad.push('HB-AGAIN one save of two deaths, the later one closed first, brings back ' + JSON.stringify(both.map((x) => x.done && x.done.state)));
+  });
   await inTx(db, async (s) => {
     await ends(db, s[1], 'died', 'bold'); await ends(db, s[2], 'died', 'steady');
     const both = await seats(db);
@@ -261,6 +269,7 @@ const MUTANTS = [
   { name: 'a hero goes back to a hunt its party ended', fn: 'public.hr_hunt_back_press(uuid)', find: "h.end_reason <> 'died'", repl: 'false', want: /^HB-OVER/ },
   { name: 'a hunt left on Steady brings its dead back all night', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'st.risk = v_s.risk_end and st.break_off', repl: 'false', want: /^HB-AGAIN a hunt left/ },
   { name: 'the rest of one fall stay in town', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "o.id <> v_s.id and (o.after_done->>'state') = 'back' and not st.break_off", repl: 'false', want: /^HB-AGAIN one fall/ },
+  { name: 'the order a save closes its heroes in decides who comes back', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'e.key <> v_s.id::text and not st.break_off', repl: 'false', want: /^HB-AGAIN one save/ },
   { name: 'a fall on Steady holds the door open', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "= 'back' and not st.break_off", repl: "= 'back'", want: /^HB-AGAIN a hero that fell/ },
   { name: 'Everyone Returns is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'if public.hr_party_fall_together_of(p_user, p_slot, v_i.id) then', repl: 'if false then', want: /^HB-NOT Everyone/ },
   { name: 'a Leave is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "current_setting('hr.fell_leaving', true) = p_session::text", repl: 'false', want: /^HB-NOT told/ },

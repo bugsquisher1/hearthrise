@@ -60,7 +60,7 @@ create or replace function public.hr_hunt_back_of(p_user uuid, p_slot int, p_ses
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare
   v_s public.hunt_sessions%rowtype; v_i public.hunt_instances%rowtype; r public.hr_danger_rules%rowtype;
-  v_limit int; v_hours int; v_left numeric; v_calm boolean;
+  v_limit int; v_hours int; v_left numeric; v_calm boolean; v_w jsonb := nullif(current_setting('hr.danger_window', true), '')::jsonb;
 begin
   select * into v_s from public.hunt_sessions h where h.id = p_session and h.user_id = p_user and h.slot = p_slot;
   if v_s.id is null or v_s.end_reason is distinct from 'died' or v_s.ended_at is null or v_s.after_done is not null
@@ -76,7 +76,10 @@ begin
   -- that fell on Bold and is still on the way. So a hunt left on Steady brings nobody back again
   if exists (select 1 from public.hr_danger_stances st where st.risk = v_s.risk_end and st.break_off)
      and not exists (select 1 from public.hunt_sessions o join public.hr_danger_stances st on st.risk = o.risk_end
-                      where o.instance_id = v_i.id and o.id <> v_s.id and (o.after_done->>'state') = 'back' and not st.break_off) then return null; end if;
+                      where o.instance_id = v_i.id and o.id <> v_s.id and (o.after_done->>'state') = 'back' and not st.break_off)
+     -- (one save closes its heroes by account and slot, not by who fell first: the one that fell on Bold may be next. hr.danger_window `ends`: the Risk each left on in this save)
+     and not exists (select 1 from jsonb_each(case when v_w->>'instance' = v_i.id::text and jsonb_typeof(v_w->'ends') = 'object' then v_w->'ends' else '{}'::jsonb end) e
+                      join public.hr_danger_stances st on st.risk = e.value->>'risk' where e.key <> v_s.id::text and not st.break_off) then return null; end if;
   -- the party's own setting for a death, and a hero no longer in the party it hunted with
   if public.hr_party_fall_together_of(p_user, p_slot, v_i.id) then return null; end if;
   if exists (select 1 from public.hunt_parties p where p.id = v_i.id) and public.hr_hunt_party_of(p_user, p_slot) is distinct from v_i.id then return null; end if;

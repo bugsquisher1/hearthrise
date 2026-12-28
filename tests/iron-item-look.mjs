@@ -464,9 +464,12 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '.hw-pockets > li[data-piece]');
         await page.evaluate((b) => { const r = document.querySelector(b + '.iv-item .it-needs'); if (r) r.scrollIntoView({ block: 'center' }); }, B);
         await shot(page, 'item-stack-641-' + lang);
-        const c = await page.evaluate((b) => { const p = document.querySelector(b + '.iv-item.is-on'), r = p && p.querySelector('.it-facts .it-needs'), l = p && p.querySelector('.it-trait.is-named'); return { row: r ? r.innerText.replace(/\s+/g, ' ') : '', tip: l ? l.title : '', wide: r ? r.scrollWidth - r.clientWidth : 0 }; }, B);
+        const c = await page.evaluate((b) => { const p = document.querySelector(b + '.iv-item.is-on'), r = p && p.querySelector('.it-facts .it-needs'); return { row: r ? r.innerText.replace(/\s+/g, ' ') : '', wide: r ? r.scrollWidth - r.clientWidth : 0 }; }, B);
+        /* the row's hover card is the worn Trait's own, and lists every Trait of the kind */
+        await page.hover(B + '.iv-item.is-on .it-facts .it-needs'); await page.waitForTimeout(400);
+        c.tip = await page.evaluate(() => [...document.querySelectorAll('.hw-tip.is-on .hw-tip-line')].map((e) => e.innerText.replace(/\s+/g, ' ')).filter((x) => x.includes(', ')).join(' / '));
         if (!/\(.+\)/.test(c.row) || (lang === 'en' && !/^Doesn't Stack With Banded Oath \(.*Copper Ring\)$/i.test(c.row)) || c.wide > 1) fails.push('IL-19 in ' + lang + ' the worn ring that takes the Trait\'s place reads ' + JSON.stringify(c));
-        if (c.tip.split(', ').length < 2) fails.push('IL-19 in ' + lang + ' the Trait names what it never stacks with as ' + JSON.stringify(c.tip));
+        if (c.tip.split(', ').length < 2) fails.push('IL-19 in ' + lang + ' the worn Trait\'s card names what it never stacks with as ' + JSON.stringify(c.tip));
       }
       await ctx.close();
     }

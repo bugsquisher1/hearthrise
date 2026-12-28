@@ -60,6 +60,8 @@
 //         upgrades offers the account's free Rare whose Trait suits the hero's seat at its base's numbers, its Trait the gain, over its plain
 //         twin, by its own hr_piece_wear and never in the `equip` delta; another seat is offered nothing and a plain piece of more steps still
 //         wins (CONTROLS); a hunt's plan holds none; the press sends the delta then the wear; the slot line lists the Rares first
+//   PC-16 A BETTER RARE GOES ON THOUGH ONE NUMBER FALLS (upgrade-pick.js keepsRest, counted): more steps than the worn piece's is enough, the line says
+//         what falls; a Trait another slot already wears counts for nothing
 //   PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (doll.js fitDeltaHtml fitOffWhy, state.js sameAsWorn; C1-F18, C1-F19): a Rare's row
 //         its stats then its Traits, "Same stats" at the worn base; a copy of the worn piece "Same as worn" and Sell, never Equip, its slot line
 //         row's Equip off with those words; a second ring is Equip
@@ -504,6 +506,17 @@ async function pure(base) {
     if (JSON.stringify(hats) !== JSON.stringify(['helmet:' + F, 'helmet:' + F, ''])) out.push('PC-13 a Rare hat with the mage\'s Trait is offered to a healer, a mage and a tank as ' + JSON.stringify(hats));
     const gets = (a, b) => HU.huntUpgradesOf([hatOn(a, 0), hatOn(b, 1)]).filter((x) => x.now.concat(x.held).some((k) => k.piece === F)).map((x) => x.cs.slot).join();
     if (gets('healer', 'mage') !== '1' || gets('healer', 'tank') !== '0') out.push('PC-13 the party\'s press gives the mage\'s Rare hat to ' + JSON.stringify([gets('healer', 'mage'), gets('healer', 'tank')]));
+    /* PC-16 A BETTER RARE GOES ON THOUGH ONE NUMBER FALLS (Tyler 2026-12-27; 44 loose Rares of live heroes were refused for one): its item Levels and its Trait are
+       more steps than the worn sword's, and the line says what falls beside what it adds; one of fewer steps stays off (CONTROL). A Trait the other finger already
+       wears at that rank counts for nothing, so the same Rare ring twice is one ring and never two */
+    const over1 = (weapon, rank) => { const e = freeEnv('melee_dps', {}); e.equipment = Object.assign({}, e.equipment, { weapon }); e.pieces.pieces[0].traits = [{ id: 'worrier', rank }]; return planOf(e); };
+    const fell = over1('mithril_sword', 3), less = over1('mithril_sword', 1);
+    if (JSON.stringify(fell.wear) !== wantWear || !/adds Worrier III|Item Levels/.test(UP.upgradeWords(fell, 9, 9)) || !/\u2212\d+ /.test(UP.upgradeWords(fell))) out.push('PC-16 a Rare of more steps over a sword of bigger numbers reads ' + JSON.stringify([fell.wear, UP.upgradeWords(fell, 9, 9)]));
+    if (less.wear.length) out.push('PC-16 (CONTROL) a Rare of fewer steps goes on: ' + UP.upgradeWords(less));
+    const PICK = await u('src/core/upgrade-pick.js');
+    const rings = (worn) => PICK.pickUpgrades({ bag: [], equipment: { weapon: 'steel_sword', ring1: 'dawnforged_signet', ring2: 'spellstone_ring' }, skills: {}, level: 140,
+      pieces: { ring1: { base: 'dawnforged_signet', rarity: 'rare', traits: [{ id: worn, rank: 1 }] } }, free: [{ id: F, base: 'seam_jasper_band', rarity: 'rare', traits: [{ id: 'first_bloom', rank: 1 }] }] }).picks.map((k) => k.slot).join();
+    if (rings('banded_oath') !== 'ring2' || rings('first_bloom') !== '') out.push('PC-16 a Rare ring beside another Trait, then beside its own, goes on ' + JSON.stringify([rings('banded_oath'), rings('first_bloom')]));
     const more = planOf(freeEnv('melee_dps', { rune_sword: 1 }));
     if (more.ops.weapon !== 'rune_sword' || (more.wear || []).length) out.push('PC-13 (CONTROL) a plain sword of more steps reads ' + JSON.stringify({ ops: more.ops, wear: more.wear }));
     const GG = await u('src/shell/gear-gate.js');
@@ -615,7 +628,7 @@ const MUTANTS = [
   ['a worn Tower weapon is priced without its Trait', 'src/core/upgrade-pick.js', ': itemStepsPm(slot, cur, on);', ': plainStepsPm(slot, cur);'],
   ['a Tower weapon in the bag is priced without its Trait', 'src/core/upgrade-pick.js', 'const its = itemStepsPm(slot, id, o.role);', 'const its = plainStepsPm(slot, id);'],
   ['a Trait at the worn numbers is no gain', 'src/core/upgrade-pick.js', ' || (carries(id, o.role) && same(after, now))', ''],
-  ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && same(x.after, c.after))', ''],
+  ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && (same(x.after, c.after) || (!!x.piece && keepsRest(x.after, c.after))))', ''],
   ['better numbers drop a Trait of more steps', 'src/core/upgrade-pick.js', '(dominates(x.after, c.after) && x.at >= c.at)', 'dominates(x.after, c.after)'],
   ['a piece forgets its base\'s Trait', 'src/core/upgrade-pick.js', ', ...fixedTraitsOf(piece.base)]', ']'],
   ['the line says nothing of a Tower weapon\'s Trait', 'src/shell/upgrade-plan.js', '.concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces),', '.concat(pc ? pieceGains(pc) : [],'],
@@ -653,6 +666,9 @@ const MUTANTS = [
   ['a Rare robe with another seat\'s Trait is left off', 'src/shell/widgets/upgrade-line.js', ' || wearsWeight(cs, p.base) ?', ' ?'],
   ['the first hero takes the Rare the mage\'s Trait is on', 'src/shell/widgets/upgrade-line.js', '!(p.suits && party.some(', '!(p.suits && [].some('],
   /* (lane/nc-loot, blind playthrough 2026-12-13) a free Rare its seat suits (PC-13), a fit row's change (PC-14) */
+  ['a free Rare waits for every number', 'src/core/upgrade-pick.js', ': keepsRest(after, held) &&', ': (dominates(after, held) || same(after, held)) &&'],
+  ['one Trait counts on both fingers', 'src/core/upgrade-pick.js', 'const weigh = (p) => pieceStepsPm(slot, counted(p, slot, worn, o), o.role);', 'const weigh = (p) => pieceStepsPm(slot, p, o.role);'],
+  ['a Rare\'s line hides what falls', 'src/shell/upgrade-plan.js', 'k.moved || k.piece ?', 'k.moved ?'],
   ['a free Rare is never weighed', 'src/core/upgrade-pick.js', 'free: freeInput(o && o.free), used: new Set(),', 'free: [], used: new Set(),'],
   ['a free Rare rides the equip delta', 'src/core/upgrade-pick.js', 'ctx.pieces[slot] = b.piece; continue; }', 'ctx.pieces[slot] = b.piece; }'],
   ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) || wearsWeight(cs, p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : []', '[p]'],

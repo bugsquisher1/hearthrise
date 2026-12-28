@@ -66,6 +66,15 @@ function traitsPm(list, role) {
   }
   return steps * 1000;
 }
+/* ONE TRAIT OF A KEY COUNTS (src/core/hunt/trait-rules.js, the key rule): a free Rare's Trait whose key another slot already wears at its rank or higher would do nothing, so it
+   weighs nothing here (two Rare rings of one Trait took both fingers, and the second's Trait never counted) */
+const keyOf = (id) => TRAITS[id].key + (TRAITS[id].scope === 'party' ? ' party' : '');
+function counted(p, slot, worn, o) {
+  const held = new Map(), add = (list) => { for (const x of list) if (x && Object.prototype.hasOwnProperty.call(TRAITS, x.id)) held.set(keyOf(x.id), Math.max(held.get(keyOf(x.id)) || 0, x.rank)); };
+  for (const s of Object.keys(worn)) if (s !== slot) { add((pieceIn(o, s, worn[s]) || { traits: [] }).traits); add(fixedTraitsOf(worn[s])); }
+  const traits = p.traits.filter((x) => !x || !Object.prototype.hasOwnProperty.call(TRAITS, x.id) || !(held.get(keyOf(x.id)) >= x.rank));
+  return traits.length === p.traits.length ? p : { ...p, traits };
+}
 const carries = (id, role) => fixedTraitsOf(id).some((x) => traitHelps(x.id, role));
 /* a plain item's (or a bare slot's, 0) worth with the Traits it always carries */
 const itemStepsPm = (slot, id, role) => { const t = traitsPm(fixedTraitsOf(id), role); return t === null ? null : plainStepsPm(slot, id) + t; };
@@ -306,9 +315,15 @@ const SKILL_PLUS = Object.freeze({ tank: ['defensePlus', 'meleePlus'], melee_dps
 /* (a worn piece this page's catalogue doesn't hold, in a tab older than the item, has no skill to lose) */
 const losesSkill = (id, cur, role) => !!ITEMS[cur] && (SKILL_PLUS[role] || []).some((k) => num(ITEMS[id][k]) < num(ITEMS[cur][k])) && itemLevelOf(ITEMS[id]) <= itemLevelOf(ITEMS[cur]);
 
-/* one bag piece over another: better numbers (and, a Trait on either, no fewer steps), or more steps at the same numbers */
+/* A FREE RARE GOES ON FOR ITS TRAIT (Tyler 2026-12-27; 44 loose Rares of live heroes stood refused): its steps hold its item Levels AND its Traits, as they do for a
+   worn one, so more steps than the slot's is an upgrade though a plain number falls. What the steps do not price is never given up for it: a jewelry perk, a cape's or a
+   ring's own cut and might, a +skill, and a bane or a resistance where it plays. */
+const keepsRest = (after, now) => after.steady >= now.steady - EPS && after.might >= now.might - EPS && perksIn(after, now).every((p) => perkOf(after, p) >= perkOf(now, p))
+  && !resistsLost(now, after).length && !banesLost(now, after).length;
+
+/* one bag piece over another: better numbers (and, a Trait on either, no fewer steps), more steps at the same numbers, or a free Rare of more steps (keepsRest) */
 const beats = (x, c, role) => !losesSkill(x.id, c.id, role) && (x.carries || c.carries
-  ? (dominates(x.after, c.after) && x.at >= c.at) || (x.at > c.at && same(x.after, c.after)) : dominates(x.after, c.after));
+  ? (dominates(x.after, c.after) && x.at >= c.at) || (x.at > c.at && (same(x.after, c.after) || (!!x.piece && keepsRest(x.after, c.after)))) : dominates(x.after, c.after));
 
 /* An empty slot takes the piece of most steps, then the plain cut, then the one that guards most, then the lower id. */
 const bareFirst = (c, a, key) => {
@@ -354,7 +369,8 @@ function bestFor(slot, worn, left, o, wasBare = false) {
     fits.push(id);
   }
   /* a free Rare of the account's (freeInput): always Traited, so only one of more steps than the worn piece, never one another slot took */
-  const free = (o.free || []).filter((p) => !(o.used && o.used.has(p.id)) && goes(p.base) && pieceStepsPm(slot, p, o.role) > wornAt);
+  const weigh = (p) => pieceStepsPm(slot, counted(p, slot, worn, o), o.role);
+  const free = (o.free || []).filter((p) => !(o.used && o.used.has(p.id)) && goes(p.base) && weigh(p) > wornAt);
   /* A tier step in the bag: every piece for this slot is judged with the set bonus out of both sides (the header). */
   const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));
   const now = numbersOf(worn, o.level, set, o.skills);
@@ -369,7 +385,7 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   const held = piece ? o.asRare(now, cur, piece) : now;
   for (const p of free) {
     const after = o.asRare(numbersOf(Object.assign({}, worn, { [slot]: p.base }), o.level, set, o.skills), p.base, p);
-    if (move ? !resistsLost(held, after).length : dominates(after, held) || same(after, held)) better.push({ id: p.base, piece: p, after, at: pieceStepsPm(slot, p, o.role), carries: true });
+    if (move ? !resistsLost(held, after).length : keepsRest(after, held) && !(curIt && losesSkill(p.base, cur, o.role))) better.push({ id: p.base, piece: p, after, at: weigh(p), carries: true });
   }
   let front = better.filter((c) => !better.some((x) => x !== c && beats(x, c, o.role)));
   if (!front.length) return tradeOf(slot, cur, now, fits, worn, o, set);

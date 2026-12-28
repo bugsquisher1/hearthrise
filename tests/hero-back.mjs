@@ -16,6 +16,7 @@
 //   HB-ALL    all four fall: nobody goes before the last is due, then all four in one hunt, still planned on Bold, under the lowest limit
 //   HB-CALM   the whole party falls at the lowest limit: they come back planned on Steady
 //   HB-OVER   the others went home alive: the hunt is over, and the hero stays as after any hunt
+//   HB-AGAIN  a hunt opened on Bold and left on Steady by a fall brings nobody back again, but for the rest of a fall that began on Bold
 //   HB-NOT    on Steady, with Everyone Returns set, or told to leave: a death is what it was
 //   HB-MOVED  the player started another hunt first, or took the hero out of the party: nothing is started for it
 //   HB-TWO    two fall and one is back first: the hunt plays Bold again once the other is kept in town, and not after a later death
@@ -43,14 +44,15 @@ const plan = (risk, held) => async ({ db, uids, asUser, one: q, idem: id }) => {
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [risk, id()]);
   if (!r || r.ok !== true) throw new Error('the Risk was refused: ' + JSON.stringify(r));
 };
-const seats = (db) => rows(db, `select h.id, h.user_id as u, h.instance_id as inst, h.seat, h.ended_at is null as open, h.end_reason as why, h.after_done as done, h.unit_id from public.hunt_sessions h
+const seats = (db) => rows(db, `select h.id, h.user_id as u, h.instance_id as inst, h.seat, h.ended_at is null as open, h.end_reason as why, h.after_done as done, h.unit_id, h.risk_end from public.hunt_sessions h
   where h.hunt_id = $1 and not exists (select 1 from public.hunt_sessions n where n.user_id = h.user_id and n.slot = h.slot and n.entered_at > h.entered_at) order by h.seat`, [GROUND]);
 const hunt = async (db, inst) => (await rows(db, 'select risk, danger, depth_limit as "limit" from public.hunt_instances where id = $1', [inst]))[0];
 const plans = async (db) => (await rows(db, 'select risk from public.hero_plans where risk is not null order by user_id')).map((r) => r.risk).join();
 const sweep = (db) => db.query('select public.hr_hunt_after_sweep(50)');
 /* a hero falls (or leaves) now, by the server's own close, and the settle's last step reads the end */
-async function ends(db, s, why = 'died') {
+async function ends(db, s, why = 'died', risk = null) {
   await db.query('select public.hr_hunt_close($1, $2, now(), true)', [s.id, why]);
+  if (risk) await db.query('update public.hunt_sessions set risk_end = $2 where id = $1', [s.id, risk]);   // the Risk the fight was on as it fell
   await db.query('select public.hr_hunt_resume($1, 0, $2, $3, 0)', [s.u, s.id, why]);
 }
 /* the wait has `secs` left to run (under 0: it is over) */
@@ -114,6 +116,22 @@ async function rules(db) {
     await wait(db, s[0], -5); await sweep(db);
     const x = (await seats(db))[0];
     if (x.open || x.done.state === 'back' || x.done.back !== 'over') bad.push('HB-OVER the party went home and its fallen hero reads ' + JSON.stringify(x));
+  });
+  /* the hunt keeps the Risk it was opened on: what counts is the Risk it plays as the hero falls */
+  await inTx(db, async (s) => {
+    await ends(db, s[1], 'died', 'steady');
+    const x = (await seats(db))[1], h = await hunt(db, s[0].inst);
+    if (h.risk !== 'bold') bad.push('HB-AGAIN CONTROL: the hunt itself was to read bold');
+    if (!x.done || x.done.state === 'back' || h.limit !== start) bad.push('HB-AGAIN a hunt left on Steady brings its dead back all night: ' + JSON.stringify([x.done, h]));
+  });
+  await inTx(db, async (s) => {
+    await ends(db, s[1], 'died', 'bold'); await ends(db, s[2], 'died', 'steady');
+    const both = await seats(db);
+    if (![both[1], both[2]].every((x) => x.done && x.done.state === 'back')) bad.push('HB-AGAIN one fall of two heroes brings back ' + JSON.stringify(both.map((x) => x.done && x.done.state)));
+    await db.query("update public.hunt_sessions set after_done = '{\"state\": \"waited\"}' where id = $1", [s[1].id]);
+    await ends(db, s[3], 'died', 'steady');
+    const last = (await seats(db))[3];
+    if (!last.done || last.done.state === 'back') bad.push('HB-AGAIN a hero that fell on Steady holds the door open for the next: ' + JSON.stringify(last.done));
   });
   for (const [what, sql] of [['on Steady', "update public.hunt_instances set risk = 'steady' where id = $1"],
     ['told to leave', 'update public.hunt_sessions set leave_at = now() where instance_id = $1'],
@@ -217,6 +235,13 @@ async function paths(db, door) {
   await calm(true); await run.step(at(t + 4), so);
   const held = await world();
   if (!held || held.risk !== 'steady' || !(await seats(db)).find((x) => x.u === dead.u).unit_id) bad.push('HB-PATHS ' + door + ' CONTROL: it was to stand in a hunt still on Steady: ' + (held && held.risk));
+  if (dead.risk_end !== 'bold') bad.push('HB-PATHS ' + door + ': it fell on Bold and its row reads ' + dead.risk_end);
+  await db.query('begin');
+  try {
+    await ends(db, (await seats(db)).find((x) => x.u === dead.u));
+    const twice = (await seats(db)).find((x) => x.u === dead.u);
+    if (twice.risk_end !== 'steady' || !twice.done || twice.done.state === 'back') bad.push('HB-AGAIN ' + door + ': it falls again in the hunt left on Steady and reads ' + JSON.stringify([twice.risk_end, twice.done]));
+  } finally { await db.query('rollback'); }
   await calm(false); await run.step(at(t + 8), so);
   const w1 = await world(), after = await seats(db);
   if (!w1 || w1.risk !== 'bold') bad.push('HB-PATHS ' + door + ': the hero is back and the hunt still plays ' + (w1 && w1.risk));
@@ -234,7 +259,9 @@ const MUTANTS = [
   { name: 'a party back in its hunt plays the full limit again', fn: 'public.hr_hunt_back_press(uuid)', find: 'set depth_limit = v_limit,', repl: 'set depth_limit = i.depth_limit,', want: /^HB-ALL the hunt opened/ },
   { name: 'a party falls on Bold at the lowest limit all night', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "'calm', v_calm", repl: "'calm', false", want: /^HB-CALM/ },
   { name: 'a hero goes back to a hunt its party ended', fn: 'public.hr_hunt_back_press(uuid)', find: "h.end_reason <> 'died'", repl: 'false', want: /^HB-OVER/ },
-  { name: 'a death on Steady brings the hero back', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'and not st.break_off', repl: '', want: /^HB-NOT on Steady/ },
+  { name: 'a hunt left on Steady brings its dead back all night', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'st.risk = v_s.risk_end and st.break_off', repl: 'false', want: /^HB-AGAIN a hunt left/ },
+  { name: 'the rest of one fall stay in town', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "o.id <> v_s.id and (o.after_done->>'state') = 'back' and not st.break_off", repl: 'false', want: /^HB-AGAIN one fall/ },
+  { name: 'a fall on Steady holds the door open', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "= 'back' and not st.break_off", repl: "= 'back'", want: /^HB-AGAIN a hero that fell/ },
   { name: 'Everyone Returns is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'if public.hr_party_fall_together_of(p_user, p_slot, v_i.id) then', repl: 'if false then', want: /^HB-NOT Everyone/ },
   { name: 'a Leave is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "current_setting('hr.fell_leaving', true) = p_session::text", repl: 'false', want: /^HB-NOT told/ },
   { name: 'the press does not see a hero the player moved', fn: 'public.hr_hunt_back_press(uuid)', find: 'if exists (select 1 from public.hunt_sessions n where', repl: 'if false and exists (select 1 from public.hunt_sessions n where', also: ['public.hr_hunt_back_press(uuid)', "'gone') <> 'idle' then", "'gone') = 'none' then"], want: /^HB-MOVED/ },

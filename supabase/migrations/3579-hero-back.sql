@@ -72,6 +72,11 @@ begin
      or not exists (select 1 from public.hr_danger_stances st where st.risk = v_i.risk and not st.break_off)
      or not exists (select 1 from public.hr_danger_grounds g where g.hunt_id = v_i.hunt_id and g.deep_steps > 0)
      or not exists (select 1 from public.hr_session_modes m where m.mode_id = v_i.session_mode and m.is_default) then return null; end if;
+  -- the hunt keeps the Risk it was opened on, and plays Steady after a fall: a death on it (risk_end) is what a death on Steady is, unless it belongs to the fall of a hero
+  -- that fell on Bold and is still on the way. So a hunt left on Steady brings nobody back again
+  if exists (select 1 from public.hr_danger_stances st where st.risk = v_s.risk_end and st.break_off)
+     and not exists (select 1 from public.hunt_sessions o join public.hr_danger_stances st on st.risk = o.risk_end
+                      where o.instance_id = v_i.id and o.id <> v_s.id and (o.after_done->>'state') = 'back' and not st.break_off) then return null; end if;
   -- the party's own setting for a death, and a hero no longer in the party it hunted with
   if public.hr_party_fall_together_of(p_user, p_slot, v_i.id) then return null; end if;
   if exists (select 1 from public.hunt_parties p where p.id = v_i.id) and public.hr_hunt_party_of(p_user, p_slot) is distinct from v_i.id then return null; end if;

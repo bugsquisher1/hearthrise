@@ -308,6 +308,9 @@ export function createCanvasBackend(o) {
     }
   }
 
+  /* an effect drawn pixel by pixel (reap-marks.js, big-move-marks.js): over the units (`chips`), or on the ground under them (`low`) */
+  const chipsOf = (g, chips, view) => pixels(g, (/** @type {any[]} */ (chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
+
   function targetRing(g, list, view) {   // THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite
     const t = list.target;
     if (!t) return;
@@ -884,6 +887,7 @@ export function createCanvasBackend(o) {
     if (heroRim()) heroRim().contacts(g, list.contacts, view);
     paint.haze(g, L, view);
     if (list.atmos) pixels(g, list.atmos.floor, view);
+    if (list.low && list.low.length) chipsOf(g, list.low, view);
     dangerMarks(g, list, view);
     targetRing(g, list, view);
     for (const d of list.sprites) {
@@ -898,7 +902,7 @@ export function createCanvasBackend(o) {
     light(g, list, view, fv);
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
-    pixels(g, (/** @type {any[]} */ (list.chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
+    chipsOf(g, list.chips, view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */
     ctx.drawImage(comp.c, plan.dx, plan.dy, view.w * z, view.h * z);

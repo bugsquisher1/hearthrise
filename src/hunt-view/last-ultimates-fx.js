@@ -11,6 +11,8 @@
 //   LF-8 NOT YET: the hero stands in a burning ring that runs out with the time (`Cannot Die`); a blow that would kill is death's scythe, which breaks on it (`Death Prevented`).
 import { createLateLooks, rideHops, rideOf } from './late-ultimates-fx.js';
 import { lastingFx } from './lasting-ultimates-fx.js';
+import { PACK_PASS, packFx, packHops, spunTo } from './pack-ultimates-fx.js';
+import { ABILITIES } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
 import { boltPixels, dustPixels, glassPixels, reapPixels, standPixels, streakPixels, toadPixels, wardPixels } from '../render/last-ultimate-marks.js';
@@ -31,6 +33,7 @@ const off = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const roundAt = (k) => TAU * smooth(clamp((k - SWING.in) / (SWING.down - SWING.in)));
 /** WHEN EACH ENEMY IS STRUCK: [{ t, out, back }], ms after the cast (big-moves.js PASS). `aim` is who the cast was at. */
 export const LAST_PASS = Object.freeze({
+  ...PACK_PASS,
   slam: (foes, by, place, ms, aim) => {
     const a = place(aim), a0 = a ? Math.atan2(a.y - by.y, a.x - by.x) : 0;
     return placed(foes, place).map(({ t, p }) => {
@@ -64,7 +67,8 @@ export function lastHops(ev, start, spot) {
     const h = spot(ev.u, start), from = spot(ev.t, start), to = spot(ev.t, start + ev.loop);
     if (!h || !from || !to || !swings(ev) || (off(from, to) < 0.1 && off(from, h) > 1.6)) return [];   // (a boss stays where it stands)
     const at = (t) => swungAt(t, ev.loop, spot(ev.u, start + t) || h, from, to);
-    return [[ev.t, { at: start, ms: ev.loop, path: (t) => { const p = at(t), s = spot(ev.t, start + t) || to; return t < 0 || t >= ev.loop ? { x: 0, y: 0 } : { x: p.x - s.x, y: p.y - s.y }; }, rise: (t) => (t < 0 || t >= ev.loop ? 0 : Math.round(at(t).up)) }]];
+    return [[ev.t, { at: start, ms: ev.loop, path: (t) => { const p = at(t), s = spot(ev.t, start + t) || to; return t < 0 || t >= ev.loop ? { x: 0, y: 0 } : { x: p.x - s.x, y: p.y - s.y }; }, rise: (t) => (t < 0 || t >= ev.loop ? 0 : Math.round(at(t).up)) }],
+      ...ev.passes.filter((p) => p.shoved && p.t !== ev.t).map((p) => [p.t, { at: start + p.out, ms: ABILITIES.dead_weight.slams.knocksMs, lies: true, rise: (t) => (t > 0 && t < ASIDE.airMs ? Math.round(Math.sin((t / ASIDE.airMs) * Math.PI) * ASIDE.up) : 0) }])];
   }
   if (ev.how === 'ram') {
     const by = spot(ev.u, start), end = spot(ev.u, start + ev.loop);
@@ -77,18 +81,18 @@ export function lastHops(ev, start, spot) {
     });
   }
   if (ev.how === 'ride') return rideHops(ev, start, spot);
-  return ev.how === 'pierce' ? [] : null;
+  return ev.how === 'pierce' ? [] : packHops(ev, start);
 }
 
 /** What a hunt's scene keeps of these: who is a toad, twice its size or reflected, and where a crossbow stands. One a scene. */
 export function createLooks() {
   /** status -> unit -> { from, to, side?, x?, y?, shot?, flip? } */
-  const on = { toad: new Map(), giant: new Map(), reflected: new Map(), sentry_turret: new Map() }, echoes = new Map(), kept = new Map(), late = createLateLooks();
+  const on = { toad: new Map(), giant: new Map(), reflected: new Map(), sentry_turret: new Map(), aloft: new Map() }, echoes = new Map(), kept = new Map(), late = createLateLooks();
   const held = (s, u, now) => { const h = on[s].get(u); return h && now >= h.from && now < h.to ? h : null; };
 
   /** Take event `ev`, playing at client time `start`, and answer what it draws: a list for the scene's effects. */
   function play(ev, start, spot) {
-    const by = ev.u, goes = lastingFx(ev, start, spot), more = goes || late.play(ev, start, spot);
+    const by = ev.u, goes = lastingFx(ev, start, spot), more = goes || late.play(ev, start, spot).concat(packFx(ev, start, spot));
     if (goes || more.length) return more;
     if (ev.type === 'cast' && ev.echo) echoes.set(ev.u, ev.atMs);
     if ((ev.type === 'status_off') && Object.hasOwn(on, ev.status)) { const h = on[ev.status].get(ev.t); if (h) h.to = Math.min(h.to, start); return []; }
@@ -96,7 +100,7 @@ export function createLooks() {
       const ms = STATUSES[ev.status].durationMs, at = spot(ev.t, start), book = on[ev.status], h = { from: start, to: start + ms, side: 1, x: at ? at.x : 0, y: at ? at.y : 0, shot: -Infinity, flip: false };
       if (book.size > 64) for (const [u, o] of book) if (o.to < start) book.delete(u);
       book.set(ev.t, h);
-      if (!at) return [];
+      if (!at || ev.status === 'aloft') return [];
       const puff = (when, size, tones) => ({ start: when, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, tones, alpha, size) });
       if (ev.status === 'toad') { const foe = Number.isInteger(ev.u) && spot(ev.u, start); h.flip = !!foe && foe.x < at.x; return [puff(start, 0.55, PUFF), { start, life: ms, lift: 0, by, follow: ev.t, ends: ev.t, solo: 'toad:' + ev.t, paint: ([x, y], age, alpha) => (start + age < h.to ? toadPixels(x, y, age, ms, h.flip, alpha) : []) }]; }
       if (ev.status === 'giant') return [{ start, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.3) }, puff(start, 0.7, GRIT)];
@@ -156,10 +160,10 @@ export function createLooks() {
     /** Where the blow of `ev` leaves from: beside its mage when it is the reflection's, else null. */
     handOf(ev, p) { return p && echoes.get(ev.u) === (ev.hitMs === undefined ? ev.atMs : ev.hitMs) ? { x: p.x + BESIDE, y: p.y } : null; },
     /** Write what unit `u`'s drawing `d` wears at `now`: `gone` (a toad sits there), `big` (two for one). */
-    dress(d, u, now, frames) { if (d.under) return; late.hack(d, u, now, frames); if (held('toad', u, now)) d.gone = true; if (held('giant', u, now)) d.big = true; },
+    dress(d, u, now, frames) { if (d.under) return; late.hack(d, u, now, frames); if (held('toad', u, now)) d.gone = true; if (held('giant', u, now)) d.big = true; const up = held('aloft', u, now); if (up) { d.dir = spunTo(u, now - up.from); d.diag = null; d.anim = 'idle'; d.frame = 0; } },
     /** The reflections of the heroes among `drawn` at `now`: the hero's own drawing a step aside, in the water's colors, nobody's name on it. */
-    twins(drawn, now, isHero) {
-      return late.copies(drawn, now, isHero).concat(drawn.flatMap((d) => { const h = d && !d.under ? held('reflected', d.unit, now) : null; return h && now - h.from > GLASS_MS * 0.4 && h.to - now > GLASS_MS * 0.25 ? [{ id: d.id, x: d.x + BESIDE, y: d.y, anim: d.anim, dir: d.dir, diag: d.diag, frame: d.frame, alpha: 0.8 * d.alpha, grey: 0, under: false, pour: 'smoke_marsh', ...(d.hop ? { hop: d.hop } : {}) }] : []; }));
+    twins(drawn, now, isHero, frames) {
+      return late.copies(drawn, now, isHero, frames).concat(drawn.flatMap((d) => { const h = d && !d.under ? held('reflected', d.unit, now) : null; return h && now - h.from > GLASS_MS * 0.4 && h.to - now > GLASS_MS * 0.25 ? [{ id: d.id, x: d.x + BESIDE, y: d.y, anim: d.anim, dir: d.dir, diag: d.diag, frame: d.frame, alpha: 0.8 * d.alpha, grey: 0, under: false, pour: 'smoke_marsh', ...(d.hop ? { hop: d.hop } : {}) }] : []; }));
     },
   };
 }

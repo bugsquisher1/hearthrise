@@ -11,15 +11,12 @@
 //   lift-clock       the wand lifts once in 30 seconds, the Fireballs between are ordinary ones; one that lifts nobody (a boss alone) starts no clock
 //   axes-circle      Let It Fly: for eight seconds both axes strike everyone within two tiles once a second and leave them Bleeding, while the hero's own
 //                    basic attack lands at 40%
-//   torn-back        Tear Loose: the javelins strike their area, then what still stands again at half
-//   wave             Breaking Wave: it heals, washes a curse off, strikes what is in sight within six tiles and carries it three tiles away; a Brute is
+//   wave             Breaking Wave: it heals, washes a curse off, strikes what is in sight within eight tiles and carries it three tiles away; a Brute is
 //                    struck and stays, no two end on one tile
-//   launched         Bowled Over: a bolt bursts on its target, the others at a quarter, launches them and lands them for a quarter; a Brute is never Stunned
 //   fuses            Short Fuse: every arrow is lit, what holds one runs from the heroes (a boss stands), and after three seconds each goes off once on all
 //                    beside it; one that falls goes off where it fell
 //   dash             Through the Ranks (DASH): Cross Cut takes three foes within three tiles, in sight, twice, and leaves the hero on its tile; once in 16
 //                    seconds, a plain Cross Cut between
-//   pages            Loose Binding: its target's curses are on everything within three tiles of it
 //   saved-halfway    the real settle, its world stored and read back every seven seconds: each move with its own clock comes when it came in one settle
 //   gives-back       Give It Back: for as long as it is up each blow the hero takes adds a share of its own blow, then all of it lands on what fights near it, once; the report counts it
 //   topples          Topple: a Brute and a Warder fall for four seconds onto the ones behind them, who take half and go down too; a boss is struck and never falls;
@@ -223,20 +220,15 @@ const cases = {
     const ev = x.play(S.durationMs), n = x.mons.map((m) => blows(ev, m, 'let_fly').length).join();
     if (n !== '8,8,0,8') return 'they pass each ' + n + ' times in eight seconds, want 8 within two tiles and none past it';
     if (!holds(x.mons[0], 'bleed') || holds(x.mons[2], 'bleed')) return 'Bleeding: ' + x.mons.map((m) => holds(m, 'bleed'));
+    const deep = x.mons[0].statuses.filter((st) => st.s === 'bleed').length; if (deep !== 1) return 'eight passes leave ' + deep + ' stacks of Bleeding, want one';
     x.play(1000); if (blows(x.play(3000), x.mons[0], 'let_fly').length) return 'the axes never come back to its hands';
     /* its fists meanwhile: a basic attack before, under way and after */
     const hit = (y) => { const was = lost(y.mons[0]); M.damage.strikeWith(y.inst, y.sc, y.h, y.inst.heroes[1], y.mons[0]); return lost(y.mons[0]) - was; };
     const y = await built(M, [{ x: 13, y: 3 }], 'let_fly', { role: 'melee_dps', maxHit: 1000 }, 1), before = hit(y); y.cast(); const bare = hit(y); y.play(S.durationMs + 200);
     return Math.abs(bare / before - 0.4) < 0.02 ? null : 'without the axes it hits for ' + bare + ' of ' + before;
   },
-  'torn-back': async (M) => {
-    const RIP = M.AD.ABILITIES.tear_loose.loop, pack = [{ x: 15, y: 3 }, { x: 16, y: 4 }, { x: 15, y: 4, hp: 1 }, { x: 18, y: 3 }], x = await built(M, pack, 'tear_loose', { role: 'ranged', maxHit: 1000 }, 5), ev = x.cast(), hits = (m) => blows(ev, m), cast = ev.find((e) => e.type === 'cast');
-    if (x.mons.map((m) => hits(m).length).join() !== '2,2,1,0') return 'the blows on each: ' + x.mons.map((m) => hits(m).length).join() + ', want 2,2 and one on what fell, none past the area';
-    const [out, back] = hits(x.mons[0]); if (Math.abs(back - out / 2) > 1) return 'out ' + out + ' and back ' + back + ', want half';
-    return cast.loop === RIP.ms && cast.how === 'rip' ? null : 'the cast says ' + JSON.stringify([cast.loop, cast.how]);
-  },
   wave: async (M) => {
-    const W = M.AD.ABILITIES.breaking_wave.wave, near = [{ x: 13, y: 3 }, { x: 14, y: 4 }, { x: 15, y: 2, kind: 'brute' }, { x: 19, y: 3 }], healer = { role: 'healer', hp: 100, maxHp: 5000 };
+    const W = M.AD.ABILITIES.breaking_wave.wave, near = [{ x: 13, y: 3 }, { x: 14, y: 4 }, { x: 15, y: 2, kind: 'brute' }, { x: 3, y: 3 }], healer = { role: 'healer', hp: 100, maxHp: 5000 };
     const x = await built(M, near, 'breaking_wave', healer, 7), was = x.mons.map((m) => ({ x: m.x, y: m.y })), ev = x.cast(), went = x.mons.map((m, i) => Math.max(Math.abs(m.x - was[i].x), Math.abs(m.y - was[i].y)));
     if (x.mons.map((m) => +(lost(m) > 0)).join('') !== '1110') return 'struck ' + x.mons.map(lost);
     if (went.join() !== W.far + ',' + W.far + ',0,0' || x.mons[0].x !== 13 + W.far) return 'carried ' + went + ' tiles, to ' + x.mons.map(at).join(' ') + ', want ' + W.far + ' and a Brute none';
@@ -250,15 +242,6 @@ const cases = {
     const c = await built(M, near, 'breaking_wave', healer, 7); M.status.applyStatus(c.inst, c.h, M.status.statusRow('poison'), { u: c.mons[0].id, maxHit: 100, runeTier: 1 }, c.sc);
     if (!holds(c.h, 'poison')) return 'HARNESS: the hero was never poisoned';
     c.cast(); return holds(c.h, 'poison') ? 'the hero is still poisoned under it' : null;
-  },
-  launched: async (M) => {
-    const near = [{ x: 14, y: 3 }, { x: 15, y: 3, kind: 'brute' }, { x: 15, y: 4 }, { x: 17, y: 3 }], x = await built(M, near, 'bowled_over', { role: 'ranger', maxHit: 1000 }, 7);
-    const ev = x.cast(), hits = (m) => blows(ev, m), [out, down] = hits(x.mons[0]), n = x.mons.map((m) => hits(m).length).join();
-    if (n !== '2,2,2,0') return 'struck ' + n + ', not twice each inside the area';
-    if (Math.abs(down - out / 4) > 1) return 'the bolt ' + out + ', the landing ' + down;
-    for (const m of x.mons.slice(1, 3)) if (hits(m).some((h) => Math.abs(h - out / 4) > 1)) return 'beside the target it takes ' + hits(m) + ' of ' + out;
-    if (!holds(x.mons[0], 'stunned') || holds(x.mons[1], 'stunned') || !holds(x.mons[2], 'stunned')) return 'Stunned: ' + x.mons.map((m) => holds(m, 'stunned'));
-    return ev.find((e) => e.type === 'cast').how === 'fling' ? null : 'the cast does not say it launches';
   },
   fuses: async (M) => {
     const S = (await of(M, 'src/data/statuses.js')).STATUSES, over = { role: 'ranged', maxHit: 1000 }, hs = (x) => ((x.inst.heroes[1].hs.tally || {}).imb || {}).short_fuse || 0;
@@ -285,11 +268,6 @@ const cases = {
     if (x.h.cds.cross_cut !== x.sc.atMs + 8000 || x.h.cds['~r:dash'] !== x.sc.atMs + 16000) return 'its clocks are ' + JSON.stringify(x.h.cds);
     x.run(8000); const plainly = x.cast(); if (plainly.find((e) => e.type === 'cast').how || plainly.filter((e) => e.type === 'dmg').some((e) => e.t === x.mons[2].id)) return 'eight seconds later it runs again';
     x.run(8000); return x.cast().find((e) => e.type === 'cast').how === 'dash' ? null : 'it never runs again';
-  },
-  pages: async (M) => {
-    const x = await built(M, [{ x: 14, y: 3 }, { x: 16, y: 3 }, { x: 19, y: 3 }], 'loose_binding', { role: 'mage', maxHit: 1000 }, 7), rot = M.status.statusRow('slow_rot');
-    M.status.applyStatus(x.inst, x.mons[0], rot, { u: x.h.id, maxHit: 1000, runeTier: 1 }, x.sc); x.cast();
-    return x.mons.map((m) => +holds(m, 'slow_rot')).join('') === '110' ? null : 'the curse is on ' + x.mons.map((m) => +holds(m, 'slow_rot')).join('') + ', want what stands within three tiles';
   },
   'gives-back': async (M) => {
     const S = Object.values((await of(M, 'src/data/statuses.js')).STATUSES).find((r) => r.releases > 0), ms = S.durationMs;
@@ -401,7 +379,7 @@ const cases = {
     const { ULTIMATE_MS } = M.AD, seats = {
       sword: ['melee_dps', 'mithril_sword', 'sword', 'crosswind', 'cross_cut', (e) => e.how === 'dash', R.DASH.clockMs],
       axes: ['melee_dps', 'mithril_hatchets', 'dual_axe', 'thresher', 'let_fly', () => true, ULTIMATE_MS],
-      crossbow: ['ranger', 'maple_crossbow', 'crossbow', 'firing_line', 'bowled_over', (e) => e.how === 'fling', ULTIMATE_MS],
+      crossbow: ['ranger', 'maple_crossbow', 'crossbow', 'firing_line', 'bowled_over', (e) => e.how === 'loft', ULTIMATE_MS],
       bow: ['ranger', null, 'ranged', 'arrow_storm', 'short_fuse', () => true, ULTIMATE_MS],
       wand: ['mage', null, null, null, 'fireball', (e) => !!e.gather, SIGNATURES.bellowsmouth_wand.gathers.clockMs],
       staff: ['healer', null, 'restoration', 'hearthkeeper', 'breaking_wave', () => true, ULTIMATE_MS],
@@ -455,22 +433,18 @@ const mutants = [
   { name: 'the wand lifts on every Fireball', case: 'lift-clock', edits: [[BM, "clock(u, '~r:' + u.signature, sc.atMs + clockMs); ", '']] },
   { name: 'a boss alone starts the clock', case: 'lift-clock', edits: [[BM, '  if (took) { clock', '  { clock']] },
   { name: 'the run takes over Cross Cut\'s cooldown', case: 'dash', edits: [['src/data/roads.js', 'r: 3, clockMs: 16000', 'r: 3, cdMs: 16000']] },
-  { name: 'the burst hits everyone in full', case: 'launched', edits: [['src/core/hunt/abilities.js', 'loop && loop.restPm && m !== t ? loop.restPm : saved', 'undefined']] },
-  { name: 'a launch Stuns nobody', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && ", 'false && ']] },
-  { name: 'a launch throws a Brute', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && movable(inst, m)", "loop.how === 'fling'"]] },
   { name: 'a save forgets the big moves\' clocks', case: 'saved-halfway', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/world-state.js', "FIELDS[part].map(([name]) => obj[name]);", "FIELDS[part].map(([name]) => (name === 'cds' && obj.cds ? Object.fromEntries(Object.entries(obj.cds).filter(([k]) => k[0] !== '~')) : obj[name]));"]] },
   { name: 'the ground never breaks', case: 'ground-breaks', edits: [['src/data/abilities.js', "hitPm: 3000, patch: 'broken_ground', ", 'hitPm: 3000, ']] },
   { name: 'the leap aims at what is beside it', case: 'leap-lands', edits: [['src/core/hunt/lasting-ultimates.js', 'b.n - a.n || ', '']] },
   { name: 'the axes never fly', case: 'axes-circle', edits: [['src/core/hunt/lasting-ultimates.js', '  axesDue(inst, sc, u);\n', '']] },
-  { name: 'the axes leave no wound', case: 'axes-circle', edits: [['src/core/hunt/lasting-ultimates.js', "    if (m.alive === true) applyStatus(inst, m, statusRow('bleed')", "    if (false) applyStatus(inst, m, statusRow('bleed')"]] },
+  { name: 'the axes leave no wound', case: 'axes-circle', edits: [['src/core/hunt/lasting-ultimates.js', "    if (m.alive === true && !(m.statuses", "    if (false && !(m.statuses"]] },
   { name: 'the hero keeps its axes', case: 'axes-circle', edits: [['src/data/statuses.js', ', barePm: 400', ', barePm: 1000']] },
-  { name: 'the javelins stay out', case: 'torn-back', edits: [['src/core/hunt/abilities.js', 'if (loop) { again', 'if (false) { again']] },
-  { name: 'the way back hits as hard', case: 'torn-back', edits: [['src/core/hunt/abilities.js', 'strike(m, loop.sharePm)', 'strike(m)']] },
   { name: 'the arrows never go off', case: 'fuses', edits: [['src/core/hunt/lasting-ultimates.js', 'if (st && st.src === u.id && STATUSES', 'if (false && STATUSES']] },
   { name: 'it runs to the heroes', case: 'fuses', edits: [['src/core/hunt/lasting-ultimates.js', 'open = d > bd', 'open = d < bd']] },
   { name: 'a boss runs', case: 'fuses', edits: [['src/core/hunt/status.js', 'row.blinds || row.flees)', 'row.blinds)']] },
   { name: 'a fallen one takes its arrow along', case: 'fuses', edits: [['src/core/hunt/damage.js', ' blowFuse(inst, sc, target);', '']] },
+  { name: 'every pass of the axes wounds deeper', case: 'axes-circle', edits: [['src/core/hunt/lasting-ultimates.js', " && !(m.statuses || []).some((s) => s.s === 'bleed' && s.src === u.id)", '']] },
   { name: 'the wave carries nobody', case: 'wave', edits: [['src/core/hunt/lasting-ultimates.js', '    setDown(inst, m, at.x, at.y); m.queued = false;\n', '']] },
   { name: 'the wave carries a Brute', case: 'wave', edits: [['src/core/hunt/lasting-ultimates.js', 'o.alive === true && movable(inst, o)', 'o.alive === true']] },
   { name: 'two are washed onto one tile', case: 'wave', edits: [['src/core/hunt/lasting-ultimates.js', 'return !takenBy(inst, m, p.x, p.y);', 'return true;']] },

@@ -55,6 +55,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
+import { cursedBy, strongFell } from './pack-state.js';
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
 import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs, isUltimate, rivalsOf, withUltimates } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
@@ -566,7 +567,7 @@ export function spreadAim(inst, hero, range, row, slot) {
   const mons = engagedFoes(inst, hero);
   let best = null, bc = 0;
   for (const c of mons) {
-    if (!(c.statuses || []).some((s) => s.left > 0 && s.src === hero.id && STATUSES[s.s] && STATUSES[s.s].affliction === true) || !reaches(inst, hero, range, c) || ignores(slot, c)) continue;
+    if (!(row.copies ? cursedBy(c, alliesByIdOf(inst, sideOf(hero))) : (c.statuses || []).some((s) => s.left > 0 && s.src === hero.id && STATUSES[s.s] && STATUSES[s.s].affliction === true)) || !reaches(inst, hero, range, c) || ignores(slot, c)) continue;
     const count = mons.filter((m) => cheb(m, c) <= row.spreads).length;
     if (count > bc || (count === bc && aimsFirst(hero, c, best))) { bc = count; best = c; }
   }
@@ -701,7 +702,7 @@ const holdsRow = (u, is) => Array.isArray(u.statuses) && u.statuses.some((st) =>
 const winds = (is) => (m) => isObj(m.cast) && !!m.cast.counter && !!FOE_ATTACK_SPELLS[m.cast.s] && is(FOE_ATTACK_SPELLS[m.cast.s]);
 
 /* who is worth an Ultimate Ability that takes one enemy, and who is worth calling back from the page */
-const HEAVY = Object.freeze(['brute', 'warder']), FELLED = Object.freeze(['brute', 'warder', 'caster', 'shooter']);
+const HEAVY = Object.freeze(['brute', 'warder']);
 const isBossOf = (inst, m) => isBossRow((inst.monsters || MONSTERS)[m.kind]);
 
 const EVAL = Object.freeze({
@@ -744,9 +745,6 @@ const EVAL = Object.freeze({
   },
   /* THE ULTIMATE ABILITIES' MOMENTS (condition-metrics.js) */
   enemy_strong: (cx) => !!foeWhere(cx, (m) => isBossOf(cx.inst, m) || HEAVY.includes(roleIdOf(cx.inst, m))),
-  target_cursed: (cx) => { const t = foeTarget(cx), by = alliesOf(cx.inst, cx.u); return !!t && Array.isArray(t.statuses) && t.statuses.some((st) => st.left > 0 && STATUSES[st.s] && STATUSES[st.s].affliction === true && by.some((a) => a.id === st.src)); },
-  strong_fallen: (cx) => { const near = engagedFoes(cx.inst, cx.u); return cx.inst.world.units.some((m) => isMonster(m) && m.alive !== true && near.some((o) => o.pocket === m.pocket) && FELLED.includes(roleIdOf(cx.inst, m))); },
-  enemies_shooting: (cx) => { const by = alliesOf(cx.inst, cx.u); return engagedFoes(cx.inst, cx.u).filter((m) => { const t = by.find((a) => a.id === m.target); return !!t && Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y)) > 1 && rangeOf(cx.inst, m) > 1; }).length; },
   /* The fight is on: the hunt is in its fight phase and a monster holds one of the party. */
   in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,
   /* What the slot's own attack does to its aim (an earlier condition's, else the hero's target): weak = it takes more
@@ -769,6 +767,9 @@ const EVAL = Object.freeze({
      (hp, markPm / markUntil, statuses, lastMove) at the sub-step's instant, so a viewed hunt and a closed one test the same thing. */
   target_hp_pct: (cx) => { const t = foeTarget(cx); return t ? share(t.hp, t.maxHp) : null; },
   /* a Mark still running at this instant (damage.js landHit reads the same: markUntil after now); no instant known, no Mark */
+  target_cursed: (cx) => { const t = foeTarget(cx); return !!t && cursedBy(t, alliesOf(cx.inst, cx.u)); },
+  strong_fallen: (cx) => strongFell(cx.u),
+  enemies_shooting: (cx) => { const on = alliesOf(cx.inst, cx.u); return engagedFoes(cx.inst, cx.u).filter((m) => { const t = on.find((a) => a.id === m.target); return !!t && cheb(m, t) > 1 && rangeOf(cx.inst, m) > 0; }).length; },
   target_marked: (cx) => { const t = foeTarget(cx); return !!t && Number.isInteger(cx.atMs) && int(t.markPm) > 0 && int(t.markUntil) > cx.atMs; },
   /* a wind-up still to land (monster-spells.js `cast`: its time left), a spell or a heavy blow, the moment Stagger and Parry answer */
   target_winding_up: (cx) => { const t = foeTarget(cx); return !!t && isObj(t.cast) && int(t.cast.left) > 0; },

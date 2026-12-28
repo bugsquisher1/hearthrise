@@ -47,7 +47,8 @@ function axesDue(inst, sc, u) {
   for (const m of round(inst, u, u, row.sweepsWide)) {
     if (m.alive !== true || !los(inst.grid, u, m)) continue;
     noteMove(inst, u, 'let_fly', burst(inst, sc, u, m, 'let_fly', row.whirlsPm, 0));
-    if (m.alive === true) applyStatus(inst, m, statusRow('bleed'), { u: u.id, maxHit: blowOf(inst, u), runeTier: 1 }, sc);
+    /* (one wound at a time: its stacks stay with the hero's own strikes) */
+    if (m.alive === true && !(m.statuses || []).some((s) => s.s === 'bleed' && s.src === u.id)) applyStatus(inst, m, statusRow('bleed'), { u: u.id, maxHit: blowOf(inst, u), runeTier: 1 }, sc);
   }
 }
 

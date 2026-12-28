@@ -72,7 +72,7 @@ import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
-import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bigName, heldAt, hopOf, hopsOf, isUltimate, layAt, openOn } from './big-moves.js'; import { STATUSES } from '../data/statuses.js'; import { windSeen, windAt } from './wind-clip.js'; import { createLooks } from './last-ultimates-fx.js';
+import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bigName, heldAt, hopOf, hopsOf, isUltimate, layAt } from './big-moves.js'; import { STATUSES } from '../data/statuses.js'; import { windSeen, windAt } from './wind-clip.js'; import { createLooks } from './last-ultimates-fx.js';
 import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
 import { packLife } from './pack-door.js';
 import { createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js';
@@ -238,7 +238,7 @@ export function createHuntScene(o) {
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
-    hook.played(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed, openOn(read.huntId))) push({ ...e, tier: FX_TIER.long }); for (const e of looks.play(ev, start, fixed)) push({ ...e, tier: e.follow !== undefined && e.life > 2000 ? FX_TIER.keep : FX_TIER.long }); for (const [u, h] of hopsOf(ev, start, fixed, openOn(read.huntId))) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
+    hook.played(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed)) push({ ...e, tier: FX_TIER.long }); for (const e of looks.play(ev, start, fixed)) push({ ...e, tier: e.follow !== undefined && e.life > 2000 ? FX_TIER.keep : FX_TIER.long }); for (const [u, h] of hopsOf(ev, start, fixed)) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
     const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
     const { fight, foes, mates, way } = fightOf(hero, units, isHero, life.ahead(hero, now));
-    units.push(...looks.twins([...drawn.values()], now, isHero)); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    units.push(...looks.twins([...drawn.values()], now, isHero, (i, a, d) => book.frames(i, a, d))); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

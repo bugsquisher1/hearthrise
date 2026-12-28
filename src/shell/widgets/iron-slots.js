@@ -16,12 +16,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ability.js';
 import '../../data/text/late/ironhud.js';
-import { cooldownOf } from '../../hunt-view/cast-view.js';
+import { cooldownOf, filledOf } from '../../hunt-view/cast-view.js';
 import { ABILITIES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../data/item-art.js';
+import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { STATUSES } from '../../data/statuses.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { heldMorePct, heldLessPct } from '../../core/hunt/amount.js';
+import { INK } from '../../core/hunt/pack-state.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls } from '../../render/paint.js';
@@ -130,10 +132,16 @@ export function coolOf(cs, sl, casts, now) {
   return { since: Math.max(0, now - at), cdMs: live || r.cdMs };
 }
 
+/** The kills that have filled slot `sl`'s ability of the ones it waits for ([have, need], Harvest Supper), or null. */
+export function filledNow(cs, sl) {
+  const h = sl.empty || sl.action.type !== 'ability' || !ABILITIES[sl.action.id]?.fills ? null : huntOf(cs);
+  return h && !h.ended ? filledOf(cs.live, h.hero.unit, sl.action.id) : null;
+}
+
 const STATES = ['lock', 'off', 'cast', 'cool', 'miss', 'mana', 'wait', 'ready'];
 const MARK_OF = Object.freeze({ miss: 'miss', mana: 'mana' });
 
-/** Patch one filled cell. `v`: { sl, st (slotState), cast (castOf), rank (0 for an Ultimate, which goes first) }. */
+/** Patch one filled cell. `v`: { sl, st (slotState), cast (castOf), rank (0 for an Ultimate, which goes first), filled (filledNow) }. */
 export function patchCell(li, ctx, v) {
   const { sl, st, cast, rank } = v, key = sl.action.id;
   if (li.getAttribute('data-item') !== key) { attr(li, 'data-item', key); li.querySelector('.hb-slot-ico').innerHTML = actionIconHtml(ctx.glyphs, sl.action); }
@@ -149,7 +157,7 @@ export function patchCell(li, ctx, v) {
     cls(face, 'is-long', word.length > LONG_ARM);
     text(face.lastChild, st.req ? String(st.req) : '');
   }
-  text(li.querySelector('.hi-qty'), st.k === 'lock' || !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));
+  text(li.querySelector('.hi-qty'), st.k === 'lock' ? '' : v.filled && v.filled[0] < v.filled[1] ? v.filled.join('/') : !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));
   cls(li, 'is-ult', !rank);
   text(li.querySelector('.hi-pri'), rank ? String(rank) : '');
   text(li.querySelector('.hi-sec'), st.k === 'cool' ? String(Math.ceil(st.left / 1000)) : '');
@@ -193,10 +201,14 @@ export function effectRows(k) {
     + (self && self.takenPm < 0 ? IK.row(t('ironhud.taken'), self.each ? t('ironhud.taken_less_hits', { pct: -heldMorePct(self.takenPm), n: r.selfStacks, secs: secsNum(self.durationMs) }) : t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.thorns ? IK.row(t('ironhud.to_attackers'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     /* what an Ultimate Ability leaves standing strikes for: a turret's shot, an ink copy's blow, a shot sent back */
-    + (self && (self.shotPm || self.fightsPm || self.throwsPm) ? IK.row(t(self.throwsPm ? 'ironhud.to_attackers' : 'ironhud.damage'), t('ironhud.of_basic', { pct: hitPct(self.shotPm || self.fightsPm || self.throwsPm, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    + (self && (self.shotPm || self.throwsPm) ? IK.row(t(self.throwsPm ? 'ironhud.to_attackers' : 'ironhud.damage'), t('ironhud.of_basic', { pct: hitPct(self.shotPm || self.throwsPm, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     /* two axes in the air pass everyone near once a second (Let It Fly) */
     + (self && self.whirlsPm ? IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: hitPct(self.whirlsPm * 1000 / self.whirlsMs, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs - self.durationMs % 1000), { sub: true }) : '')
     /* and what a keg, a lit arrow, a scarecrow or a swung enemy lands on all that stand near */
+    + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
+    + (self && self.inks ? INK.map((k2) => IK.row(MONSTER_ROLES[k2.role].name, t('ironhud.of_basic_every', { pct: hitPct(k2.pm, k.pm), secs: dec(k2.everyMs / 1000) }))).join('') : '')
+    + (r.pins ? IK.row(t('ironhud.second_hit'), t('ironhud.of_basic', { pct: hitPct(r.pins.hitPm, k.pm) })) : '')
+    /* and what a keg, a scarecrow or a swung enemy lands on all that stand near */
     + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
     + (self && self.releases ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')

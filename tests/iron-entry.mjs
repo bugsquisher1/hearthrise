@@ -92,8 +92,8 @@ async function pure(base) {
     /* a word in a line and the fact of the row it stands on: neither without the other */
     const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill' || (a.vsStatus && a.vsStatus.status === 'chill')],
       [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => (S[a.status] || {}).key === 'burning'], [/shield/, (a) => A.shells(a) || (S[a.selfStatus] || {}).shellsPm > 0], [/interrupts/, (a) => a.interrupts === true],
-      [/adjacent enem/, (a) => a.target === 'ring' && !a.drains], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members/, (a) => a.target === 'party'],
-      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0 || (S[a.selfStatus] || {}).bitesPm > 0 || a.spendsSaved > 0], [/rioritizes/, (a) => Array.isArray(a.prefers) || !!(a.slams || a.rides || a.hexes)]];
+      [/adjacent enem/, (a) => a.target === 'ring' && !a.drains], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members|every ally within/, (a) => a.target === 'party'],
+      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0 || (S[a.selfStatus] || {}).bitesPm > 0 || a.spendsSaved > 0 || a.feeds > 0 || a.drinksPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers) || !!(a.slams || a.rides || a.hexes) || !!(S[a.selfStatus] || {}).shoves || !!(S[a.selfStatus] || {}).inks]];
     for (const a of live) {
       const says = ABILITY_TEXT['does_' + a.id] ? abilitySays(a.id) : '';
       if (/[{}]|undefined|NaN/.test(says)) fails.push('IE-SAYS ' + a.id + ' names a number its row has not: ' + says);

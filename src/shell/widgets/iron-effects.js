@@ -29,6 +29,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { supplyTells } from '../supply-says.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
+import { SUPPER } from '../../data/roads.js';
 import { abilitySays } from '../ability-says.js';
 import '../../data/text/late/ironhud.js';
 
@@ -109,7 +110,7 @@ export function tellEffect(x, n, hero) {
   if (r.coversPm) return t('ironhud.fx_covered', { n: pct(r.coversPm) });
   if (r.armorPm) return t('ironhud.fx_armor', { n: pct(r.armorPm) });
   /* (an Ultimate Ability's own) */
-  const big = Object.values(ABILITIES).find((a) => a.tree && (a.id === x.id || a.selfStatus === x.id || a.allyStatus === x.id || a.blazes === x.id));
+  const big = Object.values(ABILITIES).find((a) => a.tree && (a.id === x.id || a.selfStatus === x.id || a.allyStatus === x.id || a.blazes === x.id || (a.feeds && x.id === SUPPER.status)));
   return big ? abilitySays(big.id) : '';
 }
 

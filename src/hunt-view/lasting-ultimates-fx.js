@@ -3,10 +3,11 @@
 //
 //   LA-1 HAMMERFALL: the landing breaks the ground open, and it lies there broken for as long as it slows what stands on it.
 //   LA-2 LET IT FLY: both axes circle the hero, across from each other, out of the hands as it throws and back into them as the time ends; a clang where one passes an enemy.
-//   LA-3 SHORT FUSE: an arrow flies to each enemy, stands in it with its end burning, quicker as its time runs out, and goes off where that enemy is by then.
+//   LA-3 SHORT FUSE: the arrow each enemy is shot with (scene.js hit) stands in it with its end burning, quicker as its time runs out, and goes off where that enemy is by then.
 //   LA-4 LIVING FLAME: a coal flies to the first ones, and the hero stands in fire for as long as its spells spread it.
 //   (BREAKING WAVE is HM-6: the wave runs out and each enemy is carried off as it passes.)
 import { ABILITIES } from '../data/abilities.js';
+import { PROJECTILE } from '../data/hunt-vfx.js';
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, axePixels, blastPixels, clangPixels, javelinPixels, slamPixels } from '../render/big-move-marks.js';
 import { crackPixels, mantlePixels, wickPixels } from '../render/lasting-ultimate-marks.js';
@@ -15,8 +16,8 @@ import { coalPixels, lickPixels } from '../render/ultimate-marks.js';
 const TAU = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
 /* the axes (LA-2): how far out they circle, tiles, how flat, one turn, and the way out and home, ms */
 const CIRCLE = Object.freeze({ r: 1.7, flat: 0.72, turnMs: 760, outMs: 240, homeMs: 260, tail: 9, stepMs: 13 });
-/* an arrow's flight, ms, and how far it stands out of what it struck, art px */
-const ARROW = Object.freeze({ flyMs: 190, long: 26 }), COAL = Object.freeze({ each: 11, n: 12, up: 0.7 });
+/* how far an arrow stands out of what it struck, art px */
+const ARROW = Object.freeze({ long: 30 }), COAL = Object.freeze({ each: 11, n: 12, up: 0.7 });
 
 /** Where axe `side` of a hero that stands at `p` is, `age` ms into `ms` of its flight. */
 export function circleAt(p, side, age, ms) {
@@ -27,7 +28,7 @@ export function circleAt(p, side, age, ms) {
 /** What the landing of a leap `ev` at `at` leaves on the ground, from `start`, its landing. */
 export function brokenGround(ev, start, at) {
   const s = STATUSES[(ABILITIES[ev.ability] || {}).patch];
-  return s ? [{ start, life: s.durationMs, lift: 0, by: ev.u, x: at.x, y: at.y, solo: 'broken:' + ev.u, paint: ([x, y], age, alpha, mid) => crackPixels(x, y, mid(at.x + s.ground.r + 0.4, at.y)[0] - x, age, s.durationMs, alpha) },
+  return s ? [{ start, life: s.durationMs - ev.leap, lift: 0, low: true, by: ev.u, x: at.x, y: at.y, solo: 'broken:' + ev.u, paint: ([x, y], age, alpha, mid) => crackPixels(x, y, mid(at.x + s.ground.r + 0.4, at.y)[0] - x, age, s.durationMs - ev.leap, alpha) },
     { start, life: BIG_MOVE_LOOK.blastMs, lift: 0.2, by: ev.u, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, GRIT, alpha, 1) }] : [];
 }
 
@@ -47,12 +48,11 @@ export function lastingFx(ev, start, spot) {
     return at ? [{ start, life: 260, lift: 0.7, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => clangPixels(x, y, age / 260, alpha) }] : [];
   }
   if (ev.type === 'status_on' && ev.status === 'fused') {
-    const from = spot(by, start), at = spot(ev.t, start), ms = STATUSES.fused.burstsMs;
-    if (!from || !at) return [];
-    const lean = Math.atan2(at.y - from.y, at.x - from.x);
-    return [{ start, life: ARROW.flyMs, lift: 0.7, by, x: from.x, y: from.y, paint: (_, age, alpha, mid) => { const to = spot(ev.t, start + age) || at, k = age / ARROW.flyMs, a = mid(from.x, from.y), b = mid(to.x, to.y); return javelinPixels(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0]), -1, Math.min(ARROW.long, 18 + Math.hypot(b[0] - a[0], b[1] - a[1]) * k), alpha); } },
-      { start: start + ARROW.flyMs, life: ms - ARROW.flyMs, lift: 0.7, by, follow: ev.t, ends: ev.t, solo: 'fuse:' + ev.t, paint: ([x, y], age, alpha) => javelinPixels(x, y, lean + Math.sin(age / 40) * 0.1 * Math.max(0, 1 - age / 240), 0, ARROW.long, alpha)
-        .concat(wickPixels(x - Math.cos(lean) * 19, y - Math.sin(lean) * 19, age, ms - ARROW.flyMs, alpha)) }];
+    const ms = STATUSES.fused.burstsMs - PROJECTILE.flightMs, lean = 0.35 + 0.5 * ((ev.t * 0.618) % 1);   // (it is shot from the ground up into them: the shaft stands up out of the body)
+    return [{ start: start + PROJECTILE.flightMs, life: ms, lift: 0.8, by, follow: ev.t, ends: ev.t, solo: 'fuse:' + ev.t, paint: ([x, y], age, alpha) => {
+      const a = (ev.t % 2 ? Math.PI - lean : lean) + Math.sin(age / 40) * 0.1 * Math.max(0, 1 - age / 240);
+      return javelinPixels(x, y, a, 0, ARROW.long, alpha).concat(wickPixels(x - Math.cos(a) * 22, y - Math.sin(a) * 22, age, ms, alpha));
+    } }];
   }
   if (ev.type === 'status_off' && ev.status === 'fused') {
     const at = spot(ev.t, start);
@@ -62,7 +62,7 @@ export function lastingFx(ev, start, spot) {
   if (ev.type === 'status_on' && ev.status === 'ablaze') {
     const ms = STATUSES.ablaze.durationMs, at = spot(ev.t, start);
     return at ? [{ start, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, FIRE, alpha, 0.7) },
-      { start, life: ms, lift: 0, by, follow: ev.t, ends: ev.t, solo: 'ablaze:' + ev.t, paint: ([x, y], age, alpha) => mantlePixels(x, y, age, ms, alpha).concat(lickPixels(x, y + 2, age, ms, alpha)) }] : [];
+      ...[mantlePixels, lickPixels].map((of, i) => ({ start, life: ms, lift: 0, low: !i, by, follow: ev.t, ends: ev.t, solo: 'ablaze' + i + ':' + ev.t, paint: ([x, y], age, alpha) => of(x, y, age, ms, alpha) }))] : [];
   }
   if (ev.type === 'cast' && ev.how === 'blaze') {
     const from = spot(by, start), at = spot(ev.t, start + ev.loop);

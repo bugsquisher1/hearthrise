@@ -78,7 +78,7 @@ import { roomSave, roomHurt } from './room-fall.js';
 import { biteBack, notYet, stackWith, sweptBy } from './last-ultimates.js';
 import { blowFuse } from './lasting-ultimates.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
-import { blowKeg, crossOut, fillKeg, sentBack } from './late-ultimates.js';
+import { blowKeg, crossOut, fillKeg, sentBack, supperOn } from './late-ultimates.js';
 import { coverOf, spreadFlame } from './ultimates.js';
 
 /* what a meal takes off a blow with an element at its hero (statuses.js wardPm, under 0) */
@@ -388,7 +388,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) { target.fellAtMs = sc.atMs; target.fellTo = source ? sideOf(source) : null; focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
-  if ((r.killed || r.felled) && isFoe(target)) { blowKeg(inst, sc, target); blowFuse(inst, sc, target); burstOf(inst, sc, target); spreadFlame(inst, sc, target, source, element); }
+  if ((r.killed || r.felled) && isFoe(target)) { blowKeg(inst, sc, target); blowFuse(inst, sc, target); burstOf(inst, sc, target); spreadFlame(inst, sc, target, source, element); supperOn(inst, sc, target); }
   if (r.dmg > 0 && isFoe(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */

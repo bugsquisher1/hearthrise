@@ -7,11 +7,16 @@
 // SCARECROW (Harvest, `lures`): what stands round it leaves the party alone (statuses.js lured) until it bursts. A boss never does.
 // POWDER KEG (Breach, `kegs`): a share of all the enemy loses goes in; it blows after its time, or when the enemy falls.
 // THROWN BACK (Rear Guard, statuses.js `throwsPm`): while a hero of the party holds it, a monster's blow from more than a tile away lands on the monster.
-// BACK FROM THE PAGE (Red Ledger, statuses.js `fightsMs`): the last enemy that fell fights beside the hero, in ink. Nothing can strike it.
-// CROSSED OUT (Broken Seals, statuses.js `endsPm`): a hit that leaves the enemy under that share of its Health finishes it, and the ability is ready again.
+// BACK FROM THE PAGE (Red Ledger, statuses.js `inks`): the best enemy that fell fights beside the hero, in ink. Nothing can strike it.
+// HARVEST SUPPER (Full Barn, `fills`): once so many kills have filled it, everyone in the party eats.
+// CROSSED OUT (Broken Seals, statuses.js `endsPm`): a hit that leaves the enemy under that share of its Health finishes it.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ════════════════════════════════════════════════════════════════════════
+import { stunFrom } from './big-moves.js';
+import { FELL, FELLU, INK, drop, noted, put } from './pack-state.js';
+import { fillUp, inkHits, keepPage, readySooner } from './pack-ultimates.js';
+import { SUPPER } from '../../data/roads.js';
 import { ABILITIES, hitRange } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { stepsOn } from './amount.js';
@@ -21,14 +26,12 @@ import { cheb, dist2, los } from './grid.js';
 import { standsAgain } from './practice.js';
 import { noteMove } from './imbue-tally.js';
 import { isBoss, stackWith } from './last-ultimates.js';
-import { isAlly, isHero } from './sides.js';
+import { healTaken } from './heal-cut.js';
+import { isAlly, isHero, isMonster } from './sides.js';
 import { applyStatus, statusRow } from './status.js';
 import { engaged, looseOnAlly } from './targeting.js';
 
 const int = (v) => Math.floor(Number(v) || 0);
-const put = (u, key, v) => { u.cds = Object.assign({}, u.cds || {}, { [key]: v }); };
-const drop = (u, key) => { u.cds = Object.assign({}, u.cds || {}); delete u.cds[key]; };
-const kept = (u, key) => (u.cds && Number.isInteger(u.cds[key]) ? u.cds[key] : null);
 /* the ms a unit's stack of status `id` has stood, or -1 for none */
 const stoodOf = (u, id) => { const st = (u.statuses || []).find((x) => x.s === id && x.left > 0); return st ? STATUSES[id].durationMs - st.left : -1; };
 /** One more blow of hero `u`'s on `m`, the middle of what its own lands at `pm` permille; then `more` Health as it is. Answers what both took. */
@@ -65,7 +68,7 @@ export const emptyKeg = (u) => put(u, STORE, 0);
 /** Monster `m` lost `n`: a share goes into the keg on it, never more than it has in all. */
 export function fillKeg(inst, m, n) {
   const st = kegOn(m), u = st && inst.world.units.find((x) => x.id === st.src);
-  if (u) put(u, STORE, Math.min(int(m.maxHp), (kept(u, STORE) || 0) + Math.floor((n * STATUSES.keg.storesPm) / 1000)));
+  if (u) put(u, STORE, Math.min(int(m.maxHp), (noted(u, STORE) || 0) + Math.floor((n * STATUSES.keg.storesPm) / 1000)));
 }
 /** The keg on `m` blows, if one is on it: on everything near it, the enemy it was on too while it stands. */
 export function blowKeg(inst, sc, m) {
@@ -74,7 +77,7 @@ export function blowKeg(inst, sc, m) {
   m.statuses = m.statuses.filter((x) => x !== st);
   sc.emit(makeEvent('status_off', sc.atMs, { t: m.id, status: 'keg' }));
   if (!u || u.alive !== true) return;
-  const more = kept(u, STORE) || 0;
+  const more = noted(u, STORE) || 0;
   drop(u, STORE);
   for (const o of round(inst, u, m, KEG.r)) if (o.alive === true) noteMove(inst, u, 'powder_keg', burst(inst, sc, u, o, 'powder_keg', KEG.hitPm, more));
 }
@@ -88,7 +91,7 @@ export function crossOut(inst, m, r) {
   /* (a practice fight's monster stands whole again, as after any blow that fells it: practice.js) */
   if (standsAgain(inst, m)) r.felled = true; else r.killed = true;
   const u = inst.world.units.find((x) => x.id === st.src);
-  if (u) { drop(u, 'crossed_out'); noteMove(inst, u, 'crossed_out', 1); }
+  if (u) { noteMove(inst, u, 'crossed_out', 1); }
 }
 
 /* ── Thrown Back ── */
@@ -102,34 +105,72 @@ export function sentBack(inst, sc, m, t, ability) {
 }
 
 /* ── Back From the Page ── */
-const INK = '~ink';
+const INKAT = '~ink', INKAS = '~inkas';
 /** Hero `u` opens its book: the ink copy stands beside the enemy nearest to the hero. The page says whose shape it wears. */
 export function openPage(inst, sc, u) {
   const near = engaged(inst, u).filter((m) => m.alive).sort((a, b) => dist2(a, u) - dist2(b, u) || a.id - b.id)[0];
-  put(u, INK, (near || u).y * 65536 + (near || u).x);
+  put(u, INKAS, noted(u, FELL) === null ? INK.length - 1 : noted(u, FELL)); drop(u, FELL); drop(u, FELLU);
+  put(u, INKAT, (near || u).y * 65536 + (near || u).x);
 }
-/* its blow this sub-step: it goes from enemy to enemy, the nearest to it first */
+/* its blow this sub-step, as the enemy it was would strike (pack-ultimates.js INK) */
 function inkStrikes(inst, sc, u) {
-  const stood = stoodOf(u, 'paged'), row = STATUSES.paged, k = kept(u, INK);
-  if (k === null) return;
-  if (stood < 0) { drop(u, INK); return; }
-  if (stood === 0 || stood % row.fightsMs) return;
-  const at = { x: k % 65536, y: Math.floor(k / 65536) }, m = engaged(inst, u).filter((x) => x.alive).sort((a, b) => dist2(a, at) - dist2(b, at) || a.id - b.id)[0];
-  if (!m) return;
-  put(u, INK, m.y * 65536 + m.x);
-  noteMove(inst, u, 'back_from_the_page', burst(inst, sc, u, m, 'back_from_the_page', row.fightsPm, 0));
+  const stood = stoodOf(u, 'paged'), at0 = noted(u, INKAT);
+  if (at0 === null) return;
+  if (stood < 0) { drop(u, INKAT); drop(u, INKAS); return; }
+  const k = INK[noted(u, INKAS) || 0];
+  if (stood === 0 || stood % k.everyMs) return;
+  const at = { x: at0 % 65536, y: Math.floor(at0 / 65536) }, hit = inkHits(inst, u, at, k);
+  if (!hit.length) return;
+  if (!k.far) put(u, INKAT, hit[0].y * 65536 + hit[0].x);
+  if (k.draws && stood === k.everyMs) for (const m of engaged(inst, u).filter((x) => x.alive).sort((a, b) => dist2(a, at) - dist2(b, at) || a.id - b.id).slice(0, k.draws)) applyStatus(inst, m, statusRow('lured'), { u: u.id }, sc);
+  for (const m of hit) if (m.alive === true) {
+    noteMove(inst, u, 'back_from_the_page', burst(inst, sc, u, m, 'back_from_the_page', k.pm, 0));
+    if (k.stunMs) stunFrom(inst, sc, u, m, k.stunMs - statusRow('stunned').durationMs);
+  }
+}
+
+/* ── Harvest Supper ── */
+const barHas = (inst, id) => (u) => !!(inst.heroes[u.id] && (inst.heroes[u.id].slots || []).some((s) => s && s.slot && s.slot.action && s.slot.action.id === id));
+/** Monster `dead` has just fallen: a page for a copy, and a sheaf for the supper. */
+export function supperOn(inst, sc, dead) {
+  if (!isMonster(dead)) return;
+  keepPage(inst, dead, barHas(inst, 'back_from_the_page'));
+  fillUp(inst, ABILITIES.harvest_supper, barHas(inst, 'harvest_supper'));
+}
+/** Hero `u` serves: everyone in its party eats. */
+export function serve(inst, sc, u, row) {
+  let all = 0;
+  for (const h of inst.world.units) {
+    if (h.alive !== true || !isHero(h) || !(h === u || isAlly(h, u))) continue;
+    const got = Math.min(healTaken(h, Math.floor((int(h.maxHp) * row.feeds) / 1000)), int(h.maxHp) - int(h.hp));
+    if (got > 0) { h.hp = int(h.hp) + got; all += got; sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: h.id, amount: got, ability: row.id })); }
+    applyStatus(inst, h, statusRow(SUPPER.status), { u: u.id }, sc);
+  }
+  noteMove(inst, u, row.id, all);
+}
+/* ── Tear Loose ── */
+export const PINS = '~pins';
+function tornLoose(inst, sc, u) {
+  const n = noted(u, PINS);
+  if (n === null) return;
+  const held = inst.world.units.filter((m) => m.alive === true && (m.statuses || []).some((st) => st.s === 'pinned' && st.src === u.id && st.left > 0)).sort((a, b) => a.id - b.id);
+  if (held.length && STATUSES.pinned.durationMs - Math.min(...held.map((m) => m.statuses.find((st) => st.s === 'pinned' && st.src === u.id).left)) < STATUSES.pinned.tornMs) return;
+  drop(u, PINS);
+  for (const m of held) if (m.alive === true) burst(inst, sc, u, m, 'tear_loose', ABILITIES.tear_loose.pins.hitPm, 0);
+  readySooner(u, n, ABILITIES.tear_loose.pins.soonerMs, sc.atMs);
 }
 
 /** What stands or burns for hero `u` this sub-step (abilities.js castAbilities): its scarecrow bursts, its keg blows. */
 export function lateDue(inst, sc, u) {
   if (!u.roads || !isHero(u)) return;
   inkStrikes(inst, sc, u);
-  const at = kept(u, STRAW), L = ABILITIES.scarecrow.lures;
+  tornLoose(inst, sc, u);
+  const at = noted(u, STRAW), L = ABILITIES.scarecrow.lures;
   if (at !== null && stoodOf(u, 'scarecrow') >= STATUSES.scarecrow.burstsMs) {
     drop(u, STRAW);
     for (const m of round(inst, u, { x: at % 65536, y: Math.floor(at / 65536) }, L.r)) if (m.alive === true) noteMove(inst, u, 'scarecrow', burst(inst, sc, u, m, 'scarecrow', L.hitPm, 0));
   }
-  if (kept(u, STORE) === null) return;
+  if (noted(u, STORE) === null) return;
   const m = inst.world.units.find((x) => { const st = kegOn(x); return !!st && st.src === u.id; });
   if (!m) drop(u, STORE); else if (stoodOf(m, 'keg') >= STATUSES.keg.burstsMs) blowKeg(inst, sc, m);
 }

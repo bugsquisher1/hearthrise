@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 95,
+     "rows": 122,
+     "carrying": 122,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,11 +2356,11 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 62,
-     "distinct": 36,
+     "rows": 122,
+     "carrying": 78,
+     "distinct": 43,
      "low": 150,
-     "high": 2400
+     "high": 8000
     }
    },
    "flags": [
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 122,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,8 +2488,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 66,
+     "rows": 122,
+     "carrying": 68,
      "distinct": 12,
      "low": 2,
      "high": 18
@@ -2549,9 +2549,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 95,
-     "distinct": 17,
+     "rows": 122,
+     "carrying": 122,
+     "distinct": 18,
      "low": 2000,
      "high": 60000
     }
@@ -2611,15 +2611,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 95,
-      "distinct": 16,
+      "rows": 122,
+      "carrying": 122,
+      "distinct": 18,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,7 +2679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 122,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,24 +2748,24 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 12,
-      "distinct": 5,
+      "rows": 122,
+      "carrying": 18,
+      "distinct": 6,
       "low": 2,
       "high": 8
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 6,
+      "rows": 122,
+      "carrying": 7,
       "distinct": 3,
       "low": 2,
       "high": 4
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
+      "rows": 122,
+      "carrying": 6,
       "distinct": 1,
       "low": 8,
       "high": 8
@@ -3390,32 +3390,12 @@
   {
    "id": "spell.big-moves",
    "category": "spells",
-   "name": "The moves that leap, throw, tear loose and run",
+   "name": "The Ultimate Abilities and the one Talent that lunges",
    "sites": [
     {
-     "file": "src/data/roads.js",
-     "text": "export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520, turnsMs: 2000 });",
-     "binding": "LEAP"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const LOOP = Object.freeze({ of: 'harrow', r: 3, clockMs: 26000, ms: 1300 });",
-     "binding": "LOOP"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });",
-     "binding": "RIP"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const FLING = Object.freeze({ of: 'skewer', near: 2, restPm: 250, clockMs: 30000, ms: 800 });",
-     "binding": "FLING"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });",
-     "binding": "FUSE"
+     "file": "src/data/abilities.js",
+     "text": "export const ULTIMATE_MS = 40000;",
+     "binding": "ULTIMATE_MS"
     },
     {
      "file": "src/data/roads.js",
@@ -3423,29 +3403,54 @@
      "binding": "DASH"
     },
     {
-     "file": "src/data/roads.js",
-     "text": "export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });",
-     "binding": "PAGES"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 20000, ms: 700 });",
-     "binding": "WAVE"
-    },
-    {
      "file": "src/core/hunt/big-moves.js",
      "text": "const BIG_APART_MS = 1200;",
      "binding": "BIG_APART_MS"
     },
     {
-     "file": "src/core/hunt/big-moves.js",
-     "text": "try { copyAfflictions(inst, dead, [to], u.id, sc, 1000 + Math.round(u.roads.pages / 10)); } finally { sc.emit = emit; }",
-     "binding": "turnPages"
+     "file": "src/core/hunt/last-ultimates.js",
+     "text": "export const ECHO_MS = 500;",
+     "binding": "ECHO_MS"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const FLAME = Object.freeze({ on: 'ablaze', status: 'living_flame', everyMs: 2000, r: 2, most: 2, steps: 4 });",
+     "binding": "FLAME"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const SAVED = Object.freeze({ most: 4000 });",
+     "binding": "SAVED"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const ALWAYS_ON = Object.freeze({",
+     "binding": "ALWAYS_ON"
+    },
+    {
+     "file": "src/data/abilities.js",
+     "text": "const HITS = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);",
+     "binding": "HITS"
+    },
+    {
+     "file": "src/data/abilities.js",
+     "text": "const PACK = Object.freeze([{ metric: 'enemies_in_range', op: 'gte', value: 3 }]),",
+     "binding": "PACK"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const COVER = Object.freeze({ turns: 3 });",
+     "binding": "COVER"
+    },
+    {
+     "file": "src/core/hunt/pack-state.js",
+     "text": "export const INK = Object.freeze([",
+     "binding": "INK"
     }
    ],
-   "definition": "eight Talents, one a weapon: how far each reaches (tiles), its own clock beside the ability's (clockMs), the share round a Skewer's target (restPm), its time on screen (ms), how long one keeps a party mate's waiting, and Steady, which keeps an enemy just stunned from being stunned again (statuses.js)",
-   "range": "clocks and times whole sub-steps; restPm 0..1000; tiles 1..8",
-   "touches": "hits on a pack, so kills and pay of a party that picks one; settled on real parties 2026-12-25",
+   "definition": "the wait every Ultimate Ability shares; the lunge of Through the Ranks: its reach (tiles), its own clock (clockMs) and time on screen (ms); and how long one that leaps or strikes a wide area keeps a party mate's waiting. What each Ultimate does is its own row of ABILITIES (carries, drains, drinksPm, far, landMs, ms, r, restPm, rides, savedLeast, sharePm, spendsSaved, spreads, steps) and of STATUSES (barePm, bitesPm, burstsMs, coversPm, endsPm, fightsPm, r, shotMs, shotPm, storesPm, throwsPm, whirlsPm); HITS and PACK are how many enemies most of them wait for",
+   "range": "clocks and times whole sub-steps; tiles 1..8",
+   "touches": "hits on a pack, so kills and pay of a party that plays one; settled on real parties (tools/real-parties)",
    "outcomes": [
     "dps",
     "dpsHero",
@@ -3471,9 +3476,8 @@
       "file": "tests/hunt-core/big-moves.mjs",
       "what": "every move, watched and with the browser closed",
       "reads": [
-       "LEAP",
-       "FLING",
-       "WAVE"
+       "ULTIMATE_MS",
+       "DASH"
       ]
      }
     ],
@@ -3487,7 +3491,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/big-moves.mjs)",
-   "authored": "3c5acdb62a2bddac"
+   "authored": "197d56468f5cb656"
   },
   {
    "id": "spell.default-bar",
@@ -3597,7 +3601,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3605,7 +3609,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3613,7 +3617,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3671,9 +3675,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 3,
-     "distinct": 2,
+     "rows": 122,
+     "carrying": 4,
+     "distinct": 3,
      "low": 9,
      "high": 8000
     }
@@ -4493,7 +4497,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4501,15 +4505,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
+      "rows": 122,
+      "carrying": 9,
       "distinct": 4,
       "low": 3,
       "high": 7
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4517,7 +4521,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4525,7 +4529,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4584,15 +4588,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
-      "distinct": 5,
+      "rows": 122,
+      "carrying": 6,
+      "distinct": 6,
       "low": 900,
       "high": 9510
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4656,7 +4660,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 122,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5527,7 +5531,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5535,7 +5539,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5543,7 +5547,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -19032,6 +19036,26 @@
    "why": "what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it"
   },
   {
+   "at": "src/core/hunt/last-ultimates.js#setCrossbow",
+   "why": "a tile packed into one whole number (x times 65536 plus y): arithmetic, no reach"
+  },
+  {
+   "at": "src/core/hunt/last-ultimates.js#crossbowShot",
+   "why": "a tile read back out of one whole number (65536): arithmetic, no reach"
+  },
+  {
+   "at": "src/core/hunt/late-ultimates.js#*",
+   "why": "a tile packed into one whole number and read back (65536): arithmetic, no reach; the levers are the rows of ABILITIES and STATUSES"
+  },
+  {
+   "at": "src/core/hunt/pack-state.js#strongFell",
+   "why": "the place in the INK list where the strong roles end: an index, not a number of play; the lever is INK"
+  },
+  {
+   "at": "src/core/hunt/ultimates.js#drain",
+   "why": "the units of two shares multiplied (permille by a doubled share, 2000000): arithmetic; the lever is the row's drains"
+  },
+  {
    "at": "src/data/balance-sheet.js#BALANCE_SHEET",
    "why": "balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3's target spec, not a gameplay number"
   },
@@ -20023,14 +20047,23 @@
     "ammo",
     "base",
     "bonusPct",
+    "carries",
     "cdMs",
     "cleanse",
+    "copies",
     "drags",
+    "drains",
+    "drinksPm",
     "durMs",
+    "far",
+    "feeds",
+    "fills",
     "healHpPm",
     "healPm",
     "hitPm",
     "hotMs",
+    "knocksMs",
+    "landMs",
     "leechPm",
     "len",
     "links",
@@ -20039,15 +20072,24 @@
     "manaPerHit",
     "manaPerKill",
     "maxHits",
+    "ms",
     "n",
     "opens",
     "pct",
     "pm",
+    "r",
     "radius",
     "reach",
+    "restPm",
+    "rides",
+    "savedLeast",
     "selfStacks",
+    "sharePm",
     "shieldPm",
     "shownMs",
+    "spendsSaved",
+    "spreads",
+    "steps",
     "stunMs",
     "topplesMs",
     "tossMs",
@@ -21576,14 +21618,19 @@
    "pin": "count",
    "keys": [
     "armorPm",
+    "barePm",
+    "bitesPm",
     "blowPm",
     "burstPm",
+    "burstsMs",
     "castPm",
     "coolPm",
     "costPm",
+    "coversPm",
     "dealtPm",
     "drinksPm",
     "durationMs",
+    "endsPm",
     "everyMs",
     "feedsPm",
     "gainPm",
@@ -21596,16 +21643,22 @@
     "mendsPm",
     "monster",
     "quickPm",
+    "r",
     "shellsPm",
+    "shotMs",
+    "shotPm",
     "slowPm",
     "speedPm",
     "stallsMs",
+    "storesPm",
     "takenPm",
     "tick",
     "tierPermille",
-    "wardPm"
+    "tornMs",
+    "wardPm",
+    "whirlsPm"
    ],
-   "typed": 190
+   "typed": 233
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21628,67 +21681,14 @@
    ],
    "typed": 2
   },
-  "src/data/roads.js#LEAP": {
+  "src/data/abilities.js#ULTIMATE_MS": {
    "pin": "count",
    "keys": [
-    "landMs",
-    "reach",
-    "turnsMs"
+    "·"
    ],
-   "typed": 3
-  },
-  "src/data/roads.js#LOOP": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms",
-    "r"
-   ],
-   "typed": 3
-  },
-  "src/data/roads.js#RIP": {
-   "pin": "count",
-   "keys": [
-    "cdMs",
-    "ms"
-   ],
-   "typed": 2
-  },
-  "src/data/roads.js#FLING": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms",
-    "restPm"
-   ],
-   "typed": 3
-  },
-  "src/data/roads.js#FUSE": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms"
-   ],
-   "typed": 2
+   "typed": 1
   },
   "src/data/roads.js#DASH": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms",
-    "r"
-   ],
-   "typed": 3
-  },
-  "src/data/roads.js#PAGES": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "r"
-   ],
-   "typed": 2
-  },
-  "src/data/roads.js#WAVE": {
    "pin": "count",
    "keys": [
     "clockMs",
@@ -21704,12 +21704,64 @@
    ],
    "typed": 1
   },
-  "src/core/hunt/big-moves.js#turnPages": {
+  "src/core/hunt/last-ultimates.js#ECHO_MS": {
    "pin": "count",
    "keys": [
     "·"
    ],
    "typed": 1
+  },
+  "src/data/roads.js#FLAME": {
+   "pin": "count",
+   "keys": [
+    "everyMs",
+    "steps"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#SAVED": {
+   "pin": "count",
+   "keys": [
+    "most"
+   ],
+   "typed": 1
+  },
+  "src/data/roads.js#ALWAYS_ON": {
+   "pin": "count",
+   "keys": [
+    "bp"
+   ],
+   "typed": 1
+  },
+  "src/data/abilities.js#HITS": {
+   "pin": "count",
+   "keys": [
+    "value"
+   ],
+   "typed": 1
+  },
+  "src/data/abilities.js#PACK": {
+   "pin": "count",
+   "keys": [
+    "value"
+   ],
+   "typed": 1
+  },
+  "src/data/roads.js#COVER": {
+   "pin": "count",
+   "keys": [
+    "turns"
+   ],
+   "typed": 1
+  },
+  "src/core/hunt/pack-state.js#INK": {
+   "pin": "count",
+   "keys": [
+    "draws",
+    "everyMs",
+    "pm"
+   ],
+   "typed": 10
   },
   "src/data/rule-subjects.js#SICKNESS_WHEN": {
    "pin": "count",
@@ -22729,7 +22781,7 @@
    "keys": [
     "·"
    ],
-   "typed": 225
+   "typed": 217
   },
   "src/data/roads.js#HEARTH": {
    "pin": "count",

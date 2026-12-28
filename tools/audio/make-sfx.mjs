@@ -185,6 +185,12 @@ const SOUNDS = {
   'turned-back': () => { const o = buf(0.9); take(o, 0.03, 'wood-2', { v: 0.8, p: 1.3, len: 0.15 }); take(o, 0.04, 'metal-hit', { v: 0.4, p: 1.3, len: 0.3 }); take(o, 0.12, 'sword-swing-1', { v: 0.6, p: 1.3, len: 0.25 }); take(o, 0.3, 'arrow-target-1', { v: 0.6, len: 0.2 }); return space(o, 0.2, 0.25, 4200); },
   /* Harvest Supper: mugs knocked together, a table struck once */
   supper: () => { const o = buf(1.3); take(o, 0.06, 'wood-1', { v: 0.9, p: 0.9, len: 0.25 }); take(o, 0.08, 'wood-2', { v: 0.7, p: 1.15, len: 0.25 }); take(o, 0.3, 'wood-2', { v: 0.8, p: 0.9, len: 0.25 }); take(o, 0.34, 'drop-2', { v: 0.4, p: 0.9 }); take(o, 0.56, 'wood-1', { v: 1, p: 0.6, len: 0.4 }); weight(o, 0.56, 0.5, 0.9, 0.05); return space(o, 0.3, 0.3, 3000); },
+  /* Bowled Over: one heavy string, a blow to the ground, and air that takes everything up with it */
+  'bowled-over': () => { const o = buf(1.9); take(o, 0.04, 'wood-2', { v: 0.7, p: 0.8, len: 0.2 }); weight(o, 0.2, 1, 0.5, 0.1); take(o, 0.2, 'rock-hit', { v: 0.7, p: 0.6, len: 0.4 }); grit(o, 0.24, { lo: 240, hi: 2600, v: 0.8, a: 0.35, d: 0.16, rough: 0.2 }); take(o, 0.4, 'cloth-1', { v: 0.6, p: 0.7, len: 0.5 }); take(o, 0.75, 'cloth-2', { v: 0.5, p: 0.8, len: 0.4 }); return space(o, 0.4, 0.35, 3400); },
+  /* Tear Loose: six javelins into the ground, one after another... */
+  'pin-down': () => { const o = buf(1.2); for (let i = 0; i < 6; i++) { const t = 0.12 + i * 0.07; take(o, t, 'arrow-target-1', { v: 0.8 - i * 0.06, p: 0.75 + (i % 3) * 0.12, len: 0.18 }); weight(o, t, 0.6, 0.9, 0.03); } return space(o, 0.25, 0.3, 3600); },
+  /* Loose Binding: a spine that gives, and leaves on the wind */
+  unbound: () => { const o = buf(1.7); take(o, 0.05, 'cloth-1', { v: 0.9, p: 1.2, len: 0.25 }); take(o, 0.09, 'wood-1', { v: 0.5, p: 1.4, len: 0.12 }); for (let i = 0; i < 7; i++) take(o, 0.25 + i * 0.1, 'cloth-2', { v: 0.6 - i * 0.05, p: 1.4 + (i % 3) * 0.2, len: 0.16 }); grit(o, 0.2, { lo: 1100, hi: 6000, v: 0.35, a: 0.3, d: 0.12, rough: 0.5 }); return space(o, 0.4, 0.4, 3400); },
   /* town work starts: a hammer on a nail, twice */
   work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
   /* the server said no: a latch that will not lift */
@@ -206,7 +212,7 @@ const SOUNDS = {
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21, ride: -22, scarecrow: -24, 'keg-set': -25, 'keg-blow': -20, crossed: -23, page: -24, 'turned-back': -27, supper: -24, hammerfall: -20, 'let-it-fly': -24, 'fuses-lit': -24, 'fuse-blow': -23, 'breaking-wave': -21, 'flame-up': -22 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21, ride: -22, scarecrow: -24, 'keg-set': -25, 'keg-blow': -20, crossed: -23, page: -24, 'turned-back': -27, supper: -24, hammerfall: -20, 'let-it-fly': -24, 'fuses-lit': -24, 'fuse-blow': -23, 'breaking-wave': -21, 'flame-up': -22, 'bowled-over': -21, 'pin-down': -22, unbound: -24 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

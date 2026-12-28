@@ -23,7 +23,7 @@
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
 export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
-  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', flame_jump: 'fight', behind_me: 'fight', bleed_dry: 'fight', white_out: 'fight', let_go: 'fight', toad: 'fight', giant: 'fight', mirror: 'fight', dead_weight: 'fight', ram: 'fight', straight_through: 'fight', crossbow_set: 'fight', not_yet: 'fight', ride: 'fight', scarecrow: 'fight', keg_set: 'fight', keg_blow: 'fight', crossed: 'fight', page: 'fight', turned_back: 'fight', supper: 'fight', hammerfall: 'fight', let_it_fly: 'fight', fuses_lit: 'fight', fuse_blow: 'fight', breaking_wave: 'fight', flame_up: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', flame_jump: 'fight', behind_me: 'fight', bleed_dry: 'fight', white_out: 'fight', let_go: 'fight', toad: 'fight', giant: 'fight', mirror: 'fight', dead_weight: 'fight', ram: 'fight', straight_through: 'fight', crossbow_set: 'fight', not_yet: 'fight', ride: 'fight', scarecrow: 'fight', keg_set: 'fight', keg_blow: 'fight', crossed: 'fight', page: 'fight', turned_back: 'fight', supper: 'fight', hammerfall: 'fight', let_it_fly: 'fight', fuses_lit: 'fight', fuse_blow: 'fight', breaking_wave: 'fight', flame_up: 'fight', bowled_over: 'fight', pin_down: 'fight', unbound: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
 
 /* a row with three versions */
 const turns = (f, r) => row(Object.assign({ file: f + '.mp3', more: [f + '-2.mp3', f + '-3.mp3'] }, r));
@@ -59,6 +59,7 @@ export const SOUNDS = Object.freeze({
   crossed: row({ file: 'crossed.mp3', gapMs: 900 }), page: row({ file: 'page.mp3', gapMs: 900 }), turned_back: row({ file: 'turned-back.mp3', gapMs: 400 }), supper: row({ file: 'supper.mp3', gapMs: 900 }),
   hammerfall: row({ file: 'hammerfall.mp3', gapMs: 900 }), let_it_fly: row({ file: 'let-it-fly.mp3', gapMs: 900 }), fuses_lit: row({ file: 'fuses-lit.mp3', gapMs: 900 }), fuse_blow: row({ file: 'fuse-blow.mp3', gapMs: 70, gain: 0.7 }),
   breaking_wave: row({ file: 'breaking-wave.mp3', gapMs: 900 }), flame_up: row({ file: 'flame-up.mp3', gapMs: 900 }),
+  bowled_over: row({ file: 'bowled-over.mp3', gapMs: 900 }), pin_down: row({ file: 'pin-down.mp3', gapMs: 900 }), unbound: row({ file: 'unbound.mp3', gapMs: 900 }),
   boss: row({ file: 'boss.mp3', gapMs: 1500 }),
   work: row({ file: 'work.mp3', gapMs: 300 }),
   refuse: row({ file: 'refuse.mp3', gapMs: 300 }),

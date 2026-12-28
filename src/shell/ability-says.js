@@ -13,7 +13,7 @@ import '../data/text/late/ironhud.js';
 import { ABILITIES, ABILITY_RULES, alonePmOf } from '../data/abilities.js';
 import { dec } from '../data/lang.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
-import { ALWAYS_ON, COVER, DASH, FLAME, SAVED } from '../data/roads.js';
+import { ALWAYS_ON, COVER, DASH, FLAME, SAVED, SUPPER } from '../data/roads.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { heldLessPct, heldMorePct } from '../core/hunt/amount.js';
 import { MINUS } from '../render/format.js';
@@ -61,14 +61,15 @@ export function abilityNumbers(id) {
   if (r.spendsSaved) { out.more = r.spendsSaved / r.hitPm * 10; out.need = r.savedLeast / 10; out.cap = SAVED.most / 10; }
   if (r.hexes) out.worse = heldMorePct(left.takenPm);
   if (self && self.sweeps) out.tiles = self.sweeps;
-  if (r.slams) { out.tiles = r.slams.r; out.hold = secs(r.slams.turnsMs); }
+  if (r.slams) { out.tiles = r.slams.r; out.others = secs(r.slams.knocksMs); out.hold = secs(r.slams.turnsMs); }
   if (r.carries) out.tiles = r.carries;
   if (r.rides) out.hold = secs(r.rides);
   if (r.lures) { out.tiles = r.lures.r; out.secs = secs(STATUSES.scarecrow.burstsMs); }
   if (r.kegs) { out.tiles = r.kegs.r; out.share = left.storesPm / 10; out.secs = secs(left.burstsMs); }
   if (left && left.endsPm) out.low = left.endsPm / 10;
-  if (self && self.fightsMs) out.every = secs(self.fightsMs);
-  if (self && self.shotMs) out.every = secs(self.shotMs);
+  if (self && self.shotMs) { out.every = secs(self.shotMs); out.push = self.shoves; }
+  if (r.pins) { out.secs = secs(left.tornMs); out.sooner = secs(r.pins.soonerMs); }
+  if (r.feeds) { const s = STATUSES[SUPPER.status]; out.kills = r.fills; out.back = r.feeds / 10; out.faster = s.quickPm / 10; out.secs = secs(s.durationMs); }
   if (self && self.bitesPm) out.back = self.bitesPm / 10;
   if (r.tree) bigNumbers(r, self, out);
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
@@ -88,7 +89,6 @@ function bigNumbers(r, self, out) {
   if (r.calls) out.strikes = r.calls;
   if (r.drinksPm) out.back = r.drinksPm / 10;
   if (r.leap) { const g = STATUSES[r.patch], on = STATUSES[g.lays]; Object.assign(out, { tiles: r.leap.r, rest: r.leap.sharePm / 10, secs: secs(g.durationMs), weaker: heldLessPct(on.slowPm) }); }
-  if (r.loop) out.rest = r.loop.sharePm / 10;
   if (r.fuses) out.secs = secs(STATUSES[r.status].burstsMs);
   if (r.wave) Object.assign(out, { near: r.radius, tiles: r.wave.r, far: r.wave.far });
   if (r.blazes) Object.assign(out, { secs: secs(STATUSES[r.blazes].durationMs), every: secs(FLAME.everyMs), most: FLAME.most, tiles: FLAME.r });

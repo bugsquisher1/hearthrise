@@ -3,10 +3,10 @@
 //   toad           it takes the enemy winding up, then a caster before a swarm, never a boss or one already held; what it turned stands still and takes a quarter more
 //   giant          a basic attack lands on everything within two tiles while it lasts, not on a third tile, and only on its target before and after
 //   reflection     an attack spell comes again half a second later, for no mana; an Ultimate Ability and a heal don't; not once it is over
-//   dead-weight    a Brute is taken before what is healthier, brought beside the hero through the others and knocked down; a boss stays where it stands and hits nobody
+//   dead-weight    a Brute is taken before what is healthier, brought beside the hero through the others and knocked down, as they are; a boss stays where it stands and hits nobody
 //   ram            everything in the line is hit and knocked down, and the hero stands past them; a boss is never knocked down
 //   straight       what is left after a kill lands on the next enemy, and stops with the first it doesn't kill; no kill, no second hit
-//   crossbow       it shoots every 1.2 s for 12 s from where it was put down, whatever its hero does, and stops
+//   crossbow       it shoots every 1.2 s for 16 s from where it was put down, whatever its hero does, and stops
 //   not-yet        a hit that would kill the hero leaves it at 1 HP and starts six seconds: nothing kills it, it attacks twice as fast and its attacks heal it; a hit that leaves
 //                  it under a quarter starts them too; not again for a minute, when a hit kills as ever; a hero without it dies
 //   tree-slot      each plays from step 8 of its tree in the place of the one it blocks, and none blocks a Counter
@@ -63,8 +63,8 @@ const cases = {
     x.fire('dead_weight', big);
     if (cheb(big, x.h) > 1) return 'the Brute stands at ' + big.x + ',' + big.y;
     if (!(lost(a) > 0) || lost(a) !== lost(b) || lost(out)) return 'it was swung through ' + x.mons.map(lost).join();
-    if (!(30000 - big.hp > lost(a) * 2)) return 'the Brute took ' + (30000 - big.hp) + ', the others ' + lost(a);
-    if (!holds(big, 'stunned') || holds(a, 'stunned')) return 'the wrong one is on the ground';
+    if (!(30000 - big.hp > lost(a))) return 'the Brute took ' + (30000 - big.hp) + ', the others ' + lost(a);
+    if (!holds(big, 'stunned') || !holds(a, 'stunned') || holds(out, 'stunned')) return 'the wrong ones are on the ground';
     if (x.counts('dead_weight') !== lost(a) + lost(b)) return 'the report counts ' + x.counts('dead_weight');
     const p = await facing(M, [{ x: 13, y: 3 }, { x: 16, y: 5, kind: 'brute', hp: 30000 }, { x: 17, y: 3, hp: 20000 }], { role: 'melee_dps', arm: 'scythe' }, 2), [, , runs] = p.mons, mage = p.mate(2, 18); runs.target = mage.id;
     if (p.aim('dead_weight') !== runs) return 'it leaves the one on the mage and takes ' + (p.aim('dead_weight') || {}).id;
@@ -98,8 +98,8 @@ const cases = {
   crossbow: async (M) => {
     const x = await facing(M, [{ x: 14, y: 3 }, { x: 20, y: 3 }], { role: 'ranger', arm: 'crossbow' }, 7), [near, far] = x.mons; x.inst.heroes[1].slots = [];
     x.fire('sentry_turret', x.h); x.h.x = 19;
-    const shots = []; let n = x.sc.events.length; x.step(15000, () => { M.abilities.castAbilities(x.inst, x.sc); for (const e of x.sc.events.slice(n)) if (e.type === 'dmg' && e.ability === 'sentry_turret') shots.push(e); n = x.sc.events.length; });
-    if (shots.length < 9 || shots.length > 10) return 'it shot ' + shots.length + ' times';
+    const shots = []; let n = x.sc.events.length; x.step(19000, () => { M.abilities.castAbilities(x.inst, x.sc); for (const e of x.sc.events.slice(n)) if (e.type === 'dmg' && e.ability === 'sentry_turret') shots.push(e); n = x.sc.events.length; });
+    if (shots.length < 12 || shots.length > 13) return 'it shot ' + shots.length + ' times';
     if (shots.some((e) => e.t !== near.id) || lost(far)) return 'it shot from where its hero went';
     return x.counts('sentry_turret') === lost(near) ? null : 'the report counts ' + x.counts('sentry_turret') + ' of ' + lost(near);
   },

@@ -188,7 +188,8 @@ export const ACTION_SET_SKIPS = Object.freeze({
 export const ULTIMATE_MS = 40000;
 /* THE MOMENT each waits for, shared by several (`trigger`): it would hit three or more; three or more stand in reach; a Brute, a Warder or a boss does; an enemy is
    after a hero that fights from range */
-const HITS = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]), PACK = Object.freeze([{ metric: 'enemies_in_range', op: 'gte', value: 3 }]),
+const HITS = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
+const PACK = Object.freeze([{ metric: 'enemies_in_range', op: 'gte', value: 3 }]),
   STRONG = Object.freeze([{ metric: 'enemy_strong', op: 'eq', value: true }]), PEELS = Object.freeze([{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }]);
 
 const ab = (o) => Object.freeze({ rune: null, ammo: 0, magicXpMult: 0, active: true, ...o,
@@ -432,13 +433,13 @@ export const ABILITIES = Object.freeze([
     target: 'area', side: 2, maxHits: 6, hitPm: 700, status: 'fused', fuses: Object.freeze({ r: 1, hitPm: 900, steps: 6 }), trigger: HITS }),
   /* SENTRY TURRET, the Long Watch's (`tree`, last-ultimates.js): it needs no bolts and nobody to hold it. */
   ab({ id: 'sentry_turret', n: 'Sentry Turret', type: 'area', pair: 'skewer', tree: 'long_watch', disciplines: ['crossbow'], lane: 'support', cdMs: ULTIMATE_MS, mana: 12,
-    target: 'self', selfStatus: 'sentry_turret', trigger: PEELS }),
+    target: 'self', selfStatus: 'sentry_turret', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
   /* POWDER KEG, the Breach's (`tree`, late-ultimates.js): what the party does to it goes in, and all of it comes out at once. */
   ab({ id: 'powder_keg', n: 'Powder Keg', type: 'area', pair: 'skewer', tree: 'breach', disciplines: ['crossbow'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16, ammo: 1,
-    target: 'enemy', hitPm: 600, status: 'keg', kegs: Object.freeze({ r: 2, hitPm: 900 }), shownMs: 420, trigger: [{ metric: 'target_hp_pct', op: 'gt', value: 70 }, { metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
-  /* BOWLED OVER, the Firing Line's (`tree`): the bolt bursts on its target and throws everything round it off its feet. */
+    target: 'enemy', hitPm: 600, status: 'keg', kegs: Object.freeze({ r: 2, hitPm: 1600 }), shownMs: 420, trigger: [{ metric: 'target_hp_pct', op: 'gte', value: 60 }, { metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* BOWLED OVER, the Firing Line's (`tree`): the pack goes up in the air (statuses.js aloft), where every shot is a Critical Hit. */
   ab({ id: 'bowled_over', n: 'Bowled Over', type: 'area', pair: 'skewer', tree: 'firing_line', disciplines: ['crossbow'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16, ammo: 1,
-    target: 'area', side: 2, maxHits: 8, hitPm: 1000, loop: Object.freeze({ how: 'fling', restPm: 250, sharePm: 250, ms: 800 }), trigger: HITS }),
+    target: 'area', side: 2, maxHits: 8, hitPm: 900, status: 'aloft', shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it `calls` times at the same moment. */
   ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 20, ammo: 1,
     target: 'enemy', hitPm: 4000, calls: 2, shownMs: 460, trigger: STRONG }),
@@ -473,13 +474,13 @@ export const ABILITIES = Object.freeze([
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
   /* DON'T LET GO, the Long Throw's (`tree`, late-ultimates.js; Tyler, 2026-12-27: "a good peel ability to stop mobs from chasing backline"). */
   ab({ id: 'dont_let_go', n: 'Don\u2019t Let Go', type: 'primary', pair: 'impale', tree: 'long_throw', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
-    target: 'enemy', reach: 7, hitPm: 2200, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: PEELS }),
-  /* TEAR LOOSE, the Pinned Down's (`tree`): the javelins stay in what they struck, then fly home. */
-  ab({ id: 'tear_loose', n: 'Tear Loose', type: 'area', pair: 'spear_volley', tree: 'pinned_down', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16,
-    target: 'area', side: 2, maxHits: 6, hitPm: 900, loop: Object.freeze({ how: 'rip', sharePm: 500, ms: 1400 }), trigger: HITS }),
+    target: 'enemy', reach: 7, hitPm: 4500, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }] }),
+  /* TEAR LOOSE, the Pinned Down's (`tree`): the javelins pin the pack down, then fly home (`pins`, late-ultimates.js). */
+  ab({ id: 'tear_loose', n: 'Tear Loose', type: 'area', pair: 'spear_volley', tree: 'pinned_down', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'area', side: 2, maxHits: 6, hitPm: 700, status: 'pinned', pins: Object.freeze({ hitPm: 900, soonerMs: 1000 }), shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   /* THROWN BACK, the Rear Guard's (`tree`, late-ultimates.js): they shoot at the party and hit themselves. */
   ab({ id: 'thrown_back', n: 'Thrown Back', type: 'protection', pair: 'shield_brace', tree: 'rear_guard', disciplines: ['javelin'], lane: 'support', cdMs: ULTIMATE_MS, mana: 14,
-    target: 'self', selfStatus: 'thrown_back', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+    target: 'self', selfStatus: 'thrown_back', trigger: [{ metric: 'enemies_shooting', op: 'gte', value: 2 }] }),
   /* ── the chain scythe: a melee weapon that brings the fight to it (owner 2026-12-24: "a melee weapon that has a skill that pulls in archers/ranged
      enemies"). ── REAP, ITS COUNTER, drags up to three monsters to the hero, those that shoot and cast first; LONG CUT reaches three tiles; FULL
      CIRCLE hits all that stand close, harder what was just pulled; SHACKLE chains two, and what one takes the other shares; GATHER IN makes the
@@ -505,13 +506,13 @@ export const ABILITIES = Object.freeze([
     selfStatus: 'last_sheaf', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* DEAD WEIGHT, the Short Chain's (`tree`, last-ultimates.js): whoever is on the back line, or a big one, on the end of the chain, and everyone else in the way. */
   ab({ id: 'dead_weight', n: 'Dead Weight', type: 'primary', pair: 'long_cut', tree: 'short_chain', disciplines: ['scythe'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
-    target: 'enemy', reach: 6, hitPm: 1500, slams: Object.freeze({ r: 2, restPm: 450, turnsMs: 4000 }), topplesMs: 2500, shownMs: 1100, trigger: PEELS }),
+    target: 'enemy', reach: 6, hitPm: 2600, slams: Object.freeze({ r: 2, restPm: 900, turnsMs: 4000, knocksMs: 1500, shoves: 1 }), topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
   /* SCARECROW, the Harvest's (`tree`, late-ultimates.js): they hack at the straw instead of the party, and then it goes up. */
   ab({ id: 'scarecrow', n: 'Scarecrow', type: 'area', pair: 'full_circle', tree: 'harvest', disciplines: ['scythe'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16,
-    target: 'area', side: 2, maxHits: 8, hitPm: 300, status: 'lured', lures: Object.freeze({ r: 2, hitPm: 1400 }), shownMs: 420, trigger: HITS }),
-  /* HARVEST SUPPER, the Full Barn's (`tree`): the party eats. */
-  ab({ id: 'harvest_supper', n: 'Harvest Supper', type: 'recovery', pair: 'gather_in', tree: 'full_barn', disciplines: ['scythe'], lane: 'support', cdMs: ULTIMATE_MS, mana: 14,
-    target: 'party', radius: 8, allyStatus: 'supper', trigger: PACK }),
+    target: 'area', side: 2, maxHits: 8, hitPm: 300, status: 'lured', lures: Object.freeze({ r: 2, hitPm: 1400 }), shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
+  /* HARVEST SUPPER, the Full Barn's (`tree`): five kills fill it (`fills`), then the party eats (`feeds`). */
+  ab({ id: 'harvest_supper', n: 'Harvest Supper', type: 'recovery', pair: 'gather_in', tree: 'full_barn', disciplines: ['scythe'], lane: 'support', cdMs: ULTIMATE_MS, mana: 10,
+    target: 'self', fills: 5, feeds: 250, trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
@@ -519,13 +520,13 @@ export const ABILITIES = Object.freeze([
     magicXpMult: 1600 }),
   /* CROSSED OUT, the Broken Seals' (`tree`, late-ultimates.js): a name with a line through it, and the one it belonged to. */
   ab({ id: 'crossed_out', n: 'Crossed Out', type: 'primary', pair: 'ink_lash', tree: 'broken_seals', disciplines: ['grimoire'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 22,
-    target: 'enemy', hitPm: 1000, base: [12, 18], status: 'crossed', magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 50 }] }),
+    target: 'enemy', hitPm: 2000, base: [12, 18], status: 'crossed', magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 50 }] }),
   /* BACK FROM THE PAGE, the Red Ledger's (`tree`, late-ultimates.js): the last enemy that fell gets up again, in ink, on the other side. */
   ab({ id: 'back_from_the_page', n: 'Back From the Page', type: 'area', pair: 'turn_the_page', tree: 'red_ledger', disciplines: ['grimoire'], lane: 'support', cdMs: ULTIMATE_MS, mana: 18,
-    target: 'self', selfStatus: 'paged', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
-  /* LOOSE BINDING, the Spreading Ink's (`tree`): the curses leave the page. */
+    target: 'self', selfStatus: 'paged', trigger: [{ metric: 'strong_fallen', op: 'eq', value: true }] }),
+  /* LOOSE BINDING, the Spreading Ink's (`tree`): every curse on one enemy is copied onto those near it (`copies`, pack-ultimates.js). */
   ab({ id: 'loose_binding', n: 'Loose Binding', type: 'area', pair: 'turn_the_page', tree: 'spreading_ink', disciplines: ['grimoire'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 22,
-    target: 'enemy', hitPm: 300, spreads: 3, magicXpMult: 1600, trigger: HITS }),
+    target: 'enemy', hitPm: 1200, spreads: 5, copies: 2000, magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_cursed', op: 'eq', value: true }, { metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
     hitPm: 500, base: [5, 9], interrupts: true, status: 'unwritten', magicXpMult: 1600 }),
   ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
@@ -634,7 +635,7 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hexes: true, status: 'toad', magicXpMult: 1600, trigger: [{ metric: 'enemy_casting', op: 'gte', value: 1, subject: 'any' }] }),
   /* BREAKING WAVE, the Hearthkeeper's (`tree`, lasting-ultimates.js): it rolls out from the healer over the party, and carries off what stands against it. */
   ab({ id: 'breaking_wave', n: 'Breaking Wave', type: 'protection', pair: 'protective_ward', tree: 'hearthkeeper', disciplines: ['restoration'], lane: 'heal', cdMs: ULTIMATE_MS, mana: 50,
-    target: 'party', healPm: 2400, whenBelowPct: 80, minHurt: 2, radius: 8, fx: Object.freeze({ cleanse: 12 }), wave: Object.freeze({ r: 6, far: 3, sharePm: 1000, ms: 700 }), magicXpMult: 1600,
+    target: 'party', healPm: 2400, whenBelowPct: 80, minHurt: 2, radius: 8, fx: Object.freeze({ cleanse: 12 }), wave: Object.freeze({ r: 8, far: 3, sharePm: 1000, ms: 700 }), magicXpMult: 1600,
     trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_80' }, { metric: 'enemies_in_range', op: 'gte', value: 2 }] }),
   ab({ id: 'nettle_field', n: 'Nettle Field', type: 'area', pair: 'green_sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, unlock: 50,
     rune: 'chalked_poison_rune', target: 'area', hitPm: 150, element: 'poison', patch: 'nettles', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),

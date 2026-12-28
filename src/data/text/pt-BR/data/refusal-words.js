@@ -259,7 +259,7 @@ export const REFUSAL_WORDS = {
   'Only Signature weapons, armor and shields can be upgraded': 'Só armas, armaduras e escudos Exclusivos podem ser melhorados',
   'The item consumed must be the same item type as the Signature': 'O item a consumir precisa ser do mesmo tipo que o item Exclusivo',
   'The item consumed must have a higher Item Level than the Signature': 'O item a consumir precisa ter Nível de Item maior que o do item Exclusivo',
-  'No Trait to carry over': 'Nenhum Traço para transferir',
+  'No Trait to move': 'Nenhum Traço para transferir',
   'Lower tier than the piece': 'Categoria menor que a da peça',
   'Already carries a Trait': 'Já tem um Traço',
   'Cannot take a Trait': 'Não pode receber um Traço',

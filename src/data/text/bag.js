@@ -249,8 +249,8 @@ export const BAG_TEXT = Object.freeze({
   imbue_needs_piece: 'Equip an item in this slot first',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',
-  carry: 'Carry Over',
-  carrying: 'Carrying over…',
+  carry: 'Move Trait',
+  carrying: 'Moving Trait…',
   carried: 'Carried over onto {name}',
   /* a Signature's upgrade (inventory/upgrade.js; 2833-signature-upgrade.sql) */
   sig_upgrade: 'Upgrade Signature',

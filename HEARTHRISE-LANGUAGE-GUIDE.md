@@ -204,7 +204,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Trait Effects, No Active Traits | No Traits Equipped | only when no Trait is worn |
 | Total Hunting Time, Highest XP/h, Highest Profit/h, Next Level in 3h 12m | Time Hunted, Best XP/h | owner, 2026-12-22 review. "Hunting Time" in a narrow column |
 | View Talents, View Talent Tree | Open Her Road, Open the Full Map | |
-| Talent Tree, Tree Points, Follow Talent Tree | Road, Path | Tyler, 2026-12-25. "Tree" alone once Talent Tree has been said in the same line. Each Tree keeps its own name (Gatehouse) |
+| Talent Tree, Follow Talent Tree, Points | Road, Path, Tree Points, Hearth Points | Tyler, 2026-12-25; both kinds of point are "Points" since 2026-12-28. "Tree" alone once Talent Tree has been said in the same line. Each Tree keeps its own name (Gatehouse) |
 | Points Invested | Spent | |
 | Available | Open Road | |
 | Unlocks at Level 24 | Locked | |
@@ -213,7 +213,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | +1 per Level | Every Level | |
 | Learn Talent, Cost 1 Talent Point | Learn, Cost 1 Point | owner, 2026-12-22 review |
 | Current · Level 22, Preview · Level 200 | Level 22, Level 200 | owner, 2026-12-22 review |
-| Active Bonuses, Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
+| All Bonuses (Talents), Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
 | 0/2 Borrowed Talents | 0/2 Borrowed | |
 | Show Recommended Path | Recommended Path | shows only |
 | Auto-Allocate Points | Auto-pick Recommended Route, Apply Recommended Build | owner, 2026-12-22 review. On or Off; spends present and future points |
@@ -282,7 +282,7 @@ Never swap average, median, estimated value and last sale. Name the number for h
 | Combat, Maximum Hit | Combat Statistics, Max Hit | |
 | Rewards per Kill | | |
 | Sells for 14 gp | Shop Sale | |
-| House Construction, Trait Transfer | House Works, Moves a Trait | |
+| House Construction, Move Trait | House Works, Moves a Trait, Trait Transfer, Carry Over | Move Trait: Tyler, 2026-12-28 |
 | Anatomical Studies | Anatomy Study | |
 | Undiscovered, Not Yet Found | Not Found | |
 

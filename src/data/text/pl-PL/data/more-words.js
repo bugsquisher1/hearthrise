@@ -304,6 +304,7 @@ export const MORE_WORDS = {
   'How strong a monster’s hits and spells look when they land.': 'Jak mocno widać trafienia i zaklęcia potworów.',
   'Danger marks': 'Znaki zagrożenia',
   'Ground marks for incoming monster spells, never below half': 'Znaki na ziemi przed zaklęciami potworów, nigdy poniżej połowy',
+  'move trait': 'przenieś cechę',
   'carry over': 'przenieś',
   'inner flame': 'szczęście',
   'great hearth': 'wielkie palenisko',

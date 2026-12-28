@@ -110,7 +110,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '.hw-pockets > li[data-piece]');
         await shot(page, tag + 'rare');
         const r = await page.evaluate((b) => {
-          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = p && p.querySelector('b'), name = q('.it-name > b'), v = q('.it-v');
+          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = q('.it-by'), name = q('.it-name > b'), v = q('.it-v');
           if (!n || !name || !v) return null;
           const g = document.createRange();
           g.selectNodeContents(p.lastChild);
@@ -496,7 +496,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();
         if (!shut) { fails.push('IL-16 CONTROL: no Item Details' + at); continue; }
-        if (shut.acts.join() !== 'primary,it-sell,it-rest') fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
+        if (shut.acts.join() !== (rare ? 'primary,it-sell,it-rework,it-rest' : 'primary,it-sell,it-rest')) fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
         if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
         if (rare && !low && shut.under) fails.push('IL-16 ' + shut.under + ' heroes are under the presses at 641' + at);
         if (low && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
@@ -511,13 +511,13 @@ async function checks(overrides, shots, opts) {
         }
         await go(page, B + '[data-hs-act="it-rest"]');
         const all = await read();
-        for (const act of rare ? ['it-market', 'it-store', 'it-ask'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
+        for (const act of rare ? ['it-market', 'it-store'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
         const cut = [...new Set(shut.cut.concat(all.cut))];
         if (cut.length) fails.push('IL-16 press cut: ' + cut.join(', ') + at);
         await page.keyboard.press('Escape');
         await page.waitForTimeout(250);
         const back = await read();
-        if (!back || back.acts.length !== 3) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
+        if (!back || back.acts.length !== shut.acts.length) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
       }
       if (lang === 'en') {
         await page.setViewportSize({ width: 1366, height: 768 });

@@ -220,7 +220,7 @@ export const BOOK = Object.freeze({
   not_yet: 'Jeszcze niedostępne',
   always_on: 'Zawsze na przedmiocie {item}, ranga {rank}',
   reroll: 'Przelosuj Cechę',
-  carry_p1: 'W Ekwipunku wybierz „Przenieś Cechy” na Rzadkim przedmiocie, którego bohater nie nosi. Potem wybierz z torby albo z Magazynu przedmiot na to samo miejsce, który nie ma Cechy. Musi być tego samego lub wyższego stopnia.',
+  carry_p1: 'W Ekwipunku wybierz „Przenieś Cechę” na Rzadkim przedmiocie, którego bohater nie nosi. Potem wybierz z torby albo z Magazynu przedmiot na to samo miejsce, który nie ma Cechy. Musi być tego samego lub wyższego stopnia.',
 
   chapter_n: 'Rozdział {n}',
   locked: 'Zablokowany',
@@ -363,7 +363,7 @@ export const BOOK = Object.freeze({
   word_hunting_block: 'Dodatkowy czas polowania',
   word_tally: 'Zlecenia łowieckie',
   word_monster_kind: 'Role stworzeń',
-  word_carry_over: 'Przenieś Cechy',
+  word_carry_over: 'Przenieś Cechę',
   word_slot_order: 'Kolejność akcji',
   word_town_work: 'Praca',
   tip_depth: 'Jak daleko w głąb łowiska dotarła drużyna. Na każdej kolejnej Głębi stworzenia są silniejsze i dają więcej XP.',

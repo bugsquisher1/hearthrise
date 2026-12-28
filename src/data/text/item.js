@@ -139,7 +139,7 @@ export const ITEM_TEXT = Object.freeze({
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
-  carry_asks: 'Used for Trait Transfer',
+  carry_asks: 'Used for Move Trait',
   bench_asks: 'Used to upgrade workstations',
   /* a crafted hand tool, and a tool fitting (1523-work-tools.sql, 1693-tool-fittings.sql) */
   tool_use: 'Lasts {hours} of work in {skill} jobs',

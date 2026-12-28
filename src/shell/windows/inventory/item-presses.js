@@ -5,6 +5,7 @@
 //     st   the bag's state with `level` and `away` (the hero is out hunting)      sub   item-facts.js subjectOf
 //     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open),
 //          menu: the presses as a right-click menu's entries (thing-menu.js), each with why it is off under it,
+//          a Rare in the bag: Equip, then Sell, Rework (what changes it) and More (where it can go), each opening its own presses under the row;
 //          tiny: a screen under TINY_VIEW: Equip and Sell stand on one line with More, which holds the rest }
 // One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
 // keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
@@ -59,7 +60,7 @@ export const entryHtml = (label, act, busy = false, no = '', attrs = {}) => '<bu
 
 export function actsHtml(st, ctx, sub, o) {
   if (st.sc.ask && !o.menu) return askHtml(st, sub, o);
-  const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [];
+  const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [], under = [], folds = !o.menu && !!sub.piece && !sub.slot, open = folds ? foldOf(sc, sub) : 'all';
   const off = (label, reason) => { why.set(label + reason, [label, reason]); return reason; };
   /* `no`: why it is off, or '' */
   const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(o.menu ? entryHtml(label, act, busy, no, attrs) : IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
@@ -85,6 +86,8 @@ export function actsHtml(st, ctx, sub, o) {
     /* no finger free: a press for each ring worn, named, so a third never takes off the one just put on */
     const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same' && ledTo(mine));
     if (rings.length) rings.forEach((x, i) => equipPress(Object.assign({}, mine, { slot: x.slot }), 'it-equip', lead && !i, x.worn));
+    /* a Rare for another hero: this one's change of build waits under More, so the window has one press to equip */
+    else if (folds && other && mine && mine.verdict === 'build') { if (open === 'more') { equipPress(mine, 'primary', false); under.push(first.pop()); } }
     else if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', lead);
     else if (mine && mine.need && o.menu) btn(first, t('controls.equip'), 'primary', mine.need.req === 'level' ? t('item.need_level', { level: mine.need.level }) : t('item.need_skill', { skill: skillWord(mine.need.req), level: mine.need.level }));
     else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', needOff(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
@@ -94,7 +97,7 @@ export function actsHtml(st, ctx, sub, o) {
   const held = new Set(why.keys());
   if (!o.brief) {
     if (!sub.slot && !sub.piece) stackPresses(st, sub, o, { btn, rest, off, town, lead: !first.length, gave: !!other });
-    else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length });
+    else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length, open, under: folds ? under : rest, folds });
     else if (rerolls(sub.piece)) {
       btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : sub.piece.locked ? off(t('bag.reroll'), t('details.why_locked')) : '');
       if (sub.piece.locked) btn(rest, t('details.unlock'), 'm-lock', '');
@@ -102,7 +105,7 @@ export function actsHtml(st, ctx, sub, o) {
   }
   if (o.menu) return first.concat(rest).join('');
   /* a very short screen: Equip and Sell stay out, the rest waits behind More, so the heroes' comparison has the room (2026-12-23). A reason goes with its press */
-  const fold = o.tiny && rest.length > 2, all = sc.itMore === sub.key;
+  const fold = o.tiny && !folds && rest.length > 2, all = sc.itMore === sub.key;
   if (fold) {
     first.push('<div class="it-fold">' + rest.shift() + IK.btn(t('bag.iv_more'), { act: 'it-rest', attrs: { 'aria-expanded': String(all) } }) + '</div>');
     if (!all) { rest.length = 0; for (const [k, [label]] of why) if (!held.has(k) && !label.startsWith(t('controls.sell'))) why.delete(k); }
@@ -110,13 +113,16 @@ export function actsHtml(st, ctx, sub, o) {
   /* the last press takes the row's free cells; a long sale takes them instead, or, with none free, the rows go two wide: no label is cut */
   /* a hunt on a short screen: what waits for town is named in its reason, not drawn */
   if (o.short && st.away) for (let i = rest.length; i--;) if (rest[i].includes('data-off-why="' + town + '"')) rest.splice(i, 1);
+  if (folds && under.length % 2) under.push(under.pop().replace('class="', 'style="grid-column:span 2" class="'));
+  if (folds) return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (rest.length ? '<div class="it-rest is-' + (rest.length === 3 ? 3 : 2) + '">' + rest.join('') + '</div>' : '')
+    + (under.length ? '<div class="it-rest is-2 is-under' + (under.some((x) => x.includes('data-ask="friend"')) ? ' is-flow' : '') + '">' + under.join('') + '</div>' : '') + whysHtml(why);
   const n = rest.length, long = o.price !== null && t('details.sell_for', { gold: gold(o.price * sub.qty) }).length > 18, three = !o.slim && rows.length && n !== 4 && n !== 2;
   const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
   /* a friend's name in a press can be longer than a third of the row: each is then as wide as its words (audit 89) */
   const named = rest.some((x) => x.includes('data-ask="friend"'));
   if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
   return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + (named ? ' is-flow' : '') + '">' + rest.join('') + '</div>' : '')
-    + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
+    + whysHtml(why);
 }
 
 /* does the account hold an imbuement for equip slot `slot` (bag or Storage, where hr_imbue_apply takes it from), its saved hours, or boss pieces that add hours to the worn one? Its list is the slot's own, as Change Equipment's is */
@@ -159,21 +165,31 @@ function stackPresses(st, sub, o, k) {
   if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' });
 }
 
+/** The group of a Rare's presses standing open: 'rework', 'more' or null. */
+export const foldOf = (sc, sub) => ['rework', 'more'].find((g) => sc.itMore === sub.key + ':' + g) || null;
+const whysHtml = (why) => (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
+
+/* `k.open`: 'all' in a right-click menu, else the group that stands open. A press not drawn is never named in a reason */
 function rarePresses(st, sub, o, k) {
   const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0, held = p.locked ? t('details.why_locked') : '', shut = tradingShut(st.cs);
+  const works = k.open !== 'more' && !!k.open, goes = k.open !== 'rework' && !!k.open;
   const makes = [breaks(p) && t('bag.iv_break'), rerolls(p) && t('bag.reroll'), carriesOver(p) && t('details.carry'), upgrades(p) && t('bag.sig_upgrade')];
   /* locked (2950-rare-lock.sql): what would take or change it is off, one row says why, and Unlock Item stands with them */
-  if (held) k.off([t('controls.sell'), !shut && t('bag.iv_market'), ...makes].filter(Boolean).join(', '), held);
-  if (st.away) k.off(held ? t('controls.deposit') : [t('controls.deposit'), ...makes].filter(Boolean).join(', '), k.town);
+  const named = works ? makes : [];
+  if (held) k.off([t('controls.sell'), goes && !shut && t('bag.iv_market'), ...named].filter(Boolean).join(', '), held);
+  const waits = [goes && t('controls.deposit'), ...(held ? [] : named)].filter(Boolean).join(', ');
+  if (st.away && waits) k.off(waits, k.town);
   const away = st.away ? k.town : '';
   sellPress(st, sub, o, k, p.locked);
-  market(st, k, { 'data-piece': p.id }, p.locked);
+  const under = { ...k, rest: k.under }, group = (label, act, on) => k.rest.push(IK.btn(label, { act, attrs: { 'aria-expanded': String(on) } }));
+  if (k.folds) { if (makes.some(Boolean)) group(t('details.rework'), 'it-rework', works); group(t('bag.iv_more'), 'it-rest', goes); }
+  if (goes) market(st, under, { 'data-piece': p.id }, p.locked);
   if (held) k.btn(k.rest, t('details.unlock'), 'm-lock', '');
-  if (breaks(p)) k.btn(k.rest, t('bag.iv_break'), 'it-ask', held || away, { 'data-ask': 'break' });
-  k.btn(k.rest, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
-  for (const x of friendSeats(st, p)) k.btn(k.rest, t('details.give_to', { hero: x.name }), 'it-ask', held || (left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives'))), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
-  if (rerolls(p)) k.btn(k.rest, t('bag.reroll'), 'it-reroll', held || away);
-  if (carriesOver(p) || upgrades(p)) k.btn(k.rest, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', held || away);
+  if (works && (carriesOver(p) || upgrades(p))) k.btn(k.under, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', held || away);
+  if (works && rerolls(p)) k.btn(k.under, t('bag.reroll'), 'it-reroll', held || away);
+  if (works && breaks(p)) k.btn(k.under, t('bag.iv_break'), 'it-ask', held || away, { 'data-ask': 'break' });
+  if (goes) k.btn(k.under, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
+  if (goes) for (const x of friendSeats(st, p)) k.btn(k.under, t('details.give_to', { hero: x.name }), 'it-ask', held || (left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives'))), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
 }
 const breaks = (p) => carriesOver(p) && !!breakParts(p);
 

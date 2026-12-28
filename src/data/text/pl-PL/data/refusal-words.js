@@ -260,7 +260,7 @@ export const REFUSAL_WORDS = {
   'Only Signature weapons, armor and shields can be upgraded': 'Ulepszać można tylko Unikatowe bronie, pancerze i tarcze',
   'The item consumed must be the same item type as the Signature': 'Zużywany przedmiot musi być tego samego typu co Unikatowy',
   'The item consumed must have a higher Item Level than the Signature': 'Zużywany przedmiot musi mieć wyższy Poziom przedmiotu niż Unikatowy',
-  'No Trait to carry over': 'Brak Cechy do przeniesienia',
+  'No Trait to move': 'Brak Cechy do przeniesienia',
   'Lower tier than the piece': 'Niższy stopień niż ten przedmiot',
   'Already carries a Trait': 'Ma już Cechę',
   'Cannot take a Trait': 'Nie może przyjąć Cechy',

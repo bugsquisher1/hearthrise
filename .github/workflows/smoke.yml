@@ -4711,6 +4711,18 @@ jobs:
         run: |
           node tests/ci-slot.mjs
           node tools/mutant-gate.mjs node tests/ci-slot.mjs --mutate
+      # tests/clear-screens.mjs
+      - name: Clear screens - the next Talent points, a new Vow, the next item for a Trait, and a Rare's presses
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/clear-screens.mjs
+      # tests/clear-screens.mjs
+      - name: Clear screens, mutants
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/clear-screens.mjs --mutate
       # tests/client-boot-pure.mjs
       - name: Client boot rules that need no browser (the boot's pure half)
         if: ${{ !cancelled() }}

@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/carry.js — src/data/text/carry.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const CARRY = {
-  lead: 'Cechy: {traits}',
+  lead: 'Zachowuje [Cechę|obie Cechy|obie Cechy] i niszczy stary przedmiot',
   lead_none: 'Żaden przedmiot nie może otrzymać Cech: {traits}',
   lead_done: 'Przeniesiono na {base}: {traits}.',
   none_help: 'Wymaga przedmiotu na to samo miejsce, bez Cechy i co najmniej tego samego stopnia, w torbie lub w Magazynie.',
@@ -14,6 +14,10 @@ export const CARRY = {
   rank_up_aria: 'Ranga {rank} z 3, wcześniej {from}',
   onto: 'Przedmiot docelowy',
   pick: 'Wybierz przedmiot',
+  next_item: 'Następne ulepszenie',
+  next_item_v: '{item}, Poziom {level}',
+  other_weapons: 'Inne rodzaje broni ({n})',
+  other_types: 'Inne rodzaje pancerza ({n})',
   row_parts: 'Za mało części',
   row_gold: 'Za mało złota',
   cant: '{count} [niepasujący przedmiot|niepasujące przedmioty|niepasujących przedmiotów]',
@@ -24,7 +28,7 @@ export const CARRY = {
   parts_have: '(w torbie: {have})',
   work: 'Praca',
   work_left: '(dziś zostało {left})',
-  pay: 'Przenieś — {gold}',
+  pay: 'Przenieś Cechę — {gold}',
   ask: 'Przedmiot {name} zostanie zniszczony. Naciśnij ponownie, aby potwierdzić.',
   asking: 'Wczytywanie ceny…',
   short_parts: 'Brakuje {count} [części|części|części].',

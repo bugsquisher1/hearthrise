@@ -109,7 +109,7 @@ const LOOK = (w) => {
   const sumOf = all('.itl-sum .itl-line').filter((e) => e.children.length > 1 && (ink(e.children[0]).right > box(e.children[1]).left - 3 || box(e.children[1]).right > box(e).right + 1)).map((e) => e.textContent.trim() + ' runs together');
   const last = all('.itl-sum .itl-line').pop(), fire = root.querySelector('.itl-points b');
   if (last && fire && box(last).bottom > box(fire).top) sumOf.push(last.textContent.trim() + ' on the fire');
-  return { kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks), sums, sumOf), scrolls: view.scrollHeight - view.clientHeight,
+  return { kept: foot.length > 2 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks), sums, sumOf), scrolls: view.scrollHeight - view.clientHeight,
     wide: root.scrollWidth - root.clientWidth, body: root.querySelector('.itl-body') ? root.querySelector('.itl-body').clientHeight : 0,
     /* words cut by their own box */
     cut: all('button, h3, .ik-row span, .ik-row b, .itl-left, .itl-head p').filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && e.clientWidth > 0).map(says),
@@ -141,6 +141,8 @@ const under = (last, b) => { const x = (last.l + last.r) / 2, y = (last.t + last
 const press = async (page, at, ms = 350) => { await page.click(W + at); await page.waitForTimeout(ms); };
 const act = (id, more = '') => '[data-hs-act="' + id + '"]' + more;
 const pop = (id) => act('tl-pop', '[data-pop="' + id + '"]');
+/* the Build Planner stands in the Builds panel */
+const planner = async (page) => { await press(page, pop('saved'), 700); await press(page, act('tl-planner')); };
 const at = (sel) => act('tl-pick', '[data-sel="' + sel + '"]');
 
 /* TI-0, in the page itself: everything a player can pick, as its panel's words and its picture */
@@ -289,7 +291,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
       else {
         const left = await said(page, '.itl-left'), tabs = await said(page, '.itl-tabs'), foot = await said(page, '.itl-foot');
-        if (!new RegExp('Tree Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
+        if (!new RegExp('Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
         if (!new RegExp('Spirit Blades ?' + spentRoad(MID) + ' .*Hearth ?' + spentHearth(MID), 'i').test(tabs)) fails.push('TI-2 the tabs say ' + tabs);
         if (!/Free Until Level 40/i.test(foot) || !/Auto-Allocate.*Off/i.test(foot)) fails.push('TI-2 the foot says ' + foot);
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
@@ -300,7 +302,7 @@ async function checks(overrides, shots, opts) {
       if (!h.up || !(await opened(h.page))) fails.push('TI-2 CONTROL: the window did not open for a hero with Hearth Points');
       else {
         const r = await h.page.evaluate((w) => ({ left: document.querySelector(w + '.itl-left').textContent, lit: [...document.querySelectorAll(w + '.itl-tabs .has-left')].map((e) => e.getAttribute('data-view') + e.getAttribute('aria-selected')).join() }), W);
-        if (r.left !== 'Hearth Points Available ' + LEFT.hearth || r.lit !== 'hearthtrue') fails.push('TI-2 with only Hearth Points left it opens on ' + JSON.stringify(r));
+        if (r.left !== 'Points Available ' + LEFT.hearth || r.lit !== 'hearthtrue') fails.push('TI-2 with only Hearth Points left it opens on ' + JSON.stringify(r));
       }
       await h.ctx.close();
       /* never asked: the question opens with the window, once an opening */
@@ -311,7 +313,7 @@ async function checks(overrides, shots, opts) {
         await q.page.waitForTimeout(400);
         const box = await said(q.page, '.itl-pop');
         await shot(q.page, 'talents-iron-refunded');
-        if (!new RegExp('Refunded.*Tree Points Available ' + pointsAt(22).road + ' Hearth Points Available ' + pointsAt(22).hearth, 'i').test(box)) fails.push('TI-2 the points given back read ' + box.slice(0, 200));
+        if (!new RegExp('Refunded.*Talent Trees ' + pointsAt(22).road + ' Points The Hearth ' + pointsAt(22).hearth, 'i').test(box)) fails.push('TI-2 the points given back read ' + box.slice(0, 200));
         await q.page.keyboard.press('Escape');
         await q.page.waitForTimeout(400);
         if (await q.page.$(W + '.itl-pop')) fails.push('TI-2 the question comes back in the same opening');
@@ -390,7 +392,7 @@ async function checks(overrides, shots, opts) {
         await press(page, act('tl-expert'), 900);
         if (asks(s) !== '[[0,"dodge"]]' || await on() !== 'e|dodge') fails.push('TI-15 Choose sent ' + asks(s) + ' and the map shows ' + await on());
         await shot(page, 'armor-expertise');
-        await press(page, act('tl-planner'));
+        await planner(page);
         if (await on() !== 'e|dodge') fails.push('TI-15 the planner forgets the bonus: ' + await on());
       }
       await ctx.close();
@@ -488,7 +490,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('TI-5 CONTROL: the window did not open');
       else {
         const verbs = () => s.calls.map((c) => c.name).filter((n) => /talent/.test(n) && n !== 'hr_talent_builds'), bodies = (n) => sent(s, n).map((c) => c.body);
-        await press(page, act('tl-planner'));
+        await planner(page);
         await press(page, at('s|' + FIRST + '|11'));
         await press(page, act('tl-take'));
         const foot = await said(page, '.itl-foot');
@@ -583,7 +585,7 @@ async function checks(overrides, shots, opts) {
         const notice = await page.$eval('.hs-widget.is-alerts', (e) => getComputedStyle(e).visibility);
         if (notice !== (o.viewport ? 'hidden' : 'visible')) fails.push('TI-7 with ' + what + ' a notice over Talents is ' + notice);   // on a phone it lay on the Roads (the third party audit, 129)
         if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
-        if (await said(page, '.rw-left') !== 'Tree Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
+        if (await said(page, '.rw-left') !== 'Talent Trees ' + LEFT.road + ' The Hearth ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
         await page.waitForTimeout(400);
         await shot(page, 'talents-' + what.replace(/ /g, '-') + '-talent');
@@ -662,7 +664,7 @@ async function checks(overrides, shots, opts) {
         /* the picked Road's own press spends the point, and stands there for the next */
         await press(page, road);
         await shot(page, 'talents-iron-road');
-        if (!/Learn Rank/i.test(await side()) || !/Cost 1 Tree Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
+        if (!/Learn Rank/i.test(await side()) || !/Cost 1 Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
         let last = null;
         for (let k = 1; k <= 3; k++) {
           [last] = await page.evaluate(PLACES, W);
@@ -718,7 +720,7 @@ async function checks(overrides, shots, opts) {
       if (!p.up || !(await opened(p.page))) fails.push('TI-11 CONTROL: the window did not open for a plan');
       else {
         const add = act('tl-add', '[data-sel="r|' + WATER + '"]');
-        await press(p.page, act('tl-planner'));
+        await planner(p.page);
         await press(p.page, add);
         await press(p.page, add);
         await shot(p.page, 'talents-iron-plan-road');

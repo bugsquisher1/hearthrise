@@ -67,8 +67,10 @@ async function pure(base) {
   await w.press('m-lock');
   const [verb, args] = w.sent[0] || ['', {}];
   must(w.sent.length === 1 && verb === 'hr_piece_lock' && args.p_locked === true && args.p_pieces.slice().sort().join() === [id(1), id(2)].join(), 'LC-2 Lock Item on two of one Rare sent ' + JSON.stringify(w.sent));
-  const h = w.html();
-  must(off(h).length === 5 && ['Break Down', 'List on Market', 'Reroll Trait', 'Carry Over Trait'].every((x) => off(h).some((y) => y.startsWith(x))) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
+  /* its presses stand in two groups, one open at a time: Rework and More (Tyler 2026-12-28) */
+  const shut = w.html(); await w.press('it-rework'); const works = w.html(); await w.press('it-rest'); const h = w.html();
+  must(off(shut).join().startsWith('Sell') && off(shut).length === 1 && has(shut).includes('Unlock Item') && ['Break Down', 'Reroll Trait', 'Move Trait'].every((x) => off(works).includes(x)) && off(works).length === 4, 'LC-3 locked, off with its groups shut is ' + off(shut).join() + ', with Rework open ' + off(works).join());
+  must(off(h).length === 2 && off(h).some((y) => y.startsWith('List on Market')) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
   must(has(h).includes('Unlock Item') && /Item Locked/.test(h) && has(h).some((x) => x.startsWith('Deposit')) && !off(h).some((x) => x.startsWith('Deposit')), 'LC-3 locked, the presses are ' + has(h).join());
   await w.press('m-lock');
   must(w.sent.length === 2 && w.sent[1][1].p_locked === false && !off(w.html()).length, 'LC-2 Unlock Item sent ' + JSON.stringify(w.sent[1]));

@@ -57,7 +57,7 @@ export const GLOSSARY = Object.freeze([
   /* an imbuement, a monster's kind and moving a Trait: three words the Hunts and the bag say that had no page (blind player 2026-12-20) */
   row('imbuement', ['imbuement', 'imbuements', 'imbue'], ['inventory']),
   row('monster_kind', ['swarm', 'swarms', 'brute', 'brutes', 'shooter', 'shooters', 'caster', 'casters', 'stalker', 'stalkers', 'warder', 'warders'], ['hunts']),
-  row('carry_over', ['carry over'], ['inventory'], { sec: 'traits', id: 'carry_over' }),
+  row('carry_over', ['move trait', 'carry over'], ['inventory'], { sec: 'traits', id: 'carry_over' }),
   row('remains', ['remains'], ['hearth', 'inventory']),
   row('storage', ['storage'], ['storage', 'inventory']),
   row('town_work', ['town work', 'work', 'job', 'jobs'], ['skills-trade']),

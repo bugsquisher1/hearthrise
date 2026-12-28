@@ -1,3 +1,18 @@
+## v0.3.59 — 2026-12-29 (Ataki z runą dla Kosy na Łańcuchu i Oszczepu)
+
+**Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Możesz używać własnych run albo kupować Proste w Sklepie.
+- Pełny Krąg i Krąg Żniw nakładają teraz Krwawienie. Ich cios zadaje o 40% mniej obrażeń niż wcześniej.
+- Przebicie i Kolczasty Oszczep zadają około dwa razy więcej obrażeń. Przebicie trafia do 3 wrogów zamiast 2.
+- Zaproszenie Hobba zadaje takie same obrażenia jak wcześniej, a darmowy Pełny Krąg nie zużywa runy.
+
+**Kontynuuj polowanie jest bezpieczniejsze.** Wybiera teraz łowisko, na którym drużyna zdobyła najwięcej XP Poziomu. Przechodzi na trudniejsze łowisko dopiero po polowaniu bez śmierci na nim albo na innym, co najmniej równie trudnym, przy tym samym Ryzyku. W przeciwnym razie drużyna poluje znów na tym samym łowisku.
+
+**Cechy, które się nie sumują.** Opis przedmiotu, Przelosuj Cechę i Kuźnia pokazują teraz, z którymi cechami dana cecha się nie sumuje, i zaznaczają na czerwono te, które już nosisz.
+
+**Raport z polowania otwiera się szybciej.** Gra nie zacina się już na chwilę przy jego otwieraniu.
+
+**Smagnięcie Ogonem Króla Szczurów to teraz Zamach Maczugą.** Nie ma on ogona. Obrażenia są takie same.
+
 ## v0.3.58 — 2026-12-28 (Nowe zlecenia i biżuteria na 30. Poziom)
 
 **Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.

@@ -535,7 +535,7 @@ export const MORE_WORDS = {
   Squeal: 'Pisk',
   'Slag Rain': 'Deszcz Żużla',
   'Venom Spray': 'Plucie Jadem',
-  'Tail Lash': 'Smagnięcie Ogonem',
+  'Mace Swing': 'Zamach Maczugą',
   'Slag Toss': 'Rzut Żużlem',
   'Muck Fling': 'Rzut Błotem',
   'Poacher\'s Volley': 'Salwa Kłusownika',

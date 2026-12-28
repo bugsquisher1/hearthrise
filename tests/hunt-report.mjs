@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
+// mutant-anchors: src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -46,6 +46,8 @@
 //                health 44%", "Bran took no damage") and the party on the falls ("Party fell back 2 times (last Yeva at 28%, ...)"), the
 //                card naming its hero when its party table stands or its own report hurt two seats or more (a live card, no table, too);
 //                a hero alone keeps the bare words
+//   HR-OPEN      the report never holds the page: a plan and a hero are read once while nothing moved and again once it did, and the bags are weighed behind the
+//                first paint, a hero a task
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -65,7 +67,7 @@ async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
-    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'),
+    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'), SUMT: await u('src/shell/windows/hunt-summary-town.js'),
     HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
 }
 
@@ -543,6 +545,36 @@ const ARMS = {
     st.side = 'none'; paint('d', ['box']); if (st.side !== null) out.push('the next hunt\'s report keeps the last one\'s pick put away');
     return out;
   },
+  /* THE REPORT NEVER HOLDS THE PAGE (2026-12-27: 390 ms as it opened on a geared four, then 105 ms of every 250 while it stood open) */
+  'HR-OPEN': async (X) => {
+    const out = [], u = (p) => import(pathToFileURL(join(X.ROOT, p)).href);
+    const { upgradePlan } = await u('src/shell/upgrade-plan.js'), { judgeFor } = await u('src/shell/loot-for.js');
+    const hero = (level, weapon = 'bronze_sword') => ({ bag: [{ id: 'steel_sword', qty: 1 }], equipment: { weapon }, skills: null, level, pieces: null, free: [], prefer: null, chosen: null });
+    const one = upgradePlan(hero(60));
+    if (one.picks.map((p) => p.id).join() !== 'steel_sword') out.push('CONTROL: a Level 60 hero with a Bronze Sword is not offered the Steel one');
+    if (upgradePlan(hero(60)) !== one) out.push('Equip Upgrades is worked out again though nothing moved');
+    if (upgradePlan(hero(5)).picks.length || upgradePlan(hero(60, 'steel_sword')).picks.length) out.push('a kept plan answers for another Level or another sword');
+    /* a find read for a hero: his sections once a record, and again with the next one */
+    let reads = 0;
+    const cs = { slot: 0, status: 'open', record: {}, serverNow: () => START, read: (k) => { reads++; return cs.now[k]; }, now: { equipment: { weapon: 'bronze_sword' }, level: { level: 60, xp: 0, into: 0, need: 9 } } };
+    const first = judgeFor(cs, 'steel_sword'), n = reads;
+    judgeFor(cs, 'iron_sword'); judgeFor(cs, 'steel_helm');
+    if (!first || first.verdict !== 'upgrade' || !n) out.push('CONTROL: the Steel Sword reads ' + JSON.stringify(first) + ' in ' + n + ' reads');
+    if (reads !== n) out.push('every find reads the whole hero again: ' + (reads - n) + ' reads more');
+    cs.record = {}; cs.now = { ...cs.now, equipment: { weapon: 'steel_sword' } };
+    const next = judgeFor(cs, 'steel_sword');
+    if (next && next.verdict === 'upgrade') out.push('a hero who put the sword on is still told it is an upgrade');
+    /* the first paint leaves the bags unweighed; each hero is weighed in a task of its own, then the card is painted whole, once */
+    const jobs = [], took = [], view = { requestAnimationFrame: (f) => jobs.push(f), setTimeout: (f) => jobs.push(f) };
+    const ctx = { character: cs, iron: () => true, doc: { defaultView: view, documentElement: { getAttribute: () => 'iron' } }, peers: () => [cs], refresh: (id) => took.push(id), account: null };
+    const sc = { did: new Map(), sold: { id: null, bySlot: {} } }, open = () => X.SUMT.townIn(ctx, cs, sc, 's1');
+    if (!open().waits || !open().waits) out.push('the first paint weighs every bag');
+    let tasks = 0;
+    while (jobs.length && tasks < 20) { jobs.shift()(); tasks++; }
+    if (took.join() !== 'hunt-summary' || tasks < 4) out.push('the card is painted whole ' + took.length + ' times, after ' + tasks + ' tasks');
+    if (open().waits) out.push('the bags stay unweighed once they are');
+    return out;
+  },
   'HR-RESIDUE': async (X) => {
     const out = [];
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
@@ -660,6 +692,12 @@ const MUTANTS = [
   ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx, cards)', 'evenOf(cards)'],
   ['a friend who has left since is forgotten', 'HR-LIVE', 'src/shell/windows/report-live.js', '.every(([name]) => !name || own.includes(name))', '.every(() => true)'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],
+  ['Equip Upgrades is worked out at every ask', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'plan = had || freshPlan(o)', 'plan = freshPlan(o)'],
+  ['a kept plan forgets the Level', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'const key = JSON.stringify(o)', 'const key = JSON.stringify({ ...o, level: 0 })'],
+  ['a find reads the whole hero', 'HR-OPEN', 'src/shell/loot-for.js', '  if (had) return had;\n', ''],
+  ['a find is judged by the record before', 'HR-OPEN', 'src/shell/loot-for.js', '.filter((r) => r.record === cs.record)', ''],
+  ['the report weighs every bag as it opens', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "return { steps: [], primary: 'again', waits: true };", 'return townOf(ctx, cs, sc, id);'],
+  ['the card is never painted whole', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "      view.setTimeout(() => ctx.refresh('hunt-summary'));", ''],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

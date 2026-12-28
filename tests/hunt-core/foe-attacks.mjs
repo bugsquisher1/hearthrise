@@ -447,7 +447,7 @@ cases.even = (M) => {
   const lash = M.FA.FOE_ATTACK_SPELLS.crushing_lash, fresh = hit(lash, 4000), late = hit(lash, 400), p1 = hit(plain, 4000), p2 = hit(plain, 400);
   if (!(fresh > 0) || !(p1 > 0)) return 'neither landed: ' + [fresh, late, p1, p2];
   if (!(p2 > p1 * 1.3)) return 'CONTROL: an enraged boss casts a plain spell for ' + p2 + ' after ' + p1;
-  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Tail Lash hits for ' + late + ' after ' + fresh;
+  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Mace Swing hits for ' + late + ' after ' + fresh;
 };
 
 cases.hush = (M) => {

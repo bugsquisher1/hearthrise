@@ -92,7 +92,7 @@ const SEED = '-4611686018427387904';
    merged tree with origin/lane/a-art-136's coppercap_warrens.js laid back alone holds every pin (exit 0). The Glade's ford stone ids move no pin.
    RE-PINNED 2026-11-18 (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"), THE SEWER'S MONSTER ROWS ONLY: sewer-2 moved at settle 2 (kills 121 -> 114);
    warrens-4, glade-4 and the lone ranger hold. Cause: the Sewer's floor 8 -> 5 re-made its six formula rows (tools/gen-ground-stats.mjs --write: a floor-5
-   purse, three of them one point less attack) and the Rat King's attack 7 -> 6 by hand (balance-sheet.js FORMULA_EXCEPTIONS: his Tail Lash held at 35% of
+   purse, three of them one point less attack) and the Rat King's attack 7 -> 6 by hand (balance-sheet.js FORMULA_EXCEPTIONS: his Mace Swing held at 35% of
    the floor-5 hero), so its swings and coin differ. Proof: this tree with the parent commit's src/data/monsters.js laid back holds
    every pin (exit 0); the band itself moves none.
    RE-PINNED 2026-11-18 (set/v0.2.139 merged into lane/d-party-pace), LANE/D-DROP-HOMES' DROP ROWS ONLY: warrens-4 moved at settle 4 (kills 211 as pinned);

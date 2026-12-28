@@ -4,7 +4,7 @@
 //   pieceName(p)          the piece's name: its Signature's, else its base item's
 //   traitWords(p)         each Trait's name and rank in Roman numerals, joined by " · "; '' for a Signature (the piece is its rule). The
 //                         names are the hunt view's own resolver's (src/render/source-names.js), so no screen file reads the Trait table
-//   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
+//   traitRules(p)         [{ id, head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
 //                         Both take a piece or a PLAIN ITEM'S ID: a named piece that always carries a Trait (a Tower weapon, the Barrow-King's
 //                         Mantle: source-names.js itemTraits, the server's hr_piece_fixed) reads as one
 //   nameWithTraits(p)     its name and then its Traits, "<name> · <Trait> III" (a piece or an item id; its name alone with none):
@@ -74,7 +74,7 @@ export function nameWithTraits(p) {
   return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');
 }
 export function traitRules(p) {
-  return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
+  return traitsOf(p).map((tr) => ({ id: tr.id, head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
 /* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);

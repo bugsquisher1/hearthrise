@@ -38,10 +38,19 @@ const RANK = Object.freeze({ upgrade: 0, sidegrade: 1, later: 2 });
    hero's answers are kept until its worn set, Level, skills or Trait pieces change (the input read whole, without the bag, is the key). Two sets
    are kept: the hero as it stands, and dressed from its bag (`equipment`, the Shop's shelves) */
 const MEMO = new WeakMap();
+/* ...and that input itself is read once a record (every envelope and residue write replaces it whole): sixty finds for four heroes read it 240 times, half of what
+   opened the Hunt Report (2026-12-27) */
+const READS = new WeakMap();
+function readFor(cs, equipment) {
+  const kept = (READS.get(cs) || []).filter((r) => r.record === cs.record), had = cs.record && kept.find((r) => r.equipment === equipment);
+  if (had) return had;
+  const input = wearInput(cs, { bag: [], equipment }), r = { record: cs.record, equipment, input, key: JSON.stringify(input) };
+  if (cs.record) READS.set(cs, [r, ...kept].slice(0, 2));
+  return r;
+}
 /** One find read for one hero (judgePiece on the hero's own sections; `equipment` read as worn instead of its own), or null. */
 export function judgeFor(cs, id, equipment) {
-  const input = wearInput(cs, { bag: [], equipment });
-  const key = JSON.stringify(input), kept = MEMO.get(cs) || [];
+  const { input, key } = readFor(cs, equipment), kept = MEMO.get(cs) || [];
   let m = kept.find((x) => x.key === key);
   if (!m) { m = { key, at: new Map() }; MEMO.set(cs, [m, ...kept].slice(0, 2)); }
   if (!m.at.has(id)) m.at.set(id, judgePiece(input, id));

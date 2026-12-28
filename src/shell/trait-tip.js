@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/trait-tip.js — A TRAIT'S NAME SAYS WHAT IT DOES UNDER THE POINTER (Tyler 2026-12-26, on a Trait's name beside "Lost" in the
 // Hunt Report: "hovering over the talent should tell me what the talent is"). Every screen that shows a Trait or a Signature Effect by name
-// alone, or only counts them ("+1 Trait"), marks the words with data-traits, and the game's own hover card says each one's rule at its rank.
+// alone, or only counts them ("+1 Trait"), marks the words with data-traits, and the game's own hover card says each one's rule at its rank, and the Traits it doesn't stack with.
 //
 //   traitMark(list)         the attribute's value for [{ id, rank }] or [{ signature }], '' for none
 //   traitAttr(list)         the same as markup, ' data-traits="…"', '' for none
@@ -17,6 +17,7 @@ import { t } from '../render/player-text.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { signatureRuleOf } from './item-lore.js';
 import { traitRules } from './piece-words.js';
+import { stackLineHtml, stackNames } from './trait-stack.js';
 import { showHtml } from './windows/item-tip.js';
 
 export const traitMark = (list) => (list || []).filter((x) => x && (x.signature || x.id)).map((x) => (x.signature ? 'sig:' + x.signature : x.id + ':' + (x.rank || 1))).join(' ');
@@ -29,13 +30,14 @@ const readMark = (mark) => String(mark || '').split(' ').filter(Boolean).map((m)
   const [id, rank] = m.split(':');
   if (id === 'sig') return Object.hasOwn(SIGNATURES, rank) ? { head: SIGNATURES[rank].name, kind: t('details.signature'), text: signatureRuleOf('', { signature: rank }), sig: true } : null;
   const r = traitRules({ traits: [{ id, rank: Number(rank) }] })[0];
-  return r.text ? { head: r.head, kind: t('details.trait'), text: r.text, sig: false } : null;
+  return r.text ? { head: r.head, kind: t('details.trait'), text: r.text, sig: false, not: stackNames(id) } : null;
 }).filter(Boolean);
 
 export function traitCard(mark, lines = '') {
   const list = readMark(mark);
   return lines.split('\n').filter(Boolean).map((l) => { const [k, v] = l.split('\t'); return '<p class="hw-tip-line is-row"><small>' + esc(k) + '</small>' + esc(v || '') + '</p>'; }).join('')
-    + list.map((x) => '<b class="hw-tip-name is-' + (x.sig ? 'signature' : 'rare') + '">' + esc(x.head) + '</b><span class="hw-tip-kind">' + esc(x.kind) + '</span><p class="hw-tip-line">' + esc(x.text) + '</p>').join('');
+    + list.map((x) => '<b class="hw-tip-name is-' + (x.sig ? 'signature' : 'rare') + '">' + esc(x.head) + '</b><span class="hw-tip-kind">' + esc(x.kind) + '</span><p class="hw-tip-line">' + esc(x.text) + '</p>'
+      + stackLineHtml(x.not)).join('');
 }
 
 function onPoint(ev) {

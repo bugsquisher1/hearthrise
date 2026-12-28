@@ -39,6 +39,9 @@ const vitalSwap = (id, worn) => ['hp', 'mana'].map((pool) => {
   const of = (x) => { const v = x ? pieceVital(x) : null; return v && v.pool === pool ? v.pm : 0; }, d = of(id) - of(worn);
   return { label: t(pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), delta: d, text: (d > 0 ? '+' : '−') + dec(Math.abs(d) / 10) + '%' };
 }).filter((x) => x.delta);
+/* the Traits a Trait doesn't stack with, as a line of the card: ../trait-stack.js hands it over once a window that shows gear has loaded, so the town's load never carries it */
+let stackLine = (id) => '';   // eslint-disable-line no-unused-vars
+export const tellStack = (fn) => { stackLine = fn; };
 const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
 
 /**
@@ -75,7 +78,7 @@ export function tipHtml(id, o) {
   if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
      which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */
-  for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
+  for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>' + stackLine(tr.id);
   /* a made imbuement: what it does (shell/imbue-words.js, 21 11.6.3); its Level is a line of its own below, as a piece's is */
   const imb = imbueOfItem(id);
   const eff = imbueEffect(imb);

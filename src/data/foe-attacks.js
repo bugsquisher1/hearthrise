@@ -21,7 +21,7 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
   drain_ambush: row({ n: 'Drain Ambush', shape: 'strike', aim: 'back', range: 6, windupMs: 8000, cdMs: 25000, hitPm: 5500, hides: true, counter: 'hunters_mark' }),
   sewer_fever: row({ n: 'Sewer Fever', shape: 'group', range: 6, windupMs: 1200, cdMs: 25000, lays: 'sewer_fever', tickPm: 340, element: 'poison', counter: 'clear_spring' }),
   /* (it stands in for his role's own wind-up, monster-formula.js derivedRow: the Rat King's Hall keeps `tail_lash`) */
-  crushing_lash: row({ n: 'Tail Lash', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
+  crushing_lash: row({ n: 'Mace Swing', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
   /* ── Rook the Poacher, the Glade: he won't stay down, and he calls for help ── */
   moss_dressing: row({ n: 'Moss Dressing', shape: 'self', range: 6, windupMs: 1200, cdMs: 12000, belowPm: 700, lays: 'moss_dressing', healPm: 60, counter: 'rend' }),
   dipped_arrows: row({ n: 'Dipped Arrows', shape: 'group', range: 6, windupMs: 1200, cdMs: 9000, lays: 'dipped_arrows', tickPm: 300, element: 'poison', counter: 'clear_spring' }),

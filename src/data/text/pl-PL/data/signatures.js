@@ -115,7 +115,7 @@ export const SIGNATURES = {
   'Sower\'s Regret': 'Żal Siewcy',
   'The Old Splinter': 'Stara Drzazga',
   'The Hag\'s Long List': 'Długa Lista Wiedźmy',
-  'When you use Reap, a free {move} follows. It deals #% of its normal damage, uses no rune and starts no cooldown': 'Gdy używasz zdolności Żniwo, od razu następuje darmowa zdolność {move}. Zadaje ona #% zwykłych obrażeń, nie zużywa runy i nie uruchamia odnowienia',
+  'When you use Reap, a free {move} follows. It deals #% of its normal damage but inflicts no Bleed, uses no rune and starts no cooldown': 'Gdy używasz zdolności Żniwo, zaraz po niej uruchamia się za darmo {move}. Ta dodatkowa zdolność zadaje #% zwykłych obrażeń, ale nie nakłada Krwawienia, nie zużywa runy i nie uruchamia czasu odnowienia',
   'While {by} is active, every hit you take throws a free javelin at the attacker for #% of a basic attack': 'Gdy działa zdolność {by}, po każdym otrzymanym ciosie rzucasz w atakującego darmowym oszczepem, który zadaje #% obrażeń zwykłego ataku',
   '{by} also hits the nearest other enemy within # tiles': 'Zdolność {by} trafia też najbliższego innego wroga w promieniu # pól',
   'When an enemy dies within #s of you pulling it, its body explodes, deals #% of its max health as damage to adjacent enemies and resets the cooldown of Reap': 'Gdy wróg ginie w ciągu # s od przyciągnięcia przez ciebie, jego ciało wybucha, zadaje sąsiednim wrogom obrażenia równe #% jego maks. zdrowia i zeruje czas odnowienia zdolności Żniwo',

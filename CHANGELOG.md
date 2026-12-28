@@ -5,6 +5,21 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.59 — 2026-12-29 (Rune Attacks for the Chain Scythe and Javelin)
+
+**Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. You can use your own or buy Plain ones from the Shop.
+- Full Circle and Harvest Ring now inflict Bleed. Their hit deals 40% less damage than before.
+- Impale and Barbed Spear hit about twice as hard. Impale strikes up to 3 enemies instead of 2.
+- Hobb's Come-Along deals the same damage as before, and its free Full Circle uses no rune.
+
+**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It only moves to a harder ground after a hunt there, or somewhere at least as hard, on the same Risk with no deaths. Otherwise the party hunts on the same ground again.
+
+**Traits that don't stack.** Item Details, Reroll Trait and the Forge now show which Traits a Trait doesn't stack with, and mark the ones you already wear in red.
+
+**The Hunt Report opens faster.** The game no longer freezes for a moment when it opens.
+
+**The Rat King's Tail Lash is now Mace Swing.** He has no tail. The damage is the same.
+
 ## v0.3.58 — 2026-12-28 (New Tasks and Level 30 Jewelry)
 
 **Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last are at Gallowgate.

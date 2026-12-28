@@ -113,7 +113,7 @@ export const WORLD = [
     tests: [['tests/hunt-core/engine-parity.mjs', 'the engine fields the rows']], testReads: ['MONSTERS', 'STAT_FORMULA'],
     perturb: P('a patch on a hand row\'s line; formula rows move only through the formula knobs (a hand edit is re-written by the regen)'),
     flags: [flag('redundant', '118 of 190 rows bypass the formula for no design reason; which of them a live hunt still fields is a HYPOTHESIS (53-review-world counts 103 unused)', '44 X-HAND-ROWS, CONFIRMED'),
-      flag('contradictory', 'The Rat King\'s attack is held at 6 so his Tail Lash stays under 35% of the floor hero: the cap should bound his spell, not his attack', '44 X-NAMED-RAT-KING, CONFIRMED')],
+      flag('contradictory', 'The Rat King\'s attack is held at 6 so his Mace Swing stays under 35% of the floor hero: the cap should bound his spell, not his attack', '44 X-NAMED-RAT-KING, CONFIRMED')],
     ev: 'CONFIRMED (read); counts by --write' }),
   L('mon.level-by-tier', 'monster-stats', 'exception-accidental', 'A Level from the art tier', {
     at: [at('src/data/core-model.js', 'export const MONSTER_LEVEL_BY_TIER = ')],

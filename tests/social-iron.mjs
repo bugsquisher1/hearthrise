@@ -394,11 +394,20 @@ async function bossRules(open, fails, shot) {
   const l = await at('live', {}, { min_level: 1 });
   if (l.ok) {
     const page = await l.words('.so-cb');
-    for (const re of [/Broken by Wren/, /310 \/ 500/, /Tail Lash Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
+    for (const re of [/Broken by Wren/, /310 \/ 500/, /Mace Swing Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
     await shot(l.page, 'social-iron-clan-boss-send');
     await one(l, () => l.act('cb-enter'), /^hr_clan_boss_enter$/, (b) => b.p_slot === 0 && !!b.p_idem, 'Send');
   }
   await l.done();
+  /* a hero at a job: Stop Job stands beside the reason, as at the Tower (2026-12-27) */
+  const set = S.clanBoss('live', { min_level: 1 }), held = await up(open, fails, 'SO-13', 'clan', (e) => { set(e); e.trade_jobs = { trades: {}, job: { id: '00000000-0000-4000-a000-0000000000b6', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: new Date(Date.parse(e.now) - 36e5).toISOString(), ends_at: new Date(Date.parse(e.now) + 18e6).toISOString() } }; }, { rpc: { ...RPC_OK, hr_trade_job_end: { ok: true } } });
+  if (held.ok) {
+    await held.click('[data-tab="boss"]');
+    if (!/Mine Copper Ore/.test(await held.words('.so-foot')) || !await held.has('[data-hs-act="cb-enter"]:disabled') || !await held.has('.so-foot [data-hs-act="cb-stop-jobs"]')) fails.push('SO-13 with a hero at a job the foot reads ' + JSON.stringify(await held.words('.so-foot')));
+    else await one(held, () => held.act('cb-stop-jobs'), /^hr_trade_job_end$/, () => true, 'Stop Job');
+    await shot(held.page, 'social-iron-clan-boss-held');
+  }
+  await held.done();
   const spent = await at('live', {}, { min_level: 1, mine: { ms: 8 * 3600000, points: 1, heroes: 1, may_claim: false, piece: null } });
   if (spent.ok && (!/No fight time left this week/.test(await spent.words('.so-foot')) || !await spent.has('[data-hs-act="cb-enter"]:disabled'))) fails.push('SO-13 a member out of fight time reads ' + JSON.stringify(await spent.words('.so-foot')));
   await spent.done();
@@ -795,7 +804,8 @@ const MUTANTS = [
   ['SO-4 a member who trains hunts in the Training Yard', 'src/shell/windows/clan-iron.js', "return (trainingPhrase(d.hunt) || {}).doing || ", 'return '],
   ['SO-13 the tab stands without a section', 'src/shell/windows/clan-boss-pane.js', 'return !!b && (b.clan || !!b.owed);', 'return true;'],
   ['SO-13 a withdrawal claims the piece again', 'src/shell/windows/clan-boss-pane.js', "{ 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } })", "{ 'data-n': s.n } : { 'data-n': s.n } })"],
-  ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return refusalWords('clan_boss_hours');", ''],
+  ['SO-13 Stop Job on the Clan Boss page does nothing', 'src/shell/windows/clan-boss-pane.js', "stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));", ';'],
+  ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return { why: refusalWords('clan_boss_hours'), holds: [] };", ''],
   ['SO-13 every member may call', 'src/shell/windows/clan-boss-pane.js', "m.call = b.canCall ? { off: false } : null;", 'm.call = { off: false };'],
   ['SO-4 the first look is an empty list of clans', 'src/shell/windows/clan-iron.js', "!st.query && !r.invites.length ? 'found' : 'find'", "!st.query && !r.invites.length ? 'find' : 'find'"],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],

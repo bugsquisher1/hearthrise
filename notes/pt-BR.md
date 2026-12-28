@@ -1,3 +1,18 @@
+## v0.3.59 — 2026-12-29 (Ataques com Runa para a Foice de Corrente e o Dardo)
+
+**Ataques com runa para a Foice de Corrente e o Dardo.** Círculo Completo, Anel da Colheita, Empalar e Dardo Farpado agora gastam uma Runa de Ruptura a cada uso. Você pode usar as suas ou comprar as Simples na Loja.
+- Círculo Completo e Anel da Colheita agora aplicam Sangramento. O golpe deles causa 40% menos dano que antes.
+- Empalar e Dardo Farpado causam cerca do dobro do dano. Empalar atinge até 3 inimigos em vez de 2.
+- Vem Cá do Hobb causa o mesmo dano de antes, e o Círculo Completo grátis não gasta runa.
+
+**Continuar Caçando ficou mais seguro.** Agora escolhe a área onde o grupo ganhou mais XP de Nível. Só muda para uma área mais difícil depois de uma caçada sem mortes nela, ou em outra pelo menos tão difícil, no mesmo Risco. Caso contrário, o grupo caça de novo na mesma área.
+
+**Traços que não acumulam.** Detalhes do Item, Sortear Traço e a Forja agora mostram com quais Traços cada um não acumula e marcam em vermelho os que você já usa.
+
+**O Relatório da Caçada abre mais rápido.** O jogo não trava mais por um instante quando ele abre.
+
+**A Chicotada de Cauda do Rei dos Ratos agora se chama Golpe de Maça.** Ele não tem cauda. O dano é o mesmo.
+
 ## v0.3.58 — 2026-12-28 (Novas Tarefas e Joias do Nível 30)
 
 **Dezenove novas tarefas da Tamsin.** Todo campo de caça aberto agora tem pelo menos uma. As últimas ficam no Portão da Forca.

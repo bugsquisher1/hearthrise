@@ -14,7 +14,7 @@ import { openManifest, sheetOf } from '../../src/data/world/art-budget.js';
 import { HUNT_ART_ALIAS, HUNT_WALK_ART } from '../../src/data/monster-art.js';
 import { OUTFITS, OUTFIT_VERSIONS } from '../../src/data/hunt-outfits.js';
 import { DYE_COUNT } from '../../src/data/outfits.js';
-import { FIGURE_BODY } from '../../src/render/outfit-sprite.js';
+import { FIGURE } from '../../src/render/outfit-sprite.js';
 import { ITEMS } from '../../src/data/items.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), WORLD = join(ROOT, 'assets', 'world');
@@ -60,7 +60,7 @@ export function discordArt(bosses) {
     const sprites = manifest(set);
     for (const [id, row] of Object.entries(sprites)) {
       const look = id.replace(/_mask$/, '');
-      if (looks.has(look)) add((look === id ? 'hero:' : 'mask:') + look, standing(set, row, FIGURE_BODY));
+      if (looks.has(look)) add((look === id ? 'hero:' : 'mask:') + look, standing(set, row, FIGURE));
     }
     for (const [boss, names] of drawnAs) for (const n of names) if (sprites[n] && !index['boss:' + boss]) { const img = standing(set, sprites[n]); if (img) add('boss:' + boss, trimmed(img)); }
   }

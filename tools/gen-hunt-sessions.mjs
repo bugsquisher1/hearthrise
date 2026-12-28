@@ -513,7 +513,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    Bleed Them Dry, White Out and Nothing Wasted in hr_hunt_abilities and hr_hunt_action_ids */
 /* 3365-master-hunt-sessions-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3340 is staged before it and this forward file carries it whole.
    The five join the prices a hunt values its gear at; no ground moves. ORDER: after 3340 and 3362. */
-export const OUT_NAME = '3365-master-hunt-sessions-catalogue.generated.sql';
+/* 3430-rune-moves-hunt-sessions-catalogue (claude/project-thread-nqbf04, 2026-12-27; Tyler's yes to the Chain Scythe's and the Javelin's rune attacks): 3365 is staged before it and this forward file
+   carries it whole. Only hr_hunt_abilities moves: full_circle, harvest_ring, impale and barbed_spear name the Rupture Rune. EDGE: after the engine. */
+export const OUT_NAME = '3430-rune-moves-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

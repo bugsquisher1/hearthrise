@@ -83,6 +83,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
 const BAR_MIGRATION = 'supabase/migrations/2860-axes-starting-bar.sql';   // Gash on the axes' (2026-12-25)
 const TANK_BAR_MIGRATION = 'supabase/migrations/3082-tank-starting-bar.sql';   // the tank's own rows, over them (Shield Throw, 2026-12-25)
+const RUNE_BAR_MIGRATION = 'supabase/migrations/3432-rune-moves-bar.sql';   // Full Circle's and Impale's rows on the Shop's Rupture Rune, over the axes' file (2026-12-27)
 
 async function load(root) {
   const M = await loadCore(root);
@@ -1418,8 +1419,10 @@ const cases = {
     try { bars = readFileSync(join(M.root, BAR_MIGRATION), 'utf8'); } catch { return BAR_MIGRATION + ' is missing'; }
     let tank;
     try { tank = readFileSync(join(M.root, TANK_BAR_MIGRATION), 'utf8'); } catch { return TANK_BAR_MIGRATION + ' is missing'; }
+    let runeRows;
+    try { runeRows = between(readFileSync(join(M.root, RUNE_BAR_MIGRATION), 'utf8'), 'rune-moves').split(/,?\n/).filter(Boolean); } catch { return RUNE_BAR_MIGRATION + ' is missing'; }
     /* (the tank's rows are the last of the block: roles in order of their name) */
-    const others = between(bars, 'role-rules').split('\n').filter((l) => !l.startsWith("  ('tank',")).join('\n');
+    const others = between(bars, 'role-rules').split('\n').filter((l) => !l.startsWith("  ('tank',")).map((l) => { const w = runeRows.find((x) => ['"d_full_circle"', '"d_impale"'].some((id) => x.includes(id) && l.includes(id))); return w ? w + (l.endsWith(',') ? ',' : '') : l; }).join('\n');
     bars = '-- ⟦role-rules⟧\n' + others + (others.endsWith(',') ? '\n' : ',\n') + between(tank, 'tank-rules') + '\n-- ⟦/role-rules⟧';
     let acts;
     try { acts = readFileSync(join(M.root, 'supabase/migrations', ACTION_IDS_MIGRATION()), 'utf8'); } catch { return 'the hunt-sessions catalogue is missing'; }
@@ -1434,7 +1437,9 @@ const cases = {
     let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/3341-ultimate-abilities-conditions.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql, 2635-late-area-counts.sql or 3341-ultimate-abilities-conditions.sql is missing'; }
     const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([id, n]) => n > 1 && !M.AD.ABILITIES[id].spreads).sort(([a], [b]) => (a < b ? -1 : 1)));
     const sizes = ([...fit.matchAll(/'(\{"[a-z_]+": \d[^']*)'::jsonb/g)].pop() || [])[1];   // the last list written is the one that runs
-    if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
+    /* (a 2 and a 3 are one size here: at either, 2 or more stands and 3 or more reads as 2. Impale went from two to three on 2026-12-27) */
+    const two = (t) => String(t).replace(/: ?3\b/g, ': 2').replace(/: /g, ':').replace(/, /g, ',');
+    if (two(sizes) !== two(JSON.stringify(tops)) || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
     /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();

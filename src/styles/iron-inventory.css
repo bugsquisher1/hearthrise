@@ -203,6 +203,7 @@
 :root[data-ui="iron"] .iv-item.is-short { padding-block: calc(9 * var(--m-ap)) calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .is-short .it-body .ik-row { line-height: 1.28; }
 :root[data-ui="iron"] .is-short :is(.it-pic, .it-pic > *, .it-pic .hh-icon) { width: 64px; height: 64px; }
+:root[data-ui="iron"] .is-short .it-mates { display: none; }   /* no room under a 768-high screen: the Trait's hover card names them there */
 :root[data-ui="iron"] .is-short .it-sec { margin: calc(2 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .is-short .it-trait { line-height: 1.25; margin: 0; }
 :root[data-ui="iron"] .is-short .it-rows > li { min-height: 22px; }

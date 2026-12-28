@@ -343,6 +343,19 @@ async function checks(overrides, want = null) {
       if (errors.length) fails.push('LW-POND console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
     }
+    /* a hero at a job: his reason with Stop Job beside it, and the press reaches the server (2026-12-27) */
+    if (runs('LW-HELD')) {
+      const { ctx, page, errors, s } = await open([BOSS()], QUOTE({}), 20, POND(), { width: 1366, height: 768 },
+        { trade_jobs: { trades: {}, job: { id: '00000000-0000-4000-a000-0000000000b6', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: iso(NOW - H), ends_at: iso(NOW + 5 * H) } } });
+      await page.click('[data-hs-open="hunts"]');
+      await wait(page, () => document.querySelector('.hw-boss-rows > div'));
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => { const box = document.querySelector('.hw-boss'), why = box.querySelector('.hw-boss-why').textContent, on = [...box.querySelectorAll('.hw-boss-stops button')].filter((b) => b.offsetParent && !b.disabled); return { why, off: box.querySelector('[data-hs-act="boss-enter"]').disabled, on: on.map((b) => b.textContent) }; });
+      if (!/Mine Copper Ore/.test(r.why) || !r.off || r.on.join() !== 'Stop Job') fails.push('LW-HELD his door with a hero at a job reads ' + JSON.stringify(r));
+      if (await press(page, '.hw-boss-stops [data-hs-act="boss-stop-jobs"]', 'LW-HELD')) { await page.waitForTimeout(500); if (!s.calls.some((c) => /^hr_trade_job_end$/.test(c.name))) fails.push('LW-HELD Stop Job sent ' + s.calls.slice(-4).map((c) => c.name).join()); }
+      if (errors.length) fails.push('LW-HELD console errors: ' + errors.join(' | ').slice(0, 300));
+      await ctx.close();
+    }
     /* ...and he comes under an open page: a hero in town gets no answers, so the edge asks for ONE */
     if (runs('LW-POND')) {
       /* a phone's sheet is one scroll, his panel then the grounds (played 2026-12-23: the list under him had no height at all) */
@@ -499,6 +512,7 @@ const MUTANTS = [
   { name: 'the day before, the sign says only when', file: 'src/shell/live-events-view.js', from: "e.dial === 'findPm' ? 'events.plate_starts_finds' : 'events.plate_starts'", to: "'events.plate_starts'", want: /LW-GROUND the day before/ },
   { name: 'before it starts its ground says nothing', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: 'false', want: /LW-GROUND six days off the pages/ },
   { name: 'its ground says it months before', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: "x.e.dial === 'findPm'", want: /LW-GROUND eight days off/ },
+  { name: 'Stop Job at his door does nothing', file: 'src/shell/windows/world-boss-pane.js', from: "stopAtDoor(ctx, action.slice('boss-'.length), run);", to: '', want: /LW-HELD Stop Job sent/ },
   { name: 'he comes and an open page never asks', file: 'src/shell/windows/world-boss-pane.js', from: '  settleBossEdge(cs);\n', to: '', want: /LW-POND he came/ },
   { name: 'an open page asks for his edge on every pass', file: 'src/session/world-boss.js', from: 'if (a.busy || now - a.at < Math.min(EDGE_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', to: '', want: /LW-POND he came/ },
   { name: 'the finished event keeps its rows for three weeks', file: 'src/shell/windows/world-boss-pane.js', from: 'const awayLong = (b, now) => !b.live', to: 'const awayLong = (b, now) => false && !b.live', want: /LW-POND away with 0/ },

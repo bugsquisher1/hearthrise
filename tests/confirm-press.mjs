@@ -77,6 +77,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
+  /* the list that keeps up only looks whether a question stands on that scratch, and asks none */
+  'src/shell/windows/market/current.js': 'src/shell/windows/market/state.js',
   /* Trade's Take asks before it pays, on the same scratch */
   'src/shell/windows/market/offers.js': 'src/shell/windows/market/state.js',
   /* the Weighhouse under ?ui=iron: its Buy asks on the same scratch */

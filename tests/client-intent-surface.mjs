@@ -161,7 +161,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   hr_key_ring_store: 'move a count of one chest key off this hero\'s Key Ring into the home storage, value-neutral (storage-intents.js storeRingKey)',
   hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',
-  hr_item_wear: 'one unit of a bag stack from one hero onto another hero of the same account; what comes off goes to that hero\'s bag, or Storage when it has no space; value-neutral, all or nothing (wear-from.js wearFrom; 3500-item-wear.sql)',
+  hr_item_wear: 'one unit of a bag stack from one hero onto another hero of the same account; what comes off goes to that hero\'s bag, or Storage when it has no space; value-neutral, all or nothing (wear-from.js wearFrom; 3560-item-wear.sql)',
   hr_item_give_many: 'give counts of several bag stacks to another hero of the same account in one call, all or none, value-neutral (give-many.js; 1991-item-give-many.sql)',
   /* Tyler 2026-12-23 "yes as long as it's not much work" (1992-store-buyback.sql): a sale's id and an item; count and price are the server's journal's. */
   hr_buyback_view: 'read-only: the account\'s own sales to the store in the last hour, not bought back (buyback-intents.js askSales)',

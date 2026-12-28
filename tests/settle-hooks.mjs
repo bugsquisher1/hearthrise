@@ -24,7 +24,7 @@
 //                  holds), the ignored one is gone, the locked one is kept; the
 //                  pickups (tally loot) equal an identical window with no rules;
 //                  and every coin is journalled (Σ ledger gold = the purse's move).
-//   H-RULE-MID     Don't Pick Up set in a hunt (3501-account-item-rules.sql): the window already shown keeps its pickups, the next leaves
+//   H-RULE-MID     Don't Pick Up set in a hunt (3561-account-item-rules.sql): the window already shown keeps its pickups, the next leaves
 //                  them; H-RULE-MID-OPEN is the same with the page open, through the player's door.
 //   H-COVER        sell-to-cover with the purse short: unlocked, the cover item
 //                  IS sold to pay the store (the control); locked, it is never
@@ -151,7 +151,7 @@ const ARMS = {
   'H-COVER-FORGED': async (db, ctx) => coverArm(db, ctx, true),
 };
 
-/* THE PICKUP FILTER CHANGED UNDER A HUNT (3501-account-item-rules.sql), the page closed (the tick) or open
+/* THE PICKUP FILTER CHANGED UNDER A HUNT (3561-account-item-rules.sql), the page closed (the tick) or open
    (the player's door): the window that starts inside the press's seed horizon keeps what it picks up, the next one leaves it behind. The same hunt twice, the uuid sequence wound back, so the dice are the same. */
 async function ruleMidArm(db, { H, M }, open) {
   const uid = H.UIDS[0], p = [];
@@ -259,7 +259,7 @@ async function coverArm(db, { H, M }, forged) {
 
 /* Each mutant: file, [find, replace], the arm that must go red (the file's self-check is turned off).
    Each hook is planted in the body that RUNS, the chain's last author of its function (staleAnchors refuses any
-   other): hr_hunt_loot_rules is spliced last by 3501-account-item-rules.sql, so its mutants are planted in the live body; hr_hunt_apply_member's mutants are planted in its LIVE body
+   other): hr_hunt_loot_rules is spliced last by 3561-account-item-rules.sql, so its mutants are planted in the live body; hr_hunt_apply_member's mutants are planted in its LIVE body
    (memberPlant + plantLive, tests/alpha-server.mjs: the body MEMBER_LAST holds whole, whichever file that is); hr_hunt_member_read's
    too: 2027-04-23-training-gear.sql restates it whole and 2027-04-24-boss-call-series.sql splices it after (its CALL-SERIES line), so
    its last author is a patch and no file holds the body that runs (staleAnchors names the splice). */

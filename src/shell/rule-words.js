@@ -1,4 +1,4 @@
-// rule-words.js: when a lock or Loot Rule just saved starts to count (3501-account-item-rules.sql). The two are the account's, so any
+// rule-words.js: when a lock or Loot Rule just saved starts to count (3561-account-item-rules.sql). The two are the account's, so any
 // hero out on a hunt answers it. Saved during a hunt, a lock or Don't Pick Up reaches that hunt once the fight already shown is over (about 34 s);
 // Deposit and Sell are used in town alone, by Apply Loot Rules. With every hero in town there is nothing to say.
 //   lockSaid(account, line)            the line, with its hunt line after it while a hero is out

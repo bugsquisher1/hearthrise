@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/account-item-rules.mjs — ONE SET OF ITEM LOCKS AND LOOT RULES FOR THE ACCOUNT (3501-account-item-rules.sql).
+// tests/account-item-rules.mjs — ONE SET OF ITEM LOCKS AND LOOT RULES FOR THE ACCOUNT (3561-account-item-rules.sql).
 //
 //   node tests/account-item-rules.mjs             the guard
 //   node tests/account-item-rules.mjs --mutate    every planted defect must turn it red
@@ -17,20 +17,24 @@
 //      (a whole settle with the pickup filter changed under it: tests/settle-hooks.mjs H-RULE-MID)
 //   R4 a new hero starts with the account's locks and rules
 //   R5 the merge: a lock wins, Deposit wins, Sell reaches a hero that holds none of it, and an item another hero kept goes back to Keep; again, it changes nothing
-//   R6 a setup's restock (both words null) never clears a lock or a rule
+//   R6 a setup's restock writes the one hero's count, never a lock or a rule
+//   R7 the four verbs alone write the account's locks and rules, each under the account's one key, taken before any hero
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 
-const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_item_rule_hunt(uuid,integer,text)', NEW = 'public.hr_item_rules_inherit()';
+const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_item_rule_hunt(uuid,integer,text)', NEW = 'public.hr_item_rules_inherit()', KEY = 'public.hr_item_rules_key(uuid)', STOCK = 'public.hr_item_restock_put(uuid,integer,text,integer)';
 const MUTANTS = [
-  [PUT, 'a lock stays on its own hero', "if p_locked is null and p_rule is null then return; end if;", 'return;'],
+  [PUT, 'a lock stays on its own hero', 'where ps.user_id = p_user and ps.slot <> p_slot', 'where ps.user_id = p_user and false'],
   [PUT, 'a cleared rule stays on the others', 'delete from public.player_item_rules where user_id = p_user and slot = v_x.slot and item_id = p_item;', 'null;'],
   [PUT, 'the restock count is lost', "coalesce(p_rule, 'keep') = 'keep' and v_x.restock = 0 then", "coalesce(p_rule, 'keep') = 'keep' then"],
-  [PUT, 'a restock clears the lock', 'set locked = coalesce(p_locked, r.locked), loot_rule = coalesce(p_rule, r.loot_rule)', "set locked = coalesce(p_locked, false), loot_rule = coalesce(p_rule, 'keep')"],
-  [PUT, 'a hunt plays the press at once', 'and (coalesce(r.locked, false), coalesce(r.loot_rule, \'keep\')) is distinct from (coalesce(p_locked, false), coalesce(p_rule, \'keep\'))\n      on conflict', 'and false\n      on conflict'],
+  [STOCK, 'a restock clears the lock', 'do update set restock = excluded.restock', 'do update set locked = false, restock = excluded.restock'],
+  [STOCK, 'a restock taken away drops the lock', 'and not locked and', 'and'],
+  [PUT, 'a hunt plays the press at once', 'and (coalesce(r.locked, false), coalesce(r.loot_rule, \'keep\')) is distinct from (coalesce(p_locked, false), coalesce(p_rule, \'keep\'))\n    on conflict', 'and false\n    on conflict'],
   [PUT, 'the hold ends now, not at the seed horizon', 'greatest(public.hr_hunt_seed_horizon(s.id),', 'greatest(now(),'],
   [HUNT, 'the hold never ends', 'and h.until >= s.settled_to', ''],
   [HUNT, 'the second press jumps the first', 'order by h.until limit 1', 'order by h.until desc limit 1'],
+  [KEY, 'an ended hunt keeps its holds', '(x.ended_at is not null or h.until < x.settled_to)', 'false'],
+  ['public.hr_item_lock(integer,text,boolean,uuid)', 'a lock takes no key', 'perform public.hr_item_rules_key(v_uid);', 'null;'],
   [NEW, 'a new hero starts bare', "and (r.locked or r.loot_rule <> 'keep')", 'and false'],
   [MERGE, 'the merge sells what another hero kept', "and o.loot_rule <> 'keep')) then 'keep'", "and o.loot_rule <> 'keep')) then 'sell'"],
   [MERGE, 'the merge drops a lock', 'bool_or(r.locked) as locked', 'bool_and(r.locked) and false as locked'],
@@ -91,11 +95,22 @@ await as(A); v = await val('select public.hr_item_give_many(2, 0, $1::jsonb, $2:
   await lock(0, I2, false); await rule(0, I2, 'sell');
   await q('delete from public.hunt_sessions where user_id = $1', [A]);
 
+  /* R7 every verb that writes the account's rules takes its one key before any hero's own lock (two presses at once can't be played on one connection) */
+  for (const f of ['hr_item_lock', 'hr_item_lock_many', 'hr_loot_rule_set', 'hr_loot_plan_copy']) {
+    const src = String(await val('select prosrc from pg_proc where proname = $1', [f])).replace(/--[^\n]*/g, ''), key = src.indexOf('hr_item_rules_key('), first = src.search(/hr_hunt_lock\(|for update/);
+    ok(key > 0 && key < first, 'R7 ' + f + ' takes a hero before the account\'s key: ' + J([key, first]));
+  }
+  const writers = (await q("select proname n from pg_proc where prosrc ~ 'hr_item_rule_put\\s*\\(' and proname <> 'hr_item_rules_merge' order by 1")).map((r) => r.n).join();
+  ok(writers === 'hr_item_lock,hr_item_lock_many,hr_loot_plan_copy,hr_loot_rule_set', 'R7 another function writes the rules: ' + writers);
+
   await hero(A, 3); ok(await at(I1) === 'Lkeep Lkeep Lkeep5 Lkeep' && await at(I2) === 'sell sell sell sell', 'R4 a new hero: ' + await at(I1) + ' / ' + await at(I2));
   v = await lock(0, I1, false); ok(said(v) === 'ok' && await at(I1) === 'keep keep keep5 keep', 'R1 unlocked: ' + await at(I1));
   v = await rule(3, I2, 'keep'); ok(await at(I2) === 'keep keep keep keep' && !(await rules(A)).includes('"' + I2 + '"'), 'R1 back to Keep: ' + await at(I2));
 
-  await lock(0, I1, true); await q('select public.hr_item_rule_put($1, 1, $2, null, null, 7)', [A, I1]); ok(await at(I1) === 'Lkeep Lkeep7 Lkeep5 Lkeep', 'R6 a restock: ' + await at(I1));
+  await lock(0, I1, true); const stock = (s, i, n) => q('select public.hr_item_restock_put($1, $2, $3, $4)', [A, s, i, n]);
+  await stock(1, I1, 7); ok(await at(I1) === 'Lkeep Lkeep7 Lkeep5 Lkeep', 'R6 a restock: ' + await at(I1));
+  await stock(1, I1, 0); await stock(2, I1, 0); await stock(0, I3, 4); ok(await at(I1) === 'Lkeep Lkeep Lkeep Lkeep' && await at(I3) === 'keep4 keep keep keep', 'R6 a restock taken away: ' + await at(I1) + ' / ' + await at(I3));
+  await stock(0, I3, 0); ok(!(await rules(A)).includes('"' + I3 + '"'), 'R6 a bare row stays: ' + await rules(A));
 
   await wipe();
   await raw(1, I1, true, 'keep'); await raw(0, I2, false, 'sell'); await raw(2, I2, false, 'deposit'); await raw(0, I3, false, 'sell', 4); await raw(0, I4, false, 'sell');

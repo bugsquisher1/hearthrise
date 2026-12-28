@@ -303,7 +303,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     too_many_items: 'Too many stacks selected',
     unknown_chest: 'That chest is not built.',
   }),
-  /* ...or one piece on another hero in one press (3500-item-wear.sql) */
+  /* ...or one piece on another hero in one press (3560-item-wear.sql) */
   item_wear: Object.freeze({
     hunt_open: 'Both heroes must be in town, so nothing moved.',
     bag_full: 'The other hero\'s bag is full, so nothing moved.',

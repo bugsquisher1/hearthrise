@@ -267,7 +267,7 @@ const serverMs = (v) => (typeof v === 'string' ? Date.parse(v) : NaN);
 /** This envelope's OWN account storage, { at, bank, depot, pieces, store } (at: the server's ms), or null without a `bank` or a clock.
     `pieces` (the account's Trait pieces, 1072-piece-verbs.sql) rides along: one hero's wear or sale moves the list every open hero shows
     (lane/piece-gear-fixes: another hero's list stayed stale until its own next envelope). So does `store`, the store's day (storeOf), and
-    `bag_rules`, the account's one set of locks and loot rules (3501-account-item-rules.sql): set on one hero, every hero shows it. */
+    `bag_rules`, the account's one set of locks and loot rules (3561-account-item-rules.sql): set on one hero, every hero shows it. */
 export function storageOf(cs) {
   const at = serverMs(read(cs, 'now')), bank = read(cs, 'bank');
   return Number.isFinite(at) && isObj(bank) ? { at, bank, depot: isObj(read(cs, 'depot')) ? read(cs, 'depot') : null,

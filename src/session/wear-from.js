@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/wear-from.js — A PIECE ONE HERO CARRIES, PUT ON ANOTHER HERO OF THE ACCOUNT IN ONE ASK (hr_item_wear, 3500-item-wear.sql).
+// src/session/wear-from.js — A PIECE ONE HERO CARRIES, PUT ON ANOTHER HERO OF THE ACCOUNT IN ONE ASK (hr_item_wear, 3560-item-wear.sql).
 //
 //   wearFrom(account, from, item, ops, to)   one unit of `item` out of `from`'s bag onto `to`; `ops` is bag-model.js equipOps over `to`'s worn set
 // The server gives and equips together or not at all, and puts what came off in Storage when `to`'s Inventory has no space (`stored` names it). A hero

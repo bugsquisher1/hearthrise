@@ -187,7 +187,7 @@ async function pure(base) {
   /* AF-12 */
   const bench = await mod('shell/windows/work-bench.js'), H = 3600000, tool = (wornMs) => bench.toolLeft({ trades: { mining: { lifeMs: 10 * H, wornMs } } }, 'mining');
   ok('AF-12', tool(4 * H) === 6 * H && tool(10 * H) === 10 * H && bench.toolLeft({ trades: {} }, 'mining') === null, 'a tool worn through is never "0m" beside a job that runs', [tool(4 * H), tool(10 * H)]);
-  /* a hunt takes a lock or rule saved in it (3501-account-item-rules.sql), and the line after the press says when it counts */
+  /* a hunt takes a lock or rule saved in it (3561-account-item-rules.sql), and the line after the press says when it counts */
   const { lockSaid, ruleSaid } = await mod('shell/rule-words.js');
   const party = (hunt) => ({ characters: () => [{ slot: 0, status: 'open' }, { slot: 1, status: 'open', read: (k) => (k === 'hunt' ? hunt : null) }] });
   const away = party({ session_id: 's', hunt_id: 'millrace_sewer' }), home = party(null);

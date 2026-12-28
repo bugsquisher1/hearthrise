@@ -279,7 +279,7 @@ async function checks(overrides, shots, opts) {
         if (/Take gear off/i.test(words) || !/change your role/i.test(words)) fails.push('IL-6 a shield to put on is held off by: ' + words.replace(/\n/g, ' · '));
       }
       await ctx.close();
-      /* a helmet the hero on screen has and the others lack goes on one in one press (3500-item-wear.sql), and a reason stands once: its
+      /* a helmet the hero on screen has and the others lack goes on one in one press (3560-item-wear.sql), and a reason stands once: its
          foot said "Give to a Hero" and under it "Deposit, Give to a Hero", both Available in Town (H174) */
       const two = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: bag, names: { 1: 'Mira', 2: 'Wren', 3: 'Bram' }, each: (e, slot) => { e.equipment = { weapon: 'bronze_sword', helmet: slot ? null : 'iron_helm' }; } });
       if (!two.up || !(await openBag(two.page))) fails.push('IL-6 CONTROL: the second hunt\'s Inventory did not open');
@@ -289,7 +289,7 @@ async function checks(overrides, shots, opts) {
         const r = await two.page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { first: e.querySelector('.it-first').textContent, why: [...e.querySelectorAll('.it-why .ik-row')].map((x) => x.textContent) }; }, B);
         if (!r || !/Equip on /.test(r.first)) fails.push('IL-6 CONTROL: no hero to give the helmet to: ' + JSON.stringify(r));
         else if (r.why.filter((x) => /Available in Town/.test(x)).length !== 1 || !/Equip.*Give to a Hero/.test(r.why.join(' '))) fails.push('IL-6 why it cannot be put on or given stands twice: ' + r.why.join(' | '));
-        /* a lock and a Loot Rule are taken in a hunt too (3501-account-item-rules.sql) */
+        /* a lock and a Loot Rule are taken in a hunt too (3561-account-item-rules.sql) */
         const rule = await two.page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on [data-ask="rule"]'); return e && !e.disabled; }, B);
         if (!rule || /Loot Rule/.test(r.why.join(' '))) fails.push('IL-6 Loot Rule is off in a hunt: ' + (r ? r.why.join(' | ') : ''));
       }

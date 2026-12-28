@@ -313,7 +313,7 @@ const ARMS = {
     await asAuth(db, me, "select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [ign, idem()]);
     await asAuth(db, me, "select public.hr_loot_rule_set(1, $1, 'deposit', $2::uuid)", [own, idem()]);
     await asAuth(db, me, 'select public.hr_item_lock(1, $1, true, $2::uuid)', [own, idem()]).catch(() => null);
-    /* two heroes that differ, as they could before 3501-account-item-rules.sql made one set of an account's rules: every verb writes both now */
+    /* two heroes that differ, as they could before 3561-account-item-rules.sql made one set of an account's rules: every verb writes both now */
     await db.query('delete from public.player_item_rules where user_id = $1 and ((slot = 1 and item_id in ($2, $3)) or (slot = 0 and item_id = $4))', [me, dep, ign, own]);
     await fresh();
     const key = idem();

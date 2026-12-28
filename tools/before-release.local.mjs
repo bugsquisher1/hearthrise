@@ -44,6 +44,7 @@ import { capsFor, needsOf, runNode, runPool } from './lib/test-pool.mjs';
 import { jobSeconds } from './lib/job-seconds.mjs';
 import { runJobs } from './lib/ci-history.mjs';
 import { readHarness } from './lib/harness-deps.mjs';
+import { jobClass, jobIfs } from './lib/release-proof.mjs';
 import { leftOfLook, leftOfSweep, nearLimits, sayLeft, startAt } from './lib/last-look.mjs';
 import { STILL_SHOWS, stillShows, touchedFor } from './guards-for.local.mjs';
 import { theDiff } from './preflight.local.mjs';
@@ -208,15 +209,16 @@ async function runOne(r, dir, timeoutMs) {
 // ── the plan ───────────────────────────────────────────────────────────────
 const SMOKE = '.github/workflows/smoke.yml';
 const jsonGet = (path) => JSON.parse(ghApi([`repos/${REPO}${path}`]));
-const logOf = (id) => { try { return ghApi([`repos/${REPO}/actions/jobs/${id}/logs`]); } catch { return ''; } };
+/* a log that can't be read starts nothing, and says so: 52408801524 passed over the last full run in silence and asked four times too much */
+const logOf = (id) => { try { return ghApi([`repos/${REPO}/actions/jobs/${id}/logs`]); } catch (e) { console.log(`before-release: the log of job ${id} can't be read (${String(e.message).slice(0, 200)})`); return ''; } };
 /** The looks and full sweeps GitHub holds, newest first, their jobs and logs read only when asked; `night` is the last one on main. */
-export function judgedRuns({ get = jsonGet, log = logOf, steps }) {
+export function judgedRuns({ get = jsonGet, log = logOf, steps, nightJobs }) {
   const memo = new Map(); const jobs = (id) => { if (!memo.has(id)) memo.set(id, runJobs(get, id)); return memo.get(id); };
   const rows = (q) => (get(`/actions/workflows/${q}`).workflow_runs || []).filter((r) => r.status === 'completed' && r.head_repository?.full_name === REPO);
   const row = (kind, left) => (r) => { let was; return { id: r.id, sha: r.head_sha, kind, at: r.created_at, end: r.updated_at, event: r.event, branch: r.head_branch, jobs: () => jobs(r.id), left: () => (was === undefined ? (was = left(r)) : was) }; };
   const looks = rows('lane-tests.yml/runs?event=workflow_dispatch&per_page=100').map(row('look', (r) => leftOfLook(jobs(r.id), log)));
-  /* a release's run is a full sweep only when its first job said so; a run by hand on a feature branch is one unless it stood back */
-  const whole = (r) => r.event === 'schedule' || /this run is the full sweep of its commit/.test(log(jobs(r.id).find((j) => j.name === 'release-proven')?.id));
+  /* a release's run is a full sweep only when the jobs that wait for one ran */
+  const whole = (r) => r.event === 'schedule' || jobs(r.id).some((j) => nightJobs.has(j.name) && j.conclusion !== 'skipped');
   const sweeps = [...rows('smoke.yml/runs?event=schedule&per_page=10'), ...rows('smoke.yml/runs?event=push&per_page=60').filter((r) => /^release\//.test(r.head_branch))]
     .map(row('sweep', (r) => (whole(r) ? leftOfSweep(jobs(r.id), steps) : null)));
   const night = sweeps.filter((r) => r.event === 'schedule' && r.branch === 'main').sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).find((r) => r.left());
@@ -228,7 +230,7 @@ function makePlan(named) {
   const says = []; const left = new Set(); let from = named || 'origin/main'; let bad = 0;
   if (!named) {
     try {
-      const { runs, night } = judgedRuns({ steps });
+      const { runs, night } = judgedRuns({ steps, nightJobs: new Set([...jobIfs(text)].filter(([j, c]) => jobClass(c, j) === 'sweep').map(([j]) => j)) });
       const quiet = (args) => { const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 }); return r.status === 0 ? r.stdout : null; };
       /* one list of what HEAD stands on, not a question a run: a fresh clone answers each in seconds (52408249343) */
       const below = new Set((quiet(['rev-list', 'HEAD']) || '').split('\n')); const count = new Map();
@@ -494,6 +496,8 @@ async function selftest() {
       const both = start(run(1, 'A', 'sweep', '01', '03', ['x']), run(2, 'B', 'look', '04', '05', []), run(3, 'B', 'sweep', '06', '08', ['red']), run(4, 'C', 'look', '09', '10', []));
       const after = start(run(3, 'B', 'sweep', '06', '08', ['red']), run(5, 'B', 'look', '09', '10', ['still']));
       const unread = start(run(1, 'A', 'sweep', '01', '03', ['x']), run(2, 'B', 'look', '04', '05', null));
+      const hist = (night) => impl.judgedRuns({ steps: STEPS, nightJobs: new Set(['n1']), log: () => '', get: (q) => (/\/jobs/.test(q) ? { total_count: 3, jobs: [J('a', 'success'), J('b', 'success'), J('n1', night)] }
+        : { workflow_runs: /event=push/.test(q) ? [{ id: 9, head_sha: 'B', head_branch: 'release/v1', event: 'push', status: 'completed', created_at: T('01'), updated_at: T('02'), head_repository: { full_name: REPO } }] : [] }) }).runs[0]?.left();
       const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120]]), { was: new Map([['eased', 100]]), now: new Map([['eased', 50]]) });
       const live = impl.verdictOf([{ status: 1, cmd: 'node tests/live-hash-drift.mjs' }, { status: 0, cmd: 'x' }]);
       return [
@@ -504,6 +508,7 @@ async function selftest() {
         [lookLeft('before (1)', 'before (2)')?.join() === 'node tests/a.mjs' && lookLeft('before (1)', 'dead') === null && lookLeft('half') === null, 'a look left what its machines said; one that died, or asked less than the whole, starts nothing'],
         [sweep?.join('|') === 'node tests/one.mjs|node tests/one.mjs --mutate|node tests/two.mjs' && renamed?.length === 3, 'a full run left every command of a red step and of one it never reached; a red step under a name that is gone is its whole job'],
         [both?.sha === 'B' && both.left.join() === 'red' && after?.left.join() === 'still' && unread?.sha === 'A' && start(run(4, 'C', 'look', '09', '10', [])) === null, 'it starts at the nearest judged commit below HEAD, with the reds of the full run a green look came before, and only what a later look left'],
+        [Array.isArray(hist('success')) && hist('skipped') === null, 'a release\'s run starts a look only when it was a full sweep: the jobs that wait for one ran'],
         [lim.over.map((r) => r.job).join() === 'full' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts'],
         [live.exit === 0 && live.wait.length === 1 && live.left.length === 1, 'the live-hash list is red as expected: said, owed, not counted'],
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor([{ s: 60 * 600 }]) > 5 && impl.machinesFor([{ s: 1e7 }]) === MACHINES.most, 'as many machines as the work needs, within bounds'],
@@ -519,7 +524,7 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
+    const real = { judgedRuns, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -534,6 +539,7 @@ async function selftest() {
       ['a dead machine left nothing', { leftOfLook: (j, l) => leftOfLook(j, (id) => (/LEFT/.test(l(id)) ? l(id) : sayLeft([], true))) }],
       ['only the red step\'s own name counts', { leftOfSweep: (j, st) => leftOfSweep(j.map((x) => ({ ...x, steps: x.steps.filter((y) => y.conclusion === 'failure') })), st) }],
       ['a green look hides the full run\'s reds', { startAt: (r, o) => startAt(r.filter((x) => x.kind === 'look' || !r.some((y) => y.kind === 'look' && y.sha === x.sha)), o) }],
+      ['every release run is a full sweep', { judgedRuns: (o) => judgedRuns({ ...o, nightJobs: { has: () => true } }) }],
       ['a job at its limit passes', { nearLimits: (...a) => ({ ...nearLimits(...a), over: [] }) }],
       ['always two machines', { machinesFor: () => 2 }],
       ['the longest wait for the end', { mixed: (p) => p }],

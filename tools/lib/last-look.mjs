@@ -34,8 +34,10 @@ export const PLAN_JOB = 'plan';
 export function leftOfLook(jobs, logOf) {
   const mine = jobs.filter((j) => MACHINE_JOB.test(j.name));
   if (!mine.length || !jobs.some((j) => j.name === PLAN_JOB)) return null;
-  const said = mine.map((j) => leftIn(logOf(j.id)));
-  return said.every((s) => s?.whole) ? [...new Set(said.flatMap((s) => s.left))] : null;
+  if (!mine.every((j) => j.conclusion === 'success' || j.conclusion === 'failure')) return null;
+  const left = new Set();
+  for (const j of mine) { const s = leftIn(logOf(j.id)); if (!s?.whole) return null; for (const c of s.left) left.add(c); }
+  return [...left];
 }
 
 const cmdOf = (c) => unwrapGate(c).split(' #')[0].trim();

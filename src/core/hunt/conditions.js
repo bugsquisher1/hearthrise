@@ -207,12 +207,16 @@ function plainRuneOf(runes) {
   return b ? b.id : null;
 }
 
+/* THE WAY BACK (v0.3.58): these four spend a rune there, so a bar saved on it names one. Here they are free again, and the slot stays. */
+const WAY_BACK_RUNES = ['full_circle', 'harvest_ring', 'impale', 'barbed_spear'];
+
 /** Why a slot's rune supply is refused, or null (the server's hr_hunt_slot_check, the same rule): what runeSupplyOf reads
     off the slot must be what the slot says, so `own` lists runes of the spell's family, each once, and `onEmpty` is a
     RUNE_ON_EMPTY word; "buy" names a store rune and "leave" names none; and "leave" needs a ticked rune to run out of.
     A slot that spends no rune carries neither. */
 function runeSupplyProblem(a) {
   const sup = runeSupplyOf(a);
+  if (!sup && WAY_BACK_RUNES.includes(a.id)) return null;
   if (!sup) return a.own !== undefined ? { error: 'bad_own' } : a.onEmpty !== undefined ? { error: 'bad_on_empty' } : null;
   if (a.own !== undefined && (!Array.isArray(a.own) || a.own.length !== sup.own.length)) return { error: 'bad_own' };
   if (a.onEmpty !== undefined && a.onEmpty !== sup.onEmpty) return { error: 'bad_on_empty' };
@@ -273,7 +277,7 @@ export function slotProblem(s) {
   if (s.action.type === 'consume' && (s.action.id === 'food' || s.action.id === 'drink')) return { error: 'choose_item' };
   if (!ACTION_TYPES[s.action.type] || typeof s.action.id !== 'string' || !actionKnown(s.action.type, s.action.id)) return { error: 'bad_action' };
   if (Object.keys(s.action).some((k) => !['type', 'id', 'store', 'own', 'onEmpty'].includes(k))) return { error: 'bad_action' };
-  if (s.action.store !== undefined && !storeFits(s.action.type, s.action.id, s.action.store)) return { error: 'bad_store' };
+  if (s.action.store !== undefined && !WAY_BACK_RUNES.includes(s.action.id) && !storeFits(s.action.type, s.action.id, s.action.store)) return { error: 'bad_store' };
   return runeSupplyProblem(s.action) || conditionsProblem(s.conditions, s.join, false);
 }
 

@@ -19,7 +19,7 @@ import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { renderLaunchers } from '../src/shell/launcher.js';
 import { actMenu } from '../src/shell/launcher-menu.js';
 import { marksFor, readyKey, readyOf, readyWords } from '../src/shell/ready-marks.js';
-import { tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
+import { openReady, tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
 import { readAnswered, readSent } from '../src/session/offer-view.js';
 import { SITE_OPENS } from '../src/data/world/stations.js';
 import { FARM_MARK, farmRipe } from '../src/world/town-farm.js';
@@ -85,6 +85,10 @@ ok('RM-3', readyKey(ctxOf([hero(0, { titles: title(1500) })])) === '', 'a title 
 /* RM-4 */
 const other = ctxOf([hero(0), hero(1, { tower: tower(1) })]);
 ok('RM-4', way(other, 'town') === '' && taskMark(other) === '!' && readyOf(other)[0].slot === 1, 'another hero\'s key marks ' + (way(other, 'town') || 'nothing') + ', Tasks "' + taskMark(other) + '"');
+
+{ const went = []; openReady(Object.assign(other, { goTo: (...a) => went.push(a.join()), wm: { openTab: (...a) => went.push('here ' + a.join()), open: (w) => went.push('no tab ' + w) } }), readyOf(other)[0]);
+  openReady(Object.assign(keys(2, 0), { wm: other.wm }), readyOf(keys(2, 0))[0]);
+  ok('RM-4', went.join(' ') === '1,tower,chest here tower,chest', 'View on a waiting Hearth Chest opens ' + went.join(' ')); }
 
 /* RM-5 */
 const bag = hero(0, { titles: title(0), talents: null }), young = ctxOf([Object.assign(hero(0, { farm_land: field(1), path: { step: 0 } }), { record: { residue: {} } })]);

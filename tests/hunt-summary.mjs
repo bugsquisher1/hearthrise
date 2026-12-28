@@ -502,8 +502,11 @@ async function runTests(M) {
   const PAID = { kills: 900, xp: { level: 9000, melee: 400 }, coins: 300, loot: { rat_tail: 4 }, supplies: {} };
   await t('L2 the end card says "Level 5 to 8": viewed, and with the page closed', async () => {
     const calls = [];
-    let env = levelled(7, false, {}, 5, 3);
+    let env = levelled(6, false, {}, 4, 2);
     const cs = sessionOn(calls, () => env);
+    await cs._take(env, 'load');
+    /* ...and moved while the hunt has paid nothing: the last hunt's Level can land after the new hunt does (play review, 2026-12-28) */
+    env = levelled(7, false, {}, 5, 3);
     await cs._take(env, 'load');
     const stamp = cs.record.residue.huntStart;
     eq(stamp && [stamp.s, stamp.lv, stamp.sk.melee], ['sess-9', 5, 3], 'the start is stamped from the server\'s Level and skill levels');
@@ -924,6 +927,18 @@ async function runTests(M) {
     const end = (reason) => climbEnd(tw, { id: 's1', hunt: 'burning_tower', reason }, 'burning_tower');
     eq([wallWords(end('died'), 'Brannoch', 17), wallWords(end('died'), 'Brannoch', 43), wallWords(end('floor_time'), 'Brannoch', 17)],
       ['The monsters on Floor 43 are Level 43, and Brannoch is Level 17. To climb higher, gain Levels or wear better gear.', '', ''], 'under the floor, level with it, and out of time');
+  });
+
+  await t('T12f a party\'s climb is told by the hero who climbed highest (play review, 2026-12-28), with the gold every hero\'s first clears paid', async () => {
+    const { endOf, partyClimb } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/report-ends.js')).href), { climbEnd } = await import(pathToFileURL(join(ROOT, 'src/shell/tower-words.js')).href);
+    const { towerOf } = await import(pathToFileURL(join(ROOT, 'src/session/tower-sections.js')).href), { TOWER_RULES } = await import(pathToFileURL(join(ROOT, 'src/data/tower.js')).href);
+    const hunt = TOWER_RULES.hunt, id = (n) => '00000000-0000-4000-8000-00000000000' + n;
+    const base = { hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 600000, landing_limit_ms: 900000, floor_top: 1000 } };
+    const hero = (slot, top, first) => ({ slot, read: (k) => (k === 'tower' ? Object.assign({}, base, { last: { session: id(slot), start: 61, top, floors: top - 60, end_reason: 'died', keys: [], withheld: 0, first_gold: first, best_before: 60 } }) : undefined) });
+    const heroes = [hero(0, 69, 0), hero(1, 99, 123000)], card = (slot) => ({ id: id(slot), hunt, reason: 'died', at: 1, ms: 1000 });
+    const cards = new Map(heroes.map((h) => [h.slot, card(h.slot)])), mine = climbEnd(towerOf(heroes[0]), card(0), hunt);
+    const end = partyClimb(endOf(card(0), mine), cards, heroes, hunt).climb, row = (k) => (end.rows.find((r) => r.id === k) || {}).v;
+    eq([mine.run.top, end.run.top, end.fell.floor, end.by.slot, row('first')], [69, 99, 100, 1, '123,000 gp'], 'the leader fell on Floor 70, the party reached Floor 99');
   });
 
   await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
@@ -2017,7 +2032,7 @@ const MUTANTS = [
   { test: 'L1', file: MODEL, from: "if (was !== null && now !== null && now > was) ups.push", to: "if (now !== null) ups.push" },
   { test: 'L1', file: MODEL, from: "return !!s && !s.ended && !(int(paid.kills) > 0) && !(xp > 0);", to: "return !!s && !s.ended;" },
   { test: 'L1', file: RESIDUE, from: '.slice(0, HUNT_START_SKILLS)', to: '' },
-  { test: 'L2', file: RECORDER, from: "if ((was && was.s === s.id) || !lv || !atStart(s) || typeof cs.setResidue !== 'function') return;", to: "if (!lv || typeof cs.setResidue !== 'function') return;" },
+  { test: 'L2', file: RECORDER, from: "if (!lv || !atStart(s) || typeof cs.setResidue !== 'function') return;", to: "if (!lv || typeof cs.setResidue !== 'function') return;" },
   { test: 'L2', file: RECORDER, from: "      stampStart(cs, s);\n      return;\n", to: "      return;\n" },
   { test: 'L2', file: SUMMARIES, from: "lvFrom: level(v.lvFrom), lvTo: level(v.lvTo),", to: "lvFrom: null, lvTo: level(v.lvTo)," },
   { test: 'L2', file: RESIDUE, from: "  huntStart: sanitizeHuntStart, ", to: "  huntStartGone: sanitizeHuntStart, " },
@@ -2082,7 +2097,7 @@ const MUTANTS = [
   { test: 'T13', file: NEXT, from: 'goal ? LOOKS.includes(goal.kind) : ', to: 'goal ? false : ' },
   { test: 'T13', file: NEXT, from: ' && glowRows(shelf).length > 0;', to: ' && false;' },
   { test: 'T12d', file: NEXT, from: 'p.gains.filter((g) => g.perk).concat(p.gains.filter((g) => !g.perk))', to: 'p.gains' },
-  { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
+  { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item;", to: ';' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
   { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },

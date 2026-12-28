@@ -155,9 +155,9 @@ function readyRow(ctx, r) {
   return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : signHtml(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
     words: [own ? nameOf(own) : '', r.id === 'crops' ? t('tasks.ready_plots', { count: r.n }) : r.id === 'keys' ? t('tasks.ready_held', { count: r.n }) : ''].filter(Boolean).join(', ') };
 }
-/* its window, on the hero whose it is */
-function openReady(ctx, r) {
-  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win); return; }
+/** Its window on its tab, on the hero whose it is (another hero's Hearth Chest opened the Burning Tower's own tab: play review, 2026-12-28). */
+export function openReady(ctx, r) {
+  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win, r.tab); return; }
   if (r.tab) ctx.wm.openTab(r.win, r.tab); else ctx.wm.open(r.win);
 }
 

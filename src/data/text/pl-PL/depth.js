@@ -90,6 +90,7 @@ export const DEPTH = Object.freeze({
   supplies: 'Zapasy',
   ammo_runes: 'Amunicja · Runy',
   weak_food: '{food} przywraca {heal} z {hp} HP. Użyj: {want}.',
+  weak_food_after: 'Gdy skończy się {own}, {food} ze Sklepu przywraca {heal} z {hp} HP. {want} przywraca więcej.',
   when_out: 'Zamiennik',
   nothing: 'Bez zakupu',
   price: 'Cena',

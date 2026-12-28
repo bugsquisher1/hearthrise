@@ -56,7 +56,7 @@ import { levelOf } from '../session/character-sections.js';
 import { settingsOf, huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
-import { wornPiecesOf } from '../session/piece-sections.js';
+import { piecesOf, wornPiecesOf } from '../session/piece-sections.js';
 
 /* A BUY'S NAME AND PRICE, one string ({what}), so Next buy and the Shop's Saving for row name the same thing (designer 2026-12-11, lane/gold-economy). */
 /* Two facts under a goal are two sentences, never strung on a dot; one alone stands as it is. */
@@ -125,8 +125,8 @@ export function gearPicks(o) {
 /** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
     instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
 export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => {
-  /* ...never for a slot a free Rare is about to take (`plan.wear`): the Rare goes on and the bought piece would stay in the bag */
-  const taken = new Set(((plan && plan.wear) || []).map((w) => w.slot));
+  /* ...never for a slot a free Rare is about to take (`plan.wear`), or is on its way to in a hunt: the Rare goes on and the bought piece would stay in the bag */
+  const taken = new Set(((plan && plan.wear) || []).map((w) => w.slot).concat(huntEquipOf(cs).filter((p) => p.piece).map((p) => p.slot)));
   return Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })).filter((p) => !taken.has(p.slot)) : [];
 };
 
@@ -400,12 +400,18 @@ function inputsOf(cs, plan) {
   /* a piece put on in a hunt left the bag at the press and is worn a minute later: it counts as worn (playtest loop 2026-12-20: "Next buy:
      Iron Warhammer" while it was on its way onto the hero) */
   const eq = Object.assign({}, equipmentOf(cs) || {});
-  for (const p of huntEquipOf(cs)) { if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item; }
+  const pieces = Object.assign({}, wornPiecesOf(cs)), all = piecesOf(cs);
+  for (const p of huntEquipOf(cs)) {
+    if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item;
+    /* ...a Rare with its Traits: read as its plain base, the Shop sold the hero the belt it had on (play review, 2026-12-28) */
+    const rare = p.piece && all ? all.pieces.find((x) => x.id === p.piece) : null;
+    if (rare) pieces[p.slot] = rare; else delete pieces[p.slot];
+  }
   const lv = levelOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
   const chosen = dressWeight(eq);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
-    home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
+    home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces,
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, full: !!h && !!h.ended && h.endReason === 'bag_full', glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }
 

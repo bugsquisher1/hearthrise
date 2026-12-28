@@ -68,7 +68,7 @@ export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
 import { heldCard, tipsOn } from '../launcher-coach.js';
 import { reportStep } from '../iron-steps.js';
-import { endOf, endCards, patchEnd } from './report-ends.js';
+import { endOf, endCards, partyClimb, patchEnd, readClimbers } from './report-ends.js';
 import '../../data/text/late/details.js';
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */
@@ -307,7 +307,8 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
  */
 export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null }) {
   dressReport(root, ctx);
-  const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
+  const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), told0 = cardsOf(ctx, cur, mates), end = partyClimb(endOf(cur, climb), told0, account, cur && cur.hunt), cards = endCards(end, told0, account);
+  readClimbers(ctx, cur, end, account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
   readMates(ctx, cur, cards);
   /* a training finds no Rare: the ones that wait hold its stage only when their square in the Inventory was pressed (T112: they stood where its skill is told) */

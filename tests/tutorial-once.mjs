@@ -345,6 +345,13 @@ export async function rules(base) {
     /* the Hunts list is as tall as its window: the card stands at its side with Next on screen (it ran off the foot, played 2026-12-25) */
     const list = besideSpot({ left: 40, top: 20, width: 245, height: 610 }, null, 169, 1390, 720, 8);
     if (list.x < 285 || list.y < 8 || list.y + 169 > 720) fails.push('TO-15 the card beside the whole Hunts list stands at ' + JSON.stringify(list));
+    /* A TIP DRAWN UP OVER A WINDOW'S TITLE BAND leaves the close button to the player (play review, 2026-12-28): every window whose sheet pulls it up is in the rule that keeps clear */
+    {
+      const { readdirSync } = await import('node:fs'), dir = join(ROOT, 'src/styles'), css = readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+      const up = [...css.matchAll(/data-hs-win="([a-z-]+)"[^{}]*> \.hs-win-coach[^{}~]*\{[^}]*margin: calc\(-/g)].map((m) => m[1]), clear = (css.match(/:is\(([^)]*)\) > \.hs-win-coach > \.hs-pointer:not\(\.is-min\) \{ margin-inline-end/) || [])[1] || '';
+      const over = up.filter((id) => !clear.includes('"' + id + '"'));
+      if (up.length < 5 || over.length) fails.push('TO-15 a tip lies over the close button of ' + (over.join(', ') || 'no window found: ' + up.length));
+    }
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the meal's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
     const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
     if (!/hb-slot\.is-next.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="roast_rat"\].*data-x="save"/.test(doorHooks('first_roast'))) fails.push('TO-15 on a phone the meal rings ' + doorHooks('first_roast'));

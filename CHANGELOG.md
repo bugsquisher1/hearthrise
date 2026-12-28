@@ -7,6 +7,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.58 — 2026-12-28 (Livelier Hunts)
 
+**There are now 30 Ultimate Abilities.** Every talent tree has one, except the three Sword trees. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
+- A hero can have one Ultimate Ability on the Action Bar at a time. Add it from Talents.
+- If you never changed a hero's Action Bar, the Ultimate Ability is already on it.
+- Heroes who had picked an Ultimate Ability keep it, and now also have the Talent recommended there.
+
 **The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
 
 **Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.

@@ -474,7 +474,7 @@ function startApp(win, site) {
     const want = openAfter;
     openAfter = null;
     if (!main || !cs) return;
-    if (pane && pane.slot === cs.slot && !again) { if (want) pane.shell.open(want); return; }
+    if (pane && pane.slot === cs.slot && !again) { if (want) openIn(want); return; }
     const seq = ++paneSeq;
     /* A HERO NO SCREEN SHOWED got glances, not its whole character (1184-frame-slim.sql): its whole state is read before a window draws or
        gates on it (glance.js whenCurrent: at once when it holds nothing newer). A later switch supersedes this one. */
@@ -490,13 +490,14 @@ function startApp(win, site) {
     const nav = root.querySelector('nav.char-strip');
     if (nav && p.shell && p.shell.menu) p.shell.menu.attach(nav, G.stripTargetOf);
     if (strip) strip.patch();
-    if (want) pane.shell.open(want);
+    if (want) openIn(want);
   }
+  const openIn = (want) => (want.tab ? pane.shell.wm.openTab(want.win, want.tab) : pane.shell.open(want.win));
 
-  /** Show another open character, and open one of its windows there (an alert's next action). */
-  function goTo(slot, winId) {
+  /** Show another open character, and open one of its windows there (an alert's next action), on `tab` when given. */
+  function goTo(slot, winId, tab = null) {
     if (!account) return;
-    openAfter = winId || null;
+    openAfter = winId ? { win: winId, tab } : null;
     if (account.viewed === slot) { showPane(); return; }
     account.view(slot);
   }
@@ -518,7 +519,7 @@ function startApp(win, site) {
     if (a.character(slot)) { goTo(slot, winId); return; }
     const r = await a.open(slot);
     if (a !== account) return;
-    if (r.ok) { openAfter = winId; a.view(slot); }
+    if (r.ok) { openAfter = winId ? { win: winId, tab: null } : null; a.view(slot); }
     else if (strip) strip.refused(slot, r.reason === 'limit' ? 'full' : 'failed');
   }
 

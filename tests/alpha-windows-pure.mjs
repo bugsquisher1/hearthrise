@@ -655,6 +655,10 @@ async function planRules(base) {
     const cyrus = fighter(0, 'salted_shrimp', {}), una = fighter(1, 'salted_lobster', { cooked_shark: 424 }), needs = PG.needsOf(cyrus, [cyrus, una], 'muster_barrows', null);
     const lines = needs.map((l) => [l.cs.slot, l.label, l.words, l.bar || ''].join('/')).join(' | ');
     if (lines !== '0/Food/Salted Shrimp restores 67 of 998 HP. Use Salted Lobster./ | 1/Food/Not on the Action Bar: Cooked Shark ×424/cooked_shark') bad('Needs Attention reads', lines);
+    /* ...and beside the hero's own food on the bar it says when that food comes in (play review, 2026-12-28) */
+    const fed = sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 60), slot('consume', 'salted_shrimp', null)], store: STORE }, inventory: { cooked_shrimp: 60 },
+      state: { gold: 500, hp: 998, max_hp: 998 }, level: { xp: 1, level: 55, into: 0, need: 1000 } }), after = PG.needsOf(fed, [fed], 'muster_barrows', null).map((l) => l.words).join(' | ');
+    if (after !== 'When Cooked Shrimp runs out, Salted Shrimp from the Shop restores 67 of 998 HP. Salted Lobster restores more.') bad('weak food beside the hero\'s own reads', after);
     const { heroOf } = await imp('src/shell/windows/hunt-detail.js'), press = (n) => heroOf({ peers: () => [cyrus, una] }, cyrus, { getAttribute: () => n });
     if (press('1') !== una || press('0') !== cyrus || press(null) !== cyrus) bad('a press on a hero\'s line acts for another', [press('1') === una, press(null) === cyrus]);
     const worn = { weapon: 'practice_bow' }, gear = gearOf('millrace_sewer', worn).map((x) => x.id), rest = [...materialsOf('millrace_sewer', worn), ...raresOf('millrace_sewer', worn)].map((x) => x.id);

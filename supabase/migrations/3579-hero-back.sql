@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3506-hero-back.sql — A HERO THAT FALLS ON BOLD COMES BACK (Tyler 2026-12-28, "Yes, all three")
+-- supabase/migrations/3579-hero-back.sql — A HERO THAT FALLS ON BOLD COMES BACK (Tyler 2026-12-28, "Yes, all three")
 --
--- STATUS: supabase/migration-notes/3506-hero-back.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 3505 (hr_danger_rules.back_s and back_drop, src/data/danger.js FALLEN).
+-- STATUS: supabase/migration-notes/3579-hero-back.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 3578 (hr_danger_rules.back_s and back_drop, src/data/danger.js FALLEN).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- THE RULE. A hero that dies on a hunt whose Risk is Bold waits in town for back_s seconds (15 minutes), then walks back to its party by itself, on the same Risk.
@@ -35,7 +35,7 @@
 do $mig$
 begin
   if not exists (select 1 from public.hr_danger_rules r where r.id and r.back_s >= 60 and r.back_drop >= 1) then
-    raise exception 'PRECONDITION: apply 3505-bold-danger-danger-catalogue.generated.sql first (hr_danger_rules.back_s, back_drop)'; end if;
+    raise exception 'PRECONDITION: apply 3578-bold-danger-danger-catalogue.generated.sql first (hr_danger_rules.back_s, back_drop)'; end if;
   if to_regprocedure('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)') is null or to_regprocedure('public.hr_keep_going_press(uuid)') is null then
     raise exception 'PRECONDITION: hr_hunt_enter_for and hr_keep_going_press must exist'; end if;
 end $mig$;
@@ -245,7 +245,7 @@ begin
   for r in select * from (values
     ('public.hr_hunt_resume(uuid,integer,uuid,text,bigint)', 'b60cad0cca0b20b410b30c27dfc5b0ee', 1,
       $o$  -- KEEP-GOING (1186-keep-going.sql): the company's switch is on$o$,
-      $n$  -- HERO-BACK (3506-hero-back.sql): a hero that fell on Bold waits, then walks back by itself (hr_hunt_back_press, the after-hunt sweep), and this hunt's own
+      $n$  -- HERO-BACK (3579-hero-back.sql): a hero that fell on Bold waits, then walks back by itself (hr_hunt_back_press, the after-hunt sweep), and this hunt's own
   -- Depth Limit drops now. A return that cannot go runs this body again (the hunt then carries `back`), whole.
   if p_end = 'died' then
     v_done := public.hr_hunt_back_of(p_user, p_slot, p_session);
@@ -259,7 +259,7 @@ begin
   -- KEEP-GOING (1186-keep-going.sql): the company's switch is on$n$),
     ('public.hr_hunt_after_sweep(integer)', '2342d7e0564f69f5526e7c24ca443059', 1,
       $o$  return v_n;$o$,
-      $n$  -- HERO-BACK (3506-hero-back.sql): the heroes that fell on Bold and are due, one hunt at a time (hunt_sessions_after_back)
+      $n$  -- HERO-BACK (3579-hero-back.sql): the heroes that fell on Bold and are due, one hunt at a time (hunt_sessions_after_back)
   for v_id in select s.instance_id from public.hunt_sessions s
                where (s.after_done->>'state') = 'back' and s.ended_at is not null and (s.after_done->>'at')::timestamptz <= now()
                group by s.instance_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
@@ -274,21 +274,21 @@ begin
     -- a hero on its way back keeps its seat, as one hunting does, and its party stays open
     ('public.hr_hunt_party_sweep(integer)', '50a4411a716595a2c3dd0a423f3d7e43', 2,
       $o$h.slot = m.slot and h.ended_at is null)$o$,
-      $n$h.slot = m.slot and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3506-hero-back.sql) */))$n$),
+      $n$h.slot = m.slot and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3579-hero-back.sql) */))$n$),
     ('public.hr_party_alone(uuid,uuid,integer)', '6f3200ff77a2945710859b8414e285b4', 1,
       $o$h.instance_id = p.id and h.ended_at is null)$o$,
-      $n$h.instance_id = p.id and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3506-hero-back.sql) */))$n$),
+      $n$h.instance_id = p.id and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3579-hero-back.sql) */))$n$),
     ('public.hr_account_quiet(uuid,boolean)', '3503e7d259e4782a34a34c95a7691433', 1,
       $o$(after_done->>'state') in ('pending', 'keep')$o$,
-      $n$(after_done->>'state') in ('pending', 'keep', 'back' /* HERO-BACK (3506-hero-back.sql) */)$n$),
+      $n$(after_done->>'state') in ('pending', 'keep', 'back' /* HERO-BACK (3579-hero-back.sql) */)$n$),
     ('public.hr_hunt_instance_read(uuid,integer)', '1c251c3c1e716102f14e16cb97650d5c', 1,
       $o$                 -- KICKED: still hunting in its party's instance$o$,
-      $n$                 -- HERO-BACK (3506-hero-back.sql): a hero back in the hunt it fell from sets the hunt's own Risk again (combat-sim.js)
+      $n$                 -- HERO-BACK (3579-hero-back.sql): a hero back in the hunt it fell from sets the hunt's own Risk again (combat-sim.js)
                  'back', public.hr_hunt_back_on(h.user_id, h.slot, h.id, v_i.id),
                  -- KICKED: still hunting in its party's instance$n$)
   ) x(sig, pin, n, a, b) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
-    if strpos(v_def, 'HERO-BACK (3506-hero-back.sql)') > 0 then continue; end if;
+    if strpos(v_def, 'HERO-BACK (3579-hero-back.sql)') > 0 then continue; end if;
     v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
     if v_md5 <> r.pin then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
     v_n := (length(v_def) - length(replace(v_def, r.a, ''))) / length(r.a);
@@ -296,7 +296,7 @@ begin
     execute replace(v_def, r.a, r.b);
   end loop;
   v_md5 := md5(regexp_replace(replace(pg_get_functiondef('public.hr_steady_after_wipe()'::regprocedure), chr(13), ''), '[[:space:]]+', ' ', 'g'));
-  if v_md5 <> '6de7b4a49723b8b41ae2c2549646f856' and strpos(pg_get_functiondef('public.hr_steady_after_wipe()'::regprocedure), 'HERO-BACK (3506-hero-back.sql)') = 0 then
+  if v_md5 <> '6de7b4a49723b8b41ae2c2549646f856' and strpos(pg_get_functiondef('public.hr_steady_after_wipe()'::regprocedure), 'HERO-BACK (3579-hero-back.sql)') = 0 then
     raise exception 'PIN: hr_steady_after_wipe moved: md5 %; re-derive', v_md5; end if;
 end $mig$;
 
@@ -306,7 +306,7 @@ begin
   -- STEADY-AFTER-WIPE (2581-steady-after-a-wipe.sql). hunt_sessions.risk_from is the Risk the hunt was entered on (hr_danger_end_stamp).
   if exists (select 1 from public.hunt_sessions h where h.instance_id = new.instance_id and h.id <> new.id
                 and (h.ended_at is null or (h.ended_at = new.ended_at and h.end_reason <> 'died'))) then return null; end if;
-  -- HERO-BACK (3506-hero-back.sql): the party is coming back on the same Risk, at a lower Depth Limit. Once there is no Depth left to lower, this rule stands.
+  -- HERO-BACK (3579-hero-back.sql): the party is coming back on the same Risk, at a lower Depth Limit. Once there is no Depth left to lower, this rule stands.
   if (public.hr_hunt_back_of(new.user_id, new.slot, new.id)->>'calm')::boolean = false then return null; end if;
   with fell as (
     select hp.user_id, hp.slot from public.hero_plans hp
@@ -340,14 +340,14 @@ end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_hunt_back_cancel';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_hunt_back_cancel', 'p_slot integer, p_idem uuid', 'authenticated',
-   'added 3506 (hero-back): the caller''s own fallen hero stays in town instead of walking back to its hunt; own slot, idempotent, the hunt gate; moves no value');
+   'added 3579 (hero-back): the caller''s own fallen hero stays in town instead of walking back to its hunt; own slot, idempotent, the hunt gate; moves no value');
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
 -- (a) a death on Bold at Depth Limit 30: back in back_s, the hunt's limit 25, the player's setting untouched. (b) the next at the lowest limit, with the first on its way:
 --     not calm. (c) at the lowest limit with nobody on the way: calm, and the plans go to Steady; before it they stay on Bold. (d) Steady, and a hero that was leaving, bring
 --     nobody back. (e) the verb is the player's alone and refuses a hero that is not waiting. (f) a second apply writes the same.
 do $chk$
-declare v_u constant uuid := '000000c0-0000-4000-a000-000000003506'; v_inst uuid := gen_random_uuid(); v_g text; v_t timestamptz := date_trunc('second', now()); v jsonb; v_id uuid[]; v_role text; r record;
+declare v_u constant uuid := '000000c0-0000-4000-a000-000000003579'; v_inst uuid := gen_random_uuid(); v_g text; v_t timestamptz := date_trunc('second', now()); v jsonb; v_id uuid[]; v_role text; r record;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     continue when not exists (select 1 from pg_roles where rolname = v_role);

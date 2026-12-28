@@ -6,7 +6,7 @@
 //   THE BAND     "Brannoc was slain by Sump Slime.", and Close
 //   THE ROWS     Level XP Lost over the Level's bar (the part lost in red), each skill's XP, the Blessing
 //   PARTY        while its party hunts on: the Risk the death changed and the Depths it cost (the server's danger section and the report's falls)
-//   RETURN       a hero slain on Bold goes back by itself (3506-hero-back.sql): the time left, the hunt's lower Depth Limit, the Risk until then, and Stay in Town
+//   RETURN       a hero slain on Bold goes back by itself (3579-hero-back.sql): the time left, the hunt's lower Depth Limit, the Risk until then, and Stay in Town
 //   THE PRESSES  Rejoin Party or Change Ground, and Bless <hero> with its price (asked first when it costs gold)
 //   DETAILS      what the hero does now, the Levels, the last seconds, what would have helped, the Hunt Summary: in the rows' own place, so the
 //                card keeps its size and its presses, and never lies over the action bar

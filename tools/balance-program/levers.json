@@ -10428,7 +10428,7 @@
      "binding": "DEEP"
     }
    ],
-   "definition": "past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3505",
+   "definition": "past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3578",
    "range": "coinFrom 22: Bold's gold after supplies level with Steady's (Tyler 2026-12-28)",
    "touches": "what Bold earns over Steady",
    "outcomes": [
@@ -10465,7 +10465,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (ten real parties raised to each ground, ten-hour nights, 2026-12-28): net gold on Bold level with Steady at 25 and 35",
-   "authored": "3609a6a3335c7dba"
+   "authored": "a900c628aae213ef"
   },
   {
    "id": "danger.ground",
@@ -10540,7 +10540,7 @@
      "binding": "FALLEN"
     }
    ],
-   "definition": "a hero slain on Bold goes back to its party backS seconds later, and the hunt's Depth Limit is limitDrop lower for the rest of it (3506-hero-back.sql)",
+   "definition": "a hero slain on Bold goes back to its party backS seconds later, and the hunt's Depth Limit is limitDrop lower for the rest of it (3579-hero-back.sql)",
    "range": "15 minutes and 5 Depths: the owner's yes, 2026-12-28",
    "touches": "what a death costs a night",
    "outcomes": [
@@ -10580,7 +10580,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (the same nights, 2026-12-28)",
-   "authored": "4b2f28eb2dc9622f"
+   "authored": "96b580cba4275203"
   },
   {
    "id": "danger.power-skill",

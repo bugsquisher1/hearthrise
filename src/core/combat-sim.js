@@ -419,7 +419,7 @@ export function simulateHuntInstance(inst, ctx) {
       if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key), stood);
     }
   };
-  /* A hero that came back while another was still on its way: that one is out of it now, so the hunt's own Risk plays again (3506-hero-back.sql) */
+  /* A hero that came back while another was still on its way: that one is out of it now, so the hunt's own Risk plays again (3579-hero-back.sql) */
   if (world && members.some((m) => !m.left && m.unitId !== null && m.hero.back === true)) backOnPlan(world, planOf(ctx.ground, members.filter((x) => !x.left).map((x) => x.hero)));
   while (atMs < toMs && members.some((m) => !m.left)) {
     // (0) THE NO-FIGHT CLOCK (designer 2026-10-31) for the end checks: the world's own, a hero not yet in it has none.

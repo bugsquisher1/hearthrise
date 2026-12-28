@@ -68,10 +68,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2865-deeper-bold-danger-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2804 is APPLIED and this forward file carries it whole. The deepest Depth Limit
    a player may set on Bold goes from 25 to 35, so what a kill there pays at most rises; nothing falls, so it goes BEFORE the engine. */
 /* 3232-party-start-danger-catalogue (a party of four fights first, 2026-12-26): 3123 is history by then and this forward file carries it whole. */
-/* 3505-bold-danger-danger-catalogue (Tyler 2026-12-28): 3232 is APPLIED and this forward file carries it whole. Gold for each kill grows half as fast past Depth 22, so
+/* 3578-bold-danger-danger-catalogue (Tyler 2026-12-28): 3232 is APPLIED and this forward file carries it whole. Gold for each kill grows half as fast past Depth 22, so
    every ground's coin_pm_max falls: it goes AFTER the engine. back_s and back_drop (danger.js FALLEN) are new: when a hero that fell on Bold is back, and how far
    its party's Depth Limit drops. */
-export const OUT_NAME = '3505-bold-danger-danger-catalogue.generated.sql';
+export const OUT_NAME = '3578-bold-danger-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/hero-back.mjs — A HERO THAT FALLS ON BOLD COMES BACK AFTER 15 MINUTES, AND THE DEPTH LIMIT DROPS (Tyler 2026-12-28, "Yes, all three";
-//   supabase/migrations/3506-hero-back.sql, src/data/danger.js FALLEN, src/core/hunt/danger.js backOnPlan)
+//   supabase/migrations/3579-hero-back.sql, src/data/danger.js FALLEN, src/core/hunt/danger.js backOnPlan)
 //
 //   node tests/hero-back.mjs              the guard, on the replayed chain with the real engine
 //   node tests/hero-back.mjs --mutate     every planted fault turns its case red (--mutant=<part of a name>)

@@ -458,7 +458,7 @@ export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
 
 /* A HERO THAT FALLS ON BOLD COMES BACK (Tyler 2026-12-28, "Yes, all three"): `backS` seconds after its death it walks back to its party on the same Risk, and
-   the party's Depth Limit is `limitDrop` lower for the rest of that hunt, never under DEPTH_LIMIT.min. The server's (supabase/migrations 3506-hero-back.sql).
+   the party's Depth Limit is `limitDrop` lower for the rest of that hunt, never under DEPTH_LIMIT.min. The server's (supabase/migrations 3579-hero-back.sql).
    MEASURED: before this a death left three heroes on Steady for the rest of the night, which cost more than the death did. */
 export const FALLEN = Object.freeze({ backS: 900, limitDrop: 5 });
 

@@ -3,7 +3,7 @@
 //
 //   setDepthLimit(account, cs, limit)   hr_hunt_depth_limit_set (1929): how deep this hero's party may go on Bold, a whole Depth the catalogue
 //                                bounds (DEPTH_LIMIT). The leader's alone, frozen with the hunt as the Risk is.
-//   stayInTown(account, cs)      hr_hunt_back_cancel (3506): a hero slain on Bold and waiting to go back stays home
+//   stayInTown(account, cs)      hr_hunt_back_cancel (3579): a hero slain on Bold and waiting to go back stays home
 //   setRisk(account, cs, risk)   hr_hunt_risk_set: this hero's plan stance, a stance id (src/data/danger.js RISKS) or 'none'. Sent
 //                                before Start like the tier pick: the server freezes it with the hunt at the hunt's first session, and a
 //                                hunt already open keeps what it froze (the new stance plays from the next hunt). The server refuses a
@@ -34,7 +34,7 @@ export const setRisk = (account, cs, risk) => planAsk(account, cs, 'hunt_risk_se
 export const setDepthLimit = (account, cs, limit) => planAsk(account, cs, 'hunt_depth_limit_set', depthLimitOk(limit),
   () => account.server.rpc('hr_hunt_depth_limit_set', { p_slot: cs.slot, p_limit: limit, p_idem: newIdem() }));
 
-/** STAY IN TOWN (3506-hero-back.sql hr_hunt_back_cancel): this hero, slain on Bold, no longer goes back by itself. @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
+/** STAY IN TOWN (3579-hero-back.sql hr_hunt_back_cancel): this hero, slain on Bold, no longer goes back by itself. @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
 export const stayInTown = (account, cs) => planAsk(account, cs, 'hunt_back_cancel', true,
   () => account.server.rpc('hr_hunt_back_cancel', { p_slot: cs.slot, p_idem: newIdem() }));
 

@@ -162,7 +162,7 @@ export function afterDoneWords(cs, id, name) {
   /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
   if (d.state === 'keep') return t('away.done_keep', { name });
   if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
-  /* THE RETURN AFTER A DEATH ON BOLD (3506-hero-back.sql): still to come, done, or why it stayed */
+  /* THE RETURN AFTER A DEATH ON BOLD (3579-hero-back.sql): still to come, done, or why it stayed */
   if (d.state === 'back') return d.hunt ? t('away.done_back', { name, ground: huntName(d.hunt), minutes: FALLEN.backS / 60 }) : '';
   if (d.state === 'returned') return d.hunt ? t('away.done_returned', { name, ground: huntName(d.hunt) }) : '';
   if (d.back && d.back !== 'stayed') return t('away.done_back_no', { name });

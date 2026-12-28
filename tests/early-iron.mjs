@@ -35,7 +35,7 @@
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
 //   EI-29 Quick Open: its count is what the day and the purse allow; the first press asks with the total, a double-click too; a stop puts the rewards up and the choice
 //         carries it on; at the end how many, what they cost and why the rest stay sealed; no room for a reward says to sell an item (Tyler 2026-12-26)
-//   EI-36 a hero slain on Bold goes back by itself (3506-hero-back.sql): the time left, the lower Depth Limit and Stay in Town on the death card and the hero's
+//   EI-36 a hero slain on Bold goes back by itself (3579-hero-back.sql): the time left, the lower Depth Limit and Stay in Town on the death card and the hero's
 //         own card, in three languages; with nobody left hunting the plate names where it returns to
 //   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
@@ -482,7 +482,7 @@ async function slainRule({ fails, open, shot }) {
   await leadRule({ fails, open, shot });
 }
 
-/* EI-36 THE RETURN AFTER A DEATH ON BOLD (3506-hero-back.sql): the wait on the death card, the hero's own card and the plate, and Stay in Town, which sends its one verb
+/* EI-36 THE RETURN AFTER A DEATH ON BOLD (3579-hero-back.sql): the wait on the death card, the hero's own card and the plate, and Stay in Town, which sends its one verb
    and takes the wait away; with nobody left hunting the card heads it Return to the Hunt and the plate names the ground */
 async function backRule({ fails, open, shot }) {
   for (const lang of ['en', 'pt-BR', 'pl-PL']) {

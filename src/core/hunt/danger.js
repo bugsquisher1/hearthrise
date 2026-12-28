@@ -403,7 +403,7 @@ export function openDanger(world, risk, step) {
 }
 
 /** A HERO THAT FELL IS BACK (hr_hunt_instance_read `back`: it returned, and nobody else is on the way): the hunt plays the Risk it started on again, from the step
-    it stands at (src/data/danger.js FALLEN; supabase 3506-hero-back.sql). The climb starts over; the Depth Limit the death lowered is the instance's. */
+    it stands at (src/data/danger.js FALLEN; supabase 3579-hero-back.sql). The climb starts over; the Depth Limit the death lowered is the instance's. */
 export function backOnPlan(world, plan) {
   if (!dangerOn(world) || !plan || world.risk === plan.risk) return;
   world.risk = plan.risk;

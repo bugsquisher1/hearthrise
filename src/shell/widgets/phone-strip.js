@@ -73,7 +73,7 @@ export function reportWaiting(cs, nowMs) {
 
 const btn = (act, more = '') => '<button type="button" class="hh-tool' + more + '" data-ph="' + act + '"></button>';
 const html = '<section class="ph-strip"><button type="button" class="ph-ready" data-ph="report" hidden><i aria-hidden="true"></i><span><b></b><small></small></span><em></em></button>'
-  + '<div class="ph-box"><div class="ph-line"><b class="ph-who"></b><span class="ph-what"></span></div><div class="ph-xp" hidden><i></i></div><div class="ph-line is-under"><span class="ph-rate"></span><span class="ph-next"></span></div>'
+  + '<div class="ph-box"><div class="ph-line"><b class="ph-who"><span></span><i></i></b><span class="ph-what"><small></small><span></span></span></div><div class="ph-xp" hidden><i></i></div><div class="ph-line is-under"><span class="ph-rate"></span><span class="ph-next"></span></div>'
   + '<dl class="ph-figs" hidden>' + '<div><dt></dt><dd></dd></div>'.repeat(4) + '</dl><p class="ph-said" role="status" aria-live="polite"></p>'
   + '<div class="ph-acts">' + DOORS.map(([win, , pic]) => '<button type="button" class="hh-tool" data-ph="open" data-win="' + win + '" data-pic="' + pic + '"><i aria-hidden="true"></i><span></span></button>').join('')
   + btn('report') + btn('analyzer') + btn('supplies') + btn('leave') + btn('stay') + btn('go', ' is-primary') + '</div></div></section>';
@@ -103,10 +103,10 @@ export function mountStrip(ctx) {
     /* who, and what they are at */
     const stam = staminaOf(cs), lv = train ? (skillLevelsOf(cs) || {})[train.skill] || null : null;
     prop(q('.ph-line'), 'hidden', hunt); prop(q('.ph-line.is-under'), 'hidden', !train); prop(q('.ph-xp'), 'hidden', !train && !job); prop(q('.ph-figs'), 'hidden', !hunt);
-    text(q('.ph-who'), nameOf(cs) || '');
-    attr(q('.ph-who'), 'data-at', train ? [skillWord(train.skill), lv ? lv.level : ''].join(' ').trim() : job ? (TRADES[job.trade] || { name: '' }).name : null);
-    text(q('.ph-what'), train ? (train.leftMs === null ? '' : timeLeft(train.leftMs)) : job ? (job.endsAt > now ? timeLeft(job.endsAt - now) : '') : stam && Number.isFinite(stam.shownMs) ? shortTime(stam.shownMs) : '');
-    attr(q('.ph-what'), 'data-of', doing === 'rest' ? t('hud.stam_head') : null);
+    text(q('.ph-who > span'), nameOf(cs) || '');
+    text(q('.ph-who > i'), train ? [skillWord(train.skill), lv ? lv.level : ''].join(' ').trim() : job ? (TRADES[job.trade] || { name: '' }).name : '');
+    text(q('.ph-what > span'), train ? (train.leftMs === null ? '' : timeLeft(train.leftMs)) : job ? (job.endsAt > now ? timeLeft(job.endsAt - now) : '') : stam && Number.isFinite(stam.shownMs) ? shortTime(stam.shownMs) : '');
+    text(q('.ph-what > small'), doing === 'rest' ? t('hud.stam_head') : '');
     if (train || job) style(q('.ph-xp > i'), 'width', (100 * (train ? (lv && lv.need > 0 ? lv.into / lv.need : 0) : Math.max(0, Math.min(1, (now - job.startedAt) / Math.max(1, job.endsAt - job.startedAt))))).toFixed(1) + '%');
     if (train) {
       text(q('.ph-rate'), [train.xpH === null ? '' : whole(train.xpH) + ' ' + t('yard.xp_h'), train.feeH ? t('yard.fee_h', { gold: whole(train.feeH) }) : ''].filter(Boolean).join(' · '));

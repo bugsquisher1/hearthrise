@@ -232,7 +232,11 @@ export function mountPhoneHud(ctx, worldHud) {
     const away = !!h && !h.ended, train = away && !!trainingOf(h.huntId), scenes = root.querySelector('.ph-scenes');
     attr(page, 'data-ph-page', open || (up() === 'menu' ? 'menu' : null)); more.page(open);
     const top = open && open !== 'other' ? shell.querySelector('.hs-win[data-hs-win="' + open + '"] > .hs-win-head') : null;
-    if (top) attr(top, 'data-hero', top.textContent.includes(nameOf(cs) || '') ? null : nameOf(cs));
+    /* the page says whose it is, unless its own head does */
+    if (top) {
+      const mine = top.querySelector(':scope > .ph-hero') || top.appendChild(Object.assign(ctx.doc.createElement('span'), { className: 'ph-hero' })), name = nameOf(cs) || '';
+      text(mine, [...top.childNodes].some((n) => n !== mine && n.textContent.includes(name)) ? '' : name);
+    }
     /* in town the line is the World's own Town and Home presses (src/app/world-pane.js), which stand in the strip this look hides; with only Town to see, a name */
     let views = 0;
     for (const b of scenes.children) { const go = sceneOf(b), off = !go || go.hidden; attr(b, 'aria-pressed', go ? go.getAttribute('aria-pressed') : 'false'); prop(b, 'hidden', off); if (!off) views++; }

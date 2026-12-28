@@ -32,7 +32,7 @@
 
 **Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
 
-**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
+**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z każdym bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
 
 **W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
 
@@ -41,8 +41,9 @@
 - Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
 - Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
 - Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
+- Zapasy pokazują, ile jedzenia i napojów jest w Magazynie. Bohaterowie sami z nich korzystają na polowaniach.
 - Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
-- Po moście w mieście biega pies. Patrz pod nogi.
+- Na moście w mieście bawi się pies. Patrz pod nogi.
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
 - Listę zmian można czytać w grze: otwórz Menu i wybierz „Lista zmian”.
 - Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.

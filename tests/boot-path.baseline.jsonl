@@ -614,3 +614,4 @@
 {"id":"948103a0","on":"2026-12-28","move":{"sign-in":{"gzipBytes":-150},"town":{"gzipBytes":-12397}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -150; town gzipBytes -12397"}
 {"id":"6d1bdbec","on":"2026-12-28","move":{"town":{"gzipBytes":604}},"why":"Which Traits don't stack, rune attacks' words and the better Rare in Equip Upgrades (v0.3.59, +0.5 KB)"}
 {"id":"f288fae8","on":"2026-12-28","move":{"town":{"gzipBytes":120}},"why":"the Masterwork jobs are closed for now: one small check (open-jobs.js) so no list, item card or spare sale names one (Tyler, 2026-12-27)"}
+{"id":"53d1678a","on":"2026-12-28","move":{"sign-in":{"gzipBytes":117}},"why":"The food guide's line on Storage and how a hunt refills from it, and the phone rows' larger hero faces: words and styles a player reads, under 0.2 KB."}

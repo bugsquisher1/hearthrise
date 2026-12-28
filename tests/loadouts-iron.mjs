@@ -453,7 +453,7 @@ async function newRole(open, fails) {
   /* it changes the role, so the first press asks and the second equips (keep-the-role.mjs) */
   await page.click(B + '[data-hs-act="primary"]'); await page.waitForTimeout(250);
   if (wrote(r.s).length) fails.push('LD-13 a bow that changes the role went on without asking: ' + JSON.stringify(wrote(r.s)));
-  await page.click(B + '[data-hs-act=""]');
+  await page.click(B + '[data-hs-act="it-yes"]');
   await wait(page, (w) => [...document.querySelectorAll(w + '.hh-intent-msg')].some((e) => /Ranger/.test(e.textContent)), B, 4000);
   const said = await page.evaluate((w) => [...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).filter(Boolean).join('|'), B);
   if (!/^Combat Role changed to Ranger\./.test(said) || /Packs/.test(said)) fails.push('LD-13 a bow equipped over the axes of the loadout in use says ' + JSON.stringify(said));

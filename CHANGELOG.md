@@ -15,7 +15,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
 
-**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
+**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. Set this way, the attack isn't used in other fights. To use it there too, put it in a second slot as well. If none of your heroes can do this yet, a tip shows the first time it happens. Back-row heroes being chased also fall back toward your tank on their own now.
 
 **Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. Heroes use your own first, then buy Plain ones as they hunt. A Plain one costs 1 gp for every 2 casts.
 - Full Circle and Harvest Ring now inflict Bleed. Their hit deals 40% less damage than before.
@@ -25,7 +25,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Equip Upgrades picks better Rares.** It now puts on a better Rare even if one stat goes down, and shows you what goes down.
 
-**Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last are at Gallowgate.
+**Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last ones are at Gallowgate.
 
 **Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for 45,000 gp each.
 
@@ -33,13 +33,13 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
 
-**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It only moves to a harder ground after a hunt there, or somewhere at least as hard, on the same Risk with no deaths. Otherwise the party hunts on the same ground again.
+**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It moves to a harder ground only after a hunt with no deaths there, or on one at least as hard, at the same Risk. Otherwise the party hunts on the same ground again.
 
 **The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
 
 **Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
 
-**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over a boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
+**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over each boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
 
 **Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
 
@@ -48,6 +48,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Buy Work Time with the + beside it in town, or beside the time left in Work.
 - Closing a window no longer brings back the one you had open before it.
 - Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
+- Supplies shows how much food and drink is in Storage. Heroes use them on their own in hunts.
 - A boss that is too strong for your party shows Low Chance to Win before you start.
 - A dog plays on the bridge in town. Watch your step.
 - Hunts start faster and the town shows up sooner, most of all on slower computers.

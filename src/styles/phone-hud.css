@@ -94,9 +94,9 @@
 :root[data-phone] .ph-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--k-label); }
 :root[data-phone] .ph-line > * { white-space: nowrap; }
 :root[data-phone] .ph-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-lead)/1.25 var(--f-ui); color: var(--k-value); }
-:root[data-phone] .ph-who[data-at]::after { content: "  " attr(data-at); white-space: pre; color: var(--k-ember-2); }
+:root[data-phone] .ph-who > i:not(:empty) { margin-left: .5em; font-style: normal; color: var(--k-ember-2); }
 :root[data-phone] .ph-what { flex: none; font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }
-:root[data-phone] .ph-what[data-of]::before { content: attr(data-of) "  "; white-space: pre; font: 700 var(--t-micro)/1.25 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
+:root[data-phone] .ph-what > small:not(:empty) { margin-right: .5em; font: 700 var(--t-micro)/1.25 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
 :root[data-phone] .ph-xp { height: 6px; margin: 6px 1px; border: 2px solid var(--k-void); outline: 1px solid var(--k-groove); background: var(--k-void); }
 :root[data-phone] .ph-xp > i { display: block; height: 100%; background: var(--k-xp-0); }
 :root[data-phone] .ph-figs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 8px; margin: 0; }

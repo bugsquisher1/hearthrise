@@ -40,7 +40,7 @@ const KNOB_PLAN = Object.freeze({
 
 /* the number-picking helpers of a family: (line) -> [{ index, value }] of the numbers the family scales on that line */
 /* a weapon profile's line in src/data/gear-profiles.js (its numbers are permille of the offense budget; the formula sizes every tier) */
-const WEAPON_PROFILE = (l) => /^\s*(sword|warhammer|hatchets|scythe|fists|bow|crossbow|javelin|staff|wand|grimoire|spellbook): Object\.freeze\(\{ curve: 'offense'/.test(l);
+const WEAPON_PROFILE = (l) => /^\s*(sword|warhammer|hatchets|scythe|fists|bow|crossbow|javelin|staff|wand|grimoire|spirit_blades|spellbook): Object\.freeze\(\{ curve: 'offense'/.test(l);
 const after = (re) => (line) => [...line.matchAll(re)].map((m) => ({ index: m.index + m[0].length - m[1].length, value: m[1] }));
 const listAfter = (re) => (line) => {
   const m = re.exec(line);
@@ -53,6 +53,8 @@ const both = (...fs) => (line) => fs.flatMap((f) => f(line));
 
 /* THE FAMILIES. `lines`: which lines of `file` belong to the family; `pick`: the numbers on a line; `round`: the grid a scaled number
    must sit on (the engine's 100 ms sub-step for a clock); `min`: the least value the data's own validator takes. */
+/* Spirit Blades' ability rows, kept in their own file (src/data/spirit-blades.js), move with abilities.js's */
+const BLADES_TOO = (lines) => [{ files: () => ['src/data/spirit-blades.js'], lines }];
 export const FAMILIES = Object.freeze([
   { id: 'respawn', group: 'Spawns', label: 'Respawn time', what: 'How long a cleared pack takes to come back, every ground row with a written respawnMs (src/data/hunt-grounds.js and each ground pack, src/data/grounds/*/pack.js). Kill throughput where a party clears faster than packs return',
     file: 'src/data/hunt-grounds.js', lines: (l) => /^\s*(route: .*)?respawnMs: \d+, pullDist/.test(l), pick: after(/respawnMs: (\d+)/g), round: 100, min: 100, steps: WIDE, intends: ['killsPerH', 'pullsPerH'],
@@ -60,17 +62,17 @@ export const FAMILIES = Object.freeze([
     also: [{ files: (root) => readdirSync(join(root, 'src/data/grounds')).filter((d) => existsSync(join(root, 'src/data/grounds', d, 'pack.js'))).sort().map((d) => 'src/data/grounds/' + d + '/pack.js'),
       lines: (l) => /\brespawnMs: \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l) }] },
   { id: 'spellCost', group: 'Spells', label: 'Spell mana cost', what: 'The mana of every ability row, each rune version included (src/data/abilities.js mana and versions). Casts before a drink, and the drink bill',
-    file: 'src/data/abilities.js', lines: (l) => (/\bmana: \d+/.test(l) || /\bversions: \[/.test(l)) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: both(after(/\bmana: (\d+)/g), listAfter(/\bversions: \[([\d, ]+)\]/)), min: 1, steps: WIDE, intends: ['manaSpentPerH', 'manaPotionsPerH', 'castsPerH'] },
+    file: 'src/data/abilities.js', lines: (l) => (/\bmana: \d+/.test(l) || /\bversions: \[/.test(l)) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: both(after(/\bmana: (\d+)/g), listAfter(/\bversions: \[([\d, ]+)\]/)), min: 1, also: BLADES_TOO((l) => /\b(mana: \d|versions: \[)/.test(l)), steps: WIDE, intends: ['manaSpentPerH', 'manaPotionsPerH', 'castsPerH'] },
   { id: 'spellCooldown', group: 'Spells', label: 'Spell cooldown', what: 'The cooldown of every ability row, the one every Ultimate shares included (src/data/abilities.js cdMs and ULTIMATE_MS). Casts an hour, so spell damage, healing and mana spent',
-    file: 'src/data/abilities.js', lines: (l) => /\bcdMs: \d+|\bULTIMATE_MS = \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: both(after(/\bcdMs: (\d+)/g), after(/\bULTIMATE_MS = (\d+)/g)), round: 100, min: 100, steps: WIDE, intends: ['castsPerH', 'dps'] },
+    file: 'src/data/abilities.js', lines: (l) => /\bcdMs: \d+|\bULTIMATE_MS = \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: both(after(/\bcdMs: (\d+)/g), after(/\bULTIMATE_MS = (\d+)/g)), round: 100, min: 100, also: BLADES_TOO((l) => /\bcdMs: \d/.test(l)), steps: WIDE, intends: ['castsPerH', 'dps'] },
   { id: 'spellPower', group: 'Spells', label: 'Spell damage share', what: 'The share of the hero\'s blow every damaging ability lands (src/data/abilities.js hitPm). Spell damage, apart from basic attacks',
-    file: 'src/data/abilities.js', lines: (l) => /\bhitPm: \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: after(/\bhitPm: (\d+)/g), min: 1, steps: WIDE, intends: ['dps'] },
+    file: 'src/data/abilities.js', lines: (l) => /\bhitPm: \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: after(/\bhitPm: (\d+)/g), min: 1, also: BLADES_TOO((l) => /\bhitPm: \d/.test(l)), steps: WIDE, intends: ['dps'] },
   { id: 'healPower', group: 'Spells', label: 'Heal spell size', what: 'What every healing ability restores (src/data/abilities.js healPm and healHpPm). Healing received, food eaten, deaths',
     file: 'src/data/abilities.js', lines: (l) => /\b(healPm|healHpPm): \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: after(/\b(?:healPm|healHpPm): (\d+)/g), min: 1, steps: WIDE, intends: ['healInPerH', 'foodPerH'] },
   { id: 'shieldPower', group: 'Spells', label: 'Shield spell size', what: 'What every shield ability absorbs (src/data/abilities.js shieldPm). Damage that never reaches HP',
     file: 'src/data/abilities.js', lines: (l) => /\bshieldPm: \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: after(/\bshieldPm: (\d+)/g), min: 1, steps: WIDE, intends: ['shieldInPerH', 'takenPerH'] },
   { id: 'spellLeech', group: 'Spells', label: 'Life leech (spells)', what: 'The share of a spell blow that returns to the caster as a heal (src/data/abilities.js leechPm, the Necrotic drain). The only life leech the engine reads',
-    file: 'src/data/abilities.js', lines: (l) => /\bleechPm: \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: after(/\bleechPm: (\d+)/g), min: 1, max: 1000, steps: [0.25, 0.5, 2, 3], intends: ['healInPerH', 'foodPerH'] },
+    file: 'src/data/abilities.js', lines: (l) => /\bleechPm: \d+/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l), pick: after(/\bleechPm: (\d+)/g), min: 1, max: 1000, also: BLADES_TOO((l) => /\bleechPm: \d/.test(l)), steps: [0.25, 0.5, 2, 3], intends: ['healInPerH', 'foodPerH'] },
   /* THE STORE'S PRICES ARE DERIVED (lane/econ-levers, src/data/store-kit.js): the ids stay (the kept matrix reads them), the numbers moved are
      the derivation's. foodPrice moves the share of the wage every store price is written in, drinkPrice the reference hour's restore it is
      divided by (a price goes as its inverse); the crafted partners' floors hold under both */

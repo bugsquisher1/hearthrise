@@ -17,7 +17,7 @@
 //                      [[seat, n, name]] each seat's damage taken (`name` the server's, hr_hunt_view `seats`; null when it sent none), `sup`
 //                      [[step, gold, ms]] the hero's store supplies and its time at each held step bucket (HUNT_REPORT.supStep wide).
 //                      `tr` { <Trait id>: how many of the hero's hits, hits taken or heals it held on, <id>_of: out of how many } for each
-//                      Trait worn in the hunt (3578-trait-report.sql), {} in an older report
+//                      Trait worn in the hunt (3591-trait-report.sql), {} in an older report
 //   huntReportOf(cs)   the `hunt` section's session report (the newest session, ended or running), or null
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_REPORT } from '../data/hunt-report.js';

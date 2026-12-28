@@ -250,8 +250,10 @@ async function main() {
   if (process.argv.includes('--mutate')) {
     let escaped = 0;
     for (const m of MUTANTS) {
+      const open = [];   // closed after each: two whole databases a mutant, all kept, ran a runner out of memory (run 52382271126)
       const boot = async () => {
         const b = await bootReplay();
+        open.push(b.db);
         const def = await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn]);
         if (!def || !def.replace(/\r/g, '').includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
         await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
@@ -259,6 +261,7 @@ async function main() {
       };
       let got = [];
       try { got = await plain(boot, needsDoor(m) ? ['fire'] : []); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+      for (const db of open) await db.close();
       if (got.some((p) => /HARNESS/.test(p))) { console.log('  HARNESS ' + m.name + ': ' + got.find((p) => /HARNESS/.test(p))); process.exitCode = 2; return; }
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;

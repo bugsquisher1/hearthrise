@@ -30,7 +30,7 @@
 //   IL-24 a Trade-off reads Compare; a verdict's press and the pointer over the worn piece show both items side by side; Escape shuts only that
 //   IL-17 a Signature names the ability its rule starts from, plain with it on the action bar, in red without it or with a weapon that has none;
 //         a rule that starts from no ability has no such row
-//   IL-18 at 1366 x 641 in Portuguese the longest hover card stands whole on the page, its last row too
+//   IL-18 at 1366 x 641 in Portuguese, and 566 tall, the longest hover card stands whole on the page, its last row too
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
 //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
 //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
@@ -403,7 +403,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-15')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'stone_maul', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, steel_sword: 1, archmage_cloak: 1 }); } });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'stone_maul', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, steel_sword: 1, archmage_cloak: 1, iron_platebody: 1 }); } });
       if (!up || !(await openBag(page))) fails.push('IL-15 CONTROL: the Inventory did not open in ' + lang);
       /* three long numbers on a short screen's one line: a row says fewer, not more lines (no item in this party's bag moves three at once since gear counts twice) */
       const said = await page.evaluate(async () => {
@@ -412,7 +412,7 @@ async function checks(overrides, shots, opts) {
         return [1, 9].map((lines) => rowHtml(r, 3, lines).split('<b').length - 1);
       });
       if (!(said[0] >= 1 && said[0] < said[1] && said[1] === 3)) fails.push('IL-15 a row on one line says ' + said[0] + ' numbers, on nine ' + said[1]);
-      if (up) for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword']) {
+      if (up) for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword', 'iron_platebody']) {
         await go(page, B + '.hw-pocket[data-item="' + id + '"]');
         await shot(page, 'item-1366-' + lang + '-' + id);
         const bad = await page.evaluate(([b, id]) => {
@@ -426,6 +426,7 @@ async function checks(overrides, shots, opts) {
           for (const e of body.querySelectorAll('.it-rows > li')) if (words(e.querySelector('.it-chg')).right > e.querySelector('.it-v').getBoundingClientRect().left) out.push('under the verdict: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rest > *')) if (e.scrollWidth > e.clientWidth + 1 || words(e).right > e.getBoundingClientRect().right) out.push('press cut: ' + e.textContent);
           const lit = body.closest('.iv-item').querySelector('.hw-primary'), cell = document.querySelector(b + '.hw-pocket.is-cur'), worn = document.querySelector(b + '.hw-slot.is-versus');
+          if (id === 'iron_platebody' && !lit) out.push('CONTROL: a plain upgrade has no lit press');
           if (lit && !/btn-sel\.png/.test(getComputedStyle(lit).borderImageSource)) out.push('the lit press has no ember line');
           if (!cell || getComputedStyle(cell).boxShadow === 'none') out.push('the open item has no ring');
           if (worn && getComputedStyle(worn).boxShadow === 'none') out.push('the worn piece has no ring');
@@ -450,6 +451,12 @@ async function checks(overrides, shots, opts) {
         const c = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'), r = e && e.getBoundingClientRect(); return e && { rows: e.children.length, top: Math.round(r.top), foot: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; });
         if (!c || c.rows < 8) fails.push('IL-18 CONTROL: no long card: ' + JSON.stringify(c));
         else if (c.top < 0 || c.foot > 641 || c.left < 0 || c.right > 1366) fails.push('IL-18 the card runs off the page: ' + JSON.stringify(c));
+        /* a shorter page yet: only its comparison in two columns keeps it whole */
+        await page.setViewportSize({ width: 1366, height: 566 }); await page.mouse.move(2, 2); await page.waitForTimeout(300);
+        await page.hover(B + '.hw-pockets > li[data-piece]');
+        await wait(page, () => !!document.querySelector('.hw-tip.is-on'), null, 4000);
+        const low = await page.evaluate(() => { const r = document.querySelector('.hw-tip.is-on').getBoundingClientRect(); return { top: Math.round(r.top), foot: Math.round(r.bottom) }; });
+        if (low.top < 0 || low.foot > 566) fails.push('IL-18 on a page 566 px tall the card runs off: ' + JSON.stringify(low));
       }
       await ctx.close();
     }
@@ -467,7 +474,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-stack-641-' + lang);
         const c = await page.evaluate((b) => { const p = document.querySelector(b + '.iv-item.is-on'), r = p && p.querySelector('.it-facts .it-needs'); return { row: r ? r.innerText.replace(/\s+/g, ' ') : '', wide: r ? r.scrollWidth - r.clientWidth : 0 }; }, B);
         /* the row's hover card is the worn Trait's own, and lists every Trait of the kind */
-        await page.hover(B + '.iv-item.is-on .it-facts .it-needs'); await page.waitForTimeout(400);
+        if (c.row) await page.hover(B + '.iv-item.is-on .it-facts .it-needs'); await page.waitForTimeout(400);
         c.tip = await page.evaluate(() => [...document.querySelectorAll('.hw-tip.is-on .hw-tip-line')].map((e) => e.innerText.replace(/\s+/g, ' ')).filter((x) => x.includes(', ')).join(' / '));
         if (!/\(.+\)/.test(c.row) || (lang === 'en' && !/^Doesn't Stack With Banded Oath \(.*Copper Ring\)$/i.test(c.row)) || c.wide > 1) fails.push('IL-19 in ' + lang + ' the worn ring that takes the Trait\'s place reads ' + JSON.stringify(c));
         if (c.tip.split(', ').length < 2) fails.push('IL-19 in ' + lang + ' the worn Trait\'s card names what it never stacks with as ' + JSON.stringify(c.tip));

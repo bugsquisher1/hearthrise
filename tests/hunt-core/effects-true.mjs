@@ -20,7 +20,7 @@
 // mutant-anchors: src/core/hunt/road-rows.js src/core/hunt/big-moves.js src/core/hunt/amount.js src/core/hunt/consumables.js src/data/gear-steps.js src/data/signatures.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { suiteH4 } from './fixtures/h4.js';
+import { suiteH4, swordAlone } from './fixtures/h4.js';
 import { PLAY_TREES } from './fixtures/play-ground.mjs';
 import { loadLab } from './fixtures/effect-lab.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
@@ -525,6 +525,7 @@ function supplies(M) {
 
 /* THE VERDICT ON A LIST of [claim, why or null]: a claim that does not show is red but for its exception, and an exception that shows is red */
 function verdict(list) {
+  if (!list.length) return 'no claim was read';   // (the sword's Talents, once archived, passed by being none)
   const seen = new Set(list.map(([n]) => n));
   if (seen.size !== list.length) return 'two claims share a name: ' + list.map(([n]) => n).filter((n, i, all) => all.indexOf(n) !== i).join(', ');
   const bad = list.filter(([n, w]) => (w === null) === Object.hasOwn(EXCEPTIONS, n)).map(([n, w]) => n + ': ' + (w === null ? 'shows now, so take it off EXCEPTIONS' : w));
@@ -544,7 +545,7 @@ const cases = {
     return verdict([['trait brimful', null]]) && verdict([['trait worrier', 'no']]) && !verdict([['trait worrier', null], ['trait brimful', 'no']]) ? null : 'the exceptions list lets a claim by';
   },
   traits: async (M) => verdict(traits(await lab(M))),
-  ...Object.fromEntries(Object.keys(KIT_OF).map((w) => ['talents-' + w, async (M) => verdict(talents(await lab(M), w))])),
+  ...Object.fromEntries(Object.keys(KIT_OF).map((w) => ['talents-' + w, async (M) => verdict(talents(await (w === 'sword' ? swordAlone(M, load) : lab(M)), w))])),   // (the archived sword's, on a copy with it open)
   hearth: async (M) => verdict(hearth(await lab(M))),
   ...Object.fromEntries([0, 1, 2].map((n) => ['signatures-' + (n + 1), async (M) => verdict(signatures(await lab(M), Object.keys(SIGS).filter((_, i) => i % 3 === n)))])),
   supplies: async (M) => verdict(supplies(await lab(M))),

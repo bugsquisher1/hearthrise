@@ -389,7 +389,7 @@ const cases = {
     if (say(t[1].report, null) !== undefined) return 'with nothing worn it reads ' + say(t[1].report, null);
     const both = say(R.addReport(t[1].report, t[1].report), ['rams_head']);
     if (both !== '{"rams_head":2,"rams_head_of":4}') return 'two windows read ' + both;
-    /* the database's cap (3578-trait-report.sql: 80 keys of 32 letters) holds the most a hero can wear: past it every settle of that hero is refused */
+    /* the database's cap (3591-trait-report.sql: 80 keys of 32 letters) holds the most a hero can wear: past it every settle of that hero is refused */
     const { GEAR_STEPS: G } = await import(pathToFileURL(join(M.root, 'src/data/gear-steps.js')).href + M.V), most = 2 * Object.values(G.traitSlots).flat().length * Math.max(...Object.values(G.traitsByRarity));
     if (most > 80) return 'a hero can wear Traits of ' + most + ' keys, past the database\'s 80';
     const odd = Object.keys(TRAITS).filter((id) => !/^[a-z0-9_]{1,29}$/.test(id) || Object.hasOwn(TRAITS, id + '_of'));

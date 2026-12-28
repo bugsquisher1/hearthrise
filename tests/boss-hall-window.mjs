@@ -316,18 +316,18 @@ async function checks(overrides) {
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */
     const ktank = r.krellTable.tank;
-    if (ktank.length !== 19 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[17]) || !/: 3%$/.test(ktank[17])
+    if (ktank.length !== 20 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[18]) || !/: 3%$/.test(ktank[18])
       || r.krellTable.tankLater.join('|') !== r.krellTable.plain.join('|') || r.krellTable.page.tank.table.join('|') !== ktank.join('|')) fails.push('BH-8 a Level 100 tank\'s first-win table reads ' + JSON.stringify(ktank));
     /* BH-9 (lane/ff-round3, pass H: Krell's Hold showed two rows both called Risk, the hall's first, and Bold pressed there left the ground on Steady):
        the hall's pick is named the hall's, never the ground's bare Risk under Enter */
     if (pn.one.riskLabel !== 'Hall risk' || pn.one.riskGroup !== 'Hall risk') fails.push('BH-9 the hall\'s Risk pick is named ' + JSON.stringify([pn.one.riskLabel, pn.one.riskGroup]));
     const kp = r.krellTable.page;
-    if (kp.ahead.tableHead !== 'Loot table: 19 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
-    if (kp.behind.tableHead !== 'Loot table: 19 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
+    if (kp.ahead.tableHead !== 'Loot table: 20 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
+    if (kp.behind.tableHead !== 'Loot table: 20 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
     if (kp.fixture.tableHead !== null || kp.fixture.table.length) fails.push('BH-7 a hall whose boss has no prize row shows a table: ' + JSON.stringify([kp.fixture.tableHead, kp.fixture.table]));
     const kt = r.krellTable;
-    if (kt.plain.length !== 19 || kt.plain[0] !== 'Dawnsteel Sword: 2.4%' || kt.plain[17] !== 'Krell\'s Tollgate: 3%' || kt.plain[18] !== 'Banded Legguards: 3%') fails.push('BH-7 Krell\'s prize table reads ' + JSON.stringify(kt.plain));
-    if (kt.first.length !== 19 || kt.first[0] !== 'Dawnsteel Sword: 2.4%, first win 5.5%' || kt.first[17] !== 'Krell\'s Tollgate: 3%' || kt.first[18] !== 'Banded Legguards: 3%') fails.push('BH-7 with the first win ahead Krell\'s prize table reads ' + JSON.stringify(kt.first));
+    if (kt.plain.length !== 20 || kt.plain[0] !== 'Dawnsteel Sword: 2.2%' || kt.plain[18] !== 'Krell\'s Tollgate: 3%' || kt.plain[19] !== 'Banded Legguards: 3%') fails.push('BH-7 Krell\'s prize table reads ' + JSON.stringify(kt.plain));
+    if (kt.first.length !== 20 || kt.first[0] !== 'Dawnsteel Sword: 2.2%, first win 5.2%' || kt.first[18] !== 'Krell\'s Tollgate: 3%' || kt.first[19] !== 'Banded Legguards: 3%') fails.push('BH-7 with the first win ahead Krell\'s prize table reads ' + JSON.stringify(kt.first));
     for (const [k, x] of Object.entries(d)) if (!Array.isArray(x) && /[{}]/.test(Object.values(x).join(' '))) fails.push('BH-5 ' + k + ' left a slot unfilled: ' + JSON.stringify(x));
     for (const e of errors) fails.push('BH page error: ' + e.slice(0, 160));
     await ctx.close();

@@ -18,7 +18,7 @@
 // ci-step: in-page-74 | Heroes Whole in Their Frames - no window cuts a head or a weapon, the look that needs the most room
 // ci-run: node tests/art-in-frames.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --mutate
-// ci-step: in-page-63 | Heroes Whole by night - every kind of control pressed once, four looks, two sizes
+// ci-step: in-page-26 | Heroes Whole by night - every kind of control pressed once, four looks, two sizes
 // ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --every
 // ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --stages
 // mutant-anchors: src/styles/iron-social.css src/render/outfit-sprite.js src/shell/hero-face.js src/styles/iron-inventory.css

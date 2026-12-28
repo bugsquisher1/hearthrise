@@ -13,6 +13,7 @@
 - Każdy poziom ekwipunku ma własny wygląd. Sklep sprzedaje Żelazne i Okute Duchowe Ostrza, a lepsze zdobywa się na polowaniach.
 - Dwa nowe przedmioty Unikatowe: Czwarte Ostrze można zdobyć na łowisku Bród Haska, a Ćmy z Latarni na łowisku Polana Mchoświatła.
 - Nowi bohaterowie mogą zacząć z Ćwiczebnymi Duchowymi Ostrzami.
+- Miecz bez tarczy korzysta teraz ze zdolności i drzewek talentów zestawu Miecz i tarcza.
 
 **Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
 

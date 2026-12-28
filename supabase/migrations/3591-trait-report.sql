@@ -1,8 +1,8 @@
 -- ═════════════════════════════════════════════════════════════
--- supabase/migrations/3578-trait-report.sql — THE HUNT REPORT COUNTS HOW OFTEN EACH WORN TRAIT HELPED (Tyler, 2026-12-28, "Yes, all three screens":
+-- supabase/migrations/3591-trait-report.sql — THE HUNT REPORT COUNTS HOW OFTEN EACH WORN TRAIT HELPED (Tyler, 2026-12-28, "Yes, all three screens":
 -- a Rare's card says "Works On: 41% of hits, last hunt").
 --
--- STATUS: supabase/migration-notes/3578-trait-report.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3591-trait-report.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 2772-attack-report.sql, the last writer of both bodies. BEFORE THE EDGE
 -- THAT SENDS THE KEY: hr_hunt_report_ok refuses a key it does not know, and a refused report refuses the window's settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -22,7 +22,7 @@ declare r record; v_def text; v_md5 text;
 begin
   for r in select * from (values ('public.hr_hunt_report_ok(jsonb)', 'f91495c301a79f6ce3b6173c917c52cd'), ('public.hr_hunt_report_add(jsonb,jsonb)', '589a7bab5e6a91480b98c28e1dea8017')) x(sig, pin) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
-    if strpos(v_def, 'TRAIT-REPORT (3578-trait-report.sql)') > 0 then continue; end if;
+    if strpos(v_def, 'TRAIT-REPORT (3591-trait-report.sql)') > 0 then continue; end if;
     v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
     if v_md5 <> r.pin then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
   end loop;
@@ -106,7 +106,7 @@ begin
            or jsonb_typeof(v_v->'at') is distinct from 'number' or (v_v->>'at') !~ '^[0-9]{1,14}$'
            or jsonb_typeof(v_v->'from') is distinct from 'number' or (v_v->>'from') !~ '^[0-9]{1,4}$' then return false; end if;
         if (v_v->>'from')::int > (p->>'deep')::int then return false; end if;
-      when 'heal', 'took', 'attacks', 'countered', 'tr' then  -- ATTACK-REPORT (2772-attack-report.sql): the two as `heal`; TRAIT-REPORT (3578-trait-report.sql): `tr` too, at most 80 keys
+      when 'heal', 'took', 'attacks', 'countered', 'tr' then  -- ATTACK-REPORT (2772-attack-report.sql): the two as `heal`; TRAIT-REPORT (3591-trait-report.sql): `tr` too, at most 80 keys
         -- THE LEDGER (19-power-ledger L7, folded in while staged): the company's healing by source { id: n } (at most 16) and damage taken by
         -- seat { one digit: n } (at most 10), whole numbers of at most 12 digits
         if jsonb_typeof(v_v) <> 'object' then return false; end if;
@@ -236,7 +236,7 @@ begin
       group by k order by min(o), k limit 32) f;
   end if;
   -- ATTACK-REPORT (2772-attack-report.sql): `attacks` and `countered` added key by key as `heal`, read only when a side has the key;
-  -- TRAIT-REPORT (3578-trait-report.sql): `tr` the same, up to 80
+  -- TRAIT-REPORT (3591-trait-report.sql): `tr` the same, up to 80
   foreach v_k in array array['attacks', 'countered', 'tr'] loop
     continue when jsonb_typeof(a->v_k) is distinct from 'object' and jsonb_typeof(b->v_k) is distinct from 'object';
     select jsonb_object_agg(k, v) into v_inner from (
@@ -277,16 +277,16 @@ declare v jsonb; r record; w jsonb; v_max int; v_smax int; v_fmax int;
 begin
   if not public.hr_hunt_report_ok('{"tr": {"rams_head": 49, "rams_head_of": 120, "full_wick": 0, "full_wick_of": 120}, "attacks": {"roost": 2}, "took": {"0": 4}}'::jsonb)
      or not public.hr_hunt_report_ok((select jsonb_build_object('tr', jsonb_object_agg('a' || i, 1)) from generate_series(1, 80) i)) then
-    raise exception '3578 CHECK(a): a report with the map was refused'; end if;
+    raise exception '3591 CHECK(a): a report with the map was refused'; end if;
   for r in select x.p from (values ('{"tr": {"Rams!": 1}}'::jsonb), ('{"tr": {"hits": -1}}'), ('{"tr": {"hits": "1"}}'), ('{"tr": [1]}'), ('{"tr": {"hits": 1.5}}'), ('{"trait": {"hits": 1}}'),
       ('{"tr": {"hits": 1234567890123}}'), ((select jsonb_build_object('tr', jsonb_object_agg('a' || i, 1)) from generate_series(1, 81) i)),
       ((select jsonb_build_object('attacks', jsonb_object_agg('a' || i, 1)) from generate_series(1, 17) i))) x(p) loop
-    if public.hr_hunt_report_ok(r.p) then raise exception '3578 CHECK(a): % was accepted', r.p; end if;
+    if public.hr_hunt_report_ok(r.p) then raise exception '3591 CHECK(a): % was accepted', r.p; end if;
   end loop;
   v := public.hr_hunt_report_add('{"tr": {"rams_head": 41, "rams_head_of": 100}, "close": 2}'::jsonb, '{"tr": {"rams_head": 20, "rams_head_of": 50, "numbed": 0, "numbed_of": 9}, "close": 1}'::jsonb);
-  if v is distinct from '{"tr": {"rams_head": 61, "rams_head_of": 150, "numbed": 0, "numbed_of": 9}, "close": 3}'::jsonb or not public.hr_hunt_report_ok(v) then raise exception '3578 CHECK(b): the fold is %', v; end if;
+  if v is distinct from '{"tr": {"rams_head": 61, "rams_head_of": 150, "numbed": 0, "numbed_of": 9}, "close": 3}'::jsonb or not public.hr_hunt_report_ok(v) then raise exception '3591 CHECK(b): the fold is %', v; end if;
   v := public.hr_hunt_report_add('{"imb": {"a": 1, "b": 2}, "attacks": {"roost": 3}, "close": 2}'::jsonb, '{"imb": {"b": 3}, "attacks": {"roost": 2}, "countered": {"roost": 1}}'::jsonb);
-  if v is distinct from '{"imb": {"a": 1, "b": 5}, "attacks": {"roost": 5}, "countered": {"roost": 1}, "close": 2}'::jsonb then raise exception '3578 CHECK(c): a report without it folds as %', v; end if;
+  if v is distinct from '{"imb": {"a": 1, "b": 5}, "attacks": {"roost": 5}, "countered": {"roost": 1}, "close": 2}'::jsonb then raise exception '3591 CHECK(c): a report without it folds as %', v; end if;
   v_max := public.hr_hunt_limit('report_falls_max');
   select step_max into v_smax from public.hr_danger_rules where id;
   select max(fall_pm) into v_fmax from public.hr_danger_stances;
@@ -306,12 +306,12 @@ begin
       'took', (select jsonb_object_agg(s::text, 999999999999) from generate_series(0, 9) s),
       'sup', (select jsonb_object_agg((v_smax - i * 100 - b)::text, jsonb_build_array(999999999999, 999999999999)) from generate_series(1, 32) b))
       from generate_series(1, 32) g);
-    if not public.hr_hunt_report_ok(w) then raise exception '3578 CHECK(e): the widest good window was refused'; end if;
+    if not public.hr_hunt_report_ok(w) then raise exception '3591 CHECK(e): the widest good window was refused'; end if;
     v := public.hr_hunt_report_add(v, w || jsonb_build_object('dry', (select jsonb_object_agg(lpad(i::text || d::text, 64, 'd'), 999999999999999) from generate_series(1, 40) d)));
   end loop;
-  if octet_length(v::text) > 32768 then raise exception '3578 CHECK(e): the widest folded report is % bytes, past its 32 KB CHECK', octet_length(v::text); end if;
+  if octet_length(v::text) > 32768 then raise exception '3591 CHECK(e): the widest folded report is % bytes, past its 32 KB CHECK', octet_length(v::text); end if;
   for r in select x.role, x.fn from (values ('anon', 'public.hr_hunt_report_ok(jsonb)'), ('authenticated', 'public.hr_hunt_report_ok(jsonb)'),
       ('anon', 'public.hr_hunt_report_add(jsonb,jsonb)'), ('authenticated', 'public.hr_hunt_report_add(jsonb,jsonb)')) x(role, fn) loop
-    if has_function_privilege(r.role, r.fn, 'execute') then raise exception '3578 CHECK(d): % can run %', r.role, r.fn; end if;
+    if has_function_privilege(r.role, r.fn, 'execute') then raise exception '3591 CHECK(d): % can run %', r.role, r.fn; end if;
   end loop;
 end $$;

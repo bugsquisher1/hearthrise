@@ -33,7 +33,6 @@ export const BAR_TEXT = Object.freeze({
   tip_distance_ranged: 'Tiles the hero keeps from its target.',
   tip_distance_off_tank: 'Tiles the hero keeps from its target. At Distance {near} or {own}, an Off-Tank stands next to the tank when there is room.',
   tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
-  tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
      one ground, remembered per ground, so the line under it names the ground. Labels, not sentences (Tyler 2026-11-14). */
   first_target: 'First target',

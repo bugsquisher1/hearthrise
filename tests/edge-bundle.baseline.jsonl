@@ -432,3 +432,4 @@
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"2d81d32d","on":"2026-12-27","fn":"hr-accrue","bytes":21232,"why":"Spirit Blades: a new weapon type with nine abilities, three Talent Trees, three Ultimate Abilities, two Signatures and its items and drops at every tier (Tyler 2026-12-27)"}
+{"id":"85cebe71","on":"2026-12-28","fn":"hr-accrue","bytes":355,"why":"a melee weapon is held to its own reach whatever Distance its setup saves (the Distance trap)"}

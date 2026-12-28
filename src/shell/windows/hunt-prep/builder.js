@@ -21,7 +21,7 @@ import { text, cls, prop, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
 import { heldBy } from '../../setup-words.js';
-import { HUNT_ROLES, ROLE_ORDER } from '../../../data/hunt-roles.js';
+import { HUNT_ROLES, ROLE_ORDER, heldDistance, maxDistance } from '../../../data/hunt-roles.js';
 import { HUNT_STANCES, TARGET_MODES, HERO_DISTANCE } from '../../../data/rule-subjects.js';
 import { targetOptionsHtml, followOf, patchFollow } from '../../widgets/settings-intent.js';
 import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
@@ -138,6 +138,7 @@ export function gearOf(cs, sc) {
 function patchPlays(root, cs, sc, view) {
   const mine = (setupsOf(cs) || []).find((x) => x.preset === sc.picked) || null;
   const role = mine && mine.role ? mine.role : view && view.role && HUNT_ROLES[view.role] ? view.role : null;
+  sc.role = role;   // the picked setup's, which its Distance is held to (patchOptions, a press on a step)
   for (const b of root.querySelectorAll('.hpb-roles .hh-seg')) attr(b, 'aria-pressed', String(b.getAttribute('data-role') === role));
   text(root.querySelector('.hpb-plays-line'), (role ? HUNT_ROLES[role].label + '. ' : '') + fightsLine(null, role, gearOf(cs, sc)));
   text(root.querySelector('.hpb-role-hint'), sc.roleHint && sc.roleHint !== role ? fightsLine(sc.roleHint, role, null) : '');
@@ -186,12 +187,13 @@ function patchOptions(root, sc, off, cs) {
   const chase = root.querySelector('.hpb-chase');
   attr(chase, 'aria-pressed', String(!!d && d.chase === true));
   prop(chase, 'disabled', off || !d || d.chase === null);
+  const dist = d ? heldDistance(sc.role, d.distance) : null;
   for (const b of root.querySelectorAll('[data-hs-act="d-dist"]')) {
     const by = Number(b.getAttribute('data-val'));
-    prop(b, 'disabled', off || !d || d.distance === null || d.distance + by < HERO_DISTANCE.min || d.distance + by > HERO_DISTANCE.max);
+    prop(b, 'disabled', off || !d || d.distance === null || dist + by < HERO_DISTANCE.min || dist + by > maxDistance(sc.role));
   }
-  text(root.querySelector('.hpb-dist'), d && d.distance !== null ? String(d.distance) : '–');
-  text(root.querySelector('.hpb-move-line'), !d || d.chase === null || d.distance === null ? '' : d.chase ? t('prep.chase_on') : t('prep.chase_off', { count: d.distance }));
+  text(root.querySelector('.hpb-dist'), dist !== null ? String(dist) : '–');
+  text(root.querySelector('.hpb-move-line'), !d || d.chase === null || dist === null ? '' : d.chase ? t('prep.chase_on') : t('prep.chase_off', { count: dist }));
   const floor = root.querySelector('.hpb-floor');
   prop(floor, 'disabled', off || !d || d.goldFloor === null);
   if (d && d.goldFloor !== null && floor.ownerDocument.activeElement !== floor) prop(floor, 'value', String(d.goldFloor));
@@ -314,7 +316,7 @@ export function actBuilder(ctx, body, sc, repaint, action, ev, el) {
   if (action === 'd-stance' && click) { if (HUNT_STANCES[el.getAttribute('data-val')]) d.stance = el.getAttribute('data-val'); touched(); return true; }
   if (action === 'd-target' && change) { if (TARGET_MODES[el.value]) d.targetMode = el.value; touched(); return true; }
   if (action === 'd-chase' && click) { if (d.chase !== null) d.chase = !d.chase; touched(); return true; }
-  if (action === 'd-dist' && click) { d.distance = stepDistance(d, Number(el.getAttribute('data-val'))); touched(); return true; }
+  if (action === 'd-dist' && click) { d.distance = stepDistance(d, Number(el.getAttribute('data-val')), sc.role); touched(); return true; }
   if (action === 'd-gold' && change) {
     const n = goldFloorFrom(el.value);
     if (n !== null) d.goldFloor = n;

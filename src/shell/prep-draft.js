@@ -17,12 +17,13 @@
 //   optionsOf(draft)        the ONE intent's options, every key the draft holds a value for
 //   dropPlan(bar, from, to) a drag's drop: onto an empty slot it moves, onto a filled one they swap
 //   clearedBar()            twenty empty slots
-//   stepDistance(d, by)     the distance one tile closer or farther, inside HERO_DISTANCE
+//   stepDistance(d, by, role) the distance one tile closer or farther, inside what the role can keep
 //   goldFloorFrom(raw)      a typed reserve held inside GOLD_FLOOR, or null
 // ════════════════════════════════════════════════════════════════════════
 import { wireSlot } from '../session/hunt-sections.js';
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { HERO_DISTANCE, HUNT_STANCES, TARGET_MODES } from '../data/rule-subjects.js';
+import { heldDistance, maxDistance } from '../data/hunt-roles.js';
 import { GOLD_FLOOR } from '../data/hunt-sessions.js';
 import { movePlan, swapPlan } from './bar-draft.js';
 
@@ -109,10 +110,12 @@ export function clearedBar() {
   return Array.from({ length: SLOTS }, () => null);
 }
 
-/** The distance one step closer (-1) or farther (+1), held inside HERO_DISTANCE; unchanged when the draft has none. */
-export function stepDistance(d, by) {
+/** The distance one step closer (-1) or farther (+1), from the one the setup's `role` fights at and held inside what that role can keep
+    (hunt-roles.js); unchanged when the draft has none, or when the role has no other. */
+export function stepDistance(d, by, role) {
   if (!Number.isInteger(d.distance)) return d.distance;
-  return Math.max(HERO_DISTANCE.min, Math.min(HERO_DISTANCE.max, d.distance + by));
+  const at = heldDistance(role, d.distance), to = Math.max(HERO_DISTANCE.min, Math.min(maxDistance(role), at + by));
+  return to === at ? d.distance : to;
 }
 
 /** A typed gold reserve as the server takes it: rounded and held inside GOLD_FLOOR (QA pass 5: 150,000 silently went back to 300, so

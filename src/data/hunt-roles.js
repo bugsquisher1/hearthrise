@@ -23,6 +23,7 @@
 import { isShield } from './shields.js';
 import { FIST_LINE } from './fists.js';
 import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
+import { HERO_DISTANCE } from './rule-subjects.js';
 
 /* role id → row.
    melee     true = attacks only from an adjacent tile, and only standing on it (RO-19)
@@ -51,6 +52,15 @@ export const HUNT_ROLES = Object.freeze({
   healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,
     basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),
 });
+
+/** The farthest Distance a hero of `role` can keep: a melee role's reach, and HERO_DISTANCE's own end for a role that shoots or casts. */
+export const maxDistance = (role) => {
+  const row = HUNT_ROLES[role];
+  return row && row.melee ? row.range : HERO_DISTANCE.max;
+};
+/** THE DISTANCE A HERO FIGHTS AT, from the one its setup saves. The setup keeps its number whatever is worn, so a Bow's Distance 3 is still
+    there after an hour with a Hammer; in between, the Hammer fights at its own reach and every screen shows that. null stays null. */
+export const heldDistance = (role, dist) => (Number.isInteger(dist) ? Math.min(dist, maxDistance(role)) : dist);
 
 /* WHO LEADS THE PULL (spec §3.2 #3, ASSUMED): the first hero in this order, ties by unit id. */
 export const ROLE_ORDER = Object.freeze(['tank', 'skirmisher', 'melee_dps', 'ranger', 'mage', 'healer']);

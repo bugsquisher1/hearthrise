@@ -40,7 +40,7 @@ import { wearsArmour } from '../core/vitals.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { DEPTHS } from '../data/danger.js';
 import { ITEMS } from '../data/items.js';
-import { shotArmOf } from '../data/hunt-roles.js';
+import { heldDistance, shotArmOf } from '../data/hunt-roles.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { towerOf } from './tower-sections.js';
 import { flameOf } from './flame-sections.js';
@@ -239,7 +239,7 @@ export function tutorialFactsOf(cs, sh) {
     stored: st ? st.storedBar.map(storedSlot) : null,
     discipline: st ? st.discipline : null, role: st ? st.role : null, stance: st ? st.stance : null,
     /* the Target and Distance the server holds (the first Sewer hunt's lessons name them, lane/teach-first-hunt) */
-    targetMode: st ? st.targetMode : null, distance: st ? st.distance : null,
+    targetMode: st ? st.targetMode : null, distance: st ? heldDistance(st.role, st.distance) : null,
     store: st ? st.store : null,
     carried: qtyMap(carriedOf(cs)), bag: qtyMap(bag), stacks: bag ? bag.length : null, bagCap: bagCapOf(cs),
     bankStacks: bank ? bank.length : null, bank: qtyMap(bank),

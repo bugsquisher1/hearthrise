@@ -31,7 +31,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND, BOSS_FRONT } from '../../data/hunt-roles.js';
+import { HUNT_ROLES, heldDistance, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND, BOSS_FRONT } from '../../data/hunt-roles.js';
 import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
@@ -99,6 +99,8 @@ export function defaultSettings(role, partyRoles) {
 export function settingsOf(role, own, partyRoles) {
   const s = defaultSettings(role, partyRoles.length ? partyRoles : [role]);
   if (own && typeof own === 'object') for (const k of SETTING_KEYS) if (own[k] !== undefined && own[k] !== null) s[k] = own[k];
+  /* a Distance saved with a Bow never holds a melee weapon out of its own reach (hunt-roles.js heldDistance) */
+  s.dist = heldDistance(role, s.dist);
   return s;
 }
 /** Does an off-tank of `role` with its own picks `own` step up beside the tank (group-up.js GU-3)? At Distance 1 and at its role's own number, which the screen shows

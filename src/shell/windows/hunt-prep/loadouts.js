@@ -17,6 +17,7 @@ import '../../../data/text/late/estate.js';
 import '../../../data/text/late/roads.js';
 import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
 import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/rule-subjects.js';
+import { heldDistance, maxDistance } from '../../../data/hunt-roles.js';
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { openJobOf } from '../../../session/trade-sections.js';
@@ -163,7 +164,7 @@ function headHtml(sc, s) {
 }
 
 /* ── THE COMBAT RULES: built once, patched, so a field under the caret is never redrawn ── */
-const group = (cl, title, inner, tip) => '<div class="' + cl + '"><h4' + (tip ? ' data-hs-act="ld-tip" data-tip="' + tip + '"' : '') + '>' + esc(title) + '</h4><div class="ld-line">' + inner + '</div></div>';
+const group = (cl, title, inner, tip) => '<div class="' + cl + '"><h4' + (tip ? ' data-hs-act="ld-tip" data-tip="' + tip + '"' : '') + '>' + esc(title) + '</h4><div class="ld-line"' + (tip ? ' data-hs-act="ld-tip" data-tip="' + tip + '"' : '') + '>' + inner + '</div></div>';
 function rulesHtml() {
   const step = (by, sign, label) => IK.btn(sign, { act: 'd-dist', cls: 'ld-step', attrs: { 'data-val': by, 'data-tip': 'distance', 'aria-label': t(label) } });
   return group('ld-target', t('prep.target'), '<select class="hh-select" data-hs-act="d-target" aria-label="' + esc(t('prep.target')) + '">' + targetOptionsHtml() + '</select>')
@@ -180,8 +181,10 @@ function patchRules(host, ctx, sc, s) {
   const chase = host.querySelector('[data-hs-act="d-chase"]');
   attr(chase, 'aria-pressed', String(!!d && d.chase === true));
   prop(chase, 'disabled', off || blank(d && d.chase));
-  for (const b of host.querySelectorAll('.ld-step')) { const to = d ? d.distance + Number(b.getAttribute('data-val')) : 0; prop(b, 'disabled', off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > HERO_DISTANCE.max); }
-  text(host.querySelector('.ld-dist'), blank(d && d.distance) ? '' : String(d.distance));
+  sc.role = s.on ? s.on.role : s.set ? s.set.role : null;   // the picked loadout's, which its Distance is held to (builder.js: a press on a step)
+  const dist = d ? heldDistance(sc.role, d.distance) : null;
+  for (const b of host.querySelectorAll('.ld-step')) { const to = d ? dist + Number(b.getAttribute('data-val')) : 0; prop(b, 'disabled', off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > maxDistance(sc.role)); }
+  text(host.querySelector('.ld-dist'), blank(dist) ? '' : String(dist));
   const g = host.querySelector('.ld-gold input');
   prop(g, 'disabled', off || blank(d && d.goldFloor));
   if (!blank(d && d.goldFloor) && ctx.doc.activeElement !== g) prop(g, 'value', whole(d.goldFloor));
@@ -304,8 +307,8 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'basic') return () => tip(t('annex.ld_basic'), s.on ? basicPress(s.view, sc.draft, gearOf(s.cs, sc)).weapon : '', [[t('annex.ld_replaces'), t('annex.ld_replaces_v')]]);
   if (kind === 'sort') return () => tip(t('controls.sort'), '', [[t('annex.ld_sort'), t('annex.ld_sort_v')]]);
   if (kind === 'clear') return () => tip(t('controls.clear'), '', [[t('annex.ld_clears'), t('annex.ld_clears_v')]]);
-  if (kind === 'chase') return () => tip(t('prep.chase'), '', [[t('roads.on'), t('prep.chase_on')]].concat(sc.draft && sc.draft.distance !== null ? [[t('roads.off'), t('prep.chase_off', { count: sc.draft.distance })]] : []));
-  if (kind === 'distance') return () => tip(t('prep.distance'), '', [[t('annex.ld_tiles'), sc.draft && sc.draft.distance !== null ? whole(sc.draft.distance) : ''], [t('annex.ld_most'), whole(HERO_DISTANCE.max)]]);
+  if (kind === 'chase') return () => tip(t('prep.chase'), '', [[t('roads.on'), t('prep.chase_on')]].concat(sc.draft && sc.draft.distance !== null ? [[t('roads.off'), t('prep.chase_off', { count: heldDistance(sc.role, sc.draft.distance) })]] : []));
+  if (kind === 'distance') return () => tip(t('prep.distance'), '', [[t('annex.ld_tiles'), sc.draft && sc.draft.distance !== null ? whole(heldDistance(sc.role, sc.draft.distance)) : ''], [t('annex.ld_most'), whole(maxDistance(sc.role))]]);
   if (kind === 'reserve') return () => tip(t('annex.ld_reserve'), '', [[t('annex.ld_reserve_buys'), t('annex.ld_reserve_v')], [t('annex.ld_most'), gold(GOLD_FLOOR.max)]]);
   return null;
 }

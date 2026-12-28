@@ -784,6 +784,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (got.length !== 1 || got[0] !== want) fails.push('HS-12 ' + label + ' sent ' + JSON.stringify(got) + ' (all: ' + JSON.stringify(s.calls.filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_opts)) + ')');
         };
         await one('the target', () => page.selectOption(P + ' [data-opt="target_mode"]', 'weakest'), '{"target_mode":"weakest"}', { target_mode: 'weakest' });
+        /* A melee hero's Distance is 1 and steps nowhere (2026-12-28); the server then says it holds a Bow, and it steps */
+        const steps = (p) => [document.querySelector(p + ' [data-show="distance"]').textContent].concat([...document.querySelectorAll(p + ' [data-opt="distance"]')].map((b) => (b.disabled ? 'off' : 'on'))).join();
+        const tankAt = await page.evaluate(steps, P);
+        if (tankAt !== '1,off,off') fails.push('HS-12 a tank\'s Distance reads ' + tankAt + ' (want 1 and both steps off)');
+        s.env.hunt_settings.role = 'ranger';
         const chase0 = FIXTURE.hunt_settings.chase;
         await one('chase', () => page.click(P + ' [data-opt="chase"]'), JSON.stringify({ chase: !chase0 }), { chase: !chase0 });
         const d0 = FIXTURE.hunt_settings.distance;

@@ -1646,7 +1646,7 @@ function rules(M) {
 
   { // LV-S: a setup changed mid-hunt with the browser closed (server commits only).
     const NEW = { stance: 'offensive', distance: 3, chase: false, target_mode: 'weakest' };
-    const mis = [memberOf(M, 'a', 0, 'tank', 6), memberOf(M, 'b', 1, 'melee_dps', 6)];
+    const mis = [memberOf(M, 'a', 0, 'ranger', 6), memberOf(M, 'b', 1, 'melee_dps', 6)];   // (a Bow: a melee hero's Distance is always 1)
     const srv = server(M, mis);
     const E = M.LE.createLiveEngine({ items: M.ITEMS, monsters: M.MONSTERS });
     for (let t = T0 + 16000; t <= T0 + 48000; t += 16000) srv.commit(t);
@@ -1659,10 +1659,10 @@ function rules(M) {
     srv.commit(T0 + 64000);
     const kept = E.sameSetup(srv.live('a'));
     /* the viewer's own hero (a) and a peer's (b, frozen in a's start point) change their settings */
-    mis[0].hero = M.SPAWN.heroSetup({ weaponType: 'shield', options: NEW, bar: [], partyRoles: ['tank', 'melee_dps'] });
+    mis[0].hero = M.SPAWN.heroSetup({ weaponType: 'ranged', options: NEW, bar: [], partyRoles: ['ranger', 'melee_dps'] });
     const ownNew = !E.sameSetup(srv.live('a'));
     E.seed(srv.live('a'));
-    mis[1].hero = M.SPAWN.heroSetup({ weaponType: 'hammer', options: { stance: 'defensive' }, bar: [], partyRoles: ['tank', 'melee_dps'] });
+    mis[1].hero = M.SPAWN.heroSetup({ weaponType: 'hammer', options: { stance: 'defensive' }, bar: [], partyRoles: ['ranger', 'melee_dps'] });
     const peerNew = !E.sameSetup(srv.live('a'));
     srv.commit(T0 + 80000);
     const u = unitOf('a:0'), p = unitOf('b:0');

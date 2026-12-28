@@ -171,6 +171,8 @@ export const STATUS_KEYS = Object.freeze({
   not_yet: Object.freeze({ combine: 'strongest' }),
   lured: Object.freeze({ combine: 'strongest' }),
   scarecrow: Object.freeze({ combine: 'strongest' }),
+  aloft: Object.freeze({ combine: 'strongest' }),
+  pinned: Object.freeze({ combine: 'strongest' }),
   keg: Object.freeze({ combine: 'strongest' }),
   crossed: Object.freeze({ combine: 'strongest' }),
   thrown_back: Object.freeze({ combine: 'strongest' }),
@@ -345,17 +347,19 @@ export const STATUSES = Object.freeze({
   toad: Object.freeze({ id: 'toad', name: 'Toad', key: 'toad', hidden: true, durationMs: 14000, maxStacks: 1, stuns: true, takenPm: 250 }),
   giant: Object.freeze({ id: 'giant', name: 'Twice the Size', key: 'giant', hidden: true, durationMs: 12000, maxStacks: 1, takenPm: -200, sweeps: 2 }),
   reflected: Object.freeze({ id: 'reflected', name: 'Reflection', key: 'reflected', hidden: true, durationMs: 16000, maxStacks: 1, echoes: 1000 }),
-  sentry_turret: Object.freeze({ id: 'sentry_turret', name: 'Sentry Turret', key: 'sentry_turret', hidden: true, durationMs: 12000, maxStacks: 1, shotMs: 1200, shotPm: 600 }),
+  sentry_turret: Object.freeze({ id: 'sentry_turret', name: 'Sentry Turret', key: 'sentry_turret', hidden: true, durationMs: 16000, maxStacks: 1, shotMs: 1200, shotPm: 1300, shoves: 2 }),
   not_yet: Object.freeze({ id: 'not_yet', name: 'Not Yet', key: 'not_yet', hidden: true, durationMs: 8000, maxStacks: 1, quickPm: 1000, undying: true, bitesPm: 80 }),
   /* (late-ultimates.js: SCARECROW on what it draws and on its hero, POWDER KEG, CROSSED OUT) */
   lured: Object.freeze({ id: 'lured', name: 'Lured', key: 'lured', hidden: true, durationMs: 4000, maxStacks: 1, stuns: true }),
   scarecrow: Object.freeze({ id: 'scarecrow', name: 'Scarecrow', key: 'scarecrow', hidden: true, durationMs: 4100, maxStacks: 1, burstsMs: 4000 }),
-  keg: Object.freeze({ id: 'keg', name: 'Powder Keg', key: 'keg', hidden: true, durationMs: 5300, maxStacks: 1, burstsMs: 5000, storesPm: 300 }),
-  crossed: Object.freeze({ id: 'crossed', name: 'Crossed Out', key: 'crossed', hidden: true, durationMs: 10000, maxStacks: 1, endsPm: 200 }),
+  aloft: Object.freeze({ id: 'aloft', name: 'In the Air', key: 'aloft', hidden: true, durationMs: 3000, maxStacks: 1, stuns: true, sureFor: Object.freeze(['ranged', 'crossbow', 'javelin']) }),
+  pinned: Object.freeze({ id: 'pinned', name: 'Pinned', key: 'pinned', hidden: true, durationMs: 4100, maxStacks: 1, stuns: true, tornMs: 4000 }),
+  keg: Object.freeze({ id: 'keg', name: 'Powder Keg', key: 'keg', hidden: true, durationMs: 5300, maxStacks: 1, burstsMs: 5000, storesPm: 500 }),
+  crossed: Object.freeze({ id: 'crossed', name: 'Crossed Out', key: 'crossed', hidden: true, durationMs: 10000, maxStacks: 1, endsPm: 350 }),
   /* (THROWN BACK, BACK FROM THE PAGE and HARVEST SUPPER, on heroes) */
-  thrown_back: Object.freeze({ id: 'thrown_back', name: 'Thrown Back', key: 'thrown_back', hidden: true, durationMs: 5000, maxStacks: 1, throwsPm: 900 }),
-  paged: Object.freeze({ id: 'paged', name: 'Back From the Page', key: 'paged', hidden: true, durationMs: 12000, maxStacks: 1, fightsMs: 1000, fightsPm: 700 }),
-  supper: Object.freeze({ id: 'supper', name: 'Harvest Supper', key: 'supper', hidden: true, durationMs: 10000, maxStacks: 1, quickPm: 400 }),
+  thrown_back: Object.freeze({ id: 'thrown_back', name: 'Thrown Back', key: 'thrown_back', hidden: true, durationMs: 7000, maxStacks: 1, throwsPm: 1000 }),
+  paged: Object.freeze({ id: 'paged', name: 'Back From the Page', key: 'paged', hidden: true, durationMs: 12000, maxStacks: 1, inks: true }),
+  supper: Object.freeze({ id: 'supper', name: 'Harvest Supper', key: 'supper', hidden: true, durationMs: 12000, maxStacks: 1, quickPm: 600 }),
   caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 36,
     tierPermille: TIERS, damageType: 'physical', lays: 'hobbled' }),
@@ -562,10 +566,10 @@ const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 /* the last trees' (src/core/hunt/ultimates.js): `sweeps` tiles round a hero its basic attack also lands on; `echoes` permille of each attack spell cast again; `shotMs` how
    often a sentry turret shoots, `shotPm` of the hero's blow a shot; `undying` no blow takes its hero under 1 HP; `bitesPm` of its Health back a basic attack that lands;
    `burstsMs` when what stands or burns goes off; `storesPm` of what its holder loses is kept for that; `endsPm` of its Health and under, a hit finishes it;
-   `throwsPm` of its hero's blow is what an arrow or spell turned round lands for; `fightsMs` how often an ink copy strikes, `fightsPm` of its hero's blow;
+   `throwsPm` of its hero's blow is what an arrow or spell turned round lands for; `inks` that an ink copy fights beside its hero (src/core/hunt/pack-state.js INK);
    `kindles` its hero's fire abilities set what they hit alight; `whirlsMs` how often its hero's axes pass everyone within `sweepsWide` tiles, `whirlsPm` of its blow,
    and `barePm` of a basic attack is what its fists land meanwhile; `flees` its holder runs from the party and does nothing else */
-const ULTIMATE = Object.freeze(['sweeps', 'echoes', 'shotMs', 'undying', 'bitesPm', 'burstsMs', 'storesPm', 'endsPm', 'throwsPm', 'fightsMs', 'fightsPm', 'kindles', 'whirlsMs', 'whirlsPm', 'sweepsWide', 'barePm', 'flees']);
+const ULTIMATE = Object.freeze(['sureFor', 'tornMs', 'shoves', 'sweeps', 'echoes', 'shotMs', 'undying', 'bitesPm', 'burstsMs', 'storesPm', 'endsPm', 'throwsPm', 'inks', 'kindles', 'whirlsMs', 'whirlsPm', 'sweepsWide', 'barePm', 'flees']);
 const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
@@ -624,8 +628,11 @@ export function validateStatus(row) {
   if (row.echoes !== undefined && !(Number.isInteger(row.echoes) && row.echoes >= 1 && row.echoes <= 1000)) out.push(at + 'echoes is a whole permille 1..1000');
   if (row.shotMs !== undefined && !(Number.isInteger(row.shotMs) && row.shotMs > 0 && row.shotMs % HUNT_TUNING.stepMs === 0 && Number.isInteger(row.shotPm) && row.shotPm > 0)) out.push(at + 'shotMs is whole sub-steps, beside a shotPm');
   if (row.burstsMs !== undefined && !(Number.isInteger(row.burstsMs) && row.burstsMs > 0 && row.burstsMs % HUNT_TUNING.stepMs === 0 && row.burstsMs < row.durationMs)) out.push(at + 'burstsMs is whole sub-steps, before the status ends');
-  for (const k of ['storesPm', 'endsPm', 'throwsPm', 'fightsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
-  if (row.fightsMs !== undefined && !(Number.isInteger(row.fightsMs) && row.fightsMs > 0 && row.fightsMs % HUNT_TUNING.stepMs === 0 && row.fightsPm > 0)) out.push(at + 'fightsMs is whole sub-steps, beside a fightsPm');
+  for (const k of ['storesPm', 'endsPm', 'throwsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
+  if (row.inks !== undefined && row.inks !== true) out.push(at + 'inks is true or absent');
+  if (row.shoves !== undefined && !(Number.isInteger(row.shoves) && row.shoves >= 1 && row.shoves <= 3)) out.push(at + 'shoves is 1..3 tiles');
+  if (row.sureFor !== undefined && !(Array.isArray(row.sureFor) && row.sureFor.length > 0)) out.push(at + 'sureFor names the weapon types');
+  if (row.tornMs !== undefined && !(Number.isInteger(row.tornMs) && row.tornMs > 0 && row.tornMs % HUNT_TUNING.stepMs === 0 && row.tornMs < row.durationMs)) out.push(at + 'tornMs is whole sub-steps, before the status ends');
   if (row.kindles !== undefined && row.kindles !== true) out.push(at + 'kindles is true or absent');
   if (row.flees !== undefined && row.flees !== true) out.push(at + 'flees is true or absent');
   if (row.whirlsMs !== undefined && !(Number.isInteger(row.whirlsMs) && row.whirlsMs > 0 && row.whirlsMs % HUNT_TUNING.stepMs === 0 && row.whirlsPm > 0 && Number.isInteger(row.sweepsWide) && row.sweepsWide >= 1 && row.sweepsWide <= 3)) out.push(at + 'whirlsMs is whole sub-steps, beside a whirlsPm and a sweepsWide of 1..3 tiles');

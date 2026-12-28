@@ -902,6 +902,8 @@ export const MORE_WORDS = {
   'Toad': 'Ropucha',
   'Lured': 'Zwabiony',
   'Crossed Out': 'Skreślenie',
+  'In the Air': 'W powietrzu',
+  'Pinned': 'Przygwożdżenie',
   'Back From the Page': 'Powrót z Kart',
   'Thrown Back': 'Zwrot do Nadawcy',
   'Harvest Supper': 'Dożynki',

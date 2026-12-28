@@ -23,7 +23,7 @@ import { blowSoundOf } from '../data/sounds.js';
 /* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
 const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight', ram: 'ram', pierce: 'straight_through', ride: 'ride', keg: 'keg_set', plant: 'scarecrow' });
 /* ...and one that throws nothing, by its name */
-const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror', sentry_turret: 'crossbow_set', crossed_out: 'crossed', back_from_the_page: 'page', hammerfall: 'hammerfall', let_fly: 'let_it_fly', short_fuse: 'fuses_lit', breaking_wave: 'breaking_wave', living_flame: 'flame_up' });
+const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror', sentry_turret: 'crossbow_set', crossed_out: 'crossed', back_from_the_page: 'page', hammerfall: 'hammerfall', let_fly: 'let_it_fly', short_fuse: 'fuses_lit', breaking_wave: 'breaking_wave', living_flame: 'flame_up', bowled_over: 'bowled_over', tear_loose: 'pin_down', loose_binding: 'unbound' });
 
 /**
  * @param {object} ev  a timeline event

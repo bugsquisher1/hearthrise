@@ -103,6 +103,8 @@ export const IRONHUD = {
   times: '{span} × {n}',
   span_over: '{span} w ciągu {secs} s',
   of_basic: '{pct}% zwykłego ataku',
+  of_basic_every: '{pct}% zwykłego ataku co {secs} s',
+  second_hit: 'Drugi cios',
   of_basic_over: '{pct}% zwykłego ataku w ciągu {secs} s',
   of_health: '{pct}% maks. zdrowia',
   of_health_over: '{pct}% maks. zdrowia w ciągu {secs} s',

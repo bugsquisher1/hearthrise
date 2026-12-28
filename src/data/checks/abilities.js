@@ -77,7 +77,7 @@ export function validate(rows = ABILITIES) {
     if (r.keeps !== undefined && !(r.keeps === true && r.turnsMs)) bad('keeps is true beside turnsMs');
     if (r.stunMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.stunMs) && r.stunMs >= STATUSES.stunned.durationMs && r.stunMs % step === 0)) bad('stunMs is whole sub-steps, at least a Stun, on a row that takes one monster');
     if (r.tossMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.tossMs) && r.tossMs > 0 && landsBlow(r))) bad('tossMs is a time in the air on a row that hits one monster');
-    if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, 3) && landsBlow(r))) bad('spreads is 1..3 tiles on a row that hits one monster');
+    if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, r.copies ? 5 : 3) && landsBlow(r))) bad('spreads is 1..3 tiles (5 for one that copies) on a row that hits one monster');
     if (r.turns !== undefined && !(r.turnsMs && permille(r.turns, 2, 3))) bad('turns is 2..3 monsters beside turnsMs');
     if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7)) && !(r.rescues && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
     if (r.drags !== undefined && !(r.reach && permille(r.drags, 1, 4) && landsBlow(r))) bad('drags is 1..4 monsters on a row with a reach that lands blows');
@@ -143,7 +143,7 @@ export function validate(rows = ABILITIES) {
     if (r.again !== undefined && !(r.again === true && landsBlow(r))) bad('again is true on a row that lands blows, or absent');
     if (r.selfStacks !== undefined && !(Number.isInteger(r.selfStacks) && r.selfStatus && STATUSES[r.selfStatus] && r.selfStacks >= 2 && r.selfStacks <= STATUSES[r.selfStatus].maxStacks)) bad('selfStacks is 2 or more of its selfStatus, up to its maxStacks');
     if (r.costHpPm !== undefined && !(Number.isInteger(r.costHpPm) && r.costHpPm >= 1 && r.costHpPm <= 300 && r.target === 'self' && r.selfStatus)) bad('costHpPm is a whole permille 1..300 of the caster\'s Health on a self row with a selfStatus');
-    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.selfStatus && !r.allyStatus) bad('a friendly target with no heal and no shield');
+    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.selfStatus && !r.allyStatus && !r.feeds) bad('a friendly target with no heal and no shield');
     /* A PARTY row heals or shields every living hero within its radius (the tiles round the caster), never both, or lays its `allyStatus` alone. */
     if (r.target === 'party' && !heals(r) && !shells(r) && !r.allyStatus) bad('a party row with no heal, no shield and no status');
     /* A heal or a shell lands on a friend, never on a monster. */

@@ -891,6 +891,8 @@ export const MORE_WORDS = {
   'Toad': 'Sapo',
   'Lured': 'Atraído',
   'Crossed Out': 'Nome Riscado',
+  'In the Air': 'No Ar',
+  'Pinned': 'Preso ao Chão',
   'Back From the Page': 'De Volta da Página',
   'Thrown Back': 'Devolvido',
   'Harvest Supper': 'Ceia da Colheita',

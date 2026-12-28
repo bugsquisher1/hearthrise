@@ -95,6 +95,9 @@ export const DASH = Object.freeze({ of: 'cross_cut', r: 3, clockMs: 16000, ms: 1
    fire jumps every `everyMs`, and from an enemy that falls, to at most `most` others within `r` tiles. Fire that has moved on `steps` times goes no farther */
 export const FLAME = Object.freeze({ on: 'ablaze', status: 'living_flame', everyMs: 2000, r: 2, most: 2, steps: 4 });
 
+/* THE SUPPER (Harvest Supper, src/core/hunt/late-ultimates.js serve): what everyone in the party holds after it; the rest is the ability's row */
+export const SUPPER = Object.freeze({ status: 'supper' });
+
 /* NOTHING WASTED (abilities.js `spendsSaved`): the most healing it holds, permille of a full Health bar. GET BEHIND ME (`rescues`): how many enemies turn */
 export const SAVED = Object.freeze({ most: 4000 }), COVER = Object.freeze({ turns: 3 });
 

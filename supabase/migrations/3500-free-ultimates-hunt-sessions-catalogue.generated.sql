@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 6a470592b904168cf3a8a1f59c8cf9e6fbcf07ac4b308ccc542bb56015681925
+--   digest: b2291b366e3e099f288f2772a2febe2c7fdc0ace122313b5e77a686f49a8ad38
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1579 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 122 abilities, 10 action-set options, 39 hunt grounds
@@ -1283,7 +1283,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('hammerfall', array['club']::text[], 'offense', 40000, 18, null, 0, true, 31, null, 'turning_cut'),
   ('harrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 32, 'turning_cut', null),
   ('harvest_ring', array['scythe']::text[], 'offense', 8000, 8, null, 0, true, 82, null, 'full_circle'),
-  ('harvest_supper', array['scythe']::text[], 'support', 40000, 14, null, 0, true, 87, null, 'gather_in'),
+  ('harvest_supper', array['scythe']::text[], 'support', 40000, 10, null, 0, true, 87, null, 'gather_in'),
   ('held_breath', array['restoration']::text[], 'support', 60000, 120, 'chalked_water_rune', 0, true, 121, null, 'spring_tide'),
   ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 100, null, null),
   ('hold_ground', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 72, null, 'shield_brace'),
@@ -1345,7 +1345,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('straight_through', array['ranged']::text[], 'offense', 40000, 18, null, 1, true, 56, null, 'raking_shot'),
   ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 55, 'mend', null),
   ('tangle', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 83, null, 'shackle'),
-  ('tear_loose', array['javelin']::text[], 'offense', 40000, 16, null, 0, true, 74, null, 'spear_volley'),
+  ('tear_loose', array['javelin']::text[], 'offense', 40000, 14, null, 0, true, 74, null, 'spear_volley'),
   ('thorn_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 116, null, 'protective_ward'),
   ('thrown_back', array['javelin']::text[], 'support', 40000, 14, null, 0, true, 75, null, 'shield_brace'),
   ('topple', array['club']::text[], 'offense', 40000, 16, null, 0, true, 30, null, 'turning_cut'),
@@ -4218,7 +4218,6 @@ begin
     ('half_moon', 'offense', array['sword']::text[], null::text, 0),
     ('harrow', 'offense', array['dual_axe']::text[], null::text, 0),
     ('harvest_ring', 'offense', array['scythe']::text[], null::text, 0),
-    ('harvest_supper', 'support', array['scythe']::text[], null::text, 0),
     ('held_breath', 'support', array['restoration']::text[], 'chalked_water_rune', 0),
     ('hoarfrost', 'offense', array['destruction']::text[], 'chalked_ice_rune', 0),
     ('hush', 'support', array['destruction']::text[], null::text, 0),

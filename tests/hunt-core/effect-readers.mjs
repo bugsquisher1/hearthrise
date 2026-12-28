@@ -230,7 +230,7 @@ const mutants = [
     edits: [['src/data/condition-metrics.js', '.filter((s) => s.maxStacks > 1 && !s.hidden && !s.ground));', '.filter((s) => s.maxStacks > 1 && !s.ground));'],
       ['src/data/condition-metrics.js', '.filter((s) => !s.hidden && !s.ground).map((s) => s.id));', '.filter((s) => !s.ground).map((s) => s.id));']] },
   { name: '[e2] the status reader stops reading dealtPm by its field', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"]] },
+    edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"], ['src/core/hunt/pack-state.js', 'r.dealtPm < 0', "r['dealt' + 'Pm'] < 0"]] },
   { name: 'a persisted unit field nothing reads', case: 'every-persisted-unit-field-is-read',
     edits: [['src/core/hunt/abilities.js', "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int']]),", "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int'], ['slowUntil', 'int']]),"]] },
 ];

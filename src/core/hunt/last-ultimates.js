@@ -116,7 +116,7 @@ export function crossbowShot(inst, u, reach) {
   if (!st || !u.cds || !Number.isInteger(u.cds['~xbow'])) return null;
   const row = STATUSES[st.s], stood = row.durationMs - st.left, k = u.cds['~xbow'], at = { x: k % 65536, y: Math.floor(k / 65536) };
   if (stood <= 0 || stood % row.shotMs) return null;
-  const t = engaged(inst, u).filter((m) => m.alive && inSight(inst, at, m, reach)).sort((a, b) => (dist2(a, at) - dist2(b, at)) || (a.id - b.id))[0];
+  const t = engaged(inst, u).filter((m) => m.alive && inSight(inst, at, m, reach)).sort((a, b) => (+(looseOnAlly(inst, u, b) || b.target === u.id) - +(looseOnAlly(inst, u, a) || a.target === u.id)) || (dist2(a, at) - dist2(b, at)) || (a.id - b.id))[0];
   return t ? { row, t, at } : null;
 }
 

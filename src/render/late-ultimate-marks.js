@@ -7,6 +7,7 @@
 //   cross   the line drawn twice through an enemy's name
 //   leaf    pages torn loose, and the ink that runs together under them
 //   wheel   the javelin spun before the party
+//   gust    the wind under a pack that was bowled over
 //   supper  a loaf, a cheese and a mug over the table's heads
 import { BIG_MOVE_LOOK, sheet } from './big-move-marks.js';
 
@@ -72,13 +73,13 @@ export const crossPixels = (x, y, age, ms, alpha) => sheet(alpha, (put) => {
   }
 });
 
-/** Pages torn out round (x, y), `k` 0 to 1: they fly up, turn, and fall as the ink under them runs together. */
-export const leafPixels = (x, y, k, alpha) => sheet(alpha, (put) => {
+/** Pages torn out round (x, y), `k` 0 to 1, `size` times as many and as far: they fly up, turn, and fall as the ink under them runs together. */
+export const leafPixels = (x, y, k, alpha, size = 1) => sheet(alpha, (put) => {
   if (k < 0 || k >= 1) return;
-  const pool = 20 * Math.sin(Math.min(1, k * 1.3) * Math.PI * 0.5) * clamp((1 - k) * 3);
+  const pool = 20 * size * Math.sin(Math.min(1, k * 1.3) * Math.PI * 0.5) * clamp((1 - k) * 3);
   for (let a = 0; a < TAU; a += 0.04) for (let r = 0; r < pool; r++) if (r < pool * (0.75 + 0.25 * Math.sin(a * 5 + 1))) put(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.45, r > pool * 0.7 ? 'blood' : 'flame-dark', 15);
-  for (let i = 0; i < 11; i++) {
-    const a = i * 0.9 + k * 7, far = 9 + 19 * spot(i + 4), up = 10 + 44 * k * (0.5 + spot(i)), w = 5 * Math.cos(k * 14 + i), n = Math.round(16 * clamp((1 - k) * 2.4));
+  for (let i = 0; i < 11 * size; i++) {
+    const a = i * 0.9 + k * 7, far = (9 + 19 * spot(i + 4)) * size, up = 10 + 44 * k * (0.5 + spot(i)), w = 5 * Math.cos(k * 14 + i), n = Math.round(16 * clamp((1 - k) * 2.4));
     for (let u = -Math.abs(w); u <= Math.abs(w); u++) for (let v = -6; v <= 6; v++) put(x + Math.cos(a) * far + u, y - up + Math.sin(a) * far * 0.4 + v + u * 0.3, Math.abs(v) === 6 ? 'steel-edge' : v % 3 === 0 && Math.abs(u) < Math.abs(w) - 1 ? 'blood' : 'spark', n);
   }
 });
@@ -112,4 +113,15 @@ export const warmPixels = (x, y, age, ms, alpha) => sheet(alpha, (put) => {
   if (age < 0 || age >= ms) return;
   const n = Math.min(1, age / 250) * Math.min(1, (ms - age) / 400);
   for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + age / 420, h = (age / 26 + i * 7) % 22; dot(put, x + Math.cos(a) * 14, y + Math.sin(a) * 14 * flat - h, 1.4 * (1 - h / 30), h < 8 ? 'flame-hot' : 'ember', Math.round(14 * n * (1 - h / 26))); }
+});
+
+/** The wind that holds a pack up over (x, y) at `age` of `ms`: rings of it at three heights, turning, and grass and grit carried round. */
+export const gustPixels = (x, y, age, ms, alpha) => sheet(alpha, (put) => {
+  if (age < 0 || age >= ms) return;
+  const near = clamp(age / 260) * clamp((ms - age) / 260);
+  for (let ring = 0; ring < 4; ring++) {
+    const h = 6 + ring * 30, r = 34 + ring * 13, turn = age / (190 + ring * 30) + ring * 1.7;
+    for (const half of [0, Math.PI]) for (let i = 0; i < 110; i++) { const k = i / 110, a = turn + half + k * 1.9; for (let q = 0; q < 1 + 3 * k; q++) put(x + Math.cos(a) * r, y - h + q + Math.sin(a) * r * 0.36, k > 0.6 && q < 2 ? 'snow' : 'steel-lit', Math.round(15 * k * near)); }
+  }
+  for (let i = 0; i < 34; i++) { const k = (age / 1100 + spot(i)) % 1, a = age / 210 + i * 2.1, r = 26 + 40 * spot(i + 30); for (const q of [0, 1]) put(x + Math.cos(a) * r + q, y - 110 * k + Math.sin(a) * r * 0.36, i % 3 ? 'dust' : 'spark', Math.round(15 * near * Math.sin(k * Math.PI))); }
 });

@@ -5,11 +5,14 @@
 //   LG-2 SCARECROW: it drops in where the enemies stand, sways while they hack at it (`hack`: their own swings, turned to it), shakes, and goes up in straw and fire.
 //   LG-3 POWDER KEG: a keg on the enemy's back, its fuse as long as the time left.
 //   LG-4 CROSSED OUT: two red strokes through the enemy, there until it falls.
-//   LG-5 BACK FROM THE PAGE: pages fly up, and the last enemy that fell stands there again in red ink, going from enemy to enemy.
+//   LG-5 BACK FROM THE PAGE: pages fly up, and the enemy it copies (the cast's `as`) stands there again in red ink and fights as it did (`ink`: pack-ultimates.js INK).
+//        A Brute's slam shakes the ground, a Caster's fire goes off among them, an Archer shoots from where it stands, and a Warder is hacked at.
 //   LG-6 THROWN BACK: the javelin spins before the hero, and each thing thrown at the party goes home as a streak of fire.
 //   LG-7 HARVEST SUPPER: a loaf, a mug and a cheese over the party's heads, and warmth round their feet while they are quick.
 import { ABILITIES } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
+import { INK as INK_ACTS } from '../core/hunt/pack-state.js';
+import { streakPixels } from '../render/last-ultimate-marks.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
 import { chaffPixels, crossPixels, kegPixels, leafPixels, returnPixels, spearPixels, strawPixels, supperPixels, warmPixels, wheelPixels } from '../render/late-ultimate-marks.js';
 
@@ -19,7 +22,7 @@ const RIDE = Object.freeze({ there: 0.36, kick: 0.5, up: 12, over: 46, len: 40 }
 /* how an ink copy goes to the next enemy, ms, and how far beside it it stands, tiles */
 const INK = Object.freeze({ goMs: 420, beside: 0.85, pour: 'smoke_cinnabar' });
 const BLOT = Object.freeze(['flame', 'blood', 'blood', 'flame-dark', 'steel-edge']);
-const RETURN_MS = 240, SUPPER_MS = 1700, LEAF_MS = 900, CHAFF_MS = 700, HACK = Object.freeze({ everyMs: 1000, swingMs: 520 });
+const SWING_MS = 560, SHOT_MS = 170, RETURN_MS = 240, SUPPER_MS = 1700, LEAF_MS = 900, CHAFF_MS = 700, HACK = Object.freeze({ everyMs: 1000, swingMs: 520 });
 
 /** When the kicked enemy is struck. */
 export const rideOf = (foes, place, ms) => foes.filter((t) => place(t)).map((t) => ({ t, out: Math.round(ms * RIDE.there), back: Math.round(ms * RIDE.there) }));
@@ -43,7 +46,7 @@ export function rideHops(ev, start, spot) {
 /** What a scene keeps of these: where each scarecrow and ink copy stands, whose keg and whose name. */
 export function createLateLooks() {
   const wheel = new Map(), ink = new Map(), seen = new Map(), lured = new Map();
-  let fell = null, straw = null;
+  let fell = null, straw = null; const copied = new Map();
   const blast = (start, by, p, tones, size, lift = 0.4) => ({ start, life: BIG_MOVE_LOOK.blastMs, lift, by, x: p.x, y: p.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, tones, alpha, size) });
   const slam = (start, by, p, size) => ({ start, life: BIG_MOVE_LOOK.slamMs, lift: 0, by, x: p.x, y: p.y, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, size) });
   const on = (ev, start, ms, key, paint) => ({ start, life: ms, lift: 0, by: ev.u, follow: ev.t, ends: ev.t, solo: key + ev.t, paint });
@@ -51,19 +54,22 @@ export function createLateLooks() {
   const inkAt = (h, now) => { const q = smooth(clamp((now - h.go) / INK.goMs)); return { x: h.x0 + (h.x - h.x0) * q, y: h.y0 + (h.y - h.y0) * q }; };
 
   function play(ev, start, spot) {
+    if (ev.type === 'cast' && ev.as !== undefined) copied.set(ev.u, { d: seen.get(ev.as) || null, k: INK_ACTS[ev.ink] || {} });
     if (ev.type === 'kill' && seen.has(ev.t)) { fell = seen.get(ev.t); return []; }
     const at = ev.t !== undefined ? spot(ev.t, start) : null;
     if (!at) return [];
     if (ev.type === 'status_on') {
       const ms = STATUSES[ev.status] ? STATUSES[ev.status].durationMs : 0;
       if (ev.status === 'keg') return [on(ev, start, STATUSES.keg.burstsMs, 'keg:', ([x, y], age, alpha) => kegPixels(x, y, age, STATUSES.keg.burstsMs, alpha))];
-      if (ev.status === 'lured') { lured.set(ev.t, { from: start, to: start + ms, at: straw }); return []; }
+      if (ev.status === 'lured') { { const h = ink.get(ev.u); lured.set(ev.t, { from: start, to: start + ms, at: h && start < h.to && h.k.draws ? { x: h.x, y: h.y } : straw }); } return []; }
       if (ev.status === 'crossed') return [on(ev, start, ms, 'crossed:', ([x, y], age, alpha) => crossPixels(x, y, age, ms, alpha))];
       if (ev.status === 'thrown_back') { wheel.set(ev.t, -Infinity); return [on(ev, start, ms, 'wheel:', ([x, y], age, alpha) => wheelPixels(x, y, age, ms, start + age - (wheel.get(ev.t) || -Infinity), alpha))]; }
       if (ev.status === 'supper') return [{ ...on(ev, start, SUPPER_MS, 'supper:', ([x, y], age, alpha) => supperPixels(x, y, age, SUPPER_MS, ev.t, alpha)) }, on(ev, start, ms, 'warm:', ([x, y], age, alpha) => warmPixels(x, y, age, ms, alpha))];
       if (ev.status === 'paged') {
         const near = [...seen.values()].filter((d) => d.now >= start - 1500).sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0], x = at.x + 1.2, y = at.y;
-        ink.set(ev.t, { d: fell || near || null, from: start, to: start + ms, go: start, hit: -Infinity, flip: false, x0: x, y0: y, x, y });
+        const was = copied.get(ev.t) || { d: null, k: {} };
+        copied.delete(ev.t);
+        ink.set(ev.t, { d: was.d || fell || near || null, k: was.k, hits: 0, from: start, to: start + ms, go: start, hit: -Infinity, flip: false, x0: x, y0: y, x, y });
         return [{ start, life: LEAF_MS, lift: 0, by: ev.t, x, y, paint: ([px, py], age, alpha) => leafPixels(px, py, age / LEAF_MS, alpha) }, { ...blast(start + ms - 60, ev.t, { x, y }, BLOT, 0.5), paint: (_, age, alpha, mid) => { const h = ink.get(ev.t), p = h ? inkAt(h, start + ms) : { x, y }; return blastPixels(...mid(p.x, p.y), age, BLOT, alpha, 0.5); } }];
       }
       return [];
@@ -76,8 +82,14 @@ export function createLateLooks() {
       }
       if (ev.ability === 'back_from_the_page') {
         const h = ink.get(ev.u); if (!h) return [];
-        const now = inkAt(h, start); h.flip = at.x < now.x; Object.assign(h, { x0: now.x, y0: now.y, x: at.x + (h.flip ? INK.beside : -INK.beside), y: at.y, go: start - 120, hit: start });
-        return [blast(start + 160, ev.u, at, BLOT, 0.38, 0.5)];
+        const now = inkAt(h, start), first = h.hit !== start; h.flip = at.x < now.x;
+        if (h.k.far) {
+          h.hit = start;
+          if (h.k.r) return [...(first ? [slam(start, ev.u, at, 1.1)] : []), blast(start, ev.u, at, BLOT, 0.8, 0.5)];
+          return [{ start: start - SHOT_MS, life: SHOT_MS, lift: 0.7, by: ev.u, x: now.x, y: now.y, paint: (_, age, alpha, mid) => { const k = age / SHOT_MS; return streakPixels(...mid(now.x, now.y), ...mid(now.x + (at.x - now.x) * k, now.y + (at.y - now.y) * k), alpha); } }, blast(start, ev.u, at, BLOT, 0.45, 0.5)];
+        }
+        if (first) Object.assign(h, { x0: now.x, y0: now.y, x: at.x + (h.flip ? INK.beside : -INK.beside), y: at.y, go: start - 120, hit: start });
+        return [...(first && h.k.r ? [slam(start + 160, ev.u, at, 1.7), blast(start + 160, ev.u, at, GRIT, 1, 0.2)] : []), blast(start + 160, ev.u, at, BLOT, h.k.r ? 0.6 : 0.38, 0.5)];
       }
       return [];
     }
@@ -107,15 +119,15 @@ export function createLateLooks() {
       if (n > 0 && t < HACK.swingMs) { d.anim = 'attack'; d.frame = Math.min(n - 1, Math.floor((t / HACK.swingMs) * n)); }
     },
     /** The ink copies among `drawn` at `now`, in the shape of what fell last; and a note of every monster seen, whose shape the next one may take. */
-    copies(drawn, now, isHero) {
+    copies(drawn, now, isHero, frames) {
       for (const d of drawn) if (d && !d.under && d.id && !isHero(d.unit)) seen.set(d.unit, { id: d.id, x: d.x, y: d.y, frame: d.frame, now });
       if (seen.size > 80) for (const [u, d] of seen) if (now - d.now > 20000) seen.delete(u);
       const out = [];
       for (const [u, h] of ink) {
         if (now >= h.to) { ink.delete(u); continue; }
         if (!h.d || now < h.from + LEAF_MS * 0.45) continue;
-        const p = inkAt(h, now), hit = now - h.hit, live = drawn.find((d) => d && !d.under && d.id === h.d.id);
-        out.push({ id: h.d.id, x: p.x + (hit >= 0 && hit < 200 ? Math.sin((hit / 200) * Math.PI) * (h.flip ? -0.3 : 0.3) : 0), y: p.y, anim: 'idle', dir: h.flip ? 'w' : 'e', diag: null, frame: live && live.anim === 'idle' ? live.frame : 0, alpha: 0.95, grey: 0, under: false, pour: INK.pour });
+        const p = inkAt(h, now), hit = now - h.hit, live = drawn.find((d) => d && !d.under && d.id === h.d.id), dir = h.flip ? 'w' : 'e', n = frames && hit >= -160 && hit < SWING_MS - 160 ? frames(h.d.id, 'attack', dir) : 0;
+        out.push({ id: h.d.id, x: p.x + (hit >= 0 && hit < 200 ? Math.sin((hit / 200) * Math.PI) * (h.flip ? -0.3 : 0.3) : 0), y: p.y, anim: n > 0 ? 'attack' : 'idle', dir, diag: null, frame: n > 0 ? Math.min(n - 1, Math.floor(((hit + 160) / SWING_MS) * n)) : live && live.anim === 'idle' ? live.frame : 0, alpha: 0.95, grey: 0, under: false, pour: INK.pour });
       }
       return out;
     },

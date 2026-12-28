@@ -852,6 +852,39 @@ def breaking_wave(im):
     put(im, outline(w)); d = layer()
     for x, y in ((26, 6), (28, 12), (24, 4), (27, 17), (7, 6), (5, 11)): fill(d, x, y, x, y + 1, 'ffffff')
     put(im, d); plus(im, 9, 21)
+@icon
+def bowled_over(im):
+    g = layer(); fill(g, 8, 27, 23, 28, '1c232c'); fill(g, 11, 26, 20, 26, '1c232c'); put(im, g)
+    h = layer()
+    blob(h, ["..bb.......bb...", "..bbb.....bbb...", "...gbb...bbg....", "....ggg.ggg.....", ".a..gggggggg....", ".aa.ggGgggggaa..", "..aagGGggggggaa.", "...aggGgggg...aa", "....ggggggg.....", "...ffffffff.....", "eeffffffffffee..", ".efwkffffwkfe...", "...ffffffff.....", "...fwkkkkwf.....", "....ffffff......"], 8, 6, {'g': 'a02c24', 'G': '5e1a1f', 'b': '6b3f1c', 'a': '73944c', 'f': '8fb05c', 'e': '557a3e', 'w': 'fff3c4', 'k': '1a0a0a'})
+    put(im, outline(h)); o = layer(); crescent(o, 14, 13, 13, -20, 85, ('ffffff', 'dfe6ea', '9fb4c0'), 4); crescent(o, 17, 14, 13, 160, 262, ('ffffff', 'dfe6ea', '9fb4c0'), 4); put(im, o)
+    for x, y in ((5, 24), (25, 5)): l = layer(); fill(l, x, y, x + 1, y + 1, 'c49a5c'); put(im, outline(l))
+@icon
+def tear_loose(im):
+    g = layer(); fill(g, 3, 24, 28, 28, '6b5236'); fill(g, 3, 24, 28, 24, '8a6c48'); put(im, g)
+    for x in (6, 26):
+        j = layer(); line(j, x, 11, x, 23, '9a6c3c', 1)
+        for k in range(5): line(j, x - (k + 1) // 2, 20 + k, x + (k + 1) // 2, 20 + k, 'c4ccd2', 1)
+        fill(j, x, 9, x, 11, 'a02c24'); d = layer(); fill(d, x - 3, 24, x + 3, 25, '4a3826'); put(im, outline(j)); put(im, d)
+    c = layer(); fill(c, 11, 24, 21, 26, '3a2a1c'); put(im, c)
+    a = layer(); fill(a, 13, 18, 19, 27, 'f08a2c'); fill(a, 14, 16, 18, 27, 'ffd36a'); fill(a, 15, 20, 17, 27, 'fff3c4'); put(im, a)
+    j = layer(); fill(j, 15, 8, 17, 19, 'c49a5c'); fill(j, 17, 8, 17, 19, '7a4f26')
+    for k in range(9):
+        w = k if k < 4 else 7 - k if k < 7 else 0; line(j, 16 - w, 3 + k, 16 + w, 3 + k, 'ffffff' if k < 3 else 'dfe6ea', 1); fill(j, 17, 3 + k, 16 + max(w, 1), 3 + k, '8a9aa8')
+    fill(j, 14, 17, 18, 18, 'a02c24'); put(im, outline(j))
+    for x, y in ((10, 20), (22, 19), (11, 14), (22, 13)): l = layer(); fill(l, x, y, x + 1, y + 1, '8a6c48'); put(im, outline(l))
+    sparks(im, ((12, 17), (20, 16), (21, 22), (11, 23)), 'ffd36a')
+@icon
+def loose_binding(im):
+    b = layer()
+    for x in range(-12, 13):
+        y = 21 + round(1.5 * math.cos(x / 12 * math.pi)); line(b, 16 + x, y, 16 + x, y + 5, 'e6dcbc' if x else '8a7a5c', 1); dot(b, 16 + x, y + 6, '4a2c6a')
+    put(im, outline(b)); a = layer(); arc(a, 16, 20, 11, 200, 250, 'b07ae0', 1); arc(a, 16, 20, 11, 290, 340, 'b07ae0', 1); line(a, 16, 20, 16, 13, 'b07ae0', 1); put(im, a)
+    for x, y, t in ((4, 9, 1), (13, 3, 0), (22, 9, -1)):
+        l = layer()
+        for r in range(8): fill(l, x + (t * r) // 4, y + r, x + 6 + (t * r) // 4, y + r, 'f4ecd0' if r < 6 else 'c9bfa0')
+        m = x + 1 + (t * 2) // 4; fill(l, m, y + 1, m + 4, y + 4, '7a3cb0'); dot(l, m + 1, y + 2, 'f4ecd0'); dot(l, m + 3, y + 2, 'f4ecd0'); dot(l, m, y + 4, 'f4ecd0'); dot(l, m + 4, y + 4, 'f4ecd0'); put(im, outline(l))
+    sparks(im, ((11, 16), (21, 17), (6, 5), (26, 5)), 'd8b0ff')
 names = sys.argv[3:] or list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

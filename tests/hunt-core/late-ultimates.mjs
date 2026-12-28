@@ -3,10 +3,9 @@
 //   ride        the hero rides to the enemy on the mage before a healthier one, knocks it down and has it after itself; the hero never leaves its tile; a boss is not knocked down
 //   straw       what stands round it does nothing for four seconds, a boss fights on; then it bursts on everything within two tiles, once
 //   keg         it goes off after five seconds, or as the enemy falls, for more the more the enemy took; what stands three tiles away is not hit
-//   crossed     a hit that leaves it under a fifth of its Health kills it and makes the ability ready again; over that it lives; a boss is never crossed out
-//   ink         the copy strikes once a second for twelve, going on to the next enemy when one falls, wherever its hero is
+//   crossed     a hit that leaves it under 35% of its Health kills it; over that it lives; a boss is never crossed out
+//   ink         the copy strikes twice a second for twelve (a small enemy's; pack-ultimates.mjs has the others), going on to the next enemy when one falls, wherever its hero is
 //   thrown      a monster's blow from afar lands on the monster while it lasts, for a party mate too; one from beside the hero, and one after it, hurt as ever
-//   supper      every hero of the party attacks faster
 //   tree-slot   each plays from step 8 of its tree in the place of the one it blocks, and none blocks a Counter
 import { suiteH4 } from './fixtures/h4.js';
 import { casts, facing, holds, lost, of } from './fixtures/ultimates.js';
@@ -45,30 +44,29 @@ const cases = {
     const x = await run(0), [t, by, off] = x.mons; x.step(4800, casts(M, x)); if (lost(by)) return 'it went off early'; x.step(400, casts(M, x));
     const plain = lost(by); if (!(plain > 0) || lost(off)) return 'it hit ' + plain + ' and ' + lost(off);
     if (holds(t, 'keg')) return 'it still stands there';
-    const y = await run(10000); y.step(5200, casts(M, y)); if (lost(y.mons[1]) - plain < 2990 || lost(y.mons[1]) - plain > 3010) return '10,000 damage made it ' + (lost(y.mons[1]) - plain) + ' stronger';
+    const y = await run(10000); y.step(5200, casts(M, y)); if (lost(y.mons[1]) - plain < 4990 || lost(y.mons[1]) - plain > 5010) return '10,000 damage made it ' + (lost(y.mons[1]) - plain) + ' stronger';
     if (y.counts('powder_keg') !== lost(y.mons[1]) + (lost(y.mons[0]) - 10000 - (lost(t) - plain))) return 'the report counts ' + y.counts('powder_keg');
     const z = await run(0, 2000); z.hit(z.mons[0], 5000); return !z.mons[0].alive && lost(z.mons[1]) > plain ? null : 'it fell and the keg gave ' + lost(z.mons[1]);
   },
   crossed: async (M) => {
     const start = async (hp, kind = 'swarm') => { const x = await facing(M, [{ x: 14, y: 3, hp, kind }], { role: 'mage', arm: 'grimoire' }, 7); x.h.cds = { crossed_out: 999999 }; x.fire('crossed_out', x.mons[0]); return x; };
-    const x = await start(16000), t = x.mons[0]; if (!holds(t, 'crossed') || !t.alive) return 'its name is whole';
-    x.hit(t, t.hp - 10100); if (!t.alive) return 'it fell over the line, at ' + t.hp;
+    const x = await start(30000), t = x.mons[0]; if (!holds(t, 'crossed') || !t.alive) return 'its name is whole';
+    x.hit(t, t.hp - 17600); if (!t.alive) return 'it fell over the line, at ' + t.hp;
     const n = x.sc.events.length; x.hit(t, 200); if (t.alive) return 'it lives on at ' + t.hp;
     if (!x.sc.events.slice(n).some((e) => e.type === 'kill' && e.t === t.id)) return 'nobody was told';
-    if (x.h.cds.crossed_out !== undefined) return 'the ability is not ready again';
+    if (!(x.h.cds.crossed_out > x.sc.atMs)) return 'the ability is ready again before its time';
     if (x.counts('crossed_out') !== 1) return 'the report counts ' + x.counts('crossed_out');
-    const p = await start(16000), m = p.mons[0], was = p.sc.events.length; p.inst.ground = { ...(p.inst.ground || {}), practice: { floorPm: 100 } }; p.hit(m, m.hp - 9000);
+    const p = await start(30000), m = p.mons[0], was = p.sc.events.length; p.inst.ground = { ...(p.inst.ground || {}), practice: { floorPm: 100 } }; p.hit(m, m.hp - 9000);
     if (!m.alive || m.hp !== m.maxHp) return 'in a practice fight it stands at ' + m.hp + ' of ' + m.maxHp;
     if (p.sc.events.slice(was).some((e) => e.type === 'kill' || e.type === 'xp')) return 'a practice fight counts a kill';
-    if (p.h.cds.crossed_out !== undefined) return 'in a practice fight the ability is not ready again';
-    const y = await start(16000, 'boss'); if (holds(y.mons[0], 'crossed')) return 'a boss is crossed out'; y.hit(y.mons[0], 9000); if (!y.mons[0].alive) return 'a boss fell to it';
-    const z = await start(16000); z.step(10100); z.hit(z.mons[0], z.mons[0].hp - 5000); return z.mons[0].alive ? null : 'it lasts for good';
+    const y = await start(30000, 'boss'); if (holds(y.mons[0], 'crossed')) return 'a boss is crossed out'; y.hit(y.mons[0], 9000); if (!y.mons[0].alive) return 'a boss fell to it';
+    const z = await start(30000); z.step(10100); z.hit(z.mons[0], z.mons[0].hp - 5000); return z.mons[0].alive ? null : 'it lasts for good';
   },
   ink: async (M) => {
     const x = await facing(M, [{ x: 13, y: 3, hp: 1500 }, { x: 15, y: 3 }, { x: 20, y: 3 }], { role: 'mage', arm: 'grimoire' }, 7), [a, b, c] = x.mons; x.inst.heroes[1].slots = [];
     x.fire('back_from_the_page', x.h); x.h.x = 5; const hits = []; let n = x.sc.events.length;
     x.step(15000, () => { M.abilities.castAbilities(x.inst, x.sc); for (const e of x.sc.events.slice(n)) if (e.type === 'dmg' && e.ability === 'back_from_the_page') hits.push(e); n = x.sc.events.length; });
-    if (hits.length < 11 || hits.length > 12) return 'it struck ' + hits.length + ' times';
+    if (hits.length < 22 || hits.length > 24) return 'it struck ' + hits.length + ' times';
     if (a.alive || !lost(b) || lost(c)) return 'it struck ' + [a.alive, lost(b), lost(c)].join();
     const all = hits.reduce((s, e) => s + e.amount, 0); return Math.abs(x.counts('back_from_the_page') - all) <= 1 ? null : 'the report counts ' + x.counts('back_from_the_page') + ' of ' + all;
   },
@@ -80,15 +78,10 @@ const cases = {
     if (!(blow(near, x.h) > 0) || lost(near)) return 'a blow from beside it was thrown back';
     if (!(blow(far, x.h, { id: 'poison', dot: true }) > 0)) return 'a tick was thrown back';
     if (x.counts('thrown_back') !== lost(far)) return 'the report counts ' + x.counts('thrown_back');
-    x.step(5100); return blow(far, x.h) > 0 ? null : 'it lasts for good';
-  },
-  supper: async (M) => {
-    const x = await facing(M, [{ x: 13, y: 3 }], { role: 'melee_dps', arm: 'scythe' }, 2), friend = x.mate(2, 10), E = await of(M, 'src/core/hunt/status-effects.js'), quick = () => [x.h, friend].map((h) => E.effectPm(h, 'quickPm')).join();
-    if (quick() !== '0,0') return 'they are fast before it: ' + quick();
-    x.fire('harvest_supper', x.h); return quick() === '400,400' ? null : 'the party attacks faster by ' + quick();
+    x.step(7100); return blow(far, x.h) > 0 ? null : 'it lasts for good';
   },
   'tree-slot': async (M) => {
-    for (const id of ['dont_let_go', 'scarecrow', 'powder_keg', 'crossed_out', 'back_from_the_page', 'thrown_back']) {
+    for (const id of ['dont_let_go', 'scarecrow', 'powder_keg', 'crossed_out', 'back_from_the_page', 'thrown_back', 'bowled_over', 'tear_loose', 'loose_binding', 'harvest_supper']) {
       const row = M.AD.ABILITIES[id], got = (n) => M.AD.learnedMove(id, { [row.tree]: n });
       if (got(7) !== row.pair || got(8) !== id || !M.AD.rivalsOf(row.pair).includes(id)) return id + ' plays ' + got(7) + ' at step 7, ' + got(8) + ' at 8';
       if (M.AD.ABILITIES[row.pair].type === 'reaction') return id + ' blocks a Counter';
@@ -106,15 +99,12 @@ const mutants = [
   { name: 'it falls and the keg is gone', case: 'keg', edits: [[DM, 'blowKeg(inst, sc, target); blowFuse', 'blowFuse']] },
   { name: 'anybody under half falls', case: 'crossed', edits: [[LT, '> int(m.maxHp) * STATUSES[st.s].endsPm', '> int(m.maxHp) * 500']] },
   { name: 'a line through a name does nothing', case: 'crossed', edits: [[DM, ' crossOut(inst, target, r);', '']] },
-  { name: 'it is not ready again', case: 'crossed', edits: [[LT, "drop(u, 'crossed_out'); ", '']] },
   { name: 'a boss is crossed out', case: 'crossed', edits: [[LT, '&& isBoss(inst, m);', '&& false;']] },
-  { name: 'the copy strikes twice as often', case: 'ink', edits: [[LT, 'stood % row.fightsMs', 'stood % (row.fightsMs / 2)']] },
-  { name: 'the copy stays with the first', case: 'ink', edits: [[LT, "  put(u, INK, m.y * 65536 + m.x);\n  noteMove", '  noteMove'], [LT, "=> dist2(a, at) - dist2(b, at) || a.id - b.id)[0];\n  if (!m) return;\n", "=> dist2(b, at) - dist2(a, at) || a.id - b.id)[0];\n  if (!m) return;\n"]] },
+  { name: 'the copy strikes twice as often', case: 'ink', edits: [[LT, 'stood % k.everyMs', 'stood % 100']] },
+  { name: 'the copy stays with the first', case: 'ink', edits: [[LT, 'if (!hit.length) return;', 'if (!hit.length || at.x !== 13) return;']] },
   { name: 'only its own hero is safe', case: 'thrown', edits: [[LT, '(x === t || isAlly(x, t)) && stackWith', 'x === t && stackWith']] },
   { name: 'a blow from beside it comes back too', case: 'thrown', edits: [[LT, ' || cheb(m, t) <= 1) return false;', ') return false;']] },
   { name: 'a practice fight kills what is crossed out', case: 'crossed', edits: [[LT, 'if (standsAgain(inst, m)) r.felled = true; else r.killed = true;', 'r.killed = true;']] },
-  { name: 'one hero eats alone', case: 'supper', edits: [['src/data/abilities.js', "radius: 8, allyStatus: 'supper'", "radius: 1, allyStatus: 'supper'"]] },
-  { name: 'nobody is faster for it', case: 'supper', edits: [['src/data/statuses.js', 'durationMs: 10000, maxStacks: 1, quickPm: 400', 'durationMs: 10000, maxStacks: 1, quickPm: 1']] },
 ];
 
 await suiteH4('hunt-core/late-ultimates', cases, mutants);

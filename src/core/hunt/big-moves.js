@@ -12,8 +12,7 @@
 // five or six of seven monsters already stand in the fire, so the pull alone was seldom seen (Tyler, 2026-12-25). It takes what a pull may (drag.js):
 // never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line. ITS OWN CLOCK (`clockMs`, Tyler, 2026-12-25:
 // "cooldowns that match the power"): '~r:<id>' on the wearer's cooldowns, from a cast that moved or lifted somebody. Until it ends the spell is an ordinary one.
-// STRUCK TWICE (`loop`): what still stands is hit again, for a share: javelins torn back out (`rip`), a bolt that bursts, launches what stands round its target
-// and Stuns it until it is down (`fling`), arrows that go off (`fuse`), a Cross Cut run past every foe in reach and back (`dash`, roads.js DASH). Nobody changes its tile.
+// STRUCK TWICE (`loop`): what still stands is hit again, for a share: a Cross Cut run past every foe in reach and back (`dash`, roads.js DASH). Nobody changes its tile.
 // A WAVE (`wave`, the Staff's Breaking Wave): the heal also strikes and Stuns what stands within `r` tiles.
 // HEROES TAKE TURNS: a leap, a throw or a ready lift waits BIG_APART_MS after a party mate's ('~big' on the mate's cooldowns), so two never land on top of each other.
 //
@@ -62,8 +61,8 @@ export const nearLanding = (inst, u, m, r) => engaged(inst, u).filter((o) => o !
 export const inThrow = (inst, u, o) => los(inst.grid, u, o);
 
 const RUNS = Object.freeze(Object.fromEntries(Object.values(ALWAYS_ON).map((a) => [a.fx[0].k, a.id])));
-/** The id the Hunt Report counts what `row` strikes a second time under (imbue-tally.js): an Ultimate's own, or the one that changes the ability (roads.js ALWAYS_ON). */
-export const twiceId = (row) => (row.tree ? row.id : RUNS[row.loop.how]);
+/** The id the Hunt Report counts what `row` strikes a second time under (imbue-tally.js): the one that changes the ability (roads.js ALWAYS_ON). */
+export const twiceId = (row) => RUNS[row.loop.how];
 
 /** What hero `u`'s cast of `row` strikes twice with at `atMs` (`loop`), or null (one with a clock of its own, while that runs, too). */
 export const twiceOf = (u, row, atMs) => (row.loop && !(row.loop.clockMs && readyAt(u, '~r:' + row.loop.how) > atMs) ? row.loop : null);

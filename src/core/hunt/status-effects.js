@@ -142,3 +142,7 @@ export function coolOf(u, ms) {
   const pm = effectPm(u, 'coolPm'), step = HUNT_TUNING.stepMs;
   return pm > 0 ? Math.ceil((ms * (1000 - pm)) / (1000 * step)) * step : ms;
 }
+
+/** Is a blow by hero `u` at monster `m` a Critical Hit whatever its chance (statuses.js `sureFor`: a shot at something in the air)? A tick never is. */
+export const sureCrit = (u, m, tag) => !(tag && tag.dot) && Array.isArray(m.statuses) && m.statuses.length > 0
+  && m.statuses.some((st) => st.left > 0 && STATUSES[st.s] && !!STATUSES[st.s].sureFor && STATUSES[st.s].sureFor.includes(u.weaponType));

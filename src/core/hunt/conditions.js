@@ -421,7 +421,7 @@ export function placeBar(stored, role, allowed, level = 1, learned = null) {
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || !!allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);
   const has = (lane) => list.some((s) => s && !slotProblem(s) && LANE_OF[s.action.type] === lane);
-  const fresh = !list.some(keep);
+  const fresh = !list.some((s) => s && !slotProblem(s));   // (a saved slot of another weapon keeps the start food off, as hr_hunt_place_bar shows the bar: it was bought unseen)
   /* ...a default keeps its own move only: the job's list holds every weapon type's rows, and one another weapon plays is no slot here */
   const own = (s) => keep(s) && (!allowed || s.action.type !== 'ability' || [true, s.action.id].includes(allowed(s.action.id)));
   if (!has('ability')) list = placeDefaults(list, bigDefaults((ROLE_RULES[role] || []).map(normalizeSlot).filter(own), learned));

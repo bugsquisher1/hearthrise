@@ -24,7 +24,7 @@ import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { ABILITIES, disciplineAbilities, isMove, rivalsOf } from '../data/abilities.js';
-import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
+import { shootsItem, shotArmOf, disciplineOf, wornRoleKey, roleWeaponOf } from '../data/hunt-roles.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { armorSetBonus, jewelPerksOf } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
@@ -200,12 +200,19 @@ function offRole(item, hero, worn) {
     || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role) && !unmetOf(r.id, hero));
 }
 
-/** May a screen lead the player to put this on, its press lit? A Trade-off only when it gives more than it costs and is armor of the hero's own weight. */
-export const ledTo = (row) => !!row && !row.offRole && !(row.score < 0);
+/* ANOTHER KIND OF WEAPON IS THE PLAYER'S OWN PICK (a player's report, 2026-12-28: a tank went from sword and shield to a wand on one press of Equip). Equip Upgrades never
+   changes the kind (upgrade-pick.js sameHands), so no screen recommends one either: its numbers read as they are. Empty hands have no kind to keep. */
+const otherArm = (item, slot, worn) => slot === 'weapon' && !!worn && roleWeaponOf(ITEMS[item.id]) !== roleWeaponOf(ITEMS[worn.id]);
+
+/** May a screen lead the player to put this on, its press lit? A Trade-off only when it gives more than it costs and is armor of the hero's own weight; never another role
+    or another kind of weapon. */
+export const ledTo = (row) => !!row && !row.offRole && !row.otherArm && row.verdict !== 'build' && !(row.score < 0);
+/** The hero's role before and after, when putting it on changes it to another, else null: such a press asks first. */
+export const roleMove = (row) => (row && row.verdict === 'build' && row.role && row.hero.role ? { from: row.hero.role, to: row.role } : null);
 
 export function verdictFor(item, hero, at = null) {
   const slot = at || slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
-  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, offRole: false, role: hero.role };
+  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, offRole: false, otherArm: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);
   if (!slot || row.need) return row;
@@ -219,6 +226,7 @@ export function verdictFor(item, hero, at = null) {
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
   row.offRole = offRole(item, hero, worn);
+  row.otherArm = otherArm(item, slot, worn);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
   /* a two-handed weapon counts for both hands (gear check G13: an iron sword over a maul read as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
@@ -248,7 +256,7 @@ export function verdictsFor(item, heroes) {
   const out = (heroes || []).filter(Boolean).map((h) => verdictFor(item, h));
   if (out.length && out[0].slot === 'ammo') return out;
   /* a Signature is Recommended only to a hero whose weapon plays it; for the rest its numbers stay a plain Upgrade (Riverstone Earrings, a Water heal's, for a hammer hero: played 2026-12-25) */
-  const best = out.filter((r) => r.verdict === 'upgrade' && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
+  const best = out.filter((r) => r.verdict === 'upgrade' && !r.otherArm && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
   if (best) best.verdict = 'best';
   return out;
 }

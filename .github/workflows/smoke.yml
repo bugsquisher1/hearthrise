@@ -4975,6 +4975,13 @@ jobs:
         run: |
           node tests/job-whys.mjs
           node tools/mutant-gate.mjs node tests/job-whys.mjs --selftest
+      # tests/keep-the-role.mjs
+      - name: Equip presses - none changes a hero's weapon kind or role by itself, and a pick that does asks first
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/keep-the-role.mjs
+          node tools/mutant-gate.mjs node tests/keep-the-role.mjs --mutate
       # tests/lang-pack.mjs
       - name: Language pack - the game reads in Portuguese and in Polish, whole
         if: ${{ !cancelled() }}

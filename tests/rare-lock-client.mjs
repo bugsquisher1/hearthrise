@@ -109,7 +109,7 @@ const MUTANTS = [
   ['LC-2 one of the cell locks', W + 'item-acts.js', 'lockPieces(st.account, st.cs, sub.same || [sub.piece], on)', 'lockPieces(st.account, st.cs, [sub.piece], on)'],
   ['LC-2 a Rare has no lock (the report)', W + 'iron-item.js', "sub.slot && !piece ? ''", "piece ? ''"],
   ['LC-3 the Shop press stays on', W + 'item-presses.js', 'sellPress(st, sub, o, k, p.locked)', 'sellPress(st, sub, o, k, false)'],
-  ['LC-3 the Market press stays on', W + 'item-presses.js', "market(st, k, { 'data-piece': p.id }, p.locked)", "market(st, k, { 'data-piece': p.id }, false)"],
+  ['LC-3 the Market press stays on', W + 'item-presses.js', "market(st, under, { 'data-piece': p.id }, p.locked)", "market(st, under, { 'data-piece': p.id }, false)"],
   ['LC-3 no way to unlock beside them', W + 'item-presses.js', "if (held) k.btn(k.rest, t('details.unlock'), 'm-lock', '');", ''],
   ['LC-4 a sale of several takes the locked one', W + 'rare-picks.js', 'pieces = all.filter((p) => !p.locked), priced', 'pieces = all, priced'],
   ['LC-4 locked after the question, it is sold', W + 'rare-picks.js', 'free(st).filter((p) => !p.locked).map', 'free(st).map'],

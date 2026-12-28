@@ -12,7 +12,7 @@
 
 **Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
 
-**Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Możesz używać własnych run albo kupować Proste w Sklepie.
+**Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Bohaterowie najpierw biorą własne runy, a potem w trakcie polowania kupują Proste, po 1 gp za 2 użycia.
 - Pełny Krąg i Krąg Żniw nakładają teraz Krwawienie. Ich cios zadaje o 40% mniej obrażeń niż wcześniej.
 - Przebicie i Kolczasty Oszczep zadają około dwa razy więcej obrażeń. Przebicie trafia do 3 wrogów zamiast 2.
 - Zaproszenie Hobba zadaje takie same obrażenia jak wcześniej, a darmowy Pełny Krąg nie zużywa runy.
@@ -83,8 +83,8 @@
 - Praca pokazuje najpierw zajęcia, które możesz rozpocząć.
 - Okna nie zasłaniają już przycisków Paska akcji na małych laptopach.
 - Listę zmian można czytać w grze: otwórz Menu i wybierz „Lista zmian”.
-- W oknie Wszyscy bohaterowie jednym kliknięciem sprzedasz zbędny sprzęt z Magazynu.
-- W oknie Wszyscy bohaterowie przedmioty z Magazynu sprzedają się teraz także przy zaznaczeniu kilku naraz, również treningowe.
+- W oknie Wszystkie ekwipunki jednym kliknięciem sprzedasz zbędny sprzęt z Magazynu.
+- W oknie Wszystkie ekwipunki przedmioty z Magazynu sprzedają się teraz także przy zaznaczeniu kilku naraz, również treningowe.
 - Przyciski i napisy nie wychodzą już poza swoje ramki, w każdym języku i przy większym interfejsie.
 - Gdy wszystkie torby są pełne i nie ma czego sprzedać, okno Polowania proponuje powiększenie torby.
 - Na małych laptopach skrzynka pokazuje w całości swoje trzy nagrody.

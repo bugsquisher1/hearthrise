@@ -19,7 +19,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
 
-**Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. You can use your own or buy Plain ones from the Shop.
+**Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. Heroes use your own first, then buy Plain ones as they hunt. A Plain one costs 1 gp for every 2 casts.
 - Full Circle and Harvest Ring now inflict Bleed. Their hit deals 40% less damage than before.
 - Impale and Barbed Spear hit about twice as hard. Impale strikes up to 3 enemies instead of 2.
 - Hobb's Come-Along deals the same damage as before, and its free Full Circle uses no rune.
@@ -90,8 +90,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Work lists the jobs you can start first.
 - Windows no longer cover the Action Bar's buttons on small laptops.
 - Patch Notes can be read in the game: open the Menu and pick Patch Notes.
-- All Heroes can sell the spare gear in Storage in one press.
-- In All Heroes, items in Storage now sell when you pick several at once, practice items included.
+- All Inventories can sell the spare gear in Storage in one press.
+- In All Inventories, items in Storage now sell when you pick several at once, practice items included.
 - Buttons and words no longer run out of their boxes, in every language and at larger Interface Sizes.
 - When every bag is full and there is nothing to sell, Hunts offers Expand Bag.
 - On small laptops, a Cache shows its three rewards in full.

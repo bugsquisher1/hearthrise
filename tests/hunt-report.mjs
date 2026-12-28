@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
+// mutant-anchors: src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -26,6 +26,7 @@
 //   HR-DETAILS   under ?ui=iron the report's Details are label and value rows for the whole party: each hero's lowest health, no "Safe" or "Never under 25%"
 //                beside a party's Retreats (H48), the supplies and what ran out for whom, and the picked hero's abilities with why one was never used
 //   HR-ROOM      under ?ui=iron the report's left column grows into the World's room to show what it holds, and gives it back
+//   HR-PRESS     the heroes' drawings, wider than their places, take no press meant for Break Seal or Open All over them (played 2026-12-28)
 //   HR-PICK      under ?ui=iron Loot Kept's pick starts over with the next hunt's report, and with the window unless the player made it
 //   HR-LIVE      under ?ui=iron a running hunt's totals and loot are the Hunt Analyzer's (review 2026-12-23 H32: 7 kills beside its 20): the party's
 //                view when every seat is this account's, else each hero's own; an ended hunt keeps its cards; no share of the party while the
@@ -514,6 +515,11 @@ const ARMS = {
     if (cols.style.minHeight !== '620px' || win.style.maxHeight !== '815px') out.push('a report 92 px too tall for it asks for ' + cols.style.minHeight + ' held at "' + win.style.maxHeight + '", want 620px in 815px');
     return out;
   },
+  'HR-PRESS': async (X) => {
+    const css = readFileSync(join(X.ROOT, 'src/styles/report.css'), 'utf8');
+    return /\.rr-heroes canvas \{ pointer-events: none; \}/.test(css) ? [] : ['the heroes\' drawings take the presses over them'];
+  },
+
   /* HR-PICK (?ui=iron; the owner's notes replayed 2026-12-23): Bones picked on the first hunt's report stayed picked on The Sewer's, two rows out of
      sight, with a Strongbox leading the shelf */
   'HR-PICK': async (X) => {
@@ -671,6 +677,7 @@ const MUTANTS = [
   ['a report that grows has no cap for a moment', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "px('--hs-most') ? whole + 'px' : ''", "''"],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
+  ['the drawings cover the presses', 'HR-PRESS', 'src/styles/report.css', '.rr-heroes canvas { pointer-events: none; }', '.rr-heroes canvas { }'],
   ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null;', 'st.side = null;'],
   ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
   ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],

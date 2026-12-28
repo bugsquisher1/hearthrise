@@ -295,6 +295,8 @@
 :root[data-ui="iron"] .rr.is-put > .rr-row { flex: 1; }
 :root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+/* the drawings are wider and taller than their places and would take presses meant for Break Seal and Open All above them: the place takes the press */
+:root[data-ui="iron"] .rr-heroes canvas { pointer-events: none; }
 :root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; text-align: center; color: var(--k-count); }
 :root[data-ui="iron"] .rr-heroes > li.is-sel b { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rr-heroes canvas { width: calc(96 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin: calc(-22.5 * var(--m-ap)) calc(-13.5 * var(--m-ap)) calc(-7 * var(--m-ap)) calc(-19.5 * var(--m-ap)); }

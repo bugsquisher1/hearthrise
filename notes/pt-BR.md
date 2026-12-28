@@ -12,7 +12,7 @@
 
 **Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
 
-**Ataques com runa para a Foice de Corrente e o Dardo.** Círculo Completo, Anel da Colheita, Empalar e Dardo Farpado agora gastam uma Runa de Ruptura a cada uso. Você pode usar as suas ou comprar as Simples na Loja.
+**Ataques com runa para a Foice de Corrente e o Dardo.** Círculo Completo, Anel da Colheita, Empalar e Dardo Farpado agora gastam uma Runa de Ruptura a cada uso. Os heróis usam as suas primeiro e depois compram as Simples durante a caçada, por 1 gp a cada 2 usos.
 - Círculo Completo e Anel da Colheita agora aplicam Sangramento. O golpe deles causa 40% menos dano que antes.
 - Empalar e Dardo Farpado causam cerca do dobro do dano. Empalar atinge até 3 inimigos em vez de 2.
 - Vem Cá do Hobb causa o mesmo dano de antes, e o Círculo Completo grátis não gasta runa.
@@ -83,8 +83,8 @@
 - Trabalho mostra primeiro os trabalhos que você pode começar.
 - As janelas não cobrem mais os botões da Barra de Ação em notebooks pequenos.
 - As Notas de Atualização podem ser lidas no jogo: abra o Menu e escolha Notas de Atualização.
-- Todos os Heróis vende de uma vez o Equipamento de Sobra do Depósito.
-- Em Todos os Heróis, os itens do Depósito agora são vendidos quando você escolhe vários de uma vez, inclusive os itens de treino.
+- Todos os Inventários vende de uma vez o Equipamento de Sobra do Depósito.
+- Em Todos os Inventários, os itens do Depósito agora são vendidos quando você escolhe vários de uma vez, inclusive os itens de treino.
 - Botões e textos não saem mais de suas caixas, em todos os idiomas e em tamanhos maiores de interface.
 - Quando todas as bolsas estão cheias e não há nada para vender, Caçadas oferece Ampliar Bolsa.
 - Em notebooks pequenos, um baú mostra as três recompensas por inteiro.

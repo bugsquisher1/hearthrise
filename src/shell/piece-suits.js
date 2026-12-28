@@ -44,6 +44,13 @@ export function wearsWeight(h, base) {
   return !!weight && !!role && WEIGHT_FOR_ROLE[role] === weight;
 }
 
+/** Is `base` a piece with no armor weight that every hero may put on (a jewel, a cape)? Its item Levels count for whoever wears it (played 2026-12-28: a
+    Rare necklace of Item Level 53, its Trait the mage's, stayed off a party without a mage whose four wore Item Level 1). Pure. */
+export function anyoneWears(base) {
+  const it = ITEMS[base];
+  return !!it && !!it.slot && it.slot !== 'weapon' && it.slot !== 'shield' && it.slot !== 'ammo' && !ARMOUR_WEIGHT[it.armourClass];
+}
+
 /**
  * WHO A FREE RARE SUITS among `heroes` (the account's open heroes, in slot order), read for the hero `viewed`:
  * { cs, name, mine } (`mine`: it is the viewed hero), or null when none plays a seat its Traits are sized on in the armor weight of its base. The viewed hero wins a tie,

@@ -10,6 +10,7 @@
 //   GU-SPARE  Spare Gear is what Sell Spare Gear would sell less what another hero is marked for, and Sell All sells exactly the squares it shows
 //   GU-WHOLE  every copy in the bag stands in one group, none lost and none twice
 //   GU-SHUT   with a hero not opened yet nothing in Storage is called spare (played 2026-12-25: a mage's upgrade read as spare)
+//   GU-SHARE a free Rare is on one hero's plan alone (played 2026-12-28: Equip All said 8 and put on 7), the hero of its Trait's seat where that one wants it
 //   GU-FULL   Equip Upgrades with 99 of 100 places taken: every piece goes on, what came off is in Storage and the bag never passes its cap
 //   GU-FRESH  a changed bag is read again on the next paint
 // ci-step: client-guards | Gear groups - each piece is an upgrade, another hero's, a choice or spare, and Sell All sells what it shows
@@ -68,6 +69,15 @@ async function check(o) {
   await tick();
   ok(o.groups(ctx, one, bagOf(one)).spare.some((r) => r.id === 'iron_platebody' && r.qty === 1), 'GU-FRESH four sold, and the group still shows them');
 
+  /* one Rare ring, four hands bare */
+  const F = '4b1c0000-0000-4000-8000-0000000000f1', ring = { id: F, base: 'banded_signet', slot: 'ring', rarity: 'rare', traits: [{ id: 'pike_wall', rank: 1 }], signature: null, il: 33, ground: 'hasks_ford', depth: 3, found_by: 0, session: 's1', at_ms: 1, worn: null, escrow: null, sell: 100 };
+  const pair = (roles) => { const l = roles.map((r, i) => hero(i, { ...KIT }, {})); l.forEach((h, i) => { h.s.role = { id: roles[i], weapon: 'sword' }; h.s.pieces = { pieces: [ring], sell_left: 20 }; }); return l; };
+  const takers = async (roles) => { await tick(); const l = pair(roles), r = o.read(world(l)); return l.filter((h) => r.picks.get(h).has(F)).map((h) => h.slot).join(); };
+  const two1 = await takers(['tank', 'melee_dps']), seat = await takers(['tank', 'mage']);
+  ok(two1 === '0', 'GU-SHARE one Rare ring is on the plans of heroes ' + two1);
+  ok(seat === '1', 'GU-SHARE the ring with the mage\'s Trait is planned for hero ' + seat);
+  await tick();
+
   /* the server's own rule: a step that would leave the bag past its cap is refused whole */
   const fill = Object.fromEntries(Array.from({ length: 95 }, (_, i) => ['stack_' + i, 1])), full = hero(2, { ...KIT }, { ...fill, steel_boots: 2, steel_platelegs_true: 2, steel_helm_true: 2, steel_gauntlets_true: 2 }), s = full.s, store = {}, plan = { ops: { boots: 'steel_boots', pants: 'steel_platelegs_true', helmet: 'steel_helm_true', gloves: 'steel_gauntlets_true' }, picks: [1] };
   s.state = { bank_cap: 100 };
@@ -104,6 +114,7 @@ async function check(o) {
 
 const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
+  ['GU-SHARE', 'every hero counts the same Rare', (o) => { o.read = (ctx) => { const r = Use.gearRead(ctx); return { ...r, picks: new Map(r.heroes.map((h) => [h, new Set((Use.upgradesFor(h) || { picks: [] }).picks.map((p) => p.piece || p.id))])) }; }; }],
   ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],
   ['GU-UP', 'an upgrade left among the choices', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, up: g.up.slice(1), keep: g.keep.concat(g.up.slice(0, 1)) }; }; }],
   ['GU-WHO', 'a mate\'s upgrade sold as spare', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, who: [], spare: g.spare.concat(g.who) }; }; }],

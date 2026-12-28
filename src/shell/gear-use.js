@@ -92,6 +92,19 @@ export function gearRead(ctx) {
   queueMicrotask(() => { now = null; });
   return read;
 }
+const idsOf = (plan) => new Set((plan ? plan.picks : []).map((p) => p.piece || p.id));
+/* THE PARTY'S PLANS: a free Rare goes to one hero (played 2026-12-28: Equip All said 8 and put on 7, two heroes counting one ring), the one its Trait is
+   sized on where that hero would wear it, else the first it is an upgrade for */
+function sharedPlans(heroes) {
+  const own = new Map(heroes.map((h) => [h, upgradesFor(h)])), taken = new Set(), out = new Map();
+  for (const h of heroes) {
+    const mine = (p) => !taken.has(p.id) && !(p.suits && heroes.some((o) => o !== h && p.suits.includes((roleOf(o) || {}).id) && idsOf(own.get(o)).has(p.id)));
+    const plan = own.get(h), said = plan && plan.picks.some((p) => p.piece) ? upgradeOf(h, undefined, mine) : plan;
+    for (const p of said ? said.picks : []) if (p.piece) taken.add(p.piece);
+    out.set(h, said);
+  }
+  return out;
+}
 function readAll(ctx) {
   const heroes = heroesIn(ctx), bank = bankOf(ctx.character) || [], rares = freePiecesOf(ctx.character).concat(storedPiecesOf(ctx.character));
   const shop = (cs) => { const s = shopOf(cs); return s ? [...s.bids] : null; };
@@ -99,7 +112,7 @@ function readAll(ctx) {
   const all = !(ctx.account && typeof ctx.account.notOpen === 'function' && ctx.account.notOpen().length);
   const key = JSON.stringify([all, bank, rares, heroes.map((h) => { const r = rulesOf(h); return [h.slot, equipmentOf(h), bagOf(h), (levelOf(h) || {}).level, skillsOf(h), roleOf(h), presetsOf(h), !!huntGear(h), r && [[...r.locked], r.loot], shop(h)]; })]);
   if (kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i])) return kept.read;
-  const plans = new Map(heroes.map((h) => [h, upgradesFor(h)])), picks = new Map(heroes.map((h) => [h, new Set((plans.get(h) ? plans.get(h).picks : []).map((p) => p.piece || p.id))]));
+  const plans = sharedPlans(heroes), picks = new Map(heroes.map((h) => [h, idsOf(plans.get(h))]));
   const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
   const top = bySlot(loose.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a)), who = new Map();
   const want = new Map();

@@ -1,5 +1,5 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-19prx3, 2026-12-27): The hunt list: abilities, drops and worn pieces. Another file that writes this list and is applied later must be generated again on top. EDGE-ORDER: before. The engine that knows Spirit Blades drops them at once, and a settle refuses what these lists do not hold: apply all ten just before that deploy, once 3430 to 3504 are live.",
+  "note": "STAGED, NOT APPLIED (claude/project-thread-19prx3, 2026-12-27): The hunt list: abilities, drops and worn pieces. Another file that writes this list and is applied later must be generated again on top. EDGE-ORDER: before. The engine that knows Spirit Blades drops them at once, and a settle refuses what these lists do not hold: apply all ten right after 3430 to 3504 and just before that deploy.",
   "cuts": {
     "hr_hunt_abilities": [
       "cross_cut",

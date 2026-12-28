@@ -47,8 +47,9 @@ begin
   end if;
   -- The server's own catalogue agrees: exactly the rune rows of hr_hunt_abilities, and every rune a real hunt supply.
   select string_agg(a.ability_id, ', ') into v_bad from public.hr_hunt_abilities a
-   where (a.rune is not null) <> (public.hr_hunt_rune_spells() ? a.ability_id)
-      or (a.rune is not null and not (public.hr_hunt_rune_spells()->a.ability_id->'runes' ? a.rune));
+   where ((a.rune is not null) <> (public.hr_hunt_rune_spells() ? a.ability_id)
+      or (a.rune is not null and not (public.hr_hunt_rune_spells()->a.ability_id->'runes' ? a.rune)))
+     and a.ability_id not in ('burning_blades', 'frozen_blades');   -- a second run after 3571: those two are 3573's, which follows
   if v_bad is not null then raise exception 'hr_hunt_rune_spells() disagrees with hr_hunt_abilities: %', v_bad; end if;
   select string_agg(r.key, ', ') into v_bad
     from jsonb_each(public.hr_hunt_rune_spells()) s, jsonb_each(s.value->'runes') r

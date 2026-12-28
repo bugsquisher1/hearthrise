@@ -275,7 +275,7 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
      leave, ONE forward file, the same wholesale replace, BEFORE their items leave hr_items (1085, OUT) so no buff row ever names a missing item. */
   /* 3310: 1082 is APPLIED history; the two gather_speed rows leave (no town job reads a meal, 2026-12-25), ONE forward file, the same wholesale replace. */
   /* 3327: 3310 is history too; the seven cooked fish lose their long buff (a crafted meal's own effect replaced it), ONE forward file, the same wholesale replace. */
-  '3327-fish-buffs-item-buffs-catalogue.generated.sql');
+  '3577-fish-buffs-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two
    JS runtimes, so hr_apply can price the Cellar's buffDuration under the

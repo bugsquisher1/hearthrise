@@ -180,17 +180,21 @@ export function landsWords(k) {
 /** What a weapon's own ability does besides that number, as rows (abilities.js few, vsStatus, opens, leechPm, selfStatus or allyStatus, cleanse, patch). */
 export function effectRows(k) {
   const r = k.row, more = (pm) => t('ironhud.more_damage', { pct: pm / 10 }), self = STATUSES[r.selfStatus || r.allyStatus], fire = r.patch && STATUSES[r.patch], lay = fire && fire.lays && STATUSES[fire.lays];
+  const wide = r.kegs ? r.kegs.hitPm : r.lures ? r.lures.hitPm : r.slams ? r.slams.restPm : 0;
   return (r.few ? IK.row(t('ironhud.few', { n: r.few.n }), more(r.few.pm - 1000)) : '')
     + (r.vsStatus ? IK.row(t('ironhud.versus', { status: STATUSES[r.vsStatus.status].name }), more(r.vsStatus.pm - 1000)) : '')
     + (r.opens > 0 ? IK.row(t('ironhud.same_target'), more(r.opens)) : '')
     + (r.again ? IK.row(t('ironhud.cooldown_resets'), t('ironhud.target_death')) : '')
     + (r.leechPm > 0 ? IK.row(t('ironhud.healing'), t('ironhud.of_dealt', { pct: r.leechPm / 10 })) : '')
+    + (self && self.echoes ? IK.row(t('ironhud.lasts'), secsWord(self.durationMs)) : '')
     + (self && self.quickPm ? IK.row(t('ironhud.attack_speed'), t('ironhud.more_for', { pct: self.quickPm / 10, secs: secsNum(self.durationMs) })) : '')
     + (self && self.takenPm > 0 ? IK.row(t('ironhud.taken'), t('ironhud.more_for', { pct: heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.takenPm < 0 ? IK.row(t('ironhud.taken'), self.each ? t('ironhud.taken_less_hits', { pct: -heldMorePct(self.takenPm), n: r.selfStacks, secs: secsNum(self.durationMs) }) : t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.thorns ? IK.row(t('ironhud.to_attackers'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     /* what an Ultimate Ability leaves standing strikes for: a turret's shot, an ink copy's blow, a shot sent back */
     + (self && (self.shotPm || self.fightsPm || self.throwsPm) ? IK.row(t(self.throwsPm ? 'ironhud.to_attackers' : 'ironhud.damage'), t('ironhud.of_basic', { pct: hitPct(self.shotPm || self.fightsPm || self.throwsPm, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    /* and what a keg, a scarecrow or a swung enemy lands on all that stand near */
+    + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
     + (self && self.releases ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')
       + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')

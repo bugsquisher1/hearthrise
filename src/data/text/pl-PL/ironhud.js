@@ -297,6 +297,7 @@ export const IRONHUD = {
   fx_slow: 'Atakuje o {n}% wolniej.',
   fx_down: 'Nie może się ruszać, atakować ani używać zdolności.',
   fx_armor: 'Pancerz zmniejszony o {n}%.',
+  fx_covered: '{n}% każdego ataku na tego bohatera trafia zamiast niego w tanka.',
   fx_drinks: 'Klątwy przywracają zdrowie równe {n}% zadawanych obrażeń.',
   fx_feeds: 'Następne użycie ({moves}): leczy drużynę o {n}% maksymalnego zdrowia za każdego trafionego wroga.',
   fx_shells: 'Następne użycie ({moves}): daje drużynie tarczę równą {n}% maksymalnego zdrowia za każdego trafionego wroga.',

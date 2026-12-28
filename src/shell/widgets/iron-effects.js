@@ -107,6 +107,7 @@ export function tellEffect(x, n, hero) {
   if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
   if (r.stuns) return t('ironhud.fx_down');
   if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
+  if (r.coversPm) return t('ironhud.fx_covered', { n: pct(r.coversPm) });
   if (r.armorPm) return t('ironhud.fx_armor', { n: pct(r.armorPm) });
   /* (an Ultimate Ability's own, and what one that is always on gives) */
   const big = Object.values(ABILITIES).find((a) => a.tree && (a.selfStatus === x.id || a.id === x.id));

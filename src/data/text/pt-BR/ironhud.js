@@ -297,6 +297,7 @@ export const IRONHUD = {
   fx_slow: 'Ataca {n}% mais devagar.',
   fx_down: 'Não se move, não ataca e não usa habilidades.',
   fx_armor: 'Armadura reduzida em {n}%.',
+  fx_covered: '{n}% de cada ataque contra este herói atinge o tanque em vez dele.',
   fx_drinks: 'Maldições recuperam vida equivalente a {n}% do dano que causam.',
   fx_feeds: 'Próximo uso de {moves}: cura o grupo em {n}% da vida máxima por inimigo atingido.',
   fx_shells: 'Próximo uso de {moves}: concede ao grupo um escudo de {n}% da vida máxima por inimigo atingido.',

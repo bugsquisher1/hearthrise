@@ -1100,4 +1100,4 @@
 /* small text a step up in a tall screen's windows, in English (owner 2026-12-26: "some secondary text is quite small"); the HUD, a laptop, Portuguese and Polish have no room for it */
 :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: calc(15.5px * var(--ui-scale, 1)); }
 @media (max-height: 899px) { :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: inherit; } }
-:root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready) { --t-micro: calc(14.5px * var(--ui-scale, 1)); }   /* a hero's bars, and Party Readiness beside a name of twenty letters: no room either */
+:root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready, .ic-chest) { --t-micro: calc(14.5px * var(--ui-scale, 1)); }   /* a hero's bars, Party Readiness beside a name of twenty letters, and the Hearth Chest's keys and costs: no room either */

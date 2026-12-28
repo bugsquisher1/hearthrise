@@ -23,7 +23,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --stages
 // mutant-anchors: src/styles/iron-social.css src/render/outfit-sprite.js src/shell/hero-face.js src/styles/iron-inventory.css
 // ═════════════════════════════════════════════════════════════════
-import { pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { wearing as wear, MEASURE } from './_heroes-whole.mjs';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -64,6 +64,8 @@ const wearing = (sprite) => async (page) => { await look('en')(page); await wear
 
 async function walk(page, { fails, shot, sprite, size, ids, every, where }) {
   const at = sprite.replace('outfit_', '') + ' ' + size.width + where, seen = new Set(); let read = 0;
+  /* the last hunt's report shows itself about a second after the game: a window opened before it would lie under it */
+  await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000);
   for (const id of ids) {
     const judge = async (after) => {
       const r = await page.evaluate(MEASURE), bad = r.bad.filter((x) => !seen.has(x)); read += r.read;

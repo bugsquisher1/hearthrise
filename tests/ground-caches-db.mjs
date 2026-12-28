@@ -27,7 +27,7 @@
 //        their cap: bag_and_storage_full, nothing moves. Two free spaces in either: two open, and what went to Storage is there and said. A find
 //        already held takes no space; one cache alone opens in its own. The day's inflow limit is asked for the most the caches could hold. A pick
 //        goes to Storage when the bag is full, and with no room there either the offer stays open.
-//   GC-10 ONE BY ONE (3590-cache-own-rate.sql): opening and keeping count on their own rate, 120 a minute, never the hunt's 30; past it nothing moves.
+//   GC-10 ONE BY ONE (3590-cache-own-rate.sql): opening and keeping count on their own rate, 240 a minute, never the hunt's 30; past it nothing moves.
 //   GC-9 KEEP BEST (3190-caches-keep-best.sql): a pile opened in one press keeps from each cache the reward the Shop pays the most for, never a Rare. It
 //        stops with the rewards open on a Rare, on a piece better than any own hero wears (the opener or another; over a worn Rare of a lower item Level too) once
 //        a hero and a piece, and never for one already owned, and on a reward neither the bag nor Storage holds, with what was kept before it safe. It
@@ -573,7 +573,7 @@ async function keepBest(boot) {
 }
 
 /* GC-10 ONE BY ONE AT A PLAYER'S PACE (a player on live, 2026-12-28: Open All stopped on "Too many changes at once" after about 15 caches): 40 caches opened and
-   kept inside a minute, none refused, the hunt's thirty presses all left; past 120 both presses are refused with nothing moved, the rewards still up */
+   kept inside a minute, none refused, the hunt's thirty presses all left; past 240 both presses are refused with nothing moved, the rewards still up */
 async function ownRate(boot) {
   const problems = [], { db } = await boot(), { a } = await heroes(db), fee = cacheRowsOf(GROUND, () => 0).fee;
   await give(db, a, CACHE_ID, 60);

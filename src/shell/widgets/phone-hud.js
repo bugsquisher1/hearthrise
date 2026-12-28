@@ -265,7 +265,7 @@ export function mountPhoneHud(ctx, worldHud) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
     const side = more.up();
-    if (side && (side.contains(at) ? !at.closest('button, input, label, select') && e.clientY > 0 && e.clientY < side.getBoundingClientRect().top + GRIP : !at.closest('.mk-pop, .cfa-foot, .itl-over-foot, .hs-pointer, .hs-screen'))) { e.stopPropagation(); e.preventDefault(); more.shut(); return; }
+    if (side && (side.contains(at) ? !at.closest('button') && !at.closest('input') && !at.closest('label') && !at.closest('select') && e.clientY > 0 && e.clientY < side.getBoundingClientRect().top + GRIP : !at.closest('.mk-pop, .cfa-foot, .itl-over-foot, .hs-pointer, .hs-screen'))) { e.stopPropagation(); e.preventDefault(); more.shut(); return; }
     more.press(at);
     const go = at.closest('.ph [data-ph]');
     if (go) {
@@ -287,7 +287,7 @@ export function mountPhoneHud(ctx, worldHud) {
     const item = itemUp(), shut = item && !item.contains(at) && at.closest('[data-hs-win="inventory"]') ? item.querySelector('[data-hs-act="it-close"]') : null;
     if (shut) { e.stopPropagation(); e.preventDefault(); shut.click(); return; }
     const over = sheetUp();
-    if (over && !at.closest('.ph, .hs-win, .hs-screen, .hs-pointer') && (!over.contains(at) || (!at.closest('button, .hi-menu, .hi-supwin, .hi-pop') && e.clientY > 0 && e.clientY < over.getBoundingClientRect().top + GRIP))) { e.stopPropagation(); e.preventDefault(); sheet(''); }
+    if (over && !at.closest('.ph, .hs-win, .hs-screen, .hs-pointer') && (!over.contains(at) || (!at.closest('.hi-menu, .hi-supwin, .hi-pop, button') && e.clientY > 0 && e.clientY < over.getBoundingClientRect().top + GRIP))) { e.stopPropagation(); e.preventDefault(); sheet(''); }
   }
   /* the sheet over the World, or Item Details over its page: a drag down from its head puts it away */
   const sheetUp = () => worldHud.querySelector(up() === 'hero' ? '.hs-widget.is-action-bar' : up() === 'hunt' ? '.hs-widget.is-analyzer' : '#hs-none');

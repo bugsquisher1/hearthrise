@@ -49,7 +49,6 @@ import { ABILITIES, isMove } from '../../data/abilities.js';
 import { lastsFor } from './trait-acts.js';
 import { keptFor } from './signature-moves.js';
 import { noteMove } from './imbue-tally.js';
-import { saveOver } from './ultimates.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -189,8 +188,8 @@ export function spendFlag(unit, flag, sc) {
  */
 export function applyStatus(inst, unit, row, source, sc) {
   if (!unit || unit.alive !== true) return null;
-  /* (a boss is never stunned, nor blinded) */
-  if (row && (row.stuns || row.blinds) && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
+  /* (a boss is never stunned) */
+  if (row && row.stuns && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
   const bad = validateStatus(row);
   if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');
@@ -247,7 +246,6 @@ function inPatch(unit, m, st, r) {
 function healTick(inst, sc, unit, st, n, traits) {
   const cut = healIn(inst, unit, n), missing = Math.max(0, Math.floor(Number(unit.maxHp) || 0) - Math.floor(Number(unit.hp) || 0)), got = Math.max(0, Math.min(cut, missing));
   brim(sc, unit, cut - missing);
-  if (st.src !== null) saveOver(inst, inst.world.units.find((x) => x.id === st.src), unit, cut - missing);
   sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: got, heals: true }));
   if (got > 0) {
     unit.hp = Math.floor(Number(unit.hp) || 0) + got;

@@ -46,13 +46,6 @@
 
 ## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 
-**Pięć nowych Zdolności ostatecznych.** Każda odblokowuje się przy ósmym punkcie w swoim drzewku talentów. Żywy Płomień działa zawsze. Pozostałe cztery dodasz do paska akcji w oknie Talenty.
-- **Żywy Płomień** (Dziki Ogień): twoje zdolności ognia podpalają wrogów. Gdy płonący wróg ginie, ogień przenosi się na maksymalnie 3 wrogów w pobliżu.
-- **Za Mną** (Mur Tarcz): przez 5 sekund chroni najciężej rannego sojusznika. Połowę obrażeń od ataków potworów na tego sojusznika otrzymuje bohater, który użył tej zdolności.
-- **Biała Zamieć** (Głęboki Mróz): trafia obszar mrozem i zostawia zamieć. Wrogowie w zamieci nie mogą atakować z dystansu, z wyjątkiem bossów.
-- **Do Ostatniej Kropli** (Upust Krwi): twoje Krwawienie na pobliskich wrogach zadaje naraz wszystkie pozostałe obrażenia, zwiększone o 70%.
-- **Nic na Marne** (Rozrachunek): leczenie ponad pełne zdrowie jest gromadzone. Użyj go, aby zadać obrażenia wszystkim wrogom na obszarze.
-
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
 **Prace nad mistrzowskimi przedmiotami pokazują przed startem, co zyska każdy bohater.** Zwykły przedmiot podpowiada też, kiedy jego mistrzowska wersja byłaby ulepszeniem.
@@ -113,12 +106,11 @@
 - Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
 - Polowania podpisują twoje Najlepsze XP/h.
 - „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
+- Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
 
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 
 **Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.
-
-**Twórz Mistrzowski ekwipunek.** Kowalstwo i Stolarstwo pozwalają zmienić zwykłą część ekwipunku w Mistrzowską, o 10 poziomów przedmiotu wyższą. Praca zużywa sztabki lub deski i zawsze się udaje. Pierwsze pięć to Stalowy Miecz, Stalowy Młot Bojowy, Stalowy Napierśnik, Wierzbowy Kostur i Wierzbowy Długi Łuk. Możesz też przenieść Cechę z przedmiotu Rzadkiego na przedmiot Mistrzowski.
 
 **Hartowanie jest dwa razy mocniejsze.** Każda ranga daje teraz 4 poziomy przedmiotu zamiast 2, także te, które już masz. Rangi od 2 do 5 otwierają się na poziomach 50, 75, 100 i 125 zamiast 80, 120, 160 i 200. Ceny się nie zmieniły.
 

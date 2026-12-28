@@ -84,8 +84,6 @@
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
 //                 is no blow (15 #1: "the first blow from each monster you taunt lands at half")
 //   releases      tiles: as it wears off, blowPm of its unit's blow for each stack lands on every monster that near it (Give It Back; status.js release)
-//   coversPm      permille of each blow at its unit that lands on the hero who laid it in its place (Get Behind Me; damage.js landOn)
-//   blinds        true: its monster can't shoot or cast from afar: it walks up to the holding tank (White Out; shooters.js, targeting.js, monster-spells.js). Never a boss
 //   thorns        true: each blow its unit takes lands blowPm of the caster's own blow, at the rune's tier, as damageType on what dealt it (damage.js landHit); it
 //                 has no tick of its own. A tick answers nothing
 //   gathers       true, on a castPm row in stacks: each blow its unit takes lays one more, ending with the first, and the cast spends them all (status.js)
@@ -157,9 +155,6 @@ export const STATUS_KEYS = Object.freeze({
   /* the shield's and the staff's: a hero that hurts what hits it, a patch of nettles, a party that takes less */
   bristling: Object.freeze({ combine: 'strongest' }),
   holding_back: Object.freeze({ combine: 'strongest' }),
-  behind_me: Object.freeze({ combine: 'strongest' }),
-  white_out: Object.freeze({ combine: 'strongest' }),
-  snow_blind: Object.freeze({ combine: 'strongest' }),
   thorned: Object.freeze({ combine: 'strongest' }),
   nettles: Object.freeze({ combine: 'strongest' }),
   held_breath: Object.freeze({ combine: 'strongest' }),
@@ -305,14 +300,6 @@ export const STATUSES = Object.freeze({
      on every monster within `releases` tiles (status.js release) */
   holding_back: Object.freeze({ id: 'holding_back', name: 'Give It Back', key: 'holding_back', hidden: true, durationMs: 5000, maxStacks: 12, gathers: true,
     releases: 2, blowPm: 50, tierPermille: ONE_TIER, damageType: 'physical' }),
-  /* THE NEXT FIVE (Tyler, 2026-12-27): GET BEHIND ME covers its hero; WHITE OUT's snow blinds
-     what stands in it, a second at a time; LIVING FLAME is the Wildfire's own burn, which moves on when its monster falls (ultimates.js) */
-  behind_me: Object.freeze({ id: 'behind_me', name: 'Get Behind Me', key: 'behind_me', hidden: true, durationMs: 5000, maxStacks: 1, coversPm: 500 }),
-  white_out: Object.freeze({ id: 'white_out', name: 'White Out', key: 'white_out', hidden: true, refresh: 'keep',
-    ground: Object.freeze({ r: 3 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 5000, maxStacks: 1, blowPm: 40, tierPermille: TIERS, damageType: 'frost', lays: 'snow_blind' }),
-  snow_blind: Object.freeze({ id: 'snow_blind', name: 'Blinded', key: 'snow_blind', hidden: true, durationMs: 1500, maxStacks: 1, blinds: true }),
-  living_flame: Object.freeze({ id: 'living_flame', name: 'Living Flame', key: 'burning', hidden: true,
-    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 50, tierPermille: ONE_TIER, damageType: 'ember' }),
   caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 36,
     tierPermille: TIERS, damageType: 'physical', lays: 'hobbled' }),
@@ -519,13 +506,13 @@ const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, ...SUPPLIED, 'onHit', 'mark']) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'releases', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, ...SUPPLIED, 'onHit', 'mark']) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -564,11 +551,10 @@ export function validateStatus(row) {
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
   if (row.stuns !== undefined && row.stuns !== true) out.push(at + 'stuns is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
-  if (row.blinds !== undefined && row.blinds !== true) out.push(at + 'blinds is true or absent');
   if (row.bares !== undefined && row.bares !== true) out.push(at + 'bares is true or absent');
   if (row.pulled !== undefined && row.pulled !== true) out.push(at + 'pulled is true or absent');
   if (row.stallsMs !== undefined && !(Number.isInteger(row.stallsMs) && row.stallsMs > 0 && row.stallsMs % HUNT_TUNING.stepMs === 0)) out.push(at + 'stallsMs is whole sub-steps');
-  for (const k of ['coversPm', 'burstPm', 'drinksPm', 'linkPm', 'feedsPm', 'shellsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
+  for (const k of ['burstPm', 'drinksPm', 'linkPm', 'feedsPm', 'shellsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
   if (row.affliction !== undefined && !(row.affliction === true && row.tick && !row.heals && !row.ground)) out.push(at + 'affliction is true on a status that ticks its holder, or absent');
   if (row.unseen !== undefined && row.unseen !== true) out.push(at + 'unseen is true or absent');
   if (row.pierces !== undefined && !(row.pierces === true && row.tick && !row.heals && !row.ground)) out.push(at + 'pierces is true on a status that ticks its holder, or absent');

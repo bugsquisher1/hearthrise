@@ -54,15 +54,21 @@
 //   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
 //         unlock, the trade's tool and a Party Supplies row show the item's card under the mouse, gone when it leaves; the keyboard opens it on a material; an imbuement
 //         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
+//   WK-26 THE MASTERWORK JOBS ARE CLOSED (2026-12-27): Smithing and Woodcrafting draw none on the desk or a phone, even from a server that sends one; WK-23 opens them for itself
 //   WK-23 A MASTERWORK (2026-12-25): its job stands on the board under its own name, takes the plain piece and the bars, makes one, its amount and time in sight, and Start sends its own order
+//   WK-24 A MASTERWORK AGAINST WHAT IS WORN (Tyler 2026-12-27: "know when it's worth to increase base items"): over Start, each hero who can wear it reads what it
+//         wears now, what the swap changes and the verdict of every other window, with Compare; a worn Rare it beats once its Traits are carried over says so;
+//         nobody gaining, or able to wear it, is said too; the rows stand in view on a laptop and in a narrow window in Polish and Portuguese
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/who-gains.js src/shell/made-better.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
+import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { withServerLevel } from './_server-level.mjs';
 import { inHunt } from './_social-scenes.mjs';
 import { tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
@@ -154,6 +160,33 @@ const masterworkJob = (e) => {
   const tj = e.trade_jobs, r = jobRecipes().find((x) => x.id === 'finish_steel_sword_b2');
   tj.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs,
     quote: { ok: true, count: 1, fee: 0, made: 1, ends_at: new Date(Date.parse(e.now) + HOUR).toISOString() }, order: order(1, 1, 1, 1, r.inputs, e.now, 3240) });
+};
+
+/* A MASTERWORK BEFORE A REAL PARTY (WK-24; tools/real-parties P7, Levels 42 to 45): a hammer hero in an Iron Platebody, a tank, two mages. The tank wears a Rare
+   Steel Platebody with a Trait at rank I and three ranks of Tempering seated a tier under Steel's Masterwork */
+const P7 = JSON.parse(await readFile(new URL('../tools/real-parties/parties.json', import.meta.url), 'utf8')).find((p) => p.id === 'P7');
+const RARE = 'cccccccc-0000-4000-8000-000000000001', NAMES = { 0: 'Oswin', 1: 'Maren', 2: 'Tilda', 3: 'Corvin' };
+const MADE_READS = { steel_platebody: 'Oswin Iron Platebody Recommended Compare Defense +25 Critical Chance +3% / Maren Steel Platebody Downgrade Compare Defense −3 Item Level −3 −1 Trait Upgrade with Carry Over',
+  steel_sword: 'Oswin Steel Warhammer Compare Attack +8 Strength −11 Offhand Empty / Maren Fine Steel Sword Recommended Compare Strength +2 Attack +3', steel_warhammer: 'Oswin Steel Warhammer Recommended Compare Attack +3 Strength +7' };
+const finish = (e, ids) => { for (const id of ids) { const r = jobRecipes().find((x) => x.id === 'finish_' + id + '_b2'); e.trade_jobs.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs,
+  quote: { ok: true, count: 1, fee: 0, made: 1, ends_at: new Date(Date.parse(e.now) + HOUR).toISOString() }, order: order(1, 1, 1, 1, r.inputs, e.now, 3240) }); } };
+const realParty = (e) => {
+  account(e); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  e.inventory = { steel_platebody: 1, steel_sword: 1, steel_warhammer: 1, steel_bar: 90 }; finish(e, ['steel_platebody', 'steel_sword', 'steel_warhammer']);
+  e.pieces = { pieces: [{ id: RARE, base: 'steel_platebody', slot: 'body', rarity: 'rare', traits: [{ id: 'last_file', rank: 1 }], il: 40, worn: { slot: 1, equip_slot: 'body' }, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 };
+};
+const realHero = (e, slot) => {
+  const m = P7.read.members[slot].state;
+  e.equipment = { ...m.equipment }; e.state.level_xp = m.state.level_xp;
+  for (const [k, v] of Object.entries(m.skills)) e.skills[k] = { ...e.skills[k], xp: v.xp };
+  withServerLevel(e);
+  if (slot === 1) { e.equipment.body = 'steel_platebody'; e.temper_steps = { body: { rank: 3, cap: 5, seated: true, seated_tier: 3, item_level: 52, next_at: 100, quote: null } }; }
+};
+
+/* The Masterwork jobs are closed (src/session/open-jobs.js, WK-26), so their own rules open them again for one page */
+const reopened = (then) => async (page) => {
+  await page.route('**/src/session/open-jobs.js*', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("CLOSED = 'finish'", "CLOSED = 'none'") }); });
+  if (then) await then(page);
 };
 
 async function checks(overrides, shots, opts) {
@@ -366,7 +399,7 @@ async function checks(overrides, shots, opts) {
     /* a phone's Work sheet hides what a job uses, but never a job that takes a piece of gear (2026-12-27) */
     if (runs('WK-23')) for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
       const at = ' on a phone at ' + viewport.width + 'x' + viewport.height;
-      const { ctx, page, errors, s, up } = await open({ viewport, touch: true, shippedFonts: true, mutateEnv: masterworkJob });
+      const { ctx, page, errors, s, up } = await open({ viewport, touch: true, shippedFonts: true, before: reopened(), mutateEnv: masterworkJob });
       if (!up || !(await openWin(page, 'g', 'skills-trade')) || !(await wait(page, (q) => !!document.querySelector(q), W + '[data-hs-act="tjob-cat"]', 8000))) { fails.push('WK-23 the Work sheet did not open' + at); await ctx.close(); continue; }
       await page.locator(W + '[data-hs-act="tjob-cat"]', { hasText: 'Smithing' }).tap(); await page.waitForTimeout(400);
       await page.locator(W + '[data-hs-act="tjob-pick"]', { hasText: 'Masterwork' }).tap(); await page.waitForTimeout(400);
@@ -378,6 +411,40 @@ async function checks(overrides, shots, opts) {
       const sent = asked(s, 'hr_trade_job_start');
       if (sent.length !== 1 || sent[0].p_recipe !== 'finish_steel_sword_b2' || sent[0].p_count !== 1) fails.push('WK-23 Start sent ' + JSON.stringify(sent) + at);
       if (errors.length) fails.push('WK-23 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('WK-24')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [NARROW[1], 'pl-PL'], [SLIM, 'pt-BR']]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : '');
+      const { ctx, page, errors, up } = await open({ viewport, shippedFonts: true, names: NAMES, each: realHero, mutateEnv: realParty, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+      if (!up || !(await openWork(page))) { fails.push('WK-24 the Work window did not open' + at + ' ' + errors.slice(0, 3).join(' | ')); await shot(page, 'work-made-shut'); await ctx.close(); continue; }
+      await click(page, '[data-hs-act="wtrade"][data-trade="smithing"]', 300);
+      for (const id of ['steel_platebody', 'steel_sword', 'steel_warhammer']) {
+        await click(page, '.wk-job[data-id="finish_' + id + '_b2"]', 400);
+        const r = await page.evaluate((w) => { const b = document.querySelector(w + '.wk-board'), f = b.querySelector('.wk-fits'), s = b.querySelector('.wk-start').getBoundingClientRect(), v = b.getBoundingClientRect(), l = [...f.querySelectorAll('li')].pop();
+          return { rows: [...f.querySelectorAll('li')].map((e) => e.innerText.replace(/\s+/g, ' ')), none: (f.querySelector('.wk-fits-none') || {}).textContent || '', scroll: b.scrollHeight - b.clientHeight, room: Math.round(s.top - l.getBoundingClientRect().bottom), start: s.bottom <= v.bottom + 1, presets: b.querySelector('.wk-presets').getClientRects().length }; }, W);
+        await shot(page, 'work-made-' + id + '-' + viewport.width + (lang || ''));
+        if (r.rows.length !== (id === 'steel_warhammer' ? 1 : 2) || r.none || !r.start || r.presets || (r.room < 0 && r.scroll > 12)) fails.push('WK-24 ' + id + at + ' reads ' + JSON.stringify(r));
+        if (!lang && r.rows.join(' / ') !== MADE_READS[id]) fails.push('WK-24 ' + id + ' reads ' + r.rows.join(' / '));
+      }
+      if (!lang) {
+        await click(page, '.wk-fits [data-hs-act="pair"]', 500);
+        const pair = await page.evaluate(() => [...document.querySelectorAll('.pv-over .pv-head b')].map((e) => e.textContent).join());
+        if (pair !== 'Steel Warhammer,Masterwork Steel Warhammer') fails.push('WK-24 Compare opens ' + JSON.stringify(pair));
+        await shot(page, 'work-made-pair');
+      }
+      if (errors.length) fails.push('WK-24 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    /* the same party in better armor: nobody gains, said before Start; ranks bought on a lower tier wait for a re-seat, and the row says so; four mages can't wear it */
+    if (runs('WK-24')) for (const [what, wear, want] of [['better armor', (e, slot) => { e.equipment.body = slot < 2 ? 'mithril_platebody' : e.equipment.body; }, ['No Upgrades', 2, false]],
+      ['Tempering a tier lower', (e, slot) => { if (slot === 1) e.temper_steps.body.seated_tier = 1; }, ['', 2, true]], ['mages', (e) => { e.equipment = { ...P7.read.members[2].state.equipment }; }, ['No Eligible Heroes', 0, false]]]) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, names: NAMES, each: (e, slot) => { realHero(e, slot); wear(e, slot); }, mutateEnv: realParty, before: iron });
+      if (!up || !(await openWork(page))) { fails.push('WK-24 the Work window did not open for ' + what); await ctx.close(); continue; }
+      await click(page, '[data-hs-act="wtrade"][data-trade="smithing"]', 300);
+      await click(page, '.wk-job[data-id="finish_steel_platebody_b2"]', 400);
+      const r = await page.evaluate((w) => { const f = document.querySelector(w + '.wk-fits'); return [(f.querySelector('.wk-fits-none') || {}).textContent || '', f.querySelectorAll('li').length, /Temper\w* 3 \/ 5, inactive/.test(f.innerText)]; }, W);
+      await shot(page, 'work-made-' + what.replace(/ /g, '-').toLowerCase());
+      if (r.join() !== want.join()) fails.push('WK-24 ' + what + ' reads ' + JSON.stringify(r) + ', want ' + JSON.stringify(want));
       await ctx.close();
     }
     if (runs('WK-20')) {
@@ -800,7 +867,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-23')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: SLIM.width, height: 768 }]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height;
-      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: masterworkJob });
+      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: reopened(iron), mutateEnv: masterworkJob });
       s.answer = { hr_trade_order_start: (b) => ({ ok: true, at: s.env.now, echo: b.p_recipe }) };
       if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open' + at); await ctx.close(); continue; }
       await click(page, '.wk-tool[data-trade="smithing"]', 300);
@@ -849,7 +916,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-23')) for (const [what, held, error, out, why, red] of [['three swords, the hero hunting', { steel_sword: 3, steel_bar: 500 }, 'busy', '3 Masterwork Steel Swords', null, false],
       ['a locked sword and few bars', { steel_sword: 1, steel_bar: 4 }, 'item_locked', '1 Masterwork Steel Sword', 'Item locked', false], ['a sword and few bars', { steel_sword: 1, steel_bar: 4 }, 'short_inputs', '1 Masterwork Steel Sword', null, true]]) {
-      const shut = { ok: false, error }, { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
+      const shut = { ok: false, error }, { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: reopened(iron), shippedFonts: true, mutateEnv: (e) => {
         masterworkJob(e); e.inventory = held;
         const r = e.trade_jobs.recipes.at(-1); Object.assign(r, { quote: shut, order: shut, each: { lot: 1, ms: HOUR, xp: 3240, level: 24, needs: r.inputs, short: {} } }); } });
       if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open with ' + what); await ctx.close(); continue; }
@@ -857,6 +924,21 @@ async function checks(overrides, shots, opts) {
       await click(page, '[data-id="finish_steel_sword_b2"]', 400);
       const r = await page.evaluate(LOOK, W), line = await page.$eval(W + '.wk-supply', (e) => (e.hidden ? '' : e.firstElementChild.textContent)), said = await page.$eval(W + '.wk-why', (e) => e.textContent);
       if (!r || r.out !== out || (why !== null && said !== why) || red !== /Not enough Steel Bars/.test(line)) fails.push('WK-23 with ' + what + ' the board reads ' + JSON.stringify({ out: r && r.out, said, line }));
+      await ctx.close();
+    }
+    /* ...and while they are closed no list draws one, whatever the server's answer holds (owner 2026-12-27: "Let's hold off on switching it on") */
+    if (runs('WK-26')) for (const [viewport, before] of [[{ width: 1366, height: 768 }, iron], [{ width: 844, height: 390 }, undefined]]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height, phone = !before;
+      const { ctx, page, up } = await open({ viewport, touch: phone, before, shippedFonts: true, mutateEnv: (e) => {
+        masterworkJob(e); e.inventory.willow_staff = 1;
+        for (const r of jobRecipes().filter((x) => x.id === 'finish_willow_staff_b2' || x.id === 'shaft_b0')) e.trade_jobs.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs, quote: { ok: false, error: 'short_inputs' } });
+      } });
+      if (!up || !(phone ? await openWin(page, 'g', 'skills-trade') && await wait(page, (q) => !!document.querySelector(q), W + '[data-hs-act="tjob-cat"]', 8000) : await openWork(page))) { fails.push('WK-26 the Work window did not open' + at); await ctx.close(); continue; }
+      for (const trade of ['Smithing', 'Woodcrafting']) {
+        if (phone) { await page.locator(W + '[data-hs-act="tjob-cat"]', { hasText: trade === 'Smithing' ? trade : 'Crafting' }).tap(); await page.waitForTimeout(400); } else await click(page, '.wk-tool[data-trade="' + trade.toLowerCase() + '"]', 400);
+        const said = await page.$eval(W.trim(), (e) => e.textContent);
+        if (/Masterwork (Steel|Willow)/.test(said) || !new RegExp(trade === 'Smithing' ? 'Bars' : 'Planks').test(said)) fails.push('WK-26 ' + trade + at + ' reads ' + said.slice(0, 300));
+      }
       await ctx.close();
     }
     if (runs('WK-20')) for (const priced of [true, false]) {
@@ -1042,7 +1124,12 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-26 a closed job the server sends is drawn', 'src/session/job-quotes.js', ' || isShutKind(r.kind)) continue;', ') continue;'],
     ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', '(KINDS[r.kind] || {}).sure ? canFinish(r, st.held) : 100', '100'],
+    ['WK-24 nobody is told it is no upgrade', 'src/shell/windows/work-iron/who-gains.js', "? '' : 'work.made_none'", "? '' : ''"],
+    ['WK-24 the Traits a carry would keep go unsaid', 'src/shell/made-better.js', 'return gains(row) ? row : null;', 'return null;'],
+    ['WK-24 idle Tempering goes unsaid', 'src/shell/made-better.js', 'idle: kept ? null :', 'idle: 1 ? null :'],
+    ['WK-24 the rows lie under Start in a narrow window', 'src/styles/iron-work.css', '.wk-fits > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.wk-fits > ul { display: grid; grid-template-columns: minmax(0, 1fr);'],
     ['WK-23 a locked sword blames the bars', 'src/shell/windows/work-iron/order.js', '!f.asking && !lockedIn && (((', '!f.asking && ((('],
     ['WK-23 a phone hides the sword a Masterwork takes', 'src/styles/work.css', '.hw-job:not(.takes-gear) .hw-job-inputs { display: none; }', '.hw-job .hw-job-inputs { display: none; }'],
     ['WK-23 the plus button hangs over the edge', 'src/styles/iron-work.css', '.wk-typed > button { width: 30px; min-width: 0; }', '.wk-typed > button { width: 72px; min-width: 0; }'],

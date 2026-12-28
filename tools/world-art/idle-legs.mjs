@@ -49,8 +49,8 @@ export function holdLegs(sheet, sc, fw = frameOf(sc)[0], fh = frameOf(sc)[1]) {
 }
 
 /* standing humanoids outside the hero sets whose idle lifted the feet or re-drew the knees (lane/anim-audit 2026-12-07, anim-audit
-   [feet]: Lord Krell's west idle came 2 px off the floor, the sweeper's south-west the same, the poachers' north-east stepped): the same 64 px body, the same hold */
-export const HELD_FOLK = Object.freeze([['holdkeep', 'lord_krell'], ['townsfolk', 'folk_sweeper'], ['townsfolk', 'folk_market_woman'],
+   [feet]: the sweeper's south-west idle came 2 px off the floor, the poachers' north-east stepped): the same 64 px body, the same hold */
+export const HELD_FOLK = Object.freeze([['townsfolk', 'folk_sweeper'], ['townsfolk', 'folk_market_woman'],
   ['glade', 'glade_poacher'], ['glade', 'rook_poacher'], ['pyrefolk', 'charred_pikeman']]);
 
 /** Every hero sidecar, and HELD_FOLK's: [{ set, file, sc }]. */

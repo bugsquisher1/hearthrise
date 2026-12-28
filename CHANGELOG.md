@@ -54,13 +54,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
 
-**Five new Ultimate Abilities.** Each unlocks at the eighth point in its talent tree. Living Flame is always on. Add the other four to your Action Bar from Talents.
-- **Living Flame** (Wildfire): your fire abilities set enemies on fire. When a burning enemy dies, the fire spreads to up to 3 enemies nearby.
-- **Get Behind Me** (Shieldwall): protects your most injured ally for 5 seconds. Half the damage from monster attacks on that ally hits the hero using it instead.
-- **White Out** (Deep Frost): hits an area with frost and leaves a snowstorm. Enemies in it can't attack from range, except bosses.
-- **Bleed Them Dry** (Bloodletting): your Bleeding on nearby enemies deals all of its remaining damage at once, increased by 70%.
-- **Nothing Wasted** (Reckoning): healing past full health is stored. Use it to damage all enemies in an area.
-
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
 **Masterwork jobs show what each hero would gain before you start.** A plain item also tells you when its Masterwork would be an upgrade.
@@ -121,12 +114,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
 - Hunts labels your Best XP/h.
 - Stepped Up has its own icon and lists both of its effects.
+- Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
 
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 
 **Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.
-
-**Make Masterwork gear.** Smithing and Woodcrafting can turn a plain piece into a Masterwork, 10 Item Levels higher. It takes bars or planks and never fails. The first five are the Steel Sword, Steel Warhammer, Steel Platebody, Willow Staff and Willow Longbow. Carry Over can put a Rare's Trait on a Masterwork.
 
 **Tempering is twice as strong.** Each rank now adds 4 Item Levels instead of 2, including the ranks you already have. Ranks 2 to 5 open at Levels 50, 75, 100 and 125, down from 80, 120, 160 and 200. Prices are the same.
 

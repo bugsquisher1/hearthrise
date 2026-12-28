@@ -32,7 +32,7 @@ const JOBS = Object.freeze(['pick', 'axe', 'hoe', 'anvil', 'bench', 'knife', 'ru
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds, and Background Sound for the town's
     work: `place`); any id not here is the interface's. */
 export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
-  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', flame_jump: 'fight', behind_me: 'fight', bleed_dry: 'fight', white_out: 'fight', let_go: 'fight', mend: 'fight', guard: 'fight', ward: 'fight', block: 'fight', challenge: 'fight', warn: 'fight', broken: 'fight', slam: 'fight', whirl: 'fight', wave: 'fight', blast: 'fight', enrage: 'fight', boss_kneel: 'fight', boss_blade: 'fight', boss_ashes: 'fight', boss_end: 'fight',
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', give_back: 'fight', topple: 'fight', together: 'fight', mend: 'fight', guard: 'fight', ward: 'fight', block: 'fight', challenge: 'fight', warn: 'fight', broken: 'fight', slam: 'fight', whirl: 'fight', wave: 'fight', blast: 'fight', enrage: 'fight', boss_kneel: 'fight', boss_blade: 'fight', boss_ashes: 'fight', boss_end: 'fight',
   loot: 'loot', rare: 'loot', levelup: 'loot', find: 'loot', signature: 'loot', victory: 'loot', pillar: 'loot', ...Object.fromEntries(JOBS.map((j) => ['job_' + j, 'place'])) });
 
 /* a row with three versions */
@@ -63,8 +63,6 @@ export const SOUNDS = Object.freeze({
   death: row({ file: 'death.mp3', gapMs: 1500 }),
   /* the Talent Trees' own big moves, whoever in the party makes one (src/hunt-view/hunt-sounds.js) */
   give_back: row({ file: 'give-back.mp3', gapMs: 900, gain: 0.7 }), topple: row({ file: 'topple.mp3', gapMs: 900, gain: 0.7 }), together: row({ file: 'together.mp3', gapMs: 900, gain: 0.7 }),
-  flame_jump: row({ file: 'flame-jump.mp3', gapMs: 600, gain: 0.7 }), behind_me: row({ file: 'behind-me.mp3', gapMs: 900, gain: 0.7 }), bleed_dry: row({ file: 'bleed-dry.mp3', gapMs: 900, gain: 0.7 }),
-  white_out: row({ file: 'white-out.mp3', gapMs: 900, gain: 0.7 }), let_go: row({ file: 'let-go.mp3', gapMs: 900, gain: 0.7 }),
   slam: row({ file: 'slam.mp3', gapMs: 900, gain: 0.7 }), whirl: row({ file: 'whirl.mp3', gapMs: 600, gain: 0.7 }), wave: row({ file: 'wave.mp3', gapMs: 900, gain: 0.7 }), blast: row({ file: 'blast.mp3', gapMs: 600, gain: 0.7 }),
   /* what a party does beside hitting: a heal, a shield brought up, a ward, the Challenge, a blow caught on the shield */
   mend: turns('mend', { gapMs: 700, gain: 0.7 }), guard: turns('guard', { gapMs: 700, gain: 0.7 }), ward: turns('ward', { gapMs: 700, gain: 0.7 }), challenge: row({ file: 'challenge.mp3', gapMs: 900, gain: 0.7 }), block: turns('block', { gapMs: 450, gain: 0.6 }),

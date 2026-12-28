@@ -12,6 +12,7 @@
 // Every number is the envelope's, through the readers the Analyzer, the Training window and the hunt's plate use. Its writes are leaveNow's.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
+import '../../data/text/late/entry.js';
 import '../../data/text/late/crew.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/yard.js';

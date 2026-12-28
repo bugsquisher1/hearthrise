@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES, pairedWith } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
-import { ALWAYS_ON, EFFECTS, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
+import { EFFECTS, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
 import { autoSpend, bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
@@ -50,8 +50,8 @@ export const keepsBoth = (b, id, c) => b.both.includes(id + '.' + c);
 /** THE BIG MOVE of Road `r`: the Talent of its second pick that gives an ability a new form, or null. It is always the last of three. */
 const BIG = Object.freeze([...Object.keys(TWICE), 'leap', 'wave', 'pages']);
 export const bigOf = (r) => r.c2.find((o) => o.fx.some((e) => BIG.includes(e.k))) || null;
-/** The ability Road `id` teaches (abilities.js `tree`), or the one it keeps on (`always`, roads.js ALWAYS_ON: no slot, nothing given up): a big move that comes with its eighth step, whichever Talent is picked there; or null. */
-export const skillOf = (id) => Object.values(ABILITIES).find((a) => a.tree === id && a.active) || (Object.hasOwn(ALWAYS_ON, id) ? { ...ALWAYS_ON[id], always: true } : null);
+/** The ability Road `id` teaches (abilities.js `tree`): a big move that comes with its eighth step, whichever Talent is picked there; or null. */
+export const skillOf = (id) => Object.values(ABILITIES).find((a) => a.tree === id && a.active) || null;
 /** The big move of Road `r` by its name, a Talent's or an ability's, or ''. */
 export const bigIn = (r) => { const o = bigOf(r), a = skillOf(r.id); return o ? o.n : a ? abilityName(a.id) : ''; };
 export const BIG_AT = STEPS.indexOf('c2');
@@ -177,7 +177,6 @@ export const FIRST_FX = Object.freeze({ k: 'dealt', bp: ROAD_RULES.firstStepBp }
 export function totalsOf(b) {
   const out = new Map();
   for (const e of effectsOf(b)) {
-    if (e.k === 'flame') continue;   // (an Ultimate Ability, no number of the build's: skillOf says it)
     const key = keyOf(e), x = out.get(key) || { key, bp: 0, src: [] };
     x.bp += e.bp;
     x.src.push([sourceName(b, e.from), e.bp, e.from]);

@@ -7,6 +7,7 @@
 // another sum. A hero in town is told nothing by the server for hours, so opening reads the hero again, and Buy is off until that read lands.
 // When it cannot be bought (the day's four bought, a day too short to use it, not enough gold) the panel says why in the Work window's words.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { workBlockOf } from '../../session/time-sections.js';
 import { workDayAt } from '../../session/trade-sections.js';
 import { goldOf } from '../../session/item-sections.js';

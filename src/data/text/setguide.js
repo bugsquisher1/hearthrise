@@ -60,7 +60,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   /* Food and Drinks */
   top_food: 'Food and Drinks',
   top_food_1: 'Food restores health. Drinks restore mana.',
-  top_food_2: 'Carried supplies are used first. When they run out, more can be bought automatically with gold. The hunt ends when gold runs out.',
+  top_food_2: 'Heroes take food and drinks from Storage when a hunt starts, and refill from it while they hunt. When Storage has none left, more can be bought automatically with gold. The hunt ends when supplies run out and no more can be bought.',
   top_food_3: 'Raw fish and meat must be cooked in Work before use.',
 
   /* Action Bar */

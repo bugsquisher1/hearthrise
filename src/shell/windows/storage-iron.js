@@ -20,6 +20,7 @@ import { STORE_SEEN_MAX } from '../../session/residue.js';
 import { setSharedView } from '../../session/shared-view.js';
 import { STARTER, chestStoreOf } from '../../session/storage-chests.js';
 import { itemName } from '../widgets/bits.js';
+import { autoRow, usedInHunts } from '../widgets/iron-supplies.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, standingWord } from '../piece-words.js';
@@ -241,7 +242,7 @@ function optionsMenu(ctx, body, sc, at, thing, repaint) {
 function tipAt(ctx, sc, root, el, thing) {
   const cs = ctx.character, store = chestStoreOf(cs), p = thing.piece ? storedPiecesOf(cs).find((x) => x.id === thing.piece) : null, id = p ? p.base : thing.item;
   const mode = root.getAttribute('data-mode'), chest = store && store.apart && mode !== 'chest' ? store.chests.find((c) => c.id === (p ? p.chest || STARTER : store.chestOf(id))) : null;
-  showTip(ctx.doc, el, id, Object.assign({ ground: heroGroundOf(cs), want: p ? null : demandOf(cs, id) }, p ? { piece: p } : null, chest ? { rows: [[t('chests.chest_row'), fullName(chest)]] } : null));
+  showTip(ctx.doc, el, id, Object.assign({ ground: heroGroundOf(cs), want: p ? null : demandOf(cs, id) }, p ? { piece: p } : null, { rows: (chest ? [[t('chests.chest_row'), fullName(chest)]] : []).concat(!p && usedInHunts(heroesOf(ctx), id) ? [autoRow()] : []) }));
 }
 
 /* a stack or a Rare in the grid */

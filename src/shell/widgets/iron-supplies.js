@@ -17,8 +17,8 @@ import { ITEMS } from '../../data/items.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { ammoPerShot, honeOf } from '../../core/ammo.js';
-import { settingsOf } from '../../session/hunt-sections.js';
-import { skillsOf } from '../../session/item-sections.js';
+import { huntBagOf, settingsOf, slotStock } from '../../session/hunt-sections.js';
+import { bagOf, bankOf, skillsOf } from '../../session/item-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls, style } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
@@ -90,6 +90,37 @@ function givesRows(kind, n, price) {
 export function needRow(cs, id) {
   const need = needOf(id, skillsOf(cs), null);
   return need ? IK.row(need.brief, t(need.short ? 'ironhud.not_met' : 'ironhud.is_met'), { tone: need.short ? 'loss' : 'gain' }) : '';
+}
+
+/**
+ * Where a hero's own food or drink is (Aaron, 2026-12-28: after a hunt the count fell from 2,299 to 301, so he took the rest out of Storage by hand before
+ * every hunt; a start takes its share and the hunt refills from the rest: 1197, 1176): { have: in the bag, or the hunt's, stored: all of the account's
+ * Storage, start: what the hunt sets out with, in town, or null, auto: hunts use Storage's by themselves }. `sl`: its slot, null for one on offer. Pure over the sections.
+ */
+export function whereOf(cs, r, sl = null) {
+  const of = (list) => ((list || []).find((x) => x.id === r.id) || { qty: 0 }).qty, out = !!huntBagOf(cs), stored = of(bankOf(cs)), n = r.n || 0;
+  const have = out ? n : of(bagOf(cs)), saved = sl && sl.enabled !== false ? slotStock(sl) : null, named = !!saved && saved.id === r.id;
+  return { have, stored, start: !out && named && n > have ? n : null, auto: stored > 0 && named && n > 0 };
+}
+
+/** Does a hero of `heroes` use food or drink `id` from Storage: a slot that is on names it, or the Shop's food it stands in for. Pure over the sections. */
+export const usedInHunts = (heroes, id) => heroes.some((h) => { const set = settingsOf(h); return !!set && set.slots.some((s) => !s.empty && s.enabled !== false && s.action.type === 'consume' && (slotStock(s) || { id: null }).id === id); });
+
+/** "Used in Hunts: Automatically", as a tooltip's label and value. */
+export const autoRow = () => [t('ironhud.used_in_hunts'), t('ironhud.automatically')];
+
+/* a food's or drink's stock in a tooltip. `bad`: it runs low, or none is left */
+function whereRows(cs, r, sl, bad) {
+  const w = whereOf(cs, r, sl);
+  return (w.start !== null ? IK.row(t('ironhud.starts_with'), whole(w.start), bad ? { tone: 'loss' } : {}) : IK.row(t('hud.ir_carried'), whole(w.have), bad ? { tone: 'loss' } : {}))
+    + (w.stored > 0 ? IK.row(t('hud.ir_stored'), whole(w.stored)) : '') + (w.auto ? IK.row(...autoRow()) : '');
+}
+
+/* ...and on its row of the window: what the hero has, and what Storage holds behind it */
+function whereCell(cs, r) {
+  const w = whereOf(cs, r, r.sl), cell = (n, label) => '<b>' + whole(n) + '</b><small>' + t(label) + '</small>';
+  if (w.start !== null && !w.have) return cell(w.stored, 'hud.ir_stored');
+  return cell(w.have, 'hud.ir_carried') + (w.stored > 0 ? '<small class="hi-more">' + t('prep.plus_storage', { n: whole(w.stored) }) + '</small>' : '');
 }
 
 /* What stands behind a slot of `kind` when it fires: { id, n (null: never runs out), price, sheaf, some }. `count(sl)` is the bar's own count. */
@@ -199,7 +230,8 @@ export function supplyTipHtml(ctx, p, restores, now) {
   if (!r) return IK.tip({ name: planName(p), sub: t('ironhud.empty_supply') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
   const amount = p.kind === 'ammo' ? null : amountOf(settingsOf(ctx.character), r.id);
   let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? givesRows(p.kind, restores(p.kind, amount), r.price) : '');
-  body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
+  const bad = p.low || !p.next;
+  body += p.kind !== 'ammo' && r.price === null ? whereRows(ctx.character, r, r.sl, bad) : IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', bad ? { tone: 'loss' } : {});
   body += r.sl && (r.sl.conditions.length || p.kind !== 'ammo') ? whenRows(r.sl) : r.hone ? '' : IK.row(t('ironhud.use_when'), t('ironhud.every_shot'));
   if (p.kind !== 'ammo') body += IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 }));
   const rest = (r.stored && r.sl && p.kind !== 'ammo' ? [{ id: r.sl.action.id, some: true }] : []).concat(p.rules.filter((x) => x.slot !== r.slot && x.on && x.id));
@@ -211,7 +243,7 @@ export function supplyTipHtml(ctx, p, restores, now) {
 export function foodTipHtml(ctx, r, restores, rule = null) {
   const cs = ctx.character, amount = amountOf(settingsOf(cs), r.id), shop = r.price !== null;
   return IK.tip({ name: itemName(r.id), sub: KIND_NAME[r.kind] }, givesRows(r.kind, amount ? restores(r.kind, amount) : 0, r.price) + IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 })) + needRow(cs, r.id),
-    IK.row(t(shop ? 'ironhud.shop_price' : 'hud.ir_carried'), shop ? t('ironhud.price_each', { price: gold(r.price) }) : whole(r.n || 0), !shop && !(r.n > 0) ? { tone: 'loss' } : {}) + (rule ? whenRows(rule) : ''));
+    (shop ? IK.row(t('ironhud.shop_price'), t('ironhud.price_each', { price: gold(r.price) })) : whereRows(cs, r, rule, rule ? !(r.n > 0) : false)) + (rule ? whenRows(rule) : ''));
 }
 
 /* ── the Supplies window ── */
@@ -241,7 +273,7 @@ export function ruleHtml(ctx, p, r, i, gives) {
     /* picture, name and effect are one press: the picture alone did nothing (owner 2026-12-24) */
     + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span><span class="hi-r-name"><b>' + esc(named) + '</b><small>' + t(!r.on ? 'ironhud.off' : !r.some ? 'ironhud.none_left' : uses ? 'ironhud.used_first' : 'ironhud.backup') + '</small></span>' + gives)
     + '<span class="hi-when">' + when + '</span>'
-    + '<span class="hi-stock"><b>' + (r.price !== null ? gold(r.price) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n)) + '</b><small>' + (r.price !== null ? (r.sheaf > 1 ? t('ironhud.shop_shots', { n: r.sheaf }) : t('ironhud.shop_each')) : t('hud.ir_carried')) + '</small></span>'
+    + '<span class="hi-stock">' + (p.kind !== 'ammo' && r.price === null && r.n !== null ? whereCell(ctx.character, r) : '<b>' + (r.price !== null ? gold(r.price) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n)) + '</b><small>' + (r.price !== null ? (r.sheaf > 1 ? t('ironhud.shop_shots', { n: r.sheaf }) : t('ironhud.shop_each')) : t('hud.ir_carried')) + '</small>') + '</span>'
     + press('toggle', r.slot, t('ironhud.automation'), '', ' role="switch" aria-checked="' + r.on + '"') + press('remove', r.slot, t('ironhud.remove'), '×') + '</li>';
 }
 

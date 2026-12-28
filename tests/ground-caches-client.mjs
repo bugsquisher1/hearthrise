@@ -204,7 +204,7 @@ const MUTANTS = [
   ['a pick in Storage is not said', CW, ', storedWords(r.stored)].filter', '].filter'],
   ['a planned stack in Storage is not said', LD, ', storedWords(r.stored)].filter', '].filter'],
   ['a planned stack\'s Storage part is read beside the answer', SG, 'isObj(b.opened) ? b.opened.stored : b.stored', 'b.stored'],
-  ['the answer\'s Storage part is dropped', SG, 'stored: storedOf(b) }', 'stored: [] }'],
+  ['the answer\'s Storage part is dropped', SG, '      return { ok: true, took: offerOf(b.took), opened: isObj(b.opened) ? b.opened : null, stored: storedOf(b) };', '      return { ok: true, took: offerOf(b.took), opened: isObj(b.opened) ? b.opened : null, stored: [] };'],
   ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],
 ];
 

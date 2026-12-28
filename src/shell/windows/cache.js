@@ -5,7 +5,7 @@
 // one to keep, for each). The strip on top holds each own hero's caches; pressing one puts it on the stone with its price and what may be inside. Open pays
 // for it, and Open All pays for one, waits for the choice, then opens the next, until none is left. QUICK OPEN (Tyler 2026-12-26: 14 of 15 accounts held 8 to
 // 230) asks once with the total, then the server opens the pile and keeps the reward worth the most at the Shop from each (3190-caches-keep-best.sql); a Rare or an
-// upgrade stops it, its rewards up to choose from, and the choice starts it again. Each reward says which heroes it is an upgrade for. THE
+// upgrade stops it, its rewards up to choose from, and the choice starts it again. Between two choices of an Open All it takes over the rest (165 caches one by one took a player 24 minutes, 2026-12-28). Each reward says which heroes it is an upgrade for. THE
 // PRESS ON A REWARD KEEPS IT: there is no second one. What was kept stands under the stone between two caches, and at the end. Closing never costs anything: a sealed cache stays in its
 // bag, and an opened one keeps the same three rewards on the server until one is chosen, a reload included.
 //
@@ -56,10 +56,10 @@ import '../../data/text/late/sinks.js';
 const LINES = 5;   // a reward's stat lines at most: the window never scrolls at 1366 x 768
 
 /* the window's own state, one a window manager: `at` the stack in hand ({ slot, item }), `run` what goes on after a choice: 'each' (Open All), 'best' (Quick Open) or false, `full` a reward waits because neither the bag nor Storage holds it, `opening` { fee } while one is
-   being paid for, `paid` what the opened one cost, `spent` what all of them did, `most` how many Quick Open may still open of those confirmed, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay */
-const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, spent: 0, most: 0, full: false, held: null, shown: null });
+   being paid for, `paid` what the opened one cost, `spent` what all of them did, `most` how many Quick Open may still open of those confirmed, `turned` Open All was turned into it and waits for this choice, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay, `turn` { v, n, item }: reward `n` of `v` is chosen and the run's next cache on its way, so its rewards take the place of these with no other screen between */
+const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, spent: 0, most: 0, turned: false, full: false, held: null, shown: null, turn: null });
 /* rewards take no press for this long after they appear: the next cache's come up under the pointer that chose the last one's */
-const LOOK_MS = 500;
+const LOOK_MS = 300;
 const offerKey = (v) => v.cs.slot + ':' + v.id, clockOf = (ctx) => ctx.doc.defaultView.performance.now();
 function scratchOf(shell) {
   let s = SCRATCH.get(shell.wm);
@@ -161,6 +161,7 @@ function paintFacts(host, doc, list) {
 /** What the window shows: { step: 'open' | 'sealed' | 'done' | 'none', cs, item, offers, fee, stacks }; 'done' once the last cache is opened and its reward kept. */
 function viewOf(ctx, sc) {
   const heroes = heroesOf(ctx), stacks = stacksOf(heroes), held = offerOf(heroes, sc.at ? heroes.find((h) => h.slot === sc.at.slot) : ctx.character);
+  if (sc.turn && (!held || held.id === sc.turn.v.id)) return { ...sc.turn.v, stacks, turn: sc.turn };
   if (held) {
     const q = cachesOf(held.cs).q.caches[held.item];
     return { step: 'open', cs: held.cs, item: held.item, offers: held.offers, id: held.id, fee: sc.paid !== null ? sc.paid : q ? q.fee : null, stacks };
@@ -239,18 +240,23 @@ renderCache.patch = function patchCache(body, ctx) {
   prop(root.querySelector('.cb-stage'), 'hidden', !v.item);
   drawStone(ctx.doc, root.querySelector('.cb-stone'), CACHE.offers);
   const box = root.querySelector('.cb-box');
-  prop(box, 'hidden', !sealed);
-  if (sealed && box.getAttribute('data-item') !== v.item) { attr(box, 'data-item', v.item); box.innerHTML = itemIconHtml(ctx.glyphs, v.item); }
+  const boxed = v.turn ? v.turn.item : sealed ? v.item : null;
+  attr(root, 'data-turn', v.turn ? '' : null);
+  prop(box, 'hidden', !boxed);
+  if (boxed && box.getAttribute('data-item') !== boxed) { attr(box, 'data-item', boxed); box.innerHTML = itemIconHtml(ctx.glyphs, boxed); }
   rows(root.querySelector('.cb-offers'), v.offers.map((o, n) => ({ o, n })), {
     key: (x) => offerKey(v) + ':' + x.n,
     build: (x) => element(ctx.doc, '<li><button type="button" class="cb-offer" data-hs-act="cb-pick" data-offer="' + esc(offerKey(v)) + '" data-n="' + x.n + '"><span class="cb-pic">'
       + (x.o.kind === 'coin' ? '<canvas width="' + COINS[0] + '" height="' + COINS[1] + '" aria-hidden="true"></canvas>' : itemIconHtml(ctx.glyphs, x.o.item || x.o.base))
       + '<span class="cb-ups"></span></span><span class="cb-kind"></span><b class="cb-name"></b><span class="cb-use"></span><span class="cb-line"></span></button><dl class="cb-facts"></dl></li>'),
     patch: (li, x) => {
+      cls(li, 'is-kept', !!v.turn && v.turn.n === x.n);
+      prop(li.firstElementChild, 'disabled', sc.pending);
+      /* one chosen reads as it did when it was: in the bag already, an upgrade would turn into one owned under the player's eyes */
+      if (v.turn) return;
       const r = rewardOf(ctx, cs, x.o, v.item, v.fee), coins = li.querySelector('canvas');
       if (coins) drawCoins(ctx.doc, coins);
       cls(li, 'is-rare', !!r.rare); cls(li, 'is-up', r.ups.length > 0);
-      prop(li.firstElementChild, 'disabled', sc.pending);
       text(li.querySelector('.cb-kind'), r.kind); text(li.querySelector('.cb-name'), r.name); text(li.querySelector('.cb-use'), r.use); text(li.querySelector('.cb-line'), r.line);
       markup(li.querySelector('.cb-ups'), r.ups.map((h) => '<img alt="" draggable="false" data-who="' + h.slot + '">').join(''));
       for (const img of li.querySelectorAll('.cb-ups > img')) paintHead(ctx.doc, img, r.ups.find((h) => String(h.slot) === img.getAttribute('data-who')), 16);
@@ -280,23 +286,39 @@ renderCache.patch = function patchCache(body, ctx) {
   cls(root.querySelector('[data-hs-act="cb-open"]'), 'is-lead', all.count < 2);
   press('cb-all', sealed && !going && !asks && all.count > 1, t('early.cb_all', { gold: gold(all.gold) }), lacks(all.gold));
   attr(root.querySelector('[data-hs-act="cb-all"]'), 'title', lacks(all.gold) || t('early.cb_each'));
-  press('cb-quick', sealed && !going && quick.count > 1, asks ? t('controls.sure') : t('early.cb_quick', { count: whole(quick.count) }));
+  /* during an Open All the rest can go quickly: confirmed, the press stays lit and waits for the choice that is up; a second press puts it out */
+  const rest = v.step === 'open' && (sc.run === 'each' || sc.turned) ? openAllOf(unlockedOf(v.stacks), sc.at, purse, true) : quick, turned = v.step === 'open' && sc.turned;
+  press('cb-quick', (sealed ? !going : rest !== quick) && rest.count > 1, asks ? t('controls.sure') : t('early.cb_quick', { count: whole(turned ? sc.most : rest.count) }));
+  attr(root.querySelector('[data-hs-act="cb-quick"]'), 'aria-pressed', turned ? 'true' : null);
   attr(root.querySelector('[data-hs-act="cb-quick"]'), 'title', t('early.cb_quick_tip'));
   patchView(root.querySelector('[data-hs-act="cb-view"]'), ctx, v.step === 'done');
   press('cb-close', v.step === 'done' || v.step === 'none', t('controls.close'));
 };
 
-/* pay for one of a stack; Open All's next is this again, `said` what the last choice answered, which stays on the line beside its Equip */
-function openOne(ctx, sc, s, again, said = '') {
+/* A press the server says came too soon waits here and goes again, its line still up: nothing moved, so nothing is owed (a player on live, 2026-12-28: "too many
+   changes at once" ended Open All three times). It gives up after a minute, the length of the server's count, or once the window is closed. `first`: the press already on its way; one there too `early` goes again at once */
+const AGAIN_MS = 3000, AGAIN_MOST = 21;
+async function patient(ctx, ask, first = null) {
+  for (let n = 1; ; n++) {
+    const r = await (n === 1 && first ? first : ask());
+    if (r.early) continue;
+    if (r.ok || r.error !== 'rate_limited' || n >= AGAIN_MOST) return r;
+    await new Promise((go) => ctx.doc.defaultView.setTimeout(go, AGAIN_MS));
+    if (!ctx.wm.isOpen('cache')) return r;
+  }
+}
+
+/* pay for one of a stack; Open All's next is this again, `said` what the last choice answered, which stays on the line beside its Equip, `sent` the press for it that left with that choice */
+function openOne(ctx, sc, s, again, said = '', sent = null) {
   const fee = feeOf(s);
   sc.at = { slot: s.cs.slot, item: s.item };
   sc.opening = { fee };
   return runIntent(sc, again, async () => {
     let r;
-    try { r = await openCache(ctx.account, s.cs, s.item); } finally { sc.opening = null; }
+    try { r = await patient(ctx, () => openCache(ctx.account, s.cs, s.item), sent); } finally { sc.opening = null; sc.turn = null; }
     if (r.ok) { sc.paid = fee; sc.opened++; sc.spent += fee; } else sc.run = false;
     return r;
-  }, t('sinks.cache_opening'), () => said, s.cs);
+  }, sc.turn ? said : t('sinks.cache_opening'), () => said, s.cs);
 }
 
 /* Quick Open: press after press, a stack at a time, until nothing is left that can open, a cache waits for its choice, or the window is closed */
@@ -310,7 +332,7 @@ async function openPile(ctx, sc, again) {
       sc.opening = { fee: feeOf(s) };
       again();
       let a;
-      try { a = await openBest(ctx.account, s.cs, s.item, sc.most); } finally { sc.opening = null; }
+      try { a = await patient(ctx, () => openBest(ctx.account, s.cs, s.item, sc.most)); } finally { sc.opening = null; }
       const o = a.opened;
       if (!a.ok || !o) return a;
       sc.opened += o.n; sc.spent += o.fee; sc.most -= o.n;
@@ -330,23 +352,31 @@ async function openPile(ctx, sc, again) {
   if (!('stop' in r && r.stop)) { sc.run = false; again(); }
 }
 
-/* the press on a reward: it is kept, then the run's next caches open */
+/* The press on a reward: it is kept, then the run's next caches open. An Open All sends the next one's press right behind the choice (a tester, 2026-12-28: "the
+   loading time in between is too slow"): one wait in place of two, and the server still holds one offer a hero, so neither can be skipped or paid twice */
+const BEHIND_MS = 40;
 async function keep(ctx, sc, v, n, again) {
-  const o = v.offers[n], cs = v.cs, view = rewardOf(ctx, cs, o, v.item, v.fee);
+  const o = v.offers[n], cs = v.cs, view = rewardOf(ctx, cs, o, v.item, v.fee), ahead = sc.run === 'each' ? nextStack(v.stacks, sc.at, goldOf(cs), true) : null;
+  let sent = null;
+  if (ahead) sc.turn = { v, n, item: ahead.item };
   const r = await runIntent(sc, again, async () => {
-    const a = await pickOffer(ctx.account, cs, n);
+    const first = pickOffer(ctx.account, cs, n);
+    if (ahead && ahead.cs === cs) sent = new Promise((go) => ctx.doc.defaultView.setTimeout(go, BEHIND_MS)).then(() => openCache(ctx.account, cs, ahead.item, true));
+    const a = await patient(ctx, () => pickOffer(ctx.account, cs, n), first);
     if (a.ok) {
       const stored = a.stored.length > 0;
       sc.kept = (sc.kept || []).concat({ cs, item: o.item || o.base || null, qty: o.qty || 1, coin: o.kind === 'coin' ? o.qty : 0, rare: o.kind === 'trait' });
-      sc.paid = null; sc.full = false;
+      sc.paid = null; sc.full = false; sc.turned = false;
       sc.wear = o.kind === 'gear' && view.ups.length && !stored ? { cs, to: view.ups[0], item: o.item } : null;
-    } else sc.run = false;
+    }
+    /* refused, the rewards are still up: the next choice carries the run on */
+    if (!a.ok) sc.turn = null;
     return a;
-  }, t('sinks.cache_keeping'), (a) => storedWords(a.stored) || t(o.kind === 'coin' ? 'early.cb_got_gold' : 'early.cb_got', { thing: view.name }), cs);
-  if (!r.ok || !sc.run || !ctx.wm.isOpen('cache')) return;
+  }, ahead ? '' : t('sinks.cache_keeping'), (a) => storedWords(a.stored) || t(o.kind === 'coin' ? 'early.cb_got_gold' : 'early.cb_got', { thing: view.name }), cs);
+  if (!r.ok || !sc.run || !ctx.wm.isOpen('cache')) { sc.turn = null; return; }
   if (sc.run === 'best') { await openPile(ctx, sc, again); return; }
-  const next = nextStack(stacksOf(heroesOf(ctx)), sc.at, goldOf(cs));
-  if (next) await openOne(ctx, sc, next, again, sc.msg); else { sc.run = false; again(); }
+  const next = sent ? ahead : nextStack(stacksOf(heroesOf(ctx)), sc.at, goldOf(cs));
+  if (next) await openOne(ctx, sc, next, again, sc.msg, sent); else { sc.run = false; sc.turn = null; again(); }
 }
 
 /* the last piece kept goes on the hero it is an upgrade for, given over first when another hero's cache held it */
@@ -361,6 +391,14 @@ async function wearLast(ctx, sc, again) {
   }, t('bag.equipping'), () => t('early.cb_worn', { name: nameOf(w.to) }), w.to);
 }
 
+/* Quick Open's first press asks with the total and answers true; the second takes that many as confirmed */
+function asksPile(sc, pile, again) {
+  if (!askStands(sc, 'quick')) { armAsk(sc, 'quick', t('early.cb_ask_quick', { count: whole(pile.count), gold: gold(pile.gold), rest: CACHE.offers - 1 })); again(); return true; }
+  dropAsk(sc);
+  sc.most = pile.count;
+  return false;
+}
+
 renderCache.act = function actCache(ctx, body, action, ev, el) {
   if (ev.type !== 'click' || !action.startsWith('cb-')) return false;
   const sc = scratchOf(ctx), again = () => ctx.refresh('cache');
@@ -370,10 +408,17 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   /* the rest of a double-click, a press before the rewards could be read, or one on rewards no longer held: none is a choice */
   if (action === 'cb-pick') {
     const read = !!sc.shown && clockOf(ctx) - sc.shown.at >= LOOK_MS, held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v);
-    if (held && read && !(ev.detail > 1)) keep(ctx, sc, v, Number(el.getAttribute('data-n')), again);
+    if (held && read && !(ev.detail > 1)) { dropAsk(sc); keep(ctx, sc, v, Number(el.getAttribute('data-n')), again); }
     return true;
   }
   if (action === 'cb-wear') { wearLast(ctx, sc, again); return true; }
+  if (action === 'cb-quick' && v.step === 'open' && (sc.run === 'each' || sc.turned)) {
+    if (sc.turned) Object.assign(sc, { run: 'each', turned: false });
+    else if (asksPile(sc, openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs), true), again)) return true;
+    else Object.assign(sc, { run: 'best', turned: true, msg: '' });
+    again();
+    return true;
+  }
   if (v.step !== 'sealed') return true;
   if (action === 'cb-go') { dropAsk(sc); Object.assign(sc, { at: { slot: Number(el.getAttribute('data-slot')), item: el.getAttribute('data-item') }, msg: '' }); again(); return true; }
   const s = v.stacks.find((x) => x.cs === cs && x.item === v.item);
@@ -386,11 +431,8 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   }
   /* a pile of gold and choices made unseen: the first press says how many, what they cost and what is kept, the second opens them */
   if (action === 'cb-quick') {
-    const pile = openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs));
-    if (!askStands(sc, 'quick')) { armAsk(sc, 'quick', t('early.cb_ask_quick', { count: whole(pile.count), gold: gold(pile.gold), rest: CACHE.offers - 1 })); again(); return true; }
-    dropAsk(sc);
+    if (asksPile(sc, openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs)), again)) return true;
     sc.run = 'best';
-    sc.most = pile.count;
     openPile(ctx, sc, again);
     return true;
   }

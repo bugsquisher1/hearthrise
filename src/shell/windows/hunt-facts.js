@@ -34,7 +34,7 @@ import { tipCard, tipLine, tipRow, hover } from './depth-bits.js';
 const safe = (risk) => risk === 'careful' || risk === 'steady';
 const LOSS_PCT = Math.round(DEATH_XP_LOSS * 100);
 
-/* A HERO SLAIN ON BOLD GOES BACK BY ITSELF (3579-hero-back.sql), unless its party comes home with it (the party's own setting) */
+/* A HERO SLAIN ON BOLD GOES BACK BY ITSELF (hero-back.sql), unless its party comes home with it (the party's own setting) */
 const afterDeathRows = (risk, party) => (risk !== 'bold' || (party && party.fallTogether) ? [['depth.after_death', stanceName(RISKS[risk].afterDeath), '']]
   : [['depth.hero_returns', t('depth.hero_returns_in', { n: FALLEN.backS / 60 }), ''], ['depth.after_death', t('depth.until_return', { stance: stanceName(RISKS[risk].afterDeath) }), ''], ['depth.limit_after', MINUS + FALLEN.limitDrop, '']]);
 

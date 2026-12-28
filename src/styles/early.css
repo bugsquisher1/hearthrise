@@ -132,6 +132,7 @@
 :root[data-ui="iron"] .cb[data-step="open"] .cb-offers { grid-auto-rows: 1fr; min-height: calc(195 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: calc(4 * var(--m-ap)); min-height: calc(18 * var(--m-ap)); margin-top: auto; padding-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > button { flex: none; height: calc(18 * var(--m-ap)); }
+:root[data-ui="iron"] .cb-foot > button[aria-pressed="true"] { box-shadow: inset 0 calc(-1.5 * var(--m-ap)) 0 var(--k-ember-2); color: var(--k-btn-sel); }
 :root[data-ui="iron"] .cb-foot > .cb-msg { flex: 1; min-width: 0; color: var(--k-label); }
 :root[data-ui="iron"] .cb-foot.is-ask > .cb-msg { flex: 1 0 100%; text-align: right; text-wrap: balance; color: var(--k-value); }
 :root[data-ui="iron"] .cb-foot > .cb-msg.is-short { font-weight: 700; color: var(--k-loss); }
@@ -187,6 +188,31 @@
   :root[data-ui="iron"] .cb[data-step="open"] > .cb-foot:has(> .cb-msg:empty):not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }
   :root[data-ui="iron"] .cb[data-step="open"] .cb-offers > li + li { background-size: 1px calc(100% - 51 * var(--m-ap)); }
 }
+/* the lowest (1280x555): the ground's name gives its line to the press or the answer under the rewards */
+@media (min-width: 1280px) and (max-height: 600px) {
+  :root[data-ui="iron"] .cb[data-step="open"]:has(> .cb-foot > :is(.cb-msg:not(:empty), button:not([hidden]))) .cb-kick { display: none; }
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-foot { padding-top: 0; }
+}
+/* BETWEEN TWO CACHES OF AN OPEN ALL (2026-12-28): the reward chosen lifts off the stone, the others go, the next cache stands there and shakes until its own
+   rewards land on it. The page keeps its shape, so nothing jumps under the pointer */
+:root[data-ui="iron"] .cb-offers > li .cb-pic > :is(.hh-icon, canvas) { animation: cb-land .2s steps(5) backwards; }
+:root[data-ui="iron"] .cb-offers > li:nth-child(2) .cb-pic > :is(.hh-icon, canvas) { animation-delay: .05s; }
+:root[data-ui="iron"] .cb-offers > li:nth-child(3) .cb-pic > :is(.hh-icon, canvas) { animation-delay: .1s; }
+:root[data-ui="iron"] .cb-offers > li.is-rare .cb-pic > .hh-icon { animation: cb-rare .42s steps(10) .1s backwards; }
+:root[data-ui="iron"] .cb[data-turn] .cb-box { position: absolute; left: calc(50% - 32 * var(--m-ap)); top: calc(4 * var(--m-ap)); margin: 0; z-index: 1; animation: cb-next .12s steps(4) .1s backwards, cb-shake .3s steps(1) .24s infinite; }
+:root[data-ui="iron"] .cb[data-turn] .cb-offers > li.is-kept .cb-pic > :is(.hh-icon, canvas) { animation: cb-took .16s steps(4) forwards; }
+:root[data-ui="iron"] .cb[data-turn] .cb-offer { outline: none; }
+:root[data-ui="iron"] .cb[data-turn] .cb-offers > li:not(.is-kept) > *, :root[data-ui="iron"] .cb[data-turn] .cb-ups { visibility: hidden; }
+@keyframes cb-land { from { transform: translateY(calc(-12 * var(--m-ap))); opacity: 0; } }
+@keyframes cb-rare { from { transform: scale(2); opacity: 0; filter: brightness(3); } 50% { transform: none; opacity: 1; filter: brightness(2.2); } }
+@keyframes cb-took { to { transform: translateY(calc(-16 * var(--m-ap))); opacity: 0; } }
+@keyframes cb-next { from { transform: translateY(calc(-10 * var(--m-ap))); opacity: 0; } }
+@keyframes cb-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--m-ap))); } 75% { transform: translateX(var(--m-ap)); } }
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .cb[data-turn] .cb-box { left: calc(50% - 16 * var(--m-ap)); width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-turn] .cb-box > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .cb[data-step] :is(.cb-box, .cb-pic > *) { animation: none; } }
 /* lower still (1366x641): the page scrolls under its presses, which stay in view (the second party audit, 2026-12-27) */
 :root[data-ui="iron"] .cb-foot { position: sticky; z-index: 1; bottom: calc(-6 * var(--m-ap)); background: var(--k-body); }
 /* the card tells the death and carries the way back: its alert line and the slain hero's own Rejoin Party wait until it is closed */

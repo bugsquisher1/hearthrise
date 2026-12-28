@@ -27,6 +27,7 @@
 //        their cap: bag_and_storage_full, nothing moves. Two free spaces in either: two open, and what went to Storage is there and said. A find
 //        already held takes no space; one cache alone opens in its own. The day's inflow limit is asked for the most the caches could hold. A pick
 //        goes to Storage when the bag is full, and with no room there either the offer stays open.
+//   GC-10 ONE BY ONE (3590-cache-own-rate.sql): opening and keeping count on their own rate, 120 a minute, never the hunt's 30; past it nothing moves.
 //   GC-9 KEEP BEST (3190-caches-keep-best.sql): a pile opened in one press keeps from each cache the reward the Shop pays the most for, never a Rare. It
 //        stops with the rewards open on a Rare, on a piece better than any own hero wears (the opener or another; over a worn Rare of a lower item Level too) once
 //        a hero and a piece, and never for one already owned, and on a reward neither the bag nor Storage holds, with what was kept before it safe. It
@@ -571,6 +572,27 @@ async function keepBest(boot) {
   return problems;
 }
 
+/* GC-10 ONE BY ONE AT A PLAYER'S PACE (a player on live, 2026-12-28: Open All stopped on "Too many changes at once" after about 15 caches): 40 caches opened and
+   kept inside a minute, none refused, the hunt's thirty presses all left; past 120 both presses are refused with nothing moved, the rewards still up */
+async function ownRate(boot) {
+  const problems = [], { db } = await boot(), { a } = await heroes(db), fee = cacheRowsOf(GROUND, () => 0).fee;
+  await give(db, a, CACHE_ID, 60);
+  await db.query('delete from public.hr_rate_counters where user_id = $1', [a]);
+  for (let i = 0; i < 40; i++) {
+    const o = await open(db, a, fee);
+    if (!o || o.ok !== true) return [...problems, 'GC-10 cache ' + (i + 1) + ' of a minute answered ' + brief(o)];
+    const kept = await pick(db, a, o.cache.offer.id, 0);
+    if (!kept || kept.ok !== true) return [...problems, 'GC-10 keeping from cache ' + (i + 1) + ' answered ' + brief(kept)];
+  }
+  if (await one(db, "select count(*)::int from public.hr_rate_counters where user_id = $1 and bucket = 'rpc:hunt'", [a]) !== 0) problems.push('GC-10 the presses spent the hunt\'s');
+  const last = await open(db, a, fee);
+  await db.query("update public.hr_rate_counters set n = 240 where user_id = $1 and bucket = 'cache_hand'", [a]);
+  const was = await snapshot(db, a), no = await pick(db, a, last.cache.offer.id, 0), no2 = await open(db, a, fee);
+  if (no.error !== 'rate_limited' || no2.error !== 'rate_limited' || await snapshot(db, a) !== was) problems.push('GC-10 past the limit it answered ' + brief([no.error, no2.error]));
+  if (!(await one(db, "select coalesce(sum(n), 0)::int from public.hr_rejections where user_id = $1 and code = 'rate_limited'", [a]))) problems.push('GC-10 the refusal was not journalled');
+  return problems;
+}
+
 const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr_cache_pick(integer,uuid,integer,uuid)', MANY = 'public.hr_cache_open_many(integer,text,bigint,uuid)';
 const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
 const BEST = 'public.hr_cache_open_best(integer,text,bigint,integer,uuid)', ASKS = 'public.hr_cache_asks(uuid,integer,text,jsonb)';
@@ -616,6 +638,8 @@ const MUTANTS = [
   { name: 'the pile opens past the day', fn: BEST, find: ', public.hr_cache_day_left(v_uid))::int', repl: ')::int', want: /^GC-9 (the day's last cache|want cache_day_cap)/, test: keepBest },
   { name: 'a locked pile opens', fn: BEST, find: 'and r.locked) then', repl: 'and false) then', want: /^GC-9 want item_locked/, test: keepBest },
   { name: 'a pile opens over a standing offer', fn: BEST, find: 'if exists (select 1 from public.cache_offers o', repl: 'if false and exists (select 1 from public.cache_offers o', want: /^GC-9 want offer_open/, test: keepBest },
+  { name: 'one by one spends the hunt\'s presses', fn: OPEN, find: "public.hr_rate_ok(v_uid, 'cache_hand', 240, interval '1 minute')", repl: "public.hr_rpc_gate('hunt')", want: /^GC-10 /, test: ownRate },
+  { name: 'keeping has no limit', fn: PICK, find: "if not public.hr_rate_ok(v_uid, 'cache_hand', 240, interval '1 minute')", repl: 'if false', want: /^GC-10 past the limit/, test: ownRate },
 ];
 
 async function main() {
@@ -646,7 +670,7 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const c of [played, refusals, planned, room, waited, drops, upgrades, steered, keepBest]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const c of [played, refusals, planned, room, waited, drops, upgrades, steered, keepBest, ownRate]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, every refusal moves nothing, each ground drops its own)');
   process.exitCode = problems.length ? 1 : 0;

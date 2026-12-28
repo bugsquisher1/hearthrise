@@ -23,7 +23,7 @@ const when = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; re
 
 /* What came of a hunt's choice, as the server wrote it on the hunt. KEEP GOING (1186-keep-going.sql): `keep` (waiting a minute for the
    server's press), `kept` (it went: `hunt` where to); a hero that could not go reads its fall-back state with `keep` (why it stayed). THE RETURN AFTER A DEATH ON
-   BOLD (3579-hero-back.sql): `back` (waiting in town until `atMs`, for the hunt at Depth Limit `limit`, `from` before the death; `calm`: that hunt stays on
+   BOLD (hero-back.sql): `back` (waiting in town until `atMs`, for the hunt at Depth Limit `limit`, `from` before the death; `calm`: that hunt stays on
    Steady), `returned` (it went); a hero that did not go reads its fall-back state with `back` (why). */
 const AFTER_STATES = Object.freeze(['resumed', 'waited', 'pending', 'started', 'keep', 'kept', 'back', 'returned']);
 

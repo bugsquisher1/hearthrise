@@ -9,7 +9,7 @@
 //
 //   diedWords(name, hunt, m)      "Tyler was killed by Sump Slime in The Sewer", the one headline of a death
 //   deathLine(cs, name, h, back)  the alert's line and press for the death that ended hunt `h`
-//   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now, or that it returns by itself (3579-hero-back.sql)
+//   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now, or that it returns by itself (hero-back.sql)
 //   wayBackOf(account, cs)        { mate, party, hunt, seated } the own party it fell out of, or null once it is back (or there is none)
 //   fallenOf(account, cs)         the fallen own heroes to list beside `cs`: itself, and the ones out of its party
 //   seatKiller(account, cs, m)    the monster that killed seat `m`, or null

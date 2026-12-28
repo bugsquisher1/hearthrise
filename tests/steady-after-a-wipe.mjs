@@ -13,7 +13,7 @@
 //
 // Three heroes of one account and a friend's hero in one party on Bold; each ends as its case says, a minute apart. The plans are then read:
 //   SW-WIPE    all four die: all four plan Steady, the friend's too, and each one's record moves so its page is told
-//   SW-BACK    ...at a Depth Limit that can still drop, the party is coming back on the same Risk (3579-hero-back.sql, tests/hero-back.mjs): every plan stays Bold.
+//   SW-BACK    ...at a Depth Limit that can still drop, the party is coming back on the same Risk (3592-hero-back.sql, tests/hero-back.mjs): every plan stays Bold.
 //              Every other case here hunts at the lowest limit, where this rule stands
 //   SW-ONE     one dies and the rest hunt on: every plan stays Bold
 //   SW-HOME    three die and the last one leaves alive: every plan stays Bold

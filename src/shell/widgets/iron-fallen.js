@@ -6,7 +6,7 @@
 //   fallenHtml()                     the heading and its list, in the panel's skeleton
 //   patchFallenCards(ul, list, v)    one card a slain hero; v: { ctx, pending, asked(row), said(row) }
 //   notFallen(members, list, ctx, selfSeat)   the seats still in the fight
-//   whereNow(cs)                     "Havora · Idle", or "Havora · Returns in 12m" while a hero slain on Bold waits to go back (3579-hero-back.sql)
+//   whereNow(cs)                     "Havora · Idle", or "Havora · Returns in 12m" while a hero slain on Bold waits to go back (hero-back.sql)
 //   returnsIn(cs, back)              "12m", then "<1m" (the server's sweep goes once a minute): the server's own time, on its clock
 //   rejoinIronAsk(account, cs, way)  what Rejoin Party asks first, one fact a sentence; the button beside it turns to Rejoin Anyway
 //   patchWayBack(el, ctx)            back in town while its party hunts on, the place plate names that hunt, never a "Last Hunt", with Rejoin Party

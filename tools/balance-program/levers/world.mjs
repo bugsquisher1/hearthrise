@@ -546,7 +546,7 @@ export const WORLD = [
     ev: 'MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt' }),
   L('danger.deep-coin', 'monster-rewards', 'global', 'Gold past Depth 22', {
     at: [at(DZ, 'start: 25, coinFrom: 22,')],
-    def: 'past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3578',
+    def: 'past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3591',
     range: 'coinFrom 22: Bold\'s gold after supplies level with Steady\'s (Tyler 2026-12-28)',
     touches: 'what Bold earns over Steady', out: [...GOLD], f: ['P21', 'P22'],
     tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP'],
@@ -562,7 +562,7 @@ export const WORLD = [
     ev: 'MEASURED (ten real parties raised to each ground, prepared, ten-hour nights, 2026-12-28): from Level 50, 8% of nights with a death at 25 and 18% at 35' }),
   L('danger.fallen-back', 'level-scaling', 'global', 'A slain hero\'s return', {
     at: [at(DZ, 'FALLEN = Object.freeze({ backS: 900, limitDrop: 5 })')],
-    def: 'a hero slain on Bold goes back to its party backS seconds later, and the hunt\'s Depth Limit is limitDrop lower for the rest of it (3579-hero-back.sql)',
+    def: 'a hero slain on Bold goes back to its party backS seconds later, and the hunt\'s Depth Limit is limitDrop lower for the rest of it (3592-hero-back.sql)',
     range: '15 minutes and 5 Depths: the owner\'s yes, 2026-12-28',
     touches: 'what a death costs a night', out: [...PACE, ...GOLD], f: ['C-TIER'],
     tests: [['tests/hero-back.mjs', 'HB-']], testReads: ['FALLEN'],

@@ -291,7 +291,7 @@ export const IRONHUD_TEXT = Object.freeze({
   now_working: 'Working',
   now_training: 'Training',
   now_hunting: 'Hunting',
-  /* a hero slain on Bold goes back by itself (3579-hero-back.sql): {time} is "12m", then returns_soon */
+  /* a hero slain on Bold goes back by itself (hero-back.sql): {time} is "12m", then returns_soon */
   returns_in: 'Returns in {time}',
   returns_soon: '<1m',
   returns_to: 'Returning to {ground} in {time}',

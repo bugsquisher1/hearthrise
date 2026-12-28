@@ -93,7 +93,7 @@ const RULES = {
     const row = M.F.fallenOf(a.account, a.tyler)[0] || {};
     if (row.how !== 'Killed by Sump Slime' || row.why !== 'Out of Cooked Shrimp') return 'the panel says ' + JSON.stringify([row.how, row.why]);
     const solo = M.F.nowWords(world({ solo: true }).tyler);
-    /* slain on Bold it goes back by itself (3579-hero-back.sql), and the line says so; a wait it does not have, or one of a hunt it did not die in, never */
+    /* slain on Bold it goes back by itself (3592-hero-back.sql), and the line says so; a wait it does not have, or one of a hunt it did not die in, never */
     const at = T(18), last = (done) => ({ choice: 'wait', last: { session: sid(1), choice: 'wait', done } });
     a.tyler.sections.hunt_after = last({ state: 'back', at, hunt: SEWER, from: 25, limit: 20, calm: false });
     const back = M.F.nowWords(a.tyler);

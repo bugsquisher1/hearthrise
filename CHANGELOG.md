@@ -5,7 +5,7 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
+## v0.3.58 — 2026-12-28 (Sell Many Rares at Once)
 
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
@@ -33,7 +33,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Smaller fixes.**
 - Hunts start faster and the town shows up sooner, most of all on slower computers.
-- The Market's Browse list now updates by itself when an item is sold.
 - You can now buy Work Time during a job. If you turned on Daily Work Time Purchases, those now buy during a job too.
 - Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
 - Equip from Storage works with a full bag in town. The old piece goes to Storage.
@@ -60,12 +59,16 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Opening the second row of abilities no longer moves the Action Bar over Loot and Chat.
 - Trying another weapon and going back keeps your abilities in order.
 - Heroes past Level 26 with only one ability get the Second Ability tip again.
-- The Christmas window no longer shakes on smaller screens.
 - The Burning Tower, the Catacombs and Work say which heroes are busy, with Stop Training or Stop Job beside it.
 - Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
 - Hunts labels your Best XP/h.
 - Stepped Up has its own icon and lists both of its effects.
 - Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
+
+## v0.3.57 — 2026-12-28 (Christmas Window and Market Fixes)
+
+- The Christmas window no longer shakes on smaller screens.
+- The Market's Browse list now updates by itself when an item is sold.
 
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 

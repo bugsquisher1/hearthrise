@@ -1,4 +1,4 @@
-## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
+## v0.3.58 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
@@ -26,7 +26,6 @@
 
 **Mniejsze poprawki.**
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
-- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
 - Czas pracy można teraz kupić także w trakcie pracy. Jeśli masz włączony Codzienny zakup czasu pracy, on też działa teraz w trakcie pracy.
 - Ulepszenia polecają zbroję, której bohater dobrze używa, nawet gdy jej Cecha lepiej pasuje do innego bohatera.
 - Zakładanie z Magazynu działa w mieście przy pełnej torbie. Stara część trafia do Magazynu.
@@ -53,12 +52,16 @@
 - Otwarcie drugiego rzędu zdolności nie przesuwa już Paska akcji na Łupy i Czat.
 - Zmiana broni na próbę i powrót do poprzedniej zachowuje kolejność zdolności.
 - Bohaterowie powyżej Poziomu 26, którzy mają tylko jedną zdolność, znów dostają wskazówkę o drugiej zdolności.
-- Świąteczne okno nie drży już na mniejszych ekranach.
 - Płonąca Wieża, Katakumby i Praca pokazują, którzy bohaterowie są zajęci, a obok jest przycisk Zatrzymaj trening lub Zatrzymaj pracę.
 - Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
 - Polowania podpisują twoje Najlepsze XP/h.
 - „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
 - Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
+
+## v0.3.57 — 2026-12-28 (Poprawki świątecznego okna i Targu)
+
+- Świąteczne okno nie drży już na mniejszych ekranach.
+- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
 
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 

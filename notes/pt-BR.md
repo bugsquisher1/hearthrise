@@ -1,4 +1,4 @@
-## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
+## v0.3.58 — 2026-12-28 (Venda vários Raros de uma vez)
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
@@ -26,7 +26,6 @@
 
 **Correções menores.**
 - As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
-- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
 - Agora você pode comprar Tempo de Serviço durante um serviço. Se você ativou as Compras Diárias de Tempo de Serviço, elas agora também compram durante um serviço.
 - Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
 - Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
@@ -53,12 +52,16 @@
 - Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
 - Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
 - Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
-- A janela de Natal não treme mais em telas menores.
 - A Torre Ardente, as Catacumbas e o Trabalho dizem quais heróis estão ocupados, com o botão Parar o Treino ou Parar Serviço ao lado.
 - As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
 - Caçadas identifica o seu Melhor XP/h.
 - Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
 - Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
+
+## v0.3.57 — 2026-12-28 (Correções na janela de Natal e no Mercado)
+
+- A janela de Natal não treme mais em telas menores.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
 
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 

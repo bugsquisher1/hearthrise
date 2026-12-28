@@ -805,7 +805,7 @@ export function compare(op, a, b) {
 
 /** Does one condition hold in context `cx` ({ inst, u, h, slot }); false when its subject is nobody. */
 export function holds(cx, c) {
-  if (WAY_BACK_TESTS.includes(c.metric)) return true;
+  if (WAY_BACK_TESTS.includes(c.metric)) return !(cx.slot && cx.slot.action && cx.slot.action.type === 'stop');
   const m = METRIC.get(c.metric);
   const f = m && EVAL[c.metric];
   if (!f) return false;

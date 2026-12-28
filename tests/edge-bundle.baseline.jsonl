@@ -434,3 +434,4 @@
 {"id":"249561fc","on":"2026-12-28","fn":"hr-accrue","bytes":2433,"why":"the way back for v0.3.58: v0.3.56's engine with the five Level 30 rings and earrings (their rows and stats)"}
 {"id":"2e6ef2af","on":"2026-12-28","fn":"hr-accrue","bytes":183,"why":"the way back for v0.3.58 keeps a bar slot that names a rune for the four Rupture attacks"}
 {"id":"34690385","on":"2026-12-28","fn":"hr-accrue","bytes":194,"why":"the way back for v0.3.58 keeps a bar slot saved with one of the four tests the Ultimate Abilities add"}
+{"id":"0e000841","on":"2026-12-28","fn":"hr-accrue","bytes":58,"why":"the way back engine keeps a hunt going when one of the four new tests is a stop rule (security, 2026-12-28)"}

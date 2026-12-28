@@ -145,6 +145,7 @@ export const PREP = {
   ready_weapon: 'Arma: {item}',
   ready_short_weapon: 'sem arma',
   ready_bar_weapon: 'Barra de Ação: tipo de arma errado',
+  ready_bar_locked: Object.freeze({ one: 'Barra de Ação: {count} habilidade bloqueada', other: 'Barra de Ação: {count} habilidades bloqueadas' }),
   ready_short_bar: 'habilidades bloqueadas',
   add_abilities: 'Pôr Habilidades',
   ready_short_ammo: 'sem munição',

@@ -86,9 +86,13 @@ export const LOOT_LATE_MS = Object.freeze({ captain_hask: 3000 });
 const LOOT_MS = 3600, lateOf = (boss) => LOOT_LATE_MS[HUNT_ART_ALIAS[boss] || boss] || 0;   // ...after a death of his own
 const justFell = (ctx, boss) => { const f = fightOf(ctx.character, boss); return !!f && ctx.character.now() - f.to < LOOT_MS + lateOf(boss); };
 
+/* a hunt that goes on is not covered for good: over one the card closes by itself after this long on screen, and waits while the pointer is on it (play reviews
+   2026-12-28: five of ten had it over their fight, once for three minutes). A hunt that ended with him keeps it until it is closed */
+export const STAYS_MS = 15000;
+
 /** @param {{ host: HTMLElement, open: () => void }} o  where the card hangs, and what opens the hunt's report */
 export function createBossMoment({ host, open }) {
-  let up = null, el = null, held = false, told = null;   // `told`: whose win has sounded
+  let up = null, el = null, held = false, told = null, shown = 0, last = 0;   // `told`: whose win has sounded
   const close = (ctx) => {
     const seen = up;
     up = null; told = null;
@@ -111,9 +115,14 @@ export function createBossMoment({ host, open }) {
       if (up && !CARD.body) { CARD.load(); if (CARD.failed() && held) close(ctx); return; }
       if (!up) { if (el) el.hidden = true; noteBossCard(cs, false); return; }
       if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); }); }
-      if (el.hidden || told !== up.boss) { told = up.boss; CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
+      if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
       el.hidden = false; noteBossCard(cs, true);
       CARD.body.patchCard(el, ctx, up);
+      /* the time it was looked at: a page in the background ticks no more than a second of it */
+      const at = performance.now();
+      if (!up.over && !ctx.doc.hidden && !el.matches(':hover')) shown += Math.min(1000, at - last);
+      last = at;
+      if (shown >= STAYS_MS) close(ctx);
     },
   };
 }

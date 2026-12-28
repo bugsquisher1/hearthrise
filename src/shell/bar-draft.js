@@ -50,10 +50,13 @@ export function moveOffWeapon(discipline, abilityId) {
 /** THE BAR OF ANOTHER WEAPON TYPE: `set`'s bar (settingsOf) holds abilities that need a weapon type, and the worn weapon can use none of them (2026-12-23: a bow
     put on over a tank's loadout read Ready, and the hunt locked every ability of the bar). A slot switched Off never fires, so it asks for nothing. The small
     heal does not count: every weapon type has its own (Red Harvest reads as Bind Wounds with a bow on), so it plays on while every attack is locked. */
-export function barForAnother(set) {
+export function barForAnother(set) { const { off, on } = lockedOf(set); return off > 0 && on === 0; }
+/** ...how many of its abilities the worn weapon can't use, and how many it can: { off, on }, read as above. */
+export function lockedOf(set) {
   const held = set && set.discipline ? set.slots.filter((/** @type {any} */ sl) => sl && !sl.empty && sl.enabled !== false && sl.action.type === 'ability').map((/** @type {any} */ sl) => sl.action.id) : [];
   const typed = held.filter((id) => ABILITIES[id] && !ABILITIES[id].universal && !isMove(id, 'mend'));
-  return typed.length > 0 && typed.every((id) => moveOffWeapon(set.discipline, id));
+  const off = typed.filter((id) => moveOffWeapon(set.discipline, id)).length;
+  return { off, on: typed.length - off };
 }
 
 /** This character's bar edit state (created empty on first use). */

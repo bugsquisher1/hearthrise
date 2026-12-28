@@ -708,6 +708,8 @@
 :root[data-ui="iron"] .hs-event b { color: var(--k-gold); }
 /* beside the action bar's raised rows (iron-place.js besideBar): on two lines, never in the bar's way */
 :root[data-ui="iron"] .is-events.is-narrow { min-width: 0; }
+/* a window that takes the line's corner would send it to the window's other side, through Chat: it waits (play review 2026-12-28) */
+:root[data-ui="iron"] .is-events.is-beside { visibility: hidden; }
 :root[data-ui="iron"] .is-events.is-narrow .hs-event { display: block; text-align: right; white-space: normal; text-wrap: balance; }
 :root[data-ui="iron"] .is-events.is-narrow .hs-event::before { display: inline-block; margin: 0 6px 2px 0; }
 :root[data-ui="iron"] .is-events.is-narrow .hs-event-when { margin-left: 4px; }

@@ -149,8 +149,9 @@ const LINE_MIN = 120, LINE_GAP = 4;
  *  too small. */
 export function besideBar(line, bar) {
   if (line.getAttribute('data-hs-widget') !== 'events') return false;
-  const q = line.getBoundingClientRect(), b = bar.getBoundingClientRect(), level = q.width > 0 && q.top < b.bottom && b.top < q.bottom;
-  const room = Math.floor(q.right - b.right - LINE_GAP), fits = !level || room >= LINE_MIN, w = level && fits ? room + 'px' : '';
+  /* in town the Stamina and Work Time rows stand over the bar, outside its own box (play review 2026-12-28: they hid the line's first words in Portuguese) */
+  const q = line.getBoundingClientRect(), stam = bar.querySelector('.hi-stam'), rows = [bar, stam && stam.parentElement].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => q.width > 0 && q.top < r.bottom && r.top < q.bottom);
+  const level = rows.length > 0, room = Math.floor(q.right - Math.max(...rows.map((r) => r.right)) - LINE_GAP), fits = !level || room >= LINE_MIN, w = level && fits ? room + 'px' : '';
   if (line.style.maxWidth !== w) {
     line.style.maxWidth = w;
     line.classList.toggle('is-narrow', !!w);

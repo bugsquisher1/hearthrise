@@ -12,6 +12,7 @@
 //         its frame, whole at 1440x810 and 1366x768; no line says the hunt goes on, no first-steps card stands, and the report opens as it is closed, once
 //   BC-4  the win sounds once, `victory`, however often the card is drawn again; a boss already told, or the switch off, brings no card, no sound, and the report at once
 //   BC-5  on a ground whose hunt goes on, the card says so and the hunt runs behind it; closed, he is never told again
+//   BC-6  over a hunt that goes on it closes by itself after 15 seconds on screen, never under the pointer, and he is told no more (play reviews 2026-12-28)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | A boss's first fall - his banner, the gear he dropped, the victory sound once, then the report
 // ci-run: node tests/boss-card.mjs
@@ -96,6 +97,18 @@ async function checks(overrides, shots, opts) {
       ok(!at.errors.some((e) => /pageerror/.test(e)), 'BC-5 the page threw: ' + at.errors.join(' | ').slice(0, 300));
       await at.ctx.close();
     }
+    if (runs('BC-6')) {
+      const at = await open({ before: IRON, mutateEnv: hunting('rat_king', 'millrace_sewer') }), gone = () => { const c = document.querySelector('.bc'); return !c || c.hidden; };
+      ok(await wait(at.page, CARD_UP), 'BC-6 no card stands');
+      await at.page.hover('.bc');
+      await at.page.waitForTimeout(18000);
+      ok(!(await at.page.evaluate(gone)), 'BC-6 it closed under the pointer');
+      await at.page.mouse.move(2, 400);
+      ok(await wait(at.page, gone, null, 20000), 'BC-6 the card stands over the fight until it is closed');
+      await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
+      ok(await at.page.evaluate(gone), 'BC-6 closed by itself, he is told again');
+      await at.ctx.close();
+    }
   });
 }
 
@@ -108,6 +121,8 @@ const MUTANTS = [
   ['BC-3 a row with no title is drawn', 'src/styles/boss-card.css', '.bc :is(.bc-title, ul,', '.bc :is(ul,'],
   ['BC-4 the win sounds at every tick', REPORTS, 'if (el.hidden || told !== up.boss)', 'if (true)'],
   ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
+  ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
+  ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],
   ['BC-5 a closed card comes back', REPORTS, "cs.setResidue('bossesTold'", "void ('bossesTold'"],
 ];
 

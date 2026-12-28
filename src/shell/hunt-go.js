@@ -34,8 +34,10 @@ import { runeSupplyOf } from '../core/hunt/conditions.js';
 import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
 import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
-import { ABILITIES } from '../data/abilities.js';
-import { storeOf, storeName, moveOffWeapon, barForAnother } from './bar-draft.js';
+import { ABILITIES, rivalsOf } from '../data/abilities.js';
+import { BAR_SLOTS } from '../data/hunt-hud.js';
+import { storeOf, storeName, moveOffWeapon, barForAnother, lockedOf } from './bar-draft.js';
+import { basicMoves } from './basic-setup.js';
 import { itemName, itemNameFor, runeWords } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
@@ -447,7 +449,17 @@ export function beforeLines(cs, o) {
 /** THE BAR IS ANOTHER WEAPON TYPE'S: the hunt would lock every ability on it, so the hero only strikes. { id, text, short, moves } or null; `moves`: the line's press
     adds the worn weapon's own abilities (bar-assign.js addWeaponMoves). Nothing with no weapon on: that is the line. Hunt prep's checklist says the same (readiness.js). */
 export function barLine(cs, s) {
-  return (equipmentOf(cs) || {}).weapon && barForAnother(s) ? { id: 'bar', text: t('prep.ready_bar_weapon'), short: true, moves: true } : null;
+  return (equipmentOf(cs) || {}).weapon && barForAnother(s) ? { id: 'bar', text: t('prep.ready_bar_weapon'), short: true, moves: true } : halfLocked(cs, s);
+}
+
+/* ...OR HALF OF IT IS (play review 2026-12-28: a hatchet hero took up a scythe, and its two hatchet attacks stood locked with none of the scythe's own beside
+   them): at least as many attacks locked as fire, a basic ability of the worn weapon not on the bar, and a slot to put it in. */
+function halfLocked(cs, s) {
+  const { off, on } = (equipmentOf(cs) || {}).weapon ? lockedOf(s) : { off: 0, on: 0 };
+  if (!off || off < on) return null;
+  const held = new Set(s.slots.filter((sl) => sl && !sl.empty && sl.action.type === 'ability').map((sl) => sl.action.id)), used = s.slots.filter((sl) => sl && !sl.empty).length;
+  const owed = basicMoves(s.discipline, skillsOf(cs)).filter((id) => !held.has(id) && !rivalsOf(id).some((o) => held.has(o)));
+  return owed.length && used + owed.length <= BAR_SLOTS.rows * BAR_SLOTS.cols ? { id: 'bar', text: t('prep.ready_bar_locked', { count: off }), short: true, moves: true } : null;
 }
 
 /* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the

@@ -206,6 +206,7 @@ export const PREP_TEXT = Object.freeze({
   /* every ability on the bar is another weapon type's, so the hunt locks them all (src/shell/hunt-go.js barLine): the line, its short word after a hero's
      name, and the press that adds the worn weapon's own abilities */
   ready_bar_weapon: 'Action Bar: wrong weapon type',
+  ready_bar_locked: Object.freeze({ one: 'Action Bar: {count} locked ability', other: 'Action Bar: {count} locked abilities' }),
   ready_short_bar: 'locked abilities',
   add_abilities: 'Add Abilities',
   ready_short_ammo: 'no ammo',

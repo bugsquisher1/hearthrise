@@ -230,7 +230,9 @@ function makePlan(named) {
     try {
       const { runs, night } = judgedRuns({ steps });
       const quiet = (args) => { const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 }); return r.status === 0 ? r.stdout : null; };
-      const moved = (sha) => (quiet(['merge-base', '--is-ancestor', sha, 'HEAD']) === null ? null : quiet(['diff', '--name-only', sha, 'HEAD']).split('\n').filter(Boolean).length);
+      /* one list of what HEAD stands on, not a question a run: a fresh clone answers each in seconds (52408249343) */
+      const below = new Set((quiet(['rev-list', 'HEAD']) || '').split('\n')); const count = new Map();
+      const moved = (sha) => { if (!below.has(sha)) return null; if (!count.has(sha)) count.set(sha, quiet(['diff', '--no-renames', '--name-only', sha, 'HEAD']).split('\n').filter(Boolean).length); return count.get(sha); };
       const start = startAt(runs, { moved });
       if (start) { from = start.sha; for (const c of start.left) left.add(c); says.push(`starts at ${start.sha.slice(0, 9)}, judged by ${start.why}, which left ${start.left.length} check(s)`); }
       else says.push('no earlier look or full run of this work to start from: everything since origin/main');

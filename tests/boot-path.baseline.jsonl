@@ -616,3 +616,4 @@
 {"id":"f288fae8","on":"2026-12-28","move":{"town":{"gzipBytes":120}},"why":"the Masterwork jobs are closed for now: one small check (open-jobs.js) so no list, item card or spare sale names one (Tyler, 2026-12-27)"}
 {"id":"53d1678a","on":"2026-12-28","move":{"sign-in":{"gzipBytes":117}},"why":"The food guide's line on Storage and how a hunt refills from it, and the phone rows' larger hero faces: words and styles a player reads, under 0.2 KB."}
 {"id":"dff3bbab","on":"2026-12-28","move":{"town":{"gzipBytes":18522}},"why":"The 30 Ultimates (Tyler's yes 2026-12-28): about 14 KB of what each looks like on screen and 4 KB of their rows, conditions and words"}
+{"id":"5304e900","on":"2026-12-28","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":714}},"why":"v0.3.58's play review fixes: the event line's place, the boss card's own close, the locked abilities line and the busy hero presses, all on the first screens"}

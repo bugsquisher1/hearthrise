@@ -272,7 +272,8 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
   /* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09 4.17): 2027-05-22 is APPLIED history; the cut's cooked foods, pies and feasts' buff rows
      leave, ONE forward file, the same wholesale replace, BEFORE their items leave hr_items (1085, OUT) so no buff row ever names a missing item. */
   /* 3310: 1082 is APPLIED history; the two gather_speed rows leave (no town job reads a meal, 2026-12-25), ONE forward file, the same wholesale replace. */
-  '3310-item-buffs-catalogue.generated.sql');
+  /* 3327: 3310 is history too; the seven cooked fish lose their long buff (a crafted meal's own effect replaced it), ONE forward file, the same wholesale replace. */
+  '3327-fish-buffs-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two
    JS runtimes, so hr_apply can price the Cellar's buffDuration under the
@@ -550,10 +551,12 @@ const itemBuffs = itemIds
     }
     return { item_id: id, type: b.type, magnitude: b.magnitude, duration_ms: b.durationMs };
   });
-if (itemBuffs.length === 0) {
-  die('no item in src/data/items.js carries a `buff` — hr_item_buffs would be seeded EMPTY and every '
-    + 'buff_apply would answer bad_buff_item. A catalogue that is silently empty is the always-null '
-    + 'probe this repo has been bitten by nine times.');
+/* HOW MANY FOODS CARRY A LONG BUFF, declared: none since 2026-12-27 (a crafted meal's effect is its supply perk now), so an empty list is
+   a decision here and never a reader that stopped finding rows. A food given a `buff` changes this number in the same commit. */
+const BUFF_FOODS = 0;
+if (itemBuffs.length !== BUFF_FOODS) {
+  die(`${itemBuffs.length} items in src/data/items.js carry a \`buff\` and BUFF_FOODS declares ${BUFF_FOODS} — a buff food was added or `
+    + 'lost. If that is meant, change BUFF_FOODS with it.');
 }
 const BUFF_TYPES = [...new Set(itemBuffs.map((r) => r.type))].sort();
 
@@ -1514,7 +1517,7 @@ const sqlItemBuffs = `-- ══════════════════�
 --   a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
 --   catalogue digest: ${BUFF_DIGEST}
---   rows: ${itemBuffs.length} buff foods across ${BUFF_TYPES.length} types (${BUFF_TYPES.join(', ')})
+--   rows: ${itemBuffs.length} buff foods across ${BUFF_TYPES.length} types (${BUFF_TYPES.join(', ') || 'none'})
 --
 -- WHAT THIS IS FOR. hr_apply's \`buff_apply\` delta key carries ONE field — the
 -- ITEM ID — and resolves the effect HERE, under the character lock, from the
@@ -1556,8 +1559,8 @@ create table if not exists public.hr_item_buffs (
 -- Wholesale replace. One transaction with the insert below it.
 delete from public.hr_item_buffs;
 
-insert into public.hr_item_buffs (item_id, type, magnitude, duration_ms) values
-${valuesBlock(itemBuffs, (r) => `  (${q(r.item_id)},${q(r.type)},${n(r.magnitude)},${n(r.duration_ms)})`)};
+${itemBuffs.length ? `insert into public.hr_item_buffs (item_id, type, magnitude, duration_ms) values
+${valuesBlock(itemBuffs, (r) => `  (${q(r.item_id)},${q(r.type)},${n(r.magnitude)},${n(r.duration_ms)})`)};` : '-- no food carries a long buff (tools/gen-catalogues.mjs BUFF_FOODS): the list is empty on purpose'}
 
 -- ── RLS + grants. World-readable (the client renders the same data out of
 --    src/data/items.js anyway), writable by NOBODY but the migration owner.

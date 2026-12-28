@@ -37,6 +37,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Tasks show what each hero gets and what the whole party gets.
 - A boss that is too strong for your party shows Low Chance to Win before you start.
 - A dog plays on the bridge in town. Watch your step.
+- Seven cooked fish no longer list an old bonus that never worked in a hunt. They heal the same as before.
 
 ## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
 

@@ -29,6 +29,7 @@
 - Zlecenia pokazują, co dostaje każdy bohater, a co cała drużyna.
 - Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
 - Po moście w mieście biega pies. Patrz pod nogi.
+- Siedem gotowanych ryb nie pokazuje już starej premii, która nigdy nie działała na polowaniu. Leczą tak samo jak wcześniej.
 
 ## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
 

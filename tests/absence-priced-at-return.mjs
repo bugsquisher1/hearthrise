@@ -82,6 +82,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+import { lendBuffs } from './_lent-buffs.mjs';
 /* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town path this guard prices is inert machinery
    until its own retirement, driven here by the fixture rows, planted in the replayed catalogue and the loaded edge. */
 import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
@@ -198,6 +199,8 @@ async function loadModules(mutate) {
   /* The helper this lane adds. Absent on the base build — the arms that need
      it then report RED rather than the harness crashing. */
   try { mods.sf = await imp('settle-first.js'); } catch { mods.sf = null; }
+  /* the rows these modules read, for the feast lent below */
+  mods.ITEMS = (await import(pathToFileURL(join(dir, '..', '..', '..', 'src', 'data', 'items.js')).href)).ITEMS;
   return mods;
 }
 
@@ -226,6 +229,7 @@ async function run(mutate) {
     return { fails: [`the migration chain would not apply: ${e.message}`], notes };
   }
   await plantFuelRuns(db);
+  await lendBuffs(mods.ITEMS, { [FEAST]: [FEAST_BUFF, 2, FEAST_MS] }, (sql, p) => db.query(sql, p));
   const exec = makeExec(db);
   const q = async (t, p) => (await db.query(t, p)).rows;
   const clearGate = () => db.query('delete from public.hr_rate_counters');

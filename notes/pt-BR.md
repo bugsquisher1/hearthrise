@@ -29,6 +29,7 @@
 - As tarefas mostram o que cada herói recebe e o que o grupo todo recebe.
 - Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
 - Um cachorro brinca na ponte da cidade. Olhe por onde anda.
+- Sete peixes cozidos não mostram mais um bônus antigo que nunca funcionou nas caçadas. Eles curam o mesmo que antes.
 
 ## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
 

@@ -539,9 +539,9 @@ export function createHuntScene(o) {
     /* S12 (a monster engaged straight above or below a hero stands aside) is drawn in unitAt: stand-aside.js */
     const tgt = read.viewed !== null ? target.get(read.viewed) : undefined;
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
-    const aims = aimsOf((hero ? [hero] : []).concat(units), (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, read.viewed);   // combat-juice.js
+    const aimOf = (u) => target.get(u) ?? (read.units.get(u) || {}).target, aims = aimsOf((hero ? [hero] : []).concat(units), aimOf, isHero, read.viewed);   // combat-juice.js
     for (const d of units) if (aims.has(d.unit)) d.aim = aims.get(d.unit);
-    const everyone = (hero ? [hero] : []).concat(units), signs = groundMarks({ hunt: read.huntId, playing: read.playing }, everyone, (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, kindOf, (u) => fighting.has(u));
+    const everyone = (hero ? [hero] : []).concat(units), signs = groundMarks({ hunt: read.huntId, playing: read.playing }, everyone, aimOf, isHero, kindOf, (u) => fighting.has(u));
     if (signs.size) for (const d of everyone) if (signs.has(d.unit)) d.sign = signs.get(d.unit);
     /* VW-06: a shield's wards round each hero that holds one now. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's

@@ -258,6 +258,7 @@ export const REASONS = Object.freeze({
     { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },
     { cond: 'shown', words: "cls(li, 'is-self', shown)", where: 'the portrait of the hero already shown: the card wears the shown hero\'s frame and there is nobody else to show' },
     { cond: 'v.pending || !x.back', words: "text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'))", where: 'Rejoin while the party has no seat: the line on the card says the party is full; pending is the press already on its way' },
+    { cond: 'v.pending', words: "text(li.querySelector('.hp-fell-msg'), v.said(x))", where: 'Stay in Town while the server answers: the card\'s last line says what it answered' },
   ],
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },

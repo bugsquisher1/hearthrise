@@ -536,7 +536,7 @@ const MUTANTS = [
   ['WT-WORLD floats back in the web face', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));", 'const face = null;'],
   ['WT-WORLD a heavy blow in the plain figures', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big'", "const face = false ? 'big'"],
   ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold'), dot", 'typed = false, dot'],
-  ['WT-WORLD the Bleed mark lies on the name', 'src/world/render/canvas-backend.js', 'put(m, Math.round(box.r - m.w - 1),', 'put(m, Math.round(box.l),'],
+  ['WT-WORLD the Bleed mark lies on the name', 'src/world/render/canvas-backend.js', 'put(m, Math.round(r - m.w - 1),', 'put(m, Math.round(box.l),'],
   ['WT-STACK floats print over each other', 'src/world/core/plates.js', '      for (const q of laid) if (b.l < q.r && b.r > q.l && b.t - d < q.b && b.b - d > q.t) { d = b.b - q.t; moved = true; }\n', ''],
   ['WT-STACK the oldest float keeps its spot', 'src/world/core/plates.js', 'ageOf(i) - ageOf(j) || j - i', 'ageOf(j) - ageOf(i) || i - j'],
   ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', 'y = box.b - Math.round(spots[i].up);', 'y = box.b;'],

@@ -21,7 +21,7 @@ export function seeFight(set, ev, isHero) {
   else if (ev.type === 'dmg' || ev.type === 'miss') for (const u of [ev.u, ev.t]) if (Number.isInteger(u) && !isHero(u)) set.add(u);
 }
 
-export function groundMarks({ hunt, playing }, units, targetOf, isHero, kindOf, inFight = () => false) {
+export function groundMarks({ hunt, playing }, units, targetOf, isHero, kindOf, inFight = (_unit) => false) {
   if (!groundDangerOf(hunt) || !playing || playing.hunt !== hunt) return NONE;
   const seen = units.filter((d) => d && !d.under && Number.isInteger(d.unit)).sort((a, b) => a.unit - b.unit)
     .map((d) => (isHero(d.unit) ? { id: d.unit, side: SIDE.company, alive: true, hp: 1, maxHp: 1 } : { id: d.unit, side: SIDE.ground, kind: kindOf(d.unit), alive: true, pocket: 0, target: targetOf(d.unit) }))

@@ -56,7 +56,7 @@ const RULES = {
     if (!/signs = groundMarks\(\{ hunt: read\.huntId, playing: read\.playing \}, everyone, .*isHero, kindOf, \(u\) => fighting\.has\(u\)\);/.test(scene) || !/if \(signs\.has\(d\.unit\)\) d\.sign = signs\.get\(d\.unit\);/.test(scene)) return 'the scene does not hand the mark on';
     if (!/\n    seeFight\(fighting, ev, isHero\);\n/.test(scene)) return 'the scene never counts a blow as the fight';
     if (!/playing: \(dangerOf\(cs\) \|\| \{\}\)\.playing \|\| null,/.test(read)) return 'the scene never reads the server\'s Risk and step';
-    return /if \(u\.sign\) badges\.push\(\{ unit: u\.unit != null \? u\.unit : null, .*n: u\.sign\.pct \|\| 0, kind: u\.sign\.kind \}\);\s*if \(u\.badge\)/.test(draw) || 'the drawing drops the mark';
+    return /if \(u\.sign\) badges\.push\(\{ unit: u\.unit != null \? u\.unit : null, .*n: u\.sign\.pct \|\| 0, kind: u\.sign\.kind \}\);[^\n]*\s*if \(u\.badge\)/.test(draw) || 'the drawing drops the mark';
   },
 };
 

@@ -360,12 +360,6 @@ export const ABILITY_HITS = Object.freeze({
     f.sparks(7, 0, 4, 7 + k * 3, ['G', 'w', 'v'], 71, 190, 350, -k * 1.5);
   }), 14, 'Nothing Wasted: the stored healing bursts up as light and spreads along the ground.'],
   // ---- the Ultimate Abilities of v0.3.58
-  fx_hit_dead_weight: [make(7, (f, k) => {
-    const L = [['.SSS.', 'SS.ss', 'Ss.ss', '.sii.'], ['wSs', 'S.s', 'S.i', 'ssi']], r = at([7, 12, 16, 18, 20, 21, 22], k), up = at([0, 6, 9, 7, 2, 0, 0], k);
-    if (k < 5) for (const [x, y] of [[-1, 0.2], [1, 0.25], [-0.55, 0.5], [0.6, 0.48]]) f.slash(x * 4, 14 + y * 3, x * (8 + k * 4), 14 + y * (6 + k * 2), 2, k < 2 ? ['w', 'g', 'E'] : ['e', 'E']);
-    for (let i = 0; i < 8; i++) { const a = rad(i * 45 + 20 + k * 6); f.stamp(L[i % 2], Math.cos(a) * r, 11 + Math.sin(a) * r * 0.36 - up * (i % 3 === 0 ? 1.2 : 0.7), k > 5 ? { w: 's', S: 's', s: 'i' } : {}); }
-    if (k < 2) f.star(0, 12, 8 + k * 3, 6, 0.3, -90, ['w', 'w', 'G']); f.sparks(8, 0, 12, 7 + k * 3, ['W', 'g', 'e'], 83, 195, 345, k);
-  }), 14, 'Dead Weight: the thrown enemy lands, the ground cracks and the chain jumps off it in a ring of links.'],
 });
 
 export const hitsOf = (id) => { const [frames, fps, notes] = ABILITY_HITS[id]; return packed(id, frames(), { sits: 'mid', fps, loop: false, drawn: DRAWN, notes, middle: [C, C] }); };

@@ -282,7 +282,7 @@ export const ROADS = Object.freeze([
   /* ── Wand ── */
   road('wildfire', 'destruction', 'Wildfire', 'Damage', [fx('dealt', 35)],
     [opt('spreading_flame', 'Spreading Flame', [fx('type', 800, 'area')]), opt('white_heat', 'White Heat', [fx('type', 1800, 'primary')])],
-    [opt('burn_out', 'Burn Out', [fx('exec', 1100)]), opt('flashpoint', 'Flashpoint', [fx('fresh', 1500)])],
+    [opt('burn_out', 'Burn Out', [fx('exec', 1100)]), opt('flashpoint', 'Flashpoint', [fx('fresh', 1100)])],
     vow('fire_focus', 'Fire Focus', [fx('dealt', 600)], [fx('taken', 4000), fx('mana', 2500)]), [0, 0], ['crit', 'mana', 'health']),
   road('deep_frost', 'destruction', 'Deep Frost', 'Control', [fx('foeDealt', -30)],
     [opt('numb_hands', 'Numb Hands', [fx('foeDealt', -200)]), opt('brittle_frost', 'Brittle Frost', [fx('type', 1400, 'primary')])],

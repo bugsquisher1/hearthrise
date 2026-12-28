@@ -319,9 +319,6 @@ export const ABILITIES = Object.freeze([
     target: 'line', len: 4, maxHits: 4, hitPm: 1000 }),
   ab({ id: 'grudge', n: 'Grudge', type: 'recovery', pair: 'dig_in', disciplines: ['club'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'grudge', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
-  /* TWICE THE SIZE, the Anvil's (`tree`, last-ultimates.js): the Hammer reaches everyone while it lasts. */
-  ab({ id: 'twice_the_size', n: 'Twice the Size', type: 'area', pair: 'turning_cut', tree: 'anvil', disciplines: ['club'], lane: 'support', cdMs: 32000, mana: 16,
-    target: 'self', selfStatus: 'giant', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 2 }] }),
   /* TOPPLE, the Siege's (`tree`): one swing, and a Brute is on the ground. */
   ab({ id: 'topple', n: 'Topple', type: 'area', pair: 'turning_cut', tree: 'siege', disciplines: ['club'], lane: 'offense', cdMs: 16000, mana: 16,
     target: 'enemy', prefers: ['brute'], hitPm: 2300, topplesMs: 2500, shownMs: 380, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
@@ -460,9 +457,6 @@ export const ABILITIES = Object.freeze([
     selfStatus: 'tangle', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'last_sheaf', n: 'Last Sheaf', type: 'recovery', pair: 'gather_in', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',
     selfStatus: 'last_sheaf', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
-  /* DEAD WEIGHT, the Short Chain's (`tree`, last-ultimates.js): whoever is on the back line, or a big one, on the end of the chain, and everyone else in the way. */
-  ab({ id: 'dead_weight', n: 'Dead Weight', type: 'primary', pair: 'long_cut', tree: 'short_chain', disciplines: ['scythe'], lane: 'offense', cdMs: 18000, mana: 14,
-    target: 'enemy', reach: 6, hitPm: 1500, slams: Object.freeze({ r: 2, restPm: 450, turnsMs: 4000 }), topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
@@ -512,9 +506,6 @@ export const ABILITIES = Object.freeze([
     hitPm: 500, element: 'frost', status: 'chill', patch: 'white_out', magicXpMult: 1600 }),
   ab({ id: 'hush', n: 'Hush', type: 'protection', pair: 'arcane_barrier', disciplines: ['destruction'], lane: 'support', cdMs: 18000, mana: 30, unlock: 60, target: 'area',
     side: 2, status: 'hushed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }], magicXpMult: 1600 }),
-  /* REFLECTION, the Still Water's (`tree`, last-ultimates.js): every attack spell comes twice while it stands there. */
-  ab({ id: 'reflection', n: 'Reflection', type: 'control', pair: 'hoarfrost', tree: 'still_water', disciplines: ['destruction'], lane: 'support', cdMs: 24000, mana: 30,
-    target: 'self', selfStatus: 'reflected', magicXpMult: 1600, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* staff — Healer (restoration). Its heals are WATER rune spells (spring water closes wounds, the approved map);
      Greater Mend's mana ladder is the designer's own example (25/30/36/43/52, d3-manacost). A heal is a share of the staff's own blow
      (the spell rule), sized to today's Level 60: Greater Mend 1.42 of a same-Level monster's largest blow on a Graven rune.
@@ -568,9 +559,6 @@ export const ABILITIES = Object.freeze([
   /* NOTHING WASTED, the Reckoning's (`tree`): what the Staff healed past full comes back out as one bolt. */
   ab({ id: 'nothing_wasted', n: 'Nothing Wasted', type: 'area', pair: 'green_sickness', tree: 'reckoning', disciplines: ['restoration'], lane: 'offense', cdMs: 15000, mana: 20,
     target: 'area', hitPm: 1000, spendsSaved: 2500, savedLeast: 400, shownMs: 460, magicXpMult: 1600, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
-  /* TURNED TO A TOAD, the Withering's (`tree`, last-ultimates.js): one of them stops being a problem. */
-  ab({ id: 'turned_to_a_toad', n: 'Turned to a Toad', type: 'protection', pair: 'protective_ward', tree: 'withering', disciplines: ['restoration'], lane: 'support', cdMs: 20000, mana: 30,
-    target: 'enemy', hexes: true, status: 'toad', magicXpMult: 1600, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'nettle_field', n: 'Nettle Field', type: 'area', pair: 'green_sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, unlock: 50,
     rune: 'chalked_poison_rune', target: 'area', hitPm: 150, element: 'poison', patch: 'nettles', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   ab({ id: 'held_breath', n: 'Held Breath', type: 'emergency', pair: 'spring_tide', disciplines: ['restoration'], lane: 'support', cdMs: 60000, mana: 120, unlock: 60,

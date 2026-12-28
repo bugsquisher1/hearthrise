@@ -87,10 +87,6 @@ export const REPORT_TEXT = Object.freeze({
   move_bleed_them_dry: '{n} Bleeding damage dealt at once',
   move_white_out: { one: '{n} enemy caught', other: '{n} enemies caught' },
   move_nothing_wasted: '{n} damage dealt',
-  move_turned_to_a_toad: { one: '{n} enemy transformed', other: '{n} enemies transformed' },
-  move_twice_the_size: '{n} damage to additional enemies',
-  move_reflection: '{n} damage dealt by the reflection',
-  move_dead_weight: '{n} damage to surrounding enemies',
   move_living_flame: { one: 'Spread to {n} enemy', other: 'Spread to {n} enemies' },
   ledger_heal: 'Healing Done: {list}',
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */

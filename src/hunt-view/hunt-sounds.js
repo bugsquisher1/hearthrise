@@ -60,9 +60,9 @@ function castSoundOf(ev, r) {
 }
 
 /* an Ultimate Ability by how its cast is drawn (big-moves.js, ultimate-fx.js) */
-const MOVE_SOUND = Object.freeze({ cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight' });
+const MOVE_SOUND = Object.freeze({ cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go' });
 /* ...and one that throws nothing, by its name */
-const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror' });
+const CAST_SOUND = Object.freeze({ white_out: 'white_out' });
 
 /**
  * @param {object} ev  a timeline event

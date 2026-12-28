@@ -13,10 +13,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
 
-**Four new Ultimate Abilities.** Turned to a Toad is in the Withering talent tree, Twice the Size in Anvil, Reflection in Still Water and Dead Weight in Short Chain. Each unlocks at the eighth point in its tree. Dead Weight pulls in an enemy, choosing those attacking your ranged heroes and healers first.
-
-**Flashpoint is stronger.** This Wand Talent now deals 15% more damage to enemies above 80% Health, up from 11%.
-
 **Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over a boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
 
 **Big moments are easier to see.** A golden pillar marks a rare drop, a new Level lights up the hero, and the strongest abilities hit harder on screen.

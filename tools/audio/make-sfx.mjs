@@ -156,14 +156,6 @@ const SOUNDS = {
   'white-out': () => { const o = buf(2.6); take(o, 0.7, 'loop-wind', { v: 1, p: 1.1, pre: 0.68, len: 1.8 }); grit(o, 0.02, { lo: 900, hi: 5200, v: 0.3, a: 0.5, d: 0.22, rough: 0.3 }); take(o, 0.12, 'ice-crack-1', { v: 0.6, len: 0.5 }); take(o, 0.4, 'ice-crack-3', { v: 0.4, p: 0.85, len: 0.5 }); return space(o, 0.5, 0.35, 5000); },
   /* Nothing Wasted: water drawn up (460 ms), then all of it let go */
   'let-go': () => { const o = buf(1.6); take(o, 0.24, 'drop-2', { v: 0.4, p: 1.1 }); take(o, 0.34, 'drop-3', { v: 0.5, p: 1.3 }); grit(o, 0.02, { lo: 500, hi: 3200, v: 0.35, a: 0.42, d: 0.03, rough: 0.2 }); take(o, 0.46, 'fire-2', { v: 0.7, p: 0.8, len: 0.7 }); take(o, 0.46, 'body-hit-12', { v: 0.8, p: 0.7, len: 0.5 }); take(o, 0.47, 'church-bell', { v: 0.3, p: 1.9, pre: 0.01, len: 0.9, lp: 4000 }); weight(o, 0.46, 0.55, 0.7, 0.09); return space(press(o, 1.4), 0.5, 0.4, 3200); },
-  /* THE LAST TREES'. Turned to a Toad: a wet pop, then a frog says so */
-  toad: () => { const o = buf(1.7); take(o, 0.05, 'slime-1', { v: 0.8, p: 1.2, len: 0.4 }); grit(o, 0.01, { lo: 300, hi: 2600, v: 0.35, a: 0.03, d: 0.05, rough: 0.4 }); take(o, 0.5, 'loop-frogs', { v: 1, p: 0.9, pre: 0.12, len: 0.9, lp: 5000 }); return space(o, 0.25, 0.25, 3600); },
-  /* Twice the Size: leather and mail stretched, then a foot that heavy comes down */
-  giant: () => { const o = buf(1.5); take(o, 0.12, 'creak-2', { v: 0.5, p: 0.6, len: 0.4 }); take(o, 0.2, 'mail-1', { v: 0.3, p: 0.7, len: 0.3 }); take(o, 0.4, 'rock-hit', { v: 0.8, p: 0.55, len: 0.6 }); take(o, 0.41, 'body-hit-12', { v: 0.7, p: 0.55, len: 0.6 }); weight(o, 0.4, 1, 0.6, 0.11); return space(press(o, 1.5), 0.45, 0.35, 2000); },
-  /* Reflection: water drawn upright, and still */
-  mirror: () => { const o = buf(1.5); take(o, 0.1, 'drop-1', { v: 0.6, p: 0.8 }); take(o, 0.2, 'drop-4', { v: 0.5, p: 1.2 }); take(o, 0.16, 'ice-crack-2', { v: 0.35, p: 1.4, len: 0.4 }); grit(o, 0.02, { lo: 700, hi: 4200, v: 0.25, a: 0.25, d: 0.09, rough: 0.2 }); return space(o, 0.6, 0.5, 5200); },
-  /* Dead Weight: the chain runs out, sings round (220 to 920 ms), and what is on it lands at 1,100 ms */
-  'dead-weight': () => { const o = buf(2.2); take(o, 0.12, 'mail-2', { v: 0.6, p: 1.1, len: 0.3 }); take(o, 0.34, 'heavy-swing-1', { v: 0.5, p: 0.7, len: 0.4 }); take(o, 0.6, 'mail-1', { v: 0.35, p: 1.2, len: 0.25 }); take(o, 0.74, 'heavy-swing-3', { v: 0.6, p: 0.65, len: 0.45 }); take(o, 1.1, 'body-hit-10', { v: 1, p: 0.7, len: 0.5 }); take(o, 1.1, 'rock-hit', { v: 0.8, p: 0.7, len: 0.5 }); take(o, 1.14, 'rubble', { v: 0.3, len: 0.6 }); weight(o, 1.1, 0.9, 0.7, 0.09); return space(press(o, 1.4), 0.4, 0.35, 2400); },
   /* town work starts: a hammer on a nail, twice */
   work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
   /* the server said no: a latch that will not lift */
@@ -251,7 +243,7 @@ const SOUNDS = {
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, signature: -19, levelup: -20, victory: -19, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21,
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, signature: -19, levelup: -20, victory: -19, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22,
   challenge: -26, broken: -25, slam: -22, whirl: -26, wave: -24, blast: -22, enrage: -22, 'boss-kneel': -21, 'boss-blade': -22, 'boss-ashes': -27, 'boss-end': -20, pillar: -32, wear: -28, learn: -26, open: -27 };
 /* a sound with turns, by its name before the number */
 const FAMILY = { hurt: -31, mend: -30, ward: -30, guard: -29, block: -31, warn: -25, 'job-cast': -34, 'job-stir': -34, 'job-grind': -33, 'job-oven': -32, 'job-knife': -32 };

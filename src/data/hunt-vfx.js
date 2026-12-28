@@ -126,7 +126,7 @@ export const HIT_FX = Object.freeze({
     siege_bolt: 'fx_hit_siege_bolt', skewer: 'fx_hit_skewer', firepot: 'fx_hit_firepot', caltrops: 'fx_hit_caltrops', limepot: 'fx_hit_limepot',
     full_circle: 'fx_hit_full_circle', far_hook: 'fx_hit_far_hook', harvest_ring: 'fx_hit_harvest_ring',
     ember_dart: 'fx_hit_ember_dart', hailfall: 'fx_hit_hailfall', ember_bed: 'fx_hit_ember_bed', hoarfrost: 'fx_hit_hoarfrost', nettle_field: 'fx_hit_nettle_field',
-    white_out: 'fx_hit_white_out', bleed_them_dry: 'fx_hit_bleed_them_dry', nothing_wasted: 'fx_hit_nothing_wasted', dead_weight: 'fx_hit_dead_weight',
+    white_out: 'fx_hit_white_out', bleed_them_dry: 'fx_hit_bleed_them_dry', nothing_wasted: 'fx_hit_nothing_wasted',
     /* the new weapons' own (tools/world-art/import-weapon-fx-2026-12-24.mjs) */
     pinning_throw: 'fx_pinning_throw', impale: 'fx_impale', spear_volley: 'fx_spear_volley', hunters_resolve: 'fx_hunters_resolve',
     finishing_throw: 'fx_finishing_throw', barbed_spear: 'fx_barbed_spear',

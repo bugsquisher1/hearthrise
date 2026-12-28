@@ -41,23 +41,21 @@ export function validate(rows = ABILITIES) {
     if (r.pair !== undefined) {
       const o = rows[r.pair];
       if (!o || o === r || o.pair !== undefined || o.type !== r.type || !r.disciplines.every((d) => o.disciplines.includes(d)) || !(r.tree !== undefined || r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
-      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && x.tree === r.tree)) bad('pair ' + r.pair + ' is another row\'s too');
+      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && (x.tree === undefined) === (r.tree === undefined))) bad('pair ' + r.pair + ' is another row\'s too');
     }
-    /* A TALENT TREE'S BIG MOVE: beside a pair (one of each tree a pair; two trees of one weapon may each teach one), unlocked by its tree alone. */
+    /* A TALENT TREE'S BIG MOVE: beside a pair (one of each a pair), unlocked by its tree alone. */
     if (r.tree !== undefined && (typeof r.tree !== 'string' || r.pair === undefined || r.unlock !== undefined || r.takes !== undefined)) bad('tree names a Talent Tree, on a row with a pair and no unlock of its own');
-    const permille = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
     if (r.calls !== undefined && (r.calls !== true || !landsBlow(r) || r.target !== 'enemy')) bad('calls is true, on a blow at one enemy');
     if (r.topplesMs !== undefined && (!(Number.isInteger(r.topplesMs) && r.topplesMs > 0) || !landsBlow(r))) bad('topplesMs is a time, on a blow');
     if (r.shownMs !== undefined && (!(Number.isInteger(r.shownMs) && r.shownMs > 0) || r.tree === undefined)) bad('shownMs is a time in the air, on a Talent Tree\'s own ability');
     if (r.rescues !== undefined && !(r.rescues === true && r.target === 'ally' && r.allyStatus && r.whenBelowPct)) bad('rescues is true on an ally row with an allyStatus and a line');
     if (r.spendsSaved !== undefined && !(Number.isInteger(r.spendsSaved) && r.spendsSaved > 0 && landsBlow(r) && r.target === 'area' && Number.isInteger(r.savedLeast) && r.savedLeast > 0)) bad('spendsSaved is a permille on an area blow that waits for savedLeast');
     if (r.drains !== undefined && !(Number.isInteger(r.drains) && r.drains > 0 && landsBlow(r) && AREA_TARGETS.includes(r.target))) bad('drains is a permille on a shape that lands blows');
-    if (r.hexes !== undefined && !(r.hexes === true && r.target === 'enemy' && r.status !== undefined && !landsBlow(r))) bad('hexes is true, on a status laid on one enemy');
-    if (r.slams !== undefined && !(r.slams && r.target === 'enemy' && permille(r.slams.r, 1, 3) && permille(r.slams.restPm, 1, 1000) && permille(r.slams.turnsMs, 1, 10000) && r.reach && r.topplesMs)) bad('slams is { r: 1..3 tiles, restPm, turnsMs }, on a blow with a reach and topplesMs');
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
       bad('takes names a move its weapon no longer holds, each taken over once a weapon');
     }
+    const permille = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
     if (r.few !== undefined && !(r.few && permille(r.few.n, 1, 7) && permille(r.few.pm, 1001, 3000) && landsBlow(r))) bad('few is { n: 1..7 monsters, pm: 1001..3000 } on a row that lands blows');
     if (r.vsStatus !== undefined && !(r.vsStatus && Object.prototype.hasOwnProperty.call(STATUSES, r.vsStatus.status) && permille(r.vsStatus.pm, 1001, 3000) && landsBlow(r))) bad('vsStatus is { status, pm: 1001..3000 } on a row that lands blows');
     if (r.low !== undefined && !(r.low && permille(r.low.pct, 1, 99) && permille(r.low.pm, 1001, 3000) && landsBlow(r))) bad('low is { pct: 1..99 of the target\'s health, pm: 1001..3000 } on a row that lands blows');

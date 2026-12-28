@@ -6,10 +6,6 @@
 
 **„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
 
-**Cztery nowe Zdolności ostateczne.** Zamiana w Ropuchę jest w drzewku talentów Uwiąd, Podwójny Rozmiar w drzewku Kowadło, Lustrzane Odbicie w drzewku Cicha Woda, a Martwy Ciężar w drzewku Krótki Łańcuch. Każdą odblokowuje ósmy punkt w jej drzewku. Martwy Ciężar przyciąga wroga, w pierwszej kolejności atakującego twoich bohaterów dystansowych i uzdrowicieli.
-
-**Punkt Zapłonu jest silniejszy.** Ten Talent różdżki zadaje teraz o 15% więcej obrażeń wrogom, którzy mają ponad 80% Zdrowia. Wcześniej było to 11%.
-
 **Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
 
 **Ważne chwile lepiej widać.** Złoty słup światła wskazuje rzadki łup, nowy Poziom rozświetla bohatera, a najsilniejsze umiejętności mają bardziej widowiskowe efekty.

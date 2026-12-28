@@ -272,7 +272,7 @@ const cases = {
 };
 
 const mutants = [
-  { name: 'the pinned monster stays on the ally', case: 'pinning-throw', edits: [['src/data/abilities.js', "status: 'chill', turnsMs: 4000", "status: 'chill', turnsMs: 0"]] },
+  { name: 'the pinned monster stays on the ally', case: 'pinning-throw', edits: [['src/data/abilities.js', "turnsMs: 4000", 'turnsMs: 0']] },
   { name: 'a curse is copied from anybody', case: 'turn-the-page', edits: [['src/core/hunt/status.js', 's.left > 0 && s.src === src && rowOf(s).affliction === true', 's.left > 0 && rowOf(s).affliction === true']] },
   { name: 'it reads any hero\'s curse for its aim', case: 'turn-the-page', edits: [['src/core/hunt/conditions.js', 's.left > 0 && s.src === hero.id && STATUSES[s.s] &&', 's.left > 0 && STATUSES[s.s] &&']] },
   { name: 'the page turns nothing', case: 'turn-the-page', edits: [['src/core/hunt/abilities.js', 'if (row.spreads) copyAfflictions(', 'if (false) copyAfflictions(']] },

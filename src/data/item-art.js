@@ -40,7 +40,7 @@ export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_st
   'pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground',
   'reap', 'long_cut', 'full_circle', 'shackle', 'gather_in', 'far_hook', 'harvest_ring', 'tangle', 'last_sheaf',
   'ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page',
-  'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'give_it_back', 'topple', 'all_together', 'get_behind_me', 'bleed_them_dry', 'white_out', 'nothing_wasted', 'living_flame', 'turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
+  'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'give_it_back', 'topple', 'all_together', 'get_behind_me', 'bleed_them_dry', 'white_out', 'nothing_wasted', 'living_flame', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
   'mend']);   // no weapon casts Mend (2026-12-23), but its Road is on the Talents map until the new Talents replace it
 
 /* THE SHOP'S BASIC SUPPLIES (salted food, thin drinks, plain ammo) are not items, so they are not under

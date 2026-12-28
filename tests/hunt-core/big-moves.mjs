@@ -491,7 +491,7 @@ const mutants = [
   { name: 'Give It Back holds nothing', case: 'gives-back', edits: [['src/core/hunt/status.js', '    if (held.length) release(inst, sc, unit, held);\n', '']] },
   { name: 'Give It Back is not counted', case: 'gives-back', edits: [['src/core/hunt/status.js', "noteMove(inst, u, 'give_it_back', ", '((v) => v)(']] },
   { name: 'Topple only throws what may be moved', case: 'topples', edits: [['src/core/hunt/abilities.js', 'if (row.topplesMs) stunFrom', 'if (row.topplesMs && movable(inst, t)) stunFrom']] },
-  { name: 'a wind-up Topple ends is not counted', case: 'topples', edits: [['src/core/hunt/abilities.js', '      if (row.topplesMs && !row.slams) noteMove(inst, u, row.id, ended);\n', '']] },
+  { name: 'a wind-up Topple ends is not counted', case: 'topples', edits: [['src/core/hunt/abilities.js', '      if (row.topplesMs) noteMove(inst, u, row.id, ended);\n', '']] },
   { name: 'All Together calls nobody', case: 'together', edits: [['src/core/hunt/abilities.js', 'if (row.calls) for', 'if (false) for']] },
   { name: 'All Together reaches across the room', case: 'together', edits: [['src/core/hunt/abilities.js', 't.alive === true && inReach(inst, o, g.range, t)', 't.alive === true']] },
   { name: 'a leap waits for nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '    if (!react && waitsTurn(', '    if (false && waitsTurn(']] },

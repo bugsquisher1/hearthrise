@@ -189,8 +189,8 @@ export function createCanvasBackend(o) {
 
   /* One frame of `img` at the entry's place. A seated rider's leaves out `cut` [row, rows]: what is under them moves up (core/riding.js RIDER_CUT). */
   function drawCut(g, img, sx, sy, d, view) {
-    const x = d.x - view.ox, y = d.y - view.oy, k = d.k || 1;   // (k: two for one, compose.js `big`)
-    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w * k, d.h * k); return; }
+    const x = d.x - view.ox, y = d.y - view.oy;
+    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w, d.h); return; }
     const [row, rows] = d.cut, rest = d.h - row - rows;
     g.drawImage(img, sx, sy, d.w, row, x, y, d.w, row);
     g.drawImage(img, sx, sy + row + rows, d.w, rest, x, y + row, d.w, rest);
@@ -198,9 +198,7 @@ export function createCanvasBackend(o) {
 
   /* The edge a hero stands out by (hero-rim.js), round the frame it is drawn from. */
   function drawEdge(g, d, view, s = source(d)) {
-    if (!s || !d.rim || d.cut || !heroRim()) return;
-    const r = heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), k = d.k || 1;
-    if (k === 1) g.drawImage(r, d.x - view.ox - 1, d.y - view.oy - 1); else g.drawImage(r, 0, 0, d.w + 2, d.h + 2, d.x - view.ox - k, d.y - view.oy - k, (d.w + 2) * k, (d.h + 2) * k);
+    if (s && d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
   }
 
   function blit(g, d, view) {

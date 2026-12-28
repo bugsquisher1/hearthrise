@@ -70,6 +70,7 @@ export function validate(rows = ABILITIES) {
     /* (SPIRIT BLADES: how many leave and for how long; the ones that come home; the shapes only a blade flies) */
     if ((r.blades !== undefined || r.awayMs !== undefined) && !(permille(r.blades, 1, SPIRIT_BLADES.count) && Number.isInteger(r.awayMs) && r.awayMs > 0 && r.awayMs % step === 0 && r.disciplines.join() === SPIRIT_BLADES.key)) bad('blades is 1..' + SPIRIT_BLADES.count + ' beside a whole awayMs, on Spirit Blades alone');
     if (r.recalls !== undefined && !(r.recalls === true && r.blades === undefined && r.disciplines.join() === SPIRIT_BLADES.key)) bad('recalls is true on a Spirit Blades row that sends none');
+    if (r.holds !== undefined && !(r.holds === true && r.blades)) bad('holds is true on a row that sends blades');
     if (r.perBlade !== undefined && !(r.perBlade === true && r.recalls && landsBlow(r))) bad('perBlade is true on a row that recalls and lands blows');
     if (r.returns !== undefined && !(r.returns === true && r.blades && AREA_TARGETS.includes(r.target) && landsBlow(r))) bad('returns is true on a shape a blade flies');
     if (r.darts !== undefined && !(r.darts === r.blades && r.reach && landsBlow(r))) bad('darts is its blades, on a row with a reach that lands blows');

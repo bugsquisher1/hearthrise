@@ -190,6 +190,10 @@ export function effectRows(k) {
     + (self && self.takenPm < 0 ? IK.row(t('ironhud.taken'), self.each ? t('ironhud.taken_less_hits', { pct: -heldMorePct(self.takenPm), n: r.selfStacks, secs: secsNum(self.durationMs) }) : t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.thorns ? IK.row(t('ironhud.to_attackers'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.releases ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    /* a readied edge lands on each of the next Basic Attacks and leaves its own status; a blade that circles cuts every second */
+    + (self && self.edges ? IK.row(t('ironhud.extra_damage'), t('ironhud.times', { span: t('ironhud.of_basic', { pct: thornPct(self, k.version) }), n: r.selfStacks })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true })
+      + statusRows({ status: self.edges }, k.version) : '')
+    + (self && self.circles ? IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')
       + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     /* a readied swing (core/hunt/drag.js), and what a curse gives back */

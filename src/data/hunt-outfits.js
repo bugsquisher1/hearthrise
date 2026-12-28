@@ -80,20 +80,21 @@ export const ROLE_OUTFIT = Object.freeze({
    the ranger, the staff the mage and the healer. */
 const drawn = (id, ...roles) => Object.freeze(Object.fromEntries(roles.map((r) => [r, OUTFITS[id]])));
 /* a look drawn in four weapon types (tools/world-art/skin-looks.mjs): sword and shield, two-hander, bow, staff; `more`: its versions for a weapon with a look
-   of its own (WEAPON_OUTFIT). A javelin hero wears none of them yet: no version holds a javelin. */
-const allWeapons = (id, more) => Object.freeze({ tank: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff', ...more });
+   of its own (WEAPON_OUTFIT). Spirit Blades wear every look a staff hero wears, its staff in hand and the blades circling it (2026-12-27): a bought look is
+   never hidden for a drawing with empty hands. A javelin hero wears none of them yet: no version holds a javelin. */
+const allWeapons = (id, more) => Object.freeze({ tank: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff', spirit_blades: OUTFITS[id] + '_staff', ...more });
 /* the Christmas looks: a version for every weapon drawing there is */
 const everyWeapon = (id) => allWeapons(id, { skirmisher: OUTFITS[id] + '_javelin', scythe: OUTFITS[id] + '_scythe', grimoire: OUTFITS[id] + '_grimoire' });
 const scythed = (id) => allWeapons(id, { scythe: OUTFITS[id] + '_scythe' });
 export const OUTFIT_VERSIONS = Object.freeze({
-  grave_warden: drawn('grave_warden', 'mage', 'healer'),
+  grave_warden: drawn('grave_warden', 'mage', 'healer', 'spirit_blades'),
   copper_delver: drawn('copper_delver', 'melee_dps'),
   harvest_reeve: drawn('harvest_reeve', 'melee_dps'),
-  bargeman_oilskins: drawn('bargeman_oilskins', 'mage', 'healer'),
+  bargeman_oilskins: drawn('bargeman_oilskins', 'mage', 'healer', 'spirit_blades'),
   pine_feller: drawn('pine_feller', 'melee_dps'),
-  salt_boiler_garb: drawn('salt_boiler_garb', 'mage', 'healer'),
+  salt_boiler_garb: drawn('salt_boiler_garb', 'mage', 'healer', 'spirit_blades'),
   bellstone_quarryman: drawn('bellstone_quarryman', 'melee_dps'),
-  pyre_stoker: drawn('pyre_stoker', 'mage', 'healer'),
+  pyre_stoker: drawn('pyre_stoker', 'mage', 'healer', 'spirit_blades'),
   roost_drakehide: drawn('roost_drakehide', 'tank'),
   /* the import list: "two-handed sword swing" */
   bellstone_champion: drawn('bellstone_champion', 'melee_dps'),
@@ -102,7 +103,7 @@ export const OUTFIT_VERSIONS = Object.freeze({
   hold_captain: drawn('hold_captain', 'tank'),
   barrow_graveknight: drawn('barrow_graveknight', 'tank'),
   slake_corsair: drawn('slake_corsair', 'tank'),
-  hearth_flamewarden: drawn('hearth_flamewarden', 'mage', 'healer'),
+  hearth_flamewarden: drawn('hearth_flamewarden', 'mage', 'healer', 'spirit_blades'),
   barrow_king: scythed('barrow_king'),
   bellfounder: allWeapons('bellfounder'),
   pyre_sworn: scythed('pyre_sworn'),

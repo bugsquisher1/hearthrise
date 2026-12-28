@@ -34,10 +34,11 @@ const WAYS = {
   club: { skill: 'melee', weapon: (it) => it.weaponType === 'hammer' && it.twoHanded, armor: 'plate', ammo: null },
   mage: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && !it.twoHanded && it.discipline !== 'grimoire', shield: (id) => /spellbook|codex|primer/.test(id), armor: 'cloth', ammo: 'rune' },
   ranger: { skill: 'ranged', weapon: (it) => it.weaponType === 'ranged' && it.discipline !== 'crossbow' && it.discipline !== 'javelin', armor: 'hide', ammo: 'arrows' },
-  healer: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && it.twoHanded && it.discipline !== 'grimoire', armor: 'cloth', ammo: 'rune' },
+  healer: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && it.twoHanded && !['grimoire', 'spirit_blades'].includes(it.discipline), armor: 'cloth', ammo: 'rune' },
   scythe: { skill: 'melee', weapon: (it) => it.discipline === 'scythe', armor: 'plate', ammo: null },
   javelin: { skill: 'ranged', weapon: (it) => it.discipline === 'javelin', shield: (id) => /shield|grate/.test(id), armor: 'hide', ammo: null },
   grimoire: { skill: 'magic', weapon: (it) => it.discipline === 'grimoire', armor: 'cloth', ammo: 'rune' },
+  spirit_blades: { skill: 'magic', weapon: (it) => it.discipline === 'spirit_blades', armor: 'cloth', ammo: 'rune' },
 };
 const ARMOR = {
   plate: { helmet: '_helm', body: '_platebody', pants: '_platelegs', boots: '_boots', gloves: '_gauntlets', belt: '_belt', tiers: ['bronze', 'iron', 'steel', 'mithril', 'rune', 'ember', 'dawn', 'cobalt', 'wolfram'] },

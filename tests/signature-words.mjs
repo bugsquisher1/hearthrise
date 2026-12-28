@@ -22,6 +22,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runPureGuard } from './_pure-guard.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { swordAlone } from './hunt-core/fixtures/h4.js';
 
 const HAND = { shield: { weapon: 'mithril_sword', shield: 'practice_shield' }, spirit_blades: { weapon: 'mithril_spirit_blades' }, dual_axe: { weapon: 'practice_hatchets' }, club: { weapon: 'mithril_warhammer' },
   ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, javelin: { weapon: 'practice_javelin', shield: 'practice_shield' }, scythe: { weapon: 'practice_scythe' },
@@ -45,10 +46,15 @@ async function pure(base) {
   /* SW-1 */
   const PIKE = 'pikemans_gauntlets', want = (what, got, w) => ok('SW-1', got === w, what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));
   want('a sword and shield with Flame Strike', says(PIKE, 'shield', ['challenge', 'flame_strike', 'power_strike']), 'When Flame Strike hits, the cooldown of Power Strike resets');
-  want('blades with the late halves', says(PIKE, 'spirit_blades', ['frozen_blades', 'stuck_fast']), 'When Frozen Blades hits, the cooldown of Stuck Fast resets');
-  want('blades before the server said the bar', says(PIKE, 'spirit_blades'), 'When Burning Blades or Frozen Blades hits, the cooldown of There and Back or Stuck Fast resets');
-  const both = 'Sword and Shield: When Flame Strike or Rime Strike hits, the cooldown of Power Strike or Shield Bash resets. Spirit Blades: When Burning Blades or Frozen Blades hits, the cooldown of There and Back or Stuck Fast resets';
-  want('no hero', says(PIKE, null), both); want('a staff, which can\'t start it', says(PIKE, 'restoration', ['greater_mend']), both);
+  /* (two weapon types start it only with the sword used alone, archived with src/data/spirit-blades.js: read on the copy that opens it) */
+  const O = await swordAlone({ root: base }, (root) => import(pathToFileURL(join(root, 'src/shell/item-lore.js')).href + sourceQuery(base)));
+  const SWORD = { equipment: { weapon: 'mithril_sword' } }, old = (hero) => O.signatureRuleOf(PIKE, null, hero);
+  want('a sword with the late halves', old({ ...SWORD, bar: ['rimed_edge', 'press_on'] }), 'When Rimed Edge hits, the cooldown of Press On resets');
+  want('a sword before the server said the bar', old({ ...SWORD, bar: null }), 'When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets');
+  const one = 'When Flame Strike or Rime Strike hits, the cooldown of Power Strike or Shield Bash resets';
+  const both = 'Sword and Shield: ' + one + '. Sword: When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets';
+  want('no hero, two weapon types', old(null), both); want('a staff, two weapon types', old({ equipment: HAND.restoration, bar: ['greater_mend'] }), both);
+  want('no hero', says(PIKE, null), one); want('blades, which can\'t start it', says(PIKE, 'spirit_blades', ['frozen_blades', 'stuck_fast']), one);
   ok('SW-1', L.signatureRuleOf('iron_sword', { base: 'iron_sword', traits: [] }, null) === '', 'a plain piece has a Signature\'s words');
 
   /* SW-2, SW-3 */

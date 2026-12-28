@@ -44,7 +44,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 3125-first-adventure-ground-caches-catalogue (The First Adventure, 2026-12-25): 2823 is history by then and this forward file carries it whole. */
 /* 3196-plain-gear-ground-caches-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: plain pieces stack): the file before it carried whole; a cache's
    gear offer is the plain piece, where it was the Fine one. EDGE-ORDER: either (no engine reads it). */
-export const OUT_NAME = '3196-plain-gear-ground-caches-catalogue.generated.sql';
+export const OUT_NAME = '3374-spirit-blades-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

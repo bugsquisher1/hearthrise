@@ -27,7 +27,7 @@ async function load(root) {
 }
 
 const four = (weapons, target = 'leader', after = 'nearest') => ({ after, heroes: weapons.map((weapon) => ({ weapon, target })) });
-const EVEN = four(['shield', 'sword', 'ranged', 'restoration']);
+const EVEN = four(['shield', 'spirit_blades', 'ranged', 'restoration']);
 /* hand to hand, where acting first tells the most */
 const BRAWL = four(['shield', 'club', 'dual_axe', 'restoration']);
 const RED = four(['shield', 'destruction', 'dual_axe', 'restoration'], 'healer');
@@ -136,7 +136,7 @@ const cases = {
     return said(F.arenaFight({ mode: 'duel', parties: [rich, RED], seed: 'free' })) === said(F.arenaFight({ mode: 'duel', parties: [EVEN, RED], seed: 'free' })) ? null : 'what a pick claims of its hero moved the fight';
   },
   'AF-PARTY'({ P }) {
-    const h = (slot, o) => ({ slot, weapon: 'sword', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2), h(5, { job: 'guard' })] };
+    const h = (slot, o) => ({ slot, weapon: 'spirit_blades', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2), h(5, { job: 'guard' })] };
     const r = P.readParty({ ...ok, gold: 5, heroes: ok.heroes.map((x) => ({ ...x, level: 99 })) });
     if (JSON.stringify(r) !== JSON.stringify({ heroes: ok.heroes.map((x) => ({ ...x, job: x.job || 'fight' })), after: 'nearest' })) return 'a good party reads ' + JSON.stringify(r);
     const bad = [null, [], 'x', {}, { ...ok, after: 'constructor' }, { ...ok, heroes: ok.heroes.slice(1) }, { ...ok, heroes: [...ok.heroes, h(4)] }, ...[h(0), h(6), h(-1), h(1.5), h('3'), h(3, { weapon: 'toString' }), h(3, { weapon: 'fist' }), h(3, { target: '__proto__' }), h(3, { job: 'toString' }), null]

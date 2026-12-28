@@ -25,6 +25,7 @@ import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
+import { SWORD_ALONE } from '../data/spirit-blades.js';
 import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
@@ -63,7 +64,7 @@ export function actionName(a) {
    its discipline (ROLE_KEYS). No two weapon types share a move (owner 2026-12-23). */
 export function weaponsFor(r) {
   const ds = r.disciplines;
-  return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline))) || joinWords(ds, 'or');
+  return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline) && !(k === 'sword' && SWORD_ALONE.archived))) || joinWords(ds, 'or');
 }
 
 /* The worn sets that play any of `roles`, in words ("Bow or Crossbow"), each word once (ROLE_KEYS). */

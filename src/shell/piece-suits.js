@@ -17,7 +17,7 @@ import { meets } from '../core/upgrade-pick.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { ITEMS } from '../data/items.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
-import { WEIGHT_FOR_ROLE, roleWeaponOf } from '../data/hunt-roles.js';
+import { suitedWeight, roleWeaponOf } from '../data/hunt-roles.js';
 
 /** The seats a piece's Traits are sized on, in the piece's order, once each. Pure. */
 export function pieceSeats(p) {
@@ -49,7 +49,7 @@ export function pieceSuits(heroes, p, viewed) {
   const it = ITEMS[p.base], weight = (it && ARMOUR_WEIGHT[it.armourClass]) || null;
   const fit = (Array.isArray(heroes) ? heroes : []).filter((h) => {
     const role = h ? (roleOf(h) || {}).id : null, holds = wields(h, p.base);
-    return !!role && (holds === null ? seats.includes(role) && (!weight || WEIGHT_FOR_ROLE[role] === weight) : holds);
+    return !!role && (holds === null ? seats.includes(role) && (!weight || suitedWeight(role, ITEMS[(equipmentOf(h) || {}).weapon]) === weight) : holds);
   });
   const cs = fit.includes(viewed) ? viewed : fit.find((h) => seats.includes(roleOf(h).id)) || fit[0];
   return cs ? { cs, name: nameOf(cs) || '', mine: cs === viewed } : null;
@@ -66,7 +66,7 @@ export function pieceGoesOn(heroes, p, viewed) {
   if (suit || !weight) return suit;
   const gains = (h) => {
     const role = h ? (roleOf(h) || {}).id : null, eq = h ? equipmentOf(h) : null, lv = h ? levelOf(h) : null;
-    if (!role || !eq || WEIGHT_FOR_ROLE[role] !== weight || !meets(it, skillsOf(h), lv ? lv.level : null)) return false;
+    if (!role || !eq || suitedWeight(role, ITEMS[eq.weapon]) !== weight || !meets(it, skillsOf(h), lv ? lv.level : null)) return false;
     const on = wornPiecesOf(h)[it.slot], id = eq[it.slot], worn = id ? (on && Number.isInteger(on.il) ? on.il : itemLevelOf(ITEMS[id])) + plusOf(id, on) : 0;
     return (Number.isInteger(p.il) ? p.il : itemLevelOf(it)) + plusOf(p.base, p) > worn;
   };

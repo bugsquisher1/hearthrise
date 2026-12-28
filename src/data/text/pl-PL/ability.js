@@ -237,10 +237,10 @@ export const ABILITY = {
   does_three_ways: 'Wysyła każde ostrze w innego wroga, maksymalnie w {darts}. Samotnego wroga trafiają wszystkie trzy.',
   does_closed_circle: 'Przywołuje wszystkie ostrza. Następne otrzymane trafienia (maksymalnie {hits}) w ciągu {secs} s zadają o {cut}% mniej obrażeń. Wymaga zdrowia poniżej {below}%.',
   hint_closed_circle: 'Zachowaj na ciężki cios.',
-  does_every_blade: 'Na {secs} s zmienia trzy ostrza w dziewięć i co sekundę trafia wrogów w promieniu {radius} pól. Ostatnie trafienie zadaje obrażenia pomnożone przez {last}.',
+  does_every_blade: 'Na {secs} s zmienia trzy ostrza w dziewięć i co sekundę trafia wrogów w promieniu {radius} pól. Ostatnie trafienie zadaje obrażenia pomnożone przez {last}. Tych ostrzy nie można przywołać wcześniej.',
   hint_every_blade: 'Najlepiej działa, gdy otaczają cię wrogowie.',
   does_dead_center: 'Wbija wszystkie trzy ostrza w jednego wroga i przerywa jego bieżący atak lub zaklęcie. Przez {secs} s wróg otrzymuje od drużyny o {worse}% więcej obrażeń. W pierwszej kolejności trafia Osiłków.',
   hint_dead_center: 'Użyj przed najsilniejszymi atakami drużyny.',
-  does_one_for_each: 'Na {secs} s wysyła po jednym ostrzu, by krążyło wokół pobliskich członków drużyny, maksymalnie {darts}. Ostrze trafia wrogów obok nich i zmniejsza otrzymywane przez nich obrażenia o {cut}%.',
+  does_one_for_each: 'Na {secs} s wysyła ostrza do pobliskich członków drużyny (maksymalnie {darts}), po jednym do każdego. Ostrze krąży wokół sojusznika, trafia wrogów obok niego i zmniejsza otrzymywane przez niego obrażenia o {cut}%. Tych ostrzy nie można przywołać wcześniej.',
   hint_one_for_each: 'Użyj, gdy atakowanych jest kilku członków drużyny.',
 };

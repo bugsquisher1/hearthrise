@@ -237,10 +237,10 @@ export const ABILITY = {
   does_three_ways: 'Envia cada lâmina contra um inimigo diferente, até {darts}. Um inimigo sozinho é atingido pelas três.',
   does_closed_circle: 'Chama todas as lâminas de volta. Os próximos {hits} golpes que você sofrer em até {secs} segundos causam {cut}% menos dano. Requer vida abaixo de {below}%.',
   hint_closed_circle: 'Guarde para um golpe pesado.',
-  does_every_blade: 'Transforma três lâminas em nove por {secs} segundos e atinge a cada segundo os inimigos a até {radius} quadrados. O último golpe causa {last} vezes o dano.',
+  does_every_blade: 'Transforma três lâminas em nove por {secs} segundos e atinge a cada segundo os inimigos a até {radius} quadrados. O último golpe causa {last} vezes o dano. Essas lâminas não podem ser chamadas de volta antes da hora.',
   hint_every_blade: 'Mais forte quando você está cercado.',
   does_dead_center: 'Crava as três lâminas em um único inimigo e interrompe o ataque ou feitiço atual dele. O inimigo sofre {worse}% mais dano do grupo por {secs} segundos. Prioriza Brutamontes.',
   hint_dead_center: 'Use antes dos ataques mais fortes do grupo.',
-  does_one_for_each: 'Envia uma lâmina para girar em volta de cada um de até {darts} membros próximos do grupo por {secs} segundos. Ela atinge os inimigos ao lado deles e reduz em {cut}% o dano que eles sofrem.',
+  does_one_for_each: 'Envia lâminas para girar em volta de até {darts} membros próximos do grupo, uma para cada, por {secs} segundos. Cada lâmina atinge os inimigos ao lado do aliado e reduz em {cut}% o dano que ele sofre. Essas lâminas não podem ser chamadas de volta antes da hora.',
   hint_one_for_each: 'Use quando vários membros do grupo estiverem sob ataque.',
 };

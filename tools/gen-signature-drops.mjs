@@ -51,7 +51,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    The Greenfire Smelter rolls Updraft on The Old Furnace; no other row moves. ORDER: after 2867. EDGE: before the engine. */
 /* 2870-new-weapon-signatures-drops-catalogue (claude/project-thread-mvthgn, 2026-12-25): 2868 is staged before it and this forward file carries it whole. Six grounds roll
    one more each: Hobb, the Gatekeeper, the Ledger Wight, the Ash Sower, the Yard Bull and the Moss Hag; no other row moves. ORDER: after 2869. EDGE: before the engine. */
-export const OUT_NAME = '2870-new-weapon-signatures-drops-catalogue.generated.sql';
+export const OUT_NAME = '3365-spirit-blades-signature-drops-catalogue.generated.sql';
 const FIRST_NAME = '1156-signature-drops-catalogue.generated.sql';   // the applied chest file names the table's first file
 export const OUT_CHEST_NAME = '1161-chest-signatures-catalogue.generated.sql';
 export const OUT_FUSE_NAME = '1172-signature-day-fuse-catalogue.generated.sql';

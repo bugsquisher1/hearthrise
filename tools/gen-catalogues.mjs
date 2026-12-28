@@ -257,7 +257,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    whole. The Banded Scythe, Javelin and Grimoire are added; no row moves. ORDER: before 2931 to 2934. EDGE: after the engine that plays them. */
 /* 3120-first-adventure-items-catalogue (The First Adventure, 2026-12-25): 2930 is history by then and this forward file carries it whole. */
 /* 3311-masterwork-items-catalogue (2026-12-27): 3120 is history and this forward file carries it whole, with the five Masterwork pieces. */
-const OUT = join(ROOT, 'supabase', 'migrations', '3311-masterwork-items-catalogue.generated.sql');
+const OUT = join(ROOT, 'supabase', 'migrations', '3360-spirit-blades-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -1970,7 +1970,7 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): 1932-weapon-abilities-rune-spells is STAGED before it; the forward file
    comes after 2622-late-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Ember Dart and Ember Bed join the Fire family,
    Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '2623-late-abilities-rune-spells.generated.sql');
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '3373-spirit-blades-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -2074,7 +2074,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '2625-javelin-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '3362-spirit-blades-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2187,7 +2187,7 @@ const SET_IDS = Object.keys(STARTER_SETS).sort();
 const { START_BODY } = await imp('src/data/start-kit.js');
 const bodyLines = [];
 {
-  const { wornRoleKey, roleForWeapon, WEIGHT_FOR_ROLE } = await imp('src/data/hunt-roles.js');
+  const { wornRoleKey, roleForWeapon, suitedWeight } = await imp('src/data/hunt-roles.js');
   const { ARMOUR_WEIGHT } = await imp('src/data/core-model.js');
   const { GEAR_LADDERS } = await imp('src/data/gear-tiers.js');
   for (const set of Object.keys(START_BODY)) if (!STARTER_SETS[set]) die(`START_BODY names "${set}", which is no STARTER_SETS row`);
@@ -2199,7 +2199,8 @@ const bodyLines = [];
     if (slots.length !== 1 || slots[0] !== 'body') die(`START_BODY.${set} names "${id}", which is no body piece (it fits ${slots.join(', ') || 'nothing'})`);
     const worn = wornOf(set);
     if (worn.some((l) => l.equip_slot === 'body')) die(`START_BODY.${set}: the set already wears a practice item in the body slot`);
-    const weight = WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id])), ITEMS))];
+    const eq = Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id]));
+    const weight = suitedWeight(roleForWeapon(wornRoleKey(eq, ITEMS)), ITEMS[eq.weapon]);
     const ladder = GEAR_LADDERS.find((l) => l.key.endsWith(':body') && ARMOUR_WEIGHT[l.key.split(':')[0]] === weight);
     if (!ladder || ladder.ids[0] !== id) die(`START_BODY.${set} names "${id}", not the first ${weight} body piece (${ladder ? ladder.ids[0] : 'no ladder'})`);
     bodyLines.push({ set_id: set, item_id: id, equip_slot: 'body' });

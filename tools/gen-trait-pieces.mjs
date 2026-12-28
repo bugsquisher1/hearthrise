@@ -80,7 +80,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Wand joins the Signatures a piece may name. ORDER: after 2836. EDGE: before the engine. */
 /* 2869-new-weapon-signatures-trait-pieces-catalogue (claude/project-thread-mvthgn, 2026-12-25): 2867 is staged before it and this forward file carries it whole. The Chain
    Scythe's, the Javelin's and the Grimoire's six join the Signatures a piece may name. ORDER: after 2867. EDGE: before the engine. */
-export const OUT_NAME = '2869-new-weapon-signatures-trait-pieces-catalogue.generated.sql';
+export const OUT_NAME = '3364-spirit-blades-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

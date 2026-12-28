@@ -463,7 +463,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'hit', of: 'basic', itself: true, do: 'echo', pm: 200, ms: 300 }] }),
   lantern_moths: sig({ id: 'lantern_moths', n: 64, name: 'Lantern Moths', slot: 'weapon', weapon: 'magic',
     home: { kind: 'monster', id: 'walking_vine' }, best: { seat: 'melee_dps', ground: 'mosslight_glade' },
-    tip: 'When your hit kills an enemy, a blade flies on to the nearest enemy within 4 tiles and deals 100% of a basic attack',
+    tip: 'When your hit kills an enemy, a blade flies on to the nearest enemy within 4 tiles and deals 100% of a basic attack\'s damage',
     reacts: [{ on: 'kill', do: 'fly', pm: 1000, r: 4 }] }),
   /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
      The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */

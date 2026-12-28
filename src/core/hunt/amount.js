@@ -212,7 +212,7 @@ export function mealPct(type, magnitude) {
 export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
-  const weapon = at('weapon'), tank = disciplineOf(wornRoleKey(eq, items)) === 'shield';
+  const weapon = at('weapon'), tank = wornRoleKey(eq, items) === 'shield';
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let armorPm = 0, wardPm = 0;
   for (const slot of Object.keys(W)) {

@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runPureGuard } from './_pure-guard.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { swordAlone } from './hunt-core/fixtures/h4.js';
 
 const spell = (id, over) => ({ action: { type: 'ability', id }, conditions: [], join: 'and', usable: true, ...over });
 const skills = (n) => Object.fromEntries(['magic', 'ranged', 'melee', 'defense'].map((k) => [k, { xp: 0, level: n }]));
@@ -97,8 +98,8 @@ async function pure(base) {
   ok('PP-6', /Applies Silenced, 6s Prevents Enemy Abilities/.test(hush) && !/Damage \d/.test(hush), 'Hush reads ' + hush);
   ok('PP-6', /Damage Taken −\d+% for 6s Enemies Attack Other Heroes, 6s/.test(slip), 'Slip Away reads ' + slip);
   const blade = (id, d) => facts(id, [], 0, { discipline: d, role: 'melee_dps' });
-  ok('PP-6', /Cooldown Resets On Target Death/.test(blade('press_on', 'sword')), 'Press On reads ' + blade('press_on', 'sword'));
-  ok('PP-6', /Damage Taken −50% for 3 Hits or 10s/.test(blade('measured_guard', 'sword')), 'Measured Guard reads ' + blade('measured_guard', 'sword'));
+  ok('PP-6', /Blades Sent|Applies/.test(blade('stuck_fast', 'spirit_blades')), 'Stuck Fast reads ' + blade('stuck_fast', 'spirit_blades'));
+  ok('PP-6', /Damage Taken −50% for 3 Hits or 10s/.test(blade('closed_circle', 'spirit_blades')), 'Closed Circle reads ' + blade('closed_circle', 'spirit_blades'));
   ok('PP-6', /Applies Deep Wound, 10s Damage per Second \d+% of Basic Attack Stacks 1 per Hit, up to 6/.test(blade('butchers_cut', 'dual_axe')), 'Butcher’s Cut reads ' + blade('butchers_cut', 'dual_axe'));
   ok('PP-6', /Next Harrow or Windrow \+50% Damage Duration 15s Health Cost 10% of Max Health/.test(blade('red_wager', 'dual_axe')), 'Red Wager reads ' + blade('red_wager', 'dual_axe'));
   ok('PP-6', /Next Sunder Armor \+30% Damage Per Hit Taken \+30%, up to \+150% Duration 10s/.test(blade('grudge', 'club')), 'Grudge reads ' + blade('grudge', 'club'));
@@ -119,8 +120,9 @@ async function pure(base) {
   at.set('hailfall', 9000);
   ok('PP-7', was.join() === 'fireball,5000' && AF.lastCast('hailfall', at).join() === 'hailfall,9000' && AF.lastCast('fireball', at).join() === 'hailfall,9000' && AF.lastCast('frost_lance', at)[1] === undefined, 'Hailfall in Fireball\'s place cools with ' + was);
 
-  /* PP-8 */
-  const w = { at: new Map(), struck: new Map() }, tell = (ev, ms) => AF.noteCast(w, ev, 7, () => ms), cooling = () => w.at.has('press_on');
+  /* PP-8: Press On is the one ability that is ready again on a kill, and it is archived with the sword used alone, so it is read on the copy that opens it */
+  const AO = await swordAlone({ root: base }, (root) => import(pathToFileURL(join(root, 'src/shell/action-facts.js')).href + sourceQuery(base)));
+  const w = { at: new Map(), struck: new Map() }, tell = (ev, ms) => AO.noteCast(w, ev, 7, () => ms), cooling = () => w.at.has('press_on');
   tell({ type: 'cast', u: 7, ability: 'press_on' }, 1000); tell({ type: 'dmg', u: 7, t: 40, ability: 'press_on', amount: 9 }, 1000);
   tell({ type: 'dmg', u: 8, t: 41, ability: 'press_on', amount: 9 }, 1100); tell({ type: 'cast', u: 7, ability: 'lunge' }, 1200); tell({ type: 'eat', u: 7 }, 1300);
   tell({ type: 'kill', u: 8, t: 41 }, 1400);

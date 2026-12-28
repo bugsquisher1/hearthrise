@@ -58,6 +58,8 @@ export const ROLE_ORDER = Object.freeze(['tank', 'skirmisher', 'melee_dps', 'ran
 /* The armor weight that suits each role (Tamsin's first card, src/data/hunt-tutorial.js; the upgrade pick's tie-break, src/core/upgrade-pick.js
    preferredWeight): the one row both read. */
 export const WEIGHT_FOR_ROLE = Object.freeze({ tank: 'heavy', melee_dps: 'heavy', skirmisher: 'medium', ranger: 'medium', mage: 'light', healer: 'light' });
+/** The weight that suits a hero of `role` holding `weapon` (its item row, or none): Spirit Blades are Magic from the front row, and only cloth helps them hit. */
+export const suitedWeight = (role, weapon) => (weapon && weapon.discipline === SPIRIT_BLADES.key ? 'light' : WEIGHT_FOR_ROLE[role] || null);
 
 /* THE ROLE KEYS: what a worn set plays. key → { roles (the first the default), discipline (the
    src/data/abilities.js DISCIPLINES list the bar may hold) }. The key is roleKeyOf(weapon, off-hand):

@@ -2443,27 +2443,27 @@ function rules(M) {
     // with Sweeping Blow on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
     // level in its skill) beside a tank, WATCHED BY THE TANK: the caster is the browser's frozen peer, so its level (the unlock) and its
     // largest blow (the share) reach the prediction only through its frozen row (member.js frozenOf: lv, snap.maxHit).
-    // (the club's Sweeping Blow opens at Level 1 since the Mill Cellar teaches it, 2026-12-25, so the unlock is proven on the sword's own ring, Cross Cut)
-    const row = M.ENGINE_ABILITIES.cross_cut;
-    const slot = { action: { type: 'ability', id: 'cross_cut' }, conditions: [], join: 'and' };
+    // (the club's Sweeping Blow opens at Level 1 since the Mill Cellar teaches it, 2026-12-25, so the unlock is proven on Spirit Blades' own ring, Wide Orbit)
+    const row = M.ENGINE_ABILITIES.wide_orbit;
+    const slot = { action: { type: 'ability', id: 'wide_orbit' }, conditions: [], join: 'and' };
     const pair = (level) => {
       const a = memberOf(M, 'a', 0, 'tank', level), b = memberOf(M, 'b', 1, 'melee_dps', level);
-      b.equipment = { weapon: 'practice_sword' };
-      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_sword), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
+      b.equipment = { weapon: 'practice_spirit_blades' };
+      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_spirit_blades), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };
-    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Cross Cut is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
+    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Wide Orbit is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
     for (const [name, level, casts] of [['at its unlock', row.unlock, true], ['under its unlock', row.unlock - 1, false]]) {
       const mis = pair(level);
       const r = withoutSpells(M, () => run(M, mis, 96000, { viewer: { user: 'a', slot: 0 } }));
       const server = r.verdicts.flatMap((x) => x.tl.hunt_events);
       const caster = mis[1].unitId;
-      const cast = server.filter((e) => e.type === 'cast' && e.ability === 'cross_cut' && e.u === caster);
-      const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'cross_cut' && e.u === caster);
+      const cast = server.filter((e) => e.type === 'cast' && e.ability === 'wide_orbit' && e.u === caster);
+      const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'wide_orbit' && e.u === caster);
       const off = r.verdicts.filter((x) => x.v !== 'match');
-      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Cross Cuts on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+      console.log(`  LV-AREA ${name} (Level ${level} in its skill): ${cast.length} Wide Orbits on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
       if (casts) ok('LV-AREA', cast.length >= 3 && hits.length >= cast.length, `${name}: browser closed: ${cast.length} casts struck ${hits.length} monsters in 96 s (the rule needs some)`);
-      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Cross Cut ${cast.length} time(s) under its unlock ${row.unlock}`);
+      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at ${level} in its skill cast Wide Orbit ${cast.length} time(s) under its unlock ${row.unlock}`);
       ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `${name}: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
     }
     // THE CLUB AND THE TANK (Sweeping Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 5, with Sweeping Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same

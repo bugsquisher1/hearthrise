@@ -32,9 +32,9 @@ LOOK = {
     'dawn': ('cfa25c', 'e8c547', 'ffd36a', 'e6dcbc', 'e8c547', '7a4f26', 'spear', 25, 4.4, {}),
     'banded': ('4a4d54', '6e727a', '969aa1', '969aa1', 'cfa25c', '3d2a1d', 'straight', 21, 3.2, {'bands': 'cfa25c'}),
     # the tower's
-    'netmenders': ('7a4f26', 'a8743a', 'cfa25c', 'cfa25c', 'c9bfa0', '4a2e18', 'hook', 20, 2.0, {'cord': 'c9bfa0'}),
-    'tollgate': ('2e4a52', '4f7a80', '86b4b4', '86b4b4', '6a6865', '3a3a3e', 'spear', 23, 4.0, {'bands': '3a3a3e'}),
-    'candlewatch': ('a88457', 'c9bfa0', 'e6dcbc', 'e6dcbc', 'e8c547', '7a4f26', 'needle', 20, 3.0, {'flame': True}),
+    'knife_grinders': ('5c6c7a', '969aa1', 'c4ccd2', 'e6dcbc', 'a8743a', '7a4f26', 'hook', 21, 2.0, {}),
+    'ford_lantern': ('2b4a6a', '4f7a80', 'c8e6e0', 'ffd36a', '4a4d54', '3a3a3e', 'leaf', 21, 3.0, {}),
+    'candle_bearers': ('a88457', 'c9bfa0', 'e6dcbc', 'e6dcbc', 'e8c547', '7a4f26', 'needle', 20, 3.0, {'flame': True}),
     'first_spark': ('c23a2a', 'ffd36a', 'e6dcbc', 'e6dcbc', '231d1f', '17141a', 'leaf', 24, 3.0, {'cracks': True}),
     'ghost': ('4f7a80', '86b4b4', 'c8e6e0', 'c8e6e0', '4f7a80', '2e4a52', 'straight', 24, 3.8, {}),
 }
@@ -151,13 +151,12 @@ def tiles():
 def items():
     out = {k + '_spirit_blades': three(k) for k in ('practice', 'iron', 'steel', 'cobalt', 'mithril', 'wolfram', 'rune', 'ember', 'dawn', 'banded')}
     # the tower's four, each laid its own way
-    out['netmenders_spirit_blades'] = im = three('netmenders', ((9, 20, -62), (12, 12, -20), (22, 16, 22)))
-    cord = [(4, 27), (5, 28), (6, 28), (7, 27), (8, 28), (9, 29), (10, 29), (11, 28), (12, 27), (13, 27), (14, 28), (15, 29), (16, 29), (17, 28)]
-    lay(im, {p: 'c9bfa0' for p in cord})
-    out['tollgate_spirit_blades'] = im = three('tollgate', ((7, 17, 0), (25, 17, 0), (16, 14.5, 0)))
-    lay(im, {(x, y): ('6a6865' if y == 21 else '3a3a3e') for x in range(3, 29) for y in (21, 22)})
-    out['candlewatch_spirit_blades'] = three('candlewatch', ((7, 18, -9), (25, 18, 9), (16, 15, 0)))
-    out['first_spark_spirit_blades'] = im = three('first_spark')
+    out['knife_grinders_blades'] = im = three('knife_grinders', ((9, 20, -62), (12, 12, -20), (22, 16, 22)))
+    lay(im, {p: 'ffd36a' for p in ((27, 5), (29, 8), (25, 3))} | {p: 'f2a03a' for p in ((28, 4), (30, 6))}, None)      # sparks off the wheel
+    out['ford_lantern_blades'] = im = three('ford_lantern', ((6.5, 15, -16), (25.5, 15, 16), (16, 11, 0)))
+    lay(im, {(x, y): ('4a4d54' if y in (20, 29) or x in (12, 19) else 'ffd36a' if 14 <= x <= 17 and 22 <= y <= 27 else 'f2a03a') for x in range(12, 20) for y in range(20, 30)})
+    out['candle_bearers_blades'] = three('candle_bearers', ((7, 18, -9), (25, 18, 9), (16, 15, 0)))
+    out['first_spark_blades'] = im = three('first_spark')
     lay(im, {p: 'f2a03a' for p in ((3, 4), (28, 4), (10, 2), (22, 2))}, None)
     # the Signatures: three of steel and the one that isn't there; two moths in a lantern's light
     out['the_fourth_blade'] = im = canvas()

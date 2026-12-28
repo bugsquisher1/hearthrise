@@ -100,3 +100,25 @@ export async function suiteH4(name, cases, mutants, { per } = {}) {
   if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + (mutants || []).length + ' mutants caught');
   R.finish();
 }
+
+/* THE SWORD USED ALONE IS ARCHIVED (src/data/spirit-blades.js SWORD_ALONE, Tyler 2026-12-27: "I wouldn't permanently delete [it]. Archive it"). Its cases
+   play on, in a copy of the tree under test with the archive open, so what it was still works on the day somebody wants it back. */
+const OPENED = new Map();
+/** The core and data of `M`'s tree with the sword used alone back in the tables, loaded by the file's own `load` when it has one. */
+export function swordAlone(M, load = async (root) => { const N = await loadCore(root); return Object.assign(N, await loadData(N)); }) {
+  if (!OPENED.has(M.root)) OPENED.set(M.root, (async () => {
+    const { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const root = mkdtempSync(join((await import('node:os')).tmpdir(), 'sword-alone-'));
+    process.on('exit', () => rmSync(root, { recursive: true, force: true }));
+    cpSync(join(M.root, 'src'), join(root, 'src'), { recursive: true, filter: (f) => !/\.(png|webp|ogg)$/i.test(f) });
+    for (const d of ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', 'tests/_is-main.mjs', 'tools/lib']) cpSync(join(ROOT, d), join(root, d), { recursive: true });
+    const file = join(root, 'src/data/spirit-blades.js'), was = readFileSync(file, 'utf8');
+    if (was.split('archived: true ').length !== 2) throw new Error('spirit-blades.js: the switch is not one `archived: true `');
+    writeFileSync(file, was.replace('archived: true ', 'archived: false '));
+    return load(root);
+  })());
+  return OPENED.get(M.root);
+}
+/** A case of the sword used alone: `fn` on that copy. */
+export const archived = (fn) => async (M) => fn(await swordAlone(M));

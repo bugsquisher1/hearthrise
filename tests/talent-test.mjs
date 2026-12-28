@@ -173,7 +173,7 @@ async function arms({ db, L }) {
   const want = async (name, slot, draft, error, status, o) => { const r = await press(db, L, slot, draft, o); if (r.status !== status || r.body.error !== error || r.body.metrics) bad.push(`TT-REFUSE ${name}: ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`); };
   await want('a draft past its points', 2, roadAt(L, 'destruction', 100), 'no_points', 409);
   await want('a Road nobody knows', 2, { ...BARE, build: { steps: { nowhere: 1 } } }, 'bad_intent', 409);
-  await want('a build for a weapon the hero does not hold', 2, roadAt(L, 'sword', LEVEL), 'bad_draft', 409);
+  await want('a build for a weapon the hero does not hold', 2, roadAt(L, 'dual_axe', LEVEL), 'bad_draft', 409);
   await want('no draft', 2, null, 'bad_draft', 400);
   await want('no hero', 5, BARE, 'no_character', 409);
   await want('another account, off for it', 2, BARE, 'feature_off', 409, { user: B });

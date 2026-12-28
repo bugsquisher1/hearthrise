@@ -46,7 +46,7 @@ async function load(root) {
   return { E: await imp(root, 'supabase/functions/hr-accrue/arena.js'), RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), S: await imp(root, 'src/session/arena.js'), FILM: await imp(root, 'src/hunt-view/arena-film.js'), I: await imp(root, 'src/session/edge-intents.js'), HS: await imp(root, 'supabase/functions/hr-accrue/hunt-settle.js') };
 }
 
-const party = (weapons = ['shield', 'sword', 'ranged', 'restoration']) => ({ after: 'nearest', heroes: weapons.map((weapon, slot) => ({ slot, weapon, target: 'leader' })) });
+const party = (weapons = ['shield', 'spirit_blades', 'ranged', 'restoration']) => ({ after: 'nearest', heroes: weapons.map((weapon, slot) => ({ slot, weapon, target: 'leader' })) });
 const openTo = (db, uids) => db.query("update public.hr_feature_switches set scope = 'accounts', accounts = $1::uuid[] where switch_id = 'arena'", [uids]);
 const fresh = (db) => db.query('delete from public.hr_rate_counters');
 
@@ -141,7 +141,7 @@ export async function arms({ db, L }) {
   if (!mine.ok || mine.fights.length !== 3 || mine.fights[0].mode !== 'deathmatch' || mine.opponents.length) bad.push('AD-SAVED the account reads ' + JSON.stringify(mine.raw).slice(0, 200));
   const foe = theirs.ok && theirs.opponents[0];
   if (!foe || foe.people.map((p) => p.name).join() !== NAMES[A].join()) return [...bad, 'AD-SAVED another account meets ' + JSON.stringify(theirs.raw).slice(0, 200)];
-  const met = await press(db, L, B, { mode: 'duel', party: party(['sword', 'dual_axe', 'crossbow', 'restoration']), foe: foe.id });
+  const met = await press(db, L, B, { mode: 'duel', party: party(['spirit_blades', 'dual_axe', 'crossbow', 'restoration']), foe: foe.id });
   if (!met.match || met.match.parties[1].people[0].name !== 'Arn' || met.match.parties[1].heroes[1].weapon !== 'javelin') bad.push('AD-SAVED the saved party fought as ' + say(met));
   const told = JSON.stringify([theirs.raw, met.body, (await look(db, L, B)).raw]);
   if (told.includes(A) || /user_id|"uid"|"slot":[^}]*"name"/.test(told) || (met.body.fight && met.body.fight.parties[1].heroes.some((h) => 'slot' in h)) || (met.body.fight && 'id' in met.body.fight.parties[1])) bad.push('AD-PRIVATE an account is told more of a party than its names, looks and weapons');
@@ -154,7 +154,7 @@ export async function arms({ db, L }) {
   if (kept.length !== 10 || kept[0].fight.n !== 0) bad.push('AD-SAVED ' + kept.length + ' fights are kept, the oldest ' + JSON.stringify(kept[0].fight).slice(0, 60));
   /* AD-REFUSE */
   const own = await one(db, 'select id from public.arena_parties where user_id = $1', [A]);
-  for (const [want, body] of [['arena_four', { ...duel, party: { after: 'nearest', heroes: [0, 1, 2, 5].map((slot) => ({ slot, weapon: 'sword', target: 'leader' })) } }], ['no_opponent', { ...duel, foe: own }], ['no_opponent', { ...duel, foe: B }], ['bad_arena', { ...duel, foe: null }]]) {
+  for (const [want, body] of [['arena_four', { ...duel, party: { after: 'nearest', heroes: [0, 1, 2, 5].map((slot) => ({ slot, weapon: 'spirit_blades', target: 'leader' })) } }], ['no_opponent', { ...duel, foe: own }], ['no_opponent', { ...duel, foe: B }], ['bad_arena', { ...duel, foe: null }]]) {
     r = await press(db, L, A, body);
     if (r.body.error !== want) bad.push('AD-REFUSE ' + want + ' answered ' + say(r));
   }

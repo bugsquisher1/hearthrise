@@ -173,6 +173,8 @@ export const ABILITY_RULES = Object.freeze({
   hitLowPm: 500,
   /* The longest a row's `pushMs` may hold back a monster's next swing (a bound, not a balance value: two swings' worth). */
   pushMaxMs: 4000,
+  /* how near a monster must be before an ability readies the blows to come (statuses.js `edges`), tiles */
+  edgeReach: 5,
   bossInterrupts: 2,   // a boss's wind-ups end at most this many times in a row (monster-spells.js interrupt); measured on real parties 2026-12-25
 });
 

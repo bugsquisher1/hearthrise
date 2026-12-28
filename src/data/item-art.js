@@ -88,4 +88,4 @@ export const ITEM_ART_AHEAD = Object.freeze([
   /* the Chain Scythe's, the Javelin's and the Grimoire's Signatures (tools/world-art/import-signature-icons-2026-12-05.mjs PICKS_NEW_WEAPONS) */
   'hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list',
   /* Spirit Blades' (tools/world-art/spirit-blade-icons.py): the two Signatures, the tower's four in key order and the Banded Company's, before their rows land */
-  'the_fourth_blade', 'lantern_moths', 'netmenders_spirit_blades', 'tollgate_spirit_blades', 'candlewatch_spirit_blades', 'first_spark_spirit_blades', 'banded_spirit_blades']);
+  'the_fourth_blade', 'lantern_moths', 'knife_grinders_blades', 'ford_lantern_blades', 'candle_bearers_blades', 'first_spark_blades', 'banded_spirit_blades']);

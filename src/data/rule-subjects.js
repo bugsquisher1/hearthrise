@@ -80,9 +80,9 @@ export const ROLE_DEFAULTS = Object.freeze({
    The server projects these as the default bar (hr_hunt_role_rules, restated by
    2027-03-09-caster-starter-bars.sql, pinned equal by tests/hunt-core/conditions.mjs sql-rows and starter-bar-fires). */
 const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune ? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? b.id : null; };
-const slot = (id, conditions, join) => Object.freeze({ id: 'd_' + id,
+const slot = (id, conditions) => Object.freeze({ id: 'd_' + id,
   action: Object.freeze(Object.assign({ type: 'ability', id }, storeOf(id) ? { store: storeOf(id) } : {})),
-  conditions: Object.freeze((conditions || suggestedTrigger(ABILITIES[id])).map((c) => Object.freeze(c))), join: join || 'and' });
+  conditions: Object.freeze((conditions || suggestedTrigger(ABILITIES[id])).map((c) => Object.freeze(c))), join: 'and' });
 /* THE MANA GATES: a default store-fed spell behind a core one fires only at the top of a fight, so the core spell always
    has its mana. Measured on the real settle, 6-seed medians, against first-grounds-net-chain and drop-tables (raise a gate before
    touching a ground's coin if another row turns the chain red):
@@ -111,10 +111,10 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
 /* Raking Shot spends two shots, so a default bar looses it only at 3+ in its line (designer 2026-11-13, measured: at 2+ the
    crossbow + shield Ranger at the Sewer floor read +18.2% over its bill, under drop-tables' +25%, and a Thicket full mix
    32% over alone against the Party window's 45%; at 3+ +27.5% and both green). */
-/* SPIRIT BLADES' OWN (Tyler, 2026-12-27: "make blade management a combat rule"): the Counter first, so blades are kept for it; every blade home once two are out or
-   Health is under 45%; the wide sweep at four enemies; and one blade is sent out only while another stays home to guard. */
+/* SPIRIT BLADES' OWN (Tyler, 2026-12-27: "make blade management a combat rule"): the Counter first, so blades are kept for it; every blade home once two are out;
+   the wide sweep at four enemies; and one blade is sent out only while another stays home to guard. */
 const BLADE_BAR = Object.freeze(SPIRIT_BLADES.live ? [slot('crossed_blades'),
-  slot('called_home', [{ metric: 'blades_away', op: 'gte', value: 2 }, { metric: 'self_hp_pct', op: 'lt', value: 45 }], 'or'),
+  slot('called_home'),
   slot('wide_orbit', [{ metric: 'enemies_in_aoe', op: 'gte', value: 4 }]), slot('burning_blades'), slot('there_and_back', [{ metric: 'blades_home', op: 'gte', value: 2 }])] : []);
 /* A SWORD WITH NO SHIELD: its own three, or while they are archived Sword and Shield's, less the Challenge that makes a tank */
 const ALONE = Object.freeze(SWORD_ALONE.archived ? [slot('power_strike'), slot('shield_throw'), slot('stand_fast')] : [slot('lunge'), slot('cross_cut'), slot('parry')]);

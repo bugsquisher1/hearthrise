@@ -250,7 +250,7 @@ export function weaponKinds(items, cutOf, signatures, drops = {}) {
   for (const [id, it] of Object.entries(items)) { const k = Object.hasOwn(cutOf, id) ? null : weaponKind(it); if (k) out[id] = k; }
   /* a Signature row says 'ranged' or 'magic'; its name says which */
   for (const [id, s] of Object.entries(signatures)) if (s.slot === 'cape' || s.slot === 'pants') out[id] = weaponKind(s);
-  else if (s.slot === 'weapon' && drops[id] && ['scythe', 'javelin', 'grimoire'].includes(weaponKind(items[drops[id].base]))) out[id] = weaponKind(items[drops[id].base]);   // (the kind its name never says)
+  else if (s.slot === 'weapon' && drops[id] && ['scythe', 'javelin', 'grimoire', 'spirit_blades'].includes(weaponKind(items[drops[id].base]))) out[id] = weaponKind(items[drops[id].base]);   // (the kind its name never says)
   else if (s.slot === 'weapon') {
     out[id] = s.weapon === 'ranged' ? (/crossbow/i.test(s.name) ? 'crossbow' : 'bow') : s.weapon === 'magic' ? (/wand/i.test(id + s.name) ? 'wand' : 'staff') : s.weapon;
   }

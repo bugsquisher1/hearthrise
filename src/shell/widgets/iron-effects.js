@@ -97,7 +97,7 @@ export function tellEffect(x, n, hero) {
   if (r.feedsPm || r.shellsPm) return t(r.feedsPm ? 'ironhud.fx_feeds' : 'ironhud.fx_shells', { moves: next(own.filter((a) => a.target === 'ring').map((a) => a.id)), n: pct(r.feedsPm || r.shellsPm) });
   if (r.stallsMs) return t('ironhud.fx_stalls', { moves: next(own.filter((a) => a.drags && a.counter).map((a) => a.id)), n: dec(r.stallsMs / 1000) });
   if (r.drinksPm) return t('ironhud.fx_drinks', { n: pct(r.drinksPm) });
-  if (r.releases) return abilitySays(Object.keys(ABILITIES).find((a) => ABILITIES[a].selfStatus === x.id));
+  if (r.releases || r.edges || r.circles) return abilitySays(Object.keys(ABILITIES).find((a) => (ABILITIES[a].selfStatus || ABILITIES[a].allyStatus) === x.id));
   if (r.thorns) return t('ironhud.fx_thorns');
   if (r.heals) return x.amt ? t('ironhud.fx_heals', { n: whole(x.amt) }) : t('ironhud.fx_heals_some');
   if (r.tick) return t('ironhud.fx_hurts');

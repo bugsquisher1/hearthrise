@@ -702,9 +702,9 @@ const cases = {
      the Voidmaw Scepter were cut, docs/design/redesign/28-named-pieces.md). */
   'every-magic-weapon-has-a-discipline': (M) => {
     const RW = M.roleData.roleWeaponOf;
-    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire'].includes(M.ITEMS[id].discipline));
+    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire', 'spirit_blades'].includes(M.ITEMS[id].discipline));
     if (loose.length) return 'magic weapons with no discipline: ' + loose.join(', ');
-    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire' };
+    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire', steel_spirit_blades: 'spirit_blades' };
     for (const [id, key] of Object.entries(want)) if (RW(M.ITEMS[id]) !== key) return id + ' plays ' + RW(M.ITEMS[id]) + ', want ' + key;
     return M.ITEMS.demoncaller_staff.twoHanded === true ? null : 'the Demoncaller staff is one-handed (a staff fills both hands, Tyler 10-19)';
   },
@@ -731,7 +731,7 @@ const cases = {
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
     if (tank.role !== 'tank' || !acts(tank).includes('challenge')) return 'sword and shield: role ' + tank.role + ', bar ' + acts(tank);
-    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut,parry') return 'a sword alone (its own Lunge, Cross Cut and Parry, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
+    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).join() !== 'power_strike,shield_throw,stand_fast') return 'a sword alone (Sword and Shield\'s, never its Challenge, since the sword alone is archived): role ' + sword.role + ', bar ' + acts(sword);
     return null;
   },
   /* DISCIPLINE LISTS LIVE IN DATA ONLY (roadmap p15, audit c03): the club is its own discipline (the axes' sweep,

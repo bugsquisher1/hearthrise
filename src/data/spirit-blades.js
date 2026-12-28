@@ -7,8 +7,8 @@
 // weakness and Magic experience are read once.
 //
 // With them in the game THE SWORD ALONE IS ARCHIVED, never deleted (Tyler, the same day): its nine abilities and three Talent Trees leave the
-// tables (`SWORD_ALONE.archived`), their rows stay in the code, and a sword held without a shield plays Sword and Shield's. SPIRIT_BLADES.live
-// false puts the sword alone back and takes every row here out of every table.
+// tables (`SWORD_ALONE.archived`), their rows stay in the code, and a sword held without a shield plays Sword and Shield's. `archived` false
+// puts them all back beside Spirit Blades (tests/hunt-core/fixtures/h4.js swordAlone plays the kept cases that way).
 //
 // The numbers were set by hunts of real players' parties on Bold at Depth 25 (tools/real-parties/changes/spirit-blades.mjs).
 //
@@ -26,7 +26,7 @@ export const SPIRIT_BLADES = Object.freeze({
 });
 
 /** The sword used alone, kept in the code while its abilities and trees are out of the tables. */
-export const SWORD_ALONE = Object.freeze({ key: 'sword', archived: SPIRIT_BLADES.live });
+export const SWORD_ALONE = Object.freeze({ key: 'sword', archived: true });
 
 const FIGHT = Object.freeze([Object.freeze({ metric: 'in_fight', op: 'eq', value: true })]);
 const when = (metric, op, value) => Object.freeze([Object.freeze({ metric, op, value })]);
@@ -54,13 +54,13 @@ export const BLADE_ABILITIES = Object.freeze([
   row({ id: 'closed_circle', n: 'Closed Circle', type: 'recovery', pair: 'called_home', lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',
     selfStatus: 'closed_circle', selfStacks: 3, recalls: true, whenBelowPct: 80 }),
   /* THE THREE ULTIMATE ABILITIES. EVERY BLADE: three become nine, cut all round for four seconds, then fall. DEAD CENTER: all three in one
-     spot, and the whole party hits it harder. ONE FOR EACH: a blade circles each of three allies, guards it and cuts beside it. */
+     spot, and the whole party hits it harder. ONE FOR EACH: a blade circles each of three allies, guards it and cuts beside it. (`holds`: the blades at work are not called home early.) */
   row({ id: 'every_blade', n: 'Every Blade', type: 'area', pair: 'wide_orbit', tree: 'pinwheel', lane: 'offense', cdMs: 20000, mana: 16, target: 'self',
-    selfStatus: 'every_blade', blades: 3, awayMs: 4000, trigger: when('enemies_in_range', 'gte', 3) }),
+    selfStatus: 'every_blade', blades: 3, awayMs: 4000, holds: true, trigger: when('enemies_in_range', 'gte', 3) }),
   row({ id: 'dead_center', n: 'Dead Center', type: 'primary', pair: 'there_and_back', tree: 'true_flight', lane: 'offense', cdMs: 20000, mana: 16, target: 'enemy', reach: 3,
-    prefers: ['brute'], hitPm: 3400, interrupts: true, status: 'dead_center', blades: 3, awayMs: 4000, trigger: FIGHT }),
+    prefers: ['brute'], hitPm: 3400, interrupts: true, status: 'dead_center', blades: 3, awayMs: 4000, trigger: when('target_hp_pct', 'gte', 40) }),
   row({ id: 'one_for_each', n: 'One for Each', type: 'rune', pair: 'burning_blades', tree: 'near_at_hand', party: true, lane: 'support', cdMs: 24000, mana: 14, target: 'party',
-    radius: 6, allyStatus: 'one_for_each', lends: true, blades: 3, awayMs: 8000, trigger: FIGHT }),
+    radius: 6, allyStatus: 'one_for_each', lends: true, blades: 3, awayMs: 8000, holds: true, trigger: FIGHT }),
 ]);
 
 /* THE STATUSES, each named as the ability that lays it, so a Talent for that type of ability raises it. `edges`: the hero's next basic
@@ -74,10 +74,10 @@ export const BLADE_STATUSES = Object.freeze(Object.fromEntries([
   { id: 'stuck_fast', name: 'Stuck Fast', key: 'stuck_fast', tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 110, tierPermille: ONE_TIER, damageType: 'physical' },
   { id: 'closed_circle', name: 'Closed Circle', key: 'closed_circle', durationMs: 10000, maxStacks: 3, takenPm: -500, once: true, each: true },
   { id: 'every_blade', name: 'Every Blade', key: 'every_blade', circles: Object.freeze({ r: 2 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1,
-    blowPm: 190, fallsPm: 3000, tierPermille: ONE_TIER, damageType: 'physical' },
+    blowPm: 205, fallsPm: 3000, tierPermille: ONE_TIER, damageType: 'physical' },
   { id: 'dead_center', name: 'Dead Center', key: 'dead_center', durationMs: 6000, maxStacks: 1, takenPm: 120 },
   { id: 'one_for_each', name: 'One for Each', key: 'lent_blade', circles: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1,
-    takenPm: -80, blowPm: 240, tierPermille: ONE_TIER, damageType: 'physical' },
+    takenPm: -80, blowPm: 340, tierPermille: ONE_TIER, damageType: 'physical' },
 ].map((s) => [s.id, Object.freeze({ ...s, hidden: true })])));
 export const BLADE_STATUS_KEYS = Object.freeze(Object.fromEntries(['blade_edge', 'stuck_fast', 'closed_circle', 'every_blade', 'dead_center', 'lent_blade']
   .map((k) => [k, Object.freeze({ combine: 'strongest' })])));

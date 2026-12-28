@@ -34,8 +34,11 @@ export const LOOKS = Object.freeze({
 /* a rune's color over a blade's own: fire, ice */
 export const TINTS = Object.freeze({ fire: Object.freeze(['flame', 'ember', 'flame-hot']), ice: Object.freeze(['blade-mithril', 'blade-mithril-lit', 'flame-hot']) });
 
+/* the named ones: the Tower's, the banded and the two Signatures wear the metal nearest their icon */
+const NAMED = Object.freeze({ banded: 'iron', knife: 'steel', ford: 'mithril', candle: 'dawn', first: 'ember', the: 'steel', lantern: 'dawn' });
+
 /** The look of worn weapon `id`. */
-export const lookOf = (id) => { const k = String(id || '').split('_')[0]; return Object.hasOwn(LOOKS, k) ? k : 'steel'; };
+export const lookOf = (id) => { const k = String(id || '').split('_')[0]; return Object.hasOwn(LOOKS, k) ? k : NAMED[k] || 'steel'; };
 
 /* one blade at one turn, its point along the turn: [dx, dy, tone] */
 const kept = new Map();

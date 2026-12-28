@@ -279,6 +279,10 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 38 | `plumb_line_javelin` | Plumb-Line Javelin | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
 | 39 | `sootbound_grimoire` | Sootbound Grimoire | weapon, 120 | Hearth Chest, Platinum Key | (b) | Ram's Head III |
 | 40 | `first_harvest_scythe` | First-Harvest Scythe | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
+| 41 | `knife_grinders_blades` | Knife-Grinder's Blades | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker II |
+| 42 | `ford_lantern_blades` | Ford-Lantern Blades | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
+| 43 | `candle_bearers_blades` | Candle-Bearer's Blades | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
+| 44 | `first_spark_blades` | First-Spark Blades | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
 
 **The walk-through** (a new hero, only the steps before each one and the real data; every name grepped in `src/data`):
 

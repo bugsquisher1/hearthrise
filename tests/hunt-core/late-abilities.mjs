@@ -41,7 +41,7 @@
 //                       and the Staff's
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { suiteH4, oneHero, supplySession, rngOf } from './fixtures/h4.js';
+import { suiteH4, oneHero, supplySession, rngOf, archived } from './fixtures/h4.js';
 import { hero, mon, world, instOf, subStep } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -223,7 +223,7 @@ const cases = {
     return go(60000) === 0 ? null : 'Red Wager was cast at 200 Health, with a price of 100';
   },
   'anvil-drop': (M) => {
-    const A = M.AD.ABILITIES, top = Object.values(A).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
+    const A = M.AD.ABILITIES, top = Object.values(A).filter((a) => !a.tree).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
     if (top.id !== 'anvil_drop') return top.id + ' hits harder than Anvil Drop (' + top.hitPm + ' of ' + A.anvil_drop.hitPm + ')';
     const go = (hp) => {
       const x = oneHero(M, { role: 'melee_dps', maxHit: 100 }, { range: 1, hs: runes(M), slots: M.conditions.heroSlots([slot('anvil_drop', { action: { type: 'ability', id: 'anvil_drop', own: ['chalked_earth_rune'] }, conditions: M.AD.suggestedTrigger(A.anvil_drop) })], null) }, [{ x: 13, y: 3, hp, maxHp: 50000 }]);
@@ -524,5 +524,8 @@ const mutants = [
   { name: 'a breath held across the map', case: 'held-breath', edits: [['src/data/abilities.js', "target: 'party', radius: 8, allyStatus: 'held_breath'", "target: 'party', radius: 30, allyStatus: 'held_breath'"]] },
   { name: 'a wager over a wager', case: 'red-wager', edits: [['src/core/hunt/abilities.js', '!holds(hero, row.selfStatus) && ', '']] },
 ];
+
+/* the sword used alone is archived: its cases play on a copy with it open (fixtures/h4.js) */
+for (const k of ['one-of-a-pair', 'press-on-again', 'measured-guard', 'long-lines', 'a-name-holds-both', 'both-paths']) cases[k] = archived(cases[k]);
 
 await suiteH4('hunt-core/late-abilities', cases, mutants);

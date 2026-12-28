@@ -75,7 +75,7 @@ export function createBladeDance() {
   function see(ev, start) {
     if (ev.type === 'cast' && isBlade(ev.ability)) {
       const s = of(ev.u), row = ABILITIES[ev.ability];
-      if (row.recalls) { s.recall = { at: start, from: null }; s.acts = []; if (ev.ability === 'called_home') s.acts.push({ id: ev.ability, at: start, end: start, slots: [], foes: [] }); }
+      if (row.recalls) { s.recall = { at: start, from: null }; s.acts = s.acts.filter((a) => ABILITIES[a.id].holds); if (ev.ability === 'called_home') s.acts.push({ id: ev.ability, at: start, end: start, slots: [], foes: [] }); }
       if (row.blades) {
         const busy = new Set(s.acts.filter((a) => a.end > start).flatMap((a) => a.slots)), order = [0, 1, 2].sort((a, b) => Number(busy.has(a)) - Number(busy.has(b)) || a - b);
         s.acts = s.acts.filter((a) => a.end > start - 2000).concat({ id: ev.ability, at: start, end: start + row.awayMs, slots: order.slice(0, row.blades), foes: Number.isInteger(ev.t) && ev.t !== ev.u ? [ev.t] : [], from: null });
@@ -146,10 +146,10 @@ export function createBladeDance() {
       }
     }
     const pose = (i, t) => {
-      if (s.recall && s.recall.from && s.recall.from[i] && t < s.recall.at && t > s.recall.at - 300) return s.recall.from[i];   // (a trail reads back past the call: it was out there)
+      if (s.recall && s.recall.from && s.recall.from[i] && !(s.acts.some((a) => a.slots.includes(i) && ABILITIES[a.id].holds)) && t < s.recall.at && t > s.recall.at - 300) return s.recall.from[i];   // (a trail reads back past the call: it was out there)
       const act = s.acts.findLast((a) => a.slots.includes(i) && t >= a.at && t < a.end);
       let p = act && act.id !== 'every_blade' ? out(act, i, t - act.at, t) : home(i, t);
-      if (s.recall && t >= s.recall.at && t < s.recall.at + 280) { const f = s.recall.from && s.recall.from[i]; if (f) p = { ...mix(f, p, ease((t - s.recall.at) / 280)), a: point(f, p) }; }
+      if (s.recall && !act && t >= s.recall.at && t < s.recall.at + 280) { const f = s.recall.from && s.recall.from[i]; if (f) p = { ...mix(f, p, ease((t - s.recall.at) / 280)), a: point(f, p) }; }
       /* SB-1: the dart of a basic attack, one blade after another */
       const b = s.basic, q = b ? t - b.at - i * 65 + 90 : -1;
       if (!act && !shut && q >= 0 && q < 260) { const f = chest(b.t); if (f) { const a = point(p, f), k = q < 90 ? (q / 90) ** 2 : 1 - ease((q - 90) / 170), g = { ...f, x: f.x - Math.cos(a) * 5, y: f.y - 4 + i * 4 }; p = { ...mix(p, g, k), a: k > 0.15 ? a : p.a }; } }

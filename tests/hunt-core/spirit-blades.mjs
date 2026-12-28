@@ -86,6 +86,16 @@ const cases = {
     if (!(x.h.hp > 20000)) return 'the hero did not heal';
     return lost(x.mons[0]) > 2 * lost(one.mons[0]) ? null : 'three blades took ' + lost(x.mons[0]) + ', one ' + lost(one.mons[0]);
   },
+  /* a blade at work for Every Blade or One for Each comes back by itself: a call leaves it out, and so does the condition that asks how many a call would bring */
+  'held-blades': async (M) => {
+    const B = await of(M, 'src/core/hunt/spirit-blades.js'), row = M.AD.ABILITIES.called_home, x = facing(M, NEAR);
+    x.cast('every_blade');
+    if (B.bladesHome(x.h, 0) !== 0 || B.bladesAway(x.h, 0) !== 0) return 'nine blades cutting leave ' + B.bladesHome(x.h, 0) + ' home and ' + B.bladesAway(x.h, 0) + ' to call';
+    if (M.abilities.gateOf(x.h, x.inst.heroes[1], row, x.sc.atMs, x.inst) === null) return 'Called Home was ready with nothing it could call';
+    B.callBlades(x.h, 0); B.sendBlades(x.h, 3, 0, 1000);
+    if (B.bladesHome(x.h, 3900) !== 0) return 'a held blade was called home or taken by another ability';
+    return B.bladesHome(x.h, 4000) === 3 ? null : 'the blades did not come home by themselves';
+  },
   'three-ways': (M) => {
     const x = facing(M, NEAR), y = facing(M, [NEAR[0]]);
     x.cast('three_ways'); y.cast('three_ways');
@@ -179,7 +189,8 @@ const cases = {
 const D = 'src/data/spirit-blades.js', B = 'src/core/hunt/spirit-blades.js';
 const mutants = [
   { name: 'a blade out still guards', case: 'guards', edits: [[B, 'bladesHome(u, atMs) * SPIRIT_BLADES.guardPm', 'u.blades * SPIRIT_BLADES.guardPm']] },
-  { name: 'a called blade stays out', case: 'called-home', edits: [[B, '.filter(([k]) => !k.startsWith(KEY))', '']] },
+  { name: 'a called blade stays out', case: 'called-home', edits: [[B, '.filter(([k]) => !k.startsWith(KEY) || held(u, k.slice(KEY.length), atMs))', '']] },
+  { name: 'a blade at work is called home', case: 'held-blades', edits: [[B, 'cds[HELD + i] > atMs;', 'cds[HELD + i] > 1e18;']] },
   { name: 'the last cut falls no harder', case: 'every-blade', edits: [[D, 'fallsPm: 3000', 'fallsPm: 1000']] },
 ];
 await suiteH4('spirit-blades', cases, mutants);

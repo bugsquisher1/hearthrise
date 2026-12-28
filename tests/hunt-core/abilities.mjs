@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:f
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { suiteH4, oneHero, steps, supplySession, rngOf, loadData } from './fixtures/h4.js';
+import { suiteH4, oneHero, steps, supplySession, rngOf, loadData, archived } from './fixtures/h4.js';
 import { hero, mon, world, instOf, subStep, ROOT, loadCore } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -573,7 +573,7 @@ const cases = {
     const kit = { ranged: ['ranger', 7], crossbow: ['ranger', 7], javelin: ['skirmisher', 4], destruction: ['mage', 7], grimoire: ['mage', 7], restoration: ['healer', 7], shield: ['tank', 1] };
     const windup = () => ({ s: 'heavy_blow', ms: 1600, left: 900, kind: 'cone', x: 13, y: 3, dx: -1, dy: 0, r: 0, len: 2 });
     for (const d of M.AD.DISCIPLINE_IDS) {
-      const open = ends(d).filter((r) => !r.unlock);
+      const open = ends(d).filter((r) => !r.unlock && !r.tree);
       if (open.length !== 1) return d + ' has ' + open.length + ' interrupts open from the start: ' + open.map((r) => r.id);
       const swap = rows.find((r) => r.pair === open[0].id && r.target === 'enemy' && !r.rune);
       if (swap && swap.interrupts !== true) return d + ' loses its interrupt by choosing ' + swap.n;
@@ -582,7 +582,7 @@ const cases = {
       const x = oneHero(M, { role, acc: 1000, maxHit: 40, target: 10, mana: 500, maxMana: 500, hp: 900, maxHp: 1000 },
         { hs: supplySession(M, { bag }), range, ammo: 'iron_arrows', bar: [{ action: { type: 'ability', id: row.id }, conditions: [], join: 'and' }] },
         [{ x: 13, y: 3, hp: 5000, maxHp: 5000 }, { x: 13, y: 4, hp: 5000, maxHp: 5000 }]);
-      x.sc.rng = rngOf(M, 21);
+      x.sc.rng = rngOf(M, 21); x.h.blades = 3;   // (Spirit Blades' interrupt sends two)
       const [own, near] = [10, 11].map((id) => x.inst.world.units.find((u) => u.id === id));
       own.cast = windup(); near.cast = windup();
       M.abilities.castAbilities(x.inst, x.sc);
@@ -972,8 +972,9 @@ const cases = {
     const L = M.AD.ABILITY_LANES;
     if (L.offense !== 2000 || L.support !== 2000 || L.heal !== 1000 || Object.keys(L).length !== 3) return 'the lanes are ' + JSON.stringify(L);
     for (const r of Object.values(M.AD.ABILITIES)) {
+      /* (Every Blade strikes by a status that circles its hero) */
       /* (a party-only ability holds first and hits second: Frost Slam stays beside the Challenge, 2026-12-23) */
-      const want = M.AD.heals(r) ? 'heal' : M.AD.landsBlow(r) && r.party !== true ? 'offense' : 'support';
+      const want = M.AD.heals(r) ? 'heal' : (M.AD.landsBlow(r) || r.id === 'every_blade') && r.party !== true ? 'offense' : 'support';
       if (r.lane !== want) return r.id + ' rides ' + r.lane + ', want ' + want;
     }
     const hs = supplySession(M, { bag: { iron_arrows: { loaded: 50 } } });
@@ -1700,5 +1701,8 @@ const mutants = [
   { name: 'the lanes are not persisted', case: 'clocks-survive-a-cut',
     edits: [['src/core/hunt/abilities.js', "['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],", "['regenPm', 'int'], ['cds', 'json'],"]] },
 ];
+
+/* the sword used alone is archived: its cases play on a copy with it open (fixtures/h4.js) */
+for (const k of ['lunge-opens-until-lunge-moves', 'parry-spends-the-next-blow', 'wave3-both-paths', 'mend-heals-only-the-hurt', 'hero-area-shapes']) cases[k] = archived(cases[k]);
 
 await suiteH4('hunt-core/abilities', cases, mutants);

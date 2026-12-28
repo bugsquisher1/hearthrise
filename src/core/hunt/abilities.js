@@ -197,7 +197,9 @@ export function targetFor(inst, hero, h, row, sc, cx) {
        blow that covers the hero: that blow is what the stance is for, and it has to stand before it lands (foe-attacks.js bracedAgainst). */
     /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
     /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast, a quick hand or thorns: Grudge, Dug In, Bristle, the wager): never while one stands */
-    case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
+    /* (edges readied for blows, Burning Blades, wait for someone near enough to strike soon: with nobody there they would fade unspent and cost their rune) */
+    case 'self': if (row.selfStatus && statusRow(row.selfStatus).edges && !mons.some((m) => inReach(inst, hero, ABILITY_RULES.edgeReach, m))) return null;
+      if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
       return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
@@ -616,6 +618,7 @@ function effect(inst, u, row, t, sc, v) {
     if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
+    if (row.tree && row.blades) noteMove(inst, u, row.id, r.dmg);   // (Dead Center in the Hunt Report)
     if (row.leechPm) leechBack(inst, u, row, r.dmg, sc);
     /* (ready again once this monster falls: `again`, Press On; damage.js landHit reads it, its lane still waits) */
     if (row.again) u.cds = Object.assign({}, u.cds || {}, r.killed || r.felled ? { [row.id]: sc.atMs } : { [AGAIN + row.id]: m.id });
@@ -920,7 +923,7 @@ export function fire(inst, u, pick, sc) {
   /* SPIRIT BLADES leave, or come home, as the cast is made */
   const lent = row.lends ? lentTo(inst, u, row, bladesHome(u, sc.atMs)).length : 0;
   const came = row.recalls ? callBlades(u, sc.atMs) : 0;
-  if (row.blades) sendBlades(u, row.lends ? lent : row.blades, sc.atMs, row.awayMs);
+  if (row.blades) sendBlades(u, row.lends ? lent : row.blades, sc.atMs, row.awayMs, row.holds === true);
   if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + coolOf(u, row.cdMs) }, took ? { [took]: sc.atMs + coolOf(u, ABILITIES[took].cdMs) } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });

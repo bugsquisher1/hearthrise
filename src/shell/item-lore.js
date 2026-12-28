@@ -153,6 +153,8 @@ export function startsRule(s, a) {
   if (s.needs === 'any_shield') return a.shieldPm > 0;
   /* (a rule on a wind-up ended waits for an ability that ends one, and a rule on a broken shield for one that casts it: Anvil Drop in Stagger's
      place and Hush in Arcane Barrier's do neither) */
+  /* (an ability that readies the blades hits nothing itself, so only a rule that helps the party on the cast starts) */
+  if (a.selfStatus && STATUSES[a.selfStatus].edges && !s.reacts.some((r) => r.on === 'cast' && r.to)) return false;
   const waits = (on) => s.reacts.length > 0 && s.reacts.every((r) => r.on === on);
   if ((a.interrupts !== true && waits('interrupt')) || (!(a.shieldPm > 0) && waits('shield_break'))) return false;
   const own = s.reacts.filter((r) => r.itself === true).map((r) => r.of);

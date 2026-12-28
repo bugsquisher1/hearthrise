@@ -56,7 +56,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hr_chest_keys: from_landing 80 -> 70 on the Silver keys and 140 -> 130 on the Platinum ones, both families; no chance, price or haul moves. */
 /* 2932-banded-kinds-chest-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2625 is staged before it and this forward file carries it whole. ORDER: after 2930. */
 /* 3315 (2026-12-27): 2932 is applied history; the four Masterwork weapons get their families, before the jobs that make them (3318). */
-export const OUT_NAME = '3315-masterwork-chest-catalogue.generated.sql';
+export const OUT_NAME = '3368-spirit-blades-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /** The catalogue's rows, or a throw naming every problem. Pure. */

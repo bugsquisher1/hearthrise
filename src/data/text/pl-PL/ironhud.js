@@ -96,6 +96,7 @@ export const IRONHUD = {
   priority: 'Priorytet',
   set_priority: 'Ustaw priorytet {n}',
   damage: 'Obrażenia',
+  extra_damage: 'Dodatkowe obrażenia',
   on_target: 'Obrażenia zadane celowi',
   shield: 'Tarcza',
   healing: 'Leczenie',

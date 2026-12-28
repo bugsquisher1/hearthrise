@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/3181-tree-abilities-conditions.sql';
+const METRICS_MIGRATION = 'supabase/migrations/3375-spirit-blades-bar.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -82,8 +82,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Pestilence on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
-const BAR_MIGRATION = 'supabase/migrations/2860-axes-starting-bar.sql';   // Gash on the axes' (2026-12-25)
-const TANK_BAR_MIGRATION = 'supabase/migrations/3082-tank-starting-bar.sql';   // the tank's own rows, over them (Shield Throw, 2026-12-25)
+const BAR_MIGRATION = METRICS_MIGRATION;   // every role's rows, the tank's too (Spirit Blades, 2026-12-27)
 
 async function load(root) {
   const M = await loadCore(root);
@@ -247,6 +246,7 @@ function starterWorn(M) {
 const kitBag = (M) => Object.fromEntries(Object.entries(M.kit.START_INVENTORY).filter(([id]) => M.SUP.SUPPLIES[id]).map(([id, n]) => [id, { loaded: n }]));
 /* Why a default slot may never cast alone at the Thicket's floor. Add an ability here only with its reason. */
 const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone',
+  called_home: 'it waits for two blades out, and Wide Orbit (Magic 5) is what sends them (spirit-blades.mjs called-home, and real parties\' hunts)',
   reap: 'every monster at the Thicket runs up to the hero, so none stands off to be pulled (starter-bar-fires proves it at the Sewer, among archers)' });
 /* Skill-unlock moves RULED OFF every default bar, each with its ruling. The new-spell prompt offers them at their unlock (src/shell/spell-news.js).
    Add an ability here only with its ruling: area-moves-default holds every other such move ON its default bar, and every one listed here OFF. */
@@ -606,7 +606,7 @@ const cases = {
   /* A SAVED BAR IS NEVER TOUCHED (Tyler, live 2026-12-06: a sword's last own move changed in Configure action came back in the next empty
      slot, read as a spell added; 1179-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
   'saved-bar-untouched': (M) => {
-    const sword = (id) => M.AD.moveOf('sword', id);
+    const sword = (id) => M.AD.moveOf('shield', id);
     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
     if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'power_strike,shield_throw,stand_fast') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
     /* a slot saved with Mend, which no weapon holds now: each weapon type's own recovery, a Staff's Purifying Spring (safety read 25); a Wand has none
@@ -624,8 +624,8 @@ const cases = {
     /* a count the weapon's own smaller area can hardly meet is read as its suggested one (the review 2026-12-24: a bow's Raking Shot at 3, on a crossbow);
        one it can meet stands, and so does a count saved on the move itself */
     const at = (d, id, op, n) => { const s = M.cond.heroSlots([ab(id, [c('enemies_in_aoe', op, n)])], 'ranger', (x) => M.AD.moveOf(d, x))[0].slot; return s.action.id + ' ' + s.conditions[0].op + s.conditions[0].value; };
-    const counts = [['crossbow', 'raking_shot', 'gte', 3], ['sword', 'turning_cut', 'gte', 6], ['dual_axe', 'turning_cut', 'gte', 5], ['crossbow', 'raking_shot', 'lt', 3], ['crossbow', 'skewer', 'gte', 3], ['ranged', 'raking_shot', 'gte', 3]].map((x) => at(...x)).join();
-    if (counts !== 'skewer gte2,cross_cut gte2,harrow gte5,skewer lt3,skewer gte3,raking_shot gte3') return 'a saved monster count on another weapon\'s own move reads ' + counts;
+    const counts = [['crossbow', 'raking_shot', 'gte', 3], ['spirit_blades', 'turning_cut', 'gte', 9], ['dual_axe', 'turning_cut', 'gte', 5], ['crossbow', 'raking_shot', 'lt', 3], ['crossbow', 'skewer', 'gte', 3], ['ranged', 'raking_shot', 'gte', 3]].map((x) => at(...x)).join();
+    if (counts !== 'skewer gte2,wide_orbit gte2,harrow gte5,skewer lt3,skewer gte3,raking_shot gte3') return 'a saved monster count on another weapon\'s own move reads ' + counts;
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
@@ -1417,11 +1417,6 @@ const cases = {
     try { roles = readFileSync(join(M.root, VIEW_MIGRATION), 'utf8'); } catch { return VIEW_MIGRATION + ' is missing'; }
     let bars;
     try { bars = readFileSync(join(M.root, BAR_MIGRATION), 'utf8'); } catch { return BAR_MIGRATION + ' is missing'; }
-    let tank;
-    try { tank = readFileSync(join(M.root, TANK_BAR_MIGRATION), 'utf8'); } catch { return TANK_BAR_MIGRATION + ' is missing'; }
-    /* (the tank's rows are the last of the block: roles in order of their name) */
-    const others = between(bars, 'role-rules').split('\n').filter((l) => !l.startsWith("  ('tank',")).join('\n');
-    bars = '-- ⟦role-rules⟧\n' + others + (others.endsWith(',') ? '\n' : ',\n') + between(tank, 'tank-rules') + '\n-- ⟦/role-rules⟧';
     let acts;
     try { acts = readFileSync(join(M.root, 'supabase/migrations', ACTION_IDS_MIGRATION()), 'utf8'); } catch { return 'the hunt-sessions catalogue is missing'; }
     const from = { limits: truth, 'action-ids': acts, 'role-rules': bars, metrics: area };
@@ -1432,7 +1427,7 @@ const cases = {
     }
     /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another
        (never one that `spreads`: no saved move is ever played as Turn the Page) */
-    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql or 2635-late-area-counts.sql is missing'; }
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + area; } catch { return '2000-bar-counts-fit.sql is missing'; }
     const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([id, n]) => n > 1 && !M.AD.ABILITIES[id].spreads).sort(([a], [b]) => (a < b ? -1 : 1)));
     const sizes = ([...fit.matchAll(/'(\{"[a-z_]+": \d[^']*)'::jsonb/g)].pop() || [])[1];   // the last list written is the one that runs
     if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
@@ -1570,7 +1565,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
   { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
   { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
-  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/2635-late-area-counts.sql', '"skewer": 3, "spear_volley"', '"skewer": 4, "spear_volley"']] },
+  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [[METRICS_MIGRATION, '"skewer": 3, "spear_volley"', '"skewer": 4, "spear_volley"']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

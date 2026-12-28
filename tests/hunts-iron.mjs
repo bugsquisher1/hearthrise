@@ -863,7 +863,8 @@ async function checks(overrides, shots, opts) {
         Object.assign(st, { bag, store });
         const two = await show({ width, height }, { each });
         if (!two.ok || !(await pick(two.page, 'bellstone_cut'))) fails.push(at + 'CONTROL: ' + name);
-        if (name === 'a full hero') await wait(two.page, (q) => !!document.querySelector(q), W + '.hw-make-room', 20000); else await two.page.waitForTimeout(2500);
+        if (name === 'a full hero') await wait(two.page, (q) => !!document.querySelector(q), W + '.hw-make-room', 20000);
+        else await wait(two.page, (q) => !!document.querySelector(q), W + '.hw-make-room', 12000);   // nothing may come, however late the other heroes' bags are read
         const got = await two.page.$eval(W + '.hw-hd-foot > .hh-intent-msg', (e) => e.textContent);
         if (!says.test(got)) fails.push(at + name + ' reads ' + JSON.stringify(got));
         await done('HU-54', two);

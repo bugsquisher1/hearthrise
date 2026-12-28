@@ -544,6 +544,30 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'blows: harder past Depth 25 from The Icehouse up, and nothing before it']], testReads: ['DEEP_BLOWS', 'dangerDial', 'dmgPm'],
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
     ev: 'MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt' }),
+  L('danger.deep-coin', 'monster-rewards', 'global', 'Gold past Depth 22', {
+    at: [at(DZ, 'start: 25, coinFrom: 22,')],
+    def: 'past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3505',
+    range: 'coinFrom 22: Bold\'s gold after supplies level with Steady\'s (Tyler 2026-12-28)',
+    touches: 'what Bold earns over Steady', out: [...GOLD], f: ['P21', 'P22'],
+    tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP'],
+    perturb: NP('not-in-runs', 'the matrix cells play Steady'),
+    ev: 'MEASURED (ten real parties raised to each ground, ten-hour nights, 2026-12-28): net gold on Bold level with Steady at 25 and 35' }),
+  L('danger.ground', 'monster-stats', 'global', 'What a ground\'s monsters do deep on Bold', {
+    at: [at('src/data/ground-danger.js', 'export const DANGER_CURVE = Object.freeze({ from: 17, full: 25,'), at('src/data/ground-danger.js', 'export const GROUND_DANGER = Object.freeze({')],
+    def: 'eight grounds each have one danger on Bold from Depth from, full at full, easing to the last Depth: archers pick one hero, the next pack walks in on a long fight, one monster protects its pack, or stalkers hit much harder (src/core/hunt/ground-danger.js). It takes the place of danger.deep-blows there',
+    range: 'one night in 20 with a death at Depth 25, one in 4 at 35 for a prepared party (Tyler 2026-12-28)',
+    touches: 'how often a hero dies on Bold, and what a tank, a healer and food are worth', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/hunt-core/ground-danger.mjs', 'harder']], testReads: ['GROUND_DANGER', 'harderBy', 'guardedBy'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (ten real parties raised to each ground, prepared, ten-hour nights, 2026-12-28): from Level 50, 9% of nights with a death at 25 and 27% at 35' }),
+  L('danger.fallen-back', 'level-scaling', 'global', 'A slain hero\'s return', {
+    at: [at(DZ, 'FALLEN = Object.freeze({ backS: 900, limitDrop: 5 })')],
+    def: 'a hero slain on Bold goes back to its party backS seconds later, and the hunt\'s Depth Limit is limitDrop lower for the rest of it (3506-hero-back.sql)',
+    range: '15 minutes and 5 Depths: the owner\'s yes, 2026-12-28',
+    touches: 'what a death costs a night', out: [...PACE, ...GOLD], f: ['C-TIER'],
+    tests: [['tests/hero-back.mjs', 'HB-']], testReads: ['FALLEN'],
+    perturb: NP('not-in-runs', 'the server\'s, over several hunts'),
+    ev: 'MEASURED (the same nights, 2026-12-28)' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

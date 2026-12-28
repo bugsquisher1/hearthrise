@@ -171,6 +171,9 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
   'danger.late-health': ['+tier.hp'],
   'danger.deep-blows': ['+tier.dmg'],
+  'danger.deep-coin': [['+kill.coin', 'the Depth a step\'s coin starts to grow half as fast at: later, more coin (danger.js coinDepthRatio, read by dangerDial coinPm)']],
+  'danger.ground': [['+tier.dmg', 'a deep ground\'s monsters hit harder over their own blow (hunt/ground-danger.js harderBy, read by damage.js landHit)']],
+  'danger.fallen-back': [['~death.mode', 'how long a slain hero is out of its party\'s hunt, and how much lower the party hunts after it (3506-hero-back.sql)']],
   'danger.power-gear-again': [['-tier.dmg', 'a gear step counts once more against the ground\'s own kit, on a blow at the hero (amount.js gearAgainSteps)'],
     ['-tier.hp', 'and on the hero\'s own blow, the same as less health to take']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */

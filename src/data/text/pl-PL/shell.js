@@ -122,6 +122,8 @@ export const SHELL = {
   key_locked: 'Odblokuje się na Poziomie {level}',
   key_steps: 'Otworzy się podczas samouczka',
   key_skip: '„Pomiń samouczek” otwiera wszystkie okna.',
+  key_quest: 'Odblokowuje misja: {quest}',
+  key_every: 'Opcja „Pokaż wszystkie okna” w Ustawieniach odblokowuje wszystkie od razu.',
   sell_kit_from_inventory: 'Sprzedaj sprzęt startowy z Ekwipunku',
   dispatch_loot_works_in_town: 'Zasady łupów można zastosować tylko w mieście',
   loading_bag: 'Wczytywanie torby…',

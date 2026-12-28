@@ -7,8 +7,12 @@
 //
 //   Q-1  the server's two tables hold src/data/quests.js row for row (3505-account-quests.sql)
 //   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
-//   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and the last
-//        step, or Skip Tutorial, leaves exactly the windows an older account of that Level has
+//   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
+//        Skip Tutorial leaves exactly the windows an older account of that Level has
+//   Q-12 AFTER IT A WINDOW OPENS WITH ITS OWN QUEST (47 buttons, then eight windows at once, reviewed 2026-12-28): a night away opens three at most, a window once
+//        open never shuts while quests come and go, and each is open OPEN_ANYWAY Levels past its quest for a player who leaves the quests alone
+//   Q-13 the screen grows with the steps: fewer parts each step, none held after the last or once skipped, nothing for an older account; the stylesheets hide what the
+//        list names, and never a control that is ringed
 //   Q-4  an account with no `quests` section sees exactly the windows it saw before; Show every window still shows all; a party invite still opens Party
 //   Q-5  a key First Steps holds shut says so
 //   Q-6  the quest led to: the step it is on, alone; after the last step, or skipped, none leads unasked
@@ -24,14 +28,14 @@
 // mutant-anchors: none — every plant is a changed row or function in memory
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
-import { QUESTS, KITS, FIRST_STEPS, STEP_WINDOWS, SKIP_STEPS } from '../src/data/quests.js';
+import { QUESTS, KITS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { questsOf, currentQuest, listedQuests, paysOf, stepShuts } from '../src/session/quest-sections.js';
+import { questsOf, currentQuest, listedQuests, paysOf, stepShuts, laterParts } from '../src/session/quest-sections.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { lessonsPut } from '../src/shell/quest-door.js';
 import { questCard } from '../src/shell/quest-card.js';
@@ -57,6 +61,7 @@ const hero = ({ level, quests, hunt = null, residue = {}, invite = false }) => {
   return { slot: 0, status: 'open', record: { residue }, read: (k) => sec[k], setResidue: () => true };
 };
 const LAUNCH = SHELL_WINDOWS.map((w) => w.id);
+const STEP_WINDOWS = QUESTS.flatMap((q) => q.opens);
 const open = (id, done = false) => ({ id, done, gives: [{ slot: 0, item: 'turnip_juice', qty: 3 }, { slot: 1, item: 'turnip_juice', qty: 2 }] });
 const Q = (claimed, ...rows) => ({ claimed, open: rows });
 
@@ -85,8 +90,21 @@ function run(x) {
     ok('Q-3', q.opens.every((w) => now.has(w)) && [...was].every((w) => now.has(w)) && held.length === FIRST_STEPS.slice(0, i + 1).flatMap((r) => r.opens).length, 'step ' + (i + 1) + ' shows ' + held);
     was = now;
   });
-  for (const lv of [5, 8, 15]) ok('Q-3', eq(seen(lv, Q(ids)), seen(lv)) && eq(seen(lv, Q(['mill_cellar']), skip), seen(lv)), 'done or skipped, a Level ' + lv + ' account has other windows than an older one');
+  for (const lv of [5, 8, 15]) ok('Q-3', eq(seen(lv, Q(['mill_cellar']), skip), seen(lv)), 'skipped, a Level ' + lv + ' account has other windows than an older one');
   ok('Q-3', RESIDUE_FIELDS.includes(SKIP_STEPS.field), 'Skip Tutorial is forgotten on a reload');
+
+  const side0 = QUESTS.slice(8), offered = (lv, paid) => side0.filter((q) => q.level <= lv && !paid.includes(q.id)).map((q) => open(q.id)), late = STEP_WINDOWS.filter((w) => !FIRST_STEPS.some((q) => q.opens.includes(w)));
+  const lateAt = (lv, paid) => late.filter((w) => seen(lv, Q([...ids, ...paid], ...offered(lv, paid))).has(w));
+  ok('Q-12', lateAt(8, []).join() === 'havora,hearth' && lateAt(12, []).length <= 3 && lateAt(17, []).length <= 4, 'the tutorial or a night away ends with ' + lateAt(17, []));
+  const paid = []; let had = lateAt(17, []);
+  for (const q of side0.filter((x2) => x2.level <= 17)) { paid.push(q.id); const now = lateAt(17, paid); ok('Q-12', had.every((w) => now.includes(w)), q.id + ' paid shuts ' + had.filter((w) => !now.includes(w))); had = now; }
+  ok('Q-12', late.every((w) => had.includes(w)), 'every quest paid leaves shut ' + late.filter((w) => !had.includes(w)));
+  ok('Q-12', late.every((w) => lateAt(side0.find((q) => q.opens.includes(w)).level + OPEN_ANYWAY, []).includes(w)), 'a player who leaves the quests alone never gets a window');
+
+  const parts = (...a) => x.parts([hero(...a)]); let more = Infinity;
+  FIRST_STEPS.forEach((q, i) => { const p = parts({ level: 5, quests: Q(ids.slice(0, i)) }); ok('Q-13', p.length <= more && p.includes('tools') && p.includes('home'), 'step ' + (i + 1) + ' holds ' + p); more = p.length; });
+  ok('Q-13', parts({ level: 8, quests: Q(ids, open('hearth')) }).join() === 'home' && !parts({ level: 5, quests: Q([]), ...skip }).length && !parts({ level: 1 }).length, 'the screen stays small after the tutorial, or for an older account');
+  for (const k of [...Object.keys(HUD_FROM).filter((n) => n !== 'chat'), 'home']) for (const [f, css] of x.css) if (k !== 'work' || f === 'iron') ok('Q-13', css.includes('[data-later~="' + k + '"]'), f + ' hides nothing for ' + k);
 
   for (const w of ['havora', 'hearth', 'training', 'tower', 'shop']) ok('Q-4', seen(1).has(w), 'an account older than the quests lost ' + w);
   ok('Q-4', seen(5).has('market') && seen(5).has('skills-trade'), 'an account older than the quests lost a window at Level 5');
@@ -149,7 +167,8 @@ function run(x) {
   return bad;
 }
 
-const real = { sql: SQL, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut };
+const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
+const real = { sql: SQL, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -163,6 +182,8 @@ if (process.argv.includes('--selftest')) {
   plants.push(['every window from the start of First Steps', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => (k === 'quests' ? null : h.read(k)) })), a) }, 'Q-3']);
   plants.push(['every finished quest pops up', { ...real, cur: (q) => q.open.find((r) => r.done) || currentQuest(q) }, 'Q-10']);
   plants.push(['the lessons back in the second hunt', { ...real, put: () => null }, 'Q-11']);
+  plants.push(['every window at once after the tutorial', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v && v.claimed.length >= 8 ? null : v; } })), a) }, 'Q-12']);
+  plants.push(['the whole screen from the first step', { ...real, parts: () => [] }, 'Q-13'], ['a stylesheet that hides nothing', { ...real, css: [['iron', '']] }, 'Q-13']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }
   process.exit(missed ? 1 : 0);

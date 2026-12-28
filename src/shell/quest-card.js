@@ -167,6 +167,8 @@ function cardNow(ctx, quests, o, usual) {
 /* past two items the pictures say it, each with its name on the pointer */
 const payHtml = (p, named) => '<span class="hs-quest-pay" title="' + esc(itemNameFor(p.item, p.qty)) + '">' + itemIconHtml(null, p.item) + '<b>' + esc(whole(p.qty)) + '</b>' + (named ? '<span>' + esc(itemNameFor(p.item, p.qty)) + '</span>' : '') + '</span>';
 
+export const questTitle = (id) => t('quests.one_' + id + '_t');
+
 export function questFootHtml(card) {
   const q = card.quest;
   if (!q || !q.gives) return '';

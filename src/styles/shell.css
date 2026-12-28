@@ -973,3 +973,11 @@ html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(
 :root[data-ui="iron"] .hb-plaque .hh-seg:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
 :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
   box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
+
+/* A new account's screen grows with First Steps on a phone too (src/shell/first-screen.js; on a computer iron-hud.css has the rules). What a card rings is always shown. */
+:root:not([data-ui="iron"])[data-later~="slots"] .hs-widget.is-action-bar .hb-slot.is-empty:not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="tools"] .hs-widget.is-action-bar :is(.hb-slot.is-empty:not(.is-next), .hb-page):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="tools"] .hb-plaque:not(:has([data-coach-ring])) { visibility: hidden; }
+:root:not([data-ui="iron"])[data-later~="tools"] :is(.hs-widget.is-events, .char-strip-tools, .hb-stam-buy, .hs-launch[data-hs-open="wiki"]:not([data-coach-ring])),
+:root:not([data-ui="iron"])[data-later~="dock"] .hs-launch:is([data-hs-open="hunts"], [data-hs-open="inventory"], [data-hs-open="character"], [data-hs-group="social"]):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="home"] .world-scene[data-world-choice="home"]:not(.active) { display: none; }

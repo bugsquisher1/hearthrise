@@ -24,7 +24,7 @@ export const QUESTS_TEXT = Object.freeze({
   home: 'The party has new Talent Points to spend. Press Leave Hunt twice.',
   home_phone: 'The party has new Talent Points to spend. Press Leave Hunt.',
   over_t: 'Tutorial Complete',
-  over: 'All windows are now available. The hunt continues with the game closed until Stamina runs out. More quests are listed under Quests.',
+  over: 'The hunt continues with the game closed until Stamina runs out. More quests are listed under Quests, and some unlock new windows.',
   one_again_t: 'The Long Hunt',
   one_again_g: 'Start another hunt',
   one_again: 'Hunts continue with the game closed. Pick a ground and start a hunt.',

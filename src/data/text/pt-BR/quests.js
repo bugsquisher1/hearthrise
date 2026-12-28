@@ -23,7 +23,7 @@ export const QUESTS = {
   home: 'O grupo tem novos Pontos de Talento para gastar. Pressione Sair da Caçada duas vezes.',
   home_phone: 'O grupo tem novos Pontos de Talento para gastar. Pressione Sair da Caçada.',
   over_t: 'Tutorial Concluído',
-  over: 'Todas as janelas foram liberadas. A caçada continua com o jogo fechado até o Vigor acabar. Veja outras missões na janela Missões.',
+  over: 'A caçada continua com o jogo fechado até o Vigor acabar. Há mais missões na janela Missões, e algumas desbloqueiam novas janelas.',
   one_again_t: 'A Longa Caçada',
   one_again_g: 'Inicie outra caçada',
   one_again: 'As caçadas continuam com o jogo fechado. Escolha uma área e inicie uma caçada.',

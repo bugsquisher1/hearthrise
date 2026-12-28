@@ -3,13 +3,13 @@
 //
 // WHY (2026-12-28): a tip paid nothing for what it taught, and a new account had every icon at once.
 // FIRST STEPS is the tutorial: eight quests in one sitting, one on screen at a time, its control ringed, paid once by the server. Each opens its window; the
-// last opens the rest. Skip Tutorial opens them all at once. After it nothing leads unasked: the other quests wait in the Tasks list and the Quests window.
+// others open with their own quests after it. Skip Tutorial opens them all at once. After it nothing leads unasked: the other quests wait in the Tasks list and the Quests window.
 // An account made before the quests has none and keeps every window (src/session/path-sections.js).
 //
 //   QUESTS   one row each, in the order they are listed
 //     id      stable, [a-z0-9_]: the server's key (account_quests)
 //     level   the Level (the account's highest hero) the quest is offered at
-//     opens   the windows its step opens (ids of src/data/shell-windows.js)
+//     opens   the windows it opens (ids of src/data/shell-windows.js)
 //     done    { fact, arg?, n? }: what finishes it, judged by the server from its own rows (3505-account-quests.sql hr_quest_fact), never by a client word
 //     card    the tutorial row (src/data/hunt-tutorial.js) whose steps and rings lead it, or null: then `win` is the way
 //     win     the window the quest is about; `tab` the tab its View opens
@@ -72,12 +72,12 @@ export const QUESTS = Object.freeze([
   row('again', 5, [], { fact: 'again', arg: 'gear', n: 1 }, { win: 'hunts', first: true }, [['lead', 'cooked_shrimp', 100]]),
   /* THE REST OF THE GAME, for whoever wants it: in the Tasks list and the Quests window, never a card unless its View is pressed */
   row('bestiary', 6, [], { fact: 'level', n: 6 }, { win: 'wiki', tab: 'bestiary', visit: true }, [['lead', 'cooked_shrimp', 40]]),
-  row('havora', 6, [], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
-  row('hearth', 6, [], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
+  row('havora', 6, ['havora'], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
+  row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
   row('thicket', 8, [], { fact: 'hunted', arg: 'meadowbrook_thicket', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'graypelt_cloak', 1]]),
-  row('farm', 8, [], { fact: 'planted', n: 1 }, { card: 'plant_land', win: 'farm' }, [['lead', 'turnip_seed', 12]]),
+  row('farm', 8, ['farm'], { fact: 'planted', n: 1 }, { card: 'plant_land', win: 'farm' }, [['lead', 'turnip_seed', 12]]),
   row('iron', 9, [], { fact: 'level', n: 10 }, { win: 'hunts', leads: false }, [['each', 'weapon', 1]]),
-  row('tower', 10, [], { fact: 'tower', n: 1 }, { card: 'burning_tower', win: 'tower' }, [['lead', 'tower_key_bronze', 1]]),
+  row('tower', 10, ['tower', 'honor'], { fact: 'tower', n: 1 }, { card: 'burning_tower', win: 'tower' }, [['lead', 'tower_key_bronze', 1]]),
   row('chest', 10, [], { fact: 'chest', n: 1 }, { win: 'tower', tab: 'chest', after: 'tower' }, [['lead', 'tower_key_bronze', 1]]),
   row('risk', 10, [], { fact: 'risk', n: 1 }, { win: 'hunts' }, [['each', 'iron_belt', 1]]),
   row('ratking', 10, [], { fact: 'hunted', arg: 'millrace_sewer_called', n: 1 }, { win: 'hunts' }, [['each', 'helm', 1]]),
@@ -86,24 +86,29 @@ export const QUESTS = Object.freeze([
   row('wickstead', 12, [], { fact: 'hunted', arg: 'wickstead', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'pants', 1]]),
   row('mine', 12, [], { fact: 'trade', arg: 'mining', n: 1 }, { win: 'skills-trade' }, [['lead', 'bronze_bar', 20]]),
   row('craft', 12, [], { fact: 'trade', arg: 'smithing', n: 1 }, { win: 'skills-trade', after: 'mine' }, [['each', 'boots', 1]]),
-  row('training', 13, [], { fact: 'level', n: 13 }, { win: 'training', visit: true }, [['lead', 'dummy', 1]]),
+  row('training', 13, ['training'], { fact: 'level', n: 13 }, { win: 'training', visit: true }, [['lead', 'dummy', 1]]),
   row('loadout', 13, [], { fact: 'loadout', n: 1 }, { win: 'hunt-prep' }, [['lead', 'training_shield_12h_bound', 1]]),
-  row('house', 14, [], { fact: 'house', n: 1 }, { win: 'house' }, [['lead', 'tower_key_silver', 1]]),
+  row('house', 14, ['house', 'arena'], { fact: 'house', n: 1 }, { win: 'house' }, [['lead', 'tower_key_silver', 1]]),
   row('temper', 15, [], { fact: 'temper', n: 1 }, { win: 'shop', tab: 'services' }, [['lead', 'temper_salts', 10]]),
-  row('market', 15, [], { fact: 'market', n: 1 }, { win: 'market' }, [['lead', 'tower_key_bronze', 1]]),
+  row('market', 15, ['market'], { fact: 'market', n: 1 }, { win: 'market' }, [['lead', 'tower_key_bronze', 1]]),
   row('mosslight', 16, [], { fact: 'hunted', arg: 'mosslight_glade', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'flint_ring', 1]]),
   row('imbue', 16, [], { fact: 'imbue', n: 1 }, { win: 'skills-trade', after: 'mosslight' }, [['lead', 'magic_essence', 10]]),
   row('maze', 18, [], { fact: 'hunted', arg: 'quickthorn_maze', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'flint_ring', 1]]),
   /* the two that need another player stand last, so nothing waits behind them */
   row('friend', 6, [], { fact: 'friend', n: 1 }, { win: 'friends' }, [['lead', 'temper_salts', 10]]),
-  row('clan', 15, [], { fact: 'clan', n: 1 }, { win: 'clan' }, [['lead', 'tower_key_bronze', 1]]),
+  row('clan', 15, ['clan'], { fact: 'clan', n: 1 }, { win: 'clan' }, [['lead', 'tower_key_bronze', 1]]),
 ]);
 
 /** First Steps, in order. */
 export const FIRST_STEPS = Object.freeze(QUESTS.filter((q) => q.first));
 
-/** The windows shut until First Steps opens them: each with its step, the others with the last one. Any window not here is open from the start. */
-export const STEP_WINDOWS = Object.freeze([...FIRST_STEPS.flatMap((q) => q.opens), 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'market', 'clan', 'honor', 'arena']);
+/** A window a quest `opens` is shut until its step, or until its quest is listed (three at a time, so a night away never opens eight at once), and at the latest this
+ *  many Levels past the quest's own, for a player who leaves the quests alone. Any other window is open from the start. */
+export const OPEN_ANYWAY = 8;
+
+/** THE SCREEN GROWS WITH FIRST STEPS (reviewed 2026-12-28: 47 buttons on the first town screen): a part of the HUD -> the step it is shown from; 9: once they are done.
+ *  A display: every key and every window works as before (src/shell/first-screen.js, src/styles/iron-hud.css data-later). */
+export const HUD_FROM = Object.freeze({ dock: 2, slots: 4, work: 6, tools: 9, chat: 9 });
 
 /* SKIP TUTORIAL: the player's switch, kept for every hero (src/session/player-switch.js). On, every window follows the older accounts' rule and the steps wait in the Tasks list, still paid when done. */
 export const SKIP_STEPS = Object.freeze({ field: 'skipFirstSteps', defaultOn: false });

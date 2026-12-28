@@ -23,10 +23,12 @@ import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { peersOf } from './settings-model.js';
 import { uiIron } from '../render/ui-skin.js';
 import { mayShutSlot } from './bar-draft.js';
+import { laterParts } from '../session/quest-sections.js';
 
 /* A startsOpen row's switch: its residue field, on until the player closes it; a row with a small form (`peek`: Chat, 8b.4) starts in it,
-   shut until the player opens it. The new interface's Chat (?ui=iron) is a small see-through box, so there it starts open. */
-const switchOf = (row, ctx) => ({ field: row.startsOpen, defaultOn: !row.peek || (!!ctx && uiIron(ctx.doc)) });
+   shut until the player opens it. The new interface's Chat (?ui=iron) is a small see-through box, so there it starts open,
+   once First Steps is done (src/data/quests.js HUD_FROM). */
+const switchOf = (row, ctx) => ({ field: row.startsOpen, defaultOn: !row.peek || (!!ctx && uiIron(ctx.doc) && !laterParts(peersOf(ctx)).includes('chat')) });
 
 /** Is this startsOpen row shut by the player's pick (any open hero's newest)? */
 export function startShut(ctx, row) {

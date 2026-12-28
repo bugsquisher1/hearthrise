@@ -862,3 +862,16 @@
 
 /* ── Settings, Show FPS and Ping (src/shell/play-stats.js) ── */
 :root[data-ui="iron"] .si-stats { position: fixed; z-index: 5; left: 288px; top: 66px; display: flex; gap: 10px; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
+
+/* A NEW ACCOUNT'S SCREEN GROWS WITH FIRST STEPS (src/shell/first-screen.js data-later; reviewed 2026-12-28: 47 buttons on the first town screen). A bar's
+   part keeps its room, so nothing moves as it comes in. What a card rings is always shown. */
+:root[data-ui="iron"][data-later~="dock"] :is(.hi-dock-s, [data-hs-group-box="social"]):not(:has([data-coach-ring])),
+:root[data-ui="iron"][data-later~="work"] .hi-stam.is-work,
+:root[data-ui="iron"][data-later~="tools"] :is(.hb-stam-buy, .hs-widget.is-online, .hs-widget.is-events, .hi-shop, .it-go, #panel-world .world-zoom, .hi-analyzer :is(.ha-tabs, .hi-an-scope, .hi-an-next), .hp-set-go),
+:root[data-ui="iron"][data-later~="tools"] .hi-dock-c:has([data-hs-open="wiki"]):not(:has([data-coach-ring])),
+:root[data-ui="iron"][data-later~="home"] .world-scene[data-world-choice="home"]:not(.active) { display: none; }
+:root[data-ui="iron"][data-later~="slots"] .hi-gp.is-abilities .hb-slot.is-empty:not([data-coach-ring]),
+:root[data-ui="iron"][data-later~="slots"] .hi-gp.is-abilities:not(:has(.hb-slot:not(.is-empty), [data-coach-ring])) .hi-gh,
+:root[data-ui="iron"][data-later~="tools"] .hi-gp.is-abilities :is(.st-lock, .is-spare):not([data-coach-ring]),
+:root[data-ui="iron"][data-later~="tools"] .hi-gp.is-equipped:has(.hi-sup.is-empty):not(:has([data-coach-ring])),
+:root[data-ui="iron"][data-later~="tools"] .hi-keeper:not(:has([data-coach-ring])) { visibility: hidden; }

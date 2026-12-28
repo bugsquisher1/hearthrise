@@ -65,6 +65,7 @@ export function questCoach(ctx, o) {
   return body.questCard(ctx, quests, { ...o, followed, seen }, usual);
 }
 
+export const questTitle = (id) => (body ? body.questTitle(id) : '');
 export const questFootHtml = (card) => (body ? body.questFootHtml(card) : '');
 export function actQuest(ctx, action, ev) {
   if (followed && (action === 'coach-min' || action === 'coach-off') && ev.type === 'click') { followed = null; return true; }   // put away: back to the quest that leads

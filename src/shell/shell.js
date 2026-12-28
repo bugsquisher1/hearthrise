@@ -76,7 +76,7 @@ import { heroKey } from './hero-keys.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
-import { startShut, createHomeAside, shutAsk } from './start-open.js';
+import { firstScreen } from './first-screen.js'; import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 import { placeInWindows, ringAndStand, noteIdle } from './coach-ring.js';
 import { settledObserver } from './settled-observer.js';
@@ -222,7 +222,7 @@ export function mountShell(root, o) {
   function paintWidgets() {
     /* The window opacity follows the character's residue on every repaint (a Settings drag included). */
     applyPlayPrefs(ctx);
-    doc.documentElement.toggleAttribute('data-first-fight', inCellar(ctx.character));   // the Mill Cellar shows the fight and the bar (iron-hud.css)
+    doc.documentElement.toggleAttribute('data-first-fight', inCellar(ctx.character)); if (firstScreen(ctx, fightOn(opts))) host.queueMicrotask(() => wm.openAtStart((row) => startShut(ctx, row)));   // First Steps is done: Chat
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       let el = box.querySelector('[data-hs-widget="' + row.id + '"]');

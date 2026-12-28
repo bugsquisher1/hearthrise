@@ -36,9 +36,10 @@ export const PRESS = (i) => {
 /* 'alone', 'under' another window its press opened, or null */
 export const isOpen = (page, id) => page.evaluate((q) => { const open = [...document.querySelectorAll('[data-hs-win]:not(.is-leaving, [data-hs-win="chat"])')].map((e) => e.getAttribute('data-hs-win')); return !open.includes(q) ? null : open.length > 1 ? 'under' : 'alone'; }, id);
 export async function show(page, id) {
-  if (KEYS[id]) return openWin(page, KEYS[id], id);
-  if (id === 'all-heroes') { if (!(await openWin(page, 'b', 'inventory'))) return false; await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .iv-heroes').click()); }
-  else if (id === 'configure-action') { if (!(await openWin(page, 'p', 'hunt-prep')) || !(await wait(page, () => !!document.querySelector('.ld-cell[data-hs-act="b-slot"]')))) return false; await page.evaluate(() => document.querySelector('.ld-cell[data-hs-act="b-slot"]').click()); }
+  const up = async (key, win) => await openWin(page, key, win) || openWin(page, key, win);   // the first press after sign-in can meet the last hunt's report opening
+  if (KEYS[id]) return up(KEYS[id], id);
+  if (id === 'all-heroes') { if (!(await up('b', 'inventory'))) return false; await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .iv-heroes').click()); }
+  else if (id === 'configure-action') { if (!(await up('p', 'hunt-prep')) || !(await wait(page, () => !!document.querySelector('.ld-cell[data-hs-act="b-slot"]')))) return false; await page.evaluate(() => document.querySelector('.ld-cell[data-hs-act="b-slot"]').click()); }
   else {
     await openWin(page, 'b', 'inventory'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     if (!(await wait(page, (q) => { const e = document.querySelector('[data-hs-act="launch-pick"][data-hs-open="' + q + '"]'); if (e && e.getClientRects().length) return true; document.querySelector('[data-hs-act="launch-group"]').click(); return false; }, id, 3000))) return false;

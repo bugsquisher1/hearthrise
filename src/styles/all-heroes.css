@@ -177,6 +177,8 @@
   :root[data-ui="iron"] .ah-msg { flex: 1 1 0; min-width: 170px; max-height: 2.6em; white-space: normal; }
   :root[data-ui="iron"] .ah-msg:empty { display: none; }
   :root[data-ui="iron"]:not(:lang(en)) .ah-top > .ik-search input::placeholder { letter-spacing: -.03em; }
+  :root[data-ui="iron"] .ah-top > .ik-search input { padding-right: 0; }
+  :root[data-ui="iron"] .ah-top > .ik-search input::-webkit-search-cancel-button { margin: 0; }
   :root[data-ui="iron"]:not(:lang(en)) .ah-top:has(> .ah-msg:not(:empty)) > .ik-search { max-width: 110px; --k-placeholder: transparent; }   /* a longer answer keeps its two lines (words audit 146) */
   :root[data-ui="iron"] .ah .ah-upw > .ah-up { font-size: var(--t-micro); letter-spacing: 0; padding-inline: 0; }
   :root[data-ui="iron"] .ah-nm > small { display: block; margin: 0; line-height: 1.2; white-space: normal; }   /* beside the name it was cut: "Level 51 …" (audit 87) */

@@ -72,10 +72,9 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   cls(root, 'is-imbue', im);
   attr(root, 'data-heroes', String(heroes.length));
   for (const b of root.querySelectorAll('.ah-top .ik-tab')) { const on = b.getAttribute('data-tab') === sc.tab; cls(b, 'is-on', on); attr(b, 'aria-selected', String(on)); }
-  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500, hint = t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : 'allheroes.search_short');
+  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500;
   sc.narrow = !wide;
   if (ctx.doc.activeElement !== q) prop(q, 'value', sc.query);
-  attr(q, 'placeholder', hint);
   text(root.querySelector('.ah-sort'), t('allheroes.sort', { sort: t(SORT_WORD[im ? sc.imSort : sc.sort]) }));
   const many = root.querySelector('[data-hs-act="ah-many"]');
   prop(many, 'hidden', im);
@@ -96,6 +95,8 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   prop(root.querySelector('.ah-undo'), 'hidden', !sc.undo || sc.pending);
   const purse = goldOf(ctx.character);
   text(root.querySelector('.ah-gold'), purse === null ? '' : gold(purse));
+  /* read once the presses beside it are drawn: with all of them up on a small laptop the field holds one word */
+  attr(q, 'placeholder', t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : q.clientWidth < 170 ? 'satchel.search_items' : 'allheroes.search_short'));
   prop(root.querySelector('.ah-shelf'), 'hidden', im);
   prop(root.querySelector('.ah-ims'), 'hidden', !im);
   const picked = pickedOf(ctx, sc);

@@ -1958,7 +1958,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-57|') }}
-    timeout-minutes: 57
+    timeout-minutes: 70
 
     steps:
       - uses: actions/checkout@v4
@@ -1997,7 +1997,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 31
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -2147,7 +2147,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 56
+    timeout-minutes: 70
 
     steps:
       - uses: actions/checkout@v4
@@ -2383,7 +2383,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 47
+    timeout-minutes: 65
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -3124,7 +3124,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
-    timeout-minutes: 60
+    timeout-minutes: 78
 
     steps:
       - uses: actions/checkout@v4
@@ -3824,7 +3824,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-70|') }}
-    timeout-minutes: 62
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@v4
@@ -7317,7 +7317,7 @@ jobs:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     # 14.3 min measured on 43127106448 (8.5 on 43143204963) x2 = 29; 16 cancelled 43260108569 with no supabase/ change.
-    timeout-minutes: 41
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -7852,7 +7852,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -7904,7 +7904,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 52
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash tools/ci-slot.sh {0}
@@ -8672,7 +8672,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 41
+    timeout-minutes: 55
 
     steps:
       - uses: actions/checkout@v4

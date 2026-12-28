@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/party.js — src/data/text/party.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const PARTY = {
   offline: 'Offline',
-  room_hunt: 'Wybierz polowanie',
+  room_hunt: 'Otwórz Polowania: {names}',
   leader_mark: 'Przywódca drużyny',
   details: 'Szczegóły drużyny',
   show_hero: 'Pokaż: {name}',

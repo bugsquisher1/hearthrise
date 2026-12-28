@@ -25,6 +25,7 @@ import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { targetOf } from '../goto.js';
+import { holderOf } from '../job-words.js';
 import { billOf, cropMakes, emptyRows, ownCrop } from './farm-tend.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { BED, fieldPlan, fieldCanvas, bedCanvas } from './town-iron/field.js';
@@ -169,6 +170,9 @@ function tendPanel(ctx, st, sc) {
   if (planted) pan += IK.row(t('estate.seeds_required'), need ? whole(need) : t('estate.cost_none')) + bill.seeds.map(seedRows).join('') + bill.vines.map(vineRow).join('');
   if (bill.water) pan += IK.row(t('estate.water_plots'), whole(bill.water));
   if (bill.empty.length) pan += IK.sec(t('estate.sec_empty')) + bill.empty.map(([k, v]) => IK.row(k, v, { cls: 'is-why' })).join('');
+  /* nothing to do here for want of seeds a mate holds */
+  const bare = !bill.work && st.land.plots.size < st.land.cap ? seedList(st).filter((r) => !r.why).map((r) => ({ id: r.id, mate: heldBy(ctx, st, r.id) })).find((r) => r.mate) : null;
+  if (bare) pan += IK.sec(t('estate.sec_seeds')) + IK.row(itemName(CROPS[bare.id].seed), t('summary.rp_held', { name: bare.mate.name })) + actsHtml(fetchBtn(bare.mate, sc));
   const go = !bill.work ? t('estate.tend_none') : bill.gold ? t('estate.priced', { action: t('estate.tend'), price: gold(bill.gold) }) : t('estate.tend');
   return { top: null, pan: pan + soilHtml(st, sc), foot: (bill.gold ? IK.row(t('estate.seed_cost'), gold(bill.gold)) + (st.purse === null ? '' : afterHtml(st.purse, bill.gold)) : bill.work ? IK.row(t('estate.cost'), t('estate.cost_none')) : '')
     + actsHtml(IK.btn(go, { act: 'tend', primary: bill.work, off: !bill.work || sc.pending, cls: 'is-wide' }), IK.btn(t('estate.buy_seeds'), { act: 'shop' }), IK.btn(t('estate.view_house'), { act: 'house' })) };
@@ -204,6 +208,11 @@ function plotPanel(ctx, st, sc, p) {
   return { top: { crop: p.crop, stage: stageOf(st, p), wet: !p.ready && !p.waterable }, pan, foot: actsHtml(plotPresses(st, sc, p, i, held, price), back()) };
 }
 
+/* SEEDS IN ANOTHER HERO'S BAG (reviews 2026-12-28: 0 seeds and "Nothing to Tend", with 8 in a mate's bag): who in town holds them, and the press that puts them
+   in Storage, which every hero plants from */
+const heldBy = (ctx, st, crop) => holderOf(ctx.peers ? ctx.peers() : null, st.cs, { item: CROPS[crop].seed, lack: 1 });
+const fetchBtn = (h, sc) => IK.btn(t('work.job_fetch'), { act: 'seedfetch', off: sc.pending, attrs: { 'data-slot': h.slot, 'data-item': h.item } });
+
 /* the seeds an empty plot can take, then the next few that ask for more Farming or better soil; a retired crop still grows and is never sown (farm-body.js patchSow) */
 function seedList(st) {
   const tier = new Set(unlockedCrops(st.land.plotLevel)), all = Object.keys(CROPS).filter((id) => !('retired' in CROPS[id])).map((id) => {
@@ -218,9 +227,10 @@ function sowPanel(ctx, st, sc, view) {
   if (empties.length > 1) pan += '<div class="ti-pick" role="group">' + [[false, t('estate.plot', { n: sc.pick + 1 })], [true, t('estate.all_empty', { n: empties.length })]].map(([v, w]) => '<button type="button" class="hh-seg" data-hs-act="sowmany" data-all="' + v + '" aria-pressed="' + (v === all) + '">' + esc(w) + '</button>').join('') + '</div>';
   pan += seedList(st).map((r) => {
     const c = CROPS[r.id], runs = vineRuns(r.id), sub = r.why || t(runs ? 'estate.seed_vine' : 'estate.seed_grows', { hours: c.hours, range: range(...yieldOf(r.id)), n: runs });
-    const press = r.why ? '' : r.held ? IK.btn(t('farm.plant'), { act: all ? 'sowall' : 'sow', off: sc.pending, attrs: { 'data-crop': r.id } }) : IK.btn(t('estate.buy_seeds'), { act: 'seedshop', attrs: { 'data-crop': r.id } });
+    const mate = r.why || r.held ? null : heldBy(ctx, st, r.id);
+    const press = r.why ? '' : mate ? fetchBtn(mate, sc) : r.held ? IK.btn(t('farm.plant'), { act: all ? 'sowall' : 'sow', off: sc.pending, attrs: { 'data-crop': r.id } }) : IK.btn(t('estate.buy_seeds'), { act: 'seedshop', attrs: { 'data-crop': r.id } });
     return '<div class="ti-line' + (r.why ? ' is-locked' : '') + '" data-crop="' + r.id + '">' + iconHtml(ctx.glyphs, c.seed) + '<span><b>' + esc(c.name) + '</b><small' + (r.why ? ' class="is-why"' : '') + '>' + esc(sub) + '</small>'
-      + (r.why ? '' : '<small>' + esc(t('estate.seeds_have', { n: whole(r.held) })) + '</small>') + '</span>' + press + '</div>';
+      + (r.why ? '' : '<small>' + esc(mate ? t('summary.rp_held', { name: mate.name }) : t('estate.seeds_have', { n: whole(r.held) })) + '</small>') + '</span>' + press + '</div>';
   }).join('');
   return { top: { crop: null, stage: 0, wet: false }, pan, foot: actsHtml(IK.btn(t('estate.back_field'), { act: 'unpick' }), IK.btn(t('estate.buy_seeds'), { act: 'shop' })) };
 }

@@ -3,6 +3,6 @@ export const TALENTS = {
   tab: 'Talentos',
   loading: 'Carregando o mapa…',
   hearth: 'A Fogueira',
-  auto_spent: { one: '{hero}: {count} ponto de Talento gasto ({roads})', other: '{hero}: {count} pontos de Talento gastos ({roads})' },
-  auto_spent_heroes: 'Pontos de Talento gastos em {count} heróis',
+  auto_spent: { one: '{hero}: a Distribuição Automática gastou {count} ponto de Talento ({roads}).', other: '{hero}: a Distribuição Automática gastou {count} pontos de Talento ({roads}).' },
+  auto_spent_heroes: 'A Distribuição Automática gastou pontos de Talento de {count} heróis.',
 };

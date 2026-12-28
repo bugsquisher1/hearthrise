@@ -34,7 +34,7 @@ import { trainingOf } from '../../../data/training.js';
 import { jobListOf, askJobQuotes } from '../../../session/job-quotes.js';
 import { goldOf, heldOf, nameOf, shopOf } from '../../../session/item-sections.js';
 import { leaveAsks } from '../../armed-ask.js';
-import { shutWords, opensNow, startJobBlock } from '../../job-words.js';
+import { shutWords, opensNow, shortOf, holderOf, startJobBlock } from '../../job-words.js';
 import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { tradeProgress } from '../skills.js';
 import { leadRow, answerLine } from '../work-jobs.js';
@@ -271,10 +271,12 @@ export function patchIron(root, ctx, st0) {
   const shown = startsFirst(all.filter((r) => r === lead || r.id === view.pick || (job && job.recipe === r.id) || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked'))), job ? job.recipe : null);
   const pick = pickOf(st, view, shown);
   text(root.querySelector('.wk-jobs-h'), t('bench.trade_jobs', { trade: TRADES[trade].name }));
+  /* what a short job lacks, in another hero's bag in town: the row says whose, the board moves it (reviews 2026-12-28: "Missing Materials" beside a mate's 292 shrimp) */
+  const peers = ctx.peers ? ctx.peers() : null, shut = (r) => { const h = holderOf(peers, cs, shortOf(r, st.held)); return h && !opensNow(r) ? t('summary.rp_held', { name: h.name }) : shutWords(cs, r); };
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {
     const b = li.firstElementChild;
     text(b.querySelector('.wk-job-name'), goodsName(r.face, r.name));
-    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t(job.due ? 'bench.crew_done' : 'bench.running') : shutWords(cs, r) || (opensNow(r) ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
+    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t(job.due ? 'bench.crew_done' : 'bench.running') : shut(r) || (opensNow(r) ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
     cls(b, 'is-shut', !!r.quote && !opensNow(r));
     cls(b, 'is-working', !!job && job.recipe === r.id);
     attr(b, 'aria-selected', String(r.id === pick));

@@ -1545,6 +1545,7 @@ async function pureRules(M, base) {
     const w1 = M.PEL.warnedOf(pa, fay, note, who), w2 = M.PEL.warnedOf(pa, ivo, note, who);
     if (!w1 || w1.names !== 'Fay and Ivo' || w1.go !== 3 || w2.go !== 3 || !w2 || w1.seat !== w2.seat || w1.party !== PAIR) return 'the stepped-out pair reads ' + JSON.stringify([w1, w2]);
     if (M.PW.noticeWords(note, { name: w1.names }) !== 'Bryn joined, so Fay and Ivo stepped out to make room') return 'the line reads ' + JSON.stringify(M.PW.noticeWords(note, { name: w1.names }));
+    if (!/button: t\('party\.room_hunt', \{ names: w\.names \}\), go: w\.go/.test(readFileSync(new URL('../src/shell/alerts.js', import.meta.url), 'utf8'))) return 'the press names nobody: it opens the hunts of the pair, not of the friend';
     return true;
   });
 

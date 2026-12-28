@@ -42,7 +42,7 @@
 //   HUD-5 between saves the hub reads the instant shown (hud-ledger.js playedAt): mana and uses inside a swing by its own events, none of what a
 //         save already holds, and no pool over its max
 //   HUD-4 on the Danger scale the gold line between saves reads the swing's coin multiple (the dial's coinPm, as payKill pays), not the
-//         row's bare roll: a kill at coinPm 6400 shows 6.4 x its coin (lane/arch-pass; it read 1x and stepped up 6.4x at each save)
+//         row's bare roll: the least a kill at coinPm 6400 can pay is 6.4 x its coin's floor, so a save only ever raises Gold Collected (2026-12-28)
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt view core"):
 //  The hunt screen's pure rules: the visual timeline (events once, a new
@@ -80,7 +80,7 @@ async function load(base) {
     CT: await u('src/data/combat-text.js'),
     CFG: await u('src/session/config.js'),
     HP: await u('src/shell/hud-predict.js'),
-    HL: await u('src/hunt-view/hud-ledger.js'),
+    HL: await u('src/hunt-view/hud-ledger.js'), MON: (await u('src/data/monsters.js')).MONSTERS,
     G: await u('src/data/hunt-grounds.js'),
     D: await u('src/core/hunt/danger.js'),
     base,
@@ -694,10 +694,17 @@ async function rules(M) {
     /* ...a mate is a frozen row here (core/member.js frozenSide) that counts no XP of its own: the swing's `xp` events are its part (H85) */
     const four = (credited, start = {}) => { const s = { sides: [0, 1].map((i) => ({ mi: { self: i === 0 }, member: { unitId: i + 1, hs: { tally: { supplies: { cooked_shrimp: i + 1 } } } }, ...(i === 0 ? { levelGained: () => credited } : null) })), gains: [{ at: 0, lx: 0, kills: {}, share: {}, ...start }], next: 2000,
       world: { units: [{ side: 'hero', alive: true }, { side: 'hero', alive: true }] } };
-    M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }, { type: 'xp', u: 1, amount: 40 }, { type: 'xp', u: 2, amount: 10 }, { type: 'xp', u: 3, amount: 0 }], units: [['slime']] }, { slime: {} }, 6400);
+    M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }, { type: 'xp', u: 1, amount: 40 }, { type: 'xp', u: 2, amount: 10 }, { type: 'xp', u: 3, amount: 0 }], units: [['cellar_rat']] }, { cellar_rat: {} }, 6400);
     return s.gains[1].crew; };
+    /* THE GOLD LINE NEVER RUNS AHEAD OF THE SAVE (reviewers 2026-12-28: Gold Collected fell from 745 to 694 as a hunt was saved): however low the rolls and their
+       rounding, what the kills paid is no less than what the line rose by. A drain rat rolls 1 to 3 */
+    const low = (coinPm) => { const s = { sides: [], gains: [{ at: 0, lx: 0, kills: {}, share: {} }], next: 2000, world: { units: [1, 2, 3, 4].map((id) => ({ id, side: 'hero', alive: true })) } };
+      s.sides = [{ mi: { self: true }, member: { unitId: 1 } }];
+      M.HL.noteGains(s, { events: Array.from({ length: 20 }, () => ({ type: 'kill', t: 0 })), units: [[LOW]] }, { [LOW]: {} }, coinPm); return M.HL.gainsFigures(M.HL.hudGainsSince(s.gains, -1)); };
+    const LOW = Object.keys(M.MON).find((id) => { const gp = M.MON[id].gp; return gp && gp[0] === 1 && gp[1] === 3; }), worst = (pm) => 20 * Math.round(pm / 1000);
+    ok('HUD-4', [undefined, 1400, 1600, 6400].every((pm) => { const f = low(pm), w = worst(pm || 1000); return f.crew.gold <= w && f.gold <= w / 4 && f.crew.gold > 0; }), 'twenty kills at their lowest roll read ' + JSON.stringify([1000, 1400, 1600, 6400].map((pm) => [low(pm).crew.gold, low(pm).gold, worst(pm)])) + ' (party, hero, what they paid)');
     const fc = four(40.5), on2 = four(70.5, { lx: 30, crew: { lx: 100, coin: {}, used: {}, bought: {} } }).lx, room = four(0).lx;
-    ok('HUD-4', fc.lx === 50 && fc.coin.slime === 6.4 && fc.used.cooked_shrimp === 3, 'the party\'s record reads ' + JSON.stringify(fc) + ', want 50 Level XP, a kill\'s whole 6.4 coin and 3 shrimp');
+    ok('HUD-4', fc.lx === 50 && fc.coin.cellar_rat === 6 && fc.used.cooked_shrimp === 3, 'the party\'s record reads ' + JSON.stringify(fc) + ', want 50 Level XP, a kill\'s least whole coin, 6, and 3 shrimp');
     ok('HUD-4', on2 === 150 && room === 0, 'the party\'s XP goes from 100 to ' + on2 + ' (want 150), and a place that pays none reads ' + room);
     /* ...and nothing where the hunt's mode pays no coin (town review 2026-12-23 T98: 194 gp in the Catacombs, taken back at the save) */
     const pm = (sessionMode) => M.HL.viewerCoinPm({ sessionMode, sides: [], world: null, where: {} }), dry = st(pm('catacomb'));
@@ -821,6 +828,8 @@ const MUTANTS = [
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
   ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'climbed(party && g?.crew ?', 'climbed(party && g?.nobody ?'],
   ['the party\'s record is the viewer\'s alone (HUD-4)', 'src/hunt-view/hud-ledger.js', 'for (const x of s.sides) {', 'for (const x of s.sides.filter((y) => y.mi && y.mi.self)) {'],
+  ['the gold line rises by the average roll (HUD-4)', 'src/hunt-view/hud-ledger.js', 'Math.floor((Number(gp[0]) || 0) * k + 1e-9)', '(Number(gp[0]) + Number(gp[1])) / 2 * k'],
+  ['the gold line keeps what the roll rounds away (HUD-4)', 'src/hunt-view/hud-ledger.js', 'Math.floor((Number(gp[0]) || 0) * k + 1e-9)', '(Number(gp[0]) || 0) * k'],
   ['the party\'s XP is one hero\'s share (HUD-4)', 'src/hunt-view/hud-ledger.js', 'else mates += ev.amount;', 'else mates += 0;'],
   ['the party\'s XP forgets the kills before (HUD-4)', 'src/hunt-view/hud-ledger.js', 'const mates = last.crew ? last.crew.lx - last.lx : 0;', 'const mates = 0;'],
   ['a place that pays no XP pays the party (HUD-4)', 'src/hunt-view/hud-ledger.js', 'return own > 0 && !(mine > 0) ? 0 : mates;', 'return mates;'],

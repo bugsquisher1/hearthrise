@@ -6,10 +6,13 @@
 //   wearPress(holders, heroes, item, to)  the one press that puts it on: wearerOf's, else handed over by a holder (`from`), or null
 //   whyOn(plan, heroes)         why it is that hero's, in a few words, or ''
 //   itemSays(heroes, item)      what a piece Equip Upgrades has no word on is to them, in Item Details' verdict, or '' (H171: a boss's shield said nothing)
-//   wearFind(ctx, plan, given)  the press; wearAll(ctx, left, given) every one that waits
+//   rarePlans(ctx, ids)         the opened Rares of `ids` Equip Upgrades puts on: Equip All wears them first, or the plain hood goes on and the Rare one stays
+//   wearFind(ctx, plan, given)  the press; wearAll(ctx, left, given, rares) every one that waits
 import { judgeFor } from '../loot-for.js';
 import { equipOps, handsDropped, roleOfSet } from '../bag-model.js';
 import { wearBlock } from '../gear-gate.js';
+import { gearRead } from '../gear-use.js';
+import { wearPlan } from '../widgets/upgrade-line.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { giveItem } from '../../session/storage-intents.js';
@@ -36,11 +39,16 @@ export const wornBy = (heroes, item) => heroes.find((h) => Object.values(equipme
 /* ONE PRESS WHOEVER CARRIES IT (Tyler 2026-12-25: "is give even necessary anymore?"): an upgrade in another hero's bag was Give, then a second
    Equip. Both must be in town, and the piece goes over and on by the one press. */
 const home = (h) => { const x = huntOf(h); return !x || x.ended; };
-function handedOver(holders, hero, item) {
-  const from = hero && home(hero) && !holders.includes(hero) ? holders.find(home) : null, j = from ? judgeFor(hero, item) : null;
-  if (!from || !j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) return null;
+/** `item` from outside `hero`'s bag as an upgrade that goes on by itself: { hero, slot, ops }, or null. @returns {{ hero: any, slot: string, ops: Record<string, string|null> } | null} */
+export function fitsOn(hero, item) {
+  const j = hero && home(hero) ? judgeFor(hero, item) : null;
+  if (!j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) return null;
   const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot, item, eq, { bag: [...(bagOf(hero) || []), { id: item, qty: 1 }], skills: skillsOf(hero) });
-  return handsDropped(j.slot, ops, eq) ? null : { hero, ops, from };
+  return handsDropped(j.slot, ops, eq) ? null : { hero, slot: j.slot, ops };
+}
+function handedOver(holders, hero, item) {
+  const from = hero && !holders.includes(hero) ? holders.find(home) : null, p = from ? fitsOn(hero, item) : null;
+  return p && { ...p, from };
 }
 /** The hero Item Details recommends it for first (Tyler 2026-12-26: a hood read "Upgrade for Alder" and was recommended for Yeva), then the one it was found for (`to`, a name), then one who carries it, then any other.
  * @returns {{ hero: any, ops: Record<string, string|null>, item: string, from?: any } | null} */
@@ -69,6 +77,9 @@ export function itemSays(heroes, item) {
   return row ? t(row.verdict === 'best' ? 'summary.for_upgrade' : 'summary.for_side', { name: row.hero.name }) : '';
 }
 
+/** @returns {{ hero: any, slot: string, piece: string }[]} */
+export const rarePlans = (ctx, ids) => [...gearRead(ctx).plans].flatMap(([hero, plan]) => (plan && home(hero) ? plan.wear.filter((w) => ids.includes(w.piece)).map((w) => ({ hero, ...w })) : []));
+
 export async function wearFind(ctx, p, given) {
   if (p.from) {
     const g = await giveItem(ctx.account, p.from, p.item, 1, p.hero);
@@ -82,9 +93,16 @@ export async function wearFind(ctx, p, given) {
 }
 /** One after another, asked again after each: two of a kind go to two heroes. A hero with no room is passed over and named
  *  in the answer's `full` (week audit 119: one full bag kept everyone after it from their pieces); any other refusal ends it and is the answer.
- * @param {() => any[]} left  the plans that still stand, read from the heroes as they are now */
-export async function wearAll(ctx, left, given) {
-  let r = null; const done = new Set(), full = new Set(), key = (p) => p.hero.slot + ':' + p.item;
+ * @param {() => any[]} left  the plans that still stand, read from the heroes as they are now
+ * @param {{ hero: any, slot: string, piece: string }[]} [rares]  the Rares that go on before them (rarePlans) */
+export async function wearAll(ctx, left, given, rares = []) {
+  let r = null;
+  for (const p of rares) {
+    const rare = await wearPlan(ctx.account, p.hero, null, [{ slot: p.slot, piece: p.piece }]);
+    if (!rare || !rare.ok) return rare;
+    r = rare;
+  }
+  const done = new Set(), full = new Set(), key = (p) => p.hero.slot + ':' + p.item;
   for (;;) {
     const p = left().find((x) => !done.has(key(x)));
     if (!p) return full.size ? { ok: true, full: [...full] } : r;

@@ -123,7 +123,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
 {
   const k = ALERT_INDEX.talent;
   check('RC-3', !!k && k.merge === 'talents.auto_spent_heroes', 'the talent alert merges (' + (k && k.merge) + ')');
-  check('RC-3', k && t(k.merge, { count: 4 }) === 'Talent points spent for 4 heroes', 'its words: ' + (k && t(k.merge, { count: 4 })));
+  check('RC-3', k && t(k.merge, { count: 4 }) === 'Auto-Allocate spent Talent Points for 4 heroes.', 'its words: ' + (k && t(k.merge, { count: 4 })));
 }
 
 /* RC-4 */
@@ -134,7 +134,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const told = at(ruled(12), true);
   check('RC-4', told === null, 'a read the card tells raises no toast (' + JSON.stringify(told) + ')');
   const next = at(ruled(13), false);
-  check('RC-4', !!next && /: 1 Talent point spent/.test(next.text), 'the next Level is told alone (' + (next && next.text) + ')');
+  check('RC-4', !!next && /: Auto-Allocate spent 1 Talent Point/.test(next.text), 'the next Level is told alone (' + (next && next.text) + ')');
 }
 
 /* RC-5 */
@@ -331,13 +331,13 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const road = roadOf(FIRST_ROAD.destruction).n;
   await say(); await say();
   cs.sections = { ...cs.sections, talents: ruled(2) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (' + road + ')"]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
+  check('RC-14', JSON.stringify(lines()) === '["Hale: Auto-Allocate spent 1 Talent Point (' + road + ')."]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
   cs.sections = { ...cs.sections, talents: ruled(3) }; await say();
   cs.sections = { ...cs.sections, talents: ruled(4) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 3 Talent points spent (The Hearth, ' + road + ')"]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
+  check('RC-14', JSON.stringify(lines()) === '["Hale: Auto-Allocate spent 3 Talent Points (The Hearth, ' + road + ')."]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
   for (const a of centre.list().filter((x) => x.kind === 'talent')) centre.dismiss(a.key);
   cs.sections = { ...cs.sections, talents: ruled(5) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (The Hearth)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
+  check('RC-14', JSON.stringify(lines()) === '["Hale: Auto-Allocate spent 1 Talent Point (The Hearth)."]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
   centre.destroy();
 }
 

@@ -2015,7 +2015,7 @@ async function playtestRules(base) {
   const on = (n) => ({ destruction: { steps: { wildfire: n }, picks: {}, both: [], bonus: {} } });
   const told = [at(0, sec({ level: 4, weapons: on(1), auto: true })), at(0, sec({ level: 6, weapons: on(3), auto: true })),
     at(1, sec({ level: 4, weapons: on(1) })), at(1, sec({ level: 6, weapons: on(3) }))].map((x) => (x ? x.kind + ':' + x.text : null));
-  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Wildfire)' || told[2] !== null || told[3] !== null)
+  if (told[0] !== null || told[1] !== 'talent:Mira: Auto-Allocate spent 2 Talent Points (Wildfire).' || told[2] !== null || told[3] !== null)
     fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
   /* AW-105 (live audit 2026-12-07): a Buy or Recruit press that cannot go looks off, by the server's values */
   const { gearBuyOff } = await imp('src/shell/windows/training.js');

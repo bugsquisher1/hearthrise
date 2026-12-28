@@ -100,6 +100,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FIXTURE, wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
+import { DEPTH_TEXT } from '../src/data/text/depth.js';
 import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
 import { HUNT_CHART, chartPinOf } from '../src/data/hunt-chart.js';
 import { huntRows } from '../src/shell/hunt-list.js';
@@ -777,6 +778,9 @@ async function checks(overrides, shots, opts) {
         if (runs('HU-9')) {
           const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')], bold = await tip('[data-risk="bold"]'), up = (pm) => '+' + (pm - 1000) / 10 + '%';
           if (!new RegExp('Rare Loot Chance\\s+\\' + up(RISKS.bold.findPm)).test(bold) || /Rare Loot Chance/.test(tips[1])) fails.push('HU-9 Bold\'s tooltip leaves out what it gives (H90): ' + JSON.stringify(bold));
+          /* a record leaves a weekend's bonus XP out, so it stands under the Hunt Report's XP/h: the ground's tooltip says so (tutorial reviews 2026-12-28) */
+          const kept = await tip('.hw-hunt[data-hunt="mosslight_glade"]');
+          if (!/71,200/.test(kept) || !kept.includes(DEPTH_TEXT.qualifying_1)) fails.push('HU-9 a ground\'s record does not say what it counts: ' + JSON.stringify(kept));
           await ready(page);
           tips.push(await tip('.rdy .hp-cell'));
           await back(page);
@@ -1385,6 +1389,7 @@ const MUTANTS = [
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
   ['HU-5 the comparison\'s presses scroll away', 'src/styles/hunts-iron.css', '.hc-do { position: sticky; bottom: calc(-4 * var(--m-ap));', '.hc-do { position: relative; top: 900px;'],
   ['HU-9 Bold\'s tooltip says only what it costs', 'src/shell/windows/hunt-facts.js', "more('depth.rare', r.findPm)", "''"],
+  ['HU-9 a ground\'s record says nothing of the bonus XP it leaves out', 'src/shell/windows/hunts-iron.js', " + tipLine(t('depth.qualifying_1'))", ''],
   ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['HU-20 a hunt that ends at once is not asked about', 'src/shell/go-ask.js', "saidFirst(ask, dry, 'dry', hunt);", "saidFirst(ask, '', 'dry', hunt);"],
   ['HU-23 a loadout has the server\'s name in Preparation', 'src/shell/windows/hunt-ready-hero.js', 'text(o, loadoutName(p.name) +', 'text(o, p.name +'],

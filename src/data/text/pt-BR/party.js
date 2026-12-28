@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/party.js — src/data/text/party.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const PARTY = {
   offline: 'Offline',
-  room_hunt: 'Escolher uma caçada',
+  room_hunt: 'Abrir Caçadas: {names}',
   leader_mark: 'Líder do Grupo',
   details: 'Detalhes do Grupo',
   show_hero: 'Mostrar {name}',

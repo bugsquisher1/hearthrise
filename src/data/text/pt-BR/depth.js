@@ -68,7 +68,7 @@ export const DEPTH = Object.freeze({
 
   /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
   limit: 'Limite de Profundidade',
-  limit_tip: 'A maior Profundidade que o grupo pode alcançar no Ousado. Além da Profundidade {of}, os heróis morrem com mais frequência e, depois de uma morte, o resto da caçada é no Firme.',
+  limit_tip: 'A maior Profundidade que o grupo pode alcançar no Ousado. Além da Profundidade {of}, os heróis morrem com mais frequência. Cada morte reduz esse limite em {drop} pelo resto da caçada.',
   higher_risk: 'Maior Risco de Morte',
   limit_less: 'Diminuir Limite de Profundidade',
   limit_more: 'Aumentar Limite de Profundidade',
@@ -188,6 +188,10 @@ export const DEPTH = Object.freeze({
   loss_depth: 'Profundidades Perdidas ao Morrer',
   loss_depth_of: 'Até {n}',
   after_death: 'Risco Após uma Morte',
+  until_return: '{stance} até o Herói Voltar',
+  hero_returns: 'Herói Morto Volta',
+  hero_returns_in: 'Após {n}m',
+  limit_after: 'Limite de Profundidade Após uma Morte',
   bold_ends: 'Uma luta que termina com um herói abaixo de {pct}% de vida também faz o grupo recuar.',
   back: 'Voltar ao Mapa',
   tab_rewards: 'Profundidade e Recompensas',
@@ -219,7 +223,7 @@ export const DEPTH = Object.freeze({
   key_advance: 'Avançar',
   death_risk: 'Risco de Morte',
   bold_head: 'Morte no Ousado',
-  bold_1: 'Quanto mais fundo o grupo estiver, mais Profundidades ele perde. Ele também passa para Firme pelo resto da caçada.',
+  bold_1: 'Quanto mais fundo o grupo estiver, mais Profundidades ele perde. O herói morto volta depois de {minutes} minutos e, até lá, o grupo caça no Firme. Cada morte também reduz o Limite de Profundidade em {drop} pelo resto da caçada. Depois de uma morte com Limite de Profundidade {of}, o resto da caçada é no Firme.',
   weakest: 'Fortaleça o Herói Mais Fraco',
   weakest_1: 'Um herói com dificuldade impede o grupo inteiro de avançar. Equipamento, suprimentos ou cura melhores para esse herói levam todos mais fundo.',
   wisely: 'Escolha Bem a Área de Caça',

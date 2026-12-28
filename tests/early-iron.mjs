@@ -35,6 +35,8 @@
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
 //   EI-29 Quick Open: its count is what the day and the purse allow; the first press asks with the total, a double-click too; a stop puts the rewards up and the choice
 //         carries it on; at the end how many, what they cost and why the rest stay sealed; no room for a reward says to sell an item (Tyler 2026-12-26)
+//   EI-36 a hero slain on Bold goes back by itself (3506-hero-back.sql): the time left, the lower Depth Limit and Stay in Town on the death card and the hero's
+//         own card, in three languages; with nobody left hunting the plate names where it returns to
 //   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
 //         player's browser draws them, at 1920x1080 and 1911x936; Open All leaves Loot Kept where it stands
@@ -478,6 +480,67 @@ async function slainRule({ fails, open, shot }) {
   await o.ctx.close();
   await leftRule({ fails, open, shot });
   await leadRule({ fails, open, shot });
+}
+
+/* EI-36 THE RETURN AFTER A DEATH ON BOLD (3506-hero-back.sql): the wait on the death card, the hero's own card and the plate, and Stay in Town, which sends its one verb
+   and takes the wait away; with nobody left hunting the card heads it Return to the Hunt and the plate names the ground */
+async function backRule({ fails, open, shot }) {
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const env = slainWorld(), W = '[data-hs-win="death"] ', CARD = '.hp-fell ', at = Date.parse(env[0].now), sent = [];
+    const plan = (done) => ({ choice: 'wait', skill: null, grace_s: 0, job: null, now: null, last: { session: FELL, choice: 'wait', skill: null, done } });
+    env[1].hunt_after = plan({ state: 'back', at: new Date(at + 720000).toISOString(), hunt: 'millrace_sewer', from: 25, limit: 20, calm: false });
+    const heroes = twoHeroes(env), o = await open({ ...VIEW, shippedFonts: true, before: async (page) => {
+      await heroes(page);
+      if (lang !== 'en') await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+      await page.route(/hr_hunt_back_cancel/, (r) => {
+        sent.push(JSON.parse(r.request().postData())); env[1].hunt_after = plan({ state: 'waited', back: 'stayed' });
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, envelope: Object.assign(withServerLevel(clone(env[1])), { version: 5000 }) }) });
+      });
+    } });
+    if (o.up) {   // as slainRule: the party's next save brings the card
+      await wait(o.page, () => !!document.querySelector('.hp-fell'), null, 8000);
+      await o.page.evaluate(([uid, e]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: 900, env: e }), [UID, Object.assign(withServerLevel(clone(env[0])), { version: 900 })]);
+    }
+    const ok = o.up && (await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="death-stay"]'); return !!b && b.getClientRects().length > 0; }, W, 9000));
+    if (!ok) { fails.push('EI-36 ' + lang + ': the death card offers no Stay in Town: ' + (await text(o.page, W)).slice(0, 300)); await o.ctx.close(); continue; }
+    await o.page.waitForTimeout(400);
+    await shot(o.page, 'early-back-' + lang);
+    const card = await text(o.page, W + '.dc-party'), own = await text(o.page, CARD);
+    if (lang === 'en') {
+      if (!/Risk Bold → Steady Depth Limit 25 → 20 Returns In 1[12]m Risk is Bold again when Brannoc returns\. Stay in Town$/.test(card)) fails.push('EI-36 the card says of the return: ' + card);
+      if (!/Havora · Returns in 1[12]m$/.test(own)) fails.push('EI-36 the hero\'s own card reads ' + own);
+    }
+    if (lang === 'pl-PL') {   // the death card closed: the presses are on the hero's own card
+      await o.page.click('[data-hs-close="death"]');
+      await wait(o.page, (c) => { const b = document.querySelector(c + '[data-hs-act="fallen-stay"]'); return !!b && b.getClientRects().length > 0; }, CARD, 4000);
+      await shot(o.page, 'early-back-own');
+    }
+    const cut = await o.page.evaluate((sel) => sel.flatMap((s) => [...document.querySelectorAll(s)]).filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), [W + '.ik-row > *', W + 'button', CARD + 'p', CARD + '[data-hs-act^="fallen"]']);
+    if (cut.length) fails.push('EI-36 ' + lang + ': cut: ' + cut.join(' | '));
+    await o.page.click(lang === 'pl-PL' ? CARD + '[data-hs-act="fallen-stay"]' : W + '[data-hs-act="death-stay"]');
+    if (!(await wait(o.page, (s) => s.every((q) => { const b = document.querySelector(q); return !b || !b.getClientRects().length; }), [W + '[data-hs-act="death-stay"]', CARD + '[data-hs-act="fallen-stay"]'], 5000))) fails.push('EI-36 ' + lang + ': the wait still stands after Stay in Town');
+    if (sent.length !== 1 || sent[0].p_slot !== 1 || Object.keys(sent[0]).sort().join() !== 'p_idem,p_slot') fails.push('EI-36 ' + lang + ': Stay in Town sent ' + JSON.stringify(sent));
+    if (o.errors.length) fails.push('EI-36 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  await backAloneRule({ fails, open, shot });
+}
+/* the last one down: nobody hunts on, and the hero on screen goes back by itself */
+async function backAloneRule({ fails, open, shot }) {
+  const W = '[data-hs-win="death"] ', e = clone(TWO[0]);
+  e.now = '2025-10-17T12:00:00Z';   // the stub town's own clock
+  delete e.party; delete e.party_people; died(e);
+  e.hunt_after = { choice: 'wait', skill: null, grace_s: 0, job: null, now: null, last: { session: e.hunt.session_id, choice: 'wait', skill: null, done: { state: 'back', at: new Date(Date.parse(e.now) + 600000).toISOString(), hunt: 'millrace_sewer', from: 20, limit: 20, calm: true } } };
+  const o = await open({ ...VIEW, before: twoHeroes([e]) });
+  if (!o.up || !(await wait(o.page, (w) => !!document.querySelector(w + '.dc'), W, 8000))) fails.push('EI-36 CONTROL: no death card for the hero alone');
+  else {
+    await o.page.waitForTimeout(400);
+    await shot(o.page, 'early-back-alone');
+    const card = await text(o.page, W + '.dc-party'), plate = await text(o.page, '.ht-name');
+    if (!/^Return to the Hunt (Risk [^ ]+ )?Depth Limit 20 Returns In (9|10)m Stay in Town$/.test(card)) fails.push('EI-36 alone, the card reads ' + card);
+    if (!/^Returning to .*Sewer in (9|10)m$/.test(plate)) fails.push('EI-36 alone, the plate reads ' + plate);
+  }
+  await o.ctx.close();
 }
 
 /* the slain hero LEADS the party that hunts on (H70): its Hunts window has the way back in as its main press, never a restart on the Risk it died on, and
@@ -1693,11 +1756,15 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-35', recruitLowRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-35', recruitLowRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-36', backRule], ['EI-4', returnRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-36 the card says nothing of the return', 'src/shell/windows/death-iron.js', 'return b && b.session === d.row.session ? b : null;', 'return null;'],
+  ['EI-36 Stay in Town keeps quiet', 'src/shell/windows/death-iron.js', "() => stayInTown(ctx.account, cs)", '() => ({ ok: true })'],
+  ['EI-36 the hero\'s own card reads Idle', 'src/shell/widgets/iron-fallen.js', 'back = out ? null : heroBackOf(cs);', 'back = null;'],
+  ['EI-36 alone, the plate names a last hunt', 'src/shell/widgets/iron-fallen.js', 'if (back) text(', 'if (false) text('],
   ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
   ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'innerHeight < SHORT_PX', 'innerHeight < 0'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],

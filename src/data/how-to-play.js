@@ -34,7 +34,7 @@ import { DEATH_XP_LOSS, DEATH_HOURS } from './hunt-sessions.js';
 import { BLESSING } from './blessings.js';
 import { STAMINA_MAX_MS } from './hunt-sessions.js';
 import { RULED } from './time-blocks.js';
-import { DEPTHS } from './danger.js';
+import { DEPTHS, FALLEN } from './danger.js';
 import { ROAD_RULES } from './roads.js';
 import { TALENT_RESET } from './talent-reset.js';
 import { RECRUITS } from './recruits.js';
@@ -139,7 +139,7 @@ export const HELP_NOTES = Object.freeze([
   note('heroes', 'Several heroes',
     'You start with one hero.\n' + RECRUITS.count + ' more join before the first hunt.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. In a party, the others keep hunting on Steady.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. After ' + FALLEN.backS / 60 + ' minutes, that hero returns to the hunt. In a party, the others hunt on Steady until then.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

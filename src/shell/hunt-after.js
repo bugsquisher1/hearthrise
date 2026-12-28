@@ -23,6 +23,7 @@ import { trainingOf } from '../session/training-sections.js';
 import { townActivityWords, huntName } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { FALLEN } from '../data/danger.js';
 import { trainingOf as trainingHuntOf } from '../data/training.js';
 import { isEventRoom } from '../data/world-boss.js';
 import { jobRecipes } from '../core/trades.js';
@@ -161,6 +162,10 @@ export function afterDoneWords(cs, id, name) {
   /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
   if (d.state === 'keep') return t('away.done_keep', { name });
   if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
+  /* THE RETURN AFTER A DEATH ON BOLD (3506-hero-back.sql): still to come, done, or why it stayed */
+  if (d.state === 'back') return d.hunt ? t('away.done_back', { name, ground: huntName(d.hunt), minutes: FALLEN.backS / 60 }) : '';
+  if (d.state === 'returned') return d.hunt ? t('away.done_returned', { name, ground: huntName(d.hunt) }) : '';
+  if (d.back && d.back !== 'stayed') return t('away.done_back_no', { name });
   /* the last town job (1575-stamina-to-work.sql): on the way, begun, or why it did not begin */
   if (d.kind === 'trade_job') return workDoneWords(d, name);
   if (d.state === 'pending') return t('away.done_pending', { name, skill });

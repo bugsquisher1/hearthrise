@@ -14,7 +14,7 @@
 import { text, prop, attr } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
-import { DEPTH_LIMIT, DEPTHS, RISKS } from '../../data/danger.js';
+import { DEPTH_LIMIT, DEPTHS, FALLEN, RISKS } from '../../data/danger.js';
 import { dangerOf, recordsOf } from '../../session/danger-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -61,5 +61,5 @@ export function patchLimit(det, ctx, o) {
   const said = { best: best === null ? '' : String(best), death: death ? t('depth.death_at', { n: death.depth, ago: ago(serverNowOf(cs) - death.at) }) : '' };
   for (const k of ['best', 'death']) { const p = box.querySelector('[data-k="' + k + '"]'); prop(p, 'hidden', !said[k]); text(p.querySelector('b'), said[k]); }
   /* the tooltip says both too: a low window has no line for them (hunts-iron.css) */
-  attr(box.querySelector('.hw-limit-set'), 'title', [t('depth.limit_tip', { of: DEPTHS }), said.best && t('depth.best_depth') + ': ' + said.best, said.death && t('depth.last_death') + ': ' + said.death].filter(Boolean).join('\n'));
+  attr(box.querySelector('.hw-limit-set'), 'title', [t('depth.limit_tip', { of: DEPTHS, drop: FALLEN.limitDrop }), said.best && t('depth.best_depth') + ': ' + said.best, said.death && t('depth.last_death') + ': ' + said.death].filter(Boolean).join('\n'));
 }

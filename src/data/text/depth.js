@@ -197,6 +197,10 @@ export const DEPTH_TEXT = Object.freeze({
   loss_depth: 'Depth Loss on Death',
   loss_depth_of: 'Up to {n}',
   after_death: 'Risk After a Death',
+  until_return: '{stance} Until the Hero Returns',
+  hero_returns: 'Slain Hero Returns',
+  hero_returns_in: 'After {n}m',
+  limit_after: 'Depth Limit After a Death',
   bold_ends: 'A fight that ends with a hero below {pct}% health also makes the party retreat.',
 
   /* THE GUIDE: THE BOOK'S LEAVES */
@@ -231,7 +235,7 @@ export const DEPTH_TEXT = Object.freeze({
   key_advance: 'Advance',
   death_risk: 'Death Risk',
   bold_head: 'Death on Bold',
-  bold_1: 'The deeper your party is, the more Depths it loses. It also switches to Steady for the rest of the hunt.',
+  bold_1: 'The deeper your party is, the more Depths it loses. The slain hero returns after {minutes} minutes, and the party hunts on Steady until then. Each death also lowers the Depth Limit by {drop} for the rest of the hunt. After a death at Depth Limit {of}, the rest of the hunt is on Steady.',
 
   weakest: 'Strengthen Your Weakest Hero',
   weakest_1: 'One struggling hero stops the whole party from advancing. Better equipment, supplies or healing for that hero takes everyone deeper.',

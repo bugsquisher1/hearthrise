@@ -32,6 +32,7 @@ export const DEATH = {
   died_now: '{died}. {now}.',
   died_by: 'Zabójca: {monster}',
   now_town: 'Znów w mieście',
+  now_back: 'Wróci na polowanie {minutes} minut po śmierci',
   now_alone: 'Poluje solo {ground:w}',
   now_training: 'Trenuje w mieście',
   now_work: 'Pracuje w mieście',

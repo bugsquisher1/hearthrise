@@ -93,6 +93,12 @@ const RULES = {
     const row = M.F.fallenOf(a.account, a.tyler)[0] || {};
     if (row.how !== 'Killed by Sump Slime' || row.why !== 'Out of Cooked Shrimp') return 'the panel says ' + JSON.stringify([row.how, row.why]);
     const solo = M.F.nowWords(world({ solo: true }).tyler);
+    /* slain on Bold it goes back by itself (3506-hero-back.sql), and the line says so; a wait it does not have, or one of a hunt it did not die in, never */
+    const at = T(18), last = (done) => ({ choice: 'wait', last: { session: sid(1), choice: 'wait', done } });
+    a.tyler.sections.hunt_after = last({ state: 'back', at, hunt: SEWER, from: 25, limit: 20, calm: false });
+    const back = M.F.nowWords(a.tyler);
+    a.tyler.sections.hunt_after = last({ state: 'waited', back: 'stayed', at, hunt: SEWER });
+    if (back !== 'Returns to the hunt 15 minutes after the death' || M.F.nowWords(a.tyler) !== 'Back in town') return 'waiting to go back reads ' + back + ', and staying ' + M.F.nowWords(a.tyler);
     return /^Hunting Alone in /.test(solo) || 'hunting alone reads ' + solo;
   },
   'FH-LIST': async (M) => {
@@ -242,6 +248,8 @@ const RULES = {
 
 const MUTANTS = [
   ['FH-CARD', 'src/shell/death-popup.js', "if (showing && !d && showing.cs !== cs", 'if (false'],
+  ['FH-WORDS', 'src/shell/fallen.js', 'if (heroBackOf(cs)) return', 'if (false) return'],
+  ['FH-WORDS', 'src/session/hunt-after-sections.js', "d.state === 'back' && d.atMs", 'd.atMs'],
   ['FH-WORDS', 'src/shell/fallen.js', "monster ? t(byWord()", "false ? t(byWord()"],
   ['FH-WORDS', 'src/shell/fallen.js', "uiIron(document) ? 'death.slain_by'", "uiIron(document) ? 'death.title_by'"],
   ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],

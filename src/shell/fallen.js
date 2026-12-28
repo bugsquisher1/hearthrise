@@ -9,7 +9,7 @@
 //
 //   diedWords(name, hunt, m)      "Tyler was killed by Sump Slime in The Sewer", the one headline of a death
 //   deathLine(cs, name, h, back)  the alert's line and press for the death that ended hunt `h`
-//   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now
+//   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now, or that it returns by itself (3506-hero-back.sql)
 //   wayBackOf(account, cs)        { mate, party, hunt, seated } the own party it fell out of, or null once it is back (or there is none)
 //   fallenOf(account, cs)         the fallen own heroes to list beside `cs`: itself, and the ones out of its party
 //   seatKiller(account, cs, m)    the monster that killed seat `m`, or null
@@ -19,6 +19,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { deathLogOf } from '../session/character-sections.js';
+import { heroBackOf } from '../session/hunt-after-sections.js';
+import { FALLEN } from '../data/danger.js';
 import { huntReportOf } from '../session/report-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { nameOf, bagOf } from '../session/item-sections.js';
@@ -63,6 +65,7 @@ export function deathLine(cs, name, h, back) {
 export function nowWords(cs) {
   const h = huntOf(cs);
   if (h && !h.ended) return trainingOf(h.huntId) ? t('death.now_training') : t('death.now_alone', { ground: huntName(h.huntId) });
+  if (heroBackOf(cs)) return t('death.now_back', { minutes: FALLEN.backS / 60 });
   return openJobOf(cs) ? t('death.now_work') : t('death.now_town');
 }
 

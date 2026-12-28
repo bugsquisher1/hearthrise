@@ -16,7 +16,7 @@ import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { dec, LANG } from '../../data/lang.js';
-import { CLIMB, DEPTHS, RISKS } from '../../data/danger.js';
+import { CLIMB, DEPTHS, FALLEN, RISKS } from '../../data/danger.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { STANCE_IDS, depthOf } from '../../session/danger-sections.js';
 import { readRecords } from '../../session/hunt-records.js';
@@ -177,7 +177,7 @@ function movesLeaf(L, R, o) {
     + table([[[''], ...STANCE_IDS.map((id) => [stanceName(id), on(id)])], [[t('depth.tank_advances')], ...STANCE_IDS.map((id) => [pct(linesOf(id).tankAdvance), on(id)])], [[t('depth.tank_retreats')], ...STANCE_IDS.map((id) => [pct(linesOf(id).tankRetreat), on(id)])],
       [[t('depth.death_risk')], ...STANCE_IDS.map((id) => (RISKS[id].breakOff === false ? [t('depth.possible'), 'is-foe ' + on(id)] : [t('depth.risk_none'), on(id)]))]], 'is-risks')
     + '<dl class="dg-about">' + STANCE_IDS.map((id) => '<dt class="' + on(id) + '">' + esc(stanceName(id)) + '</dt><dd>' + esc(t('depth.about_' + id)) + '</dd>').join('') + '</dl>'
-    + (risk === 'bold' ? '<div class="dg-warn"><b>' + esc(t('depth.bold_head')) + '</b><p>' + esc(t('depth.bold_1')) + '</p></div>' : '');
+    + (risk === 'bold' ? '<div class="dg-warn"><b>' + esc(t('depth.bold_head')) + '</b><p>' + esc(t('depth.bold_1', { minutes: FALLEN.backS / 60, drop: FALLEN.limitDrop, of: DEPTHS })) + '</p></div>' : '');
   R.querySelectorAll('.dg-lines').forEach((el, i) => {
     const l = linesOf(STANCE_IDS[i]), w = Math.floor(el.lastElementChild.clientWidth / 2);
     drawLines(el.querySelector('canvas'), w, l);

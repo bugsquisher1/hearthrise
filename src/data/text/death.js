@@ -45,6 +45,7 @@ export const DEATH_TEXT = Object.freeze({
   died_now: '{died}. {now}.',
   died_by: 'Killed by {monster}',
   now_town: 'Back in town',
+  now_back: 'Returns to the hunt {minutes} minutes after the death',
   now_alone: 'Hunting Alone in {ground}',
   now_training: 'Training in Town',
   now_work: 'Working in Town',

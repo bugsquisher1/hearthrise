@@ -12,7 +12,7 @@ import '../../../data/text/late/depth.js';
 import '../../../data/text/late/book.js';
 import { t } from '../../../render/player-text.js';
 import { dec } from '../../../data/lang.js';
-import { CLIMB, DEPTHS, RISKS } from '../../../data/danger.js';
+import { CLIMB, DEPTHS, FALLEN, RISKS } from '../../../data/danger.js';
 import { SCENE_SIZES } from '../../../data/depth-scenes.js';
 import { STANCE_IDS, dangerOf, onScale, riskOn } from '../../../session/danger-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -81,5 +81,5 @@ function riskPage(k, L, R, o) {
   L.append(k.el('table', 'bk-table is-depths', k.el('thead', '', k.el('tr', '', k.el('th', ''), ...STANCE_IDS.map((id) => k.el('th', on(id), stanceName(id))))),
     k.el('tbody', '', row('depth.tank_advances', (id) => pct(linesOf(id).tankAdvance)), row('depth.tank_retreats', (id) => pct(linesOf(id).tankRetreat)), row('depth.death_risk', (id) => (RISKS[id].breakOff === false ? [t('depth.possible'), 'is-foe'] : t('depth.risk_none'))))));
   R.append(...STANCE_IDS.flatMap((id, i) => [k.head(stanceName(id), i ? null : k.link(depthName('depth'), 'grounds', 'depth')), para(t('depth.about_' + id))]),
-    k.head(t('depth.bold_head')), para(t('depth.bold_1')), k.head(t('depth.weakest')), para(t('depth.weakest_1')), k.head(t('depth.wisely')), para(t('depth.wisely_1')));
+    k.head(t('depth.bold_head')), para(t('depth.bold_1', { minutes: FALLEN.backS / 60, drop: FALLEN.limitDrop, of: DEPTHS })), k.head(t('depth.weakest')), para(t('depth.weakest_1')), k.head(t('depth.wisely')), para(t('depth.wisely_1')));
 }

@@ -68,7 +68,7 @@ export const DEPTH = Object.freeze({
 
   /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
   limit: 'Limit Głębi',
-  limit_tip: 'Największa Głębia, na którą drużyna może zejść przy Śmiałym Ryzyku. Na Głębiach większych niż {of} bohaterowie giną częściej, a po śmierci bohatera reszta polowania toczy się przy Zwykłym Ryzyku.',
+  limit_tip: 'Największa Głębia, na którą drużyna może zejść przy Śmiałym Ryzyku. Na Głębiach większych niż {of} bohaterowie giną częściej. Każda śmierć obniża ten limit o {drop} do końca polowania.',
   higher_risk: 'Większe ryzyko śmierci',
   limit_less: 'Zmniejsz Limit Głębi',
   limit_more: 'Zwiększ Limit Głębi',
@@ -188,6 +188,10 @@ export const DEPTH = Object.freeze({
   loss_depth: 'Utrata Głębi po śmierci',
   loss_depth_of: 'Do {n}',
   after_death: 'Ryzyko po śmierci',
+  until_return: '{stance} do powrotu bohatera',
+  hero_returns: 'Powrót poległego bohatera',
+  hero_returns_in: 'Po {n}m',
+  limit_after: 'Limit Głębi po śmierci',
   bold_ends: 'Drużyna cofa się także wtedy, gdy na koniec walki bohater ma poniżej {pct}% zdrowia.',
   back: 'Wróć do mapy',
   tab_rewards: 'Głębia i nagrody',
@@ -219,7 +223,7 @@ export const DEPTH = Object.freeze({
   key_advance: 'Zejście',
   death_risk: 'Ryzyko śmierci',
   bold_head: 'Śmierć na Śmiałym',
-  bold_1: 'Im głębiej jest drużyna, tym więcej Głębi traci. Ryzyko zmienia się też na Zwykłe do końca polowania.',
+  bold_1: 'Im głębiej jest drużyna, tym więcej Głębi traci. Poległy bohater wraca po {minutes} minutach, a do tego czasu drużyna poluje przy Zwykłym Ryzyku. Każda śmierć obniża też Limit Głębi o {drop} do końca polowania. Po śmierci przy Limicie Głębi {of} reszta polowania toczy się przy Zwykłym Ryzyku.',
   weakest: 'Wzmocnij najsłabszego bohatera',
   weakest_1: 'Jeden słabszy bohater zatrzymuje całą drużynę. Lepszy sprzęt, zapasy lub leczenie tego bohatera pozwolą wszystkim zejść głębiej.',
   wisely: 'Wybieraj łowisko z rozwagą',

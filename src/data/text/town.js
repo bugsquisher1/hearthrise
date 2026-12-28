@@ -49,7 +49,7 @@ export const TOWN_TEXT = Object.freeze({
   depth: Object.freeze({
     /* THE DEPTH LIMIT on the Risk pick, which today's Hunts window draws too (windows/depth-limit.js, company-pane.js) */
     limit: 'Depth Limit',
-    limit_tip: 'The deepest Depth your party can reach on Bold. Past Depth {of}, heroes are more likely to die, and after a death the rest of the hunt is on Steady.',
+    limit_tip: 'The deepest Depth your party can reach on Bold. Past Depth {of}, heroes are more likely to die. Each death lowers this limit by {drop} for the rest of the hunt.',
     higher_risk: 'Higher Death Risk',
     limit_less: 'Lower Depth Limit',
     limit_more: 'Raise Depth Limit',

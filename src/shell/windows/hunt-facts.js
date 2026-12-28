@@ -13,10 +13,10 @@
 import '../../data/text/late/depth.js';
 import { rows, text, attr, element, prop, cls } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole, gold } from '../../render/format.js';
+import { MINUS, whole, gold } from '../../render/format.js';
 import { blessingsOf } from '../../session/item-sections.js';
 import { STANCE_IDS } from '../../session/danger-sections.js';
-import { RISKS } from '../../data/danger.js';
+import { FALLEN, RISKS } from '../../data/danger.js';
 import { DEATH_XP_LOSS, DEATH_HOURS } from '../../data/hunt-sessions.js';
 import { dec } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
@@ -32,6 +32,10 @@ import { tipCard, tipLine, tipRow, hover } from './depth-bits.js';
 
 const safe = (risk) => risk === 'careful' || risk === 'steady';
 const LOSS_PCT = Math.round(DEATH_XP_LOSS * 100);
+
+/* A HERO SLAIN ON BOLD GOES BACK BY ITSELF (3506-hero-back.sql), unless its party comes home with it (the party's own setting) */
+const afterDeathRows = (risk, party) => (risk !== 'bold' || (party && party.fallTogether) ? [['depth.after_death', stanceName(RISKS[risk].afterDeath), '']]
+  : [['depth.hero_returns', t('depth.hero_returns_in', { n: FALLEN.backS / 60 }), ''], ['depth.after_death', t('depth.until_return', { stance: stanceName(RISKS[risk].afterDeath) }), ''], ['depth.limit_after', MINUS + FALLEN.limitDrop, '']]);
 
 /**
  * The facts as rows: { share, death } where each row is [labelKey, value, tone, tooltip?] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
@@ -57,7 +61,7 @@ export function groundFacts(v) {
     /* the held Blessings cut the skills' share too (hunt-sessions.js "THE DEATH"): the party's dearest, "Up to" where its heroes differ */
     const cuts = [cut, ...others.map((o) => o.cut || 0)], least = Math.min(...cuts), pct = dec(Math.round(LOSS_PCT * (1000 - least) / 100) / 10);
     death.push(['hunts.f_skill_loss', t(Math.max(...cuts) > least ? 'hunts.f_skill_loss_to' : 'hunts.f_skill_loss_of', { pct }), '']);
-    if (RISKS[risk]) death.push(['depth.loss_depth', t('depth.loss_depth_of', { n: deathLoss(r.hunt) }), ''], ['depth.after_death', stanceName(RISKS[risk].afterDeath), '']);
+    if (RISKS[risk]) death.push(['depth.loss_depth', t('depth.loss_depth_of', { n: deathLoss(r.hunt) }), ''], ...afterDeathRows(risk, party));
   }
   const blessed = (cut > 0 ? 1 : 0) + others.filter((o) => o.cut > 0).length, all = others.length + 1;
   if (others.length) {
@@ -163,7 +167,7 @@ export function riskTip(id, det) {
 
 /** What a death on Bold takes with the Blessings held, a tooltip row each, for the page `det`; in a boss's `room` with no Depth and no Risk after it. */
 export function lossRows(det, room = false) {
-  const v = FACTS.get(det), skip = ['hunts.f_next_blessing', ...(room ? ['depth.loss_depth', 'depth.after_death'] : [])];
+  const v = FACTS.get(det), skip = ['hunts.f_next_blessing', ...(room ? ['depth.loss_depth', 'depth.after_death', 'depth.hero_returns', 'depth.limit_after'] : [])];
   return v ? groundFacts({ ...v, risk: 'bold' }).death.slice(1).filter((x) => !skip.includes(x[0])).map((x) => tipRow(t(x[0]), x[1])).join('') : '';
 }
 /* the strip's tooltip: each loss in the hero's own numbers, the next Blessing's price, and the rule */

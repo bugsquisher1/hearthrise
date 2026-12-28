@@ -244,6 +244,9 @@ export const AWAY_TEXT = Object.freeze({
   /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
   done_keep: '{name} is heading back out.',
   done_kept: '{name} kept hunting {ground}.',
+  done_back: '{name} returns to {ground} {minutes} minutes after the death.',
+  done_returned: '{name} returned to {ground}.',
+  done_back_no: '{name} could not return to the hunt.',
 
   /* CARRY ON (Tyler RULED 27-1, 2026-11-20; src/shell/carry-on.js, 1024-carry-on.sql): the return card's one press for the whole account, and
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}

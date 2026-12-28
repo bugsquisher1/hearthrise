@@ -86,7 +86,7 @@ begin
     and not exists (select 1 from public.hunt_sessions o where o.instance_id = v_i.id and o.id <> v_s.id and (o.after_done->>'state') = 'back'
                        and coalesce((o.after_done->>'calm')::boolean, false) = false);
   return jsonb_build_object('state', 'back', 'at', v_s.ended_at + make_interval(secs => r.back_s), 'hunt', v_s.hunt_id,
-                            'limit', greatest(r.depth_limit_min, v_limit - r.back_drop), 'calm', v_calm)
+                            'from', v_limit, 'limit', greatest(r.depth_limit_min, v_limit - r.back_drop), 'calm', v_calm)
       || case when v_hours is not null then jsonb_build_object('hours', v_hours) else '{}'::jsonb end;
 end $fn$;
 

@@ -40,7 +40,7 @@ export function patchHitsTab(root, ctx) {
   if (!hero) return;
   const list = hitTable(hero), u = heroUnit(hero), worth = (n) => skillWorth(u.skill, hero.levels[u.skill] + n, hero).dealt, name = SKILLS_DEF[u.skill].name;
   draw(root.querySelector('.ic-a'), table('character.sec_damage', 'character.hit', list.filter((r) => r.kind === 'hit')) + '<div class="ic-gap"></div>' + table('character.sec_healing', 'character.amount', list.filter((r) => r.kind !== 'hit'))
-    + '<div class="ic-gap"></div><p class="ic-mut">' + esc(t('character.counted_note')) + '</p><p class="ic-mut">' + esc(t('character.crit_note')) + '</p>');
+    + '<div class="ic-gap"></div><p class="ic-mut">' + esc(t('character.counted_note')) + '</p><p class="ic-mut">' + esc(t('character.crit_note')) + '</p><p class="ic-mut">' + esc(t('character.left_out_note')) + '</p>');
   draw(root.querySelector('.ic-b'), addsHtml(hero)
     + '<div class="ic-gap"></div>' + IK.sec(t('character.sec_basic')) + IK.row(t('sheet.hit_chance'), percent(u.accuracy * 100)) + IK.row(t('sheet.critical_chance'), percent(critChancePm(u) / 10)) + IK.row(t('character.crit_damage'), '+' + percent((COMBAT_BALANCE.critMult - 1) * 100))
     + '<div class="ic-gap"></div>' + IK.sec(t('character.sec_more')) + MORE.map((n) => IK.row('+' + n + ' ' + name, signedShare((1 + worth(n)) / (1 + worth(0)) - 1) + ' ' + t('character.damage'))).join(''));

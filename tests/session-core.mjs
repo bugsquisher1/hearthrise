@@ -152,7 +152,7 @@
 //   LVL-2  no `level` block (or a broken one) draws no Level anywhere: never this build's curve as a fallback
 //   LVL-3  a hunt on screen: the pushed frame's Level replaces the load's at once, the Level XP unmoved
 //   REST-1 a hero in town rests on every screen, read or not (QA pass 10): the stamina SHOWN is the server's read at the server's clock now
-//          by the engine's own rest step, to the cap; what a gate reads is the read itself; a hunter's and a clockless one's never move
+//          by the engine's own rest step, to the cap; what a gate reads is the read itself; a hunter spends by the same step; a clockless one's never moves
 //   WATCH-1 the server's watched mark (`watched`, 1060-watched-stamp.sql) is REPLACED by every envelope and read in the stamp's shape,
 //          each field the server's or dropped (the away card's baseline: shell-core R3w)
 //   LOOK-1 the hero you play wears its OWN party seat's look (by `self_seat`), never another seat's: in town no seat has a unit, so
@@ -3729,7 +3729,8 @@ async function rules(M) {
       ['in town 51 min on (5:15h to 6:06h)', shown(s, AT + 51 * 60000), [5.25, 5.25 + 51 / 60]],
       ['rested to the cap', shown(s, AT + 20 * H), [5.25, 12]],
       ['over the cap, bought: rest takes nothing', shown(Object.assign({}, s, { ms: 13 * H }), AT + H), [13, 13]],
-      ['in a hunt', shown(Object.assign({}, s, { hunting: true }), AT + H), [5.25, 5.25]],
+      ['in a hunt it spends', shown(Object.assign({}, s, { hunting: true }), AT + H), [5.25, 4.25]],
+      ['in a hunt, to nothing', shown(Object.assign({}, s, { hunting: true }), AT + 9 * H), [5.25, 0]],
       ['no server clock yet', shown(s, null), [5.25, 5.25]],
     ];
     for (const [why, got, want] of cases) if (JSON.stringify(got) !== JSON.stringify(want)) return why + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
@@ -3799,10 +3800,10 @@ const MUTANTS = [
   ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
   ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
   ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
-  ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms', 'shownMs: s.ms'],
+  ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: moves ? staminaStep(s.ms, now - at, s.hunting, s.max_ms) : s.ms', 'shownMs: s.ms'],
   ['All characters holds the last read\'s stamina (QA pass 10)', 'src/session/party-sections.js', 'staminaMs: s ? s.shownMs : null,', 'staminaMs: s ? s.msLeft : null,'],
-  ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'const rests = s.hunting === false && ', 'const rests = '],
-  ['a gate reads the rested figure', 'src/session/hunt-sections.js', 'return { msLeft: s.ms, shownMs:', 'return { msLeft: rests ? s.ms + now - at : s.ms, shownMs:'],
+  ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'staminaStep(s.ms, now - at, s.hunting, s.max_ms)', 'staminaStep(s.ms, now - at, false, s.max_ms)'],
+  ['a gate reads the rested figure', 'src/session/hunt-sections.js', 'return { msLeft: s.ms, shownMs:', 'return { msLeft: moves ? s.ms + now - at : s.ms, shownMs:'],
   /* QA9 #1: the hero you play found by unit, so in town (no units) it wears the first town seat's look */
   ['the hero you play wears the first town seat\'s look (QA9 #1)', 'src/session/hunt-sections.js', '  return party.members.find((m) => m.seat === party.selfSeat) || null;', '  return party.members.find((m) => m.unit === party.self) || null;'],
   ['a refused priced press leaves the stale quote on screen (lane/a-quote-changed)', 'src/session/quoted-ask.js', 'if (refusedByServer(ans) && cs', 'if (false && cs'],

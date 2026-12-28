@@ -409,7 +409,9 @@ async function runTests(M) {
       return [calls.map((c) => c.name).filter((n) => /hunt_party_leave|hunt_enter$/.test(n)).join(), sc];
     };
     const rested = { hunting: false, ms: 3600000, max_ms: 36000000, at: null }, state = clone(FIX.state || {}), room = { inventory: {}, state: { ...state, bank_cap: 100 }, stamina: rested };
-    eq((await press(room))[0], 'hr_hunt_party_leave,hr_hunt_enter', 'CONTROL: a hero free to go leaves, then enters');
+    const [none, asking] = await press(room);
+    eq([none, asking.msg], ['', 'Leave the party?'], 'one press asks, with nothing else to warn of (play review 2026-12-28)');
+    eq((await press(room, 2))[0], 'hr_hunt_party_leave,hr_hunt_enter', 'CONTROL: a hero free to go leaves, then enters');
     eq((await press({ ...room, trade_jobs: { trades: {}, job: { id: 'j', recipe: 'copper_ore', name: 'Copper Ore', count: 5, started_at: '2026-10-18T10:00:00Z', ends_at: '2026-10-18T12:00:00Z' } } }, 2))[0], '', 'at a job: nothing is sent');
     eq((await press({ ...room, inventory: { rat_tail: 2, bones: 3 }, state: { ...state, bank_cap: 2 } }, 2))[0], '', 'with a full bag: nothing is sent');
     eq((await press({ ...room, stamina: { ...rested, ms: 0 } }, 2))[0], '', 'with no Stamina: nothing is sent');

@@ -20,7 +20,7 @@ import { IK } from '../../render/iron-kit.js';
 import { deathLogOf, gmOf } from '../../session/character-sections.js';
 import { nameOf, bagOf } from '../../session/item-sections.js';
 import { fateOf } from '../../session/item-fates.js';
-import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
+import { groundsSeenOf, huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { worldBossOf } from '../../session/world-boss.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { ranDry } from '../supply-dry.js';
@@ -106,7 +106,9 @@ export function highlightsOf(cur, cards, heroes) {
   const same = set.length > 0 && set.length === cards.size && set.every(([, l]) => l.xpH === set[0][1].xpH);
   const bests = (same ? set.slice(0, 1) : set).map(([name, l]) => [same ? t('hunts.f_best') : t('summary.rp_best_by', { name }), t('hunts.f_per_h', { n: whole(l.xpH), unit: 'XP' }), 'gold']);
   const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m]).sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss)).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
-  const opened = placesOpened(cur.lvFrom, cur.lvTo).slice(0, 2).map((p) => [t('early.nu_opened'), p.name, 'gold']);
+  /* a hunting ground is open before its Levels, so it is the next one to try, never "Unlocked", and one these heroes hunted is no news (review 2026-12-28) */
+  const seen = new Set(heroes.flatMap((o) => [...groundsSeenOf(o)]));
+  const opened = placesOpened(cur.lvFrom, cur.lvTo).filter((p) => !p.hunt || !seen.has(p.hunt)).slice(0, 2).map((p) => [p.hunt ? t('early.nu_ground') : t('early.nu_opened'), p.name, 'gold']);
   return [...opened, ...bests, ...firsts, ...retreatsOf(depthOf(cur, cards), cards.size > 1), ...ranDry(cards, heroes), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
 }
 

@@ -42,7 +42,7 @@ import { traitHomes } from '../render/source-names.js';
 import { GEAR_STEPS } from '../data/gear-steps.js';
 import { CARRY_RANK_FROM } from '../data/carry-ranks.js';
 import { GLOSSARY } from '../data/glossary.js';
-import { DANGER, DANGER_GROUNDS, PAY, POWER } from '../data/danger.js';
+import { DANGER, DANGER_GROUNDS, DEEP, DEPTHS, PAY, POWER } from '../data/danger.js';
 import { USUAL_SKILL } from '../data/bands.js';
 import { levelShareXp, levelShareAt, refKillsOf, hoursForLevel, wholePullPay, partyPayOf, REF_HEROES } from '../core/hunt/danger.js';
 
@@ -228,7 +228,7 @@ export function formulaPages(heroLevel = null) {
         result: levelDeathLoss(deathXp), blessed: levelDeathLoss(deathXp, DEATH_XP_LOSS * (1000 - oneCut) / 1000) } },
     /* WHY A LOWER HERO EARNS FEWER XP A KILL IN THE SAME PARTY (Tyler 2026-12-20): each kill pays a slice of the hero's OWN next Level */
     ...(pg ? [{ id: 'party_xp',
-      terms: { kills: refKillsOf(pg), party: partyPayOf(REF_HEROES), coop: partyPayOf(REF_HEROES, 2), step: PAY.payStepXp },
+      terms: { kills: refKillsOf(pg), party: partyPayOf(REF_HEROES), coop: partyPayOf(REF_HEROES, 2), step: PAY.payStepXp, deep: { from: DEPTHS, more: (1 + PAY.payStepXp) ** DEEP.stepsPerDepth - 1 } },
       example: { inputs: { ground: huntName(pg.id), heroes: REF_HEROES, lo: { level: lo.level, need: lo.need, hours: lo.hours, ratio: lo.ratio },
         hi: { level: hi.level, need: hi.need, hours: hi.hours, ratio: hi.ratio } }, result: lo.xp, other: hi.xp } }] : []),
   ];

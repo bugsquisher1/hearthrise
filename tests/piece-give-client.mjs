@@ -168,7 +168,9 @@ async function pure(base) {
   if (news.some((n) => n.id === 'piece:' + C)) out.push('PG-C4 a given piece is said as this hero\'s find');
   for (const n of news) told.add(n.id);
   if (PW.pieceNewsOf(lit, (id) => told.has(id), 'Rook', NOW).some((n) => n.id === 'gift:' + C)) out.push('PG-C4 a gift said twice');
-  if (PW.pieceNewsOf(lit, () => false, 'Rook', NOW + 3600000).some((n) => n.id === 'gift:' + C)) out.push('PG-C4 an hour-old gift is news');
+  /* a gift that came while the player was away for the night is still told, four days on it is not (review 2026-12-28) */
+  if (!PW.pieceNewsOf(lit, () => false, 'Rook', NOW + 10 * 3600000).some((n) => n.id === 'gift:' + C)) out.push('PG-C4 a gift that came overnight is never told');
+  if (PW.pieceNewsOf(lit, () => false, 'Rook', NOW + 4 * 86400000).some((n) => n.id === 'gift:' + C)) out.push('PG-C4 a four-day-old gift is news');
   if (PW.pieceNewsOf(csOf({ pieces: SECTION, hunt: { session_id: 's1', ended: false } }, 1), () => false, 'Kell', NOW).some((n) => n.id === 'gift:' + C)) out.push('PG-C4 another hero\'s gift is news here');
   return out;
 }
@@ -196,7 +198,7 @@ const MUTANTS = [
   ['a gift is never news', 'src/shell/piece-words.js', '  return [...found, ...gifts];', '  return found;'],
   ['another hero\'s gift is news', 'src/shell/piece-words.js', 'sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn', 'sec.pieces.filter((p) => p.given && !p.worn'],
   ['a gift is said twice', 'src/shell/piece-words.js', "\n    && !told('gift:' + p.id))", ')'],
-  ['an old gift is news', 'src/shell/piece-words.js', ' && nowMs - p.given.atMs <= PIECE_NEWS_MS', ''],
+  ['an old gift is news', 'src/shell/piece-words.js', ' && nowMs - p.given.atMs <= GIFT_NEWS_MS', ''],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-give-client.mjs', pure, mutants: MUTANTS,

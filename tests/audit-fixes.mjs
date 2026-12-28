@@ -37,6 +37,10 @@
 //   AF-17 STORAGE'S SPARE GEAR is sold in one press through whatever space the bags have, and a full bag with nothing to sell is offered a bigger one (132)
 //   AF-18 WHAT LIES IN STORAGE ALONE SELLS among several picked in All Heroes, practice items too, and what has no Shop price is counted (Tyler 2026-12-27)
 //   AF-19 A SALE OF MORE THAN BUY BACK HOLDS says so before it, with the server's own number, in the Shop, All Heroes and the Inventory
+//   AF-20 GO ALONE ASKS before it leaves the party, whatever else it has to warn of (play review 2026-12-28, 17)
+//   AF-21 A LINE THAT IS OVER GOES: the walk home to join a party, and a clan's invitation (19, 20)
+//   AF-22 A LEVEL REACHED never calls a hunting ground Unlocked, nor names one already hunted (25)
+//   AF-23 THE BOOK'S XP FOR A DEPTH is a whole Depth's, not one of its steps (22)
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -273,6 +277,32 @@ async function pure(base) {
   for (let i = 0; i < 60 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
   ok('AF-18', sold.length === 13 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
   ok('AF-18', /sale\.n && sale\.unsold \? .*'allheroes\.unsold_stay'/.test(src('shell/windows/all-heroes/aside.js')), 'the page says how many have no Shop price');
+  /* AF-20: Go Alone always asks before it leaves the party */
+  const { aloneAsk } = await mod('shell/windows/hunt-alone.js'), asks = aloneAsk(hero(0, 2, four), 'no_such_ground');
+  ok('AF-20', !!asks && asks.words === 'Leave the party?' && asks.only === true, 'Go Alone with nothing else to warn of asks to leave the party', asks);
+
+  /* AF-21: a line that is over goes: "Returning to town to join…" once the hero sits in the party it left for, a clan's invitation once the account is in a clan */
+  const { shownAlerts } = await mod('shell/widgets/alerts.js'), OTHER = 'bbbbbbbb-2222-3333-4444-555555555555';
+  const walk = (leaves) => shownAlerts({ peers: () => [hero(0, 1, four)], alerts: { list: () => [{ key: 'k', slot: 0, kind: 'party', text: 'x', leaves }] } }).length;
+  ok('AF-21', walk(OTHER) === 0 && walk(null) === 0 && walk(PARTY) === 1 && walk(undefined) === 1, 'the walk home is said until the hero is in the new party', [walk(OTHER), walk(null), walk(PARTY), walk(undefined)]);
+  const watch = await mod('shell/social-watch.js'), gone = [];
+  const clanned = (clan) => { gone.length = 0; let tell = null; const social = { chat: { clan, loading: true }, friends: { incoming: () => [] }, whispers: { conversations: () => [], lines: () => [] }, subscribe: (f) => { tell = f; return () => {}; } };
+    const w = watch.mountSocialWatch({ social, viewed: null, characters: () => [], character: () => null }, { list: () => [{ key: 'c', kind: 'claninvite', id: 'claninvite:1' }], say() {}, dismiss: (k) => gone.push(k) }); tell(); w.destroy(); return [...new Set(gone)]; };
+  ok('AF-21', same(clanned('clan:1'), ['c']) && same(clanned(null), []), 'a clan invitation goes once the account is in a clan', [clanned('clan:1'), clanned(null)]);
+
+  /* AF-22: what a Level reached: a ground already hunted is no news, and a ground is never "Unlocked" (it is open before its Levels) */
+  const side = await mod('shell/windows/report-side.js'), { TOWER_RULES } = await mod('data/tower.js');
+  const reached = (grounds) => side.highlightsOf({ lvFrom: ground.band[0] - 1, lvTo: ground.band[0], standing: [] }, new Map(), [hero(0, 1, four, { hunt_bests: { min_ms: 1, grounds } })]).filter((r) => r[1] === ground.name).map((r) => r[0]);
+  ok('AF-22', same(reached({}), ['Next Hunting Ground']) && same(reached({ [ground.id]: {} }), []), 'a ground hunted before its Level is not told as new', [reached({}), reached({ [ground.id]: {} })]);
+  const tower = side.highlightsOf({ lvFrom: TOWER_RULES.minLevel - 1, lvTo: TOWER_RULES.minLevel, standing: [] }, new Map(), [hero(0, 1, four)]).map((r) => r[0]);
+  ok('AF-22', tower.includes('Unlocked'), 'the Tower still is', tower);
+
+  /* AF-23: the Book's XP for a Depth is what a Depth pays, on the ground's own rule */
+  const danger = await mod('core/hunt/danger.js'), { DANGER_GROUNDS, DEEP } = await mod('data/danger.js'), wiki = src('shell/wiki-model.js');
+  const g = DANGER_GROUNDS.hasks_ford, paid = danger.levelShareXp(g.refLevel, g.topStep + DEEP.stepsPerDepth, { id: 'hasks_ford' }) / danger.levelShareXp(g.refLevel, g.topStep, { id: 'hasks_ford' }) - 1;
+  const { PAY } = await mod('data/danger.js');
+  ok('AF-23', Math.abs(paid - ((1 + PAY.payStepXp) ** DEEP.stepsPerDepth - 1)) < 1e-9 && wiki.includes('more: (1 + PAY.payStepXp) ** DEEP.stepsPerDepth - 1') && src('shell/windows/book-iron/page-formula.js').includes("t('book.each_depth', { n: T.deep.from })"), 'a Depth past 20 pays the figure the Book says', paid);
+
   /* AF-19: a sale of more than Buy Back holds says so first, with the server's own number, on each screen that sells many */
   const note = await mod('shell/buyback-note.js'), most = /c_most constant int := (\d+);/.exec(readFileSync(join(ROOT, 'supabase/migrations/1992-store-buyback.sql'), 'utf8'))[1];
   ok('AF-19', note.buybackNote(Number(most)) === '' && note.buybackNote(Number(most) + 1).includes(' ' + most + ' items sold'), 'the line stands from the first sale past the server\'s number', [most, note.buybackNote(11)]);
@@ -285,6 +315,11 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['Go Alone leaves with no question', 'src/shell/windows/hunt-alone.js', "{ key: 'alone:leave', words: leave, only: true }", 'null'],
+  ['the walk home is said after it is over', 'src/shell/widgets/alerts.js', '.filter((a) => !arrived(ctx, a))', ''],
+  ['a clan invitation stands in a clan', 'src/shell/social-watch.js', " || (a.kind === 'claninvite' && social.chat && social.chat.clan)", ''],
+  ['a hunted ground is news', 'src/shell/windows/report-side.js', '!p.hunt || !seen.has(p.hunt)', 'true'],
+  ['the Book says a step for a Depth', 'src/shell/wiki-model.js', '** DEEP.stepsPerDepth - 1', '- 1'],
   ['a sale from Storage stops at the first bag\'s space', 'src/shell/windows/all-heroes/sell.js', 'left = left.filter((x) => !at.take.includes(x));', 'left = [];'],
   ['what lies in Storage alone has no price', 'src/shell/windows/all-heroes/sell.js', 'if (s && !x.cs && s.stored.has(x.id)) return s.stored.get(x.id);', ''],
   ['what is not sold is not said', 'src/shell/windows/all-heroes/aside.js', 'sale.n && sale.unsold ?', 'false ?'],
@@ -356,5 +391,5 @@ const MUTANTS = [
   ['two Alls in the Market', 'src/shell/windows/market/iron-browse.js', "id === 'all' ? t('market.mi_all_goods') : ", ''],
 ];
 
-runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-19)' })
+runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-23)' })
   .then((code) => process.exit(code));

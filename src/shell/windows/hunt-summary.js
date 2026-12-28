@@ -322,7 +322,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* ...and Go alone's, by its own rule (aloneAsk) */
     const aloneNow = alone ? aloneAsk(cs, again.hunt) : null, aloneUp = !!aloneNow && askStands(sc, aloneNow.key);
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !aloneUp && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
-    text(root.querySelector('[data-hs-act="again-alone"]'), t(aloneUp ? 'controls.enter_anyway' : 'summary.again_alone'));
+    text(root.querySelector('[data-hs-act="again-alone"]'), aloneUp ? (aloneNow.only ? t('hud.ir_leave_party') : t('controls.enter_anyway')) : t('summary.again_alone'));
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
     text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));

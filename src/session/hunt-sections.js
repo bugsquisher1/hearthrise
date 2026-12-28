@@ -356,9 +356,9 @@ export function premiumOf(cs) {
 }
 
 /**
- * `stamina` (hr_stamina_view { ms, at, max_ms, hunting }): the pool at `at` and the cap, ms. A HERO IN TOWN RESTS, read or not (QA pass 10:
- * All characters held 5:15h while the server said 6:06h): no answer comes while it stands there, so `shownMs` is the same read at the
- * server's clock now, by the engine's own rest step (staminaStep, the rule hr_stamina_of reads by). Screens SAY shownMs; a gate, a price or
+ * `stamina` (hr_stamina_view { ms, at, max_ms, hunting }): the pool at `at` and the cap, ms. A HERO IN TOWN RESTS and one in a hunt SPENDS, on
+ * screen or not (QA pass 10; review 2026-12-28: the party panel held 4h 6m for a hero the server had at 2h 24m), so `shownMs` is the same read
+ * at the server's clock now, by the engine's own step (staminaStep, the rule hr_stamina_of reads by). Screens SAY shownMs; a gate, a price or
  * an intent reads msLeft, the server's own word, and each envelope replaces both (CLAUDE.md §6).
  */
 export function staminaOf(cs) {
@@ -366,8 +366,8 @@ export function staminaOf(cs) {
   if (!s || num(s.ms) === null) return null;
   const at = typeof s.at === 'string' ? Date.parse(s.at) : NaN;
   const now = typeof cs.serverNow === 'function' ? cs.serverNow() : NaN;
-  const rests = s.hunting === false && Number.isFinite(at) && Number.isFinite(now) && now > at && num(s.max_ms) !== null;
-  return { msLeft: s.ms, shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms, capMs: num(s.max_ms),
+  const moves = typeof s.hunting === 'boolean' && Number.isFinite(at) && Number.isFinite(now) && now > at && num(s.max_ms) !== null;
+  return { msLeft: s.ms, shownMs: moves ? staminaStep(s.ms, now - at, s.hunting, s.max_ms) : s.ms, capMs: num(s.max_ms),
     atMs: Number.isFinite(at) ? at : null, hunting: bool(s.hunting) };
 }
 

@@ -22,7 +22,7 @@ import { t } from '../render/player-text.js';
 const PLACES = Object.freeze([...new Set(Object.values(HUNT_GROUNDS).map((g) => g.hunt))].map((id) => HUNT_INDEX[id])
   .filter((h) => h && h.staged !== true).map((h) => ({ hunt: h.id, name: () => h.name, level: h.band[0] }))
   .concat([{ hunt: null, name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }]).sort((a, b) => a.level - b.level));
-const said = (p) => ({ name: p.name(), level: p.level });
+const said = (p) => ({ name: p.name(), level: p.level, hunt: p.hunt });
 
 /** The nearest place past hero Level `level`: { name, level }, or null past the last. Pure. */
 export function nextPlace(level, here = null) {

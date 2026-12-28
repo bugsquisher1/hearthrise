@@ -50,6 +50,8 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'hearthforged', 'signature'
 /* the section's finds a frame carries (an unviewed hero's) are news while they are this fresh on the server's clock; older ones are the
    return card's line (away.js) */
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
+/* ...and for how long a gift is: it may come while the player is away for the night, and no report says it (review 2026-12-28) */
+export const GIFT_NEWS_MS = 3 * 86400000;
 /* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
 export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
 
@@ -121,7 +123,7 @@ export function pieceNewsOf(cs, told, who, nowMs) {
         cue: findCue(p), find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
     hero: who, place, at: p.atMs }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
-  const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
+  const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= GIFT_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({
     id: 'gift:' + p.id, kind: 'rare', session: null, item: p.base, piece: p,
     text: t('item.piece_given_by', { standing: standingWord(p), by: p.given.by, hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),

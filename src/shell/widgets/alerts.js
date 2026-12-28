@@ -111,12 +111,19 @@ function addSeal(row, a) {
 /* MANY HEROES, ONE LINE (QA pass 16: four heroes earning the Warden at once stood four lines over the fight): the lines of a kind that merges
    (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
+/* "Returning to town to join…" is over once that hero sits in another party than the one it left (`leaves`, null for none; review 2026-12-28) */
+function arrived(ctx, a) {
+  if (a.leaves === undefined) return false;
+  const cs = ctx.peers().find((p) => p.slot === a.slot), p = cs ? partyMembershipOf(cs) : null;
+  return !!p && p.id !== a.leaves;
+}
+
 export function shownAlerts(ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
      WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
      moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
   if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];
-  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
+  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log).filter((a) => !arrived(ctx, a)) : [];
   const out = [], one = new Map();
   const parties = new Map();
   for (const a of all) {
@@ -258,6 +265,7 @@ async function settle(ctx, el, a, send) {
   if (!cs) return;
   ctx.alerts.mark(a.key, true, '');
   renderAlerts.patch(el, ctx);
+  const from = partyMembershipOf(cs), leaves = from ? from.id : null;
   let r;
   try { r = await send(cs); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r.ok) ctx.alerts.dismiss(a.key);
@@ -267,7 +275,7 @@ async function settle(ctx, el, a, send) {
      refusal's own re-read took the line down before its reason was on it: the reason stands on a line of its own. A Join that worked says who
      joined, as the Party window does, or that the hero is still walking home for it. */
   const said = a.action !== 'join' ? '' : up === false ? why && withNote(a.text, why) : !r.ok ? '' : r.pending ? t('party.join_coming_home') : Array.isArray(r.joined) ? joinedWords(r) : '';
-  if (said) ctx.alerts.say(cs, { id: 'joinsaid:' + a.invite + ':' + Date.now(), kind: 'party', session: null, transient: true, text: said });
+  if (said) ctx.alerts.say(cs, { id: 'joinsaid:' + a.invite + ':' + Date.now(), kind: 'party', session: null, transient: true, text: said, ...(r.ok && r.pending ? { leaves } : {}) });
   renderAlerts.patch(el, ctx);
 }
 

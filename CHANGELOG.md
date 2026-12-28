@@ -51,6 +51,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Smaller changes.**
 - In the Inventory, Upgrade Bag is now called Expand Bag. All Heroes has a new Equip All button that gears up every hero in one press.
 - Buy Work Time with the + beside it in town, or beside the time left in Work.
+- In Work, Max stays on Max when you switch to another hero.
 - Closing a window no longer brings back the one you had open before it.
 - Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
 - Supplies shows how much food and drink is in Storage. Heroes use them on their own in hunts.

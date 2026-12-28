@@ -1,23 +1,27 @@
-## v0.3.59 — 2026-12-29 (Ataques com Runa para a Foice de Corrente e o Dardo)
+## v0.3.58 — 2026-12-28 (Caçadas Mais Vivas)
+
+**O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
+
+**Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam luta ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
+
+**Curandeiros e heróis à distância ficam na luta.** Quando os monstros enchiam uma passagem, às vezes eles davam a volta no mapa inteiro. Agora eles esperam.
+
+**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
+
+**A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
+
+**Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
 
 **Ataques com runa para a Foice de Corrente e o Dardo.** Círculo Completo, Anel da Colheita, Empalar e Dardo Farpado agora gastam uma Runa de Ruptura a cada uso. Você pode usar as suas ou comprar as Simples na Loja.
 - Círculo Completo e Anel da Colheita agora aplicam Sangramento. O golpe deles causa 40% menos dano que antes.
 - Empalar e Dardo Farpado causam cerca do dobro do dano. Empalar atinge até 3 inimigos em vez de 2.
 - Vem Cá do Hobb causa o mesmo dano de antes, e o Círculo Completo grátis não gasta runa.
 
-**Continuar Caçando ficou mais seguro.** Agora escolhe a área onde o grupo ganhou mais XP de Nível. Só muda para uma área mais difícil depois de uma caçada sem mortes nela, ou em outra pelo menos tão difícil, no mesmo Risco. Caso contrário, o grupo caça de novo na mesma área.
-
-**Traços que não acumulam.** Detalhes do Item, Sortear Traço e a Forja agora mostram com quais Traços cada um não acumula e marcam em vermelho os que você já usa.
-
-**O Relatório da Caçada abre mais rápido.** O jogo não trava mais por um instante quando ele abre.
+**Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
 **Equipar Melhorias escolhe Raros melhores.** Agora equipa um Raro melhor mesmo que um atributo diminua, e mostra o que diminui.
 
-**Descrições de habilidades mais curtas.** O número de vezes que um chefe pode ser interrompido agora tem uma linha própria.
-
-**A Chicotada de Cauda do Rei dos Ratos agora se chama Golpe de Maça.** Ele não tem cauda. O dano é o mesmo.
-
-## v0.3.58 — 2026-12-28 (Novas Tarefas e Joias do Nível 30)
+**Traços que não acumulam.** Detalhes do Item, Sortear Traço e a Forja agora mostram com quais Traços cada um não acumula e marcam em vermelho os que você já usa.
 
 **Dezenove novas tarefas da Tamsin.** Todo campo de caça aberto agora tem pelo menos uma. As últimas ficam no Portão da Forca.
 
@@ -25,11 +29,23 @@
 
 **Melhorar Item Exclusivo funciona com mais equipamentos.** Agora aceita armaduras, escudos, cintos e capas. O item Exclusivo recebe o Nível e os atributos de um item melhor e mantém o próprio efeito. O item melhor é destruído.
 
+**Brilho de Brasa está mais barato.** Custa cerca de 300.000 gp. Antes eram cerca de 2 milhões. Brilho de Aço agora custa cerca de 6 milhões de gp. Antes eram cerca de 4 milhões. Os brilhos só mudam a aparência da arma.
+
+**Continuar Caçando ficou mais seguro.** Agora escolhe a área onde o grupo ganhou mais XP de Nível. Só muda para uma área mais difícil depois de uma caçada sem mortes nela, ou em outra pelo menos tão difícil, no mesmo Risco. Caso contrário, o grupo caça de novo na mesma área.
+
+**As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
+
+**Três áreas do início têm nova luz e novos detalhes.** Wickstead, Matagal de Meadowbrook e O Esgoto.
+
+**Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
+
+**Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
+
 **Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem uma animação de morte própria, e os espólios dele surgem das cinzas. A primeira vitória sobre um chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.
 
 **Os grandes momentos ficaram mais visíveis.** Um pilar dourado marca um item raro no chão, um novo Nível ilumina o herói, e as habilidades mais fortes têm mais impacto na tela.
 
-**Brilho de Brasa está mais barato.** Custa cerca de 300.000 gp. Antes eram cerca de 2 milhões. Brilho de Aço agora custa cerca de 6 milhões de gp. Antes eram cerca de 4 milhões. Os brilhos só mudam a aparência da arma.
+**As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
 
 **Cada trabalho na cidade tem seu próprio som.** Dá para ouvir a picareta, a bigorna e a linha de pesca enquanto seus heróis trabalham.
 
@@ -45,38 +61,10 @@
 - Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
 - Um cachorro brinca na ponte da cidade. Olhe por onde anda.
 - Sete peixes cozidos não mostram mais um bônus antigo que nunca funcionou nas caçadas. Eles curam o mesmo que antes.
-
-## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
-
-**Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
-
-**Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Uma peça comum também avisa quando a Obra-Prima dela seria uma melhoria.
-
-**Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
-
-**As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
-
-**A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
-
-**Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
-
-**As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
-
-**Três áreas do início têm nova luz e novos detalhes.** Wickstead, Matagal de Meadowbrook e O Esgoto.
-
-**Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
-
-**Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam luta ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
-
-**O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
-
-**Curandeiros e heróis à distância ficam na luta.** Quando os monstros enchiam uma passagem, às vezes eles davam a volta no mapa inteiro. Agora eles esperam.
-
-**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
-
-**Correções menores.**
+- O Relatório da Caçada abre mais rápido. O jogo não trava mais por um instante quando ele abre.
+- Descrições de habilidades mais curtas. O número de vezes que um chefe pode ser interrompido agora tem uma linha própria.
+- A Chicotada de Cauda do Rei dos Ratos agora se chama Golpe de Maça. Ele não tem cauda. O dano é o mesmo.
 - As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
-- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
 - Agora você pode comprar Tempo de Serviço durante um serviço. Se você ativou as Compras Diárias de Tempo de Serviço, elas agora também compram durante um serviço.
 - Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
 - Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
@@ -103,12 +91,16 @@
 - Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
 - Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
 - Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
-- A janela de Natal não treme mais em telas menores.
 - A Torre Ardente, as Catacumbas e o Trabalho dizem quais heróis estão ocupados, com o botão Parar o Treino ou Parar Serviço ao lado.
 - As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
 - Caçadas identifica o seu Melhor XP/h.
 - Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
 - Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
+
+## v0.3.57 — 2026-12-28 (Correções na janela de Natal e no Mercado)
+
+- A janela de Natal não treme mais em telas menores.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
 
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 

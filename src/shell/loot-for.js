@@ -26,6 +26,7 @@ import { expandItemSlot } from '../data/gathering.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
+import { isShutItem } from '../session/open-jobs.js';
 import { levelOf as heroLevelOf } from '../session/character-sections.js';
 import { itemName } from './widgets/bits.js';
 import { itemTraits } from '../render/source-names.js';
@@ -184,7 +185,7 @@ function weaponKind(id) {
  *   another way       offWayKept: armor of another weight at the hero's item Level or over, a plain weapon, shield or spellbook of another kind at the worn
  *                     weapon's or over: the best one of a slot and kind
  *   another weapon    the best of each other kind the hero's own skill swings, of any Level
- *   a Masterwork's    one plain piece whose Masterwork is an upgrade for a hero (data/gear-cuts.js MASTERWORK_BASES)
+ *   a Masterwork's    one plain piece whose Masterwork is an upgrade for a hero (data/gear-cuts.js MASTERWORK_BASES), while its job is open
  */
 export function keepsOf(cs, bag, heroes) {
   const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
@@ -216,7 +217,7 @@ export function keepsOf(cs, bag, heroes) {
   }
   for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);
   /* ...and one plain piece whose Masterwork a hero would put on, though the plain one is an upgrade for nobody (Tyler 2026-12-27: so a good base is not sold unread) */
-  for (const { id } of bag) if (!keeps.has(id) && MASTERWORK_BASES.includes(id) && list.some((h) => (judgeFor(h, masterworkOf(id)) || {}).verdict === 'upgrade')) claim(id, 1);
+  for (const { id } of bag) if (!keeps.has(id) && MASTERWORK_BASES.includes(id) && !isShutItem(masterworkOf(id)) && list.some((h) => (judgeFor(h, masterworkOf(id)) || {}).verdict === 'upgrade')) claim(id, 1);
   return keeps;
 }
 

@@ -17,6 +17,7 @@ import { GEAR_STEPS } from '../data/danger.js';
 import { MASTERWORK_BASES, masterworkOf } from '../data/gear-cuts.js';
 import { rankHeldAt } from '../data/carry-ranks.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
+import { isShutItem } from '../session/open-jobs.js';
 import { temperStepsOf } from '../session/item-sections.js';
 import { wornPieceOf } from '../session/piece-sections.js';
 import { seats } from './hit-numbers.js';
@@ -24,7 +25,7 @@ import { itemOf, rowsFor, verdictFor } from './item-verdicts.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
-const MADE = new Map(MASTERWORK_BASES.map((base) => [base, masterworkOf(base)]));
+const MADE = new Map(MASTERWORK_BASES.filter((base) => !isShutItem(masterworkOf(base))).map((base) => [base, masterworkOf(base)]));
 export const madeOf = (base) => MADE.get(base) || null;
 /** Is item `id` a Masterwork itself? */
 export const isMade = (id) => !!(ITEMS[id] || {}).masterwork;

@@ -5,26 +5,30 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.59 — 2026-12-29 (Rune Attacks for the Chain Scythe and Javelin)
+## v0.3.58 — 2026-12-28 (Livelier Hunts)
+
+**The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
+
+**Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
+
+**Healers and ranged heroes stay with the fight.** When monsters filled a doorway, they sometimes walked around the whole map to get past. Now they wait.
+
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+
+**The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
+
+**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
 
 **Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. You can use your own or buy Plain ones from the Shop.
 - Full Circle and Harvest Ring now inflict Bleed. Their hit deals 40% less damage than before.
 - Impale and Barbed Spear hit about twice as hard. Impale strikes up to 3 enemies instead of 2.
 - Hobb's Come-Along deals the same damage as before, and its free Full Circle uses no rune.
 
-**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It only moves to a harder ground after a hunt there, or somewhere at least as hard, on the same Risk with no deaths. Otherwise the party hunts on the same ground again.
-
-**Traits that don't stack.** Item Details, Reroll Trait and the Forge now show which Traits a Trait doesn't stack with, and mark the ones you already wear in red.
-
-**The Hunt Report opens faster.** The game no longer freezes for a moment when it opens.
+**Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
 **Equip Upgrades picks better Rares.** It now puts on a better Rare even if one stat goes down, and shows you what goes down.
 
-**Shorter ability tooltips.** How often a boss can be interrupted is now a row of its own.
-
-**The Rat King's Tail Lash is now Mace Swing.** He has no tail. The damage is the same.
-
-## v0.3.58 — 2026-12-28 (New Tasks and Level 30 Jewelry)
+**Traits that don't stack.** Item Details, Reroll Trait and the Forge now show which Traits a Trait doesn't stack with, and mark the ones you already wear in red.
 
 **Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last are at Gallowgate.
 
@@ -32,19 +36,30 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
 
+**Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
+
+**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It only moves to a harder ground after a hunt there, or somewhere at least as hard, on the same Risk with no deaths. Otherwise the party hunts on the same ground again.
+
+**The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
+
+**Three early grounds have new light and detail.** Wickstead, Meadowbrook Thicket and The Sewer.
+
+**Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
+
+**Every ability that hits has its own effect now.** 42 of them are new, so you can see which ability landed.
+
 **Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over a boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
 
 **Big moments are easier to see.** A golden pillar marks a rare drop, a new Level lights up the hero, and the strongest abilities hit harder on screen.
 
-**Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
+**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
 
 **Every job in town has its own sound.** You can hear the pickaxe, the anvil and the fishing line as your heroes work.
 
 **Smaller changes.**
 - The Hunt Analyzer shows when the hunt will end with the game closed.
-- All Heroes in the Inventory is now called All Inventories. Its Equip All button gears up every hero in one press.
+- In the Inventory, Upgrade Bag is now called Expand Bag, and All Heroes is now All Inventories. Its new Equip All button gears up every hero in one press.
 - Buy Work Time with the + beside it in town, or beside the time left in Work.
-- Upgrade Bag is now called Expand Bag.
 - Closing a window no longer brings back the one you had open before it.
 - On small laptops, the Hunt Report shows who a Rare is better for without scrolling.
 - Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
@@ -53,38 +68,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - A boss that is too strong for your party shows Low Chance to Win before you start.
 - A dog plays on the bridge in town. Watch your step.
 - Seven cooked fish no longer list an old bonus that never worked in a hunt. They heal the same as before.
-
-## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
-
-**Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
-
-**Masterwork jobs show what each hero would gain before you start.** A plain item also tells you when its Masterwork would be an upgrade.
-
-**Every ability that hits has its own effect now.** 42 of them are new, so you can see which ability landed.
-
-**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
-
-**The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
-
-**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
-
-**The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
-
-**Three early grounds have new light and detail.** Wickstead, Meadowbrook Thicket and The Sewer.
-
-**Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
-
-**Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
-
-**The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
-
-**Healers and ranged heroes stay with the fight.** When monsters filled a doorway, they sometimes walked around the whole map to get past. Now they wait.
-
-**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
-
-**Smaller fixes.**
+- The Hunt Report opens faster. The game no longer freezes for a moment when it opens.
+- Shorter ability tooltips. How often a boss can be interrupted is now a row of its own.
+- The Rat King's Tail Lash is now Mace Swing. He has no tail. The damage is the same.
 - Hunts start faster and the town shows up sooner, most of all on slower computers.
-- The Market's Browse list now updates by itself when an item is sold.
 - You can now buy Work Time during a job. If you turned on Daily Work Time Purchases, those now buy during a job too.
 - Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
 - Equip from Storage works with a full bag in town. The old piece goes to Storage.
@@ -106,17 +93,21 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - All Heroes can sell the spare gear in Storage in one press.
 - In All Heroes, items in Storage now sell when you pick several at once, practice items included.
 - Buttons and words no longer run out of their boxes, in every language and at larger Interface Sizes.
-- When every bag is full and there is nothing to sell, Hunts offers Upgrade Bag.
+- When every bag is full and there is nothing to sell, Hunts offers Expand Bag.
 - On small laptops, a Cache shows its three rewards in full.
 - Opening the second row of abilities no longer moves the Action Bar over Loot and Chat.
 - Trying another weapon and going back keeps your abilities in order.
 - Heroes past Level 26 with only one ability get the Second Ability tip again.
-- The Christmas window no longer shakes on smaller screens.
 - The Burning Tower, the Catacombs and Work say which heroes are busy, with Stop Training or Stop Job beside it.
 - Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
 - Hunts labels your Best XP/h.
 - Stepped Up has its own icon and lists both of its effects.
 - Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
+
+## v0.3.57 — 2026-12-28 (Christmas Window and Market Fixes)
+
+- The Christmas window no longer shakes on smaller screens.
+- The Market's Browse list now updates by itself when an item is sold.
 
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 

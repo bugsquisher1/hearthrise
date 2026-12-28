@@ -1,23 +1,27 @@
-## v0.3.59 — 2026-12-29 (Ataki z runą dla Kosy na Łańcuchu i Oszczepu)
+## v0.3.58 — 2026-12-28 (Żywsze polowania)
+
+**Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
+
+**Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
+
+**Uzdrowiciele i bohaterowie dystansowi zostają przy walce.** Gdy potwory zapełniały przejście, czasem obchodzili całą mapę. Teraz czekają.
+
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
+
+**Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
+
+**Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
 
 **Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Możesz używać własnych run albo kupować Proste w Sklepie.
 - Pełny Krąg i Krąg Żniw nakładają teraz Krwawienie. Ich cios zadaje o 40% mniej obrażeń niż wcześniej.
 - Przebicie i Kolczasty Oszczep zadają około dwa razy więcej obrażeń. Przebicie trafia do 3 wrogów zamiast 2.
 - Zaproszenie Hobba zadaje takie same obrażenia jak wcześniej, a darmowy Pełny Krąg nie zużywa runy.
 
-**Kontynuuj polowanie jest bezpieczniejsze.** Wybiera teraz łowisko, na którym drużyna zdobyła najwięcej XP Poziomu. Przechodzi na trudniejsze łowisko dopiero po polowaniu bez śmierci na nim albo na innym, co najmniej równie trudnym, przy tym samym Ryzyku. W przeciwnym razie drużyna poluje znów na tym samym łowisku.
-
-**Cechy, które się nie sumują.** Opis przedmiotu, Przelosuj Cechę i Kuźnia pokazują teraz, z którymi cechami dana cecha się nie sumuje, i zaznaczają na czerwono te, które już nosisz.
-
-**Raport z polowania otwiera się szybciej.** Gra nie zacina się już na chwilę przy jego otwieraniu.
+**W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
 **Załóż ulepszenia wybiera lepsze Rzadkie.** Zakłada teraz lepszy Rzadki przedmiot, nawet jeśli jedna statystyka spada, i pokazuje, co spada.
 
-**Krótsze opisy zdolności.** To, ile razy można przerwać atak bossa, ma teraz osobny wiersz.
-
-**Smagnięcie Ogonem Króla Szczurów to teraz Zamach Maczugą.** Nie ma on ogona. Obrażenia są takie same.
-
-## v0.3.58 — 2026-12-28 (Nowe zlecenia i biżuteria na 30. Poziom)
+**Cechy, które się nie sumują.** Opis przedmiotu, Przelosuj Cechę i Kuźnia pokazują teraz, z którymi cechami dana cecha się nie sumuje, i zaznaczają na czerwono te, które już nosisz.
 
 **Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
 
@@ -25,11 +29,23 @@
 
 **„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
 
+**Blask Żaru jest tańszy.** Kosztuje około 300 000 gp zamiast około 2 milionów. Blask Stali kosztuje teraz około 6 milionów gp zamiast około 4 milionów. Blaski zmieniają tylko wygląd broni.
+
+**Kontynuuj polowanie jest bezpieczniejsze.** Wybiera teraz łowisko, na którym drużyna zdobyła najwięcej XP Poziomu. Przechodzi na trudniejsze łowisko dopiero po polowaniu bez śmierci na nim albo na innym, co najmniej równie trudnym, przy tym samym Ryzyku. W przeciwnym razie drużyna poluje znów na tym samym łowisku.
+
+**Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
+
+**Trzy wczesne łowiska mają nowe światło i szczegóły.** Wickstead, Gąszcz Meadowbrook i Kanały.
+
+**Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
+
+**Każda zdolność, która trafia, ma teraz własny efekt.** 42 z nich są nowe, więc widać, która zdolność trafiła.
+
 **Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
 
 **Ważne chwile lepiej widać.** Złoty słup światła wskazuje rzadki łup, nowy Poziom rozświetla bohatera, a najsilniejsze umiejętności mają bardziej widowiskowe efekty.
 
-**Blask Żaru jest tańszy.** Kosztuje około 300 000 gp zamiast około 2 milionów. Blask Stali kosztuje teraz około 6 milionów gp zamiast około 4 milionów. Blaski zmieniają tylko wygląd broni.
+**W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
 
 **Każda praca w mieście ma własny dźwięk.** Gdy bohaterowie pracują, słychać kilof, kowadło i żyłkę wędki.
 
@@ -45,38 +61,10 @@
 - Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
 - Po moście w mieście biega pies. Patrz pod nogi.
 - Siedem gotowanych ryb nie pokazuje już starej premii, która nigdy nie działała na polowaniu. Leczą tak samo jak wcześniej.
-
-## v0.3.57 — 2026-12-28 (Sprzedawaj wiele Rzadkich przedmiotów naraz)
-
-**W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
-
-**Prace nad mistrzowskimi przedmiotami pokazują przed startem, co zyska każdy bohater.** Zwykły przedmiot podpowiada też, kiedy jego mistrzowska wersja byłaby ulepszeniem.
-
-**Każda zdolność, która trafia, ma teraz własny efekt.** 42 z nich są nowe, więc widać, która zdolność trafiła.
-
-**W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
-
-**Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
-
-**Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
-
-**Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
-
-**Trzy wczesne łowiska mają nowe światło i szczegóły.** Wickstead, Gąszcz Meadowbrook i Kanały.
-
-**Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
-
-**Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
-
-**Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
-
-**Uzdrowiciele i bohaterowie dystansowi zostają przy walce.** Gdy potwory zapełniały przejście, czasem obchodzili całą mapę. Teraz czekają.
-
-**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
-
-**Mniejsze poprawki.**
+- Raport z polowania otwiera się szybciej. Gra nie zacina się już na chwilę przy jego otwieraniu.
+- Krótsze opisy zdolności. To, ile razy można przerwać atak bossa, ma teraz osobny wiersz.
+- Smagnięcie Ogonem Króla Szczurów to teraz Zamach Maczugą. Nie ma on ogona. Obrażenia są takie same.
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
-- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
 - Czas pracy można teraz kupić także w trakcie pracy. Jeśli masz włączony Codzienny zakup czasu pracy, on też działa teraz w trakcie pracy.
 - Ulepszenia polecają zbroję, której bohater dobrze używa, nawet gdy jej Cecha lepiej pasuje do innego bohatera.
 - Zakładanie z Magazynu działa w mieście przy pełnej torbie. Stara część trafia do Magazynu.
@@ -103,12 +91,16 @@
 - Otwarcie drugiego rzędu zdolności nie przesuwa już Paska akcji na Łupy i Czat.
 - Zmiana broni na próbę i powrót do poprzedniej zachowuje kolejność zdolności.
 - Bohaterowie powyżej Poziomu 26, którzy mają tylko jedną zdolność, znów dostają wskazówkę o drugiej zdolności.
-- Świąteczne okno nie drży już na mniejszych ekranach.
 - Płonąca Wieża, Katakumby i Praca pokazują, którzy bohaterowie są zajęci, a obok jest przycisk Zatrzymaj trening lub Zatrzymaj pracę.
 - Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
 - Polowania podpisują twoje Najlepsze XP/h.
 - „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
 - Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
+
+## v0.3.57 — 2026-12-28 (Poprawki świątecznego okna i Targu)
+
+- Świąteczne okno nie drży już na mniejszych ekranach.
+- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
 
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 

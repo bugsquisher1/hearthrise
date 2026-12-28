@@ -279,8 +279,8 @@
 :root[data-ui="iron"] .hi-pop-go { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 /* what the press sets over what it is set to, both inside its own height, so the bar grows by nothing (logic audit 2026-12-27) */
 :root[data-ui="iron"] .hi-pop-go:has(> small) { display: grid; grid-template-columns: 16px auto; gap: 0 6px; align-items: center; text-align: left; line-height: 1; }
-:root[data-ui="iron"] .hi-pop-go > small { margin-top: -5px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
-:root[data-ui="iron"] .hi-pop-go > small + span { margin-bottom: -7px; }   /* both lines reach over the plate's own 8 px edge: 36 px, as tall as with one */
+:root[data-ui="iron"] .hi-pop-go > small { margin-top: -6px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
+:root[data-ui="iron"] .hi-pop-go > small + span { margin-bottom: -8px; }   /* both lines reach over the plate's own 8 px edge: 36 px, as tall as with one */
 :root[data-ui="iron"] .hi-pop-go:has(> small) > .hi-g { grid-row: span 2; }
 :root[data-ui="iron"][data-phone] .hi-pop:not(.is-preset) > .hi-pop-go > small { display: none; }
 :root[data-ui="iron"][data-phone] .hi-pop.is-preset > .hi-pop-go > * { margin: 0; }   /* a thumb's row is tall enough for both lines */

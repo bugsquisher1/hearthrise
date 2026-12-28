@@ -72,8 +72,8 @@ export function openFloatMenu(doc, html, at, owner) {
   el.classList.add('is-on');
   OWNER = owner;
   const view = doc.defaultView;
-  const press = view.event && view.event.target, win = press && press.closest && press.closest('.hs-win');
-  if (!press || !press.closest || !press.closest('.hw-menu')) HOME = win ? win.getAttribute('data-hs-win') : null;   // a menu that draws itself anew keeps its window
+  const press = view.event && view.event.target, from = press && press.closest && press.closest('.hs-win');
+  if (!press || !press.closest || !press.closest('.hw-menu')) HOME = from ? from.getAttribute('data-hs-win') : null;   // a menu that draws itself anew keeps its window
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.round(Math.max(4, Math.min(view.innerWidth - w - 4, at.x))) + 'px';
   el.style.top = Math.round(Math.max(4, Math.min(view.innerHeight - h - 4, at.y))) + 'px';

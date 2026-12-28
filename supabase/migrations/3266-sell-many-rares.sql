@@ -75,6 +75,7 @@ begin
   v_key := p_idem::text || ':' || p_pieces::text || ':' || p_gold::text || ':';
   v_r := public.hr_intent_replay(v_uid, p_slot, md5(v_key || p_pieces[1]::text)::uuid, 'piece_sell:' || p_pieces[1]);
   if coalesce(v_r->>'ok', 'false') = 'true' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+  if v_r is not null then return v_r; end if;   -- the same key still at work, or spent on another press (1130)
   perform pg_advisory_xact_lock(hashtextextended('piece_sell:' || v_uid::text, 0));
   perform 1 from public.trait_pieces where user_id = v_uid and id = any (p_pieces) order by id for update;
   get diagnostics v_n = row_count;

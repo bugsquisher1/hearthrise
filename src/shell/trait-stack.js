@@ -6,7 +6,7 @@
 //   stackNames(id)                    every Trait it doesn't stack with, and another copy in the party; '' for none
 //   stackBrief(id)                    the first two of them and how many more, for a row that must stay on one line
 //   stackHit(id, item, row, rows)     what already takes its place on that hero once the item is on (item-verdicts.js stackClash), or null
-//   hitWords(hit)                     that Trait and what carries it: "Banded Oath (Copper Ring)"; an ally's copy names the ally
+//   hitWords(hit)                     that Trait and what carries it, in brackets; an ally's copy names the ally
 //   hitOnPiece(id, piece, heroes, cs) hitWords for a Rare carrying Trait `id` instead of its own, on the hero of `cs`; '' for none
 // Display only. Nothing here decides what counts.
 // ════════════════════════════════════════════════════════════════════════

@@ -18,7 +18,7 @@
 
 **Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
 
-**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 18% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
 
 **Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
 

@@ -266,7 +266,7 @@ const D = 'src/shell/windows/tower-iron/';
 const MUTANTS = [
   ['HC-9 a key\'s card stays over the page it changed', D + 'chest-tips.js', "picked = el.getAttribute('data-ic-tip'); hideTip(doc);", ''],
   ['HC-5 the rows do not say which chance came up empty', D + 'chest-loot.js', "IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class=\"ic-log\">'", "IK.sec(t('hearthchest.sec_cost')) + '<div class=\"ic-log\">'"],
-  ['HC-1 ten weapons stand in one row, and the last are cut off', 'src/styles/iron-chest.css', '.ic-pieces[data-n="10"] { display: grid;', '.ic-pieces[data-n="10"] { display: flex;'],
+  ['HC-1 ten weapons stand in one row, and the last are cut off', 'src/styles/iron-chest.css', '.ic-pieces:is([data-n="10"], [data-n="11"]) { display: grid;', '.ic-pieces:is([data-n="10"], [data-n="11"]) { display: flex;'],
   ['HC-1 a short screen keeps the scene and pushes the cost out of view', 'src/styles/iron-chest.css', '.ic-left > .ic-scene, ', ''],
   ['HC-1 the contents come in the order the server\'s row happens to have', D + 'chest-model.js', 'Number(b === CINDERS) - Number(a === CINDERS)', '0'],
   ['HC-2 Open sends the saved default, not the boost on screen', D + 'chest.js', 'CHEST_ID, m.k.key, n, m.boost.n)', 'CHEST_ID, m.k.key, n)'],

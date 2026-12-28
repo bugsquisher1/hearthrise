@@ -478,8 +478,8 @@ const CASES = {
     if (r.danger[0].step !== row.topStep) return 'a start held past the top made its first pull at step ' + r.danger[0].step + ', not the top ' + row.topStep;
     return null;
   },
-  /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27, "Yes, up to 40% harder at Depth 35"), from The Icehouse up: read off the dial against the step's own
-     growth, which Health still shows. Nothing at 25 or shallower, nothing on an earlier ground or in an event room, and never past what they said yes to. */
+  /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27; halved 2026-12-28, when a live party would have lost a hero every night), from The Icehouse up: read off the dial against the step's own
+     growth, which Health still shows. Nothing at 25 or shallower, nothing on an earlier ground or in an event room, and never past the half that kept the live parties alive. */
   blows(M) {
     const { DANGER_GROUNDS, EVENT_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT } = M.dangerData, { HUNT_GROUNDS } = M.grounds;
     const over = (id, step, n) => { const d = M.danger.dangerDial(HUNT_GROUNDS[id] || { ...groundRow(), id }, step, n); return d.dmgPm / d.hpPm; };
@@ -493,7 +493,7 @@ const CASES = {
         if (!hard && at(depth) !== 1) return id + ', an earlier ground, hits x' + at(depth) + ' at Depth ' + depth;
         if (hard && !(at(depth) > at(depth - 1))) return id + ' hits no harder at Depth ' + depth + ' than at ' + (depth - 1);
       }
-      if (hard && !(at(35) > 1.395 && at(35) <= 1.4)) return id + ' hits x' + at(35) + ' at Depth 35, not up to 1.4';
+      if (hard && !(at(35) > 1.175 && at(35) <= 1.2)) return id + ' hits x' + at(35) + ' at Depth 35, not up to 1.2';
     }
     if (!later || !earlier) return 'CONTROL: ' + later + ' later and ' + earlier + ' earlier rows';
     if (!(DANGER_GROUNDS.the_icehouse.refLevel >= 50)) return 'CONTROL: The Icehouse is not among the later grounds';
@@ -1440,7 +1440,7 @@ const MUTANTS = [
   { name: 'monsters gain Health past Depth 25 too', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm * harder, hpPm: out.hpPm * harder }']] },
   { name: 'monsters hit harder from Depth 20', case: 'blows', edits: [['src/data/danger.js', 'fromLevel: 50, fromDepth: 25,', 'fromLevel: 50, fromDepth: 20,']] },
   { name: 'the earlier grounds hit harder too', case: 'blows', edits: [['src/data/danger.js', 'DEEP_BLOWS = Object.freeze({ fromLevel: 50,', 'DEEP_BLOWS = Object.freeze({ fromLevel: 40,']] },
-  { name: 'harder than Tyler said yes to', case: 'blows', edits: [['src/data/danger.js', 'perStep: 0.00421 }', 'perStep: 0.0043 }']] },
+  { name: 'harder than the live parties live through', case: 'blows', edits: [['src/data/danger.js', 'perStep: 0.0021 }', 'perStep: 0.0024 }']] },
   { name: 'the dial goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  const s = stepOn(ground, step);', '  const s = clampStep(step);']] },
   { name: 'the top holds a ground off the scale', case: 'top', edits: [['src/core/hunt/danger.js', 'deepStepsOf(ground, DEPTH_LIMIT.max) : DANGER.stepMax', 'deepStepsOf(ground, DEPTH_LIMIT.max) : 710']] },
   { name: 'a start past the top opens past it', case: 'top', edits: [['src/core/hunt/fight-plan.js', 'step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit))', 'step: plan.step']] },

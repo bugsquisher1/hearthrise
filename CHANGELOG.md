@@ -25,7 +25,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
 
-**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 18% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
 
 **The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
 

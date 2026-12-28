@@ -597,6 +597,16 @@ export const COMBAT = [
     tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/late-abilities.mjs', 'each does what its row says']], testReads: ['STATUSES', 'statusRow'],
     perturb: P(),
     ev: 'MEASURED (2026-12-24: Shackled at 350 earned a party with no tank 22% more, so 200); the last balance hunts wait for the release' }),
+  L('spell.spirit-blades', 'spells', 'content', 'Spirit Blades: its abilities, their statuses and the guard of a blade at home', {
+    at: [at('src/data/spirit-blades.js', '  guardPm: 40,'), at('src/data/spirit-blades.js', "  row({ id: 'there_and_back'"), at('src/data/spirit-blades.js', "  { id: 'burning_blades', name: 'Burning Blades'")],
+    rows: rows('the ability rows, the statuses they lay and when the default bar casts them', [home('src/data/spirit-blades.js#SPIRIT_BLADES', 'count'), home('src/data/spirit-blades.js#BLADE_ABILITIES', 'count'),
+      home('src/data/spirit-blades.js#TIERS', 'count'), home('src/data/spirit-blades.js#BLADE_STATUSES', 'count'), home('src/data/rule-subjects.js#BLADE_BAR', 'count')]),
+    def: 'three blades circle the hero, each at home taking guardPm off the damage it takes; an ability sends `blades` of them out for awayMs, and hitPm, blowPm and takenPm are read as on every other weapon\'s rows',
+    range: 'permille above 0; whole ms; an Ultimate Ability is 40 s',
+    touches: 'a hero with Spirit Blades: its damage and what it takes', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/spirit-blades.mjs', 'out-and-home, every-blade and one-for-each']], testReads: ['SPIRIT_BLADES'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-28, six live parties, Bold at Depth 25): kills -12% to +5% against the best other melee weapon' }),
   L('spell.moves-monsters', 'spells', 'content', 'How far and how many an ability moves or turns: drags, reach, links, turnsMs', {
     at: [at('src/core/hunt/targeting.js', 'const TURN_TILES = 3;')],
     rows: rows('drags, hooks, reach, links and turnsMs on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'drags'), field(ABIL, 'ABILITIES', 'reach'), field(ABIL, 'ABILITIES', 'links'), field(ABIL, 'ABILITIES', 'turnsMs'), field(ABIL, 'ABILITIES', 'low.*'))),
@@ -812,7 +822,7 @@ export const COMBAT = [
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),
     ev: 'STATED (04 section 2: plus or minus 20%)' }),
   L('amount.blow-top', 'base-damage', 'global', 'A hero\'s blow at a gap of 0, by weapon type', {
-    at: [at('src/data/amount.js', 'blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),')],
+    at: [at('src/data/amount.js', 'blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, spirit_blades: 520, neutral: 580 }),')],
     def: 'on the scale a hero\'s basic blow tops at blowTopBp / 10000 of the reference health of the monster\'s ground Level x (1 + powerStep) ^ (its offense rating - the ground\'s reference rating); a move\'s share (hitRange, healPm, shieldPm, a tick\'s blowPm) multiplies it; a heal reads the healer\'s own Level\'s reference health',
     range: 'hundredths of a percent, above 0. FITTED to today\'s reference company (MID kits at Level 60 on Muster Barrows: sword 43, hammer 55, axe 44, bow 45, wand 63, staff 58 over 740), so the reference fight starts where it was. The base share of the move row family (04 section 13: a style that trails everywhere is read here first)',
     touches: 'every hero amount on the scale, so kill speed, heals and shells, and what each style holds', out: [...KILL, 'healPerH'], f: ['C-HERO-POWER'],

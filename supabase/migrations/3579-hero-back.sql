@@ -106,16 +106,17 @@ create trigger hr_hunt_fell_leaving before update of ended_at on public.hunt_ses
 -- Does the hero of `p_session` set its hunt's Risk again (hr_hunt_instance_read `back`)? It came back, by itself or by its player's own press before the time was up, not
 -- calm, nobody else is on the way, and nobody has died there since. Asked on every settle, not only as it stands up: a hero still on the way then may be kept in town later.
 create or replace function public.hr_hunt_back_on(p_user uuid, p_slot int, p_session uuid, p_instance uuid)
-returns boolean language sql stable set search_path = public, pg_catalog as $fn$
-  select exists (select 1 from public.hunt_sessions d where d.user_id = p_user and d.slot = p_slot and (d.after_done->>'state') = 'returned'
+returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
+  return exists (select 1 from public.hunt_sessions d where d.user_id = p_user and d.slot = p_slot and (d.after_done->>'state') = 'returned'
                     and d.instance_id = p_instance and d.after_done->>'session' = p_session::text and coalesce((d.after_done->>'calm')::boolean, false) = false
                   union all
                   select 1 from public.hunt_sessions d where d.instance_id = p_instance and d.user_id = p_user and d.slot = p_slot and d.id <> p_session
                     and (d.after_done->>'state') = 'back' and coalesce((d.after_done->>'calm')::boolean, false) = false)
      and not exists (select 1 from public.hunt_sessions o where o.instance_id = p_instance and not (o.user_id = p_user and o.slot = p_slot) and (o.after_done->>'state') = 'back')
      and not exists (select 1 from public.hunt_sessions l join public.hunt_sessions n on n.id = p_session
-                      where l.instance_id = p_instance and l.end_reason = 'died' and l.ended_at > n.entered_at)
-$fn$;
+                      where l.instance_id = p_instance and l.end_reason = 'died' and l.ended_at > n.entered_at);
+end $fn$;
 
 create or replace function public.hr_hunt_back_done(p_uid uuid, p_slot int, p_session uuid, p_done jsonb)
 returns void language plpgsql set search_path = public, pg_catalog as $fn$
@@ -229,6 +230,8 @@ begin
   v_party := public.hr_hunt_party_of(v_uid, p_slot);
   if v_party is not null then perform 1 from public.hunt_parties where id = v_party for update; end if;
   perform public.hr_hunt_lock(v_uid, p_slot);
+  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);
+  if v_r is not null then return v_r; end if;
   select h.id into v_id from public.hunt_sessions h where h.user_id = v_uid and h.slot = p_slot and (h.after_done->>'state') = 'back' order by h.entered_at desc, h.id limit 1;
   if v_id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_waiting')); end if;
   perform public.hr_hunt_back_fall(v_uid, p_slot, v_id, 'stayed');

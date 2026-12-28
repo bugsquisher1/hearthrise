@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (2026-12-28; claude/project-thread-rydlev): a hero that falls on Bold walks back to its hunt after 15 minutes on the same Risk, and that hunt's Depth Limit drops by 5, never under 20. One new client verb, hr_hunt_back_cancel (the hero stays in town); no gold, item or XP moves. AFTER 3578 and the engine that reads `back` (an older engine leaves the hunt on Steady). Security read."
+  "note": "STAGED, NOT APPLIED (2026-12-28; claude/project-thread-rydlev): a hero that falls on Bold walks back to its hunt after 15 minutes on the same Risk, and that hunt's Depth Limit drops by 5, never under 20. One new client verb, hr_hunt_back_cancel (the hero stays in town); no gold, item or XP moves. EDGE-ORDER: AFTER the engine that reads `back`, and after 3578 (an older engine leaves the hunt on Steady). Security read."
 }

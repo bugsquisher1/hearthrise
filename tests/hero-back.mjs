@@ -171,10 +171,12 @@ async function rules(db) {
     await ends(db, s[1]);
     const key = idem(), press = () => asUser(db, s[1].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [key]);
     const other = await asUser(db, s[0].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [idem()]);
-    if (!other || other.error !== 'not_waiting') bad.push('HB-STAY another hero\'s press answered ' + JSON.stringify(other).slice(0, 160));
+    if (!other || other.error !== 'hunt_open') bad.push('HB-STAY the press of a hero that is hunting answered ' + JSON.stringify(other).slice(0, 160));
     const a = await press(), b = await press(), last = a && a.envelope && a.envelope.hunt_after && a.envelope.hunt_after.last;
     if (!a || a.ok !== true || !last || last.session !== s[1].id || last.done.back !== 'stayed') bad.push('HB-STAY the press answered ' + JSON.stringify([a && a.ok, last]));
     if (!b || b.ok !== true || await one(db, "select count(*)::int from public.player_ledger where intent = 'hero_back'") !== 1) bad.push('HB-STAY a second press of one key wrote again');
+    const late = await asUser(db, s[1].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [idem()]);
+    if (!late || late.error !== 'not_waiting') bad.push('HB-STAY a hero that already stays answered ' + JSON.stringify(late).slice(0, 160));
     await db.query("update public.hunt_sessions set entered_at = entered_at"); await sweep(db);
     if ((await seats(db))[1].open) bad.push('HB-STAY it went anyway');
   });
@@ -240,6 +242,7 @@ const MUTANTS = [
   { name: 'a hero kept in town leaves the hunt on Steady', fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', h.unit_id is null and public.hr_hunt_back_on(", want: /^HB-TWO the other stays/ },
   { name: 'an old return undoes a later death', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: "l.end_reason = 'died'", repl: 'false', want: /^HB-TWO a later death/ },
   { name: 'the hunt plays Bold with a hero still on the way', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: 'and not exists (select 1 from public.hunt_sessions o', repl: 'and not exists (select 1 from public.hunt_sessions o join public.hunt_sessions z on false', want: /^HB-HAND the hunt plays/ },
+  { name: 'a hero that is hunting may press it', fn: 'public.hr_hunt_back_cancel(integer,uuid)', find: 'if v_r is not null then return v_r; end if;\n  select', repl: 'select', want: /^HB-STAY the press of a hero that is hunting/ },
   { name: 'the player\'s press does nothing', fn: 'public.hr_hunt_back_cancel(integer,uuid)', find: "perform public.hr_hunt_back_fall(v_uid, p_slot, v_id, 'stayed');", repl: 'null;', want: /^HB-STAY/ },
   { name: 'the seat goes while the hero waits', fn: 'public.hr_hunt_party_sweep(integer)', find: "or (h.after_done->>'state') = 'back'", repl: '', all: true, want: /^HB-SEAT a hero on its way/ },
   { name: 'the engine hears only a hero standing up', paths: true, fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', h.unit_id is null and public.hr_hunt_back_on(", want: /^HB-PATHS .*still plays steady/ },

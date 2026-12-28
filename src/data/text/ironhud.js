@@ -179,7 +179,7 @@ export const IRONHUD_TEXT = Object.freeze({
   mark_picked: 'Focus Target',
   mark_picked_does: 'Archers and casters all attack this hero.',
   mark_guard: 'Protector',
-  mark_guard_does: 'The other monsters in this pack take {pct}% less damage until it dies.',
+  mark_guard_does: 'The other monsters in this pack take {pct}% less damage while it lives.',
   fits_ammo: 'Bow or Crossbow',
   fits_bow: 'Bow',
   fits_crossbow: 'Crossbow',

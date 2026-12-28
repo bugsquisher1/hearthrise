@@ -25,6 +25,7 @@ import { t } from '../../render/player-text.js';
 import { deathXpPreview, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
 import { limitHtml } from './depth-limit.js';
+import { dangerSays } from './danger-words.js';
 import { linesOf, deathLoss, judgesByKit } from '../depth-math.js';
 import { threatOf, kitOf } from '../ground-danger.js';
 import { stripSeats } from './hunt-strip.js';
@@ -155,11 +156,13 @@ export function pageOn(det) {
 
 const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for the Risk tooltips
 
+const dangerRow = (det) => { const v = FACTS.get(det), says = v ? dangerSays(v.r.hunt) : ''; return says ? tipRow(t('depth.danger'), says) : ''; };
+
 /** A Risk's tooltip: what it is for, the engine's own lines for everybody and for the tank, and on Bold what a death takes with the Blessings held. */
 export function riskTip(id, det) {
   const l = linesOf(id), at = (pct) => t('depth.health', { pct: dec(pct) });
   const r = RISKS[id], more = (words, pm) => (pm ? tipRow(t(words), t('depth.plus', { pct: dec((pm - 1000) / 10) })) : '');
-  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm)   // what it gives before what it costs (H90)
+  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more')) + dangerRow(det)) + more('depth.rare', r.findPm)   // what it gives before what it costs (H90)
     + tipRow(t('depth.retreats_below'), at(l.retreat)) + tipRow(t('depth.tank_retreats'), at(l.tankRetreat)) + tipRow(t('depth.advances_above'), at(l.advance)) + tipRow(t('depth.tank_advances'), at(l.tankAdvance));
   if (safe(id)) return tipCard(stanceName(id), t('depth.risk'), lines + tipRow(t('depth.deaths'), t('depth.none')));
   return tipCard(stanceName(id), t('depth.risk'), lines + lossRows(det) + tipLine(t('depth.bold_ends', { pct: dec(l.ends) })));

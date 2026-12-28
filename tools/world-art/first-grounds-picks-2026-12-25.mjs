@@ -144,8 +144,14 @@ export const PICKS = Object.freeze({
   stoker: { from: 'stoker', set: 'pyrefolk', cls: 'brute_wide', lift: 2, newest: true, shrink: 7 / 8 },
   lurcher: { from: 'lurcher', set: 'pyrefolk', cls: 'beast_wide', rim: [-1], newest: true, shrink: 7 / 8 },
   pyre_wraith: { from: 'pyre_wraith', set: 'pyrefolk', cls: 'brute_wide', rim: [-2], newest: true, shrink: 7 / 8 },
-  /* KRELL'S HOLD. Lord Krell himself keeps the drawing he has. */
+  /* KRELL'S HOLD. */
   gatekeeper: { from: 'gatekeeper', set: 'holdkeep', cls: 'boss', lift: 1, rim: [2, 5], newest: true },
+  /* Lord Krell, the Burning Book (Tyler's pick, 2026-12-27); stray fire taken off by krell-clean-2026-12-27.mjs. Up and to the left he fell in a heap, so he falls as he does facing up */
+  lord_krell: { from: 'krell_crowned', set: 'holdkeep', cls: 'boss', lift: 1, rim: [2, 6], newest: true, crumb: 0.06, turn: { death: { nw: 'n' } },
+    clips: { attack: { by: { s: [1, 2, 3, 5, 6, 1], se: [1, 3, 4, 7, 8, 0], e: [3, 4, 5, 8, 2, 1], ne: [2, 3, 4, 7, 8, 1], n: [2, 4, 5, 7, 1, 8], nw: [2, 4, 5, 2, 1, 8], w: [3, 4, 6, 7, 1, 8], sw: [2, 3, 4, 7, 8, 1] } },
+      idle: { by: { w: [0, 1, 4] } },
+      /* a ring of fire left his book as he flinched */
+      hit: { by: { se: [1, 2, 2, 1, 0], e: [1, 2, 2, 1, 0], ne: [1, 6, 6, 6, 0], n: [1, 2, 3, 2, 1], sw: [1, 2, 2, 1, 0] } } } },
   pyre_priest: { from: 'pyre_priest', set: 'holdkeep', cls: 'brute_wide', lift: 2, rim: [3, 7], newest: true, shrink: 5 / 6 },
   farmhand: { from: 'farmhand', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 5 / 6 },
   grave_guard: { from: 'grave_guard', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 7 / 8 },

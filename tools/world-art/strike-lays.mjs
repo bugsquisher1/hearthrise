@@ -76,7 +76,6 @@ export const FALLS = Object.freeze({
 /** Facings whose attack frames carry loose specks: sprite -> facing -> the largest speck, in pixels, that is left out. */
 export const TIDY = Object.freeze({
   bone_wall: { nw: 8 },
-  lord_krell: { w: 14, sw: 14 },
 });
 
 const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];

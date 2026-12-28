@@ -250,6 +250,26 @@
     132
    ],
    "description": "The Gatekeeper, an enormous living man in black iron armor, nearly as wide as he is tall, a small bald head with a heavy jaw sunk between his shoulders, a whole iron portcullis gate strapped to his left arm as a shield taller than himself, a great ring of huge keys on his belt, a smoking black iron pitch bucket on a chain in his right hand. Facing the viewer, seen slightly from above, full body."
+  },
+  "krell_ledger": {
+   "seeds": [
+    201,
+    202,
+    203
+   ],
+   "description": "Lord Krell, the old lord of a dark castle and the final boss, facing the viewer, seen slightly from above. A tall gaunt bald old man with a cruel lined face, sunken eyes and a long white beard down to his belt. A high collar and heavy mantle of white fur over an enormous deep red cape spread wide behind him. Ornate pale steel plate armor edged in gold. In his raised left hand he holds open a huge thick book, its white pages facing up, its cover red leather with gold corners, a gold chain hanging from it to his belt. In his right hand one very long straight steel longsword with a gold crossguard, its tip resting near the ground. He is far bigger and more richly dressed than any soldier. Standing square to the viewer, feet apart, full body from the top of his head to his boots.",
+   "style": "bosses/captain_hask-101.png",
+   "of": 96
+  },
+  "krell_crowned": {
+   "seeds": [
+    211,
+    212,
+    213
+   ],
+   "description": "Lord Krell, the old lord of a dark castle and the final boss, facing the viewer, seen slightly from above. A gaunt lined cruel old face under a tall crown of black iron spikes, a long white beard down to his belt. A massive mantle of white and gray fur on his shoulders, an enormous torn deep red cape spread wide behind him. Heavy blackened steel plate armor edged in bright gold. In his raised left hand he holds open a huge thick book with a red leather cover, its pages glowing orange like embers and lighting his beard and face from below. In his right hand one very long straight steel longsword with a gold crossguard, its tip resting near the ground. He is far bigger and more richly dressed than any soldier. Standing square to the viewer, feet apart, full body from the top of his head to his boots.",
+   "style": "bosses/lord_krell-141.png",
+   "of": 96
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

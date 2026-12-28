@@ -169,7 +169,7 @@ export const IRONHUD = {
   bleed_does: 'Cada acúmulo causa dano Físico a cada segundo por {s}.',
   bleed_max: 'Máximo de Acúmulos',
   mark_picked: 'Alvo em Foco',
-  mark_picked_does: 'Os arqueiros e conjuradores atacam todos este herói.',
+  mark_picked_does: 'Todos os arqueiros e conjuradores atacam este herói.',
   mark_guard: 'Guarda do Bando',
   mark_guard_does: 'Os outros monstros deste bando sofrem {pct}% menos dano enquanto ele viver.',
   fits_ammo: 'Arco ou Besta',

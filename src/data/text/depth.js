@@ -218,7 +218,7 @@ export const DEPTH_TEXT = Object.freeze({
   danger_hits_ranged: 'Archer and Caster Damage',
   danger_hits_rest: 'Other Monster Damage',
   danger_hits_stalker: 'Stalker Damage',
-  danger_spared: 'Damage Taken by the Others',
+  danger_spared: 'Damage Taken by Other Monsters',
   danger_joins: 'Monsters Joining',
   bold_ends: 'A fight that ends with a hero below {pct}% health also makes the party retreat.',
 
@@ -254,7 +254,7 @@ export const DEPTH_TEXT = Object.freeze({
   key_advance: 'Advance',
   death_risk: 'Death Risk',
   bold_head: 'Death on Bold',
-  bold_1: 'The deeper your party is, the more Depths it loses. The slain hero returns after {minutes} minutes, and the party hunts on Steady until then. Each death also lowers the Depth Limit by {drop} for the rest of the hunt. After a death at Depth Limit {of}, the rest of the hunt is on Steady.',
+  bold_1: 'A death sends the party back several Depths, more the deeper the party is, and lowers the Depth Limit by {drop} for the rest of the hunt. The party hunts on Steady until the slain hero returns after {minutes} minutes. If the Depth Limit was {of}, the party stays on Steady for the rest of the hunt.',
 
   weakest: 'Strengthen Your Weakest Hero',
   weakest_1: 'One struggling hero stops the whole party from advancing. Better equipment, supplies or healing for that hero takes everyone deeper.',

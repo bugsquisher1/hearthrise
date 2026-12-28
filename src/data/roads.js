@@ -27,6 +27,9 @@ export const ROAD_RULES = Object.freeze({
   hearthMax: 10,          // ranks an attribute holds; more on it are Bonus Ranks
   favoredLevel: 20,       // the Favored Enemy opens
   vowLevel: 30,           // the first Vow
+  /* the Trees whose Vow auto-spend leaves to the player, one point kept for it: Fire Focus takes 40% more damage for 6% more dealt, and a real party on Bold
+     at Depth 35 lost a hero in 3 of 32 hunts with it, in none without it (2026-12-28) */
+  vowByHand: Object.freeze(['wildfire']),
   secondRoadLevel: 100,   // a second Road past `half`, and
   secondVowLevel: 200,    // its Vow
   /* THE FIRST STEPS COUNT MORE (owner 2026-12-25: early Talents worth 10 to 15%): each of the first `firstSteps` a hero learns on the weapon in its

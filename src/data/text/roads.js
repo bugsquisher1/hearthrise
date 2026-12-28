@@ -295,7 +295,7 @@ export const ROADS_TEXT = Object.freeze({
   auto: 'Auto-Allocate Points',
   off: 'Off',
   on: 'On',
-  auto_tip: 'Spends available and future points on the chosen Talent Tree, its Vow and its matching attributes first, then on the other Trees, even while offline. A new Ultimate Ability goes on the Action Bar in place of the ability it replaces. Learned Talents never change.',
+  auto_tip: 'Spends current and future points, even while offline, on the chosen Talent Tree, its Vow and matching attributes first, then on the other Trees. A new Ultimate Ability takes the Action Bar slot of the ability it replaces, and Fire Focus, the Vow of Wildfire, must be chosen manually.',
   follow: 'Follow a Talent Tree',
   follow_road: 'Follow Talent Tree',
   strength: 'Strength',

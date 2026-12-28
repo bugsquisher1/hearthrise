@@ -118,7 +118,8 @@ const cases = {
     return null;
   },
 
-  /* AUTO-SPEND is a legal build at every Level on every Road, grows only by adding, and leaves the Vow and its point to the player */
+  /* AUTO-SPEND is a legal build at every Level on every Road, grows only by adding, and takes its own Road's Vow, but one named in ROAD_RULES.vowByHand,
+     which it leaves to the player with the point for it */
   'auto-spend-is-legal-and-swears-one': (M) => {
     for (const r of M.D.ROADS) {
       let was = null;
@@ -126,10 +127,11 @@ const cases = {
         const b = M.R.autoSpend(M.R.cleanBuild({ weapon: r.weapon, follow: r.id }), L), P = M.R.pointsAt(L), why = M.R.buildProblems(b, L);
         if (why.length) return r.id + ' at Level ' + L + ': ' + why.join();
         /* (the Tree it follows takes its Vow, Tyler 2026-12-27; no other one ever does) */
-        const full = M.D.STEPS.length, sworn = Object.keys(b.steps).filter((id) => b.steps[id] === full), due = L >= M.D.ROAD_RULES.vowLevel ? r.id : '';
+        const full = M.D.STEPS.length, sworn = Object.keys(b.steps).filter((id) => b.steps[id] === full), hand = M.D.ROAD_RULES.vowByHand.includes(r.id), due = !hand && L >= M.D.ROAD_RULES.vowLevel ? r.id : '';
         if (sworn.join() !== due) return r.id + ' at Level ' + L + ' swore ' + (sworn.join() || 'nothing');
         const left = P.road - M.R.spentRoad(b);
-        if (left !== 0) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
+        const kept = hand && L >= M.D.ROAD_RULES.vowLevel && b.steps[r.id] === full - 1 ? 1 : 0;
+        if (left !== kept) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
         if (M.R.spentHearth(b) !== P.hearth) return r.id + ' at Level ' + L + ' leaves ' + (P.hearth - M.R.spentHearth(b)) + ' Hearth Points';
         /* the followed Road first, then the others: a second Road goes past its seventh step only from Level 100, a third never */
         const main = b.steps[r.id] || 0, others = M.D.roadsOf(r.weapon).filter((x) => x.id !== r.id).map((x) => b.steps[x.id] || 0), deep = others.filter((n) => n > M.D.ROAD_RULES.half).length;
@@ -369,8 +371,9 @@ const mutants = [
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },
   { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },
   { name: 'a second Road before Level 100', case: 'what-may-be-learned', edits: [[C, "if (L < R.secondRoadLevel) return { why: 'level', level: R.secondRoadLevel };", '']] },
-  { name: 'auto-spend never swears its own Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main ? FULL : VOW)', 'VOW']] },
-  { name: 'auto-spend swears every Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main ? FULL : VOW)', 'FULL']] },
+  { name: 'auto-spend never swears its own Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main && !byHand ? FULL : VOW)', 'VOW']] },
+  { name: 'auto-spend swears the Vow it leaves to the player', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, 'R.vowByHand.includes(main.id)', 'false']] },
+  { name: 'auto-spend swears every Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main && !byHand ? FULL : VOW)', 'FULL']] },
   { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
   { name: 'a wounded hero is read at any Health', case: 'each-share-holds-on-its-condition', edits: [[RR, '  mid: (inst, u) => under(u, LINES.wounded),', '  mid: () => true,']] },
   { name: 'a burn is nobody\'s', case: 'each-share-holds-on-its-condition', edits: [[D, "burning: 'rune', ", '']] },

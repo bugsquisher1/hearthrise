@@ -8,7 +8,7 @@
 --
 -- Tyler, 2026-12-28: every Ultimate Ability is free with its Talent Tree at the eighth point, whichever Talent is picked there. Eight older ones were
 -- the third choice at that pick.
--- hr_talent_walk     auto-spend also takes its own Road's Vow from the Vow's Level, and no longer keeps a point back for it; on every Road
+-- hr_talent_walk     auto-spend also takes its own Road's Vow from the Vow's Level (but those of hr_talent_config.vow_by_hand, a point kept for each); on every Road
 --                    it takes the recommended Talent, not only on its own. Same signature and grants.
 -- hero_talents, hero_talent_builds   a build that picked one of the eight now holds the Road's recommended Talent there and has the Ultimate free. It
 --   loses nothing, and the pick is free to switch in town. Each hero moved is journalled in hero_talent_log (verb 'learn', pick = the old one).
@@ -32,19 +32,21 @@ declare
   c public.hr_talent_config%rowtype; m public.hr_talent_roads%rowtype; r public.hr_talent_roads%rowtype;
   v_steps jsonb := coalesce(p_mine->'steps', '{}'::jsonb); v_picks jsonb := coalesce(p_mine->'picks', '{}'::jsonb);
   v_both jsonb := coalesce(p_mine->'both', '[]'::jsonb); v_bonus jsonb := coalesce(p_mine->'bonus', '{}'::jsonb); v_h jsonb := coalesce(p_hearth, '{}'::jsonb);
-  v_left int; v_n int; v_far int; v_k int; v_id text; v_key text; v_placed int := 0;
+  v_left int; v_n int; v_far int; v_k int; v_id text; v_key text; v_placed int := 0; v_hand boolean; v_waits int;
 begin
   -- FREE-ULTIMATES (3503; src/core/roads.js autoSpend): every point left, along the Road p_mine follows to its Vow (from the Vow's Level), then the
-  -- others up to theirs, and the three attributes beside it.
+  -- others up to theirs, and the three attributes beside it. A Vow in c.vow_by_hand is the player's to take: one point waits for it.
   select * into c from public.hr_talent_config where id;
   select * into m from public.hr_talent_roads x where x.id = public.hr_talent_follow(p_weapon, p_mine);
   if not found then return jsonb_build_object('mine', p_mine, 'hearth', v_h, 'placed', 0); end if;
   v_left := public.hr_talent_road_points(p_level) - public.hr_talent_spent(p_mine);
+  v_hand := m.id = any (c.vow_by_hand);
   if v_left > 0 then
     for r in select * from public.hr_talent_roads x where x.weapon = p_weapon order by (x.id <> m.id), x.ord loop
       v_n := coalesce((v_steps->>r.id)::int, 0);
       loop
-        exit when v_left <= 0 or v_n >= case when r.id = m.id then c.steps else c.steps - 1 end;
+        v_waits := case when v_hand and r.id <> m.id and coalesce((v_steps->>m.id)::int, 0) = c.steps - 1 and p_level >= c.vow_level then 1 else 0 end;
+        exit when v_left <= v_waits or v_n >= case when r.id = m.id and not v_hand then c.steps else c.steps - 1 end;
         if v_n = c.half then
           select count(*) into v_far from jsonb_each_text(v_steps) e where e.value::int > c.half;
           exit when v_far > 1 or (v_far = 1 and p_level < c.second_road_level);
@@ -61,9 +63,10 @@ begin
       end loop;
     end loop;
     v_n := coalesce((v_steps->>m.id)::int, 0);
-    if v_n >= c.steps - 1 and v_left > 0 then
-      v_bonus := v_bonus || jsonb_build_object(m.id, coalesce((v_bonus->>m.id)::int, 0) + v_left);
-      v_placed := v_placed + v_left;
+    v_k := v_left - case when v_hand and v_n = c.steps - 1 and p_level >= c.vow_level then 1 else 0 end;
+    if v_n >= c.steps - 1 and v_k > 0 then
+      v_bonus := v_bonus || jsonb_build_object(m.id, coalesce((v_bonus->>m.id)::int, 0) + v_k);
+      v_placed := v_placed + v_k;
     end if;
   end if;
   if p_with_hearth then
@@ -127,10 +130,10 @@ begin
       if v_why is not null then raise exception 'VERIFY: auto-spend along % at Level % is refused: %', r.id, lv, v_why; end if;
       if exists (select 1 from jsonb_each_text(m->'steps') e where e.value::int = c.steps and (e.key <> r.id or lv < c.vow_level)) then
         raise exception 'VERIFY: auto-spend along % swore the wrong Vow at Level %: %', r.id, lv, m->'steps'; end if;
-      if public.hr_talent_spent(m) <> public.hr_talent_road_points(lv) and lv >= 100 then
+      if public.hr_talent_spent(m) <> public.hr_talent_road_points(lv) - (case when r.id = any (c.vow_by_hand) then 1 else 0 end) and lv >= 100 then
         raise exception 'VERIFY: auto-spend along % left points at Level %', r.id, lv; end if;
     end loop;
-    if coalesce((m->'steps'->>r.id)::int, 0) <> c.steps then raise exception 'VERIFY: auto-spend along % never took its Vow', r.id; end if;
+    if coalesce((m->'steps'->>r.id)::int, 0) <> c.steps - (case when r.id = any (c.vow_by_hand) then 1 else 0 end) then raise exception 'VERIFY: auto-spend along % and its Vow: %', r.id, m->'steps'; end if;
     -- walked again it places nothing
     v_before := public.hr_talent_walk(r.weapon, m, '{}'::jsonb, 1000, false);
     if (v_before->>'placed')::int <> 0 then raise exception 'VERIFY: a finished walk along % placed % more', r.id, v_before->>'placed'; end if;

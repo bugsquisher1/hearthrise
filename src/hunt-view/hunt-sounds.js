@@ -47,6 +47,8 @@ const FUSE_END_MS = 620;
 
 function castSoundOf(ev, r) {
   if (!r.isHero(ev.u)) return null;
+  const big = CAST_SOUND[ev.ability] || MOVE_SOUND[ev.how];   // (an Ultimate Ability's own; its file holds the swing, then the blow as it lands)
+  if (big) return big;
   if (!ev.plain) {
     if (ev.leap) return 'slam';
     if (ev.wave) return 'wave';
@@ -56,6 +58,11 @@ function castSoundOf(ev, r) {
   const a = ABILITIES[ev.ability];
   return a && (a.type === 'protection' || a.type === 'recovery') && !a.hitPm ? GUARD_OF[a.disciplines[0]] || null : null;
 }
+
+/* a Talent Tree's big move by how its cast is drawn (big-moves.js, ultimate-fx.js) */
+const MOVE_SOUND = Object.freeze({ maul: 'topple', meet: 'together', cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go', slam: 'dead_weight', ram: 'ram', pierce: 'straight_through', ride: 'ride', keg: 'keg_set', plant: 'scarecrow' });
+/* ...and one that throws nothing, by its name */
+const CAST_SOUND = Object.freeze({ white_out: 'white_out', turned_to_a_toad: 'toad', twice_the_size: 'giant', reflection: 'mirror', sentry_turret: 'crossbow_set', crossed_out: 'crossed', back_from_the_page: 'page', hammerfall: 'hammerfall', let_fly: 'let_it_fly', short_fuse: 'fuses_lit', breaking_wave: 'breaking_wave', living_flame: 'flame_up', bowled_over: 'bowled_over', tear_loose: 'pin_down', loose_binding: 'unbound' });
 
 /**
  * @param {object} ev  a timeline event
@@ -75,6 +82,8 @@ export function huntSoundOf(ev, r) {
     case 'counter': return ev.ok === true ? 'broken' : null;
     case 'dmg':
       if (ev.first && ev.ability === 'give_it_back') return 'give_back';
+      if (ev.ability === 'thrown_back') return 'turned_back';
+      if (ev.saved === 'not_yet') return 'not_yet';
       if (ev.dot || !(ev.amount > 0) || v === null) return null;
       if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon);
       return ev.t === v ? 'hurt' : null;
@@ -82,6 +91,8 @@ export function huntSoundOf(ev, r) {
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
       return r.isBoss(ev.t) ? (ev.own ? 'boss_end' : 'boss') : 'kill';
+    case 'status_off': return ev.status === 'fused' ? 'fuse_blow' : ev.status === 'keg' || ev.status === 'scarecrow' ? 'keg_blow' : null;
+    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : ev.status === 'not_yet' || ev.status === 'supper' ? ev.status : null;
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
     case 'boss_phase': return ev.phase === 'enrage' ? 'enrage' : null;

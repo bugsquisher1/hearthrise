@@ -45,6 +45,7 @@ import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isAlly, isPlaced, turnOf } from './sides.js';
 import { rangeOf, placeShooter } from './shooters.js';
+import { runAway, runs } from './lasting-ultimates.js';
 import { pinsOf, closeHolds, rowOf } from './monster-roles.js';
 
 /* role/dist/chase/tmode: the hero's settings. queued: a monster with no surround slot.
@@ -207,6 +208,8 @@ function positionMonsters(inst, sc) {
   const mons = engagedMonstersOf(inst).map((m) => [m, unitById(inst, m.target)]).filter(([, t]) => t && t.alive)
     .sort(([a, ta], [b, tb]) => dist2(a, ta) - dist2(b, tb) || a.id - b.id);
   for (const [m, t] of mons) {
+    /* (one running from the party, Short Fuse: lasting-ultimates.js) */
+    if (runs(m)) { runAway(inst, m, SURROUND.repathMs); continue; }
     /* A SHOOTER takes no slot: it stands where it can shoot (shooters.js) */
     if (rangeOf(inst, m)) { placeShooter(inst, m, t); continue; }
     if (cheb(m, t) <= 1 && atRest(m)) { taken.add(tileKey(inst.grid, m.x, m.y)); clearGoal(m); m.queued = false; continue; }

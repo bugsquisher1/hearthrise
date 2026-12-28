@@ -7392,7 +7392,7 @@ const MUTANTS = [
   { arm: 'SPELL-CONTENT', name: '[spell-content] Protective Ward shields nothing', file: 'src/core/hunt/abilities.js',
     from: '      shell(t);\n', to: '' },
   { arm: 'SPELL-CONTENT', name: '[spell-content] Pestilence marks nothing', file: 'src/core/hunt/abilities.js',
-    from: '    if (!row.status) return;', to: "    if (!row.status || row.target === 'area') return;" },
+    from: '    if (!row.status || unlured(inst, row, m)) return;', to: "    if (!row.status || row.target === 'area' || unlured(inst, row, m)) return;" },
   { arm: 'BUFF', name: 'the hunt never re-measures the buff queue (a buff never pays)', file: 'src/core/combat-sim.js',
     from: "      if (typeof m.buffsAt === 'function') m.buffsAt(atMs);\n", to: '' },
   { arm: 'BUFF', name: '[C2 buff queue at the read clock] the queue is measured once, at the window start', file: 'src/core/member.js',

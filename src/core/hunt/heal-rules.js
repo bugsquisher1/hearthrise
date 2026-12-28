@@ -22,6 +22,7 @@ import { STATUSES, harmful } from '../../data/statuses.js';
 import { makeEvent } from './events.js';
 import { healIn } from './heal-cut.js';
 import { offerShield, overflowShield, brim } from './shields.js';
+import { saveOver } from './ultimates.js';
 import { actOf } from './trait-acts.js';
 import { layStack, statusRow } from './status.js';
 import { outPmFor, nearFall } from './talent-rows.js';
@@ -40,6 +41,7 @@ const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
 function healNow(inst, sc, u, t, n, ability, surge) {
   const cut = healIn(inst, t, n), missing = Math.max(0, int(t.maxHp) - int(t.hp)), got = Math.max(0, Math.min(cut, missing));
   brim(sc, t, cut - missing);
+  saveOver(inst, u, t, cut - missing);
   t.hp = int(t.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, ...(ability ? { ability } : {}), ...(surge ? { crit: true } : {}) }));
   return got;
@@ -88,6 +90,7 @@ export function landHeal(u, t, n, sc, surge, row, piped, cast) {
     /* HEALING PAST FULL KEPT AS A SHIELD (a heal row's overShieldPm, High Tide): its overflow's share, under the one shield rule */
     if (row && row.overShieldPm) overflowShield(sc, u, t, cut, missing, row.overShieldPm);
     brim(sc, t, cut - Math.max(0, missing));
+    if (inst) saveOver(inst, u, t, cut - Math.max(0, missing));
     if (fx && fx.hotPm > 0 && fx.hotMs > 0) layOverTime(inst, sc, u, t, Math.floor((n * fx.hotPm) / 1000), fx.hotMs);
   }
   /* THE CAST LANDED ON `t` (a reaction's `heal` moment, Brewer's Apron): once a hero a cast, laid over time or not (a tick is no cast) */

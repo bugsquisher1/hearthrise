@@ -339,6 +339,98 @@ export const ABILITY_HITS = Object.freeze({
     });
     if (k > 1 && k < 6) f.sparks(8, 0, 4, 11 + k * 2, ['v', 'w'], 44, 190, 350);
   }), 13, 'Nettle Field: nettles shoot up round the legs and sting.'],
+  // ---- the Ultimate Abilities of Deep Frost, Bloodletting and Reckoning
+  fx_hit_white_out: [make(7, (f, k) => {
+    const r = at([5, 11, 16, 19, 21, 23, 24], k), turn = k * 34;
+    for (let i = 0; i < 3; i++) f.arc(0, 10, r, r * 0.42, turn + i * 120, turn + i * 120 + at([80, 85, 80, 70, 55, 40, 25], k), at([3, 4, 4, 3, 3, 2, 1], k), k < 4 ? ['w', 'B', 'b'] : ['B', 'b'], 0.7);
+    if (k > 0 && k < 6) [[-10, -4, 0], [9, -9, 1], [1, 2, 2]].forEach(([x, y, d]) => { if (k >= d) f.stamp(['..w..', 'w.B.w', '.BwB.', 'w.B.w', '..w..'], x + (k - d) * 2, y - (k - d)); });
+    f.sparks(9, 0, 6, 8 + k * 3, ['w', 'B'], 61, 170, 370, -k);
+  }), 14, 'White Out: snow whirls round the legs and flakes blow past the face.'],
+  fx_hit_bleed_them_dry: [make(7, (f, k) => {
+    const c = at([13, 11, 8, 4, 0, 0, 0], k);
+    if (k < 4) for (let i = 0; i < 6; i++) { const a = rad(i * 60 + 15 + k * 12), r1 = 8 + c, r0 = c; f.slash(Math.cos(a) * r1 * 1.2, Math.sin(a) * r1, Math.cos(a) * r0, Math.sin(a) * r0, 3.4, ['w', 'r', 'R'], 0, 1, 3); }
+    if (k >= 3 && k < 6) f.ball(0, 0, at([0, 0, 0, 4, 7, 4], k), ['w', 'r', 'r', 'R', 'c']);
+    if (k >= 4) [[-1, -0.7], [1, -0.8], [-0.6, 0.5], [0.7, 0.4], [0, -1.1]].forEach(([x, y], i) => { const s = k - 3; f.stamp(DROP, x * s * 6, y * s * 6 + s * s * 1.6, {}, i % 2 === 0); });
+    f.sparks(6, 0, 0, k < 4 ? 22 - k * 5 : k * 4, ['r', 'R'], 67, 0, 360, k > 3 ? k * 2 : 0);
+  }), 15, 'Bleed Them Dry: the blood is pulled in from all round and bursts.'],
+  fx_hit_nothing_wasted: [make(7, (f, k) => {
+    [[0, 1, 0], [-7, 0.6, 1], [7, 0.66, 1]].forEach(([x, t, d]) => { const h = at([12, 27, 32, 28, 18, 8, 0], k - d) * t; if (k >= d && h) spike(f, x, 16, h, at([5, 9, 10, 9, 7, 4, 0], k - d) * (0.5 + t / 2), x * 0.5, k < 4 ? ['w', 'w', 'v', 'l'] : ['w', 'v', 'l', 'L']); });
+    if (k > 0) f.arc(0, 15, 5 + k * 3, (5 + k * 3) * 0.38, 0, 360, at([0, 4, 4, 3, 2, 2, 1], k), k < 4 ? ['w', 'v', 'l'] : ['v', 'l']);
+    if (k > 1 && k < 6) [[-13, 0], [12, 1]].forEach(([x, d]) => { const s = k - 1 - d; if (s >= 0) f.stamp(['..v..', '..v..', 'vvwvv', '..v..', '..v..'], x, 6 - s * 5); });
+    f.sparks(7, 0, 4, 7 + k * 3, ['G', 'w', 'v'], 71, 190, 350, -k * 1.5);
+  }), 14, 'Nothing Wasted: the stored healing bursts up as light and spreads along the ground.'],
+  // ---- the Ultimate Abilities of v0.3.58
+  fx_hit_dead_weight: [make(7, (f, k) => {
+    const L = [['.SSS.', 'SS.ss', 'Ss.ss', '.sii.'], ['wSs', 'S.s', 'S.i', 'ssi']], r = at([7, 12, 16, 18, 20, 21, 22], k), up = at([0, 6, 9, 7, 2, 0, 0], k);
+    if (k < 5) for (const [x, y] of [[-1, 0.2], [1, 0.25], [-0.55, 0.5], [0.6, 0.48]]) f.slash(x * 4, 14 + y * 3, x * (8 + k * 4), 14 + y * (6 + k * 2), 2, k < 2 ? ['w', 'g', 'E'] : ['e', 'E']);
+    for (let i = 0; i < 8; i++) { const a = rad(i * 45 + 20 + k * 6); f.stamp(L[i % 2], Math.cos(a) * r, 11 + Math.sin(a) * r * 0.36 - up * (i % 3 === 0 ? 1.2 : 0.7), k > 5 ? { w: 's', S: 's', s: 'i' } : {}); }
+    if (k < 2) f.star(0, 12, 8 + k * 3, 6, 0.3, -90, ['w', 'w', 'G']); f.sparks(8, 0, 12, 7 + k * 3, ['W', 'g', 'e'], 83, 195, 345, k);
+  }), 14, 'Dead Weight: the thrown enemy lands, the ground cracks and the chain jumps off it in a ring of links.'],
+  // ---- the rest of the thirty Ultimate Abilities (Tyler's yes 2026-12-28)
+  fx_hit_battering_ram: [make(6, (f, k) => {
+    const x = at([-14, -2, 5, 6, 4, 1], k), inks = k < 4 ? ['w', 'G', 'r', 'R'] : ['y', 'O', 'R'];
+    if (k < 5) f.shape([[x - 6, -13], [x + 3, -11], [x + 7, 0], [x + 3, 11], [x - 6, 13], [x - 3, 0]], (px, py) => inks[Math.min(inks.length - 1, Math.max(0, Math.floor((x + 7 - px) / 3)))]);
+    if (k > 0) for (const s of [-1, 0, 1]) f.bar(x + 9 + k, s * (5 + k * 2), x + 14 + k * 2, s * (8 + k * 3), 2, 1, k < 3 ? ['w', 'G'] : ['g', 'O']);
+    for (const y of [-7, 0, 7]) if (k < 3) f.bar(x - 20 + k * 3, y, x - 9, y, 1, 1, ['W']); f.sparks(6, 6, 12, 5 + k * 3, ['g', 'e'], 87, 180, 350, k);
+  }), 15, 'Battering Ram: the shield drives in edge first and the air breaks before it.'],
+  fx_hit_hammerfall: [make(7, (f, k) => {
+    const r = at([4, 12, 17, 20, 22, 23, 24], k);
+    for (let i = 0; i < 6; i++) { const a = rad(i * 60 + 12), c = Math.cos(a), q = Math.sin(a) * 0.38; f.bar(c * 3, 14 + q * 3, c * r * 0.6, 14 + q * r * 0.6 + (i % 2 ? 1 : -1), 3, 2, k < 3 ? ['w', 'G', 'o'] : ['o', 'n', 'N']); f.bar(c * r * 0.6, 14 + q * r * 0.6 + (i % 2 ? 1 : -1), c * r, 14 + q * r, 2, 1, k < 3 ? ['G', 'o'] : ['n', 'N']); }
+    [[-14, 0.6], [-7, 1], [8, 0.9], [15, 0.55]].forEach(([x, t], i) => { const h = at([0, 9, 15, 13, 8, 4, 0], k) * t; f.shape([[x - 3, 14], [x - 2 + (i > 1 ? 2 : -2), 14 - h], [x + 3, 13 - h * 0.8], [x + 4, 14]], (px) => (px < x ? 'g' : px < x + 2 ? 'e' : 'E')); });
+    f.sparks(9, 0, 10, 8 + k * 3, ['w', 'g', 'e'], 91, 195, 345, k * 1.6);
+  }), 14, 'Hammerfall: the floor cracks open in six lines and its slabs tip up.'],
+  fx_hit_straight_through: [make(6, (f, k) => {
+    f.slash(-24, 1, 24, -1, at([3, 5, 4, 3, 2, 1], k), k < 3 ? ['w', 'w', 'G'] : ['w', 'y', 'O'], at([0, 0, 0.25, 0.5, 0.7, 0.85], k), at([0.55, 1, 1, 1, 1, 1], k));
+    for (const [x, d] of [[-13, 0], [0, 1], [13, 2]]) { const s = k - d; if (s >= 0 && s < 4) f.arc(x, 0, 2 + s * 0.8, 5 + s * 3, 0, 360, s < 2 ? 2 : 1, s < 2 ? ['w', 'G'] : ['y', 'O']); }
+    f.sparks(6, 14, 0, 4 + k * 3, ['w', 'G'], 95, -40, 40);
+  }), 16, 'Straight Through: one line of light passes through the body and three rings open on it.'],
+  fx_hit_short_fuse: [make(7, (f, k) => {
+    if (k < 2) { f.bar(-9, -9, 2, 2, 2, 2, ['e', 'E']); f.star(-9 + k * 5, -10 + k * 5, 5, 4, 0.3, k * 30, ['w', 'G', 'o']); }
+    if (k > 1 && k < 6) { f.star(0, 0, at([0, 0, 15, 17, 14, 9], k), 7, 0.5, k * 13, k < 4 ? ['w', 'G', 'o', 'r'] : ['o', 'r', 'R']); f.ball(0, 0, at([0, 0, 6, 4, 0, 0], k), ['w', 'w', 'G']); }
+    if (k > 3) for (const [x, y] of [[-9, -5], [8, -7], [1, 7]]) f.disc(x * (1 + (k - 4) * 0.25), y - (k - 4) * 2, at([0, 0, 0, 0, 4, 3, 2], k), ['T', 'a']); f.sparks(8, 0, 0, k < 2 ? 4 : 10 + k * 3, ['G', 'o', 'r'], 99, 0, 360, k);
+  }), 16, 'Short Fuse: the fuse spits down the arrow, then it bursts.'],
+  fx_hit_sentry_turret: [make(5, (f, k) => {
+    for (const [y, d] of [[-7, 0], [0, 1], [7, 0]]) { const s = k - d; if (s < 0) continue; const x = at([-6, 4, 6, 6, 6], s); if (s < 4) { f.bar(x - 13, y, x - 3, y, 2, 2, ['e', 'E']); f.shape([[x + 3, y], [x - 4, y - 3], [x - 4, y + 3]], (_, py) => (py < y ? 'w' : 's')); } if (s === 1) f.star(x + 3, y, 6, 4, 0.25, 45, ['w', 'G']); }
+    f.sparks(6, 9, 0, 3 + k * 3, ['w', 'S'], 103, -60, 60);
+  }), 15, 'Sentry Turret: three short bolts land in a row, one above another.'],
+  fx_hit_powder_keg: [make(7, (f, k) => {
+    if (k < 6) for (let i = 0; i < 8; i++) { const a = rad(i * 45 + 10 + k * 5), r = at([3, 9, 13, 16, 18, 19], k); f.disc(Math.cos(a) * r, 3 + Math.sin(a) * r * 0.75, at([5, 6, 5, 4, 3, 2], k), k < 2 ? ['w', 'G', 'o'] : k < 4 ? ['G', 'o', 'r'] : ['a', 'd']); }
+    if (k < 2) f.ball(0, 3, 8 + k * 2, ['w', 'w', 'G', 'o']);
+    if (k > 0) for (let i = 0; i < 5; i++) { const a = rad(205 + i * 33), r = 7 + k * 4, x = Math.cos(a) * r, y = 2 + Math.sin(a) * r + k * k * 0.6, t = rad(i * 50 + k * 40); f.bar(x - Math.cos(t) * 4, y - Math.sin(t) * 4, x + Math.cos(t) * 4, y + Math.sin(t) * 4, 3, 3, ['g', 'O', 'n']); }
+    f.sparks(8, 0, 4, 12 + k * 3, ['G', 'o'], 107, 0, 360, k);
+  }), 15, 'Powder Keg: fire rolls outward in a ring and the staves fly.'],
+  fx_hit_bowled_over: [make(6, (f, k) => {
+    const x = at([-15, -3, 7, 13, 17, 20], k), r = at([7, 8, 7, 6, 4, 3], k); if (k < 5) f.ball(x, 7 - at([0, 3, 4, 2, 0], k), r, ['w', 'T', 'a', 'd'], r - 2);
+    if (k > 0 && k < 5) f.star(x - r, 4, at([0, 9, 10, 7, 4], k), 5, 0.3, k * 20, ['w', 'G', 'y']);
+    for (const [y, l] of [[2, 10], [8, 14], [13, 9]]) if (k < 4) f.bar(x - r - l, y, x - r - 3, y, 1, 1, ['W']); f.sparks(7, 0, 13, 6 + k * 3, ['g', 'e', 'T'], 111, 190, 350, k * 1.4);
+  }), 15, 'Bowled Over: a heavy stone rolls through the legs and on.'],
+  fx_hit_dont_let_go: [make(6, (f, k) => {
+    const p = at([-16, -4, 3, 3, 1, -2], k); f.bar(p - 22, 10, p - 5, 1, 3, 3, ['g', 'e', 'E']); f.shape([[p + 7, -5], [p - 6, -3], [p - 3, 1], [p - 2, 6]], (px, py) => (py < 0 ? 'w' : 's'));
+    if (k > 0 && k < 5) for (let i = 0; i < 3; i++) { const q = 6 + i * 5 + k * 2; f.arc(p + 2, -2, q, q, -75, 20, i ? 1 : 2, k < 3 ? ['w', 'S'] : ['s', 'i']); }
+    f.sparks(7, p - 6, 14, 5 + k * 3, ['g', 'e', 'W'], 115, 150, 260, k);
+  }), 15, 'Don’t Let Go: the spear point drives in and pushes on, dust behind it.'],
+  fx_hit_tear_loose: [make(7, (f, k) => {
+    const out = k > 2 ? (k - 2) * 5 : 0; if (k < 6) for (const [x, y, a] of [[-6, -5, 40], [6, -6, 140], [0, 7, 270]]) { const c = Math.cos(rad(a)), s = Math.sin(rad(a)), t = k === 0 ? 7 : out; f.bar(x - c * (15 + t), y - s * (15 + t), x - c * (3 + t), y - s * (3 + t), 2, 2, ['e', 'E']); f.shape([[x + c * 3 - c * t, y + s * 3 - s * t], [x - c * (4 + t) - s * 4, y - s * (4 + t) + c * 4], [x - c * (4 + t) + s * 4, y - s * (4 + t) - c * 4]], (px, py) => ((px - x) * -s + (py - y) * c < 0 ? 'w' : 's')); }
+    if (k === 3) f.star(0, 0, 11, 6, 0.3, 0, ['w', 'r']); if (k > 2) f.sparks(9, 0, 0, 4 + (k - 2) * 5, ['r', 'R', 'w'], 119, 0, 360, k);
+  }), 15, 'Tear Loose: three javelins stand in the body, then rip out the way they came.'],
+  fx_hit_scarecrow: [make(7, (f, k) => {
+    for (let i = 0; i < 9; i++) { const a = rad(i * 40 + k * 14), r = at([3, 9, 14, 17, 20, 22, 23], k), x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8 + k * k * 0.2, t = rad(i * 70 + k * 55), l = i % 3 ? 4 : 6; if (k < 6 || i % 2) f.bar(x - Math.cos(t) * l, y - Math.sin(t) * l, x + Math.cos(t) * l, y + Math.sin(t) * l, 2, 1, k < 4 ? ['w', 'G', 'y'] : ['y', 'g', 'O']); }
+    if (k < 3) f.star(0, 0, 9 + k * 3, 6, 0.3, k * 15, ['w', 'G', 'y']); if (k > 0 && k < 5) f.stamp(['OO..OO', 'OnO.OO', '.OOOO.', 'OOnOO.', '.OO.OO'], (k - 2) * 5, -8 - k * 2);
+  }), 14, 'Scarecrow: straw and a scrap of sacking burst out in every direction.'],
+  fx_hit_crossed_out: [make(6, (f, k) => {
+    f.slash(-17, -14, 17, 13, at([3, 6, 6, 5, 3, 2], k), k < 2 ? ['r', 'R', 'k'] : ['R', 'c', 'k'], 0, at([0.7, 1, 1, 1, 1, 1], k), 2);
+    if (k > 0) f.slash(16, -13, -16, 14, at([0, 4, 6, 5, 3, 2], k), k < 3 ? ['r', 'R', 'k'] : ['R', 'c', 'k'], 0, at([0, 0.7, 1, 1, 1, 1], k), -2);
+    for (const [x, y] of [[-9, 9], [2, 7], [11, 12]]) if (k > 1) f.bar(x, y, x, y + (k - 1) * 2, 2, 1, ['R', 'c']); f.sparks(7, 0, 0, 7 + k * 3, ['r', 'k', 'R'], 123, 0, 360, k);
+  }), 15, 'Crossed Out: two strokes of red ink cross the name out and run.'],
+  fx_hit_loose_binding: [make(7, (f, k) => {
+    const PAGE = [['.WWWW', 'wwkkW', 'wwwwW', 'wkkkW', 'wwww.'], ['..Ww.', '.WwkW', 'WwwwW', 'wkwW.', '.ww..'], ['ww...', 'WwWww', '.wkkW', '..www']];
+    for (let i = 0; i < 7; i++) { const a = rad(i * 51 - k * 24), r = at([4, 10, 15, 18, 20, 22, 23], k); if (k < 6 || i % 2) f.stamp(PAGE[(i + k) % 3], Math.cos(a) * r, Math.sin(a) * r * 0.75 - k, {}, i % 2 === 0); }
+    if (k < 4) f.arc(0, 2, 7 + k * 4, 5 + k * 3, k * 40, k * 40 + 250, at([4, 4, 3, 2], k), ['k', 'c', 'R']); f.sparks(6, 0, 0, 6 + k * 3, ['k', 'R'], 127, 0, 360, k);
+  }), 14, 'Loose Binding: torn pages whirl round a turn of dark ink.'],
+  fx_hit_living_flame: [make(7, (f, k) => {
+    flames(f, [[-10, 9, 0], [9, 10, 0], [-4, 2, 1], [5, -1, 1], [0, -9, 2]], k); if (k < 5) f.arc(0, 4, 13, 15, 100 + k * 50, 190 + k * 60, at([3, 5, 5, 3, 2], k), k < 3 ? HOT : ['o', 'r', 'R'], 0.7);
+    f.sparks(8, 0, 2, 7 + k * 3, ['w', 'G', 'o'], 131, 200, 340, -k * 1.8);
+  }), 14, 'Living Flame: fire climbs the body in a turn and leaps off the top.'],
 });
 
 export const hitsOf = (id) => { const [frames, fps, notes] = ABILITY_HITS[id]; return packed(id, frames(), { sits: 'mid', fps, loop: false, drawn: DRAWN, notes, middle: [C, C] }); };

@@ -89,7 +89,7 @@ function openSlotFrom(cs, i, bar, kind) {
   const cur = bar && s.open !== null ? bar[s.open] : null;
   /* the slot as it opened, so Cancel can put a host's copy back (keepInHost writes every change there as it is made) */
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
-  s.out = null;
+  s.out = [];
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.tab = !cur && kind ? kind : null;
@@ -122,7 +122,7 @@ export const hosted = (cs) => HOST.get(cs) || null;
 export function closeSlot(cs) {
   const s = draftOf(cs);
   HOST.delete(cs);
-  s.open = null; s.draft = null; s.out = null; s.ask = false; s.error = null; s.msg = '';
+  s.open = null; s.draft = null; s.out = []; s.ask = false; s.error = null; s.msg = '';
 }
 
 /* A number test starts at the middle of a percent (50) or the lowest count; a yes/no test at yes. */
@@ -400,19 +400,19 @@ export function slotForSave(d) {
 }
 
 /**
- * ONE OF A PAIR (abilities.js `pair`: a bar plays one of the two, conditions.js placeBar): the OTHER slot of `bar` that holds an ability `action`
- * competes with, or -1. The pick stands in the slot the player chose, and that other slot empties on the same Save (Configure Action says so
- * beside the pick: windows/action-iron/facts.js). Pure.
+ * ONE OF A PAIR, AND ONE ULTIMATE (abilities.js rivalsOf: a bar plays one of them, conditions.js placeBar): the OTHER slots of `bar` that hold an ability
+ * `action` competes with. The pick stands in the slot the player chose, and those empty on the same Save (Configure Action says so beside the pick:
+ * windows/action-iron/facts.js). An Ultimate can take out two: the ability it blocks and the hero's other Ultimate. Pure.
  */
-export function rivalSlot(bar, i, action) {
+export function rivalSlots(bar, i, action) {
   const others = action && action.type === 'ability' ? rivalsOf(action.id) : [];
-  return others.length && Array.isArray(bar) ? bar.findIndex((w, k) => k !== i && !!w && w.action.type === 'ability' && others.includes(w.action.id)) : -1;
+  return others.length && Array.isArray(bar) ? bar.flatMap((w, k) => (k !== i && !!w && w.action.type === 'ability' && others.includes(w.action.id) ? [k] : [])) : [];
 }
-/** `bar` with `slot` in place `i` and its rival's slot empty. Pure. */
+/** `bar` with `slot` in place `i` and its rivals' slots empty. Pure. */
 export function withPick(bar, i, slot) {
-  const out = bar.slice(), k = slot ? rivalSlot(bar, i, slot.action) : -1;
+  const out = bar.slice(), gone = slot ? rivalSlots(bar, i, slot.action) : [];
   out[i] = slot;
-  if (k >= 0) out[k] = null;
+  for (const k of gone) out[k] = null;
   return out;
 }
 
@@ -427,11 +427,12 @@ export function strongFirst(bar, id) {
   return out;
 }
 
-/* A host's copy follows the pick as it changes: the rival a pick took out (`s.out`: { i, slot }) comes back once the pick is another's. */
+/* A host's copy follows the pick as it changes: the rivals a pick took out (`s.out`: [{ i, slot }]) come back once the pick is another's. */
 function rivalInHost(h, s, action) {
-  if (s.out) { h.write(s.out.i, s.out.slot); s.out = null; }
-  const bar = h.bar(), k = action ? rivalSlot(bar, s.open, action) : -1;
-  if (k >= 0) { s.out = { i: k, slot: JSON.parse(JSON.stringify(bar[k])) }; h.write(k, null); }
+  for (const o of s.out) h.write(o.i, o.slot);
+  const bar = h.bar();
+  s.out = rivalSlots(bar, s.open, action).map((i) => ({ i, slot: JSON.parse(JSON.stringify(bar[i])) }));
+  for (const o of s.out) h.write(o.i, null);
 }
 
 /**
@@ -557,7 +558,7 @@ export function moveSlot(cs, i, by, repaint) {
   const s = draftOf(cs);
   const follow = () => { if (s.open === i) s.open = j; else if (s.open === j) s.open = i; };
   const h = HOST.get(cs);
-  if (h) { h.move(i, j); follow(); if (s.out) s.out.i = s.out.i === i ? j : s.out.i === j ? i : s.out.i; repaint(); h.after(); return true; }
+  if (h) { h.move(i, j); follow(); for (const o of s.out) o.i = o.i === i ? j : o.i === j ? i : o.i; repaint(); h.after(); return true; }
   const bar = serverBar(cs);
   if (!bar) return false;
   [bar[i], bar[j]] = [bar[j], bar[i]];

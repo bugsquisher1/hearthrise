@@ -49,7 +49,7 @@ import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, ef
 import { firstTargetHtml } from './first-target.js';
 import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
-import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml } from './iron-slots.js';
+import { rowsHtml, patchCell, slotState, coolOf, filledNow, slotTipHtml } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
@@ -175,7 +175,7 @@ export function patchIronBar(el, ctx, b) {
   /* one slot as it stands: read again by the tooltip while it shows */
   const view = (i) => {
     const sl = b.slots[i], why = slotWhy(sl, b.facts), conflict = b.conflicts.get(i) || null;
-    return { i, sl, why, conflict, rank: plan.rank.get(i), conflictRank: conflict ? plan.rank.get(conflict.by) : null, cast: castOf(sl.action, castCtx), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
+    return { i, sl, why, conflict, rank: plan.rank.get(i) || 0, conflictRank: conflict ? plan.rank.get(conflict.by) || null : null, cast: castOf(sl.action, castCtx), filled: filledNow(cs, sl), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
   };
   const offers = groupOffers(plan.groups, b.slots, set ? set.discipline : null, skills);
   const n = { ctx, set, role, plan, offers, supplies, view, hero, castCtx, v, facts: b.facts, left: 0, lines: /** @type {any} */ (null) };

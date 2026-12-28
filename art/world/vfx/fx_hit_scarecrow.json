@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_scarecrow",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_scarecrow.png",
+  "frame": [
+    54,
+    49
+  ],
+  "anchor_px": [
+    28,
+    19
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Scarecrow: straw and a scrap of sacking burst out in every direction."
+}

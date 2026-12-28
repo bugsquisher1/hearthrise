@@ -128,7 +128,10 @@ export function hasEffect(u, flag) {
   return false;
 }
 
-/** A unit's walking speed now, millitiles a second (movement.js): its own, raised by a drink's (statuses.js speedPm). */
+/** Does unit `u` do nothing of its own now: Stunned, or running from the party (statuses.js `stuns`, `flees`)? */
+export const isHeld = (u) => hasEffect(u, 'stuns') || hasEffect(u, 'flees');
+
+/** A unit's walking speed now, millitiles a second (movement.js): its own, raised by a drink's or cut by broken ground (statuses.js speedPm). */
 export function paceOf(u) {
   const pm = u.statuses && u.statuses.length ? effectPm(u, 'speedPm') : 0;
   return pm ? Math.floor((u.speed * (1000 + pm)) / 1000) : u.speed;
@@ -139,3 +142,7 @@ export function coolOf(u, ms) {
   const pm = effectPm(u, 'coolPm'), step = HUNT_TUNING.stepMs;
   return pm > 0 ? Math.ceil((ms * (1000 - pm)) / (1000 * step)) * step : ms;
 }
+
+/** Is a blow by hero `u` at monster `m` a Critical Hit whatever its chance (statuses.js `sureFor`: a shot at something in the air)? A tick never is. */
+export const sureCrit = (u, m, tag) => !(tag && tag.dot) && Array.isArray(m.statuses) && m.statuses.length > 0
+  && m.statuses.some((st) => st.left > 0 && STATUSES[st.s] && !!STATUSES[st.s].sureFor && STATUSES[st.s].sureFor.includes(u.weaponType));

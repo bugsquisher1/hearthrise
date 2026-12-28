@@ -37,6 +37,7 @@
 :root[data-ui="iron"] .cfa-grp > h4 { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .1em; color: var(--k-head); white-space: nowrap; }
 :root[data-ui="iron"] .cfa-cells { display: flex; gap: 1px; margin-top: 1px; }
 :root[data-ui="iron"] .cfa-slot > .hh-icon { position: absolute; left: 6px; top: 6px; }
+:root[data-ui="iron"] .cfa-slot.is-ult:not(.is-on)::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url('../../assets/ui/iron/hud/act-gold.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .cfa-slot.is-out > .hh-icon { filter: grayscale(1) brightness(.62); }
 :root[data-ui="iron"] .cfa-pri { position: absolute; z-index: 1; left: 5px; top: 4px; pointer-events: none; font: 800 var(--t-micro)/1 var(--f-ui); color: var(--k-btn-sel); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
 :root[data-ui="iron"] :is(.cfa-slot.is-plus, .cfa-slot.is-on.is-empty)::after { content: ''; position: absolute; left: 16px; top: 16px; width: 12px; height: 12px; pointer-events: none; background: linear-gradient(var(--k-lamp-1), var(--k-ember-2)) 50% / 2px 12px no-repeat, linear-gradient(var(--k-lamp-1), var(--k-ember-2)) 50% / 12px 2px no-repeat; }

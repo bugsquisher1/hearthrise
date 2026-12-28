@@ -86,14 +86,14 @@ async function pure(base) {
   }
 
   { // IE-SAYS
-    const { abilitySays, statusRows } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js'), { STATUSES: S } = await imp('src/data/statuses.js');
+    const { abilitySays, statusRows } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js'), { STATUSES: S } = await imp('src/data/statuses.js'), { ALWAYS_ON } = await imp('src/data/roads.js');
     const live = Object.values(A.ABILITIES).filter((a) => a.active);
-    is('IE-SAYS', Object.keys(ABILITY_TEXT).filter((k) => k.startsWith('does_')).sort(), live.map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
+    is('IE-SAYS', Object.keys(ABILITY_TEXT).filter((k) => k.startsWith('does_')).sort(), live.concat(Object.values(ALWAYS_ON)).map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
     /* a word in a line and the fact of the row it stands on: neither without the other */
     const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill' || (a.vsStatus && a.vsStatus.status === 'chill')],
       [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => (S[a.status] || {}).key === 'burning'], [/shield/, (a) => A.shells(a) || (S[a.selfStatus] || {}).shellsPm > 0], [/interrupts/, (a) => a.interrupts === true],
-      [/adjacent enem/, (a) => a.target === 'ring'], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members/, (a) => a.target === 'party'],
-      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers)]];
+      [/adjacent enem/, (a) => a.target === 'ring' && !a.drains], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members|every ally within/, (a) => a.target === 'party'],
+      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0 || (S[a.selfStatus] || {}).bitesPm > 0 || a.spendsSaved > 0 || a.feeds > 0 || a.drinksPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers) || !!(a.slams || a.rides || a.hexes) || !!(S[a.selfStatus] || {}).shoves || !!(S[a.selfStatus] || {}).inks]];
     for (const a of live) {
       const says = ABILITY_TEXT['does_' + a.id] ? abilitySays(a.id) : '';
       if (/[{}]|undefined|NaN/.test(says)) fails.push('IE-SAYS ' + a.id + ' names a number its row has not: ' + says);

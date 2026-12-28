@@ -18,6 +18,11 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/items.js#RETIRED_IMBUE_VALUE', why: 'what the ten retired imbuements sold for before the nine (2026-12-24), kept so a held stack keeps its worth: a record, nothing makes one' },
   { at: 'src/data/ground-caches.js#cacheGroundOf', why: 'the length of the "cache_" prefix an item id is read past: string arithmetic, no economy' },
   { at: 'src/data/retired-drops.js#RETIRED_SALE_PM', why: 'what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it' },
+  { at: 'src/core/hunt/last-ultimates.js#setCrossbow', why: 'a tile packed into one whole number (x times 65536 plus y): arithmetic, no reach' },
+  { at: 'src/core/hunt/last-ultimates.js#crossbowShot', why: 'a tile read back out of one whole number (65536): arithmetic, no reach' },
+  { at: 'src/core/hunt/late-ultimates.js#*', why: 'a tile packed into one whole number and read back (65536): arithmetic, no reach; the levers are the rows of ABILITIES and STATUSES' },
+  { at: 'src/core/hunt/pack-state.js#strongFell', why: 'the place in the INK list where the strong roles end: an index, not a number of play; the lever is INK' },
+  { at: 'src/core/hunt/ultimates.js#drain', why: 'the units of two shares multiplied (permille by a doubled share, 2000000): arithmetic; the lever is the row\'s drains' },
   /* targets */
   { at: 'src/data/balance-sheet.js#BALANCE_SHEET', why: 'balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3\'s target spec, not a gameplay number' },
   { at: 'src/data/core-model.js#paceTargetsOf', why: 'LEVEL_PACE.targets\' benchmark Levels (the pace TARGET, below) on any levers: a career snapshot measured on another clock reads its own (tools/balance-sim/skill-lines.mjs)' },

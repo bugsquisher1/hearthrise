@@ -12,6 +12,8 @@
 //             windows), eats Salted Lobster and no other store food, and no hero dies. CONTROL: a bar stored on Salted Shrimp eats that
 //   SF-SQL    the server's twin: hr_start_food is storeFoodAt at every Level to 400, and the bar hr_hunt_settings_view shows a hero made by the real verb names
 //             it at each Level it steps (what the player sees is what the settle runs); a stored bar is unmoved
+//   SF-ULT    THE ULTIMATE ABILITY ON THAT BAR (Tyler, 2026-12-28; 3504-free-ultimates-bar.sql): for every role, weapon and pair of learned Talent Trees the
+//             server's default moves are the engine's, slot for slot, and the bar a hero with a learned tree is shown holds it
 //   SF-SAID   the client's one weak-food rule (src/shell/weak-food.js) reads the same food in every open ground's band, under it nothing, and the Basic setup
 //             buys it; a new food slot starts under the start bar's own 60% (CONSUMABLE_RULES.foodBelowPct: under 50% a lone hero climbed no depth)
 // THE DRINK, AS THE FOOD (QA pass 14: 2,044 pressed Turnip Juice never drunk, the store sold Thin Turnip Juice; 1125-drink-own-first.sql):
@@ -44,6 +46,9 @@ import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { maxHpFor } from '../src/core/vitals.js';
 import { storeFoodAt } from '../src/core/store-food.js';
 import { heroSetup } from '../src/core/hunt-spawn.js';
+import { placeBar } from '../src/core/hunt/conditions.js';
+import { ABILITIES, learnedMove, moveOf, rivalsOf, withUltimates } from '../src/data/abilities.js';
+import { ROLE_RULES } from '../src/data/rule-subjects.js';
 import { groundFloor } from '../src/shell/weak-food.js';
 import { basicBar } from '../src/shell/basic-setup.js';
 import { beforeLines } from '../src/shell/hunt-go.js';
@@ -202,6 +207,47 @@ async function sqlRed(db, prep = null) {
   return out;
 }
 
+/* a slot with its keys in one order, as jsonb gives them back */
+const flat = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+/** SF-ULT: the server's default moves with the Ultimate Ability on them against the engine's, then the bar a hero is shown. */
+async function ultRed(db) {
+  const out = [], one = async (q, v = []) => Object.values((await db.query(q, v)).rows[0] || {})[0];
+  const trees = {};
+  for (const a of Object.values(ABILITIES)) if (a.tree) for (const d of a.disciplines) (trees[d] = trees[d] || []).push(a);
+  const asks = [];
+  for (const [d, list] of Object.entries(trees)) for (const role of Object.keys(ROLE_RULES)) {
+    const builds = [{}, ...list.map((a) => ({ [a.tree]: 7 })), ...list.map((a) => ({ [a.tree]: 8 })), ...list.flatMap((a) => list.filter((b) => b !== a).flatMap((b) => [{ [a.tree]: 8, [b.tree]: 8 }, { [a.tree]: 10, [b.tree]: 8 }]))];
+    for (const steps of builds) asks.push({ d, role, steps, want: placeBar([], role, (id) => learnedMove(moveOf(d, id), steps), 1, { d, steps }).rows.slice().sort((x, y) => x.at - y.at).map((x) => x.slot).filter((x) => x.action.type === 'ability') });   // (the engine tries it first; `at` is its place)
+  }
+  const got = (await db.query(`select q.n, public.hr_talent_ultimate_on(coalesce((select jsonb_agg(r.slot order by r.ord) from public.hr_hunt_role_rules r where r.role = q.e->>'role'
+      and exists (select 1 from public.hr_hunt_abilities ab where ab.ability_id = r.slot->'action'->>'id' and q.e->>'d' = any (ab.disciplines))), '[]'::jsonb), q.e->>'d', q.e->'steps') as bar
+    from jsonb_array_elements($1::jsonb) with ordinality q(e, n) order by q.n`, [JSON.stringify(asks.map(({ d, role, steps }) => ({ d, role, steps })))])).rows;
+  const bad = asks.map((a, i) => ({ ...a, got: got[i] && got[i].bar })).filter((a) => flat(a.got) !== flat(a.want));
+  if (bad.length) out.push(`SF-ULT ${bad.length} of ${asks.length} bars: a ${bad[0].d} ${bad[0].role} with ${JSON.stringify(bad[0].steps)} is shown ${flat(bad[0].got)}, the engine plays ${flat(bad[0].want)}`);
+  /* a bar that holds both abilities one blocks (no weapon's default does today) keeps neither */
+  for (const u of Object.values(ABILITIES).filter((a) => a.tree)) {
+    const early = rivalsOf(u.id).filter((id) => !ABILITIES[id].tree), ids = ['challenge', ...early, 'stand_fast'].filter((id, i, all) => all.indexOf(id) === i), steps = { [u.tree]: 8 };
+    const b = await one('select public.hr_talent_ultimate_on($1::jsonb, $2, $3::jsonb)', [JSON.stringify(ids.map((id) => ({ id: 'd_' + id, action: { type: 'ability', id } }))), u.disciplines[0], JSON.stringify(steps)]);
+    const want = withUltimates(ids, u.disciplines[0], steps).join();
+    if ((b || []).map((x) => x.action.id).join() !== want) out.push(`SF-ULT ${u.id} on ${ids} leaves ${(b || []).map((x) => x.action.id)}, want ${want}`);
+  }
+  if (asks.filter((a) => a.want.some((x) => ABILITIES[x.action.id].tree)).length < 100) out.push('SF-ULT CONTROL: the engine puts an Ultimate Ability on hardly any bar');
+  await db.exec('begin');
+  try {
+    await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [HERO]);
+    await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'start-food') on conflict do nothing`, [HERO]);
+    await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [HERO]);
+    if ((await one('select public.hr_create_character(0)->>\'ok\'')) !== 'true') throw Object.assign(new Error('hr_create_character refused'), { harness: true });
+    const bigs = async () => ((await one('select public.hr_hunt_settings_view($1, 0)->\'slots\'', [HERO])) || []).filter((x) => x && x.action.type === 'ability' && ABILITIES[x.action.id].tree).map((x) => x.action.id);
+    for (const [L, n] of [[1, 0], [40, 1]]) {
+      await db.query('update public.player_state set talent_auto = true, level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = 0', [HERO, L]);
+      const b = await bigs();
+      if (b.length !== n) out.push(`SF-ULT a Level ${L} hero on Auto-Allocate is shown ${b.length} Ultimate Abilities (${b}), want ${n}`);
+    }
+  } finally { await db.exec('rollback'); }
+  return out;
+}
+
 /** SF-SAID: the words' floor and the Basic setup. Pure. */
 export function saidRed(floor, basic, pct = CONSUMABLE_RULES.foodBelowPct) {
   const out = [];
@@ -230,10 +276,10 @@ const sqlSwap = async (db, sig, from, to) => {
 
 async function guard() {
   const { db } = await bootReplay({});
-  const red = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...playRed(await playFoods()), ...drinkRed(await playDrinks()), ...await sqlRed(db, prepRed),
+  const red = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...playRed(await playFoods()), ...drinkRed(await playDrinks()), ...await sqlRed(db, prepRed), ...await ultRed(db),
     ...saidRed(groundFloor, basicBar)];
   for (const r of red) console.error('✗ ' + r);
-  if (!red.length) console.log(`✓ start food: SF-RULE, SF-BAR, SF-PLAY (both paths), SF-DRINK (both paths), SF-SQL, SF-PREP, SF-SAID (${STEPS.map((L) => storeFoodAt(L).replace('salted_', '') + ' from ' + L).join(', ')})`);
+  if (!red.length) console.log(`✓ start food: SF-RULE, SF-BAR, SF-PLAY (both paths), SF-DRINK (both paths), SF-SQL, SF-PREP, SF-ULT, SF-SAID (${STEPS.map((L) => storeFoodAt(L).replace('salted_', '') + ' from ' + L).join(', ')})`);
   return red.length ? 1 : 0;
 }
 
@@ -241,7 +287,7 @@ async function mutate() {
   const { db } = await bootReplay({});
   const misses = [];
   const want = (name, red, arm) => { const ok = red.some((r) => r.startsWith(arm)); console.log((ok ? '  ✓ caught: ' : '  ✗ MISSED: ') + name); if (!ok) misses.push(name); };
-  const clean = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...await sqlRed(db, prepRed), ...saidRed(groundFloor, basicBar)];
+  const clean = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...await sqlRed(db, prepRed), ...await ultRed(db), ...saidRed(groundFloor, basicBar)];
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
   want('Salted Shrimp at every Level', ruleRed(() => 'salted_shrimp'), 'SF-RULE');
   want('a food one step too strong', ruleRed((L) => (FOODS[Math.min(FOODS.length - 1, FOODS.findIndex((f) => f.id === storeFoodAt(L)) + 1)] || FOODS[0]).id), 'SF-RULE');
@@ -277,6 +323,12 @@ async function mutate() {
     ['the view drops the juice\'s place (every slot after it renumbered)', BAR,
       "from jsonb_array_elements(v_list) with ordinality x(e, n));", "from jsonb_array_elements(v_list) with ordinality x(e, n) where x.e->>'id' is distinct from 'd_drink_own');"],
   ]) { const back = await sqlSwap(db, sig, from, to); want(name, await sqlRed(db), 'SF-SQL'); await back(); }
+  for (const [name, sig, from, to] of [
+    ['the shown bar never holds the Ultimate Ability', BAR, 'if (select c.live from public.hr_talent_config c where c.id) then', 'if false then'],
+    ['the shown bar gives it a point early', 'public.hr_talent_ultimate_on(jsonb,text,jsonb)', 'c_step constant int := 8', 'c_step constant int := 7'],
+    ['the shown bar keeps the ability it blocks', 'public.hr_talent_ultimate_on(jsonb,text,jsonb)', "where d.n = v_at or not (u->'blocks' ? (d.e->'action'->>'id'))", ''],
+    ['the tree walked less wins', 'public.hr_talent_ultimate_on(jsonb,text,jsonb)', '::int desc, x.n limit 1', '::int, x.n limit 1'],
+  ]) { const back = await sqlSwap(db, sig, from, to); want(name, await ultRed(db), 'SF-ULT'); await back(); }
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;
 }

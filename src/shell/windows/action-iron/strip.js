@@ -32,7 +32,7 @@ export function readStrip(cs, s, role, tab, grp) {
       : [{ id: 'ammo', name: t('ironhud.ammo_used'), at: sup.ammo }];
   const free = plan.free.filter((i) => i !== s.open);
   /* the abilities are one line through both groups, and a new one goes under all of them; food and drink share one cooldown, so they are one line too */
-  const under = (at) => Math.max(-1, ...(kind === 'spells' ? plan.rank.keys() : at));
+  const under = (at) => Math.max(-1, ...(kind === 'spells' ? plan.abilities : at));
   const groups = raw.map((g) => ({ ...g, next: freeAfter(free, under(g.at)) }));
   const line = kind === 'food' ? sup.food.concat(sup.drink).sort((a, b) => a - b) : kind === 'ammo' ? sup.ammo : [...plan.rank.keys()];
   const at = line.indexOf(s.open);
@@ -46,7 +46,7 @@ export function freeFor(cs, role, action) {
   const slots = (editBar(cs) || []).map(view), free = barGroups(slots, role).free;
   if (!free.length) return null;
   slots[free[0]] = view({ action });
-  const plan = barGroups(slots, role), own = [[...plan.rank.keys()], ...Object.values(plan.supplies)].find((at) => at.includes(free[0])).filter((i) => i !== free[0]);
+  const plan = barGroups(slots, role), own = [plan.abilities, ...Object.values(plan.supplies)].find((at) => at.includes(free[0])).filter((i) => i !== free[0]);
   return freeAfter(free, Math.max(-1, ...own));
 }
 
@@ -57,13 +57,13 @@ const cell = (i, on, inner, words, tip, cls, grp) => '<button type="button" clas
 export function groupsHtml(ctx, p, open) {
   const many = p.groups.reduce((n, g) => n + g.at.length + 1, 0) > ROOMY;
   return p.groups.map((g) => '<section class="cfa-grp' + (many ? ' is-many' : '') + '"><h4>' + esc(g.name) + '</h4><div class="cfa-cells">'
-    + g.at.map((i) => cell(i, i === open, actionIconHtml(ctx.glyphs, p.slots[i].action) + '<small class="cfa-pri">' + p.rank.get(i) + '</small>',
-      actionName(p.slots[i].action) + ', ' + t('ironhud.priority') + ' ' + p.rank.get(i), 'slot.' + i, p.slots[i].enabled === false ? 'is-out' : '', g.id)).join('')
+    + g.at.map((i) => { const n = p.rank.get(i); return cell(i, i === open, actionIconHtml(ctx.glyphs, p.slots[i].action) + (n ? '<small class="cfa-pri">' + n + '</small>' : ''),
+      actionName(p.slots[i].action) + ', ' + (n ? t('ironhud.priority') + ' ' + n : t('ironhud.ultimate')), 'slot.' + i, (n ? '' : 'is-ult ') + (p.slots[i].enabled === false ? 'is-out' : ''), g.id); }).join('')
     + (g.id === p.lit ? cell(open, true, '', t('ironhud.slot_empty'), 'free', 'is-empty', g.id) : g.next === null ? '' : cell(g.next, false, '', t('ironhud.slot_open'), 'free', 'is-empty is-plus', g.id))
     + '</div></section>').join('');
 }
 
-/** The slot's number and its two moves, '' before it has a pick. */
+/** The slot's number and its two moves, '' before it has a pick and for an Ultimate, which goes first. */
 export function priorityHtml(p, open) {
   if (!p.rank.has(open)) return '';
   const move = (x, words, sign, to) => IK.btn(sign, { act: 'cfg', cls: 'cfa-move', attrs: { 'data-x': 'move', 'data-to': to === null ? null : to, 'data-off': to === null, 'data-focus': x, 'data-tip': x, 'aria-label': words } });

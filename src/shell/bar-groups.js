@@ -7,10 +7,12 @@
 //               casts one ability at a time from one pool of mana, the first ready slot of the whole bar (src/core/hunt/abilities.js firstUsable)
 //   supplies    food, drink and ammunition leave the action slots: one socket a kind, and every rule in the Supplies window
 // Within a group the order is the server's. `rank` is an ability's place among the abilities, the priority a player reads.
+// THE ULTIMATE ABILITY STANDS FIRST (Tyler, 2026-12-28): the first cell of the first group, whatever its slot, as the hunt tries it first
+// (src/core/hunt/conditions.js placeBar). It has no priority to change, so it takes no number and never moves.
 //
 // PURE: slot views in (hunt-sections.js settingsOf().slots), plain rows out. Nothing here gates, sends or keeps anything.
 // ════════════════════════════════════════════════════════════════════════
-import { ABILITIES, abilitySkill, rivalsOf } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, isUltimate, rivalsOf } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 
 /** The cells of one row of a group. */
@@ -29,23 +31,27 @@ export function slotKind(sl) {
 }
 
 /**
- * The bar's groups for a hero of `role`: { groups: [{ id, lanes, at }] left then right, supplies: { food, drink, ammo }, rank, free }.
- * `at` and each supply list hold slot indices in the server's order; `rank` maps an ability's slot to its priority, from 1; `free` lists the
+ * The bar's groups for a hero of `role`: { groups: [{ id, lanes, at }] left then right, supplies: { food, drink, ammo }, rank, abilities, free }.
+ * `at` and each supply list hold slot indices in the server's order; `rank` maps an ability's slot to its priority, from 1, an Ultimate's to none; `abilities` lists
+ * every ability's slot; `free` lists the
  * empty slots; `next` is the one a new ability takes, under every ability already there (null with all twenty in use).
  */
 export function barGroups(slots, role) {
   const healer = role === 'healer';
   const groups = healer ? [{ id: 'healing', lanes: ['heal'], at: [] }, { id: 'support_attack', lanes: ['support', 'offense'], at: [] }]
     : [{ id: 'attack', lanes: ['offense'], at: [] }, { id: 'support_healing', lanes: ['support', 'heal'], at: [] }];
-  const supplies = { food: [], drink: [], ammo: [] }, rank = new Map(), free = [];
+  const supplies = { food: [], drink: [], ammo: [] }, rank = new Map(), abilities = [], free = [], first = [];
   slots.forEach((sl, i) => {
     const k = slotKind(sl);
     if (k === null) { free.push(i); return; }
     if (supplies[k]) { supplies[k].push(i); return; }
+    abilities.push(i);
+    if (isUltimate(sl.action.id)) { first.push(i); return; }
     rank.set(i, rank.size + 1);
     groups.find((g) => g.lanes.includes(k)).at.push(i);
   });
-  return { groups, supplies, rank, free, next: freeAfter(free, [...rank.keys()].pop() ?? -1) };
+  groups[0].at.unshift(...first);
+  return { groups, supplies, rank, abilities, free, next: freeAfter(free, abilities[abilities.length - 1] ?? -1) };
 }
 
 /** The first of the free slots after slot `last`, else the first anywhere, else null. */
@@ -55,10 +61,12 @@ export const freeAfter = (free, last) => free.find((i) => i > last) ?? free[0] ?
 
 /** The slots that hold an ability, in priority order. */
 export const abilitySlots = (bar) => bar.flatMap((w, i) => (w && !w.empty && w.action.type === 'ability' ? [i] : []));
+/** The ones whose order the player sets: every ability but an Ultimate. */
+const orderedSlots = (bar) => abilitySlots(bar).filter((i) => !isUltimate(bar[i].action.id));
 
 /** The bar with the ability of slot `from` at priority `n` (from 1) and the ones between moved along by one; null when that changes nothing. */
 export function withPriority(bar, from, n) {
-  const at = bar ? abilitySlots(bar) : [], was = at.indexOf(from), to = Math.max(1, Math.min(at.length, n)) - 1;
+  const at = bar ? orderedSlots(bar) : [], was = at.indexOf(from), to = Math.max(1, Math.min(at.length, n)) - 1;
   if (was < 0 || was === to) return null;
   const order = at.slice(), out = bar.slice();
   order.splice(to, 0, order.splice(was, 1)[0]);
@@ -109,7 +117,7 @@ export function groupCells(at, next, open, offer = { add: [], later: [] }) {
 /** How many of the groups' abilities stand past the first row. */
 export const hiddenCount = (groups) => groups.reduce((n, g) => n + Math.max(0, g.at.length - PER_ROW), 0);
 
-/** May what slot `from` holds be dropped on an ability's cell? `to` its slot, null for an empty one. Any ability, in either group: they share one order. */
+/** May what slot `from` holds be dropped on an ability's cell? `to` its slot, null for an empty one. Any ability but an Ultimate, in either group: they share one order. */
 export const mayMove = (plan, from, to) => plan.rank.has(from) && (to === null || plan.rank.has(to));
 
 /** The percent under which a food or drink slot is used, when its one rule is the hero's own Health or Mana being below it; else null. */

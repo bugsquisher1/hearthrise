@@ -126,6 +126,11 @@ export const HIT_FX = Object.freeze({
     siege_bolt: 'fx_hit_siege_bolt', skewer: 'fx_hit_skewer', firepot: 'fx_hit_firepot', caltrops: 'fx_hit_caltrops', limepot: 'fx_hit_limepot',
     full_circle: 'fx_hit_full_circle', far_hook: 'fx_hit_far_hook', harvest_ring: 'fx_hit_harvest_ring',
     ember_dart: 'fx_hit_ember_dart', hailfall: 'fx_hit_hailfall', ember_bed: 'fx_hit_ember_bed', hoarfrost: 'fx_hit_hoarfrost', nettle_field: 'fx_hit_nettle_field',
+    /* the Ultimate Abilities (Tyler's yes 2026-12-28) */
+    white_out: 'fx_hit_white_out', bleed_them_dry: 'fx_hit_bleed_them_dry', nothing_wasted: 'fx_hit_nothing_wasted', dead_weight: 'fx_hit_dead_weight',
+    battering_ram: 'fx_hit_battering_ram', hammerfall: 'fx_hit_hammerfall', straight_through: 'fx_hit_straight_through', short_fuse: 'fx_hit_short_fuse', sentry_turret: 'fx_hit_sentry_turret',
+    powder_keg: 'fx_hit_powder_keg', bowled_over: 'fx_hit_bowled_over', dont_let_go: 'fx_hit_dont_let_go', tear_loose: 'fx_hit_tear_loose', scarecrow: 'fx_hit_scarecrow',
+    crossed_out: 'fx_hit_crossed_out', loose_binding: 'fx_hit_loose_binding', living_flame: 'fx_hit_living_flame',
     /* the new weapons' own (tools/world-art/import-weapon-fx-2026-12-24.mjs) */
     pinning_throw: 'fx_pinning_throw', impale: 'fx_impale', spear_volley: 'fx_spear_volley', hunters_resolve: 'fx_hunters_resolve',
     finishing_throw: 'fx_finishing_throw', barbed_spear: 'fx_barbed_spear',
@@ -160,7 +165,7 @@ export const HIT_FX = Object.freeze({
    spells land where they are aimed; their burst is the hit. */
 const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', skirmisher: 'fx_thrown_spear', mage: 'fx_wand_bolt', healer: 'fx_staff_bolt' });
 export const PROJECTILE = Object.freeze({
-  ability: Object.freeze({ fireball: null, green_sickness: null, all_together: null,   // (its arrow is drawn by big-moves.js, held until the party's blows land with it)
+  ability: Object.freeze({ fireball: null, green_sickness: null, all_together: null, sentry_turret: null, powder_keg: null, crossed_out: null, back_from_the_page: null, thrown_back: null,   // (its arrow is drawn by big-moves.js, held until the party's blows land with it)
    
     ink_lash: null, unwrite: null, slow_rot: null, turn_the_page: null, kindling_page: null, last_page: null }),   // a Grimoire writes on its target: no wand orb flies
   role: BOLT,

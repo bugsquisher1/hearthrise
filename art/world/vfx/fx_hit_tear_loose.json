@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_tear_loose",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_tear_loose.png",
+  "frame": [
+    61,
+    59
+  ],
+  "anchor_px": [
+    30,
+    27
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Tear Loose: three javelins stand in the body, then rip out the way they came."
+}

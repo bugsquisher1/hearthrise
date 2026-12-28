@@ -473,14 +473,15 @@ export const COMBAT = [
     tests: [['tests/hunt-core/abilities.mjs', 'parry-spends-the-next-blow, stagger-ends-a-wind-up, wave3-both-paths'], ['tests/hunt-core/monster-spells.mjs', 'boss-two-in-a-row']], testReads: ['STATUSES', 'ABILITY_RULES'],
     perturb: NP('not-built', 'no played bar slots Parry or Stagger yet: both are the player\'s picks, off every default bar (23 section 9 step 8 re-runs the move table)'),
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
-  L('spell.big-moves', 'spells', 'content', 'The moves that leap, throw, tear loose and run', {
-    at: [at('src/data/roads.js', 'export const LEAP = '), at('src/data/roads.js', 'export const LOOP = '), at('src/data/roads.js', 'export const RIP = '), at('src/data/roads.js', 'export const FLING = '),
-      at('src/data/roads.js', 'export const FUSE = '), at('src/data/roads.js', 'export const DASH = '), at('src/data/roads.js', 'export const PAGES = '), at('src/data/roads.js', 'export const WAVE = '),
-      at('src/core/hunt/big-moves.js', 'const BIG_APART_MS = '), at('src/core/hunt/big-moves.js', 'u.roads.pages / 10')],
-    def: 'eight Talents, one a weapon: how far each reaches (tiles), its own clock beside the ability\'s (clockMs), the share round a Skewer\'s target (restPm), its time on screen (ms), how long one keeps a party mate\'s waiting, and Steady, which keeps an enemy just stunned from being stunned again (statuses.js)',
-    range: 'clocks and times whole sub-steps; restPm 0..1000; tiles 1..8',
-    touches: 'hits on a pack, so kills and pay of a party that picks one; settled on real parties 2026-12-25', out: [...KILL], f: ['C-AREA'],
-    tests: [['tests/hunt-core/big-moves.mjs', 'every move, watched and with the browser closed']], testReads: ['LEAP', 'FLING', 'WAVE'],
+  L('spell.big-moves', 'spells', 'content', 'The Ultimate Abilities and the one Talent that lunges', {
+    at: [at(ABIL, 'const ULTIMATE_MS = '), at('src/data/roads.js', 'export const DASH = '), at('src/core/hunt/big-moves.js', 'const BIG_APART_MS = '),
+      at('src/core/hunt/last-ultimates.js', 'export const ECHO_MS = '), at('src/data/roads.js', 'export const FLAME = '), at('src/data/roads.js', 'export const SAVED = '), at('src/data/roads.js', 'export const ALWAYS_ON = '),
+      at(ABIL, 'const HITS = '), at(ABIL, 'const PACK = '), at('src/data/roads.js', 'export const COVER = '),
+      at('src/core/hunt/pack-state.js', 'export const INK = ')],
+    def: 'the wait every Ultimate Ability shares; the lunge of Through the Ranks: its reach (tiles), its own clock (clockMs) and time on screen (ms); and how long one that leaps or strikes a wide area keeps a party mate\'s waiting. What each Ultimate does is its own row of ABILITIES (carries, drains, drinksPm, far, landMs, ms, r, restPm, rides, savedLeast, sharePm, spendsSaved, spreads, steps) and of STATUSES (barePm, bitesPm, burstsMs, coversPm, endsPm, fightsPm, r, shotMs, shotPm, storesPm, throwsPm, whirlsPm); HITS and PACK are how many enemies most of them wait for',
+    range: 'clocks and times whole sub-steps; tiles 1..8',
+    touches: 'hits on a pack, so kills and pay of a party that plays one; settled on real parties (tools/real-parties)', out: [...KILL], f: ['C-AREA'],
+    tests: [['tests/hunt-core/big-moves.mjs', 'every move, watched and with the browser closed']], testReads: ['ULTIMATE_MS', 'DASH'],
     perturb: NP('not-built', 'no played bar picks one yet'),
     ev: 'CONFIRMED (read; tests/hunt-core/big-moves.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {

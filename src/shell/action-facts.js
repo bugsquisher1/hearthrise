@@ -19,7 +19,7 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, pairedWith, shells, partyOnly, rivalsOf, learnedMove, TREE_SKILL_STEP, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, isUltimate, landsBlow, moveName, pairedWith, shells, partyOnly, rivalsOf, learnedMove, TREE_SKILL_STEP, alonePmOf } from '../data/abilities.js';
 import { roadOf } from '../data/roads.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
@@ -417,7 +417,7 @@ export function lastCast(id, at) {
 const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && rivalsOf(a.action.id).includes(b.action.id);
 
 /**
- * Which slots can never fire, and why: Map index -> { by: earlier index, why }.
+ * Which slots can never fire, and why: Map index -> { by: the index in its way, why, and for a pair `of`: the other's name }.
  * The engine walks a lane's slots in order and fires the first that passes and can
  * act (conditions.js pickSlot), so a later slot never fires when an earlier one
  * does the same action under conditions it always meets. The second of a pair (abilities.js `pair`) never fires either (placeBar), whatever
@@ -425,11 +425,14 @@ const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b
  */
 export function conflictsOf(wires) {
   const out = new Map();
+  /* the Ultimate goes first wherever its slot stands (placeBar): the ability it blocks never fires, before it on the bar or after */
+  const big = wires.findIndex((w) => !!w && w.enabled !== false && w.action.type === 'ability' && isUltimate(w.action.id));
   wires.forEach((b, j) => {
     if (!b) return;
+    if (big >= 0 && j !== big && rivals(wires[big], b)) { out.set(j, { by: big, pair: true, of: actionName(wires[big].action), why: t('bar.pair_blocked', { action: actionName(wires[big].action), slot: big + 1 }) }); return; }
     for (let i = 0; i < j; i++) {
       const a = wires[i];
-      if (a && rivals(a, b)) { out.set(j, { by: i, pair: true, why: t('bar.pair_blocked', { action: actionName(a.action), slot: i + 1 }) }); break; }
+      if (a && j !== big && rivals(a, b)) { out.set(j, { by: i, pair: true, of: actionName(a.action), why: t('bar.pair_blocked', { action: actionName(a.action), slot: i + 1 }) }); break; }
       if (!a || !weaker(a, b)) continue;
       if (a.action.type === b.action.type && a.action.id === b.action.id) {
         out.set(j, { by: i, why: t('bar.blocked_by', { action: actionName(a.action), slot: i + 1 }) });

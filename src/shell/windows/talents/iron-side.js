@@ -9,7 +9,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { lightWords, litNumbers, statusCard } from '../../status-words.js';
-import { abilityIcon, iconOf } from './iron-art.js';
+import { iconOf } from './iron-art.js';
 import { bonusesOf, panelOf } from './panel.js';
 import { footOf, popOf } from './pops.js';
 
@@ -18,8 +18,8 @@ const lit = (line, book) => lightWords(litNumbers(line), book && ((id) => ' tabi
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
 
-/* one of the Talents of a choice, with its own press on its card; of three, the press stands beside the name */
-const withLearn = (p, card) => (p.learn ? '<div class="itl-pick' + (p.three ? ' is-three' : p.beside ? ' is-beside' : '') + '">' + card + IK.btn(p.learn.label, { act: 'tl-take', primary: p.on && !p.learn.off, off: p.learn.off, attrs: { 'data-pick': p.id } }) + '</div>' : card);
+/* one of the Talents of a choice, with its own press on its card */
+const withLearn = (p, card) => (p.learn ? '<div class="itl-pick' + (p.beside ? ' is-beside' : '') + '">' + card + IK.btn(p.learn.label, { act: 'tl-take', primary: p.on && !p.learn.off, off: p.learn.off, attrs: { 'data-pick': p.id } }) + '</div>' : card);
 /* one part: panel.js and pops.js name them */
 const DRAW = {
   head: (p, ctx) => '<div class="itl-head"><span class="ik-sock v0' + (p.eq ? ' is-eq' : '') + '">' + pic(ctx, p.icon, 'itl-art') + '</span><div><h3>' + esc(p.name) + '</h3><p class="itl-kind"><span>' + esc(p.kind) + '</span><b class="is-' + p.tone + '">' + esc(p.state) + '</b></p></div></div>',
@@ -29,9 +29,9 @@ const DRAW = {
   none: (p) => '<p class="itl-none">' + esc(p.text) + '</p>',
   row: (p, ctx, book) => IK.row(p.label, p.value, { tone: p.tone, cls: p.tone === 'mut' ? 'is-mut' : '', attrs: p.card ? book.add(p.key || 'row:' + p.label, p.card) : null }),
   change: (p) => IK.row(p.label, esc(p.from) + ' <i>\u203a</i> <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em>', { html: true, cls: 'itl-change' }),
-  option: (p, ctx) => withLearn(p, '<button type="button" class="ik-panel itl-option' + (p.on ? ' is-sel' : '') + (p.off ? ' is-still' : '') + (p.fold ? ' is-fold' : '') + (p.big ? ' is-big' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><span class="itl-option-head">' + pic(ctx, p.icon) + '<b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span>'
+  option: (p, ctx) => withLearn(p, '<button type="button" class="ik-panel itl-option' + (p.on ? ' is-sel' : '') + (p.off ? ' is-still' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><span class="itl-option-head">' + pic(ctx, p.icon) + '<b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span>'
     + p.lines.map((l) => '<span class="itl-fx">' + lit(l) + '</span>').join('') + '</button>'),
-  skill: (p, ctx, book) => '<div class="ik-panel itl-option is-still is-big itl-skill"><span class="itl-option-head"><img src="' + esc(abilityIcon(p.id)) + '" alt="" draggable="false"><b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span><span class="itl-fx">' + lit(p.text, book) + '</span></div>',
+  skill: (p, ctx, book) => '<div class="ik-panel itl-option is-still is-big itl-skill"><span class="itl-option-head"><img src="' + esc(iconOf(ctx.doc, ['ability', p.id])) + '" alt="" draggable="false"><b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span><span class="itl-fx">' + lit(p.text, book) + '</span></div>',
   act: (p) => '<div class="itl-act"><p class="itl-why">' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice ? '' : IK.btn(p.label, { act: p.act, primary: p.primary && !p.off, off: p.off, attrs: p.attrs })) + '</div>',
   choice: (p, ctx) => '<button type="button" class="ik-panel itl-choice' + (p.on ? ' is-sel' : '') + (p.off || p.dim ? ' is-dim' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '>' + pic(ctx, p.icon) + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.small) + '</small></span>'
     + (p.value ? '<em>' + esc(p.value) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</em>' : '') + (p.facts ? '<span class="itl-facts">' + p.facts.map(([k, v, tone]) => (k ? '<small>' + esc(k) + '</small>' : '') + '<span class="is-' + tone + '">' + esc(v) + '</span>').join('') + '</span>' : '') + '</button>',

@@ -29,6 +29,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { supplyTells } from '../supply-says.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
+import { SUPPER } from '../../data/roads.js';
 import { abilitySays } from '../ability-says.js';
 import '../../data/text/late/ironhud.js';
 
@@ -116,13 +117,18 @@ export function tellEffect(x, n, hero) {
   if (r.tick) return t('ironhud.fx_hurts');
   if (r.stuns) return t('ironhud.fx_down');
   /* every part of a row that holds several (Stepped Up, Dug In, Hask's Price, Slip Away), a sentence each */
-  return [r.quickPm && t('ironhud.fx_quick', { n: row(r.quickPm) }),
+  const says = [r.quickPm && t('ironhud.fx_quick', { n: row(r.quickPm) }),
     r.takenPm && t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) }),
     r.unseen && t('ironhud.fx_unseen'),
     r.dealtPm && t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) }),
     r.healCutPm && t('ironhud.fx_heal_cut', { n: row(r.healCutPm.hero) }),
     r.slowPm && t('ironhud.fx_slow', { n: pct(r.slowPm) }),
+    r.coversPm && t('ironhud.fx_covered', { n: pct(r.coversPm) }),
     r.armorPm && t('ironhud.fx_armor', { n: pct(r.armorPm) })].filter(Boolean).join(' ');
+  /* (an Ultimate Ability's own) */
+  if (says) return says;
+  const big = Object.values(ABILITIES).find((a) => a.tree && (a.id === x.id || a.selfStatus === x.id || a.allyStatus === x.id || a.blazes === x.id || (a.feeds && x.id === SUPPER.status)));
+  return big ? abilitySays(big.id) : '';
 }
 
 const secs = (ms) => { const s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? t('ironhud.secs', { n: s }) : t('ironhud.fx_mins', { n: Math.ceil(s / 60) }); };

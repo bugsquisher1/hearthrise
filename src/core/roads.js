@@ -10,7 +10,7 @@
 //   bonus    Bonus Ranks on a Road whose nine ranks are learned
 //   hearth   ranks on each attribute; those past hearthMax are Bonus Ranks
 //   expertise  the hero's one free bonus (Armor Expertise): buildOn gives a hero that chose none its weapon type's own
-//   follow   auto-spend walks this Road (autoSpend): every new point is placed the moment it arrives. It never takes a Vow
+//   follow   auto-spend walks this Road (autoSpend): every new point is placed the moment it arrives, its Vow too (but ROAD_RULES.vowByHand)
 // Every step, rank and Bonus Rank costs one point; a pick that keeps both costs none.
 //
 // A LEARNED TALENT STAYS LEARNED. A death that takes a Level takes no point back: the hero gains no new one until the Level returns.
@@ -18,7 +18,8 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, expertiseOf, expertiseFor, TYPE_READS } from '../data/roads.js';
+import { ALWAYS_ON, ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, expertiseOf, expertiseFor, TYPE_READS } from '../data/roads.js';
+import { TREE_SKILL_STEP } from '../data/abilities.js';
 
 const R = ROAD_RULES;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -143,19 +144,20 @@ export function levelFor(b) {
   return lo;
 }
 
-/** AUTO-SPEND: build `b` with every point Level `level` gives placed, a new build (`b` itself when nothing is placed). The followed Road first
-    (its own picks), then the other two as far as the rules let each go (the seventh step; from Level 100 the first of them on to its last
-    rank), then Bonus Ranks on the followed Road; the Hearth fills the Road's three attributes. A VOW IS NEVER TAKEN for a hero: from Level 30 one point waits for it. */
+/** AUTO-SPEND: build `b` with every point Level `level` gives placed, a new build (`b` itself when nothing is placed). The followed Road first,
+    its Vow from the Vow's Level, then the other two as far as the rules let each go (the seventh step; from Level 100 the first of them on to its
+    last rank; never their Vows), then Bonus Ranks on the followed Road; the Hearth fills the Road's three attributes. A pick takes its own Road's
+    `picks`. A Vow in ROAD_RULES.vowByHand is left to the player, and one point waits for it from the Vow's Level. What is learned already is never changed: a pick made by hand stays. */
 export function autoSpend(b, level) {
   const main = roadOf(b.follow);
   if (!main || main.weapon !== b.weapon) return b;
   const L = lv(level), P = pointsAt(L), out = { ...b, steps: { ...b.steps }, picks: { ...b.picks }, bonus: { ...b.bonus }, hearth: { ...b.hearth } };
   let placed = 0;
-  const waits = () => (count(out.steps[main.id]) === VOW && L >= R.vowLevel ? 1 : 0);
+  const byHand = R.vowByHand.includes(main.id), waits = () => (byHand && count(out.steps[main.id]) === VOW && L >= R.vowLevel ? 1 : 0);
   for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {
-    while (P.road - spentRoad(out) > (r === main ? 0 : waits()) && count(out.steps[r.id]) < VOW && !stepBlock(out, r.id, L)) {
+    while (P.road - spentRoad(out) > (r === main ? 0 : waits()) && count(out.steps[r.id]) < (r === main && !byHand ? FULL : VOW) && !stepBlock(out, r.id, L)) {
       const n = count(out.steps[r.id]), kind = STEPS[n];
-      if (kind === 'c1' || kind === 'c2') out.picks[r.id + '.' + kind] = r[kind][r === main ? r.picks[kind === 'c1' ? 0 : 1] : 0].id;
+      if (kind === 'c1' || kind === 'c2') out.picks[r.id + '.' + kind] = r[kind][r.picks[kind === 'c1' ? 0 : 1]].id;
       out.steps[r.id] = n + 1;
       placed++;
     }
@@ -206,6 +208,7 @@ export function effectsOf(b) {
     }
     ranks += n >= RANKED ? bonusWorth(count(b.bonus[r.id])) : 0;
     if (ranks) put(r.rank, ranks, 'road:' + r.id);
+    if (n >= TREE_SKILL_STEP && own(ALWAYS_ON, r.id)) put(ALWAYS_ON[r.id].fx, 1, 'always:' + ALWAYS_ON[r.id].id);
   }
   for (const h of HEARTH) if (count(b.hearth[h.id])) put([h.fx], hearthWorth(b.hearth[h.id]), 'hearth:' + h.id);
   const x = expertiseOf(b.expertise);

@@ -15,7 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BASIC_SETUPS } from '../data/basic-setups.js';
 import { ROLE_DEFAULTS, ROLE_RULES } from '../data/rule-subjects.js';
-import { ABILITIES, abilitySkill, learnedMove } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, learnedMove, withUltimates } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { suggestedConditions } from '../core/hunt/conditions.js';
@@ -56,10 +56,11 @@ export function moveSlot(id, d) {
 }
 
 /** The moves of discipline `d`'s basic setup that a hero at `skills` can cast now: its rule set's order, then the heal. [] with no row. */
-export function basicMoves(d, skills) {
+export function basicMoves(d, skills, trees = null) {
   const row = basicSetupOf(d);
-  return !row ? [] : (ROLE_RULES[row.role] || []).map((s) => s.action.id).concat(row.heal ? [row.heal] : [])
+  const now = !row ? [] : (ROLE_RULES[row.role] || []).map((s) => s.action.id).concat(row.heal ? [row.heal] : [])
     .filter((id, i, all) => all.indexOf(id) === i && moveReady(id, d, skills));
+  return trees ? withUltimates(now, d, trees) : now;
 }
 
 /* A supply slot: the item, with the condition a new slot of it starts with (food under half HP, drink under 30% mana). */
@@ -91,6 +92,7 @@ const ownSupply = (o, kind) => (o.hunting ? ownMost(rowsOf(o.carried), kind) : n
  * THE BASIC BAR of the setup's weapon type, or null when its discipline has no row (none sent yet).
  *   o.discipline  the setup's ability discipline, the server's
  *   o.skills      { skill: { level } } (skillsOf), or null
+ *   o.trees       { tree: steps learned } of the weapon in hand (treesOf), or null: its Ultimate Ability takes its place on the bar
  *   o.carried     [{ id, qty }] (carriedOf), or null
  *   o.stored      [{ id, qty }] the account's Storage (bankOf), or null
  *   o.hunting     true while `carried` is an open hunt's bag
@@ -102,7 +104,7 @@ export function basicBar(o) {
   const row = basicSetupOf(d);
   if (!row) return null;
   const supplies = [ownSupply(o, 'food'), Number.isInteger(o.level) ? storeFoodAt(o.level) : row.food, ownSupply(o, 'drink'), row.drink].filter(Boolean);
-  const moves = basicMoves(d, o.skills);
+  const moves = basicMoves(d, o.skills, o.trees);
   const bar = moves.map((id) => moveSlot(id, d)).concat(supplies.map(supplySlot)).slice(0, SLOTS);
   while (bar.length < SLOTS) bar.push(null);
   return bar;

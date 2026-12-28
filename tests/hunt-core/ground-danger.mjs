@@ -127,7 +127,7 @@ const cases = {
     const x = await fight(35, 'bold');
     if (x.run(after - 100).length || x.with().length) return 'they walked in before ' + after + ' ms of fighting';
     const was = x.next.map((m) => [m.x, m.y].join()), joins = x.run(200), n = L.R.GROUND_DANGER.the_slake.joins[1];
-    if (joins.length !== 1 || joins[0].n !== n || joins[0].pocket !== 0 || joins[0].from !== 1) return 'at Depth 35 the next pack answered ' + JSON.stringify(joins) + ', not ' + n + ' of it';
+    if (joins.length !== 1 || joins[0].n !== n || joins[0].pocket !== 0 || joins[0].next !== 1) return 'at Depth 35 the next pack answered ' + JSON.stringify(joins) + ', not ' + n + ' of it';
     if (x.with().length !== n || x.w.packs[1].down !== n) return x.with().length + ' joined and their own pack is ' + x.w.packs[1].down + ' short, not ' + n;
     if (x.with().includes(x.next[0])) return 'the boss of the next pack walked in';
     if (!x.with().every((m) => m.target === 1)) return 'one walked in with nobody to fight';

@@ -16,12 +16,10 @@ import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { goldOf } from '../../../session/item-sections.js';
-import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
+import { givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
-import { breakParts } from '../../../core/break-down.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { runIntent, withStored } from '../../intent-words.js';
-import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { pressRareSquare } from '../../rare-square.js';
@@ -161,11 +159,6 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
     case 'ah-carry-stop': return carryStop(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-carry-go': return (upgrades(x.piece) ? upgradeNow : carryNow)(ctx, sc, x, el.getAttribute('data-key'), repaint);
-    case 'ah-break': {
-      const parts = breakParts(x.piece) || [];
-      sc.view = null; sc.undo = null;
-      return runIntent(sc, repaint, () => breakPiece(ctx.account, ctx.character, x.piece), t('bag.breaking'), () => t('bag.broke', { parts: parts.map((p) => t('bag.break_part', { count: p.qty, name: itemName(p.id) })).join(', ') }), ctx.character);
-    }
     case 'ah-friend': {
       const to = (x.piece.give ? x.piece.give.to : []).find((f) => f.user + ':' + f.slot === el.getAttribute('data-to'));
       if (!to) return undefined;

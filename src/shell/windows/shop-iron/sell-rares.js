@@ -3,7 +3,7 @@
 //
 // `view.rares`: the ids picked, or null while nothing is being picked. Select Spare Rares starts it with the ones no hero has a use for
 // (spare-rares.js); Ctrl or Shift on a square starts it as in the Inventory. While it stands a plain press adds a square or takes it out. The counter
-// lists what is picked, what the Shop pays and today's sales left: with more picked than that, the dearest go. One question, then ONE hr_piece_sell_many.
+// lists what is picked, what the Shop pays and today's sales left: with more picked than that, the dearest go. One question, then ONE press (src/session/salvage.js takeRares).
 //   rareStacks(sales)      the tray's squares: identical Rares as one, [{ key, head, all: [sale], n, price, why }]
 //   pickRare(...)          one press on a square; true when it was a pick
 //   salePicked(...)        { list, total, over }: what the sale takes of the picked
@@ -19,6 +19,8 @@ import { buybackNote } from '../../buyback-note.js';
 import { pieceName } from '../../piece-words.js';
 import { pickWords } from '../inventory/rare-picks.js';
 import { stackPieces } from '../inventory/doll.js';
+import { isSalvage, salvageRows } from '../../salvage-words.js';
+import { salvages } from '../../../session/salvage.js';
 import { saidHtml } from './parts.js';
 import { spareRares } from './spare-rares.js';
 
@@ -63,22 +65,26 @@ export function startHtml(ctx, sc, sales) {
   return IK.btn(n ? t('stall.pick_spare', { n: whole(n) }) : t('stall.pick_rares'), { act: 'pick-rares', off: sc.pending, cls: 'is-wide', attrs: { title: n ? t('stall.pick_spare_tip') : null } });
 }
 
+/** What the Rares in a sale that salvage give beside the gold, as the counter's rows; '' for none. */
+export const rowsHtml = (cs, list) => salvageRows(cs, list).map((r) => IK.row(...r)).join('');
+
 export function manyHtml(ctx, sc, view, sales) {
-  const { all, list, total, over } = salePicked(view, sales);
+  const { all, list, total, over } = salePicked(view, sales), salv = isSalvage(ctx.character, list);
   const lines = Array.from(stackPieces(list.length ? list : all).of.values()).map((l) => '<div class="sp-line"><span class="ik-sock v0"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l[0]) + '</span></span><b class="is-' + l[0].rarity + '">' + esc(pieceName(l[0])) + (l.length > 1 ? ' ×' + whole(l.length) : '') + '</b><span class="ik-gold">' + gold(l[0].sell * l.length) + '</span></div>').join('');
   const pan = IK.sec(t('stall.rares_picked')) + (lines || IK.row(t('stall.g_rares'), t('stall.none')));
   const foot = IK.sec(t('stall.sec_sale')) + IK.row(t('stall.quantity'), over ? t('stall.of', { n: whole(list.length), total: whole(all.length) }) : whole(all.length))
-    + IK.row(t('stall.shop_pays'), gold(total), { tone: 'gold' }) + IK.row(t('stall.rares_left'), whole(sales.left)) + (over ? IK.row(t('stall.over_day'), whole(over)) : '')
-    + saidHtml(sc.msg) + '<div class="sp-acts is-many">' + IK.btn(list.length ? t('stall.sell_n_for', { n: whole(list.length), price: gold(total) }) : t('stall.sell'), { act: 'sell-rares', primary: list.length > 0, off: sc.pending || !list.length })
+    + IK.row(t('stall.shop_pays'), gold(total), { tone: 'gold' }) + rowsHtml(ctx.character, list) + IK.row(t('stall.rares_left'), whole(sales.left)) + (over ? IK.row(t('stall.over_day'), whole(over)) : '')
+    + saidHtml(sc.msg) + '<div class="sp-acts is-many">' + IK.btn(list.length ? t(salv ? 'salvage.salvage_n_for' : 'stall.sell_n_for', { n: whole(list.length), price: gold(total), gold: gold(total) }) : t('stall.sell'), { act: 'sell-rares', primary: list.length > 0, off: sc.pending || !list.length })
     + IK.btn(t(all.length ? 'controls.clear' : 'controls.cancel'), { act: 'clear-rares', off: sc.pending }) + '</div>';
   return { item: null, pan, foot };
 }
 
 /** The question over the sale held (`c.rares`: ids), or null when one of them is gone or its price moved. Never "Rares" over a Signature (pickWords). */
-export function manyAsk(c, sales) {
+export function manyAsk(c, sales, cs) {
   const by = new Map(sales.pieces.filter((s) => s.why === null).map((s) => [s.piece.id, s.piece])), list = c.rares.map((id) => by.get(id));
   if (list.some((p) => !p) || list.length > sales.left || list.reduce((n, p) => n + p.sell, 0) !== c.total) return null;
-  return { list, q: t('stall.sell_ask', { item: pickWords(0, list), price: gold(c.total) }), note: buybackNote(list.length), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') };
+  const gone = list.filter((p) => salvages(cs, p)), salv = isSalvage(cs, list);
+  return { list, q: t(salv ? 'salvage.ask_for' : 'stall.sell_ask', { item: pickWords(0, list), price: gold(c.total), gold: gold(c.total) }), note: buybackNote(list.length - gone.length), rows: (gone.length && !salv ? [[t('salvage.also_k'), pickWords(0, gone)]] : []).concat(salvageRows(cs, list)), yes: t(salv ? 'salvage.salvage' : 'stall.sell') };
 }
 
 /** Its presses; true when one was its own. */

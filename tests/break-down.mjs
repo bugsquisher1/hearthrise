@@ -13,21 +13,18 @@
 //   BD-3 THE PRESS: a free Rare goes and its parts are in the bag, no gold moves, the answer is the envelope without it; the same key again moves
 //        nothing; a new key finds no piece.
 //   BD-4 REFUSED AND KEPT: a Signature, a worn piece, a listed one, another account's, a hero out hunting, the switch off.
-//   BD-5 THE ROW (doll.js breakWords): the first words are Break down, asked it names the parts, off in a hunt with why, and a Signature has no press.
 //   BD-6 WHAT DROPS BREAKS DOWN (S-225 C-1): for every Trait and every pair of Traits an open ground can roll, each part its homes pay is an item
 //        the server knows. A purple with a closed ground's Trait answered unknown_item for good.
 //   BD-7 A FOUND PIECE OUTLIVES ITS TRAIT'S MOVE (S-240): a cape or jewel Trait lent to an open ground (traits.js `movesTo`) goes home when its own ground opens. Each
 //        one's piece, found before, is then still worn, still gives its Trait, and still breaks down, into parts of the new home.
 //
-// mutant-anchors: supabase/migrations/1408-break-down.sql src/core/break-down.js src/shell/windows/inventory/doll.js
+// mutant-anchors: supabase/migrations/1408-break-down.sql src/core/break-down.js
 // ci-step: in-page-6 | Break down - a free Rare becomes its home ground's parts, once, never worth more than its sale (1408)
 // ci-run: node tests/break-down.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/break-down.mjs --mutate
-import { pathToFileURL } from 'node:url';
-import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { judge } from './_mutant-verdict.mjs';
-import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
+import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { breakParts } from '../src/core/break-down.js';
 import { carryPartsOfGround } from '../src/data/carry-parts.js';
 import { TRAITS } from '../src/data/traits.js';
@@ -180,12 +177,6 @@ async function guard({ mutate, words } = {}) {
     await db.query('update public.hr_piece_traits set source = $2 where trait_id = $1', [id, source]);
   }
 
-  /* BD-5 */
-  const row = { id: '11111111-1111-4111-8111-000000000001', rarity: 'rare', traits: T };
-  const w = words.breakWords;
-  if (w(row, false, null).text !== 'Break Down' || !/^The shop pays .+ gp\. Break it down for 4 [A-Z].* instead\?$/.test(w({ ...row, sell: 6465 }, true, null).text) || !/^This suits Sol\. Break it down for 4 [A-Z]/.test(w(row, true, null, 'Sol').text)) out.push('BD-5 the press reads ' + JSON.stringify([w(row, false, null), w(row, true, null)]));
-  if (w(row, true, 'Out hunting').off !== 'Out hunting') out.push('BD-5 the press stays on in a hunt');
-  if (w({ ...row, rarity: 'signature' }, false, null) !== null) out.push('BD-5 a Signature offers Break down');
   return out;
 }
 
@@ -202,12 +193,10 @@ const MUTANTS = [
   ['BD-4', 'a hunting hero breaks pieces into its bag', { sql: { fn: BREAK, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;' } }],
   ['BD-6', 'a second Trait from a closed ground', { words: (w) => ({ ...w, pairsOf: (gid, slot) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, gid, slot, () => true) }) }],
   ['BD-7', 'a piece gives its Trait only at the ground it was found on', { sql: { fn: WORN, find: 'where p.user_id = p_user and p.worn_slot = p_slot and p.escrow is null', repl: "where p.user_id = p_user and p.worn_slot = p_slot and p.escrow is null and exists (select 1 from public.hr_piece_traits h where h.trait_id = t.value->>'id' and h.source = p.hunt_id)" } }],
-  ['BD-5', 'the ask never names the parts', { words: (w) => ({ ...w, breakWords: (p, asking, away, name) => w.breakWords(p, false, away, name) }) }],
 ];
 
 if (isMain(import.meta.url)) {
-  const { breakWords } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/inventory/doll.js')).href);
-  const words = { breakParts, breakWords, pairsOf: (gid, slot) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, gid, slot) };
+  const words = { breakParts, pairsOf: (gid, slot) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, gid, slot) };
   let bad = 0;
   if (!process.argv.includes('--mutate')) {
     const out = await guard({ words });

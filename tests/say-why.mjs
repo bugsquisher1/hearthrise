@@ -470,10 +470,9 @@ export const REASONS = Object.freeze({
     { cond: '!!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
     { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: rule })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level or the hunt\'s rule for it (huntWearWhy); where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
-    { cond: 'sc.pending || !!held || !bw || !!bw.off', words: 'bw.text + (bw.off ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says' },
     { cond: 'sc.pending || !!storeWhy', words: "(storeWhy ? ' · ' + storeWhy : '')", where: 'a Trait piece\'s Deposit (1627-rare-storage-town.sql): off in a hunt, which the button says' },
     /* a locked Rare (2950-rare-lock.sql): the row's own Unlock says "Item locked" beside every press the lock holds off */
-    ...['sc.pending || !!held || !!why', 'sc.pending || !!held || !bw || !!bw.off', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
+    ...['sc.pending || !!held || !!why', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
       { cond, words: "held ? held + ' · ' + t('controls.unlock')", where: 'a locked Rare\'s presses: its Unlock, in the same row, reads "Item locked · Unlock", and data-off-why says it on a press' })),
     { cond: 'sc.pending || !!held || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
@@ -519,7 +518,7 @@ export const REASONS = Object.freeze({
     { cond: 'press.off', words: 'if (!take) return { words: day, off: true', where: 'the store\'s day for town goods has not one unit left (1288-store-day-budget.sql): the button reads what is left of it (storeWords), and data-off-why says it on a press' },
     { cond: '!plan.lines.length', words: "t('shop.sell_junk')", where: 'the label carries the total only when there is junk' },
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
-    { cond: 'sc.pending || (!!s.why && !s.piece.locked)', words: "s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
+    { cond: 'sc.pending || (!!s.why && !s.piece.locked)', words: "s.why || t(isSalvage(st.cs, [s.piece]) ? 'salvage.salvage_for' : 'shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
   ],
   'src/shell/windows/kind-row.js': [
     /* the phone picker's held-only kind (Junk, v0.3.36): an option the bag holds none of is hidden as well as off, so nothing shows off */

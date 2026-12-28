@@ -30,7 +30,6 @@ export const IRON_WORDS = Object.freeze({
   'controls.sell_now': 'bag.iv_sell',
   'controls.sell_selected': 'bag.iv_sell_selected',
   'controls.list_on_market': 'bag.iv_market',
-  'bag.break_down': 'bag.iv_break',
   'satchel.advanced_view': 'bag.iv_advanced',
   'satchel.active_effects': 'bag.iv_effects',
   'satchel.worn_set': 'bag.iv_worn_set',

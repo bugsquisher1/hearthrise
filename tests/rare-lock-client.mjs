@@ -16,7 +16,7 @@
 //
 //   LC-1  a Rare's row says locked only when the server does; the ask names each Rare once and what to set
 //   LC-2  Item Details has Lock Item on a free and on a worn Rare; one press locks the whole cell of identical Rares, and unlocks it again
-//   LC-3  locked: Sell, List on Market, Break Down, Reroll Trait and Carry Over are off, Deposit is not, and Unlock Item stands with them
+//   LC-3  locked: Sell, List on Market, Reroll Trait and Carry Over are off, Deposit is not, and Unlock Item stands with them
 //   LC-4  several picked: a sale leaves the locked ones out and names them, one locked after the question stops it, and Lock covers stacks and Rares
 //   LC-5  the Shop and All Heroes sell no locked Rare
 // ════════════════════════════════════════════════════════════════════════
@@ -68,7 +68,7 @@ async function pure(base) {
   const [verb, args] = w.sent[0] || ['', {}];
   must(w.sent.length === 1 && verb === 'hr_piece_lock' && args.p_locked === true && args.p_pieces.slice().sort().join() === [id(1), id(2)].join(), 'LC-2 Lock Item on two of one Rare sent ' + JSON.stringify(w.sent));
   const h = w.html();
-  must(off(h).length === 5 && ['Break Down', 'List on Market', 'Reroll Trait', 'Carry Over Trait'].every((x) => off(h).some((y) => y.startsWith(x))) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
+  must(off(h).length === 4 && ['List on Market', 'Reroll Trait', 'Carry Over Trait'].every((x) => off(h).some((y) => y.startsWith(x))) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
   must(has(h).includes('Unlock Item') && /Item Locked/.test(h) && has(h).some((x) => x.startsWith('Deposit')) && !off(h).some((x) => x.startsWith('Deposit')), 'LC-3 locked, the presses are ' + has(h).join());
   await w.press('m-lock');
   must(w.sent.length === 2 && w.sent[1][1].p_locked === false && !off(w.html()).length, 'LC-2 Unlock Item sent ' + JSON.stringify(w.sent[1]));

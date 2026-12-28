@@ -484,10 +484,10 @@ async function checks(overrides, shots, opts) {
         want(await see(), { rares: 3, all: true }, 'Ctrl+A');
         await page.keyboard.press('Control+a'); await page.waitForTimeout(200);
         /* Deposit: the stack in its one ask, both Rares in theirs */
-        let refuse = false;
         s.answer = { hr_bank_move_many: () => { delete s.env.inventory.rat_tail; return Object.assign({ ok: true, count: 1 }, s.next()); },
           hr_piece_store: (b) => { without(b.p_pieces); return Object.assign({ ok: true }, s.next()); },
-          hr_piece_sell_many: (b) => { if (refuse) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without(b.p_pieces); return Object.assign({ ok: true }, s.next()); } };
+          hr_piece_sell: () => ({ ok: false, error: 'sell_day_cap', sold: 20, max: 20 }),   // the one left over: its own verb
+          hr_piece_sell_many: (b) => { without(b.p_pieces); return Object.assign({ ok: true }, s.next()); } };
         await go(page, cell(3), ctrl); await go(page, cell(4), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         const put = sent(s, 'hr_piece_store'), moved = sent(s, 'hr_bank_move_many');
@@ -514,7 +514,7 @@ async function checks(overrides, shots, opts) {
         const asks = () => sent(s, 'hr_piece_sell_many').map((x) => x.body.p_pieces.map((p, i) => p.slice(-1) + ':' + x.body.p_gold[i]).join()).join(' | ');
         if (asks() !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + asks());
         want(await see(), { rares: 0, bar: '', msg: /2,000 gp/ }, 'after the sale');
-        s.env.inventory.rat_tail = 5; s.env.pieces = Object.assign({}, s.env.pieces, { pieces: [FREE[2]] }); refuse = true;
+        s.env.inventory.rat_tail = 5; s.env.pieces = Object.assign({}, s.env.pieces, { pieces: [FREE[2]] });
         s.answer['hr-accrue'] = (b) => { if (b.verb === 'vendor_sell_many') delete s.env.inventory.rat_tail; return { accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }; };
         await pushEnvelope(page, s); await page.waitForTimeout(300);
         await go(page, cell(3), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);

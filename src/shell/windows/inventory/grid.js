@@ -48,6 +48,7 @@ import { t } from '../../../render/player-text.js';
 import { ironOn, tw } from './iron-words.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { allLocked, pickedRares, planStands } from './rare-picks.js';
+import { isSalvage } from '../../salvage-words.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
@@ -293,7 +294,9 @@ export function patchTools(root, st, ctx) {
   /* Deposit is in town (the server refuses a bank move in any open session): off with Storage's own sentence beside the count (QA pass 11 B) */
   const depWhy = storeOffWhy(st.cs);
   text(root.querySelector('.hw-selcount'), [selectionWords(selIds, st.items, st.shop ? st.shop.bids : null, rares), depWhy].filter(Boolean).join(' · '));
-  prop(root.querySelector('[data-hs-act="sell-sel"]'), 'disabled', sc.pending || !st.shop);
+  const sellSel = root.querySelector('[data-hs-act="sell-sel"]');
+  prop(sellSel, 'disabled', sc.pending || !st.shop);
+  text(sellSel, !selectedIds(sc, st.items).length && isSalvage(st.cs, pickedRares(st).pieces) ? t('salvage.salvage_picked') : tw('controls.sell_selected'));
   const dep = root.querySelector('[data-hs-act="deposit-sel"]');
   prop(dep, 'disabled', sc.pending || !!depWhy);
   attr(dep, 'data-off-why', depWhy || null);
@@ -344,7 +347,7 @@ export function patchTools(root, st, ctx) {
     text(cf.querySelector('.hw-confirm-q'), words[0]);
     text(cf.querySelector('.hw-confirm-note'), words.slice(1).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
-    text(yes, sc.confirm.empty ? t('satchel.nothing_to_sell') : t('satchel.sell_for', { total: gold(sc.confirm.plan.total + (sc.confirm.rares ? sc.confirm.rares.total : 0)) }));
+    text(yes, sc.confirm.empty ? t('satchel.nothing_to_sell') : t(!sc.confirm.plan.lines.length && sc.confirm.rares && isSalvage(st.cs, sc.confirm.rares.list) ? 'salvage.salvage_for' : 'satchel.sell_for', { total: gold(sc.confirm.plan.total + (sc.confirm.rares ? sc.confirm.rares.total : 0)), gold: gold(sc.confirm.rares ? sc.confirm.rares.total : 0) }));
     prop(yes, 'disabled', sc.pending || sc.confirm.empty);
   }
   /* The window's own line: what was not pressed on a line of its own (a sale, a lock, a bury). */

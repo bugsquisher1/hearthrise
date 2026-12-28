@@ -25,8 +25,7 @@
 //                          A raw food's Cook is a link to its job in the Work window (bury.js cookTarget; 09-crafting
 //                          4.17: no bench)
 //   a named fuel           hr_hearth_burn (bury.js burnNamed): one, alone, the square's colour
-// While one is in flight every action control is off; the counts change only
-// when the re-read envelope replaces the bag and the worn set.
+// While one is in flight every action control is off; the counts change only when the re-read envelope replaces them.
 //
 // The rest is display: the search (and where else the item is), the category,
 // sort and Advanced view (remembered in the residue), the selection (a plain
@@ -44,6 +43,7 @@ import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
+import { gotWords, isSalvage } from '../../salvage-words.js';
 import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { giveItem } from '../../../session/storage-intents.js';
@@ -271,12 +271,12 @@ function doSell(st, repaint) {
   const c = st.sc.confirm;
   if (!c || c.empty) return;
   if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null) || !planStands(st, c.rares)) { st.sc.confirm = null; repaint(); return; }
-  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [];
+  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [], salv = !lines.length && isSalvage(st.cs, rares);
   st.sc.confirm = null;
-  send(st, repaint, () => sellPicked(st, lines, rares), t('bag.selling'), (r) => {
+  send(st, repaint, () => sellPicked(st, lines, rares), t(salv ? 'salvage.busy' : 'bag.selling'), (r) => {
     if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + '. ' + refusalText(r.stopped, st.cs);   // what is left stays picked
     clearSelection(st.sc);   // the action is done with it
-    return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
+    return r.parts && r.parts.length ? gotWords(r) : Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
 }
 
@@ -478,7 +478,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
-    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
+    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
     return true;
   }
   return false;

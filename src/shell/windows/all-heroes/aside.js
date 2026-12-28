@@ -2,7 +2,7 @@
 // src/shell/windows/all-heroes/aside.js — THE PANEL ON THE RIGHT: the one item open, or the several picked, and everything that can be done with it.
 //
 // One item: what it is, every hero's comparison with its Equip, how many, where it can go, and the rest. A second page over it (sc.view) asks how to
-// sell it, what breaking it down gives, which friend gets it, its loot rule, or carries its Traits over; Back leads home.
+// sell it, which friend gets it, its loot rule, or carries its Traits over; Back leads home.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/details.js';
 import { markup, prop } from '../../../render/paint.js';
@@ -12,7 +12,8 @@ import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rulesOf } from '../../../session/item-sections.js';
 import { chestStoreOf } from '../../../session/storage-chests.js';
-import { breakParts } from '../../../core/break-down.js';
+import { isSalvage, salvageRows } from '../../salvage-words.js';
+import { salvages } from '../../../session/salvage.js';
 import { imbueOfItem } from '../../imbue-words.js';
 import { choicesFor } from '../../loot-dispatch.js';
 import { rowsFor } from '../../item-verdicts.js';
@@ -23,6 +24,7 @@ import { shortName } from '../storage-iron/model.js';
 import { gemOf, pieceGem, rowHtml } from '../inventory/iron-item.js';
 import { effectsOf, isWorn, typeWords } from '../inventory/item-facts.js';
 import { friendSeats } from '../inventory/item-presses.js';
+import { pickWords } from '../inventory/rare-picks.js';
 import { carriesOver } from '../inventory/doll.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { upgradeAside } from './upgrade.js';
@@ -91,8 +93,9 @@ function pressesHtml(ctx, sc, x) {
   if (x.kind === 'w') return btn(t('controls.unequip'), 'ah-unequip', busy || holdWhy(ctx, x, p ? { rares: true } : { cs: x.cs })) + (p ? lock : '');
   if (held && (carriesOver(held) || upgrades(held))) out.push(btn(t(upgrades(held) ? 'bag.sig_upgrade' : 'bag.carry'), 'ah-view', busy || kept || (town && t('details.why_town') && holdWhy(ctx, x, { rares: true })), { 'data-view': 'carry' }));
   const sell = sellOff(ctx, x), market = marketOff(ctx, x);
-  out.push(btn(t('controls.sell'), 'ah-view', busy || (sell && market ? sell : ''), { 'data-view': 'sell' }));
-  if (held && breakParts(held)) out.push(btn(t('bag.break_down'), 'ah-view', busy || kept, { 'data-view': 'break' }));
+  /* a Rare the Shop salvages has a press for each: Salvage asks on its own page, the Market opens at once */
+  if (held && isSalvage(ctx.character, [held])) out.push(btn(t('salvage.salvage'), 'ah-view', busy || sell, { 'data-view': 'sell' }), btn(t('bag.iv_market'), 'ah-market', busy || market));
+  else out.push(btn(t('controls.sell'), 'ah-view', busy || (sell && market ? sell : ''), { 'data-view': 'sell' }));
   if (held && friendSeats({ account: ctx.account }, held).length) out.push(btn(t('allheroes.give_friend'), 'ah-view', busy || kept, { 'data-view': 'friend' }));
   out.push(lock);
   if (!p && rulesOf(x.cs || ctx.character)) out.push(btn(t('allheroes.loot_rule'), 'ah-view', busy, { 'data-view': 'rule' }));
@@ -100,13 +103,11 @@ function pressesHtml(ctx, sc, x) {
 }
 
 function sellHtml(ctx, sc, x) {
-  const n = amountOf(sc, x), price = priceOf(ctx, x), off = sellOff(ctx, x), market = marketOff(ctx, x), total = price === null ? null : price * n;
-  return backHtml(t('allheroes.sell_how', { item: nameIt(x) })) + headHtml(ctx, x) + amountHtml(sc, x) + (total === null ? '' : IK.row(t('details.shop_value'), gold(total), { tone: 'gold' }))
-    + '<div class="ah-col">' + btn(total === null ? t('allheroes.sell_now') : t('allheroes.sell_now_for', { gold: gold(total) }), 'ah-sell', sc.pending ? t('allheroes.moving') : off, {}, true) + btn(t('bag.iv_market'), 'ah-market', market)
-    + '</div>' + [[t('allheroes.sell_now'), off], [t('bag.iv_market'), market]].filter((r) => r[1]).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
+  const n = amountOf(sc, x), price = priceOf(ctx, x), off = sellOff(ctx, x), market = marketOff(ctx, x), total = price === null ? null : price * n, salv = !!x.piece && isSalvage(ctx.character, [x.piece]);
+  return backHtml(t(salv ? 'salvage.ask' : 'allheroes.sell_how', { item: nameIt(x) })) + headHtml(ctx, x) + amountHtml(sc, x) + (total === null ? '' : IK.row(t('details.shop_value'), gold(total), { tone: 'gold' })) + (salv ? salvageRows(ctx.character, [x.piece]).map((r) => IK.row(...r)).join('') : '')
+    + '<div class="ah-col">' + btn(total === null ? t('allheroes.sell_now') : t(salv ? 'salvage.salvage_for' : 'allheroes.sell_now_for', { gold: gold(total) }), 'ah-sell', sc.pending ? t('allheroes.moving') : off, {}, true) + (salv ? '' : btn(t('bag.iv_market'), 'ah-market', market))
+    + '</div>' + [[t(salv ? 'salvage.salvage' : 'allheroes.sell_now'), off], [t('bag.iv_market'), salv ? '' : market]].filter((r) => r[1]).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
 }
-const breakHtml = (ctx, sc, x) => backHtml(t('details.ask_break', { item: nameIt(x) })) + headHtml(ctx, x) + (breakParts(x.piece) || []).map((r) => IK.row(itemName(r.id), '×' + whole(r.qty))).join('')
-  + '<div class="ah-col">' + btn(t('bag.break_down'), 'ah-break', sc.pending ? t('allheroes.moving') : '', {}, true) + '</div>';
 const friendHtml = (ctx, sc, x) => backHtml(t('allheroes.give_friend')) + headHtml(ctx, x) + '<div class="ah-col">'
   + friendSeats({ account: ctx.account }, x.piece).map((f) => btn(t('details.give_to', { hero: f.name || '' }), 'ah-friend', sc.pending ? t('allheroes.moving') : '', { 'data-to': f.user + ':' + f.slot })).join('') + '</div>';
 function ruleHtml(ctx, sc, x) {
@@ -120,7 +121,6 @@ function ruleHtml(ctx, sc, x) {
 function oneHtml(ctx, sc, x) {
   if (sc.view === 'carry' && x.piece && x.kind === 'p') return upgrades(x.piece) ? backHtml(t('bag.sig_upgrade')) + upgradeAside(ctx, sc, x) : backHtml(t('bag.carry')) + carryAside(ctx, sc, x);
   if (sc.view === 'sell' && x.kind !== 'w') return sellHtml(ctx, sc, x);
-  if (sc.view === 'break' && x.piece) return breakHtml(ctx, sc, x);
   if (sc.view === 'friend' && x.piece) return friendHtml(ctx, sc, x);
   if (sc.view === 'rule' && !x.piece) return ruleHtml(ctx, sc, x);
   const im = imbueOfItem(x.id), price = priceOf(ctx, x);
@@ -137,8 +137,10 @@ function manyHtml(ctx, sc, xs) {
   const head = '<h3 class="ah-h">' + esc(t('allheroes.picked', { count: xs.length })) + '</h3><div class="ah-picked ik-grid">' + xs.slice(0, 40).map((x) => '<span class="ik-sock ' + (x.piece ? pieceGem(x.piece) : gemOf(x.id)) + '" title="' + esc(nameIt(x)) + '">' + itemIconHtml(ctx.glyphs, x.piece || x.id) + '</span>').join('') + '</div>'
     + (sale.n ? IK.row(t('allheroes.worth'), gold(sale.total), { tone: 'gold' }) : '') + (locked ? '<p class="ah-hint">' + esc(t('allheroes.locked_stay', { count: locked })) + '</p>' : '')
     + (sale.n && sale.unsold ? '<p class="ah-hint">' + esc(t('allheroes.unsold_stay', { count: sale.unsold })) + '</p>' : '');
-  if (sc.view === 'sell' && sale.n) return backHtml(t('allheroes.sell_ask', { count: sale.n, gold: gold(sale.total) })) + head + (buybackNote(sale.n) ? '<p class="ah-hint">' + esc(buybackNote(sale.n)) + '</p>' : '') + '<div class="ah-col">' + btn(t('allheroes.sell_now_for', { gold: gold(sale.total) }), 'ah-sell', busy, {}, true) + '</div>';
-  return head + '<div class="ah-end">' + placesHtml(ctx, sc, xs) + '<div class="ah-foot">' + btn(t('controls.sell'), 'ah-view', busy || (sale.n ? '' : t('details.why_no_sale')), { 'data-view': 'sell' })
+  const rares = sale.rares.map((r) => r.piece).filter((p) => salvages(ctx.character, p)), all = rares.length === sale.n, also = salvageRows(ctx.character, rares).map((r) => IK.row(...r)).join('');
+  if (sc.view === 'sell' && sale.n) return backHtml(all ? t('salvage.ask_for', { item: pickWords(0, rares), gold: gold(sale.total) }) : t('allheroes.sell_ask', { count: sale.n, gold: gold(sale.total) })) + head + (rares.length && !all ? IK.row(t('salvage.also_k'), pickWords(0, rares)) : '') + also
+    + (buybackNote(sale.n - rares.length) ? '<p class="ah-hint">' + esc(buybackNote(sale.n - rares.length)) + '</p>' : '') + '<div class="ah-col">' + btn(t(all ? 'salvage.salvage_for' : 'allheroes.sell_now_for', { gold: gold(sale.total) }), 'ah-sell', busy, {}, true) + '</div>';
+  return head + '<div class="ah-end">' + placesHtml(ctx, sc, xs) + '<div class="ah-foot">' + btn(t(all && sale.n ? 'salvage.salvage' : 'controls.sell'), 'ah-view', busy || (sale.n ? '' : t('details.why_no_sale')), { 'data-view': 'sell' })
     + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('controls.clear'), 'ah-clear', '') + '</div></div>';
 }
 

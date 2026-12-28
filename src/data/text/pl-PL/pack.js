@@ -11,6 +11,7 @@ import { GIFT } from './gift.js';
 import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
+import { SALVAGE } from './salvage.js';
 import { FORGE } from './forge.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
@@ -144,6 +145,7 @@ const SURFACES = {
   entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,
+  salvage: SALVAGE,
   forge: FORGE,
   talents: TALENTS,
   tally: TALLY,

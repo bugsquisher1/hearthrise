@@ -5178,6 +5178,13 @@ jobs:
         background: true
         run: |
           node tests/return-card.mjs
+      # tests/salvage-client.mjs
+      - name: Salvage - one press for a spare Rare, its gold and parts said first; a second Trait paid once and chosen
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/salvage-client.mjs
+          node tools/mutant-gate.mjs node tests/salvage-client.mjs --mutate
       # tests/same-rares-and-rings.mjs
       - name: Item Details - all of one Rare at once, which ring a third replaces, a ring bought goes to the hero on screen
         if: ${{ !cancelled() }}
@@ -9301,6 +9308,13 @@ jobs:
         run: |
           node tests/removed-by.mjs
           node tools/mutant-gate.mjs node tests/removed-by.mjs --mutate
+      # tests/salvage-db.mjs
+      - name: Salvage - spare Rares for gold, parts and a second Trait, all or none, in the day's one count (3440)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/salvage-db.mjs
+          node tools/mutant-gate.mjs node tests/salvage-db.mjs --mutate
       # tests/storage-chests-apart.mjs
       - name: Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1540)
         if: ${{ !cancelled() }}

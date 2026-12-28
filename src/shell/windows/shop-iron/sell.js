@@ -3,7 +3,7 @@
 // each, and the counter that sells it: the picked thing, how many, for how much; with nothing picked, the spare gear in one press and today's limits.
 //
 // Every price is the server's (the `shop` section's bids, a Rare's own `sell`), every sale one intent at it: `vendor_sell_many` for a stack
-// (bag-model.js sellPlan, the server's limits in it), `hr_piece_sell` for a Rare and `hr_piece_sell_many` for several (sell-rares.js). Gear, a valuable, a Rare and every bulk sale ask first;
+// (bag-model.js sellPlan, the server's limits in it), a Rare or several salvaged or sold (src/session/salvage.js, sell-rares.js). Gear, a valuable, a Rare and every bulk sale ask first;
 // a plain stack goes at the press, its count and price on the button. Locked things and what the store does not buy stand with no sale.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/details.js';
@@ -16,8 +16,10 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { heroTitle } from '../../hero-title.js';
 import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
-import { sellPiece, sellPieces, lockPieces } from '../../../session/piece-intents.js';
+import { lockPieces } from '../../../session/piece-intents.js';
 import { piecesOf } from '../../../session/piece-sections.js';
+import { takeRares } from '../../../session/salvage.js';
+import { gotWords, isSalvage, salvageRows } from '../../salvage-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '../../bag-model.js';
 import { spareOf } from '../../loot-for.js';
@@ -25,7 +27,7 @@ import { countWords, gearRead, useOfSquare } from '../../gear-use.js';
 import { iconOf, marksHtml, paintFaces, useWords } from '../../widgets/gear-marks.js';
 import { pieceName, standingWord, traitRules, levelWords } from '../../piece-words.js';
 import { playOf, signatureRuleOf } from '../../item-lore.js';
-import { runIntent, storeWords } from '../../intent-words.js';
+import { refusalText, runIntent, storeWords } from '../../intent-words.js';
 import { pieceSales, spareNames } from '../shop.js';
 import { t } from '../../../render/player-text.js';
 import { askHtml, dayLeftWords, heroesOf, lowCounter, pairsHtml, saidHtml } from './parts.js';
@@ -36,7 +38,7 @@ import { headHtml, stageHtml, statsHtml } from './counter.js';
 import { groupOf, levelOfItem, typeLine, typeWords, SELL_GROUPS } from './kinds.js';
 import { openRest } from '../../open-rest.js';
 import { speak } from './say.js';
-import { actMany, manyAsk, manyHtml, pickRare, pickedOf, rareStacks, startHtml } from './sell-rares.js';
+import { actMany, manyAsk, manyHtml, pickRare, pickedOf, rareStacks, rowsHtml, startHtml } from './sell-rares.js';
 
 /* a sale of these asks first: what is hard to get back */
 const asksFirst = (id) => !!(ITEMS[id] || {}).slot || kindOf(id) === 'rare';
@@ -109,11 +111,11 @@ const rulesOf = (p, cs) => (p.signature ? [{ head: t('details.signature'), text:
 /* `alike`: the square's Rares; more than one is sold by the amount picked, one to begin with */
 function rareHtml(ctx, st, sc, view, s, alike, sales) {
   const n = Math.min(view.amt || 1, alike.length, Math.max(1, sales.left)), amounts = s.why ? [] : amountsOf(alike.length).filter((a) => a <= sales.left);
-  const p = s.piece, pan = headHtml(pieceName(p), standingWord(p) + ' ' + typeWords(p.base) + (levelWords(p) ? ' · ' + levelWords(p) : ''), t('stall.sec_spare'), ' is-' + p.rarity)
+  const salv = isSalvage(st.cs, [s.piece]), p = s.piece, pan = headHtml(pieceName(p), standingWord(p) + ' ' + typeWords(p.base) + (levelWords(p) ? ' · ' + levelWords(p) : ''), t('stall.sec_spare'), ' is-' + p.rarity)
     + statsHtml(p.base, p) + rulesOf(p, st.cs).map((r) => '<p class="sp-desc"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>').join('');
   const foot = IK.sec(t('stall.sec_sale')) + (amounts.length > 1 ? amountsHtml(amounts, n, alike.length) : '')
-    + pairsHtml([[t('stall.shop_pays'), p.locked ? t('stall.unlock_first') : s.price === null ? t('stall.nothing') : gold(s.price * n), { tone: p.locked || s.price === null ? '' : 'gold' }], [t('stall.rares_left'), whole(sales.left)]])
-    + '<div class="sp-acts">' + IK.btn(s.why ? t('stall.sell') : t('stall.sell_for', { price: gold(s.price * n) }), { act: 'sell-piece', primary: !s.why, off: sc.pending || !!s.why, attrs: { 'data-piece': p.id, 'data-n': n, 'data-off-why': s.why } })
+    + pairsHtml([[t('stall.shop_pays'), p.locked ? t('stall.unlock_first') : s.price === null ? t('stall.nothing') : gold(s.price * n), { tone: p.locked || s.price === null ? '' : 'gold' }], [t('stall.rares_left'), whole(sales.left)]]) + (s.why ? '' : rowsHtml(st.cs, copiesOf(alike, p).slice(0, n)))
+    + '<div class="sp-acts">' + IK.btn(s.why ? t(salv ? 'salvage.salvage' : 'stall.sell') : t(salv ? 'salvage.salvage_for' : 'stall.sell_for', { price: gold(s.price * n), gold: gold(s.price * n) }), { act: 'sell-piece', primary: !s.why, off: sc.pending || !!s.why, attrs: { 'data-piece': p.id, 'data-n': n, 'data-off-why': s.why } })
     + IK.btn(t(p.locked ? 'stall.unlock' : 'stall.lock'), { act: 'lock', off: sc.pending, attrs: { 'data-piece': p.id } }) + '</div>' + saidHtml(sc.msg || (p.locked ? '' : s.why));
   return { item: p, pan, foot };
 }
@@ -122,10 +124,11 @@ function rareHtml(ctx, st, sc, view, s, alike, sales) {
 function askOf(st, sc, sales) {
   const c = sc.confirm;
   if (!c) return null;
-  if (c.rares) return manyAsk(c, sales);
+  if (c.rares) return manyAsk(c, sales, st.cs);
   if (c.piece) {
     const s = sales.pieces.find((x) => x.piece.id === c.piece);
-    return s && !s.why && s.price === c.total ? { q: t('stall.sell_ask', { item: pieceName(s.piece), price: gold(c.total) }), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') } : null;
+    const salv = !!s && isSalvage(st.cs, [s.piece]);
+    return s && !s.why && s.price === c.total ? { q: t(salv ? 'salvage.ask_for' : 'stall.sell_ask', { item: pieceName(s.piece), price: gold(c.total), gold: gold(c.total) }), rows: salv ? salvageRows(st.cs, [s.piece]) : [[t('stall.rares_left'), whole(sales.left)]], yes: t(salv ? 'salvage.salvage' : 'stall.sell') } : null;
   }
   if (saleMoved(c, st.items, st.shop ? st.shop.bids : new Map(), st.shop ? st.shop.store : null)) return null;
   const q = c.spare ? t('stall.spare_ask', { count: c.lines.reduce((n, l) => n + l.qty, 0), price: gold(c.total) }) : c.junk ? t('stall.junk_ask', { count: c.lines.length, price: gold(c.total) })
@@ -157,16 +160,16 @@ function sellNow(ctx, st, sc, view, repaint, c) {
   sc.confirm = null;
   sc.msgAt = null;
   if (c.rares) {
-    const ask = manyAsk(c, pieceSales(cs));
+    const ask = manyAsk(c, pieceSales(cs), cs);
     if (!ask) { repaint(); return; }
-    runIntent(sc, repaint, () => sellPieces(ctx.account, cs, ask.list), t('bag.selling'), () => t('stall.sold_all', { price: gold(c.total) }), cs)
+    runIntent(sc, repaint, () => takeRares(ctx.account, cs, ask.list), t(isSalvage(cs, ask.list) ? 'salvage.busy' : 'bag.selling'), (r) => (r.stopped ? gotWords(r) + '. ' + refusalText(r.stopped, cs) : r.parts.length ? gotWords(r) : t('stall.sold_all', { price: gold(c.total) })), cs)
       .then((r) => { if (r && r.ok) { view.rares = null; speak(view, 'rare', repaint); repaint(); } });
     return;
   }
   if (c.piece) {
     const s = pieceSales(cs).pieces.find((x) => x.piece.id === c.piece);
     if (!s || s.why || s.price !== c.total) { repaint(); return; }
-    runIntent(sc, repaint, () => sellPiece(ctx.account, cs, s.piece), t('bag.selling'), () => t('stall.sold_one', { item: pieceName(s.piece), price: gold(s.price) }), cs)
+    runIntent(sc, repaint, () => takeRares(ctx.account, cs, [s.piece]), t(isSalvage(cs, [s.piece]) ? 'salvage.busy' : 'bag.selling'), (r) => (r.parts.length ? gotWords(r) : t('stall.sold_one', { item: pieceName(s.piece), price: gold(s.price) })), cs)
       .then((r) => { if (r && r.ok) speak(view, 'rare', repaint); });
     return;
   }

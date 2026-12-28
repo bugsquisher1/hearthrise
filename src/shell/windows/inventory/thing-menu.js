@@ -11,7 +11,7 @@ import '../../../data/text/late/details.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
+import { freePiecesOf, waitingPiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { nameWithTraits, standingWord } from '../../piece-words.js';
 import { outHunting } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
@@ -27,6 +27,7 @@ export const asksMenu = (action, ev, el) => (ev.type === 'contextmenu' || (ev.ty
 export function openThingMenu(ctx, st, action, ev, el, repaint, press) {
   const slot = action === 'slot' ? el.getAttribute('data-slot') : null, free = freePiecesOf(st.cs), piece = slot ? wornPieceOf(st.cs, slot) : free.find((p) => p.id === el.getAttribute('data-piece'));
   const id = slot ? st.eq[slot] : piece && piece.base;
+  if (!id && waitingPiecesOf(st.cs).some((p) => p.id === el.getAttribute('data-piece'))) { press(ctx, { piece: el.getAttribute('data-piece') }, 'it-look', ev, el, repaint); return; }   // a Trait to choose: Item Details asks
   if (!id) return;
   const sub = { key: '', id, piece: piece || null, slot, qty: 1, same: slot ? null : copiesOf(free, piece) }, lv = levelOf(st.cs), rows = isWorn(id) ? heroRows(st, sub) : [];
   const s = Object.assign({}, st, { level: lv ? lv.level : null, away: outHunting(st.cs) });

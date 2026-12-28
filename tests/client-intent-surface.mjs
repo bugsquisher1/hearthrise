@@ -242,7 +242,8 @@ export const CLIENT_RPCS = Object.freeze({
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   hr_imbue_extend: 'so many of one boss\'s own piece add hours to the imbuement worn on this hero\'s slot, in town; the client names ids alone (imbue-intents.js extendImbue; 2755-imbue-nine.sql)',
-  hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
+  hr_piece_salvage: 'the account\'s own free Rares destroyed, all or none, for the store\'s price, Break Down\'s parts and a count; the server re-proves, prices and counts each, its day count holds (salvage.js takeRares; 3440-salvage.sql)',
+  hr_salvage_raise: 'the count and the fee shown for two Traits drawn once on one free Rare; the server re-prices, refuses quote_changed and salvage_short (salvage.js raisePiece; 3440-salvage.sql)',
   hr_signature_upgrade: 'a weapon the account holds used up in one free Signature weapon at the price shown; the server re-prices, refuses quote_changed (piece-intents.js upgradeSignature; 2833-signature-upgrade.sql)',
   /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
   hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',

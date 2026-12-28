@@ -63,6 +63,8 @@ import { heroGroundOf } from '../widgets/first-target.js';
 import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
+import { takeRares } from '../../session/salvage.js';
+import { gotWords, isSalvage, salvageRows } from '../salvage-words.js';
 import { REFUSAL_WORDS } from '../../data/refusal-words.js';
 import { sellPiece, lockPieces } from '../../session/piece-intents.js';
 import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
@@ -275,7 +277,7 @@ function patchPieceSales(root, st, ctx, sales) {
       text(li.querySelector('small'), pieceLine(s.piece) + (s.piece.locked ? t('town.locked') : ''));
       const b = li.querySelector('button');
       /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
-      text(b, s.piece.locked ? t('controls.unlock') : s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));   // locked, the press unlocks it (2950-rare-lock.sql)
+      text(b, s.piece.locked ? t('controls.unlock') : s.why || t(isSalvage(st.cs, [s.piece]) ? 'salvage.salvage_for' : 'shop.piece_sell_for', { gold: gold(s.price) }));   // locked, the press unlocks it (2950-rare-lock.sql)
       attr(b, 'data-hs-act', s.piece.locked ? 'unlock-piece' : 'sell-piece');
       prop(b, 'disabled', sc.pending || (!!s.why && !s.piece.locked));
       attr(b, 'data-off-why', s.piece.locked ? null : s.why);
@@ -338,10 +340,10 @@ function patchSell(root, st, ctx) {
   const asked = sc.confirm && sc.confirm.piece ? sales.pieces.find((x) => x.piece.id === sc.confirm.piece) : null;
   if (asked) {
     const s = asked;
-    text(cf.querySelector('.hw-confirm-q'), t('shop.piece_sell_q', { name: standingWord(s.piece) + ' ' + nameWithTraits(s.piece) }));
-    text(cf.querySelector('.hw-confirm-note'), t('shop.piece_sales_left', { n: whole(sales.left) }));
+    text(cf.querySelector('.hw-confirm-q'), t(isSalvage(st.cs, [s.piece]) ? 'salvage.ask' : 'shop.piece_sell_q', { name: standingWord(s.piece) + ' ' + nameWithTraits(s.piece), item: standingWord(s.piece) + ' ' + nameWithTraits(s.piece) }));
+    text(cf.querySelector('.hw-confirm-note'), [t('shop.piece_sales_left', { n: whole(sales.left) }), ...salvageRows(st.cs, [s.piece]).map(([k, v]) => k + ' ' + v)].join(', '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
-    text(yes, t('shop.piece_sell_for', { gold: gold(sc.confirm.total) }));
+    text(yes, t(isSalvage(st.cs, [s.piece]) ? 'salvage.salvage_for' : 'shop.piece_sell_for', { gold: gold(sc.confirm.total) }));
     prop(yes, 'disabled', sc.pending);
   } else if (sc.confirm && !sc.confirm.piece) {
     const p = sc.confirm;
@@ -490,7 +492,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     if (pieceMoved(sc.confirm, sales)) { sc.confirm = null; repaint(); return true; }
     sc.confirm = null;
     sc.msgAt = null;
-    runIntent(sc, repaint, () => sellPiece(ctx.account, cs, s.piece), t('bag.selling'), () => t('shop.piece_paid', { gold: gold(s.price) }), cs);
+    runIntent(sc, repaint, () => takeRares(ctx.account, cs, [s.piece]), t(isSalvage(cs, [s.piece]) ? 'salvage.busy' : 'bag.selling'), (r) => (r.parts.length ? gotWords(r) : t('shop.piece_paid', { gold: gold(s.price) })), cs);
     return true;
   }
   if (action === 'confirm-yes' && sc.confirm) {

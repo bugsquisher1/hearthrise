@@ -4,14 +4,14 @@
 //
 //   openCellMenu(ctx, el, sc, ev, press)   the item, or everything picked when the square is one of them: the panel's own presses (./aside.js), each with
 //                                          the panel's own reason when it is off. `press(action, ev, button)` runs one as the panel does, so Sell and
-//                                          Break Down still ask there first.
+//                                          Salvage still ask there first.
 // Gear is put on a hero, anything else is given to one: one entry a hero, never both. How many, friends and Carry Over stay in the panel beside it.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/details.js';
 import '../../../data/text/late/allheroes.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
-import { breakParts } from '../../../core/break-down.js';
+import { isSalvage } from '../../salvage-words.js';
 import { rowsFor } from '../../item-verdicts.js';
 import { closeFloatMenu, openFloatMenu } from '../float-menu.js';
 import { isWorn } from '../inventory/item-facts.js';
@@ -39,8 +39,8 @@ export function cellEntries(ctx, sc, xs) {
   if (!one) add(t('controls.sell'), 'ah-view', salePlan(ctx, xs).n ? '' : t('details.why_no_sale'), { 'data-view': 'sell' });
   else if (one.kind !== 'w') {
     const sell = sellOff(ctx, one);
-    add(t('controls.sell'), 'ah-view', sell && marketOff(ctx, one) ? sell : '', { 'data-view': 'sell' });
-    if (one.kind === 'p' && breakParts(one.piece)) add(t('bag.break_down'), 'ah-view', one.locked ? t('details.why_locked') : '', { 'data-view': 'break' });
+    if (one.kind === 'p' && isSalvage(ctx.character, [one.piece])) { add(t('salvage.salvage'), 'ah-view', sell, { 'data-view': 'sell' }); add(t('bag.iv_market'), 'ah-market', marketOff(ctx, one)); }
+    else add(t('controls.sell'), 'ah-view', sell && marketOff(ctx, one) ? sell : '', { 'data-view': 'sell' });
   }
   const locks = xs.filter((x) => x.piece || x.kind !== 'w'), all = locks.every((x) => x.locked);
   if (locks.length) add(t(one ? (all ? 'details.unlock' : 'details.lock') : all ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', '');

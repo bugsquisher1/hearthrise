@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-eumrgx, 2026-12-28; Tyler: \"Build Salvage\", and shown to Tyler again before it goes live): hr_piece_salvage takes the place of Sell and Break Down on a Rare (the same gold and parts, plus a count), and hr_salvage_raise spends 20 of the count and two rerolls' gold on a second Trait for one Rare. No price moves; the 40 a day now counts salvaged Rares with sold ones. ON THE SECURITY LIST (13-security-list.md S-460). ORDER: its name, after 3266. A later file that splices hr_piece_sell ends with 3266's §1 again. EDGE-ORDER: either (no edge change). CLIENT: apply before the client that shows Salvage."
+}

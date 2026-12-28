@@ -7,7 +7,9 @@
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { bagCapOf, bagOf, rulesOf, shopOf } from '../../../session/item-sections.js';
-import { sellPiece, sellPieces, storePieces } from '../../../session/piece-intents.js';
+import { storePieces } from '../../../session/piece-intents.js';
+import { takeRares } from '../../../session/salvage.js';
+import { gotWords, isSalvage } from '../../salvage-words.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { sellPlan, storeSpent } from '../../bag-model.js';
@@ -55,15 +57,13 @@ async function vend(cs, lines) {
 }
 async function vendRare(ctx, cs, piece) {
   if (piece.stored) { const out = await storePieces(ctx.account, cs, [piece], false); if (!out.ok) return out; }
-  const r = await sellPiece(ctx.account, cs, piece);
-  return r && r.ok ? { ok: true, gold: piece.sell } : r || FAIL;
+  return takeRares(ctx.account, cs, [piece]);
 }
 /* several Rares: the stored ones out in one ask, then all of them in one sale */
 async function vendRares(ctx, cs, pieces) {
   const stored = pieces.filter((p) => p.stored);
   if (stored.length) { const out = await storePieces(ctx.account, cs, stored, false); if (!out.ok) return out; }
-  const r = await sellPieces(ctx.account, cs, pieces);
-  return r.ok ? { ok: true, gold: pieces.reduce((n, p) => n + p.sell, 0) } : r;
+  return takeRares(ctx.account, cs, pieces);
 }
 /* the hero in town that takes the most of `rows` at once, and what it takes: a stack it holds needs no space */
 function takerOf(ctx, rows) {
@@ -100,11 +100,11 @@ async function vendPart(cs, id, qty) {
 export function sellOne(ctx, sc, x, qty, repaint) {
   const cs = sellerOf(ctx, x);
   if (sc.pending || sellOff(ctx, x) || !cs) return;
-  let paid = 0;
+  let paid = 0, parts = [], to = '';
   sc.view = null; sc.undo = null;
   const go = () => (x.piece ? vendRare(ctx, cs, x.piece) : x.kind === 's' ? vendPart(cs, x.id, qty) : vend(cs, [{ item: x.id, qty }]));
-  runIntent(sc, repaint, async () => { const r = await go(); if (r.ok) paid = r.gold; readSales(ctx, sc, repaint); return r; },
-    t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), cs);
+  runIntent(sc, repaint, async () => { const r = await go(); if (r.ok) { paid = r.gold; parts = r.parts || []; to = r.to; } readSales(ctx, sc, repaint); return r; },
+    t(x.piece && isSalvage(ctx.character, [x.piece]) ? 'salvage.busy' : 'bag.selling'), () => (parts.length ? gotWords({ gold: paid, parts, to }) : t('allheroes.sold', { gold: gold(paid) })), cs);
 }
 
 /** The spare gear of one hero as the Gear tab lists it, at the server's prices: { lines, total }. */
@@ -162,14 +162,14 @@ const rareSeller = (ctx, rares) => { const x = rares.find((r) => r.piece.stored)
 export function sellAll(ctx, sc, xs, repaint) {
   const plan = salePlan(ctx, xs);
   if (sc.pending || !plan.n) return;
-  let paid = 0;
+  let paid = 0, parts = [], to = '';
   sc.view = null; sc.undo = null;
   const go = plan.plans.map((p) => () => vend(p.cs, p.lines))
     .concat(plan.stored.length ? [() => vendStored(ctx, plan.stored)] : [], plan.rares.length ? [() => vendRares(ctx, rareSeller(ctx, plan.rares), plan.rares.map((x) => x.piece))] : []);
   runIntent(sc, repaint, async () => {
-    for (const f of go) { const r = await f(); if (!r.ok) { readSales(ctx, sc, repaint); return r; } paid += r.gold; }
+    for (const f of go) { const r = await f(); if (!r.ok) { readSales(ctx, sc, repaint); return r; } paid += r.gold; parts = parts.concat(r.parts || []); to = r.to || to; if (r.stopped) { readSales(ctx, sc, repaint); return r.stopped; } }
     sc.sel.clear();
     readSales(ctx, sc, repaint);
     return { ok: true };
-  }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), ctx.character);
+  }, t('bag.selling'), () => (parts.length ? gotWords({ gold: paid, parts, to }) : t('allheroes.sold', { gold: gold(paid) })), ctx.character);
 }

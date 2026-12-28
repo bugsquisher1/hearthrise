@@ -44,6 +44,8 @@ import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
 import { storeDoor } from '../../open-chest.js';
 import { pickWords } from './rare-picks.js';
+import { isSalvage, salvageRows } from '../../salvage-words.js';
+import { salvages } from '../../../session/salvage.js';
 
 const SCRATCH = new WeakMap();
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
@@ -58,12 +60,12 @@ export function scratchOf(cs) {
       piece: null, worn: null, ask: null, wide: false, itNext: null, look: null, atStore: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
-         Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
-      sellPiece: null, givePiece: null, breakPiece: null,
+         Give has asked once (piece-give.js giveKey): the next press gives it */
+      sellPiece: null, givePiece: null,
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint, and whether Item Details opened it */
       carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null, carryItem: false,
       /* Upgrade Bag's question (store-row.js) */
-      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null },
+      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, bundleArm: null, bagAsk: null, ask: null },
       /* what Item Details is open on: no question, so it stands as long as the Inventory does (review H113: a Rare shut itself after 30 seconds). In the new
          interface a slot's list goes the same way: it lay over the bag of the next visit (review 2026-12-23 H175) */
       /* ...and so does Carry over's page: the slot went without it, so the next visit stood on a page whose Back did nothing (a player, 2026-12-25) */
@@ -214,14 +216,17 @@ export function confirmWords(st, c) {
   const n = p.lines.length, picked = c.rares || { list: [], unpriced: 0, over: 0 };
   const lines = [];
   if (c.empty) lines.push(p.kept.length || (picked.locked || []).length ? t('satchel.all_selected_are_locked_nothing_sold') : p.short.length ? storeWords(day) : picked.over ? REFUSAL_WORDS.sell_day_cap : t('satchel.no_shop_price_yet'));
-  else if (picked.list.length) lines.push(t('satchel.sell', { itemName: pickWords(n, picked.list) }));
+  else if (picked.list.length) lines.push(t(!n && isSalvage(st.cs, picked.list) ? 'salvage.ask' : 'satchel.sell', { itemName: pickWords(n, picked.list), item: pickWords(n, picked.list) }));
   else lines.push(t('satchel.sell', { itemName: n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : t('satchel.stacks', { n }) }));
   if (p.kept.length) lines.push(t('satchel.locked_stacks_are_kept', { count: p.kept.length, kept: p.kept.length }));
   if (!c.empty && picked.locked && picked.locked.length) lines.push(REFUSAL_WORDS.item_locked + ': ' + pickWords(0, picked.locked));
   if (p.unpriced.length) lines.push(t('satchel.stacks_have_no_shop_price_and_stays', { count: p.unpriced.length, unpriced: p.unpriced.length }));
   if (picked.unpriced) lines.push(t('bag.rares_unpriced', { count: picked.unpriced }));
   if (!c.empty && picked.over) lines.push(REFUSAL_WORDS.sell_day_cap);
-  if (!c.empty && buybackNote(n + picked.list.length)) lines.push(buybackNote(n + picked.list.length));
+  /* the Rares in it that salvage: which, when the rest is sold, then their parts and how far the next second Trait is */
+  const salv = c.empty ? [] : picked.list.filter((p) => salvages(st.cs, p)), sold = n + picked.list.length - salv.length;
+  if (salv.length) lines.push((sold ? t('salvage.also', { what: pickWords(0, salv) }) + '. ' : '') + salvageRows(st.cs, salv).map(([k, v]) => k + ' ' + v).join(', ') + '.');
+  if (!c.empty && buybackNote(sold)) lines.push(buybackNote(sold));
   /* a Rare in the sale is said before the press (never sold unasked, Tyler 2026-10-14), and so is what one sale's 64 stacks leave (audit F18) */
   const rares = c.empty ? 0 : p.lines.filter((l) => isRareOnly(l.item)).length;
   /* ...and a chest's super-rare (the Key Warden bundle, chests.js CHEST_OUTFITS), named so a 0.2% find is never sold on one glance */

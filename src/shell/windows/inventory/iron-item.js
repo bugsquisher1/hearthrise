@@ -39,6 +39,7 @@ import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { traitAttr, traitAttrs } from '../../trait-tip.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { worksOn } from './works-on.js';
 import { stackHit, hitWords as clashWords, stackBrief, stackNames } from '../../trait-stack.js';
 import { hitsAfter, changePct } from '../../hit-swap.js';
 import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
@@ -107,6 +108,7 @@ function stackHtml(tr, item, mine, rows, lean) {
   return hit ? IK.row(t('details.no_stack'), clashWords(hit), { tone: 'loss', cls: 'it-needs', attrs: traitAttrs([hit]) })
     : brief ? IK.row(t('details.no_stack'), brief, { sub: true, cls: 'it-needs it-mates', attrs: { title: stackNames(tr.id) } }) : '';
 }
+const worksHtml = (cs, id) => { const w = worksOn(cs, id); return w ? IK.row(t('details.works_on'), w, { cls: 'it-needs' }) : ''; };
 function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const cs = lean && mine ? mine.hero.cs : st.cs, hero = { equipment: cs === st.cs ? st.eq : equipmentOf(cs) || {}, bar: barAbilities(cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
@@ -115,8 +117,8 @@ function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const need = sig ? signatureNeedOf(id, piece, hero) : null;
   const html = (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
-    + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + stackHtml(item.traits[i], item, mine, rows, true)).join('')
-      : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
+    + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows, true)).join('')
+      : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
   return html && '<div class="it-traits">' + html + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
 }

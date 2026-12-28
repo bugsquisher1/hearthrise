@@ -14,12 +14,13 @@
 //   CS-4  Move Trait names the next item of the old one's own kind to wait for: the lowest above it, of its weapon type or armor class; none at the top
 //   CS-5  a Rare in the bag opens with its presses folded; Rework and More open one at a time and between them hold every press the right-click menu has;
 //         Escape folds the open group before it closes the item
+//   CS-6  a Trait says how often it worked in the hero's last hunt, of the hits, hits taken or heals it changes, 0% included; never for a Trait not worn in it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: client-guards | Clear screens - the next Talent points, a new Vow, the next item for a Trait, and a Rare's presses
 // ci-run: node tests/clear-screens.mjs
 // ci-step: client-guards | Clear screens, mutants
 // ci-run: node tools/mutant-gate.mjs node tests/clear-screens.mjs --mutate
-// mutant-anchors: src/shell/windows/talents/overview.js src/shell/windows/talents/presses.js src/shell/windows/inventory/carry.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/item-acts.js
+// mutant-anchors: src/shell/windows/talents/overview.js src/shell/windows/talents/presses.js src/shell/windows/inventory/carry.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/works-on.js
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -103,6 +104,13 @@ async function pure(base) {
   must(menu.includes('it-carry') && !lost.length, 'CS-5 the menu has ' + lost.join() + ', the card has not');
   press('', { type: 'keydown', key: 'Escape' });
   must(sc.itMore === null && sc.piece === ID, 'CS-5 Escape with a group open left ' + sc.itMore + ', the item ' + (sc.piece ? 'open' : 'closed'));
+
+  /* CS-6 */
+  const { worksOn } = await u(I + 'works-on.js'), hunt = (tr) => ({ read: (k) => (k === 'hunt' ? { session: { tally: { report: { tr } } } } : undefined) });
+  const last = hunt({ rams_head: 41, rams_head_of: 100, numbed: 0, numbed_of: 50, keepers_carry: 1, keepers_carry_of: 999, goaded: 3, goaded_of: 5 });
+  const says = ['rams_head', 'numbed', 'keepers_carry', 'goaded', 'full_wick'].map((id) => worksOn(last, id)).join('|');
+  must(says === '41% of hits|0% of hits taken|<1% of heals||', 'CS-6 the Traits read ' + says);
+  must(worksOn({ read: () => undefined }, 'rams_head') === '', 'CS-6 with no hunt it reads ' + worksOn({ read: () => undefined }, 'rams_head'));
   return out;
 }
 
@@ -120,5 +128,7 @@ const MUTANTS = [
   ['CS-4 a far one before the next', I + 'carry.js', 'b[1].reqLv < a[1].reqLv ? b : a', 'b[1].reqLv > a[1].reqLv ? b : a'],
   ['CS-5 the groups stand open', I + 'item-presses.js', "open = folds ? foldOf(sc, sub) : 'all'", "open = 'all'"],
   ['CS-5 Escape closes the item', I + 'item-acts.js', 'else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null;', ''],
+  ['CS-6 a Trait that never works says nothing', I + 'works-on.js', '!Number.isInteger(n) ||', '!n ||'],
+  ['CS-6 said off five hits', I + 'works-on.js', 'LEAST = 20', 'LEAST = 1'],
 ];
 process.exitCode = await runPureGuard({ guard: 'tests/clear-screens.mjs', green: 'the next points are the ones the game places, a wait and a new Vow say so, a Trait names its next item, and a Rare folds its presses', pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') });

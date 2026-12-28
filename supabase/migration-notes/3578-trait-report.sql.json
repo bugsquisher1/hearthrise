@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Make Traits and Talents easy to understand, claude/project-thread-dwvxq2, 2026-12-28): the Hunt Report keeps one more count map, how many of a hero's hits, hits taken and heals each worn Trait changed. hr_hunt_report_ok and hr_hunt_report_add restated whole from 2772's; apply before the engine that sends the key, since the check refuses a key it does not know. For the update after v0.3.58. EDGE-ORDER: before."
+}

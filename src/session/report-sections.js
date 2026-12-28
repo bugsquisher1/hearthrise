@@ -16,6 +16,8 @@
 //                      THE LEDGER (19-power-ledger L7, the scale's too): `heal` {source: n} the company's healing by ability or item, `took`
 //                      [[seat, n, name]] each seat's damage taken (`name` the server's, hr_hunt_view `seats`; null when it sent none), `sup`
 //                      [[step, gold, ms]] the hero's store supplies and its time at each held step bucket (HUNT_REPORT.supStep wide).
+//                      `tr` { <Trait id>: how many of the hero's hits, hits taken or heals it held on, <id>_of: out of how many } for each
+//                      Trait worn in the hunt (3578-trait-report.sql), {} in an older report
 //   huntReportOf(cs)   the `hunt` section's session report (the newest session, ended or running), or null
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_REPORT } from '../data/hunt-report.js';
@@ -85,7 +87,7 @@ export function reportFrom(raw) {
     gear: g && nat(g.w) !== null && nat(g.a) !== null && nat(g.n) !== null ? { w: g.w, a: g.a, n: g.n } : null,
     dry: counts(raw.dry, 32), dealt: counts(raw.dealt, 64), healed: counts(raw.healed, 64),
     deep: nat(raw.deep), falls: fallsOf(raw.falls),
-    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), imb: wholes(counts(raw.imb, 6)), attacks: counts(raw.attacks, 16), countered: counts(raw.countered, 16),
+    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), imb: wholes(counts(raw.imb, 6)), attacks: counts(raw.attacks, 16), countered: counts(raw.countered, 16), tr: counts(raw.tr, 80),
   };
 }
 

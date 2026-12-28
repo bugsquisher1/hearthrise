@@ -210,6 +210,8 @@ const SHUTDOWN = Object.fromEntries(['pt-BR', 'pl-PL'].flatMap((l) => ['gmtools.
    added there with its proof, never reworded into a sentence"). The guard that carries the guide reads the term out of every line (its APPROVED),
    so once that one is merged these four rows go: it is red on a row that excuses nothing. */
 export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} */ ({
+  'en details.works_hits': ['value-sentence', 'hits and heals are nouns here: a share of a count, as the picture of the Rare card the owner approved says it, "41% of hits" (Tyler, 2026-12-28 19:44Z)'],
+  'en details.works_heals': ['value-sentence', 'hits and heals are nouns here: a share of a count, as the picture of the Rare card the owner approved says it, "41% of hits" (Tyler, 2026-12-28 19:44Z)'],
   'en entry.board_tip': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   'en entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   'pt-BR entry.online': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],

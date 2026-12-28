@@ -8,6 +8,24 @@
 
 **W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
 
+**Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
+
+**Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
+
+**Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
+
+**Trzy wczesne łowiska mają nowe światło i szczegóły.** Wickstead, Gąszcz Meadowbrook i Kanały.
+
+**Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
+
+**Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
+
+**Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
+
+**Uzdrowiciele i bohaterowie dystansowi zostają przy walce.** Gdy potwory zapełniały przejście, czasem obchodzili całą mapę. Teraz czekają.
+
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
+
 **Mniejsze poprawki.**
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
 - Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
@@ -42,6 +60,7 @@
 - Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
 - Polowania podpisują twoje Najlepsze XP/h.
 - „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
+- Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
 
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 

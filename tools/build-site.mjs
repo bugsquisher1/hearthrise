@@ -212,8 +212,10 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-26 to 54 MB: 53.07 MB as copied with Wickstead, the Meadowbrook Thicket and the Mosslight Glade each one painted sheet
    (1.05 MB more, a sheet fetched only on a hunt there) in place of a floor painted in the browser; five pieces no ground lays are gone.
    Raised 2026-12-26 to 58 MB: 56.93 MB as copied with the last nine open grounds painted, the Muster Barrows to Gallowgate (about 0.4 MB each, every
-   atlas squeezed, a sheet fetched only on a hunt there); v0.3.53's deploy step took 8 s (run 51994621609). The closed grounds' sheets stay home. */
-export const SITE_BUDGET_BYTES = 58 * 1024 * 1024;
+   atlas squeezed, a sheet fetched only on a hunt there); v0.3.53's deploy step took 8 s (run 51994621609). The closed grounds' sheets stay home.
+   Raised 2026-12-27 to 59 MB: v0.3.57 is 58.51 MB as copied (0.3 MB of fight sounds, a sound fetched as it is about to play; 0.15 MB of redrawn floors,
+   fetched on a hunt there; 0.05 MB of hit effects); v0.3.55's deploy step took 14 s (run 52149980134). */
+export const SITE_BUDGET_BYTES = 59 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

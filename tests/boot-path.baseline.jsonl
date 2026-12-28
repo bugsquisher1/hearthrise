@@ -593,3 +593,4 @@
 {"id":"33f17077","on":"2026-12-27","move":{"town":{"gzipBytes":763}},"why":"every pack's resting tiles (src/data/grounds/dens.js, 22 grounds) are read by the hunt grounds themselves, natural packs 2026-12-27"}
 {"id":"df110001","on":"2026-12-27","move":{"town":{"gzipBytes":457}},"why":"the tip for a back-row hero nobody is set to help, in three languages, and the read of the fight it stands on (back-row-watch.js, pack-hold.js)"}
 {"id":"ccc3918d","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the back-row tip names an empty slot, and the check that an attack kept for helping has no second slot (slot-waits.js)"}
+{"id":"17b806e2","on":"2026-12-28","move":{"sign-in":{"gzipBytes":118},"town":{"gzipBytes":5557}},"why":"the fight half of v0.3.57 with part 1: natural packs' idle scenes, water, steam and embers on every ground, the help rule, and the hunt camera that keeps a tall boss clear of his Health bar; the town and a hunt share one world stage"}

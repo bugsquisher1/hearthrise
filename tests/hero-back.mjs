@@ -144,6 +144,10 @@ async function rules(db) {
     if (await on() !== false) bad.push('HB-HAND the hunt plays Bold again with another hero still on the way');
     await db.query("update public.hunt_sessions set after_done = '{\"state\": \"waited\"}' where id = $1", [s[2].id]);
     if (await on() !== true) bad.push('HB-HAND a hero its player sent back does not set the Risk');
+    /* (another falls after it walked in, before its own 15 minutes are up, and is kept in town) */
+    await db.query("update public.hunt_sessions set ended_at = now() + interval '1 minute' where id = $1", [s[2].id]);
+    if (await on() !== false) bad.push('HB-HAND a death after it walked in is undone');
+    await db.query('update public.hunt_sessions set ended_at = now() where id = $1', [s[2].id]);
     await wait(db, s[1], -5);
     const n = await one(db, 'select count(*)::int from public.hunt_sessions'); await sweep(db);
     const d = await one(db, 'select after_done from public.hunt_sessions where id = $1', [s[1].id]);

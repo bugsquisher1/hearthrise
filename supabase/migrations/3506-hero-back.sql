@@ -108,11 +108,12 @@ create or replace function public.hr_hunt_back_on(p_user uuid, p_slot int, p_ses
 returns boolean language sql stable set search_path = public, pg_catalog as $fn$
   select exists (select 1 from public.hunt_sessions d where d.user_id = p_user and d.slot = p_slot and (d.after_done->>'state') = 'returned'
                     and d.instance_id = p_instance and d.after_done->>'session' = p_session::text and coalesce((d.after_done->>'calm')::boolean, false) = false
-                    and not exists (select 1 from public.hunt_sessions l where l.instance_id = p_instance and l.end_reason = 'died' and l.ended_at > (d.after_done->>'at')::timestamptz)
                   union all
                   select 1 from public.hunt_sessions d where d.instance_id = p_instance and d.user_id = p_user and d.slot = p_slot and d.id <> p_session
                     and (d.after_done->>'state') = 'back' and coalesce((d.after_done->>'calm')::boolean, false) = false)
      and not exists (select 1 from public.hunt_sessions o where o.instance_id = p_instance and not (o.user_id = p_user and o.slot = p_slot) and (o.after_done->>'state') = 'back')
+     and not exists (select 1 from public.hunt_sessions l join public.hunt_sessions n on n.id = p_session
+                      where l.instance_id = p_instance and l.end_reason = 'died' and l.ended_at > n.entered_at)
 $fn$;
 
 create or replace function public.hr_hunt_back_done(p_uid uuid, p_slot int, p_session uuid, p_done jsonb)

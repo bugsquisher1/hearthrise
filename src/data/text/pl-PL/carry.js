@@ -13,6 +13,7 @@ export const CARRY = {
   rank_aria: 'Ranga {rank} z 3',
   rank_up_aria: 'Ranga {rank} z 3, wcześniej {from}',
   onto: 'Przedmiot docelowy',
+  pick: 'Wybierz przedmiot',
   row_parts: 'Za mało części',
   row_gold: 'Za mało złota',
   cant: '{count} [niepasujący przedmiot|niepasujące przedmioty|niepasujących przedmiotów]',

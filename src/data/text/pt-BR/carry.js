@@ -13,6 +13,7 @@ export const CARRY = {
   rank_aria: 'Grau {rank} de 3',
   rank_up_aria: 'Grau {rank} de 3, antes era {from}',
   onto: 'Item de Destino',
+  pick: 'Selecione um Item',
   row_parts: 'Partes Insuficientes',
   row_gold: 'Ouro Insuficiente',
   cant: { one: '1 Item Incompatível', other: '{count} Itens Incompatíveis' },

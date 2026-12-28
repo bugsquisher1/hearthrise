@@ -18,6 +18,7 @@
 //   HB-OVER   the others went home alive: the hunt is over, and the hero stays as after any hunt
 //   HB-NOT    on Steady, with Everyone Returns set, or told to leave: a death is what it was
 //   HB-MOVED  the player started another hunt first, or took the hero out of the party: nothing is started for it
+//   HB-TWO    two fall and one is back first: the hunt plays Bold again once the other is kept in town, and not after a later death
 //   HB-HAND   the player sends the hero back before the time is up: nothing is started twice, and the hunt plays Bold again once nobody else is on the way
 //   HB-STAY   the player's own press keeps the hero in town, once, and answers with the hero as it stands
 //   HB-SEAT   a hero on its way back keeps its seat beside strangers; one that stays does not
@@ -149,6 +150,20 @@ async function rules(db) {
     if (await one(db, 'select count(*)::int from public.hunt_sessions') !== n || d.state !== 'returned' || d.why !== 'by_hand' || await on() !== true) bad.push('HB-HAND the hero sent back by hand reads ' + JSON.stringify(d));
   });
   await inTx(db, async (s) => {
+    await ends(db, s[1]); await ends(db, s[2]);
+    await wait(db, s[1], -5); await sweep(db);
+    const x = (await seats(db))[1], told = () => one(db, "select (m->>'back')::boolean from jsonb_array_elements(public.hr_hunt_instance_read($1, 0)->'members') m where m->>'user' = $1::uuid::text", [x.u]);
+    /* (it stands in the hunt already) */
+    await db.query('update public.hunt_sessions set unit_id = 9 where id = $1', [x.id]);
+    if (!x.open || await told() !== false) bad.push('HB-TWO the hunt plays Bold again with the other still on the way');
+    const r = await asUser(db, s[2].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [idem()]);
+    if (!r || r.ok !== true) bad.push('HB-TWO CONTROL: Stay in Town answered ' + JSON.stringify(r).slice(0, 200));
+    if (await told() !== true) bad.push('HB-TWO the other stays in town and the hunt is left on Steady');
+    await ends(db, s[3]);
+    await db.query("update public.hunt_sessions set ended_at = now() + interval '1 minute', after_done = '{\"state\": \"waited\"}' where id = $1", [s[3].id]);
+    if (await told() !== false) bad.push('HB-TWO a later death is undone by an earlier return');
+  });
+  await inTx(db, async (s) => {
     await ends(db, s[1]);
     const key = idem(), press = () => asUser(db, s[1].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [key]);
     const other = await asUser(db, s[0].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [idem()]);
@@ -191,7 +206,12 @@ async function paths(db, door) {
   if (!back.open) return [...bad, 'HB-PATHS ' + door + ': it did not come back: ' + JSON.stringify(back)];
   await db.query('update public.hunt_sessions h set entered_at = i.next_swing_at - interval \'1 second\', hunt_from = i.next_swing_at, settled_to = i.next_swing_at, next_swing_at = i.next_swing_at from public.hunt_instances i where i.id = h.instance_id and h.id = $1', [back.id]);
   await db.query('update public.player_state p set stamina_at = i.next_swing_at from public.hunt_instances i where i.id = $2 and p.user_id = $1 and p.slot = 0', [back.u, back.inst]);
-  await run.step(at(t + 4), so);
+  /* it stands up while another is still on the way (`calm` holds the Risk as that would), and the hunt plays Bold once that is settled */
+  const calm = (on) => db.query("update public.hunt_sessions set after_done = after_done || jsonb_build_object('calm', $2::boolean) where id = $1", [dead.id, on]);
+  await calm(true); await run.step(at(t + 4), so);
+  const held = await world();
+  if (!held || held.risk !== 'steady' || !(await seats(db)).find((x) => x.u === dead.u).unit_id) bad.push('HB-PATHS ' + door + ' CONTROL: it was to stand in a hunt still on Steady: ' + (held && held.risk));
+  await calm(false); await run.step(at(t + 8), so);
   const w1 = await world(), after = await seats(db);
   if (!w1 || w1.risk !== 'bold') bad.push('HB-PATHS ' + door + ': the hero is back and the hunt still plays ' + (w1 && w1.risk));
   if (!after.every((x) => x.open) || after.find((x) => x.u === dead.u).unit_id === null) bad.push('HB-PATHS ' + door + ': the four do not stand together: ' + JSON.stringify(after.map((x) => [x.open, x.unit_id])));
@@ -213,10 +233,13 @@ const MUTANTS = [
   { name: 'a Leave is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "current_setting('hr.fell_leaving', true) = p_session::text", repl: 'false', want: /^HB-NOT told/ },
   { name: 'the press does not see a hero the player moved', fn: 'public.hr_hunt_back_press(uuid)', find: 'if exists (select 1 from public.hunt_sessions n where', repl: 'if false and exists (select 1 from public.hunt_sessions n where', also: ['public.hr_hunt_back_press(uuid)', "'gone') <> 'idle' then", "'gone') = 'none' then"], want: /^HB-MOVED/ },
   { name: 'a hero sent back by hand leaves the hunt on Steady', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: "and d.id <> p_session", repl: 'and false', want: /^HB-HAND a hero its player/ },
+  { name: 'a hero kept in town leaves the hunt on Steady', fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', h.unit_id is null and public.hr_hunt_back_on(", want: /^HB-TWO the other stays/ },
+  { name: 'an old return undoes a later death', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: "l.end_reason = 'died'", repl: 'false', want: /^HB-TWO a later death/ },
   { name: 'the hunt plays Bold with a hero still on the way', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: 'and not exists (select 1 from public.hunt_sessions o', repl: 'and not exists (select 1 from public.hunt_sessions o join public.hunt_sessions z on false', want: /^HB-HAND the hunt plays/ },
   { name: 'the player\'s press does nothing', fn: 'public.hr_hunt_back_cancel(integer,uuid)', find: "perform public.hr_hunt_back_fall(v_uid, p_slot, v_id, 'stayed');", repl: 'null;', want: /^HB-STAY/ },
   { name: 'the seat goes while the hero waits', fn: 'public.hr_hunt_party_sweep(integer)', find: "or (h.after_done->>'state') = 'back'", repl: '', all: true, want: /^HB-SEAT a hero on its way/ },
-  { name: 'the engine is never told', paths: true, fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', h.unit_id is null and", repl: "'back', false and", want: /^HB-PATHS .*still plays steady/ },
+  { name: 'the engine hears only a hero standing up', paths: true, fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', h.unit_id is null and public.hr_hunt_back_on(", want: /^HB-PATHS .*still plays steady/ },
+  { name: 'the engine is never told', paths: true, fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', false and public.hr_hunt_back_on(", want: /^HB-PATHS .*still plays steady/ },
 ];
 
 async function plant(db, m) {

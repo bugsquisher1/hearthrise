@@ -26,8 +26,8 @@
 -- hr_steady_after_wipe   restated: no plan is set to Steady while its party is coming back
 --
 -- EXPLOIT SURFACE: no client value is read but a slot and a key. No gold, item or XP moves here; what a hunt pays is the settle's, bounded as before. A return is a
--- Start the player could press by hand, later and at a lower Depth Limit. Races: the party's row, then its heroes in one order, and everything is decided after.
--- COST: one partial index, empty unless a hero waits; one lookup a joining hero on the settle that stands it up.
+-- Start the player could press by hand, later and at a lower Depth Limit. Races: the party's row, its heroes by seat, their accounts sorted, and everything is decided after.
+-- COST: one partial index, empty unless a hero waits; one lookup by index for each hero a settle reads.
 -- REVERSIBILITY: take each HERO-BACK block out, restore 2581's body, drop the functions, set after_done to a wait where it says `back`.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -102,12 +102,13 @@ drop trigger if exists hr_hunt_fell_leaving on public.hunt_sessions;
 create trigger hr_hunt_fell_leaving before update of ended_at on public.hunt_sessions for each row
   when (old.ended_at is null and new.ended_at is not null and new.end_reason = 'died' and (old.leave_at is not null or old.change_at is not null)) execute function public.hr_hunt_fell_leaving();
 
--- Does the hero of `p_session` set its hunt's Risk again as it stands up in it (hr_hunt_instance_read `back`)? It came back, by itself or by its player's own press before
--- the time was up, not calm, and nobody else is on the way.
+-- Does the hero of `p_session` set its hunt's Risk again (hr_hunt_instance_read `back`)? It came back, by itself or by its player's own press before the time was up, not
+-- calm, nobody else is on the way, and nobody has died there since. Asked on every settle, not only as it stands up: a hero still on the way then may be kept in town later.
 create or replace function public.hr_hunt_back_on(p_user uuid, p_slot int, p_session uuid, p_instance uuid)
 returns boolean language sql stable set search_path = public, pg_catalog as $fn$
   select exists (select 1 from public.hunt_sessions d where d.user_id = p_user and d.slot = p_slot and (d.after_done->>'state') = 'returned'
-                    and d.after_done->>'session' = p_session::text and coalesce((d.after_done->>'calm')::boolean, false) = false
+                    and d.instance_id = p_instance and d.after_done->>'session' = p_session::text and coalesce((d.after_done->>'calm')::boolean, false) = false
+                    and not exists (select 1 from public.hunt_sessions l where l.instance_id = p_instance and l.end_reason = 'died' and l.ended_at > (d.after_done->>'at')::timestamptz)
                   union all
                   select 1 from public.hunt_sessions d where d.instance_id = p_instance and d.user_id = p_user and d.slot = p_slot and d.id <> p_session
                     and (d.after_done->>'state') = 'back' and coalesce((d.after_done->>'calm')::boolean, false) = false)
@@ -142,14 +143,16 @@ declare
   v_s public.hunt_sessions%rowtype; v_party public.hunt_parties%rowtype; r public.hr_danger_rules%rowtype;
   v_x jsonb; v_hand uuid; v_open boolean; v_n int := 0; v_inst uuid; v_limit int; v_ended timestamptz;
 begin
-  -- THE LOCKS, the house order: the party, then its waiting heroes in one order. Everything below is read after them.
+  -- THE LOCKS, the house order (a party's Start, hr_hunt_party_start): the party, its waiting heroes by seat, then every account and network the entries below count
+  -- against, each sorted. Everything below is read after them.
   if exists (select 1 from public.hunt_parties p where p.id = p_instance) then
     select * into v_party from public.hunt_parties p where p.id = p_instance for update skip locked;
     if not found then return null; end if;
   end if;
-  for v_s in select * from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back' and h.ended_at is not null order by h.user_id, h.slot loop
+  for v_s in select * from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back' and h.ended_at is not null order by h.seat, h.user_id, h.slot loop
     perform public.hr_hunt_lock(v_s.user_id, v_s.slot);
   end loop;
+  if v_party.id is not null then perform public.hr_play_lock_seats(v_party.id); end if;
   select * into r from public.hr_danger_rules x where x.id;
 
   -- WHO STILL COMES BACK: a hero the player moved first (a hunt since, a job set) made its own choice; one that left the party, or whose party moved on, stays
@@ -279,8 +282,8 @@ begin
       $n$(after_done->>'state') in ('pending', 'keep', 'back' /* HERO-BACK (3506-hero-back.sql) */)$n$),
     ('public.hr_hunt_instance_read(uuid,integer)', '1c251c3c1e716102f14e16cb97650d5c', 1,
       $o$                 -- KICKED: still hunting in its party's instance$o$,
-      $n$                 -- HERO-BACK (3506-hero-back.sql): a hero standing up in the hunt it fell from sets the hunt's own Risk again (combat-sim.js); asked only then
-                 'back', h.unit_id is null and public.hr_hunt_back_on(h.user_id, h.slot, h.id, v_i.id),
+      $n$                 -- HERO-BACK (3506-hero-back.sql): a hero back in the hunt it fell from sets the hunt's own Risk again (combat-sim.js)
+                 'back', public.hr_hunt_back_on(h.user_id, h.slot, h.id, v_i.id),
                  -- KICKED: still hunting in its party's instance$n$)
   ) x(sig, pin, n, a, b) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');

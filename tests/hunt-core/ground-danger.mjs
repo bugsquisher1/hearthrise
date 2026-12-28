@@ -6,6 +6,7 @@
 //   rows         every row names a ground on the Danger scale and a kind the fight knows, and its monsters can do it (archers, a protector, stalkers)
 //   harder       a blow by a role the row names lands that much harder on a hero, one by any other role as it did, a hero's own blow never
 //   protector    the others take that much less while the warder (else the first brute) stands, it takes the whole blow, and nobody is spared once it falls
+//   once         an exact amount taken from a blow already moved (Get Behind Me's share, a second hit) lands as it is, on a hero and on a protected monster
 //   archers      they pick the hero the most of them are on, then the most wounded; a brute's pick is its own; the hunt view is told who
 //   walks-in     a fight past the row's seconds draws that many of the next pack, once: its own monsters, on foot, that pack short of them; none before
 //   both-paths   the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, with packs walking in
@@ -32,6 +33,16 @@ const scene = async (M, id, depth, kinds, { risk = 'bold', mates = 0 } = {}) => 
 };
 
 const cases = {
+  once: async (M) => {
+    const D = await of(M, 'src/core/hunt/damage.js'), exact = { id: 'x', dot: true, exact: true };
+    const x = await scene(M, 'the_icehouse', 25, ['shooter']), h0 = x.h.hp;
+    D.landHit(x.inst, x.sc, x.mons[0], x.h, 1000, 'physical', exact);
+    if (h0 - x.h.hp !== 1000) return 'an exact 1000 at a hero lands as ' + (h0 - x.h.hp);
+    const y = await scene(M, 'krells_hold', 25, ['swarm', 'warder']), m0 = y.mons[0].hp;
+    if (!(y.G.guardedBy(y.inst, y.mons[0]) < 1)) return 'CONTROL: the swarm is not protected';
+    D.landHit(y.inst, y.sc, y.h, y.mons[0], 1000, 'physical', exact);
+    return m0 - y.mons[0].hp === 1000 ? null : 'an exact 1000 at a protected monster lands as ' + (m0 - y.mons[0].hp);
+  },
   'bold-only': async (M) => {
     for (const [id, depth, risk, on] of [['the_slake', 25, 'bold', true], ['the_slake', 25, 'steady', false], ['the_slake', 25, 'careful', false], ['the_slake', 17, 'bold', false],
       ['the_slake', 18, 'bold', true], ['bellstone_cut', 30, 'bold', false], ['hobbs_fell', 30, 'bold', false]]) {
@@ -170,6 +181,7 @@ const mutants = [
   { name: 'every monster hits as hard as the archers', case: 'harder', edits: [[GD, '(now.row.hits[role] || now.row.hits.all)', '(now.row.hits[role] || now.row.hits.all || now.row.hits.shooter)']] },
   { name: 'no blow lands harder', case: 'harder', edits: [[DM, 'amount *= harderBy(inst, source);', ';']] },
   { name: 'a hero\'s blow lands harder', case: 'harder', edits: [[DM, 'if (isMonster(target)) amount *= guardedBy(inst, target);', 'if (isMonster(target)) amount *= guardedBy(inst, target) * harderBy(inst, target);']] },
+  { name: 'an exact amount is moved again', case: 'once', edits: [[DM, 'if (!(ability && ability.exact === true)) {', '{']] },
   { name: 'nobody is spared', case: 'protector', edits: [[DM, 'if (isMonster(target)) amount *= guardedBy(inst, target);', 'if (isMonster(target)) ;']] },
   { name: 'the protector spares itself', case: 'protector', edits: [[GD, 'return g && g !== m ?', 'return g ?']] },
   { name: 'a dead warder still protects', case: 'protector', edits: [[GD, 'if (!u.alive || !isMonster(u) || u.pocket !== p) continue;', 'if (!isMonster(u) || u.pocket !== p) continue;']] },

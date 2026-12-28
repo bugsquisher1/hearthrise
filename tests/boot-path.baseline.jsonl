@@ -612,3 +612,4 @@
 {"id":"ccc3918d","on":"2026-12-27","move":{"town":{"gzipBytes":107}},"why":"the back-row tip names an empty slot, and the check that an attack kept for helping has no second slot (slot-waits.js)"}
 {"id":"17b806e2","on":"2026-12-28","move":{"sign-in":{"gzipBytes":118},"town":{"gzipBytes":5557}},"why":"the fight half of v0.3.57 with part 1: natural packs' idle scenes, water, steam and embers on every ground, the help rule, and the hunt camera that keeps a tall boss clear of his Health bar; the town and a hunt share one world stage"}
 {"id":"948103a0","on":"2026-12-28","move":{"sign-in":{"gzipBytes":-150},"town":{"gzipBytes":-12397}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -150; town gzipBytes -12397"}
+{"id":"6d1bdbec","on":"2026-12-28","move":{"town":{"gzipBytes":604}},"why":"Which Traits don't stack, rune attacks' words and the better Rare in Equip Upgrades (v0.3.59, +0.5 KB)"}

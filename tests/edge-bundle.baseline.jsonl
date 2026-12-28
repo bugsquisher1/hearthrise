@@ -452,3 +452,5 @@
 {"id":"12308af7","on":"2026-12-27","fn":"hr-accrue","bytes":3,"why":"the Rat King's Tail Lash is Mace Swing (3 bytes)"}
 {"id":"98ba3ca1","on":"2026-12-27","fn":"hr-accrue","bytes":379,"why":"Tyler's yes to the Chain Scythe's and the Javelin's rune attacks: four abilities name a rune, its versions and XP share, two inflict Bleed, and two texts say it"}
 {"id":"17d96f2d","on":"2026-12-28","fn":"hr-accrue","bytes":-13905,"why":"cut locked in (13905 bytes)"}
+{"id":"092142a6","on":"2026-12-28","fn":"hr-accrue","bytes":941,"why":"Equip Upgrades takes a free Rare of more steps though one plain number falls, and counts one Trait of a key once (upgrade-pick.js keepsRest, counted): the server's Start shares that file"}
+{"id":"9fb4a5fd","on":"2026-12-28","fn":"hr-accrue","bytes":91,"why":"Equip Upgrades weighs a free Rare by its Traits and Item Levels (upgrade-pick.js keepsRest, counted; Tyler 2026-12-28)"}

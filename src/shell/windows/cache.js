@@ -15,6 +15,7 @@
 //   renderCache       the window; the cache it opens on comes with the press, `item@slot` (window-manager.js openTab)
 //   insideOf(ground)  what a ground's cache may hold, as rows [{ label, value }]: the coin aside, which is the server's · Pure
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/details.js';
 import { rows, text, prop, cls, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';

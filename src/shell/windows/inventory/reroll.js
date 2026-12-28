@@ -21,6 +21,7 @@
 //   offerRows(q)                              the offer as rows, the Trait it was drawn for last; [] with none open · Pure
 //   actReroll(st, action, el, repaint, send)  'reroll-pay' and 'reroll-take'; false for any other action
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import '../../../data/text/late/sinks.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';

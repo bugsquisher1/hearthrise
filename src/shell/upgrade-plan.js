@@ -19,6 +19,10 @@
 //                    (src/core/vitals.js: armour weight against the Level)
 //   strictly better  no number lower and at least one higher, over the WHOLE worn
 //                    set (so breaking a set bonus or a -1 accuracy penalty counts)
+//   a free Rare      goes on for its Trait and its Item Levels (Tyler 2026-12-27: 44 loose Rares on live beat the worn piece by the engine's own steps and
+//                    were refused for one plain number): more steps than the slot's is enough, what falls is said beside what it adds (`costs`), and a perk,
+//                    a +skill, a bane or a resistance that plays is never given up for it (upgrade-pick.js keepsRest). A Trait another slot already
+//                    wears at its rank counts for nothing (counted)
 //   jewelry perks    a crafted piece's perks (src/data/jewelry.js) are numbers too, as the
 //                    worn set plays them (combat.js jewelPerksOf: each perk once, the largest
 //                    worn): a Follow-through ring beats a plain one, a second Keen ring beside
@@ -186,7 +190,7 @@ function pastPractice(o) {
  *        account's free Rares this hero may put on (upgrade-line.js freeFor)
  * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string,perk?:string}[], costs?:{label:string,text:string}[], ends?:number, byHand?:boolean}[],
  *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[], keeps?:string}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do);
- *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
+ *             `costs`: what a move to the chosen weight, or a free Rare, gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {
   /* ONE ANSWER WHILE NOTHING MOVED: the Hunt Report asks for four heroes and the Shop's whole shelf, several times over, on every tick, and one plan is up to 20 ms (the
@@ -205,6 +209,8 @@ function freshPlan(o) {
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
   const plusGain = (id, pc, slot, was) => { const n = plusOf(id, pc) - (was ? plusOf(was, (o && o.pieces && o.pieces[slot]) || null) : 0); return n > 0 ? [{ label: 'rarity', text: t('item.rarity_bonus_of', { n }) }] : []; };
   const wornRare = (slot) => (o && o.pieces && o.pieces[slot]) || null;
+  /* a free Rare goes on for its Trait though a number falls (core keepsRest), so its line says what falls and the Trait that comes off */
+  const traitCosts = (was, worn, pc) => { const w = worn && was ? traitWords(worn) : was ? traitWords(was) : ''; return w && w !== traitWords(pc) ? [{ label: 'trait', text: MINUS + w }] : []; };
   const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
   return {
     ops: p.ops,
@@ -213,7 +219,7 @@ function freshPlan(o) {
       return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(before, after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
         ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
         ...(k.byHand ? { byHand: true } : {}),
-        ...(k.moved ? { costs: gainsOf(before, after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
+        ...(k.moved || k.piece ? { costs: gainsOf(before, after, true).concat(k.piece ? traitCosts(k.replaces, wornRare(k.slot), pc) : []) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
     }),
     /* the free Rares it puts on, each its own hr_piece_wear (upgrade-line.js wearPlan): never part of `ops` */
     wear: p.picks.filter((k) => k.piece).map((k) => ({ slot: k.slot, piece: k.piece })),

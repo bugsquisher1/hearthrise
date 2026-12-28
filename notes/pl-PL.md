@@ -11,6 +11,8 @@
 
 **Raport z polowania otwiera się szybciej.** Gra nie zacina się już na chwilę przy jego otwieraniu.
 
+**Załóż ulepszenia wybiera lepsze Rzadkie.** Zakłada teraz lepszy Rzadki przedmiot, nawet jeśli jedna statystyka spada, i pokazuje, co spada.
+
 **Krótsze opisy zdolności.** To, ile razy można przerwać atak bossa, ma teraz osobny wiersz.
 
 **Smagnięcie Ogonem Króla Szczurów to teraz Zamach Maczugą.** Nie ma on ogona. Obrażenia są takie same.

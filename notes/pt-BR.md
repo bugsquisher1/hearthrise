@@ -11,6 +11,8 @@
 
 **O Relatório da Caçada abre mais rápido.** O jogo não trava mais por um instante quando ele abre.
 
+**Equipar Melhorias escolhe Raros melhores.** Agora equipa um Raro melhor mesmo que um atributo diminua, e mostra o que diminui.
+
 **Descrições de habilidades mais curtas.** O número de vezes que um chefe pode ser interrompido agora tem uma linha própria.
 
 **A Chicotada de Cauda do Rei dos Ratos agora se chama Golpe de Maça.** Ele não tem cauda. O dano é o mesmo.

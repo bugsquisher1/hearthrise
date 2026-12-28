@@ -10,6 +10,7 @@
 //   hitOnPiece(id, piece, heroes, cs) hitWords for a Rare carrying Trait `id` instead of its own, on the hero of `cs`; '' for none
 // Display only. Nothing here decides what counts.
 // ════════════════════════════════════════════════════════════════════════
+import '../data/text/late/ironhud.js';
 import '../data/text/late/details.js';
 import { t } from '../render/player-text.js';
 import { escapeHtml as esc } from '../utils/dom.js';

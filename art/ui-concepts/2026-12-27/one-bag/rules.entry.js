@@ -1,0 +1,24 @@
+/* What the prototype borrows from the game unchanged: the catalogue, the verdicts, the hunt's equip rules, and the words. build.mjs bundles it as window.HR. */
+export { ITEMS } from '../../../../src/data/items.js';
+export { ITEM_DESC } from '../../../../src/data/item-descriptions.js';
+export { TRAITS } from '../../../../src/data/traits.js';
+export { SIGNATURES, SIGNATURE_DROPS } from '../../../../src/data/signatures.js';
+export { IMBUE_RULES, IMBUE } from '../../../../src/data/imbue-rules.js';
+export { imbueSlotOf, applyFee, imbueRecipe } from '../../../../src/core/imbue.js';
+export { imbueEffect, imbueHours, imbueWornFrom } from '../../../../src/shell/imbue-words.js';
+export { imbueBandOf } from '../../../../src/data/imbue-rules.js';
+export { traitRule, traitName } from '../../../../src/render/source-names.js';
+export { verdictFor, verdictsFor, changesOf, itemOf, slotFor, unmetOf } from '../../../../src/shell/item-verdicts.js';
+export { equipOps, roleOfSet, kindOf } from '../../../../src/shell/bag-model.js';
+export { huntSwapRefusal, huntSwapWords, huntOps } from '../../../../src/shell/gear-gate.js';
+export { statName, statText, bothWays } from '../../../../src/shell/stat-names.js';
+export { roleName } from '../../../../src/shell/role-name.js';
+export { pieceStoreBid } from '../../../../src/core/piece-value.js';
+export { breakParts } from '../../../../src/core/break-down.js';
+export { expandItemSlot } from '../../../../src/data/gathering.js';
+export { t } from '../../../../src/render/player-text.js';
+export { CARRY_RANK_FROM } from '../../../../src/data/carry-ranks.js';
+export { carryQuote } from '../../../../src/core/carry-over.js';
+export { rerollFee } from '../../../../src/core/group-sinks.js';
+export { pieceValue } from '../../../../src/core/piece-value.js';
+export { wornItemLevel } from '../../../../src/shell/windows/inventory/iron-sums.js';

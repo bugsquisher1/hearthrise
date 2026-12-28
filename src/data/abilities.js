@@ -742,6 +742,20 @@ export const TREE_SKILL_STEP = 8;
 /** MOVE `id` AS A HERO WITH `steps` ({ tree: steps learned } of the weapon in its hands) PLAYS IT: a tree's big move it has not learned (or has reset) is the
     early row of its pair. */
 export const learnedMove = (id, steps) => (ABILITIES[id] && ABILITIES[id].tree && !(steps && steps[ABILITIES[id].tree] >= TREE_SKILL_STEP) ? ABILITIES[id].pair : id);
+const TREE_ROWS = Object.freeze(Object.values(ABILITIES).filter((r) => r.tree));
+/** THE ULTIMATE ABILITIES ON A BAR THE GAME WRITES: the moves `ids` of discipline `d`, each big move `steps` has learned in the place of the first of the
+    abilities it stands instead of, or behind them all with none there. The tree walked furthest first; one that would push out another big move stays
+    off. The bar nobody touched (conditions.js placeBar), Basic Setup, and the server's hr_talent_ultimates_on. */
+export function withUltimates(ids, d, steps) {
+  const at = (r) => (steps && steps[r.tree]) || 0;
+  let out = ids.slice();
+  for (const r of TREE_ROWS.filter((x) => x.disciplines.includes(d) && at(x) >= TREE_SKILL_STEP).sort((x, y) => at(y) - at(x))) {
+    const mine = rivalsOf(r.id), i = out.findIndex((id) => mine.includes(id));
+    if (out.includes(r.id) || out.some((id) => mine.includes(id) && ABILITIES[id].tree)) continue;
+    out = i < 0 ? out.concat(r.id) : out.map((id, k) => (k === i ? r.id : id)).filter((id) => !mine.includes(id));
+  }
+  return out;
+}
 /** A saved slot's `action` as the move `to` plays it: its id, and no rune's words (`own`, `onEmpty`, `store`) on a move that spends none, which
     the slot check refuses (a Staff's Purifying Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
 export function actionAs(action, to) {

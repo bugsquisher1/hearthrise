@@ -10,7 +10,7 @@
 //   bonus    Bonus Ranks on a Road whose nine ranks are learned
 //   hearth   ranks on each attribute; those past hearthMax are Bonus Ranks
 //   expertise  the hero's one free bonus (Armor Expertise): buildOn gives a hero that chose none its weapon type's own
-//   follow   auto-spend walks this Road (autoSpend): every new point is placed the moment it arrives. It never takes a Vow
+//   follow   auto-spend walks this Road (autoSpend): every new point is placed the moment it arrives, its Vow too
 // Every step, rank and Bonus Rank costs one point; a pick that keeps both costs none.
 //
 // A LEARNED TALENT STAYS LEARNED. A death that takes a Level takes no point back: the hero gains no new one until the Level returns.
@@ -144,24 +144,24 @@ export function levelFor(b) {
   return lo;
 }
 
-/** AUTO-SPEND: build `b` with every point Level `level` gives placed, a new build (`b` itself when nothing is placed). The followed Road first
-    (its own picks), then the other two as far as the rules let each go (the seventh step; from Level 100 the first of them on to its last
-    rank), then Bonus Ranks on the followed Road; the Hearth fills the Road's three attributes. A VOW IS NEVER TAKEN for a hero: from Level 30 one point waits for it. */
+/** AUTO-SPEND: build `b` with every point Level `level` gives placed, a new build (`b` itself when nothing is placed). The followed Road first,
+    its Vow from the Vow's Level, then the other two as far as the rules let each go (the seventh step; from Level 100 the first of them on to its
+    last rank; never their Vows), then Bonus Ranks on the followed Road; the Hearth fills the Road's three attributes. A pick takes its own Road's
+    `picks`. What is learned already is never changed: a pick made by hand stays. */
 export function autoSpend(b, level) {
   const main = roadOf(b.follow);
   if (!main || main.weapon !== b.weapon) return b;
   const L = lv(level), P = pointsAt(L), out = { ...b, steps: { ...b.steps }, picks: { ...b.picks }, bonus: { ...b.bonus }, hearth: { ...b.hearth } };
   let placed = 0;
-  const waits = () => (count(out.steps[main.id]) === VOW && L >= R.vowLevel ? 1 : 0);
   for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {
-    while (P.road - spentRoad(out) > (r === main ? 0 : waits()) && count(out.steps[r.id]) < VOW && !stepBlock(out, r.id, L)) {
+    while (P.road > spentRoad(out) && count(out.steps[r.id]) < (r === main ? FULL : VOW) && !stepBlock(out, r.id, L)) {
       const n = count(out.steps[r.id]), kind = STEPS[n];
-      if (kind === 'c1' || kind === 'c2') out.picks[r.id + '.' + kind] = r[kind][r === main ? r.picks[kind === 'c1' ? 0 : 1] : 0].id;
+      if (kind === 'c1' || kind === 'c2') out.picks[r.id + '.' + kind] = r[kind][r.picks[kind === 'c1' ? 0 : 1]].id;
       out.steps[r.id] = n + 1;
       placed++;
     }
   }
-  while (count(out.steps[main.id]) >= RANKED && P.road - spentRoad(out) > waits()) { out.bonus[main.id] = count(out.bonus[main.id]) + 1; placed++; }
+  while (count(out.steps[main.id]) >= RANKED && P.road > spentRoad(out)) { out.bonus[main.id] = count(out.bonus[main.id]) + 1; placed++; }
   let left = P.hearth - spentHearth(out);
   for (const id of main.hearth) while (left > 0 && count(out.hearth[id]) < R.hearthMax && plainHearth(out) < R.hearthPoints) { out.hearth[id] = count(out.hearth[id]) + 1; left--; placed++; }
   for (let i = 0; left > 0; i++) {

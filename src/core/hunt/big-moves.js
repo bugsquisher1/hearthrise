@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/core/hunt/big-moves.js — THE LEAP AND THE GATHER: a Talent and a Signature that move someone (Tyler, 2026-12-25: "more sick skills
+// src/core/hunt/big-moves.js — THE LEAP AND THE GATHER: an Ultimate and a Signature that move someone (Tyler, 2026-12-25: "more sick skills
 // like this chain pull").
 //
-// A LEAP (src/data/roads.js LEAP, the Hammer's Talent Hammerfall): Anvil Drop reaches as far as LEAP.reach, the hero lands on a free tile beside
+// A LEAP (src/data/roads.js LEAP, the Hammer's Hammerfall): Anvil Drop reaches as far as LEAP.reach, the hero lands on a free tile beside
 // its target, and every other monster in the fight within LEAP.r of where it lands takes a share of the blow. Whatever it lands near is Stunned.
 // A target that was on an ally who is no tank turns on the hero for LEAP.turnsMs after its Stun (Tyler, 2026-12-25: a leap that peels for the shooters).
 // As a hook (drag.js hookTo): a hero with Chase off holds its position, and one whose leader is still walking its pull in leaves nobody
@@ -24,10 +24,11 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
 // ════════════════════════════════════════════════════════════════════════
 import { isMove } from '../../data/abilities.js';
-import { PAGES } from '../../data/roads.js';
+import { ALWAYS_ON, PAGES } from '../../data/roads.js';
 import { STATUSES } from '../../data/statuses.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { trackStep } from './events.js';
+import { noteMove } from './imbue-tally.js';
 import { cheb, dist2, los, tileKey } from './grid.js';
 import { movable } from './drag.js';
 import { landable, occupancy, setDown, standable, unitById } from './movement.js';
@@ -64,6 +65,9 @@ export const nearLanding = (inst, u, m, r) => engaged(inst, u).filter((o) => o !
 
 /** Does a thrown axe reach monster `o` from hero `u`: nothing stands between them (its ring asks only how far). */
 export const inThrow = (inst, u, o) => los(inst.grid, u, o);
+
+/** An Ultimate that changes an ability, by the effect that does it (roads.js ALWAYS_ON): the id the Hunt Report counts it under (imbue-tally.js). */
+export const BIG_ID = Object.freeze(Object.fromEntries(Object.values(ALWAYS_ON).map((a) => [a.fx[0].k, a.id])));
 
 /** What hero `u`'s cast of `row` strikes twice with at `atMs` (roads.js TWICE), or null (one with a clock of its own, while that runs, too). */
 export const twiceOf = (u, row, atMs) => (row.loop && !(row.loop.clockMs && readyAt(u, '~r:' + row.loop.how) > atMs) ? row.loop : null);
@@ -109,6 +113,7 @@ export function turnPages(inst, sc, dead) {
     const emit = sc.emit;
     sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: dead.id }) : ev);
     try { copyAfflictions(inst, dead, [to], u.id, sc, 1000 + Math.round(u.roads.pages / 10)); } finally { sc.emit = emit; }
+    noteMove(inst, u, BIG_ID.pages, 1);
     clock(u, PAGES_KEY, sc.atMs + PAGES.clockMs);
   }
 }

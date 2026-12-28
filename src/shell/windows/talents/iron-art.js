@@ -13,6 +13,7 @@
 // AN ABILITY HAS ONE ICON everywhere: a new picture under its name changes the bar, the map and every Talent of it at once.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
+import { ALWAYS_ON } from '../../../data/roads.js';
 import { rng } from '../market/iron-art.js';
 import { bytesOf, readsTrue, urlOf } from '../../../render/true-pixels.js';
 
@@ -138,7 +139,11 @@ export const roadIcon = (doc, id) => pictureOf(doc, LOOK[id][0]);
 export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 
 /** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type] | ['ability', id] | ['item', id]. */
-export const iconOf = (doc, [kind, id, at, i]) => (kind === 'item' ? 'assets/icons-bundle/pixel/items/' + id + '.png' : kind === 'road' ? roadIcon(doc, id) : kind === 'ability' ? abilityIcon(id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+export const iconOf = (doc, [kind, id, at, i]) => (kind === 'item' ? 'assets/icons-bundle/pixel/items/' + id + '.png' : kind === 'road' ? roadIcon(doc, id) : kind === 'ability' ? ultimateIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+
+/* an ability's own icon; an Ultimate that upgrades an ability has none of its own yet: that ability's picture with its mark, the third of the Road's second pick in LOOK */
+const RIDES = Object.freeze(Object.fromEntries(Object.entries(ALWAYS_ON).filter(([road]) => LOOK[road][3].split('+').length > 2).map(([road, a]) => [a.id, road])));
+const ultimateIcon = (doc, id) => (RIDES[id] ? talentIcon(doc, RIDES[id], 'c2', 2) : abilityIcon(id));
 
 /** The icon of a Talent of Road `id`: the `i`th of the pick `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {

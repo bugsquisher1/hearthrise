@@ -85,7 +85,7 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
-import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { BIG_ID, gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
 import { emptyKeg, lateDue, openPage, plant, rideAim, unlured } from './late-ultimates.js';
 import { bleedsFor, comeAtMe, drain, kindle, savedOf, spendSaved } from './ultimates.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
@@ -711,7 +711,7 @@ function effect(inst, u, row, t, sc, v) {
         u.swingLeftMs = Math.max(int(u.swingLeftMs), row.leap.landMs);
         const near = nearLanding(inst, u, t, row.leap.r), share = Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * row.leap.sharePm) / 1000) });
         strike(t);
-        for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
+        for (const m of near) noteMove(inst, u, 'hammerfall', landHit(inst, sc, u, m, dmg(), el, share, sg).dmg);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
         /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; the holding tank's Challenge may take it sooner) */
         if (t.alive === true && looseOnAlly(inst, u, t)) { const ms = row.leap.turnsMs + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
@@ -785,7 +785,7 @@ function effect(inst, u, row, t, sc, v) {
         afflict(m);
       }
       /* (A MOVE THAT STRIKES TWICE hits what still stands again, for its share, and a launch Stuns it until it lands: big-moves.js) */
-      if (loop) { again(u, row, sc.atMs); for (const m of reached) if (m.alive === true) { strike(m, loop.sharePm); if (loop.how === 'fling' && movable(inst, m)) stunFrom(inst, sc, u, m, loop.ms); } }
+      if (loop) { again(u, row, sc.atMs); for (const m of reached) if (m.alive === true) { noteMove(inst, u, BIG_ID[loop.how], strike(m, loop.sharePm).dmg); if (loop.how === 'fling' && movable(inst, m)) stunFrom(inst, sc, u, m, loop.ms); } }
       if (row.tree && row.patch) noteMove(inst, u, row.id, reached.length);
       if (saved) noteMove(inst, u, row.id, had - reached.reduce((n, m) => n + Math.max(0, int(m.hp)), 0));
       if (row.drains) for (const m of reached) if (m.alive === true) noteMove(inst, u, row.id, drain(inst, sc, u, m, row.drains));
@@ -855,7 +855,7 @@ function effect(inst, u, row, t, sc, v) {
       /* A WAVE (big-moves.js): the caster's own Attack, at its share, on everything it reaches */
       if (v && v.wave && v.wave.length) {
         const hit = { id: row.id, mult: row.wave.sharePm };
-        for (const m of v.wave) landHit(inst, sc, u, m, piped ? Math.floor(blow / 2) : sc.rng.int(0, blow), null, hit);
+        for (const m of v.wave) noteMove(inst, u, 'breaking_wave', landHit(inst, sc, u, m, piped ? Math.floor(blow / 2) : sc.rng.int(0, blow), null, hit).dmg);
         waved(inst, sc, u, row, v.wave);
       }
       break;

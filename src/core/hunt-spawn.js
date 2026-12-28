@@ -14,7 +14,7 @@ import { spawnPack, pullLeader, PHASE } from './hunt/pull-cycle.js';
 import { pickLeader, settingsOf, nearTankOf } from './hunt/roles.js';
 import { placeBar, heroStopRules, stopRulesProblem } from './hunt/conditions.js';
 import { isHero } from './hunt/sides.js';
-import { buildOn } from './roads.js';
+import { buildOn, standingBuild } from './roads.js';
 import { wornTraitsOf } from './hunt/trait-rules.js';
 import { wornSignatureOf } from './hunt/signature-rules.js';
 import { wornImbuesOf } from './imbue.js';
@@ -111,8 +111,9 @@ export function heroSetup(o) {
    bar buys that Level's store food (conditions.js placeBar `fresh`) */
 function placedAt(o, role) {
   const discipline = disciplineOf(o.weaponType || 'neutral');
-  const steps = o.roads && typeof o.roads === 'object' ? buildOn(o.roads, discipline).steps : null;   // (a Talent Tree's own move: abilities.js learnedMove)
-  const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level);
+  const build = o.roads && typeof o.roads === 'object' ? buildOn(o.roads, discipline) : null;
+  const steps = build && (Number.isInteger(o.level) ? standingBuild(build, o.level) : build).steps;   // (a Talent Tree's own move: abilities.js learnedMove)
+  const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level, steps && { d: discipline, steps });
   return { slots: bar.rows, fresh: bar.fresh, discipline };
 }
 

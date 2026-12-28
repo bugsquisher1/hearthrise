@@ -34,7 +34,7 @@ import { ABILITIES } from '../data/abilities.js';
 import { GATHER_MOTION } from '../data/world/motion.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
 import { STATUSES } from '../data/statuses.js';
-import { ROADS, WAVE } from '../data/roads.js';
+import { ALWAYS_ON, WAVE } from '../data/roads.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
@@ -50,8 +50,8 @@ const RIP_LOOK = Object.freeze({ outMs: 260, eachMs: 45, homeMs: 380, tug: 0.5, 
 /* a blow of the release (HM-17), never of a cast of its own */
 const gaveBack = (e) => e.type === 'dmg' && e.ability === 'give_it_back';
 
-/* a Talent by the effect that gives its ability a new form */
-const talentName = (k) => { for (const r of ROADS) for (const o of r.c2) if (o.fx.some((e) => e.k === k)) return o.n; return ''; };
+/* an Ultimate by the effect that gives its ability a new form (roads.js ALWAYS_ON) */
+const talentName = (k) => { const a = Object.values(ALWAYS_ON).find((x) => x.fx.some((e) => e.k === k)); return a ? a.n : ''; };
 /** HM-18 A BIG MOVE GOES BY ITS OWN NAME: what stands over its hero at cast `ev`, Through the Ranks and not Cross Cut; '' for an ordinary cast, one that
     found nobody to throw at too. A Signature's javelin (`spit`) and a thrown shield keep their ability's. */
 /* An Ultimate Ability's name prints gold over its hero, stays longer, and is kept before blows and later names (budgetFloats, big). */

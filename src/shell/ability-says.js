@@ -10,10 +10,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/ability.js';
 import '../data/text/late/ironhud.js';
-import { ABILITIES, ABILITY_RULES, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, alonePmOf, pairedWith } from '../data/abilities.js';
 import { dec } from '../data/lang.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
-import { ALWAYS_ON, COVER, FLAME, SAVED, SUPPER } from '../data/roads.js';
+import { ALWAYS_ON, COVER, DASH, FLAME, FLING, FUSE, LEAP, LOOP, PAGES, RIP, SAVED, SUPPER, WAVE } from '../data/roads.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { heldLessPct, heldMorePct } from '../core/hunt/amount.js';
 import { MINUS } from '../render/format.js';
@@ -83,9 +83,21 @@ function selfNumbers(s, out) {
 }
 /* (every interrupt says the boss's limit: monster-spells.js interrupt) */
 /** What an Ultimate Ability that takes no slot does (roads.js ALWAYS_ON). */
-export const alwaysSays = (id) => t('ability.does_' + id, id === 'harvest_supper' ? { secs: secs(STATUSES[SUPPER.status].durationMs), kills: SUPPER.kills, back: SUPPER.healPm / 10, faster: STATUSES[SUPPER.status].quickPm / 10 }
-  : { secs: secs(STATUSES[FLAME.status].durationMs), most: FLAME.most, tiles: FLAME.r, steps: FLAME.steps });
-export const abilitySays = (id) => (Object.values(ALWAYS_ON).some((a) => a.id === id) ? alwaysSays(id) : t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : ''));
+const ALWAYS_SAYS = Object.freeze({
+  living_flame: () => ({ secs: secs(STATUSES[FLAME.status].durationMs), most: FLAME.most, tiles: FLAME.r, steps: FLAME.steps }),
+  harvest_supper: () => ({ secs: secs(STATUSES[SUPPER.status].durationMs), kills: SUPPER.kills, back: SUPPER.healPm / 10, faster: STATUSES[SUPPER.status].quickPm / 10 }),
+  hammerfall: () => ({ move: ABILITIES[LEAP.of].n, level: ABILITIES[LEAP.of].unlock, reach: LEAP.reach, tiles: LEAP.r, hold: secs(LEAP.turnsMs) }),
+  let_fly: () => ({ move: ABILITIES[LOOP.of].n, other: ABILITIES[pairedWith(LOOP.of)].n, tiles: LOOP.r, secs: secs(LOOP.clockMs) }),
+  tear_loose: () => ({ move: ABILITIES[RIP.of].n, secs: secs(RIP.cdMs) }),
+  breaking_wave: () => ({ move: ABILITIES[WAVE.of].n, tiles: WAVE.r, secs: secs(WAVE.clockMs) }),
+  bowled_over: () => ({ move: ABILITIES[FLING.of].n, tiles: FLING.near, rest: FLING.restPm / 10, secs: secs(FLING.clockMs) }),
+  short_fuse: () => ({ move: ABILITIES[FUSE.of].n, secs: secs(FUSE.clockMs) }),
+  through_the_ranks: () => ({ move: ABILITIES[DASH.of].n, tiles: DASH.r, secs: secs(DASH.clockMs) }),
+  loose_binding: () => ({ tiles: PAGES.r, secs: secs(PAGES.clockMs) }),
+});
+const alwaysRow = (id) => Object.values(ALWAYS_ON).find((a) => a.id === id);
+export const alwaysSays = (id) => t('ability.does_' + id, { share: alwaysRow(id).fx[0].bp / 100, ...ALWAYS_SAYS[id]() });
+export const abilitySays = (id) => (alwaysRow(id) ? alwaysSays(id) : t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : ''));
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');
 export const abilitySub = (id) => t('ability.type_' + ABILITIES[id].type) + ' · ' + ABILITIES[id].disciplines.map((d) => t('ability.arm_' + d)).join(', ');
 

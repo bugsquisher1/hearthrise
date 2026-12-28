@@ -56,7 +56,7 @@
 // ============================================================
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs, rivalsOf, withUltimates } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
@@ -394,8 +394,19 @@ export function slotAs(s, to) {
   return out;
 }
 
+/* The role's rows with the Ultimate Abilities the hero has learned (`big`: its { d, steps }; abilities.js withUltimates) on them: one in another's place keeps
+   that place's id, so a report still names the slot. hr_hunt_place_bar does the same. */
+function bigDefaults(rows, big) {
+  if (!big) return rows;
+  const ids = rows.map((s) => s.action.id);
+  return withUltimates(ids, big.d, big.steps).map((id) => {
+    const same = rows[ids.indexOf(id)], was = same || rows.find((s) => rivalsOf(id).includes(s.action.id)), action = { type: 'ability', id };
+    return same || normalizeSlot({ id: was ? was.id : 'd_' + id, action, conditions: suggestedConditions(action), join: 'and' });
+  });
+}
+
 /** heroSlots' rows and `fresh`: it placed the start bar, whose store food its Level decides (hunt-spawn.js heroAtLevel). */
-export function placeBar(stored, role, allowed, level = 1) {
+export function placeBar(stored, role, allowed, level = 1, big = null) {
   /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf, slotAs) */
   const named = (s) => {
     const to = s && s.action.type === 'ability' && allowed ? allowed(s.action.id) : null;
@@ -407,7 +418,7 @@ export function placeBar(stored, role, allowed, level = 1) {
   const fresh = !list.some(keep);
   /* ...a default keeps its own move only: the job's list holds every weapon type's rows, and one another weapon plays is no slot here */
   const own = (s) => keep(s) && (!allowed || s.action.type !== 'ability' || [true, s.action.id].includes(allowed(s.action.id)));
-  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(own));
+  if (!has('ability')) list = placeDefaults(list, bigDefaults((ROLE_RULES[role] || []).map(normalizeSlot).filter(own), big));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no

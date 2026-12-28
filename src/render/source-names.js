@@ -6,6 +6,7 @@
 // the analyzer's attacks, the hunt report's healing), in this order:
 //   a move              src/data/abilities.js moveName (a move that is gone keeps its name: an old hunt's Mend)
 //   a monster's spell   src/data/monster-spells.js `n`; on a formula ground its role's (src/data/monster-roles.js roleSpellRow: `mf_brute`)
+//   an Ultimate with no button   src/data/roads.js ALWAYS_ON `n`: what the Hunt Report counts under its id
 //   a status            src/data/statuses.js `name` (a status is a row, and its name is the row's)
 //   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: reactions.js `reflect`, `carry`)
 //   a worn Signature    its row's `name` (src/data/signatures.js): a heal its rule made (signature-rules.js) carries the Signature's id
@@ -39,6 +40,7 @@ import { moveName } from '../data/abilities.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
+import { ALWAYS_ON } from '../data/roads.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { TRAITS, GEAR_STEPS, fixedTraitsOf, traitSizeOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
@@ -58,6 +60,8 @@ export function nameOf(id) {
   if (spell) return spell.n;
   const derived = roleSpellRow(id);
   if (derived) return derived.n;
+  const kept = Object.values(ALWAYS_ON).find((a) => a.id === id);
+  if (kept) return kept.n;
   if (Object.hasOwn(STATUSES, id)) return STATUSES[id].name;
   if (hasText('fight.piece_' + id)) return t('fight.piece_' + id);
   if (Object.hasOwn(SIGNATURES, id)) return SIGNATURES[id].name;

@@ -672,25 +672,25 @@ const cases = {
     const sw = swings(a);
     if (sw.length !== 1 || sw[0].type !== 'miss' || sw[0].parried !== true || sw[0].atMs !== 1000) return 'the first swing after the Parry was not nulled: ' + JSON.stringify(sw);
     if (a.h.hp !== 900) return 'the parried swing hurt the hero: hp ' + a.h.hp;
-    /* (spent on that blow, inside its 2 s: the next one finds nothing to spend) */
+    /* (spent on that blow, inside its 3 s: the next one finds nothing to spend) */
     if ((a.m.statuses || []).some((s) => s.s === 'parried') || !a.sc.events.some((e) => e.type === 'status_off' && e.status === 'parried' && e.atMs === 1000)) return 'the parried swing kept its stack';
     run(a, 1100, 4000, [M.damage.resolveAttacks, ST.tickStatuses]);
     const after = swings(a);
     if (after.length < 2 || after[1].parried === true) return 'the swing after the parried one was nulled too: ' + JSON.stringify(after.slice(0, 2));
-    /* a swing past the 2 s window: plain */
-    const b = fight(2500);
+    /* a swing past the 3 s window: plain */
+    const b = fight(3500);
     M.abilities.castAbilities(b.inst, b.sc);
-    run(b, 100, 2600, [M.damage.resolveAttacks, ST.tickStatuses]);
+    run(b, 100, 3600, [M.damage.resolveAttacks, ST.tickStatuses]);
     const bs = swings(b);
-    if (!bs.length || bs[0].parried === true) return 'a swing after the 2 s window was parried: ' + JSON.stringify(bs[0]);
-    /* a blow 2 s after the Parry, a group spell's 2 s wind-up landing (the designer, lane/roads-wave3: Parried 2.1 s): nulled */
+    if (!bs.length || bs[0].parried === true) return 'a swing after the 3 s window was parried: ' + JSON.stringify(bs[0]);
+    /* a blow 2.6 s after the Parry, a 2 s wind-up landing from a slowed caster (Parried lasted 2.1 s and missed it, 2026-12-28): nulled */
     /* (the world step's order: a status ticks in the sub-step it lands, so the cast's own sub-step ticks it too) */
-    const g = fight(2000);
+    const g = fight(2600);
     M.abilities.castAbilities(g.inst, g.sc);
     ST.tickStatuses(g.inst, g.sc);
-    run(g, 100, 2100, [M.damage.resolveAttacks, ST.tickStatuses]);
+    run(g, 100, 2700, [M.damage.resolveAttacks, ST.tickStatuses]);
     const gs = swings(g);
-    if (!gs.length || gs[0].parried !== true || gs[0].atMs !== 2000) return 'a blow 2 s after the Parry was not nulled: ' + JSON.stringify(gs[0]);
+    if (!gs.length || gs[0].parried !== true || gs[0].atMs !== 2600) return 'a blow 2.6 s after the Parry was not nulled: ' + JSON.stringify(gs[0]);
     /* a wind-up's landing: Parry on its own rule answers it, and the wind-up lands on nobody */
     const T = MS.MONSTER_SPELLS, was = MS.SPELL_SWITCH.live, span = MS.SPELL_STAGGER.spanPm, had = Object.prototype.hasOwnProperty.call(M.MONSTERS.rat, 'spells'), list = M.MONSTERS.rat.spells;
     T.zz_heavy = { n: 'Heavy Blow', shape: 'ring', r: 1, range: 1, windupMs: 1600, cdMs: 20000, hitPm: 2000, element: null };
@@ -1435,8 +1435,8 @@ const mutants = [
   { name: 'a parry is never spent', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/status.js', '  unit.statuses = list.filter((s) => s !== st);\n', '']] },
   { name: 'a parried wind-up lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/monster-spells.js', "  const parried = turned && struck.length > 0 && spendFlag(u, 'parry', sc);", '  const parried = false;']] },
   { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? at : at.filter((m) => !holds(m, row.status));', '      const fresh = at;']] },
-  { name: 'Parried outlives its 2s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
-  { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
+  { name: 'Parried outlives its 3s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 3000,", "key: 'parried', durationMs: 5000,"]] },
+  { name: 'Parried misses a slowed 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 3000,", "key: 'parried', durationMs: 2000,"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },
   { name: 'the real settle ends no wind-up', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true && m.id === ', '    if (false && m.id === ']] },

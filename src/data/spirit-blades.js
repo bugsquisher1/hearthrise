@@ -74,10 +74,10 @@ export const BLADE_STATUSES = Object.freeze(Object.fromEntries([
   { id: 'stuck_fast', name: 'Stuck Fast', key: 'stuck_fast', tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 110, tierPermille: ONE_TIER, damageType: 'physical' },
   { id: 'closed_circle', name: 'Closed Circle', key: 'closed_circle', durationMs: 10000, maxStacks: 3, takenPm: -500, once: true, each: true },
   { id: 'every_blade', name: 'Every Blade', key: 'every_blade', circles: Object.freeze({ r: 2 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1,
-    blowPm: 205, fallsPm: 3000, tierPermille: ONE_TIER, damageType: 'physical' },
+    blowPm: 260, fallsPm: 3000, tierPermille: ONE_TIER, damageType: 'physical' },
   { id: 'dead_center', name: 'Dead Center', key: 'dead_center', durationMs: 6000, maxStacks: 1, takenPm: 120 },
   { id: 'one_for_each', name: 'One for Each', key: 'lent_blade', circles: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1,
-    takenPm: -80, blowPm: 340, tierPermille: ONE_TIER, damageType: 'physical' },
+    takenPm: -80, blowPm: 270, tierPermille: ONE_TIER, damageType: 'physical' },
 ].map((s) => [s.id, Object.freeze({ ...s, hidden: true })])));
 export const BLADE_STATUS_KEYS = Object.freeze(Object.fromEntries(['blade_edge', 'stuck_fast', 'closed_circle', 'every_blade', 'dead_center', 'lent_blade']
   .map((k) => [k, Object.freeze({ combine: 'strongest' })])));

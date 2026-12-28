@@ -2449,6 +2449,7 @@ function rules(M) {
     const pair = (level) => {
       const a = memberOf(M, 'a', 0, 'tank', level), b = memberOf(M, 'b', 1, 'melee_dps', level);
       b.equipment = { weapon: 'practice_spirit_blades' };
+      b.skills.magic = M.XP.skillXpForLevel('magic', level);   // (the blades' own skill)
       b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_spirit_blades), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };

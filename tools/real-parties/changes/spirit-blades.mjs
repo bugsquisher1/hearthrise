@@ -9,13 +9,13 @@
 //   SB_TREE  pinwheel, true_flight or near_at_hand (the default is each hero's first: pinwheel). SB_BIG=no leaves the Ultimate Ability off
 const env = process.env, TREE = env.SB_TREE || 'pinwheel', BIG = env.SB_BIG !== 'no';
 const TAKES = { front: ['hammer', 'axe', 'scythe'], wand: ['wand'], ranged: ['ranged', 'crossbow'] }[env.SB_SEAT || 'front'];
-const CLOTH = { bronze: 'apprentice', leather: 'apprentice', iron: 'adept', studded: 'adept', steel: 'scholar', boarhide: 'scholar' };
+const CLOTH = { bronze: 'apprentice', leather: 'apprentice', iron: 'adept', studded: 'adept', steel: 'scholar', boarhide: 'scholar', banded: 'banded_robe' };
 const SLOT = { platebody: 'body', platelegs: 'pants', helm: 'helmet', gauntlets: 'gloves' };
-const METAL = { practice: 'practice', banded: 'iron', iron: 'iron', oak: 'iron', longbow: 'iron', steel: 'steel', willow: 'steel' };
 const PICKS = { pinwheel: ['long_spin', 'steady_hum'], true_flight: ['straight_line', 'first_flight'], near_at_hand: ['close_watch', 'kept_near'] };
 const BIGS = { pinwheel: ['every_blade', 'wide_orbit'], true_flight: ['dead_center', 'there_and_back'], near_at_hand: ['one_for_each', 'burning_blades'] };
+const TIERS = ['practice', 'iron', 'banded', 'steel', 'mithril', 'rune', 'ember', 'dawn', 'cobalt', 'wolfram'];
 const seated = new Map();
-let XP = null, CORE = null;
+let XP = null, CORE = null, ROADS = null;
 
 const slot = (id, conditions = [], rune = null) => ({ id: 'r_' + id, join: 'and', conditions, action: { id, type: 'ability',
   ...rune } });
@@ -36,16 +36,27 @@ function bar(level, big) {
 }
 
 /* THE SAME HERO ON ANOTHER WEAPON, its bar full: each ability of the weapon the hero's Level has, the later of a pair, on its own first condition. */
+const cutOf = (id) => (/_(fine|fitted|reinforced|heavy|true)$/.exec(id) || [''])[0];
+/* the plain weapon of a kind in `words` at `id`'s item Level or the nearest tier under it, in the same cut where it has one: no weapon is weighed in a better metal */
+function sameTier(id, words, ITEMS) {
+  const cut = cutOf(id), iL = (ITEMS[cut ? id.slice(0, -cut.length) : id] || ITEMS[id]).iL;
+  const [best] = TIERS.flatMap((t) => words.map((w) => t + '_' + w)).filter((x) => ITEMS[x] && ITEMS[x].iL <= iL).sort((a, b) => ITEMS[b].iL - ITEMS[a].iL);
+  return ITEMS[best + cut] ? best + cut : best;
+}
 const ARMS = { hammer: ['club', 'warhammer', 'siege'], axe: ['dual_axe', 'hatchets', 'bloodletting'], scythe: ['scythe', 'scythe', 'harvest'] };
 const FIRST = ['rune', 'area', 'control', 'primary', 'recovery'];
 function rival(m, as, ITEMS) {
   const from = m._weaponType, [d, word, tree] = ARMS[as];
   if (as !== from) {
-    const [metal] = m.equipment.weapon.split('_'), cut = (/_(fine|fitted|reinforced|heavy|true)$/.exec(m.equipment.weapon) || [''])[0];
-    const id = [metal, METAL[metal], 'steel'].map((x) => x + '_' + word).find((x) => ITEMS[x]);
-    m.equipment = { ...m.equipment, weapon: ITEMS[id + cut] ? id + cut : id }; m._weaponType = as;
-    const n = Object.values(((m._roads || {}).weapons || {})[ARMS[from][0]]?.steps || {}).sort((a, b) => b - a);
-    m._roads = { ...m._roads, weapons: { [d]: { both: [], bonus: {}, picks: {}, steps: n.length ? { [tree]: n[0] } : {} } } };
+    m.equipment = { ...m.equipment, weapon: sameTier(m.equipment.weapon, as === 'hammer' ? [word, 'club'] : [word], ITEMS) }; m._weaponType = as;
+    /* its Talents in the same number over the new weapon's trees, the first choice of each: what Spirit Blades are given */
+    const n = Object.values(((m._roads || {}).weapons || {})[ARMS[from][0]]?.steps || {}).sort((a, b) => b - a), steps = {}, picks = {};
+    [...ROADS.roadsOf(d)].sort((a, b) => (b.id === tree) - (a.id === tree)).slice(0, n.length).forEach((r, i) => {
+      steps[r.id] = n[i];
+      if (n[i] >= 4) picks[r.id + '.c1'] = r.c1[0].id;
+      if (n[i] >= 8) picks[r.id + '.c2'] = r.c2[0].id;
+    });
+    m._roads = { ...m._roads, weapons: { [d]: { both: [], bonus: {}, picks, steps } } };
   }
   const steps = m._roads?.weapons?.[d]?.steps || {}, level = XP.levelOf(m.skills, 'melee'), own = m._bar || [];
   let rows = Object.values(CORE.ABILITIES).filter((a) => a.active && !a.universal && a.disciplines.includes(d) && (a.unlock || 1) <= level && (!a.tree || steps[a.tree] >= 8));
@@ -55,23 +66,23 @@ function rival(m, as, ITEMS) {
 }
 
 export default {
-  async setup({ load }) { XP = await load('src/core/xp.js'); CORE = { ...await load('src/data/abilities.js'), ...await load('src/core/hunt/conditions.js') }; },
+  async setup({ load }) { XP = await load('src/core/xp.js'); ROADS = await load('src/data/roads.js'); CORE = { ...await load('src/data/abilities.js'), ...await load('src/core/hunt/conditions.js') }; },
   member(m, { ITEMS, seat, party }) {
     if (seat === 0) seated.delete(party.id);
     if (seated.has(party.id) || !TAKES.includes(m._weaponType)) return;
     seated.set(party.id, seat);
     if (env.SB_AS) return void rival(m, env.SB_AS === 'own' ? m._weaponType : env.SB_AS, ITEMS);
-    const e = { ...m.equipment }, metal = METAL[e.weapon.split('_')[0]] || 'steel';
-    const cut = (/_(fine|fitted|reinforced|heavy|true)$/.exec(e.weapon) || [''])[0];
-    const id = metal + '_spirit_blades';
-    e.weapon = ITEMS[id + cut] ? id + cut : id;
+    const e = { ...m.equipment };
+    e.weapon = sameTier(e.weapon, ['spirit_blades'], ITEMS);
     delete e.shield; delete e.ammo;
     if (env.SB_ARMOR !== 'keep') for (const s of Object.keys(e)) {
-      const w = e[s].split('_'), c = CLOTH[w[0]];
+      const w = e[s].replace('banded_leather_', 'banded_').split('_'), c = CLOTH[w[0]];
       const to = c && [c, SLOT[w[1]] || w[1], ...w.slice(2)].join('_');
       if (to && ITEMS[to]) e[s] = to;
     }
     m.equipment = e; m._weaponType = 'spirit_blades';
+    /* a Bow's own Distance with Chase off would stand it out of reach for the whole hunt: a player taking up a close weapon sets them again */
+    m._options = { ...m._options }; delete m._options.distance; delete m._options.chase;
     m.skills = { ...m.skills, magic: Math.max(m.skills.melee || 0, m.skills.ranged || 0, m.skills.magic || 0), melee: 0, ranged: 0 };
     const was = Object.values((m._roads && m._roads.weapons) || {}).map((r) => r.steps).sort((a, b) => sum(b) - sum(a))[0] || {};
     const n = Object.values(was).sort((a, b) => b - a), others = Object.keys(PICKS).filter((t) => t !== TREE);

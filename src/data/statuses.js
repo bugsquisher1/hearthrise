@@ -235,10 +235,9 @@ export const STATUSES = Object.freeze({
      vulnerability for a short duration"; lane b-spell-content, PROVISIONAL): one stack, 6 s, +10% from every blow. */
   sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),
   /* PARRIED (the sword's Parry, docs/design/redesign/23-spell-audit.md section 4: "your target's next blow within 2 s lands 0"): the
-     monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its 2.1 s is Parry's window (the
-     designer, lane/roads-wave3): a status ticks in the sub-step it lands, so 2000 covered a blow up to 1.9 s off and missed every 2 s
-     group spell the cast's own rule ("my target is winding up") fires on. 2100 answers them, so that rule never casts a Parry that whiffs */
-  parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),
+     monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its window is 3 s: a status ticks
+     in the sub-step it lands, and a slowed caster's 1.6 s wind-up took 2.1 s, so the 2.1 s it had ran out as the Rat King's Tail Lash landed (2026-12-28) */
+  parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 3000, maxStacks: 1, parry: true }),
   /* CHILL (Tyler 2026-11-08, the area-spells design: Hoarfrost's frost; PROVISIONAL, the designer's numbers): its unit's
      swings and spell windups run 30% longer for 4 s, one stack. BY RUNE TIER (the tank rune spells, board 2026-11-19 piece 3):
      30 / 35 / 40 / 45 / 50% on a Chalked .. Graven Ice Rune's cast, for every Ice spell (Hoarfrost, Frost Slam). */

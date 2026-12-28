@@ -64,7 +64,7 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { takeRares } from '../../session/salvage.js';
-import { gotWords, isSalvage, salvageRows } from '../salvage-words.js';
+import { gotWords, isSalvage, salvageLine } from '../salvage-words.js';
 import { REFUSAL_WORDS } from '../../data/refusal-words.js';
 import { sellPiece, lockPieces } from '../../session/piece-intents.js';
 import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
@@ -341,7 +341,7 @@ function patchSell(root, st, ctx) {
   if (asked) {
     const s = asked;
     text(cf.querySelector('.hw-confirm-q'), t(isSalvage(st.cs, [s.piece]) ? 'salvage.ask' : 'shop.piece_sell_q', { name: standingWord(s.piece) + ' ' + nameWithTraits(s.piece), item: standingWord(s.piece) + ' ' + nameWithTraits(s.piece) }));
-    text(cf.querySelector('.hw-confirm-note'), [t('shop.piece_sales_left', { n: whole(sales.left) }), ...salvageRows(st.cs, [s.piece]).map(([k, v]) => k + ' ' + v)].join(', '));
+    text(cf.querySelector('.hw-confirm-note'), [t('shop.piece_sales_left', { n: whole(sales.left) }), salvageLine(st.cs, [s.piece])].filter(Boolean).join(', '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, t(isSalvage(st.cs, [s.piece]) ? 'salvage.salvage_for' : 'shop.piece_sell_for', { gold: gold(sc.confirm.total) }));
     prop(yes, 'disabled', sc.pending);

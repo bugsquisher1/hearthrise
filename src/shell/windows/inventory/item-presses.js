@@ -204,8 +204,8 @@ function askHtml(st, sub, o) {
     if (sub.qty > 1 || n > 1) row(t('details.quantity'), whole(n > 1 ? n : ask.qty));
     row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize);
     if (n > 1) row(t('details.stack_value'), gold(ask.total * n), prize);
-    if (salv) for (const r of salvageRows(st.cs, sub.same.slice(0, n))) row(...r);   // the parts and the progress of all of them
     suits();
+    if (salv) for (const r of salvageRows(st.cs, sub.same.slice(0, n))) row(...r);   // all of them; the three steps read last, over the buttons
   } else if (ask.kind === 'raise') {
     q = t('salvage.add_ask', { item }); foot = yes(t('salvage.add_for', { gold: gold(sub.piece.forgeFee) }));
     for (const r of raiseRows(st.cs, sub.piece)) row(...r);

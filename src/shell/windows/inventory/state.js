@@ -44,7 +44,7 @@ import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
 import { storeDoor } from '../../open-chest.js';
 import { pickWords } from './rare-picks.js';
-import { isSalvage, salvageRows } from '../../salvage-words.js';
+import { isSalvage, salvageLine } from '../../salvage-words.js';
 import { salvages } from '../../../session/salvage.js';
 
 const SCRATCH = new WeakMap();
@@ -225,7 +225,7 @@ export function confirmWords(st, c) {
   if (!c.empty && picked.over) lines.push(REFUSAL_WORDS.sell_day_cap);
   /* the Rares in it that salvage: which, when the rest is sold, then their parts and how far the next second Trait is */
   const salv = c.empty ? [] : picked.list.filter((p) => salvages(st.cs, p)), sold = n + picked.list.length - salv.length;
-  if (salv.length) lines.push((sold ? t('salvage.also', { what: pickWords(0, salv) }) + '. ' : '') + salvageRows(st.cs, salv).map(([k, v]) => k + ' ' + v).join(', ') + '.');
+  if (salv.length) lines.push((sold ? t('salvage.also', { what: pickWords(0, salv) }) + '. ' : '') + salvageLine(st.cs, salv) + '.');
   if (!c.empty && buybackNote(sold)) lines.push(buybackNote(sold));
   /* a Rare in the sale is said before the press (never sold unasked, Tyler 2026-10-14), and so is what one sale's 64 stacks leave (audit F18) */
   const rares = c.empty ? 0 : p.lines.filter((l) => isRareOnly(l.item)).length;

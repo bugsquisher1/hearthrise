@@ -14,6 +14,7 @@
 // waits until the draft is loaded again.
 // A clean draft always follows the server. Nothing here spends or gates anything (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
+import { treesOf } from '../../../session/played-slot.js';
 import { settingsOf, huntBagOf } from '../../../session/hunt-sections.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } from '../../../session/item-sections.js';
@@ -292,7 +293,7 @@ export function keepAsSetup(cs, preset) {
     role's own (the decision audit, 2026-12-22). Target, distance and the gold reserve stay. */
 function loadBasic(ctx, sc) {
   const cs = ctx.character;
-  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), stored: bankOf(cs), hunting: !!huntBagOf(cs), level: heroVitalsOf(cs).level }) : null;
+  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), stored: bankOf(cs), hunting: !!huntBagOf(cs), level: heroVitalsOf(cs).level, trees: treesOf(cs) }) : null;
   if (!bar) return false;
   sc.draft.slots = bar;
   sc.draft.stance = basicStance(sc.view.discipline) || sc.draft.stance;

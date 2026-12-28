@@ -295,7 +295,7 @@ const cases = {
 };
 
 const mutants = [
-  { name: 'the pinned monster stays on the ally', case: 'pinning-throw', edits: [['src/data/abilities.js', "turnsMs: 4000", 'turnsMs: 0']] },
+  { name: 'the pinned monster stays on the ally', case: 'pinning-throw', edits: [['src/data/abilities.js', "status: 'chill', turnsMs: 4000", "status: 'chill', turnsMs: 0"]] },
   { name: 'a curse is copied from anybody', case: 'turn-the-page', edits: [['src/core/hunt/status.js', 's.left > 0 && s.src === src && rowOf(s).affliction === true', 's.left > 0 && rowOf(s).affliction === true']] },
   { name: 'it reads any hero\'s curse for its aim', case: 'turn-the-page', edits: [['src/core/hunt/conditions.js', 's.left > 0 && s.src === hero.id && STATUSES[s.s] &&', 's.left > 0 && STATUSES[s.s] &&']] },
   { name: 'the page turns nothing', case: 'turn-the-page', edits: [['src/core/hunt/abilities.js', 'if (row.spreads) copyAfflictions(', 'if (false) copyAfflictions(']] },
@@ -312,8 +312,8 @@ const mutants = [
   { name: 'Far Hook moves a hero with Chase off', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'cheb(u, m) <= 1 || u.chase !== true', 'cheb(u, m) <= 1']] },
   { name: 'Far Hook settles for the monster beside the hero', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'is(inst, m, FAR) ? 1 : 2)', 'is(inst, m, FAR) ? 1 : 5)']] },
   { name: 'Far Hook runs out ahead of the pull', case: 'far-hook', edits: [['src/core/hunt/drag.js', '(!waits && dist2', '(dist2']] },
-  { name: 'a stunned monster swings', case: 'far-hook', edits: [['src/core/hunt/damage.js', "if (u.statuses && hasEffect(u, 'stuns')) continue;", '']] },
-  { name: 'a boss is stunned', case: 'far-hook', edits: [['src/core/hunt/status.js', 'row && row.stuns && isMonster(unit)', 'row && false']] },
+  { name: 'a stunned monster swings', case: 'far-hook', edits: [['src/core/hunt/damage.js', 'if (u.statuses && isHeld(u)) continue;', '']] },
+  { name: 'a boss is stunned', case: 'far-hook', edits: [['src/core/hunt/status.js', 'row && (row.stuns || row.blinds || row.flees) && isMonster(unit)', 'row && (row.blinds || row.flees) && isMonster(unit)']] },
   { name: 'the pull leaves no mark', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "applyStatus(inst, m, statusRow('pulled')", "0 && applyStatus(inst, m, statusRow('pulled')"]] },
   { name: 'the chain echoes back and forth', case: 'shackle', edits: [['src/core/hunt/damage.js', ' && !(ability && ability.link)', ' && !(ability && ability.link && r.dmg < 100)']] },
   { name: 'the swing heals without end', case: 'gather-in', edits: [['src/core/hunt/drag.js', '  u.statuses = u.statuses.filter((s) => s !== st);', '']] },

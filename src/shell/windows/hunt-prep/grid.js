@@ -17,6 +17,7 @@ import { actionIconHtml } from '../../widgets/bits.js';
 import { actionName } from '../../action-facts.js';
 import { conditionWords, conditionTip, openSlotIn } from '../../bar-draft.js';
 import { resetConfigureView } from '../configure-action-door.js';
+import { isUltimate } from '../../../data/abilities.js';
 import { withPriority } from '../../bar-groups.js';
 import { dropPlan, SLOTS } from '../../prep-draft.js';
 import { slotStock } from '../../../session/hunt-sections.js';
@@ -153,7 +154,8 @@ function startDrag(ctx, sc, repaint, ev, el) {
     const to = e.type === 'pointerup' ? tileAt(doc, grid, e, grp) : null;
     /* an ability on an empty tile of either group takes the last priority (../../bar-groups.js) */
     const last = to && kindOf(grp) === 'abilities' && to.classList.contains('is-empty');
-    const plan = !d() || !to ? null : last ? withPriority(d().slots, g.from, SLOTS) : dropPlan(d().slots, g.from, slotOf(to));
+    const fixed = (i) => { const w = d().slots[i]; return !!w && isUltimate(w.action.id); };   // an Ultimate goes first: no order to change
+    const plan = !d() || !to || fixed(g.from) || (!last && fixed(slotOf(to))) ? null : last ? withPriority(d().slots, g.from, SLOTS) : dropPlan(d().slots, g.from, slotOf(to));
     if (plan) { d().slots = plan; sc.sorted = false; sc.cleared = false; sc.basic = false; }
     sc.swallowUntil = ctx.now() + SWALLOW_MS;
     repaint();

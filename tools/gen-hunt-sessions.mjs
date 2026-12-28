@@ -513,7 +513,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    The five join the prices a hunt values its gear at; no ground moves. ORDER: after 3314 and 3362. */
 /* 3430-rune-moves-hunt-sessions-catalogue (claude/project-thread-nqbf04, 2026-12-27; Tyler's yes to the Chain Scythe's and the Javelin's rune attacks): 3365 is staged before it and this forward file
    carries it whole. Only hr_hunt_abilities moves: full_circle, harvest_ring, impale and barbed_spear name the Rupture Rune. EDGE: after the engine. */
-export const OUT_NAME = '3430-rune-moves-hunt-sessions-catalogue.generated.sql';
+/* 3500-free-ultimates-hunt-sessions-catalogue (claude/project-thread-nqnoka, 2026-12-28; Tyler's yes to all 30): 3430 is staged before it and this forward file carries it whole, with every
+   Ultimate Ability a button of its own and one cooldown */
+export const OUT_NAME = '3500-free-ultimates-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

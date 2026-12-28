@@ -22,7 +22,7 @@ import { EXPERTISE, FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roa
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
-import { bigOf, changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, keptWords, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
+import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName, skillOf } from './reading.js';
 import { bigFor } from './pops.js';
 import { abilitySays } from '../../ability-says.js';
@@ -48,7 +48,7 @@ function press(ctx, sc, o) {
   const on = sc.sel === o.sel || (o.kind === 'road' && sc.sel === o.alt), planned = o.tone === 'planned';
   return '<button type="button" class="ik-sock v0 itl-n is-' + o.kind + ' is-' + (planned ? 'locked is-planned' : o.tone) + (o.tone === 'learned' || o.kind === 'road' ? ' is-eq' : '') + (on ? ' is-cur' : '') + (o.shut ? ' is-shut' : '') + (o.big ? ' is-big' : '') + (sc.pulse && sc.pulse.sel === o.sel ? ' is-landing' : '')
     + '"' + at(...o.at) + ' data-hs-act="tl-pick" data-sel="' + esc(o.sel) + '" data-ic-tip="' + o.tip + '" aria-pressed="' + on + '" aria-label="' + esc(o.name + ', ' + o.state) + '">'
-    + (o.half ? '<span class="itl-half' + (o.half.length > 2 ? ' is-three' : '') + '">' + o.half.map((x) => img(iconOf(ctx.doc, x))).join('') + '</span>' : img(iconOf(ctx.doc, o.icon), 'itl-art')) + (o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>';
+    + (o.half ? '<span class="itl-half">' + o.half.map((x) => img(iconOf(ctx.doc, x))).join('') + '</span>' : img(iconOf(ctx.doc, o.icon), 'itl-art')) + (o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>';
 }
 const stud = (sc, o) => '<button type="button" class="itl-stop' + (sc.sel === o.sel ? ' is-cur' : '') + '"' + put({ left: o.x - 10, top: o.y - 9 }) + ' data-hs-act="tl-pick" data-sel="' + esc(o.sel) + '" data-ic-tip="' + o.tip + '" aria-label="' + esc(o.name + ', ' + o.state) + '"></button>';
 
@@ -72,17 +72,15 @@ function roadHtml(ctx, sc, v, book, r, i) {
     const y = PLACE.base + UP[k], sel = stepSel(r.id, k), name = stepName(r.id, k), state = stateOf(v, r.id, k), got = n > k;
     if (kind === 'rank') { html += stud(sc, { x: X, y, sel, name, state, tip: tip(sel, { name, sub: state, lines: saysAll(r.rank, v.weapon) }) }); return; }
     const vow = kind === 'vow', both = got && !vow && keepsBoth(v.b, r.id, kind), held = got && !vow && !both ? r[kind].findIndex((o) => o.id === v.b.picks[r.id + '.' + kind]) : -1, o = held >= 0 ? r[kind][held] : null, stTone = toneOf(v, r.id, k), lock = !got && !!lockOf(v, r.id, k);
-    /* the spot of a big move goes by that move's name and picture until another Talent stands there */
-    const big = kind === 'c2' ? bigOf(r) : null, shows = big && !got, mine = !!big && o === big, rest = shows ? r.c2.filter((x) => x !== big) : [];
-    /* the spot of an ability the Road teaches goes by the ability, learned or not: it comes with either Talent, and the one picked stands under it */
+    /* the spot of the Road's Ultimate goes by the Ultimate, learned or not: it comes with either Talent, and the one picked stands under it */
     const skill = kind === 'c2' ? skillOf(r.id) : null, taught = skill ? abilityName(skill.id) : '';
-    const deep = deepRoads(v.b), card = skill ? { name: taught, sub: t('roads.big_move'), lines: [abilitySays(skill.id)], rows: [[t('roads.status'), state], [name, o ? o.n : both ? keptWords(r.id, kind) : t('roads.either', { a: r.c2[0].n, b: r.c2[1].n })]] } : shows ? { name: big.n, sub: t('roads.big_move'), lines: [...saysAll(big.fx, v.weapon), t('roads.choose_one') + ': ' + t('roads.any_of', { a: big.n, b: rest[0].n, c: rest[1].n })], rows: [[t('roads.status'), state]] } : vow ? { name: r.vow.n, sub: t('roads.vow'), lines: saysAll(r.vow.fx.concat(r.vow.cost), v.weapon), rows: [[t('roads.status'), state]] }
-      : o ? { name: o.n, sub: mine ? t('roads.big_move') : name, lines: saysAll(o.fx, v.weapon), rows: big && !mine ? [[t('roads.big_move'), big.n], [t('roads.switch'), t('roads.free_town')]] : [] }
-        : { name, sub: both ? keptWords(r.id, kind) : t('roads.choose_one'), lines: r[kind].map((x) => x.n + ': ' + saysAll(x.fx, v.weapon).join(' ')), rows: both ? [] : [[t('roads.status'), state]] };
-    html += press(ctx, sc, { kind: 'pick', tone: stTone === 'available' && !opensNext(v, r.id, k) ? 'locked' : stTone, at: [X, y, PLACE.pick], sel, name: skill ? taught + ', ' + t('roads.big_move') : o ? o.n : shows ? big.n + ', ' + t('roads.big_move') : name, state, lock, big: shows || mine || !!skill, shut: k >= ROAD_RULES.half && !deep.includes(r.id) && deep.length >= roadsOpen(v), tip: tip(sel, card),
-      icon: skill ? ['ability', skill.id] : vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, shows ? r.c2.indexOf(big) : Math.max(0, held)], half: vow || o || shows || skill ? null : r[kind].map((x, i) => ['talent', r.id, kind, i]) });
-    const words = skill ? taught : o ? o.n : shows ? big.n : name, small = skill && got ? (o ? o.n : keptWords(r.id, kind)) : shows || mine || skill ? t('roads.big_move') : big && !both ? big.n : both ? keptWords(r.id, kind) : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
-    html += '<span class="itl-label is-pick' + (got ? ' is-mine' : '') + ((big && !both) || skill ? ' is-big' : '') + '"' + put({ left: X + (big || skill ? 33 : 29), top: y - 22, width: last ? 86 : big || skill ? 94 : 98 }) + '><i>' + esc(words) + (small ? '<small>' + esc(small) + '</small>' : '') + '</i></span>';
+    const deep = deepRoads(v.b), card = skill ? { name: taught, sub: t('roads.big_move'), lines: [abilitySays(skill.id)], rows: [[t('roads.status'), state], [name, o ? o.n : both ? t('roads.both') : t('roads.either', { a: r.c2[0].n, b: r.c2[1].n })]] } : vow ? { name: r.vow.n, sub: t('roads.vow'), lines: saysAll(r.vow.fx.concat(r.vow.cost), v.weapon), rows: [[t('roads.status'), state]] }
+      : o ? { name: o.n, sub: name, lines: saysAll(o.fx, v.weapon), rows: [] }
+        : { name, sub: both ? t('roads.both') : t('roads.choose_one'), lines: r[kind].map((x) => x.n + ': ' + saysAll(x.fx, v.weapon).join(' ')), rows: both ? [] : [[t('roads.status'), state]] };
+    html += press(ctx, sc, { kind: 'pick', tone: stTone === 'available' && !opensNext(v, r.id, k) ? 'locked' : stTone, at: [X, y, PLACE.pick], sel, name: skill ? taught + ', ' + t('roads.big_move') : o ? o.n : name, state, lock, big: !!skill, shut: k >= ROAD_RULES.half && !deep.includes(r.id) && deep.length >= roadsOpen(v), tip: tip(sel, card),
+      icon: skill ? ['ability', skill.id] : vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, Math.max(0, held)], half: vow || o || skill ? null : r[kind].map((x, i) => ['talent', r.id, kind, i]) });
+    const words = skill ? taught : o ? o.n : name, small = skill && got ? (o ? o.n : t('roads.both')) : skill ? t('roads.big_move') : both ? t('roads.both') : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
+    html += '<span class="itl-label is-pick' + (got ? ' is-mine' : '') + (skill ? ' is-big' : '') + '"' + put({ left: X + (skill ? 33 : 29), top: y - 22, width: last ? 86 : skill ? 94 : 98 }) + '><i>' + esc(words) + (small ? '<small>' + esc(small) + '</small>' : '') + '</i></span>';
   });
   return html;
 }

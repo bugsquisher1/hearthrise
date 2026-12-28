@@ -16,12 +16,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ability.js';
 import '../../data/text/late/ironhud.js';
-import { cooldownOf } from '../../hunt-view/cast-view.js';
+import { cooldownOf, filledOf } from '../../hunt-view/cast-view.js';
 import { ABILITIES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../data/item-art.js';
+import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { STATUSES } from '../../data/statuses.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { heldMorePct, heldLessPct } from '../../core/hunt/amount.js';
+import { INK } from '../../core/hunt/pack-state.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls } from '../../render/paint.js';
@@ -130,10 +132,16 @@ export function coolOf(cs, sl, casts, now) {
   return { since: Math.max(0, now - at), cdMs: live || r.cdMs };
 }
 
+/** The kills that have filled slot `sl`'s ability of the ones it waits for ([have, need], Harvest Supper), or null. */
+export function filledNow(cs, sl) {
+  const h = sl.empty || sl.action.type !== 'ability' || !ABILITIES[sl.action.id]?.fills ? null : huntOf(cs);
+  return h && !h.ended ? filledOf(cs.live, h.hero.unit, sl.action.id) : null;
+}
+
 const STATES = ['lock', 'off', 'cast', 'cool', 'miss', 'mana', 'wait', 'ready'];
 const MARK_OF = Object.freeze({ miss: 'miss', mana: 'mana' });
 
-/** Patch one filled cell. `v`: { sl, st (slotState), cast (castOf), rank }. */
+/** Patch one filled cell. `v`: { sl, st (slotState), cast (castOf), rank (0 for an Ultimate, which goes first), filled (filledNow) }. */
 export function patchCell(li, ctx, v) {
   const { sl, st, cast, rank } = v, key = sl.action.id;
   if (li.getAttribute('data-item') !== key) { attr(li, 'data-item', key); li.querySelector('.hb-slot-ico').innerHTML = actionIconHtml(ctx.glyphs, sl.action); }
@@ -149,11 +157,12 @@ export function patchCell(li, ctx, v) {
     cls(face, 'is-long', word.length > LONG_ARM);
     text(face.lastChild, st.req ? String(st.req) : '');
   }
-  text(li.querySelector('.hi-qty'), st.k === 'lock' || !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));
-  text(li.querySelector('.hi-pri'), String(rank));
+  text(li.querySelector('.hi-qty'), st.k === 'lock' ? '' : v.filled && v.filled[0] < v.filled[1] ? v.filled.join('/') : !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));
+  cls(li, 'is-ult', !rank);
+  text(li.querySelector('.hi-pri'), rank ? String(rank) : '');
   text(li.querySelector('.hi-sec'), st.k === 'cool' ? String(Math.ceil(st.left / 1000)) : '');
   drawSweep(li.querySelector('.hi-sweep'), st.k === 'cool' ? st.share : 0);
-  attr(li, 'aria-label', actionName(sl.action) + ', ' + t('ironhud.priority') + ' ' + rank + ', ' + (st.req ? t('ironhud.st_level', { skill: st.skill, level: st.req }) : statusWords(st)));
+  attr(li, 'aria-label', actionName(sl.action) + ', ' + (rank ? t('ironhud.priority') + ' ' + rank : t('ironhud.ultimate')) + ', ' + (st.req ? t('ironhud.st_level', { skill: st.skill, level: st.req }) : statusWords(st)));
 }
 
 /* ── the tooltip ── */
@@ -180,15 +189,27 @@ export function landsWords(k) {
 /** What a weapon's own ability does besides that number, as rows (abilities.js few, vsStatus, opens, leechPm, selfStatus or allyStatus, cleanse, patch). */
 export function effectRows(k) {
   const r = k.row, more = (pm) => t('ironhud.more_damage', { pct: pm / 10 }), self = STATUSES[r.selfStatus || r.allyStatus], fire = r.patch && STATUSES[r.patch], lay = fire && fire.lays && STATUSES[fire.lays];
+  const wide = r.kegs ? r.kegs.hitPm : r.lures ? r.lures.hitPm : r.slams ? r.slams.restPm : r.fuses ? r.fuses.hitPm : 0;
   return (r.few ? IK.row(t('ironhud.few', { n: r.few.n }), more(r.few.pm - 1000)) : '')
     + (r.vsStatus ? IK.row(t('ironhud.versus', { status: STATUSES[r.vsStatus.status].name }), more(r.vsStatus.pm - 1000)) : '')
     + (r.opens > 0 ? IK.row(t('ironhud.same_target'), more(r.opens)) : '')
     + (r.again ? IK.row(t('ironhud.cooldown_resets'), t('ironhud.target_death')) : '')
     + (r.leechPm > 0 ? IK.row(t('ironhud.healing'), t('ironhud.of_dealt', { pct: r.leechPm / 10 })) : '')
+    + (self && self.echoes ? IK.row(t('ironhud.lasts'), secsWord(self.durationMs)) : '')
     + (self && self.quickPm ? IK.row(t('ironhud.attack_speed'), t('ironhud.more_for', { pct: self.quickPm / 10, secs: secsNum(self.durationMs) })) : '')
     + (self && self.takenPm > 0 ? IK.row(t('ironhud.taken'), t('ironhud.more_for', { pct: heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.takenPm < 0 ? IK.row(t('ironhud.taken'), self.each ? t('ironhud.taken_less_hits', { pct: -heldMorePct(self.takenPm), n: r.selfStacks, secs: secsNum(self.durationMs) }) : t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
     + (self && self.thorns ? IK.row(t('ironhud.to_attackers'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    /* what an Ultimate Ability leaves standing strikes for: a turret's shot, an ink copy's blow, a shot sent back */
+    + (self && (self.shotPm || self.throwsPm) ? IK.row(t(self.throwsPm ? 'ironhud.to_attackers' : 'ironhud.damage'), t('ironhud.of_basic', { pct: hitPct(self.shotPm || self.throwsPm, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    /* two axes in the air pass everyone near once a second (Let It Fly) */
+    + (self && self.whirlsPm ? IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: hitPct(self.whirlsPm * 1000 / self.whirlsMs, k.pm) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs - self.durationMs % 1000), { sub: true }) : '')
+    /* and what a keg, a lit arrow, a scarecrow or a swung enemy lands on all that stand near */
+    + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
+    + (self && self.inks ? INK.map((k2) => IK.row(MONSTER_ROLES[k2.role].name, t('ironhud.of_basic_every', { pct: hitPct(k2.pm, k.pm), secs: dec(k2.everyMs / 1000) }))).join('') : '')
+    + (r.pins ? IK.row(t('ironhud.second_hit'), t('ironhud.of_basic', { pct: hitPct(r.pins.hitPm, k.pm) })) : '')
+    /* and what a keg, a scarecrow or a swung enemy lands on all that stand near */
+    + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
     + (self && self.releases ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.echoes ? IK.row(t('ironhud.lasts'), secsWord(self.durationMs)) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')
@@ -238,7 +259,7 @@ export function slotNumbers(k, live, store) {
 /* What the slot is doing and why, first in its tooltip. */
 function stateRows(v) {
   const { sl, st, why, cast: k, mana } = v, status = statusRow(statusWords(st), TONE[st.k]), hint = () => IK.row(t('ironhud.right_click'), t('ironhud.enable'));
-  if (st.conflict) return status + line(t(v.conflict && v.conflict.pair ? 'ironhud.never_pair' : 'ironhud.never', { action: actionName(sl.action), n: v.conflictRank }), 'wait');
+  if (st.conflict) return status + line(t(!v.conflict || !v.conflict.pair ? 'ironhud.never' : v.conflictRank ? 'ironhud.never_pair' : 'ironhud.never_ultimate', { action: v.conflict && v.conflict.pair ? v.conflict.of : actionName(sl.action), n: v.conflictRank }), 'wait');
   switch (st.k) {
     case 'ready': return status + (v.read || !sl.conditions.length ? line(t('ironhud.met')) : '');
     case 'cast': return status + line(t('ironhud.in_use'));
@@ -268,6 +289,6 @@ export function slotTipHtml(v) {
   const mana = live ? live.mana : k.mana;
   const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + saysHtml(sl.action.id)
     + slotNumbers(k, live, st.k === 'miss' || st.k === 'lock' ? null : v.store) + hintHtml(sl.action.id);
-  const foot = v.rank === null || st.k === 'lock' ? '' : IK.row(t('ironhud.priority'), String(v.rank)) + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
+  const foot = v.rank === null || st.k === 'lock' ? '' : (v.rank ? IK.row(t('ironhud.priority'), String(v.rank)) : '') + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
   return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: abilitySub(sl.action.id) }, body, foot);
 }

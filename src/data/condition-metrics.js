@@ -125,6 +125,12 @@ export const METRICS = Object.freeze([
      the rule names, an attack goes to that enemy (conditions.js foeWhere). A role, never a name: a hero who leaves or dies takes no rule along. No tank and no
      off-tank among them, since theirs is held. */
   Object.freeze({ id: 'enemy_attacking', say: 'an enemy is attacking', tip: 'An enemy is attacking', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, subject: ATTACKED }),
+  /* THE MOMENTS THE ULTIMATE ABILITIES WAIT FOR (Tyler, 2026-12-28): a Brute, a Warder or a boss in reach, which an attack goes to (conditions.js foeWhere); a curse
+     or an Affliction of the party's on the target; one of the stronger roles has fallen in this fight; how many are attacking from more than a tile away */
+  Object.freeze({ id: 'enemy_strong', say: 'a Brute, a Warder or a boss is in range', tip: 'A Brute, a Warder or a boss is in range', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
+  Object.freeze({ id: 'target_cursed', say: 'your target is cursed by the party', tip: 'Target is cursed by the party', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'strong_fallen', say: 'a strong enemy is dead', tip: 'A strong enemy is dead', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'enemies_shooting', say: 'the pack has', unit: noun('monster attacking from range', 'monsters attacking from range'), value: 'count', ops: NUM, range: Object.freeze([0, 25]) }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the slot's own attack, its element and its weapon type, against its aim (else my target): it takes more from it, or less */
   Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),

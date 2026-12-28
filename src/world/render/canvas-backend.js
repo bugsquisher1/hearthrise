@@ -189,8 +189,8 @@ export function createCanvasBackend(o) {
 
   /* One frame of `img` at the entry's place. A seated rider's leaves out `cut` [row, rows]: what is under them moves up (core/riding.js RIDER_CUT). */
   function drawCut(g, img, sx, sy, d, view) {
-    const x = d.x - view.ox, y = d.y - view.oy;
-    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w, d.h); return; }
+    const x = d.x - view.ox, y = d.y - view.oy, k = d.k || 1;   // (k: two for one, compose.js `big`)
+    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w * k, d.h * k); return; }
     const [row, rows] = d.cut, rest = d.h - row - rows;
     g.drawImage(img, sx, sy, d.w, row, x, y, d.w, row);
     g.drawImage(img, sx, sy + row + rows, d.w, rest, x, y + row, d.w, rest);
@@ -198,7 +198,9 @@ export function createCanvasBackend(o) {
 
   /* The edge a hero stands out by (hero-rim.js), round the frame it is drawn from. */
   function drawEdge(g, d, view, s = source(d)) {
-    if (s && d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
+    if (!s || !d.rim || d.cut || !heroRim()) return;
+    const r = heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), k = d.k || 1;
+    if (k === 1) g.drawImage(r, d.x - view.ox - 1, d.y - view.oy - 1); else g.drawImage(r, 0, 0, d.w + 2, d.h + 2, d.x - view.ox - k, d.y - view.oy - k, (d.w + 2) * k, (d.h + 2) * k);
   }
 
   function blit(g, d, view) {
@@ -327,6 +329,9 @@ export function createCanvasBackend(o) {
       for (const r of m.line) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
     }
   }
+
+  /* an effect drawn pixel by pixel (reap-marks.js, big-move-marks.js): over the units (`chips`), or on the ground under them (`low`) */
+  const chipsOf = (g, chips, view) => pixels(g, (/** @type {any[]} */ (chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
 
   function targetRing(g, list, view) {   // THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite
     const t = list.target;
@@ -921,6 +926,7 @@ export function createCanvasBackend(o) {
     if (heroRim()) heroRim().contacts(g, list.contacts, view);
     paint.haze(g, L, view);
     if (list.atmos) pixels(g, list.atmos.floor, view);
+    if (list.low && list.low.length) chipsOf(g, list.low, view);
     dangerMarks(g, list, view);
     targetRing(g, list, view);
     for (const d of list.sprites) {
@@ -939,7 +945,7 @@ export function createCanvasBackend(o) {
     veil(g, list, view);
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
-    pixels(g, (/** @type {any[]} */ (list.chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
+    chipsOf(g, list.chips, view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */
     ctx.drawImage(comp.c, plan.dx, plan.dy, view.w * z, view.h * z);

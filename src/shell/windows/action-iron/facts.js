@@ -6,6 +6,7 @@
 // A spell's runes stand under it: which carried tiers it uses, and what follows when they run out (../../rune-supply.js, the engine's rule).
 // Every number is a catalogue row's or the server's; nothing here gates or sends.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/ability.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
 import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, learnedMove, partyOnly, shells, versionOf } from '../../../data/abilities.js';
@@ -75,6 +76,7 @@ function abilityRows(a, c, p) {
     + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
     + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
     + (p.rival && !p.replaces ? row('configure.exclusive', p.rival) : '')
+    + (r.tree ? row('ability.ultimates', t('ability.one_a_hero')) : '')
     + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
 }
 

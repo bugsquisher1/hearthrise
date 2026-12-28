@@ -50,7 +50,7 @@ import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
-import { effectPm } from './status-effects.js';
+import { effectPm, sureCrit } from './status-effects.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
@@ -372,7 +372,7 @@ export function blowAmount(inst, c) {
   const roll = c.rng.int(1000 - sp, 1000 + sp);
   /* A CRITICAL HIT: its own draw, made only by a hero with a chance of one, after the blow's roll */
   const chance = isFoe(target) && isHero(source) ? critChancePm(source) : 0;
-  c.crit = chance > 0 && c.rng.chance(chance / 1000);
+  c.crit = (chance > 0 && c.rng.chance(chance / 1000)) || (isFoe(target) && isHero(source) && sureCrit(source, target, c.tag));
   const n = Math.max(1, Math.round(base * mult * (c.crit ? c.critMult : 1) * (roll / 1000) * ratioAt(steps)));
   /* (a boss trial counts a blow before anything the hero wears took from it) */
   if (inst.ground.trial === true) c.raw = Math.round(whole * mult * (roll / 1000));

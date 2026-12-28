@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_crossed_out",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_crossed_out.png",
+  "frame": [
+    38,
+    43
+  ],
+  "anchor_px": [
+    18,
+    16
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Crossed Out: two strokes of red ink cross the name out and run."
+}

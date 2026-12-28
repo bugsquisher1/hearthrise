@@ -499,6 +499,16 @@ async function reads(db) {
       const n = await count(level);
       if (n.weapon !== 1 || n.walk !== 0) bad.push(`TR-READS Level ${level}: the weapon is looked up ${n.weapon} times and the Roads walked ${n.walk}, for a hero with every Talent placed`);
     }
+    /* a Vow left to the player (hr_talent_config.vow_by_hand): its one point stays free, and is not one that waits for a walk */
+    const byHand = (await db.query('select r.id, r.weapon from public.hr_talent_roads r cross join public.hr_talent_config c where c.id and r.id = any (c.vow_by_hand) order by r.id limit 1')).rows[0];
+    if (!byHand) throw new Error('HARNESS: no Road leaves its Vow to the player');
+    await db.query('update public.hr_talent_disciplines set discipline = $2 where role_key = public.hr_hunt_weapon_of_as_it_was($1::uuid, 0)', [U, byHand.weapon]);
+    await db.query('update public.hero_talents set weapons = $2::jsonb where user_id = $1', [U, JSON.stringify({ [byHand.weapon]: { steps: { [byHand.id]: 1 } } })]);
+    const vow = await one(db, 'select public.hr_talent_now($1::uuid, 0)', [U]);
+    await db.query('update public.hero_talents set weapons = $2::jsonb, hearth = $3::jsonb where user_id = $1', [U, JSON.stringify(vow.weapons), JSON.stringify(vow.hearth)]);
+    if (vow.weapons[byHand.weapon].steps[byHand.id] !== 11) bad.push(`TR-READS CONTROL: ${byHand.id} stands at ${vow.weapons[byHand.weapon].steps[byHand.id]} steps, not one short of its Vow`);
+    const left = await count(200);
+    if (left.walk !== 0) bad.push(`TR-READS: the point left for ${byHand.id}'s Vow sends every read of the hero on a walk`);
   } finally { await db.query('rollback'); }
   return bad;
 }
@@ -541,8 +551,9 @@ const MUTANTS = [
   { name: 'a Road Point too few past Level 200', want: 'TR-POINTS', fn: 'hr_talent_road_points(integer)', find: '(v_l - 200) / 50', put: '(v_l - 201) / 50' },
   { name: 'the build it puts on is saved again', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: 'v_lost := array_remove(v_lost, b.weapon);', put: 'null;' },
   { name: 'a step the build lacks is dropped', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "and public.hr_talent_grown(s->'weapons'->b.weapon->'steps', b.build->'steps')", put: 'and true' },
-  { name: 'auto-spend takes the Vow', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: 'v_n >= c.steps - 1;', put: 'v_n >= c.steps;' },
-  { name: 'auto-spend changes a pick by hand', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: "case when r.id = m.id then r.picks[1] else 0 end", put: '0' },
+  { name: 'auto-spend never takes its Vow', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: 'when r.id = m.id and not v_hand then c.steps else', put: 'when false then c.steps else' },
+  { name: 'auto-spend swears the Vow it leaves to the player', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: 'v_hand := m.id = any (c.vow_by_hand);', put: 'v_hand := false;' },
+  { name: 'auto-spend changes a pick by hand', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: 'r.c1[1 + r.picks[1]]', put: 'r.c1[1]' },
   { name: 'the first offered Road is not the first', want: 'TR-WALK', fn: 'hr_talent_follow(text,jsonb)', find: 'r.first_offer desc, r.ord', put: 'r.ord desc' },
   { name: 'town Health leaves the Talents out', want: 'TR-HEALTH', fn: 'hr_vitals_of(uuid,integer)', find: '(10000 + b.bp)', put: '10000' },
   { name: 'a Bonus Rank of Health is worth a whole one', want: 'TR-HEALTH', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: 'h.bp * 5.0 * (r.n - c.hearth_max) / (r.n - c.hearth_max + 4)', put: 'h.bp * (r.n - c.hearth_max)' },

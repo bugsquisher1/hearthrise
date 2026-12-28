@@ -142,11 +142,11 @@ const cases = {
     const suggest = suggestText(M.root);
     const versioned = versionText(M.root);
     const calls = /\bversionOf\(/.test(engine) && /\babilitySkill\(/.test(engine) && /\bownHitSkill\(/.test(engine);
-    const amounted = amountText(M.root), amounts = /\bcastAmount\(/.test(engine) && /\bhitRange\(/.test(engine);
+    const amounted = amountText(M.root), amounts = /\bcastAmount\(/.test(engine) && /\bhitRange\(blow, row\)/.test(engine);
     const listed = listText(M.root), lists = /\bmoveOf\(discipline\b/.test(strip(readFileSync(join(M.root, 'src/core/hunt-spawn.js'), 'utf8')));
     const counted = countText(M.root), paired = fnText(readFileSync(join(M.root, 'src/data/abilities.js'), 'utf8'), 'export const pairOf = ', '\n');
-    /* (the engine rolls every hit through hitRange, which calls blowShare: the share's reader) */
-    const shaped = shapeText(M.root), shapes = /\bareaSpec\(/.test(engine) && /\bhitRange\(/.test(engine);
+    /* (the engine rolls every hit through hitRange(blow, row): another caller, the sentry turret or the big arrow's aim, is no hit, which calls blowShare: the share's reader) */
+    const shaped = shapeText(M.root), shapes = /\bareaSpec\(/.test(engine) && /\bhitRange\(blow, row\)/.test(engine);
     const partied = partyText(M.root), parties = /\bpartyOnly\(/.test(engine);
     const dead = [];
     const check = (kind, keys, display, suggested) => {
@@ -191,7 +191,7 @@ const mutants = [
   { name: '[late abilities] a bar plays both of a pair (nothing asks pairOf)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/conditions.js', "const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;", 'const p = null;']] },
   { name: '[late abilities] no blow reads that a tick goes through armor', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/damage.js', 'ability.pierces === true', 'false']] },
+    edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/ultimates.js', '...(STATUSES[id].pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/damage.js', 'ability.pierces === true', 'false']] },
   { name: '[late abilities] no monster reads that a hero slipped away', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/monster-roles.js', "hasEffect(h, 'unseen')", 'false'], ['src/core/hunt/targeting.js', " || hasEffect(hero, 'unseen')", '']] },
   { name: 'a row promises a field nothing reads', case: 'every-row-field-has-a-reader',
@@ -231,7 +231,7 @@ const mutants = [
     edits: [['src/data/condition-metrics.js', '.filter((s) => s.maxStacks > 1 && !s.hidden && !s.ground));', '.filter((s) => s.maxStacks > 1 && !s.ground));'],
       ['src/data/condition-metrics.js', '.filter((s) => !s.hidden && !s.ground).map((s) => s.id));', '.filter((s) => !s.ground).map((s) => s.id));']] },
   { name: '[e2] the status reader stops reading dealtPm by its field', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"]] },
+    edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"], ['src/core/hunt/pack-state.js', 'r.dealtPm < 0', "r['dealt' + 'Pm'] < 0"]] },
   { name: 'a persisted unit field nothing reads', case: 'every-persisted-unit-field-is-read',
     edits: [['src/core/hunt/abilities.js', "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int']]),", "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int'], ['slowUntil', 'int']]),"]] },
 ];

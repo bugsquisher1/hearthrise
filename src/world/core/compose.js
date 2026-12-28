@@ -44,6 +44,8 @@ import { lookDyeKey } from '../../data/outfits.js';
 import { markShapes } from './mark-shapes.js';
 import { atmosDraws } from './hunt-atmos.js';
 import { IMPACT_CHIPS, AIM_MARK } from '../../data/hunt-vfx.js';
+/* how high over the ground the name and bar of a body that is not drawn stand (`gone`), art px */
+const GONE_TOP = 20;
 import { toneAt, varietyIndex } from './ground-variety.js';
 import { roughEdgeSteps } from './ground-rough.js';
 import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
@@ -559,9 +561,9 @@ export function composeFrame(map, book, state, view, tables, T) {
   const aims = [];
   /* Where a placed thing's head is: the anchor column and the row its art's height reaches. */
   const head = (d) => {
-    const s = book.sprite(d.id);
-    const cx = d.x + s.anchor[0], foot = d.y + s.anchor[1];
-    return { cx, foot, top: foot - (s.height || 20) - (s.class === 'flier' ? s.hover || 0 : 0) };
+    const s = book.sprite(d.id), k = d.k || 1;
+    const cx = d.x + s.anchor[0] * k, foot = d.y + s.anchor[1] * k;
+    return { cx, foot, top: d.low ? foot - d.low : foot - (s.height || 20) * k - (s.class === 'flier' ? s.hover || 0 : 0) };
   };
   /* PROPS come from state, not the map row (a home's furniture follows the rooms
      you own): { id, x, y, ref, plate:{text,kind}, anim?, alpha? }, placed exactly like objects
@@ -572,7 +574,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (o.plate) { const hd = head(d); plates.push({ text: o.plate.text, kind: o.plate.kind, x: hd.cx, y: hd.top, alpha: 1, id: o.id, ref: o.ref || null }); }
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a
-     walk chosen by distance), alpha, grey (0..1 toward its corpse tone), recoil ([dx, dy] art px), hop (art px off the ground in a leap, name and bar with it), wade (art px of it under water: town-moments.js), under (drawn
+     walk chosen by distance), alpha, grey (0..1 toward its corpse tone), gone (its body not drawn: what stands in its place is an effect), big (drawn two for one from its feet: Twice the Size), recoil ([dx, dy] art px), hop (art px off the ground in a leap, name and bar with it), wade (art px of it under water: town-moments.js), under (drawn
      beneath the standing: a corpse), plate:{text,title?,kind,alpha?,yields? (gives way in a crowd: core/plates.js)}, bar, barKind, mana, badge, target, dye, pour, glow (a weapon glow tier), ride (riding.js rideOf: a mount under it, drawn on a town map only) }.
      dir is the cardinal; diag the diagonal of a diagonal step, drawn when the clip has it (core/facing.js). */
   /* the part of a wader's frame over the water: `wade` art px of it, up from its feet, are under (src/world/town-moments.js) */
@@ -622,9 +624,12 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* its pour (src/world/pour.js: the Burning Tower's fire), baked once a kind by the backend (monster-pour.js) */
     if (u.pour) Object.assign(d, { pour: u.pour });
     if (typeof u.glow === 'string' && u.glow) Object.assign(d, { glow: { tier: u.glow, phase: state.glowPhase === 1 ? 1 : 0 } }); // its weapon glow, the tier the server says it shows (GL-3: the hero's section, a walker's look, a seat), on the pulse's phase
+    /* TWO FOR ONE, whole pixels, its feet where they were; a body that is not drawn keeps its name and bar, low over what took its place */
+    if (u.big) { const at = book.sprite(u.id).anchor; d.k = 2; d.x -= at[0]; d.y -= at[1]; }
+    if (u.gone) { d.alpha = 0; d.low = GONE_TOP; }
     const { cx, foot, top } = head(d);
     /* After head(): a recoil moves the art alone, so a full box's blows never shake a name, a bar or the lamp. Reduced Motion holds it to 1 art px. */
-    if (u.recoil) { const [rx, ry] = state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil; d.x += rx; d.y += ry; }
+    if (u.recoil && !u.gone) { const [rx, ry] = state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil; d.x += rx; d.y += ry; }
     if (u.plate) plates.push({ text: u.plate.text, title: u.plate.title || null, kind: u.plate.kind, yields: u.plate.yields === true, x: cx, y: top - (u.bar == null ? 0 : 4), alpha: u.plate.alpha != null ? u.plate.alpha : u.alpha == null ? 1 : u.alpha,
       /* the plate names its owner, so a right-click on the NAME picks the unit too */ id: u.id, ref: u.ref || null, unit: u.unit != null ? u.unit : null });
     if (u.bar != null) {
@@ -727,7 +732,7 @@ export function composeFrame(map, book, state, view, tables, T) {
      `lift` x the art height of sprite `on` (a flier's hover added) above the tile's foot row;
      a one-shot past its last frame is not drawn. A still (a sprite with only an `idle` frame: a fuel
      chunk thrown into the Great Hearth) is drawn as itself, wherever its x and y put it. */
-  const chips = [], drops = [];
+  const chips = [], low = [], drops = [];
   for (const e of state.fx || []) {
     /* A BLOW'S CHIPS (hunt-vfx.js IMPACT_CHIPS): single palette pixels thrown out from the chest, falling, each on its own hashed line */
     if (e.chip) {
@@ -740,7 +745,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       continue;
     }
     if (e.pixels) {   // an effect drawn by its own rule, from the chest (the Chain Scythe's pull and circle: reap-marks.js, loaded with the hunt and never with the town)
-      chips.push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
+      (e.low ? low : chips).push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
       continue;
     }
     if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0, calm: !!e.calm, bits: state.bits || 'full' }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
@@ -766,7 +771,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
-    plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
+    plates, bars, floats, target, aims, chips, low, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits, units: state.units }) : null };
 }

@@ -13,6 +13,8 @@
 //   PP-6  the facts say it: Exclusive With, and Replaces while the other stands in another slot
 //   PP-7  a slot cools with the later cast of the two, so the one just picked in a hunt never reads ready while the other still cools
 //   PP-8  Press On's slot stops cooling when the monster this hero's Press On struck last falls, to anyone, and at no other monster's fall
+//   PP-9  an Ultimate: it takes both the ability it blocks and another Ultimate off the bar, is drawn first wherever its slot stands, with no place in
+//         the order the player sets, and what it blocks says so even when it comes first on the bar
 //
 //   node tests/pair-picks.mjs            the rules
 //   node tests/pair-picks.mjs --mutate   every planted defect must turn a rule RED
@@ -88,7 +90,7 @@ async function pure(base) {
   /* PP-6 */
   const facts = (id, wires, open, set = { discipline: 'destruction', role: 'mage' }) => {
     const q = { actionOf: (x) => x.action, facts: { bag: [], store: [], skills: skills(60), set }, alone: false, shares: '',
-      rivalOf: (x) => ({ rival: pairedWith(x) ? AF.actionName({ type: 'ability', id: pairedWith(x) }) : '', replaces: BD.rivalSlot(wires, open, { type: 'ability', id: x }) >= 0 }) };
+      rivalOf: (x) => ({ rival: pairedWith(x) ? AF.actionName({ type: 'ability', id: pairedWith(x) }) : '', replaces: BD.rivalSlots(wires, open, { type: 'ability', id: x }).length > 0 }) };
     return F.factsHtml(q, { kind: 'spells', name: id, action: { type: 'ability', id } }, false).html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   };
   const on = facts('hailfall', [spell('fireball'), null], 1), swap = facts('hailfall', [spell('fireball'), null], 0), hush = facts('hush', [], 0), slip = facts('slip_away', [], 0), barb = facts('barbed_arrow', [], 0);
@@ -127,20 +129,31 @@ async function pure(base) {
   ok('PP-8', cooling() && w.at.get('press_on') === 1000 && w.at.get('supply') === 1300, 'another monster fell and the clocks read ' + JSON.stringify([...w.at]));
   tell({ type: 'kill', u: 8, t: 40 }, 1500);
   ok('PP-8', !cooling() && w.at.get('lunge') === 1200, 'the struck monster fell and the clocks read ' + JSON.stringify([...w.at]));
+
+  /* PP-9 */
+  const club = [spell('cleave'), spell('turning_cut'), spell('topple')], big = BD.withPick(club, 0, spell('hammerfall'));
+  ok('PP-9', say(big) === 'hammerfall - -', 'Hammerfall picked over a Turning Cut and a Topple leaves ' + say(big));
+  const drawn = BG.barGroups(club, 'melee_dps');
+  ok('PP-9', drawn.groups[0].at[0] === 2 && !drawn.rank.has(2) && drawn.rank.get(0) === 1 && drawn.rank.get(1) === 2, 'with Topple in slot 3 the bar draws ' + JSON.stringify([drawn.groups[0].at, [...drawn.rank]]));
+  const late = AF.conflictsOf(club), said = late.get(1);
+  ok('PP-9', late.size === 1 && said && said.by === 2 && /Topple/.test(said.why), 'the ability Topple blocks says ' + JSON.stringify([...late]));
   return fails;
 }
 
 const MUTANTS = [
-  ['PP-1 a Save leaves both on the bar', 'src/shell/bar-draft.js', '  if (k >= 0) out[k] = null;\n  return out;', '  return out;'],
-  ['PP-2 a loadout keeps both', 'src/shell/bar-draft.js', '  if (k >= 0) { s.out = { i: k,', '  if (false) { s.out = { i: k,'],
-  ['PP-2 the one a pick took out never comes back', 'src/shell/bar-draft.js', '  if (s.out) { h.write(s.out.i, s.out.slot); s.out = null; }', '  s.out = null;'],
-  ['PP-3 a bar with both says nothing', 'src/shell/action-facts.js', '      if (a && rivals(a, b)) {', '      if (false) {'],
+  ['PP-1 a Save leaves both on the bar', 'src/shell/bar-draft.js', '  for (const k of gone) out[k] = null;\n', ''],
+  ['PP-2 a loadout keeps both', 'src/shell/bar-draft.js', '  for (const o of s.out) h.write(o.i, null);\n', ''],
+  ['PP-2 the one a pick took out never comes back', 'src/shell/bar-draft.js', '  for (const o of s.out) h.write(o.i, o.slot);\n', ''],
+  ['PP-3 a bar with both says nothing', 'src/shell/action-facts.js', '      if (a && j !== big && rivals(a, b)) {', '      if (false) {'],
   ['PP-3 the first counts while it is off', 'src/shell/action-facts.js', "const rivals = (a, b) => a.enabled !== false && ", 'const rivals = (a, b) => '],
   ['PP-4 a cell offers the other of a pair', 'src/shell/bar-groups.js', 'else if (!rivalsOf(r.id).some((o) => held.has(o))) o.add.push(r.id);', 'else o.add.push(r.id);'],
   ['PP-5 Add to Bar adds it beside the other', 'src/shell/bar-assign.js', 'held.has(o) || todo.slice', 'todo.slice'],
   ['PP-7 the one just picked reads ready', 'src/shell/action-facts.js', 'return Number.isFinite(its) && !(last[1] >= its) ? [other, its] : last; }, [id,', 'return last; }, [id,'],
   ['PP-8 Press On cools on after the monster it struck falls', 'src/shell/action-facts.js', "if (ev.type === 'kill') { for", "if (ev.type === 'kill') { if (false) for"],
   ['PP-8 any fall readies Press On', 'src/shell/action-facts.js', 'if (t === ev.t) { w.struck', 'if (t) { w.struck'],
+  ['PP-9 two Ultimates stay on a bar', 'src/shell/bar-draft.js', '  for (const k of gone) out[k] = null;\n', '  if (gone.length) out[gone[0]] = null;\n'],
+  ['PP-9 an Ultimate is drawn where its slot stands', 'src/shell/bar-groups.js', 'if (isUltimate(sl.action.id)) { first.push(i); return; }', ''],
+  ['PP-9 an Ultimate reads as blocked by what it blocks', 'src/shell/action-facts.js', 'a && j !== big && rivals', 'a && rivals'],
   ['PP-6 the facts never name the pair', 'src/shell/windows/action-iron/facts.js', '(p.rival && !p.replaces ? row(', '(false ? row('],
 ];
 

@@ -71,7 +71,7 @@ import { landHit, restart, slowedWindup, rowOf } from './damage.js';
 import { stepsOn } from './amount.js';
 import { swingRow, spellCdOf } from './boss-phases.js';
 import { healTaken } from './heal-cut.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, isHeld } from './status-effects.js';
 import { spendFlag, spendOnce } from './status.js';
 import { breaksOff } from './danger.js';
 import { knockDown } from './knockdown.js';
@@ -178,7 +178,8 @@ function castTarget(inst, u, sp) {
   const t = unitById(inst, u.target);
   if (!t || !t.alive || !isEnemy(u, t)) return null;
   const d = cheb(u, t);
-  return d > sp.range || (d > 1 && !los(inst.grid, u, t)) ? null : t;
+  /* (blinded, White Out: only what it can touch) */
+  return d > (hasEffect(u, 'blinds') ? 1 : sp.range) || (d > 1 && !los(inst.grid, u, t)) ? null : t;
 }
 
 /* Start spell `id` (row `sp`) when its caster can: in a fight, standing, with a target (castTarget). Its shape is placed now; a
@@ -321,7 +322,7 @@ export function castSpells(inst, sc) {
       continue;
     }
     /* A SILENCED caster (status-effects.js: Cold Palm's Silenced) starts nothing while it lasts; its waits run on, so it casts when it ends */
-    if (hasEffect(u, 'stuns')) continue;
+    if (isHeld(u)) continue;
     /* (an attack with a Counter ignores silence: Hush is no second way to stop one) */
     const hushed = hasEffect(u, 'silence');
     for (const id of list) {

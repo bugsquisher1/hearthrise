@@ -23,7 +23,7 @@ import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-se
 import { abilitySays } from '../../ability-says.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { costWords, pressOf, vowSays } from './panel.js';
-import { BIG_ELSEWHERE, bigIn, bigOf, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
+import { BIG_ELSEWHERE, bigIn, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
 
 const FREE_TO = TALENT_RESET.freeUntilLevel;
 const row = (label, value, o = {}) => ({ p: 'row', label, value: String(value), ...o });
@@ -67,7 +67,7 @@ function autoPop(v, sc) {
   const hand = v.tl.hand, b = buildOf(v.tl, hand), deep = deepRoads(b), back = v.tl.refunded > 0 && v.tl.asks, pick = followed(v, sc);
   const shut = (id) => deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
-    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigOf(r) ? [[t('roads.big_move'), t('roads.by_hand_only', { name: bigOf(r).n }), 'big']] : bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
+    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
   return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: true,
     acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
     parts: /** @type {any[]} */ (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])

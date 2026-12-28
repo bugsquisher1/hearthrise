@@ -118,13 +118,16 @@ export async function pure(base) {
   const L = await load(base), bad = [], say = (r, x) => bad.push(r + ' ' + x), all = Object.keys(HEROES);
   for (const d of all) for (const on of [PLAIN, ALL]) {
     const tab = tabOf(L, d, on), hits = {}, what = d + (on === ALL ? ' with everything' : ' plain');
-    for (let seed = 1; seed <= 8; seed++) for (const [k, list] of Object.entries(clean(L, fight(L, d, on, seed)))) (hits[k] = hits[k] || []).push(...list);
+    /* (more fights for a hero whose own Bleeds are nearly always on the creature: few of its blows land on a clean one) */
+    for (let seed = 1; seed <= 8 || (seed <= 32 && (hits.basic || []).length < 24); seed++) for (const [k, list] of Object.entries(clean(L, fight(L, d, on, seed)))) (hits[k] = hits[k] || []).push(...list);
     for (const [k, list] of Object.entries(hits)) {
       const r = tab.find((x) => x.id === k), row = L.AB.ABILITIES[k];
       if (!r) { say('HN-FIGHT', what + ' lands ' + k + ', which the tab leaves out'); continue; }
       /* (an ability that lands harder with no ally beside its hero: this fight is one hero's) */
       const alone = row ? L.AB.alonePmOf(row, true) / 1000 : 1, lo = Math.min(...list) / alone, hi = Math.max(...list) / alone;
-      if (lo < r.min - 1 || hi > r.max + 1) say('HN-FIGHT', what + ': ' + k + ' landed ' + lo + ' to ' + hi + ', the tab says ' + r.min + ' to ' + r.max);
+      /* (a heal that also strikes: the tab's row is its healing, the blow is a share of a basic attack) */
+      const of = r.kind === 'heal' && row.wave ? { min: tab[0].min * row.wave.sharePm / 1000, max: tab[0].max * row.wave.sharePm / 1000 } : r;
+      if (lo < of.min - 1 || hi > of.max + 1) say('HN-FIGHT', what + ': ' + k + ' landed ' + lo + ' to ' + hi + ', the tab says ' + of.min + ' to ' + of.max);
       if (k === 'basic' && (list.length < 20 || lo > r.min * 1.12 || hi < r.max * 0.88)) say('HN-FIGHT', what + ': ' + list.length + ' basic attacks came nowhere near ' + r.min + ' to ' + r.max + ': ' + lo + ' to ' + hi);
     }
     if (Object.keys(hits).length < 2) say('HN-FIGHT', what + ' used no ability');

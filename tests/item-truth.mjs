@@ -227,7 +227,7 @@ const RULES = {
 const A = 'src/core/hunt/amount.js';
 const MUTANTS = [
   { name: 'the damage row names no place', rule: 'IT-6', edits: [['src/data/text/bag.js', "iv_strength: 'Strength'", "iv_strength: 'Melee Damage'"]] },
-  { name: 'no hit is critical', rule: 'IT-7', edits: [[A, '  c.crit = chance > 0 && c.rng.chance(chance / 1000);', '  c.crit = false;']] },
+  { name: 'no hit is critical', rule: 'IT-7', edits: [[A, '  c.crit = (chance > 0 && c.rng.chance(chance / 1000)) || (isFoe(target) && isHero(source) && sureCrit(source, target, c.tag));', '  c.crit = false;']] },
   { name: 'Strength moves nothing again', rule: 'IT-6', edits: [['src/core/member.js', 'const gearPm = itemsPm + strengthPartPm(c.equipment, c.items, level);', 'const gearPm = itemsPm;']] },
   { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);', '+ mightSteps(source);']] },
   { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },

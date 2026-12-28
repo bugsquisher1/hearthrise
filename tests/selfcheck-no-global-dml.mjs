@@ -1146,6 +1146,18 @@ export const ACKNOWLEDGED = {
       "'xp', round(coalesce((v_xp->>'level')::numeric, 0) / p_wall_h),",
     ],
   },
+  '3503-free-ultimates-talents.sql :: dml :: update hero_talent_builds': {
+    verdict: 'backfill',
+    sites: 1,
+    why: 'Section 2 is the file\'s WORK, not its self-check: a saved build that picked one of the eight Ultimate '
+       + 'Abilities (free with the tree now, Tyler 2026-12-28) holds that tree\'s recommended Talent there, as the '
+       + 'learned builds beside it do. Only a pick naming a retired choice is met, no point or price moves, and a '
+       + 're-apply finds none.',
+    proof: [
+      "where b.build->'picks'->>v_key = v_was;",
+      "raise notice 'FREE-ULTIMATES: % learned builds and % saved builds moved', v_n, v_b;",
+    ],
+  },
   '2026-11-27-account-depot.sql :: call :: hr_depot_fold': {
     verdict: 'staged-backfill',
     sites: 1,

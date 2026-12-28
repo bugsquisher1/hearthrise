@@ -7,6 +7,7 @@
 import { COMBAT_BALANCE } from '../core/combat.js';
 import { holds } from '../core/hunt/conditions.js';
 import { rowFor } from '../core/hunt/talent-rows.js';
+import { FULL, noted } from '../core/hunt/pack-state.js';
 import { coolOf } from '../core/hunt/status-effects.js';
 import { stepsOn, blowAmount, healAmount, manaOn, supplyOn } from '../core/hunt/amount.js';
 import { PIPE_TOP, landHit } from '../core/hunt/damage.js';
@@ -61,6 +62,9 @@ export function castView(live, unit, id, version, pm) { const h = at(live, unit)
 
 /** The cooldown of ability `id` as hero `unit` casts it now (its talents and a drink's cut counted), in ms. Null with no hunt running. */
 export function cooldownOf(live, unit, id) { const h = at(live, unit), row = h ? rowFor(h.u, id) : null; return row ? coolOf(h.u, row.cdMs) : null; }
+
+/** How many kills have filled ability `id` of hero `unit`, of the ones it waits for: [have, need]. Null for one that waits for none, or with no hunt running. */
+export function filledOf(live, unit, id) { const h = at(live, unit), row = h ? rowFor(h.u, id) : null; return row && row.fills ? [noted(h.u, FULL) || 0, row.fills] : null; }
 
 /** What a food (`stat` 'hp') or a drink ('mana') of `n` restores to hero `unit` on this ground. Null with no hunt running. */
 export function restores(live, unit, stat, n) { const h = at(live, unit); return h ? supplyOn({ world: h.w.world, ground: h.w.ground }, h.u, stat, n) : null; }

@@ -40,6 +40,7 @@ import { carriesOver, rerolls } from './doll.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { friendsOf } from './piece-give.js';
 import { huntHold, skillWord, wornName } from './item-facts.js';
+import { roleName } from '../../role-name.js';
 import { itemOf, ledTo, ringsOf } from '../../item-verdicts.js';
 
 /** The heroes of friends the server says a Rare may be given to. */
@@ -210,7 +211,7 @@ function askHtml(st, sub, o) {
     for (const r of raiseRows(st.cs, sub.piece)) row(...r);
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
-    row(t('details.hero'), ask.hero); row(t('details.removes_k'), ask.off);
+    row(t('details.hero'), ask.hero); if (ask.move) row(t('details.why_role'), roleName(ask.move.from) + ' → ' + roleName(ask.move.to)); if (ask.off) row(t('details.removes_k'), ask.off);
   } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
   else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
   else if (ask.kind === 'outfit') {

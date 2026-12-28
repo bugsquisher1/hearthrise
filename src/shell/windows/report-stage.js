@@ -29,7 +29,7 @@ import { moveStorageMany } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
-import { ledTo, rowsFor } from '../item-verdicts.js';
+import { ledTo, roleMove, rowsFor } from '../item-verdicts.js';
 import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.js';
 import { putOn } from './inventory/piece-acts.js';
 import { statName, statText, roleWords, huntHold } from './inventory/item-facts.js';
@@ -39,7 +39,8 @@ import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { playOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
-import { asksFirst, holdAsks } from '../armed-ask.js';
+import { roleName } from '../role-name.js';
+import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { leaveNow } from '../return-report.js';
 import '../../data/text/late/early.js';
 import { skillWord } from '../training-words.js';
@@ -160,10 +161,13 @@ export function verdictsOf(heroes, p, placed = !!p.worn) {
   return out;
 }
 
+/* the ask before Rare `p` changes hero `o`'s role */
+const roleKey = (o, p) => 'role:' + (o ? o.slot : '') + ':' + (p ? p.id : '');
+
 /* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
    offered "Equip on Liss", the healer, "Removes Practice Staff"), and so is one that costs a hero more than it gives (playtest 2026-12-24: "Equip on
    Maela" lit under Item Level −10, Magic Attack −4) */
-const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' && ledTo(v.row || {});
+const leads = (v, k) => !!v && v.key === k && ledTo(v.row || {});
 
 /**
  * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it is Recommended for, else one it is a Trade-off for (the hero on
@@ -172,7 +176,7 @@ const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' 
  */
 export function heroFor(heroes, verdicts, viewed) {
   const order = [viewed].concat(heroes.filter((o) => o !== viewed)).filter((o) => o && heroes.includes(o));
-  const by = (k) => order.find((o) => leads(verdicts.get(o.slot), k)), suits = (v) => !!v && (v.key === 'down' || v.key === 'same') && !!v.row && !v.row.offRole;
+  const by = (k) => order.find((o) => leads(verdicts.get(o.slot), k)), suits = (v) => !!v && (v.key === 'down' || v.key === 'same') && !!v.row && !v.row.offRole && !v.row.otherArm;
   return (by('best') || by('side') || order.find((o) => suits(verdicts.get(o.slot))) || viewed).slot;
 }
 
@@ -413,7 +417,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   show('.is-next button', inked && wait.length > 0);
   /* the hunt's rule that holds Equip off, in Item Details' two words, and where it can be done (review 2026-12-23 H78: a sentence lay over the hero's
      name); it is lit only for the hero it is Recommended for, or a Trade-off while it is Recommended for nobody */
-  const hold = can ? huntHold(v.row, p.base, p) : null, why = hold ? [hold.why, hold.town ? t('details.why_town') : ''].filter(Boolean).join(' · ') : '', wear = show('.rr-wear', can, can ? t('bag.piece_wear_on', { name: nameOf(who) }) : '');
+  const hold = can ? huntHold(v.row, p.base, p) : null, why = hold ? [hold.why, hold.town ? t('details.why_town') : ''].filter(Boolean).join(' · ') : '', wear = show('.rr-wear', can, can ? (askStands(st, roleKey(who, p)) ? t('controls.sure') : t('bag.piece_wear_on', { name: nameOf(who) })) : '');
   cls(wear, 'is-primary', can && (leads(v, 'best') || (leads(v, 'side') && ![...verdicts.values()].some((x) => x.key === 'best'))));
   if (hold) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
@@ -572,6 +576,8 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     /* the item leaves the row, so the foot says where it went */
     const tell = (word) => { if (foot !== st) foot.msg = word + ': ' + pieceName(p) + ' (' + nameOf(o) + ')'; return ''; };
     if (!v || v.key === 'no' || p.worn || st.pending || huntHold(v.row, p.base, p)) return true;
+    const move = roleMove(v.row);
+    if (asksFirst(st, move && { key: roleKey(o, p), words: nameOf(o) + ': ' + t('details.role_to', { role: roleName(move.to) }) })) { repaint(); return true; }
     runIntent(st, repaint, () => putOn(ctx.account, o, p, v.row.slot), t('bag.equipping'), () => tell(t(huntEquipOf(o).some((x) => x.piece === p.id) ? 'summary.rr_coming' : 'summary.rr_worn')), o);
     return true;
   }

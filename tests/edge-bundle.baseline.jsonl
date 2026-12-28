@@ -433,3 +433,4 @@
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"249561fc","on":"2026-12-28","fn":"hr-accrue","bytes":2433,"why":"the way back for v0.3.58: v0.3.56's engine with the five Level 30 rings and earrings (their rows and stats)"}
 {"id":"2e6ef2af","on":"2026-12-28","fn":"hr-accrue","bytes":183,"why":"the way back for v0.3.58 keeps a bar slot that names a rune for the four Rupture attacks"}
+{"id":"34690385","on":"2026-12-28","fn":"hr-accrue","bytes":194,"why":"the way back for v0.3.58 keeps a bar slot saved with one of the four tests the Ultimate Abilities add"}

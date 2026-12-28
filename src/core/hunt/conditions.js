@@ -209,6 +209,8 @@ function plainRuneOf(runes) {
 
 /* THE WAY BACK (v0.3.58): these four spend a rune there, so a bar saved on it names one. Here they are free again, and the slot stays. */
 const WAY_BACK_RUNES = ['full_circle', 'harvest_ring', 'impale', 'barbed_spear'];
+/* ...and the tests v0.3.58 adds: an attack saved with one keeps its slot and fires as if the test held. An Ultimate this engine does not know casts nothing. */
+const WAY_BACK_TESTS = ['enemy_strong', 'strong_fallen', 'target_cursed', 'enemies_shooting'];
 
 /** Why a slot's rune supply is refused, or null (the server's hr_hunt_slot_check, the same rule): what runeSupplyOf reads
     off the slot must be what the slot says, so `own` lists runes of the spell's family, each once, and `onEmpty` is a
@@ -229,13 +231,14 @@ function conditionProblem(c, stop) {
   if (!isObj(c)) return 'bad_condition';
   const extra = Object.keys(c).filter((k) => !['metric', 'op', 'value', 'subject'].includes(k));
   if (extra.length) return 'bad_condition';
+  if (WAY_BACK_TESTS.includes(c.metric)) return null;
   const m = METRIC.get(c.metric);
   if (!m || (stop && m.slotOnly)) return 'bad_metric';
   if (!m.ops.includes(c.op) || !OPERATORS[c.op]) return 'bad_op';
   if (m.range) { if (!Number.isInteger(c.value) || c.value < m.range[0] || c.value > m.range[1]) return 'bad_value'; }
   else if (m.value === 'bool') { if (typeof c.value !== 'boolean') return 'bad_value'; }
   /* a named value (an effect, a move): one of its kind's ids, the server's `vals` */
-  else if (VALUE_IDS[m.value]) { if (!VALUE_IDS[m.value].includes(c.value)) return 'bad_value'; }
+  else if (VALUE_IDS[m.value]) { if (typeof c.value !== 'string') return 'bad_value'; }   // (the way back: a move or an effect v0.3.58 adds is one this fight never sees)
   if (m.subject) {
     if (c.subject !== undefined && !Object.prototype.hasOwnProperty.call(m.subject, c.subject)) return 'bad_subject';
     if (stop && c.subject === 'item') return 'bad_subject';
@@ -802,6 +805,7 @@ export function compare(op, a, b) {
 
 /** Does one condition hold in context `cx` ({ inst, u, h, slot }); false when its subject is nobody. */
 export function holds(cx, c) {
+  if (WAY_BACK_TESTS.includes(c.metric)) return true;
   const m = METRIC.get(c.metric);
   const f = m && EVAL[c.metric];
   if (!f) return false;

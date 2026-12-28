@@ -20,11 +20,11 @@ import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
 
-/** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands) and worn ammo id (null: none), as the envelope says. */
+/** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands), worn ammo id (null: none) and whether it carries a shield, as the envelope says. */
 export function wornCombatOf(cs) {
-  const eq = /** @type {{weapon?: string, ammo?: string}} */ (equipmentOf(cs) || {});
+  const eq = /** @type {{weapon?: string, ammo?: string, shield?: string}} */ (equipmentOf(cs) || {});
   const w = eq.weapon && ITEMS[eq.weapon];
-  return { weapon: w ? w.weaponType || null : 'neutral', ammo: eq.ammo && ITEMS[eq.ammo] ? eq.ammo : null };
+  return { weapon: w ? w.weaponType || null : 'neutral', ammo: eq.ammo && ITEMS[eq.ammo] ? eq.ammo : null, shield: !!eq.shield && (ITEMS[eq.shield] || {}).offhand === 'shield' };
 }
 
 /* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */

@@ -105,7 +105,8 @@ function clean(L, evs) {
   const on = new Map(), by = {}, key = (e) => e.t + ':' + e.status;
   for (const e of evs) {
     if (e.type === 'mark') on.set(e.t + ':mark', 1);
-    if (e.type === 'status_on') on.set(key(e), 1);
+    /* (a Steel Arrow's Winded lowers what the creature deals, never what it takes) */
+    if (e.type === 'status_on' && e.status !== 'steel_edge') on.set(key(e), 1);
     if (e.type === 'status_off') on.delete(key(e));
     if (e.type !== 'dmg' || e.max !== undefined || e.dot || e.follow || e.crit || [...on.keys()].some((k) => k.startsWith(e.t + ':'))) continue;
     (by[e.ability] = by[e.ability] || []).push(e.amount);
@@ -117,7 +118,7 @@ export async function pure(base) {
   const L = await load(base), bad = [], say = (r, x) => bad.push(r + ' ' + x), all = Object.keys(HEROES);
   for (const d of all) for (const on of [PLAIN, ALL]) {
     const tab = tabOf(L, d, on), hits = {}, what = d + (on === ALL ? ' with everything' : ' plain');
-    for (let seed = 1; seed <= 5; seed++) for (const [k, list] of Object.entries(clean(L, fight(L, d, on, seed)))) (hits[k] = hits[k] || []).push(...list);
+    for (let seed = 1; seed <= 8; seed++) for (const [k, list] of Object.entries(clean(L, fight(L, d, on, seed)))) (hits[k] = hits[k] || []).push(...list);
     for (const [k, list] of Object.entries(hits)) {
       const r = tab.find((x) => x.id === k), row = L.AB.ABILITIES[k];
       if (!r) { say('HN-FIGHT', what + ' lands ' + k + ', which the tab leaves out'); continue; }

@@ -19,13 +19,14 @@ import '../../../data/text/late/ironhud.js';
 import '../../../data/text/late/bench.js';
 import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
-import { toolTip } from '../work-bench.js';
+import { toolTip, toolLeft } from '../work-bench.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { KINDS, TRADES, WORK_BENCHES } from '../../../data/trades.js';
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
+import { perkLine } from '../../supply-says.js';
 import { workCategoryOf } from '../../../data/work-categories.js';
 import { tradeJobsOf, workDayOf, workDayLeftAt, daySpent, openJobOf } from '../../../session/trade-sections.js';
 import { serverNowOf, huntOf } from '../../../session/hunt-sections.js';
@@ -161,6 +162,13 @@ function tradeOf(st, view) {
   return open ? open.trade : RACK[0];
 }
 
+/** The jobs that can start first, the one running with them, each half in the server's order (2026-12-27, 28: the one job with its materials lay under 16
+    without). Pure. */
+export function startsFirst(list, running) {
+  const on = (r) => !r.quote || opensNow(r) || r.id === running;
+  return list.filter(on).concat(list.filter((r) => !on(r)));
+}
+
 /* THE JOB PICKED: the view's when it is this trade's, else the running job's, else the trade's first open job, else its lead */
 function pickOf(st, view, shown) {
   const job = st.jobs && st.jobs.job;
@@ -226,9 +234,9 @@ function patchBench(root, ctx, st, view, trade) {
     text(box.querySelector('.wk-bn-name'), t('bench.place_' + trade));
     text(box.querySelector('.wk-bn-tier'), t('bench.no_tiers'));
     markup(box.querySelector('.wk-steps'), '');
-    const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null, life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null;
+    const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, left = toolLeft(w, trade);
     markup(box.querySelector('.wk-bn-next'), item && w && w.tool && w.tool.wearsFrom ? esc(t('work.tool_new', { name: itemNameFor(item, 1), level: whole(w.tool.wearsFrom) }))
-      : item && tr && life ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(Math.max(0, life - tr.wornMs)) })) : '');
+      : item && left !== null ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(left) })) : '');
   }
   attr(box.querySelector('.wk-bn-next'), 'title', b ? null : toolTip(st.list.work, trade));
   prop(box.querySelector('.wk-steps'), 'hidden', !b);
@@ -260,7 +268,7 @@ export function patchIron(root, ctx, st0) {
   /* the trade's jobs a hero can take (open, or short of an ingredient) and the next one its Level or a hunting ground opens, greyed; one a link or Party
      Supplies asked for stands with them, shut or not, so the board never shows a different job */
   const all = st.list.rows.filter((r) => r.trade === trade), lead = leadOf(st, trade), lv = st.jobs && st.jobs.trades[trade] ? st.jobs.trades[trade].level : 0;
-  const shown = all.filter((r) => r === lead || r.id === view.pick || (job && job.recipe === r.id) || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked')));
+  const shown = startsFirst(all.filter((r) => r === lead || r.id === view.pick || (job && job.recipe === r.id) || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked'))), job ? job.recipe : null);
   const pick = pickOf(st, view, shown);
   text(root.querySelector('.wk-jobs-h'), t('bench.trade_jobs', { trade: TRADES[trade].name }));
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {
@@ -275,7 +283,7 @@ export function patchIron(root, ctx, st0) {
   inSight(root.querySelector('.wk-jobs'), trade + '|' + pick);
   /* THE BOARD: the picked job as a conversion and its order (./order.js) */
   const r = shown.find((x) => x.id === pick) || null, running = !!job && !!r && job.recipe === r.id;
-  patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs), goods: r ? goodsName(r.face, r.name) : '', what: r ? whatOf(r.face) : '' });
+  patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs), goods: r ? goodsName(r.face, r.name) : '', what: r ? whatOf(r.face) : '', perk: r ? perkLine(r.face) : '' });
   patchProg(root, ctx, st, trade, r && !running ? orderXp(st, r) : null);
   patchBench(root, ctx, st, view, trade);
   paintFaces(root, ctx);

@@ -4,12 +4,12 @@
 // PURE. No canvas and no server value: the same map, clock and view give the same picture on every client.
 //   poolLevels(o)   a light's rings as a grid of steps 0..steps, its edge wandering a px or three, stopped at walls
 //   rockAt(...)     how deep in rock a tile is: what a pool stops at
-//   litProps(map)   the lights of a map's lit props that cast none in the map itself
+//   litProps(map)   the lights of a map's lit props that cast none in the map itself, and its lit spots
 //   flashesOf(fx)   the effects that light the ground now
 //   poolsOf(...)    every pool of a frame, in art px
 //   boxesOf(...)    the parts of a view its pools touch
 // ════════════════════════════════════════════════════════════════════════
-import { POOL, FLASH, LIT_PROPS, PANES } from '../../data/world/pool-light.js';
+import { POOL, FLASH, LIT_PROPS, LIT_SPOTS, PANES } from '../../data/world/pool-light.js';
 
 const RAYS = 720;
 
@@ -79,7 +79,7 @@ const props = new WeakMap();
 export function litProps(map) {
   let out = props.get(map);
   if (!out) {
-    out = (map.objects || []).filter((o) => LIT_PROPS[o.id]).map((o) => ({ x: o.x + (o.fw || 1) / 2, y: o.y + (o.fh || 1) / 2, radius: LIT_PROPS[o.id][0], tint: LIT_PROPS[o.id][1] }));
+    out = (map.objects || []).filter((o) => LIT_PROPS[o.id]).map((o) => ({ x: o.x + (o.fw || 1) / 2, y: o.y + (o.fh || 1) / 2, radius: LIT_PROPS[o.id][0], tint: LIT_PROPS[o.id][1] })).concat((LIT_SPOTS[map.look] || LIT_SPOTS[map.id] || []).map(([x, y, radius, tint]) => ({ x, y, radius, tint })));
     props.set(map, out);
   }
   return out;

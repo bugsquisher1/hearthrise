@@ -21,6 +21,7 @@ import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord, setSwitch
 import { devicePref, setDevicePref } from '../render/device-prefs.js';
 import { uiIron } from '../render/ui-skin.js';
 import { setStyle } from '../render/ui-style.js';
+import { gmOf } from '../session/character-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { pageLang, fold } from '../data/lang.js';
 import { keylessOn } from './key-words.js';
@@ -35,6 +36,7 @@ export const peersOf = (ctx) => {
 /* A key row (Controls) is listed only where there are keys: never on a touch screen or the phone layout, by tab or by search (QA pass 14). */
 export function visible(ctx, row) {
   if (row.type === 'hotkey' && keylessOn(ctx)) return false;
+  if (row.id === 'ui.tips' && gmOf(ctx.character)) return false;   // the Game Master has none (launcher-coach.js tipsOn)
   return typeof row.visibleWhen !== 'function' || row.visibleWhen(ctx) !== false;
 }
 

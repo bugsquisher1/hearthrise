@@ -10,6 +10,9 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 
+/** What the server keeps for Buy Back (hr_store_sales_of c_most): the newest lines sold, a stack or a Rare each, for an hour. */
+export const BUYBACK_LINES = 10;
+
 const ITEM = /^[a-z0-9_]{1,64}$/, SALE = /^[1-9][0-9]{0,17}$/;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const whole = (n) => (Number.isSafeInteger(Number(n)) && Number(n) >= 0 ? Number(n) : null);

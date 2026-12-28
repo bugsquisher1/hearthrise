@@ -40,8 +40,9 @@
 // ci-run: node tests/gear-cuts.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
-import { GEAR_CUTS, FINE } from '../src/data/gear-profiles.js';
-import { CUT_IDS, CUT_OF, baseOfCut } from '../src/data/gear-cuts.js';
+import { GEAR_CUTS, FINE, MASTERWORK } from '../src/data/gear-profiles.js';
+import { GEAR_STEPS } from '../src/data/gear-steps.js';
+import { CUT_IDS, CUT_OF, MASTERWORK_BASES, masterworkOf, baseOfCut } from '../src/data/gear-cuts.js';
 import { ITEMS } from '../src/data/items.js';
 import { rollDropTable } from '../src/core/drops.js';
 import { rngFrom, mulberry32 } from '../src/core/rng.js';
@@ -106,8 +107,10 @@ export function check(o) {
     if (a !== want) { out.push('GC-3 ' + id + ' sells for ' + a + ', its base ' + c.base + ' for ' + b + ', so it should sell for ' + want); if (++priced > 5) break; }
   }
   /* GC-8 */
-  const L = o.levers;
+  const L = o.levers, RARE = GEAR_STEPS.rarityLevels.rare;
   if (!(L.fine.levels >= 2 && L.fine.levels <= 4)) out.push('GC-8 Fine adds ' + L.fine.levels + ' item Levels, outside 2 to 4');
+  /* a Masterwork beats an old Fine piece and never a Rare */
+  if (!(L.masterwork.levels > L.fine.levels + 2 && L.masterwork.levels < RARE)) out.push('GC-8 a Masterwork adds ' + L.masterwork.levels + ' item Levels, outside Fine to under a Rare: ' + RARE);
   for (const [c, r] of Object.entries(L.cuts)) if (!(r.pm >= 200 && r.pm <= 400)) out.push('GC-8 cut ' + c + ' moves ' + r.pm + ' pm, outside 200 to 400');
   if (!(L.off >= 150 && L.off <= 500)) out.push('GC-8 another weight lands at ' + L.off + ' pm, outside 150 to 500');
   /* GC-9: a sword and plate hero over one table, seeded, beside the same table with no fit: the draws match, the plate line whole, the rest a share */
@@ -249,6 +252,11 @@ export function check(o) {
   const arms = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(smith, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [smith]).lines.map((l) => l.item + '*' + l.qty).join(); };
   for (const [what, rows, want] of [['a hammer hero\'s one scythe stays', { iron_scythe: 1 }, ''], ['...its second copy goes', { iron_scythe: 2 }, 'iron_scythe*1'], ['the better of two swords stays', { iron_sword: 1, banded_sword: 1 }, 'iron_sword*1'],
     ['an older hammer goes', { iron_warhammer: 1 }, 'iron_warhammer*1'], ['a bow goes', { longbow: 1 }, 'longbow*1']]) if (arms(rows) !== want) out.push('GC-10 ' + what + ': sells "' + arms(rows) + '", want "' + want + '"');
+  /* ...and one plain piece whose Masterwork a hero would put on (Tyler 2026-12-27), never the worn one's older kind nor a second copy */
+  const tanks = hero(0, 'Hollis', { weapon: 'steel_sword_fine', body: 'steel_platebody_fine' }, 45), better = hero(0, 'Hollis', { weapon: 'mithril_sword', body: 'mithril_platebody' }, 55);
+  const base = (h, rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(h, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [h]).lines.map((l) => l.item + '*' + l.qty).join(); };
+  for (const [what, h, rows, want] of [['one base for a Masterwork stays', tanks, { steel_sword: 3, steel_platebody: 1 }, 'steel_sword*2'], ['...a piece no Masterwork is made of goes', tanks, { iron_platebody: 1 }, 'iron_platebody*1'],
+    ['...and it goes once its Masterwork is an upgrade for nobody', better, { steel_sword: 1, steel_platebody: 1 }, 'steel_sword*1,steel_platebody*1']]) if (base(h, rows) !== want) out.push('GC-10 ' + what + ': sells "' + base(h, rows) + '", want "' + want + '"');
   /* GC-11 THE PRACTICE GEAR IS SPARE FROM LEVEL 10 (played 2026-12-24: six practice weapons in a Level 60 bag, no sale took one), and stays before it */
   const kitIn = (level) => { const h = hero(0, 'Hollis', { weapon: 'iron_sword' }, level), b = ['practice_sword', 'practice_bow', 'practice_staff'].map((id) => ({ id, qty: 1 }));
     return o.spare(h, b, { locked: new Set(['practice_staff']), loot: {} }, { bids: new Map(b.map((x) => [x.id, 1])), store: null }, [h]).lines.map((l) => l.item).join(); };
@@ -284,10 +292,12 @@ export function check(o) {
 }
 
 const live = () => ({ roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, rows: (m) => (MONSTERS[m] || {}).drops || [], groundRows: (g) => g.drops || [], levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
+  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, rows: (m) => (MONSTERS[m] || {}).drops || [], groundRows: (g) => g.drops || [], levers: { fine: FINE, masterwork: MASTERWORK, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
   ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
+  ['GC-8', 'a Masterwork no better than Fine', (o) => { o.levers = { ...o.levers, masterwork: { levels: FINE.levels } }; }],
+  ['GC-8', 'a Masterwork as good as a Rare', (o) => { o.levers = { ...o.levers, masterwork: { levels: 13 } }; }],
   ['GC-8', 'Fine a whole tier up', (o) => { o.levers = { ...o.levers, fine: { ...FINE, levels: 20 } }; }],
   ['GC-8', 'the cuts too small to feel again', (o) => { o.levers = { ...o.levers, cuts: { ...GEAR_CUTS, heavy: { ...GEAR_CUTS.heavy, pm: 150 } } }; }],
   ['GC-8', 'another weight as often as your own', (o) => { o.levers = { ...o.levers, off: 1000 }; }],

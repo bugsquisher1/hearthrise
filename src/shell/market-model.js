@@ -19,7 +19,7 @@
 //   rowWords · noneWords · ageWords · sellRowWords · listingWords · historyWords   the plain-English lines
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/market.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS } from '../data/items.js'; import { isShutItem } from '../session/open-jobs.js';
 import { whole } from '../render/format.js';
 import { kindOf } from './bag-model.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
@@ -153,7 +153,7 @@ export function mostAffordable(asks, purse) {
 let TRADEABLE = null;
 /* Every catalogue row a player might search for: tradeable and worth something. The server still answers `listable`. */
 function tradeableIds() {
-  if (!TRADEABLE) TRADEABLE = Object.keys(ITEMS).filter((id) => !ITEMS[id].bop && Number(ITEMS[id].v) > 0 && !ITEMS[id].premium);
+  if (!TRADEABLE) TRADEABLE = Object.keys(ITEMS).filter((id) => !ITEMS[id].bop && Number(ITEMS[id].v) > 0 && !ITEMS[id].premium && !isShutItem(id));
   return TRADEABLE;
 }
 

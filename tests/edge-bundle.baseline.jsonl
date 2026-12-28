@@ -388,6 +388,8 @@
 {"id":"c3d4977e","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: the runes line and the new weapons' rows in one bundle (+1 byte)"}
 {"id":"6ce4bc4b","on":"2026-12-25","fn":"hr-accrue","bytes":1749,"why":"two honest target rules in the combat engine: Targets in Range (what the ability reaches) beside Targets Hit, Target Resists Party, and Weak/Resists reading the weapon type as the damage does (2940)"}
 {"id":"77dee45f","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: one more byte where the parts meet"}
+{"id":"28a3b2bf","on":"2026-12-25","fn":"hr-accrue","bytes":11430,"why":"crafted drinks, meals, arrows, bolts and whetstones each have an effect of their own: 26 status rows, src/data/supply-perks.js and src/core/hunt/supply-perks.js, all read by the hunt engine"}
+{"id":"87869d4b","on":"2026-12-25","fn":"hr-accrue","bytes":13,"why":"Cooked Shark's effect carries two numbers (13 bytes): the strengths set on the real-party test"}
 {"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}
 {"id":"4eab0692","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release with the saved-status fix: one byte where the parts meet"}
 {"id":"d0a82eef","on":"2026-12-25","fn":"hr-accrue","bytes":1396,"why":"Equip Upgrades (upgrade-pick.js) counts a Trait only for a hero who can use it, so a tank in a healing robe takes its platelegs at a Start too"}
@@ -428,3 +430,12 @@
 {"id":"136ce351","on":"2026-12-27","fn":"hr-accrue","bytes":6917,"why":"Capture the Flag: its rules (src/core/hunt/arena-flags.js), its yard's grid and the jobs (src/data/arena.js)"}
 {"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
+{"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
+{"id":"b392e4d9","on":"2026-12-27","fn":"hr-accrue","bytes":47,"why":"the Goblin Digger's row says his blast is 0.6 of a Brute's (roomPm, src/data/monsters.js, Tyler 2026-12-26)"}
+{"id":"1c87c4dc","on":"2026-12-27","fn":"hr-accrue","bytes":473,"why":"473 bytes: monsters hit harder past Depth 25 from The Icehouse up (DEEP_BLOWS in src/data/danger.js, deepBlows in src/core/hunt/danger.js), Tyler's yes of 2026-12-27; a blow is priced in the engine"}
+{"id":"ecc174f3","on":"2026-12-27","fn":"hr-accrue","bytes":5975,"why":"Packs at rest (Tyler, 2026-12-26): the 22 open grounds' standing tiles (src/data/grounds/dens.js, 4 KB) and the pull that starts when the leader is seen"}
+{"id":"9e8978ef","on":"2026-12-27","fn":"hr-accrue","bytes":393,"why":"natural packs: where each pack stands (dens.js), and the leader walking on into the room as it runs in"}
+{"id":"42962be7","on":"2026-12-27","fn":"hr-accrue","bytes":5577,"why":"a back-row hero with enemies on it backs up to the tank, and a front hero with an attack set to \"an enemy is attacking\" goes and pulls them off (src/core/hunt/help.js)"}
+{"id":"d26b4e6c","on":"2026-12-27","fn":"hr-accrue","bytes":67,"why":"help.js says apart who could be sent to help (couldHelp), for the page's tip that nobody is set to (back-row-watch.js)"}
+{"id":"6c1201b2","on":"2026-12-27","fn":"hr-accrue","bytes":1,"why":"turnFrom's own type note stands on its function, one line break more (typecheck-ratchet: targeting.js)"}
+{"id":"de192b86","on":"2026-12-27","fn":"hr-accrue","bytes":50,"why":"an attack set to help turns enemies onto a front hero only (security's read)"}

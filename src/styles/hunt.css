@@ -782,7 +782,7 @@ select.ca-token { field-sizing: content; }
 .hf-list.is-in .hf-acts, .hf-list.is-out .hf-acts { grid-column: 2; }
 .hi-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
 .hi-top:not(.is-on) .hi-portrait { display: none; }
-.hi-portrait { flex: none; width: calc(42 * var(--art-px)); height: calc(45 * var(--art-px)); background: var(--bg-1); box-shadow: var(--hw-well); image-rendering: pixelated; }
+.hi-portrait { flex: none; width: calc(64 * var(--art-px)); height: calc(60 * var(--art-px)); background: var(--bg-1); box-shadow: var(--hw-well); image-rendering: pixelated; }
 .hi-id { flex: 1; min-width: 0; }
 .hi-who { margin: 0; overflow-wrap: anywhere; }
 .hi-line { margin: 0 0 6px; font-size: var(--t-small); color: var(--gold-2); }

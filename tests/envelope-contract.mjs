@@ -797,7 +797,8 @@ async function jobsContract(db, M, R, H) {
   return out;
 }
 
-/* Each mutant renames ONE server field; the named section must go red. */
+// mutant-anchors: supabase/migrations/3263-friend-joins.sql
+/* Each mutant renames ONE server field (or empties it: the inviter's name); the named section must go red. */
 const DB_MUTANTS = [
   ['hunt', 'public.hr_hunt_section_view(uuid,integer)', "'session_id', s.id,", "'sessionid', s.id,"],
   ['hunt', 'public.hr_hunt_section_view(uuid,integer)', "'mana_regen', case", "'manaregen', case"],
@@ -835,7 +836,7 @@ const DB_MUTANTS = [
   ['setup_slots', 'public.hr_setup_slots_view(uuid,integer)', "jsonb_build_object('count', v_lim,", "jsonb_build_object('slots', v_lim,"],
   ['titles', 'public.hr_titles_view(uuid,integer)', "'rows', coalesce(jsonb_agg(", "'list', coalesce(jsonb_agg("],
   ['titles', 'public.hr_titles_view(uuid,integer)', "'have', case when t.slayer", "'count', case when t.slayer"],
-  ['party_invites', 'public.hr_party_invites_view(uuid,integer)', "'from', public.hr_character_name(", "'sender', public.hr_character_name("],
+  ['party_invites', 'public.hr_party_invites_view(uuid,integer)', 'then public.hr_social_name(i.from_user) else public.hr_character_name(i.from_user, i.from_slot) end', 'then null else null end'],
   ['party_notices', 'public.hr_party_notices_view(uuid,integer)', "'who', left(public.hr_character_name(", "'actor', left(public.hr_character_name("],
   ['time_blocks', 'public.hr_time_quote(uuid,integer,text)', "'ceiling_ms', v_ceil, 'block_ms', v_block,", "'ceiling_ms', v_ceil, 'block', v_block,"],
   /* the ONE-Blessing view (1063-level-costs.sql) builds its one-row `tiers` with jsonb_build_array */

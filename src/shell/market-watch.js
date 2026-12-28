@@ -102,7 +102,7 @@ export function mountMarketWatch(win, account, alerts) {
     /* only a read moves `marketSeen`: a row the socket missed before this one is still to be said */
     const { rows } = tell(cs, waiting.splice(0));
     if (!rows.length) return;
-    if (rows.some((r) => r.what !== 'sold')) cs.load();   // the message brings the gold; Storage and the Rares are the hero's own read
+    if (rows.some((r) => r.what !== 'sold' || r.piece)) cs.load();   // the message brings the gold; Storage and the Rares are the hero's own read, a Rare sold leaving them
     const kept = [...toldAt(), ...rows.map((r) => r.at)];
     cs.setResidue('marketTold', kept);
     if (new Set(kept).size > MARKET_TOLD_MAX / 2) check();   // a busy seller's list never fills: a read clears it

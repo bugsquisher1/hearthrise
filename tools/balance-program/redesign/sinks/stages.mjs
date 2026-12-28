@@ -20,7 +20,7 @@
 //             after it, cheapest first; a goods row waits for the nights its trades take (first-weeks.mjs goodsNights); bought blocks
 //             start the morning after the block card is offered (time-blocks.js STANDING.offerDays of pay) and the server's sweep never
 //             takes the purse under STANDING.reserveHours of the hero's wage (1071-work-blocks.sql); Temper rank 1 is bought the day a hero
-//             reaches TEMPER_STEPS.rankEvery
+//             reaches TEMPER_STEPS.firstAt
 //
 // THE BAND (12-targets 26, held by tests/econ-levers.mjs EL-STAGE): every shape, buying what its stage offers and taking the block card at
 // [Up to 1 a day], holds at most STAGE_IDLE_MAX days of its net pay with no goal open to it (no House row, rung, Workstation, plot tier, ring or Temper rank it can buy,
@@ -41,7 +41,7 @@ const { levelHoursOf } = await imp('src/data/core-model.js');
 const { STANDING, TIME_BLOCKS } = await imp('src/data/time-blocks.js');
 const { TEMPER_STEPS } = await imp('src/data/temper.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
-const { rankQuote } = await imp('src/core/temper-steps.js');
+const { rankCapAt, rankQuote } = await imp('src/core/temper-steps.js');
 const { DANGER_GROUNDS } = await imp('src/data/danger.js');
 const { OPEN_HUNTS } = await imp('src/data/hunts.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
@@ -137,7 +137,7 @@ export function shopTop() {
      bench   buys the Workstations' tiers (benchRows)
      plots   raises the farm's plot tier (plotRows; counted with the House)
      blocks  the block card's answer: 0 Not now, 1 or 2 a day (from the morning after the card is offered)
-     temper  buys Temper rank 1 on every slot the day a hero reaches rankEvery */
+     temper  buys Temper rank 1 on every slot the day a hero reaches firstAt */
 export const POLICIES = Object.freeze({
   'takes every goal, 1 block a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, plots: true, blocks: 1, temper: true },
   'takes every goal, 2 blocks a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, plots: true, blocks: 2, temper: true },
@@ -148,7 +148,7 @@ export const POLICIES = Object.freeze({
 });
 
 /** One account of `shape` under `policy` until its heroes pass Level `to`: a row a day. `prices` plants a defect (tests). */
-export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = houseRows(), jewelry = jewelryRows(), benches = benchRows(), plots = plotRows(), offerDays = STANDING.offerDays, blockRow = TIME_BLOCKS.hunt, rankEvery = TEMPER_STEPS.rankEvery } = {}) {
+export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = houseRows(), jewelry = jewelryRows(), benches = benchRows(), plots = plotRows(), offerDays = STANDING.offerDays, blockRow = TIME_BLOCKS.hunt, capAt = rankCapAt } = {}) {
   const heroes = SHAPES[shape].size;
   const house = [...rows.filter((r) => (policy.house || /^dummy /.test(r.what)) && (policy.dummy || !/^dummy /.test(r.what)) && (policy.house || policy.dummy) && !(policy.goldOnly && r.goods)), ...(policy.bench ? benches : []), ...(policy.plots ? plots : [])]
     .map((r) => ({ ...r, step: openLevelOf(r), goodsDay: GOODS_FROM_DAY + goodsNights(r.need, heroes === 1) }));
@@ -186,8 +186,8 @@ export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = h
     }
     purse += net;
     /* the evening: Temper rank 1 the day a hero reaches it */
-    if (policy.temper && ranks < Math.min(TEMPER_STEPS.ranks, Math.floor(L / rankEvery))) {
-      while (ranks < Math.min(TEMPER_STEPS.ranks, Math.floor(L / rankEvery))) { ranks++; const g = heroes * temperRankGold(ranks, gearOf(L)); purse -= g; spent.temper += g; }
+    if (policy.temper && ranks < capAt(L)) {
+      while (ranks < capAt(L)) { ranks++; const g = heroes * temperRankGold(ranks, gearOf(L)); purse -= g; spent.temper += g; }
     }
     /* the House and the bag: cheapest open row first, the purse keeping HOUSE_RESERVE_H hours a hero */
     const reserve = HOUSE_RESERVE_H * heroes * wage(levelStep(L));
@@ -310,7 +310,7 @@ if (isMain(import.meta.url)) {
       ['training items (12 h, 24 h)', Object.values(TRAINING_GEAR.gold).map(g).join(' / ')],
       ['farm plot tiers, a plot', Object.values(PLOT_TIER_PRICES).map((p) => `Farming ${p.farming} ${g(p.gold)}`).join(', ')],
       ['looks: powder, round, crier', ['powder', 'round', 'crier'].map((id) => id + ' ' + SINK_RULES[id].prices.map(g).join('/')).join('; ')],
-      [`Temper rank 1, a whole kit (from ${TEMPER_STEPS.rankEvery})`, `${g(temperRankGold(1, 40))} gold and ${kits} kits a hero at item Level 40`],
+      [`Temper rank 1, a whole kit (from ${TEMPER_STEPS.firstAt})`, `${g(temperRankGold(1, 40))} gold and ${kits} kits a hero at item Level 40`],
       ['imbuement fee (from 45)', `band 45 ${g(applyFee(45))}`],
       ['carry-over, a rank II Trait (from 45)', `onto item Level 40 ${g(carryFee(GEAR_STEPS.traitSteps[1], 40))}`],
     ]) console.log(`  ${what}: ${price}`);

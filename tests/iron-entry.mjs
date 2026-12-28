@@ -10,7 +10,7 @@
 // ci-run: node tests/iron-entry.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-entry.mjs --mutate
 //
-// mutant-anchors: src/app/iron/account-forms.js src/app/iron/create.js src/app/iron/notices.js src/app/iron/servers.js src/session/roster-visit.js src/render/hero-name.js src/data/text/entry.js
+// mutant-anchors: src/app/iron/account-forms.js src/app/iron/create.js src/app/iron/notices.js src/app/iron/servers.js src/shell/release-notes.js src/session/roster-visit.js src/render/hero-name.js src/data/text/entry.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   IE-OWNER   the owner's own sentences stand word for word
@@ -171,9 +171,9 @@ const MUTANTS = [
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],
-  ['IE-NOTES an older release in the player\'s language stands', 'src/app/iron/notices.js', '(!n || own.version === n.version)', 'true'],
-  ['IE-NOTES a list runs together', 'src/app/iron/notices.js', '|\\n(?=- )', ''],
-  ['IE-NOTES every release at once', 'src/app/iron/notices.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
+  ['IE-NOTES an older release in the player\'s language stands', 'src/shell/release-notes.js', '(!n || own.version === n.version)', 'true'],
+  ['IE-NOTES a list runs together', 'src/shell/release-notes.js', '|\\n(?=- )', ''],
+  ['IE-NOTES every release at once', 'src/shell/release-notes.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
   ['IE-AWAY a reload is an absence', 'src/session/roster-visit.js', 'AWAY_FROM_MS = 10 * 60 * 1000', 'AWAY_FROM_MS = 1000'],
   ['IE-AWAY only the server\'s mark is read', 'src/session/roster-visit.js', 'const was = lastLookOf(cs, page)', 'const was = watchedOf(cs)'],
   ['IE-AWAY another hunt\'s kills claimed', 'src/session/roster-visit.js', 'h && h.sessionId === was.s ? analyzerOf', 'h ? analyzerOf'],

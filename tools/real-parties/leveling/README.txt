@@ -14,3 +14,6 @@ THE STEP FROM MUSTER BARROWS TO PYRE FIELD: at Level 75 Muster now pays 4 to 17%
 THE GROUND PAY TOOL: a kill pays what it paid. A reading carries the Health it was played at (healthPm) and the rule asks that much less of the hour, so nothing is paid back
   (tests/ground-rates.mjs GR-11), and no ground drops faster past its last Level for it (tools/lib/ground-rates.mjs tougherPm).
 TO RUN AGAIN: raise-parties.mjs reads /tmp/lp/live4.json (copy.mjs rows, kept off the repository) and a checkout at /tmp/base; then run.mjs --hold --parties ...; hours-per-level.py A B.
+LEVELS 14 TO 50 (2026-12-27, on 23e30bec3598 with the weaker Goblin Digger): real parties set to each Level, Bold, Depth 25, one hour a party and ground, no XP event.
+  Hours a Level on the quickest ground: 14 0.9, 16 1.1, 18 1.2, 20 1.4, 22 1.4, 25 1.7, 28 1.7, 31 1.9, 34 2.3, 37 1.9, 40 1.8, 42 1.8, 44 1.8, 46 1.9, 48 2.0, 50 2.1.
+  The table's own hours (core-model.js levelHoursOf, set for a Steady four): 14 1.7, 20 2.6, 31 4.0, 40 5.0, 50 6.0. Run readings are an hour for the whole party of four.

@@ -281,13 +281,16 @@ function fightFit(foes, T, hero) {
    holds the viewed hero and leans to the fight; a party member far behind or ahead of it still lands under the action bar, or the medallion and the
    name that rise out of its middle (`inset.medal`), or under the hunt bar or the target's frame (`inset.plate`, `inset.target`; all shell/hud-room.js).
    The view goes down or up just far enough to bring the furthest of them clear, name and all; with one under each end and no room for both, each is
-   covered alike. It never goes so far down that the viewed hero's name or the middle of its monsters goes under the hunt bar, nor so far up that
+   covered alike. A monster TALL_TILES tall or more (`tall`, its art px: a boss) comes first at the top, by its head: Lord Krell fought his whole fight
+   with his face behind his own Health bar (2026-12-27); for him the view may leave the map by that frame's whole height. It never goes so far down that the viewed hero's name or the middle of its monsters goes under the hunt bar, nor so far up that
    the hero, or a monster not yet lost under it, goes further under the action bar or the view leaves the map. A cover falls away over a tile to each side, so a step past its edge glides. */
 const LIFT_SIDE_TILES = 1;
+const TALL_TILES = 2.25;
 
-/** How far down (art px; under 0: up) a hunt camera at `cam` goes for the party: `party` { mates, foes } ([{x, y}] tiles), `hero` the viewed one. Pure. */
+/** How far down (art px; under 0: up) a hunt camera at `cam` goes for the party: `party` { mates, foes } ([{x, y}] tiles, a foe's `tall` with it), `hero` the viewed one. Pure. */
 export function partyLift(cam, vh, inset, T, hero, party) {
-  if (!hero || !party.mates || !party.mates.length) return 0;
+  const mates = party.mates || [], bosses = (party.foes || []).filter((p) => p.tall >= TALL_TILES * T);
+  if (!hero || !(mates.length || bosses.length)) return 0;
   const { medal, plate, target } = inset, foes = party.foes || [], mean = (ax) => foes.reduce((n, p) => n + p[ax], 0) / foes.length;
   const mid = foes.length ? { x: mean('x'), y: mean('y') } : hero;
   /* how much of the cover `q` stands over a tile's middle at `x`: all of it to half a tile past its edge, none LIFT_SIDE_TILES further */
@@ -295,12 +298,13 @@ export function partyLift(cam, vh, inset, T, hero, party) {
   const across = (p) => (p.x + 0.5) * T - cam.x, name = (p) => (p.y + 0.5 - FIT_HERO.y[0]) * T - cam.y;
   /* how far a figure stands under the bars at the foot, and its name under those at the top (under 0: the room it has) */
   const low = (p) => (p.y + 1) * T - cam.y - (vh - inset.bottom - (medal ? Math.max(0, medal.bottom - inset.bottom) * over(medal, across(p)) : 0));
-  const high = (p) => Math.max(...[plate, target].map((q) => (q ? q.top * over(q, across(p)) : 0))) - name(p);
-  const down = medal ? Math.max(...party.mates.map(low)) : -Infinity, up = plate || target ? Math.max(...party.mates.map(high)) : -Infinity;
-  const want = down > -up ? (down - up) / 2 : Math.min(-up, Math.max(down, 0));
+  const head = (p) => (p.y + 1) * T - p.tall - cam.y, high = (p, top = name) => Math.max(...[plate, target].map((q) => (q ? q.top * over(q, across(p)) : 0))) - top(p);
+  const down = medal ? Math.max(...mates.map(low)) : -Infinity, up = plate || target ? Math.max(...mates.map((p) => high(p))) : -Infinity;
+  const crown = plate || target ? Math.max(...bosses.map((p) => high(p, head))) : -Infinity;
+  const both = down > -up ? (down - up) / 2 : Math.min(-up, Math.max(down, 0)), want = crown > -both ? -crown : both;   // the boss's head first, then the party
   if (want >= 0) return Math.max(0, Math.min(want, name(hero) - inset.top, name(mid) - inset.top));
   const ring = vh - inset.bottom - ((hero.y + 0.5 + HUNT_KEEP_TILES) * T - cam.y);
-  return Math.min(0, Math.max(want, low(hero), -ring, ...foes.map(low).filter((v) => v < T).map((v) => Math.min(0, v)), -inset.top - cam.y));
+  return Math.min(0, Math.max(want, low(hero), -ring, ...foes.map(low).filter((v) => v < T).map((v) => Math.min(0, v)), -(bosses.length && target ? Math.max(inset.top, target.top) : inset.top) - cam.y));
 }
 
 /* ...AND BESIDE THE MEDALLION OR THE TARGET'S FRAME where the lift ran out (H72 again: at 1366x768 the target's frame holds the top of the view, so

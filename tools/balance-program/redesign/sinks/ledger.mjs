@@ -59,10 +59,9 @@ const { wageListPrice } = await imp('src/data/wage.js');
 const { blockPrice, houseBlockPrice, blessingPrice, resetPrice, depthStep } = await imp('src/core/wage.js');
 const { levelHoursOf } = await imp('src/data/core-model.js');
 const { BLESSING } = await imp('src/data/blessings.js');
-const { TEMPER_STEPS } = await imp('src/data/temper.js');
 const { IMBUE, IMBUE_RULES, imbueBandOf } = await imp('src/data/imbue-rules.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
-const { rankQuote, seatPrice } = await imp('src/core/temper-steps.js');
+const { rankCapAt, rankQuote, seatPrice } = await imp('src/core/temper-steps.js');
 const { applyFee } = await imp('src/core/imbue.js');
 const { carryFee } = await imp('src/core/carry-over.js');
 const { pieceStoreBid } = await imp('src/core/piece-value.js');
@@ -263,7 +262,7 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
       const gear = gearOf(h.L);
       if (gear > h.tier && h.ranks) burn('temper', temperSeatGold(h.ranks, gear));
       h.tier = Math.max(h.tier, gear);
-      const open = Math.min(TEMPER_STEPS.ranks, Math.floor(h.L / TEMPER_STEPS.rankEvery));
+      const open = rankCapAt(h.L);
       while (h.ranks < open) { h.ranks++; burn('temper', temperRankGold(h.ranks, gear)); }
     });
     /* the kit: the company's own labor makes what it can (a job fee on its V), the store sells the rest */

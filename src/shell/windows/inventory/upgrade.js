@@ -93,7 +93,7 @@ export function patchUpgrade(page, st, ctx, o, p) {
   text(page.querySelector('.hw-co-h'), t('carry.sig_onto'));
   const held = ul.contains(page.ownerDocument.activeElement);
   markup(ul, many ? list.map((x) => rowHtml(ctx, x, x === row)).join('') : '');
-  if (held && !sc.carryHand) sc.carryHand = 'row';
+  if (held && !sc.carryHand) sc.carryHand = 'back';
   prop(page.querySelector('.hw-co-cant'), 'hidden', true);
   const need = done && o.needOf ? o.needOf(p.base) : null, short = !!(need && need.short);
   const off = o.locked ? o.lockWhy : done ? (short ? need.text : '') : row ? upgradeOffWhy(st.cs, row) : '';

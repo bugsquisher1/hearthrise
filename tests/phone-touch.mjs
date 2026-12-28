@@ -3493,7 +3493,7 @@ const MUTANTS = [
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
   ['PH-39 a notice takes the room of the Mill Cellar\'s tip', 'src/shell/shell.js', ' && !worldHud.querySelector(\'.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)\')', ''],
   ['PH-39 a notice lies over the Mill Cellar\'s tip', 'src/styles/windows.css', '  .app:has(.is-hunt-topbar > .hs-pointer[data-tutorial^="cellar_"]:not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }\n', ''],
-  ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
+  ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    if (card) widgets.push({ anchor: phoneLook(doc)", "    if (false) widgets.push({ anchor: phoneLook(doc)"],
   ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],
   ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],
   ['PH-29 a seat\'s state is cut on its bar', 'src/styles/hunt.css', '.is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end;', '.is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; width: 60px; overflow: hidden;'],

@@ -1,0 +1,9 @@
+{
+  "cuts": {
+    "hr_item_buffs": [
+      "cooked_pikeperch",
+      "cooked_shrimp"
+    ]
+  },
+  "note": "APPLIED 2026-12-27 by the Coordinator (v0.3.56's server files, engine c971447876ba, 45 open hunts 0 refusals after). Was: STAGED, NOT APPLIED (Gathering Speed off Cooked Shrimp and Cooked Pikeperch: no town job reads a meal, so it did nothing). The whole hr_item_buffs catalogue. EDGE-ORDER: after. Apply after the hr-accrue deploy that carries the change: an older engine still names a buff for these two and hr_apply would refuse the bite."
+}

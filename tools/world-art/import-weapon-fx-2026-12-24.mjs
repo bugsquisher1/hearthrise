@@ -74,7 +74,7 @@ export function thinned(ims, out) {
 }
 
 /** One sprite's sheet and sidecar, from its frames in order (`ims`), cut to the box they share. `o`: { sits, drawn, notes, fps, loop,
-    gap: empty rows under a 'foot' one, so it stands clear of what it is over }. */
+    gap: empty rows under a 'foot' one, so it stands clear of what it is over, middle: the point of the frames the body's chest is at }. */
 export function packed(id, ims, o) {
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
   for (const im of ims) for (let i = 0; i < im.width * im.height; i++) if (solid(im, i)) { const x = i % im.width, y = (i / im.width) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
@@ -83,7 +83,7 @@ export function packed(id, ims, o) {
   ims.forEach((im, i) => blit(sheet, im, x0, y0, w, tall, i * w, 0));
   const side = {
     id, class: 'vfx', style: 's1', drawn: o.drawn, material: 'light', source: id + '.png',
-    frame: [w, h], anchor_px: [Math.floor(w / 2), o.sits === 'foot' ? h - 1 : Math.floor(h / 2)], footprint: [1, 1], blend: 'over',
+    frame: [w, h], anchor_px: o.middle ? [o.middle[0] - x0, o.middle[1] - y0] : [Math.floor(w / 2), o.sits === 'foot' ? h - 1 : Math.floor(h / 2)], footprint: [1, 1], blend: 'over',
     anims: [{ name: 'play', fps: o.fps, loop: o.loop, dirs: { s: ims.length } }],
     notes: o.notes,
   };

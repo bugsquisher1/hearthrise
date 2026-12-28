@@ -132,7 +132,7 @@ export function patchMedal(medal, bar, cs, v, now) {
   text(medal.querySelector('.hb-lv'), Number.isFinite(v.level) ? String(v.level) : '–');
   cls(medal, 'is-wide', v.level > 99);
   text(medal.querySelector('.hi-name'), v.name || '');
-  text(medal.querySelector('.hi-xp'), v.xp === null ? '' : t('ironhud.xp_pct', { pct: Math.floor(v.xp * 100) }));
+  text(medal.querySelector('.hi-xp'), v.xp === null ? '' : v.due ? t('ironhud.level_up') : t('ironhud.xp_pct', { pct: Math.floor(v.xp * 100) }));
   /* a 200th of a channel is under half an art pixel of it */
   const share = { hp: Math.round(v.hp * 200) / 200, mana: Math.round(v.mana * 200) / 200, xp: Math.round((v.xp || 0) * 400) / 400, lines: v.lines || null };
   const key = JSON.stringify(share);

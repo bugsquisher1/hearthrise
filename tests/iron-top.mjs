@@ -167,6 +167,9 @@ async function townRule({ fails, open, shot, runs }) {
     const b = await boxes(o.page, { world: '.world-canvas', shell: '.world-stage > .hs-shell', heroes: '.it-heroes' });
     if (!b.world || b.world.l || b.world.t || b.world.r !== 1366 || b.world.b !== 768) fails.push('IT-2 the World does not fill the screen: ' + JSON.stringify(b.world));
     if (!b.shell || b.shell.t < b.heroes.b) fails.push('IT-2 the windows start under the bar: ' + JSON.stringify(b));
+    /* the hunt over and its bar gone, the World still the hunt's: the strip is back, and the report opens under it (third party audit 63) */
+    const after = await o.page.evaluate(() => { const p = document.querySelector('#panel-world'), was = p.getAttribute('data-scene'); p.setAttribute('data-scene', 'hunt'); const t = p.querySelector('.world-stage > .hs-shell').getBoundingClientRect().top; if (was === null) p.removeAttribute('data-scene'); else p.setAttribute('data-scene', was); return t; });
+    if (after < b.heroes.b) fails.push('IT-2 a finished hunt\'s report starts under the bar, at ' + after);
   }
   if (o.errors.length) fails.push('IT-1 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
@@ -290,7 +293,8 @@ async function huntRule({ fails, open, shot, runs }) {
     /* the words stand apart, and a hero's 20 letters never squeeze the word Party (H60, H62) */
     const gaps = await o.page.$eval('.hi-analyzer', (e) => { const text = (x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); };
       const t = [...e.querySelectorAll('.ha-tab')].map(text), [hero, party] = ['hero', 'party'].map((s) => e.querySelector('.hi-an-scope[data-scope="' + s + '"]')), was = hero.textContent;
-      hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, off = text(party).right - e.querySelector('.ha-clocks').getBoundingClientRect().left; hero.textContent = was;
+      hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, clock = e.querySelector('.ha-clocks').getBoundingClientRect(), off = clock.top >= text(party).bottom ? 0 : text(party).right - clock.left;   /* the clock may take the line under a long name (the 50-party audit, 94) */
+      hero.textContent = was;
       return { least: Math.round(Math.min(...t.slice(1).map((r, i) => r.left - t[i].right))), cut, off: Math.round(off) }; });
     if (gaps.least < 7 || gaps.cut > 0 || gaps.off > 0) fails.push('IT-4 the tabs stand ' + gaps.least + ' px apart; beside a long name Party is cut by ' + gaps.cut + ' or runs ' + gaps.off + ' px into the session');
     /* the party's Level XP an hour stands under the hero's with no press, the figure its own page leads with, and is gone there (Tyler 2026-12-25) */
@@ -1452,11 +1456,12 @@ const MUTANTS = [
   ['IT-28 its tooltip lies over the fight', 'src/shell/widgets/iron-bleed.js', '() => bleedTipHtml(n), false, true);', '() => bleedTipHtml(n));'],
   ['IT-28 the Bleed over, his frame keeps it', 'src/shell/widgets/iron-bleed.js', "else if (ev.type === 'status_off') w.on.delete(ev.t);", ''],
   ['IT-28 the World\'s tooltip stays as the mark goes', 'src/world/world-boot.js', '    if (pointer || marked) readMark();\n', ''],
+  ['IT-2 a finished hunt\'s report lies under the bar', 'src/styles/iron-top.css', '[data-scene="hunt"]:where(:has(.ht-bar)) .world-stage', '[data-scene="hunt"] .world-stage'],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
   ['IT-24 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],
   ['IT-24 a hero name is cut in Heroes', 'src/styles/heroes.css', '@container heroes (max-width: 940px)', '@container heroes (max-width: 300px)'],
-  ['IT-24 a shelf cuts a long name', 'src/shell/windows/shop-iron/shelves.js', 'cols > 2 && long.length; long = cut()', 'cols > 3 && long.length; long = cut()'],
+  ['IT-24 a shelf cuts a long name', 'src/shell/windows/shop-iron/shelves.js', '  box.spCols = { key, cols, wide };', '  draw(cols = 12, wide = []); box.spCols = { key, cols, wide };'],
   ['IT-24 a goal loses the end of the hero\'s name (T163)', 'src/styles/iron-shop.css', '.sp-goal .ik-row > span { white-space: normal; overflow-wrap: anywhere; }', '.sp-goal .ik-row > span { overflow: hidden; text-overflow: ellipsis; }'],
   ['IT-24 beds stand past the field', 'src/shell/windows/town-iron/field.js', 'Math.max(1, Math.min(BED.cols, Math.floor((wide - 4) / (BED.w + 4))))', 'BED.cols'],
   ['IT-22 a party on a short page keeps the close view', 'src/world/core/camera.js', 'if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;', ''],

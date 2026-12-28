@@ -3,7 +3,7 @@
 Designer's spec for lane/carry-rank, 2026-12-19. Two screens: Carry over (Inventory) and Traits (Book). Words follow `docs/DESIGN_STANDARDS.md` section 3 as it stands on `origin/lane/declutter` (one headline, one next step, no telegraph, controls say one word). Every class, token, type step and breakpoint below already exists unless it is listed under "New CSS".
 
 Mocks (static, built from the repo's own data and the game's real stylesheets; not in the repo):
-`C:\Users\tyler\AppData\Local\Temp\claude\s\542419983311\scratchpad\mock\carry-over.html` (`?state=ready|armed|short|gold|loading|empty|done`, `&lang=pt`) and `...\mock\traits.html` (`?slot=boots&rank=3&open=carry_over`). Screenshots sit beside them. The builder is `...\scratchpad\build-mock.mjs`.
+`...\mock\carry-over.html` (`?state=ready|armed|short|gold|loading|empty|done`, `&lang=pt`) and `...\mock\traits.html` (`?slot=boots&rank=3&open=carry_over`). Screenshots sit beside them. The builder is `...\scratchpad\build-mock.mjs`.
 
 ## 1. Carry over
 

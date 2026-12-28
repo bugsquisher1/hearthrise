@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-27 by the Coordinator (hr_work_block_quote landed b84b444c; six heroes with a running job were all offered a block). Was: STAGED, NOT APPLIED (claude/project-thread-2omotv, 2026-12-27; Tyler on live: \"buying work time doesn't seem to work at all\"): the Work Time quote counts the running job's time so far, so a hero hours into a job can buy a block, and the daily rule finds it due. One splice of hr_work_block_quote (1071's image, pinned by md5). No price, limit, table, verb or grant changes. EDGE-ORDER: either. Undo: re-run 1071's hr_work_block_quote. MONEY SURFACE: Security reads it before the apply."
+}

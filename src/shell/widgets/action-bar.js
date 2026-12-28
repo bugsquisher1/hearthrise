@@ -30,6 +30,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BAR_SLOTS } from '../../data/hunt-hud.js';
 import { ABILITIES } from '../../data/abilities.js';
+import { STRIKES } from '../../core/hunt/help.js';
 import { huntOf, settingsOf, slotStock, wireSlot } from '../../session/hunt-sections.js';
 import { text, cls, attr, element, keyedChild, prop, style } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -283,7 +284,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
     cls(li, 'is-next', i === next);
     patchCooldown(li, sl, casts, now);
   }
-  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now });
+  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now, repaint: () => renderActionBar.patch(el, ctx) });
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   const setName = set && iron ? iron.loadoutName(set.name) : set ? set.name : '';   // one nobody named is Loadout 1 in its menu too, as on the press that opens it (played through 2026-12-24)
@@ -443,6 +444,15 @@ export function readyAmmo(cs) {
   const s = settingsOf(cs), i = s ? ammoSlotOf(s) : null;
   if (i !== null) readySlot(cs, i, 'ammo');
   return i !== null;
+}
+
+/** Configure Action made ready on the slot of `cs` that would hold an attack set to Enemy Attacking (an alert's Configure Action, ../back-row-watch.js):
+    an empty one, else its first attack; false with neither. */
+export function readyHelp(cs) {
+  const s = settingsOf(cs), bar = s ? Array.from({ length: SLOTS }, (_, i) => s.slots[i]) : [];
+  const free = bar.findIndex((x) => !x || x.empty), i = free >= 0 ? free : bar.findIndex((x) => x.action.type === 'ability' && STRIKES.includes((ABILITIES[x.action.id] || {}).target));
+  if (i >= 0) readySlot(cs, i, 'spells');
+  return i >= 0;
 }
 
 function readySlot(cs, i, kind) {

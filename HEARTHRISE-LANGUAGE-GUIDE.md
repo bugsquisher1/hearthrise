@@ -259,7 +259,7 @@ A production quote is an amount and what it covers: "Turnip Juice ×730" and "En
 | Bless Aldric — 16,629 gp | Buy Blessing | |
 | Bless Remaining Heroes — 33,258 gp | Bless All | |
 | Buy and Equip All — 3,900 gp | Buy Gear | |
-| Tempering, +1 Item Level per Rank | Temper, +1 Item Level a rank | |
+| Tempering, +4 Item Levels per Rank | Temper, +1 Item Level a rank | |
 | Bold Hunts Only, Death Risk | Deaths Happen On | |
 | Active During Beta | On During the Beta | |
 | Extra Hunting Time | Hunting Block | the service heading. Its text says "Restores 2h of Stamina." |

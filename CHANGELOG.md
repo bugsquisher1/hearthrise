@@ -5,6 +5,79 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
+
+**Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
+
+**Masterwork jobs show what each hero would gain before you start.** A plain item also tells you when its Masterwork would be an upgrade.
+
+**Every ability that hits has its own effect now.** 42 of them are new, so you can see which ability landed.
+
+**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
+
+**The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
+
+**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. That attack isn't used in other fights, so put it in a second slot as well if you want both. If none of your heroes can do this yet, a tip shows the first time it happens. Hunted back-row heroes also back up toward your tank on their own now.
+
+**The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
+
+**Three early grounds have new light and detail.** Wickstead, Meadowbrook Thicket and The Sewer.
+
+**Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
+
+**Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
+
+**The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
+
+**Healers and ranged heroes stay with the fight.** When monsters filled a doorway, they sometimes walked around the whole map to get past. Now they wait.
+
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+
+**Smaller fixes.**
+- Hunts start faster and the town shows up sooner, most of all on slower computers.
+- The Market's Browse list now updates by itself when an item is sold.
+- You can now buy Work Time during a job. If you turned on Daily Work Time Purchases, those now buy during a job too.
+- Upgrades recommends armor each hero can use well, even when its Trait suits another hero better.
+- Equip from Storage works with a full bag in town. The old piece goes to Storage.
+- A hunt you start on Bold with a friend now begins even if you close the game right after pressing Start Hunt.
+- The Hunt Report no longer opens under the top bar, and its buttons fit on one line in every language.
+- The Action Bar says Level Up instead of stopping at 99% XP.
+- The Talents tip waits for town instead of covering a hunt.
+- Naming your first heroes shows how much food you start with.
+- The clan list shows the Level of each member's main hero.
+- Play on the front page opens Create Account the first time, and Sign In once you've signed in on that device.
+- A friend's invite says which of your heroes leaves the party and which may.
+- A Talent plan you're working on is still there after you close the window.
+- Talents opens The Hearth at the top, with Armor Expertise in view.
+- The Hunt Report has one scroll bar, and Equip Upgrades stays in view in The Burning Tower.
+- Entered the wrong email? Confirm Email now has Change Email.
+- Work lists the jobs you can start first.
+- Windows no longer cover the Action Bar's buttons on small laptops.
+- Patch Notes can be read in the game: open the Menu and pick Patch Notes.
+- All Heroes can sell the spare gear in Storage in one press.
+- In All Heroes, items in Storage now sell when you pick several at once, practice items included.
+- Buttons and words no longer run out of their boxes, in every language and at larger Interface Sizes.
+- When every bag is full and there is nothing to sell, Hunts offers Upgrade Bag.
+- On small laptops, a Cache shows its three rewards in full.
+- Opening the second row of abilities no longer moves the Action Bar over Loot and Chat.
+- Trying another weapon and going back keeps your abilities in order.
+- Heroes past Level 26 with only one ability get the Second Ability tip again.
+- The Christmas window no longer shakes on smaller screens.
+- The Burning Tower, the Catacombs and Work say which heroes are busy, with Stop Training or Stop Job beside it.
+- Heroes' heads and weapons are no longer cut off on the Leaderboards and in other windows.
+- Hunts labels your Best XP/h.
+- Stepped Up has its own icon and lists both of its effects.
+- Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
+
+## v0.3.56 — 2026-12-27 (Better Crafted Items)
+
+**Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.
+
+**Tempering is twice as strong.** Each rank now adds 4 Item Levels instead of 2, including the ranks you already have. Ranks 2 to 5 open at Levels 50, 75, 100 and 125, down from 80, 120, 160 and 200. Prices are the same.
+
+**Smaller fixes.**
+- Cooked Shrimp and Grilled Pikeperch no longer list a Gathering Speed bonus. It never did anything.
+
 ## v0.3.55 — 2026-12-27 (Simpler Gear and a Faster Start)
 
 **Gear is simpler.** Fine, Fitted, Reinforced, Heavy and True pieces no longer drop, so plain gear stacks in your bag. The ones you own still work and sell as before. Every Rare is now 3 Item Levels higher, including the ones you own.

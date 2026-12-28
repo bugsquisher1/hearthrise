@@ -30,7 +30,7 @@ import { walkable, astar, bfsTo, bfsWithin, cheb, dist2, stepCost, tileKey } fro
 import { leashAllows, inArea } from './leash.js';
 import { trackStep } from './events.js';
 import { isHero, isMonster, isPlaced, sideOf, turnOf } from './sides.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, paceOf } from './status-effects.js';
 
 /* What this module keeps on the persisted world (world-state.js encodes it). */
 export const PERSISTED = Object.freeze({
@@ -139,11 +139,15 @@ export function setDown(inst, u, x, y) {
 }
 
 /** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. `avoid(x, y)` (optional) refuses more tiles on the
-    way (roles.js: a ranged hero's walk keeps off the tiles beside a monster). */
-export function setGoal(inst, u, gx, gy, avoid = null) {
+    way (roles.js: a ranged hero's walk keeps off the tiles beside a monster), at most `slack` steps longer than the plain way: a doorway the
+    pack fills is waited out, never walked round the map (2026-12-27: a healer left a Wickstead barn's fight for a walk of 90 tiles). */
+export function setGoal(inst, u, gx, gy, avoid = null, slack = Infinity) {
   if (u.goal && u.goal[0] === gx && u.goal[1] === gy && (u.path.length || (u.x === gx && u.y === gy))) return;
   u.goal = [gx, gy];
   u.path = plan(inst, u, gx, gy, avoid) || [];
+  if (u.path.length <= slack) return;
+  const plain = plan(inst, u, gx, gy) || [];
+  if (u.path.length > plain.length + slack) u.path = plain;
 }
 
 /** May monster or hero `u` be set down on (x, y): open ground its leash allows. */
@@ -192,7 +196,7 @@ function tryNextStep(inst, u, sc) {
 
 /** Spend one sub-step of `u`'s travel budget (MV-02). Answers whether it moved. */
 export function stepUnit(inst, u, sc) {
-  let budget = Math.floor((u.speed * sc.dtMs) / 1000);
+  let budget = Math.floor((paceOf(u) * sc.dtMs) / 1000);
   let moved = false;
   for (let guard = 0; guard < 4 && budget > 0; guard++) {
     if (!atRest(u)) {

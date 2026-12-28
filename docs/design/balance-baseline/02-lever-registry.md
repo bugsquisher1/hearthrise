@@ -31,16 +31,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 42 | 18 | 9 | 6 | 9 | 5 | 27 | 31 |
-| Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
+| Monster HP, damage, armor, resistances and behavior | 43 | 19 | 9 | 6 | 9 | 5 | 28 | 32 |
+| Spawn pacing and encounter composition | 11 | 9 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
-| Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
+| Equipment stats and progression | 35 | 13 | 6 | 13 | 3 | 0 | 22 | 26 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
-| **All** | **297** | 165 | 30 | 74 | 28 | 25 | 168 | 188 |
+| **All** | **300** | 167 | 31 | 74 | 28 | 25 | 170 | 190 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -231,6 +231,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `flame.levers` The Inner Flame: burn, room, luck, top rank, curve, fuel worth | Rare-drop probabilities | no roller reads luck until lane/drop-formula (wave 4). The switch inner_flame is off |
 | not-built | `gear.cuts` Gear cuts and Fine (owned pieces only since 2026-12-26): how far a cut moves a plain piece, what Fine adds, and how often another weight or kind of weapon drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
 | not-built | `gear.ground-tier` The base tier a scale ground drops | Equipment stats and progression | read as the item Level of every scale drop (danger.js scaleItemLevels, lane/r10) and the base of the power step. No matrix RUN names a scale ground |
+| not-built | `gear.masterwork` Masterwork: how far a finished plain piece rises and the work it takes | Equipment stats and progression | read by the item rows at load, as Fine is |
 | not-built | `gear.named-piece` A ground's named Scarce piece, a rung over its base | Equipment stats and progression | read as the item Level of one Scarce drop and the gear part it makes. No matrix RUN names a scale ground |
 | not-built | `gear.signatures` Signatures: each named piece's one rule, as reaction rows | Equipment stats and progression | dark: SIGNATURE_RULES.live false, nothing drops or hands one. Only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs) |
 | not-built | `gear.slot-weights` Gear slot weights | Equipment stats and progression | the power step (R9) reads it |
@@ -267,6 +268,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.deep` Depths past 20, on Bold alone | Monster XP and loot values | the matrix cells play Steady |
+| not-in-runs | `danger.deep-blows` Monster blows past Depth 25 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |

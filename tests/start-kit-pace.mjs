@@ -78,8 +78,6 @@ const lifeOf = (np, xp = null, seedBase = LIFE_SEEDS[0]) => playLife({ seedBase,
   ...(np.recruits ? { recruits: RECRUITS } : {}), ...(np.risk ? { risk: np.risk } : {}) });
 
 const real = (L) => XP.charXpForLevel(L);
-/* v0.2.142's curve to Level 16 (steps 7-9 at 25,072 / 68,087 / 83,477 XP, then 83,478 + 657 m^2), the same total from 16 on */
-const V142 = [0, 0, 210, 619, 1417, 2977, 9418, 21731, 46803, 114890, 198367, 281845, 365980, 452086, 541477, 635467, 735370];
 /* A slow Level SIZED AT THE SHIPPED PACE: the XP that makes step L -> L+1 take k times its band's cap at the rate the shipped life earned on it.
    A fixed XP plant goes blind as the pace quickens (set v0.3.38: the four's default fight settings earn about 45,000 Level XP an hour at Level 12,
    so "45,000 more" read 2.59 of 3 h and missed); a plant in hours keeps its teeth on any pace. */
@@ -92,7 +90,8 @@ function slowStep(life, L, k) {
 }
 /* Planted drifts: [line, what, { xpFor } | { from: (shipped life) => xpFor } | { monsters }]. Each must turn its own line red. */
 const MUTANTS = [
-  ['SK-1', 'the v0.2.142 curve back, the game before this re-cut (Level 10 at 10.6 h, Levels 8 and 9 at 3.5 and 4.2 h)', { xpFor: (L) => (L <= 16 ? V142[L] : real(L)) }],
+  /* (until 2026-12-27 v0.2.142's curve: a new hero's hunts pay so much more by now that it reaches Level 10 at 2.87 h on it, inside the 3 h) */
+  ['SK-1', 'Levels 2-10 at two and a half times the price (a slow start)', { xpFor: (L) => Math.round(L <= 10 ? real(L) * 2.5 : real(L) + real(10) * 1.5) }],
   /* RETIRED 2026-12-12 (Tyler, decision card): 'monsters with half again their HP'. Every open ground is on the Danger scale (monsters: 'formula'), whose
      fights build monsters from the step, so a monster row's hp, atk, def or xp at 1.5-3x leaves Level 10 at exactly 2.29 h: it plants nothing the game reads. */
   ['SK-1', 'Levels 2-10 at half price (the first ten Levels rushed)', { xpFor: (L) => (L <= 10 ? Math.round(real(L) / 2) : real(L) - Math.round(real(10) / 2)) }],

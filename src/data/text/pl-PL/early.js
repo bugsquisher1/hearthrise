@@ -177,6 +177,7 @@ export const EARLY = {
   re_title_climb: 'Raport ze wspinaczki',
   re_title_descent: 'Raport z zejścia',
   nu_place: 'Następne odblokowanie',
+  nu_ground: 'Następne łowisko',
   nu_ability: 'Następna zdolność',
   nu_place_at: '{name}, Poziom {level}',
   nu_ability_at: '{name}, {skill} {level}',

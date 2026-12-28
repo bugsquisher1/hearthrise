@@ -101,7 +101,7 @@ export const PREP_TEXT = Object.freeze({
   basic_for: 'Basic setup: {weapon}',
   basic_weapon_shield: 'Sword and shield',
   basic_weapon_sword: 'Sword',
-  basic_weapon_dual_axe: 'Axes',
+  basic_weapon_dual_axe: 'Hatchets',
   basic_weapon_club: 'Club or hammer',
   basic_weapon_bare: 'Bare hands',
   basic_weapon_ranged: 'Bow',

@@ -64,7 +64,7 @@
 //         while a faction look wears its side's own colors at the creation defaults, the tried-on one after a press, none again after Undo
 //         (blind faction QA 2026-11-19 #5)
 //   CW-10 THE SHEET READS AS A CHARACTER SHEET (UI audit 2026-11-18 #8), at 1440x900
-//         and 922x423: the portrait is the 42x45 FIGURE at a whole 2x or more; every
+//         and 922x423: the portrait is the 64x60 FIGURE at a whole 2x or more; every
 //         combat skill's bar is 40% of its entry or more and its unlock one line; no
 //         stat value wraps; nothing is cut at 1440x900; the Outfit wardrobe stands
 //         every figure at one whole scale, three or more to a row; and the FIGURE
@@ -628,7 +628,7 @@ async function checks(overrides, shots) {
             const wrapped = Array.from(win.querySelectorAll('.hw-cs-line.is-on dd')).filter((d) => box(d).height > lh(d) * 1.5).map((d) => d.parentElement.querySelector('dt').textContent);
             return { portrait, skills, wrapped, cut: body.scrollHeight - body.clientHeight };
           });
-          if (r.portrait.w !== 42 || r.portrait.h !== 45 || !r.portrait.whole || r.portrait.k < 2) fails.push('CW-10 at ' + tag + ' the portrait is ' + JSON.stringify(r.portrait) + ', not the 42x45 figure at a whole 2x or more');
+          if (r.portrait.w !== 64 || r.portrait.h !== 60 || !r.portrait.whole || r.portrait.k < 2) fails.push('CW-10 at ' + tag + ' the portrait is ' + JSON.stringify(r.portrait) + ', not the 42x45 figure at a whole 2x or more');
           for (const s of r.skills) {
             if (s.bar < s.of * 0.4) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' bar is ' + s.bar + ' px of a ' + s.of + ' px entry');
             if (s.lines > 1) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock runs ' + s.lines + ' lines');
@@ -648,23 +648,23 @@ async function checks(overrides, shots) {
             const tops = new Set(faces.map((c) => Math.round(c.getBoundingClientRect().top)));
             return { n: faces.length, sizes: [...new Set(faces.map((c) => c.width + 'x' + c.height))], ks: [...new Set(ks.map((k) => Math.round(k * 100) / 100))], perRow: Math.round(faces.length / tops.size) };
           });
-          if (o.sizes.join() !== '42x45' || o.ks.length !== 1 || o.ks[0] < 2 || Math.abs(o.ks[0] - Math.round(o.ks[0])) > 0.01) fails.push('CW-10 at ' + tag + ' the wardrobe figures are ' + JSON.stringify(o));
+          if (o.sizes.join() !== '64x60' || o.ks.length !== 1 || o.ks[0] < 2 || Math.abs(o.ks[0] - Math.round(o.ks[0])) > 0.01) fails.push('CW-10 at ' + tag + ' the wardrobe figures are ' + JSON.stringify(o));
           if (o.perRow < 3) fails.push('CW-10 at ' + tag + ' the wardrobe stands ' + o.perRow + ' to a row');
         } else fails.push('CW-10 the window did not open at ' + tag);
         if (shots) await shot(page, 'character-' + tag + '-cw10');
         await ctx.close();
       }
-      /* THE FIGURE holds every outfit: no opaque art px of any idle facing lies outside it (a new outfit with a taller plume would be cut), but the
+      /* THE BODY'S BOX (FIGURE_BODY) holds every outfit: no opaque art px of any idle facing lies outside it (a new outfit with a taller plume would be cut), but the
          FIGURE_WIDE looks (wings), which must each really overflow. A portrait draws the still alone (checked below: a crop asked for a breath draws the
          still), so only a breath's lifted head may stand in the one row above it (tools/world-art/calm-breath.mjs) */
       const { ctx, page, up } = await open();
       if (up) {
         const out = await page.evaluate(async () => {
-          const { FIGURE, FIGURE_WIDE, drawOutfit } = await import('/src/render/outfit-sprite.js');
+          const { FIGURE, FIGURE_BODY, FIGURE_WIDE, drawOutfit } = await import('/src/render/outfit-sprite.js');
           /* every hero set the portrait draws from (heroes, and factionwear since heroes is full) */
           const { HERO_SETS } = await import('/src/data/world/atlas-sets.js');
           const { openManifest } = await import('/src/data/world/art-budget.js');
-          const [fx, fy, fw, fh] = FIGURE, bad = [], overflowed = new Set();
+          const [fx, fy, fw, fh] = FIGURE_BODY, bad = [], overflowed = new Set();
           let n = 0, stills = 0;
           for (const set of HERO_SETS) {
             const man = openManifest(await (await fetch('/assets/world/atlas-' + set + '.json')).json());
@@ -871,7 +871,7 @@ const MUTANTS = [
   /* the bench cut sold the last tool (item-uses.js lost its tool branch): the kind a weapon's unlock names is the line it drops now */
   ['the unlock line drops the kind', 'src/data/item-uses.js', "  if (it.type === 'weapon') return WEAPON_WORD[roleWeaponOf(it)] || say('weapon');", "  if (it.type === 'weapon') return 'weapon';"],
   ['the portrait is the whole 64 px frame at 1x again (CW-10)', 'src/shell/windows/character/index.js', "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.sheetFailed === true);", "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), null), sc.sheetFailed === true);"],
-  ['the portrait shows at 1.5 px an art px (CW-10)', 'src/styles/character.css', '.hw-cs-portrait { flex: none; width: calc(42 * var(--art-px));', '.hw-cs-portrait { flex: none; width: 60px;'],
+  ['the portrait shows at 1.5 px an art px (CW-10)', 'src/styles/character.css', '.hw-cs-portrait { flex: none; width: calc(64 * var(--art-px));', '.hw-cs-portrait { flex: none; width: 60px;'],
   ['the sheet bar shares its row with the name again (CW-10)', 'src/styles/character.css', 'grid-template-areas: "glyph name xp lv" ". bar bar bar" ". next next next"; row-gap: 2px;', 'grid-template-areas: "glyph name bar lv" ". xp xp xp" ". next next next"; row-gap: 2px;'],
   ['every unlock is on the line again (CW-10)', 'src/shell/windows/skills.js', "text(nx.querySelector('.hw-skill-one'), u.one);", "text(nx.querySelector('.hw-skill-one'), u.all);"],
   ['a value says what it is measured against again (CW-10)', 'src/shell/windows/character/sheet.js', "c && c.elementalPct !== null ? dec(c.elementalPct) + '%' : null", "c && c.elementalPct !== null ? dec(c.elementalPct) + '% of blows vs a monster of the same Level' : null"],
@@ -879,7 +879,7 @@ const MUTANTS = [
   ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', ", "export const FIGURE_WIDE = Object.freeze(["],
   ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', ", "export const FIGURE_WIDE = Object.freeze(['outfit_hold_captain', 'outfit_roost_drakehide', "],
   ['a portrait breathes out of its box (CW-10)', 'src/render/outfit-sprite.js', 'opt.frame > 0 && !opt.crop ?', 'opt.frame > 0 ?'],
-  ['the FIGURE is cut to the body (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE = Object.freeze([16, 19, 32, 40]);'],
+  ['the body\'s box is drawn too small (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE_BODY = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE_BODY = Object.freeze([16, 19, 32, 40]);'],
   ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = swatchColors(d.outfit, shown);', 'const worn = shown;'],
 ];
 

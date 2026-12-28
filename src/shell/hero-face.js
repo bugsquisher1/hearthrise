@@ -4,7 +4,8 @@
 // QA pass 10 F9: the Burning Tower's markers and its end card drew every Melee hero in the knight's own colors, so a party's two fighters were one
 // face and neither was the hero in town. A portrait that has the outfit's plain art already under it (tower-stage.js heads.png) lays this canvas
 // over it: the same crop of the same idle frame, in the hero's four colors (the server's, as the look's key: hero-look.js heroDye, party-sections.js
-// partyPeopleOf), recolored as the World does it. With no colors, or until the art has come, the canvas is clear and the plain head shows.
+// partyPeopleOf), recolored as the World does it. Until the art has come the canvas is clear and the plain head shows.
+// The crop starts over the look's own hat, horns or hood (Tyler, 2026-12-27: heads were cut), and a look with no plain head of its own is drawn too.
 // Display only.
 // ════════════════════════════════════════════════════════════════════════
 import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../render/outfit-sprite.js';
@@ -17,18 +18,21 @@ import { urlOf } from '../render/true-pixels.js';
 /* "head.body.legs.feet" -> { head, body, legs, feet } */
 const colorsOf = (key) => { const [head, body, legs, feet] = String(key).split('.').map(Number); return { head, body, legs, feet }; };
 
-/** Draw `sprite`'s head (`crop` [x, y, w, h] of its idle frame, facing the viewer) in the colors `dye` ("head.body.legs.feet", or null) into `canvas`, once a look. */
+/** Draw `sprite`'s head (`crop` [x, y, w, h] of its idle frame, facing the viewer, `y` the lowest it starts) in the colors `dye` ("head.body.legs.feet", or null) into `canvas`, once a look. */
 export function paintFace(doc, canvas, sprite, dye, crop) {
-  const colors = dye ? lookColors(sprite, colorsOf(dye)) : null, sig = colors ? sprite + '|' + dye : '';
+  const colors = dye ? lookColors(sprite, colorsOf(dye)) : null, sig = sprite ? sprite + '|' + (dye || '') : '';
   if ((canvas.getAttribute('data-face-of') || '') === sig) return;
   attr(canvas, 'data-face-of', sig || null);
   const g = canvas.getContext('2d');
   if (g) g.clearRect(0, 0, canvas.width, canvas.height);
+  attr(canvas, 'data-drawn', null);
   if (!sig || !doc || !doc.baseURI) return;
   /* the release's stamp is this module's own ?v= (one stamp on every module: tools/lib/version-stamp.mjs) */
   const v = new URL(import.meta.url).searchParams.get('v') || '';
   Promise.all([outfitArt(doc, v, [sprite]), outfitMasks(doc, v, [sprite])]).then(([art, masks]) => {
-    if (canvas.getAttribute('data-face-of') === sig) drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes: dyesOf(colors, doc), masks, crop });
+    if (canvas.getAttribute('data-face-of') !== sig) return;
+    const at = outfitHead(art, sprite, doc);
+    if (drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes: dyesOf(colors, doc), masks, crop: [crop[0], Math.min(crop[1], at ? at.top - 2 : crop[1]), crop[2], crop[3]] })) attr(canvas, 'data-drawn', '');
   }).catch(() => {});   // the plain head stays; the next opening's canvas asks again
 }
 

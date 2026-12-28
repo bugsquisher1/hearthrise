@@ -17,6 +17,7 @@ import { TALENT_RESET } from '../../../data/talent-reset.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { dayLeft, gold, whole } from '../../../render/format.js';
+import { premiumOf } from '../../../session/hunt-sections.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-sections.js';
 import { abilitySays } from '../../ability-says.js';
@@ -34,6 +35,8 @@ const cancel = () => btn(t('roads.cancel'), 'tl-pop', { attrs: { 'data-pop': '' 
 export const quoteOf = (v) => (spentAll(v.tl) > 0 ? v.tl.reset : null);
 /* the one after it, by the server's own rule and count of the day's paid resets (core/wage.js): null when the day has none left */
 const nextPrice = (v, q) => resetPrice(v.now, q.paid + (q.price ? 1 : 0));
+/* the first free reset leaves the day's own, Premium's, still to come (1063-level-costs.sql hr_talent_reset_quote; week audit 111: the first one said the next cost gold) */
+const nextWords = (v, q, next) => { const p = q.free === 'first' ? premiumOf(v.cs) : null; return p && p.active ? t('roads.free') : gold(next); };
 const priceWords = (v, q) => (v.now < FREE_TO ? t('roads.free_until', { level: FREE_TO }) : !q ? t('roads.no_resets') : q.price ? gold(q.price) : t(q.free === 'premium' ? 'roads.daily_free' : 'roads.first_free'));
 
 // ── THE FOOT ────────────────────────────────────────────────────────────
@@ -44,7 +47,7 @@ export function footOf(v, sc) {
   return { plan: false, busy: v.busy, on: !!v.tl.auto, road: road ? roadOf(road).n : t(v.tl.auto ? 'roads.on' : 'roads.off'), reset: !!q, hunting: v.hunting,
     price: spent || v.now < FREE_TO ? priceWords(v, q) : '', gold: !!(q && q.price),
     autoCard: { name: t('roads.auto'), sub: road ? roadOf(road).n : t('roads.off'), lines: [t('roads.auto_tip')] },
-    priceCard: { name: t('roads.reset_cost'), sub: q && q.price ? gold(q.price) : t('roads.free'), lines: [t('roads.price_tip', { level: FREE_TO })], rows: (next === null ? [] : [[t('roads.next_reset'), gold(next)]]).concat(v.now >= FREE_TO && q ? [[t('roads.premium'), t('roads.premium_free')]] : []).concat(v.hunting ? [[t('roads.change'), t('roads.in_town')]] : []) } };
+    priceCard: { name: t('roads.reset_cost'), sub: q && q.price ? gold(q.price) : t('roads.free'), lines: [t('roads.price_tip', { level: FREE_TO })], rows: (next === null ? [] : [[t('roads.next_reset'), nextWords(v, q, next)]]).concat(v.now >= FREE_TO && q ? [[t('roads.premium'), t('roads.premium_free')]] : []).concat(v.hunting ? [[t('roads.change'), t('roads.in_town')]] : []) } };
 }
 
 // ── THE PANELS ──────────────────────────────────────────────────────────
@@ -55,7 +58,7 @@ function resetPop(v, now) {
   return { title: t('roads.reset'), acts: [cancel(), btn(t('roads.confirm_reset'), 'tl-reset', { primary: !short && !v.hunting, off: short || v.hunting || v.busy })], parts: [
     row(t('roads.reset_points'), whole(n)), row(t('roads.weapon_types'), t('roads.all')), row(t('roads.reset_cost'), q.price ? gold(q.price) : t('roads.free'), { tone: q.price ? 'gold' : '' }),
     ...(left === null || !q.price ? [] : [short ? row(t('roads.gold_needed'), gold(-left), { tone: 'loss' }) : row(t('roads.gold_left'), gold(left))]),
-    ...(v.now < FREE_TO ? [] : [...(next === null ? [] : [row(t('roads.next_reset'), gold(next))]), row(t('roads.price_back'), dayLeft(now))]),
+    ...(v.now < FREE_TO ? [] : [...(next === null ? [] : [row(t('roads.next_reset'), nextWords(v, q, next))]), row(t('roads.price_back'), dayLeft(now))]),
     ...(v.hunting ? [row(t('roads.reset'), t('roads.requires_town'), { tone: 'loss' })] : [])] };
 }
 

@@ -32,9 +32,9 @@ import { createHuntDoor, huntIndex, ROW_OF } from './hunt-door.js';
 import { compileMap } from './core/map-compile.js';
 import { createBook } from './core/book.js';
 import { loadManifests, loadAtlasImage, baseTables } from './atlas.js';
-import { sceneSetsSliced } from './scene-sets.js';
+import { sceneSetsSliced, viewFirst } from './scene-sets.js';
 
-const SLICE_MS = 8, CHUNK_TILES = 16, MOST_SQUARES = 16, AROUND = 8;   // a chunk as render/ground-chunks.js cuts them
+const VIEW_ZOOM = 2, SLICE_MS = 8, CHUNK_TILES = 16, MOST_SQUARES = 16, AROUND = 8;   // a chunk as render/ground-chunks.js cuts them
 const RUNS = new WeakMap();   // win -> { stopped, live(), sets (the town's, once made), done: Promise<string[]> }
 
 /**
@@ -64,7 +64,9 @@ export function prewarmTown(win, opt = {}) {
   }).then(async (sets) => {
     if (!run.live()) return [];
     run.sets = sets;
-    const images = await sheetsOf(run, o, sets);
+    /* what the town opens on comes first: the view round where a hero stands, about as the World zooms it */
+    const { map, book, tables, late } = town, at = placesOf(heroes(), late.standFor).stands[0] || late.standFor(null);
+    const images = await sheetsOf(run, o, viewFirst(sets, map, book, tables, at, win.innerWidth / VIEW_ZOOM, win.innerHeight / VIEW_ZOOM));
     if (run.live()) paintPlaces(run, o, win, slices, town, images, heroes());
     return sets;
   }, () => []);

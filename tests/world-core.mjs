@@ -97,7 +97,7 @@ async function load(base) {
   ].map(imp));
   await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
   const townMaps = await imp('src/data/world/maps/town-maps.js');
-  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
+  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js'), looks = await imp('src/data/world/ground-looks.js');
   const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
@@ -106,7 +106,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
+    hl, hlData, looks, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
     bootSrc: readFileSync(join(base, 'src/world/world-boot.js'), 'utf8'), canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -1457,6 +1457,19 @@ async function check(M) {
     ok('A4', M.atlasSets.HUNT_SETS.length + townSets.length === M.atlasSets.FIRST_OPEN_SETS.length && calm.length >= 2, 'HUNT_SETS and TOWN_SETS are not every set but the worn and the place ones');
     ok('A4', M.maps.WORLD_MAPS.filter((r) => r.kind !== 'hunt').map((r) => r.id).sort().join() === M.townMaps.TOWN_MAPS.map((r) => r.id).sort().join(),
       'the maps the town loads with (src/data/world/maps/town.js) are not the maps of every scene that is no hunt');
+    /* A6  WHAT THE TOWN OPENS ON COMES FIRST (2026-12-27: the Sewer's and the yard's sheets stood ahead of the largest the first view needs): round the
+       new hero's stand every sheet the null backend draws in a laptop's view is fetched ahead of every one it doesn't, none lost and none added. */
+    {
+      const row = rows.town_common, map = compiled('town_common'), all = M.sceneSets.sceneSets(map, row, book, tables), at = M.stations.STATIONS.find((s) => s.kind === 'idle').stands[0], view = { w: 683, h: 384 };
+      const first = M.sceneSets.viewFirst(all, map, book, tables, at, view.w, view.h);
+      const b = M.nullb.createNullBackend({ book, tables, view });
+      b.mount(); b.setMap(map); b.sync({ hero: { x: at[0], y: at[1] }, t: 0, props: [], fx: [], units: [] });
+      const l = b.snapshot().last, x0 = (at[0] + 0.5) * T - view.w / 2 + 40, y0 = (at[1] + 0.5) * T - view.h / 2 + 40, seen = new Set();   // 40 px in: the two frame the hero a little differently
+      for (const k of ['decals', 'sprites', 'raised']) for (const d of l[k] || []) if (d.set && d.x < x0 + view.w - 80 && d.x + d.w > x0 && d.y < y0 + view.h - 80 && d.y + d.h > y0) seen.add(d.set);
+      const last = Math.max(...[...seen].map((s) => first.indexOf(s)));
+      ok('A6', first.slice().sort().join() === all.slice().sort().join(), 'the sheets the town is fetched in are not its own: ' + first.join(', '));
+      ok('A6', seen.size >= 5 && ['sewer', 'havora-floor'].every((s) => !seen.has(s) && first.indexOf(s) > last), 'the town opens on ' + [...seen].join(', ') + ', fetched in the order ' + first.join(', '));
+    }
     /* non-vacuity: the Common leaves out a sheet the hunting grounds need (else A2 proves nothing about boot) */
     const town = new Set(M.sceneSets.sceneSets(compiled('town_common'), rows.town_common, book, tables));
     const ground = new Set(base.filter((r) => r.kind === 'hunt').flatMap((r) => M.sceneSets.sceneSets(compiled(r.id), r, book, tables)));
@@ -1590,7 +1603,7 @@ async function check(M) {
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
-      const row = rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
+      const own = id.split(':')[0], row = id.includes(':') && rows[own] ? M.looks.lookRows(rows[own])[id] : rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
       ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
       if (!row) continue;
       if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
@@ -1776,6 +1789,7 @@ const MUTANTS = [
   ['A1', 'the scene sheets forget the heroes', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set();']]],
   /* the homes set names Quickthorn Maze after the Keep since dc26189f06 */
   ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep', 'quickthorn_maze']", "'home_manor', 'quickthorn_maze']"]]],
+  ['A6', 'the town fetches a corner nobody looks at first', 'src/world/scene-sets.js', [['  return sets.filter((s) => seen.has(s)).concat(sets.filter((s) => !seen.has(s)));', '  return sets.slice();']]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
   ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor', 'townside']", "'hearth', 'havora', 'townside']"]]],

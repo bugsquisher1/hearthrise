@@ -1,3 +1,76 @@
+## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
+
+**Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
+
+**Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Uma peça comum também avisa quando a Obra-Prima dela seria uma melhoria.
+
+**Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
+
+**As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
+
+**A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
+
+**Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
+
+**As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
+
+**Três áreas do início têm nova luz e novos detalhes.** Wickstead, Matagal de Meadowbrook e O Esgoto.
+
+**Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
+
+**Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam luta ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
+
+**O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
+
+**Curandeiros e heróis à distância ficam na luta.** Quando os monstros enchiam uma passagem, às vezes eles davam a volta no mapa inteiro. Agora eles esperam.
+
+**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
+
+**Correções menores.**
+- As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
+- Agora você pode comprar Tempo de Serviço durante um serviço. Se você ativou as Compras Diárias de Tempo de Serviço, elas agora também compram durante um serviço.
+- Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
+- Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
+- Uma caçada em Ousado com um amigo agora começa mesmo se você fechar o jogo logo depois de iniciá-la.
+- O Relatório da Caçada não abre mais embaixo da barra do topo, e os botões dele cabem em uma linha em todos os idiomas.
+- A Barra de Ação mostra Subiu de Nível em vez de parar em 99% de XP.
+- A dica dos Talentos espera a cidade em vez de cobrir uma caçada.
+- Ao dar nome aos primeiros heróis, você vê com quanta comida começa.
+- A lista do clã mostra o Nível do herói principal de cada membro.
+- Jogar, na página inicial, abre Criar Conta na primeira vez, e Entrar depois que você já entrou naquele aparelho.
+- O convite de um amigo diz qual dos seus heróis sai do grupo e qual pode sair.
+- Um plano de Talentos em andamento continua lá depois que você fecha a janela.
+- Talentos abre a página da Fogueira do começo, com a Especialidade em Armadura à vista.
+- O Relatório da Caçada tem uma só barra de rolagem, e Equipar Melhorias fica sempre à vista na Torre Ardente.
+- Digitou o e-mail errado? A tela de confirmação agora tem Alterar E-mail.
+- Trabalho mostra primeiro os trabalhos que você pode começar.
+- As janelas não cobrem mais os botões da Barra de Ação em notebooks pequenos.
+- As Notas de Atualização podem ser lidas no jogo: abra o Menu e escolha Notas de Atualização.
+- Todos os Heróis vende de uma vez o Equipamento de Sobra do Depósito.
+- Em Todos os Heróis, os itens do Depósito agora são vendidos quando você escolhe vários de uma vez, inclusive os itens de treino.
+- Botões e textos não saem mais de suas caixas, em todos os idiomas e em tamanhos maiores de interface.
+- Quando todas as bolsas estão cheias e não há nada para vender, Caçadas oferece Ampliar Bolsa.
+- Em notebooks pequenos, um baú mostra as três recompensas por inteiro.
+- Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
+- Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
+- Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
+- A janela de Natal não treme mais em telas menores.
+- A Torre Ardente, as Catacumbas e o Trabalho dizem quais heróis estão ocupados, com o botão Parar o Treino ou Parar Serviço ao lado.
+- As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
+- Caçadas identifica o seu Melhor XP/h.
+- Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
+- Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
+
+## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
+
+**Comidas, bebidas e munição fabricadas têm efeitos próprios.** O Suco de Cenoura dá 11% de Velocidade de Ataque por 20 segundos. A Lagosta Cozida reduz em 10% o dano que você recebe por um minuto. Monstros atingidos por Flechas de Aço causam 7% menos dano por 4 segundos. Virotes e pedras de amolar fabricados também têm efeitos. As versões da Loja não têm. O cartão de cada item mostra o efeito e os números.
+
+**A Têmpera está duas vezes mais forte.** Cada grau agora dá 4 Níveis de Item em vez de 2, inclusive os graus que você já tem. Os graus 2 a 5 abrem nos Níveis 50, 75, 100 e 125, em vez de 80, 120, 160 e 200. Os preços continuam iguais.
+
+**Correções menores.**
+- O Camarão Cozido e o Lúcio-perca Grelhado não mostram mais um bônus de Velocidade de Coleta. Ele nunca fez nada.
+
 ## v0.3.55 — 2026-12-27 (Equipamento mais simples e um começo mais rápido)
 
 **O equipamento ficou mais simples.** Peças Finas, Ajustadas, Reforçadas, Pesadas e Certeiras não caem mais, então o equipamento comum se empilha na bolsa. As que você já tem continuam funcionando e sendo vendidas como antes. Todo Raro agora tem 3 Níveis de Item a mais, inclusive os que você já tem.

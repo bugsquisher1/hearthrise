@@ -402,6 +402,9 @@ const ARMS = {
     const out2 = (h, on) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { id: '00000000-0000-4000-8000-000000000007', hunt: MUSTER, entered_at: '2026-11-22T09:00:00.000Z', ended_at: on ? null : NOW } : h.read(k)) }), left = (more) => card(20, 900, 600000, Object.assign({ live: false, reason: 'left', at: Date.parse(NOW) - 9000 }, more));
     const come = (on, more) => RL.comingHome({ character: lead, peers: () => [lead, out2(mate, on)] }, left(more));
     const waits2 = [come(true), come(false), come(true, { reason: 'stamina' }), come(true, { at: Date.parse(NOW) - 60000 }), come(true, { hunt: 'elsewhere' }), RL.comingHome({ character: lead, peers: () => [lead] }, left())].join();
+    /* the 50-party audit's 91: one hero left, the rest hunt on, and its report read a dash for 40 s */
+    const goes = (at) => RL.comingHome({ character: lead, peers: () => [lead, Object.assign(out2(mate, true), { leaveAt: () => at })] }, left());
+    if (goes(null) || !goes(Date.parse(NOW) + 5000)) out.push('a report waits for a party that hunts on, or not for one coming home: ' + [goes(null), goes(Date.parse(NOW) + 5000)]);
     if (waits2 !== 'true,false,false,false,false,false') out.push('the totals wait for a hero on its way: ' + waits2);
     if (!/told: sums, coming: newest && !end && comingHome\(ctx, cur\)/.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('the report never asks whether the party is home');
     /* H138: a hero who went back in with Rejoin Party is hours behind the one who stayed; the moment of the save is what counts, never the length of the hunt */
@@ -644,7 +647,8 @@ const MUTANTS = [
   ['the party of a hero who rejoined is told over that hero\'s hours', 'HR-LIVE', 'src/shell/windows/report-live.js', 'serverNowOf(cs), whole)', 'serverNowOf(cs))'],
   ['...and with that hero\'s kills', 'HR-LIVE', 'src/session/hunt-sections.js', 'num(v.room_kills) ?? hero.kills', 'hero.kills'],
   ['the hunt of a hero who rejoined began when it came back', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return Math.min(cur.since, ', 'return Math.max(cur.since, '],
-  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt;', 'return false;'],
+  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt &&', 'return false &&'],
+  ['a report waits for a party that hunts on (audit 91)', 'HR-LIVE', 'src/shell/windows/report-live.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],

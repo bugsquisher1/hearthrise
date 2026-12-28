@@ -19,9 +19,9 @@ export const factHtml = (label, value, held, short) => '<div class="mf-fact' + (
 export function handTo(page, sc, o) {
   const want = sc.carryHand;
   if (!want) return;
-  const el = want === 'row' ? page.querySelector('.hw-co-list [aria-checked="true"]') : page.querySelector('.hw-co-foot > button');
+  const el = want !== 'press' ? page.querySelector('.hw-co-list [aria-checked="true"]') : page.querySelector('.hw-co-foot > button');
   if (!el || el.disabled || !el.getClientRects().length) { if (!o.waits) sc.carryHand = null; return; }
   sc.carryHand = null;
-  el.focus({ preventScroll: want === 'press' });
+  el.focus({ preventScroll: want !== 'row' });   // 'top', 'back': the page opens at the item it uses up, and a repaint leaves it where it stands (week audit 108); an arrow key follows its row
   if (want === 'row') el.scrollIntoView({ block: 'nearest' });
 }

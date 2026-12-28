@@ -206,7 +206,7 @@ export const ITEM_DESC = {
   'cooked_goldgill': 'A shiny seared goldgill steak. Eat it and your hunts bring in better loot',
   'cooked_lobster': 'Buttered lobster claw meat. Eat it and you\'ll have better luck with loot',
   'cooked_moonfish': 'A soft moonfish fillet. Every skill you train learns faster while it lasts',
-  'cooked_pikeperch': 'Pikeperch grilled on a stick by the river. Eat it and you\'ll gather faster',
+  'cooked_pikeperch': 'Pikeperch grilled on a stick by the river. Watch out for the bones',
   'roast_rat': 'A whole rat on a stick, roasted until the tail curls. It heals more than shrimp',
   'roast_wolf': 'Wolf meat roasted slow over the coals. It\'s tough, but it heals more than shrimp',
   'bear_steak': 'A fat bear steak, grilled until it drips. It heals more than trout',
@@ -562,6 +562,7 @@ const CUT_LINES = Object.freeze({
   true: '{a} balanced true so it lands where you aim. It hits a little lighter',
   heavy: '{a} weighted heavy so it hits harder. It is harder to aim',
   fine: '{n} made with care. Better than the plain {one} in every way',
+  masterwork: '{n} taken apart and rebuilt by a crafter',
 });
 const bare = (n) => { const w = String(n).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
 /* ...and a piece named in the plural says "they" (playtest 2026-12-20: "A leather boots ... It sits stiff") */
@@ -571,6 +572,7 @@ const CUT_LINES_MANY = Object.freeze({
   true: '{a} balanced true so they land where you aim. They hit a little lighter',
   heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
   fine: CUT_LINES.fine,
+  masterwork: CUT_LINES.masterwork,
 });
 /* ...and a book is written, not balanced or weighted (a fresh reader, 2026-12-23) */
 const CUT_LINES_BOOK = Object.freeze({

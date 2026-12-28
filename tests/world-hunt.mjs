@@ -284,6 +284,13 @@ function check(M) {
     const v0 = tightView({ ...small, plate: undefined, target: undefined }), v1 = tightView(small), out = (cam) => { const x = (mage.x + 0.5) * T - cam.x; return Math.max(small.target.left - x, x - small.target.right) / T; };
     ok('H11', out(v0) < 0 && out(v1) >= 0.5, 'a mage across a boss stands behind the target\'s frame at 1366x768: ' + out(v1).toFixed(2) + ' tiles past its edge');
     ok('H11', [hero, ...boss].every((p) => { const x = (p.x + 0.5) * T - v1.x; return x >= small.left + 15 && x <= 683 - small.right - 15; }), 'the step aside takes the fight out of view');
+    /* a boss is as tall as three heroes: his head comes out from behind his own frame, at the map's top edge too, and a common monster asks nothing */
+    const tallAt = (foe, mates, o = {}) => see(mates, [foe], { hero: { x: 40, y: 4 }, map: { ...map, h: 40 }, ...o }), krell = { x: 41, y: 2, tall: 89 }, head = (cam) => 3 * T - 89 - cam.y, mates = [{ x: 41, y: 8 }];
+    ok('H11', head(tallAt({ ...krell, tall: 0 }, mates)) < target.top - 8, 'CONTROL: a boss on the third row shows his head without the rule');
+    for (const m of [mates, []]) ok('H11', head(tallAt(krell, m)) >= target.top - 0.5, 'a boss fights with his head ' + (target.top - head(tallAt(krell, m))).toFixed(1) + ' art px behind his own frame, ' + m.length + ' member beside the hero');
+    const short = tallAt(krell, mates, { inset: { top: 43 } });
+    ok('H11', head(short) >= target.top - 0.5, 'a boss at the map\'s top edge keeps his crown behind his frame where only the hunt bar is counted: ' + head(short).toFixed(1));
+    ok('H11', tallAt({ ...krell, tall: 58 }, mates).y === tallAt({ ...krell, tall: 0 }, mates).y, 'a common monster moves the view as a boss does');
     /* one at each end: both clear where there is room, else covered alike */
     const back = { x: 30, y: 42.5 }, both = see([ahead, back], near), front2 = { x: 36, y: 34 }, back2 = { x: 36, y: 45 }, tight = see([front2, back2], near);
     ok('H11', name(ahead, both) >= plate.top - 0.5 && foot(back, both) <= vh - bars.bottom + 0.5, 'with a member at each end and room for both, one is covered');
@@ -334,6 +341,8 @@ const MUTANTS = [
   ['H10', 'the view swings from side to side of the medallion', 'src/world/core/camera.js', [['(side === was ? SIDE_KEEP_TILES : 0)', '0']]],
   ['H10', 'the step aside hides a monster at the edge', 'src/world/core/camera.js', [['foes.map((x) => [x, 0.5])', '[]']]],
   ['H11', 'a member ahead stands behind the hunt bar again', 'src/world/core/camera.js', [['up = plate || target ?', 'up = false ?']]],
+  ['H11', 'a boss stands with his head behind his own frame', 'src/world/core/camera.js', [['crown > -both ? -crown : both', 'both']]],
+  ['H11', 'the map\'s edge stops the view short of a boss\'s crown', 'src/world/core/camera.js', [['bosses.length && target ? Math.max(inset.top, target.top) : inset.top', 'inset.top']]],
   ['H11', 'the view up hides the viewed hero behind the medallion', 'src/world/core/camera.js', [['Math.max(want, low(hero), -ring,', 'Math.max(want,']]],
   ['H11', 'the view up puts a monster behind the medallion', 'src/world/core/camera.js', [['...foes.map(low).filter((v) => v < T).map((v) => Math.min(0, v)), ', '']]],
   ['H11', 'a mage across a boss stays behind the target\'s frame', 'src/world/core/camera.js', [['gain: hang ? part(behind) - part(behind - hang) : 0', 'gain: 0']]],

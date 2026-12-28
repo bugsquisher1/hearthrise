@@ -50,7 +50,7 @@ import { giveItem } from '../../../session/storage-intents.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
-import { showTip, hideTip } from '../item-tip.js';
+import { showTip, hideTip } from '../item-tip.js'; import { madeRows } from '../../made-better.js';
 import { demandOf } from '../../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
@@ -63,7 +63,7 @@ import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
-import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { equipUpgrades, withBagRoom } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
@@ -128,7 +128,7 @@ export function bagTipOpts(st, id) {
     level: heroLevel(st.cs),
     equipment: st.eq,
     bar: barAbilities(st.cs),
-    ground: heroGroundOf(st.cs),
+    ground: heroGroundOf(st.cs), rows: madeRows(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], id),
     want: demandOf(st.cs, id),
   };
 }
@@ -152,8 +152,8 @@ function say(st, repaint, msg, at) {
 
 
 /* The equip, then the bar it left moves behind on (bar-assign.js). The gear changed either way; a bar the server would not restate is the answer the window's line says. */
-async function equipAndTidy(cs, ops) {
-  const ans = await cs.edgeIntent('equip', { equip: ops });
+async function equipAndTidy(account, cs, ops) {
+  const ans = await withBagRoom(account, cs, () => cs.edgeIntent('equip', { equip: ops }));
   if (!ans || !ans.ok) return ans;
   const tidied = await tidyBarAfterSwap(cs, ops);
   return tidied && !tidied.ok ? tidied : ans;
@@ -188,7 +188,7 @@ function wear(st, repaint, slot, id, at) {
   const said = id ? equipWords(st.eq, ops) : null;
   sc.wearing = { slots: [slot], items: id ? [id] : [] };
   return send(st, repaint, async () => {
-    try { return await equipAndTidy(st.cs, ops); } finally { sc.wearing = null; }
+    try { return await equipAndTidy(st.account, st.cs, ops); } finally { sc.wearing = null; }
   /* a new way to fight is said on the window's own line: the stack the press was on has left the bag */
   }, id ? t('bag.equipping') : t('bag.taking_off'), said ? () => said : null, said ? null : at);
 }

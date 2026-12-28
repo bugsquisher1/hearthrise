@@ -114,8 +114,12 @@ async function pure(base) {
     const C = (await imp('src/data/text/character.js')).CHARACTER_TEXT;
     const crit = Math.round((COMBAT_BALANCE.critMult - 1) * 100);
     is('QV-RATE', [C.tip_crit, C.tip_crit_2].map((l) => l.match(/\d+(?=%)/g)), [[String(crit)], null], 'the Critical Chance tip');
-    const { TEMPER_STEPS } = await imp('src/data/temper.js'), { GLOSSARY_TEXT } = await imp('src/data/text/glossary.js');
-    is('QV-RATE', GLOSSARY_TEXT.tip_temper.includes('each rank is +' + TEMPER_STEPS.ilPerRank + ' Item Levels'), true, 'the Tempering tip');
+    const { TEMPER_STEPS } = await imp('src/data/temper.js'), per = String(TEMPER_STEPS.ilPerRank);
+    /* the Book and the glossary each hold the tip, in three languages (the Book stayed at +2 when a rank went to +4, 2026-12-27) */
+    for (const dir of ['', 'pt-BR/', 'pl-PL/']) for (const file of ['glossary', 'book']) {
+      const table = Object.values(await imp('src/data/text/' + dir + file + '.js'))[0];
+      is('QV-RATE', table.tip_temper.match(/\d+/g), [per], 'the Tempering tip in ' + dir + file + '.js');
+    }
   }
   return fails;
 }
@@ -139,7 +143,8 @@ const MUTANTS = [
   ['QV-PARTY the menu removes another hero of that player', 'src/shell/menu-providers.js', 'who.id === tg.id && who.slot === tg.slot &&', 'who.id === tg.id &&'],
   ['QV-WORKS a small gift asks nothing', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
   ['QV-RATE a critical hit deals more than its tip', 'src/core/combat.js', 'critMult: 1.5,', 'critMult: 1.75,'],
-  ['QV-RATE a Tempering rank adds more than its tip', 'src/data/temper.js', 'ilPerRank: 2,', 'ilPerRank: 3,'],
+  ['QV-RATE a Tempering rank adds more than its tip', 'src/data/temper.js', 'ilPerRank: 4,', 'ilPerRank: 5,'],
+  ['QV-RATE the Book keeps an old Tempering rank', 'src/data/text/book.js', 'each rank is +4 Item Levels', 'each rank is +2 Item Levels'],
   ['QV-WORKS a gift is the gold press again', 'src/shell/windows/havora/works.js', 'is-primary is-second hv-buy" data-hs-act="works-give"', 'is-primary hv-buy" data-hs-act="works-give"'],
 ];
 

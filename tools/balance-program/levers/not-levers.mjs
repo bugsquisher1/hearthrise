@@ -46,6 +46,9 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/ambience.js#FADE_S', why: 'seconds one place\'s sound takes to give way to the next: audio only, display' },
   { at: 'src/data/sounds.js#AMBIENT_VOLUME', why: 'the background sound\'s volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate' },
   { at: 'src/data/sounds.js#MUSIC_VOLUME', why: 'the music\'s volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate' },
+  { at: 'src/data/sounds.js#SOUND_VARY', why: 'how much a repeated fight or place sound varies in pitch and loudness: audio only, display, never a gameplay number' },
+  { at: 'src/data/sounds.js#FAR', why: 'how quiet and how spaced the sounds of the heroes not on screen are: audio mix only, display, never a gameplay number' },
+  { at: 'src/data/ambience.js#DISTRICTS', why: 'each part of Havora\'s background loops\' loudness: audio mix only, display' },
   { at: 'src/data/music.js#FIRST_S', why: 'seconds before the first song of a visit: audio pacing only, display, never a gameplay number' },
   { at: 'src/data/music.js#REST_S', why: 'the least and most seconds of quiet between songs, by place: audio pacing only, display, never a gameplay number' },
   { at: 'src/data/music.js#MUSIC_GAIN', why: 'the music\'s level under the other sounds: audio mix only, display, never a gameplay number' },
@@ -68,7 +71,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/chest-signatures.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (a key\'s worth in hunted hours)' },
   { at: 'src/core/chest-signatures.js#chestHomes', why: 'a unit: a Hearth Chest Signature\'s chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key\'s hours, lever gear.signatures)' },
   { at: 'src/core/break-down.js#breakParts', why: 'units: the last 6 hex digits (base 16) of a piece id pick its part (CARRY.partsBase is the lever of how many)' },
-  { at: 'src/data/gear-cuts.js#fineStatsOf', why: 'a unit: a base-36 digit names the stat field (FINE.levels is the lever)' },
+  { at: 'src/data/gear-cuts.js#raisedStatsOf', why: 'a unit: a base-36 digit names the stat field (FINE.levels and MASTERWORK.levels are the levers)' },
   { at: 'src/core/temper-steps.js#rankQuote', why: 'units: milli-hours x permille (TEMPER_STEPS is the lever)' },
   { at: 'src/core/temper-steps.js#seatPrice', why: 'units: milli-hours x permille (TEMPER_STEPS.carryPm is the lever)' },
   /* validators and audit bands: quoted as ranges */

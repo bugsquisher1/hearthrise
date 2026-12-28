@@ -25,6 +25,7 @@ import { uiIron } from '../../../render/ui-skin.js';
 import { bodyLoader } from '../../body-loader.js';
 import { lazySheet } from '../../lazy-sheet.js';
 import { marketScratch, rereadAll, readTab, readItem, patchReads, endWaits, formOff, stackPick } from './state.js';
+import { keepCurrent, lookedNow, pressedHere } from './current.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
@@ -59,8 +60,9 @@ export function blockWords(sc) {
 
 renderMarket.patch = function patchMarket(body, ctx) {
   const cs = ctx.character;
-  const sc = marketScratch(cs);
+  const sc = marketScratch(cs), opening = sc.fresh;
   patchReads(ctx, cs, sc, ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('market') : null);
+  if (opening) lookedNow(ctx, sc); else keepCurrent(ctx, cs, sc);
   /* a link's item (goto.js; the Ammo window's Market): Browse on it, for sale or not, as Buy Again opens one */
   const find = ctx.wm && typeof ctx.wm.takeFind === 'function' ? ctx.wm.takeFind('market') : null;
   if (find) browseOn(ctx, cs, sc, find);
@@ -97,6 +99,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = marketScratch(cs);
   const repaint = () => ctx.refresh('market');
+  if (ev.type === 'click') pressedHere(sc);
   if (ev.type === 'click' && action === 'tab') {
     sc.tab = el.getAttribute('data-tab');
     sc.msg = '';
@@ -115,6 +118,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
       /* the press answers on the window's line: with nothing new to show, Refresh looked dead */
       sc.msg = t('market.refreshing');
       repaint();
+      lookedNow(ctx, sc);
       const done = () => { if (sc.msg === t('market.refreshing')) { sc.msg = sc.readMsg ? '' : t('market.refreshed'); repaint(); } };
       rereadAll(ctx, cs, sc).then(done, done);
     }

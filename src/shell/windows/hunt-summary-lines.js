@@ -47,7 +47,10 @@ export function rareLines(host, ctx, list) {
   });
 }
 
-/** A boss beaten for the first time on this card's hunt: its monster id, or null. */
-export const bossWon = (card) => (card && !card.live && (card.first || []).find((m) => MONSTERS[m] && MONSTERS[m].boss === true)) || null;
+/** A boss beaten for the first time on this card's hunt: its monster id, or null. The boss before one it calls to its side (Krell before Captain Hask). */
+export const bossWon = (card) => {
+  const won = card && !card.live ? (card.first || []).filter((m) => MONSTERS[m] && MONSTERS[m].boss === true) : [];
+  return won.find((m) => !MONSTERS[m].add) || won[0] || null;
+};
 /** The boss whose fall ended the hunt (the Gnawler's ends the Mill Cellar's): its name, for the report's head, or ''. */
 export const wonOver = (card) => (bossWon(card) && card.reason === 'outgrown' ? MONSTERS[bossWon(card)].name : '');

@@ -54,7 +54,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hr_temper_slots only: a slot's share of a full Temper follows its share of the gear (gear-steps.js slotPm), the weapon's from 20% to 36%. */
 /* 3185-spare-bones-flame-temper-catalogue (Tyler 2026-12-26, "Burn above an amount I keep"): 3041 is APPLIED history and this forward file carries it whole.
    hr_flame_stoke_clamp only: the stoke rule gains burn_bones and keep_bones (src/data/spare-bones.js). No row moves. */
-export const OUT_NAME = '3185-spare-bones-flame-temper-catalogue.generated.sql';
+/* 3313-temper-ranks-flame-temper-catalogue (2026-12-27): 3185 is history and this forward file carries it whole. A rank gives four item Levels and ranks 2 to 5
+   open at Levels 50, 75, 100 and 125; every price stays (Tyler: "Lets not lower the cost, they are permanent upgrades"). */
+export const OUT_NAME = '3313-temper-ranks-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

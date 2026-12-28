@@ -37,6 +37,7 @@
 import { simulateHuntInstance, fightItems } from '../core/combat-sim.js';
 import { memberSide, frozenSide, frozenKey } from '../core/member.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
+import { paceOf } from '../core/hunt/status-effects.js';
 import { goneOf } from './gone-units.js';
 import { huntTimeline, worldKey } from '../core/hunt-track.js';
 import { markPulls } from './pulls.js';
@@ -234,7 +235,7 @@ export function createLiveEngine(o) {
     };
     if (!seeded(s)) { const e = new Error('live: no combat seed for the next swing'); e.starved = true; throw e; }
     const at = s.next, speeds = new Map(), before = s.world ? s.world.units.slice() : [];
-    for (const u of before) speeds.set(u.id, u.speed);
+    for (const u of before) speeds.set(u.id, paceOf(u));
     const sim = simulateHuntInstance({ world: s.world, nextSwingAtMs: at, members: s.sides.map((x) => x.member),
       worldSwing: s.worldSwing },
     { toMs: at + 1, tickMs: COMBAT_BALANCE.tickMs, seed, ground: s.where.ground, grid: s.where.grid, monsters, items: s.items,
@@ -266,7 +267,7 @@ export function createLiveEngine(o) {
     const tl = Object.assign(huntTimeline(sim.track, sim.events.filter(predicted), at, sim.nextSwingAtMs, at, sim.units), { endUnits, gone: /** @type {{u: number, atMs: number}[]} */ ([]) });
     tl.gone = goneOf(before, s.world ? s.world.units : [], tl.hunt_track, tl.hunt_events, s.next);
     const alive = new Set();
-    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events, s.drawn);
+    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, paceOf(u)); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events, s.drawn);
     timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);
     for (const id of s.drawn.keys()) if (!alive.has(id)) s.drawn.delete(id);
     return tl;

@@ -561,7 +561,7 @@ const MUTANTS = [
   ['IM-18 a fee\'s line keeps to the name\'s column', 'src/styles/iron-market.css', '.mk-g-hist:not(:has(button)) > .mk-nm', '.mk-g-hist:has(.none) > .mk-nm'],
   ['IM-13 a price is wider than its press', 'src/styles/iron-market.css', 'letter-spacing: 0; line-height: .9; white-space: normal; }', '}'],
   ['IM-11 a long name under the pan runs over the plate', 'src/shell/windows/market/iron-scales.js', 'if (c.offsetWidth > room) text(c, S.few);', ''],
-  ['IM-13 the scales stay beside the ledger on half a screen', 'src/styles/iron-market.css', '@container market (max-width: 1120px)', '@container market (max-width: 300px)'],
+  ['IM-13 the scales stay beside the ledger on half a screen', 'src/styles/iron-market.css', '@container market-tall (max-width: 1120px)', '@container market-tall (max-width: 300px)'],
   ['IM-13 one leaf over the other on a double page', IRON, "getComputedStyle(root.querySelector('.mk-leaves')).flexDirection === 'row'", 'true'],
   ['IM-13 the index runs down past the shorter page', 'src/styles/iron-market.css', 'width: auto; flex-direction: row; }', 'width: auto; }'],
   ['IM-11 the names keep the English columns', 'src/styles/iron-market.css', ':not(:lang(en)) .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 72px 78px 100px; }', ':not(:lang(en)) .mk-g-browse { --x: 0; }'],

@@ -50,7 +50,7 @@ export const ROWS = Object.freeze([
 /* FG-6's cells: [the hero's Level, the far ground, the Risk, what its line must say, [style, the new hero's bar?] x 2] */
 export const WORDS = Object.freeze([
   [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [22, 'hasks_ford', 'careful', 'can', ['tank', true], ['hammer', false]],
-  [69, 'krells_hold', 'steady', 'can', ['hammer', true], ['hammer', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
+  [79, 'ash_gardens', 'steady', 'can', ['bow', true], ['tank', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
   [30, 'pyre_field', 'careful', 'loses', ['hammer', true], ['hammer', false]], [40, 'pyre_field', 'careful', 'loses', ['hammer', true], ['bow', false]],
   [40, 'krells_hold', 'careful', 'loses', ['hammer', true], ['hammer', false]], [10, 'muster_barrows', 'steady', 'loses', ['bow', true], ['bow', false]],
   [5, 'coppercap_warrens', 'steady', 'loses', ['bow', true], ['bow', false]],
@@ -61,10 +61,12 @@ export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
 /* FG-2 for a party of four: [Level, styles, the far ground]. The rule a player meets, at KILLS_MAX with no allowance.
    OWED, not judged yet: a Level 20 four with no tank reads 0.60 at Hask's Ford on Careful, before and after the walk (12-targets section 44). */
 export const FOURS = Object.freeze([[30, ['hammer', 'bow', 'mage', 'healer'], 'muster_barrows'], [30, ['tank', 'healer', 'hammer', 'mage'], 'muster_barrows'], [20, ['tank', 'healer', 'hammer', 'mage'], 'hasks_ford']]);
-/* THE ONE ALLOWANCE, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
+/* THE TWO ALLOWANCES, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
    that walk costs a lone hammer at the Barrows' own Level 2.4% of its kills (105.6 to 103.0 an hour, 24 seeds), so the far hammer, no stronger
-   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX. */
-export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.57 });
+   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX.
+   0.57 until a Tempering rank gave 4 item Levels: 0.598 for the hammer and 0.576 for the mage (Tyler, 2026-12-27: "Yes, allow it"). It still pays them
+   0.65 and 0.57 of their own ground's Level XP. */
+export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.61, '30:mage:mosslight_glade:muster_barrows:careful': 0.59 });
 /* ROWS[2]'s own sample on Bold: a Level 20 hammer at Hask's Ford falls about once in 4 to 5 hours, so two hours read no death by luck (2026-12-22: 0 of 2
    and 3 of 16 on one engine, 1 of 2 and 4 of 16 on the one before it). */
 const HOURS = 1, SEEDS = 2, BOLD_SEEDS = 16, FOUR_SEEDS = 4;
@@ -158,9 +160,9 @@ export function mutants(w) {
     ['a far hero kills as an at-Level one does', 'FG-2', plant((m) => { c(m, 'far:careful').kills = c(m, 'level').kills; })],
     ['a far four kills over the limit', 'FG-2', plant((m) => { m[fourKey(FOURS[0], 'careful')].kills = m[fourKey(FOURS[0], 'level')].kills * 0.56; })],
     ['a far four was never played', 'FG-2', plant((m) => { delete m[fourKey(FOURS[1], 'steady')]; })],
-    ['the lone hammer passes its allowance', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:careful')].kills = m[key(ROWS[5], 'level')].kills * 0.58; })],
+    ['the lone hammer passes its allowance', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:careful')].kills = m[key(ROWS[5], 'level')].kills * 0.62; })],
     ['the allowance reaches its Steady too', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:steady')].kills = m[key(ROWS[5], 'level')].kills * 0.56; })],
-    ['the allowance reaches another way to fight', 'FG-2', plant((m) => { m[key(ROWS[6], 'far:careful')].kills = m[key(ROWS[6], 'level')].kills * 0.56; })],
+    ['the allowance reaches another way to fight', 'FG-2', plant((m) => { m[key(ROWS[6], 'far:careful')].kills = m[key(ROWS[6], 'level')].kills * 0.6; })],
     ['Steady dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:steady').deaths = 1; })],
     ['Bold never dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:bold').deaths = 0; })],
     ['a cell was never played', 'FG-1', plant((m) => { delete m[key(r, 'far:steady')]; })],

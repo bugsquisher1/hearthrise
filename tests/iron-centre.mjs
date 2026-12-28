@@ -44,7 +44,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openWin, pageRun, plain, mutate, tickerMutant } from './_alpha-windows.mjs';
 import { centreDocked } from '../src/shell/iron-sizes.js';
-import { dropTo, floatCap, liftOf } from '../src/shell/window-fit.js';
+import { besideDock, dropTo, floatCap, liftOf } from '../src/shell/window-fit.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { offDock } from '../src/shell/iron-place.js';
@@ -123,6 +123,10 @@ async function pure() {
   if (run([{ id: 'r', modal: true, size: 'r', width: 1060 }, d('a', 12, 600)])[1].right !== 12) bad.push('IC-0 a window opened over the Hunt Report covers its middle');
   if (dropTo(100, null) !== 50 || dropTo(-20, null) !== 0 || dropTo(200, 30) !== 30 || dropTo(10, 30) !== 10) bad.push('IC-0 how far down: ' + [dropTo(100, null), dropTo(-20, null), dropTo(200, 30), dropTo(10, 30)]);
   /* a popup hangs by its middle: at 353 or 309 over a bar at 566 it ends midway at 24 px, never above that; too tall for the room, or no bar, it stays */
+  /* the 50-party audit's 93: at 1280 x 593 the Character window's corner lay over the dock, so it ended above it, 338 px tall over 180 empty ones */
+  const dock = [{ left: 1087, top: 456, width: 190, height: 137 }], off = (left, width, top = 75) => besideDock({ left, top, width, height: 338 }, dock, 8);
+  const steps = [off(173, 934), off(173, 900), off(300, 934), off(10, 1097), off(173, 934, 20)];
+  if (steps.join() !== '28,0,0,0,0') bad.push('IC-0 a window whose corner meets the dock steps left by ' + steps + ' (want 28 for a corner; 0 when it is clear, far under it, has no room, or the screen is tall)');
   const lifts = [liftOf(518, 353, 566, 12), liftOf(518, 309, 566, 12), liftOf(518, 200, 566, 12), liftOf(560, 353, 566, 12), liftOf(518, 353, Infinity, 12)];
   if (JSON.stringify(lifts) !== '[70,26,0,null,0]') bad.push('IC-0 how far a popup rises: ' + JSON.stringify(lifts));
   const at = (on) => { const wm = createWindowManager({ windows: SHELL_WINDOWS, isPhone: () => false, world: () => ({ width: 1893, height: 864 }), reducedMotion: () => true, iron: () => on }); wm.open('character'); return wm; };
@@ -303,7 +307,8 @@ const STILL = async ({ id, ends }) => {
   for (let n = 1; n <= 8; n++) {
     const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
     for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
-    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0; k < 4; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
+    /* eight frames a change: on a loaded machine the window measures itself up to six frames late, and four missed the bounce (2026-12-27) */
+    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0; k < 8; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
     if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
     if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
   }
@@ -525,6 +530,7 @@ const MUTANTS = [
   ['IC-16 a popup is fitted under a turning wheel', 'src/shell/window-fit.js', 'const WHEEL_MS = 600;', 'const WHEEL_MS = 0;'],
   ['IC-15 half a creature\'s frame stands out over a popup', 'src/shell/shell.js', "framesUnder(worldHud.querySelectorAll('.hi-target'), modals);", ''],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
+  ['IC-0 a corner over the dock halves the window (audit 93)', 'src/shell/window-fit.js', 'by <= CORNER_PX && at.left - by >= gap ? by : 0', '0'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];
 

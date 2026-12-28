@@ -11,7 +11,7 @@
 export const HEROES_TEXT = Object.freeze({
   /* A TITLE EARNED (src/shell/town-news.js; QA audit 2026-11-18 A24: titles unlocked with nobody told). {title} its name, {price} the
      server's, {count} how many more are waiting. */
-  title_ready: '{name} earned the title {title}. Claim it for {price}.',
+  title_ready: '{name} earned the title {title}. Cost to claim: {price}.',
   title_ready_free: '{name} earned the title {title}. It\'s free to claim.',
   title_ready_more: { one: '{name} earned {title} and 1 more title.', other: '{name} earned {title} and {count} more titles.' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
@@ -194,5 +194,5 @@ export const HEROES_TEXT = Object.freeze({
      ask that never settles says so with Retry (QA pass 8). */
   sheet_loading: 'Loading combat stats…',
   sheet_failed: 'Combat stats unavailable. Try again.',
-  ready_short: 'Missing: {what}',
+  ready_short: 'Not Ready: {what}',
 });

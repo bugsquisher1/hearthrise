@@ -14,9 +14,10 @@
 :root[data-ui="iron"] .rc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .rc-hero { min-width: 0; padding: 0 calc(7 * var(--m-ap)); text-align: center; }
 :root[data-ui="iron"] .rc-hero + .rc-hero { border-left: 1px solid var(--k-groove); box-shadow: -1px 0 0 var(--k-void); }
-:root[data-ui="iron"] .rc-stand { position: relative; display: block; height: clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap))); overflow: hidden;
+:root[data-ui="iron"] .rc-stand { position: relative; display: block; height: clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)));
   background: radial-gradient(ellipse 45% 60% at 50% 78%, color-mix(in srgb, var(--k-fire-glow) 26%, transparent), transparent 100%); }
-:root[data-ui="iron"] .rc-stand > canvas { position: absolute; z-index: 1; left: 50%; bottom: calc(10 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); margin-left: calc(-21 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(64 * var(--m-ap)); }   /* the scythe's blade stands whole under the heading */
+:root[data-ui="iron"] .rc-stand > canvas { position: absolute; z-index: 1; left: 50%; bottom: calc(10 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin-left: calc(-34 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .rc-stand > .ik-pedestal { position: absolute; left: 50%; bottom: 0; margin-left: calc(-44 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-role { display: block; font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rc-does { min-height: 2.5em; margin: 0 0 calc(3 * var(--m-ap)); }
@@ -44,9 +45,16 @@
 :root[data-ui="iron"] .rc-msg { flex: 1; min-width: 0; margin: 0; font: 600 var(--t-small)/1.25 var(--f-ui); text-align: right; color: var(--k-warn); }
 /* a small laptop (1366x641, 1280x593): the figures stand shorter, so Start Hunt is in view; lower still the page scrolls under it (the third party audit, 2026-12-27) */
 :root[data-ui="iron"] .rc > .rc-foot { position: sticky; z-index: 2; bottom: calc(-4 * var(--m-ap)); background: var(--k-body); box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-body); }
+/* a scythe on a laptop: no pedestal, so Name stays whole over the buttons */
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(56 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand > canvas[data-wide] { bottom: 0; }
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) > .ik-pedestal { display: none; }
+}
 @media (max-height: 620px) {
   :root[data-ui="iron"] .rc-head { padding-bottom: calc(2 * var(--m-ap)); margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .rc-stand { height: calc(38 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(54 * var(--m-ap)); }
   :root[data-ui="iron"] .rc-stand > canvas { bottom: 0; }
   :root[data-ui="iron"] .rc-stand > .ik-pedestal { display: none; }
   :root[data-ui="iron"] .rc-does { margin-bottom: calc(1 * var(--m-ap)); }
@@ -160,6 +168,20 @@
   :root[data-ui="iron"] .cb-party > li > b { display: none; }
   :root[data-ui="iron"] .cb-party > li > div { grid-column: 2; }
   :root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]) { min-height: calc(294 * var(--m-ap)); }
+}
+/* a short laptop: every reward's Item Level, comparison and Net Gold stand in view (the third party audit, 127): the art draws at x2, and
+   the row of caches is one line, away while a reward is chosen */
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-party:not([hidden]) { display: none; }
+  :root[data-ui="iron"] .cb[data-step="open"], :root[data-ui="iron"] .cb[data-step="open"]:has(> .cb-party[hidden]) { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-offers { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic > canvas { width: calc(39 * var(--m-ap)); height: calc(27 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-stone { top: calc(34 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-line { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-foot:has(> .cb-msg:empty):not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-offers > li + li { background-size: 1px calc(100% - 51 * var(--m-ap)); }
 }
 /* lower still (1366x641): the page scrolls under its presses, which stay in view (the second party audit, 2026-12-27) */
 :root[data-ui="iron"] .cb-foot { position: sticky; z-index: 1; bottom: calc(-6 * var(--m-ap)); background: var(--k-body); }

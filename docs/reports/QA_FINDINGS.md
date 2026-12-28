@@ -73,11 +73,11 @@ Network entry #95 (`https://cdn.skypack.dev/new/@supabase/supabase-js@v2.101.1/d
 
 ## §2 — Desktop web walk
 
-_Tab-by-tab walk at 1280×800. Cloud-signed-in account (`themphill22+1@gmail.com`)._
+_Tab-by-tab walk at 1280×800. Cloud-signed-in test account._
 
 ### 2.1 Profile
 
-- **2.1.1 — P1 — Display name shows email local-part for cloud-signed-in users** (`THEMPHILL22+1`). Source: `renderProfile()` at line ~1432 falls back to `liveUser.email.split('@')[0]` when `user_metadata.display_name` isn't set. That's the entire signed-in user base showing their email username publicly. Suggest: prefer `G.playerName` when set, fall back to email-username only as last resort, or auto-populate `display_name` on first sign-in from `G.playerName`.
+- **2.1.1 — P1 — Display name shows email local-part for cloud-signed-in users**. Source: `renderProfile()` at line ~1432 falls back to `liveUser.email.split('@')[0]` when `user_metadata.display_name` isn't set. That's the entire signed-in user base showing their email username publicly. Suggest: prefer `G.playerName` when set, fall back to email-username only as last resort, or auto-populate `display_name` on first sign-in from `G.playerName`.
 - **2.1.2 — P1 — Inline rename pencil from Batch D is hidden for cloud users.** My code: `const canRename = !liveUser && !G.account` — so the most-likely user (signed in) can never rename via the launchpad. Tyler's whole #5 ask was "easier than going to Settings." Suggest: show pencil for cloud users too; on click, sync to Supabase `user_metadata.display_name` (or update `G.playerName` and let cloud sync follow) instead of silently omitting.
 - **2.1.3 — P2 — "Today" card overflows internal scroll when 5+ KPIs present.** Card body has fixed height; my 5-KPI grid wraps to a 2nd row but only ~4 fit on-screen, requiring scroll inside the card to see the 5th (Harvested). Suggest: switch the kpi-row to `display:flex; flex-wrap:wrap` with consistent min-width per cell, OR compact the cells, OR drop the deeds counter into the Profile card subtitle.
 - **2.1.4 — P3 — Topbar `Idle — pick an activity` icon is `🚣` (rowing person)** which doesn't match "idle." Looks placeholder. Probably an icon-mapping smell — emoji for "idle" defaulted to whatever was first in the map.
@@ -85,7 +85,7 @@ _Tab-by-tab walk at 1280×800. Cloud-signed-in account (`themphill22+1@gmail.com
 
 ### 2.2 Character
 
-- **2.2.1 — P2 — Name inconsistency.** Profile says `themphill22+1`, Character page header says `ADVENTURER` and "Skilled Lumberjack" (auto-derived from top skill). Different sources of truth. Suggest: pick one canonical display name and reuse everywhere.
+- **2.2.1 — P2 — Name inconsistency.** Profile says the email local-part, Character page header says `ADVENTURER` and "Skilled Lumberjack" (auto-derived from top skill). Different sources of truth. Suggest: pick one canonical display name and reuse everywhere.
 - **2.2.2 — P3 — Stat row format ambiguous.** "Attack Lv 14 +7" / "Strength Lv 3 +6" — the right-hand `+7`/`+6` looks like a level bonus but is the gear bonus. New player can't tell. Suggest: label or use a different glyph (`(+7 from gear)` or arrow-up).
 - **2.2.3 — P3 — Lots of vertical empty space below Melee/Ranged/Magic stat trio.** Could fit something useful (top materials, prestige progress, etc.). Logged but Tyler said no polish.
 

@@ -27,7 +27,7 @@
 //   back        string           the hunt the player came back to after an absence (residue `coach.back`, away-recap.js)
 // ════════════════════════════════════════════════════════════════════════
 import { currentCard, cardFor, nextGoal } from '../data/hunt-tutorial.js';
-import { levelOf, heroVitalsOf, deathLogOf } from './character-sections.js';
+import { gmOf, levelOf, heroVitalsOf, deathLogOf } from './character-sections.js';
 import { huntOf, serverNowOf, settingsOf, huntBestsOf, analyzerOf, staminaOf, groundsSeenOf, sessionModeOfHunt } from './hunt-sections.js';
 import { skillsOf, carriedOf, bagOf, bagCapOf, bankOf, rulesOf, equipmentOf, blessingsOf, presetsOf, nameOf, goldOf, huntBlockOf } from './item-sections.js';
 import { farmFieldOf } from './farm-sections.js';
@@ -295,6 +295,7 @@ export function tutorialFactsOf(cs, sh) {
  *  press the player can make now), or null until the server has said. `sh`: the shell's
  *  facts (header); without them every card that needs one is passed by. */
 export function pointerCardOf(cs, sh) {
+  if (gmOf(cs)) return null;   // the Game Master is never taught (Tyler 2026-12-27)
   const f = tutorialFactsOf(cs, sh);
   if (!f) return null;
   const card = currentCard(f);

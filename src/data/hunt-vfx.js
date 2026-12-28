@@ -101,20 +101,23 @@ export const SEAL_FALL = Object.freeze({
 
 export const HIT_FX = Object.freeze({
   ability: Object.freeze({
-    power_strike: 'fx_power_strike', stagger: 'fx_power_strike', flame_strike: 'fx_flame_volley_puff', rend: 'fx_x_slash', gash: 'fx_x_slash',
-    precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
-    lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
-    harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
-    shield_bash: 'fx_shield_blow', shield_throw: 'fx_shield_blow', give_it_back: 'fx_shield_blow', topple: 'fx_power_strike', all_together: 'fx_crossbow_bolt_impact', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
-    anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
-    press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
-    barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
+    /* ONE HIT, ONE ABILITY (2026-12-27; tests/world-assets.mjs [own-hit]): no two abilities share a picture. 46 shared nine of them. The fx_hit_ rows
+       here are drawn from the ability's own icon by tools/world-art/ability-hits.mjs; the older ones stay with the ability they were drawn for */
+    power_strike: 'fx_power_strike', shield_bash: 'fx_shield_blow', cross_cut: 'fx_x_slash', flame_volley: 'fx_flame_volley_puff', reap: 'fx_scythe_cut',
+    fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
+    flame_strike: 'fx_hit_flame_strike', rime_strike: 'fx_hit_rime_strike', shield_throw: 'fx_hit_shield_throw', give_it_back: 'fx_hit_give_it_back', frost_slam: 'fx_hit_frost_slam',
+    lunge: 'fx_hit_lunge', kindled_edge: 'fx_hit_kindled_edge', reprisal: 'fx_hit_reprisal', press_on: 'fx_hit_press_on', rimed_edge: 'fx_hit_rimed_edge', half_moon: 'fx_hit_half_moon',
+    turning_cut: 'fx_hit_sweeping_blow', crack_plate: 'fx_hit_sunder_armor', anvil_drop: 'fx_hit_anvil_drop', quake_line: 'fx_hit_quake_line', topple: 'fx_hit_topple', stagger: 'fx_hit_stagger',
+    rend: 'fx_hit_rend', gash: 'fx_hit_gash', harrow: 'fx_hit_harrow', red_harvest: 'fx_hit_red_harvest', butchers_cut: 'fx_hit_butchers_cut', windrow: 'fx_hit_windrow',
+    precision_shot: 'fx_hit_precision_shot', raking_shot: 'fx_hit_raking_shot', barbed_arrow: 'fx_hit_barbed_arrow', arrowfall: 'fx_hit_arrowfall', rime_volley: 'fx_hit_rime_volley', all_together: 'fx_hit_all_together',
+    siege_bolt: 'fx_hit_siege_bolt', skewer: 'fx_hit_skewer', firepot: 'fx_hit_firepot', caltrops: 'fx_hit_caltrops', limepot: 'fx_hit_limepot',
+    full_circle: 'fx_hit_full_circle', far_hook: 'fx_hit_far_hook', harvest_ring: 'fx_hit_harvest_ring',
+    ember_dart: 'fx_hit_ember_dart', hailfall: 'fx_hit_hailfall', ember_bed: 'fx_hit_ember_bed', hoarfrost: 'fx_hit_hoarfrost', nettle_field: 'fx_hit_nettle_field',
     /* the new weapons' own (tools/world-art/import-weapon-fx-2026-12-24.mjs) */
     pinning_throw: 'fx_pinning_throw', impale: 'fx_impale', spear_volley: 'fx_spear_volley', hunters_resolve: 'fx_hunters_resolve',
     finishing_throw: 'fx_finishing_throw', barbed_spear: 'fx_barbed_spear',
-    reap: 'fx_scythe_cut', long_cut: 'fx_long_cut', far_hook: 'fx_scythe_cut', full_circle: 'fx_scythe_cut', harvest_ring: 'fx_scythe_cut',
+    long_cut: 'fx_long_cut',
     ink_lash: 'fx_ink_lash', unwrite: 'fx_unwrite', slow_rot: 'fx_slow_rot', turn_the_page: 'fx_turn_the_page', kindling_page: 'fx_kindling_page', last_page: 'fx_last_page',
-    fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
   /* a curse's picture shows as it lands; its ticks (a `dot` of the same id) show their element's spark only */
   once: new Set(['slow_rot', 'kindling_page', 'barbed_spear']),

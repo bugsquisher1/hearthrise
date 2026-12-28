@@ -1931,14 +1931,18 @@
       "touched_by": [
         "3200-arena.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "8c17e5a6aad1a6c480fd40a08a06376a",
+        "norm_len": 1759,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "8c17e5a6aad1a6c480fd40a08a06376a",
         "norm_len": 1759,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_name(p_user uuid, p_slot integer)",
@@ -1949,14 +1953,18 @@
       "touched_by": [
         "3200-arena.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "2b2ada957c91a9d3fd5330928e316985",
+        "norm_len": 444,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "2b2ada957c91a9d3fd5330928e316985",
         "norm_len": 444,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_people(p_user uuid, p_heroes jsonb)",
@@ -1967,14 +1975,18 @@
       "touched_by": [
         "3200-arena.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "ec311c31352b1f5493bd30dc44032059",
+        "norm_len": 870,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "ec311c31352b1f5493bd30dc44032059",
         "norm_len": 870,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_put(p_user uuid, p_party jsonb, p_fight jsonb, p_idem uuid)",
@@ -1986,14 +1998,18 @@
         "3200-arena.sql",
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "3a9a27296b12df6094ff7e244534fb9e",
+        "norm_len": 2808,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "3a9a27296b12df6094ff7e244534fb9e",
         "norm_len": 2808,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_ranked()",
@@ -2004,14 +2020,18 @@
       "touched_by": [
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "94113cd5e199dea7d804d99664cba7cf",
+        "norm_len": 2401,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "94113cd5e199dea7d804d99664cba7cf",
         "norm_len": 2401,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_ranked_foe(p_user uuid)",
@@ -2022,14 +2042,18 @@
       "touched_by": [
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "a66c89b7820be02e652c22b016197ec0",
+        "norm_len": 2263,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "a66c89b7820be02e652c22b016197ec0",
         "norm_len": 2263,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_ranked_put(p_user uuid, p_party jsonb, p_fight jsonb, p_foe jsonb, p_idem uuid)",
@@ -2040,14 +2064,18 @@
       "touched_by": [
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "44a5137a948db4be3792aa6a66c7e225",
+        "norm_len": 3801,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "44a5137a948db4be3792aa6a66c7e225",
         "norm_len": 3801,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_read(p_user uuid, p_slot integer, p_mode text, p_foe uuid, p_heroes jsonb, p_count integer, p_idem uuid)",
@@ -2059,14 +2087,18 @@
         "3200-arena.sql",
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "df25f02e3cee94801d3c27219733f7c4",
+        "norm_len": 3364,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "df25f02e3cee94801d3c27219733f7c4",
         "norm_len": 3364,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_season()",
@@ -2077,14 +2109,18 @@
       "touched_by": [
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "aa6fa4ce7b65efdf7818f1f59d255ea1",
+        "norm_len": 244,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "aa6fa4ce7b65efdf7818f1f59d255ea1",
         "norm_len": 244,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_shown(p_user uuid)",
@@ -2095,14 +2131,18 @@
       "touched_by": [
         "3200-arena.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "486bac678a0e041e24b68ab55cc6ca25",
+        "norm_len": 327,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "486bac678a0e041e24b68ab55cc6ca25",
         "norm_len": 327,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_start_rating(p_user uuid)",
@@ -2113,14 +2153,18 @@
       "touched_by": [
         "3201-arena-ladder.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "8e72057d8dc80dd291a4e7ccb54f20ff",
+        "norm_len": 470,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "8e72057d8dc80dd291a4e7ccb54f20ff",
         "norm_len": 470,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3201-arena-ladder.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_arena_view(p_user uuid, p_slot integer)",
@@ -2131,14 +2175,18 @@
       "touched_by": [
         "3200-arena.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "f8df77191b2e82e4e20668fbd3086f3b",
+        "norm_len": 449,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "f8df77191b2e82e4e20668fbd3086f3b",
         "norm_len": 449,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). New function: production does not have it until the release."
+      "agree": true
     },
     {
       "sig": "hr_assert_grant_hygiene(p_strict boolean)",
@@ -2186,8 +2234,8 @@
         "3200-arena.sql"
       ],
       "live": {
-        "md5": "9af99b0ad896ce9213a257211164716a",
-        "norm_len": 62000,
+        "md5": "809c9799cfa56fc2f765ef5c277f8e8a",
+        "norm_len": 62501,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -2196,8 +2244,7 @@
         "norm_len": 62501,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3200-arena.sql."
+      "agree": true
     },
     {
       "sig": "hr_backfill_lifetime_facts(p_user uuid)",
@@ -4559,7 +4606,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2693995423aa38d9e643a58f1a749306",
@@ -8293,8 +8341,8 @@
         "3232-party-start-danger-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "23e1d6c6f3748f1756f92b69b1b1c326",
-        "norm_len": 1055,
+        "md5": "c59878a251de97fac3f61f018c903c65",
+        "norm_len": 1051,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -8303,8 +8351,7 @@
         "norm_len": 1051,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3232-party-start-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3232-party-start-danger-catalogue.generated.sql."
+      "agree": true
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -8344,8 +8391,8 @@
         "3232-party-start-danger-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "cddd59ede90b086969a58b130de454f8",
-        "norm_len": 889,
+        "md5": "1137737027a3ab717ae8fae420567c6c",
+        "norm_len": 885,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -8354,8 +8401,7 @@
         "norm_len": 885,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3232-party-start-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3232-party-start-danger-catalogue.generated.sql."
+      "agree": true
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -10135,7 +10181,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -10179,7 +10226,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -10223,7 +10271,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -10268,7 +10317,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -10336,7 +10386,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -10382,7 +10433,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -10451,7 +10503,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -10568,7 +10621,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "64faf2acb223d56d43b72eff7b4057b3",
@@ -10689,7 +10743,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -10759,7 +10814,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -10803,7 +10859,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -13487,17 +13544,18 @@
         "restate"
       ],
       "touched_by": [
-        "2070-gm-lock.sql"
+        "2070-gm-lock.sql",
+        "3320-gm-unlock-two-hours.sql"
       ],
       "live": {
-        "md5": "befa735fa239a636f1b5580f2de626c0",
-        "norm_len": 2745,
+        "md5": "39f35004646f1bb98febe960b6e34b0d",
+        "norm_len": 2742,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "befa735fa239a636f1b5580f2de626c0",
-        "norm_len": 2745,
+        "md5": "39f35004646f1bb98febe960b6e34b0d",
+        "norm_len": 2742,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -13674,8 +13732,8 @@
         "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
-        "md5": "174fe66a14a2bc6f994373def52c0b74",
-        "norm_len": 3067,
+        "md5": "7dac76eb3b168b26a4d0b6518d6bca68",
+        "norm_len": 3063,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -13684,8 +13742,7 @@
         "norm_len": 3063,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3240-late-health-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3240-late-health-gold-estimate.generated.sql."
+      "agree": true
     },
     {
       "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -13793,8 +13850,8 @@
         "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
-        "md5": "a6125adcdb4273faf31327c14dd2f7ad",
-        "norm_len": 3220,
+        "md5": "11d4dbf27011b0239964438b2da728e3",
+        "norm_len": 3216,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -13803,8 +13860,7 @@
         "norm_len": 3216,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3240-late-health-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3240-late-health-gold-estimate.generated.sql."
+      "agree": true
     },
     {
       "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -13839,8 +13895,8 @@
         "3240-late-health-gold-estimate.generated.sql"
       ],
       "live": {
-        "md5": "76dff88d0dd742c72d23f9813f696531",
-        "norm_len": 94704,
+        "md5": "2650eebec8175e500005b5018af7d1ee",
+        "norm_len": 94375,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -13849,8 +13905,7 @@
         "norm_len": 94375,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3240-late-health-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3240-late-health-gold-estimate.generated.sql."
+      "agree": true
     },
     {
       "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -14767,7 +14822,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -19408,8 +19464,8 @@
         "3200-arena.sql"
       ],
       "live": {
-        "md5": "82da3cea37b1874eb690fb848008be81",
-        "norm_len": 1686,
+        "md5": "3b322a92d1a4c4d8d082b0d03bc6e052",
+        "norm_len": 1787,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -19418,8 +19474,7 @@
         "norm_len": 1787,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3200-arena.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3200-arena.sql."
+      "agree": true
     },
     {
       "sig": "hr_hunt_target_kind_set(p_slot integer, p_hunt text, p_kind text, p_idem uuid)",
@@ -19749,7 +19804,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -19793,7 +19849,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e6acd5778db434dd749867060c274660",
@@ -19882,7 +19939,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -26222,7 +26280,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -26266,7 +26325,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -30495,14 +30555,18 @@
       "touched_by": [
         "3195-armor-expertise.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "7572699d6a9ba14d6bbc39c30b827943",
+        "norm_len": 3002,
+        "measured": "2026-12-27",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "7572699d6a9ba14d6bbc39c30b827943",
         "norm_len": 3002,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "REVIEW 2026-12-27: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+      "agree": true
     },
     {
       "sig": "hr_talent_follow(p_weapon text, p_mine jsonb)",
@@ -31077,8 +31141,8 @@
         "3195-armor-expertise.sql"
       ],
       "live": {
-        "md5": "756d4108b991180e4c504acf5eea5372",
-        "norm_len": 1048,
+        "md5": "7e5ab2f20e18686a482e23967b9bcbff",
+        "norm_len": 1074,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -31087,8 +31151,7 @@
         "norm_len": 1074,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3195-armor-expertise.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3195-armor-expertise.sql."
+      "agree": true
     },
     {
       "sig": "hr_talents_view(p_user uuid, p_slot integer)",
@@ -31108,8 +31171,8 @@
         "3195-armor-expertise.sql"
       ],
       "live": {
-        "md5": "39d744e01e7c63a57848cd0c66f6121f",
-        "norm_len": 1582,
+        "md5": "874d4e00cb7d64a2b4d8f73cf75807ad",
+        "norm_len": 1689,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -31118,8 +31181,7 @@
         "norm_len": 1689,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3195-armor-expertise.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3195-armor-expertise.sql."
+      "agree": true
     },
     {
       "sig": "hr_tally_accept(p_slot integer, p_task text, p_weight text, p_idem uuid)",
@@ -31796,7 +31858,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -31866,7 +31929,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -31910,7 +31974,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -31954,7 +32019,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -32022,7 +32088,8 @@
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
         "3041-stronger-gear-flame-temper-catalogue.generated.sql",
-        "3185-spare-bones-flame-temper-catalogue.generated.sql"
+        "3185-spare-bones-flame-temper-catalogue.generated.sql",
+        "3313-temper-ranks-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -33524,8 +33591,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "a0ce7eb6ec6af50b81568977331864e2",
-        "norm_len": 3277,
+        "md5": "c5be1f8eebde5c81161d23dd6442801c",
+        "norm_len": 3443,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33534,8 +33601,7 @@
         "norm_len": 3443,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_body_hid()",
@@ -33597,8 +33663,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "d8e41c4902edab5e6ff9b95ade75c7fd",
-        "norm_len": 749,
+        "md5": "d427aa008cbb74724fd3b6f675bd85af",
+        "norm_len": 915,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33607,8 +33673,7 @@
         "norm_len": 915,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_errand()",
@@ -33672,8 +33737,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "6ce84eb9eac49ba20e672a2b0397aa3d",
-        "norm_len": 2037,
+        "md5": "b3b35747c9515df40404cfb5ce21a850",
+        "norm_len": 2120,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33682,8 +33747,7 @@
         "norm_len": 2120,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_held(p_map text)",
@@ -33701,8 +33765,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "64caad9c23fa64642097125cea4ffe76",
-        "norm_len": 1306,
+        "md5": "3f4aed5fcd41c5f4490e67c68fb60173",
+        "norm_len": 1555,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33711,8 +33775,7 @@
         "norm_len": 1555,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_here(p_slots integer[], p_map text, p_away boolean)",
@@ -33727,8 +33790,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "01cef442cb47b33498d60491173a0931",
-        "norm_len": 3524,
+        "md5": "998c7e97001fda7e0dd1f1255561e347",
+        "norm_len": 3607,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33737,8 +33800,7 @@
         "norm_len": 3607,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_hp_whole()",
@@ -33947,8 +34009,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "6263f917dc1c1b7f4079e53ed995dda9",
-        "norm_len": 3898,
+        "md5": "198605ecada2e965dc414132a6f3d6b7",
+        "norm_len": 3981,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33957,8 +34019,7 @@
         "norm_len": 3981,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_moves_settle(p_map text, p_limit integer, p_user uuid, p_slot integer)",
@@ -33977,8 +34038,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "7d66cc29fd52daf70e16160650a76ba7",
-        "norm_len": 6060,
+        "md5": "009a6444396dc18031072af9940a15eb",
+        "norm_len": 6226,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -33987,8 +34048,7 @@
         "norm_len": 6226,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_note_job()",
@@ -34026,8 +34086,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "b4009a1e7287492d5bea0dff6d78f528",
-        "norm_len": 892,
+        "md5": "2b57daee1e7dc3cf3123f4851be88bb0",
+        "norm_len": 1001,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -34036,8 +34096,7 @@
         "norm_len": 1001,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_notice(p_from text, p_body text)",
@@ -34472,8 +34531,8 @@
         "3226-training-in-its-yard.sql"
       ],
       "live": {
-        "md5": "e602d098628e5eb38a8fbd547f1c76cb",
-        "norm_len": 10399,
+        "md5": "66348dabae2efce1502c87b0c6ba5974",
+        "norm_len": 10565,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
@@ -34482,8 +34541,7 @@
         "norm_len": 10565,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.55 release by 3226-training-in-its-yard.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3226-training-in-its-yard.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_visit_hold(p_tiles double precision)",
@@ -34929,17 +34987,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "7b96b41a5977398339b3b793968f4e51",
-        "norm_len": 739,
+        "md5": "3d25b44b414b4e651b3d915639a7cc71",
+        "norm_len": 741,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7b96b41a5977398339b3b793968f4e51",
-        "norm_len": 739,
+        "md5": "3d25b44b414b4e651b3d915639a7cc71",
+        "norm_len": 741,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -34966,17 +35025,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "ccf328ba10ead9518f57a6378f52cc2c",
-        "norm_len": 816,
+        "md5": "73bdb92e903671d9aa4a895aa68bc65c",
+        "norm_len": 818,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ccf328ba10ead9518f57a6378f52cc2c",
-        "norm_len": 816,
+        "md5": "73bdb92e903671d9aa4a895aa68bc65c",
+        "norm_len": 818,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35003,17 +35063,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "906f886ea08aebc6f819e975e5bb4bb7",
-        "norm_len": 653,
+        "md5": "4758324c0b99b9b8ee36523d0b81f675",
+        "norm_len": 655,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "906f886ea08aebc6f819e975e5bb4bb7",
-        "norm_len": 653,
+        "md5": "4758324c0b99b9b8ee36523d0b81f675",
+        "norm_len": 655,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35109,17 +35170,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "e3fff83b6c418cb2f003609299bf89cb",
-        "norm_len": 1960,
+        "md5": "77a5201757828e2ceb5af6675d4e2c4a",
+        "norm_len": 1998,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e3fff83b6c418cb2f003609299bf89cb",
-        "norm_len": 1960,
+        "md5": "77a5201757828e2ceb5af6675d4e2c4a",
+        "norm_len": 1998,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35247,17 +35309,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "e45208d609e5c8ae55391d885c0b9390",
-        "norm_len": 897,
+        "md5": "5f79008c005b0a428f937cc613a3aa51",
+        "norm_len": 899,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e45208d609e5c8ae55391d885c0b9390",
-        "norm_len": 897,
+        "md5": "5f79008c005b0a428f937cc613a3aa51",
+        "norm_len": 899,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35534,17 +35597,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "06247a99de0e435b1e468d987aecde4e",
-        "norm_len": 430,
+        "md5": "7ceec91e7b75af689faacacb7087aa3e",
+        "norm_len": 432,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "06247a99de0e435b1e468d987aecde4e",
-        "norm_len": 430,
+        "md5": "7ceec91e7b75af689faacacb7087aa3e",
+        "norm_len": 432,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35615,17 +35679,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "ac390c0bae83a172adfc215cfc0d83e1",
-        "norm_len": 676,
+        "md5": "1847f3e0939df0f75a7d6fcf0e61dc7a",
+        "norm_len": 678,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ac390c0bae83a172adfc215cfc0d83e1",
-        "norm_len": 676,
+        "md5": "1847f3e0939df0f75a7d6fcf0e61dc7a",
+        "norm_len": 678,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35652,17 +35717,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "1b0d740b4c528766d0092e68a3c1e90a",
-        "norm_len": 985,
+        "md5": "8320771ed27786a42155c3a84511c46f",
+        "norm_len": 987,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1b0d740b4c528766d0092e68a3c1e90a",
-        "norm_len": 985,
+        "md5": "8320771ed27786a42155c3a84511c46f",
+        "norm_len": 987,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35677,17 +35743,18 @@
       "touched_by": [
         "1073-k1-job-slice.sql",
         "1502-work-benches.sql",
-        "1523-work-tools.sql"
+        "1523-work-tools.sql",
+        "3317-work-item-lock.sql"
       ],
       "live": {
-        "md5": "bdcbf1b7ec3b9a640c3a9ae9f76ddedf",
-        "norm_len": 4243,
+        "md5": "67b44217b9b754476ee4d41a63e254fb",
+        "norm_len": 4938,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bdcbf1b7ec3b9a640c3a9ae9f76ddedf",
-        "norm_len": 4243,
+        "md5": "67b44217b9b754476ee4d41a63e254fb",
+        "norm_len": 4938,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35908,17 +35975,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "d7db0ba3ee6f98bf526fccc4d8fcfa53",
-        "norm_len": 3481,
+        "md5": "9a50541fd9cde3beb04a2fa1fbcb9418",
+        "norm_len": 3483,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d7db0ba3ee6f98bf526fccc4d8fcfa53",
-        "norm_len": 3481,
+        "md5": "9a50541fd9cde3beb04a2fa1fbcb9418",
+        "norm_len": 3483,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -35967,17 +36035,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "d4008f7c31da491126a5e1b3efc9bd6b",
-        "norm_len": 479,
+        "md5": "8386a1fe9214fe4a3c43d51b78600871",
+        "norm_len": 481,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d4008f7c31da491126a5e1b3efc9bd6b",
-        "norm_len": 479,
+        "md5": "8386a1fe9214fe4a3c43d51b78600871",
+        "norm_len": 481,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36004,17 +36073,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "3d64b7df3b736b0a93ff4a3c1376be81",
-        "norm_len": 886,
+        "md5": "3f7cdecfd3c1ede592a437c5c5af8a51",
+        "norm_len": 888,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3d64b7df3b736b0a93ff4a3c1376be81",
-        "norm_len": 886,
+        "md5": "3f7cdecfd3c1ede592a437c5c5af8a51",
+        "norm_len": 888,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36041,17 +36111,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "f6198f263f0ce0e20551c7a0ce6b34d1",
-        "norm_len": 611,
+        "md5": "f0803b0165604bdfbd893dee6b314d84",
+        "norm_len": 613,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f6198f263f0ce0e20551c7a0ce6b34d1",
-        "norm_len": 611,
+        "md5": "f0803b0165604bdfbd893dee6b314d84",
+        "norm_len": 613,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36078,17 +36149,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "2e2edd8eb3b1c11254e0a650bbbdecd1",
-        "norm_len": 533,
+        "md5": "b8dac0f739b31ad0feb437b24467f835",
+        "norm_len": 535,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2e2edd8eb3b1c11254e0a650bbbdecd1",
-        "norm_len": 533,
+        "md5": "b8dac0f739b31ad0feb437b24467f835",
+        "norm_len": 535,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36115,17 +36187,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "bf6a725dbc2b6cf058aad2930c5a884c",
-        "norm_len": 543,
+        "md5": "f1b077dbb72a0b09721db974e5f420bb",
+        "norm_len": 545,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bf6a725dbc2b6cf058aad2930c5a884c",
-        "norm_len": 543,
+        "md5": "f1b077dbb72a0b09721db974e5f420bb",
+        "norm_len": 545,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36152,17 +36225,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "08494e364bfe9df7899b9d0ca9a70ef5",
-        "norm_len": 846,
+        "md5": "6577410de02e04a072092f71f93e5a62",
+        "norm_len": 848,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "08494e364bfe9df7899b9d0ca9a70ef5",
-        "norm_len": 846,
+        "md5": "6577410de02e04a072092f71f93e5a62",
+        "norm_len": 848,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36189,17 +36263,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "f0ac7159d6b96478a3bdf43e1db69580",
-        "norm_len": 602,
+        "md5": "c4fed001e8ed47fd077debd1612303b3",
+        "norm_len": 604,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f0ac7159d6b96478a3bdf43e1db69580",
-        "norm_len": 602,
+        "md5": "c4fed001e8ed47fd077debd1612303b3",
+        "norm_len": 604,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36226,17 +36301,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "7934f87beb2e2322531bcd24af6c07b2",
-        "norm_len": 1108,
+        "md5": "d2616f6404d1be38fe9a698b708b1fd9",
+        "norm_len": 1110,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7934f87beb2e2322531bcd24af6c07b2",
-        "norm_len": 1108,
+        "md5": "d2616f6404d1be38fe9a698b708b1fd9",
+        "norm_len": 1110,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36285,17 +36361,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "8b326c5207a76ccd323ce99a41c3071e",
-        "norm_len": 748,
+        "md5": "f1e9cb01da7ca7f2a16a84289ad1fa5f",
+        "norm_len": 750,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8b326c5207a76ccd323ce99a41c3071e",
-        "norm_len": 748,
+        "md5": "f1e9cb01da7ca7f2a16a84289ad1fa5f",
+        "norm_len": 750,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -36322,17 +36399,18 @@
         "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
         "2390-early-goods-trade-formulas-catalogue.generated.sql",
         "2753-imbuements-trade-formulas-catalogue.generated.sql",
-        "3121-rat-meat-trade-formulas-catalogue.generated.sql"
+        "3121-rat-meat-trade-formulas-catalogue.generated.sql",
+        "3318-masterwork-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
-        "md5": "18795aa2ea73d1a9c6163376770452a3",
-        "norm_len": 1055,
+        "md5": "012331ccc8f62d19d0ce7e015f4a6af1",
+        "norm_len": 1057,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "18795aa2ea73d1a9c6163376770452a3",
-        "norm_len": 1055,
+        "md5": "012331ccc8f62d19d0ce7e015f4a6af1",
+        "norm_len": 1057,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -37711,20 +37789,22 @@
       "sig": "hr_work_block_quote(p_user uuid, p_slot integer)",
       "name": "hr_work_block_quote",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1071-work-blocks.sql"
+        "1071-work-blocks.sql",
+        "3390-work-time-while-working.sql"
       ],
       "live": {
-        "md5": "bf9693a56b275cc99c34c625f1152489",
-        "norm_len": 2581,
+        "md5": "707e8db714f046d217f4f84633abef65",
+        "norm_len": 3606,
         "measured": "2026-12-27",
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bf9693a56b275cc99c34c625f1152489",
-        "norm_len": 2581,
+        "md5": "707e8db714f046d217f4f84633abef65",
+        "norm_len": 3606,
         "source": "computed-from-replay"
       },
       "agree": true

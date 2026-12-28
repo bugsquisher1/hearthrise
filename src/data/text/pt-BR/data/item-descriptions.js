@@ -375,7 +375,7 @@ export const ITEM_DESCRIPTIONS = {
   'A shiny seared goldgill steak. Eat it and your hunts bring in better loot': 'Uma posta brilhante de guelra-dourada na chapa. Coma e suas caçadas trazem espólios melhores',
   'Buttered lobster claw meat. Eat it and you\'ll have better luck with loot': 'Carne de pata de lagosta na manteiga. Coma e você tem mais sorte com os espólios',
   'A soft moonfish fillet. Every skill you train learns faster while it lasts': 'Um filé macio de peixe-lua. Toda habilidade que você treina aprende mais rápido enquanto dura',
-  'Pikeperch grilled on a stick by the river. Eat it and you\'ll gather faster': 'Lúcio-perca grelhado no espeto à beira do rio. Coma e você coleta mais rápido',
+  'Pikeperch grilled on a stick by the river. Watch out for the bones': 'Lúcio-perca grelhado no espeto à beira do rio. Cuidado com as espinhas',
   'A thick seared shark steak that fighters eat to hit harder': 'Uma posta grossa de tubarão na chapa que quem luta come para bater mais forte',
   'A warm handful of cooked shrimp. It\'s the first thing every new cook learns to make': 'Um punhado morno de camarões cozidos. É a primeira coisa que todo cozinheiro novo aprende a fazer',
   'A thick swordfish steak. It\'s a big meal, and it makes you hit harder': 'Uma posta grossa de peixe-espada. É uma refeição farta, e faz você bater mais forte',

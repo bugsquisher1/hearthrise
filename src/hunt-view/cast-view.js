@@ -7,6 +7,7 @@
 import { COMBAT_BALANCE } from '../core/combat.js';
 import { holds } from '../core/hunt/conditions.js';
 import { rowFor } from '../core/hunt/talent-rows.js';
+import { coolOf } from '../core/hunt/status-effects.js';
 import { stepsOn, blowAmount, healAmount, manaOn, supplyOn } from '../core/hunt/amount.js';
 import { PIPE_TOP, landHit } from '../core/hunt/damage.js';
 import { formulaTable } from '../core/hunt/monster-formula.js';
@@ -49,7 +50,7 @@ function castViewOf({ world, ground, monsters, atMs }, u, id, version, pm) {
     const n = a.heal || a.shield || 0, hp = !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm);
     lands = { kind: a.heal ? 'heal' : 'shield', span: piped ? ends((rng) => healAmount(inst, u, n, { hp: !!a.heal && hp, rng, to: u, shell: !a.heal, recovery: row.type === 'recovery' })) : [n, n] };
   }
-  return { cdMs: row.cdMs, mana: manaOn(inst, u, v.mana, v.full), lands };
+  return { cdMs: coolOf(u, row.cdMs), mana: manaOn(inst, u, v.mana, v.full), lands };
 }
 
 /* The world `live` stands on and hero `unit` in it, or null. */
@@ -58,8 +59,8 @@ const at = (live, unit) => { const p = live && live.peek ? live.peek() : null, u
 /** What a cast by hero `unit` would do now (castViewOf). Null with no hunt running. */
 export function castView(live, unit, id, version, pm) { const h = at(live, unit); return h ? castViewOf(h.w, h.u, id, version, pm) : null; }
 
-/** The cooldown of ability `id` as hero `unit` casts it (its talents counted), in ms. Null with no hunt running. */
-export function cooldownOf(live, unit, id) { const h = at(live, unit), row = h ? rowFor(h.u, id) : null; return row ? row.cdMs : null; }
+/** The cooldown of ability `id` as hero `unit` casts it now (its talents and a drink's cut counted), in ms. Null with no hunt running. */
+export function cooldownOf(live, unit, id) { const h = at(live, unit), row = h ? rowFor(h.u, id) : null; return row ? coolOf(h.u, row.cdMs) : null; }
 
 /** What a food (`stat` 'hp') or a drink ('mana') of `n` restores to hero `unit` on this ground. Null with no hunt running. */
 export function restores(live, unit, stat, n) { const h = at(live, unit); return h ? supplyOn({ world: h.w.world, ground: h.w.ground }, h.u, stat, n) : null; }

@@ -13,6 +13,7 @@
 import { STATION_BY_ID } from '../data/world/stations.js';
 import { FACES, STRIKES, BLOW_FRAME } from '../data/world/town/at-work.js';
 import { diagonalOf } from './core/facing.js';
+import { createJobCues } from './job-cues.js';
 
 /* a target shakes for at most this long: its longest `hit` clip and a beat */
 const SHAKE_MS = 500;
@@ -36,6 +37,7 @@ function nearest([x, y], things) {
 export function createAtWork(map) {
   const faces = new Map();   // 'station:x,y' -> its face, made once a stand
   let hits = null;
+  const cues = createJobCues();   // what `ear`, the hero on screen's tile, hears of it
 
   function plan(station) {
     const s = STATION_BY_ID[station];
@@ -62,10 +64,11 @@ export function createAtWork(map) {
       if (!frames) return null;
       const seed = (at[0] * 7919 + at[1] * 104729) % r.everyMs, t = (((clock + seed) % r.everyMs) + r.everyMs) % r.everyMs;
       const lands = ((Number.isInteger(clip.hit) ? clip.hit : BLOW_FRAME) * 1000) / clip.fps + r.reachMs * Math.hypot(f.aim[0] - at[0], f.aim[1] - at[1]);
+      if (t >= lands && r.sound) cues.stroke(r.sound, at, Math.floor((clock + seed) / r.everyMs), t - lands);
       if (t >= lands && t < lands + SHAKE_MS) (hits = hits || {})[f.aim[0] + ',' + f.aim[1]] = t - lands;
       return t < (frames.length * 1000) / clip.fps ? { anim: 'attack', age: t } : null;
     },
     /** What was struck since the last call: read once a frame, after everyone has swung. */
-    struck() { const h = hits; hits = null; return h; },
+    struck(ear, now) { const h = hits; hits = null; cues.flush(ear, now); return h; },
   };
 }

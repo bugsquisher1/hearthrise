@@ -313,6 +313,7 @@ export const MARKET_TEXT = Object.freeze({
   mi_send_offer: 'Send Offer',
   mi_offer_note: '* No refund, even if declined.',
   mi_goods: 'Goods',
+  mi_all_goods: 'All Goods',
   mi_left: 'Quantity Left',
   mi_listed_by: 'Listed by {name}',
   mi_bought_of: 'Bought {n} / {max}',

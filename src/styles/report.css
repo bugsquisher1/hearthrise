@@ -48,7 +48,7 @@
 
 /* ── the two columns ── */
 :root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(330 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
-:root[data-ui="iron"] .is-staged > .rr-left { position: relative; contain: size; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-5 * var(--m-ap)); padding-right: 6px; }   /* its bar's room is always kept, in the space beside the stage: a bar that came took 10 px from the rows, their lines broke anew and the window's height with them (H93). As tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
+:root[data-ui="iron"] .is-staged > .rr-left { position: sticky; top: 0; align-self: start; height: var(--rr-seen, 100%); contain: size; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-5 * var(--m-ap)); padding-right: 6px; }   /* its bar's room is always kept, in the space beside the stage: a bar that came took 10 px from the rows, their lines broke anew and the window's height with them (H93). As tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
 /* a browser on half the screen (the 50-party audit, 2026-12-26: "+385,118 g" and a bar under the column): the stage gives the column what its longest lines take, a line
    still too long has its answer under it, and the squares wrap */
 @media (max-width: 1180px) {
@@ -115,7 +115,10 @@
 :root[data-ui="iron"] .rp-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 :root[data-ui="iron"] .rp-more > button { flex: 1 0 auto; min-width: min-content; }   /* two long presses take a line each (Polish, 2026-12-27) */
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
-:root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */
+:root[data-ui="iron"] .rp-act.is-away { display: none; }   /* the sheet is on a Rare, or on nothing */
+/* one scroll bar: two rows of loot scrolled inside a column that scrolled, over room kept empty (2026-12-27, 33). The column rolls, and the picked item's presses stay at its foot */
+:root[data-ui="iron"] .rp-loot > .rp-shelf { max-height: none; overflow: hidden; }
+:root[data-ui="iron"] .rp-loot > .rp-act { position: sticky; bottom: 0; z-index: 1; background: var(--k-body); }
 :root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
 :root[data-ui="iron"] .rp-act b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
@@ -151,6 +154,8 @@
 :root[data-ui="iron"] .rr-stacks b { font: 700 var(--t-lead)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-title); }
 :root[data-ui="iron"] .rr-presses { position: absolute; left: 0; right: 0; top: calc(78 * var(--m-ap)); display: flex; justify-content: center; gap: calc(4 * var(--m-ap)); pointer-events: none; }
 :root[data-ui="iron"] .rr-presses > * { pointer-events: auto; }
+:root[data-ui="iron"]:not(:lang(en)) .rr-presses { gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .hs-win .rr-presses > .hh-tool { flex: none; min-width: max-content; padding-inline: 5px; letter-spacing: 0; }   /* three long presses under the seals (words audit 157) */
 :root[data-ui="iron"] .is-inked > .rr-presses { left: auto; right: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .is-inked > .rr-presses.is-next { left: calc(17 * var(--m-ap)); right: auto; }
 /* what the open sheet says, in ink: the item in its arch, its name and Traits, its figures */
@@ -209,7 +214,8 @@
 :root[data-ui="iron"] .rn-party:not([hidden]) { display: grid; grid-template-columns: minmax(calc(164 * var(--m-ap)), max-content) minmax(0, 1fr); gap: 0 calc(7 * var(--m-ap)); align-items: center; margin: 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rn-stand { display: grid; grid-template-columns: repeat(4, auto); gap: 0 6px; margin: 0; padding: calc(3 * var(--m-ap)) 0 0; list-style: none; background: linear-gradient(var(--k-groove), var(--k-groove)) left 0 bottom calc(11 * var(--m-ap)) / 100% calc(2 * var(--m-ap)) no-repeat; }
 :root[data-ui="iron"] .rn-stand > li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-:root[data-ui="iron"] .rr .rn-stand canvas { width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); filter: brightness(.12) drop-shadow(var(--m-ap) 0 0 var(--k-bronze-dd)) drop-shadow(calc(-1 * var(--m-ap)) 0 0 var(--k-bronze-dd)) drop-shadow(0 calc(-1 * var(--m-ap)) 0 var(--k-bronze-dd)); }
+:root[data-ui="iron"]:not([data-phone]) .rr .rn-stand canvas { margin: calc(-15 * var(--m-ap)) calc(-9 * var(--m-ap)) 0 calc(-13 * var(--m-ap)); }
+:root[data-ui="iron"] .rr .rn-stand canvas { width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); filter: brightness(.12) drop-shadow(var(--m-ap) 0 0 var(--k-bronze-dd)) drop-shadow(calc(-1 * var(--m-ap)) 0 0 var(--k-bronze-dd)) drop-shadow(0 calc(-1 * var(--m-ap)) 0 var(--k-bronze-dd)); }
 :root[data-ui="iron"] .rr .rn-stand > .is-here > canvas { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--k-ember-2) 60%, transparent)); }
 :root[data-ui="iron"] .rn-stand span { margin-top: calc(3 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-meta); white-space: nowrap; }
 :root[data-ui="iron"] .rn-stand > .is-here > span { color: var(--k-btn-sel); }
@@ -283,8 +289,11 @@
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 :root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; text-align: center; color: var(--k-count); }
 :root[data-ui="iron"] .rr-heroes > li.is-sel b { color: var(--k-btn-sel); }
-:root[data-ui="iron"] .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin-bottom: calc(-7 * var(--m-ap)); }
-:root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin-bottom: calc(-9 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-heroes canvas { width: calc(96 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin: calc(-22.5 * var(--m-ap)) calc(-13.5 * var(--m-ap)) calc(-7 * var(--m-ap)) calc(-19.5 * var(--m-ap)); }
+:root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(128 * var(--m-ap)); height: calc(120 * var(--m-ap)); margin: calc(-30 * var(--m-ap)) calc(-18 * var(--m-ap)) calc(-9 * var(--m-ap)) calc(-26 * var(--m-ap)); }
+/* a look past the body's box (outfit-sprite.js FIGURE_WIDE: a blade, wings, a hat): a size smaller, whole under the name */
+:root[data-ui="iron"] .rr-heroes canvas[data-wide] { width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin: calc(6.5 * var(--m-ap)) calc(1 * var(--m-ap)) calc(-6 * var(--m-ap)) calc(-2 * var(--m-ap)); }
+:root[data-ui="iron"] .rr.is-alone .rr-heroes canvas[data-wide] { width: calc(96 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin: calc(-1 * var(--m-ap)) calc(-3 * var(--m-ap)) calc(-8 * var(--m-ap)) calc(-9 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-heroes > li:not(.is-sel, :hover) canvas { filter: brightness(.75); }
 :root[data-ui="iron"] .rr-heroes > li.is-fallen canvas { filter: saturate(.4) brightness(.8); }
 :root[data-ui="iron"] .rr-heroes > li.is-fallen:not(.is-sel, :hover) canvas { filter: saturate(.35) brightness(.6); }
@@ -309,7 +318,7 @@
    five figures ran into "% of Party Total") */
 :root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }
-:root[data-ui="iron"] .rr-lead em { flex: none; margin-left: auto; white-space: nowrap; }
+:root[data-ui="iron"] .rr-lead em { flex: 0 1 auto; margin-left: auto; text-align: right; }
 :root[data-ui="iron"] .rr-lead em { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .rr-lead b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-title); }
 :root[data-ui="iron"] .rr-worn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: center; min-height: calc(22 * var(--m-ap)); }
@@ -338,6 +347,10 @@
   min-height: calc(2.5 * var(--t-small) + 4px); }   /* two lines and their edges, so an answer never makes the window grow */
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; justify-content: flex-end; margin: 4px 2px; }   /* four long presses take a second line (Portuguese, 2026-12-27) */
+/* four presses share one line under the words: a second line of presses took the heroes' results away on a low screen (third party audit 64) */
+:root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-foot:has(> .hsum-actions > .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-foot > .hsum-actions:has(> .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) { grid-area: 3 / 1 / auto / -1; gap: 6px; margin: 2px; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-actions:has(> .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) > .hh-tool { letter-spacing: .02em; padding-inline: 8px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }   /* one line of words: level with them, never on the rail */
@@ -385,7 +398,8 @@
   :root[data-ui="iron"] .rr-tabs.is-away { height: calc(9 * var(--m-ap)); }   /* a hunt's figures are 8 px taller than a comparison */
   :root[data-ui="iron"] .rr-tabs .ik-tab { padding-top: 0; }
   :root[data-ui="iron"] .rr-heroes b { line-height: 1.1; }
-  :root[data-ui="iron"] .rr-heroes canvas, :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-heroes canvas, :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(96 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin: calc(-25.5 * var(--m-ap)) calc(-13.5 * var(--m-ap)) calc(-7 * var(--m-ap)) calc(-19.5 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr .rr-heroes canvas[data-wide] { width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin: calc(3.5 * var(--m-ap)) calc(1 * var(--m-ap)) calc(-6 * var(--m-ap)) calc(-2 * var(--m-ap)); }
   :root[data-ui="iron"] .rr-ledge { margin-bottom: calc(-5 * var(--m-ap)); }
   :root[data-ui="iron"] :is(.rr, .rr.is-alone) > .rr-row, :root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-line: calc(1.1 * var(--t-small)); --rr-figs: calc(73.5 * var(--m-ap)); --rr-floor: calc(60 * var(--m-ap)); }   /* 5 less than the page took: in town at 1366 it was 8 px over the World (H146) */
   :root[data-ui="iron"] .rr.is-put { min-height: calc(239.5 * var(--m-ap) + 1.1 * var(--t-small)); }

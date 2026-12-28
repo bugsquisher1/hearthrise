@@ -50,6 +50,7 @@ import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
+import { effectPm } from './status-effects.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
@@ -401,7 +402,7 @@ export function healAmount(inst, u, mean, c) {
     least 1 mana once both are rounded at the hero's Level (a cost never falls under 1). `plain`: the cost with no Talent's share, what the
     cast trains Magic on (abilities.js fire). */
 export function manaOn(inst, u, n, full, plain) {
-  const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;
+  const k = plain ? 1 : (u.roads && u.roads.mana ? roadShare(u, 'mana') : 1) * (1 + effectPm(u, 'costPm') / 1000);
   if (!(n > 0) || !onScale(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground);
   const at = (m) => Math.max(1, Math.round((m * k * refMana(lvOf(u))) / refMana(L0)));

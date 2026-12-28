@@ -507,7 +507,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    price for the pieces heroes own. EDGE-ORDER: either. */
 /* 3233-party-start-hunt-sessions-catalogue (claude/project-thread-8xbuj5, 2026-12-26; Tyler's yes to "Party of four fights first"): 3197 is staged before it and this forward file
    carries it whole, with the Mill Cellar as the party of four plays it. EDGE: this file FIRST, then the engine. */
-export const OUT_NAME = '3233-party-start-hunt-sessions-catalogue.generated.sql';
+/* 3314-masterwork-hunt-sessions-catalogue (claude/project-thread-qg9uug, 2026-12-27; Security's read of 4abc30423a): 3233 is staged before it and this forward file carries it
+   whole. The four Masterwork weapons get their role and the five pieces their Shop price. Before the jobs that make them (3318). EDGE-ORDER: either. */
+export const OUT_NAME = '3314-masterwork-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -537,11 +539,12 @@ export function groundRows(grounds, refs = {}) {
        Past a box's base a pull brings its FILL rows (its `pack` past its `spawns`); a monster standing only there (the
        Glade's Brook Bear, v0.2.64) had no row, so every drop of it was refused value_over and the sixth refusal
        forfeited the hunt (2026-10-30). n = its rows over those authored rows (the full-box head-count);
-       hr_hunt_grounds.spawns is the kill bound's base (v_pass), counted below. */
+       hr_hunt_grounds.spawns is the kill bound's base (v_pass), counted below. A box `filled` with its own kinds again
+       (grounds/shape.js) is counted as built: its fill brings no kind its spawns don't. */
     const counts = {};
     let n = 0;
     for (const p of g.pockets || []) {
-      for (const s of (p.pack || p.spawns || [])) {
+      for (const s of ((!p.filled && p.pack) || p.spawns || [])) {
         if (!own(monsters, s.monster)) throw new Error(`ground ${id} spawns unknown monster ${s.monster}`);
         counts[s.monster] = (counts[s.monster] || 0) + 1;
       }

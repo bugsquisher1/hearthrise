@@ -139,7 +139,7 @@ export function createWalkScene(map, o) {
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */
         place: { map: map.id, x: here[0], y: here[1], gx: goal ? goal.x : here[0], gy: goal ? goal.y : here[1], dir },
-        struck: atWork ? atWork.struck() : null,   // the dummies and butts the heroes in training have just hit (core/compose.js)
+        struck: atWork ? atWork.struck([hx, hy], now) : null,   // the dummies and butts the heroes in training have just hit (core/compose.js)
       };
     },
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */

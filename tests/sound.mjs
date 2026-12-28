@@ -34,6 +34,14 @@
 //
 //   SND-13 the music: every track has its file and its credit; nothing is asked for while muted, at Music Volume 0 or before a place has been heard
 //          a while; one track at a time, with a rest of minutes after it; held in a hidden tab, stopped by the switch
+//   SND-16 the whole party is heard (2026-12-27: only the viewed hero made a sound): another hero's blow plays its own weapon's sound further off, with its own
+//          gap, never on the last voices; a heal, a shield raised, a blow caught on the shield, the Challenge, a heavy attack drawn back and one broken off
+//          play; a tick, a bite of food and a monster's quick spell do not; a leap's sound waits for the landing
+//   SND-17 the town's work: every job's sound is a `late` row the town names; one stroke is one sound, the hero's own always and the nearest of the others with a gap between, from its own side,
+//          none far off or first seen late; it takes Background Sound's share; a late row's files are asked for once, when first wanted; a district adds to
+//          the town's air and what both have plays on
+//   SND-18 a layer of single sounds (drips, picks, creaks, ice) never loops: one at a time, never the same twice running, no fixed time between them, each
+//          inside its file, and it ends with its place
 //   SND-14 the speaker stands in the icon row on both looks, says its state, and a press turns the switch for every hero
 //
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
@@ -44,9 +52,9 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAlertCenter } from '../src/shell/alerts.js';
-import { SOUNDS, SOUND_DIR, AMBIENT_ON, AMBIENT_VOLUME, MUSIC_VOLUME, ASK_LATE_MS, blowSoundOf } from '../src/data/sounds.js';
+import { SOUNDS, SOUND_KIND, SOUND_DIR, FAR, AMBIENT_ON, AMBIENT_VOLUME, MUSIC_VOLUME, ASK_LATE_MS, blowSoundOf } from '../src/data/sounds.js';
 import { SOUND_ON, SOUND_VOLUME } from '../src/data/sound-switches.js';
-import { huntSoundOf, cueDue, cueSoundOf, edgeOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
+import { huntSoundOf, mateSoundOf, farSoundOf, cueDelayOf, cueDue, cueSoundOf, edgeOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
 import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
@@ -59,7 +67,11 @@ import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
 import { mixOf, ambientGain, createAmbience } from '../src/render/ambience.js';
-import { AMBIENCE_DIR, HOME, LAYERS, LOOP_LEAD_S, PLACES, TOWN, TOWN_NIGHT } from '../src/data/ambience.js';
+import { createJobCues, districtAt } from '../src/world/job-cues.js';
+import { ROLE_KEYS } from '../src/data/hunt-roles.js';
+import { STRIKES } from '../src/data/world/town/at-work.js';
+import { DISTRICTS as TOWN_PARTS, WEST } from '../src/data/world/town/plan.js';
+import { AMBIENCE_DIR, DISTRICTS, HOME, LAYERS, LOOP_LEAD_S, PLACES, TOWN, TOWN_NIGHT } from '../src/data/ambience.js';
 import { HUNT_INDEX, HUNTS } from '../src/data/hunts.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
@@ -139,7 +151,8 @@ ok(!cueDue(1000 - LATE_MS - 1, 1000, 990), 'SND-3 a catch-up replay of an old bl
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: true } }, true) === 'buy', 'SND-4 a buy');
 ok(askSoundOf({ verb: 'vendor_sell_many', result: { ok: true } }, true) === 'sell', 'SND-4 a sell');
 ok(askSoundOf({ verb: 'trade_job', result: { ok: true } }, true) === 'work', 'SND-4 town work');
-ok(askSoundOf({ verb: 'talent_learn', result: { ok: true } }, true) === null, 'SND-4 an ask with no row: silent');
+ok(askSoundOf({ verb: 'talent_learn', result: { ok: true } }, true) === 'learn' && askSoundOf({ verb: 'equip', result: { ok: true } }, true) === 'wear' && askSoundOf({ verb: 'cache_open', result: { ok: true } }, true) === 'open' && askSoundOf({ verb: 'farm_plant', result: { ok: true } }, true) === 'dig', 'SND-4 gear, a Talent, a cache, the farm');
+ok(askSoundOf({ verb: 'talent_build', result: { ok: true } }, true) === null, 'SND-4 an ask with no row: silent');
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: false, error: 'gold' } }, true) === 'refuse', 'SND-4 a pressed refusal');
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: true } }, false) === null, 'SND-4 a buy the press did not start (a follow-up): silent');
 ok(askSoundOf({ verb: 'shop_buy', ms: ASK_LATE_MS + 1, result: { ok: true } }, true) === null && askSoundOf({ verb: 'shop_buy', ms: 300, result: { ok: true } }, true) === 'buy', 'SND-4 a slow answer is silent, a quick one plays');
@@ -190,7 +203,7 @@ ok(playSound('click') === false && page.made.length === 0, 'SND-6 nothing sounds
 page.fire('pointerdown');
 await P.loading;
 ok(page.made.length === 1 && P.ctx.state === 'running', 'SND-6 the first touch makes and resumes the AudioContext');
-ok(P.buffers.size === Object.keys(SOUNDS).length, 'SND-6 every row decoded once: ' + P.buffers.size);
+ok(P.buffers.size === Object.values(SOUNDS).filter((s) => !s.late).length, 'SND-6 every row but the late ones decoded once: ' + P.buffers.size);
 page.fire('pointerdown');
 ok(page.made.length === 1, 'SND-6 a second touch makes no second AudioContext');
 ok(playSound('levelup') === true, 'SND-6 an unlocked page plays');
@@ -213,8 +226,8 @@ ok(!mayPlay(P, 'nope', Date.now()), 'SND-6 an unknown row: silent');
 {
   const want = 1 + SOUNDS.kill.more.length, heard = [];
   ok(want === 3 && P.buffers.get('kill').length === want, 'SND-6 a creature\'s fall has three versions, each decoded');
-  for (let i = 0; i <= want; i++) { P.last.delete('kill'); ok(playSound('kill') === true, 'SND-6 kill plays'); heard.push(page.started().at(-1).buffer); }
-  ok(new Set(heard.slice(0, want)).size === want && heard[want] === heard[0], 'SND-6 the versions take turns, then start over');
+  for (let i = 0; i < 30; i++) { P.voices = 0; P.last.delete('kill'); ok(playSound('kill') === true, 'SND-6 kill plays'); heard.push(page.started().at(-1).buffer); }
+  ok(new Set(heard).size === want && heard.every((b, i) => b !== heard[i - 1]), 'SND-6 every version is heard, never one twice running');
 }
 ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === false, 'SND-6 no Web Audio at all: silence, no throw');
 
@@ -230,13 +243,14 @@ ok(mixOf({ scene: 'town' }) === TOWN && mixOf({ scene: 'town', night: true }) ==
 for (const [id, l] of Object.entries(LAYERS)) {
   const p = join(ROOT, AMBIENCE_DIR, l.file), size = existsSync(p) ? statSync(p).size : 0;
   ok(size > 0 && size < 128 * 1024, `SND-10 ${id}: ${size} bytes`);
-  ok(size / 4000 >= l.sec + LOOP_LEAD_S, `SND-10 ${id}: ${(size / 4000).toFixed(1)} s of sound at 32 kbps, a lap of ${l.sec} s needs its lead`);
+  const long = size / (l.cuts ? 3000 : 4000);
+  ok(long >= l.sec + LOOP_LEAD_S, `SND-10 ${id}: ${long.toFixed(1)} s of sound at ${l.cuts ? 24 : 32} kbps, a lap of ${l.sec} s needs its lead`);
   ok(credits.includes(l.file.replace('.mp3', '')), `SND-10 ${l.file}: not named in assets/audio/CREDITS.md`);
 }
 
 /* SND-15 */
 {
-  const outdoors = ['birds', 'crickets', 'leaves', 'marsh', 'wind', 'wind_low'];
+  const outdoors = ['birds', 'brook', 'crickets', 'leaves', 'marsh', 'wind', 'wind_low'];
   const below = Object.keys(HUNT_INDEX).filter((id) => {
     const map = [...WORLD_MAPS, ...STAGED_MAPS].find((m) => (m.hunts || []).includes(id)), m = mixOf({ scene: 'hunt', huntId: id });
     return map && (map.outdoor === false || (m.hollow && !m.wind && !m.wind_low));
@@ -260,26 +274,27 @@ for (const [id, l] of Object.entries(LAYERS)) {
 {
   const lvl = { on: true, volume: 100, ambientOn: true, ambient: 100 };
   ok(ambientGain(lvl) > ambientGain({ ...lvl, ambient: 50 }) && ambientGain({ ...lvl, ambient: 50 }) > 0, 'SND-11 the slider turns it down');
+  ok(ambientGain(lvl) <= 0.28, `SND-11 the background sound at full volume is ${ambientGain(lvl)}: Tyler had it turned down to 0.28 (2026-12-27)`);
   ok([{ on: false }, { ambientOn: false }, { volume: 0 }, { ambient: 0 }, { ambientOn: undefined }].every((o) => ambientGain({ ...lvl, ...o }) === 0), 'SND-11 off is off');
   const asked = [], live = new Set();
-  const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; } });
+  const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; }, cancelScheduledValues() {} });
   const ctx = { state: 'running', currentTime: 0, decodeAudioData: (d, okFn) => okFn({}), createGain: () => ({ gain: param(), connect() {} }), createStereoPanner: () => ({ pan: { value: 0 }, connect() {} }),
     createBufferSource: () => { const s = { connect() {}, start() { live.add(s); }, stop() { live.delete(s); } }; return s; } };
   let P2 = null, at = { scene: 'hunt', huntId: 'the_icehouse' }, l = lvl, filesIn = null;
   const doc = { hidden: false, hasFocus: () => true };
   const win = { document: doc, location: { href: 'https://x.test/play.html' }, fetch: async (u) => { asked.push(u.match(/ambience\/(.+)\.mp3/)[1]); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; } };
   const air = createAmbience({ win, sound: () => P2, level: () => l, place: () => at });
-  const settle = () => new Promise((r) => setTimeout(r, 15));
+  const beds = () => [...live].filter((s) => s.loop).length, settle = () => new Promise((r) => setTimeout(r, 15));
   air.tick(); await settle();
   ok(!asked.length, 'SND-11 nothing is fetched before the first press');
   P2 = { ctx, out: {}, loading: new Promise((r) => { filesIn = r; }) };
   air.tick(); await settle();
   ok(!asked.length, 'SND-11 the sound effects\' files come first');
   filesIn(); await settle();
-  ok(asked.join() === 'hollow,ice' && live.size === 4, 'SND-11 only the place\'s own loops, each on two sides: ' + asked + ' ' + live.size);
-  ok([...live].every((s) => s.loop && [17, 23].includes(+(s.loopEnd - s.loopStart).toFixed(6))), 'SND-11 a loop is one whole lap');
+  ok(asked.join() === 'hollow,ice' && beds() === 2, 'SND-11 only the place\'s own loops, a bed on two sides: ' + asked + ' ' + beds());
+  ok([...live].every((s) => !s.loop || +(s.loopEnd - s.loopStart).toFixed(6) === 17), 'SND-11 a loop is one whole lap');
   air.tick(); await settle();
-  ok(live.size === 4 && asked.length === 2, 'SND-11 the same place: nothing starts again');
+  ok(beds() === 2 && asked.length === 2, 'SND-11 the same place: nothing starts again');
   at = { scene: 'town' }; const old = [...live];
   air.tick(); await settle();
   ok(old.every((s) => !live.has(s)) && live.size === 6, 'SND-11 a new place takes over: ' + live.size);
@@ -297,6 +312,82 @@ for (const [id, l] of Object.entries(LAYERS)) {
   ok(air.playing === 2 && live.size === 2, 'SND-11 a place left before its loops land never plays over the next: ' + live.size);
   air.stop();
   ok(live.size === 0, 'SND-11 stop ends every source');
+}
+
+/* SND-18: an hour of drips, a second at a time */
+{
+  const plays = [], param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} });
+  const ctx = { state: 'running', currentTime: 0, decodeAudioData: (d, okFn) => okFn({}), createGain: () => ({ gain: param(), connect() {} }), createStereoPanner: () => ({ pan: { value: 0 }, connect() {} }),
+    createBufferSource: () => { const s = { playbackRate: { value: 1 }, connect() {}, start(t, at, len) { if (!s.loop) plays.push({ s, t, at, len: len / s.playbackRate.value }); }, stop(t) { s.stopped = t; } }; return s; } };
+  let at = { scene: 'hunt', huntId: 'millrace_sewer' };
+  const win = { document: { hidden: false }, location: { href: 'https://x.test/play.html' }, fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) };
+  const air = createAmbience({ win, sound: () => ({ ctx, out: {} }), level: () => ({ on: true, volume: 100, ambientOn: true, ambient: 100 }), place: () => at });
+  air.tick(); await new Promise((r) => setTimeout(r, 15));
+  for (let t = 1; t < 3600; t++) { ctx.currentTime = t; air.tick(); }
+  const { cuts, rest } = LAYERS.drips, rests = plays.slice(1).map((p, i) => p.t - plays[i].t - plays[i].len);
+  ok(plays.length > 300 && rests.every((x) => x > rest[0] - 1e-6 && x < rest[1] + 1e-6), 'SND-18 one drip at a time, after a rest: ' + plays.length);
+  ok(new Set(plays.map((p) => p.at)).size === cuts.length && plays.every((p, i) => !i || p.at !== plays[i - 1].at), 'SND-18 every drip is heard, never one twice running');
+  ok(new Set(rests.map((x) => x.toFixed(1))).size > 20, 'SND-18 no fixed time between them');
+  const last = plays.at(-1);
+  at = { scene: 'home' }; air.tick();
+  ok(last.s.stopped > 0, 'SND-18 what was set out ends with its place');
+  air.stop();
+  for (const [id, l] of Object.entries(LAYERS)) if (l.cuts) ok(l.cuts.length > 2 && l.gain < 1 && l.rest[1] > 2 * l.rest[0] && l.cuts.every(([a, n], i) => n > 0.5 && a + n <= (l.cuts[i + 1] || [l.sec + 2 * LOOP_LEAD_S])[0]), 'SND-18 ' + id + ': its cuts lie apart in its file, and it sits lower than a bed');
+}
+
+/* SND-16 */
+{
+  const party = new Map([[1, { role: 'tank' }], [2, { role: 'ranger' }], [4, { role: 'melee_dps', weapon: 'hammer' }], [3, { role: 'healer' }]]), us = new Map([...units, [3, { side: 'hero' }], [4, { side: 'hero' }]]);
+  const at = { start: 1000, now: 1000, drawnAt: 990, read: { viewed: 1, units: us, heroes: party, worn: { weapon: 'sword', shield: true } }, isHero: (u) => (us.get(u) || {}).side === 'hero', isBoss: r.isBoss };
+  const d = (ev, o = {}) => ({ ev, at: { ...at, ...o }, heavy: false }), arrow = { type: 'dmg', u: 2, t: 10, amount: 5 };
+  ok(farSoundOf(d(arrow)) === 'hit_arrow' && farSoundOf(d({ ...arrow, u: 3 })) === 'hit_magic' && farSoundOf(d({ ...arrow, u: 4 })) === 'hit_blunt' && Object.keys(ROLE_KEYS).every((k) => mateSoundOf(arrow, { viewed: 1, isHero: at.isHero }, () => k) !== 'hit') && farSoundOf(d({ ...arrow, element: 'ember' })) === 'hit_fire', 'SND-16 another hero\'s blow is its own weapon\'s');
+  ok([{ ...arrow, dot: true }, { ...arrow, u: 1 }, { type: 'dmg', u: 10, t: 2, amount: 5 }].every((ev) => farSoundOf(d(ev)) === null) && farSoundOf(d(arrow, { drawnAt: 1000 - ON_SCREEN_MS - 1 })) === null, 'SND-16 no tick, no blow of the viewed hero\'s, no monster\'s, none off screen');
+  ok(mateSoundOf(arrow, { viewed: null, isHero: at.isHero }, () => 'ranger') === null, 'SND-16 no viewed hero: silent');
+  for (const [ev, want] of [
+    [{ type: 'heal', u: 3, t: 1, amount: 9, ability: 'greater_mend' }, 'mend'], [{ type: 'heal', u: 3, t: 1, amount: 9, ability: 'greater_mend', dot: true }, null], [{ type: 'heal', u: 1, t: 1, amount: 9 }, null],
+    [{ type: 'challenge', u: 1 }, 'challenge'], [{ type: 'miss', u: 10, t: 1 }, 'block'], [{ type: 'miss', u: 10, t: 2 }, null], [{ type: 'miss', u: 10, t: 1, dodge: true }, null],
+    [{ type: 'cast', u: 1, ability: 'iron_wall' }, 'guard'], [{ type: 'cast', u: 3, ability: 'protective_ward' }, 'ward'], [{ type: 'cast', u: 2, ability: 'bind_wounds' }, null],
+    [{ type: 'spell', u: 11, spell: 'x', ms: 500 }, 'warn'], [{ type: 'spell', u: 10, spell: 'x', ms: 2000 }, 'warn'], [{ type: 'spell', u: 10, spell: 'x', ms: 300 }, null], [{ type: 'spell_end', u: 11, why: 'interrupted' }, 'broken'], [{ type: 'spell_end', u: 11, why: 'done' }, null],
+    [{ type: 'cast', u: 2, ability: 'x', leap: true, ms: 900 }, 'slam'], [{ type: 'cast', u: 10, ability: 'x', leap: true }, null],
+  ]) ok(cueSoundOf(d(ev)) === want, 'SND-16 ' + JSON.stringify(ev) + ' -> ' + cueSoundOf(d(ev)) + ', want ' + want);
+  ok(cueSoundOf(d({ type: 'miss', u: 10, t: 1 }, { read: { ...at.read, worn: { weapon: 'staff', shield: false } } })) === null, 'SND-16 no shield worn: nothing to catch it on');
+  ok(cueDelayOf({ type: 'cast', leap: true, u: 2 }) > 0 && cueDelayOf({ type: 'cast', u: 2 }) === 0 && cueDelayOf(arrow) === 0, 'SND-16 a leap\'s sound waits for its landing');
+  /* on the player */
+  const pg = fakePage(); let lv = { on: true, volume: 100, shares: { fight: 100, loot: 100, ui: 100, place: 100 } };
+  const p = mountSoundPlayer(pg.win, () => lv); pg.fire('pointerdown'); await p.loading;
+  const gains = []; p.ctx.createGain = () => { const g = { gain: { value: 1 }, connect() {} }; gains.push(g.gain); return g; };
+  ok(playSound('hit_arrow', 0, { far: true }) && playSound('hit_arrow') && gains[0].value < 0.5 * gains[1].value, 'SND-16 further off, and it never holds back the viewed hero\'s own: ' + gains.map((g) => g.value.toFixed(2)));
+  ok(playSound('hit_magic', 0, { far: true }) === false, 'SND-16 the party\'s blows share one gap');
+  p.voices = MAX_VOICES - FAR.free; p.last.clear();
+  ok(!playSound('hit_magic', 0, { far: true }) && playSound('hit_magic'), 'SND-16 the last voices are the viewed hero\'s');
+  p.voices = 0;
+
+  /* SND-17 */
+  const jobs = new Set(Object.values(STRIKES).map((s) => s.sound));
+  for (const j of jobs) ok(SOUNDS['job_' + j] && SOUNDS['job_' + j].late && SOUND_KIND['job_' + j] === 'place', 'SND-17 the town\'s ' + j + ' has its row');
+  ok(Object.keys(SOUNDS).filter((id) => id.startsWith('job_')).every((id) => jobs.has(id.slice(4))), 'SND-17 no job sound the town never makes');
+  let asked = 0; const get = pg.win.fetch; pg.win.fetch = (u) => { asked++; return get(u); };
+  ok(!p.buffers.has('job_dummy') && !playSound('job_dummy') && !playSound('job_dummy'), 'SND-17 a late row is silent while it is fetched');
+  await new Promise((r2) => setTimeout(r2, 15));
+  ok(asked === 3 && playSound('job_dummy', 0, { near: 0.5, pan: 0.4 }), 'SND-17 its three files are asked for once, then it plays: ' + asked);
+  lv = { ...lv, shares: { ...lv.shares, place: 0 } }; p.last.clear();
+  ok(!playSound('job_dummy') && playSound('hit_blade'), 'SND-17 Background Sound off: the town\'s work is silent, a fight is not');
+
+  class CE { constructor(type, o) { this.type = type; this.detail = o.detail; } }
+  const out = [], page3 = { CustomEvent: CE, dispatchEvent: (e) => out.push(e.detail) }, c = createJobCues(), strokes = () => out.splice(0).filter((x) => x.job);
+  c.stroke('pick', [12, 10], 1, 5); c.flush([10, 10], 0, page3); const one = strokes();
+  c.stroke('pick', [12, 10], 1, 21); c.flush([10, 10], 16, page3);
+  ok(one.length === 1 && one[0].pan > 0 && one[0].near < 1 && !strokes().length, 'SND-17 one stroke is one sound, however many frames see it');
+  c.stroke('axe', [9, 10], 7, 900); c.stroke('axe', [40, 10], 7, 5); c.flush([10, 10], 900, page3);
+  ok(!strokes().length, 'SND-17 a stroke first seen late, and one far off: silent');
+  const work = (n) => [[10, 9], [13, 10], [15, 10]].forEach((at2) => c.stroke('hoe', at2, n, 5));
+  work(1); c.flush([10, 10], 1000, page3); const first = strokes(); work(2); c.flush([10, 10], 1100, page3); const second = strokes(); work(3); c.flush([10, 10], 1400, page3);
+  ok(first.length === 2 && first[0].near > first[1].near && first[1].pan > 0 && first[1].pan < 0.3 && second.length === 1 && second[0].pan === 0 && strokes().length === 2, 'SND-17 the hero\'s own strokes, and the nearest other\'s with a gap between: ' + first.length + ' ' + second.length);
+  c.stroke('hoe', [11, 10], 9, 5); c.flush([10, 10], 1800, {}); c.flush([10, 10], 1816, page3); ok(!strokes().length, 'SND-17 no page: no throw, and nothing saved up');
+  out.length = 0; c.flush([10, 10], 5000, page3); ok(out.length === 1 && 'district' in out[0], 'SND-17 the part of town is said once a second');
+  ok(Object.keys(DISTRICTS).every((k) => TOWN_PARTS[k]), 'SND-17 every district with a sound is a part of the town');
+  for (const [k, { rect: [x, y, w, h] }] of Object.entries(TOWN_PARTS)) ok(districtAt([x + WEST + (w >> 1), y + (h >> 1)]) !== null, 'SND-17 ' + k + ' is found on the map');
+  ok(districtAt([-90, -90]) === null && mixOf({ scene: 'town', district: 'smithy' }).furnace > 0 && mixOf({ scene: 'town', district: 'smithy' }).birds === TOWN.birds && mixOf({ scene: 'town', district: 'smithy' }) === mixOf({ scene: 'town', district: 'smithy' }) && mixOf({ scene: 'town', district: 'barracks' }) === TOWN, 'SND-17 a district adds to the town\'s air');
 }
 
 /* SND-4b: the watch on a fake page with a fake ledger */
@@ -421,7 +512,7 @@ for (const iron of [true, false]) {
     ok(credits.includes(tr.file) && MUSIC.length === Object.keys(TRACKS).length && MUSIC.every((m) => credits.includes(m.url)), 'SND-13 ' + id + ' is credited');
   }
   ok(Object.values(PLAYLISTS).flat().every((id) => TRACKS[id]) && Object.keys(PLAYLISTS).every((s) => REST_S[s][0] >= 180), 'SND-13 every list plays real tracks, minutes apart');
-  const lvl = { on: true, volume: 60, music: 100 }, els = [], param = () => ({ value: 1, setTargetAtTime(v) { this.value = v; } });
+  const lvl = { on: true, volume: 60, music: 100 }, els = [], param = () => ({ value: 1, setTargetAtTime(v) { this.value = v; }, cancelScheduledValues() {} });
   class Audio2 { constructor(src) { this.src = src; this.paused = true; this.on = {}; els.push(this); } addEventListener(k, f) { this.on[k] = f; } play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; } removeAttribute() { this.src = ''; } load() {} }
   const ctx = { state: 'running', currentTime: 0, createGain: () => ({ gain: param(), connect() {}, disconnect() {} }), createMediaElementSource: () => ({ connect: () => {} }) };
   let l = { ...lvl, on: false }, P3 = null, at = { scene: 'town' };
@@ -482,4 +573,4 @@ for (const t of ['make-sfx.mjs', 'make-ambience.mjs']) ok(!voiced(readFileSync(j
 ok(voiced('Math.sin(TAU * f * t)') && voiced('Math.sin(TAU * ph)'), 'SND-12 the tone check sees a tone');
 
 if (fails) { console.log(`sound: ${fails} failed`); process.exit(1); }
-console.log('✓ sound: SND-1..15 green');
+console.log('✓ sound: SND-1..18 green');

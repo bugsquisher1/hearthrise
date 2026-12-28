@@ -1222,6 +1222,16 @@ export const ACKNOWLEDGED = {
       'alter table public.account_bank add column chest_id text;',
     ],
   },
+  '3112-journal-lines.sql :: dml :: update player_ledger': {
+    verdict: 'staged-backfill',
+    why: 'The first block is the file\'s WORK, not a self-check: the one-time change of the text of old listings\' journal lines. It writes the '
+       + '`intent` alone, keeps each old text in hr_ops.journal_lines_was first, refuses if any other column of those rows moved, and finds '
+       + 'nothing on a second apply. The self-check after it only reads.',
+    proof: [
+      'insert into hr_ops.journal_lines_was (id, user_id, intent)',
+      "raise exception 'journal-lines: more than the text moved'; end if;",
+    ],
+  },
   '2027-01-13-rune-ladder-cut.sql :: call :: hr_cut_item_holders': {
     verdict: 'staged-backfill',
     sites: 3,

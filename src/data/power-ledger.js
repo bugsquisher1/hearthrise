@@ -31,7 +31,7 @@
 //   rampLevel 200          19 section 2: Level 200 is where a whole build is at full size (the third vow, the final form). Lever band 120 to 200 (V8)
 //   buildStepsMax 14       19 section 1 row 7: the choice ceiling, 10% pace (1b and 17 v3 section 9: 5 to 10%)
 //   consumableStepsMax 12  three imbuements of 4, the most a hero wears, so none is cut (owner 2026-12-23: imbuements twice the size; 6 before)
-//   temperGearStepsMax 10  19 section 1 row 4: ranks 1 to 5 on a whole kit, two gear steps a rank (one until 2026-12-22, systems audit item 16)
+//   temperGearStepsMax 20  19 section 1 row 4: ranks 1 to 5 on a whole kit, four gear steps a rank (two until 2026-12-27)
 //   rankStepsMax 4         the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
 //   clanStepsMax 4         20-v030-the-roads.md: everything at once 55 + 4 = 59, under three tiers (60)
 //
@@ -42,7 +42,7 @@ export const POWER_LEDGER = Object.freeze({
   rampLevel: 200,
   buildStepsMax: 14,
   consumableStepsMax: 12,
-  temperGearStepsMax: 10,
+  temperGearStepsMax: 20,
   rankStepsMax: 4,
   clanStepsMax: 4,
 });

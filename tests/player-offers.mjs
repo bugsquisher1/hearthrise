@@ -11,7 +11,7 @@
 // ci-run: node tests/player-offers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-offers.mjs --mutate
 //
-// mutant-anchors: supabase/migrations/1092-market-reserved.sql supabase/migrations/1129-press-keys-hold.sql src/session/offer-intents.js src/shell/windows/market/offers.js
+// mutant-anchors: supabase/migrations/1092-market-reserved.sql supabase/migrations/1129-press-keys-hold.sql supabase/migrations/3110-offer-names.sql src/session/offer-intents.js src/shell/windows/market/offers.js
 //
 // THE FIXTURE: three accounts, each one fresh hero: A (the seller, Storage stocked), B (the friend, a hero name the server knows),
 // C (a stranger). The market switched on at Level 1 (the eligibility rule is tests/market-v2.mjs M5b's). Every write goes the way
@@ -130,6 +130,19 @@ const MUTANTS = {
   decided_key_resolves_name_free: { why: 'a decided key resolves the name typed with no read token (F2): a spent budget tells which names are the recipient\'s heroes',
     patches: [['supabase/migrations/' + HOLD, '    if v_read then v_for := public.hr_social_resolve(v_to); end if;\n    if not v_read or v_for = v_was then\n',
       '    v_for := public.hr_social_resolve(v_to);\n    if v_for = v_was then\n']] },
+  /* `planted`: into the body the whole chain ends with (3110-offer-names.sql pins its bodies, so a patched text would be refused by the file) */
+  list_names_first_hero: { why: 'the offers a player made name the first hero of the player each is for, not the hero it was sent to', patches: [],
+    planted: ['public.hr_offer_view(integer)', 'public.hr_social_person_to(v_uid, l.reserved_for, l.for_slot, true)', 'public.hr_social_person_to(v_uid, l.reserved_for, null, false)'] },
+  mine_names_first_hero: { why: 'the listings a player holds name the first hero of the player each is for', patches: [],
+    planted: ['public.hr_market_mine(uuid,integer)', 'public.hr_social_person_to(v_uid, l.reserved_for, l.for_slot, true)', 'public.hr_social_person_to(v_uid, l.reserved_for, null, false)'] },
+  journal_keeps_tail: { why: 'the journal\'s line of an offer says more than what was listed', patches: [],
+    planted: ['public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)', "split_part(v_intent, ':for:', 1)", 'v_intent'] },
+  key_takes_other_name: { why: 'a decided key answers under another name of the same player', patches: [],
+    planted: ['public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', "or (v_said->>'to' is distinct from v_name and", 'or (false and'] },
+  key_takes_id_for_name: { why: 'a key first sent by name answers to an account id, or the other way round', patches: [],
+    planted: ['public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', "is distinct from (v_said ? 'by_id')", 'is null'] },
+  refused_name_is_kept: { why: 'a press refused for another name changes the name kept with the first', patches: [],
+    planted: ['public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', 'i.intent = v_head || v_for::text', 'left(i.intent, length(v_head)) = v_head'] },
 };
 
 // ── args ────────────────────────────────────────────────────────────────
@@ -200,6 +213,12 @@ async function run(mutation) {
     if (e.harness) throw e;
     ok(false, `the migration chain refused: ${String(e.message).split('\n')[0]}`);
     return;
+  }
+  if (m && m.planted) {
+    const [sig, find, repl] = m.planted;
+    const def = (await db.query("select replace(pg_get_functiondef($1::regprocedure), chr(13), '') d", [sig])).rows[0].d;
+    if (def.split(find).length !== 2) { const e = new Error(`mutation anchor not in ${sig} exactly once: ${find.slice(0, 80)}`); e.harness = true; throw e; }
+    await db.exec(def.replace(find, () => repl));
   }
   try { await legs(db, mods); } finally {
     await db.close?.();
@@ -328,7 +347,9 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
     ok(await store(A) === 34, 'PO-OFFER: Storage did not give up exactly 6');
     ok(await purse(A) === pa0 - feeOf(6, FLOOR), `PO-OFFER: the fee was ${pa0 - await purse(A)}, the book's is ${feeOf(6, FLOOR)}`);
     const led = await q(`select intent, meta::text m from public.player_ledger where user_id = $1 and kind = 'trade' and meta->>'listing' = $2`, [A, LID]);
-    ok(led.length === 1 && led[0].intent === `market_list:storage:${ITEM}:6:${FLOOR}:for:${B}` && JSON.parse(led[0].m).reserved === true,
+    /* 3110-offer-names.sql: the line says what was listed; a planted run stops before that file */
+    const tail = (await one("select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'market_listings' and column_name = 'for_slot') as x")).x ? '' : `:for:${B}`;
+    ok(led.length === 1 && led[0].intent === `market_list:storage:${ITEM}:6:${FLOOR}${tail}` && JSON.parse(led[0].m).reserved === true,
       `PO-OFFER: the journal is ${brief(led)}`);
     ok(led.every((x) => !(x.m.match(UUID_RE) || []).some((u) => u.toLowerCase() !== String(LID).toLowerCase())), 'PO-OFFER: a ledger row names another account');
     ok(await goldAll() === g0 && await itemsAll() === i0, 'PO-OFFER: gold or goods not conserved');
@@ -593,6 +614,51 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
       `PO-ORACLE: with the read budget spent, one decided key answered names differently: ${names.map((n, i) => n.slice(0, 12) + ' ' + brief(said[i]).slice(0, 80)).join(' | ')}`);
     ok(await goldAll() === g0 && await itemsAll() === i0 && Number((await one('select count(*)::int n from public.market_listings where user_id = $1', [A])).n) === n0,
       'PO-ORACLE: a resend of a decided key moved something');
+  });
+
+  // ══ PO-NAMES (3110-offer-names.sql) ═══════════════════════════════════
+  await leg('PO-NAMES', async () => {
+    if (!(await one("select count(*)::int n from information_schema.columns where table_schema = 'public' and table_name = 'market_listings' and column_name = 'for_slot'")).n) return;
+    await stock();
+    const name = async (u, slot) => (await one('select name from public.character_names where user_id = $1 and slot = $2', [u, slot])).name;
+    const shown = await name(B, 0), quiet = await name(B, 1), key = uuid();
+    await q('update public.player_state set presence_quiet = (slot = 1) where user_id = $1', [B]);
+    const r = await offer(pA, { qty: 2, to: quiet, key });
+    ok(r && r.ok === true && r.body.to === quiet, `PO-NAMES: the offer answered ${brief(r && r.body && r.body.to)}`);
+    const view = await oi.readOffers(pA.account, pA.cs), mine = await mi.marketMine(pA.cs);
+    const lists = JSON.stringify([view.body.yours, mine.body.listings, mine.body.history]);
+    ok(view.body.yours.length === 1 && view.body.yours[0].to === quiet && mine.body.listings.some((l) => l.for === quiet), `PO-NAMES: the lists read ${brief(lists)}`);
+    ok(!lists.includes(shown) && !lists.includes(B), 'PO-NAMES: a list names another hero, or the account');
+    const rows = await q('select to_jsonb(l)::text t from public.player_ledger l where user_id = $1', [A]);
+    ok(rows.length > 0 && !rows.some((x) => x.t.includes(B)), 'PO-NAMES: a journal line names another account');
+    const again = await offer(pA, { qty: 2, to: quiet, key });
+    ok(again && again.ok === true && again.body.replayed === true && again.body.to === quiet, `PO-NAMES: the same press again answered ${brief(again)}`);
+    const other = await offer(pA, { qty: 2, to: shown, key });
+    ok(other && other.error === 'intent_mismatch', `PO-NAMES: the same key under another name answered ${brief(other)}`);
+    /* a refused name changes nothing kept: whoever's it is, shown or not, the first name still answers */
+    const cShown = 'Cwen Of Offers', cQuiet = 'Cadoc Of Offers';
+    for (const [slot, n] of [[0, cShown], [1, cQuiet]]) {
+      await q('insert into public.player_state (user_id, slot) values ($1, $2) on conflict do nothing', [C, slot]);
+      await q('insert into public.character_names (user_id, slot, name, canonical, updated_at) values ($1, $2, $3, public.hr_canon_display_name($3), now()) on conflict (user_id, slot) do update set name = excluded.name, canonical = excluded.canonical', [C, slot, n]);
+    }
+    await q('update public.player_state set presence_quiet = (slot = 1) where user_id = $1', [C]);
+    for (const to of [shown, cShown, cQuiet, B, C]) {
+      const no = await offer(pA, { qty: 2, to, key }), first = await offer(pA, { qty: 2, to: quiet, key });
+      ok(no && no.error === 'intent_mismatch', `PO-NAMES: the same key for ${to} answered ${brief(no)}`);
+      ok(first && first.ok === true && first.body.replayed === true && first.body.to === quiet && !('by_id' in first.body), `PO-NAMES: the first name after ${to} answered ${brief(first && (first.error || first.body.to))}`);
+    }
+    /* a first press by the shown hero's account answers to the account, and to no name */
+    const key2 = uuid(), byId = await offer(pA, { qty: 3, to: B, key: key2 }), same = await offer(pA, { qty: 3, to: B, key: key2 });
+    ok(byId && byId.ok === true && byId.body.to === shown && !('by_id' in byId.body), `PO-NAMES: by id the offer answered ${brief(byId && (byId.error || byId.body.to))}`);
+    ok(same && same.ok === true && same.body.replayed === true && same.body.to === shown && !('by_id' in same.body), `PO-NAMES: by id again it answered ${brief(same && (same.error || same.body.to))}`);
+    for (const to of [quiet, shown, cShown, cQuiet, C]) {
+      const no = await offer(pA, { qty: 3, to, key: key2 });
+      ok(no && no.error === 'intent_mismatch', `PO-NAMES: a key first sent by id answered ${to} with ${brief(no)}`);
+    }
+    await q('update public.player_state set presence_quiet = false where user_id = $1', [C]);
+    const kept = await one("select redact from public.hr_account_data_map where tbl = 'market_listings' and col = 'user_id'");
+    ok(kept.redact.includes('for_slot'), 'PO-NAMES: the download holds the slot of the hero an offer was for');
+    await q('update public.player_state set presence_quiet = false where user_id = $1', [B]);
   });
 }
 

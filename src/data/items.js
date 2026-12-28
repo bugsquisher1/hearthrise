@@ -284,14 +284,12 @@ export const ITEMS={
        ~40% above the buyback (90 / 275 / 1200): raising `v` past 30 / 90
        turns the counter into an infinite gold faucet, and
        cooked_lobster.v must stay < 400 (price 2000/5). The b526 smoke
-       regression asserts price > buyback as a rule rather than as literals,
-       so it bites whichever side moves.
+       regression asserts price > buyback, so it bites whichever side moves.
        Buying is also deliberately worse than cooking — you forgo the Fishing
        and Cooking XP — which is what keeps the fire the standard answer and
        the counter the emergency one. */
   cooked_shrimp: {
     n:'Cooked Shrimp', icon:'🍤', v:2, heals:96, foodTier:1, foodClass:'healing',
-    buff:{type:'gather_speed', magnitude:1,  durationMs:120000},
   },
   cooked_trout: {
     n:'Cooked Trout', icon:'🐠', v:5, heals:168, foodTier:2, foodClass:'healing',
@@ -411,8 +409,7 @@ export const ITEMS={
      auto-eat pool gains rungs rather than a cliff. `river_chowder` heals 30
      and `fishers_pie` is the one Feast of the batch (foodClass 'buff'). */
   pikeperch:             {n:'Raw Pikeperch', icon:'🐟', v:15, heals:96},
-  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing',
-    buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
+  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing'},
   /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): what Cooking makes of the two hunted meats. Each heals a quarter more than its band's fish
      (Cooked Shrimp 96, Cooked Trout 168), so a wolf hunt feeds the next one */
   /* the Mill Cellar's and The Sewer's meat (Tyler 2026-12-25: "we can just make meat drop from the rats or something always"): a new party's first meal, a quarter over the Shop's shrimp */

@@ -193,4 +193,8 @@ export const WORK = {
   fit_out: 'Sem {name} no Depósito',
   fit_idle: 'Não é usado em serviços que nunca falham',
   fit_setting: 'Trocando o acessório…',
+  made_none: 'Nenhuma Melhoria',
+  made_nobody: 'Nenhum Herói Elegível',
+  made_carry: 'Melhoria ao Transferir Traços',
+  made_carry_for: 'Melhoria para {hero} ao Transferir Traços',
 };

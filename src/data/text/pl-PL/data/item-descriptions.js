@@ -375,7 +375,7 @@ export const ITEM_DESCRIPTIONS = {
   'A shiny seared goldgill steak. Eat it and your hunts bring in better loot': 'Lśniący smażony stek ze złotoskrzelika. Zjedz go, a polowania przyniosą lepszy łup',
   'Buttered lobster claw meat. Eat it and you\'ll have better luck with loot': 'Mięso ze szczypiec homara w maśle. Zjedz je, a szczęście do łupów ci dopisze',
   'A soft moonfish fillet. Every skill you train learns faster while it lasts': 'Miękki filet z księżycowej ryby. Dopóki działa, każda umiejętność rośnie szybciej',
-  'Pikeperch grilled on a stick by the river. Eat it and you\'ll gather faster': 'Sandacz pieczony na patyku nad rzeką. Zjedz go, a zbieranie pójdzie szybciej',
+  'Pikeperch grilled on a stick by the river. Watch out for the bones': 'Sandacz pieczony na patyku nad rzeką. Uważaj na ości',
   'A thick seared shark steak that fighters eat to hit harder': 'Gruby smażony stek z rekina, który wojownicy jedzą, żeby bić mocniej',
   'A warm handful of cooked shrimp. It\'s the first thing every new cook learns to make': 'Ciepła garść ugotowanych krewetek. Od nich zaczyna każdy nowy kucharz',
   'A thick swordfish steak. It\'s a big meal, and it makes you hit harder': 'Gruby stek z miecznika. To duży posiłek i bije się po nim mocniej',

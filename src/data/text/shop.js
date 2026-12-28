@@ -321,7 +321,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_listing: 'For {name}, {rest}',
   offer_history_declined: 'Offer declined: {what}. Returned to Storage',
   /* the weapon a look swings (src/data/outfits.js `swing`) */
-  swing_axe: 'Axe',
+  swing_axe: 'Hatchet',
   swing_bow: 'Bow',
   swing_mace: 'Hammer',
   swing_staff: 'Staff',

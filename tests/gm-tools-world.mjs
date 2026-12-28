@@ -143,6 +143,7 @@ async function main() {
     const closed = await world.play({ account: 'sorrel', viewport: { width: 1280, height: 720 } });
     await closed.createHero('Sorrel');
     const closedId = (await sql(`select id from auth.users where email like 'sorrel@%'`)).id;
+    await closed.firstHunt();
     await closed.enterHunt('millrace_sewer');
     await world.skip(2);
     await closed.close();
@@ -203,7 +204,7 @@ async function main() {
     await saidIs(gm.page, /Level raised/);
     await shot(gm.page, 'gm-granted');
     const mine = await sql(`select public.hr_level_of($1, 0) lv, (select gold::bigint from public.account_wallet where user_id = $1) g`, [gmId]);
-    const shows = await gm.page.waitForFunction(() => /Lv\s+30/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
+    const shows = await gm.page.waitForFunction(() => /Lv\.?\s*30/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
     const realGold = await sql(`select gold::bigint g from public.account_wallet where user_id = $1`, [pId]);
     step('GW-6 gold and a Level land on the GM\'s own hero and show on its page; the player\'s purse is untouched', ownOnly && mine.lv === 30 && Number(mine.g) >= 75000 && shows && Number(realGold.g) < 75000, JSON.stringify({ ownOnly, mine, shows, realGold }));
 
@@ -251,7 +252,7 @@ async function main() {
     await ph.page.waitForTimeout(600);   // the sheet's slide
     await shot(ph.page, 'gm-sheet-922x423');
     const reach = await ph.page.evaluate((w) => { const s = document.querySelector(w); return s && { tabs: s.querySelectorAll('[data-hs-act="tab"]').length, wide: s.getBoundingClientRect().width <= innerWidth }; }, WIN);
-    step('GW-9 at 922x423 the window opens as a sheet and every tab is there', opened && reach && reach.tabs === 8 && reach.wide, JSON.stringify(reach));
+    step('GW-9 at 922x423 the window opens as a sheet and every tab is there', opened && reach && reach.tabs === 9 && reach.wide, JSON.stringify(reach));
 
     /* GW-10 */
     const benign = (e) => /401|403|400|409|429|Failed to load resource/.test(e);

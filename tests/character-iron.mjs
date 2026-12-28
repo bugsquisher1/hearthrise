@@ -324,6 +324,9 @@ async function checks(overrides, shots, opts) {
         const slayer = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="slayer_gray_wolf"]'), p = b && b.closest('.ic-title-row'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; }, W);
         if (!/^Gray Wolf Slayer .*Owned Equip$/i.test(slayer.trim())) fails.push('CI-4 a held Slayer title reads ' + JSON.stringify(slayer));
         /* the server sends it last; what the hero holds stands first */
+        /* 128: a price says it is one */
+        const price = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="wolfer"]'), p = b && b.closest('.ic-title-row').querySelector(':scope > b'); return p ? p.textContent : ''; }, W);
+        if (price !== 'Cost 3,000 gp') fails.push('CI-4 beside Claim stands ' + JSON.stringify(price));
         const order = await page.$$eval(W + '.ic-title-row [data-title]', (all) => all.map((b) => b.getAttribute('data-title')).slice(0, 2).join());
         if (order !== 'ratcatcher,slayer_gray_wolf') fails.push('CI-4 the titles held stand ' + order);
         await page.click(W + '[data-title="slayer_gray_wolf"]');
@@ -565,6 +568,7 @@ const MUTANTS = [
   ['CI-3 the cards never open', DIR + 'iron.js', "if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }", "if (POINTS.includes(ev.type)) return false;"],
   ['CI-3 the keyboard opens no card', DIR + 'iron.js', "['mouseover', 'mouseout', 'focusin', 'focusout']", "['mouseover', 'mouseout']"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
+  ['CI-4 a title\'s price reads as what it pays', DIR + 'iron-titles.js', "'<small>' + esc(t('character.cost')) + '</small> ' + ", ''],
   ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],
   ['CI-4 a Slayer title is put on in small letters', DIR + 'titles.js', "r.words.replace(/^the /, '')", 'r.words'],
   ['CI-4 Change Faction sends at once', DIR + 'iron-faction.js', "act: 'fx-swap', off", "act: 'fx-confirm', off"],

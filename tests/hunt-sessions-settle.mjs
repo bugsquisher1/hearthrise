@@ -5521,18 +5521,18 @@ const DB_ARMS = {
   }),
   /* BOTH-PATH-TALENTS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): auto-spend's points of a Level are written at the commit,
      the window's END, which the tick's 90 s windows (browser closed) and a player's irregular instants (viewed) place apart; the engine places
-     them from the swing the Level arrives. A Level 25 hero with its points banked, 300 XP short of 26, auto-spend on, with nothing learned and
+     them from the swing the Level arrives. A Level 29 hero with its points banked, 300 XP short of 30 (whose point is a big one: a small one can be lost in whole points of damage), auto-spend on, with nothing learned and
      with a hand-made start on another Road it chose to follow: both timelines write the same rows and the same build, the one
      src/core/roads.js places at that Level. */
   'BOTH-PATH-TALENTS': async (db, M) => inTx(db, async () => {
     const problems = [], { R, D } = await roadsMods(M);
-    const step = M.XP.charXpForLevel(26) - M.XP.charXpForLevel(25);
+    const step = M.XP.charXpForLevel(30) - M.XP.charXpForLevel(29);
     const odd = (from) => [from + 7001, from + 33333, from + 61234, from + 200001, from + 333333, from + SPAN_MS];
     for (const way of ['nothing learned', 'a Road of its own']) {
       await db.query('savepoint s0_way');
       await db.query('update public.hr_talent_config set live = false where id');
       let hand = null, mine = {};
-      const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
+      const h = await hunter(db, M, { ...STRONG, level: 29, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
         await db.query('update public.hr_talent_config set live = true where id');
         hand = await one(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]);
         if (way !== 'nothing learned') {
@@ -5551,7 +5551,7 @@ const DB_ARMS = {
       await db.query('rollback to savepoint s1_talents');
       const b = await go(odd);
       const lv = M.XP.charLevelFromXp(Number(a.s.level_xp));
-      if (!(lv >= 26)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
+      if (!(lv >= 30)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
       const want = R.standingBuild(R.buildOn({ auto: true, weapons: { [hand]: mine } }, hand), lv);
       if (!a.n || canon(a.n.weapons) !== canon({ [hand]: { ...rowOf(want), ...(mine.follow ? { follow: mine.follow } : {}) } }) || canon(a.n.hearth) !== canon(want.hearth)) {
         problems.push(`${way}: at Level ${lv} the server holds ${JSON.stringify(a.n)}, not the engine's ${JSON.stringify(want)}`);
@@ -7290,7 +7290,7 @@ async function runArms(root, db, only) {
 const MUTANTS = [
   /* TALENTS (1946-talent-roads.sql): auto-spend's points played at the commit only, and the settle's read of the build */
   { arm: 'BOTH-PATH-TALENTS', name: "[talents] the engine plays the window's build, not auto-spend's points from the swing a Level arrives (C-2 lighting note)", file: join('src', 'core', 'hunt', 'road-rows.js'),
-    from: 'grantsOf(standingBuild(hero.roads, level))', to: 'grantsOf(standingBuild(hero.roads, 25))' },
+    from: 'grantsOf(standingBuild(hero.roads, level))', to: 'grantsOf(standingBuild(hero.roads, 29))' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine that auto-spend is on', file: join(FN, 'hunt-settle.js'),
     from: "!Array.isArray(tl.weapons) ? tl : null,", to: '!Array.isArray(tl.weapons) ? { ...tl, auto: false } : null,' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),

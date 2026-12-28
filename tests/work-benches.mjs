@@ -183,7 +183,7 @@ async function company(db, { level = 21, heroes = 1, gold = 50000000, hero = TOO
   await db.query('insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = excluded.display_name', [u, 'Bencher ' + seq]);
   for (let s = 0; s < heroes; s++) {
     if (s > 0) await pressMade((sql) => db.query(sql), u);
-    const name = 'Bench' + String.fromCharCode(97 + (seq % 26), 97 + Math.floor(seq / 26) % 26) + String.fromCharCode(97 + s);
+    const name = 'Bencho' + String.fromCharCode(97 + (seq % 26), 97 + Math.floor(seq / 26) % 26) + String.fromCharCode(97 + s);
     const h = await as(db, u, 'select public.hr_create_hero($1, $2, $3::jsonb, $4::uuid)', [s, name, '{"head": 13, "body": 5, "legs": 3, "feet": 0}', idem()]);
     if (!h || h.ok !== true) throw new Error('HARNESS: hr_create_hero answered ' + js(h));
   }

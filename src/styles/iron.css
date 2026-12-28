@@ -205,11 +205,12 @@
 :root[data-ui="iron"] .hs-win-coach > .hs-pointer.is-line { border-width: calc(3 * var(--m-ap)); border-image-width: calc(4 * var(--m-ap)); padding-left: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-win-coach > .hs-pointer.is-line > .hs-coach-min { top: -2px; }
 /* THE CLOSE BUTTON STAYS THE PLAYER'S (play review, 2026-12-28: at 1536x730 the tip lay over it): where a low screen draws the tip up over the title band,
-   its row lets presses through and its card ends before the button */
-:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"], [data-hs-win="configure-action"]) > .hs-win-coach { pointer-events: none; }
-:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"], [data-hs-win="configure-action"]) > .hs-win-coach > .hs-pointer { pointer-events: auto; }
+   its row lets presses through and its card ends before the button.
+   Configure Action lets presses through its whole tip instead, and keeps the width for its list (iron-action.css) */
+:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"]) > .hs-win-coach { pointer-events: none; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"]) > .hs-win-coach > .hs-pointer { pointer-events: auto; }
 @media (max-height: 899px) {
-  :root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"], [data-hs-win="configure-action"]) > .hs-win-coach > .hs-pointer:not(.is-min) { margin-inline-end: calc(8 * var(--m-ap) + 30px); }
+  :root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"]) > .hs-win-coach > .hs-pointer:not(.is-min) { margin-inline-end: calc(8 * var(--m-ap) + 30px); }
 }
 
 

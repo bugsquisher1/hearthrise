@@ -870,6 +870,9 @@ async function checks(overrides, shots, opts) {
       s.answer = { hr_trade_order_start: (b) => ({ ok: true, at: s.env.now, echo: b.p_recipe }) };
       if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open' + at); await ctx.close(); continue; }
       await click(page, '.wk-tool[data-trade="smithing"]', 300);
+      /* an ordinary job first: its four amounts stand beside the typed one (a job made one at a time shows none), and the plus button stays on the board */
+      const plus = await page.evaluate((w) => { const box = (q) => document.querySelector(w + q).getBoundingClientRect(); return [document.querySelector(w + '.wk-presets > button').getClientRects().length, Math.round(box('.wk-amt').right - box('.wk-typed > button:last-child').right)]; }, W);
+      if (!plus[0] || plus[1] < 0) fails.push('WK-23 the amounts of an ordinary job and its plus button on the board' + at + ': ' + plus.join(' and '));
       await click(page, '[data-id="finish_steel_sword_b2"]', 400);
       await page.mouse.move(4, 400); await page.waitForTimeout(300);   // no item card over the board
       const r = await page.evaluate(LOOK, W), ins = await page.$$eval(W + '.wk-ins > *', (l) => l.map((e) => e.textContent.trim().replace(/\s+/g, ' ')));

@@ -35,7 +35,16 @@ try {
   await page.evaluate(() => window.HearthriseStorage.set('hr-ui-skin', 'iron'));
   const board = async () => { await p.reload(); await page.waitForTimeout(1500); await page.keyboard.press('Escape'); await page.keyboard.press('z'); await seen('.so-lb-list .so-lb-b'); await page.waitForTimeout(800); };
   const toTrials = async () => { await page.click('[data-hs-act="lb-trials"]'); return seen(W + '.trl-pay .ik-row'); };
-  const fight = async () => { await page.click(W + '[data-hs-act="trl-fight"]'); return seen(W + '[data-hs-act="trl-watch"]'); };
+  /* A machine too slow for the try (GitHub's, with a hunt's settles on the same meter) is told busy: the fights it finished are kept, and a player presses Fight again */
+  const fight = async () => {
+    for (let press = 0; press < 5; press++) {
+      const ready = await page.waitForSelector(W + '[data-hs-act="trl-fight"]:enabled').then(() => true, () => false);
+      if (ready) await page.click(W + '[data-hs-act="trl-fight"]');
+      if (await seen(W + '[data-hs-act="trl-watch"]')) return true;
+    }
+    console.log('  the window says: ' + (await text(W + '.hs-win-body')).slice(0, 400));
+    return false;
+  };
 
   await board();
   step('BW-1 switched off, no press', !(await page.$('[data-hs-act="lb-trials"]')), 'a press');

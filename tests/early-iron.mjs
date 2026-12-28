@@ -1151,7 +1151,7 @@ async function pileRule({ fails, open, shot }) {
         if (asked().map((b) => b.p_slot + ':' + b.p_fee).join() !== '0:2060,0:2060,1:2060') fails.push('EI-29 the pile asked ' + JSON.stringify(asked()));
         await shot(o.page, 'quick-3-stopped');
         /* 127: on a short laptop the choice shows every line of all three rewards, none under the window's edge or its foot */
-        for (const [width, height] of [[1366, 768], [1366, 641], [1280, 593]]) {
+        for (const [width, height] of [[1366, 768], [1366, 641], [1280, 555]]) {
           await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
           const cut = await o.page.evaluate((q) => {
             const body = document.querySelector(q + '.hs-win-body'), low = Math.min(body.getBoundingClientRect().bottom, document.querySelector(q + '.cb-foot').getBoundingClientRect().top, innerHeight);

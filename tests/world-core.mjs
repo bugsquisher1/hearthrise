@@ -1300,7 +1300,7 @@ async function check(M) {
       drawn = b.snapshot().last;
     } catch (e) { drawn = null; }
     ok('G2', drawn && drawn.sprites.some((d) => d.set === '') && drawn.sprites.some((d) => d.set === 'heroes'), 'with an atlas missing, the scene must still compose (stubs for its sprites, real art for the rest)');
-    const order = ['list.decals', 'shadows(g, list', 'list.sprites', 'list.raised', 'light(g, list', 'ctx.drawImage(comp.c', 'overlay(list'];
+    const order = ['list.decals', 'shadows(g, list', 'for (const d of list.sprites)', 'list.raised', 'light(g, list', 'ctx.drawImage(comp.c', 'overlay(list'];
     const draw = M.canvasSrc.slice(M.canvasSrc.indexOf('function draw('));
     const pos = order.map((k) => draw.indexOf(k));
     ok('G3', pos.every((p, i) => p > 0 && (!i || pos[i - 1] < p)), 'canvas-backend draw() must paint ground, decals, shadows, sprites, raised, light, blit, screen overlay in that order (' + pos.join(',') + ')');

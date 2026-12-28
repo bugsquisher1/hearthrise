@@ -15,7 +15,8 @@
 // press asks (the piece's base is destroyed: armed-ask.js), the second sends ONE hr_carry_over at the fee the button shows.
 //   carryPageHtml()                         the page's skeleton
 //   patchCarry(page, st, ctx, o)            draws it from the held answer (o: the slot line's lock and its words, the need of a base)
-//   carryRows(st, c)                        the targets as { go: [{ base, quote, state }], cant: [...] }, in the order drawn · Pure
+//   sameKind(p, base)                       does item `base` do the old item's job: the same weapon type or armor class · Pure
+//   carryRows(st, c, p)                     the targets as { go: [{ base, quote, state }], cant: [...] }, in the order drawn · Pure
 //   carryOffWhy(st, c, q, o)                why the press is off for the picked target, or '' · Pure
 //   actCarry(st, action, el, repaint, send) the page's presses; false for any other action
 //   keyCarry(st, ev, el, repaint)           the page's keys: the arrows move the pick, Enter takes it, Escape goes back
@@ -33,12 +34,13 @@ import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { jobBlock } from '../../job-words.js';
 import { stopJobWords, stopHeroJob } from '../../stop-jobs.js';
 import { CARRY_RANK_FROM } from '../../../data/carry-ranks.js';
+import { ITEMS } from '../../../data/items.js';
 import { huntName } from '../../../session/party-sections.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { openJobOf } from '../../../session/trade-sections.js';
 import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
-import { pieceName, pieceLevel } from '../../piece-words.js';
+import { pieceName, pieceLevel, pieceTier } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
 import { linkHtml, targetOf } from '../../goto.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
@@ -65,11 +67,19 @@ const topOf = (traits) => traits.reduce((m, x) => Math.max(m, x.rank), 0);
 /* A target the player can do something about: it may go, or is short of parts. Anything else the server refused is a piece that can't take it. */
 const canTake = (q) => q.ok || q.error === 'short_parts';
 
-/** THE ROWS, IN THE ORDER DRAWN: those that may go, then those short of parts or gold, each by the item Level (a higher one never
-    holds a lower rank) and the lower fee; apart, the pieces that can never take it. `c` the held answer (carryOf). Pure. */
-export function carryRows(st, c) {
+const kindOf = (it) => (it ? [it.type, it.weaponType, it.discipline, it.armourClass].join('|') : '');
+/** Does item `base` do the job of piece `p`'s own: the same weapon type or armor class? A wand's Trait is little use on hatchets. Pure. */
+export const sameKind = (p, base) => kindOf(ITEMS[p.base]) === kindOf(ITEMS[base]);
+/** The item Level piece `p` will have on target `x`, what its rarity adds included: the number its own Item Details will show. Pure. */
+export const levelOn = (p, x) => pieceLevel({ ...p, base: x.base, il: x.quote.il });
+/** Of which its rarity adds. Pure. */
+export const plusOn = (p, x) => levelOn(p, x) - x.quote.il;
+
+/** THE ROWS, IN THE ORDER DRAWN: those that may go, then those short of parts or gold; in each, the items of piece `p`'s own kind first, then by
+    the item Level (a higher one never holds a lower rank) and the lower fee; apart, the pieces that can never take it. `c` the held answer (carryOf). Pure. */
+export function carryRows(st, c, p = null) {
   const go = c.targets.filter((x) => canTake(x.quote)).map((x) => ({ base: x.base, quote: x.quote, state: !x.quote.ok ? 'parts' : purseShort(st.cs, x.quote.fee) ? 'gold' : '' }));
-  go.sort((a, b) => Number(!!a.state) - Number(!!b.state) || b.quote.il - a.quote.il || a.quote.fee - b.quote.fee);
+  go.sort((a, b) => Number(!!a.state) - Number(!!b.state) || (p ? Number(sameKind(p, b.base)) - Number(sameKind(p, a.base)) : 0) || b.quote.il - a.quote.il || a.quote.fee - b.quote.fee);
   return { go, cant: c.targets.filter((x) => !canTake(x.quote)) };
 }
 
@@ -96,11 +106,12 @@ export function carryOffWhy(st, c, q, o) {
 }
 
 /* ── The stage ── */
-/** One Trait as it will be: its pips and name, the rank it was and will be, what it does there, then what it was, or what the next rank asks. Pure. */
-export function traitHtml(now, was) {
+/** One Trait as it will be: its pips and name, the rank it was and will be, what it does there, then what it was, or what the next rank asks. `plus`: the Levels
+    the item's rarity adds, so that ask counts as the item Level beside it; null leaves the ask out (nothing is picked). Pure. */
+export function traitHtml(now, was, plus = 0) {
   const up = now.rank > was, gain = up ? traitGain(now.id, was) : null, next = now.rank + 1;
   const under = up ? (gain ? '<p class="hw-co-up">' + esc(t('carry.up', { was: gain })) + '</p>' : '')
-    : next <= RANKS ? '<p class="hw-co-up is-hint">' + esc(t('carry.next', { rank: rankWord(next), level: whole(CARRY_RANK_FROM[next - 1]) })) + '</p>' : '';
+    : plus !== null && next <= RANKS ? '<p class="hw-co-up is-hint">' + esc(t('carry.next', { rank: rankWord(next), level: whole(CARRY_RANK_FROM[next - 1] + plus) })) + '</p>' : '';
   return '<div class="hw-co-trait"><p class="hw-co-trait-head">'
     + pipsHtml(now.rank, { from: was, label: up ? t('carry.rank_up_aria', { rank: whole(now.rank), from: whole(was) }) : t('carry.rank_aria', { rank: whole(now.rank) }) })
     + '<span>' + esc(traitName(now.id) || now.id) + '</span><span class="hw-co-ranks" aria-hidden="true">'
@@ -108,22 +119,22 @@ export function traitHtml(now, was) {
     + '<p class="hw-co-rule">' + esc(traitRule(now.id, now.rank) || '') + '</p>' + under + '</div>';
 }
 const rankWas = (was, id) => { const x = was.find((y) => y.id === id); return x ? x.rank : 0; };
-const traitsHtml = (now, was) => now.map((x) => traitHtml(x, rankWas(was, x.id) || x.rank)).join('');
+const traitsHtml = (now, was, plus) => now.map((x) => traitHtml(x, rankWas(was, x.id) || x.rank, plus)).join('');
 
 function stageHtml(ctx, st, p, row, done, empty) {
-  if (done) return cardHtml('is-new', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(pieceLevel(p)), '') + traitsHtml(p.traits, done.was);
+  if (done) return cardHtml('is-new', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(pieceLevel(p)), '') + traitsHtml(p.traits, done.was, pieceLevel(p) - pieceTier(p));
   const old = cardHtml('is-old', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(pieceLevel(p)), empty ? '' : t('carry.old')) + '<span class="hw-co-arrow" aria-hidden="true"></span>';
-  if (!row) return old + cardHtml('is-none', glyphSvg(ctx.glyphs, 'uiChest'), '', '', '') + (empty ? '<p class="hw-co-rule hw-co-help">' + esc(t('carry.none_help')) + '</p>' : traitsHtml(p.traits, p.traits));
+  if (!row) return old + cardHtml('is-none', glyphSvg(ctx.glyphs, 'uiChest'), '', '', '') + (empty ? '<p class="hw-co-rule hw-co-help">' + esc(t('carry.none_help')) + '</p>' : traitsHtml(p.traits, p.traits, null));
   const q = row.quote;
-  return old + cardHtml('is-new', itemIconHtml(ctx.glyphs, Object.assign({}, p, { base: row.base })), itemName(row.base), levelWords(q.il), t(q.bag > 0 ? 'carry.from_bag' : 'carry.from_storage'), rowNeed(st.cs, row.base))
-    + traitsHtml(q.traits.length ? q.traits : p.traits, p.traits);
+  return old + cardHtml('is-new', itemIconHtml(ctx.glyphs, Object.assign({}, p, { base: row.base })), itemName(row.base), levelWords(levelOn(p, row)), t(q.bag > 0 ? 'carry.from_bag' : 'carry.from_storage'), rowNeed(st.cs, row.base))
+    + traitsHtml(q.traits.length ? q.traits : p.traits, p.traits, plusOn(p, row));
 }
 
 /* ── The list and the foot ── */
-function rowHtml(ctx, p, x, on) {
+function rowHtml(ctx, p, x, on, first) {
   const now = x.quote.traits, short = x.state === 'parts' ? t('carry.row_parts') : x.state === 'gold' ? t('carry.row_gold') : '';
-  const level = levelWords(x.quote.il), up = now.some((y) => y.rank > rankWas(p.traits, y.id)), from = Math.max(0, ...p.traits.map((y) => y.rank));
-  return '<li class="hw-fit" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-hs-act="carry-pick" data-base="' + esc(x.base) + '" aria-label="'
+  const level = levelWords(levelOn(p, x)), up = now.some((y) => y.rank > rankWas(p.traits, y.id)), from = Math.max(0, ...p.traits.map((y) => y.rank));
+  return '<li class="hw-fit" role="radio" aria-checked="' + on + '" tabindex="' + (on || first ? 0 : -1) + '" data-hs-act="carry-pick" data-base="' + esc(x.base) + '" aria-label="'
     + esc([itemName(x.base), level, named(now), short].filter(Boolean).join(', ')) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span>'
     + '<span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">' + esc(level) + '</small><small class="hw-fit-need">' + esc(short) + '</small></span>'
     + (now.length ? '<span class="hw-co-rank' + (up ? ' is-up' : '') + '">' + pipsHtml(topOf(now), { from }) + '<b>' + now.map((y) => rankWord(y.rank)).join(', ') + '</b></span>' : '') + '</li>';
@@ -132,6 +143,9 @@ const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + ite
   + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
 export const costsHtml = (c, q, poor) => (poor ? factHtml(t('carry.price'), gold(q.fee), '', true) : '') + q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
   + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), hoursWords(c.work.needMs), t('carry.work_left', { left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
+
+/** The target picked before the player picks: the first of the piece's own kind, or none, so another weapon type is always the player's own pick. Pure. */
+export const firstPick = (p, go) => go.find((x) => sameKind(p, x.base)) || null;
 
 /** What the press says: the gold is short, or its price; the question, then Equip once carried. Pure. */
 export const pressWords = ({ done, asking, row }) => (done ? t('controls.equip') : asking ? t('controls.sure') : row && row.state === 'gold' ? t('carry.row_gold')
@@ -144,10 +158,10 @@ export function patchCarry(page, st, ctx, o) {
   if (upgrades(freePiece(st, st.sc.carry))) { patchUpgrade(page, st, ctx, o, freePiece(st, st.sc.carry)); return; }
   const sc = st.sc, p = freePiece(st, sc.carry), done = sc.carryDone && sc.carryDone.id === sc.carry ? sc.carryDone : null;
   if (!done) askCarry(st.account, st.cs, p.id, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
-  const c = carryOf(st.cs, p.id), { go, cant } = done ? { go: [], cant: [] } : carryRows(st, c);
-  const row = go.find((x) => x.base === sc.carryTo) || go[0] || null;
+  const c = carryOf(st.cs, p.id), { go, cant } = done ? { go: [], cant: [] } : carryRows(st, c, p);
+  const row = go.find((x) => x.base === sc.carryTo) || firstPick(p, go);
   sc.carryTo = row ? row.base : null;
-  const waits = !done && (c.loading || !!c.off), empty = !done && !waits && !row;
+  const waits = !done && (c.loading || !!c.off), empty = !done && !waits && !go.length;
   text(page.querySelector('.hw-co-lead > span'), done ? t('carry.lead_done', { base: pieceName(p), traits: named(p.traits) }) : t(empty ? 'carry.lead_none' : 'carry.lead', { traits: names(p.traits) }));
   prop(page.querySelector('.hw-co-lead > .hs-goto'), 'hidden', !!done);
   const stage = page.querySelector('.hw-co-stage');
@@ -156,10 +170,11 @@ export function patchCarry(page, st, ctx, o) {
   markup(stage, stageHtml(ctx, st, p, row, done, empty));
   /* one piece to carry onto: the stage alone shows it */
   const list = page.querySelector('.hw-co-list');
-  prop(list, 'hidden', go.length < 2);
-  prop(page.querySelector('.hw-co-h'), 'hidden', go.length < 2);
+  const alone = go.length < 2 && (!go.length || !!row);
+  prop(list, 'hidden', alone);
+  prop(page.querySelector('.hw-co-h'), 'hidden', alone);
   const held = list.contains(page.ownerDocument.activeElement);
-  markup(list, go.length < 2 ? '' : go.map((x) => rowHtml(ctx, p, x, x === row)).join(''));
+  markup(list, alone ? '' : go.map((x, i) => rowHtml(ctx, p, x, x === row, !row && i === 0)).join(''));
   if (held && !sc.carryHand) sc.carryHand = 'back';
   const no = page.querySelector('.hw-co-cant');
   prop(no, 'hidden', !cant.length);
@@ -167,7 +182,7 @@ export function patchCarry(page, st, ctx, o) {
   markup(no.querySelector('ul'), cant.map((x) => cantHtml(ctx, p, x)).join(''));
   /* the foot: the one sentence in the way (or the ask, or the server's answer), the price, the press */
   const need = done && o.needOf ? o.needOf(p.base) : null;
-  const off = done ? (o.locked ? o.lockWhy : need && need.short ? need.text : '') : row ? carryOffWhy(st, c, row.quote, o) : waits ? (c.off ? refusalWords(c.why) : t('carry.asking')) : '';
+  const off = done ? (o.locked ? o.lockWhy : need && need.short ? need.text : '') : row ? carryOffWhy(st, c, row.quote, o) : waits ? (c.off ? refusalWords(c.why) : t('carry.asking')) : go.length ? t('carry.pick') : '';
   const asking = !done && !!row && !off && askStands(sc, askKey(p.id, row.base));
   const said = (sc.msgAt === 'carry' || (done && sc.msgAt === 'slot' && sc.msg !== done.said)) && sc.msg ? sc.msg : '';
   const why = page.querySelector('.hw-co-foot > .hw-why'), short = !said && !!row && row.state === 'parts' && off === t('carry.short_parts', { count: row.quote.short ? row.quote.short.need - row.quote.short.have : 0 });

@@ -20,6 +20,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Every tier has its own look. The Shop sells Iron and Banded Spirit Blades, and the higher tiers drop on hunts.
 - Two new Signatures: The Fourth Blade drops at Hask's Ford, and Lantern Moths drops in Mosslight Glade.
 - New heroes can start with Practice Spirit Blades.
+- A sword without a shield now uses Sword and Shield's abilities and Talent Trees.
 
 **The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
 

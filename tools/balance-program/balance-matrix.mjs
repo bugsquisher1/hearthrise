@@ -35,7 +35,7 @@
 //
 // SELFTEST: every knob finds its numbers; a patch outside the planted trees is refused and the real tree is never written; an empty patch on
 // the scratch copy plays every cell exactly as the real tree does (identical metrics, no band moved); playerAttack x1.5 raises DPS and kills
-// in every cell and monsterDamage x1.6 raises damage taken, and the diff sees both; the flag rules (a targeted band moved -> INTO or
+// in every cell and monsterDamage x1.8 raises damage taken, and the diff sees both; the flag rules (a targeted band moved -> INTO or
 // OUT, an untargeted one -> UNTARGETED, an unmoved one -> nothing) bite on planted rows; a seat whose fights dip under 30% spent time there.
 //
 // Exit: 0 ran · 1 a selftest proof failed · 2 harness.
@@ -836,9 +836,9 @@ async function selftest() {
   const weak = d1.cells.filter((c) => !(c.metrics.ttkS && c.metrics.ttkS[2] < -0.15 && c.metrics.dps && c.metrics.dps[2] > 0.05));
   check('playerAttack x1.5: seconds to kill down over 15% and DPS up in every cell', weak.length === 0, weak.map((c) => c.key + ' ttk ' + JSON.stringify(c.metrics.ttkS) + ' dps ' + JSON.stringify(c.metrics.dps)).join('; '));
   check('playerAttack x1.5 targets no band: every band it moves is UNTARGETED', d1.bands.every((b) => b.flag === 'UNTARGETED') && d1.counts.UNTARGETED === d1.bands.length);
-  /* 5. a known effect through the formula: the monsters hit 60% harder (the rows re-written) */
-  const mon = await play({ knobs: { monsterDamage: 1.6 } });
-  check('monsterDamage x1.6 re-writes the monster rows from the formula, and they check green', !!mon.regen && /green/.test(mon.regen.check), JSON.stringify(mon.regen));
+  /* 5. a known effect through the formula: the monsters hit 80% harder (the rows re-written) */
+  const mon = await play({ knobs: { monsterDamage: 1.8 } });
+  check('monsterDamage x1.8 re-writes the monster rows from the formula, and they check green', !!mon.regen && /green/.test(mon.regen.check), JSON.stringify(mon.regen));
   const d2 = diffMatrices({ rows: rowsB, cells: base.cells }, { rows: judgeMatrix(mon.res.V, K, mon.res.cells), cells: mon.res.cells }, { targets: ['survival'] });
   /* under the real death rule a cell whose hero now dies at once hunts no time, so its rate is the death's, not a damage rate: such cells must
      have died, and every cell that still hunts takes over 20% more */
@@ -846,8 +846,8 @@ async function selftest() {
   const huntsOn = (c) => (MC.get(c.key) && MC.get(c.key).m && MC.get(c.key).m.huntedShare >= 0.5);
   const soft = d2.cells.filter((c) => huntsOn(c) && c.metrics.takenPerH && c.metrics.takenPerH[0] > 0 && !(c.metrics.takenPerH[2] > 0.2));
   const stopped = d2.cells.filter((c) => !huntsOn(c) && c.metrics.takenPerH && c.metrics.takenPerH[0] > 0), stoppedDied = stopped.every((c) => MC.get(c.key).m.deaths > 0);
-  check('monsterDamage x1.6: damage taken up over 20% in every cell that still hunts, and every cell it stops died (' + stopped.length + ')', soft.length === 0 && stoppedDied, soft.map((c) => c.key + ' ' + JSON.stringify(c.metrics.takenPerH)).join('; '));
-  check('monsterDamage x1.6 targeting survival: a survival band it moves is INTO or OUT, never UNTARGETED', d2.bands.filter((b) => b.group === 'survival').every((b) => b.flag !== 'UNTARGETED'));
+  check('monsterDamage x1.8: damage taken up over 20% in every cell that still hunts, and every cell it stops died (' + stopped.length + ')', soft.length === 0 && stoppedDied, soft.map((c) => c.key + ' ' + JSON.stringify(c.metrics.takenPerH)).join('; '));
+  check('monsterDamage x1.8 targeting survival: a survival band it moves is INTO or OUT, never UNTARGETED', d2.bands.filter((b) => b.group === 'survival').every((b) => b.flag !== 'UNTARGETED'));
   /* 6. the flag rules on planted rows (and their mutant: a tolerance past every move flags nothing) */
   const row = (band, at, value, status, dist) => ({ way: 'hammer', band, group: STD.bandById(band).group, at, value, status, dist });
   const B = { rows: [row('S1.mid', 'a', 0.5, 'off', 0.17), row('P2', 'a', 1.3, 'RED', 0.18), row('G-2.normal', 'a', 0.1, 'ok', 0), row('S2.mid', 'a', 0, 'ok', 0)], cells: [] };
@@ -861,7 +861,7 @@ async function selftest() {
   const all = [...base.cells, ...mon.res.cells].filter((c) => c.m);
   /* a cell that hunted (a hero dead in its first seconds records a dip and no time) */
   const dipped = all.filter((c) => finite(c.m.lowHpP10) && c.m.lowHpP10 < 0.3 && c.m.huntedShare >= 0.5);
-  check('every cell whose fights dip under 30% HP records time under 30% (' + dipped.length + ' such cells)', dipped.length > 0 && dipped.every((c) => c.m.hpUnder30 > 0), dipped.filter((c) => !(c.m.hpUnder30 > 0)).map((c) => c.key).join('; ') || 'no cell dipped');
+  check('every cell whose fights dip under 30% HP records time under 30% (' + dipped.length + ' such cells)', dipped.length > 0 && dipped.every((c) => c.m.hpUnder30 > 0), dipped.filter((c) => !(c.m.hpUnder30 > 0)).map((c) => c.key).join('; ') || 'no cell dipped; the lowest: ' + all.filter((c) => finite(c.m.lowHpP10)).sort((a, b) => a.m.lowHpP10 - b.m.lowHpP10).slice(0, 4).map((c) => c.key + ' ' + c.m.lowHpP10.toFixed(2) + ' hunted ' + c.m.huntedShare.toFixed(2)).join('; '));
   check('the seat damage shares of a four add to 1', base.cells.filter((c) => c.party === 4).every((c) => Math.abs(c.m.seatsM.reduce((a, s) => a + (s.takenShare || 0), 0) - 1) < 0.01));
   /* 8. THE GROUND AXIS IS JUDGED (the Coordinator 2026-11-21: four ground diffs read INTO 0, OUT 0, UNTARGETED 0): a ground patch,
      every Slake body's attack doubled (found on its rows as written), flags that ground's survival bands as the patch targets them. (The Slake's

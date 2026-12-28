@@ -33,7 +33,7 @@
 //         sight is led to by the hero's face, the hearth or the place line; Supplies and Configure Action open whole, the abilities as wide as the page
 //   PF-6  the screens before the game, upright: the Heroes window, its Play, and hero creation with its Enter stand whole on the page
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-15 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
+// ci-step: in-page-77 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
 // mutant-anchors: src/styles/phone.css src/styles/phone-lists.css src/shell/widgets/phone-more.js src/shell/iron-steps.js src/styles/phone-hud.css src/styles/phone-pages.css src/shell/windows/hunts.js src/shell/widgets/phone-lead.js src/shell/windows/report-stage.js src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js

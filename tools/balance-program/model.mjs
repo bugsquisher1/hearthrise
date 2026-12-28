@@ -272,6 +272,10 @@ export const REAL_KRELL_FOUR_SHIFTS = Object.freeze([
      148 and 1,243). Not re-measured on K1's own cell */
   Object.freeze({ why: 'the packs stand round their rooms (Tyler 2026-12-26)',
     mult: Object.freeze({ levelXp: 0.983, kills: 0.983, income: 0.998, store: 2.65 }) }),
+  /* a sword with no shield plays Sword and Shield's (2026-12-28; tests/balance-calibration.mjs DECLARED_SHIFTS (15)): this four's front hero holds a
+     hammer, so nothing of its hunt moves */
+  Object.freeze({ why: 'a sword with no shield plays Sword and Shield\'s abilities (Tyler 2026-12-28)',
+    mult: Object.freeze({ levelXp: 1, kills: 1, income: 1, store: 1 }) }),
 ]);
 
 /* WHERE THE HARNESS IS KNOWN TO DISAGREE WITH REAL PLAYERS (10-real-players.md section 1). A dive quotes these beside any number they touch. */

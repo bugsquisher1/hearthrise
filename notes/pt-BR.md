@@ -13,6 +13,7 @@
 - Cada nível de equipamento tem aparência própria. A Loja vende as de Ferro e as Reforçadas, e as melhores caem nas caçadas.
 - Dois novos itens Exclusivos: A Quarta Lâmina cai no Vau do Hask, e Mariposas de Lampião cai na Clareira do Musgo-luz.
 - Novos heróis podem começar com Lâminas Espirituais de Treino.
+- Uma espada sem escudo agora usa as habilidades e as Árvores de Talentos de Espada e Escudo.
 
 **O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
 

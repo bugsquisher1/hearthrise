@@ -559,9 +559,11 @@ function hiddenFrames(id) {
   }
   return hidden;
 }
-function ownHitFindings({ hits = HIT_FX.ability, strikes = Object.values(ABILITIES).filter(landsBlow).map((a) => a.id), hidden = hiddenFrames } = {}) {
+function ownHitFindings({ hits = HIT_FX.ability, strikes = Object.values(ABILITIES).filter(landsBlow).map((a) => a.id), hidden = hiddenFrames,
+  flown = readFileSync(join(ROOT, 'src', 'hunt-view', 'blade-dance.js'), 'utf8') } = {}) {
   const out = [], by = {};
-  for (const a of strikes) if (!hits[a]) out.push(`own-hit: ability ${a} lands a blow with no hit effect of its own (hunt-vfx.js HIT_FX.ability)`);
+  /* a Spirit Blades attack is its blades: each flies its own way and marks what it cuts (hunt-view/blade-dance.js), so it is told apart by that */
+  for (const a of strikes) if (!hits[a] && !flown.includes(`'${a}'`)) out.push(`own-hit: ability ${a} lands a blow with no hit effect of its own (hunt-vfx.js HIT_FX.ability)`);
   for (const [a, id] of Object.entries(hits)) (by[id] ||= []).push(a);
   for (const [id, who] of Object.entries(by)) {
     if (who.length > 1) out.push(`own-hit: ${who.join(', ')} share the hit effect ${id}, so none can be told from the others`);
@@ -1128,6 +1130,7 @@ function selftest(atlases) {
       ['two abilities that land with one picture', { hits: { ...HIT_FX.ability, topple: HIT_FX.ability.lunge } }],
       ['an ability that strikes with no hit of its own', { hits: { ...HIT_FX.ability, quake_line: undefined } }],
       ['a hit that hides the monster it lands on', { hidden: () => 5 }],
+      ['a Spirit Blades attack whose blades have no way of their own', { flown: readFileSync(join(ROOT, 'src', 'hunt-view', 'blade-dance.js'), 'utf8').replaceAll("'wide_orbit'", "'gone'") }],
     ]) {
       if (ownHitFindings(over).length) console.log(`  ✓ ${name}: caught by [own-hit]`);
       else { escaped++; console.log(`  ✗ ${name}: NOT caught by [own-hit]`); }

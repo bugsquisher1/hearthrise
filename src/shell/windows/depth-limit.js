@@ -2,7 +2,7 @@
 // src/shell/windows/depth-limit.js — THE DEPTH LIMIT AND THE PARTY'S RECORD, UNDER THE HUNTING RISK (owner 2026-12-23: past Depth 20, "but only
 // for bold"; 1929-depth-limit.sql).
 //
-//   limitHtml()              the row, built once: Depth Limit with its two presses, Deepest Held, Last Death, and the ground's own Danger. Hidden but on Bold
+//   limitHtml()              the row, built once: Depth Limit with its two presses, Deepest Held, Last Death. Hidden but on Bold
 //   patchLimit(det, ctx, o)  { hunt, risk (the one lit), live (danger-sections.js playing here), follower, pending, saving } over the server's `danger` section
 //   limitNow(d, live)        "Depth Limit 22 this hunt", while the hunt under way froze another one, else ''
 //   pastTop(d, o)            whether the limit goes past the ground's last Depth: the Bold plate says Higher Death Risk (company-pane.js)
@@ -17,16 +17,13 @@ import { t } from '../../render/player-text.js';
 import { DEPTH_LIMIT, DEPTHS, FALLEN, RISKS } from '../../data/danger.js';
 import { dangerOf, recordsOf } from '../../session/danger-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { hover } from './depth-bits.js';
-import { dangerSays, dangerTip } from './danger-words.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 
 const step = (by, words) => '<button type="button" class="hh-seg" data-hs-act="limit" data-by="' + by + '" aria-label="' + esc(t(words)) + '" title="' + esc(t(words)) + '">' + (by < 0 ? '−' : '+') + '</button>';
 
 export const limitHtml = () => '<div class="hw-limit" hidden><div class="hw-limit-set"><span class="hw-limit-name">' + esc(t('depth.limit')) + '</span><span class="hh-step">'
   + step(-1, 'depth.limit_less') + '<b class="hh-step-val" aria-live="polite"></b>' + step(1, 'depth.limit_more') + '</span></div>'
-  + '<p data-k="best" title="' + esc(t('depth.best_depth_tip')) + '"><span>' + esc(t('depth.best_depth')) + '</span><b></b></p><p data-k="death"><span>' + esc(t('depth.last_death')) + '</span><b></b></p>'
-  + '<p data-k="danger" tabindex="0"><span>' + esc(t('depth.danger')) + '</span><b></b></p></div>';   // the ground's own danger (danger-words.js)
+  + '<p data-k="best" title="' + esc(t('depth.best_depth_tip')) + '"><span>' + esc(t('depth.best_depth')) + '</span><b></b></p><p data-k="death"><span>' + esc(t('depth.last_death')) + '</span><b></b></p></div>';
 
 /* the Risk that goes past the ground's top: the one with no fall back in a fight (src/core/hunt/danger.js deepestStep) */
 export const deeper = (risk) => !!risk && RISKS[risk].breakOff === false;
@@ -48,7 +45,6 @@ export function ago(ms) {
   return t(words, { n: Math.floor(min / by) });
 }
 
-const ROWS = new WeakMap();   // the danger's row -> its ground, for the tooltip
 export function patchLimit(det, ctx, o) {
   const box = det.querySelector('.hw-limit');
   if (!box) return;
@@ -56,10 +52,6 @@ export function patchLimit(det, ctx, o) {
   prop(box, 'hidden', !on);
   if (!on) return;
   /* the number is the next hunt's: the one being saved while a press is out, else the server's; a hunt under way that froze another says so on the note (limitNow) */
-  const row = box.querySelector('[data-k="danger"]'), says = dangerSays(o.hunt);
-  prop(row, 'hidden', !says); text(row.lastElementChild, says);
-  if (!ROWS.has(row)) hover(row, () => dangerTip(ROWS.get(row)));
-  ROWS.set(row, o.hunt);
   const want = o.saving && o.saving.limit ? o.saving.limit : d.limit;
   text(box.querySelector('.hh-step-val'), String(want));
   prop(box.querySelector('.hw-limit-set'), 'hidden', !!o.follower);

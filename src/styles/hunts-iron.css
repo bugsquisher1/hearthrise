@@ -239,6 +239,8 @@
 /* ...and where the last hunt ended and the next begins is said by the readings alone (the sentence is their tooltip: hunts-depth.js) */
 :root[data-ui="iron"] .is-iron .hd-depth.is-back > .hd-intro { display: none; }
 :root[data-ui="iron"] .is-iron .hd-note { margin: var(--m-ap) 0; }
+:root[data-ui="iron"] .is-iron .hd-danger:not([hidden]) { display: flex; justify-content: space-between; margin: var(--m-ap) 0; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hd-danger > b { font-weight: 700; color: var(--k-xp-0); }
 :root[data-ui="iron"] .hd-trip > div { flex: 1 1 0; min-width: 0; }
 :root[data-ui="iron"] .hd-trip > div:not([hidden]) ~ div:not([hidden]) { border-left: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .hd-trip span { display: flex; justify-content: center; align-items: center; gap: calc(2.5 * var(--m-ap)); }
@@ -306,15 +308,13 @@
 /* HOW DEEP BOLD MAY GO stands on the Hunting Risk head's own line, so it takes no height from the page above; how deep this party has been is a line of
    label and value under what a death takes, where the window has the height (else the Depth Limit's tooltip says it: windows/depth-limit.js) */
 :root[data-ui="iron"] .is-iron .hf-risk { position: relative; }
-:root[data-ui="iron"] .is-iron .hw-limit:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hw-limit:not([hidden]) { display: flex; align-items: center; justify-content: space-between; column-gap: calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-limit > * { display: flex; align-items: center; column-gap: calc(2 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-limit > .hw-limit-set { position: absolute; right: 0; top: 0; margin: 0; padding-left: calc(3 * var(--m-ap)); background: var(--k-body); }
 /* a Risk's own answer stands on that line too: the Depth Limit keeps its number and its presses and lends the answer its label's room */
 :root[data-ui="iron"] .is-iron .hw-hd-foot:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hh-intent-msg[data-of="risk"] { right: calc(30 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hd-foot:has(> .hh-intent-msg[data-of="risk"]:not(:empty)) .hw-limit-name { display: none; }
 :root[data-ui="iron"] .is-iron .hw-limit > [hidden], :root[data-ui="iron"] .is-iron.is-fight .hw-limit > p { display: none; }
-:root[data-ui="iron"] .is-iron .hw-limit > [data-k="danger"] { flex: 0 0 100%; justify-content: space-between; order: 1; }
-:root[data-ui="iron"] .is-iron .hw-limit > [data-k="danger"] > b { color: var(--k-xp-0); }
 :root[data-ui="iron"] .is-iron .hw-limit b { font-weight: 700; color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-step { background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { min-width: calc(10 * var(--m-ap)); font-size: var(--t-small); }
@@ -509,7 +509,7 @@
   :root[data-ui="iron"] .is-iron .hd-trip { margin: var(--m-ap) 0 calc(.5 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hd-trip > div { flex-basis: auto; }
   :root[data-ui="iron"] .is-iron .hd-trip b { line-height: 1.1; }
-  :root[data-ui="iron"] .is-iron .hd-note { margin: 0 0 calc(.5 * var(--m-ap)); line-height: 1.2; }
+  :root[data-ui="iron"] .is-iron :is(.hd-note, .hd-danger:not([hidden])) { margin: 0 0 calc(.5 * var(--m-ap)); line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-read { margin: 0; line-height: 1.1; }
   /* the record's standing on its own heading's line, so what makes a record has the whole line under it */
   :root[data-ui="iron"] .is-iron .hd-perf { position: relative; }
@@ -521,7 +521,7 @@
   :root[data-ui="iron"]:lang(pl) .is-iron .hw-hd-foot > button { padding-inline: var(--m-ap); font-size: var(--t-micro); letter-spacing: 0; }
   :root[data-ui="iron"] .is-iron .hf-risk-head { margin-bottom: var(--m-ap); }
   :root[data-ui="iron"] .is-iron .hf-risk-go { line-height: 1.15; }
-  :root[data-ui="iron"] .is-iron .hw-limit > p:not([data-k="danger"]:not([hidden])) { display: none; }
+  :root[data-ui="iron"] .is-iron .hw-limit > p { display: none; }
   :root[data-ui="iron"] .is-iron .hf-pen:not([hidden]) { margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="risk"] { top: calc(2 * var(--m-ap)); padding-block: 0; }
   :root[data-ui="iron"] .is-iron .hf-risk-go :is(b, span) { line-height: 1.15; }

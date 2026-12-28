@@ -10,6 +10,7 @@
 // patchDepth(root, ctx, sc, v)   after every patch of the page. sc.guide, sc.gtab, sc.cmp, sc.stat: the guide's own place; sc.seen: the Depth being read
 // actDepth(sc, action, el, repage)  the section's and the guide's presses. None of them sends anything.
 // ════════════════════════════════════════════════════════════════════════
+import { dangerSays, dangerTip } from './danger-words.js';
 import '../../data/text/late/depth.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -47,7 +48,7 @@ export function depthSectionHtml() {
     + IK.btn(t('depth.guide'), { act: 'depth-guide', cls: 'hd-guide', attrs: { 'aria-pressed': 'false' } }) + '</div>'
     + '<p class="hd-intro"></p><canvas class="hd-scene" role="img"></canvas>'
     + '<div class="hd-trip">' + READINGS.map((k) => '<div data-read="' + k + '"><span><canvas aria-hidden="true"></canvas><i></i></span><b></b></div>').join('') + '</div>'
-    + barHtml() + endsHtml() + '<p class="hd-note"></p>'
+    + barHtml() + endsHtml() + '<p class="hd-note"></p><p class="hd-danger" tabindex="0" hidden><span>' + esc(t('depth.danger')) + '</span><b></b></p>'
     + '<div class="hd-read"><span><i></i><b></b></span>' + ROWS.map(([word, k]) => '<span data-k="' + k + '"><i>' + esc(t(word)) + '</i><b></b></span>').join('') + '</div></section>';
 }
 
@@ -91,7 +92,7 @@ export function patchDepth(root, ctx, sc, v) {
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
   wireRisks(det, { ctx, v, risk });
-  if (f) patchSection(box, ctx, sc, hunt, f);
+  if (f) { patchDanger(box, risk === 'bold' ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
   patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
   patchCompare(root, ctx, sc, v);
   attr(box.querySelector('.hd-guide'), 'aria-pressed', String(!!sc.guide && !!f));
@@ -104,6 +105,17 @@ export function patchDepth(root, ctx, sc, v) {
 /* how tall the ground's picture may stand, by the screen's height, and the page width from which its art px may take three */
 const BIG_PAGE = 640;
 const sceneRoom = (high) => (high < 900 ? 112 : high < 1000 ? 140 : high < 1200 ? 208 : 340);
+
+/* on Bold the ground's own danger (./danger-words.js) takes the line of where the next hunt starts, which stands over the bar as Starting Depth (HU-13: a line
+   more put the record out of view) */
+const DANGERS = new WeakMap();   // the row -> its ground, for the tooltip
+function patchDanger(box, hunt) {
+  const row = box.querySelector('.hd-danger'), says = dangerSays(hunt);
+  if (!DANGERS.has(row)) hover(row, () => dangerTip(DANGERS.get(row)));
+  DANGERS.set(row, hunt);
+  prop(row, 'hidden', !says); text(row.lastElementChild, says);
+  prop(box.querySelector('.hd-note'), 'hidden', !!says);
+}
 
 function patchSection(box, ctx, sc, hunt, f) {
   const first = !HELD.has(box);

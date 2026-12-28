@@ -26,7 +26,7 @@
 //   HU-19 the answer to a Risk press in a hunt lies over no Risk, no press and no penalty at any size
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-26 on Bold the Depth Limit stands on the Hunting Risk head's line at every size, the deepest Depth held and the last death on one line over the plates (in the Depth Limit's tooltip where the window is low), on Steady none does; the Bold plate says Higher Death Risk while the limit is past Depth 20; its two presses
-//         send the number they end on once, a Start pressed with them waits for it, and the bar ends at the limit (owner 2026-12-23: past Depth 20 on Bold alone). Under them the ground's own Danger on Bold, with its numbers in its tooltip (Tyler 2026-12-28); no row where a ground has none
+//         send the number they end on once, a Start pressed with them waits for it, and the bar ends at the limit (owner 2026-12-23: past Depth 20 on Bold alone). The ground's own Danger on Bold stands under the depth bar in the place of the line of where the next hunt starts, its numbers in its tooltip (Tyler 2026-12-28); no row on Steady or where a ground has none
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
 //   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
 //         view at every size; Keep Current Hunt closes it and sends nothing
@@ -506,20 +506,20 @@ async function checks(overrides, shots, opts) {
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-26 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
       await page.waitForTimeout(400);
       const read = () => page.evaluate((w) => {
-        const q = (x) => document.querySelector(w + x), box = q('.hw-limit'), foot = q('.hf-risks').getBoundingClientRect(), shown = [...box.children].slice(1).filter((e) => e.getClientRects().length), rect = (e) => e.getBoundingClientRect(), kids = shown.filter((e) => e.dataset.k !== 'danger').map(rect),
+        const q = (x) => document.querySelector(w + x), box = q('.hw-limit'), foot = q('.hf-risks').getBoundingClientRect(), rect = (e) => e.getBoundingClientRect(), kids = [...box.children].slice(1).filter((e) => e.getClientRects().length).map(rect), own = q('.hd-danger'),
           set = q('.hw-limit-set'), at = set.getBoundingClientRect(), head = q('.hf-risk-head .ik-sec'), more = q('.hf-more').getBoundingClientRect(), beside = more.width > 0 && more.bottom > head.getBoundingClientRect().top + 1, left = Math.max(head.getBoundingClientRect().right, beside ? more.right : 0);   // the arrow stands on its own strip over the head (2026-12-23); beside it, the limit clears it
         return { lang: document.documentElement.lang, up: box.getClientRects().length > 0, head: at.left >= left - 1 && (beside || !more.width || at.top >= more.bottom - 1) && at.right <= foot.right + 1 && at.top < head.getBoundingClientRect().bottom && at.bottom <= q('.hf-pen').getBoundingClientRect().top + 1, tip: set.title, says: box.innerText.replace(/\s+/g, ' ').trim(), line: new Set(kids.map((b) => Math.round((b.top + b.bottom) / 2 / 6))).size, meet: kids.some((b, i) => i && b.left < kids[i - 1].right + 4),
-          own: shown.filter((e) => e.dataset.k === 'danger').map((e) => [rect(e).left >= foot.left - 1, rect(e.lastElementChild).left > rect(e.firstElementChild).right + 4, rect(e).height < 30].join()).join('|'),
-          out: shown.map(rect).some((b) => b.right > foot.right + 1 || b.bottom > foot.top + 1), bar: Number(q('.hd-depth .dp-bar').getAttribute('aria-valuemax')),
+          own: own.getClientRects().length ? [own.innerText.replace(/\s+/g, ' ').trim(), rect(own.lastElementChild).left > rect(own.firstElementChild).right + 4 && rect(own).height < 30, !!q('.hd-note').getClientRects().length].join('|') : '',
+          out: kids.some((b) => b.right > foot.right + 1 || b.bottom > foot.top + 1), bar: Number(q('.hd-depth .dp-bar').getAttribute('aria-valuemax')),
           warn: q('[data-risk="bold"] .is-warn').textContent, cut: [...document.querySelectorAll(w + '[data-risk] span')].some((e) => { const p = e.closest('[data-risk]').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(); return t.left < p.left || t.right > p.right || t.bottom > p.bottom; }) };
       }, W);
       await shot(page, 'hunts-iron-limit-' + viewport.width + '-' + lang);
       const a = await read();
       /* a low window leaves both records to the Depth Limit's tooltip, and the page above keeps the height */
-      const low = viewport.height < 900, want = low ? /^Depth Limit − 25 \+ Danger Focus Fire, Depth 18\+$/ : /^Depth Limit − 25 \+ Deepest Held 16 Last Death Depth 19, 3h ago Danger Focus Fire, Depth 18\+$/;
-      if (a.lang !== lang || !a.up || !a.head || a.line !== (low ? 0 : 1) || a.meet || a.own !== 'true,true,true' || a.out || a.bar !== 25 || a.cut || (lang === 'en' && a.warn !== 'Higher Death Risk') || a.tip.split('\n').length !== 3 || (lang === 'en' && (!want.test(a.says) || !/\nDeepest Held: 16\nLast Death: Depth 19, 3h ago$/.test(a.tip)))) fails.push('HU-26 the row' + size + ' ' + JSON.stringify(a));
+      const low = viewport.height < 900, want = low ? /^Depth Limit − 25 \+$/ : /^Depth Limit − 25 \+ Deepest Held 16 Last Death Depth 19, 3h ago$/;
+      if (a.lang !== lang || !a.up || !a.head || a.line !== (low ? 0 : 1) || a.meet || !/^.+ .*18\+\|true\|false$/.test(a.own) || (lang === 'en' && !/^Danger Focus Fire, Depth 18\+\|/.test(a.own)) || a.out || a.bar !== 25 || a.cut || (lang === 'en' && a.warn !== 'Higher Death Risk') || a.tip.split('\n').length !== 3 || (lang === 'en' && (!want.test(a.says) || !/\nDeepest Held: 16\nLast Death: Depth 19, 3h ago$/.test(a.tip)))) fails.push('HU-26 the row' + size + ' ' + JSON.stringify(a));
       if (viewport === SIZES[0] && lang === 'en') {
-        await page.hover(W + '.hw-limit [data-k="danger"]');
+        await page.hover(W + '.hd-danger');
         const tip = await page.waitForFunction(() => { const e = [...document.querySelectorAll('.hw-tip-name')].find((x) => x.getClientRects().length); return e && e.parentElement.innerText.replace(/\s+/g, ' '); }, null, { timeout: 4000 }).then((h) => h.jsonValue(), () => '');
         if (!/Focus Fire .*attack the same hero\. .*25 \/ 35 .*\+90% \/ \+60%/.test(tip)) fails.push('HU-26 the Danger tooltip says ' + JSON.stringify(tip));
         await page.mouse.move(5, 5);
@@ -535,7 +535,7 @@ async function checks(overrides, shots, opts) {
         await page.evaluate((w) => { for (let i = 0; i < 5; i++) document.querySelector(w + '[data-by="-1"]').click(); }, W);
         if (!(await wait(page, (w) => document.querySelector(w + '.hd-depth .dp-bar').getAttribute('aria-valuemax') === '20', W, 8000)) || (await read()).warn !== 'Death Possible') fails.push('HU-26 Bold held to Depth 20 ' + JSON.stringify(await read()));
         await page.click(W + '[data-risk="steady"]');
-        if (!(await wait(page, (w) => !document.querySelector(w + '.hw-limit').getClientRects().length && document.querySelector(w + '.hd-depth .dp-bar').getAttribute('aria-valuemax') === '20', W, 8000))) fails.push('HU-26 Steady keeps the Depth Limit: ' + JSON.stringify(await read()));
+        if (!(await wait(page, (w) => !document.querySelector(w + '.hw-limit').getClientRects().length && !document.querySelector(w + '.hd-danger').getClientRects().length && document.querySelector(w + '.hd-depth .dp-bar').getAttribute('aria-valuemax') === '20', W, 8000))) fails.push('HU-26 Steady keeps the Depth Limit: ' + JSON.stringify(await read()));
       }
       await done('HU-26', it);
     }));
@@ -1384,9 +1384,9 @@ const MUTANTS = [
   ['HU-26 the Depth Limit stands on every Risk', 'src/shell/windows/depth-limit.js', "on = !!d && deeper(o.risk);", 'on = !!d;'],
   ['HU-26 the presses before the first is sent are lost', 'src/shell/windows/company-pane.js', "{ sc.saving[key] = to; repaint(); return; }", 'return;'],
   ['HU-26 the Bold plate says the same at every Depth Limit', 'src/shell/windows/company-pane.js', "t(hot ? 'depth.higher_risk' : 'depth.death_possible')", "t('depth.death_possible')"],
-  ['HU-26 the ground\'s danger is not named', 'src/shell/windows/depth-limit.js', "prop(row, 'hidden', !says);", "prop(row, 'hidden', true);"],
+  ['HU-26 the ground\'s danger is not named', 'src/shell/windows/hunts-depth.js', "prop(row, 'hidden', !says);", "prop(row, 'hidden', true);"],
   ['HU-26 the danger starts at the wrong Depth', 'src/shell/windows/danger-words.js', 'n: from + 1 }) : ', 'n: from }) : '],
-  ['HU-26 the Bold plate and the row share a line', 'src/styles/hunts-iron.css', '[data-k="danger"] { flex: 0 0 100%; justify-content: space-between;', '[data-k="danger"] { flex: 0 0 auto; justify-content: flex-start;'],
+  ['HU-26 the danger stands on Steady', 'src/shell/windows/hunts-depth.js', "risk === 'bold' ? hunt : ''", 'hunt'],
   ['pure: HU-26 a ground with no danger has one', 'src/shell/windows/danger-words.js', "from + 1 }) : '';", "from + 1 }) : 'Danger';"],
   ['pure: HU-26 a Depth\'s number is dropped', 'src/shell/windows/danger-words.js', "b: say(pair[1]) })", "b: say(pair[0]) })"],
   ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, levels,', '  return { of: DEPTHS, levels,'],

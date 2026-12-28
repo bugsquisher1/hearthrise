@@ -474,7 +474,7 @@ const mutants = [
   { name: 'the bar never casts the burst', case: 'launched', edits: [['src/core/hunt/abilities.js', 'const row = shapeNow(hero, own, sc.atMs);', 'const row = own;']] },
   { name: 'every Skewer launches', case: 'launched', edits: [[BM, "clock(u, '~r:' + row.loop.how, atMs + row.loop.clockMs)", '0']] },
   { name: 'the launch takes over the Skewer\'s cooldown', case: 'launched', edits: [['src/data/roads.js', 'restPm: 250, clockMs: 30000', 'restPm: 250, cdMs: 30000']] },
-  { name: 'the burst hits everyone in full', case: 'launched', edits: [['src/core/hunt/abilities.js', 'loop && loop.restPm && m !== t ? loop.restPm : saved', 'undefined']] },
+  { name: 'the burst hits everyone in full', case: 'launched', edits: [['src/core/hunt/abilities.js', 'loop && loop.restPm && m !== t ? loop.restPm : undefined', 'undefined']] },
   { name: 'a launch Stuns nobody', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && ", 'false && ']] },
   { name: 'a launch throws a Brute', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && movable(inst, m)", "loop.how === 'fling'"]] },
   { name: 'the fuses burn on the Skewer\'s clock', case: 'fuses', edits: [['src/data/roads.js', "of: 'raking_shot', clockMs: 12000", "of: 'raking_shot', clockMs: 15000"]] },

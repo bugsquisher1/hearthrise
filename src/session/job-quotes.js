@@ -35,6 +35,7 @@
 import { goldOf, bankOf, depotOf } from './item-sections.js';
 import { openJobOf, townFree, placesOf } from './trade-sections.js';
 import { say } from '../data/lang.js';
+import { isShutKind } from './open-jobs.js';
 
 const ASK_EVERY_MS = 5000;
 const MOVED_EVERY_MS = 10000;
@@ -123,7 +124,7 @@ function eachOf(e) {
 function rowsOf(list, at) {
   const rows = [];
   for (const r of list) {
-    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;
+    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade) || isShutKind(r.kind)) continue;
     rows.push({ id: r.id, name: typeof r.name === 'string' ? say(r.name) : r.id, trade: r.trade, kind: id(r.kind), band: count(r.band) ?? 0, face: r.face,
       rLevel: count(r.r_level) ?? 1, inputs: inputsOf(r.inputs), quote: quoteOf(r.quote, at), order: orderOf(r.order, at), each: eachOf(r.each) });
   }

@@ -263,7 +263,7 @@ export function createHuntScene(o) {
            in a fall its art has (clip-hook.js H2); with none it stands as it always has. */
         const falls = !isHero(ev.t) || !!hook.fallAt(spriteOf(ev.t), 0, { dir: 's', diag: null });
         if (falls && dead.has(ev.t)) return true;
-        if (falls) { dead.set(ev.t, start); queue.fell(ev.t, start); }
+        if (falls) dead.set(ev.t, start);
         if (!isHero(ev.t)) {
           const iron = !!(falling && falling()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
           const spot = iron ? fixed(ev.t, start, true) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];

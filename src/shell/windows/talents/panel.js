@@ -114,13 +114,13 @@ const changesFor = (v, p, head) => { const list = p && (!p.block || p.block.why 
 function skillParts(v, r) {
   const a = skillOf(r.id);
   if (!a) return [];
-  const got = stepsOn(v.own, r.id) >= TREE_SKILL_STEP, rivals = a.always ? [] : rivalsOf(a.id), bar = barAbilities(v.cs), on = !!bar && bar.includes(a.id);
+  const got = stepsOn(v.own, r.id) >= TREE_SKILL_STEP, rivals = rivalsOf(a.id), bar = barAbilities(v.cs), on = !!bar && bar.includes(a.id);
   const names = (x) => { const m = SIGNATURES[x] && SIGNATURES[x].move; return !!m && !isMove(a.id, m) && rivals.some((o) => isMove(o, m)); };
   /* a worn Signature that would go quiet is named with the abilities it goes quiet with, and reads as quiet once it is */
   const quiet = v.plan ? [] : [...new Set(Object.values(wornPiecesOf(v.cs)).map((p) => p.signature))].filter(names).map((x) => SIGNATURES[x].name);
-  return [gap, sec(t('roads.big_move')), { p: 'skill', id: a.id, name: abilityName(a.id), badge: got ? t('roads.learned') : '', text: abilitySays(a.id) }, a.always ? row(t('roads.kind'), t('roads.passive')) : row(t('configure.exclusive'), rivals.map(abilityName).concat(on ? [] : quiet).join(', ')),
+  return [gap, sec(t('roads.big_move')), { p: 'skill', id: a.id, name: abilityName(a.id), badge: got ? t('roads.learned') : '', text: abilitySays(a.id) }, row(t('configure.exclusive'), rivals.map(abilityName).concat(on ? [] : quiet).join(', ')),
     ...(on ? quiet.map((n) => row(n, t('roads.skill_quiet'), { tone: 'loss' })) : []),
-    ...(got && !a.always && !v.plan && v.tl.hand === v.weapon && bar ? [act(t(on ? 'roads.skill_on' : 'roads.skill_add'), { act: 'tl-skill', attrs: { 'data-skill': a.id }, off: on || v.busy, primary: !on })] : [])];
+    ...(got && !v.plan && v.tl.hand === v.weapon && bar ? [act(t(on ? 'roads.skill_on' : 'roads.skill_add'), { act: 'tl-skill', attrs: { 'data-skill': a.id }, off: on || v.busy, primary: !on })] : [])];
 }
 
 // ── ONE TALENT'S PANEL ──────────────────────────────────────────────────

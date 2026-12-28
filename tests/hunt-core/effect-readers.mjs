@@ -190,7 +190,7 @@ const mutants = [
   { name: '[late abilities] a bar plays both of a pair (nothing asks pairOf)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/conditions.js', "const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;", 'const p = null;']] },
   { name: '[late abilities] no blow reads that a tick goes through armor', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/ultimates.js', '...(STATUSES[id].pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/damage.js', 'ability.pierces === true', 'false']] },
+    edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/damage.js', 'ability.pierces === true', 'false']] },
   { name: '[late abilities] no monster reads that a hero slipped away', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/monster-roles.js', "hasEffect(h, 'unseen')", 'false'], ['src/core/hunt/targeting.js', " || hasEffect(hero, 'unseen')", '']] },
   { name: 'a row promises a field nothing reads', case: 'every-row-field-has-a-reader',

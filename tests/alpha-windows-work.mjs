@@ -1347,7 +1347,7 @@ const MUTANTS = [
      lane/cloud-retire-flame-skill 2026-12-05) */
   ['AW-22 the trades read this build\'s Levels', 'src/shell/windows/skills.js', "        text(li.querySelector('.hw-skill-lv'), String(r.level));\n        const p = tradeProgress(r);", "        text(li.querySelector('.hw-skill-lv'), '1');\n        const p = tradeProgress(r);"],
   /* AW-J1 pure: `jobs:` mutants are judged by jobsRules on a temp copy of src (tickerMutant) */
-  ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade)) continue;"],
+  ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade) || isShutKind(r.kind)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade) || isShutKind(r.kind)) continue;"],
   ['jobs: a refusal reads as a quote', 'src/session/job-quotes.js', '  if (q.ok === true) {', '  if (q.ok !== undefined) {'],
   ['jobs: a list not answered reads as an empty one', 'src/session/job-quotes.js', ': { loading: !(h && h.off), off: true,', ': { loading: false, off: true,'],
   ['jobs: the last job stays blank', 'src/session/job-quotes.js', 'last: lastOf(b.last, rows), stock', 'last: null, stock'],

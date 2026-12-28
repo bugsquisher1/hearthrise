@@ -186,8 +186,6 @@ const BARS = { raised_shield: ['iron_wall'], hot_iron: ['flame_strike'], ready_g
 
 /** WHAT ONE CHANGE OF BUILD SAYS, an entry an effect: { k, type, sum, f, always, mine(ability) }. `was`, `now`: effectsOf the two builds. */
 function talentClaims(M, was, now, bar) {
-  /* (Living Flame comes with Wildfire's step 8, beside the pick made there, and is no percent on a blow; held: ultimates.mjs) */
-  [was, now] = [was, now].map((l) => l.filter((e) => e.k !== 'flame'));
   const worth = (e) => (e.k === 'crit' ? e.bp * (M.COMBAT_BALANCE.critMult - 1) : e.bp) / 10000;
   const add = (list, ok) => list.filter(ok).reduce((a, e) => a + worth(e), 0);
   const onBlow = (e) => !WHERE[e.k];

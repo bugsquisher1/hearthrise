@@ -25,6 +25,7 @@ import { jobRecipes } from '../src/core/trades.js';
 import { WORK_CATEGORIES } from '../src/data/work-categories.js';
 import { TRADES } from '../src/data/trades.js';
 import { TRADE_ABOUT } from '../src/data/skill-guide.js';
+import { openJobs } from '../src/session/open-jobs.js';
 import { askJobQuotes, jobListOf, partListOf } from '../src/session/job-quotes.js';
 import { aboutHtml } from '../src/shell/windows/work-jobs.js';
 
@@ -50,7 +51,7 @@ import { whyFacts, whyOpen, countDone } from '../src/shell/windows/work-why.js';
 const HYPE = /\b(unlock|potential|seamless|elevate|journey|empower|unleash|embark|delve|realm|harness|epic|ultimate|game-?changer|level up your)\b/i;
 
 /** The faults in the trades' sentences: [] when each trade with a job explains itself and the card shows it. */
-function aboutFaults(about = TRADE_ABOUT, recipes = jobRecipes(), html = aboutHtml) {
+function aboutFaults(about = TRADE_ABOUT, recipes = openJobs(), html = aboutHtml) {
   const out = [];
   for (const t of new Set(recipes.map((r) => r.trade))) {
     const s = about[t];
@@ -121,7 +122,7 @@ if (process.argv.includes('--selftest')) {
     ['a trade in no category', () => check(JOB_WHYS, jobRecipes(), whyFacts, WORK_CATEGORIES.slice(1))],
     ['a trade no one explains', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: undefined })],
     ['a trade that hides a job that raises it', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: 'Woodcrafting turns logs into planks. Train it with Saw jobs' })],
-    ['a card without the sentence', () => aboutFaults(TRADE_ABOUT, jobRecipes(), () => '')],
+    ['a card without the sentence', () => aboutFaults(TRADE_ABOUT, openJobs(), () => '')],
     ['less than a batch in hand makes nothing', () => partFaults(jobListOf)],
     ['a cost from the wrong number', () => check(JOB_WHYS, jobRecipes(), (cs, r, a, p) => whyFacts(cs, Object.assign({}, r, { quote: r.quote && Object.assign({}, r.quote, { made: r.quote.made * 2 }) }), a, p))],
   ];

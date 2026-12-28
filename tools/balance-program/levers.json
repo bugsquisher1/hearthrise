@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
-     "carrying": 99,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,8 +2356,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
-     "carrying": 65,
+     "rows": 95,
+     "carrying": 62,
      "distinct": 36,
      "low": 150,
      "high": 2400
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
+     "rows": 95,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,7 +2488,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
+     "rows": 95,
      "carrying": 66,
      "distinct": 12,
      "low": 2,
@@ -2549,8 +2549,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
-     "carrying": 99,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 17,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2611,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
-      "carrying": 99,
-      "distinct": 17,
+      "rows": 95,
+      "carrying": 95,
+      "distinct": 16,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,7 +2679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
+     "rows": 95,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,15 +2748,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
-      "carrying": 13,
+      "rows": 95,
+      "carrying": 12,
       "distinct": 5,
       "low": 2,
       "high": 8
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 6,
       "distinct": 3,
       "low": 2,
@@ -2764,7 +2764,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 5,
       "distinct": 1,
       "low": 8,
@@ -3490,80 +3490,6 @@
    "authored": "3c5acdb62a2bddac"
   },
   {
-   "id": "spell.ultimates",
-   "category": "spells",
-   "name": "The Ultimate Abilities that burn, cover and save",
-   "sites": [
-    {
-     "file": "src/data/roads.js",
-     "text": "export const FLAME = Object.freeze({ status: 'living_flame', r: 2, most: 3, steps: 3 });",
-     "binding": "FLAME"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const SAVED = Object.freeze({ most: 2000 }), COVER = Object.freeze({ turns: 3 });",
-     "binding": "COVER"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "wildfire: always('living_flame', [Object.freeze({ k: 'flame', bp: 10000 })]),",
-     "binding": "ALWAYS_ON"
-    }
-   ],
-   "definition": "Living Flame: how far fire moves on (r tiles), to how many (most), how many times (steps), always on from step 8 of its tree (10000 is on); Nothing Wasted: the most healing kept, permille of a full Health bar (most); Get Behind Me: how many enemies turn on the tank (turns)",
-   "range": "tiles 1..8; counts whole; most whole permille",
-   "touches": "burning on a pack, one hit of saved healing, blows moved to the tank, for a party that picks one; settled on real parties 2026-12-27",
-   "outcomes": [
-    "dps",
-    "dpsHero",
-    "ttkS",
-    "killsPerH",
-    "levelXpPerH",
-    "netPerH",
-    "hoursPerLevel",
-    "xContract",
-    "takenPerH"
-   ],
-   "formulas": [
-    "C-AREA"
-   ],
-   "reach": {
-    "feeds": 1,
-    "closure": 78
-   },
-   "class": "content",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/hunt-core/ultimates.mjs",
-      "what": "living-flame, behind-me, nothing-wasted",
-      "reads": [
-       "FLAME",
-       "SAVED"
-      ]
-     }
-    ],
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "not-built",
-    "note": "no played bar picks one yet",
-    "existingPatches": []
-   },
-   "rows": {
-    "what": "the two caps on one line",
-    "homes": [
-     "src/data/roads.js#SAVED",
-     "src/data/roads.js#COVER"
-    ]
-   },
-   "flags": [],
-   "evidence": "CONFIRMED (read; tests/hunt-core/ultimates.mjs)",
-   "authored": "1f5840d83c343aa7"
-  },
-  {
    "id": "spell.default-bar",
    "category": "spells",
    "name": "When the default bar casts",
@@ -3671,7 +3597,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3679,7 +3605,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3687,7 +3613,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3745,7 +3671,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
+     "rows": 95,
      "carrying": 3,
      "distinct": 2,
      "low": 9,
@@ -4567,7 +4493,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4575,15 +4501,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
-      "carrying": 6,
+      "rows": 95,
+      "carrying": 5,
       "distinct": 4,
       "low": 3,
       "high": 7
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4591,7 +4517,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4599,7 +4525,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4658,7 +4584,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 5,
       "distinct": 5,
       "low": 900,
@@ -4666,7 +4592,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4730,7 +4656,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 99,
+     "rows": 95,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5601,7 +5527,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5609,7 +5535,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5617,7 +5543,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 99,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -19811,10 +19737,6 @@
    "why": "units: a hero's Dodge in hundredths of a percent read as permille (10)"
   },
   {
-   "at": "src/core/hunt/ultimates.js#drain",
-   "why": "units: a wound's mean tick (the sum of its two ends over 2) times its strength in permille (1000): 2000000; the lever is the ability's row"
-  },
-  {
    "at": "src/core/hunt/damage.js#pipedBlow",
    "why": "units: two permille factors multiplied (1000000)"
   },
@@ -20217,7 +20139,6 @@
     "cdMs",
     "cleanse",
     "drags",
-    "drains",
     "durMs",
     "healHpPm",
     "healPm",
@@ -20237,11 +20158,9 @@
     "pm",
     "radius",
     "reach",
-    "savedLeast",
     "selfStacks",
     "shieldPm",
     "shownMs",
-    "spendsSaved",
     "stunMs",
     "topplesMs",
     "tossMs",
@@ -20352,20 +20271,6 @@
     "v",
     "warband_bulwark"
    ]
-  },
-  "src/data/roads.js#SAVED": {
-   "pin": "count",
-   "keys": [
-    "most"
-   ],
-   "typed": 1
-  },
-  "src/data/roads.js#COVER": {
-   "pin": "count",
-   "keys": [
-    "turns"
-   ],
-   "typed": 1
   },
   "src/data/rule-subjects.js#RAKING_WHEN": {
    "pin": "count",
@@ -21808,7 +21713,6 @@
     "castPm",
     "coolPm",
     "costPm",
-    "coversPm",
     "dealtPm",
     "drinksPm",
     "durationMs",
@@ -21824,7 +21728,6 @@
     "mendsPm",
     "monster",
     "quickPm",
-    "r",
     "shellsPm",
     "slowPm",
     "speedPm",
@@ -21834,7 +21737,7 @@
     "tierPermille",
     "wardPm"
    ],
-   "typed": 198
+   "typed": 190
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21937,21 +21840,6 @@
    "pin": "count",
    "keys": [
     "·"
-   ],
-   "typed": 1
-  },
-  "src/data/roads.js#FLAME": {
-   "pin": "count",
-   "keys": [
-    "most",
-    "steps"
-   ],
-   "typed": 2
-  },
-  "src/data/roads.js#ALWAYS_ON": {
-   "pin": "count",
-   "keys": [
-    "bp"
    ],
    "typed": 1
   },

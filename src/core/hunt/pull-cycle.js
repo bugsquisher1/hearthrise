@@ -36,6 +36,7 @@ import { castsOf, spellHit, spellRow, mends } from '../../data/monster-spells.js
 import { cheb, dist2, freeNear, los, tileKey, walkable } from './grid.js';
 import { inArea, resetPack, healPack, isAdd } from './leash.js';
 import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest, wayRound } from './movement.js';
+import { hears, joinersNow } from './ground-danger.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
 import { pickLeader, kites, metInFront, roomAt, walksOn, ROOM_MAX } from './roles.js';
@@ -277,6 +278,7 @@ function startPull(inst, sc, k, p) {
   /* (he walks on to the open ground while a pack spread round its room runs in: roles.js walksOn) */
   if (!walksOn(inst, k)) clearGoal(k);
   inst.world.phase = PHASE.FIGHT;
+  inst.world.phaseMs = 0;
   sc.emit(makeEvent('pull', sc.atMs, { pocket: p }));
   /* A PULL BEGINS (a reaction's `pull` moment, lane/signatures-batch-3: Night Carter's Boots), its pack the moment's monsters. Queued
      only, for the heroes whose rows read it (react-queue.js), so a hunt with none queues nothing */
@@ -495,6 +497,31 @@ export function breakOff(inst, sc) {
   w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = false;
 }
 
+/* THE NEXT PACK HEARS A LONG FIGHT (ground-danger.js next_pack), once a pull. `phaseMs` counts the fight here, and is -1 once they are on their way.
+   They are that pack's own monsters and they walk: each belongs to this pull from here (its pocket, a tile of this pack's to go home to if the party
+   falls back), so the next pack stands short of them until it is cleared, and a lap pays what it paid. Never a boss. */
+function nextPackHears(inst, p, sc) {
+  const w = inst.world;
+  w.phaseMs += sc.dtMs;
+  const n = joinersNow(inst, w.phaseMs);
+  if (!n || !packMonsters(inst, p).length) return;
+  w.phaseMs = -1;
+  const route = routeOf(inst), q = route[(w.routeIdx + 1) % route.length];
+  if (q === p || !w.packs[q].alive || w.packs[q].aggro) return;
+  const rows = inst.ground.pockets[p].spawns, from = w.packs[p].holder;
+  const come = packMonsters(inst, q).filter((m) => !(inst.monsters || MONSTERS)[m.kind].boss).slice(0, n);
+  for (const [i, m] of come.entries()) {
+    packDown(w, q);
+    const home = rows[i % rows.length];
+    m.pocket = p; m.home = [home.x, home.y]; m.queued = false; m.aiMs = 0;
+    clearGoal(m);
+    m.target = aimOf(inst, m, from);
+  }
+  if (!come.length) return;
+  staleIndex(inst);
+  sc.emit(makeEvent('pack_joins', sc.atMs, { pocket: p, from: q, n: come.length }));
+}
+
 /** Phase-AI hook: travel, pull, fight, regroup; the pocket route (PC-03..13). */
 export function runPhase(inst, sc) {
   if (!cycling(inst)) return;
@@ -506,6 +533,7 @@ export function runPhase(inst, sc) {
   if (w.phase === PHASE.TRAVEL) { travel(inst, sc, k); return; }
   if (w.phase === PHASE.FIGHT) {
     const p = fightPocket(inst);
+    if (w.phaseMs >= 0 && w.packs[p].aggro && hears(inst)) nextPackHears(inst, p, sc);
     if (!packMonsters(inst, p).length) {
       /* THE BURNING TOWER (tower.js): the room is down, the heroes standing clear the floor and the stair opens (the respawn below). */
       if (towerOf(inst.ground)) towerCleared(inst, sc);

@@ -25,6 +25,7 @@
 // ============================================================
 
 import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEEP_BLOWS, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
+import { groundDangerOf } from '../../data/ground-danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -198,10 +199,13 @@ const COIN_STEP = (1 + WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
    wage's 0.4% a step its coin read 0.85 to 1.10 of the four's head while its Level XP read 0.5. The four's edge is its depth, and gold now
    pays it. Over the reference nothing moves: the reference hour, the wage anchor and the server's coin ceiling a kill are unchanged. */
 const COIN_BELOW = (1 + PAY.coinBelow) * (1 + DANGER.powerStep) - 1;
-/** A kill's coin depth ratio at step `step` on `ground`: the wage's ratio at or over the reference, coinBelow under it (floored at coinFloor). */
+/** A kill's coin depth ratio at step `step` on `ground`: the wage's ratio at or over the reference, half its growth past Depth DEEP.coinFrom, coinBelow
+    under the reference (floored at coinFloor). */
 export function coinDepthRatio(ground, step, level = null) {
   const g = Math.trunc(gapOf(ground, step, level));
-  return g >= 0 ? powStep(1 + COIN_STEP, g) : Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
+  if (g < 0) return Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
+  const slow = Math.min(g, Math.max(0, deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP.coinFrom - DEPTHS)));
+  return powStep(1 + COIN_STEP, g - slow) * powStep(1 + COIN_STEP / 2, slow);
 }
 /** What a hero of `level` is paid of its even share of a kill's coin: its own gap's ratio over the dial's (hunt-rewards.js payKill; levelGap). */
 export const coinLevelRatio = (ground, step, level) => coinDepthRatio(ground, step, level) / coinDepthRatio(ground, step);
@@ -223,10 +227,11 @@ const deepOn = (ground, step) => {
   const row = groundRow(ground);
   return row ? Math.max(0, stepOn(ground, step) - row.topStep) : 0;
 };
-/* HOW MUCH HARDER A BLOW LANDS past DEEP_BLOWS.fromDepth on a ground of its Level or later: 1 anywhere else, to the bit. */
+/* HOW MUCH HARDER A BLOW LANDS past DEEP_BLOWS.fromDepth on a ground of its Level or later with no danger of its own (src/data/ground-danger.js): 1
+   anywhere else, to the bit. */
 function deepBlows(ground, step) {
   const row = groundRow(ground), past = deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP_BLOWS.fromDepth - DEPTHS);
-  return past > 0 && row.refLevel >= DEEP_BLOWS.fromLevel ? powStep(1 + DEEP_BLOWS.perStep, past) : 1;
+  return past > 0 && row.refLevel >= DEEP_BLOWS.fromLevel && !groundDangerOf(ground.id) ? powStep(1 + DEEP_BLOWS.perStep, past) : 1;
 }
 /* WHAT THE DEEP STEPS PAY OVER PAY.payStepXp, where a DEEP row sets its own rate (none does yet: 1). Kept whole a row, so the answer is a product of whole powers. */
 function deepRate(ground, step) {

@@ -81,6 +81,7 @@ const load = async (root) => {
   M.sigRoll = await imp('src/core/signature-roll.js');
   M.amount = await imp('src/core/hunt/amount.js');
   M.dangerData = await imp('src/data/danger.js');
+  M.grounddanger = await imp('src/data/ground-danger.js');
   M.tiers = await imp('src/core/hunt/dial.js');
   M.coreModel = await imp('src/data/core-model.js');
   M.wageData = await imp('src/data/wage.js');
@@ -485,7 +486,8 @@ const CASES = {
     const over = (id, step, n) => { const d = M.danger.dangerDial(HUNT_GROUNDS[id] || { ...groundRow(), id }, step, n); return d.dmgPm / d.hpPm; };
     let later = 0, earlier = 0;
     for (const [id, r] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
-      const at = (depth) => over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n), hard = r.refLevel >= 50;
+      /* (a ground whose monsters bring their own danger, ground-danger.mjs, hits no harder by the dial at any Depth) */
+      const at = (depth) => over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n), hard = r.refLevel >= 50 && !M.grounddanger.groundDangerOf(id);
       if (hard) later++; else earlier++;
       for (const s of [r.floorStep, r.refStep, r.topStep]) if (over(id, s, n) !== 1) return id + ' hits harder than its step at ' + s;
       for (let depth = DEPTHS; depth <= 25; depth++) if (at(depth) !== 1) return id + ' hits x' + at(depth) + ' at Depth ' + depth + ', and 25 and shallower stay';
@@ -496,7 +498,7 @@ const CASES = {
       if (hard && !(at(35) > 1.395 && at(35) <= 1.4)) return id + ' hits x' + at(35) + ' at Depth 35, not up to 1.4';
     }
     if (!later || !earlier) return 'CONTROL: ' + later + ' later and ' + earlier + ' earlier rows';
-    if (!(DANGER_GROUNDS.the_icehouse.refLevel >= 50)) return 'CONTROL: The Icehouse is not among the later grounds';
+    if (!(DANGER_GROUNDS.the_icehouse.refLevel >= 50) || !M.grounddanger.groundDangerOf('the_icehouse')) return 'CONTROL: The Icehouse has no danger of its own';
     for (const [id, r] of Object.entries(EVENT_GROUNDS)) if (over(id, r.topStep + 200, 4) !== 1) return 'the event room ' + id + ' hits harder past its top';
     return null;
   },
@@ -747,9 +749,11 @@ const CASES = {
   },
   /* (lane/f1-pay-gap, 27 F-1b) THE GAP READS THE HERO'S LEVEL (the header's words) */
   level(M) {
-    const { DANGER, DANGER_GROUNDS, PAY, GEAR_STEPS } = M.dangerData, D = M.danger;
+    const { DANGER, DANGER_GROUNDS, PAY, GEAR_STEPS, DEEP, DEPTHS } = M.dangerData, D = M.danger;
     const COIN = (1 + M.wageData.WAGE.payStepCoin) * (1 + DANGER.powerStep), BELOW = (1 + PAY.coinBelow) * (1 + DANGER.powerStep);
-    const xpOf = (gap) => Math.max(PAY.floor, Math.pow(1 + PAY.payStepXp, gap)), coinOf = (gap) => Math.max(PAY.coinFloor, Math.pow(gap >= 0 ? COIN : BELOW, gap));
+    const xpOf = (gap) => Math.max(PAY.floor, Math.pow(1 + PAY.payStepXp, gap));
+    /* past Depth DEEP.coinFrom a step's coin grows half as fast (Tyler, 2026-12-28): `late` steps of the gap are past it */
+    const coinOf = (gap, late) => { const slow = Math.max(0, Math.min(gap, late)); return Math.max(PAY.coinFloor, Math.pow(gap >= 0 ? COIN : BELOW, gap - slow) * Math.pow(1 + (COIN - 1) / 2, slow)); };
     let outgrown = 0;
     for (const [id, row] of Object.entries(DANGER_GROUNDS)) {
       const g = M.grounds.HUNT_GROUNDS[id], gid = { id }, cap = Math.min(PAY.gapMax, row.topStep - row.refStep);
@@ -773,7 +777,8 @@ const CASES = {
           const xp = D.levelShareXp(L, s, gid) / share(L) / ((row.xpPm ?? 1000) / 1000);
           if (Math.abs(xp / xpOf(gap) - 1) > 1e-9) return what + ' pays x' + xp + ' of its Level share, the gap ' + gap + ' says ' + xpOf(gap);
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
-          if (Math.abs(coin / coinOf(gap) - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + coinOf(gap);
+          const says = coinOf(gap, Math.min(s - row.topStep, DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - DEPTHS)) - DEEP.stepsPerDepth * (DEEP.coinFrom - DEPTHS));
+          if (Math.abs(coin / says - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + says;
           if (Math.abs(D.coinLevelRatio(gid, s, L) - coin / plain) > 1e-12) return what + ': a hero\'s coin is x' + D.coinLevelRatio(gid, s, L) + ' of its share';
           if (L <= row.entryLevel - PAY.entryFadeLevels && D.coinLevelRatio(gid, s, L) !== 1) return what + ', far under the entry, moves a kill\'s coin';
           /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) x the ground's kill_xp_pm (tools/gen-danger.mjs: a
@@ -1410,6 +1415,7 @@ const MUTANTS = [
   { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground);', '  return levelShareAt(level, refKillsOf(ground)) * xpLeanOf(ground);']] },
   { name: 'a leaning ground teaches what an even one does', case: 'pay', edits: [['src/core/hunt/danger.js', ' * deepRate(ground, step) * xpLeanOf(ground);', ' * deepRate(ground, step);']] },
+  { name: 'gold grows as fast past Depth 22', case: 'level', edits: [['src/core/hunt/danger.js', 'powStep(1 + COIN_STEP / 2, slow)', 'powStep(1 + COIN_STEP, slow)']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
   { name: 'a ground\'s own coin level is never read', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'if (lvl !== PAY.coinPm) dial', 'if (lvl === PAY.coinPm) dial']] },

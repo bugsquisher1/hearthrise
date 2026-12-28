@@ -445,12 +445,14 @@ export const DEPTHS = 20;
    a Bold hunt after a death (it plays Steady), stops at topStep as before. An event room has no Depth past its top.
      stepsPerDepth  8 steps: a Depth inside a band is 5 to 10 of them. Each Depth is worth about 3% more XP
      start          the limit a player who set none plays; only the player moves it
+     coinFrom       past this Depth a kill's gold grows half as fast a step (Tyler 2026-12-28, "Yes, all three"): Bold pays more XP than Steady, and
+                    about the same gold once its supplies are paid. XP and drops are as they were
      rows           how deep a limit may be set, and what a step pays there (XP; coin and loot keep their own step). `to`: the last Depth of the row, in
                     order. The server's ceiling a kill reads the same rows (tools/gen-danger.mjs), so a deeper row is a row here and a new catalogue file
    THE LAST DEPTH IS 35 (owner 2026-12-25, "Deeper limit, stronger gear"): every real party sat at 25, so better gear bought no Depth. MEASURED (five
    real parties, two 10 h hunts each, gear counting double): a hero died in 2 hunts of 10 at 30 and 6 of 10 at 35; a tier better, 0 at 30. The start
    stays 25, so no party goes deeper than it does until its player says so. */
-export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });
+export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, coinFrom: 22, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });
 /** The Depth Limits a player may set: DEPTHS (none past the ground's own) to the last row's. */
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
@@ -465,7 +467,8 @@ export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Ma
 /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27, "Yes, up to 40% harder at Depth 35"): no real party from Level 50 up died at 35, so the deepest
    Depths paid more for no more danger. On a ground whose reference Level is `fromLevel` or later, each step past `fromDepth` makes a blow `perStep`
    harder on top of the step's own growth: about 18% at Depth 30, 40% at 35. Blows only: Health and pay are as they were, and so is every Depth to 25 and
-   every earlier ground (Mosslight Glade's own parties already died at 35 with less). Read once, in src/core/hunt/danger.js dangerDial. */
+   every earlier ground (Mosslight Glade's own parties already died at 35 with less). A ground whose monsters bring their own danger
+   (src/data/ground-danger.js, 2026-12-28) has that in its place. Read once, in src/core/hunt/danger.js dangerDial. */
 export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });
 
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band

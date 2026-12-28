@@ -50,6 +50,7 @@ import { dummyBlow, dummyStands, trainingBasic } from './training.js';
 import { heldBlow, standsAgain } from './practice.js';
 import { trialPm } from './trial-rows.js';
 import { reaches } from './shooters.js';
+import { harderBy, guardedBy } from './ground-danger.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
@@ -290,6 +291,9 @@ export const AGAIN = '~again:';
 export function landHit(inst, sc, source, target, amount, element, ability, crit) {
   /* (a boss room's party that fell back: no blow after it, room-fall.js) */
   if (!target || !target.alive || inst.fell) return { dmg: 0, absorbed: 0, killed: false };
+  /* WHAT THIS GROUND'S MONSTERS DO DEEP ON BOLD (ground-danger.js): some hit harder, and a protector spares the rest of its pack */
+  if (isMonster(target)) amount *= guardedBy(inst, target);
+  else if (source && isMonster(source)) amount *= harderBy(inst, source);
   /* A HIDING MONSTER can't be hit (marks.js hiding; src/data/foe-attacks.js `hides`): a blow at it is a miss that says so, a tick nothing.
      Draws nothing. */
   if (hiding(target)) {

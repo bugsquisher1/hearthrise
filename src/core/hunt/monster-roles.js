@@ -19,6 +19,7 @@ import { MONSTERS, monsterRangeOf } from '../../data/monsters.js';
 import { MONSTER_ROLES, ROWS, CLOSE } from '../../data/monster-roles.js';
 import { HUNT_ROLES, CHALLENGE } from '../../data/hunt-roles.js';
 import { dangerOn } from './danger.js';
+import { focusOrder } from './ground-danger.js';
 import { inArea } from './leash.js';
 import { cheb, dist2 } from './grid.js';
 import { isEnemy, isAlly, isHero, isMonster, sideOf } from './sides.js';
@@ -100,7 +101,7 @@ const held = (role, m, inst) => m.holdMs > 0 && m.holdMs * 1000 > CHALLENGE.hold
  * stands in the area.
  */
 export function reachPick(inst, m, role) {
-  const cmp = role && BEFORE[role.reach] ? BEFORE[role.reach](inst, m) : null;
+  const cmp = focusOrder(inst, m, role && BEFORE[role.reach] ? BEFORE[role.reach](inst, m) : null);
   if (!cmp) return null;
   const keep = ROW_OF_REACH[role.reach] || null;
   let best = null, any = null, slipped = null;

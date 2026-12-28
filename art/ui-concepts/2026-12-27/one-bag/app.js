@@ -3,9 +3,9 @@ const $ = (s, r) => (r || document).querySelector(s), stage = $('#stage'), tipEl
 const SCENES = [['home', 'Coming Home'], ['bag', 'Inventory'], ['one', 'Hunting: One Player'], ['two', 'Hunting: Two Players'], ['give', 'Give a Rare'], ['facts', 'What Changes']];
 const HINT = {
   home: 'The hunt is over. Press Equip beside Klappa\u2019s Klub: one press puts it on Isa.',
-  bag: 'One bag under all four heroes. A face on an item is the hero it is Recommended for. Pick an item, then press Equip beside any hero.',
-  one: 'A diagram, not a game screen. Press Start Hunt, then Next Kill. Try Bag Nearly Full.',
-  two: 'A diagram, not a game screen. You brought Aldric and Isa, a friend brought Maela and Corin. Each player only ever sees their own bag.',
+  bag: 'A face on an item is the hero it suits. Pick an item, then press Equip.',
+  one: 'A diagram, not a game screen. Press Start Hunt, then Next Kill.',
+  two: 'A diagram. Maela and Corin are your friend Rowan\u2019s heroes.',
   give: 'Back in town with a friend. Your Rare has a Give to Maela button. A Signature doesn\u2019t.',
   facts: 'Today against one bag, and how big the real build is.' };
 const V = { scene: 'home', view: 0, sel: null, kind: 'all', q: '', sorted: false, ups: false, ask: null, said: '', full: false, fresh: new Set() };
@@ -106,6 +106,7 @@ function details(m, e, heroes) {
   if (friend && e.piece.rarity === 'rare') { acts.append(btn('Give to Maela', () => ask('Give ' + nameOf(e) + ' to Maela?', [['Gifts Left Today', G.given ? '2' : '3'], ['Can Be Given Again', 'No']], 'Give', () => { G.mine.bag.splice(G.mine.bag.indexOf(e), 1); G.friend.bag.unshift(e); G.given = e; V.fresh = new Set([e.uid]); V.sel = null; say(nameOf(e) + ' given to Maela.'); }))); }
   if (it.type === 'key') acts.append(btn('Open Hearth Chest', () => say('Any hero can use this key.')));
   if (/^cache/.test(e.id)) acts.append(btn('Open Cache', () => say('Opens the same as today.')));
+  if (on) acts.append(btn('Unequip', () => { const k = Object.keys(on.eq).find((x) => on.eq[x] === e); delete on.eq[k]; stow(e, G.mine.bag); say(nameOf(e) + ' unequipped.'); }));
   if (!on) acts.append(btn(e.lock ? 'Unlock' : 'Lock', () => { e.lock = !e.lock; draw(); }), btn('Deposit', () => { G.mine.bag.splice(G.mine.bag.indexOf(e), 1); G.mine.storage++; V.sel = null; say(nameOf(e) + ' deposited.'); }), btn('Sell for ' + gp(valueOf(e)), () => ask('Sell ' + nameOf(e) + '?', [['Shop Value', gp(valueOf(e))]], 'Sell', () => { G.mine.bag.splice(G.mine.bag.indexOf(e), 1); G.mine.gold += valueOf(e); V.sel = null; say('Sold for ' + gp(valueOf(e)) + '.'); }), e.lock ? 'Locked' : valueOf(e) ? '' : 'No Shop Price'));
   m.appendChild(acts);
 }
@@ -114,52 +115,55 @@ function hunting(W, H) {
   const two = V.scene === 'two', sides = two ? [[G.mine, G.heroes.slice(0, 2), 'You'], [G.friend, G.heroes.slice(2), 'Friend']] : [[G.mine, G.heroes, '']], w = 1156, h = 590, b = win(two ? 'Two Players, Two Bags' : 'One Player, One Bag', w, h, (W - w) / 2, (H - h) / 2), n = box('hunt'), cols = box('sides');
   for (const [bag, heroes, who] of sides) {
     const s = box('sd'), hs = box('hs');
-    for (const x of heroes) { const c = x.carry, card = box('hc', figure(x, 2), el('div', 'hi', `<b>${x.name}</b>` + (c ? `<div class="stat"><span>Cooked Trout</span><b>${c.food}</b></div><div class="stat"><span>Shop Food</span><b>${c.shop ? FOOD_GP + ' gp Each' : 'None Needed'}</b></div>` : '<div class="stat"><span>In Town</span></div>'))); card.dataset.h = x.i; hs.appendChild(card); }
+    for (const x of heroes) { const c = x.carry, card = box('hc', figure(x, 2), el('div', 'hi', `<b>${x.name}</b>` + (c ? `<div class="stat"><span>Food</span><b>${c.food}</b></div><div class="stat"><span>Shop Food</span><b>${c.shop ? FOOD_GP + ' gp Each' : 'None Needed'}</b></div>` : `<div class="stat"><span class="${G.out.has(x.i) ? 'low' : ''}">${G.out.has(x.i) ? 'Went Home: Bag Full' : 'In Town'}</span></div>`))); card.dataset.h = x.i; hs.appendChild(card); }
     const over = used(bag) >= bag.cap, head = el('div', 'bh', `<b>${two ? bag.name : 'Bag'}</b><span class="${over ? 'low' : ''}">${used(bag)} / ${bag.cap}</span><u></u><span>Storage <em class="${bag.storage >= bag.storageCap ? 'low' : ''}">${bag.storage} / ${bag.storageCap}</em></span><span>Gold <em>${gp(bag.gold)}</em></span>`);
     const nc = two ? 10 : 21, gb = box('bagbox hk-scroll', grid(bag.bag, nc, nc * (two ? 4 : 3), { heroes })); gb.dataset.keep = 'h' + who; s.append(hs, el('div', 'join'), head, gb); s.dataset.side = who; cols.appendChild(s);
   }
   const log = box('log'); for (const x of G.log.slice(-3).reverse()) { const r = el('div', 'lg', `<img alt="" src="${pic(x.e)}"><b class="${x.e.piece ? x.e.piece.rarity : ''}">${nameOf(x.e)}${x.e.q0 > 1 ? ' \u00d7' + x.e.q0 : ''}</b><span>Found by ${x.h.name}</span><em class="${/^Bag/.test(x.at) ? '' : 'low'}">${x.to}</em>`); log.appendChild(r); } if (!G.log.length) log.appendChild(el('div', 'lg none', G.hunting ? 'No Loot Yet' : 'Not Hunting'));
   const end = G.kill >= PARTY.kills.length;
   const ft = box('ft', btn(V.full ? 'Bag Nearly Full: On' : 'Bag Nearly Full: Off', () => { const was = V.full; restart(); V.full = !was; if (V.full) { G.mine.pad = G.mine.cap - used(G.mine) - 1; G.mine.storage = G.mine.storageCap - 1; } draw(); }, '', { sel: V.full }), el('span', 'said', V.said),
-    G.hunting ? btn('End Hunt', () => { sides.forEach(([bg, hs]) => home(bg, hs)); G.hunting = false; say('Unused food is back in the bag it came from.'); }) : btn('Start Hunt', () => { sides.forEach(([bg, hs]) => pack(bg, hs)); G.hunting = true; say(two ? 'Each player packed food for their own heroes.' : 'Food split evenly over four heroes.'); }), btn('Next Kill', nextKill, !G.hunting ? 'Start Hunt First' : end ? 'No More Kills' : ''));
+    G.hunting ? btn('End Hunt', () => { sides.forEach(([bg, hs]) => home(bg, hs)); G.hunting = false; G.out.clear(); say('Unused food is back in the bag it came from.'); }) : btn('Start Hunt', () => { sides.forEach(([bg, hs]) => pack(bg, hs)); G.hunting = true; G.out.clear(); say(two ? 'Each player packed food for their own heroes.' : 'Each hero packed what they eat.'); }), btn('Next Kill', nextKill, !G.hunting ? 'Start Hunt First' : end ? 'No More Kills' : ''));
   n.append(cols, log, ft); b.appendChild(n);
 }
 function nextKill() {
+  while (G.kill < PARTY.kills.length && G.out.has(PARTY.kills[G.kill][0])) G.kill++;
+  if (G.kill >= PARTY.kills.length) return draw();
   const [i, x] = PARTY.kills[G.kill++], h = G.heroes[i], two = V.scene === 'two', bag = two && i > 1 ? G.friend : G.mine, r = land(x, bag), src = $(`[data-h="${i}"] .fig`).getBoundingClientRect();
-  r.e.q0 = typeof x === 'string' ? +x.split('*')[1] || 1 : 1; const where = r.at === 'Bag' ? (two ? bag.name : 'Bag') : r.at === 'Storage' && two ? (bag === G.mine ? 'Your Storage' : "Maela's Storage") : r.at;
-  G.log.push({ e: { ...r.e }, h, at: r.at === 'Bag' ? 'Bag' : r.at, to: where }); V.fresh = new Set(r.on ? [r.on.uid] : []); V.said = ''; draw();
+  r.e.q0 = typeof x === 'string' ? +x.split('*')[1] || 1 : 1; const where = r.at === 'Bag' ? (two ? bag.name : 'Bag') : r.at === 'Storage' && two ? (bag === G.mine ? 'Your Storage' : "Rowan's Storage") : r.at;
+  G.log.push({ e: { ...r.e }, h, at: r.at === 'Bag' ? 'Bag' : r.at, to: where }); V.fresh = new Set(r.on ? [r.on.uid] : []); V.said = ''; if (r.at === 'Left Behind') { home(bag, [h]); G.out.add(i); } draw();
   const to = r.on && $(`[data-e="${r.on.uid}"]`); if (!to || matchMedia('(prefers-reduced-motion:reduce)').matches) return; to.scrollIntoView({ block: 'nearest' });
   const d = to.getBoundingClientRect(), g = el('img', 'fly'); g.src = pic(r.e); document.body.appendChild(g);
   g.animate([{ transform: `translate(${src.left + src.width / 2 - 16}px,${src.top + src.height / 2}px)` }, { transform: `translate(${d.left + d.width / 2 - 16}px,${d.top + d.height / 2 - 16}px)` }], { duration: 420, easing: 'ease-in' }).onfinish = () => g.remove();
 }
 /* ── giving a Rare: your screen, and what the friend sees ── */
 function giving(W, H) {
-  inventory(W, H - 128); const y = (H - 128 - 522) / 2 + 522 + 8, b = box('note', face(G.heroes[2], 32), el('div', 'who', G.given ? `<b>Maela Sees</b><span>${nameOf(G.given)} from Aldric. It is in Maela's bag.</span>` : '<b>Maela Sees</b><span>Nothing yet. Your bag stays private.</span>'));
+  inventory(W, H - 72); const y = (H - 72 - 522) / 2 + 522 + 8, b = box('note', face(G.heroes[2], 32), el('div', 'who', G.given ? `<b>Rowan Sees</b><span>${nameOf(G.given)} for Maela. It is in Rowan's bag.</span>` : '<b>Rowan Sees</b><span>Nothing yet. Your bag stays private.</span>'));
   if (G.given) b.appendChild(cell(G.given, {})); b.style.top = y + 'px'; b.style.left = (W - 620) / 2 + 'px'; stage.appendChild(b);
 }
 /* ── what changes ── */
 const ROWS = [
+  ['Moving gear between heroes', 'Drag it on the All Heroes screen, or Give and then Equip', 'One press on Equip, for any of your heroes'],
   ['Bag', 'Four bags, 100 spaces each plus what was bought', 'One bag, with all of those spaces added together: 400 to 880 today'],
-  ['Buying bag spaces', '3,000 gp and up, for each hero', 'Stops. The most any account needs today is 174 spaces'],
-  ['Gold, Storage and Market', 'Already shared by the account', 'No change'],
   ['Same item on several heroes', 'Takes a space in each bag', 'Takes one space. The fullest account today goes from 407 spaces used to 168'],
-  ['Rares and Signatures', 'Already shared by the account', 'The same, and marked with the face of the hero it suits'],
-  ['Other gear, food and ammo', 'Given to the hero first, in town', 'Any of your heroes can use it'],
+  ['Buying bag spaces', 'A price for each hero', 'Kept as a use for gold. One price list for the account'],
+  ['Rares and Signatures', 'Already shared, with Equip on any hero', 'The same, and marked with the face of the hero it suits'],
   ['Caches and Tower keys', 'Each hero has their own pile', 'One pile. Any of your heroes can use it'],
-  ['Key Ring', '25,000 gp for each hero', 'Not needed. Keys take a space or two'],
-  ['Hunt supplies', 'The hero\u2019s bag, then Storage, then the Shop', 'The bag split evenly, then Storage, then the Shop'],
-  ['Full bag', 'Loot goes to Storage. If both are full, that hero goes home', 'Loot goes to Storage. If both are full, it sells and nobody goes home'],
+  ['Key Ring', '25,000 gp for each hero', 'Kept, and works for all your heroes'],
+  ['Hunt supplies', 'The hero\u2019s bag, then Storage shared by need, then the Shop', 'The bag shared by need, then Storage, then the Shop'],
+  ['Full bag', 'Loot goes to Storage. If both are full, that hero goes home', 'No change. Nothing is sold unless a loot rule says so'],
   ['Loot rules and locks', 'Set for each hero', 'Set once. Where heroes disagree today, Keep and Locked win'],
+  ['Gold, Storage and Market', 'Already shared by the account', 'No change'],
   ['Playing with a friend', 'Your loot is yours', 'No change. Each player has their own bag'],
   ['Give a Rare to a friend', 'Within 48h, 3 a day, not Signatures', 'No change'],
 ];
 const STEPS = [
-  ['Step 1: the window', 'Medium', 'Show the four bags as one and let any hero use anything in town. No items move behind the scenes, so it can be switched off again.', 'Still four bags underneath: one hero\u2019s bag can fill first, and plain gear can\u2019t cross heroes during a hunt.'],
-  ['Step 2: the real merge', 'Large, high risk', 'Move every account\u2019s items into one bag on the server. 93 server functions read the bags today and about 45 change them.', 'A mistake here can lose or copy items. It needs a full security check and a practice run on a copy of the live game first. Once players use the new bag, going back is hard.'],
+  ['1. One press', 'Small', 'Equip gives and equips in one go, in town. Locks and loot rules are set once for the account.'],
+  ['2. Loot goes to Storage', 'Medium, needs a security check', 'Your heroes already share Storage. A finished hunt\u2019s loot goes there, and heroes equip from it. Bought bag spaces count there.'],
+  ['3. This Inventory', 'Medium', 'The window shown here, on top of that shared space. The four bags never need one big, risky move.'],
 ];
 function facts2(W, H) {
   const w = 1156, h = 622, b = win('What Changes', w, h, (W - w) / 2, (H - h) / 2), f = box('facts hk-scroll');
-  f.append(el('div', 'fr hd', '<span></span><span>Today</span><span>One Bag</span>'), ...ROWS.map(([a, t, o]) => el('div', 'fr', `<b>${a}</b><span>${t}</span><span class="nw">${o}</span>`)), HK.sec('Building It'), el('div', 'steps', STEPS.map(([a, z, d, r]) => `<div><h3>${a}</h3><em>${z}</em><p>${d}</p><p class="rk">${r}</p></div>`).join('')));
+  f.append(el('div', 'fr hd', '<span></span><span>Today</span><span>One Bag</span>'), ...ROWS.map(([a, t, o]) => el('div', 'fr', `<b>${a}</b><span>${t}</span><span class="nw">${o}</span>`)), HK.sec('Building It'), el('div', 'steps', STEPS.map(([a, z, d]) => `<div><h3>${a}</h3><em>${z}</em><p>${d}</p></div>`).join('')));
   b.appendChild(f);
 }
 /* ── the page ── */

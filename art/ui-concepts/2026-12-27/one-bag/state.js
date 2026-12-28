@@ -20,8 +20,8 @@ const used = (b) => b.bag.filter((e) => !e.piece).length + b.pad;
 function reset() {
   const P = PARTY; uid = 0;
   const hero = (h, i) => ({ i, name: h.name, level: h.level, sheet: h.sheet, eq: Object.fromEntries(Object.entries(h.eq).map(([k, x]) => [k, thing(x)])), carry: null });
-  const purse = (o, name, extra) => ({ name, gold: o.gold, cap: o.cap, storageCap: o.storageCap, storage: o.storageUsed, pad: 0, sold: 0, store: [], bag: [...extra.map(thing), ...o.bag.map(thing)] });
-  G = { heroes: P.heroes.map(hero), mine: purse(P, 'Your Bag', P.pieces), friend: purse(P.friend, "Maela's Bag", []), kill: 0, hunting: false, log: [] };
+  const purse = (o, name, extra) => ({ name, gold: o.gold, cap: o.cap, storageCap: o.storageCap, storage: o.storageUsed, pad: 0, store: [], bag: [...extra.map(thing), ...o.bag.map(thing)] });
+  G = { heroes: P.heroes.map(hero), mine: purse(P, 'Your Bag', P.pieces), friend: purse(P.friend, "Rowan's Bag", []), kill: 0, hunting: false, log: [], out: new Set() };
   G.finds = [...G.mine.bag.filter((e) => e.piece), ...P.finds.map(thing).map((f) => (isGear(f) && G.mine.bag.find((e) => !e.piece && e.id === f.id)) || f)];
   G.given = null;
 }
@@ -39,18 +39,20 @@ function upgrades(heroes) {
 }
 
 /* ── the hunt ── */
-const FOOD = 'cooked_trout', WANT = 80, FOOD_GP = 4;
-/** Each account packs its own heroes, an even share each; what its bag can't cover is bought from the Shop as it is eaten, with its own gold. */
+const FOODS = ['cooked_trout', 'cooked_shrimp'], FOOD_GP = 4, WANT = [80, 60, 45, 45];
+/** Each account feeds its own heroes, each a share by what it eats (the live rule, 1132): every food in the bag first, then the Shop with that account's gold. */
 function pack(b, heroes) {
-  const e = b.bag.find((x) => x.id === FOOD), have = e ? e.q : 0, share = Math.min(WANT, Math.floor(have / heroes.length));
-  for (const h of heroes) h.carry = { food: share, shop: WANT - share };
-  if (e) { e.q -= share * heroes.length; if (!e.q) b.bag.splice(b.bag.indexOf(e), 1); }
+  const need = heroes.reduce((a, h) => a + WANT[h.i], 0), have = FOODS.reduce((a, id) => a + (b.bag.find((x) => x.id === id) || { q: 0 }).q, 0), part = Math.min(1, have / need);
+  for (const h of heroes) {
+    let left = Math.floor(WANT[h.i] * part); h.carry = { food: left, shop: WANT[h.i] - left, lines: [] };
+    for (const id of FOODS) { const e = b.bag.find((x) => x.id === id), n = e ? Math.min(left, e.q) : 0; if (!n) continue; h.carry.lines.push([id, n]); left -= n; e.q -= n; if (!e.q) b.bag.splice(b.bag.indexOf(e), 1); }
+  }
 }
-function home(b, heroes) { for (const h of heroes) { if (h.carry && h.carry.food) stow(thing(FOOD + '*' + h.carry.food), b.bag); h.carry = null; } }
+function home(b, heroes) { for (const h of heroes) { for (const [id, n] of h.carry ? h.carry.lines : []) stow(thing(id + '*' + n), b.bag); h.carry = null; } }
 /** One find goes to the bag of the account whose hero found it. @returns where it went and the cell it landed on */
 function land(x, b) {
   const e = thing(x), has = !e.piece && b.bag.find((y) => y.id === e.id);
   if (e.piece || has || used(b) < b.cap) return { e, at: 'Bag', on: stow(e, b.bag) };
   if (b.store.includes(e.id) || b.storage < b.storageCap) { if (!b.store.includes(e.id)) { b.store.push(e.id); b.storage++; } return { e, at: 'Storage' }; }
-  b.gold += valueOf(e); b.sold += valueOf(e); return { e, at: 'Sold for ' + gp(valueOf(e)) };
+  return { e, at: 'Left Behind' };
 }

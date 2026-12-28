@@ -4,8 +4,6 @@
 
 **Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
 
-**Uzdrowiciele i bohaterowie dystansowi zostają przy walce.** Gdy potwory zapełniały przejście, czasem obchodzili całą mapę. Teraz czekają.
-
 **Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
 
 **Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
@@ -15,13 +13,10 @@
 **Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Bohaterowie najpierw biorą własne runy, a potem w trakcie polowania kupują Proste, po 1 gp za 2 użycia.
 - Pełny Krąg i Krąg Żniw nakładają teraz Krwawienie. Ich cios zadaje o 40% mniej obrażeń niż wcześniej.
 - Przebicie i Kolczasty Oszczep zadają około dwa razy więcej obrażeń. Przebicie trafia do 3 wrogów zamiast 2.
-- Zaproszenie Hobba zadaje takie same obrażenia jak wcześniej, a darmowy Pełny Krąg nie zużywa runy.
 
 **W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
 
 **Załóż ulepszenia wybiera lepsze Rzadkie.** Zakłada teraz lepszy Rzadki przedmiot, nawet jeśli jedna statystyka spada, i pokazuje, co spada.
-
-**Cechy, które się nie sumują.** Opis przedmiotu, Przelosuj Cechę i Kuźnia pokazują teraz, z którymi cechami dana cecha się nie sumuje, i zaznaczają na czerwono te, które już nosisz.
 
 **Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
 
@@ -35,67 +30,24 @@
 
 **Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
 
-**Trzy wczesne łowiska mają nowe światło i szczegóły.** Wickstead, Gąszcz Meadowbrook i Kanały.
-
 **Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
-
-**Każda zdolność, która trafia, ma teraz własny efekt.** 42 z nich są nowe, więc widać, która zdolność trafiła.
 
 **Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
 
-**Ważne chwile lepiej widać.** Złoty słup światła wskazuje rzadki łup, nowy Poziom rozświetla bohatera, a najsilniejsze umiejętności mają bardziej widowiskowe efekty.
-
 **W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
 
-**Każda praca w mieście ma własny dźwięk.** Gdy bohaterowie pracują, słychać kilof, kowadło i żyłkę wędki.
-
 **Mniejsze zmiany.**
-- Analiza polowania pokazuje, do której godziny polowanie trwa przy zamkniętej grze.
 - „Wszyscy bohaterowie” w Ekwipunku nazywa się teraz „Wszystkie ekwipunki”. Przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
 - Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
 - Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
-- Na małych laptopach raport z polowania bez przewijania pokazuje, komu Rzadki przedmiot przyda się bardziej.
 - Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
 - „Pokaż bohatera” w oknie Bohaterowie nazywa się teraz „Przełącz”.
-- Zlecenia pokazują, co dostaje każdy bohater, a co cała drużyna.
 - Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
 - Po moście w mieście biega pies. Patrz pod nogi.
-- Siedem gotowanych ryb nie pokazuje już starej premii, która nigdy nie działała na polowaniu. Leczą tak samo jak wcześniej.
-- Raport z polowania otwiera się szybciej. Gra nie zacina się już na chwilę przy jego otwieraniu.
-- Krótsze opisy zdolności. To, ile razy można przerwać atak bossa, ma teraz osobny wiersz.
-- Smagnięcie Ogonem Króla Szczurów to teraz Zamach Maczugą. Nie ma on ogona. Obrażenia są takie same.
 - Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
-- Czas pracy można teraz kupić także w trakcie pracy. Jeśli masz włączony Codzienny zakup czasu pracy, on też działa teraz w trakcie pracy.
-- Ulepszenia polecają zbroję, której bohater dobrze używa, nawet gdy jej Cecha lepiej pasuje do innego bohatera.
-- Zakładanie z Magazynu działa w mieście przy pełnej torbie. Stara część trafia do Magazynu.
-- Polowanie z przyjacielem na „Śmiałe” rozpoczyna się teraz także wtedy, gdy zamkniesz grę zaraz po naciśnięciu startu.
-- Raport z polowania nie otwiera się już pod górnym paskiem, a jego przyciski mieszczą się w jednej linii w każdym języku.
-- Pasek akcji pokazuje Nowy Poziom, zamiast zatrzymywać się na 99% XP.
-- Wskazówka o Talentach czeka na powrót do miasta i nie zasłania polowania.
-- Przy nadawaniu imion pierwszym bohaterom widać, z iloma porcjami jedzenia zaczynasz.
-- Lista klanu pokazuje Poziom głównego bohatera każdego członka.
-- „Graj” na stronie głównej otwiera za pierwszym razem zakładanie konta, a gdy już logowano się na tym urządzeniu, logowanie.
-- Zaproszenie od przyjaciela mówi, który z twoich bohaterów opuści drużynę, a który może ją opuścić.
-- Zaczęty plan Talentów zostaje także po zamknięciu okna.
-- Talenty otwierają stronę Paleniska od góry, ze Specjalizacją w pancerzu na widoku.
-- Raport z polowania ma jeden pasek przewijania, a przycisk „Załóż ulepszenia” jest zawsze widoczny w Płonącej Wieży.
-- Błędny e-mail? Na ekranie potwierdzenia jest teraz „Zmień e-mail”.
-- Praca pokazuje najpierw zajęcia, które możesz rozpocząć.
-- Okna nie zasłaniają już przycisków Paska akcji na małych laptopach.
 - Listę zmian można czytać w grze: otwórz Menu i wybierz „Lista zmian”.
-- W oknie Wszystkie ekwipunki jednym kliknięciem sprzedasz zbędny sprzęt z Magazynu.
-- W oknie Wszystkie ekwipunki przedmioty z Magazynu sprzedają się teraz także przy zaznaczeniu kilku naraz, również treningowe.
-- Przyciski i napisy nie wychodzą już poza swoje ramki, w każdym języku i przy większym interfejsie.
-- Gdy wszystkie torby są pełne i nie ma czego sprzedać, okno Polowania proponuje powiększenie torby.
-- Na małych laptopach skrzynka pokazuje w całości swoje trzy nagrody.
-- Otwarcie drugiego rzędu zdolności nie przesuwa już Paska akcji na Łupy i Czat.
-- Zmiana broni na próbę i powrót do poprzedniej zachowuje kolejność zdolności.
-- Bohaterowie powyżej Poziomu 26, którzy mają tylko jedną zdolność, znów dostają wskazówkę o drugiej zdolności.
-- Płonąca Wieża, Katakumby i Praca pokazują, którzy bohaterowie są zajęci, a obok jest przycisk Zatrzymaj trening lub Zatrzymaj pracę.
-- Głowy i broń bohaterów nie są już ucięte w Rankingach i innych oknach.
-- Polowania podpisują twoje Najlepsze XP/h.
-- „Na pierwszej linii” ma własną ikonę i pokazuje oba efekty.
 - Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
+- Dziesiątki mniejszych poprawek, głównie dla małych laptopów, pełnych toreb i uciętych napisów.
 
 ## v0.3.57 — 2026-12-28 (Poprawki świątecznego okna i Targu)
 

@@ -4,8 +4,6 @@
 
 **Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam luta ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
 
-**Curandeiros e heróis à distância ficam na luta.** Quando os monstros enchiam uma passagem, às vezes eles davam a volta no mapa inteiro. Agora eles esperam.
-
 **Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
 
 **A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
@@ -15,13 +13,10 @@
 **Ataques com runa para a Foice de Corrente e o Dardo.** Círculo Completo, Anel da Colheita, Empalar e Dardo Farpado agora gastam uma Runa de Ruptura a cada uso. Os heróis usam as suas primeiro e depois compram as Simples durante a caçada, por 1 gp a cada 2 usos.
 - Círculo Completo e Anel da Colheita agora aplicam Sangramento. O golpe deles causa 40% menos dano que antes.
 - Empalar e Dardo Farpado causam cerca do dobro do dano. Empalar atinge até 3 inimigos em vez de 2.
-- Vem Cá do Hobb causa o mesmo dano de antes, e o Círculo Completo grátis não gasta runa.
 
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
 **Equipar Melhorias escolhe Raros melhores.** Agora equipa um Raro melhor mesmo que um atributo diminua, e mostra o que diminui.
-
-**Traços que não acumulam.** Detalhes do Item, Sortear Traço e a Forja agora mostram com quais Traços cada um não acumula e marcam em vermelho os que você já usa.
 
 **Dezenove novas tarefas da Tamsin.** Todo campo de caça aberto agora tem pelo menos uma. As últimas ficam no Portão da Forca.
 
@@ -35,67 +30,24 @@
 
 **As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
 
-**Três áreas do início têm nova luz e novos detalhes.** Wickstead, Matagal de Meadowbrook e O Esgoto.
-
 **Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
-
-**Toda habilidade que acerta tem seu próprio efeito agora.** 42 deles são novos, então dá para ver qual habilidade acertou.
 
 **Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem uma animação de morte própria, e os espólios dele surgem das cinzas. A primeira vitória sobre um chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.
 
-**Os grandes momentos ficaram mais visíveis.** Um pilar dourado marca um item raro no chão, um novo Nível ilumina o herói, e as habilidades mais fortes têm mais impacto na tela.
-
 **As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
 
-**Cada trabalho na cidade tem seu próprio som.** Dá para ouvir a picareta, a bigorna e a linha de pesca enquanto seus heróis trabalham.
-
 **Mudanças menores.**
-- O Analisador de Caçada mostra até quando a caçada continua com o jogo fechado.
 - Todos os Heróis, no Inventário, agora se chama Todos os Inventários. O botão Equipar Tudo equipa todos os heróis de uma vez.
 - Compre Tempo de Serviço com o + ao lado dele na cidade, ou ao lado do tempo restante em Trabalho.
 - Fechar uma janela não traz mais de volta a que estava aberta antes dela.
-- Em notebooks pequenos, o Relatório da Caçada mostra para quem um Raro é melhor sem precisar rolar a tela.
 - Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.
 - Ver Herói, na janela Heróis, agora se chama Trocar.
-- As tarefas mostram o que cada herói recebe e o que o grupo todo recebe.
 - Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
 - Um cachorro brinca na ponte da cidade. Olhe por onde anda.
-- Sete peixes cozidos não mostram mais um bônus antigo que nunca funcionou nas caçadas. Eles curam o mesmo que antes.
-- O Relatório da Caçada abre mais rápido. O jogo não trava mais por um instante quando ele abre.
-- Descrições de habilidades mais curtas. O número de vezes que um chefe pode ser interrompido agora tem uma linha própria.
-- A Chicotada de Cauda do Rei dos Ratos agora se chama Golpe de Maça. Ele não tem cauda. O dano é o mesmo.
 - As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
-- Agora você pode comprar Tempo de Serviço durante um serviço. Se você ativou as Compras Diárias de Tempo de Serviço, elas agora também compram durante um serviço.
-- Melhorias recomenda armaduras que cada herói usa bem, mesmo quando o Traço combina mais com outro herói.
-- Equipar do Depósito funciona com a bolsa cheia na cidade. A peça antiga vai para o Depósito.
-- Uma caçada em Ousado com um amigo agora começa mesmo se você fechar o jogo logo depois de iniciá-la.
-- O Relatório da Caçada não abre mais embaixo da barra do topo, e os botões dele cabem em uma linha em todos os idiomas.
-- A Barra de Ação mostra Subiu de Nível em vez de parar em 99% de XP.
-- A dica dos Talentos espera a cidade em vez de cobrir uma caçada.
-- Ao dar nome aos primeiros heróis, você vê com quanta comida começa.
-- A lista do clã mostra o Nível do herói principal de cada membro.
-- Jogar, na página inicial, abre Criar Conta na primeira vez, e Entrar depois que você já entrou naquele aparelho.
-- O convite de um amigo diz qual dos seus heróis sai do grupo e qual pode sair.
-- Um plano de Talentos em andamento continua lá depois que você fecha a janela.
-- Talentos abre a página da Fogueira do começo, com a Especialidade em Armadura à vista.
-- O Relatório da Caçada tem uma só barra de rolagem, e Equipar Melhorias fica sempre à vista na Torre Ardente.
-- Digitou o e-mail errado? A tela de confirmação agora tem Alterar E-mail.
-- Trabalho mostra primeiro os trabalhos que você pode começar.
-- As janelas não cobrem mais os botões da Barra de Ação em notebooks pequenos.
 - As Notas de Atualização podem ser lidas no jogo: abra o Menu e escolha Notas de Atualização.
-- Todos os Inventários vende de uma vez o Equipamento de Sobra do Depósito.
-- Em Todos os Inventários, os itens do Depósito agora são vendidos quando você escolhe vários de uma vez, inclusive os itens de treino.
-- Botões e textos não saem mais de suas caixas, em todos os idiomas e em tamanhos maiores de interface.
-- Quando todas as bolsas estão cheias e não há nada para vender, Caçadas oferece Ampliar Bolsa.
-- Em notebooks pequenos, um baú mostra as três recompensas por inteiro.
-- Abrir a segunda fileira de habilidades não empurra mais a Barra de Ação para cima dos Espólios e do Chat.
-- Experimentar outra arma e voltar à anterior mantém suas habilidades na ordem.
-- Heróis acima do Nível 26 com apenas uma habilidade voltam a receber a dica da segunda habilidade.
-- A Torre Ardente, as Catacumbas e o Trabalho dizem quais heróis estão ocupados, com o botão Parar o Treino ou Parar Serviço ao lado.
-- As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
-- Caçadas identifica o seu Melhor XP/h.
-- Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
 - Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
+- Dezenas de correções menores, a maioria para notebooks pequenos, bolsas cheias e textos cortados.
 
 ## v0.3.57 — 2026-12-28 (Correções na janela de Natal e no Mercado)
 

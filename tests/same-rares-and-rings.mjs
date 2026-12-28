@@ -112,7 +112,7 @@ async function pure(base) {
 const W = 'src/shell/windows/inventory/';
 const MUTANTS = [
   ['SR-1 more is offered than the day sells', W + 'item-presses.js', 'Math.min(sub.same.length, piecesOf(st.cs).sellLeft)', 'sub.same.length'],
-  ['SR-2 what is there now is sold, not what was asked', W + 'item-acts.js', 'sellPicked(st, [], sub.same.slice(0, all))', 'sellPicked(st, [], sub.same)'],
+  ['SR-2 what is there now is sold, not what was asked', W + 'item-acts.js', 'all ? sub.same.slice(0, all) : [one]', 'all ? sub.same : [one]'],
   ['SR-2 the window leaves a cell that still has copies', W + 'item-acts.js', 'one = sub.same[0]', 'one = p'],
   ['SR-3 one Rare of the cell is deposited', W + 'item-acts.js', 'putAway(st, [], sub.same, chest)', 'putAway(st, [], [p], chest)'],
   ['SR-4 the press forgets its slot', W + 'item-acts.js', "repaint, false, el.getAttribute('data-slot'))", 'repaint)'],

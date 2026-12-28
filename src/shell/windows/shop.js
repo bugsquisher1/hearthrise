@@ -37,6 +37,7 @@
 // in place of the last answer (breaker BR3 2026-11-29: "Paid 1,500 gp." stood
 // over a press that bought nothing).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/salvage.js';
 import { shopOf, bagOf, rulesOf, goldOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';

@@ -7,6 +7,7 @@
 //                                          Salvage still ask there first.
 // Gear is put on a hero, anything else is given to one: one entry a hero, never both. How many, friends and Carry Over stay in the panel beside it.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/details.js';
 import '../../../data/text/late/allheroes.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';

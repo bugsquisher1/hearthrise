@@ -90,7 +90,7 @@ create or replace function public.hr_piece_salvage(p_slot int, p_pieces uuid[], 
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
   c_verb constant text := 'piece_salvage'; c_max constant int := 100;
-  v_uid uuid := auth.uid(); v_key text; v_r jsonb; v_try int; v_u public.hr_salvage_rules%rowtype; v_ver bigint; v_cap int; v_n int; v_max int; v_town boolean;
+  v_uid uuid := auth.uid(); v_key text; v_r jsonb; v_u public.hr_salvage_rules%rowtype; v_ver bigint; v_cap int; v_n int; v_max int; v_town boolean;
   v_p public.trait_pieces%rowtype; v_q record; v_bid bigint; v_one jsonb; v_gold bigint := 0; v_count int := 0; v_parts jsonb := '{}'::jsonb; v_list jsonb := '[]'::jsonb;
   v_store boolean; v_used int; v_a jsonb;
 begin
@@ -108,15 +108,15 @@ begin
   if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   -- the key holds the whole list, so one key over another list is another press; read before the hero's lock and again under it
   v_key := c_verb || ':' || md5(p_pieces::text || ':' || p_gold::text);
-  for v_try in 1 .. 2 loop
-    v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_key);
-    if v_r is not null then
-      if coalesce(v_r->>'ok', 'false') = 'true' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
-      return public.hr_note_rejection(c_verb, p_slot, v_r || jsonb_build_object('replayed', true));
-    end if;
-    exit when v_try = 2;
-    perform public.hr_hunt_lock(v_uid, p_slot);
-  end loop;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_key);
+  if v_r is not null then
+    if coalesce(v_r->>'ok', 'false') = 'true' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+    return public.hr_note_rejection(c_verb, p_slot, v_r || jsonb_build_object('replayed', true)); end if;
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_key);
+  if v_r is not null then
+    if coalesce(v_r->>'ok', 'false') = 'true' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+    return public.hr_note_rejection(c_verb, p_slot, v_r || jsonb_build_object('replayed', true)); end if;
   select version, bank_cap into v_ver, v_cap from public.player_state where user_id = v_uid and slot = p_slot;
   if not found then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
   perform pg_advisory_xact_lock(hashtextextended('piece_sell:' || v_uid::text, 0));
@@ -232,43 +232,67 @@ begin
   return v_a;   -- hr_apply's envelope (rule 11): the count and the fee spent, the Rare holding its two Traits
 end $fn$;
 
--- ── §5 THE SPLICES, each old line found exactly once ──
+-- ── §5 THE SPLICES, each old line found exactly once, a block a body ──
 do $mig$
-declare
-  c_mark constant text := 'SALVAGE (3440-salvage.sql)';
-  c_sales constant text := $o$  select count(*)::int into v_n from public.player_ledger l
-   where l.user_id = v_uid and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'piece_sell:%';$o$;
-  c_today constant text := $n$  v_n := public.hr_piece_sales_today(v_uid);   -- SALVAGE (3440-salvage.sql)$n$;
-  v_edits jsonb := jsonb_build_array(
-    jsonb_build_object('f', 'hr_piece_sell(integer,uuid,bigint,uuid)', 'e', jsonb_build_array(jsonb_build_array(c_sales, c_today))),
-    jsonb_build_object('f', 'hr_piece_sell_many(integer,uuid[],bigint[],uuid)', 'e', jsonb_build_array(jsonb_build_array(c_sales, c_today))),
-    jsonb_build_object('f', 'hr_trait_pieces_view(uuid,integer)', 'e', jsonb_build_array(
-      jsonb_build_array($o$      - (select count(*) from public.player_ledger l
+declare v_def text := replace(pg_get_functiondef('public.hr_piece_sell(integer,uuid,bigint,uuid)'::regprocedure), chr(13), ''); v_e jsonb; v_n int;
+begin
+  if position('SALVAGE (3440-salvage.sql)' in v_def) > 0 then return; end if;
+  for v_e in select e.value from jsonb_array_elements(jsonb_build_array(
+jsonb_build_array($o$  select count(*)::int into v_n from public.player_ledger l
+   where l.user_id = v_uid and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'piece_sell:%';$o$,
+$n$  v_n := public.hr_piece_sales_today(v_uid);   -- SALVAGE (3440-salvage.sql)$n$))) e loop
+    v_n := (length(v_def) - length(replace(v_def, v_e->>0, ''))) / length(v_e->>0);
+    if v_n <> 1 then raise exception 'SPLICE: hr_piece_sell holds the line % times: %', v_n, left(v_e->>0, 120); end if;
+    v_def := replace(v_def, v_e->>0, v_e->>1);
+  end loop;
+  execute v_def;
+end $mig$;
+do $mig$
+declare v_def text := replace(pg_get_functiondef('public.hr_piece_sell_many(integer,uuid[],bigint[],uuid)'::regprocedure), chr(13), ''); v_e jsonb; v_n int;
+begin
+  if position('SALVAGE (3440-salvage.sql)' in v_def) > 0 then return; end if;
+  for v_e in select e.value from jsonb_array_elements(jsonb_build_array(
+jsonb_build_array($o$  select count(*)::int into v_n from public.player_ledger l
+   where l.user_id = v_uid and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'piece_sell:%';$o$,
+$n$  v_n := public.hr_piece_sales_today(v_uid);   -- SALVAGE (3440-salvage.sql)$n$))) e loop
+    v_n := (length(v_def) - length(replace(v_def, v_e->>0, ''))) / length(v_e->>0);
+    if v_n <> 1 then raise exception 'SPLICE: hr_piece_sell_many holds the line % times: %', v_n, left(v_e->>0, 120); end if;
+    v_def := replace(v_def, v_e->>0, v_e->>1);
+  end loop;
+  execute v_def;
+end $mig$;
+do $mig$
+declare v_def text := replace(pg_get_functiondef('public.hr_trait_pieces_view(uuid,integer)'::regprocedure), chr(13), ''); v_e jsonb; v_n int;
+begin
+  if position('SALVAGE (3440-salvage.sql)' in v_def) > 0 then return; end if;
+  for v_e in select e.value from jsonb_array_elements(jsonb_build_array(
+jsonb_build_array($o$      - (select count(*) from public.player_ledger l
           where l.user_id = p_user and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'piece_sell:%')::int);$o$,
 $n$      - public.hr_piece_sales_today(p_user));   -- SALVAGE (3440-salvage.sql)$n$),
-      jsonb_build_array($o$    || case when public.hr_flag_on('hearth_molds') then jsonb_build_object('molds', true) else '{}'::jsonb end;$o$,
+jsonb_build_array($o$    || case when public.hr_flag_on('hearth_molds') then jsonb_build_object('molds', true) else '{}'::jsonb end;$o$,
 $n$    || case when public.hr_flag_on('hearth_molds') then jsonb_build_object('molds', true) else '{}'::jsonb end
     || case when public.hr_flag_on('piece_salvage') then (select jsonb_build_object('salvage', jsonb_build_object('need', r.need, 'rare', r.rare, 'very_rare', r.very_rare,
-         'have', coalesce((select c.have from public.salvage_counts c where c.user_id = p_user), 0))) from public.hr_salvage_rules r where r.id) else '{}'::jsonb end;$n$))),
-    jsonb_build_object('f', 'hr_mold_facts(public.trait_pieces)', 'e', jsonb_build_array(
-      jsonb_build_array($o$  if p_piece.rarity not in ('rare', 'very_rare') or not public.hr_flag_on('hearth_molds') then return '{}'::jsonb; end if;$o$,
+         'have', coalesce((select c.have from public.salvage_counts c where c.user_id = p_user), 0))) from public.hr_salvage_rules r where r.id) else '{}'::jsonb end;$n$))) e loop
+    v_n := (length(v_def) - length(replace(v_def, v_e->>0, ''))) / length(v_e->>0);
+    if v_n <> 1 then raise exception 'SPLICE: hr_trait_pieces_view holds the line % times: %', v_n, left(v_e->>0, 120); end if;
+    v_def := replace(v_def, v_e->>0, v_e->>1);
+  end loop;
+  execute v_def;
+end $mig$;
+do $mig$
+declare v_def text := replace(pg_get_functiondef('public.hr_mold_facts(public.trait_pieces)'::regprocedure), chr(13), ''); v_e jsonb; v_n int;
+begin
+  if position('SALVAGE (3440-salvage.sql)' in v_def) > 0 then return; end if;
+  for v_e in select e.value from jsonb_array_elements(jsonb_build_array(
+jsonb_build_array($o$  if p_piece.rarity not in ('rare', 'very_rare') or not public.hr_flag_on('hearth_molds') then return '{}'::jsonb; end if;$o$,
 $n$  -- SALVAGE (3440-salvage.sql): a Rare's second Trait has the same price
   if p_piece.rarity not in ('rare', 'very_rare') or not (public.hr_flag_on('hearth_molds') or (p_piece.rarity = 'rare' and public.hr_flag_on('piece_salvage')))
-     or exists (select 1 from public.hr_piece_fixed f where f.item_id = p_piece.base) then return '{}'::jsonb; end if;$n$))));
-  v_f jsonb; v_e jsonb; v_oid oid; v_def text; v_n int;
-begin
-  for v_f in select e.value from jsonb_array_elements(v_edits) e loop
-    v_oid := to_regprocedure('public.' || (v_f->>'f'));
-    if v_oid is null then raise exception 'SPLICE: % is missing', v_f->>'f'; end if;
-    v_def := replace(pg_get_functiondef(v_oid), chr(13), '');
-    continue when position(c_mark in v_def) > 0;
-    for v_e in select e.value from jsonb_array_elements(v_f->'e') e loop
-      v_n := (length(v_def) - length(replace(v_def, v_e->>0, ''))) / length(v_e->>0);
-      if v_n <> 1 then raise exception 'SPLICE: % holds the line % times: %', v_f->>'f', v_n, left(v_e->>0, 120); end if;
-      v_def := replace(v_def, v_e->>0, v_e->>1);
-    end loop;
-    execute v_def;
+     or exists (select 1 from public.hr_piece_fixed f where f.item_id = p_piece.base) then return '{}'::jsonb; end if;$n$))) e loop
+    v_n := (length(v_def) - length(replace(v_def, v_e->>0, ''))) / length(v_e->>0);
+    if v_n <> 1 then raise exception 'SPLICE: hr_mold_facts holds the line % times: %', v_n, left(v_e->>0, 120); end if;
+    v_def := replace(v_def, v_e->>0, v_e->>1);
   end loop;
+  execute v_def;
 end $mig$;
 
 -- 3266 §1 again: hr_piece_sell_one is hr_piece_sell's own body

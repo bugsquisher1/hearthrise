@@ -43,7 +43,7 @@ import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { gotWords, isSalvage } from '../../salvage-words.js';
+import { busyWords, gotWords, isSalvage } from '../../salvage-words.js';
 import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { giveItem } from '../../../session/storage-intents.js';
@@ -273,7 +273,7 @@ function doSell(st, repaint) {
   if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null) || !planStands(st, c.rares)) { st.sc.confirm = null; repaint(); return; }
   const lines = c.plan.lines, rares = c.rares ? c.rares.list : [], salv = !lines.length && isSalvage(st.cs, rares);
   st.sc.confirm = null;
-  send(st, repaint, () => sellPicked(st, lines, rares), t(salv ? 'salvage.busy' : 'bag.selling'), (r) => {
+  send(st, repaint, () => sellPicked(st, lines, rares), salv ? busyWords() : t('bag.selling'), (r) => {
     if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + '. ' + refusalText(r.stopped, st.cs);   // what is left stays picked
     clearSelection(st.sc);   // the action is done with it
     return r.parts && r.parts.length ? gotWords(r) : Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');

@@ -17,6 +17,7 @@
 // `equip` intent; the doll changes only when the re-read envelope replaces
 // `equipment`.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import { ITEMS } from '../../../data/items.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
 import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';

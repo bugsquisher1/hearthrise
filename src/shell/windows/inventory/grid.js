@@ -18,6 +18,7 @@
 // action is ONE intent with the controls off until the server answers
 // (actions.js). Patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved, view as bagView, kindOf } from '../../bag-model.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { usePlaces, wherePlaces } from '../../item-lore.js';

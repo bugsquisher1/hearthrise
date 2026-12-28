@@ -4,6 +4,7 @@
 // One item: what it is, every hero's comparison with its Equip, how many, where it can go, and the rest. A second page over it (sc.view) asks how to
 // sell it, which friend gets it, its loot rule, or carries its Traits over; Back leads home.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/details.js';
 import { markup, prop } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';

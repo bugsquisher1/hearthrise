@@ -5,6 +5,7 @@
 //   salvageRows(cs, pieces)   the rows after it: the parts, the count toward a Very Rare this press makes (its tooltip says what the count is for),
 //                             and that there is no buying back; [] for a sale
 //   salvageLine(cs, pieces)   the same in one line; '' for a sale
+//   busyWords()               what a press says while it is out
 //   gotWords(r)               what a press gave: "Received 3,600 gp. Added to Storage: Wolf Fang ×8" (the server's answer says Storage or the bag)
 //   raiseWhy(cs, p)           why Make Very Rare is off on Rare `p`, or ''
 //   raiseRows(cs, p)          Make Very Rare's question: what it takes and what the Rare becomes
@@ -37,6 +38,7 @@ export function salvageLine(cs, pieces) {
   return got.count ? [...got.parts.map((x) => partOf(x).join(' ')), t('salvage.short', { have: whole(rule.have + got.count), need: whole(rule.need) }), t('salvage.buyback') + ' ' + t('salvage.no')].join(', ') : '';
 }
 
+export const busyWords = () => t('salvage.busy');
 export const gotWords = (r) => t(r.to === 'bag' ? 'salvage.got_bag' : 'salvage.got', { gold: gold(r.gold), list: r.parts.map((x) => partOf(x).join(' ')).join(', ') });
 
 export function raiseWhy(cs, p) {

@@ -4,6 +4,7 @@
 // The Shop buys from the hero that holds the thing, at the server's own prices (`shop.bids`, a Rare's `sell`). What is in Storage is withdrawn to a
 // hero in town with room first, then sold by that hero: two of the server's intents, stopped at the first refusal.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { bagCapOf, bagOf, rulesOf, shopOf } from '../../../session/item-sections.js';

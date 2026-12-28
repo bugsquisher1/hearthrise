@@ -9,6 +9,7 @@
 //   salePicked(...)        { list, total, over }: what the sale takes of the picked
 //   manyHtml(...)          the counter        manyAsk(...)   the question        actMany(...)   its presses
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/stall.js';
 import { IK } from '../../../render/iron-kit.js';
 import { gold, whole } from '../../../render/format.js';

@@ -27,7 +27,7 @@ export function yieldOf(cs, pieces) {
     out.count += rule[p.rarity];
     for (const x of breakParts(p)) parts.set(x.id, (parts.get(x.id) || 0) + x.qty);
   }
-  return { ...out, parts: [...parts].map(([id, qty]) => ({ id, qty })) };
+  return { ...out, parts: [...parts].map(([id, qty]) => ({ id, qty })), to: '' };
 }
 
 const MOST = 100;   // the most one press takes (3440)

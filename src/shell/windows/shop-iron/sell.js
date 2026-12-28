@@ -6,6 +6,7 @@
 // (bag-model.js sellPlan, the server's limits in it), a Rare or several salvaged or sold (src/session/salvage.js, sell-rares.js). Gear, a valuable, a Rare and every bulk sale ask first;
 // a plain stack goes at the press, its count and price on the button. Locked things and what the store does not buy stand with no sale.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/details.js';
 import '../../../data/text/late/stall.js';
 import { IK } from '../../../render/iron-kit.js';

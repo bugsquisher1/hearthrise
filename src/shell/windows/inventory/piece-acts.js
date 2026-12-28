@@ -8,6 +8,7 @@
 // Each sends ONE intent, or says why the server's sections already refuse it (gear-gate.js). The piece moves on screen only with the
 // answer's envelope.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import { t } from '../../../render/player-text.js';
 import { gold } from '../../../render/format.js';
 import { pieceSlotOf, stackPieces, suitOf } from './doll.js';

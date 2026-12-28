@@ -20,6 +20,7 @@
 // the hero strip's and the Work window's to say.
 // Every count, price and gate is the server's envelope (state.js); nothing here predicts one.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';

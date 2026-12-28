@@ -90,8 +90,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* MASTERWORK (2026-12-27): 3128 is applied history; the Masterwork Steel Platebody gets its tier, before the job that makes it (3318). */
 /* THE GROUNDS WITH NO TASK (2026-12-27): 3316 comes before it. Nineteen tasks on the eleven open grounds that had none, with their pieces and
    materials; no function body moves and no older task's count, gold, piece or material does. */
-/* MASTERWORK (2026-12-27): 3360 is staged before it; every Masterwork armor piece has its tier, before the jobs that make them (3385). */
-export const OUT_FILE = '3383-masterwork-level-30-tally-catalogue.generated.sql';
+export const OUT_FILE = '3360-tasks-every-ground-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

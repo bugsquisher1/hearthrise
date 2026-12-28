@@ -1,10 +1,8 @@
-## v0.3.58 — 2026-12-28 (Novas Tarefas, Obras-Primas e Joias)
+## v0.3.58 — 2026-12-28 (Novas Tarefas e Joias do Nível 30)
 
 **Dezenove novas tarefas da Tamsin.** Todo campo de caça aberto agora tem pelo menos uma. As últimas ficam no Portão da Forca.
 
 **Anéis e brincos do Nível 30.** A Loja vende três novos anéis e dois novos pares de brincos por 45.000 gp cada.
-
-**25 novas Obras-Primas de Nível 30.** Agora dá para fazer armaduras Obra-Prima de Aço, de Couro de Javali e de Erudito para todos os espaços de armadura. As novas armas são a Foice de Aço, as Machadinhas de Aço, o Dardo de Aço, a Besta de Salgueiro, a Varinha de Salgueiro e o Tomo de Salgueiro. O Escudo do Testa-de-Cobre e o Grimório de Folha de Salgueiro também têm Obra-Prima. Cada uma fica 10 Níveis de Item acima da versão comum, e fazer uma delas nunca falha.
 
 **Melhorar Item Exclusivo funciona com mais equipamentos.** Agora aceita armaduras, escudos, cintos e capas. O item Exclusivo recebe o Nível e os atributos de um item melhor e mantém o próprio efeito. O item melhor é destruído.
 
@@ -31,7 +29,6 @@
 - As tarefas mostram o que cada herói recebe e o que o grupo todo recebe.
 - Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
 - Um cachorro brinca na ponte da cidade. Olhe por onde anda.
-- Sete peixes cozidos não mostram mais um bônus antigo que nunca funcionou nas caçadas. Eles curam o mesmo que antes.
 
 ## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
 

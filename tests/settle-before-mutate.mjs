@@ -129,7 +129,7 @@ async function r5(db) {
   await setGold(async (sql, p) => (await db.query(sql, p)).rows, UID, 0, 1000);
   await db.query(`insert into player_progress (user_id, slot, kind, key, value, period_key, updated_at)
                   values ($1, 0, 'stat', 'ev:smithed', 60, '', now())`, [UID]);
-  const food = 'cooked_trout';
+  const food = (await db.query('select item_id from hr_item_buffs order by item_id limit 1')).rows[0].item_id;
   await db.query('insert into player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 5)', [UID, food]);
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [UID]);
 

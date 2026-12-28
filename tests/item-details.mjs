@@ -41,7 +41,6 @@ import { wornSum } from '../src/shell/windows/inventory/iron-sums.js';
 import { upgradePlan } from '../src/shell/upgrade-plan.js';
 import { heroSnapshot, loadoutOf } from '../src/core/member.js';
 import { ITEMS } from '../src/data/items.js';
-import { lendBuffs } from './_lent-buffs.mjs';
 import { mealPct } from '../src/core/hunt/amount.js';
 import { TRAITS } from '../src/data/traits.js';
 import { baseOfCut } from '../src/data/gear-cuts.js';
@@ -175,7 +174,8 @@ export function checks(o = {}) {
   if (o.perks || !Object.keys(o).length) perksKept(V, must);
   if (o.rares || !Object.keys(o).length) rareChecks(V, o, must);
   /* ID-12 */
-  const meals = Object.keys(LENT_BUFFS);
+  const meals = Object.keys(ITEMS).filter((id) => ITEMS[id].buff && ['damage', 'defense'].includes(ITEMS[id].buff.type));
+  must('ID-12', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
   for (const id of meals) {
     const b = ITEMS[id].buff, cut = b.type === 'defense', row = (o.effectsOf || Facts.effectsOf)(id, 40).find((x) => x[0] === DETAILS_TEXT['buff_' + b.type]);
     const shown = row ? row[1] : 'nothing', real = mealPct(b.type, b.magnitude), n = Number(shown.replace(/[^\d.]/g, ''));
@@ -183,10 +183,6 @@ export function checks(o = {}) {
   }
   return bad;
 }
-
-/* ID-12's meals: no food in the game carries a long buff since 2026-12-27, and the card still says one a row holds, so three lend it here */
-const LENT_BUFFS = Object.freeze({ cooked_shark: ['damage', 4, 300000], cooked_swordfish: ['damage', 3, 300000], cooked_frostfin: ['defense', 5, 300000] });
-await lendBuffs(ITEMS, LENT_BUFFS);
 
 /* ID-9, one way of fighting a role */
 const WAYS = Object.freeze({ tank: { weapon: 'practice_sword', shield: 'practice_shield' }, melee_dps: { weapon: 'practice_hatchets' }, ranger: { weapon: 'practice_bow' }, skirmisher: { weapon: 'practice_javelin', shield: 'practice_shield' }, mage: { weapon: 'practice_wand' }, healer: { weapon: 'practice_staff' } });

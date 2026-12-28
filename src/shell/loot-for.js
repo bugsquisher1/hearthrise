@@ -17,7 +17,7 @@ import { DIMS, EPS, judgePiece, loadoutNeeds, perkOf, perksIn } from '../core/up
 import { offWayFor } from '../core/prize-fit.js';
 import { kindOf as pieceKind } from '../core/drop-rate.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
-import { CUT_IDS, MASTERWORK_BASES, baseOfCut, masterworkOf } from '../data/gear-cuts.js';
+import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { disciplineOf, roleKeyOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
@@ -175,7 +175,6 @@ function weaponKind(id) {
  *   another way       offWayKept: armor of another weight at the hero's item Level or over, a plain weapon, shield or spellbook of another kind at the worn
  *                     weapon's or over: the best one of a slot and kind
  *   another weapon    the best of each other kind the hero's own skill swings, of any Level
- *   a Masterwork's    one plain piece whose Masterwork is an upgrade for a hero (data/gear-cuts.js MASTERWORK_BASES)
  */
 export function keepsOf(cs, bag, heroes) {
   const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
@@ -206,8 +205,6 @@ export function keepsOf(cs, bag, heroes) {
     if (key && (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had]))) best.set(key, id);
   }
   for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);
-  /* ...and one plain piece whose Masterwork a hero would put on, though the plain one is an upgrade for nobody (Tyler 2026-12-27: so a good base is not sold unread) */
-  for (const { id } of bag) if (!keeps.has(id) && MASTERWORK_BASES.includes(id) && list.some((h) => (judgeFor(h, masterworkOf(id)) || {}).verdict === 'upgrade')) claim(id, 1);
   return keeps;
 }
 

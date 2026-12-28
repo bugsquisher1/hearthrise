@@ -1763,7 +1763,7 @@ export const CATALOGUE_COHERENCE = {
   'Fine Cobalt Warhammer': 'Doskonały Kobaltowy Młot Bojowy',
   'Fine Wolfram Warhammer': 'Doskonały Wolframowy Młot Bojowy',
   'Fine Longbow': 'Doskonały Długi Łuk',
-  'Fine Willow Longbow': 'Doskonały Wierzbowy Długi Łuk',
+  'Fine Willow Longbow': 'Doskonały Długi Łuk z Wierzby',
   'Fine Maple Bow': 'Doskonały Klonowy Łuk',
   'Fine Yew Bow': 'Doskonały Cisowy Łuk',
   'Fine Runewood Bow': 'Doskonały Runodrzewny Łuk',

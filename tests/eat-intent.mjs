@@ -27,8 +27,6 @@ import {
 } from '../supabase/functions/hr-accrue/intents.js';
 import { VERBS } from '../supabase/functions/hr-accrue/request.js';
 import { isMain } from './_is-main.mjs';
-import { ITEMS } from '../src/data/items.js';
-import { lendBuffs } from './_lent-buffs.mjs';
 /* The player-facing half of this verb's refusals — pure, so it is graded here
    rather than only in a browser. */
 
@@ -219,7 +217,6 @@ async function body(db, call) {
     ok(await invOf(db, 'turnip') === before,
       `E7: the food was spent at full HP (turnip ${await invOf(db, 'turnip')}, expected ${before}): eaten for nothing`);
     ok(await hpOf(db) === maxHp, `E7: a refused full-HP eat moved hp (${await hpOf(db)} vs ${maxHp})`);
-    await lendBuffs(ITEMS, { cooked_trout: ['all_xp', 2, 180000] }, (sql, p) => db.query(sql, p));
     const b = await call({ item: 'cooked_trout' });
     ok(b.status === 200 && b.body.ok === true && await invOf(db, 'cooked_trout') === 0,
       `E7: a food with a buff at full HP did not eat (${b.status} ${JSON.stringify(b.body).slice(0, 200)}): its buff is the point`);

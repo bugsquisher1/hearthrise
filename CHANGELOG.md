@@ -5,13 +5,11 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.58 — 2026-12-28 (New Tasks, Masterworks and Jewelry)
+## v0.3.58 — 2026-12-28 (New Tasks and Level 30 Jewelry)
 
 **Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last are at Gallowgate.
 
 **Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for 45,000 gp each.
-
-**25 new Masterworks at Level 30.** You can now make Masterwork Steel, Boarhide and Scholar armor for every armor slot. The new weapons are the Steel Scythe, Steel Hatchets, Steel Javelin, Willow Crossbow, Willow Wand and Willow Grimoire. The Coppercap Shield and Willowleaf Spellbook have Masterworks too. Each is 10 Item Levels above the plain piece, and making one never fails.
 
 **Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
 
@@ -39,7 +37,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Tasks show what each hero gets and what the whole party gets.
 - A boss that is too strong for your party shows Low Chance to Win before you start.
 - A dog plays on the bridge in town. Watch your step.
-- Seven cooked fish no longer list an old bonus that never worked in a hunt. They heal the same as before.
 
 ## v0.3.57 — 2026-12-28 (Sell Many Rares at Once)
 

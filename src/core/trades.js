@@ -92,7 +92,7 @@ export function tradeCatalogue(kinds = KINDS, levers = TRADE_LEVERS, lines = LIN
     if (k.line) return STORE_KIT.kitWork * lines[k.line] * k.split * effectHours(k) * UH;
     if (k.budget === 'tool') return levers.tool.work * UH;
     if (k.budget === 'temperKit') return BORROWED.temperKitWork * UH;
-    if (k.budget === 'finish') return BORROWED.finishWork * k.split * UH;
+    if (k.budget === 'finish') return BORROWED.finishWork * UH;
     return k.budget.share * budget(k.budget.of === 'tool' ? anyTool : k.budget.of);
   };
   const rawUh = Math.round(budget(RAW_UNIT_OF) * S.gather);

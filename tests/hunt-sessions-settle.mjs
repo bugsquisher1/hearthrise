@@ -2736,7 +2736,7 @@ const DB_ARMS = {
   }),
   PARITY: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { sid } = await hunter(db, M, { ...STRONG, minutesAgo: 10, options: { stance: 'defensive', distance: 3 } });
+    const { sid } = await hunter(db, M, { ...STRONG, minutesAgo: 10, options: { stance: 'defensive', chase: false } });
     const exec = makeExec(db);
     await db.query('savepoint parity');
     const runs = {};

@@ -349,7 +349,9 @@ export async function rules(base) {
     {
       const { readdirSync } = await import('node:fs'), dir = join(ROOT, 'src/styles'), css = readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
       const up = [...css.matchAll(/data-hs-win="([a-z-]+)"[^{}]*> \.hs-win-coach[^{}~]*\{[^}]*margin: calc\(-/g)].map((m) => m[1]), clear = (css.match(/:is\(([^)]*)\) > \.hs-win-coach > \.hs-pointer:not\(\.is-min\) \{ margin-inline-end/) || [])[1] || '';
-      const over = up.filter((id) => !clear.includes('"' + id + '"'));
+      /* a window that lets presses through its whole tip needs no clear end (Configure Action, held by action-iron AC-15) */
+      const through = (id) => new RegExp('data-hs-win="' + id + '"[^{}]*> \\.hs-win-coach[^{}~>]*\\{[^}]*margin: calc\\(-[^}]*pointer-events: none').test(css);
+      const over = up.filter((id) => !clear.includes('"' + id + '"') && !through(id));
       if (up.length < 5 || over.length) fails.push('TO-15 a tip lies over the close button of ' + (over.join(', ') || 'no window found: ' + up.length));
     }
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the meal's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */

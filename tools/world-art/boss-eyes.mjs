@@ -21,7 +21,7 @@ const MARKS = {
   rat_king_clan: { set: 'clanboss', s: [[55, 55], [64, 55]], se: [[69, 54]], sw: [[56, 54]], e: [[81, 52]], w: [[46, 52]] },
   brook_bear: { set: 'glade', worst: 33, s: [[33, 35], [39, 35]], se: [[60, 35], [66, 35]], sw: [[28, 33]], e: [[68, 32]] },
   smolder: { set: 'charfolk', s: [[29, 21], [32, 21]], se: [[36, 18], [39, 18]], sw: [[23, 19], [26, 19]], e: [[39, 15]], w: [[23, 16]] },
-  lord_krell: { set: 'holdkeep', s: [[31, 21], [34, 21]], se: [[31, 20], [34, 20]], sw: [[30, 20], [33, 20]], e: [[34, 20]], w: [[30, 20]] },
+  lord_krell: { set: 'holdkeep', s: [[56, 40], [60, 40]], se: [[66, 40], [70, 40]], sw: [[55, 40], [58, 40]], e: [[72, 40]], w: [[53, 40]] },
 };
 const CLIPS = ['idle', 'walk', 'attack', 'hit'];
 const HALF = 5, REACH = 7, WORST = 40;   // the patch's half side, how far it is looked for from the frame before, and the mean difference a px past which it is not the face
@@ -69,6 +69,8 @@ function track(id) {
   for (const [r, { anim, dir, n }] of rows.entries()) {
     if (!CLIPS.includes(anim)) continue;
     const marks = m[dir], still = rows.findIndex((q) => q.anim === 'idle' && q.dir === dir) * H;
+    /* a larger redraw leaves the old marks beside the head, where empty matches empty in every frame (Lord Krell, 2026-12-28) */
+    if (marks && marks.some(([x, y]) => at(img, x, still + y)[3] < 128)) throw new Error('boss-eyes: ' + id + ' ' + dir + ' marks an eye where nothing is drawn. Mark its new drawing in MARKS.');
     let near = [0, 0];
     const got = [], cuts = [];
     for (let i = 0; i < n; i++) {

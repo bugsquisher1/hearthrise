@@ -721,7 +721,7 @@ async function checks(overrides, shots, opts) {
         const whole = (e) => box(e).top >= room.top - 1 && box(e).bottom <= room.bottom + 1, at = rows.findIndex((e) => e.classList.contains('is-picked'));
         return { order: rows.map((e) => e.dataset.hunt || e.textContent), pick: rows[at].dataset.hunt, seen: rows.filter((e) => e.dataset.hunt && whole(e)).map((e) => e.dataset.hunt), near: [rows.slice(0, at).reverse(), rows.slice(at), rows.slice(at + 1)].map((l) => l.find((e) => e.dataset.hunt)).map((e) => !!e && whole(e)), press: list.querySelectorAll('button').length,
           rec: rows.filter((e) => /^Recommended/.test((e.querySelector('.hw-hunt-tag:not([hidden])') || e.lastChild).textContent)).map((e) => e.dataset.hunt),
-          over: rows.filter((e) => e.dataset.hunt).filter((li) => { const r = document.createRange(); r.selectNodeContents(li.querySelector('.hw-hunt-lv')); const a = box(r), b = box(li.querySelector('.hw-hunt-pay')); return b.width > 0 && a.right > b.left; }).map((e) => e.textContent) }; }, W);
+          over: rows.filter((e) => e.dataset.hunt).filter((li) => { const r = document.createRange(); r.selectNodeContents(li.querySelector('.hw-hunt-lv')); const a = box(r), b = box(li.querySelector('.hw-hunt-pay')); return b.width > 0 && a.right > b.left && a.bottom - 1 > b.top; }).map((e) => e.textContent) }; }, W);   // the pay may stand on a row of its own under them
       if (!it.ok) fails.push('HU-41 CONTROL: the window did not open' + size);
       else {
         await page.waitForTimeout(400);

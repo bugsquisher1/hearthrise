@@ -255,18 +255,20 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
       await page.locator('.ph-base [data-win="menu"]').tap(); await page.locator('.ph-menu [data-hs-open="skills-trade"]').first().tap();
       if (await wait(page, (q) => !!document.querySelector(q + '.wk-tool[data-trade="artificing"]'), B, 9000)) await page.locator(B + '.wk-tool[data-trade="artificing"]').tap();
-      if (!await wait(page, (q) => document.querySelectorAll(q + '.wk-in').length === 4, B, 6000)) { await shot(page, 'work-none'); fails.push('PF-11 CONTROL ' + at + ': four materials are not on the board'); }
+      /* the board is the sheet a job's tap raises: unraised it is not drawn, and every box of it reads as nothing */
+      if (await wait(page, (q) => !!document.querySelector(q + '.wk-main [data-hs-act="wjob"]'), B, 6000)) await page.locator(B + '.wk-main [data-hs-act="wjob"]').first().tap();
+      if (!await wait(page, (q) => document.querySelectorAll(q + '.wk-in').length === 4 && document.querySelector(q + '.wk-in').getClientRects().length > 0, B, 6000)) { await shot(page, 'work-none'); fails.push('PF-11 CONTROL ' + at + ': four materials are not on the board'); }
       else {
         await page.waitForTimeout(700); await shot(page, 'work-' + w + '-' + lang);
         const r = await page.evaluate((q) => {
           const b = document.querySelector(q + '.wk-board'), box = (e) => e.getBoundingClientRect(), room = box(b), all = [...b.querySelectorAll('.wk-in, .wk-out')], out = [];
           for (const e of [...all, ...b.querySelectorAll(':is(.wk-in, .wk-out) > *')]) { const m = box(e); if (m.width && (m.left < room.left - 1 || m.right > room.right + 1)) out.push(e.textContent.slice(0, 20) + ' leaves the board'); }
           all.forEach((x, i) => { for (const y of all.slice(i + 1)) { const m = box(x), n = box(y); if (Math.min(m.right, n.right) - Math.max(m.left, n.left) > 1 && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > 1) out.push(x.textContent + ' over ' + y.textContent); } });
-          const seen = all.filter((e) => box(e).top >= room.top - 1 && box(e).bottom <= box(document.querySelector(q + '.wk-start')).top + 1).length;
+          const seen = all.filter((e) => box(e).top >= room.top - 1 && box(e).bottom <= Math.min(room.bottom, box(document.querySelector(q + '.wk-start')).top) + 1).length;
           return { out, seen };
         }, B);
         for (const l of r.out) fails.push(at + ': ' + l);
-        if (r.seen < (h > 600 ? 4 : 2)) fails.push(at + ': only ' + r.seen + ' materials stand whole before the page is moved');
+        if (r.seen < 5) fails.push(at + ': only ' + r.seen + ' of the four materials and what they make stand whole before the sheet is moved');
         for (const l of await page.evaluate(TIGHT, B + ':is(.wk-in, .wk-out) > :is(b, small, span:not(.ik-sock))')) fails.push(at + ': ' + l);
       }
       await ctx.close();
@@ -749,7 +751,7 @@ const MUTANTS = [
   ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/item-tip.js', "phone = touch && phoneLook(doc)", 'phone = false'],
   ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
   ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
-  ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .06em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
+  ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .14em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
   ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
   ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],
   ['PF-9 Choose a Side keeps its three columns', CSS, '.ti-sides { flex: 0 1 auto; display: flex;', '.ti-sides { flex: 0 1 auto; display: grid;'],
@@ -762,14 +764,14 @@ const MUTANTS = [
   ['PF-12 Heroes keeps its page beside the list', CSS, '.hz.hz { display: block;', '.hz.hz { display: grid;'],
   ['PF-12 two abilities on a line cut their names', CSS, '.cfa .cfa-two { grid-template-columns: minmax(0, 1fr); }', '.cfa .cfa-two { }'],
   ['PF-11 the materials lie over each other', CSS, '> .wk-ins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }', '> .wk-ins { }'],
-  ['PF-11 the smallest phone shows a strip of them', CSS, '.wk .wk-cw > .wk-cw-face { display: none; }', '.wk .wk-cw > .wk-cw-face { }'],
+  ['PF-11 the smallest phone shows a strip of them', LISTS, 'max-height: calc(100dvh - 60px);', 'max-height: 200px;'],
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
   ['PF-8 Supplies opens where the old bar was', 'src/styles/phone-hud.css', '.hi-supwin.is-open { left: 0;', '.hi-supwin.is-open { left: 200px;'],
   ['PF-8 a notice lies over a sheet\'s lesson', CSS, ':is([data-ph-page], [data-sheet], :has(', ':is([data-ph-page], :has('],
   ['PF-8 a notice takes the lesson\'s room', CSS, 'margin: 0 auto; max-height: max(150px, 100dvh - 300px);', 'margin: 0 auto;'],
-  ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
+  ['PF-8 the abilities squeezed beside the facts', LISTS, '.cfa-mid { flex: 1 1 0; min-height: 0; display: flex;', '.cfa-mid { flex: 1 1 0; min-height: 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
   ['PF-5 the party is a strip off the page again', CSS, '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%;', '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 580px;'],
   ['PF-5 the report never gets its room', PAGE, '.hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }', '.hsum > .hsum-card.is-on { height: 300px; overflow: hidden; }'],
@@ -778,7 +780,7 @@ const MUTANTS = [
   ['PF-13 a tap off an item\'s details leaves them up', HUD, 'if (shut) {', 'if (shut && !shut) {'],
   ['PF-13 a training that starts leaves its page up', HUD, "if (trains && trained === false) ctx.wm.dismiss('training');", ''],
   ['PF-13 an item\'s details stand over the bottom, not on the foot', PAGE, 'inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto;', 'inset: auto 0 0; width: auto; height: auto;'],
-  ['PF-18 a blade is cut over a hero of the report', 'src/styles/phone.css', '.rr .rr-heroes canvas[data-wide] { margin-top: 0; }', '.rr .rr-heroes canvas[data-wide] { margin-top: -30px; }'],
+  ['PF-18 a blade is cut over a hero of the report', PAGE, '> .rr-heroes canvas[data-wide] { margin-top: 0; }', '> .rr-heroes canvas[data-wide] { margin-top: -30px; }'],
   ['PF-18 a hero is squeezed into the old canvas', PAGE, 'width: calc(32 * var(--m-ap)); height: calc(30 * var(--m-ap));', 'width: calc(21 * var(--m-ap)); height: calc(22.5 * var(--m-ap));'],
   ['PF-14 a find has no way back', 'src/shell/windows/report-stage.js', "prop(back, 'hidden', !page);", "prop(back, 'hidden', true);"],
   ['PF-14 a find that is no Rare has no press', PAGE, '> .rr-left > .rp-loot:not([hidden]) { display: contents; }', '> .rr-left > .rp-loot:not([hidden]) { display: none; }'],

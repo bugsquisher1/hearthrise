@@ -900,11 +900,11 @@ html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(
 /* a press keeps one width through its two-press confirm ("Equip" to "Sure?", "Disband" to "Sure?"): every worded press is at least this wide,
    so the answer never moves under the pointer that is about to press it (lane 7, 2026-12-21) */
 /* the four presses in the phone's box (phone-hud.css sets their size) */
-:root[data-phone] .ph .ph-acts > .hh-tool { border: 8px solid; border-image: url('../../assets/ui/iron/kit/btn.png') 4 fill / 8px repeat; background: none; box-shadow: none; image-rendering: pixelated; font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .02em; color: var(--k-btn); }
-:root[data-phone] .ph .ph-acts > .hh-tool:active { border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
-:root[data-phone] .ph .ph-acts > .is-primary { border-image-source: url('../../assets/ui/iron/kit/btn-primary.png'); color: var(--k-btn-sel); }
-:root[data-phone] .ph .ph-acts > .is-primary:active { border-image-source: url('../../assets/ui/iron/kit/btn-primary-down.png'); }
-:root[data-phone] .ph .ph-acts > :disabled { border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); color: var(--k-meta); }
+:root[data-ui="iron"][data-phone] .ph .ph-acts > .hh-tool { border: 8px solid; border-image: url('../../assets/ui/iron/kit/btn.png') 4 fill / 8px repeat; background: none; box-shadow: none; image-rendering: pixelated; font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .02em; color: var(--k-btn); }
+:root[data-ui="iron"][data-phone] .ph .ph-acts > .hh-tool:active { border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
+:root[data-ui="iron"][data-phone] .ph .ph-acts > .is-primary { border-image-source: url('../../assets/ui/iron/kit/btn-primary.png'); color: var(--k-btn-sel); }
+:root[data-ui="iron"][data-phone] .ph .ph-acts > .is-primary:active { border-image-source: url('../../assets/ui/iron/kit/btn-primary-down.png'); }
+:root[data-ui="iron"][data-phone] .ph .ph-acts > :disabled { border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); color: var(--k-meta); }
 :root[data-ui="iron"] .hs-win :is(.hh-tool:not(.is-link):not(:has(.hs-glyph)), .hw-primary) { min-width: calc(36 * var(--m-ap)); }
 :root[data-ui="iron"] :where(.hs-win, .ik) .hh-tool.is-link { color: var(--k-ink); text-decoration: underline; text-decoration-color: var(--k-bronze-d); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
 /* Item Details' one lit press, with the prototype's ember line (the Hunt Report's too) */

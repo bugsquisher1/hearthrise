@@ -147,7 +147,7 @@ export const PREP = {
   ready_weapon: 'Broń: {item}',
   ready_short_weapon: 'brak broni',
   ready_bar_weapon: 'Pasek akcji: niewłaściwy rodzaj broni',
-  ready_bar_locked: Object.freeze({ one: 'Pasek akcji: {count} zablokowana zdolność', few: 'Pasek akcji: {count} zablokowane zdolności', many: 'Pasek akcji: {count} zablokowanych zdolności', other: 'Pasek akcji: {count} zablokowanej zdolności' }),
+  ready_bar_locked: 'Pasek akcji: {count} [zablokowana zdolność|zablokowane zdolności|zablokowanych zdolności]',
   ready_short_bar: 'zablokowane zdolności',
   add_abilities: 'Dodaj zdolności',
   ready_short_ammo: 'brak amunicji',

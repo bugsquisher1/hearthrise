@@ -208,8 +208,6 @@ export function effectRows(k) {
     + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
     + (self && self.inks ? INK.map((k2) => IK.row(MONSTER_ROLES[k2.role].name, t('ironhud.of_basic_every', { pct: hitPct(k2.pm, k.pm), secs: dec(k2.everyMs / 1000) }))).join('') : '')
     + (r.pins ? IK.row(t('ironhud.second_hit'), t('ironhud.of_basic', { pct: hitPct(r.pins.hitPm, k.pm) })) : '')
-    /* and what a keg, a scarecrow or a swung enemy lands on all that stand near */
-    + (wide ? IK.row(t('ability.area_damage'), t('ironhud.of_basic', { pct: hitPct(wide, k.pm) })) : '')
     + (self && self.releases ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.echoes ? IK.row(t('ironhud.lasts'), secsWord(self.durationMs)) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')

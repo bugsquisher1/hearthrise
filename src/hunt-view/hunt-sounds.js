@@ -36,7 +36,7 @@ import { isAttack } from '../data/foe-attacks.js';
 import { holdMs } from './big-moves.js';
 
 /* the big moves by the way each goes (its cast's `how`, src/hunt-view/big-moves.js); a leap, a wave and a gather are named apart below */
-const BIG = Object.freeze({ loop: 'whirl', rip: 'whirl', dash: 'whirl', spit: 'whirl', toss: 'whirl', fling: 'blast', fuse: 'blast' });
+const BIG = Object.freeze({ maul: 'topple', meet: 'together', loop: 'whirl', rip: 'whirl', dash: 'whirl', spit: 'whirl', toss: 'whirl', fling: 'blast', fuse: 'blast' });
 /* what a hero protects itself with, by the discipline of the move: a shield brought up, or a ward of air. A bandage or a grudge has no sound of its own */
 const GUARD_OF = Object.freeze({ shield: 'guard', sword: 'guard', javelin: 'guard', destruction: 'ward', restoration: 'ward' });
 /* what the hero beside the viewed one holds, by the role key its seat names (src/data/hunt-roles.js ROLE_KEYS), else by its role alone */
@@ -47,8 +47,6 @@ const FUSE_END_MS = 620;
 
 function castSoundOf(ev, r) {
   if (!r.isHero(ev.u)) return null;
-  const move = CAST_SOUND[ev.ability] || MOVE_SOUND[ev.how];
-  if (move) return move;
   if (!ev.plain) {
     if (ev.leap) return 'slam';
     if (ev.wave) return 'wave';
@@ -58,11 +56,6 @@ function castSoundOf(ev, r) {
   const a = ABILITIES[ev.ability];
   return a && (a.type === 'protection' || a.type === 'recovery') && !a.hitPm ? GUARD_OF[a.disciplines[0]] || null : null;
 }
-
-/* an Ultimate Ability by how its cast is drawn (big-moves.js, ultimate-fx.js) */
-const MOVE_SOUND = Object.freeze({ cover: 'behind_me', dry: 'bleed_dry', pour: 'let_go' });
-/* ...and one that throws nothing, by its name */
-const CAST_SOUND = Object.freeze({ white_out: 'white_out' });
 
 /**
  * @param {object} ev  a timeline event
@@ -89,7 +82,6 @@ export function huntSoundOf(ev, r) {
       if (v !== null && ev.t === v) return 'death';
       if (r.isHero(ev.t)) return null;
       return r.isBoss(ev.t) ? (ev.own ? 'boss_end' : 'boss') : 'kill';
-    case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : null;
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
     case 'rare_drop': return 'rare';
     case 'boss_phase': return ev.phase === 'enrage' ? 'enrage' : null;

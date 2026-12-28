@@ -98,10 +98,6 @@
 //     skill"), from its step TREE_SKILL_STEP: a big move of its own beside its `pair`, whose two rows it blocks while it stands on the bar (rivalsOf). A hero
 //     that has not learned it plays the early row in its slot (learnedMove). Whatever names the pair's moves does not name it (isMove)
 //   calls: true = every other hero that reaches the target strikes it with a basic attack of its own (All Together)
-//   rescues: true = the ally row takes the most hurt OTHER hero under its line, at any Health of the caster's, and turns what is on it to the caster (Get Behind Me)
-//   savedLeast: how much of one it waits for
-//   spendsSaved: permille more on the blow for each full Health bar of healing its caster had past full since the last cast (Nothing Wasted; ultimates.js)
-//   drains: permille of what the caster's own Bleeds on each monster it strikes still had to give, landed at once (Bleed Them Dry)
 //   topplesMs: how long the target is down, a Brute and a Warder too, never a boss (Topple)
 //   shownMs: how long its swing is in the air on screen before the blow lands (src/hunt-view/big-moves.js); the fight itself never waits
 //   again: true = once the monster it struck falls, by any hand, it is ready again (Press On). selfStacks: how many stacks its selfStatus lands with (Measured Guard).
@@ -261,9 +257,6 @@ export const ABILITIES = Object.freeze([
      `releases`: each blow taken is one more share, up to its limit). */
   ab({ id: 'give_it_back', n: 'Give It Back', type: 'rune', pair: 'flame_strike', tree: 'gatehouse', disciplines: ['shield'], party: true, lane: 'support', cdMs: 20000, mana: 14,
     target: 'self', selfStatus: 'holding_back', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
-  /* GET BEHIND ME, the Shieldwall's (`tree`): the tank runs to the hero in trouble, and half of what lands on that hero lands on the tank. */
-  ab({ id: 'get_behind_me', n: 'Get Behind Me', type: 'protection', pair: 'shelter', tree: 'shieldwall', disciplines: ['shield'], party: true, lane: 'support', cdMs: 15000, mana: 12,
-    target: 'ally', reach: 7, allyStatus: 'behind_me', rescues: true, whenBelowPct: 70, shownMs: 420, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
      LUNGE opens a monster up: the hero lands 40% more on it until Lunge strikes another first, so the longer the duel the more it gives.
      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
@@ -346,9 +339,6 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 600, status: 'deep_wound', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
   ab({ id: 'windrow', n: 'Windrow', type: 'area', pair: 'harrow', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
     target: 'line', len: 4, maxHits: 5, hitPm: 700, status: 'bleed' }),
-  /* BLEED THEM DRY, the Bloodletting's (`tree`): every wound the hero has open gives what it had left, now. */
-  ab({ id: 'bleed_them_dry', n: 'Bleed Them Dry', type: 'area', pair: 'harrow', tree: 'bloodletting', disciplines: ['dual_axe'], lane: 'offense', cdMs: 14000, mana: 14,
-    target: 'ring', r: 2, maxHits: 8, hitPm: 600, drains: 1700, shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
   ab({ id: 'red_wager', n: 'Red Wager', type: 'recovery', pair: 'red_harvest', disciplines: ['dual_axe'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'wagered', costHpPm: 100, trigger: [{ metric: 'self_hp_pct', op: 'gt', value: 60 }, { metric: 'in_fight', op: 'eq', value: true }] }),
   /* STAGGER, THE HAMMER'S ANSWER TO A WIND-UP (23-spell-audit.md sections 4 and 7, wave 3: Quarry Blow, a copy of Flame Strike with its
@@ -501,9 +491,6 @@ export const ABILITIES = Object.freeze([
     unlock: 35, target: 'area', side: 2, hitPm: 660, element: 'frost', magicXpMult: 1600, versions: [45, 54, 65, 78, 94] }),
   ab({ id: 'ember_bed', n: 'Ember Bed', type: 'control', pair: 'hoarfrost', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_fire_rune',
     unlock: 50, target: 'area', hitPm: 150, element: 'ember', patch: 'ember_bed', magicXpMult: 1600, versions: [22, 26, 32, 38, 46] }),
-  /* WHITE OUT, the Deep Frost's (`tree`): five seconds of snow, and nobody in it can see to shoot (statuses.js `blinds`). */
-  ab({ id: 'white_out', n: 'White Out', type: 'control', pair: 'hoarfrost', tree: 'deep_frost', disciplines: ['destruction'], lane: 'offense', cdMs: 20000, mana: 26, target: 'area', side: 2,
-    hitPm: 500, element: 'frost', status: 'chill', patch: 'white_out', magicXpMult: 1600 }),
   ab({ id: 'hush', n: 'Hush', type: 'protection', pair: 'arcane_barrier', disciplines: ['destruction'], lane: 'support', cdMs: 18000, mana: 30, unlock: 60, target: 'area',
     side: 2, status: 'hushed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }], magicXpMult: 1600 }),
   /* staff — Healer (restoration). Its heals are WATER rune spells (spring water closes wounds, the approved map);
@@ -556,9 +543,6 @@ export const ABILITIES = Object.freeze([
     versions: [25, 30, 36, 43, 52] }),
   ab({ id: 'thorn_ward', n: 'Thorn Ward', type: 'protection', pair: 'protective_ward', disciplines: ['restoration'], lane: 'support', cdMs: 12000, mana: 25, unlock: 35,
     rune: 'chalked_earth_rune', target: 'ally', shieldPm: 1150, base: 18, allyStatus: 'thorned', magicXpMult: 1600, whenBelowPct: 90, versions: [25, 30, 36, 43, 52] }),
-  /* NOTHING WASTED, the Reckoning's (`tree`): what the Staff healed past full comes back out as one bolt. */
-  ab({ id: 'nothing_wasted', n: 'Nothing Wasted', type: 'area', pair: 'green_sickness', tree: 'reckoning', disciplines: ['restoration'], lane: 'offense', cdMs: 15000, mana: 20,
-    target: 'area', hitPm: 1000, spendsSaved: 2500, savedLeast: 400, shownMs: 460, magicXpMult: 1600, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'nettle_field', n: 'Nettle Field', type: 'area', pair: 'green_sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, unlock: 50,
     rune: 'chalked_poison_rune', target: 'area', hitPm: 150, element: 'poison', patch: 'nettles', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   ab({ id: 'held_breath', n: 'Held Breath', type: 'emergency', pair: 'spring_tide', disciplines: ['restoration'], lane: 'support', cdMs: 60000, mana: 120, unlock: 60,

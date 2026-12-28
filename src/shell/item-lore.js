@@ -32,7 +32,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { CROPS, EQUIP_SLOT_META } from '../data/gathering.js';
 import { TRADES, KINDS, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
 import { workSwitchOn } from '../session/work-switch.js';
-import { jobRecipes } from '../core/trades.js';
+import { openJobs } from '../session/open-jobs.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
 /* the flavour lines load by URL, once the town is up (./item-flavour-door.js): never on the town's boot path */
@@ -92,7 +92,7 @@ function index() {
     const lv = Math.max(1, Number(req) || 1);
     if (!(lv >= row.at[trade])) { row.at[trade] = lv; row.row[trade] = rowId || null; }
   };
-  for (const j of jobRecipes()) {
+  for (const j of openJobs()) {
     if (!lit && KINDS[j.kind].ships === 'tools') continue;
     const r = at(j.face);
     (j.stage === 'gather' ? r.from : r.made).push(j.trade);

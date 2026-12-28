@@ -29,13 +29,6 @@
 
 ## v0.3.57 — 2026-12-28 (Venda vários Raros de uma vez)
 
-**Cinco novas Habilidades Supremas.** Cada uma é liberada no oitavo ponto da sua árvore de talentos. Chama Viva está sempre ativa. Adicione as outras quatro à Barra de Ação pela janela Talentos.
-- **Chama Viva** (Fogo Selvagem): suas habilidades de fogo incendeiam os inimigos. Quando um inimigo em chamas morre, o fogo se espalha para até 3 inimigos próximos.
-- **Atrás de Mim** (Muralha de Escudos): protege por 5 segundos o seu aliado mais ferido. Metade do dano dos ataques de monstros contra esse aliado atinge o herói que usa a habilidade.
-- **Nevasca Cegante** (Geada Profunda): atinge uma área com gelo e deixa uma nevasca. Os inimigos dentro dela não podem atacar à distância, exceto os chefes.
-- **Sangria Total** (Sangria): o seu Sangramento nos inimigos próximos causa de uma vez todo o dano que restava, aumentado em 70%.
-- **Nada se Perde** (Acerto de Contas): a cura que passa da Vida cheia é acumulada. Use-a para causar dano a todos os inimigos em uma área.
-
 **Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
 
 **Os serviços de Obra-Prima mostram o que cada herói ganharia antes de você começar.** Uma peça comum também avisa quando a Obra-Prima dela seria uma melhoria.
@@ -96,12 +89,11 @@
 - As cabeças e armas dos heróis não aparecem mais cortadas na Classificação e em outras janelas.
 - Caçadas identifica o seu Melhor XP/h.
 - Na Linha de Frente tem ícone próprio e mostra seus dois efeitos.
+- Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
 
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 
 **Comidas, bebidas e munição fabricadas têm efeitos próprios.** O Suco de Cenoura dá 11% de Velocidade de Ataque por 20 segundos. A Lagosta Cozida reduz em 10% o dano que você recebe por um minuto. Monstros atingidos por Flechas de Aço causam 7% menos dano por 4 segundos. Virotes e pedras de amolar fabricados também têm efeitos. As versões da Loja não têm. O cartão de cada item mostra o efeito e os números.
-
-**Faça equipamento Obra-Prima.** Com Forja e Marcenaria, você transforma uma peça comum em Obra-Prima, com 10 Níveis de Item a mais. O trabalho gasta barras ou tábuas e nunca falha. As cinco primeiras são a Espada de Aço, o Martelo de Guerra de Aço, o Peitoral de Aço, o Cajado de Salgueiro e o Arco Longo de Salgueiro. Você também pode transferir o Traço de um Raro para uma Obra-Prima.
 
 **A Têmpera está duas vezes mais forte.** Cada grau agora dá 4 Níveis de Item em vez de 2, inclusive os graus que você já tem. Os graus 2 a 5 abrem nos Níveis 50, 75, 100 e 125, em vez de 80, 120, 160 e 200. Os preços continuam iguais.
 

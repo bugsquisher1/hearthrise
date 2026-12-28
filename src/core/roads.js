@@ -18,8 +18,7 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ALWAYS_ON, ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, expertiseOf, expertiseFor, TYPE_READS } from '../data/roads.js';
-import { TREE_SKILL_STEP } from '../data/abilities.js';
+import { ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, expertiseOf, expertiseFor, TYPE_READS } from '../data/roads.js';
 
 const R = ROAD_RULES;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -207,7 +206,6 @@ export function effectsOf(b) {
     }
     ranks += n >= RANKED ? bonusWorth(count(b.bonus[r.id])) : 0;
     if (ranks) put(r.rank, ranks, 'road:' + r.id);
-    if (n >= TREE_SKILL_STEP && own(ALWAYS_ON, r.id)) put(ALWAYS_ON[r.id].fx, 1, 'always:' + ALWAYS_ON[r.id].id);
   }
   for (const h of HEARTH) if (count(b.hearth[h.id])) put([h.fx], hearthWorth(b.hearth[h.id]), 'hearth:' + h.id);
   const x = expertiseOf(b.expertise);

@@ -230,7 +230,7 @@ export const DECLARED_SHIFTS = Object.freeze([
      x0.984 and take x1.049 and x1.075, on the played profile x0.947 and x0.922 (over 12 seeds x0.942 and x0.961: the second was near BC-4's edge
      before this, and still is). WHO bleeds moves most: a Hask's Lookout used to stand in the ring beside the hammer and now shoots the back row from where
      it stood watch, so the hammer's share falls 96 to 74 and the staff takes 25 of a hundred. The Warrens' lone hero moves by its dice.
-     The second four's played figure is read again with the off-tank help rule and the five Ultimate Abilities joined (2026-12-27, v0.3.56 against the join): x0.895 on this
+     The second four's played figure is read again with the off-tank help rule joined (2026-12-27, v0.3.56 against the join): x0.895 on this
      guard's own seeds (4,841 to 4,332), x0.907 over 8. */
   Object.freeze({ after: '2026-12-26', grounds: Object.freeze(['coppercap_warrens']), why: 'the packs stand round their rooms (Tyler 2026-12-26)',
     mult: Object.freeze({ coinPerH: 0.957, takenPerH: 0.987, healedPerH: 1.046, storePerH: 1.018 }) }),

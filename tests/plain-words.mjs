@@ -196,7 +196,6 @@ export const APPROVED = Object.freeze(/** @type {[string, string, string?][]} */
   ['Your Heroes', 'your-heading'], ['Your Listings', 'your-heading'],
   ['Above Your Level', 'second-person'],   // the owner's own heading on the Hunts window and in the Depth Guide
   ['Why did we die?', 'we-voice'], ['Dlaczego zginęliśmy?', 'we-voice', 'pl-PL'],   // the owner's own name for the button on the Hunt Report (Tyler, 2026-12-24)
-  ['Bleed Them Dry', 'pronoun-label'],   // an Ultimate Ability's proper name, the owner's 9 of 10 (Tyler, 2026-12-26 17:29Z): the enemies, not a hero
   ['Your Party Awaits', 'your-heading'],   // the first Hunt Report's heading in the prototype the owner approved for the game (Tyler, 2026-12-22 16:21Z)
 ]));
 const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');

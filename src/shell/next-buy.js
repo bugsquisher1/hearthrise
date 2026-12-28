@@ -38,6 +38,7 @@
 // buy is made (goto.js targetOf), where the server prices it again.
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
+import { isShutItem } from '../session/open-jobs.js';
 import { ROOM_PERKS } from '../data/perks.js';
 import { EQUIP_SLOT_META, EQUIP_SLOTS, expandItemSlot } from '../data/gathering.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
@@ -189,7 +190,7 @@ function piecesFor(slot, weight) {
     BY_SLOT = new Map();
     for (const [id, it] of Object.entries(ITEMS)) {
       const w = weightOf(it);
-      if (!w || it.type !== 'armor' || !ARMOUR_SLOTS.includes(it.slot)) continue;
+      if (!w || isShutItem(id) || it.type !== 'armor' || !ARMOUR_SLOTS.includes(it.slot)) continue;
       const k = it.slot + ':' + w;
       if (!BY_SLOT.has(k)) BY_SLOT.set(k, []);
       BY_SLOT.get(k).push(id);
@@ -441,7 +442,7 @@ function nextWeapon(o) {
   const worn = ITEMS[(o.equipment || {}).weapon], level = Number.isInteger(o.level) ? o.level : null;
   if (!worn || level === null) return null;
   const at = (it) => Number(it.iL) || 0;
-  const found = Object.entries(ITEMS).filter(([id, it]) => it && it.slot === 'weapon' && familyOf(it) === familyOf(worn) && at(it) > at(worn) && Number(it.reqLv) > 0
+  const found = Object.entries(ITEMS).filter(([id, it]) => it && !isShutItem(id) && it.slot === 'weapon' && familyOf(it) === familyOf(worn) && at(it) > at(worn) && Number(it.reqLv) > 0
       && fitsLevel(it, level) && !inBag(o, id))
     .sort((a, b) => (a[1].reqLv - b[1].reqLv) || (at(a[1]) - at(b[1])) || (a[0] < b[0] ? -1 : 1));
   for (const [id, it] of found) {

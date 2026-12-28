@@ -54,6 +54,7 @@
 //   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
 //         unlock, the trade's tool and a Party Supplies row show the item's card under the mouse, gone when it leaves; the keyboard opens it on a material; an imbuement
 //         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
+//   WK-26 THE MASTERWORK JOBS ARE CLOSED (2026-12-27): Smithing and Woodcrafting draw none on the desk or a phone, even from a server that sends one; WK-23 opens them for itself
 //   WK-23 A MASTERWORK (2026-12-25): its job stands on the board under its own name, takes the plain piece and the bars, makes one, its amount and time in sight, and Start sends its own order
 //   WK-24 A MASTERWORK AGAINST WHAT IS WORN (Tyler 2026-12-27: "know when it's worth to increase base items"): over Start, each hero who can wear it reads what it
 //         wears now, what the swap changes and the verdict of every other window, with Compare; a worn Rare it beats once its Traits are carried over says so;
@@ -180,6 +181,12 @@ const realHero = (e, slot) => {
   for (const [k, v] of Object.entries(m.skills)) e.skills[k] = { ...e.skills[k], xp: v.xp };
   withServerLevel(e);
   if (slot === 1) { e.equipment.body = 'steel_platebody'; e.temper_steps = { body: { rank: 3, cap: 5, seated: true, seated_tier: 3, item_level: 52, next_at: 100, quote: null } }; }
+};
+
+/* The Masterwork jobs are closed (src/session/open-jobs.js, WK-26), so their own rules open them again for one page */
+const reopened = (then) => async (page) => {
+  await page.route('**/src/session/open-jobs.js*', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("CLOSED = 'finish'", "CLOSED = 'none'") }); });
+  if (then) await then(page);
 };
 
 async function checks(overrides, shots, opts) {
@@ -392,7 +399,7 @@ async function checks(overrides, shots, opts) {
     /* a phone's Work sheet hides what a job uses, but never a job that takes a piece of gear (2026-12-27) */
     if (runs('WK-23')) for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
       const at = ' on a phone at ' + viewport.width + 'x' + viewport.height;
-      const { ctx, page, errors, s, up } = await open({ viewport, touch: true, shippedFonts: true, mutateEnv: masterworkJob });
+      const { ctx, page, errors, s, up } = await open({ viewport, touch: true, shippedFonts: true, before: reopened(), mutateEnv: masterworkJob });
       if (!up || !(await openWin(page, 'g', 'skills-trade')) || !(await wait(page, (q) => !!document.querySelector(q), W + '[data-hs-act="tjob-cat"]', 8000))) { fails.push('WK-23 the Work sheet did not open' + at); await ctx.close(); continue; }
       await page.locator(W + '[data-hs-act="tjob-cat"]', { hasText: 'Smithing' }).tap(); await page.waitForTimeout(400);
       await page.locator(W + '[data-hs-act="tjob-pick"]', { hasText: 'Masterwork' }).tap(); await page.waitForTimeout(400);
@@ -860,7 +867,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-23')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: SLIM.width, height: 768 }]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height;
-      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: masterworkJob });
+      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: reopened(iron), mutateEnv: masterworkJob });
       s.answer = { hr_trade_order_start: (b) => ({ ok: true, at: s.env.now, echo: b.p_recipe }) };
       if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open' + at); await ctx.close(); continue; }
       await click(page, '.wk-tool[data-trade="smithing"]', 300);
@@ -909,7 +916,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-23')) for (const [what, held, error, out, why, red] of [['three swords, the hero hunting', { steel_sword: 3, steel_bar: 500 }, 'busy', '3 Masterwork Steel Swords', null, false],
       ['a locked sword and few bars', { steel_sword: 1, steel_bar: 4 }, 'item_locked', '1 Masterwork Steel Sword', 'Item locked', false], ['a sword and few bars', { steel_sword: 1, steel_bar: 4 }, 'short_inputs', '1 Masterwork Steel Sword', null, true]]) {
-      const shut = { ok: false, error }, { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
+      const shut = { ok: false, error }, { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: reopened(iron), shippedFonts: true, mutateEnv: (e) => {
         masterworkJob(e); e.inventory = held;
         const r = e.trade_jobs.recipes.at(-1); Object.assign(r, { quote: shut, order: shut, each: { lot: 1, ms: HOUR, xp: 3240, level: 24, needs: r.inputs, short: {} } }); } });
       if (!up || !(await openWork(page))) { fails.push('WK-23 the Work window did not open with ' + what); await ctx.close(); continue; }
@@ -917,6 +924,21 @@ async function checks(overrides, shots, opts) {
       await click(page, '[data-id="finish_steel_sword_b2"]', 400);
       const r = await page.evaluate(LOOK, W), line = await page.$eval(W + '.wk-supply', (e) => (e.hidden ? '' : e.firstElementChild.textContent)), said = await page.$eval(W + '.wk-why', (e) => e.textContent);
       if (!r || r.out !== out || (why !== null && said !== why) || red !== /Not enough Steel Bars/.test(line)) fails.push('WK-23 with ' + what + ' the board reads ' + JSON.stringify({ out: r && r.out, said, line }));
+      await ctx.close();
+    }
+    /* ...and while they are closed no list draws one, whatever the server's answer holds (owner 2026-12-27: "Let's hold off on switching it on") */
+    if (runs('WK-26')) for (const [viewport, before] of [[{ width: 1366, height: 768 }, iron], [{ width: 844, height: 390 }, undefined]]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height, phone = !before;
+      const { ctx, page, up } = await open({ viewport, touch: phone, before, shippedFonts: true, mutateEnv: (e) => {
+        masterworkJob(e); e.inventory.willow_staff = 1;
+        for (const r of jobRecipes().filter((x) => x.id === 'finish_willow_staff_b2' || x.id === 'shaft_b0')) e.trade_jobs.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs, quote: { ok: false, error: 'short_inputs' } });
+      } });
+      if (!up || !(phone ? await openWin(page, 'g', 'skills-trade') && await wait(page, (q) => !!document.querySelector(q), W + '[data-hs-act="tjob-cat"]', 8000) : await openWork(page))) { fails.push('WK-26 the Work window did not open' + at); await ctx.close(); continue; }
+      for (const trade of ['Smithing', 'Woodcrafting']) {
+        if (phone) { await page.locator(W + '[data-hs-act="tjob-cat"]', { hasText: trade === 'Smithing' ? trade : 'Crafting' }).tap(); await page.waitForTimeout(400); } else await click(page, '.wk-tool[data-trade="' + trade.toLowerCase() + '"]', 400);
+        const said = await page.$eval(W.trim(), (e) => e.textContent);
+        if (/Masterwork (Steel|Willow)/.test(said) || !new RegExp(trade === 'Smithing' ? 'Bars' : 'Planks').test(said)) fails.push('WK-26 ' + trade + at + ' reads ' + said.slice(0, 300));
+      }
       await ctx.close();
     }
     if (runs('WK-20')) for (const priced of [true, false]) {
@@ -1102,6 +1124,7 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-26 a closed job the server sends is drawn', 'src/session/job-quotes.js', ' || isShutKind(r.kind)) continue;', ') continue;'],
     ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', '(KINDS[r.kind] || {}).sure ? canFinish(r, st.held) : 100', '100'],
     ['WK-24 nobody is told it is no upgrade', 'src/shell/windows/work-iron/who-gains.js', "? '' : 'work.made_none'", "? '' : ''"],
     ['WK-24 the Traits a carry would keep go unsaid', 'src/shell/made-better.js', 'return gains(row) ? row : null;', 'return null;'],

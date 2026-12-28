@@ -94,8 +94,6 @@ export const EFFECTS = Object.freeze({
   fling: eff('self', 1), fuse: eff('self', 1), dash: eff('self', 1),
   /* the Grimoire's pages (PAGES below): how much stronger a curse is on the enemy it moves to */
   pages: eff('self', 1),
-  /* the wand's fire that moves on (FLAME below): the permille of the hero's own burn the next enemy catches */
-  flame: eff('self', 1),
   /* the staff's wave (WAVE below): the share of the hero's Attack it strikes with */
   wave: eff('self', 1),
 });
@@ -127,20 +125,6 @@ export const TWICE = Object.freeze({ loop: LOOP, rip: RIP, fling: FLING, fuse: F
 /* THE WAVE (Breaking Wave): the healing it rides on, which is cast and heals as ever, how far it reaches round the hero, how often it comes, and how long it
    takes to reach its edge (its Stun runs that much longer) */
 export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 20000, ms: 700 });
-
-/* THE FIRE THAT MOVES ON (Living Flame, src/core/hunt/ultimates.js): the hero's fire abilities set what they hit alight, and an enemy that falls burning
-   sets alight at most `most` others within `r` tiles. Fire that has moved on `steps` times goes no farther */
-export const FLAME = Object.freeze({ status: 'living_flame', r: 2, most: 3, steps: 3 });
-
-/* NOTHING WASTED (abilities.js `spendsSaved`): the most healing it holds, permille of a full Health bar. GET BEHIND ME (`rescues`): how many enemies turn */
-export const SAVED = Object.freeze({ most: 2000 }), COVER = Object.freeze({ turns: 3 });
-
-/* AN ULTIMATE ABILITY THAT IS ALWAYS ON (Tyler, 2026-12-26: a tree with no button of its own "gets an equally exciting passive"): what a tree gives from
-   its step TREE_SKILL_STEP (abilities.js) beside the pick made there. It takes no slot and blocks nothing */
-const always = (id, effects) => Object.freeze({ id, fx: Object.freeze(effects) });
-export const ALWAYS_ON = Object.freeze({
-  wildfire: always('living_flame', [Object.freeze({ k: 'flame', bp: 10000 })]),
-});
 
 /* WHICH ABILITY TYPES AN EFFECT'S `type` READS, and the lasting damage that counts as its caster's type: a burn (the Sword's Kindled
    Edge) and a pot's fire (the Crossbow's Firepot) are the Rune Attack that lit them. */

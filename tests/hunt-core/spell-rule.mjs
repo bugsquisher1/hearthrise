@@ -64,8 +64,6 @@ function play(M, id, maxHit, o) {
     sc.atMs = i * 100;
     /* every hero stays wounded and unshelled, so each heal lands whole and each shell recasts over nothing */
     for (const u of units) if (u.side === 'hero') { u.hp = Math.min(u.hp, 50); u.shield = 0; }
-    /* (Bleed Them Dry waits for two that bleed by its own axes: both dummies do. What it drains is no blow of the cast; held: ultimates.mjs) */
-    if (row.drains) for (const m of units) if (m.side === 'mon' && !(m.statuses || []).length) M.status.applyStatus(inst, m, M.status.statusRow('bleed'), { u: 1, maxHit, runeTier: 1 }, sc);
     M.abilities.castAbilities(inst, sc);
     M.status.tickStatuses(inst, sc);
   }
@@ -76,8 +74,7 @@ function play(M, id, maxHit, o) {
 
 const cases = {
   'hits-share-the-blow': (M) => {
-    const rows = Object.values(M.AD.ABILITIES).filter((r) => M.AD.landsBlow(r) && !(r.ammo > 0) && !r.spendsSaved && ROLE[r.disciplines[0]]);
-    /* (Nothing Wasted waits for healing past full Health and hits harder for it, which this rule can't read; held: ultimates.mjs) */
+    const rows = Object.values(M.AD.ABILITIES).filter((r) => M.AD.landsBlow(r) && !(r.ammo > 0) && ROLE[r.disciplines[0]]);
     if (rows.length < 8) return 'fixture: only ' + rows.length + ' damage rows to cast';
     for (const row of rows) {
       const avg = [];

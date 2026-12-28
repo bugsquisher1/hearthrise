@@ -1035,7 +1035,8 @@ export async function sweep(sources, patches, plant = {}) {
         }
         // variable form: resolve ONLY the literal that feeds the oid variable,
         // not every to_regprocedure in the file — those are §-gate existence checks.
-        for (const m of sql.matchAll(new RegExp(`\\b${r[1]}\\s*:=\\s*to_regprocedure\\(\\s*'(public\\.[a-z_][a-z0-9_]*\\([^']*\\))'\\s*\\)`, 'g'))) {
+        // The declare form is read too (3390-work-time-while-working.sql): `v_oid oid := to_regprocedure('public.name(args)')`.
+        for (const m of sql.matchAll(new RegExp(`\\b${r[1]}(?:\\s+(?:constant\\s+)?oid)?\\s*:=\\s*to_regprocedure\\(\\s*'(public\\.[a-z_][a-z0-9_]*\\([^']*\\))'\\s*\\)`, 'g'))) {
           if (SIGLIT.test(m[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1]), m.index); prosrcHits += 1; }
         }
         // …or a regprocedure constant (2980-hunt-again-worn-bar.sql): `c_fn constant regprocedure := 'public.name(args)'::regprocedure`

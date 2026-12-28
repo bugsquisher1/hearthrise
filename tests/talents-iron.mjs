@@ -850,7 +850,7 @@ async function pure(base = ROOT) {
   if (names !== 'club,crossbow,dual_axe,grimoire,javelin,ranged,restoration,sword' || Object.keys(BIG_ELSEWHERE).sort().join() !== 'destruction,shield') fails.push('TI-13 the weapon types with a big move read ' + names);
   /* an ability a Road teaches comes with its eighth step: it has no Talent to pick, and the window names it as it names the others */
   const taught = ROADS.filter((r) => skillOf(r.id)), both = taught.filter(bigOf).map((r) => r.id);
-  if (taught.map((r) => r.id).sort().join() !== 'bloodletting,deep_frost,gatehouse,pathfinder,reckoning,shieldwall,siege,wildfire' || both.length || taught.some((r) => !bigIn(r))) fails.push('TI-13 the Roads that teach an ability read ' + taught.map((r) => r.id + ' ' + bigIn(r)).join() + ', and a Talent beside one on ' + both.join());
+  if (taught.map((r) => r.id).sort().join() !== 'gatehouse,pathfinder,siege' || both.length || taught.some((r) => !bigIn(r))) fails.push('TI-13 the Roads that teach an ability read ' + taught.map((r) => r.id + ' ' + bigIn(r)).join() + ', and a Talent beside one on ' + both.join());
   /* nearly every hero is on Auto-Allocate, which never takes one: with nothing left to spend the window opens on it; with a point to spend, or by hand, on the next step */
   const opensOn = (o, steps) => { const sec = talentsAt(51, 'javelin', [handBuild('javelin', steps, {}, o.b)], { auto: o.auto }), sc = { view: 'javelin', weapon: 'javelin', sel: null, pick: null }; settle(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, sc), sc); return sc.sel; };
   const ALL = { long_throw: 12, pinned_down: 7, rear_guard: 6 }, TAKEN = { pinned_down: 12, long_throw: 7, rear_guard: 6 }, spot = stepSel('pinned_down', BIG_AT);

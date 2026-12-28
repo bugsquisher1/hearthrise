@@ -41,7 +41,7 @@ export const SETGUIDE = {
   top_weapon_v6: 'Segundo Tanque',
   top_food: 'Comida e Bebida',
   top_food_1: 'Comida restaura vida. Bebida restaura mana.',
-  top_food_2: 'Os suprimentos carregados são usados primeiro. Quando acabam, dá para comprar mais com ouro automaticamente. A caçada termina quando o ouro acaba.',
+  top_food_2: 'Os heróis pegam comida e bebida do Depósito quando a caçada começa e repõem os suprimentos enquanto caçam. Quando o Depósito fica sem estoque, mais suprimentos podem ser comprados automaticamente com ouro. A caçada termina quando os suprimentos acabam e não é possível comprar mais.',
   top_food_3: 'Peixe e carne crus precisam ser cozidos no Trabalho antes do uso.',
   top_bar: 'Barra de Ação',
   top_bar_1: 'Cada espaço guarda uma habilidade com até 3 condições.',

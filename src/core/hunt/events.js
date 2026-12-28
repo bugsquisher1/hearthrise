@@ -33,8 +33,8 @@ export const EVENT_TYPES = Object.freeze({
   /* leash.js / pull-cycle.js */
   pack_reset: Object.freeze(['pocket']),
   pull: Object.freeze(['pocket']),
-  /* pull-cycle.js: `n` monsters of pocket `from`'s pack heard a long fight and walk in on pocket `pocket`'s (ground-danger.js next_pack) */
-  pack_joins: Object.freeze(['pocket', 'from', 'n']),
+  /* pull-cycle.js: pack `next` heard a long fight, and `n` of its monsters walk in on the one at `pocket` (ground-danger.js next_pack) */
+  pack_joins: Object.freeze(['pocket', 'next', 'n']),
   respawn: Object.freeze(['pocket']),
   wipe: Object.freeze([]),
   /* danger.js: a pull on the Danger scale ended. step: the step it was made at; to: the step the next is made at; low: the lowest HP any

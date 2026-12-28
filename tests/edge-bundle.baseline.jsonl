@@ -464,3 +464,4 @@
 {"id":"e018892c","on":"2026-12-28","fn":"hr-accrue","bytes":90,"why":"The 18 other Ultimates tuned: Breaking Wave's reach, Let It Fly's one Bleed, and where each stands in the row lists"}
 {"id":"eda6fcb2","on":"2026-12-28","fn":"hr-accrue","bytes":230,"why":"Auto-Allocate leaves the Vow of Wildfire to the player (a real party lost heroes with it at Depth 35)"}
 {"id":"af2e8a51","on":"2026-12-28","fn":"hr-accrue","bytes":9979,"why":"All 30 Ultimate Abilities joined v0.3.58 (Tyler's yes 2026-12-28)"}
+{"id":"f793cb16","on":"2026-12-28","fn":"hr-accrue","bytes":6636,"why":"What a ground's monsters do deep on Bold (src/core/hunt/ground-danger.js and its rows, Tyler 2026-12-28) is played by the fight itself"}

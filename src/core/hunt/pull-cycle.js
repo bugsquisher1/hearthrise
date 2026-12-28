@@ -519,7 +519,7 @@ function nextPackHears(inst, p, sc) {
   }
   if (!come.length) return;
   staleIndex(inst);
-  sc.emit(makeEvent('pack_joins', sc.atMs, { pocket: p, from: q, n: come.length }));
+  sc.emit(makeEvent('pack_joins', sc.atMs, { pocket: p, next: q, n: come.length }));
 }
 
 /** Phase-AI hook: travel, pull, fight, regroup; the pocket route (PC-03..13). */

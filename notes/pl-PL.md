@@ -2,8 +2,6 @@
 
 **Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.
 
-**Twórz Mistrzowski ekwipunek.** Kowalstwo i Stolarstwo pozwalają zmienić zwykłą część ekwipunku w Mistrzowską, o 10 poziomów przedmiotu wyższą. Praca zużywa sztabki lub deski i zawsze się udaje. Pierwsze pięć to Stalowy Miecz, Stalowy Młot Bojowy, Stalowy Napierśnik, Wierzbowy Kostur i Wierzbowy Długi Łuk. Możesz też przenieść Cechę z przedmiotu Rzadkiego na przedmiot Mistrzowski.
-
 **Hartowanie jest dwa razy mocniejsze.** Każda ranga daje teraz 4 poziomy przedmiotu zamiast 2, także te, które już masz. Rangi od 2 do 5 otwierają się na poziomach 50, 75, 100 i 125 zamiast 80, 120, 160 i 200. Ceny się nie zmieniły.
 
 **Mniejsze poprawki.**

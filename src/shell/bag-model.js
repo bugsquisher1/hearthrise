@@ -42,7 +42,7 @@ import { imbuePartUses } from '../data/imbue-rules.js';
 import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js'; import { workSwitchOn } from '../session/work-switch.js';
+import { openJobs } from '../session/open-jobs.js'; import { BENCH_GOODS } from '../data/bench-goods.js'; import { workSwitchOn } from '../session/work-switch.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
@@ -86,7 +86,7 @@ function inputSet() {
   if (INPUTS) return INPUTS;
   INPUTS = new Set();
   for (const id of REMAINS) INPUTS.add(id);
-  for (const j of jobRecipes()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);
+  for (const j of openJobs()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);
   return INPUTS;
 }
 
@@ -96,7 +96,7 @@ let MADE = null;
 function madeSet() {
   if (MADE) return MADE;
   MADE = new Set();
-  for (const j of jobRecipes()) MADE.add(j.face);
+  for (const j of openJobs()) MADE.add(j.face);
   for (const n of Object.values(CROPS)) if (n && n.prod) MADE.add(n.prod);
   return MADE;
 }
@@ -260,7 +260,7 @@ let COOKS = null;
 export function cookOf(id) {
   if (!COOKS) {
     COOKS = new Map();
-    for (const j of jobRecipes()) {
+    for (const j of openJobs()) {
       if (j.trade !== 'cooking' || kindOf(j.face) !== 'food') continue;
       for (const input of Object.keys(j.inputs)) { const had = COOKS.get(input); if (!had || j.R < had.R) COOKS.set(input, j); }
     }

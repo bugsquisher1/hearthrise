@@ -107,11 +107,7 @@
 :root[data-phone] .ph-said { margin: 4px 0 0; color: var(--k-label); }
 :root[data-phone] .ph-said:empty { display: none; }
 :root[data-phone] .ph-acts { display: flex; gap: 8px; margin-top: 8px; }
-:root[data-phone] .ph .ph-acts > .hh-tool { flex: 1 1 0; min-width: 0; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; margin: 0; padding: 0 2px; border: 8px solid; border-image: url('../../assets/ui/iron/kit/btn.png') 4 fill / 8px repeat; background: none; box-shadow: none; image-rendering: pixelated; font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .02em; color: var(--k-btn); text-align: center; }
-:root[data-phone] .ph .ph-acts > .hh-tool:active { border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
-:root[data-phone] .ph .ph-acts > .is-primary { border-image-source: url('../../assets/ui/iron/kit/btn-primary.png'); color: var(--k-btn-sel); }
-:root[data-phone] .ph .ph-acts > .is-primary:active { border-image-source: url('../../assets/ui/iron/kit/btn-primary-down.png'); }
-:root[data-phone] .ph .ph-acts > :disabled { border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); color: var(--k-meta); }
+:root[data-phone] .ph .ph-acts > .hh-tool { flex: 1 1 0; min-width: 0; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; margin: 0; padding: 0 2px; text-align: center; }   /* its paint: shell.css, the one home of a press */
 :root[data-phone] .ph-acts > [data-pic] > i { flex: none; width: 20px; height: 20px; background: center / 20px 20px no-repeat; image-rendering: pixelated; }
 :root[data-phone] .ph-acts > [data-pic="map"] > i { background-image: url('../../assets/ui/iron/hud/nav-map.png'); }
 :root[data-phone] .ph-acts > [data-pic="work"] > i { background-image: url('../../assets/ui/iron/hud/nav-work.png'); }

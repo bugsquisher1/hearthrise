@@ -8,7 +8,7 @@
 -- hr_hunt_condition_metrics  ⟦metrics⟧ full replace: Blades Home and Blades Away, and the last skill used may be one of Spirit Blades'.
 -- hr_hunt_role_rules         ⟦role-rules⟧ full replace: the default moves of a hero with no bar of its own, Spirit Blades' five in the Melee set, the
 --   sword alone's out (a sword held without a shield plays Sword and Shield's).
--- hr_hunt_place_bar          one literal replaced (read only): the most each area ability can hit, with Spirit Blades'.
+-- hr_hunt_place_bar          read only: the most each area ability can hit, with Spirit Blades', and a saved slot of a move no weapon has is empty.
 -- hr_hunt_ultimates          3504's list restated whole with Every Blade, Dead Center and One for Each. Internal, same signature and grants.
 -- No player row moves. EXPLOIT SURFACE: none new, a condition only decides when a hero casts and each is checked by hr_hunt_cond_check.
 -- REVERSIBILITY: re-apply 3501's metrics and list, 2860's, 3082's and 3432's role rules and 3504's hr_hunt_ultimates.
@@ -24,6 +24,25 @@ begin
 end $mig$;
 
 -- ── §1 THE CONDITION METRICS ─────────────────────────────────────────────────
+-- WHOLE-LIST GUARD: hr_hunt_condition_metrics, hr_hunt_role_rules
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_hunt_condition_metrics', 'hr_hunt_role_rules']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_hunt_condition_metrics;
 insert into public.hr_hunt_condition_metrics (metric, kind, ops, lo, hi, subjects, slot_only, vals) values
 -- ⟦metrics⟧
@@ -138,6 +157,23 @@ begin
   execute replace(v_def, c_was, c_now);
 end $mig$;
 
+-- A saved slot of an ability no weapon has (the sword alone's Parry) plays nothing, so it holds no place: the default moves stand there, as the
+-- engine plays them (src/core/hunt/conditions.js placeBar). Without this the page showed a dead Parry while the fight played the default moves.
+do $mig$
+declare
+  v_def text := replace(pg_get_functiondef('public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure), chr(13), '');
+  c_was constant text := $o$    v_list := v_list || jsonb_build_array(v_d);
+  end loop;$o$;
+  c_now constant text := $n$    -- SPIRIT-BLADES-BAR (3575): a move no weapon has holds no place
+    if v_d->'action'->>'type' = 'ability' and not exists (select 1 from public.hr_hunt_abilities ab where ab.ability_id = v_d->'action'->>'id') then v_d := 'null'::jsonb; end if;
+$n$ || c_was;
+begin
+  if strpos(v_def, 'SPIRIT-BLADES-BAR (3575)') > 0 then return; end if;
+  if (length(v_def) - length(replace(v_def, c_was, ''))) <> length(c_was) then
+    raise exception 'PRECONDITION: hr_hunt_place_bar does not place a saved slot as 1933-weapon-abilities-bar.sql wrote it: re-derive this file'; end if;
+  execute replace(v_def, c_was, c_now);
+end $mig$;
+
 -- ── §3b THE THREE ULTIMATE ABILITIES A BAR SHOWS (3504's list, whole: pinned equal by tests/start-food.mjs SF-ULT) ──
 create or replace function public.hr_hunt_ultimates()
 returns jsonb language sql immutable set search_path = public, pg_catalog as $fn$
@@ -208,3 +244,23 @@ begin
   if has_function_privilege('anon', 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)', 'execute') then raise exception 'VERIFY: a client may call hr_hunt_place_bar'; end if;
 end $$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

@@ -16,7 +16,8 @@
 // THE CURVE. It starts at Depth `from`, is full at `full`, and eases in a straight line to Depth 35, where the monsters themselves have grown. Bold only: a
 // stance that falls back is as it was, and so is a hunt that fell to Steady after a death.
 // MEASURED (ten real parties raised to each ground, prepared, ten-hour nights, Tyler's target one night in 20 at Depth 25 and one in 4 at 35).
-// Bellstone Cut was tried with weaker archers and lost nobody, so it has none.
+// Bellstone Cut was tried with weaker archers and lost nobody, so it has none. Muster Barrows eases the most: at 1400 one of the four live parties past Depth
+// 25 lost a hero in 5 nights of 8, at 700 in 1 (Tyler: "make sure those people don't die with the update").
 //
 // PURE ESM. Data only. Read by src/core/hunt/ground-danger.js alone in the fight, and by the Hunts window for the words.
 // ════════════════════════════════════════════════════════════════════════
@@ -34,7 +35,7 @@ export const GROUND_DANGER = Object.freeze({
   coppercap_warrens: row({ kind: 'protector', guards: pair(180, 150), hits: { all: pair(540, 450) } }),
   the_icehouse: row({ kind: 'archers', hits: bows(pair(1120, 800), pair(210, 150)) }),
   the_slake: row({ kind: 'next_pack', afterS: 45, joins: pair(8, 5), hits: { all: pair(264, 165) } }),
-  muster_barrows: row({ kind: 'hunters', hits: { stalker: pair(1960, 1400) } }),
+  muster_barrows: row({ kind: 'hunters', hits: { stalker: pair(1960, 700) } }),
   pyre_field: row({ kind: 'next_pack', afterS: 43, joins: pair(8, 5), hits: { all: pair(300, 200) } }),
   krells_hold: row({ kind: 'protector', guards: pair(207, 180), hits: { all: pair(495, 430) } }),
   the_tanyards: row({ kind: 'archers', hits: bows(pair(2106, 1560), pair(527, 390)) }),

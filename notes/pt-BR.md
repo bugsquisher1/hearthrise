@@ -1,3 +1,8 @@
+## v0.3.57 — 2026-12-28 (Correções na janela de Natal e no Mercado)
+
+- A janela de Natal não treme mais em telas menores.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
+
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 
 **Comidas, bebidas e munição fabricadas têm efeitos próprios.** O Suco de Cenoura dá 11% de Velocidade de Ataque por 20 segundos. A Lagosta Cozida reduz em 10% o dano que você recebe por um minuto. Monstros atingidos por Flechas de Aço causam 7% menos dano por 4 segundos. Virotes e pedras de amolar fabricados também têm efeitos. As versões da Loja não têm. O cartão de cada item mostra o efeito e os números.

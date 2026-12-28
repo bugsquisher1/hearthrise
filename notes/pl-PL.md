@@ -1,3 +1,8 @@
+## v0.3.57 — 2026-12-28 (Poprawki świątecznego okna i Targu)
+
+- Świąteczne okno nie drży już na mniejszych ekranach.
+- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
+
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 
 **Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.

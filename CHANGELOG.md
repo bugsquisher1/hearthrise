@@ -5,6 +5,11 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.57 — 2026-12-28 (Christmas Window and Market Fixes)
+
+- The Christmas window no longer shakes on smaller screens.
+- The Market's Browse list now updates by itself when an item is sold.
+
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 
 **Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.

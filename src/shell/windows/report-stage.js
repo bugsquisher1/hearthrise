@@ -17,10 +17,9 @@ import { rows, text, prop, cls, attr, style, element } from '../../render/paint.
 import { whole, gold, listWords, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { phoneLook } from '../../render/phone-look.js';
-import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../render/outfit-sprite.js';
-import { lookColors } from '../../data/outfits.js';
+import { FIGURE } from '../../render/outfit-sprite.js';
 import { heroSprite } from '../../session/hero-look.js';
-import { outfitOf, levelOf } from '../../session/character-sections.js';
+import { levelOf } from '../../session/character-sections.js';
 import { nameOf, equipmentOf, roleOf } from '../../session/item-sections.js';
 import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piece-sections.js';
 import { storePieces } from '../../session/piece-intents.js';
@@ -48,6 +47,7 @@ import { skillWord } from '../training-words.js';
 import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
+import { drawHero, drawRole, wantArt } from './report-heroes.js';
 import { actReportCache } from './report-cache.js';
 import { wearAll } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
@@ -178,27 +178,6 @@ export function heroFor(heroes, verdicts, viewed) {
   const order = [viewed].concat(heroes.filter((o) => o !== viewed)).filter((o) => o && heroes.includes(o));
   const by = (k) => order.find((o) => leads(verdicts.get(o.slot), k)), suits = (v) => !!v && (v.key === 'down' || v.key === 'same') && !!v.row && !v.row.offRole && !v.row.otherArm;
   return (by('best') || by('side') || order.find((o) => suits(verdicts.get(o.slot))) || viewed).slot;
-}
-
-/* the hero art this page has asked for, one ask a set of sprites */
-let ART = null, MASKS = null, artKey = '', gen = 0;
-function wantArt(doc, sprites) {
-  const key = [...new Set(sprites)].sort().join('|');
-  if (!doc.baseURI || artKey === key) return;
-  artKey = key;
-  const v = new URL(import.meta.url).searchParams.get('v') || '', list = key.split('|');
-  outfitArt(doc, v, list).then((a) => { if (artKey === key) { ART = a; gen++; } }).catch(() => { if (artKey === key) artKey = ''; });
-  outfitMasks(doc, v, list).then((m) => { if (artKey === key) { MASKS = m; gen++; } }).catch(() => {});
-}
-function drawHero(canvas, cs, doc) {
-  const sprite = heroSprite(cs), dyes = /** @type {string[]} */ (dyesOf(lookColors(sprite, (outfitOf(cs) || {}).base || null), doc)), sig = sprite + '|' + dyes.join(',') + '|' + gen;
-  if (ART && canvas.getAttribute('data-sig') !== sig && drawOutfit(canvas, ART, sprite, { dir: 's', scale: 1, dyes, masks: MASKS, crop: FIGURE })) attr(canvas, 'data-sig', sig);
-}
-
-/* a role to come, drawn as its starting look (report.css shades it) */
-function drawRole(canvas, set) {
-  const sprite = roleSprite(set), sig = sprite + '|' + gen;
-  if (ART && canvas.getAttribute('data-sig') !== sig && drawOutfit(canvas, ART, sprite, { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-sig', sig);
 }
 
 /* a bonus every fighting style shares is one row ("All accuracy +1"), so a necklace's six say themselves in two */

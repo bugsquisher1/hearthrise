@@ -262,6 +262,8 @@
 /* A quest's reward (quest-card.js): its items in a row under the words, each with its count and its name. */
 .hs-quest-pays { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .hs-quest-pays > i { font-style: normal; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); flex-basis: 100%; }
+.hs-quest-step { font-size: var(--t-micro); color: var(--ink-3); }
+.hs-coach-foot:has(> .hs-quest-step) { flex-wrap: wrap; }
 .hs-quest-pay { display: inline-flex; align-items: center; gap: 4px; }
 .hs-quest-pay .hh-icon { width: 32px; height: 32px; image-rendering: pixelated; }
 .hs-quest-pay > b { font-variant-numeric: lining-nums tabular-nums; color: var(--gold-2); }
@@ -321,7 +323,7 @@
 :root[data-ui="iron"] .hs-launch[data-idle-ring] { outline-color: var(--k-ember-3); outline-offset: 3px; animation-name: hs-coach-beat; }
 :root .hs-launchers .hs-launch.hs-launch[data-idle-ring]::before { display: none; }   /* its name gives way to the words */
 .hs-idle-word {
-  position: absolute; z-index: 11; top: calc(100% + 6px); right: 0; padding: 3px 8px; white-space: pre; pointer-events: none;
+  position: absolute; z-index: 11; top: calc(100% + 6px); right: 0; padding: 3px 8px; white-space: pre;
   font: 700 var(--t-micro) var(--f-ui); color: var(--ink); background: var(--bg-2); border: 1px solid var(--steel-btn);
 }
 :root[data-ui="iron"] .hs-idle-word { top: auto; bottom: calc(100% + 12px + var(--dock-up, 0px)); right: calc(-1 * var(--dock-over, 0px)); font-size: var(--t-small); color: var(--m-bone-1); background: var(--k-body); border-color: var(--k-bronze-d); }
@@ -813,7 +815,7 @@
   /* What next's other goals on a phone: a press away, scrolled inside the card's room (QA 2026-11-04: the one goal had no More). */
   .hs-coach-also { max-height: 96px; overflow-y: auto; }
   .hs-win-coach > .hs-pointer { margin: 6px 10px 0; }
-  .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(round(down, 100vh / 3 - 100px - var(--coach-foot), 1lh) + .5lh); }
+  .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: max(2lh, calc(round(down, 100vh / 3 - 100px - var(--coach-foot), 1lh) + .5lh)); }
   .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: absolute; margin: 0; top: 10px; left: calc(min(400px, 48vw) + 5px - 100vw); }
   .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) { width: min(340px, calc(50vw - 56px)); max-height: calc(100vh - 200px); }
   .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(round(down, 100vh - 256px - var(--coach-foot) - .5lh, 1lh) + .5lh); }

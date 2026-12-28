@@ -160,6 +160,7 @@
 :root[data-ui="iron"] .hk-what { display: grid; gap: 1px; min-width: 0; }
 :root[data-ui="iron"] .hk-what > b { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hk-what > small { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .hk-group.is-quest .hk-what > small { white-space: pre-line; }
 :root[data-ui="iron"] .hk-end { font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .hk-end:empty { display: none; }
 :root[data-ui="iron"] .hk-task.is-claim .hk-what > b { color: var(--k-new); }

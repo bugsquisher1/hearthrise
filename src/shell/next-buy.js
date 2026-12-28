@@ -49,6 +49,7 @@ import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { huntEquipOf } from '../session/hunt-equip-sections.js';
+import { owedOf } from '../session/quest-sections.js';
 import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, huntBlockOf, keyRingOf } from '../session/item-sections.js';
 import { weaponGlowOf } from '../session/weapon-glow-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
@@ -93,8 +94,8 @@ function findOffhand(o) {
 const weightOf = (it) => (it && ARMOUR_WEIGHT[it.armourClass]) || null;
 
 /* BOUGHT AND NOT WORN (critic 2026-12-13 C2-F19: the Shop named its next piece while the last one sat in the bag): a piece the bag already
-   holds is never the buy; Equip upgrades or the hero's Level is what it waits on, never more gold. */
-const inBag = (o, id) => (o.bag || []).some((r) => r && r.id === id && r.qty > 0);
+   or the account's Storage holds (reviewed 2026-12-28: four weapons bought beside the same four, a quest's, in Storage) is never the buy; Equip upgrades or the hero's Level is what it waits on, never more gold. */
+const inBag = (o, id) => (o.bag || []).concat(o.bank || [], o.owed || []).some((r) => r && r.id === id && r.qty > 0);
 
 /* NEVER A PIECE FAR BEHIND THE HERO (designer, 12-targets 23.8 (1), QA pass 15: "Next buy: Fang Studs (195 gp)" at Level 100). A piece is
    named only within TIERS_BEHIND gear tiers of the highest MATERIAL_TIERS row the hero's Level wears; past that the line is a find of the
@@ -411,7 +412,7 @@ function inputsOf(cs, plan) {
   const chosen = dressWeight(eq);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
-    home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces,
+    home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), owed: owedOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces,
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, full: !!h && !!h.ended && h.endReason === 'bag_full', glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }
 

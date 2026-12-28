@@ -11,7 +11,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
 import { streamerOn } from '../render/streamer.js';
 import { pathShows } from '../session/path-sections.js';
-import { questLed } from '../session/quest-sections.js';
+import { stepShuts } from '../session/quest-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
@@ -154,7 +154,7 @@ export function renderLaunchers(ctx) {
   const marks = marksFor(ctx), plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id, marks), group = (e) => groupHtml(ctx, e, open, ring, menu, too, marks);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) && (!questLed(heroesHeld(ctx)) || pathShows(heroesHeld(ctx), ctx.account)('talents')) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + soundHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('') + soundHtml(ctx);
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) && !(stepShuts(heroesHeld(ctx)) || (() => false))('talents') ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + soundHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('') + soundHtml(ctx);
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 

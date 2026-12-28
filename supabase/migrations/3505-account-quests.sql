@@ -19,8 +19,8 @@
 -- WHERE A PAY GOES: into the bag of the hero it is for while that hero is in town and has room, else to the account's Storage. With no room in either,
 --   nothing is paid and nothing is written (bag_full): never half a pay.
 -- TWO TABS, A DOUBLE PRESS: the insert is `on conflict do nothing` on the primary key, so the second waits for the first one's commit and pays nothing.
--- EXPLOIT SURFACE: the client names a quest and a slot; the server knows the rest. What an account can be paid in its whole life is hr_quest_pays, and it sells
---   for less than a party earns in ten minutes at Level 5. Another account is never touched. LOCKS: the heroes paid, by slot, then Storage's key.
+-- EXPLOIT SURFACE: the client names a quest and a slot; the server knows the rest. What an account can be paid in its whole life is hr_quest_pays: about 12,900 gp
+--   of goods at their full item value, over Levels 1 to 18. Another account is never touched. LOCKS: the heroes paid, by slot, then Storage's key.
 -- COST: an older account reads two rows by primary key an envelope; a new one also reads the facts of its open quests, each by an index.
 -- REVERSIBLE: delete the hr_state_sections row and revoke the verb. Keep account_quests.
 -- ════════════════════════════════════════════════════════════════════════
@@ -40,7 +40,8 @@ create table if not exists public.hr_quests (
   quest_id text primary key check (quest_id ~ '^[a-z0-9_]{1,32}$'),
   ord      int  not null unique check (ord > 0),
   level    int  not null check (level between 1 and 200),
-  fact     text not null check (fact in ('cellar', 'hunted', 'talents', 'task', 'trade', 'planted', 'level', 'tower', 'house')),
+  fact     text not null check (fact in ('cellar', 'hunted', 'talents', 'task', 'trade', 'planted', 'level', 'tower', 'house', 'returned', 'again',
+                                          'bought', 'bar', 'risk', 'burned', 'loadout', 'blessed', 'chest', 'temper', 'market', 'imbue', 'friend', 'clan')),
   arg      text,
   n        int  not null check (n > 0)
 );
@@ -58,18 +59,38 @@ delete from public.hr_quest_pays;
 delete from public.hr_quests;
 insert into public.hr_quests (quest_id, ord, level, fact, arg, n) values
   ('mill_cellar', 1, 1, 'cellar', null, 1),
-  ('sewer', 2, 5, 'hunted', 'millrace_sewer', 1),
-  ('talents', 3, 6, 'talents', null, 1),
-  ('task', 4, 7, 'task', null, 1),
-  ('meal', 5, 8, 'trade', 'cooking', 1),
-  ('farm', 6, 9, 'planted', null, 1),
-  ('iron', 7, 9, 'level', null, 10),
-  ('tower', 8, 10, 'tower', null, 1),
-  ('hearth', 9, 11, 'level', null, 11),
-  ('fish', 10, 11, 'trade', 'fishing', 1),
-  ('havora', 11, 12, 'level', null, 12),
-  ('training', 12, 13, 'level', null, 13),
-  ('house', 13, 14, 'house', null, 1);
+  ('sewer', 2, 5, 'returned', 'millrace_sewer', 1),
+  ('talents', 3, 5, 'talents', null, 1),
+  ('bar', 4, 5, 'bar', null, 2),
+  ('task', 5, 5, 'task', null, 1),
+  ('meal', 6, 5, 'trade', 'cooking', 1),
+  ('gear', 7, 5, 'bought', null, 1),
+  ('again', 8, 5, 'again', 'gear', 1),
+  ('bestiary', 9, 6, 'level', null, 6),
+  ('havora', 10, 6, 'level', null, 6),
+  ('hearth', 11, 6, 'burned', null, 1),
+  ('thicket', 12, 8, 'hunted', 'meadowbrook_thicket', 1),
+  ('farm', 13, 8, 'planted', null, 1),
+  ('iron', 14, 9, 'level', null, 10),
+  ('tower', 15, 10, 'tower', null, 1),
+  ('chest', 16, 10, 'chest', null, 1),
+  ('risk', 17, 10, 'risk', null, 1),
+  ('ratking', 18, 10, 'hunted', 'millrace_sewer_called', 1),
+  ('blessing', 19, 11, 'blessed', null, 1),
+  ('fish', 20, 11, 'trade', 'fishing', 1),
+  ('wickstead', 21, 12, 'hunted', 'wickstead', 1),
+  ('mine', 22, 12, 'trade', 'mining', 1),
+  ('craft', 23, 12, 'trade', 'smithing', 1),
+  ('training', 24, 13, 'level', null, 13),
+  ('loadout', 25, 13, 'loadout', null, 1),
+  ('house', 26, 14, 'house', null, 1),
+  ('temper', 27, 15, 'temper', null, 1),
+  ('market', 28, 15, 'market', null, 1),
+  ('mosslight', 29, 16, 'hunted', 'mosslight_glade', 1),
+  ('imbue', 30, 16, 'imbue', null, 1),
+  ('maze', 31, 18, 'hunted', 'quickthorn_maze', 1),
+  ('friend', 32, 6, 'friend', null, 1),
+  ('clan', 33, 15, 'clan', null, 1);
 insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('mill_cellar', 'each', 'club', 'bronze_gauntlets', 1),
   ('mill_cellar', 'each', 'dual_axes', 'bronze_gauntlets', 1),
@@ -89,10 +110,33 @@ insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('mill_cellar', 'each', 'ranger', 'leather_belt', 1),
   ('mill_cellar', 'each', 'scythe', 'bronze_belt', 1),
   ('mill_cellar', 'each', 'tank', 'bronze_belt', 1),
-  ('sewer', 'lead', '', 'turnip_juice', 40),
+  ('sewer', 'each', '', 'traveler_cape', 1),
   ('talents', 'each', '', 'copper_ring', 1),
-  ('task', 'each', '', 'hunter_necklace', 1),
-  ('meal', 'lead', '', 'cooked_shrimp', 100),
+  ('bar', 'each', 'club', 'bronze_boots', 1),
+  ('bar', 'each', 'dual_axes', 'bronze_boots', 1),
+  ('bar', 'each', 'grimoire', 'apprentice_boots', 1),
+  ('bar', 'each', 'healer', 'apprentice_boots', 1),
+  ('bar', 'each', 'javelin', 'leather_boots', 1),
+  ('bar', 'each', 'mage', 'apprentice_boots', 1),
+  ('bar', 'each', 'ranger', 'leather_boots', 1),
+  ('bar', 'each', 'scythe', 'bronze_boots', 1),
+  ('bar', 'each', 'tank', 'bronze_boots', 1),
+  ('task', 'each', 'club', 'bronze_platebody_fine', 1),
+  ('task', 'each', 'dual_axes', 'bronze_platebody_fine', 1),
+  ('task', 'each', 'grimoire', 'apprentice_body_fine', 1),
+  ('task', 'each', 'healer', 'apprentice_body_fine', 1),
+  ('task', 'each', 'javelin', 'leather_body_fine', 1),
+  ('task', 'each', 'mage', 'apprentice_body_fine', 1),
+  ('task', 'each', 'ranger', 'leather_body_fine', 1),
+  ('task', 'each', 'scythe', 'bronze_platebody_fine', 1),
+  ('task', 'each', 'tank', 'bronze_platebody_fine', 1),
+  ('meal', 'each', '', 'hunter_necklace', 1),
+  ('gear', 'lead', '', 'turnip_juice', 40),
+  ('again', 'lead', '', 'cooked_shrimp', 100),
+  ('bestiary', 'lead', '', 'cooked_shrimp', 40),
+  ('havora', 'lead', '', 'turnip_juice', 60),
+  ('hearth', 'lead', '', 'big_bones', 50),
+  ('thicket', 'each', '', 'graypelt_cloak', 1),
   ('farm', 'lead', '', 'turnip_seed', 12),
   ('iron', 'each', 'club', 'iron_warhammer', 1),
   ('iron', 'each', 'dual_axes', 'iron_hatchets', 1),
@@ -104,9 +148,54 @@ insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('iron', 'each', 'scythe', 'iron_scythe', 1),
   ('iron', 'each', 'tank', 'iron_sword', 1),
   ('tower', 'lead', '', 'tower_key_bronze', 1),
-  ('hearth', 'lead', '', 'big_bones', 50),
+  ('chest', 'lead', '', 'tower_key_bronze', 1),
+  ('risk', 'each', 'club', 'iron_belt', 1),
+  ('risk', 'each', 'dual_axes', 'iron_belt', 1),
+  ('risk', 'each', 'grimoire', 'adept_belt', 1),
+  ('risk', 'each', 'healer', 'adept_belt', 1),
+  ('risk', 'each', 'javelin', 'studded_belt', 1),
+  ('risk', 'each', 'mage', 'adept_belt', 1),
+  ('risk', 'each', 'ranger', 'studded_belt', 1),
+  ('risk', 'each', 'scythe', 'iron_belt', 1),
+  ('risk', 'each', 'tank', 'iron_belt', 1),
+  ('ratking', 'each', 'club', 'iron_helm', 1),
+  ('ratking', 'each', 'dual_axes', 'iron_helm', 1),
+  ('ratking', 'each', 'grimoire', 'adept_helmet', 1),
+  ('ratking', 'each', 'healer', 'adept_helmet', 1),
+  ('ratking', 'each', 'javelin', 'studded_helmet', 1),
+  ('ratking', 'each', 'mage', 'adept_helmet', 1),
+  ('ratking', 'each', 'ranger', 'studded_helmet', 1),
+  ('ratking', 'each', 'scythe', 'iron_helm', 1),
+  ('ratking', 'each', 'tank', 'iron_helm', 1),
+  ('blessing', 'each', 'club', 'iron_gauntlets', 1),
+  ('blessing', 'each', 'dual_axes', 'iron_gauntlets', 1),
+  ('blessing', 'each', 'grimoire', 'adept_gloves', 1),
+  ('blessing', 'each', 'healer', 'adept_gloves', 1),
+  ('blessing', 'each', 'javelin', 'studded_gloves', 1),
+  ('blessing', 'each', 'mage', 'adept_gloves', 1),
+  ('blessing', 'each', 'ranger', 'studded_gloves', 1),
+  ('blessing', 'each', 'scythe', 'iron_gauntlets', 1),
+  ('blessing', 'each', 'tank', 'iron_gauntlets', 1),
   ('fish', 'lead', '', 'cooked_shrimp', 200),
-  ('havora', 'lead', '', 'turnip_juice', 60),
+  ('wickstead', 'each', 'club', 'iron_platelegs', 1),
+  ('wickstead', 'each', 'dual_axes', 'iron_platelegs', 1),
+  ('wickstead', 'each', 'grimoire', 'adept_pants', 1),
+  ('wickstead', 'each', 'healer', 'adept_pants', 1),
+  ('wickstead', 'each', 'javelin', 'studded_pants', 1),
+  ('wickstead', 'each', 'mage', 'adept_pants', 1),
+  ('wickstead', 'each', 'ranger', 'studded_pants', 1),
+  ('wickstead', 'each', 'scythe', 'iron_platelegs', 1),
+  ('wickstead', 'each', 'tank', 'iron_platelegs', 1),
+  ('mine', 'lead', '', 'bronze_bar', 20),
+  ('craft', 'each', 'club', 'iron_boots', 1),
+  ('craft', 'each', 'dual_axes', 'iron_boots', 1),
+  ('craft', 'each', 'grimoire', 'adept_boots', 1),
+  ('craft', 'each', 'healer', 'adept_boots', 1),
+  ('craft', 'each', 'javelin', 'studded_boots', 1),
+  ('craft', 'each', 'mage', 'adept_boots', 1),
+  ('craft', 'each', 'ranger', 'studded_boots', 1),
+  ('craft', 'each', 'scythe', 'iron_boots', 1),
+  ('craft', 'each', 'tank', 'iron_boots', 1),
   ('training', 'lead', 'club', 'training_sword_12h_bound', 1),
   ('training', 'lead', 'dual_axes', 'training_sword_12h_bound', 1),
   ('training', 'lead', 'grimoire', 'training_wand_12h_bound', 1),
@@ -116,7 +205,15 @@ insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('training', 'lead', 'ranger', 'training_bow_12h_bound', 1),
   ('training', 'lead', 'scythe', 'training_sword_12h_bound', 1),
   ('training', 'lead', 'tank', 'training_sword_12h_bound', 1),
-  ('house', 'lead', '', 'carrot_seed', 12);
+  ('loadout', 'lead', '', 'training_shield_12h_bound', 1),
+  ('house', 'lead', '', 'tower_key_silver', 1),
+  ('temper', 'lead', '', 'temper_salts', 10),
+  ('market', 'lead', '', 'tower_key_bronze', 1),
+  ('mosslight', 'each', '', 'flint_ring', 1),
+  ('imbue', 'lead', '', 'magic_essence', 10),
+  ('maze', 'each', '', 'flint_ring', 1),
+  ('friend', 'lead', '', 'temper_salts', 10),
+  ('clan', 'lead', '', 'tower_key_bronze', 1);
 do $mig$
 declare v_bad text;
 begin
@@ -175,6 +272,11 @@ begin
     when 'cellar' then p_level >= 5 or exists (select 1 from public.hunt_bests b where b.user_id = p_user)
     when 'hunted' then exists (select 1 from public.hunt_bests b where b.user_id = p_user and b.hunt_id = p_arg)
                     or exists (select 1 from public.hunt_sessions h where h.user_id = p_user and h.hunt_id = p_arg)
+    -- home from a hunt on that ground; one still under way is not finished
+    when 'returned' then exists (select 1 from public.hunt_sessions h where h.user_id = p_user and h.hunt_id = p_arg and h.ended_at is not null)
+    -- a hunt begun, or still under way, after quest p_arg was paid
+    when 'again' then exists (select 1 from public.account_quests a join public.hunt_sessions h on h.user_id = a.user_id and (h.ended_at is null or h.entered_at > a.claimed_at)
+                                where a.user_id = p_user and a.quest_id = p_arg)
     -- every hero has a point spent (Auto-Allocate counts)
     when 'talents' then not exists (select 1 from public.player_state ps left join public.hero_talents t on t.user_id = ps.user_id and t.slot = ps.slot
                                      where ps.user_id = p_user and coalesce(t.weapons, '{}'::jsonb) = '{}'::jsonb and coalesce(t.hearth, '{}'::jsonb) = '{}'::jsonb)
@@ -185,6 +287,24 @@ begin
                      or exists (select 1 from public.company_trade_xp x where x.user_id = p_user and x.trade_id = 'farming' and x.xp > 0)
     when 'tower' then exists (select 1 from public.tower_progress w where w.user_id = p_user and w.best_floor >= p_n)
     when 'house' then public.hr_account_property_tier(p_user) >= p_n
+    -- one piece of equipment out of the Shop
+    when 'bought' then exists (select 1 from public.player_ledger l join public.hr_items i on i.item_id = split_part(split_part(l.intent, ':', 2), '.', 2)
+                                 where l.user_id = p_user and l.gold <> 0 and l.kind = 'shop' and l.intent like 'shop\_buy:%' and i.kind in ('weapon', 'armor', 'offhand', 'jewelry'))
+    -- p_n abilities on one hero's saved Action Bar; the first hero starts with one (3020)
+    when 'bar' then exists (select 1 from public.player_action_sets a where a.user_id = p_user
+                             and (select count(distinct e->'action'->>'id') from jsonb_array_elements(a.slots) e where jsonb_typeof(e) = 'object' and e->'action'->>'type' = 'ability') >= p_n)
+    when 'risk' then exists (select 1 from public.hero_plans r where r.user_id = p_user and r.risk is not null)
+    when 'burned' then exists (select 1 from public.company_flame f where f.user_id = p_user and (f.height_mpts > 0 or f.flame_points > 0 or f.flame_level > 1))
+    when 'loadout' then exists (select 1 from public.player_hunt_presets h where h.user_id = p_user)
+    when 'blessed' then exists (select 1 from public.player_blessings b where b.user_id = p_user)
+    when 'chest' then exists (select 1 from public.chest_opens c where c.user_id = p_user)
+    when 'temper' then exists (select 1 from public.hero_temper t where t.user_id = p_user and t.rank >= p_n)
+    -- one listing, one sale either way, or one Wanted
+    when 'market' then exists (select 1 from public.market_listings l where l.user_id = p_user) or exists (select 1 from public.market_wanted w where w.user_id = p_user)
+                    or exists (select 1 from public.market_sales s where s.buyer_user_id = p_user) or exists (select 1 from public.market_sales s where s.seller_user_id = p_user)
+    when 'imbue' then exists (select 1 from public.hero_worn_imbue w where w.user_id = p_user)
+    when 'friend' then exists (select 1 from public.friend_links f where f.user_lo = p_user) or exists (select 1 from public.friend_links f where f.user_hi = p_user)
+    when 'clan' then exists (select 1 from public.clan_members m where m.user_id = p_user)
     else false end;
 end $fn$;
 
@@ -299,7 +419,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 --   (a) no client role reaches a helper or a table; the verb is the signed-in client's alone
 --   (b) a new account: the first quest is open and unfinished and refuses; a later one refuses on its Level; one that is no quest refuses
 --   (c) finished: paid once, the right goods by the set the hero started with, one journal row a stack; the same press again pays nothing
---   (d) a full bag pays into Storage; (e) an account older than the quests sees none and is refused
+--   (d) a full bag pays into Storage, and no quest with a fact of its own is done on a new account; (e) an account older than the quests sees none and is refused
 do $chk$
 declare
   c_u constant uuid := '000000c0-0000-4000-a000-000003505001';
@@ -348,6 +468,9 @@ begin
     v := public.hr_quest_claim(0, 'zz_probe');
     if coalesce(v->>'ok', '') <> 'true' or (select b.qty from public.account_bank b where b.user_id = c_u and b.item_id = 'dragon_bones') is distinct from 3 then
       raise exception '3505 §5(d): a full bag: %', coalesce(v->>'error', 'not in Storage'); end if;
+    select string_agg(q.quest_id, ',' order by q.ord) into v_sig from public.hr_quests q
+     where q.fact not in ('level', 'cellar', 'trade') and public.hr_quest_fact(c_u, q.fact, q.arg, q.n, 5);
+    if v_sig is not null then raise exception '3505 §5(d): done on a new account: %', v_sig; end if;
     -- (e)
     update public.account_kits set granted_at = (select s.value::timestamptz - interval '1 second' from public.hr_settings s where s.key = 'quests_from') where user_id = c_u and grant_key = 'account';
     if public.hr_quests_view(c_u, 0) is not null or public.hr_quest_claim(0, 'sewer')->>'error' is distinct from 'unknown_quest' then raise exception '3505 §5(e): an older account has quests'; end if;

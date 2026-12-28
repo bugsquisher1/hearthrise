@@ -38,6 +38,8 @@ export const TALLY_TEXT = Object.freeze({
   head_board: 'Task Board',
 
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
+  /* her pick follows what the hero wears when she pays (2027-04-08-tally-worn.sql) */
+  get_swap: 'If a hero already wears equal or better gear in that slot, another item is given instead.',
   get: 'Reward per Hero: {gold} and {pick}',
   /* ...and what the player's heroes that hold it get together: {n} items, each hero its own */
   get_party: { one: 'Party Total: {gold} and {n} item', other: 'Party Total: {gold} and {n} items' },

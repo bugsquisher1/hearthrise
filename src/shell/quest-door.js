@@ -5,9 +5,17 @@
 //   questCoach(ctx, o)     the card on screen now. `o`: { tips, stand(ctx, card), usual(ctx) } the coach's own switch, placing and card. An account with no
 //                          quests, a hunt, and the first hunt itself keep the coach's card
 //   questFootHtml(card)    a quest card's reward and its press
-//   actQuest(ctx, action, ev)  its Claim; true when handled
+//   followedQuest()        a quest's View in the Tasks list: its card shows even with the tips put away
+//   showQuest(ctx, id)     that View: it is followed, and its window opens on its tab
+//   lessonsPut(cs)         the tutorial's cards a hunt passes by, or null
+//   actQuest(ctx, action, ev)  its Claim, Skip Tutorial, or the dash of a followed quest; true when handled
 // ════════════════════════════════════════════════════════════════════════
+import { HUNT_TUTORIAL } from '../data/hunt-tutorial.js';
+import { QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
 import { questsOf } from '../session/quest-sections.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
+import { setSwitch } from '../session/player-switch.js';
+import { TIPS } from '../data/tips.js';
 import { lateImport } from '../utils/late-import.js';
 
 const BODY_URL = new URL('./quest-card.js', import.meta.url).href + new URL(import.meta.url).search;
@@ -21,12 +29,45 @@ function ask() {
   lateImport(BODY_URL).then((m) => { body = m; }).catch(() => {}).then(() => { asked = false; });
 }
 
+/* the quest whose View was pressed in the Tasks list: its card leads until it is claimed, or its dash puts it away. This page's only */
+let followed = null;
+const followQuest = (id) => { followed = id; };
+export const followedQuest = () => followed;
+const seen = new Set();
+/** Can this finished quest be claimed from a list: a place to see only once its window was opened, on this page. */
+export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || seen.has(q.id));
+const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer', thicket: 'meadowbrook_thicket', wickstead: 'wickstead', mosslight: 'mosslight_glade', maze: 'quickthorn_maze',
+  fish: 'fish_b0', mine: 'ore_b0', craft: 'honing_stone_b0', imbue: 'imbuement_life_leech_1' });
+export function showQuest(ctx, id) {
+  const { win, tab } = QUEST_BY_ID[id];
+  followQuest(id);
+  /* a place to see is found by the player: the card rings its way (reviewed 2026-12-28: View opened it, and nobody learned where it stands) */
+  if (win === 'configure-action' || QUEST_BY_ID[id].visit) { ctx.wm.clearWay(); return; }   // it opens on a slot of the Action Bar: the card leads to it
+  /* on the ground or the job it is about, never the one looked at last (reviewed 2026-12-28: View on the Thicket left The Sewer's Start Hunt lit) */
+  if (win === 'hunts' && AT[id]) ctx.wm.openTab(win, AT[id]);
+  else if (win === 'skills-trade' && AT[id]) { const at = { tab: 'jobs', find: AT[id] }; if (ctx.wm.goTo(win, at)) ctx.refresh(win); }
+  else if (tab) ctx.wm.openTab(win, tab); else ctx.wm.open(win);
+}
+
+/* A HUNT IS NOT INTERRUPTED BY LESSONS once the first reward is claimed (reviewed 2026-12-28: seven in 80 seconds of the second hunt): what they taught is in the
+   quests, and only what needs an answer now still speaks. The set of cards passed by, or null. */
+const WARNS = new Set(['load_shot', 'load_shot_hunt', 'first_eat', 'stamina_low', 'storage']);
+const LESSONS = new Set(HUNT_TUTORIAL.map((r) => r.id).filter((id) => !WARNS.has(id)).concat('goal'));
+export function lessonsPut(cs) {
+  const quests = questsOf(cs), h = quests && quests.claimed.size ? huntOf(cs) : null;
+  return h && !h.ended ? LESSONS : null;
+}
+
 export function questCoach(ctx, o) {
   const usual = () => o.stand(ctx, o.usual(ctx)), quests = questsOf(ctx.character);
   if (!quests) return usual();
-  if (!body) { ask(); return quests.claimed.size ? null : usual(); }   // the first hunt's cards are the coach's own
-  return body.questCard(ctx, quests, o, usual);
+  if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own
+  return body.questCard(ctx, quests, { ...o, followed, seen }, usual);
 }
 
 export const questFootHtml = (card) => (body ? body.questFootHtml(card) : '');
-export const actQuest = (ctx, action, ev) => !!body && body.actQuest(ctx, action, ev);
+export function actQuest(ctx, action, ev) {
+  if (followed && (action === 'coach-min' || action === 'coach-off') && ev.type === 'click') { followed = null; return true; }   // put away: back to the quest that leads
+  if (action === 'quest-skip') { if (ev.type === 'click') { followed = null; for (const [sw, on] of [[SKIP_STEPS, true], [TIPS, false]]) setSwitch(ctx.peers(), sw, on, serverNowOf(ctx.character)); } return true; }
+  return !!body && body.actQuest(ctx, action, ev);
+}

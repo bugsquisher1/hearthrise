@@ -370,6 +370,7 @@ const SANITIZERS = Object.freeze({
   stackWindows: sanitizeSwitch,     // display preference: windows stay open side by side instead of one at a time, one for every hero (src/data/the-path.js STACK_WINDOWS); gates and spends nothing
   useLines: sanitizeSwitch,         // display preference: the marks on the new action bar's Health and Mana rings, one for every hero (src/data/hunt-hud.js USE_LINES); gates and spends nothing
   showEveryWindow: sanitizeSwitch,  // display preference: the top bar lists every window and the Path hides none, one for every hero (src/data/the-path.js); gates and spends nothing
+  skipFirstSteps: sanitizeSwitch,   // display preference: a new account's tutorial skipped, one for every hero (src/data/quests.js SKIP_STEPS); every window shows, nothing is paid or unlocked
   fxSelf: valuePick(FX_ALPHA_ROW.self),       // display preference: how strong the viewed hero's effects look, one for every hero (src/hunt-view/fx-prefs.js); gates and spends nothing
   fxPeer: valuePick(FX_ALPHA_ROW.peer),       // display preference: the same for every other hero in the hunt; gates and spends nothing
   fxMonster: valuePick(FX_ALPHA_ROW.monster), // display preference: the same for the monsters' hits and spells; gates and spends nothing

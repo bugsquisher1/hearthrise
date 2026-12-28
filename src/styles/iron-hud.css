@@ -836,6 +836,7 @@
 :root[data-ui="iron"] .hs-launchers > .hs-pointer::before { display: none; }
 /* no place holds it whole: it waits, and a card that waits rings nothing (hud-room.js dockTownCoach, ../shell/iron-tip.js, launcher-coach.js coachOnScreen) */
 :root[data-ui="iron"] :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }
+:root[data-ui="iron"] .hs-widget.is-behind { visibility: hidden; }   /* a notice waits for the tutorial's card (hud-room.js dockTip) */
 /* a hunt's tip is as wide as the column it stands in (../shell/iron-tip.js); only its title leaves room for the fold */
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { margin-right: -22px; }
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) { width: var(--coach-cw, 260px); }

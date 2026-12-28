@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/quest-card.js — THE QUEST ON SCREEN (src/data/quests.js; fetched by ./quest-door.js).
 //
-// In town a new account's card is its quest: what to do, the reward, and a ring on the press that comes next, all the way into the window it is about. It has no
-// Got It: it stands until it is done, folds with its dash, and Hide Tips puts it away (the Tasks list keeps every quest and its Claim). Finished, it is a Claim.
-// In a hunt, and until the first hunt is over, the coach's own cards stand (./launcher-coach.js).
+// In town a new account's card is its step of First Steps, or the quest whose View was pressed: what to do, the reward, and a ring on the press that comes
+// next, all the way into the window it is about. It has no Got It: it stands until it is done and folds with its dash; a step also has Skip Tutorial. Finished,
+// it is a Claim. In a hunt only two speak: the way home from the lesson hunt, and the last step's Claim. Until the first hunt is over the coach's own cards stand.
 //
 //   questCard(ctx, quests, o, usual)   the card, or null
 //   questFootHtml(card)                its reward and its press
@@ -11,100 +11,192 @@
 //   sendClaim(ctx, sc, repaint, id)    the claim itself, for the card and the Tasks list (./widgets/iron-tasks.js)
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/quests.js';
-import { QUEST_BY_ID } from '../data/quests.js';
+import { FIRST_STEPS, QUEST_BY_ID } from '../data/quests.js';
+import { HUNT_INDEX } from '../data/hunts.js';
+import { levelOf } from '../session/character-sections.js';
 import { HUNT_TUTORIAL, coachWindow } from '../data/hunt-tutorial.js';
-import { SHELL_WINDOWS } from '../data/shell-windows.js';
-import { currentQuest, paysOf } from '../session/quest-sections.js';
+import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
+import { currentQuest, paysOf, questsOf } from '../session/quest-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
 import { bossEnding } from '../session/boss-hold.js';
-import { huntOf } from '../session/hunt-sections.js';
+import { callGateOf } from '../session/gate-sections.js';
+import { barAbilities, huntOf, serverNowOf } from '../session/hunt-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
+import { seatedWithFriend } from '../session/party-sections.js';
 import { uiIron } from '../render/ui-skin.js';
 import { phoneLook } from '../render/phone-look.js';
 import { t } from '../render/player-text.js';
 import { whole } from '../render/format.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { runIntent } from './intent-words.js';
-import { inWin, topOf } from './step-cards.js';
+import { equipUpgrades, upgradeOf } from './widgets/upgrade-line.js';
+import { CFG, inWin, topOf } from './step-cards.js';
 import { isFirst } from './iron-steps.js';
-import { itemIconHtml, itemName } from './widgets/bits.js';
+import { itemIconHtml, itemNameFor } from './widgets/bits.js';
 
 const REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
 const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r])));
-const work = (trade) => [inWin('skills-trade', ':is(.wk, div):has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) .wk-start:not([disabled])'),
-  inWin('skills-trade', '.wk-tool[data-trade="' + trade + '"][aria-selected="false"]')];
+/* a job in Work: its trade, the job itself where only that one will do (`one`), Start; then a phone's list: its category, the job, its Start; last, the Stop of the job in its way */
+const work = (trade, id, one = false) => [...(one ? [inWin('skills-trade', '.wk-job[data-id="' + id + '"][aria-selected="false"]')] : []), inWin('skills-trade', ':is(.wk, div):has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) .wk-start:not([disabled])'),
+  inWin('skills-trade', '.wk-tool[data-trade="' + trade + '"][aria-selected="false"]'), ...(id ? [inWin('skills-trade', '[data-hs-act="work-go"][data-id="' + id + '"]:not([disabled])'),
+    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
+const tabOf = (win, tab) => inWin(win, '[data-tab="' + tab + '"][aria-selected="false"]');
+const SEWER = 'millrace_sewer', pick = (hunt) => inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"][aria-selected="false"]');
 const TREES = [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
+const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
-const INSIDE = Object.freeze({ meal: work('cooking'), fish: work('fishing'), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])')], hearth: [], havora: [], training: [] });
+const INSIDE = Object.freeze({ bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
+  meal: work('cooking'), fish: work('fishing', 'fish_b0'), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: work('mining', 'ore_b0'), craft: work('smithing', 'honing_stone_b0', true), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
+  risk: [inWin('hunts', '[data-hs-act="stance"][data-risk="steady"]:not([disabled])'), pick('meadowbrook_thicket')],
+  ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER)],
+  gear: [inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
+  again: [inWin('hunts', '.hw-primary:not([data-hs-act="call-go"]):not([disabled])'), STOP, inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]')],
+  temper: [inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
+  friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', 'imbuement_life_leech_1', true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
 
-/* the card's claim, for this page: { pending, msg, id, at: the window it was pressed in } */
-const SC = { pending: false, msg: '', id: null, at: null };
+/* The Sewer's last Level: above it the Rat King is behind the party */
+const SEWER_TOP = HUNT_INDEX[SEWER].band[1];
+
+/* the card's claim, for this page: { pending, msg, id } */
+const SC = { pending: false, msg: '', id: null };
+/* the other windows a quest's own way goes through */
+const ALSO_IN = Object.freeze({ imbue: ['inventory'], task: ['hunts'], talents: ['character'] });   // (Talents is a tab of Character on today's phone)
 const say = (q, part) => t('quests.one_' + q.id + part);
 
 /* the way to a closed window: its icon, or the group or the phone page that holds it */
 function wayTo(ctx, win) {
+  if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];   // it opens on a slot of the Action Bar
   if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];
   const row = SHELL_WINDOWS.find((w) => w.id === win), group = row && 'group' in row ? row.group : null;
+  if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks-go', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, or an older look's corner of the Action Bar
   return ['.hs-launchers [data-hs-open="' + win + '"]', '.hi-dock [data-hs-open="' + win + '"]'].concat(group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
+}
+
+/* the frame stands on the menu the window is in, so the card names it (reviewed 2026-12-28: "press Town" was never said) */
+function viaOf(ctx, win) {
+  const row = SHELL_WINDOWS.find((w) => w.id === win), has = (sel) => !!ctx.doc.querySelector(sel);
+  if (!row || !('group' in row)) return '';
+  const group = phoneLook(ctx.doc) ? (has('.ph-base [data-win="' + win + '"]') ? null : 'menu') : row.group, menu = LAUNCHER_GROUPS.find((g) => g.id === group);
+  return menu ? ' ' + t('quests.via', { menu: menu.label, window: row.label }) : '';
 }
 
 const base = (q, here = false) => ({ id: 'quest_' + q.id, quest: q, title: say(q, '_t'), text: say(q, here ? '_in' : ''), textIn: null, said: true, whole: true, holdOpen: true, done: null, also: null });
 
 function claimCard(q, top) {
   /* a place to see says what it is where it stands; any other quest says which one was finished */
-  const seen = QUEST_BY_ID[q.id].visit;
-  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : say(q, seen ? '_in' : '_t'), win: top, near: false, rings: [CLAIM] };
+  const seen = QUEST_BY_ID[q.id].visit, over = q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;   // the last step's Claim ends the tutorial
+  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: over ? t('quests.over_t') : seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : over ? t('quests.over') : say(q, seen ? '_in' : '_t'), win: top, near: false, rings: [CLAIM] };
 }
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;
-  /* the window the last reward was claimed in is still up: it shuts first */
-  if (top && !here && top === SC.at) return { ...base(q), id: 'quest_' + q.id, part: 'close', win: top, near: false, text: t('quests.close', { window: (SHELL_WINDOWS.find((w) => w.id === top) || {}).label }), shuts: top,
-    rings: phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '.hs-win-head [data-hs-close]')] };
   /* the row brings its pages; its words, its Got It and its one-press start stay behind */
-  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(q.id === 'sewer' ? { ring: { hunt: def.done.arg } } : {}) }) : null;
+  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, plain: def.first, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
   if (led && led.page) return led;
+  /* the player is busy in another window: the next quest waits until it is shut (reviewed 2026-12-28: a card over an open chest told them to close it) */
+  if (top && !here && !(ALSO_IN[q.id] || []).includes(top)) {
+    /* ...but a step just paid in its own window leaves that window open: the next step rings its X, so the tutorial never goes quiet */
+    const was = def.first && FIRST_STEPS[FIRST_STEPS.indexOf(def) - 1];
+    return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top)) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')] } : null;
+  }
   /* on today's phone sheets a row's own way was made for them (Character's Talents tab, the Jobs list) */
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower'))) return { ...led, ...base(q, here), id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
-  const way = here ? INSIDE[q.id] || (led && led.rings) || undefined : (led && led.rings && q.id === 'task' && led.rings) || wayTo(ctx, def.win);
-  return { ...(led || {}), ...base(q, here), id: row ? row.id : 'quest_' + q.id, part: here ? 'in' : undefined, win: def.win, near: here && !!row, rings: way };
+  /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
+  const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
+  if (short) return { ...base(q), part: 'hero', rings: ['.char-tab[data-slot="' + short.slot + '"] .char-tab-main', '.char-tab[data-slot="' + short.slot + '"]'] };
+  let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : (led && led.rings && q.id === 'task' && led.rings) || wayTo(ctx, def.win);
+  /* never the ability already on the bar (reviewed 2026-12-28: on a phone it is the only row in sight, and a second copy shares its cooldown) */
+  if (here && q.id === 'bar') way = way.map((r) => (r.includes('[aria-selected="false"]:not(.is-held)') ? r + (barAbilities(ctx.character) || []).map((a) => ':not([data-id="' + a + '"])').join('') : r));
+  /* a party back from a long hunt is past the Rat King: the board's own first task (reviewed 2026-12-28) */
+  if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
+  const words = base(q, here);
+  if (here && q.id === 'again' && !ctx.doc.querySelector(INSIDE.again[0]) && ctx.doc.querySelector(STOP)) words.text = t('quests.one_again_work');
+  if (here && q.id === 'meal' && ctx.peers().map(openJobOf).some((j) => !!j && j.trade === 'cooking')) return { ...words, id: row.id, part: 'in', text: t('quests.one_meal_on'), win: def.win, near: true, rings: [] };
+  if (!here && (def.first || def.visit) && way && !def.card) words.text += viaOf(ctx, def.win);
+  return { ...(led || {}), ...words, id: row ? row.id : 'quest_' + q.id, part: here ? 'in' : undefined, win: def.win, near: here && !!row, rings: way };
 }
 
+/* THE LESSON HUNT IS FIVE MINUTES, or as long as the first Rat King takes (reviewed 2026-12-28: "how long is this?"; he may stand a quarter of an hour's
+   walk away, so he never decides it alone). Never while a boss is being fought */
+const LESSON_MS = 5 * 60000;
+const LEAVE = ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="leave"]:not([disabled])'];
+function lessonOver(cs, h) {
+  if ([...h.units.values()].some((u) => u.boss && u.alive && u.hp < u.hpMax)) return false;
+  return ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0) || (!!h.huntFromMs && (serverNowOf(cs) ?? Date.now()) - h.huntFromMs > LESSON_MS);
+}
+
+/* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
 export function questCard(ctx, quests, o, usual) {
-  const cs = ctx.character, h = huntOf(cs), q = currentQuest(quests);
+  const card = cardNow(ctx, quests, o, usual);
+  if (card && card.claim && o.seen && QUEST_BY_ID[card.quest.id].visit) o.seen.add(card.quest.id);   // seen: the lists offer its Claim from now on
+  return card && card.quest && !quests.step ? { ...card, step: false } : card;
+}
+
+function cardNow(ctx, quests, o, usual) {
+  const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, q = currentQuest(quests, o.followed || null);
   if (bossEnding(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
-  if ((h && !h.ended) || !quests.claimed.size && !(q && q.done)) return usual();
-  const top = topOf(ctx.wm);
-  if (SC.at !== top && !SC.pending) SC.at = null;
+  if (quests.step === 1 && !(q && q.done)) {
+    const c = usual();
+    /* someone who went to a harder ground instead is never sent back to the cellar (reviewed 2026-12-28) */
+    if (c && c.id === 'back_down' && ctx.peers().some((p) => { const o2 = huntOf(p); return o2 && o2.huntId !== 'mill_cellar'; })) return null;
+    return c && { ...c, skips: t('quests.skip') };
+  }
+  const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
+  if (out) {
+    if (q && def.visit && q.id === o.followed && q.done) { if (top === def.win) return claimCard(q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
+    if (!q || !def.first || top || !o.tips) return usual();
+    if (q.done && !def.visit) return claimCard(q, top);   // the last step's, or one left unclaimed before a long absence (reviewed 2026-12-28)
+    if (q.id !== 'sewer' || h.huntId !== def.done.arg) return usual();
+    /* the lesson hunt says how long it lasts from its first minute, then calls the party home */
+    /* (never with someone else's hero in the party: the tutorial does not call them apart, reviewed 2026-12-28) */
+    return lessonOver(cs, h) && !seatedWithFriend(cs) ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: LEAVE } : { ...base(q), id: 'quest_out', text: t('quests.out'), rings: [] };
+  }
   /* the first report: put the helmets on, then home; the quests start there */
+  if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return { ...claimCard(q, top), claim: false, part: 'shut', text: t('quests.shut'), rings: [inWin(REPORT, '[data-hs-close]')] };   // a phone's report covers the Claim
   if (top === REPORT) return isFirst(cs) && o.tips && uiIron(ctx.doc) ? o.stand(ctx, { id: 'talent_point', title: '', text: '', anchor: 'talents', done: null, quest: { id: 'home' } }) : null;
-  /* tips put away: the Tasks list holds the Claim, and a screen without that list keeps the finished quest's card */
-  if (!q || (!o.tips && !(q.done && !uiIron(ctx.doc)))) return null;
-  const def = QUEST_BY_ID[q.id];
-  if (q.done && !(def.visit && top !== def.win)) return { ...claimCard(q, top), tips: o.tips };
+  /* tips put away: only a quest followed from the list speaks */
+  if (!q || (!o.tips && q.id !== o.followed)) return null;
+  if (q.done && top && top !== def.win && !(ALSO_IN[q.id] || []).includes(top)) return null;   // never over another window: the Claim waits in the Tasks list too
+  /* the older Book keeps its monsters under Hunting Grounds, one tab along */
+  const tab = q.id === 'bestiary' && top === def.win && !uiIron(ctx.doc) ? tabOf('wiki', 'grounds') : null;
+  if (tab && ctx.doc.querySelector(tab)) return { ...base(q, true), part: 'in', win: top, near: true, rings: [tab] };
+  if (q.done && !(def.visit && top !== def.win)) return claimCard(q, top);
   return openCard(ctx, q, top, o.stand);
 }
 
 /* past two items the pictures say it, each with its name on the pointer */
-const payHtml = (p, named) => '<span class="hs-quest-pay" title="' + esc(itemName(p.item)) + '">' + itemIconHtml(null, p.item) + '<b>' + esc(whole(p.qty)) + '</b>' + (named ? '<span>' + esc(itemName(p.item)) + '</span>' : '') + '</span>';
+const payHtml = (p, named) => '<span class="hs-quest-pay" title="' + esc(itemNameFor(p.item, p.qty)) + '">' + itemIconHtml(null, p.item) + '<b>' + esc(whole(p.qty)) + '</b>' + (named ? '<span>' + esc(itemNameFor(p.item, p.qty)) + '</span>' : '') + '</span>';
 
 export function questFootHtml(card) {
   const q = card.quest;
   if (!q || !q.gives) return '';
+  const first = card.step !== false && QUEST_BY_ID[q.id].first, last = card.claim && q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;
   /* inside its window the quest is the next press, not its reward again */
-  return (card.part === 'in' ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysOf(q).map((p, _, all) => payHtml(p, all.length < 3)).join('') + '</span>')
-    + '<span class="hs-coach-foot">' + (card.tips === false ? '' : '<button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips')) + '</button>')
+  return (card.part === 'in' || card.id === 'quest_home' || card.id === 'quest_out' ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysOf(q).map((p, _, all) => payHtml(p, all.length < 3)).join('') + '</span>')
+    + '<span class="hs-coach-foot">' + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
+    + (first && !last && !card.claim ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
     + (card.claim ? '<button type="button" class="hs-coach-got hs-coach-claim" data-hs-act="quest-claim" data-quest="' + esc(q.id) + '">' + esc(t('quests.claim')) + '</button>' : '') + '</span>';
 }
 
-export function sendClaim(ctx, sc, repaint, id) {
+/* the claim, then what it paid goes on where it is better than what is worn (reviewed 2026-12-28: four heroes dressed by hand after each reward). A hero in
+   a hunt gets its pay in Storage, and puts it on when the next one starts */
+export async function sendClaim(ctx, sc, repaint, id) {
   sc.id = id;
-  return runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.character, id), t('quests.claiming'), () => '', ctx.character);
+  const quests = questsOf(ctx.character), q = quests && quests.open.find((x) => x.id === id), gives = q ? q.gives : [];
+  const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.character, id), t('quests.claiming'), () => '', ctx.character);
+  if (r.ok) for (const cs of ctx.peers()) {
+    const h = huntOf(cs), mine = new Set(gives.filter((g) => g.slot === cs.slot).map((g) => g.item));
+    if (!mine.size || (h && !h.ended)) continue;
+    const ops = Object.fromEntries(Object.entries(upgradeOf(cs).ops || {}).filter(([, item]) => mine.has(item)));
+    if (Object.keys(ops).length) await equipUpgrades(cs, { pending: false, msg: '' }, repaint, { ops, wear: [] }, ctx.account);
+  }
+  return r;
 }
 
 export function actQuest(ctx, action, ev) {
   if (action !== 'quest-claim') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-quest]') : null;
-  if (b && !SC.pending) { SC.at = topOf(ctx.wm); sendClaim(ctx, SC, () => {}, b.getAttribute('data-quest')); }
+  if (b && !SC.pending) { sendClaim(ctx, SC, () => {}, b.getAttribute('data-quest')); }
   return true;
 }

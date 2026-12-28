@@ -1,12 +1,11 @@
 # Handoffs
 
-### 2026-12-28 · SYSTEMS + BACKEND (claude/project-thread-ngx7ed) → COORDINATOR, SECURITY · quests for new accounts, a menu at a time (STAGED; the owner said yes to the rewards)
-Base v0.3.58's db10c5d92e. For the update after it. EDGE: none.
-1. **What it is.** Thirteen starter quests, one a system, Levels 1 to 14 (`src/data/quests.js`). One card at a time, its press ringed, its reward claimed from the card or the Tasks list. A new account's windows open about one a Level with the quest that teaches them; Settings' Show every window opens them all at once, and a locked key's note says so. An account from before keeps every window and has no quests.
+### 2026-12-28 · SYSTEMS + BACKEND (claude/project-thread-ngx7ed) → COORDINATOR, SECURITY · First Steps, one short start with rewards, and optional quests after it (STAGED)
+Base v0.3.58's db10c5d92e; moves onto v0.3.58's last commit before it ships. For the update after it. EDGE: none.
+1. **What it is.** Eight steps in one sitting (first fight, The Sewer for five minutes, Talents, a second ability, a task, a meal, the Shop, the long hunt), one card at a time, its press ringed, each paid once. A window opens with its step, the rest with the last; Skip Tutorial opens all. Then 25 optional quests to Level 18, never on a card unless View is pressed (`src/data/quests.js`). Accounts made before it have none.
 2. **Apply (Lane C):** `3505-account-quests.sql`, before the client push. New tables and functions only, no existing body restated.
-3. **Security:** S-453. The rewards are item mints; the owner said yes to them on 2026-12-28.
-4. **Visual gate:** the quest card (town and beside a window), the Quests group in the Tasks list, the locked key's note; desktop and phone.
-5. **Played** from a new account: all thirteen at 1366x768, seven at 844x390 in the older look. NOT played: a real phone, two accounts claiming at once, the Hearth, Havora, Fishing, Training and House quests on a phone.
+3. **Security:** S-453. Item mints. The owner's yes covers the first thirteen rewards; the changed and new ones need theirs before live.
+4. **Played:** twenty blind play-throughs from sign-up by reviewers who are Claude agents, not people, on desktop, laptop, tablet and phone in three languages, fixed between rounds. NOT played: a real phone, real new players, two accounts claiming at once.
 
 ### 2026-12-22 · SYSTEMS (claude/project-thread-ss455g, Mossback the first world boss) → COORDINATOR, SECURITY, ART · the server's first shared event, built and switched off (LANE DONE)
 Base `origin/set/v0.3.37` 8faa189e2. Backlog brief 3 (2026-12-22-old-ideas). `event_world_boss` stays OFF until the owner has played it and said yes. With it off nothing opens, nothing is written and no player sees a trace (played locally on December 31 and January 1; a Level 63 four opened every window on January 1).

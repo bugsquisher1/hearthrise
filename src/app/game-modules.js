@@ -206,7 +206,7 @@ export const GAME_MODULES = Object.freeze([
   'src/shell/windows/house-works.js', 'src/shell/windows/hunt-after-pane.js', 'src/shell/windows/hunt-detail.js',
   'src/shell/windows/hunt-fold.js', 'src/shell/windows/hunt-keys.js', 'src/shell/windows/hunt-scratch.js',
   'src/shell/windows/hunts.js', 'src/shell/windows/inspect-door.js', 'src/shell/windows/inventory/iron-words.js',
-  'src/shell/windows/item-tip.js', 'src/shell/windows/market-door.js', 'src/shell/windows/patch-notes-door.js',
+  'src/shell/windows/item-tip.js', 'src/shell/windows/market-door.js', 'src/shell/windows/patch-notes-door.js', 'src/shell/windows/quests-door.js',
   'src/shell/windows/plan-share-door.js', 'src/shell/windows/play-cap-door.js', 'src/shell/windows/report-door.js',
   'src/shell/windows/report-player-door.js', 'src/shell/windows/settings-door.js',
   'src/shell/windows/small-iron/door.js', 'src/shell/windows/social-iron/door.js', 'src/shell/windows/talents.js',

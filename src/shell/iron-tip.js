@@ -94,3 +94,25 @@ export function standInWindow(slot, ring, gap = 8) {
   for (const [k, v] of [['--coach-x', at.x + 'px'], ['--coach-y', at.y + 'px'], ['--coach-tip', at.tip + 'px']]) if (slot.style.getPropertyValue(k) !== v) slot.style.setProperty(k, v);
   if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
 }
+
+/** Is `card` a step of the tutorial (./quest-card.js)? */
+export const isQuest = (card) => /^quest_/.test(card.getAttribute('data-tutorial') || '') || !!card.querySelector('.hs-quest-step');
+
+/* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
+const COACH_TIP_IN = 18;
+/* HUNG FROM ITS RING (UI-10: docked in the column the card named an icon it no longer pointed at). With nothing above it in the column
+   (`clear`) the card stands just under the icon row, so it points at the icon its words are about: it slides left (never right, never onto
+   another widget) until the ringed icon is over it, and its tip points up at the ring's middle. Under the Tally, or with no icon ringed
+   (a hero's tab, a press inside a window), it has nothing to point at from there: no tip. Answers { right, at } (the card's right edge in
+   page px, the tip's middle from that edge) or null. A group's open menu hides the tip (shell.css). */
+export function hangFromRing(host, clear, right, top, w, h, shown, gap) {
+  const ring = clear ? host.querySelector('.hs-launch[data-coach-ring]') : null;
+  if (!ring || w < 2 * COACH_TIP_IN) return null;
+  const rb = ring.getBoundingClientRect(), mid = (rb.left + rb.right) / 2;
+  let edge = right;
+  if (mid < right - w + COACH_TIP_IN) {
+    const slid = Math.round(mid - COACH_TIP_IN + w);
+    if (!shown.some((q) => q.left < slid && q.right > slid - w && q.top < top + h + gap && q.bottom + gap > top)) edge = slid;
+  }
+  return { right: edge, at: Math.round(Math.max(COACH_TIP_IN, Math.min(w - COACH_TIP_IN, edge - mid))) };
+}

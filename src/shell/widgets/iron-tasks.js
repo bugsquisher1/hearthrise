@@ -17,8 +17,9 @@
 import '../../data/text/late/tasks.js';
 import '../../data/text/late/quests.js';
 import { QUEST_BY_ID } from '../../data/quests.js';
-import { questsOf, paysOf } from '../../session/quest-sections.js';
-import { claimQuest } from '../../session/quest-intents.js';
+import { showQuest, followedQuest, claimHere } from '../quest-door.js';
+import { questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
+import { claimQuest, claimQuests } from '../../session/quest-intents.js';
 import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
@@ -199,7 +200,8 @@ const groupHtml = (id, word, more = '') => '<section class="hk-group is-' + id +
 export function ironTasksHtml() {
   return '<section class="hk-tasks hi-piece ik" aria-label="' + t('tasks.tasks') + '"><header data-hs-wdrag><b>' + t('tasks.tasks') + '</b>'
     + '<button type="button" class="hi-cell is-minus" data-hs-act="tasks-close" title="' + t('tasks.close') + '" aria-label="' + t('tasks.close') + '"></button></header><div class="hk-tasks-body">'
-    + groupHtml('quest', t('quests.quests')) + '</section>' + groupHtml('ready', t('tasks.ready')) + '</section>' + groupHtml('paid', t('tasks.completed')) + '</section>'
+    + groupHtml('quest', t('quests.quests'), '<button type="button" class="hk-do" data-hs-act="task-do" data-step="quest-all">' + t('quests.claim_all') + '</button>')
+    + '<button type="button" class="hk-more" data-hs-act="quest-more"></button></section>' + groupHtml('ready', t('tasks.ready')) + '</section>' + groupHtml('paid', t('tasks.completed')) + '</section>'
     + groupHtml('do', t('tasks.suggested')) + '<button type="button" class="hk-more" data-hs-act="task-more"></button></section>'
     + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"><span></span><small></small><button type="button" class="hk-do" data-hs-act="task-board">' + t('tasks.board') + '</button></p></section></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
@@ -251,14 +253,18 @@ export function patchIronTasks(el, ctx) {
   roomFor(el, box, ctx.doc);
 
   const paid = paidTodayOf(tally, now), groups = (id) => box.querySelector('.hk-group.is-' + id), ready = takenOf(ctx);
-  const quests = (questsOf(cs) || { open: [] }).open;
-  prop(groups('quest'), 'hidden', !quests.length);
+  const held = questsOf(cs), quests = listedQuests(held, followedQuest());
+  prop(groups('quest'), 'hidden', !held);
   rows(groups('quest').querySelector('ul'), quests, { key: (q) => q.id, build: make, patch: (li, q) => {
     const pays = paysOf(q), def = QUEST_BY_ID[q.id];
+    const gives = pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemNameFor(p.item, p.qty)).join(', ');
     patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: t('quests.one_' + q.id),
-      words: pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemName(p.item)).join(', '), step: 'quest-' + q.id, pending: sc.pending, verb: q.done ? t('quests.claim') : h || !def.leads ? '' : t('tasks.view') });
-    cls(li, 'is-claim', q.done);
+      words: claimHere(q) ? gives + (h && def.pays.some(([who]) => who === 'each') ? '\n' + t('quests.to_storage') : '') : t('quests.one_' + q.id + '_g') + '\n' + gives, step: 'quest-' + q.id, pending: sc.pending, verb: claimHere(q) ? t('quests.claim') : (h && !def.visit) || !def.leads ? '' : t('tasks.view') });
+    cls(li, 'is-claim', claimHere(q));
   } });
+  const all = groups('quest').querySelector('[data-step="quest-all"]'), rest = groups('quest').querySelector('.hk-more');
+  prop(all, 'hidden', quests.filter(claimHere).length < 2); prop(all, 'disabled', sc.pending === true);
+  text(rest, t('quests.all'));
   prop(groups('ready'), 'hidden', !ready.length);
   rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });
   prop(groups('paid'), 'hidden', !paid.length);
@@ -274,7 +280,7 @@ export function patchIronTasks(el, ctx) {
   const todo = h ? [] : suggestionsOf(ctx, cs, sc);
   prop(groups('do'), 'hidden', !todo.length);
   const suggest = (n) => {
-    const shown = todo.slice(0, n), more = box.querySelector('.hk-more');
+    const shown = todo.slice(0, n), more = groups('do').querySelector('.hk-more');
     rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
       icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : signHtml(ctx.glyphs, r.glyph || 'navBounty'),
       title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
@@ -317,9 +323,15 @@ export function patchIronTasks(el, ctx) {
 
 /* A suggested action's press: the window it names, or the report's own press for it. */
 function doTask(ctx, cs, sc, repaint, id) {
+  if (id === 'quest-all') {
+    const done = questsOf(cs).open.filter(claimHere).map((q) => q.id);
+    runIntent(sc, repaint, () => claimQuests(ctx.account, cs, done), t('quests.claiming'), () => '', cs);
+    return;
+  }
   const quest = (questsOf(cs) || { open: [] }).open.find((q) => 'quest-' + q.id === id);
   if (quest) {
-    if (quest.done) runIntent(sc, repaint, () => claimQuest(ctx.account, cs, quest.id), t('quests.claiming'), () => '', cs); else ctx.wm.open(QUEST_BY_ID[quest.id].win);
+    if (!claimHere(quest)) { view.open = false; showQuest(ctx, quest.id); repaint(); return; }   // the list shuts: the card it asked for stands in its place
+    runIntent(sc, repaint, () => claimQuest(ctx.account, cs, quest.id), t('quests.claiming'), () => '', cs);
     return;
   }
   const ready = takenOf(ctx).find((r) => 'ready-' + r.id === id);
@@ -345,6 +357,7 @@ export function actIronTasks(ctx, el, action, ev, btn) {
   const cs = ctx.character, repaint = () => patchIronTasks(el, ctx);
   if (action === 'tasks-close') toggleTasks(ctx);
   else if (action === 'task-more') { view.all = true; repaint(); }
+  else if (action === 'quest-more') ctx.wm.open('quests');
   else if (action === 'task-board') ctx.wm.open('tally');
   else if (action === 'task-do') doTask(ctx, cs, scratchOf(cs), repaint, btn.getAttribute('data-step'));
   else return false;

@@ -29,6 +29,7 @@ import { hallmarkOf } from '../../session/jewelry-sections.js';
 import { paneDoor } from '../window-door.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
 import { holdAsks, leaveAsks } from '../armed-ask.js';
+import { actPair } from '../pair-view.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
@@ -125,6 +126,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
     if (action.indexOf('wblock-') === 0 || action === 'time-rule') return ev.type === 'click' && !!IRON.body && actTimeRule(IRON.body.pickedCtx(ctx, sc), action, el, sc, repaint);
     const pane = action.indexOf('hallmark-') === 0 && ev.type === 'click' ? HALLMARK.shown(body.querySelector('.hw-hallmark')) : null;
     if (pane) return pane.actHallmarkPane(ctx, action, el, sc, repaint);
+    if (actPair(ctx, action, ev, el)) return true;   // a Masterwork's Compare (./work-iron/who-gains.js)
     return !!IRON.body && IRON.body.actIron(ctx, body, sc, action, ev, el, repaint);
   }
   /* A PRESS ON A START THAT IS OFF (QA pass 14: "Job started" stood over a press that started nothing): its why replaces the window's line, as

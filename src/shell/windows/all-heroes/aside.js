@@ -16,6 +16,7 @@ import { breakParts } from '../../../core/break-down.js';
 import { imbueOfItem } from '../../imbue-words.js';
 import { choicesFor } from '../../loot-dispatch.js';
 import { rowsFor } from '../../item-verdicts.js';
+import { madeRows } from '../../made-better.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { levelWords, traitRules } from '../../piece-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
@@ -127,7 +128,7 @@ function oneHtml(ctx, sc, x) {
   const facts = x.piece ? traitRules(x.piece).map((r) => '<p class="ah-trait"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>').join('')
     : im ? '' : effectsOf(x.id).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
   return headHtml(ctx, x) + facts + (price !== null && x.kind !== 'w' ? IK.row(t('details.shop_value'), gold(price * x.qty), { sub: true }) : '')
-    + (isWorn(x.id) ? compareHtml(ctx, sc, x) : im ? IK.sec(t('allheroes.imbue_on')) + '<ul class="ah-crs">' + imbueRows(ctx, sc, im) + '</ul>' : '') + fitsHtml(ctx, sc, x)
+    + (isWorn(x.id) ? compareHtml(ctx, sc, x) + (x.piece ? '' : madeRows(heroesOf(ctx), x.id).map(([a, b]) => IK.row(a, b, { tone: 'gain' })).join('')) : im ? IK.sec(t('allheroes.imbue_on')) + '<ul class="ah-crs">' + imbueRows(ctx, sc, im) + '</ul>' : '') + fitsHtml(ctx, sc, x)
     + '<div class="ah-end">' + amountHtml(sc, x) + placesHtml(ctx, sc, [x]) + '<div class="ah-foot">' + pressesHtml(ctx, sc, x) + '</div></div>';
 }
 

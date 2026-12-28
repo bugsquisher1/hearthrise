@@ -280,8 +280,8 @@ function readMove(M, kit, ask, e, spanMs = 300000) {
     const aimed = w.A.get(c.t) || w.B.get(c.t);
     if (mv.share !== beside || (aimed && !ARMOR.includes((M.P.MONSTERS[aimed.kind] || {}).role))) casts.push(blows(w.b, c)); else return;
     if (landed(w.b, c)) stuns++;
-    /* (only a pick that Stuns is asked about a Stun: another hero's can land at the same instant, and its event names no one) */
-    if (twice(blows(w.a, c0))[2] || (mv.stuns && landed(w.a, c0))) plain++;
+    /* (only a pick that Stuns is asked about a Stun: another hero's can land at the same instant, and its event names no one: a Stun at another hero's cast is no witness, a tank's Shield Throw, 2026-12-27) */
+    if (twice(blows(w.a, c0))[2] || (mv.stuns && landed(w.a, c0) && !w.a.some((x) => x.type === 'cast' && x.u !== w.me && x.atMs === c0.atMs))) plain++;
   } });
   const basic = basics.reduce((a, x) => a + x, 0) / basics.length;
   for (const hits of casts) if (hits.length > 1) mv.share(hits, basic).forEach((x, i) => { sum[i] += x; });

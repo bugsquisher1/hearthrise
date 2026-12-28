@@ -12,20 +12,25 @@
 // Real RPCs on the replayed chain, every arm in one transaction rolled back. A: three heroes; B: another account.
 //   R1 a lock and a rule set on one hero stand on all three, and clear on all three; each hero's restock count is its own; B is untouched
 //   R2 an item locked on one hero is refused item_locked in a bulk move out of another hero's bag
-//   R3 a hero out hunting: a rule set through a hero in town is refused hunt_open, and nothing is written
+//   R3 a hero out hunting: a lock or a rule set on any hero lands at once for every press of the player's, and that hunt plays what stood before it until its seed
+//      horizon, then the new one; a second press inside the horizon waits its own turn; a press that changes nothing holds nothing; an ended hunt reads the newest
+//      (a whole settle with the pickup filter changed under it: tests/settle-hooks.mjs H-RULE-MID)
 //   R4 a new hero starts with the account's locks and rules
 //   R5 the merge: a lock wins, Deposit wins, Sell reaches a hero that holds none of it, and an item another hero kept goes back to Keep; again, it changes nothing
 //   R6 a setup's restock (both words null) never clears a lock or a rule
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 
-const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_account_hunt_refusal(text,uuid,integer)', NEW = 'public.hr_item_rules_inherit()';
+const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_item_rule_hunt(uuid,integer,text)', NEW = 'public.hr_item_rules_inherit()';
 const MUTANTS = [
   [PUT, 'a lock stays on its own hero', "if p_locked is null and p_rule is null then return; end if;", 'return;'],
   [PUT, 'a cleared rule stays on the others', 'delete from public.player_item_rules where user_id = p_user and slot = v_x.slot and item_id = p_item;', 'null;'],
   [PUT, 'the restock count is lost', "coalesce(p_rule, 'keep') = 'keep' and v_x.restock = 0 then", "coalesce(p_rule, 'keep') = 'keep' then"],
   [PUT, 'a restock clears the lock', 'set locked = coalesce(p_locked, r.locked), loot_rule = coalesce(p_rule, r.loot_rule)', "set locked = coalesce(p_locked, false), loot_rule = coalesce(p_rule, 'keep')"],
-  [HUNT, 'a hero out hunting gets the rule', 'if v_s.slot is null then return null; end if;', 'return null;'],
+  [PUT, 'a hunt plays the press at once', 'and (coalesce(r.locked, false), coalesce(r.loot_rule, \'keep\')) is distinct from (coalesce(p_locked, false), coalesce(p_rule, \'keep\'))\n      on conflict', 'and false\n      on conflict'],
+  [PUT, 'the hold ends now, not at the seed horizon', 'greatest(public.hr_hunt_seed_horizon(s.id),', 'greatest(now(),'],
+  [HUNT, 'the hold never ends', 'and h.until >= s.settled_to', ''],
+  [HUNT, 'the second press jumps the first', 'order by h.until limit 1', 'order by h.until desc limit 1'],
   [NEW, 'a new hero starts bare', "and (r.locked or r.loot_rule <> 'keep')", 'and false'],
   [MERGE, 'the merge sells what another hero kept', "and o.loot_rule <> 'keep')) then 'keep'", "and o.loot_rule <> 'keep')) then 'sell'"],
   [MERGE, 'the merge drops a lock', 'bool_or(r.locked) as locked', 'bool_and(r.locked) and false as locked'],
@@ -70,9 +75,20 @@ await as(A); v = await val('select public.hr_item_give_many(2, 0, $1::jsonb, $2:
   const i = uuid();
   await q("insert into public.hunt_instances (id, hunt_id) values ($1, 'mill_cellar')", [i]);
   await q("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id) values ($1, 2, 'mill_cellar', now(), now(), now(), $2)", [A, i]);
-  const was = await rules(A);
-  for (const [w, r] of [['a lock', await lock(0, I2, true)], ['a rule', await rule(0, I2, 'keep')], ['many', await val('select public.hr_item_lock_many(0, $1::jsonb, false, $2::uuid)', [J([I3]), uuid()])]]) ok(said(r) === 'hunt_open' && r.slot === 2, 'R3 ' + w + ' with hero 2 out: ' + J(r));
-  ok(await rules(A) === was, 'R3 something was written');
+  /* what hero 2's hunt plays for I2, L for locked, in a window starting `sec` seconds from now */
+  const plays = async (sec) => { await q("update public.hunt_sessions set settled_to = now() + make_interval(secs => $2) where user_id = $1 and slot = 2 and ended_at is null", [A, sec]);
+    const [x] = await q('select locked l, loot_rule r from public.hr_item_rule_hunt($1, 2, $2)', [A, I2]); return (x.l ? 'L' : '') + x.r; };
+  const holds = async () => Number(await val('select count(*) from public.hunt_rule_holds'));
+  await rule(0, I2, 'sell'); ok(await holds() === 0, 'R3 a press that changes nothing holds something');
+  v = await lock(0, I2, true); ok(said(v) === 'ok' && await at(I2) === 'Lsell Lsell Lsell' && await val('select public.hr_item_locked($1, 2, $2)', [A, I2]) === true, 'R3 a lock with hero 2 out: ' + J(v).slice(0, 120) + ' ' + await at(I2));
+  ok(await plays(0) === 'sell' && await plays(33) === 'sell', 'R3 the hunt plays the lock inside its horizon');
+  ok(await plays(35) === 'Lsell', 'R3 the hunt never plays the lock: ' + await plays(35));
+  await plays(10); await rule(2, I2, 'ignore');
+  ok(await plays(0) === 'sell' && await plays(40) === 'Lsell' && await plays(50) === 'Lignore', 'R3 two presses in a row: ' + J([await plays(0), await plays(40), await plays(50)]));
+  await plays(0); await q("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where user_id = $1", [A]);
+  ok((await q('select locked l from public.hr_item_rule_hunt($1, 2, $2)', [A, I2]))[0].l === true, 'R3 an ended hunt reads an old rule');
+  await lock(0, I3, false); ok(await holds() === 0, 'R3 an ended hunt keeps its holds');
+  await lock(0, I2, false); await rule(0, I2, 'sell');
   await q('delete from public.hunt_sessions where user_id = $1', [A]);
 
   await hero(A, 3); ok(await at(I1) === 'Lkeep Lkeep Lkeep5 Lkeep' && await at(I2) === 'sell sell sell sell', 'R4 a new hero: ' + await at(I1) + ' / ' + await at(I2));

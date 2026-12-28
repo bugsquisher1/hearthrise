@@ -56,6 +56,7 @@ import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
 import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, handsKey, foodToBar, loadsAmmo } from './state.js';
 import { dispatchWords } from '../../loot-dispatch.js';
+import { lockSaid, ruleSaid } from '../../rule-words.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
 import { menuHtml, MENU, giveTargets } from './menu.js';
@@ -148,7 +149,6 @@ function say(st, repaint, msg, at) {
   st.sc.msgAt = at || null;
   repaint();
 }
-
 
 /* The equip, then the bar it left moves behind on (bar-assign.js). The gear changed either way; a bar the server would not restate is the answer the window's line says. */
 async function equipAndTidy(account, cs, ops) {
@@ -282,7 +282,8 @@ function doSell(st, repaint) {
 function doLock(st, id, repaint) {
   if (!st.rules) { say(st, repaint, t('bag.locks_reading')); return; }
   const on = !st.rules.locked.has(id);
-  send(st, repaint, () => st.cs.lockItem(id, on), on ? t('satchel.locking') : t('satchel.unlocking'));
+  send(st, repaint, () => st.cs.lockItem(id, on), on ? t('satchel.locking') : t('satchel.unlocking'),
+    () => lockSaid(st.account, t(on ? 'bag.lock_saved' : 'bag.unlock_saved')));
 }
 
 /* ONE bulk ask over the selection (storage-intents.js): all of it went, or none did. On ok the selection is done with
@@ -317,7 +318,7 @@ function doLockMany(st, repaint) {
   if (!ids.length && !pieces.length) return;
   if (!st.rules && ids.length) { say(st, repaint, t('bag.locks_reading')); return; }
   const on = !allLocked(st, ids, pieces);
-  bulk(st, repaint, () => lockPicked(st, ids, pieces, on), t(on ? 'bag.locking' : 'bag.unlocking'), pieces.length ? () => '' : on ? 'bag.locked_n' : 'bag.unlocked_n');
+  bulk(st, repaint, () => lockPicked(st, ids, pieces, on), t(on ? 'bag.locking' : 'bag.unlocking'), pieces.length ? () => '' : (r) => lockSaid(st.account, t(on ? 'bag.locked_n' : 'bag.unlocked_n', { count: r.count })));
 }
 
 /* The item's loot plan or its pickup filter: ONE hr_loot_rule_set. "Don't pick up" pressed again goes back to Keep in bag. */
@@ -326,7 +327,8 @@ function doRule(st, id, rule, repaint) {
   const now = st.rules.loot[id] || 'keep';
   const next = rule === 'ignore' && now === 'ignore' ? 'keep' : rule;
   if (next === now) { st.sc.menu = null; repaint(); return; }
-  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? tw('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'));
+  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? tw('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'),
+    () => ruleSaid(st.account, t('bag.rule_saved'), now, next));
 }
 
 /* Dispatch loot: the server runs every plan on the bag; its one answer is the line. */

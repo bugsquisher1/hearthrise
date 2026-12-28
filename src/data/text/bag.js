@@ -158,6 +158,12 @@ export const BAG_TEXT = Object.freeze({
   /* an upgrade put on in a hunt (src/session/hunt-equip-intents.js, 1175-hunt-equip.sql): it leaves the bag at once and goes on at the seed
      horizon, 32 s on, saved at the next settle (46 s on live 2026-12-19); the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
   hunt_goes_on: 'Your hero puts it on within a minute.',
+  lock_saved: 'Item locked.',
+  unlock_saved: 'Item unlocked.',
+  rule_saved: 'Loot Rule saved.',
+  /* after those lines while a hero of the account is out hunting (rule-words.js) */
+  rule_in_hunt: 'It takes effect in the hunt within a minute.',
+  rule_in_town: 'It takes effect in town.',
   hunt_going_on: 'Equipping: {item}',
   /* the hunt ended before it went on: an alert line (src/shell/town-news.js notWornWatch) */
   not_worn: 'Not equipped on {who}: {items}. The hunt ended first. Press Equip Upgrades again in town.',

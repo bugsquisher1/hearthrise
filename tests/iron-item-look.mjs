@@ -289,6 +289,9 @@ async function checks(overrides, shots, opts) {
         const r = await two.page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { first: e.querySelector('.it-first').textContent, why: [...e.querySelectorAll('.it-why .ik-row')].map((x) => x.textContent) }; }, B);
         if (!r || !/Equip on /.test(r.first)) fails.push('IL-6 CONTROL: no hero to give the helmet to: ' + JSON.stringify(r));
         else if (r.why.filter((x) => /Available in Town/.test(x)).length !== 1 || !/Equip.*Give to a Hero/.test(r.why.join(' '))) fails.push('IL-6 why it cannot be put on or given stands twice: ' + r.why.join(' | '));
+        /* a lock and a Loot Rule are taken in a hunt too (3501-account-item-rules.sql) */
+        const rule = await two.page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on [data-ask="rule"]'); return e && !e.disabled; }, B);
+        if (!rule || /Loot Rule/.test(r.why.join(' '))) fails.push('IL-6 Loot Rule is off in a hunt: ' + (r ? r.why.join(' | ') : ''));
       }
       await two.ctx.close();
     }
@@ -689,6 +692,7 @@ const MUTANTS = [
   ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(st.cs) }', 'bar: null }'],
   ['IL-20 a perk is one line of words', INV + 'iron-item.js', "perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')", "'<p>' + perkRows(p, pm).map((x) => x.join(' ')).join(' ') + '</p>'"],
   ['IL-6 a press says twice why it is off (H174)', 'src/shell/windows/inventory/item-presses.js', 'whyRows([...why.values()])', '[...why.values()]'],
+  ['IL-6 Loot Rule is off in a hunt', 'src/shell/windows/inventory/item-presses.js', "'it-ask', '', { 'data-ask': 'rule' }", "'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' }"],
   ['IL-18 a tall card compares in one column', 'src/styles/iron.css', '.is-tall .hw-tip-delta { columns: 2; }', '.is-tall .hw-tip-delta { columns: 1; }'],
   ['IL-18 a tall card keeps its width', 'src/shell/windows/item-tip.js', "el.classList.add('is-tall')", 'void 0'],
   ['IL-19 a Trait that does not stack says nothing', INV + 'iron-item.js', "return hit ? IK.row", "return 0 ? IK.row"],

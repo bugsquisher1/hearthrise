@@ -350,8 +350,8 @@ const ARMS = {
 };
 
 /* THE LOOT PLANS IN THE SETTLE: run A with no rule, read what it picked up; run B with sell / ignore / ignore+lock.
-   LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the commit reads the loot plan and the member read a lock, so both are set in
-   TOWN: a plan asked mid-hunt answers hunt_open and moves nothing; run B is the SAME hunt entered again (the uuid sequence wound back to
+   LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the commit reads the loot plan and the member read a lock, so one asked mid-hunt
+   waits for the seed horizon (3501-account-item-rules.sql; its settles are tests/settle-hooks.mjs H-RULE-MID). Here both are set in TOWN: run B is the SAME hunt entered again (the uuid sequence wound back to
    before the first Enter: the instance, its secret and its dice are the first one's) with the plans said before it. */
 async function lootArm(db, { H, M }, attended) {
   const p = [];
@@ -378,11 +378,12 @@ async function lootArm(db, { H, M }, attended) {
   };
   const A = await go();
   const sid0 = h.sid;
-  /* mid-hunt, a plan is refused: hunt_open, nothing written */
+  /* mid-hunt (3501-account-item-rules.sql) a plan is saved at once, and the hunt plays the one it had until the seed horizon */
   await db.query('delete from public.hr_rate_counters');
   const mid = await asAuth(db, uid, "select public.hr_loot_rule_set(0, 'bones', 'ignore', $1::uuid)", [idem()]);
-  if (!mid || mid.error !== 'hunt_open' || Number(await H.one(db, "select count(*) from public.player_item_rules where user_id = $1 and slot = 0 and item_id = 'bones'", [uid])) !== 0) {
-    p.push('a loot plan asked mid-hunt answered ' + JSON.stringify(mid).slice(0, 200) + ', want hunt_open and nothing written');
+  const plays = await H.one(db, "select loot_rule from public.hr_item_rule_hunt($1::uuid, 0, 'bones')", [uid]);
+  if (!mid || mid.ok !== true || (mid.bag_rules.loot || {}).bones !== 'ignore' || (plays || 'keep') !== 'keep') {
+    p.push('a loot plan asked mid-hunt answered ' + JSON.stringify(mid).slice(0, 200) + ' and the hunt plays ' + plays + ', want it saved and the hunt on the one it had');
   }
   await db.query('rollback to savepoint s2_loot_town');
   const drops = Object.keys(A.loot).filter((k) => Number(A.loot[k]) >= 1).sort();

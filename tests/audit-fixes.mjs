@@ -26,7 +26,7 @@
 //   AF-10 ONE REJOIN from the Hunt Report or Hunts takes every own hero the party hunts on without, never one at Work, and the first refusal stops it (86)
 //   AF-11 A SCREEN'S FOOT: a menu's question never stands below the screen; the Shop opens on the party's own Level and leaves a scrolled shelf be; a tip
 //         opened over the Inventory lies over it; Item Details may reach the foot once the bar is away; Carry Over opens at its top (88, 89, 102, 104, 108)
-//   AF-12 WHAT IS TRUE NOW: a tool worn through tells the next one's work; Loot Rule is off in a hunt; only Trade-offs are never called Upgrades (103 to 105)
+//   AF-12 WHAT IS TRUE NOW: a tool worn through tells the next one's work; Loot Rule answers in a hunt and says when it counts; only Trade-offs are never called Upgrades (103 to 105)
 //   AF-13 THE UPDATE'S ALERT: once a release, for an account made before it; its press and the Menu open Patch Notes (101)
 //   AF-14 TEMPERING marks the picked slot, shows the piece before the explanation and says where the salts are; who leaves for a friend is readable (110)
 //   AF-15 SMALL SCREENS: the Market's lists keep room beside a narrow, short window's counter; a window over a hunt with no room above the action bar takes its
@@ -187,7 +187,14 @@ async function pure(base) {
   /* AF-12 */
   const bench = await mod('shell/windows/work-bench.js'), H = 3600000, tool = (wornMs) => bench.toolLeft({ trades: { mining: { lifeMs: 10 * H, wornMs } } }, 'mining');
   ok('AF-12', tool(4 * H) === 6 * H && tool(10 * H) === 10 * H && bench.toolLeft({ trades: {} }, 'mining') === null, 'a tool worn through is never "0m" beside a job that runs', [tool(4 * H), tool(10 * H)]);
-  ok('AF-12', /'it-ask', st\.away \? k\.town : out \? k\.off\([^;]*why_hunting[^;]*\) : '', \{ 'data-ask': 'rule' \}/.test(src('shell/windows/inventory/item-presses.js')) && /const no = away \? town :/.test(src('shell/windows/inventory/iron-menu.js')), 'Loot Rule is off in a hunt, with its reason');
+  /* a hunt takes a lock or rule saved in it (3501-account-item-rules.sql), and the line after the press says when it counts */
+  const { lockSaid, ruleSaid } = await mod('shell/rule-words.js');
+  const party = (hunt) => ({ characters: () => [{ slot: 0, status: 'open' }, { slot: 1, status: 'open', read: (k) => (k === 'hunt' ? hunt : null) }] });
+  const away = party({ session_id: 's', hunt_id: 'millrace_sewer' }), home = party(null);
+  ok('AF-12', lockSaid(home, 'A.') === 'A.' && ruleSaid(home, 'A.', 'keep', 'ignore') === 'A.', 'with every hero in town a saved rule says when it counts', [lockSaid(home, 'A.'), ruleSaid(home, 'A.', 'keep', 'ignore')]);
+  ok('AF-12', lockSaid(away, 'A') === 'A. It takes effect in the hunt within a minute.' && ruleSaid(away, 'A.', 'keep', 'ignore') === 'A. It takes effect in the hunt within a minute.' && ruleSaid(away, 'A.', 'ignore', 'sell') === 'A. It takes effect in the hunt within a minute.'
+    && ruleSaid(away, 'A.', 'keep', 'sell') === 'A. It takes effect in town.' && ruleSaid(away, 'A.', 'sell', 'keep') === 'A.', 'a rule saved in a hunt does not say when it counts', [lockSaid(away, 'A'), ruleSaid(away, 'A.', 'keep', 'ignore'), ruleSaid(away, 'A.', 'keep', 'sell'), ruleSaid(away, 'A.', 'sell', 'keep')]);
+  ok('AF-12', /'it-ask', '', \{ 'data-ask': 'rule' \}/.test(src('shell/windows/inventory/item-presses.js')) && /const no = planBlock\(/.test(src('shell/windows/inventory/iron-menu.js')), 'Loot Rule is off in a hunt');
   ok('AF-12', /every\(\(o\) => onlyTrades\(ctx, o\)\) \? 'stall\.trades_for_sale'/.test(src('shell/windows/shop-iron/counter.js')), 'only Trade-offs are not called Upgrades');
 
   /* AF-13 */
@@ -322,7 +329,8 @@ const MUTANTS = [
   ['Carry Over scrolls to its row on a repaint', 'src/shell/windows/inventory/carry-bits.js', "preventScroll: want !== 'row'", "preventScroll: want === 'press'"],
   ['the report slides under the top bar', 'src/shell/shell.js', 'corner.length && layer.closest(\'[data-scene="hunt"]\') ? { tops: corner, corner, calm: true } : null', 'null'],
   ['a worn-out tool says 0m', 'src/shell/windows/work-bench.js', 'life - (tr.wornMs % life)', 'Math.max(0, life - tr.wornMs)'],
-  ['Loot Rule answers in a hunt', 'src/shell/windows/inventory/item-presses.js', "'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' }", "'it-ask', '', { 'data-ask': 'rule' }"],
+  ['Loot Rule is off in a hunt', 'src/shell/windows/inventory/item-presses.js', "'it-ask', '', { 'data-ask': 'rule' }", "'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' }"],
+  ['a rule saved in a hunt says nothing of it', 'src/shell/rule-words.js', "status !== 'closed' && outHunting(cs)", 'false'],
   ['Trade-offs are sold as Upgrades', 'src/shell/windows/shop-iron/counter.js', "n && open.every((o) => onlyTrades(ctx, o)) ? 'stall.trades_for_sale' : ", ''],
   ['a new player is told of the update', 'src/shell/release-news.js', "!(createdAtMs < Date.parse(build.date + 'T00:00:00Z'))", 'false'],
   ['every hero is told of the update', 'src/shell/alerts.js', ", 'release'])", '])'],

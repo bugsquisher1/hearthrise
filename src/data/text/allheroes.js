@@ -126,7 +126,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   bought_stored: '{item} bought back for {gold}. Sent to Storage.',
   locked: 'Lock saved.',
   unlocked: 'Lock removed.',
-  rule_saved: 'Loot Rule saved.',
   upgraded: 'Upgrades equipped on {hero}.',
   imbued: '{name} applied to {hero}.',
   /* Carry Over */

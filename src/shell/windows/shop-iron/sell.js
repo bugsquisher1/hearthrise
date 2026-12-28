@@ -35,6 +35,7 @@ import { fitsOf, fitsHtml } from './compare.js';
 import { headHtml, stageHtml, statsHtml } from './counter.js';
 import { groupOf, levelOfItem, typeLine, typeWords, SELL_GROUPS } from './kinds.js';
 import { openRest } from '../../open-rest.js';
+import { lockSaid } from '../../rule-words.js';
 import { speak } from './say.js';
 import { actMany, manyAsk, manyHtml, pickRare, pickedOf, rareStacks, startHtml } from './sell-rares.js';
 
@@ -201,7 +202,7 @@ export function actSell(ctx, st, sc, view, action, el, repaint, ev) {
   }
   if (action === 'lock') {
     const id = el.getAttribute('data-item'), on = !isLocked(st, id);
-    runIntent(sc, repaint, () => cs.lockItem(id, on), t(on ? 'stall.locking' : 'stall.unlocking'), () => t(on ? 'stall.locked_done' : 'stall.unlocked_done', { item: itemName(id) }), cs);
+    runIntent(sc, repaint, () => cs.lockItem(id, on), t(on ? 'stall.locking' : 'stall.unlocking'), () => lockSaid(ctx.account, t(on ? 'stall.locked_done' : 'stall.unlocked_done', { item: itemName(id) })), cs);
     return true;
   }
   if (action === 'sell') {

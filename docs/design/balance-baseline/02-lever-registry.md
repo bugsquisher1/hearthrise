@@ -31,8 +31,8 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 42 | 18 | 9 | 6 | 9 | 5 | 27 | 31 |
-| Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
+| Monster HP, damage, armor, resistances and behavior | 43 | 19 | 9 | 6 | 9 | 5 | 28 | 32 |
+| Spawn pacing and encounter composition | 11 | 9 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
 | Equipment stats and progression | 35 | 13 | 6 | 13 | 3 | 0 | 22 | 26 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
@@ -40,7 +40,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
-| **All** | **298** | 165 | 31 | 74 | 28 | 25 | 169 | 189 |
+| **All** | **300** | 167 | 31 | 74 | 28 | 25 | 170 | 190 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -268,6 +268,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.deep` Depths past 20, on Bold alone | Monster XP and loot values | the matrix cells play Steady |
+| not-in-runs | `danger.deep-blows` Monster blows past Depth 25 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |

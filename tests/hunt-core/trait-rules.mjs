@@ -529,7 +529,7 @@ const cases = {
       'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
       const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
-      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(),
+      const play = (secret) => P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(), ...(secret ? { secret } : {}),
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
         onWindow: (out) => {
           for (const m of out.members) unit[m.hunt.unit_id] = m.key.split(':')[1];
@@ -539,6 +539,8 @@ const cases = {
             if (String(e.tr || '').split(',').includes(id)) held++;
           }
         } });
+      /* (one 20 minute hunt near the line is a die: Banded Oath read 5.0% on the first and 6.1 to 6.8 on three more, 2026-12-27. It is read on three together) */
+      play(null); if (held * 100 < 2 * HOME_MIN * n) { play('303'); play('505'); }
       if (!(n > 50 && held * 100 >= HOME_MIN * n)) low.push(t.name + ' ' + held + ' of ' + n);
     }
     return low.length ? 'under ' + HOME_MIN + '% of their seat\'s events at home: ' + low.join(', ') : null;

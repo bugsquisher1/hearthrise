@@ -34,11 +34,13 @@
 import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND, BOSS_FRONT } from '../../data/hunt-roles.js';
 import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { pullRows } from '../../data/hunt-grounds.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
-import { atRest, unitById, leaderOf, leaderFor, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
+import { wayRound, atRest, unitById, leaderOf, leaderFor, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { standByTank } from './group-up.js';
+import { backUp, helpFor, keepsTo, strayCost } from './help.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isAlly, isPlaced, turnOf } from './sides.js';
@@ -303,6 +305,27 @@ function plantOpen(inst, h, onMe, near, zone) {
 
 /* Melee DPS (RO-03): beside its own mark (targeting.js; its default Target, "follow", is the
    leader's target), never the puller. */
+/*
+ * HE WALKS ON IN (2026-12-27): a pack spread round its room (grounds/shape.js spreadOut) sees the hero in front at the door. Fought there, his archers and
+ * mage stood out in the tunnel, and the pack turned on whoever was inside. So he goes on to the room's open ground while the pack runs at him, round the
+ * ones that step in his way, until there is no short way or one of them falls. Never with a boss who is met from the south (boss-front).
+ */
+const WALK_ON = 6;
+export function walksOn(inst, h) {
+  if (h.id !== inst.world.leader || !h.goal || !h.path.length || kites(h)) return false;
+  const i = inst.ground.pockets.findIndex((pk, n) => pk.spread === true && inst.world.packs[n].aggro && cheb({ x: h.goal[0], y: h.goal[1] }, { x: pk.pull[0], y: pk.pull[1] }) <= 2);
+  if (i < 0) return false;
+  const mons = engagedMonstersOf(inst).filter((m) => m.pocket === i);
+  if (mons.length !== pullRows(inst.ground, i, inst.world.density).length || mons.some((m) => metInFront(inst, m))) return false;
+  const shut = () => mons.some((m) => m.x === h.path[0][0] && m.y === h.path[0][1]);
+  if (!shut()) return true;
+  if (!atRest(h)) return false;
+  const [x, y] = h.goal;
+  clearGoal(h);
+  wayRound(inst, h, x, y, WALK_ON);
+  return h.path.length > 0 && h.path.length <= WALK_ON && !shut();
+}
+
 function meleePos(inst, h, mons) {
   if (kites(h)) { keepDistance(inst, h, mons); return; }
   if (!h.chase) { clearGoal(h); return; }
@@ -433,6 +456,9 @@ function rangedPos(inst, h, mons, marked) {
   const want = h.dist;
   const living = foesOf(inst, sideOf(h));
   if (h.dist === 1) { closeQuarters(inst, h, tgt, marked); return; }
+  /* (an enemy that hunts it: it backs up to its front, never off into a corner alone: help.js) */
+  const home = keepsTo(inst, h);
+  if (home && backUp(inst, h, home, tgt.pocket, (x, y) => !(marked && marked(x, y)) && !living.some((m) => m.target !== h.id && cheb(m, { x, y }) <= 1))) return;
   /* STOP TO SHOOT: not walking to a spot, its target in range and no farther than its band's far edge, no monster beside it, no
      mark under it and the tile its own, it stands there and claims the tile. A target come nearer moves it no more (only a monster
      beside it does): its band is where it walks to, never a reason to walk (QA 2026-12-06 #5: a follower backed off at every pull and
@@ -455,7 +481,7 @@ function rangedPos(inst, h, mons, marked) {
   /* (the distances written out: every candidate tile of every re-search, lane/engine-cold-cost) */
   const far2 = (x, y, o) => Math.sqrt((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y));
   const score = (x, y) => {
-    let s = Math.abs(far2(x, y, tgt) - want) * SPOT.weightOffDistance + far2(x, y, h) * SPOT.weightWalk;
+    let s = Math.abs(far2(x, y, tgt) - want) * SPOT.weightOffDistance + far2(x, y, h) * SPOT.weightWalk + (home ? strayCost(home, x, y) : 0);
     for (const m of mons) s -= Math.min(far2(x, y, m), SPOT.roomCap) * SPOT.weightRoomPerMonster;
     return s;
   };
@@ -570,18 +596,25 @@ function keepDistance(inst, h, mons, marked) {
     if (marked && marked(h.x, h.y)) return;
     const shootsFrom = (x, y) => standable(inst, h, pocket, x, y) && !inMelee(x, y) && !(marked && marked(x, y))
       && dist2({ x, y }, tgt) <= row.range * row.range && los(inst.grid, { x, y }, tgt);
+    const waits = h.aiMs > 0;
     /* it can't reach the leader it tends from here (leaderInReach): the nearest tile it shoots from and can, looked for once a re-aim */
     if (reaches && !reaches(h.x, h.y)) {
       if (!(h.aiMs > 0)) {
         h.aiMs = AI_REPATH_MS.kite;
-        const to = goToNearest(inst, h, (x, y) => reaches(x, y) && shootsFrom(x, y), (x, y) => inMelee(x, y) || !inArea(inst, pocket, x, y));
+        const to = goToNearest(inst, h, (x, y) => reaches(x, y) && shootsFrom(x, y), (x, y) => inMelee(x, y) || !inArea(inst, pocket, x, y), SURROUND.wayRound);
         if (to && h.goal) { h.spot = [to[0], to[1]]; return; }
       }
-    } else h.aiMs = 0;
-    if (!heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }
-    /* another hero holds its tile: the nearest tile of its own it shoots from */
-    const at = goToNearest(inst, h, shootsFrom, (x, y) => inMelee(x, y));
+    }
+    if (!heroHolds(inst, h, h.x, h.y)) {
+      if (!reaches || reaches(h.x, h.y)) h.aiMs = 0;
+      h.spot = [h.x, h.y]; clearGoal(h); return;
+    }
+    /* another hero holds its tile: the nearest tile of its own it shoots from. None a moment ago (or only by a way round the map): it shoots from where
+       it is and looks again at the re-aim, not every sub-step (security 2026-12-27: four Rangers cost the server up to three times as much) */
+    if (waits && !h.path.length) return;
+    const at = goToNearest(inst, h, shootsFrom, (x, y) => inMelee(x, y), SURROUND.wayRound);
     h.spot = at && h.goal ? [at[0], at[1]] : null;
+    if (!h.spot) h.aiMs = AI_REPATH_MS.kite;
     return;
   }
   if (h.aiMs > 0 && h.path.length) return;
@@ -597,7 +630,7 @@ function keepDistance(inst, h, mons, marked) {
   if (!best) return;
   h.spot = best;
   /* the way there keeps off the tiles beside a monster when it can */
-  setGoal(inst, h, best[0], best[1], inMelee);
+  setGoal(inst, h, best[0], best[1], inMelee, SURROUND.wayRound);
   if (!h.path.length) setGoal(inst, h, best[0], best[1]);
 }
 
@@ -665,7 +698,7 @@ function stepOff(inst, h, mons, marked) {
   if (heldInMelee(h, mons)) return false;
   const pocket = (unitById(inst, h.target) || mons[0]).pocket;
   h.spot = null;
-  goToNearest(inst, h, (x, y) => !marked(x, y) && standable(inst, h, pocket, x, y));
+  goToNearest(inst, h, (x, y) => !marked(x, y) && standable(inst, h, pocket, x, y), null, SURROUND.wayRound);
   return true;
 }
 
@@ -690,7 +723,8 @@ export function positionHeroes(inst, sc) {
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }
     if ((row.tank || row.melee || standsFront(inst, h)) && h.chase && !kites(h) && stepToFront(inst, h, mons)) continue;
-    if (!kites(h) && standByTank(inst, h, mons, marked)) continue;
+    if (walksOn(inst, h)) continue;
+    if (!kites(h) && !(row.leads && helpFor(inst, h)) && standByTank(inst, h, mons, marked)) continue;
     if (row.tank || standsFront(inst, h)) tankPos(inst, h, mons);
     else if (row.melee) meleePos(inst, h, mons);
     else {

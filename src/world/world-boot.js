@@ -55,7 +55,7 @@ import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
 import { folkExtras } from './town-folk.js';
 import { createCanvasBackend } from './render/canvas-backend.js';
 import { createGlowDoor, devGlowOf } from './weapon-glow-door.js';
-import { createHuntDoor, huntIndex, huntOfMap, openHunt, ROW_OF } from './hunt-door.js';
+import { createHuntDoor, huntIndex, huntOfMap, lookOf, openHunt, ROW_OF } from './hunt-door.js';
 import { createNextGround } from './next-ground.js';
 import { loadLiveEngine } from '../session/live-link.js';
 import { unmappedBanner, bannerFoot } from './idle-banner.js';
@@ -352,7 +352,7 @@ export async function bootWorld(panel, opts) {
     if (character.stands) units.unshift(...character.stands(now, [f.hero, ...units].filter(Boolean)));   // an arena's flags (hunt-view/arena-film.js)
     lastHunt = { live: true, units: units.map((u) => ({ id: u.id, unit: u.unit, x: u.x, y: u.y, anim: u.anim, frame: u.frame, dir: u.dir, diag: u.diag })),
       hero: f.hero, floats: f.floats.length, fx: f.fx.map((e) => e.id), marks: f.marks.map((m) => m.kind + ':' + m.fill), stats: scene.stats() };
-    return { hero: f.hero, units, fight: f.fight, foes: f.foes, mates: f.mates, way: f.way, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick, bits: f.bits };
+    return { hero: f.hero, units, fight: f.fight, foes: f.foes.map((p) => Object.assign(p, { tall: book.sprite(p.id).height })), mates: f.mates, way: f.way, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick, bits: f.bits };
   }
 
   function huntState(G, sc, map, name, now) {
@@ -456,7 +456,7 @@ export async function bootWorld(panel, opts) {
   const turn = createSceneTurn({ panel, name: paintChrome, onScene: opts.onScene });
   const waiting = new Set();   // the maps whose sheets are being asked for
   const monsterName = (id) => (MONSTERS[id] && MONSTERS[id].name) || id;
-  const sceneNow = () => readScene(view(), homeMapFor(homeNow().tier));
+  const sceneNow = () => { const sc = readScene(view(), homeMapFor(homeNow().tier)), at = character && serverNowOf(character); return { map: lookOf(sc.map, at || Date.now()), kind: sc.kind }; };
   function route() {
     const G = view();
     if (!hunts.ready() && activityOf(G)) { hunts.load(); turn.aim('hunt'); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in

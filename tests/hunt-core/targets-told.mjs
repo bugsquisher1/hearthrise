@@ -19,10 +19,10 @@ const load = async (root) => {
   M.danger = await imp('src/core/hunt/danger.js'); M.AD = await imp('src/data/abilities.js'); M.drag = await imp('src/core/hunt/drag.js');
   return M;
 };
-/* tank 1, mage 2 with the least health, healer 3; `more` heroes and one creature of `kind` on `target`, in a fight on the Danger scale */
+/* tank 1 beside the creature (one still running in at him keeps to him: monster-roles.js runsIn), mage 2 with the least health, healer 3; `more` heroes and one creature of `kind` on `target`, in a fight on the Danger scale */
 function fight(M, kind, target, o = {}) {
   const m = mon(M, 10, 0, 14, 3, { kind, target, ...(o.mon || {}) });
-  const units = [hero(M, 1, 12, 3, { role: 'tank', maxHp: 60, hp: 60 }), hero(M, 2, 17, 5, { role: 'mage', maxHp: 30, hp: 30 }), hero(M, 3, 11, 6, { role: 'healer', maxHp: 40, hp: 40 }), ...(o.more || []), m];
+  const units = [hero(M, 1, 13, 3, { role: 'tank', maxHp: 60, hp: 60 }), hero(M, 2, 17, 5, { role: 'mage', maxHp: 30, hp: 30 }), hero(M, 3, 11, 6, { role: 'healer', maxHp: 40, hp: 40 }), ...(o.more || []), m];
   const w = world(M, units, { phase: 'fight', leader: 1 });
   M.danger.openDanger(w, 'steady', 0); w.packs[0].aggro = true;
   const inst = instOf(M, w), sc = subStep(0);

@@ -46,7 +46,7 @@ import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
 import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
-import { condTip, metricOf, whenHtml, within } from './when.js';
+import { condTip, metricOf, noteName, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
 const WALL = Object.freeze({ w: 166, h: 36 });
@@ -73,7 +73,7 @@ function read(ctx, v, s, lastTab) {
   wires[s.open] = d.action.id ? d : null;
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null, risk = healRisk(d, blow, vitals.hpMax), party = p ? p.members.length : 1, shown = shownRows(table, listed, v.all);
   return { cs, set, tab, facts, table, picked, hover, strip, wires, vitals, shown, risk: risk && Number.isFinite(risk.at) ? { ...risk, max: vitals.hpMax } : null, alone: party < 2,
-    note: setupState(d, party, set.role), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
+    note: setupState(d, party, set.role, wires), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
     /* the ability this one competes with, and whether a Save takes it off another slot of the bar */
     rivalOf: (id) => { const all = rivalsOf(id), k = rivalSlot(wires, s.open, { type: 'ability', id }), out = k >= 0 ? wires[k].action.id : s.out && all.includes(s.out.slot.action.id) ? s.out.slot.action.id : null;
       return { rival: out ? abilityName(out) : all.map(abilityName).join(', '), replaces: !!out }; },
@@ -191,7 +191,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   if (kind === 'leave') return [() => IK.tip({ name: t('configure.leave') }, '<p>' + esc(t(runeSupplyOf(d.action).own.length ? 'configure.leave_tip' : 'configure.leave_off')) + '</p>'), false];
   const q = read(ctx, v, s, lastTab);
   if (kind === 'risk') return q.risk ? [() => IK.tip({ name: t('configure.risk') }, '<p>' + esc(t('configure.risk_tip')) + '</p>'), false] : null;
-  if (kind === 'note') return q.note.k ? [() => IK.tip({ name: q.note.k === 'waits' ? t('configure.waits', { n: q.note.need }) : t('configure.never') }, '<p>' + esc(q.note.text) + '</p>'), false] : null;
+  if (kind === 'note') return q.note.k ? [() => IK.tip({ name: noteName(q.note) }, '<p>' + esc(q.note.text || t('configure.kept_tip')) + '</p>'), false] : null;
   return kind === 'rune' || kind === 'store' ? [() => runeTip(d.action, q.facts, id, kind === 'store'), false] : null;
 }
 

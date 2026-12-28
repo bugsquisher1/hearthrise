@@ -77,7 +77,7 @@ export function twin({ tool, place, set, id, of, hues = {}, kind, material, anch
   writeFileSync(at(join(set, id + '.json')), JSON.stringify({ ...from, id, class: kind || from.class, material: material || from.material, anchor_px: anchor || from.anchor_px, footprint: footprint || from.footprint, source: id + '.png', drawn: 'tools/world-art/' + tool + '.mjs', of, notes: place + ': ' + what + ' (' + of + ', every line of it its own).' }, null, 2) + '\n');
 }
 /** A painter's run: writes its sheet and its pieces, or with --check says whether the committed sheet is this one's. `pieces`: { id, set, of, hues, stems, kind, what }. */
-export function runPainter({ tool, place, set, sheet, paint, pieces = [] }) {
+export function runPainter({ tool, place, set, sheet, paint, also = {}, pieces = [] }) {
   const file = join(ROOT, ART_DIR, set, sheet + '.png'), img = paint();
   if (process.argv.includes('--check')) {
     const same = Buffer.compare(Buffer.from(decodePNG(readFileSync(file)).data), img.data) === 0;
@@ -85,6 +85,14 @@ export function runPainter({ tool, place, set, sheet, paint, pieces = [] }) {
     process.exit(same ? 0 : 1);
   }
   writeFileSync(file, encodePNG(img));
+  /* a ground's other looks (src/data/world/ground-looks.js): each the part of the sheet that differs, a fill of its own */
+  for (const [id, { of, paint: own, what }] of Object.entries(also)) {
+    const from = JSON.parse(readFileSync(join(ROOT, 'art', dirname(of), 'note.json'), 'utf8'))[basename(of)], q = own(), cols = q.width / T, rows = q.height / T, at = join(ROOT, ART_DIR, set, id);
+    writeFileSync(at + '.png', encodePNG(q));
+    writeFileSync(at + '.json', JSON.stringify({ id, class: 'terrain', kind: 'fill', painted: true, style: 's1', material: 'native', source: id + '.png', lower: 'painted', upper: 'painted', cycle: [cols, rows],
+      pixellab: { tool: from.endpoint, image: from.job }, notes: place + ': ' + what + ' (its pieces art/' + dirname(of) + ') by tools/world-art/' + tool + '.mjs.',
+      tiles: { 1111: Array.from({ length: cols * rows }, (_, k) => [k % cols, Math.floor(k / cols)]) } }, null, 2) + '\n');
+  }
   for (const q of pieces) {
     const p = pieceOf(q), by = 'tools/world-art/' + tool + '.mjs', at = join(ROOT, ART_DIR, q.set, q.id), from = JSON.parse(readFileSync(join(ROOT, 'art', dirname(q.of), 'note.json'), 'utf8'))[basename(q.of)];
     writeFileSync(at + '.png', encodePNG(p));

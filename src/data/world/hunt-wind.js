@@ -20,14 +20,21 @@ const drift = (n, v, sway, shape, ...tones) => row({ n, v: Object.freeze(v), swa
 /* the wind's own clock: twice hunt-atmos.js ATMOS_BEAT_MS, so a leaf glides */
 export const WIND_BEAT_MS = 125;
 
+/* Wickstead's wind, over whichever part of its field still stands */
+const EARS = [bed('ear', [18, 15], 22.1, 16.4, 4.6, 5.9), bed('ear', [18, 15], 22.1, 12.7, 4.6, 1.7), bed('ear', [18, 15], 22.1, 14.4, 1, 2), bed('ear', [18, 15], 24.8, 14.4, 1.9, 2)];
+const stead = (ears) => row({
+  gust: row({ long: 150, speed: 46, beds: box(...ears, bed('tuft', [44, 30], 38, 16.4, 19, 9), bed('tuft', [40, 28], 5, 9, 17, 1.6)) }),
+  drift: box(drift(1.8, [26, 9], 7, 'leaf', 'atmos-leaf-rust', 'atmos-leaf-gold', 'atmos-leaf-brown')),
+  dust: box(dust('atmos-dust', 6, 13, 16, 13.5), dust('atmos-dust', 5, 29.5, 17, 8), dust('atmos-ash', 37, 29.5, 18, 8)),
+  stream: row({ way: 's', every: 2 }),
+});
+
 export const HUNT_WIND = Object.freeze({
   /* the farm: a dry field wind over the standing wheat (its beds leave the scarecrow be), leaves off the hedges */
-  wickstead: row({
-    gust: row({ long: 150, speed: 46, beds: box(bed('ear', [13, 11], 22.1, 16.4, 4.6, 5.9), bed('ear', [13, 11], 22.1, 12.7, 4.6, 1.7), bed('ear', [13, 11], 22.1, 14.4, 1, 2), bed('ear', [13, 11], 24.8, 14.4, 1.9, 2), bed('tuft', [44, 30], 38, 16.4, 19, 9), bed('tuft', [40, 28], 5, 9, 17, 1.6)) }),
-    drift: box(drift(1.8, [26, 9], 7, 'leaf', 'atmos-leaf-rust', 'atmos-leaf-gold', 'atmos-leaf-brown')),
-    dust: box(dust('atmos-dust', 6, 13, 16, 13.5), dust('atmos-dust', 5, 29.5, 17, 8), dust('atmos-ash', 37, 29.5, 18, 8)),
-    stream: row({ way: 's', every: 2 }),
-  }),
+  wickstead: stead(EARS),
+  /* its field cut, and its field gone to weeds (ground-looks.js): no ripe ear left to catch the light */
+  'wickstead:harvested': stead([]),
+  'wickstead:abandoned': stead([]),
   /* the old wood: little wind gets in; the birches let go of a leaf, the oaks another */
   meadowbrook_thicket: row({
     gust: row({ long: 130, speed: 34, beds: box(bed('tuft', [46, 30], 9, 1.4, 14, 6), bed('tuft', [44, 30], 44, 2, 13, 7), bed('tuft', [50, 32], 4, 28.6, 14, 8)) }),
@@ -56,6 +63,49 @@ export const HUNT_WIND = Object.freeze({
   pyre_field: row({
     drift: box(drift(2.6, [9, 11], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(0.7, [8, -20], 6, 'flake', 'atmos-ember')),
     dust: box(dust('atmos-ash-pale', 3, 3, 53, 34)),
+  }),
+  /* the burned gardens: ash off the beds on a slow wind, and what is still alight in it */
+  ash_gardens: row({
+    drift: box(drift(7, [12, 7], 9, 'flake', 'atmos-ash-pale', 'atmos-ash', 'atmos-ash'), drift(6.5, [9, -17], 7, 'flake', 'atmos-ember', 'atmos-glint', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 0, 3, 60, 34)),
+  }),
+  /* the Tanyards: bark dust off the mill */
+  the_tanyards: row({
+    drift: box(drift(0.8, [11, 6], 7, 'flake', 'atmos-leaf-rust', 'atmos-dust')),
+    dust: box(dust('atmos-dust', 0, 3, 60, 34)),
+  }),
+  /* the Maze: petals off the quickthorn, and a leaf where the shears went */
+  quickthorn_maze: row({
+    drift: box(drift(6, [12, 9], 8, 'flake', 'atmos-pollen', 'atmos-pollen', 'atmos-ash-pale'), drift(1.2, [15, 10], 8, 'leaf', 'atmos-blade-lit', 'atmos-leaf-gold')),
+    dust: box(dust('atmos-dust', 3, 3, 54, 34)),
+  }),
+  /* the Smelter: no wind; soot and green cinders on the heat, going up */
+  greenfire_smelter: row({
+    drift: box(drift(5, [3, -11], 7, 'flake', 'atmos-bubble', 'atmos-ash', 'atmos-bubble')),
+    dust: box(dust('atmos-ash', 3, 3, 54, 34)),
+  }),
+  /* the Cut: stone dust on the wind and under every boot */
+  bellstone_cut: row({
+    drift: box(drift(1.6, [14, 5], 7, 'flake', 'atmos-ash-pale', 'atmos-dust')),
+    dust: box(dust('atmos-dust', 3, 3, 54, 34)),
+  }),
+  /* the Ford: a river wind over the grass and up the mounds, leaves off the birches */
+  hasks_ford: row({
+    gust: row({ long: 140, speed: 40, beds: box(...[[13.8, 26.4, 5.8, 2], [17.4, 31.8, 5, 3.6], [12.4, 34.4, 4.4, 1.8], [33.6, 26.2, 4.2, 1.6], [32, 32, 3.6, 1.8], [23.6, 33.4, 3.2, 1.4], [40, 24, 7, 1.6], [50.8, 24.8, 4.4, 2.2], [41.4, 32.2, 4, 2.6], [53.8, 33.4, 5, 2.4],
+      [53.8, 3, 4.8, 1.6], [50.8, 10.2, 5, 1.2], [17.2, 3, 4.4, 1.4], [7, 3, 5.6, 1.2], [7, 6.2, 5, 2.6], [15, 6.4, 3.4, 3], [33, 10.4, 6, 3]].map((b) => bed('tuft', [40, 26], ...b))) }),
+    drift: box(drift(1.7, [21, 10], 8, 'leaf', 'atmos-leaf-rust', 'atmos-leaf-gold', 'atmos-leaf-brown')),
+    dust: box(dust('atmos-dust', 0, 3, 60, 34)),
+  }),
+  /* the Icehouse: a little snow, always */
+  the_icehouse: row({
+    drift: box(drift(14, [6, 14], 7, 'flake', 'atmos-spore', 'atmos-spore', 'atmos-ash-pale')),
+    dust: box(dust('atmos-stream', 0, 3, 60, 34)),
+  }),
+  /* the Slake: the wind off the tide in the reeds, and the down it takes from them */
+  the_slake: row({
+    gust: row({ long: 150, speed: 38, beds: box() }),
+    drift: box(drift(1.8, [17, 5], 8, 'flake', 'atmos-leaf-gold', 'atmos-ash-pale')),
+    dust: box(dust('atmos-dust', 0, 3, 60, 34)),
   }),
   /* the Lime Kilns: lime dust off the raked beds, and what goes up the kilns */
   lime_kilns: row({

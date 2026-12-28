@@ -77,7 +77,7 @@ import { isRune } from '../../data/supplies.js';
 import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim, spreadAim } from './conditions.js';
 import { place, covers } from './shapes.js';
 import { castsCovering } from './marks.js';
-import { shootsItem } from '../../data/hunt-roles.js';
+import { HELP, shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
 import { healIn } from './heal-cut.js';
@@ -88,6 +88,7 @@ import { hauls } from './trait-rules.js';
 import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
 import { CHALLENGE_GROUPS, groupUp, strays } from './group-up.js';
+import { pullsOff } from './help.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect, coolOf } from './status-effects.js';
 
@@ -599,6 +600,7 @@ function effect(inst, u, row, t, sc, v) {
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on, or, with no status, the monsters it hit) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m, sharePm = 1000) => {
+    if (turner) struck.push(m);
     const here = Math.floor((situationPm(inst, u, row, m) * sharePm) / 1000);
     const tag = here === 1000 ? hitTag : Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * here) / 1000) });
     /* A MONSTER OPENED UP (`opens`, Lunge): the row's own target, from this hit on, until the row lands on another (damage.js openPmOn) */
@@ -652,6 +654,8 @@ function effect(inst, u, row, t, sc, v) {
   const shell = (a) => { const n = amount().shield; if (offerShield(sc, u, a, n)) giveBack(inst, sc, u, a, n); };
   /* a status on a hero (`selfStatus`, `allyStatus`), at the caster's own blow and the version's rune tier (what thorns land by) */
   const lay = (id, a) => applyStatus(inst, a, statusRow(id), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1 }, sc);
+  /* (an attack whose rule is "an enemy is attacking" an ally: what it hits turns on the hero, help.js HE-4) */
+  const struck = [], turner = pullsOff(inst, u, row);
   switch (row.target) {
     /* (a worn Trait on hauled monsters marks what the Challenge took or held on: statuses.js hauled, trait-rules.js) */
     case 'taunt': {
@@ -805,6 +809,10 @@ function effect(inst, u, row, t, sc, v) {
       }
       break;
     default: break;
+  }
+  if (struck.length) {
+    const hit = new Set(struck), first = hit.has(t) ? t : struck[0];
+    keepOn(inst, sc, u, turnFrom(inst, sc, u, first, HELP.holdMs, HELP.takes, (m) => hit.has(m) && turner(m)), HELP.holdMs);
   }
   /* (a Counter that heals: what an attack left on the party goes, foe-attacks.js counterLifts) */
   if (row.target === 'self' || row.target === 'ally' || row.target === 'party') counterLifts(inst, sc, u, row.id);

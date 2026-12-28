@@ -148,6 +148,7 @@ export const HUNT_LIGHT = Object.freeze({
   the_icehouse: row({ ambient: 'icehouse' }),
   the_tanyards: row({ ambient: 'tanyards' }),
   wickstead: row({ ambient: 'wickstead' }),
+  'wickstead:rain': row({ ambient: 'wickstead-rain' }),
 });
 
 /** The corners of every ground with no rim of its own, in --world-vignette: rings that start past the view's sides, so only its four corners take

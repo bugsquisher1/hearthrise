@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
  "fields": {
   "sites": "1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)",
@@ -7948,6 +7948,48 @@
    "authored": "5de64c415e032ae1"
   },
   {
+   "id": "spawn.pack-notice",
+   "category": "spawn",
+   "name": "How near a resting pack sees the leader",
+   "sites": [
+    {
+     "file": "src/data/hunt-tuning.js",
+     "text": "packNotice: 3,",
+     "binding": "HUNT_TUNING"
+    }
+   ],
+   "definition": "a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room's open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)",
+   "range": "whole tiles, 1 or more",
+   "touches": "how far the party walks into a room before its pull, so pulls an hour",
+   "outcomes": [
+    "killsPerH",
+    "levelXpPerH"
+   ],
+   "formulas": [
+    "E12"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/hunt-tuning.js: packNotice: 3,"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)",
+   "authored": "3a4b3df45d8cfeaf"
+  },
+  {
    "id": "danger.power-step",
    "category": "monster-stats",
    "name": "Danger power step",
@@ -10227,6 +10269,63 @@
    "flags": [],
    "evidence": "MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths",
    "authored": "cd5b410e7c95004d"
+  },
+  {
+   "id": "danger.deep-blows",
+   "category": "monster-stats",
+   "name": "Monster blows past Depth 25",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });",
+     "binding": "DEEP_BLOWS"
+    }
+   ],
+   "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
+   "range": "at most 40% at Depth 35: the owner's yes, 2026-12-27",
+   "touches": "how often a hero dies past Depth 25",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "blows: harder past Depth 25 from The Icehouse up, and nothing before it",
+      "reads": [
+       "DEEP_BLOWS",
+       "dangerDial",
+       "dmgPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt",
+   "authored": "c4271f1bc600d2a5"
   },
   {
    "id": "danger.power-skill",
@@ -16055,10 +16154,12 @@
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
      "src/data/hunt-roles.js#BOSS_FRONT",
+     "src/data/hunt-roles.js#HELP",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
      "src/core/hunt/roles.js#ROOM_MAX",
+     "src/core/hunt/roles.js#WALK_ON",
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
      "src/core/hunt/roles.js#inBand",
@@ -16068,7 +16169,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "8d59b4ab39d41f14"
+   "authored": "e65dca38e273d510"
   },
   {
    "id": "party.size",
@@ -20953,6 +21054,18 @@
    ],
    "typed": 1
   },
+  "src/data/hunt-roles.js#HELP": {
+   "pin": "count",
+   "keys": [
+    "far",
+    "gather",
+    "holdMs",
+    "stray",
+    "takes",
+    "weightStray"
+   ],
+   "typed": 6
+  },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",
    "keys": [
@@ -20982,6 +21095,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/core/hunt/roles.js#WALK_ON": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/core/hunt/roles.js#tankPos": {
    "pin": "count",
@@ -21834,6 +21954,7 @@
     "followRepathMs",
     "liveSeeds",
     "oocRegenPermillePerS",
+    "packNotice",
     "partyShareRangePm",
     "passNotice",
     "pathNodeCap",
@@ -21842,7 +21963,7 @@
     "trailLen",
     "worldMaxBytes"
    ],
-   "typed": 15
+   "typed": 16
   },
   "src/core/vitals.js#REGEN_BASE_PM": {
    "pin": "count",
@@ -22250,6 +22371,15 @@
     "pm"
    ],
    "typed": 2
+  },
+  "src/data/danger.js#DEEP_BLOWS": {
+   "pin": "count",
+   "keys": [
+    "fromDepth",
+    "fromLevel",
+    "perStep"
+   ],
+   "typed": 3
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

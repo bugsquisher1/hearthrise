@@ -132,7 +132,8 @@ import { HUNT_INDEX } from './hunts.js';
 import { MONSTERS } from './monsters.js';
 import { PARTY } from './party.js';
 /* the shape helpers (pocket, box) live with the ground packs, which build their grounds with the same ones */
-import { pocket, box, addRows, FULL_BOX, foldRows } from './grounds/shape.js';
+import { pocket, box, filled, addRows, FULL_BOX, foldRows, spreadOut } from './grounds/shape.js';
+import { DENS } from './grounds/dens.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { TRAINING_PLACES, TRAINING_SKILLS, trainingHuntId } from './training.js';
 import { TOWER_RULES, CATACOMB_RULES } from './tower.js';
@@ -176,12 +177,12 @@ const BASE_GROUNDS = Object.freeze({
     /* the west mouth, where the cellar's drain comes out */
     start: Object.freeze([[1, 21], [0, 21], [1, 22], [2, 21]]),
     pockets: Object.freeze([
-      pocket([3, 2, 12, 10], ['drain_rat', 7, 4], ['drain_rat', 8, 3], ['drain_rat', 9, 4], ['drain_rat', 8, 5]),
-      pocket([2, 27, 13, 34], ['sump_slime', 6, 31], ['sump_slime', 7, 30], ['sump_slime', 8, 31]),
-      pocket([26, 24, 37, 34], ['culvert_bat', 30, 27], ['culvert_bat', 31, 29]),
-      pocket([38, 2, 48, 12], ['cistern_spider', 41, 5], ['cistern_spider', 43, 5], ['culvert_bat', 42, 4], ['culvert_bat', 44, 6]),
-      pocket([40, 30, 50, 37], ['kobold_tosher', 43, 35], ['kobold_tosher', 44, 34], ['kobold_tosher', 45, 35]),
-      pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]),
+      filled(box([3, 2, 12, 10], [8, 5], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'])),
+      filled(box([2, 27, 13, 34], [7, 31], ['sump_slime', 'sump_slime', 'sump_slime'], ['sump_slime', 'sump_slime', 'sump_slime', 'sump_slime', 'sump_slime'])),
+      filled(box([26, 24, 37, 34], [31, 28], ['culvert_bat', 'culvert_bat'], ['culvert_bat', 'culvert_bat', 'culvert_bat', 'culvert_bat', 'culvert_bat', 'culvert_bat'])),
+      filled(box([38, 2, 48, 12], [42, 6], ['cistern_spider', 'cistern_spider', 'culvert_bat', 'culvert_bat'], ['cistern_spider', 'cistern_spider', 'culvert_bat', 'culvert_bat'])),
+      filled(box([40, 30, 50, 37], [44, 34], ['kobold_tosher', 'kobold_tosher', 'kobold_tosher'], ['kobold_tosher', 'kobold_tosher', 'kobold_tosher', 'kobold_tosher', 'kobold_tosher'])),
+      filled(box([51, 17, 57, 29], [54, 24], ['rat_king', 'drain_rat', 'drain_rat'], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'])),
     ]),
     route: Object.freeze([0, 1, 2, 3, 4, 5]),
     /* 'party': the stat profile its rows were measured on (the Rat King's hall carried it as forParty 2 until 2026-12-12) */
@@ -292,8 +293,17 @@ const withBaseDrops = (grounds) => Object.fromEntries(Object.entries(grounds).ma
   const more = [...rowsFor(BASE_DROPS, id), ...rowsFor(CACHE_DROPS, id)];
   return [id, more.length ? Object.freeze({ ...g, drops: Object.freeze([...(g.drops || []), ...more]) }) : g];
 }));
-export const HUNT_GROUNDS = Object.freeze(withBaseDrops(foldRows('ground', foldRows('ground', BASE_GROUNDS, GROUND_PACKS, (p) => ({ [p.id]: Object.freeze({ id: p.id, hunt: p.id, ...p.ground }) })),
-  [{ id: 'catacomb-wings' }], () => CATACOMB_WING_GROUNDS)));
+/* EVERY PACK STANDS ROUND ITS ROOM (src/data/grounds/dens.js): a map's row spreads its own ground's boxes, and a wing cut from those rooms has them as they are there */
+const withDens = (grounds) => {
+  const done = new Map();
+  return Object.fromEntries(Object.entries(grounds).map(([id, g]) => {
+    const rows = DENS[id] ? DENS[id].split(' ') : null;
+    if (rows) g.pockets.forEach((pk, i) => done.set(pk, spreadOut(pk, rows[i])));
+    return [id, g.pockets.some((pk) => done.has(pk)) ? Object.freeze({ ...g, pockets: Object.freeze(g.pockets.map((pk) => done.get(pk) || pk)) }) : g];
+  }));
+};
+export const HUNT_GROUNDS = Object.freeze(withBaseDrops(withDens(foldRows('ground', foldRows('ground', BASE_GROUNDS, GROUND_PACKS, (p) => ({ [p.id]: Object.freeze({ id: p.id, hunt: p.id, ...p.ground }) })),
+  [{ id: 'catacomb-wings' }], () => CATACOMB_WING_GROUNDS))));
 
 /* THE CALLED ROOMS (Call out, Tyler 2026-11-04; src/data/boss-calls.js): one pocket, the boss's own hall on his own map, no pull dial: a pocket of nothing but a boss keeps its
    as-built pack at any size (pullRows). Not in HUNT_GROUNDS, so nothing that lists grounds sees them; the engine and the scene reach them by hunt (groundOfHunt). `call` marks

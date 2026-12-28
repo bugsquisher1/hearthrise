@@ -93,7 +93,7 @@
     { "level": 111, "stay": 332829, "best": 1159, "next": "lime_kilns" },
     { "level": 112, "stay": 400244, "best": 1155, "next": "lime_kilns" }
    ],
-   "print": "06453719f7056c77"
+   "print": "50e8a2850504bce7"
   },
   "hasks_ford": {
    "xp": 1.329,
@@ -156,7 +156,7 @@
     { "level": 91, "stay": 851, "best": 1083, "next": "krells_hold" },
     { "level": 92, "stay": 875, "best": 1077, "next": "krells_hold" }
    ],
-   "print": "385e265606cb6549"
+   "print": "ac8c8b9696326cca"
   },
   "catacomb_bone_wing": {
    "xp": 1.3947,
@@ -243,7 +243,7 @@
     { "level": 53, "stay": 13947, "best": 1240, "next": "the_slake" },
     { "level": 54, "stay": 15364, "best": 1227, "next": "the_slake" }
    ],
-   "print": "31bf3e2c4298cc1c"
+   "print": "4023aa78531d8074"
   },
   "wickstead": {
    "xp": 1.4609,
@@ -308,7 +308,7 @@
     { "level": 57, "stay": 54212, "best": 1413, "next": "muster_barrows" },
     { "level": 58, "stay": 62396, "best": 1400, "next": "muster_barrows" }
    ],
-   "print": "170d8c1739b96546"
+   "print": "9ed2dea01cbe2355"
   },
   "millrace_sewer": {
    "xp": 1.1645,
@@ -367,7 +367,7 @@
     { "level": 48, "stay": 1096, "best": 1200, "next": "the_icehouse" },
     { "level": 49, "stay": 1136, "best": 1215, "next": "the_icehouse" }
    ],
-   "print": "6e03b31c1d2e4dea"
+   "print": "80433ff13b781b1f"
   },
   "mill_cellar": {
    "xp": 0.3981,
@@ -454,7 +454,7 @@
     { "level": 70, "stay": 127980, "best": 1238, "next": "muster_barrows" },
     { "level": 71, "stay": 149902, "best": 1224, "next": "muster_barrows" }
    ],
-   "print": "22c7c96340711dcf"
+   "print": "f46340a3afee33b7"
   },
   "quickthorn_maze": {
    "xp": 1.3116,
@@ -515,7 +515,7 @@
     { "level": 66, "stay": 822, "best": 1292, "next": "muster_barrows" },
     { "level": 67, "stay": 809, "best": 1278, "next": "muster_barrows" }
    ],
-   "print": "ed1a07f392250ca4"
+   "print": "b4d6f025dd3d9f48"
   },
   "bellstone_cut": {
    "xp": 1.312,
@@ -580,7 +580,7 @@
     { "level": 74, "stay": 3151, "best": 1184, "next": "muster_barrows" },
     { "level": 75, "stay": 3355, "best": 1170, "next": "muster_barrows" }
    ],
-   "print": "dd36421399087c38"
+   "print": "7c71eb2f21e4b8cf"
   },
   "hobbs_fell": {
    "xp": 1.2082,
@@ -645,29 +645,31 @@
     { "level": 108, "stay": 561, "best": 1170, "next": "lime_kilns" },
     { "level": 109, "stay": 544, "best": 1166, "next": "lime_kilns" }
    ],
-   "print": "57e9015d6e0a034c"
+   "print": "74e2d7f56113edc5"
   },
   "coppercap_warrens": {
-   "xp": 1.2547,
-   "coinH": 17735,
-   "lootH": 1268,
+   "xp": 1.2967,
+   "coinH": 27613,
+   "lootH": 1395,
    "played": {
     "refKillsHead": 125,
-    "coinPm": 4170
+    "coinPm": 5160,
+    "xpPm": 850
    },
-   "killsHead": 110,
+   "killsHead": 94,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.162,
-     "goldH": 17587
+     "xp": 1.179,
+     "goldH": 26314
     },
     "hammer": {
-     "xp": 1.347,
-     "goldH": 20420
+     "xp": 1.414,
+     "goldH": 31702
     }
    },
-   "entry": 1.047,
+   "entry": 1.056,
+   "print": "e7225de105b40a26",
    "past": [
     { "level": 55, "stay": 1000, "best": 1440, "next": "muster_barrows" },
     { "level": 56, "stay": 993, "best": 1427, "next": "muster_barrows" },
@@ -705,8 +707,7 @@
     { "level": 88, "stay": 896, "best": 1102, "next": "krells_hold" },
     { "level": 89, "stay": 922, "best": 1095, "next": "krells_hold" },
     { "level": 90, "stay": 948, "best": 1089, "next": "krells_hold" }
-   ],
-   "print": "f1f434304c6ceaf6"
+   ]
   },
   "greenfire_smelter": {
    "xp": 1.4518,
@@ -763,7 +764,7 @@
     { "level": 85, "stay": 816, "best": 1120, "next": "krells_hold" },
     { "level": 86, "stay": 843, "best": 1114, "next": "krells_hold" }
    ],
-   "print": "c1c837451c1f1f8b"
+   "print": "892a407eb5cf5fdd"
   },
   "the_slake": {
    "xp": 1.3941,
@@ -828,7 +829,7 @@
     { "level": 104, "stay": 1262, "best": 1185, "next": "lime_kilns" },
     { "level": 105, "stay": 1304, "best": 1181, "next": "lime_kilns" }
    ],
-   "print": "fd5f34ef46e65df6"
+   "print": "e4955bb145f4d5af"
   },
   "the_saltings": {
    "xp": 1.4825,
@@ -904,7 +905,7 @@
     { "level": 126, "stay": 841, "best": 1170, "next": "sallow_moss" },
     { "level": 127, "stay": 873, "best": 1140, "next": "sallow_moss" }
    ],
-   "print": "13fb7306dd123d43"
+   "print": "5b07dadd65b8ae39"
   },
   "the_icehouse": {
    "xp": 1.5414,
@@ -969,7 +970,7 @@
     { "level": 93, "stay": 670, "best": 1071, "next": "krells_hold" },
     { "level": 94, "stay": 662, "best": 1064, "next": "krells_hold" }
    ],
-   "print": "5116e6ee52452d03"
+   "print": "5003b6c4be28640b"
   },
   "krells_hold": {
    "xp": 1.4373,
@@ -1021,7 +1022,7 @@
     { "level": 149, "stay": 523, "best": 1167, "next": "cobalt_delvings" },
     { "level": 150, "stay": 514, "best": 1160, "next": "cobalt_delvings" }
    ],
-   "print": "5328ed4a63d55163"
+   "print": "871aba7938f99b5d"
   },
   "ash_gardens": {
    "xp": 1.2917,
@@ -1073,7 +1074,7 @@
     { "level": 138, "stay": 468, "best": 1277, "next": "cobalt_delvings" },
     { "level": 139, "stay": 461, "best": 1256, "next": "cobalt_delvings" }
    ],
-   "print": "a42f0ff9911cf6be"
+   "print": "60b399d48d22eb51"
   },
   "the_tanyards": {
    "xp": 1.3595,
@@ -1117,7 +1118,7 @@
     { "level": 143, "stay": 636, "best": 1212, "next": "cobalt_delvings" },
     { "level": 144, "stay": 638, "best": 1205, "next": "cobalt_delvings" }
    ],
-   "print": "3435f10f31dea689"
+   "print": "a96e862ca457d6e7"
   },
   "lime_kilns": {
    "xp": 1.46,
@@ -1167,7 +1168,7 @@
     { "level": 149, "stay": 717, "best": 1167, "next": "cobalt_delvings" },
     { "level": 150, "stay": 707, "best": 1160, "next": "cobalt_delvings" }
    ],
-   "print": "d1d20f2227be5763"
+   "print": "eab9bfe5c0d4544b"
   },
   "carters_rest": {
    "xp": 1.7606,
@@ -1287,7 +1288,7 @@
     { "level": 166, "stay": 724, "best": 1129, "next": "gallowgate" },
     { "level": 167, "stay": 705, "best": 1120, "next": "gallowgate" }
    ],
-   "print": "380986fc515b40c3"
+   "print": "37ce88bb0bf765f4"
   },
   "cobalt_delvings": {
    "xp": 1.3926,
@@ -1324,7 +1325,7 @@
     { "level": 167, "stay": 960, "best": 1120, "next": "gallowgate" },
     { "level": 168, "stay": 941, "best": 1110, "next": "gallowgate" }
    ],
-   "print": "a81a74b0aaf50bc9"
+   "print": "c226cf387d90ffcf"
   },
   "charwood": {
    "xp": 1.349,
@@ -1361,7 +1362,7 @@
     { "level": 167, "stay": 868, "best": 1120, "next": "gallowgate" },
     { "level": 168, "stay": 855, "best": 1110, "next": "gallowgate" }
    ],
-   "print": "343ac84687e56909"
+   "print": "c879e20e81a751b4"
   },
   "catacomb_flooded_wing": {
    "xp": 1.4069,
@@ -1407,7 +1408,7 @@
     }
    },
    "entry": 0.986,
-   "print": "b1c405ee61a99505"
+   "print": "b89f0734cb2aad0b"
   }
  }
 }

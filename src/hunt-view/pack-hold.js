@@ -1,5 +1,11 @@
 // src/hunt-view/pack-hold.js — WHICH TANK HOLDS THE PACK, read from the engine's own rules (live-engine.js hands both on; display only). Pure.
 import { holderTank, roleOf, engaged, challengeable } from '../core/hunt/targeting.js';
+import { HELP } from '../data/hunt-roles.js';
+import { cheb, dist2 } from '../core/hunt/grid.js';
+import { couldHelp, frontOf, huntersOf, isSetFor } from '../core/hunt/help.js';
+import { rowOf } from '../core/hunt/monster-roles.js';
+import { isAlly } from '../core/hunt/sides.js';
+import { livingHeroesOf } from '../core/hunt/unit-index.js';
 
 const isInt = (v) => Number.isSafeInteger(v);
 
@@ -44,4 +50,29 @@ export function holdsPackOf(world, unit) {
   if (!u || !u.alive || !roleOf(u) || !roleOf(u).tank) return false;
   const on = engaged(inst, u);
   return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;
+}
+
+/** { hero, helper }, or null: a hunted back-row hero help.js HE-3 would send somebody to, with nobody set to go, and the nearest front hero that could be set. */
+export function unhelped(inst) {
+  const all = livingHeroesOf(inst);
+  for (const t of all) {
+    const k = rowOf(t) === 'back' && !(roleOf(t) || {}).leads ? frontOf(inst, t) : null;
+    if (!k || HELP.far >= cheb(t, k) || !huntersOf(inst, t).length) continue;
+    const could = all.filter((o) => o !== t && isAlly(o, t) && couldHelp(o, k));
+    if (!could.length || could.some((o) => isSetFor(inst, o, t))) continue;
+    return { hero: t, helper: could.reduce((a, b) => (dist2(b, t) < dist2(a, t) ? b : a)) };
+  }
+  return null;
+}
+
+/**
+ * A BACK-ROW HERO IS CUT OFF AND NOBODY IS SET TO HELP IT (display only), in the world a prediction runs (`p`: live-engine.js
+ * peek): { hero, helper }, their units, or null.
+ */
+export function cutOffIn(p) {
+  if (!p) return null;
+  const { st, monsters } = p;
+  const heroes = Object.fromEntries(st.sides.map((x) => [x.member.unitId, { slots: x.member.hero.slots, skills: x.member.state && x.member.state.skills }]));
+  const at = unhelped({ world: st.world, grid: st.where.grid, ground: st.where.ground, monsters, heroes });
+  return at && { hero: at.hero.id, helper: at.helper.id };
 }

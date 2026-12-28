@@ -12,30 +12,40 @@
 // Each slot works in a clone of this repository of its own (committed files only, what GitHub judges), so a test that plants a fault in
 // a file never meets another. The clones stay in the temp folder and are reused.
 //
-//   node tools/before-release.local.mjs                      55 minutes here, against origin/main
-//   node tools/before-release.local.mjs --remote             the same on 12 GitHub machines, off this PC (the branch must be pushed)
+//   node tools/before-release.local.mjs                      55 minutes here, from the last run that judged this work
+//   node tools/before-release.local.mjs --remote             the same on 2 to 24 GitHub machines, as many as it needs (the branch must be pushed)
 //   ... --list                                               what would run, in order, and what the time has no room for
 //   ... [--base <ref>] [--minutes N] [--jobs N] [--shard=K/N]
+//   ... --plan <file>                                        write the plan and how many machines it needs; --with <file> plays one
 //   ... --measure <run id> [<run id> ...]                    re-measure tools/command-seconds.json from full runs' logs
 //   ... --selftest                                           plan, order, shards and slots, each with a planted defect
 //
 // EXIT 0 every touched check was judged and is green, 1 a red, 2 it could not judge, 3 nothing red but some NOT JUDGED (they are named).
+// WHERE IT STARTS (2026-12-28): at the nearest commit below HEAD an earlier look or a full run judged whole, asking what changed since and what
+// that run left red, cut off or unasked, and the last nightly's reds (tools/lib/last-look.mjs). With none, or no GitHub, at origin/main.
+// NO FULL RUN STARTS WITHOUT IT: smoke.yml's first job refuses a release that must be its own full sweep, and a whole run started by hand on
+// a feature branch, until a look at that very commit is green (tools/release-proven.mjs).
+//
 // It is a look ahead, never the record: the release's own run on GitHub is.
 //
 // ci-step: client-guards | Before a release - the touched checks of a joined branch, quickest first, each slot in its own clone
 // ci-run: node tools/mutant-gate.mjs node tools/before-release.local.mjs --selftest
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flatSteps, parseWorkflow } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
-import { guardFileOf, guardSources, PROOF_FLAG, touchedBy, unwrapGate } from './lib/guard-deps.mjs';
+import { guardFileOf, guardSources, PROOF_FLAG, unwrapGate } from './lib/guard-deps.mjs';
 import { jobKey } from './lib/job-seconds.mjs';
 import { capsFor, needsOf, runNode, runPool } from './lib/test-pool.mjs';
-import { STILL_SHOWS, stillShows } from './guards-for.local.mjs';
+import { jobSeconds } from './lib/job-seconds.mjs';
+import { runJobs } from './lib/ci-history.mjs';
+import { readHarness } from './lib/harness-deps.mjs';
+import { leftOfLook, leftOfSweep, nearLimits, sayLeft, startAt } from './lib/last-look.mjs';
+import { STILL_SHOWS, stillShows, touchedFor } from './guards-for.local.mjs';
 import { theDiff } from './preflight.local.mjs';
 import { generatorChecks, pinPlan } from './release-preflight.local.mjs';
 
@@ -43,12 +53,21 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = join(ROOT, '.github', 'workflows', 'smoke.yml');
 const SECONDS = join(ROOT, 'tools', 'command-seconds.json');
 const REPO = 'bugsquisher1/hearthrise';
-export const MACHINES = 12;          // lane-tests.yml's `before` matrix; the selftest holds the two together
+/* A look takes as many GitHub machines as it needs, so all of it is judged: a release holds about 40 for itself, so never all of them. */
+export const MACHINES = Object.freeze({ least: 2, most: 24 });
 const MINUTES = 55;
+/* Three guards share a machine's four cores, and each then takes about this many times its own time (51983041018: 25 of 29 done in 55 min). */
+const BESIDE = 1.5;
+export const machinesFor = (plan, { jobs = 3, minutes = MINUTES - 7 } = {}) => Math.min(MACHINES.most, Math.max(MACHINES.least, Math.ceil(plan.reduce((a, r) => a + r.s, 0) * BESIDE / (jobs * minutes * 60))));
+/* Red until the release's server part is live, by design (tests/live-hash-drift.baseline.json is written after the apply): said, not counted. */
+export const EXPECTED = Object.freeze({ 'node tests/live-hash-drift.mjs': 'the live-hash list is written after the server part is applied' });
+/* A command of smoke.yml that is a run's own plumbing, no test. */
+const PLUMBING = /^node tools\/release-proven\.mjs(?! --selftest)/;
 /* What a command nobody has timed yet counts as. */
 const QUICK_S = 10;
 /* A proof longer than this gets its --still-shows twin, which takes about a third of it (iron-centre 90 of 275 s, iron-item-look 152 of 457). */
 const LONG_PROOF_S = 120;
+const HUNT_CORE = /^tests\/hunt-core\/(?!run-all)[^/]+\.mjs$/, HUNT_FILE_S = 60;
 /* Three to four times its time on GitHub before a command is stopped: it shares the machine here. */
 const limitOf = (s) => Math.max(300, s * 3.5);
 /* 95,000 source pictures, a minute and 1.3 GB a clone: linked from the repository, never copied. Tests read them; none plants there. */
@@ -68,30 +87,45 @@ const needsFor = (r) => ({ ...(r.guard ? needsOf(r.guard, ROOT) : { kind: 'plain
  * @param text smoke.yml; touched: a Set of guard files; seconds: command -> seconds on GitHub; twins: Set of guards with --still-shows
  * @returns {{ cmd, guard, proof, s, need, why }[]}
  */
-export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set() }) {
+export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set(), left = [], exists = () => true }) {
   const jobs = parseWorkflow(text);
   const block = (name) => text.split(new RegExp(`^  ${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\S/m)[0] || '';
   const need = new Map(jobs.map((j) => [j.name, needOf(block(j.name))]));
-  const out = new Map();
+  const out = new Map(); const needs = new Map(); const owed = new Set(left);
   const add = (r) => { if (!out.has(r.cmd)) out.set(r.cmd, { need: null, ...r, s: seconds[r.cmd] ?? r.s ?? QUICK_S }); };
   for (const p of pins) add({ cmd: p.cmd, guard: guardFileOf(p.cmd), proof: false, why: 'pin' });
   for (const step of flatSteps(jobs)) {
     for (const c of step.run) {
       const cmd = unwrapGate(c).split(' #')[0].trim();
       const guard = guardFileOf(cmd);
-      if (!guard || !touched.has(guard)) continue;
+      if (!guard || PLUMBING.test(cmd)) continue;
+      needs.set(guard, needs.get(guard) || need.get(step.job));
+      if (!touched.has(guard) && !owed.has(cmd)) continue;
       const proof = PROOF_FLAG.test(cmd);
-      add({ cmd, guard, proof, need: need.get(step.job), why: step.job });
+      add({ cmd, guard, proof, need: need.get(step.job), why: owed.has(cmd) ? `left from the last run, ${step.job}` : step.job });
       if (proof && twins.has(guard) && (seconds[cmd] ?? 0) > LONG_PROOF_S) add({ cmd: `node ${guard} ${STILL_SHOWS.join(' ')}`, guard, proof, need: need.get(step.job), s: Math.round(seconds[cmd] / 3), why: `${step.job}, its layout faults only` });
     }
   }
+  /* tests/hunt-core/run-all.mjs is the one command smoke.yml names for that folder: a file of it plays alone, its cases and its planted faults */
+  for (const g of touched) if (HUNT_CORE.test(g)) add({ cmd: `node ${g}`, guard: g, proof: true, why: 'a file of hunt-core', s: HUNT_FILE_S });
+  for (const cmd of owed) { const guard = guardFileOf(cmd); if (guard && exists(guard) && !PLUMBING.test(cmd)) add({ cmd, guard, proof: PROOF_FLAG.test(cmd), need: needs.get(guard) || null, why: 'left from the last run' }); }
   return [...out.values()].sort((a, b) => a.s - b.s || (a.cmd < b.cmd ? -1 : 1));
 }
 
-/** Machine k of n's part: every n-th of the ordered list, so each has the same mix; what has a special need goes to its machine. Pure. */
+/** Machine k of n's part, in the plan's order: what has a special need goes to its machine, and the rest, longest first, to whichever has least. Pure. */
 export function shardOf(plan, k, n) {
-  const rest = plan.filter((r) => !r.need);
-  return plan.filter((r) => (r.need ? Math.min(SPECIAL[r.need], n) === k : rest.indexOf(r) % n === k - 1));
+  const sum = Array(n).fill(0); const on = new Map();
+  for (const r of [...plan.filter((x) => x.need), ...plan.filter((x) => !x.need).reverse()]) {
+    const i = r.need ? Math.min(SPECIAL[r.need], n) - 1 : sum.indexOf(Math.min(...sum));
+    sum[i] += r.s; on.set(r, i + 1);
+  }
+  return plan.filter((r) => on.get(r) === k);
+}
+/** Quickest first, but every `jobs`-th pick is the longest left, so no 25-minute proof starts in the last ten minutes. Pure. */
+export function mixed(plan, jobs) {
+  const q = [...plan], out = [];
+  while (q.length) out.push(out.length % jobs === jobs - 1 ? q.pop() : q.shift());
+  return out;
 }
 
 /** How many of `plan` fit in `minutes` with `slots` at work, by their GitHub times. Pure. */
@@ -154,8 +188,9 @@ export async function play(plan, { jobs, minutes, dirs, run, needs = () => ({ ki
 }
 export function verdictOf(results) {
   const unjudged = results.filter((r) => r.notRun || r.timedOut);
-  const red = results.filter((r) => !r.notRun && !r.timedOut && r.status !== 0);
-  return { red, unjudged, green: results.length - red.length - unjudged.length, exit: red.length ? 1 : unjudged.length ? 3 : 0 };
+  const bad = results.filter((r) => !r.notRun && !r.timedOut && r.status !== 0);
+  const wait = bad.filter((r) => Object.hasOwn(EXPECTED, r.cmd)), red = bad.filter((r) => !wait.includes(r));
+  return { red, unjudged, wait, left: [...bad, ...unjudged].map((r) => r.cmd), green: results.length - bad.length - unjudged.length, exit: red.length ? 1 : unjudged.length ? 3 : 0 };
 }
 
 async function runOne(r, dir, timeoutMs) {
@@ -163,43 +198,97 @@ async function runOne(r, dir, timeoutMs) {
   const env = { ...noGitDir(process.env), HR_VERDICT_CACHE: '0' };
   /* a gate on the machine would narrow what a proof plants; here each plants all it has */
   for (const k of Object.keys(env)) if (/^(HR_MUTANT_|HR_RELEASE_|HR_OWN_|GITHUB_)/.test(k)) delete env[k];
+  /* the engine deploys with the release, so what runs live differs here as it does on `next`: said by the test, not failed (tests/edge-payload-scope.mjs) */
+  if (r.cmd === 'node tests/run-smoke.mjs') Object.assign(env, { GITHUB_ACTIONS: 'true', GITHUB_REF_NAME: 'next' });
   const res = await runNode(args, { cwd: dir, env, timeoutMs, file: file === 'node' ? process.execPath : file });
   tidy(dir);
   return res;
+}
+
+// ── the plan ───────────────────────────────────────────────────────────────
+const SMOKE = '.github/workflows/smoke.yml';
+const jsonGet = (path) => JSON.parse(ghApi([`repos/${REPO}${path}`]));
+const logOf = (id) => { try { return ghApi([`repos/${REPO}/actions/jobs/${id}/logs`]); } catch { return ''; } };
+/** The looks and full sweeps GitHub holds, newest first, their jobs and logs read only when asked; `night` is the last one on main. */
+export function judgedRuns({ get = jsonGet, log = logOf, steps }) {
+  const memo = new Map(); const jobs = (id) => { if (!memo.has(id)) memo.set(id, runJobs(get, id)); return memo.get(id); };
+  const rows = (q) => (get(`/actions/workflows/${q}`).workflow_runs || []).filter((r) => r.status === 'completed' && r.head_repository?.full_name === REPO);
+  const row = (kind, left) => (r) => { let was; return { id: r.id, sha: r.head_sha, kind, at: r.created_at, end: r.updated_at, event: r.event, branch: r.head_branch, jobs: () => jobs(r.id), left: () => (was === undefined ? (was = left(r)) : was) }; };
+  const looks = rows('lane-tests.yml/runs?event=workflow_dispatch&per_page=100').map(row('look', (r) => leftOfLook(jobs(r.id), log)));
+  /* a release's run is a full sweep only when its first job said so; a run by hand on a feature branch is one unless it stood back */
+  const whole = (r) => r.event === 'schedule' || /this run is the full sweep of its commit/.test(log(jobs(r.id).find((j) => j.name === 'release-proven')?.id));
+  const sweeps = [...rows('smoke.yml/runs?event=schedule&per_page=10'), ...rows('smoke.yml/runs?event=push&per_page=60').filter((r) => /^release\//.test(r.head_branch))]
+    .map(row('sweep', (r) => (whole(r) ? leftOfSweep(jobs(r.id), steps) : null)));
+  const night = sweeps.filter((r) => r.event === 'schedule' && r.branch === 'main').sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).find((r) => r.left());
+  return { runs: [...looks, ...sweeps], night };
+}
+/** Everything this look asks: { head, from, whole, plan, says, bad }. `named`: a base given by hand, which asks only that diff. */
+function makePlan(named) {
+  const text = readFileSync(WORKFLOW, 'utf8'); const jobs = parseWorkflow(text); const steps = flatSteps(jobs); const seconds = readSeconds();
+  const says = []; const left = new Set(); let from = named || 'origin/main'; let bad = 0;
+  if (!named) {
+    try {
+      const { runs, night } = judgedRuns({ steps });
+      const quiet = (args) => { const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 }); return r.status === 0 ? r.stdout : null; };
+      const moved = (sha) => (quiet(['merge-base', '--is-ancestor', sha, 'HEAD']) === null ? null : quiet(['diff', '--name-only', sha, 'HEAD']).split('\n').filter(Boolean).length);
+      const start = startAt(runs, { moved });
+      if (start) { from = start.sha; for (const c of start.left) left.add(c); says.push(`starts at ${start.sha.slice(0, 9)}, judged by ${start.why}, which left ${start.left.length} check(s)`); }
+      else says.push('no earlier look or full run of this work to start from: everything since origin/main');
+      if (night && !(start && Date.parse(start.at) > Date.parse(night.end))) { const l = night.left(); for (const c of l) left.add(c); says.push(`the last nightly ${night.id} left ${l.length} check(s), asked here too`); }
+      const last = runs.filter((r) => r.kind === 'sweep').sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).find((r) => r.left());
+      if (last) {
+        const old = quiet(['show', `${last.sha}:${SMOKE}`]); const lf = (t) => t.replace(/\r\n/g, '\n');
+        const near = nearLimits(last.jobs(), new Map(jobs.map((j) => [j.name, j.timeoutMinutes])), old ? { was: jobSeconds(lf(old), parseWorkflow(old), seconds), now: jobSeconds(lf(text), jobs, seconds) } : {});
+        for (const j of near.near) says.push(`WARNING ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${last.id}`);
+        for (const j of near.over) { bad++; says.push(`RED ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${last.id}: raise its limit or move a step out, or it is cut off again`); }
+      }
+    } catch (e) { says.push(`GitHub could not be read (${String(e.message).split('\n')[0].slice(0, 160)}): everything since origin/main`); from = 'origin/main'; left.clear(); }
+  }
+  const d = theDiff(from);
+  const sources = guardSources(ROOT);
+  const touched = new Set(touchedFor(d.files, sources, readHarness(ROOT, sources)).keys());
+  const pins = pinPlan(text, { extra: generatorChecks() });
+  if (pins.errors.length) throw new Error(pins.errors.join('; '));
+  const twins = new Set(stillShows(d.files, [...touched], sources).map(([g]) => g));
+  const plan = planOf(text, { touched, seconds, pins: pins.run, twins, left: [...left], exists: (g) => existsSync(join(ROOT, g)) });
+  return { head: d.head, dirty: !!d.dirty, from: d.sha, files: d.files.length, whole: !named, plan, says, bad };
 }
 
 async function main(argv) {
   if (argv.includes('--selftest')) return selftest();
   if (argv.includes('--measure')) return measure(argv.slice(argv.indexOf('--measure') + 1));
   const at = (f) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : null);
-  const base = at('--base') || 'origin/main';
   if (argv.includes('--remote')) return remote(at('--base'));
   const minutes = Number(at('--minutes')) || MINUTES;
   const jobs = Number(at('--jobs')) || Math.min(6, Math.max(2, Math.floor(availableParallelism() / 2)));
   const [, k, n] = /^--shard=(\d+)\/(\d+)$/.exec(argv.find((x) => x.startsWith('--shard=')) || '--shard=1/1') || [];
   if (!k || +k < 1 || +k > +n) { console.error('before-release: want --shard=K/N with 1 <= K <= N'); return 2; }
-  const text = readFileSync(WORKFLOW, 'utf8');
-  const d = theDiff(base);
-  if (!d.files.length) { console.error(`before-release: HARNESS: nothing changed since ${base}, so there is nothing to look at`); return 2; }
-  const sources = guardSources(ROOT);
-  const touched = new Set(touchedBy(d.files, sources).keys());
-  const pins = pinPlan(text, { extra: generatorChecks() });
-  if (pins.errors.length) { for (const e of pins.errors) console.error(`  HARNESS  ${e}`); return 2; }
-  const twins = new Set(stillShows(d.files, [...touched], sources).map(([g]) => g));
-  const whole = planOf(text, { touched, seconds: readSeconds(), pins: pins.run, twins });
+  let p;
+  try { p = at('--with') ? JSON.parse(readFileSync(at('--with'), 'utf8')) : makePlan(at('--base')); } catch (e) { console.error(`  HARNESS  ${e.message}`); return 2; }
+  const whole = p.plan;
+  if (at('--with') && p.head !== git(ROOT, ['rev-parse', 'HEAD'])) { console.error('  HARNESS  that plan is another commit\'s'); return 2; }
+  for (const l of p.says) console.log(`before-release: ${l}`);
+  if (at('--plan')) {
+    const m = machinesFor(whole);
+    writeFileSync(at('--plan'), JSON.stringify({ ...p, says: [], bad: 0 }));
+    console.log(`before-release: ${p.files} changed file(s) since ${p.from.slice(0, 9)}; ${whole.length} checks (${whole.filter((r) => r.proof).length} of them proofs), ${Math.round(whole.reduce((a, r) => a + r.s, 0) / 60)} machine-minutes, on ${m} machines`);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `machines=${JSON.stringify(Array.from({ length: m }, (_, i) => i + 1))}\ncount=${m}\n`);
+    return p.bad ? 1 : 0;
+  }
   const mine = shardOf(whole, +k, +n);
   const cannot = mine.filter((r) => r.need && !met(r.need));
-  const plan = mine.filter((r) => !cannot.includes(r));
-  const room = fitsIn(plan, jobs, minutes);
-  console.log(`before-release: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)} (${base}); ${whole.length} checks touched (${whole.filter((r) => r.proof).length} of them proofs), ${plan.length} for this machine (${k}/${n}); about ${room} fit in ${minutes} min, ${jobs} at a time`);
-  if (d.dirty) console.log('before-release: UNCOMMITTED changes here are NOT looked at: the slots hold the commit');
+  const fit = mine.filter((r) => !cannot.includes(r));
+  const room = fitsIn(fit, jobs, minutes);
+  const plan = room === fit.length ? mixed(fit, jobs) : fit;
+  console.log(`before-release: ${p.files} changed file(s) since ${p.from.slice(0, 9)}; ${whole.length} checks to ask (${whole.filter((r) => r.proof).length} of them proofs), ${plan.length} for this machine (${k}/${n}); about ${room} fit in ${minutes} min, ${jobs} at a time`);
+  if (p.dirty) console.log('before-release: UNCOMMITTED changes here are NOT looked at: the slots hold the commit');
   if (cannot.length) console.log(`before-release: NOT JUDGED here, this machine lacks what they need:\n${cannot.map((r) => `  ${r.need}  ${r.cmd}`).join('\n')}`);
   if (argv.includes('--list')) {
     plan.forEach((r, i) => console.log(`  ${i < room ? 'run ' : 'late'}  ${String(r.s).padStart(5)} s  ${r.cmd}   (${r.why})`));
-    return 0;
+    return p.bad ? 1 : 0;
   }
   const t0 = Date.now();
-  const dirs = Array.from({ length: jobs }, (_, i) => slotClone(ROOT, d.head, i + 1));
+  const dirs = Array.from({ length: jobs }, (_, i) => slotClone(ROOT, p.head, i + 1));
   console.log(`before-release: ${jobs} clones ready in ${Math.round((Date.now() - t0) / 1000)} s`);
   let done = 0;
   const results = await play(plan, { jobs, minutes: minutes - (Date.now() - t0) / 60000, dirs, run: runOne, needs: needsFor, onDone: (r) => {
@@ -213,10 +302,12 @@ async function main(argv) {
   } });
   const v = verdictOf(results);
   const never = results.filter((r) => r.notRun);
-  if (never.length) console.log(`\nNOT JUDGED, the ${minutes} minutes were up (GitHub's full run judges them):\n${never.map((r) => `  ${String(r.s).padStart(5)} s  ${r.cmd}`).join('\n')}`);
+  if (never.length) console.log(`\nNOT JUDGED, the ${minutes} minutes were up (the next look asks them):\n${never.map((r) => `  ${String(r.s).padStart(5)} s  ${r.cmd}`).join('\n')}`);
   console.log(`\nbefore-release: ${v.green} green, ${v.red.length} red, ${v.unjudged.length} not judged of ${results.length}, ${Math.round((Date.now() - t0) / 60000)} min`);
   for (const r of v.red) console.log(`  RED  ${r.cmd}`);
-  return v.exit || (cannot.length ? 3 : 0);
+  for (const r of v.wait) console.log(`  RED AS EXPECTED until the release is live, not counted  ${r.cmd}: ${EXPECTED[r.cmd]}`);
+  console.log(sayLeft([...v.left, ...cannot.map((r) => r.cmd)], p.whole));
+  return v.exit || (cannot.length ? 3 : 0) || (p.bad ? 1 : 0);
 }
 
 // ── --remote and --measure: gh, by its REST calls alone ────────────────────
@@ -233,7 +324,7 @@ function remote(base) {
   const args = ['-X', 'POST', `repos/${REPO}/actions/workflows/lane-tests.yml/dispatches`, '-f', `ref=${branch}`, '-f', 'inputs[before_release]=yes'];
   if (base) args.push('-f', `inputs[base]=${base.replace(/^origin\//, '')}`);
   ghApi(args);
-  console.log(`before-release --remote: started on ${MACHINES} machines for ${branch} at ${head.slice(0, 9)}, about an hour. Its reds: https://github.com/${REPO}/actions/workflows/lane-tests.yml`);
+  console.log(`before-release --remote: started for ${branch} at ${head.slice(0, 9)}: up to an hour, less when little changed since the last run. Green, it opens the full run of this commit. Its reds: https://github.com/${REPO}/actions/workflows/lane-tests.yml`);
   return 0;
 }
 
@@ -339,6 +430,7 @@ async function selftest() {
   const ok = (c, m) => { console.log(`  ${c ? 'ok      ' : 'FAILED  '} ${m}`); if (!c) fails.push(m); };
   const tmp = mkdtempSync(join(tmpdir(), 'hr-before-release-test-'));
   const opts = { touched: new Set(['tests/page.mjs', 'tests/race.mjs', 'tests/walk.mjs', 'tests/small.mjs']), seconds: { 'node tests/page.mjs --mutate': 300, 'node tests/page.mjs': 40, 'node tests/race.mjs': 90 }, pins: [{ cmd: 'node tools/gen-a.mjs --check' }], twins: new Set(['tests/page.mjs']) };
+  const OWED = ['node tests/far.mjs', 'node tests/gone.mjs --mutate', 'node tests/race.mjs --mutate', 'node tests/page.mjs --mutate --still-shows'];
   try {
     /* a repository of its own for the slots: one file, planted in by the commands */
     const repo = join(tmp, 'repo');
@@ -383,9 +475,37 @@ async function selftest() {
       const log = ['2026-12-24T10:00:00.0000000Z ##[group]Run node tests/a.mjs', '2026-12-24T10:00:00.1000000Z node tests/a.mjs', '2026-12-24T10:00:00.1000000Z node tests/b.mjs', '2026-12-24T10:00:00.1000000Z node tools/mutant-gate.mjs node tests/a.mjs --mutate',
         '2026-12-24T10:00:00.2000000Z shell: bash', '2026-12-24T10:00:20.0000000Z mutant-gate: RUN   node tests/a.mjs --mutate — touched', '2026-12-24T10:01:20.0000000Z ##[group]Run actions/upload'].join('\n');
       const s = impl.secondsIn(log);
+      const owed = impl.planOf(FIXTURE, { ...opts, touched: new Set([...opts.touched, 'tests/hunt-core/danger.mjs']), left: OWED, exists: (g) => g !== 'tests/gone.mjs' });
+      const has = (c) => owed.find((r) => r.cmd === c);
+      /* six files' worth of history: a look at B, a full run at B after it that went red, and a nightly at A */
+      const T = (h) => `2026-12-28T${h}:00:00Z`;
+      const J = (name, conclusion, steps = []) => ({ id: name, name, conclusion, steps, started_at: T('10'), completed_at: T('11') });
+      const logs = { 'before (1)': `x ${sayLeft(['node tests/a.mjs'], true)}`, 'before (2)': `x ${sayLeft([], true)}`, half: `x ${sayLeft([], false)}`, dead: 'the machine died' };
+      const machines = (...l) => [J('plan', 'success'), ...l.map((x, i) => ({ ...J(`before (${i + 1})`, 'success'), id: x }))];
+      const lookLeft = (...l) => impl.leftOfLook(machines(...l), (id) => logs[id]);
+      const STEPS = [{ job: 'a', name: 'One', run: ['node tests/one.mjs', 'node tools/mutant-gate.mjs node tests/one.mjs --mutate'] }, { job: 'a', name: 'Two', run: ['node tests/two.mjs'] }, { job: 'b', name: 'Moved', run: ['node tests/moved.mjs'] }];
+      const sweep = impl.leftOfSweep([J('a', 'cancelled', [{ name: 'One', conclusion: 'failure' }, { name: 'Two', conclusion: null }, { name: 'Post Run', conclusion: null }]), ...Array.from({ length: 9 }, (_, i) => J(`g${i}`, 'success')), J('gate', 'failure')], STEPS);
+      const renamed = impl.leftOfSweep([J('a', 'failure', [{ name: 'Old name', conclusion: 'failure' }]), J('b', 'success')], STEPS);
+      const moved = (sha) => ({ A: 40, B: 5 })[sha] ?? null;
+      const run = (id, sha, kind, at, end, left) => ({ id, sha, kind, at: T(at), end: T(end), left: () => left });
+      const start = (...l) => impl.startAt(l, { moved });
+      const both = start(run(1, 'A', 'sweep', '01', '03', ['x']), run(2, 'B', 'look', '04', '05', []), run(3, 'B', 'sweep', '06', '08', ['red']), run(4, 'C', 'look', '09', '10', []));
+      const after = start(run(3, 'B', 'sweep', '06', '08', ['red']), run(5, 'B', 'look', '09', '10', ['still']));
+      const unread = start(run(1, 'A', 'sweep', '01', '03', ['x']), run(2, 'B', 'look', '04', '05', null));
+      const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120]]), { was: new Map([['eased', 100]]), now: new Map([['eased', 50]]) });
+      const live = impl.verdictOf([{ status: 1, cmd: 'node tests/live-hash-drift.mjs' }, { status: 0, cmd: 'x' }]);
       return [
         [cmds.includes('node tests/page.mjs') && cmds.includes('node tests/page.mjs --mutate') && cmds.includes('node tests/small.mjs --selftest'), 'a touched test runs plain AND as its proof, each a command of its own, in a page job too'],
         [!cmds.includes('node tests/far.mjs') && cmds.includes('node tools/gen-a.mjs --check'), 'a test the branch does not touch stays out; a pin always runs'],
+        [has('node tests/far.mjs') && !has('node tests/gone.mjs --mutate') && has('node tests/race.mjs --mutate')?.need === 'pg17' && has('node tests/page.mjs --mutate --still-shows'), 'what the last run left is asked whether or not it was touched, on a machine that can, and never a test that is gone'],
+        [has('node tests/hunt-core/danger.mjs')?.proof === true, 'a touched file of hunt-core plays alone, though smoke.yml names only its runner'],
+        [lookLeft('before (1)', 'before (2)')?.join() === 'node tests/a.mjs' && lookLeft('before (1)', 'dead') === null && lookLeft('half') === null, 'a look left what its machines said; one that died, or asked less than the whole, starts nothing'],
+        [sweep?.join('|') === 'node tests/one.mjs|node tests/one.mjs --mutate|node tests/two.mjs' && renamed?.length === 3, 'a full run left every command of a red step and of one it never reached; a red step under a name that is gone is its whole job'],
+        [both?.sha === 'B' && both.left.join() === 'red' && after?.left.join() === 'still' && unread?.sha === 'A' && start(run(4, 'C', 'look', '09', '10', [])) === null, 'it starts at the nearest judged commit below HEAD, with the reds of the full run a green look came before, and only what a later look left'],
+        [lim.over.map((r) => r.job).join() === 'full' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts'],
+        [live.exit === 0 && live.wait.length === 1 && live.left.length === 1, 'the live-hash list is red as expected: said, owed, not counted'],
+        [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor([{ s: 60 * 600 }]) > 5 && impl.machinesFor([{ s: 1e7 }]) === MACHINES.most, 'as many machines as the work needs, within bounds'],
+        [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '1,2,6,3,4,5', 'with room for all, the longest start among the first'],
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
         [cmds.includes('node tests/page.mjs --mutate --still-shows') && !cmds.includes('node tests/small.mjs --mutate --still-shows'), 'a long page proof has its layout-faults twin before it'],
         [parts.flat().length === p.length && new Set(parts.flat()).size === p.length && parts.every((x, i) => x.every((r) => !r.need || SPECIAL[r.need] === i + 1)) && p.filter((r) => r.need).map((r) => `${r.need} ${r.cmd}`).sort().join() === 'node26 node tests/walk.mjs,pg17 node tests/race.mjs', 'every check is on exactly one machine, PostgreSQL 17\'s on machine 1 and Node 26\'s on machine 2'],
@@ -397,17 +517,24 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
+    const real = { leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
-    const matrix = /machine: \[([\d, ]+)\]/.exec(readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8'));
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
-    ok(matrix && matrix[1].split(',').length === MACHINES, `lane-tests.yml starts ${MACHINES} machines, the number each is told`);
+    ok(wf.includes('machine: ${{ fromJSON(needs.plan.outputs.machines) }}') && wf.includes('--shard=${{ matrix.machine }}/${{ needs.plan.outputs.count }}') && wf.includes("name: ${{ inputs.base != '' && 'plan against a named base' || 'plan' }}") && !/rc" = 3/.test(wf), 'lane-tests.yml starts the machines the plan asks for, tells each how many, names a hand-made base, and is not green on what nobody judged');
     const broken = [
       ['the proofs are left out', { planOf: (t, o) => planOf(t, o).filter((r) => !r.proof) }],
       ['every test runs, touched or not', { planOf: (t, o) => planOf(t, { ...o, touched: new Set([...o.touched, 'tests/far.mjs']) }) }],
       ['the longest first', { planOf: (t, o) => planOf(t, o).reverse() }],
       ['no layout-faults twin', { planOf: (t, o) => planOf(t, { ...o, twins: new Set() }) }],
+      ['what the last run left is not asked', { planOf: (t, o) => planOf(t, { ...o, left: [] }) }],
+      ['a hunt-core file is dropped', { planOf: (t, o) => planOf(t, o).filter((r) => !/hunt-core/.test(r.cmd)) }],
+      ['a dead machine left nothing', { leftOfLook: (j, l) => leftOfLook(j, (id) => (/LEFT/.test(l(id)) ? l(id) : sayLeft([], true))) }],
+      ['only the red step\'s own name counts', { leftOfSweep: (j, st) => leftOfSweep(j.map((x) => ({ ...x, steps: x.steps.filter((y) => y.conclusion === 'failure') })), st) }],
+      ['a green look hides the full run\'s reds', { startAt: (r, o) => startAt(r.filter((x) => x.kind === 'look' || !r.some((y) => y.kind === 'look' && y.sha === x.sha)), o) }],
+      ['a job at its limit passes', { nearLimits: (...a) => ({ ...nearLimits(...a), over: [] }) }],
+      ['always two machines', { machinesFor: () => 2 }],
+      ['the longest wait for the end', { mixed: (p) => p }],
       ['a check falls between the machines', { shardOf: (p, k, n) => shardOf(p, k, n).slice(1) }],
       ['PostgreSQL 17 on any machine', { shardOf: (p, k, n) => p.filter((r, i) => i % n === k - 1) }],
       ['what fits forgets the slots', { fitsIn: (p, s, m) => fitsIn(p, 1, m) }],
@@ -424,7 +551,7 @@ async function selftest() {
       writeFileSync(join(repo, 'a.txt'), 'clean');
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
-  console.log(fails.length ? `before-release --selftest FAILED: ${fails.length}` : 'before-release --selftest: every touched check once, quickest first, in a clean clone; what was not judged is never green; 13 planted defects caught');
+  console.log(fails.length ? `before-release --selftest FAILED: ${fails.length}` : 'before-release --selftest: every touched check and all the last run left, once, in a clean clone; what was not judged is never green; every planted defect caught');
   return fails.length ? 1 : 0;
 }
 

@@ -17,12 +17,14 @@ on:
         required: false
         default: ''
       before_release:
-        description: 'yes = a joined release branch before its first full run: every test and planted fault it touches, on 12 machines for about an hour (tools/before-release.local.mjs).'
+        description: 'yes = a joined release branch before its first full run: what the last run left red and every test and planted fault touched since, on 2 to 24 machines (tools/before-release.local.mjs). No full run starts without a green one.'
         required: false
         default: ''
 
 permissions:
   contents: read
+  # the look before a release reads the last run: what it left red (tools/lib/last-look.mjs)
+  actions: read
 
 concurrency:
   group: lane-tests-${{ github.ref }}
@@ -87,18 +89,60 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
 
-  # Each machine takes every 12th check of the same list, quickest first. Its reds are printed as they come; what its time had no room for
-  # is named at the end and leaves the job green (exit 3), because the release's own full run judges it.
-  before:
+  # THE LOOK BEFORE A FULL RUN. `plan` finds the last run that judged this work, lists what it left and what changed since, and says how many
+  # machines that needs. Each machine prints its reds as they come and names what it left. Green means all of it was asked and is green: smoke.yml's
+  # first job lets a full run of this commit start on nothing less, so a check that had no time is not green either (exit 3).
+  plan:
+    # a base named by hand asks less than a whole look, and its name says so (last-look.mjs PLAN_JOB)
+    name: ${{ inputs.base != '' && 'plan against a named base' || 'plan' }}
     if: ${{ inputs.before_release == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      machines: ${{ steps.plan.outputs.machines }}
+      count: ${{ steps.plan.outputs.count }}
+    env:
+      BASE: ${{ inputs.base }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      - name: What the last run left, what changed since, and which parts are near their time limit
+        id: plan
+        run: |
+          args=()
+          if [ -n "$BASE" ]; then git fetch -q origin "refs/heads/$BASE"; args=(--base "$(git merge-base FETCH_HEAD HEAD)"); fi
+          node tools/before-release.local.mjs --plan plan.json "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: before-release-plan
+          path: plan.json
+
+  before:
+    needs: plan
+    # a part near its limit makes the plan red and its machines still look
+    if: ${{ !cancelled() && inputs.before_release == 'yes' && needs.plan.outputs.machines != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    env:
-      BASE: ${{ inputs.base }}
+        machine: ${{ fromJSON(needs.plan.outputs.machines) }}
     steps:
       - uses: actions/checkout@v4
         env:
@@ -122,9 +166,9 @@ jobs:
         if: ${{ matrix.machine == 1 }}
         uses: ./.github/actions/postgres-17
 
-      - name: What this branch touches, quickest first
-        run: |
-          git fetch -q origin "refs/heads/${BASE:-main}"
-          rc=0
-          node tools/before-release.local.mjs --shard=${{ matrix.machine }}/12 --jobs 3 --base "$(git merge-base FETCH_HEAD HEAD)" || rc=$?
-          [ "$rc" = 3 ] || exit "$rc"
+      - uses: actions/download-artifact@v4
+        with:
+          name: before-release-plan
+
+      - name: What the last run left and what changed since, quickest first
+        run: node tools/before-release.local.mjs --with plan.json --shard=${{ matrix.machine }}/${{ needs.plan.outputs.count }} --jobs 3

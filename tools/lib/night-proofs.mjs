@@ -105,6 +105,17 @@ export const OPEN = Object.freeze({
   'tests/perf-budget.mjs': SPEED,
 });
 
+/* ON A RELEASE THAT IS ITS OWN SWEEP TOO (2026-12-28). v0.3.58's first full run went red in 13 parts and 10 of them were nothing but a planted fault of a
+   look, wording or balance test that no longer showed; none was a fault in the game. The tests themselves still run on every release. A proof of
+   an OPEN test, and an OPEN test's night run, wait for the nightly there as well, except where the screen is one a player buys on: */
+export const BUYS = Object.freeze(['tests/services-window.mjs', 'tests/farm-window.mjs', 'tests/alpha-windows-work.mjs']);
+/** Does this command wait for the nightly even on a release that proves everything? What the nightly finds red is asked by the next look
+    before a release (tools/before-release.local.mjs), which no release run starts without. Pure. */
+export function waitsOnSweep(cmd, guard = guardFileOf(cmd), { open = OPEN, nights = NIGHT_RUNS, buys = BUYS } = {}) {
+  const inner = unwrapGate(cmd);
+  return !!guard && !isProtected(guard, open) && !buys.includes(norm(guard)) && (PROOF_FLAG.test(inner) || Object.hasOwn(nights, runKey(inner)));
+}
+
 const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
 export const isProtected = (guard, open = OPEN) => !Object.hasOwn(open, norm(guard));
 

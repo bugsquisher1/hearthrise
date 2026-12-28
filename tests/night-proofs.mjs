@@ -11,6 +11,7 @@
 //   NP-EDIT     a protected test's proof runs when its own file, or a file of its name beside it, was edited, and not otherwise
 //   NP-SRC      a change of the game alone runs no proof
 //   NP-OPEN     a look, wording or balance test's proof waits, edited or not; a test nobody listed is protected
+//   NP-OWN      a release that is its own sweep leaves the look, wording and balance proofs to the night, and nothing else; a screen a player buys on stays
 //   NP-NIGHT    a listed plain run waits, and runs when its own protected test was edited
 //   NP-BLIND    a diff that cannot be read runs every protected proof
 //   NP-RED      a protected proof the last nightly went red on runs again, in full
@@ -89,6 +90,13 @@ function arms({ N, M, HI }) {
   arm('NP-OPEN', 'a screen test\'s proof waits though it was edited; one nobody listed is protected', () => !runs(proof(LOOK), files(LOOK))
     && !runs(proof(LOOK), plan({ files: [], history: { nightly: nightly({ x: 'failure' }, [{ job: 'x', step: stepOf(LOOK) }]) } }))
     && N.isProtected('tests/written-tomorrow.mjs') && N.isProtected(GOLD) && !N.isProtected(LOOK));
+  arm('NP-OWN', 'a release that proves everything leaves look, wording and balance proofs to the nightly; every other proof, a buying screen\'s and the midnight runs stay', () => {
+    const own = M.planFor({ ...PUSH, HR_OWN_SWEEP: 'true', RUNNER_TEMP: dir, GITHUB_RUN_ATTEMPT: String(++n) });
+    const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' });
+    const waits = M.registeredGated(YML).filter((c) => !runs(c, own)); const files = [...new Set(waits.map(guardFileOf))];
+    return own.full === true && waits.length > 20 && files.every((g) => Object.hasOwn(N.OPEN, g)) && !files.some((g) => MONEY.includes(g) || N.BUYS.includes(g))
+      && N.BUYS.every((g) => runs(proof(g), own) && Object.hasOwn(N.OPEN, g)) && runs(proof(GOLD), own) && runs(utc, own) && runs(`node ${LOOK}`, own) && !runs(proof(LOOK), own) && waits.every((c) => runs(c, night));
+  });
   arm('NP-NIGHT', 'a listed plain run waits by day, and runs when its own test was edited, but for the balance test', () => nights.every((c) => !runs(`${G}${c}`, files('src/a.js', GOLD)))
     && runs(utc, files('tests/utc-midnight-replay.mjs')) && !runs(`${G}${nights[0]}`, files('tests/lineup-v4.mjs')));
   arm('NP-BLIND', 'an unreadable diff runs every protected proof, and nothing of the look or the night', () => {
@@ -195,6 +203,10 @@ const stepOf = (g) => STEPS.find((s) => s.cmds.includes(proofOf(g)))?.name;
 
 /* Rules taken out of the sources: [the arm that must go red, what was taken out, file, from, to]. */
 const MUTANTS = [
+  ['NP-OWN', 'a release that proves everything proves the look too', GT, 'if (plan.full && plan.release && waitsOnSweep(cmd, guard))', 'if (false)'],
+  ['NP-OWN', 'the nightly leaves them out as well', GT, 'if (plan.full && plan.release && waitsOnSweep(cmd, guard))', 'if (plan.full && waitsOnSweep(cmd, guard))'],
+  ['NP-OWN', 'every proof waits', NP, '!isProtected(guard, open) && !buys', '!buys'],
+  ['NP-OWN', 'a buying screen waits', NP, ' && !buys.includes(norm(guard))', ''],
   ['NP-PLAIN', 'a plain run nobody listed waits for the night', NP, 'if (!proof && !Object.hasOwn(nights, key)) return', 'if (false) return'],
   ['NP-EDIT', 'an edited test is not looked at', NP, "return why ? { run: true, why } :", "return false ? { run: true, why } :"],
   ['NP-EDIT', 'a sidecar is nobody\'s', NP, 'file.startsWith(`${stem}.`) || ', ''],

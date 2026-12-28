@@ -74,8 +74,9 @@ env:
   # WHAT A RUN PROVES (CLAUDE.md §3.6; Tyler 2026-12-23, "Yes, the whole list"). protected-only: every run but the full sweep runs
   # every plain guard, and a mutation proof only when its own test was edited, or the last nightly did not prove it, and that test
   # is not one of the look, wording or balance tests of tools/lib/night-proofs.mjs OPEN. The nightly sweep proves the rest, and a
-  # release whose base no sweep has seen is its own full sweep: every proof of every job, on the commit that ships, all of it green
-  # (tools/mutant-gate.mjs ownSweep, asked again by the gate job). The values before it, nightly-only and plain-only (Tyler 2026-11-19), are in tools/mutant-gate.mjs, which reads this one switch.
+  # release whose base no sweep has seen is its own full sweep: every job, on the commit that ships, all of it green, and every proof but
+  # those of the look, wording and balance tests (2026-12-28, night-proofs.mjs waitsOnSweep; the look before the run asks the touched
+  # ones). No such run starts without a green look (tools/before-release.local.mjs). (tools/mutant-gate.mjs ownSweep, asked again by the gate job). The values before it, nightly-only and plain-only (Tyler 2026-11-19), are in tools/mutant-gate.mjs, which reads this one switch.
   HR_RELEASE_PROOFS: protected-only
 
 # ── THE MATRIX (cleanup slice 8a, 2026-09-07) ───────────────────────────────

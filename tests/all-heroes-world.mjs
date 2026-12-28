@@ -48,6 +48,7 @@ try {
   await page.waitForSelector('.hs-launchers');
   const uid = (await sql("select user_id from public.character_names where name = 'Aldric'"))[0].user_id;
   await sql("update public.hr_flags set enabled = true where key = any (array['imbuements', 'trait_pieces', 'carry_over'])");
+  await sql("update public.hr_flags set enabled = false where key = 'piece_salvage'");   // a Rare is sold and bought back; part 'rest' plays it on
   /* three more heroes, copied from the first as the server keeps one */
   for (const [slot, name] of [[1, 'Maren'], [2, 'Tobin'], [3, 'Brannoc']]) {
     const cols = (await sql("select column_name c from information_schema.columns where table_schema = 'public' and table_name = 'player_state' and is_generated = 'NEVER' order by ordinal_position")).map((r) => r.c).filter((c) => c !== 'slot');
@@ -406,6 +407,7 @@ try {
     await sql("insert into public.account_storage_chests (user_id, chest_id, built_slot) select $1, chest_id, 0 from public.hr_storage_chests order by ord limit 2 on conflict do nothing", [uid]);
     await sql("update public.account_bank set chest_id = (select chest_id from public.hr_storage_chests order by ord limit 1) where user_id = $1 and item_id = 'coal'", [uid]);
     await sql("update public.trait_pieces set unopened = true where user_id = $1 and base = 'steel_sword'", [uid]);
+    await sql("update public.hr_flags set enabled = true where key = 'piece_salvage'");
     await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
     await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
     const tabs = page.locator(W + '[data-hs-act="ah-chest"]');
@@ -423,10 +425,13 @@ try {
     step('AH-14 a Loot Rule is saved', await page.locator(W + '[data-hs-act="ah-rule"][data-rule="' + pick + '"]').first().getAttribute('aria-pressed') === 'true', await msg());
     const left = async () => Number((await sql('select count(*)::text n from public.trait_pieces where user_id = $1', [uid]))[0].n), had = await left();
     await page.locator(W + '.ah-rares [data-key]').last().click();
-    await see('break');
-    await a.shot('break');
-    await page.locator(W + '[data-hs-act="ah-break"]').click(); await idle();
-    step('AH-14 a Rare breaks down', await left() === had - 1, await msg());
+    await see('sell');
+    await a.shot('salvage');
+    const asked = await page.locator(W + '.ah-aside').innerText();
+    step('AH-14 a Rare\'s salvage says its gold, its count and that it is final', /Gold\s+\+[\d,]+ gp/.test(asked) && /Very Rare Upgrade\s+1 \/ 20 Rares Salvaged/.test(asked) && /Buy Back\s+Unavailable/.test(asked), asked);
+    const backs = await page.locator(W + '[data-hs-act="ah-buyback"]').count();
+    await page.locator(W + '[data-hs-act="ah-sell"]').click(); await idle();
+    step('AH-14 ...and the press takes it, with no way back', await left() === had - 1 && await page.locator(W + '[data-hs-act="ah-buyback"]').count() === backs, await msg());
     await page.locator(W + '.ah-seals').click(); await page.waitForTimeout(1200);
     await a.shot('seal');
     step('AH-14 a Seal opens the Hunt Report on it', await page.locator('.hs-win[data-hs-win="hunt-summary"]').isVisible(), await page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((w) => w.dataset.hsWin).join(' ')));

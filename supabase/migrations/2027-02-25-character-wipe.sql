@@ -169,6 +169,8 @@ declare
     /* a Hearth Mold's recipe and the parts in it, and each forging's offer (2672-hearth-molds.sql): both key on trait_pieces' rows, of
        heroes the wipe clears */
     'hearth_molds', 'hearth_forgings',
+    /* what an account's salvaged Rares count for (3440-salvage.sql): of Rares the wipe clears */
+    'salvage_counts',
     /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
        clears; a wiped account starts with none open and its day's cap whole */
     'cache_offers', 'cache_days', 'cache_steered',
@@ -246,6 +248,8 @@ declare
   c_no_player constant text[] := array[
     /* where each account id lives (1322-account-privacy.sql): table and column names, no person */
     'hr_account_data_map',
+    /* Salvage's one row (3440-salvage.sql): what a second Trait takes */
+    'hr_salvage_rules',
     'hr_activities', 'hr_bench_tax_rates', 'hr_blessing_rule', 'hr_blessing_tiers', 'hr_bounty_board_monsters', 'hr_bounty_monsters',
     'hr_castle_buildings', 'hr_castle_items', 'hr_castle_tiers', 'hr_catalogue_meta', 'hr_character_sheet_engine', 'hr_chat_config',
     'hr_client_rpc_baseline', 'hr_client_write_baseline', 'hr_companion_grants', 'hr_crop_plot_tier', 'hr_crops', 'hr_danger_grounds', 'hr_danger_rules', 'hr_danger_stances', 'hr_db_samples', 'hr_depot_config',

@@ -13,7 +13,7 @@
 import '../data/text/late/salvage.js';
 import { MINUS, gold, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { GEAR_STEPS } from '../data/gear-steps.js';
+import { GEAR_STEPS } from '../data/danger.js';
 import { salvageOf, salvages, yieldOf } from '../session/salvage.js';
 import { needGoldWords, purseShort } from './intent-words.js';
 import { pieceLevel } from './piece-words.js';

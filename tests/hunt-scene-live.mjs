@@ -2013,7 +2013,7 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Glade's four, four Levels under it, on the scale at step 72, which falls back on its first pulls: the packs stood up at 54 and over are re-formed smaller
+  { // LV-62 NO GHOST PACK: the Glade's four, five Levels under it, on the scale at step 68, which falls back on its first pulls: the packs stood up at 50 and over are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     /* (viewed again on a stopped clock: on the real one a busy machine slices the catch-up and that save lands past 17 s) */
     for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 85000, LIVE_H.T0 + 111500] }]]) {
@@ -2021,13 +2021,14 @@ async function nodeRules(M) {
        leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
-      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 72 } : {}) } });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 11, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
+      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 68 } : {}) } });
     });
     const steps = new Set(), since = new Map();
     /* (under 34 is where a pull shrinks. Until 6659fdfed9 of 2026-12-23, which made Frost Slam strike, a save fell between the first fall back and the second and
        read 32; both then landed inside one save, which read 14. With the packs all round their rooms the first lands in the first save: step 68; and since the
-       leader walks on into the room (2026-12-27) no pack that is whole was left to re-form there: Level 12 at step 72) */
+       leader walks on into the room (2026-12-27) no pack that is whole was left to re-form there: Level 12 at step 72. The pack goes for the first hero in line since
+       v0.3.58, and none was re-formed there again: Level 11 at step 68, of the nine tried) */
     /* a restart can only place them again when it comes back in the very save the pack was re-formed in (saved at 112 s into this hunt) */
     const back = (opt.unview || opt.pause || [])[1];
     let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];
@@ -2044,7 +2045,7 @@ async function nodeRules(M) {
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && steps.has(54) && steps.has(18) && reformed.length > 0, `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()}, ${reformed.length} pack(s) re-formed (want 54, then 18, under the 34 a pull shrinks at, and a pack re-formed)`);
+    ok('LV-62', frames > 500 && steps.has(50) && steps.has(14) && reformed.length > 0, `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()}, ${reformed.length} pack(s) re-formed (want 50, then 14, under the 34 a pull shrinks at, and a pack re-formed)`);
     ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);

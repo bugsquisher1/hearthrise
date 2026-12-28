@@ -934,6 +934,13 @@ jobs:
         run: |
           node tests/engine-db-bounds.mjs
           node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
+      # tests/hero-back.mjs
+      - name: A fallen hero comes back - 15 minutes, the same Risk, a lower Depth Limit, both paths
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hero-back.mjs
+          node tools/mutant-gate.mjs node tests/hero-back.mjs --mutate
       # tests/hunt-engine-fault.mjs
       - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
         if: ${{ !cancelled() }}
@@ -4857,6 +4864,13 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/ground-marks.mjs
+      - name: A deep ground's danger - the hero the archers picked and the protector are marked in the fight
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ground-marks.mjs
+          node tools/mutant-gate.mjs node tests/ground-marks.mjs --mutate
       # tests/hearth-forge-client.mjs
       - name: Hearth Molds and the forging in the browser - the read, the parts, the four presses, off until the server confirms
         if: ${{ !cancelled() }}

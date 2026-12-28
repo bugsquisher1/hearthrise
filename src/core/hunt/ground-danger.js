@@ -4,6 +4,7 @@
 //   dangerNow    the ground's row at the step in force and how far along its curve it is, or null (another stance, too shallow, no row)
 //   harderBy     what a monster's blow at a hero is multiplied by (damage.js landHit)
 //   protectorOf  the one living monster that protects its pack, or null (landHit; the hunt view's mark)
+//   sparedPm     what a protector spares the others, permille (guardedBy, and the hunt view's words)
 //   guardedBy    what is left of a blow at one of the others, as a factor (landHit)
 //   focusOrder   archers: the hero the most of them are on comes first (monster-roles.js reachPick); focusOf names that hero for the hunt view
 //   joinersNow   next_pack: how many walk in now, 0 before the fight is long enough (pull-cycle.js)
@@ -52,12 +53,12 @@ export function protectorOf(inst, p) {
   }
   return best;
 }
+/** What the others of a protector's pack are spared at the step in force, permille; 0 on any other ground. */
+export const sparedPm = (inst) => { const now = dangerNow(inst); return now && now.row.kind === 'protector' ? at(now.row.guards, now.d) : 0; };
 /** What is left of a blow at monster `m`, as a factor: 1 for the protector itself, and for everyone once it is down. */
 export function guardedBy(inst, m) {
-  const now = dangerNow(inst);
-  if (!now || now.row.kind !== 'protector') return 1;
-  const g = protectorOf(inst, m.pocket);
-  return g && g !== m ? 1 - at(now.row.guards, now.d) / 1000 : 1;
+  const pm = sparedPm(inst), g = pm ? protectorOf(inst, m.pocket) : null;
+  return g && g !== m ? 1 - pm / 1000 : 1;
 }
 
 const aimsBack = (inst, m) => { const r = roleIdOf(inst, m); return !!r && MONSTER_ROLES[r].reach === 'back'; };

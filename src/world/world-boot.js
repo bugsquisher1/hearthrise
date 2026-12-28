@@ -164,7 +164,7 @@ function createEnvReader(homeNow, town, character) {
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
  * @param {(() => void)|null} [opts.onFirst]  the first frame was just drawn (src/app/boot.js: the sign-in picture goes)
- * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
+ * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed or danger mark under the pointer, null as it goes
  * @param {object|null} [opts.held]  a switch of the hero on screen: the town view the last one's World stood on (its runtime's viewNow)
  * @param {(stage: HTMLElement, cast?: any) => {zoom: number, x: number, y: number}} [opts.frame]  a still picture in place of the hero's and the viewer's zoom (an arena's film shows the whole pit; `cast`: what stands on it this frame): the tile in the middle, CSS px per art px
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
@@ -589,7 +589,7 @@ export async function bootWorld(panel, opts) {
      frame, for the creature walks and dies under a still pointer. */
   let pointer = null, marked = null;
   function readMark() {
-    const m = pointer && scene && scene.kind === 'hunt' ? backend.markAt(pointer.x, pointer.y) : null, key = m ? m.unit + ':' + m.n : null;
+    const m = pointer && scene && scene.kind === 'hunt' ? backend.markAt(pointer.x, pointer.y) : null, key = m ? m.unit + ':' + m.kind + ':' + m.n : null;
     if (key !== marked) { marked = key; opts.onMark(m); }
   }
   function onHover(e) {

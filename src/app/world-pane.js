@@ -195,7 +195,7 @@ export async function mountWorldPane(host, character, o) {
     /* ?ui=iron: the page turns as the new scene's first frame is drawn (../world/scene-turn.js): the panels paint and the camera hears their room first */
     const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
     /* ...and a pointer on a creature's Bleed mark says what it is (../shell/widgets/iron-bleed.js) */
-    const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showBleed(doc, stage, m, m.n); else hud.hideBleed(doc); } } : undefined;
+    const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showMark(doc, stage, m); else hud.hideMark(doc); } } : undefined;
     /* the ground this hero would enter (../world/next-ground.js): a new player's first, else the one picked in Hunts */
     const next = () => ([character, ...(typeof opts.peers === 'function' ? opts.peers() : [])].some((c) => firstPartyOf(c)) ? FIRST_HUNT : pickedHuntOf(character));
     runtime = await bootWorld(pane, { view, next, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });

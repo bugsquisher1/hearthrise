@@ -16,6 +16,7 @@ import { MONSTER_NAMES } from '../data/world/monster-names.js';
 import { FLASH } from '../data/play-switches.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
 import { heroesOf } from './hero-roster.js';
+import { dangerOf } from '../session/danger-sections.js';
 import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
@@ -69,6 +70,7 @@ export function readHunt(cs, peers) {
     entrance: h ? entranceOf(h.huntId) : null,
     huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers), show: fxShowOf(openHeroes(cs, peers)),   // the Effects sliders as opacities (fx-prefs.js) and which effects show at all (fx-queue.js), read each frame
+    playing: (dangerOf(cs) || {}).playing || null,   // the Risk and the step in force (ground-marks.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
     loot: lootCountsOf(cs), coins: coinsCountOf(cs), pays: !h || sessionModeOfHunt(h.huntId).coin,   // what the party has found, as the last save counts it, and whether kills here pay coin (loot-fall.js)

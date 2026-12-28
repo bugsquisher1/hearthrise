@@ -175,6 +175,11 @@ export const IRONHUD_TEXT = Object.freeze({
   bleed_count: { one: 'Bleed: {count} Stack', other: 'Bleed: {count} Stacks' },
   bleed_does: 'Each stack deals Physical damage every second for {s}.',
   bleed_max: 'Maximum Stacks',
+  /* the World's marks deep on Bold (src/hunt-view/ground-marks.js) */
+  mark_picked: 'Focus Target',
+  mark_picked_does: 'Archers and casters all attack this hero.',
+  mark_guard: 'Protector',
+  mark_guard_does: 'The other monsters in this pack take {pct}% less damage until it dies.',
   fits_ammo: 'Bow or Crossbow',
   fits_bow: 'Bow',
   fits_crossbow: 'Crossbow',

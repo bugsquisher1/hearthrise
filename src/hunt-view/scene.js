@@ -74,7 +74,7 @@ import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
 import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bigName, heldAt, hopOf, hopsOf, isUltimate, layAt } from './big-moves.js'; import { STATUSES } from '../data/statuses.js'; import { windSeen, windAt } from './wind-clip.js'; import { createLooks } from './last-ultimates-fx.js';
 import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
-import { packLife } from './pack-door.js';
+import { packLife } from './pack-door.js'; import { groundMarks, seeFight } from './ground-marks.js';
 import { BODY_WIDE, createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js'; import { createStrongHits } from './strong-hit.js'; import { createLevelMoment, levelLight } from './level-moment.js';
 import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js';
 export { readHunt, SCENE_TIMING };   // the scene's reader and clocks, on its public surface (tests drive scenes with them)
@@ -94,13 +94,13 @@ export function createHuntScene(o) {
   const { timeline: tl, read: readNow, falls: falling } = o, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15; no closure below reads `o`: its `wear` reaches the pane that made it
   const keys = new Set();
   let floats = [], kicks = []; const queue = createFxQueue(), looks = createLooks();   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
-  const dead = new Map(), bleed = new Map(), target = new Map(), risen = new Map(), ringed = new Map(), shells = new Map(), hops = new Map(), winds = new Map();   // hops: big-moves.js; winds: wind-clip.js; ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX); shells: shells.js
+  const dead = new Map(), bleed = new Map(), target = new Map(), risen = new Map(), ringed = new Map(), shells = new Map(), hops = new Map(), winds = new Map(), fighting = new Set();   // fighting: ground-marks.js; hops: big-moves.js; winds: wind-clip.js; ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX); shells: shells.js
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const life = packLife(), aside = createStandAside();   // S12: the sideways shift each monster is drawn with (stand-aside.js)
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
   const melee = createMeleeHits(), strong = createStrongHits();   // a hero's melee blow, felt (melee-hit.js), and its strong ability's landing (strong-hit.js)
-  const perUnit = [...melee.kept, ...strong.kept, life, dead, bleed, target, risen, lie, glanced, aside, aimed, ringed, shells, hops, winds, wardrobe.worn];
+  const perUnit = [...melee.kept, ...strong.kept, life, dead, bleed, target, fighting, risen, lie, glanced, aside, aimed, ringed, shells, hops, winds, wardrobe.worn];
   const bosses = createBossMoments(), lootFall = createLootFall(); let bossBody = null;   // { kind, spot, start, owed }: the last boss to fall here, `owed` until his loot has (loot-fall.js boss)
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
@@ -243,6 +243,7 @@ export function createHuntScene(o) {
       if (kick) kicks.push({ at: land, amp: kick });
     };
     hook.played(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed)) push({ ...e, tier: FX_TIER.long }); for (const e of looks.play(ev, start, fixed)) { strong.drawn(ev); push({ ...e, tier: e.follow !== undefined && e.life > 2000 ? FX_TIER.keep : FX_TIER.long }); } for (const [u, h] of hopsOf(ev, start, fixed)) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
+    seeFight(fighting, ev, isHero);
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
@@ -540,6 +541,8 @@ export function createHuntScene(o) {
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     const aims = aimsOf((hero ? [hero] : []).concat(units), (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, read.viewed);   // combat-juice.js
     for (const d of units) if (aims.has(d.unit)) d.aim = aims.get(d.unit);
+    const everyone = (hero ? [hero] : []).concat(units), signs = groundMarks({ hunt: read.huntId, playing: read.playing }, everyone, (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, kindOf, (u) => fighting.has(u));
+    if (signs.size) for (const d of everyone) if (signs.has(d.unit)) d.sign = signs.get(d.unit);
     /* VW-06: a shield's wards round each hero that holds one now. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
     const shields = shieldsOn((hero ? [hero] : []).concat(units.filter((d) => isHero(d.unit))), (u) => (read.play?.[u] ? read.play[u].shield : u === read.viewed ? read.viewedShield : 0), now, alphaOf);

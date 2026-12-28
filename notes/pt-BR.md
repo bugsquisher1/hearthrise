@@ -2,7 +2,7 @@
 
 **Agora são 30 Habilidades Supremas.** Toda árvore de talentos tem uma, menos as três da Espada. O herói a recebe de graça com o oitavo Ponto de Talento na árvore, seja qual for o Talento que você escolher ali.
 - Cada herói pode ter uma Habilidade Suprema por vez na Barra de Ação. Adicione-a pela janela de Talentos.
-- Se você nunca mudou a Barra de Ação de um herói, a Habilidade Suprema já está nela.
+- Se você nunca mudou a Barra de Ação de um herói, a Habilidade Suprema já está nela. Se mudou, Pôr Habilidade Suprema na Barra, em Tarefas, leva você até ela.
 - Heróis que tinham escolhido uma Habilidade Suprema continuam com ela e agora também têm o Talento recomendado ali.
 
 **O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.

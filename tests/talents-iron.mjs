@@ -473,7 +473,7 @@ async function checks(overrides, shots, opts) {
         await press(b.page, pop('weapons'));
         await shot(b.page, 'talents-iron-taught-weapons');
         const list = await said(b.page, '.itl-pop');
-        if (!['Topple', 'Hammerfall', 'Give It Back', 'Shield Throw', 'All Together', 'Short Fuse'].every((n) => list.includes(n))) fails.push('TI-14 the list of weapon types reads ' + list.slice(0, 600));
+        if (!['Topple', 'Hammerfall', 'Give It Back', 'All Together', 'Short Fuse'].every((n) => list.includes(n))) fails.push('TI-14 the list of weapon types reads ' + list.slice(0, 600));
       }
       await b.ctx.close();
     }));
@@ -856,7 +856,7 @@ const MUTANTS = [
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
   ['TI-1 the map is never drawn', DIR + 'iron-map.js', '  stonePaint(run);\n  hearthPaint(run);\n  start(run);', '  hearthPaint(run);'],
   ['TI-2 the points are counted here', DIR + 'iron.js', "' <b>' + whole(v.left[left]) + '</b>'", "' <b>' + whole(v.left[left] + 1) + '</b>'"],
-  ['TI-2 it opens on a weapon with no points', DIR + 'iron.js', "if (v && !v.left.road && v.left.hearth) sc.view = 'hearth';", ''],
+  ['TI-2 it opens on a weapon with no points', DIR + 'iron.js', "if (v && !v.left.road && v.left.hearth && !sc.sel) sc.view = 'hearth';", ''],
   ['TI-2 the points given back are not said', DIR + 'pops.js', 'back = v.tl.refunded > 0 && v.tl.asks', 'back = false'],
   ['TI-2 Escape shuts the window under the question', DIR + 'iron.js', "if (asked) over.querySelector", "if (false) over.querySelector"],
   ['TI-10 the next price forgets the reset being bought', DIR + 'pops.js', 'q.paid + (q.price ? 1 : 0)', 'q.paid'],

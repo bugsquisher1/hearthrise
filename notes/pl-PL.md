@@ -2,7 +2,7 @@
 
 **Jest teraz 30 zdolności ostatecznych.** Ma ją każde drzewko talentów oprócz trzech drzewek Miecza. Bohater dostaje ją za darmo z ósmym punktem talentu w drzewku, niezależnie od wybranego tam Talentu.
 - Bohater może mieć na pasku akcji jedną zdolność ostateczną naraz. Dodaj ją z okna Talentów.
-- Jeśli pasek akcji bohatera nie był nigdy zmieniany, zdolność ostateczna już na nim jest.
+- Jeśli pasek akcji bohatera nie był nigdy zmieniany, zdolność ostateczna już na nim jest. Jeśli był, wybierz Dodaj zdolność ostateczną w Zadaniach.
 - Bohaterowie, którzy mieli wybraną zdolność ostateczną, zachowują ją i mają teraz także polecany tam Talent.
 
 **Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.

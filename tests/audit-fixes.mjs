@@ -114,7 +114,8 @@ async function pure(base) {
 
   /* AF-5 */
   const talents = await mod('shell/windows/talents/presses.js'), made = { made: true, weapons: {} };
-  ok('AF-5', talents.fresh({ plan: made, view: 'plan', sel: 'x' }).plan === made && talents.fresh({ plan: { weapons: {} }, view: 'plan' }).plan === null, 'a plan worked on stands, an untouched one goes');
+  const planOn = (plan) => { const cs = ({ slot: 0, section: () => null, record: {} }); Object.assign(talents.scratchOf(cs), { plan, view: 'plan', sel: 'x' }); return talents.openTalents(cs).plan; };
+  ok('AF-5', planOn(made) === made && planOn({ weapons: {} }) === null, 'a plan worked on stands, an untouched one goes');
 
   /* AF-6 */
   const work = await mod('shell/windows/work-iron/body.js'), farm = await mod('shell/windows/farm-iron.js'), core = await mod('core/farm.js');

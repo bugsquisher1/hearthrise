@@ -24,7 +24,6 @@ import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
 import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName, skillOf } from './reading.js';
-import { bigFor } from './pops.js';
 import { abilitySays } from '../../ability-says.js';
 import { abilityName } from '../../widgets/bits.js';
 import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
@@ -126,11 +125,6 @@ function attributesHtml(ctx, sc, v, book) {
 const BASE = Object.freeze(['dealt', 'crit', 'taken', 'hp', 'heal', 'mana']), ROWS = 10;
 /** Does a name stand on two lines beside its number (and what that becomes)? Then one row fewer fits over the fire (tests/talents-iron.mjs TI-1). */
 export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 24;
-/* under the build's name: the weapon type, or a big move that is no Talent, with where it comes from in its card */
-function otherHtml(v, book) {
-  const big = bigFor(v.weapon);
-  return !big ? '<p>' + esc(weaponName(v.weapon)) + '</p>' : '<p class="is-big" data-ic-tip="' + book.add('big', { name: big.name, sub: t('roads.big_move') + ', ' + big.from, lines: big.lines })['data-ic-tip'] + '">' + esc(t('roads.big_move')) + ' <b>' + esc(big.name) + '</b></p>';
-}
 function summaryHtml(v, sc, book) {
   const S = totalsOf(v.b), p = pressOf(v, sc), next = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : [], to = new Map(next.map((c) => [c.key, c.to])), bp = (k) => (S.has(k) ? S.get(k).bp : 0);
   const deep = deepRoads(v.b), main = mainRoad(v.b), r = main ? roadOf(main) : null, rank = new Set(r ? r.rank.concat(stepsOn(v.b, main) === FULL ? r.vow.fx.concat(r.vow.cost) : []).map(fxKey) : []);
@@ -141,7 +135,7 @@ function summaryHtml(v, sc, book) {
     return '<div class="itl-line' + (two(k) ? ' is-two' : '') + '" data-ic-tip="' + book.add('sum|' + k, card)['data-ic-tip'] + '"><span>' + esc(fxShort(k)) + '</span><b class="is-' + tone + '">' + signed(x) + (to.has(k) ? ' <i>\u203a</i> <em>' + signed(to.get(k)) + '</em>' : full ? ' <i>' + esc(t('roads.max')) + '</i>' : '') + '</b></div>';
   };
   const more = rest.length - shown.length;
-  return '<h4>' + esc(r ? (deep.length > 1 ? deep : [main]).map((id) => roadOf(id).n).join(' & ') : t('roads.no_road')) + '</h4>' + otherHtml(v, book) + shown.map(line).join('')
+  return '<h4>' + esc(r ? (deep.length > 1 ? deep : [main]).map((id) => roadOf(id).n).join(' & ') : t('roads.no_road')) + '</h4>' + '<p>' + esc(weaponName(v.weapon)) + '</p>' + shown.map(line).join('')
     + (more > 0 ? '<div class="itl-line"><button type="button" class="hs-goto" data-hs-act="tl-side" data-side="bonuses">' + esc(t('roads.more_n', { count: more })) + '</button></div>' : '') + (shown.length && base.length ? '<hr class="ik-groove">' : '') + base.map(line).join('')
     + (keys.length ? '' : '<div class="itl-line"><span>' + esc(t('roads.no_bonuses')) + '</span></div>');
 }

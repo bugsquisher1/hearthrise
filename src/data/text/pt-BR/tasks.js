@@ -12,6 +12,7 @@ export const TASKS = {
   ready_clan: 'Receber Recompensa do Chefe do Clã',
   ready_pieces: 'Receber Peça de Traje',
   ready_titles: 'Receber Título',
+  ready_ultimate: 'Pôr Habilidade Suprema na Barra',
   completed: 'Concluídas',
   suggested: 'Ações Sugeridas',
   hunting: 'Tarefas de Caça',

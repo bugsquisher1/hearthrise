@@ -5,12 +5,13 @@
 // step to it at once; the first step past the seventh asks first (sc.pop 'commit'). What is picked, planned or typed is display scratch, kept a
 // hero. A PLAN is the server's own shape ({ weapons, hearth, favored, expertise }), so it reads as a build does (core/roads.js buildOn).
 //
-//   scratchOf(cs), fresh(sc)      a hero's scratch, and what every opening starts from
+//   scratchOf(cs), openTalents(cs)      a hero's scratch, and the same as every opening starts from: on an Ultimate Ability its action bar lacks, once
 //   actTalents(ctx, sc, v, action, el, repaint, o)      one press; true when it was the window's. o: { learned(sc, v, press) after a learned one,
 //                                 field() the name typed for a saved build, board: a press on the picked rank again learns it }
 // ON THE BOARD a + spends one point at once, and so does a press on the rank already picked. Neither ever chooses between two Talents or takes a Vow:
 // those are pressed for in the panel, and a Vow asks first.
 // ════════════════════════════════════════════════════════════════════════
+import { TREE_SKILL_STEP } from '../../../data/abilities.js';
 import { ROAD_RULES, STEPS } from '../../../data/roads.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
@@ -18,6 +19,7 @@ import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setExpertise, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
 import { refusalText, runIntent } from '../../intent-words.js';
 import { putTreeSkill } from '../../bar-assign.js';
+import { waitingUltimate } from '../../ultimate-waiting.js';
 import { atRank, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
 import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
@@ -31,7 +33,12 @@ export function scratchOf(cs) {
 }
 /** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. A plan that was worked on stands until Cancel
     (2026-12-27, 24: Escape, or a look at another hero, lost it). */
-export const fresh = (sc) => Object.assign(sc, START, { ask: true }, sc.plan && sc.plan.made ? { plan: sc.plan, view: sc.view } : null);
+const fresh = (sc) => Object.assign(sc, START, { ask: true }, sc.plan && sc.plan.made ? { plan: sc.plan, view: sc.view } : null);
+export function openTalents(cs) {
+  const sc = fresh(scratchOf(cs)), wait = sc.plan ? null : waitingUltimate(cs);
+  if (wait) { sc.sel = stepSel(wait.tree, TREE_SKILL_STEP - 1); cs.setResidue('ultimateSeen', wait.id); }
+  return sc;
+}
 /** The question of the first point (or of the points given back), once an opening: true when it opened just now. */
 export function askOnce(v, sc) {
   const opens = !!sc.ask && v.tl.asks && !!v.tl.hand && v.left.road + v.left.hearth > 0;

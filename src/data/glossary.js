@@ -35,6 +35,7 @@ export const GLOSSARY = Object.freeze([
   row('stoke', ['stoke', 'auto-burn'], ['hearth']),
   row('inner_flame', ['luck', 'inner flame', 'flame', 'great hearth', 'hearth'], ['hearth']),
   row('vows', ['vow', 'vows'], ['talents', 'character'], null, () => ({ level: ROAD_RULES.vowLevel })),
+  row('ultimate', ['ultimate', 'ultimates', 'ultimate ability', 'ultimate abilities'], ['talents']),
   row('dps', ['dps'], ['hunt-party']),
   row('hps', ['hps'], ['hunt-party']),
   row('distance', ['distance', 'chase'], ['hunt-prep']),
@@ -51,6 +52,7 @@ export const GLOSSARY = Object.freeze([
   row('blessing', ['blessing', 'bless'], ['shop'], { sec: 'formulas', id: 'death' },
     () => ({ pct: BLESSING.cutPm / 10, level: BLESSING.freeUntilLevel })),
   row('rare', ['rare', 'rares'], ['hunts']),
+  row('seal', ['seal', 'seals', 'rare seal', 'rare seals'], ['hunt-summary']),
   row('trait', ['trait', 'traits'], ['hunts'], { sec: 'traits', id: 'carry_over' }),
   /* an imbuement, a monster's kind and moving a Trait: three words the Hunts and the bag say that had no page (blind player 2026-12-20) */
   row('imbuement', ['imbuement', 'imbuements', 'imbue'], ['inventory']),

@@ -10,6 +10,7 @@
 //   RM-3  nothing that costs gold marks: a title with a price
 //   RM-4  another hero's own thing marks no window of the hero on screen, and stands in the Tasks list
 //   RM-5  a number that already stands on an icon stays, and a window the player has not reached has no mark
+//   RM-7  an Ultimate Ability learned and not on a bar the player saved stands in the Tasks list, and Talents opens on it once (play review, 2026-12-28)
 //   RM-6  the farm's crate carries the ! on the map, on a thing that stands there, whose tap opens the Farm
 // ci-step: client-guards | Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
 // ci-run: node tests/ready-marks.mjs
@@ -23,6 +24,9 @@ import { openReady, tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
 import { readAnswered, readSent } from '../src/session/offer-view.js';
 import { SITE_OPENS } from '../src/data/world/stations.js';
 import { FARM_MARK, farmRipe } from '../src/world/town-farm.js';
+import { waitingUltimate } from '../src/shell/ultimate-waiting.js';
+import { openTalents } from '../src/shell/windows/talents/presses.js';
+import { ABILITIES, isUltimate } from '../src/data/abilities.js';
 import { farmFieldOf } from '../src/session/farm-sections.js';
 
 let fails = 0;
@@ -99,6 +103,16 @@ ok('RM-5', readyOf(young).every((r) => renderLaunchers(young).includes('data-hs-
 ok('RM-6', farmRipe(farmFieldOf(hero(0, { farm_land: field(1) }))) && !farmRipe(farmFieldOf(hero(0, { farm_land: field(0, 2) }))) && !farmRipe(null), 'the map\'s mark is not the ripe crop\'s');
 ok('RM-6', Object.entries(SITE_OPENS).some(([at, o]) => at.endsWith(':' + FARM_MARK.x + ',' + FARM_MARK.y) && o.window === 'farm'), 'the mark stands on ' + JSON.stringify(FARM_MARK) + ', which opens no Farm');
 for (const r of [...readyOf(ripe), ...readyOf(keys(1, 0)), ...readyOf(asked)]) ok('RM-6', !/shell\.|\{/.test(readyWords(r)), 'no words for ' + r.id);
+
+/* RM-7 */
+const slotOf = (id) => ({ action: { type: 'ability', id } }), saved = (bar, steps, seen) => { const res = { showEveryWindow: { on: true, at: 1 }, ...(seen ? { ultimateSeen: seen } : {}) };
+  const h = hero(0, { hunt_settings: { preset: 0, discipline: 'shield', slots: bar.map(slotOf) }, talents: { hand: 'shield', weapons: { shield: { steps } } } });
+  h.record.residue = res; h.setResidue = (k, v) => { res[k] = v; return true; }; return h; };
+const OLD = ['power_strike', 'challenge'], late = saved(OLD, { gatehouse: 8 }), id = (waitingUltimate(late) || {}).id;
+ok('RM-7', isUltimate(id) && ABILITIES[id].tree === 'gatehouse' && readyKey(ctxOf([late])) === 'ultimate:0:1' && taskMark(ctxOf([late])) === '!', 'a saved bar without its Ultimate reads ' + id + ', ' + readyKey(ctxOf([late])));
+ok('RM-7', !waitingUltimate(saved(OLD, { gatehouse: 7 })) && !waitingUltimate(saved(OLD.concat(id), { gatehouse: 8 })) && !waitingUltimate(saved(OLD, { gatehouse: 8 }, id)), 'seven Talent Points, one on the bar, or one already shown still waits');
+const opensOn = openTalents(late).sel;
+ok('RM-7', opensOn === 's|gatehouse|7' && readyKey(ctxOf([late])) === '' && openTalents(late).sel === null, 'Talents opens on ' + opensOn + ', then ' + readyKey(ctxOf([late])));
 
 console.log(fails ? 'ready-marks: ' + fails + ' red' : 'ready-marks: green');
 process.exit(fails ? 1 : 0);

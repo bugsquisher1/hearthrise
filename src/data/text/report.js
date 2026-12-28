@@ -104,7 +104,7 @@ export const REPORT_TEXT = Object.freeze({
   move_harvest_supper: '{n} health restored',
   move_living_flame: { one: 'Spread to {n} enemy', other: 'Spread to {n} enemies' },
   move_hammerfall: '{n} damage to enemies near the landing',
-  move_let_fly: '{n} damage dealt by the axes',
+  move_let_fly: '{n} damage dealt by the hatchets',
   move_tear_loose: { one: '{n} enemy pinned', other: '{n} enemies pinned' },
   move_through_the_ranks: '{n} damage on the way back',
   move_breaking_wave: '{n} damage dealt by the wave',

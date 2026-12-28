@@ -77,7 +77,7 @@ export const REPORT = {
   move_harvest_supper: '{n} de Vida restaurada',
   move_living_flame: { one: 'Espalhou-se para {n} inimigo', other: 'Espalhou-se para {n} inimigos' },
   move_hammerfall: '{n} de dano a inimigos perto do ponto de queda',
-  move_let_fly: '{n} de dano dos machados',
+  move_let_fly: '{n} de dano das machadinhas',
   move_tear_loose: { one: '{n} inimigo preso ao chão', other: '{n} inimigos presos ao chão' },
   move_through_the_ranks: '{n} de dano na volta',
   move_breaking_wave: '{n} de dano da onda',

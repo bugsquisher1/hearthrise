@@ -1145,6 +1145,10 @@ async function runTests(mods) {
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
     ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
+    /* nine days away after a twelve hour hunt read "216h" (play review 2026-12-28): the line says the hunt's own part of it */
+    const long = env(T0 + 108 * H2, true), was = long.read;
+    long.read = (k) => (k === 'hunt' ? { ...was(k), session: { end_reason: 'stamina', ended_at: new Date(T0 + 6 * H2).toISOString() } } : was(k));
+    ok(/Thicket, 12h, /.test((AR.awayRecapOf(long) || {}).brief), 'a 12 hour hunt, read nine days later, says ' + (AR.awayRecapOf(long) || {}).brief);
     ok(back && back.kind === 'away' && /^Away 2h · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));

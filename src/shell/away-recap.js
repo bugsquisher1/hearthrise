@@ -164,8 +164,9 @@ const awayWords = spanWords;
 const STAMINA_WORDS = Object.freeze({ stamina: t('shell.out_of_stamina') });
 const signed = (n, unit) => (n >= 0 ? '+' : '−') + whole(Math.abs(n)) + ' ' + unit;
 
-/* The absence in one chat line (?ui=iron, windows/chat-iron.js): the place, how long, the XP and the gold. The rest is the Hunt Report's. */
-const briefOf = (f) => f.name + ': ' + [f.place, shortTime(f.gone), f.xp ? t('shell.n_xp', { n: (f.xp > 0 ? '+' : '−') + whole(Math.abs(f.xp)) }) : '', f.gold ? (f.gold > 0 ? '+' : '−') + goldWords(Math.abs(f.gold)) : ''].filter(Boolean).join(', ');
+/* The absence in one chat line (?ui=iron, windows/chat-iron.js): the place, how long the hero was there of it (nine days away read as a 216 hour hunt,
+   play review 2026-12-28), the XP and the gold. The rest is the Hunt Report's. */
+const briefOf = (f) => f.name + ': ' + [f.place, shortTime(f.there), f.xp ? t('shell.n_xp', { n: (f.xp > 0 ? '+' : '−') + whole(Math.abs(f.xp)) }) : '', f.gold ? (f.gold > 0 ? '+' : '−') + goldWords(Math.abs(f.gold)) : ''].filter(Boolean).join(', ');
 
 /* The coins this hero's hunt has taken, and the store gold its supplies took (the analyzer's session tally, `coins` and `waste`), or null. */
 const coinsOf = (a) => (a && a.hero && Number.isSafeInteger(a.hero.gold) && a.hero.gold >= 0 ? a.hero.gold : null);
@@ -328,7 +329,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
      `facts`: the same differences for the away card (windows/away.js, UI audit 2026-11-18 #2), each two server answers or null. The id is the
      stamp's, so a line is told once whichever session it follows; `session` is the one the record says now (awayLineNow follows it). */
   const place = yard ? yard.doing : over ? (trainingPhrase(h.huntId) || {}).doing || '' : hunt ? huntName(hunt) : '';
-  return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended, brief: briefOf({ name, place, gone, xp: lv.xp - was.xp, gold: gold && gold.gold }),
+  return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended, brief: briefOf({ name, place, there: (h.ended && Number.isFinite(h.endedAtMs) ? h.endedAtMs : now) - was.at, xp: lv.xp - was.xp, gold: gold && gold.gold }),
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
     /* `place`: where the hero is NOW, as huntSaid prints it: the yard that took over, never the hunt that ended before it (v0.3.40 player check) */
     facts: { name, hunt, place, gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,

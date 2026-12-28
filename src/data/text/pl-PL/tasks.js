@@ -12,6 +12,7 @@ export const TASKS = {
   ready_clan: 'Odbierz nagrodę za bossa klanu',
   ready_pieces: 'Odbierz część stroju',
   ready_titles: 'Odbierz tytuł',
+  ready_ultimate: 'Dodaj zdolność ostateczną',
   completed: 'Ukończone',
   suggested: 'Sugerowane działania',
   hunting: 'Zlecenia łowieckie',

@@ -379,6 +379,7 @@ const SANITIZERS = Object.freeze({
   scene: sanitizeScene,             // display state: Town or Home as the viewer last picked it, back after a reload (live audit 2026-12-07; src/app/world-pane.js); gates and spends nothing
   chatAlpha: valuePick(CHAT_ALPHA), // display preference: how dark the new Chat's shade is, a percent, one for every hero (src/data/panel-alpha.js); gates and spends nothing
   chatTimes: sanitizeSwitch,        // display preference: whether Chat's lines show their time, one for every hero (src/data/panel-alpha.js); gates and spends nothing
+  ultimateSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Ultimate Ability Talents has opened on because the action bar lacks it (src/shell/ultimate-waiting.js); gates and spends nothing
   tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing

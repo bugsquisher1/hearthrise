@@ -35,7 +35,7 @@ import { mapHtml, patchMap, placeOf, sendPulse, toward } from './iron-map.js';
 import { PLACE } from './iron-stone.js';
 import { footHtml, popHtml, sideHtml } from './iron-side.js';
 import { settle } from './panel.js';
-import { actTalents, askOnce, fresh, scratchOf } from './presses.js';
+import { actTalents, askOnce, openTalents, scratchOf } from './presses.js';
 import { viewOf, weaponName } from './reading.js';
 
 /* a face's crop, in art px (drawn x2) */
@@ -43,9 +43,9 @@ const FACE = 16;
 
 export function renderBody(ctx) {
   if (ctx.character) {
-    const sc = fresh(scratchOf(ctx.character)), v = viewOf(ctx.character, sc);
+    const sc = openTalents(ctx.character), v = viewOf(ctx.character, sc);
     /* the points wait on the Hearth alone (every other Level): it opens there, never on a weapon's Roads and "No Road Points" */
-    if (v && !v.left.road && v.left.hearth) sc.view = 'hearth';
+    if (v && !v.left.road && v.left.hearth && !sc.sel) sc.view = 'hearth';
   }
   return '<div class="itl" data-hs-act="it"><div class="itl-top"><button type="button" class="itl-back" data-hs-act="itl-back"><i aria-hidden="true"></i>' + esc(t('roads.back')) + '</button><div class="itl-tabs"></div><p class="itl-left"></p>'
     + '<div class="itl-party" role="group" aria-label="' + esc(t('character.heroes')) + '"></div></div>'

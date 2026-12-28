@@ -47,12 +47,10 @@ import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
-import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js'; import { ironStat, defenseOf, levelSwap } from './iron-stats.js';
-import { weightOf, banePctOf } from '../core/upgrade-pick.js';
+import { MONSTER_CLASSES } from '../data/monster-classes.js'; import { t } from '../render/player-text.js'; import { ironStat, defenseOf, levelSwap } from './iron-stats.js';
+import { weightOf, banePctOf } from '../core/upgrade-pick.js'; import { itemLevelOf } from '../core/hunt/danger.js'; import { baseOfCut } from '../data/gear-cuts.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
-import { isRareRow, isRareItem } from '../core/rare-items.js';
-import { dec, fold } from '../data/lang.js';
+import { isRareRow, isRareItem } from '../core/rare-items.js'; import { dec, fold } from '../data/lang.js';
 import { perkSwaps } from '../render/source-names.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
@@ -308,11 +306,13 @@ export const storeSpent = (shop, id) => !!(shop && shop.store && shop.store.good
 
 /** The lines one sale may carry (edge-intents.js EDGE_LIMITS.sellLines, the engine's MAX_SELL_LINES); the summary's Sell step takes one sale's worth. */
 export const SELL_LINES_MAX = 64;
-/* Worth keeping against what is worn: an empty slot it could fill, or a higher tier than the piece there (an item with no tier: the safe side). */
+/* Worth keeping against what is worn: an empty slot it could fill, a higher tier than the piece there (an item with no tier: the safe side), or its tier at a
+   higher item Level: Banded Hatchets went under Sell Spare Gear behind the Rare Iron ones a Trait put on (play review, 2026-12-28). A cut counts as its base. */
+const plainLevel = (id) => itemLevelOf(ITEMS[baseOfCut(id)] || ITEMS[id]);
 export function aboveWorn(id, worn) {
   const it = ITEMS[id];
   if (!Number.isInteger(it.tier)) return true;
-  return expandItemSlot(it.slot).some((s) => { const w = worn && worn[s] ? ITEMS[worn[s]] : null; return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });
+  return expandItemSlot(it.slot).some((s) => { const w = worn && worn[s] ? ITEMS[worn[s]] : null; return !w || (Number.isInteger(w.tier) && (it.tier > w.tier || (it.tier === w.tier && plainLevel(id) > plainLevel(worn[s])))); });
 }
 
 /** What Equip upgrades would put on (src/shell/upgrade-plan.js: its picks and every choice's pieces): no bulk sale or selection takes one. Pure. */

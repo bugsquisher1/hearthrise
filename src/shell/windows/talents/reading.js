@@ -51,8 +51,6 @@ export const keepsBoth = (b, id, c) => b.both.includes(id + '.' + c);
 export const skillOf = (id) => Object.values(ABILITIES).find((a) => a.tree === id && a.active) || (Object.hasOwn(ALWAYS_ON, id) ? { ...ALWAYS_ON[id], always: true } : null);
 /** The Ultimate of Road `r` by its name, or ''. */
 export const bigIn = (r) => { const a = skillOf(r.id); return a ? abilityName(a.id) : ''; };
-/** The big move of a weapon type that stands on none of its Roads: an ability of its own, or a Signature's. */
-export const BIG_ELSEWHERE = Object.freeze({ shield: Object.freeze({ ability: 'shield_throw' }), destruction: Object.freeze({ signature: 'bellowsmouth_wand' }) });
 /** The Roads walked past the seventh step, the furthest first. */
 export const deepRoads = (b) => Object.keys(b.steps).filter((id) => b.steps[id] > ROAD_RULES.half).sort((x, y) => b.steps[y] - b.steps[x] || (b.bonus[y] || 0) - (b.bonus[x] || 0));
 /** The Road a build is known by: its furthest, or null. */

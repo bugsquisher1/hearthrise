@@ -23,7 +23,7 @@ import { buildOf } from '../../../session/talent-sections.js';
 import { nameKey } from '../../inline-name.js';
 import { bonusesOf, panelOf, pickOf, rankSel, roadSel, settle, stepSel } from './panel.js';
 import { footOf, popOf } from './pops.js';
-import { actTalents, askOnce, fresh, scratchOf } from './presses.js';
+import { actTalents, askOnce, openTalents, scratchOf } from './presses.js';
 import { bigIn, FULL, fxKey, isPick, keepsBoth, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
 
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
@@ -33,7 +33,7 @@ const press = (label, act, o = {}) => '<button type="button" class="hh-tool' + (
 const line = (label, value, tone = '') => '<p class="hw-row"><span>' + esc(label) + '</span><b' + (tone ? ' class="is-' + tone + '"' : '') + '>' + esc(value) + '</b></p>';
 
 export function renderBody(ctx) {
-  if (ctx.character) fresh(scratchOf(ctx.character));
+  if (ctx.character) openTalents(ctx.character);
   return '<div class="rw" data-hs-act="it"><div class="rw-top"></div><div class="rw-main"><div class="rw-roads" role="group" aria-label="' + esc(t('roads.map_label')) + '"></div><div class="rw-side"></div></div><div class="rw-foot"></div></div>';
 }
 

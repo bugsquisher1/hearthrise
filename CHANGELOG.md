@@ -9,7 +9,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **There are now 30 Ultimate Abilities.** Every talent tree has one, except the three Sword trees. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
 - A hero can have one Ultimate Ability on the Action Bar at a time. Add it from Talents.
-- If you never changed a hero's Action Bar, the Ultimate Ability is already on it.
+- If you never changed a hero's Action Bar, the Ultimate Ability is already on it. If you did, Add Ultimate Ability in Tasks takes you to it.
 - Heroes who had picked an Ultimate Ability keep it, and now also have the Talent recommended there.
 
 **The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.

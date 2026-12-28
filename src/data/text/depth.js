@@ -95,6 +95,8 @@ export const DEPTH_TEXT = Object.freeze({
   ammo_runes: 'Ammo · Runes',
   weak_food: '{food} restores {heal} of {hp} HP. Use {want}.',
   weak_food_after: 'When {own} runs out, {food} from the Shop restores {heal} of {hp} HP. {want} restores more.',
+  drink_lasts: '{item} lasts about {time}, then no drink. No Shop drink is on the Action Bar.',
+  food_lasts: '{item} lasts about {time}, then no food. No Shop food is on the Action Bar.',
   when_out: 'Replacement',
   nothing: 'Nothing bought',
   price: 'Price',

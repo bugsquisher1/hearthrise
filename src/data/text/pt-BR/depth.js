@@ -91,6 +91,8 @@ export const DEPTH = Object.freeze({
   ammo_runes: 'Munição · Runas',
   weak_food: '{food} restaura {heal} de {hp} PV. Use {want}.',
   weak_food_after: 'Quando {own} acabar, {food} da Loja restaura {heal} de {hp} PV. {want} restaura mais.',
+  drink_lasts: '{item} dura cerca de {time}, depois não há bebida. Nenhuma bebida da Loja está na Barra de Ação.',
+  food_lasts: '{item} dura cerca de {time}, depois não há comida. Nenhuma comida da Loja está na Barra de Ação.',
   when_out: 'Reposição',
   nothing: 'Nada é comprado',
   price: 'Preço',

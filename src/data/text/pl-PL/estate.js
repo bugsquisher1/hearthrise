@@ -133,6 +133,7 @@ export const ESTATE = {
   mats_ready: 'Gotowe materiały',
   held_of: '{held} / {need}',
   mat_drops: 'Do zdobycia: {place}',
+  mat_mate: '{name} ma przy sobie: {n}',
   mat_n: '{item} ×{n}',
   material: 'Materiał',
   in_inventory: 'Ekwipunek',

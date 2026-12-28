@@ -10,9 +10,7 @@
 import { spentHearth, spentRoad } from '../../../core/roads.js';
 import { resetPrice } from '../../../core/wage.js';
 import { FIRST_ROAD, ROAD_RULES } from '../../../data/roads.js';
-import { ABILITIES } from '../../../data/abilities.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
-import { SIGNATURES } from '../../../data/signatures.js';
 import { TALENT_RESET } from '../../../data/talent-reset.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
@@ -20,10 +18,8 @@ import { dayLeft, gold, whole } from '../../../render/format.js';
 import { premiumOf } from '../../../session/hunt-sections.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-sections.js';
-import { abilitySays } from '../../ability-says.js';
-import { itemName, skillName } from '../../widgets/bits.js';
 import { costWords, pressOf, vowSays } from './panel.js';
-import { BIG_ELSEWHERE, bigIn, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
+import { bigIn, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
 
 const FREE_TO = TALENT_RESET.freeUntilLevel;
 const row = (label, value, o = {}) => ({ p: 'row', label, value: String(value), ...o });
@@ -115,16 +111,8 @@ function vowPop(v, sc) {
     parts: [...vowSays(v, r), { p: 'gap' }, row(t('roads.cost'), costWords(false, p.n)), row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
 }
 
-/** The big move of weapon type `w` that stands on none of its Roads: { name, from, lines }, or null. */
-export function bigFor(w) {
-  const at = BIG_ELSEWHERE[w];
-  if (!at) return null;
-  if (at.ability) { const a = ABILITIES[at.ability]; return { name: a.n, from: skillName('melee') + ' ' + whole(a.unlock), lines: [abilitySays(at.ability)] }; }
-  const s = SIGNATURES[at.signature];
-  return { name: s.name, from: itemName(s.id), lines: [s.tip] };
-}
-/** Every big move of weapon type `w` by name: its Roads', then its own ('' for the Chain Scythe, which has none). */
-export const bigsOf = (w) => [...roadsOf(w).map(bigIn), (bigFor(w) || { name: '' }).name].filter(Boolean).join(', ');
+/** Every Ultimate Ability of weapon type `w` by name, one a Road (none on the three sword trees). */
+export const bigsOf = (w) => roadsOf(w).map(bigIn).filter(Boolean).join(', ');
 /* the gold names are said once, beside the title: ten cards that each said it read as a wall */
 function weaponsPop(v) {
   return { title: t('roads.weapon_types'), sub: t('roads.big_move'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));

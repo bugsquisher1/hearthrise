@@ -11,7 +11,7 @@ import '../../data/text/late/depth.js';
 import '../../data/text/late/ironhud.js';
 import { text, cls, attr, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { listWords, whole, capital } from '../../render/format.js';
+import { listWords, whole, capital, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { CONSUMABLES } from '../../data/consumables.js';
 import { dec } from '../../data/lang.js';
@@ -22,6 +22,7 @@ import { restoresOn } from '../../hunt-view/cast-view.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, supplyCells } from '../hunt-go.js';
+import { lastsOf } from '../supply-dry.js';
 import { heroOf } from './hunt-detail.js';
 import { openSlot } from '../bar-draft.js';
 import { resetConfigureView } from './configure-action-door.js';
@@ -60,6 +61,8 @@ export function needsOf(cs, going, hunt, other) {
     const mine = h === cs, poor = reserveWords(h), cells = /** @type {any} */ (poor && supplyCells(h, hunt)) || {}, name = nameOf(h) || t('away.your_hero');
     /* with no gold to buy it, a supply that is out is out for the hunt: the store's price in its cell is no answer */
     const out = COLS.filter(([k]) => UNIT[k] && cells[k] && !cells[k].own).map(([k, label]) => ({ key: h.slot + ':no-' + k, cs: h, name, mine, label: t(label), words: t('hunts.f_none'), short: true }));
+    /* ...and the hero's own with none from the Shop behind it, when it won't last (play review, 2026-12-28: the drinks ran out overnight unsaid) */
+    for (const [k, label] of COLS) { const l = UNIT[k] && lastsOf(h, k, cells[k]); if (l) out.push({ key: h.slot + ':lasts-' + k, cs: h, name, mine, label: t(label), words: t(k === 'drink' ? 'depth.drink_lasts' : 'depth.food_lasts', { item: l.item, time: shortTime(l.ms) }), short: true }); }
     return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak, h, hunt) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
       .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || (row.more && !(l.take && l.take.length)) || l.bar))
       .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, bar: l.bar, moves: l.moves })));

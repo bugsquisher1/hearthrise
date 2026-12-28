@@ -52,6 +52,9 @@ async function check(o) {
   const shown = g.spare.map((r) => r.id + '*' + r.qty).sort().join(), sold = spareSaleOf(one, g.spare).lines.map((l) => l.item + '*' + l.qty).sort().join();
   ok(sale.includes('iron_platebody*5'), 'GU-SPARE (CONTROL) Sell Spare Gear sells "' + sale + '"');
   ok(shown === sale && sold === shown, 'GU-SPARE the group shows "' + shown + '", Sell All sells "' + sold + '", Sell Spare Gear "' + sale + '"');
+  /* a Rare of the same tier put on for its Trait leaves the stronger plain weapon out of Spare Gear (play review, 2026-12-28) */
+  const swap = hero(0, { ...KIT, weapon: 'iron_hatchets' }, { banded_hatchets: 1, iron_platebody: 1 }), sells = spareOf(swap, bagOf(swap), rulesOf(swap), shopOf(swap), [swap]).lines.map((l) => l.item).join();
+  ok(sells === 'iron_platebody', 'GU-SPARE beside worn Iron Hatchets, Sell Spare Gear sells "' + sells + '", want the Platebody and never the Banded Hatchets');
   const sum = {};
   for (const r of [...g.up, ...g.who, ...g.keep, ...g.spare, ...g.rest]) sum[r.id] = (sum[r.id] || 0) + r.qty;
   ok(Object.keys(HELD).every((id) => sum[id] === HELD[id]), 'GU-WHOLE the groups hold ' + J(sum) + ' of ' + J(HELD));

@@ -77,7 +77,7 @@ export const REPORT = {
   move_harvest_supper: 'przywrócone zdrowie: {n}',
   move_living_flame: 'podpaleni kolejni wrogowie: {n}',
   move_hammerfall: 'obrażenia zadane wrogom przy lądowaniu: {n}',
-  move_let_fly: 'obrażenia zadane przez topory: {n}',
+  move_let_fly: 'obrażenia zadane przez toporki: {n}',
   move_tear_loose: 'wrogowie przygwożdżeni do ziemi: {n}',
   move_through_the_ranks: 'obrażenia w drodze powrotnej: {n}',
   move_breaking_wave: 'obrażenia od fali: {n}',

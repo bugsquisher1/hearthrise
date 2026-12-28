@@ -941,6 +941,16 @@ async function runTests(M) {
     eq([mine.run.top, end.run.top, end.fell.floor, end.by.slot, row('first')], [69, 99, 100, 1, '123,000 gp'], 'the leader fell on Floor 70, the party reached Floor 99');
   });
 
+  await t('T12g an own drink with none from the Shop behind it (play review, 2026-12-28): Hunts says how long it lasts, the report who ran out', async () => {
+    const { lastsOf, ranDry } = await import(pathToFileURL(join(ROOT, 'src/shell/supply-dry.js')).href), H = 3600000, own = (n) => ({ own: { id: 'turnip_juice', name: 'Turnip Juice', n }, store: null });
+    const hero = (name, supplies, ms = 10 * H) => ({ slot: name === 'Pell' ? 0 : 1, read: (k) => (k === 'name' ? name : k === 'stamina' ? { ms: 12 * H, max_ms: 12 * H, hunting: true } : null), record: { residue: { huntSummaries: [{ id: 'a', ms, supplies }] } } });
+    const pell = hero('Pell', [['turnip_juice', 'own', 100], ['cooked_shrimp', 'own', 900]]), hazel = hero('Hazel', []);
+    eq([lastsOf(pell, 'drink', own(60)), lastsOf(pell, 'drink', own(150)), lastsOf(pell, 'drink', { ...own(60), store: { id: 'thin_turnip_juice' } }), lastsOf(hazel, 'drink', own(60))], [{ item: 'Turnip Juice', ms: 6 * H }, null, null, null], '60 at 10 an hour last 6h; enough, a Shop drink on the bar or no hunt to go by says nothing');
+    const card = (supplies, at) => ({ id: 'a', supplies, report: { dry: [['turnip_juice', at]] } });
+    eq(ranDry(new Map([[0, card([['turnip_juice', 'own', 70]], 5 * H)], [1, card([['turnip_juice', 'own', 70]], 4 * H)]]), [pell, hazel]), [['Turnip Juice Ran Out', 'Pell and Hazel, 4h In', 'loss']], 'two heroes, the first to run out');
+    eq(ranDry(new Map([[0, card([['turnip_juice', 'own', 70], ['thin_turnip_juice', 'store', 9]], 5 * H)]]), [pell]), [], 'the Shop took over');
+  });
+
   await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
     const { townSteps } = await import(pathToFileURL(join(ROOT, 'src/shell/back-in-town.js')).href);
     const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);

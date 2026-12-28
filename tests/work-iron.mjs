@@ -268,6 +268,10 @@ async function checks(overrides, shots, opts) {
         /* ...and still says what 100 of it would take and give (1686 each: a minute a lot), so the player sees why to go and get turnips */
         const pv = await page.evaluate(LOOK, W);
         if (pv.takes !== '1h 40m' || !/^[\d,]+ Cooking/.test(pv.xp || '') || pv.out !== '100 Turnip Juice' || !/Missing 100/.test(sh.short)) fails.push('WK-3 the short job\'s preview' + at + ' reads ' + JSON.stringify({ takes: pv.takes, xp: pv.xp, out: pv.out, short: sh.short }));
+        /* ...and its amount answers the presets before the turnips are in (play review, 2026-12-28: Might I stood at 100 of each, 53h) */
+        await click(page, '.wk-presets > [data-n="20"]', 200);
+        const few = await page.evaluate(LOOK, W), box = await page.$eval(W + '.wk-num', (e) => e.value);
+        if (few.out !== '20 Turnip Juice' || few.takes !== '20m' || box !== '20') fails.push('WK-3 20 pressed on a short job' + at + ' reads ' + JSON.stringify([few.out, few.takes, box]));
         /* an order the server quotes open is never drawn short, whatever the bag holds (the coordinator's 12-23 list: Max showed a false Missing) */
         await click(page, '[data-hs-act="wjob"][data-id="meal_b0"]', 300);
         const open = await page.$$eval(W + '.wk-board .wk-in.is-short', (e) => e.length);
@@ -1120,7 +1124,7 @@ const MUTANTS = [
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
     ['WK-26 a closed job the server sends is drawn', 'src/session/job-quotes.js', ' || isShutKind(r.kind)) continue;', ') continue;'],
-    ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', '(KINDS[r.kind] || {}).sure ? canFinish(r, st.held) : 100', '100'],
+    ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', '(KINDS[r.kind] || {}).sure ? canFinish(r, held) : 100', '100'],
     ['WK-24 nobody is told it is no upgrade', 'src/shell/windows/work-iron/who-gains.js', "? '' : 'work.made_none'", "? '' : ''"],
     ['WK-24 the Traits a carry would keep go unsaid', 'src/shell/made-better.js', 'return gains(row) ? row : null;', 'return null;'],
     ['WK-24 idle Tempering goes unsaid', 'src/shell/made-better.js', 'idle: kept ? null :', 'idle: 1 ? null :'],

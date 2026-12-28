@@ -5,6 +5,7 @@ export const SHELL = {
   ready_clan: 'Nagroda za bossa klanu do odebrania',
   ready_pieces: '{count} [część|części|części] stroju do odebrania',
   ready_titles: '{count} [tytuł|tytuły|tytułów] do odebrania',
+  ready_ultimate: 'Zdolność ostateczna poza paskiem akcji',
   ready_friends: '{count} [zaproszenie|zaproszenia|zaproszeń] do znajomych',
   hero: 'Bohater',
   level: 'Poziom',

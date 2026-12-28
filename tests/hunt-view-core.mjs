@@ -261,6 +261,19 @@ async function rules(M) {
     ok('TL-18', !K.blastPixels(0, 0, 50, K.FIRE, 0).length && K.orbPixels(-90, 0, 0, 0, 700, 450, 610, K.FIRE, 1).length > 50 && !K.orbPixels(-90, 0, 0, 0, 1060, 450, 610, K.FIRE, 1).length, 'the owner\'s Effects slider off draws nothing, and the hanging fire ends as it goes off');
   }
 
+  { // THE THROWN AXE (Tyler, 2026-12-28: "the floating axes look dumb"): in each of its eight turns, both ways round, a little over half a hero's height (38 art px), lit, shaded and
+    // with its outline closed, and the streak behind it, never ahead of its edge
+    const K = M.BR, T = K.BIG_MOVE_LOOK.axeTurnMs, still = [[0, 0]], moving = Array.from({ length: 14 }, (_, i) => [-4 * i, 0]);
+    for (const side of [0, 1]) for (let n = 0; n < 8; n++) {
+      const axe = K.axePixels(still, n * T, side, 1), at = new Map(axe.map((q) => [q.x + ',' + q.y, q.tone])), span = (k) => Math.max(...axe.map((q) => q[k])) - Math.min(...axe.map((q) => q[k])) + 1, long = Math.max(span('x'), span('y'));
+      ok('TL-18', long >= 15 && long <= 22, 'axe ' + side + ' at turn ' + n + ' is ' + long + ' art px long');
+      ok('TL-18', ['steel-white', 'steel-lit', 'steel', 'steel-dark', 'wood-lit', 'wood-dark'].every((t) => [...at.values()].includes(t)), 'axe ' + side + ' at turn ' + n + ' is flat: ' + [...new Set(at.values())]);
+      ok('TL-18', axe.every((q) => q.tone === 'steel-edge' || [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([u, v]) => at.has((q.x + u) + ',' + (q.y + v)))), 'the outline of axe ' + side + ' is open at turn ' + n);
+    }
+    const flown = K.axePixels(moving, 8 * T, 0, 1), xs = flown.map((q) => q.x);
+    ok('TL-18', Math.min(...xs) < -30 && Math.max(...xs) < 12, 'the streak runs behind the axe, got ' + [Math.min(...xs), Math.max(...xs)]);
+  }
+
   { // TL-7 A CLOCK THAT STOOD (timeline.js T3c, QA pass 11): the client's clock stops while the server's runs on 10 minutes (a laptop asleep).
     // The first answer after it puts the view on the server's clock; a late answer, and a small drift either way, still ease.
     const tl = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
@@ -744,6 +757,8 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a thrown axe loses its light (TL-18)', 'src/render/big-move-marks.js', '? 0 : !is(x, y + 1, m)', '? 1 : !is(x, y + 1, m)'],
+  ['a thrown axe loses its outline (TL-18)', 'src/render/big-move-marks.js', "put(px + x + u, py + y + v, 'steel-edge')", '0'],
   ['a leap\'s and a gather\'s blow lands as it is cast (TL-18)', 'src/hunt-view/pulls.js', '  holdBlows(events, at0);\n', ''],
   ['another hero\'s blow waits for the fire too (TL-18)', 'src/hunt-view/big-moves.js', "&& e.u !== c.u)) break;", '&& false)) break;'],
   ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],

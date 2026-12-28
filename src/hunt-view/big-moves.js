@@ -380,7 +380,7 @@ export function bigFx(ev, start, spot, open) {
     const by = spot(ev.u, start), at = (t, ms) => spot(t, start + ms);
     return by && ev.passes ? [0, 1].map((side) => ({ start, life: ev.loop, lift: 0.7, by: ev.u, x: by.x, y: by.y, paint: (_, age, alpha, mid) => {
       const trail = [], home = spot(ev.u, start + age) || by;
-      for (let i = 0; i < 14; i++) { const p = axeAt(ev, side, age - i * 11, by, at, home); if (p) trail.push(mid(p.x, p.y)); }
+      for (let i = 0; i < 14; i++) { const p = axeAt(ev, side, age - i * BIG_MOVE_LOOK.axeTrailMs, by, at, home); if (p) trail.push(mid(p.x, p.y)); }
       return trail.length ? axePixels(trail, age, side, alpha) : [];
     } })) : [];
   }

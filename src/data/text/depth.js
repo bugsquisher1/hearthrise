@@ -7,6 +7,7 @@ export const DEPTH_TEXT = Object.freeze({
   head: 'Hunting Depth',
   guide: 'Depth Guide',
   best_xp: 'Best XP per Hour',
+  best_xph: 'Best XP/h',
   rec_own: 'Past Hunts',
   rec_guess: 'Estimated Rewards',
   best_profit: 'Best Profit per Hour',
@@ -43,7 +44,6 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE GROUND LIST AND THE PAGE AROUND IT */
   hunting_now: 'Hunting Now',
-  per_hour: 'XP/h',
   crowned: 'Depth {of} Reached',
   crowned_tip: 'A permanent mark for reaching the final Depth of this hunting ground. It grants no bonus.',
   perf: 'Hunting Performance',
@@ -94,6 +94,9 @@ export const DEPTH_TEXT = Object.freeze({
   supplies: 'Supplies',
   ammo_runes: 'Ammo · Runes',
   weak_food: '{food} restores {heal} of {hp} HP. Use {want}.',
+  weak_food_after: 'When {own} runs out, {food} from the Shop restores {heal} of {hp} HP. {want} restores more.',
+  drink_lasts: '{item} lasts about {time}, then no drink. No Shop drink is on the Action Bar.',
+  food_lasts: '{item} lasts about {time}, then no food. No Shop food is on the Action Bar.',
   when_out: 'Replacement',
   nothing: 'Nothing bought',
   price: 'Price',

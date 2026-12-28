@@ -83,10 +83,20 @@ const SOURCE_SHEET = 'tokens.css';
 const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
 const TOWER_SHAFT = 'the Burning Tower\'s shaft: one picture zoomed as a whole to whole device px (--art-z); what stands on it is measured in the picture\'s own px, and its words are divided by that zoom so they keep the size of those beside it';
 const COMPONENT_SCOPED = {
-  '--hi-room @ :root[data-phone] #panel-world .hi-bar > .hi-supwin': 'the phone look: how tall Supplies may grow in the hero\'s sheet, over the height iron-supplies measures for a bar that stands elsewhere',
+  '--ph-safe @ :root[data-phone] body': 'the phone look: the height of its fixed bottom and of its place line, on a page that has them; shorter on a short phone and sideways',
+  '--ph-foot @ :root[data-phone] body': 'the phone look: the height of its fixed bottom and of its place line, on a page that has them; shorter on a short phone and sideways',
+  '--ph-top @ :root[data-phone] body': 'the phone look: the height of its fixed bottom and of its place line, on a page that has them; shorter on a short phone and sideways',
+  '--hs-room @ :root[data-phone] #panel-world .is-analyzer > .ha-analyzer': 'the phone look: the Analyzer as a sheet, its room the page\'s and not the HUD\'s',
+  '--hi-room @ :root[data-phone] #panel-world .hi-bar > .hi-supwin.is-open': 'the phone look: Supplies as tall as its sheet',
+  '--m-ap @ :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring)': 'the phone look: the bag\'s sockets at three px an art px, five across the page',
+  '--m-ap @ :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll': 'the phone look: the hero\'s equipment at the most whole device px that fits the page\'s width',
   '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': 'the phone look: the Burning Tower\'s shaft drawn at five sixths, so the whole picture fits an upright page',
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
+  '--t-micro @ :root[data-ui="iron"]:lang(en) .hs-win': 'the new UI\'s windows in English: small text one step larger (iron.css), where the HUD has no room for it',
+  '--t-micro @ :root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready, .ic-chest, .ic-faction)': 'back to the floor where the larger step has no room: a hero\'s bars, Party Readiness and the Hearth Chest (iron.css)',
+  '--k-placeholder @ :root[data-ui="iron"]:not(:lang(en)) .ah-top:has(> .ah-msg:not(:empty)) > .ik-search': 'All Heroes: the search gives its room to an answer, and half a hint would be cut words, so it is not drawn then',
+  '--menu-off': 'the Town menu: the height the page keeps from its rows (iron.css), larger where the dock is the slim one (iron-hud.css)',
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   '--bt-small @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   ...Object.fromEntries(['--art-z', '--m-ap', '--t-micro', '--t-small'].map((k) => [k + ' @ :root[data-ui="iron"] .bt-in > *', TOWER_SHAFT])),

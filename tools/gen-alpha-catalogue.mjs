@@ -42,6 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { SUPPLY_SHOP_OFFERS, BASIC_INDEX, SHOP_GEAR_SLOTS, SHOP_ARMORY, armoryPrice, armoryHoursPm } from '../src/data/supply-basics.js';
 import { storeAsk } from '../src/data/store-kit.js';
+import { MASTER, MASTER_PIECES } from '../src/data/master-pieces.js';
 import { SUPPLIES } from '../src/data/supplies.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
@@ -90,7 +91,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Shop's list (kind 'retired'); its price row stays. */
 /* 2931-banded-kinds-alpha-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2629 is staged before it and this forward file carries it
    whole. The armory also sells the Banded Scythe, Javelin and Grimoire at its hours of wage; no other row moves. ORDER: after 2930. */
-export const OUT_NAME = '3370-spirit-blades-alpha-catalogue.generated.sql';
+/* 3363-master-alpha-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 2931 is APPLIED history and this forward file carries it whole. The armory also
+   sells the five Level 30 rings and earrings; no other row moves. ORDER: after 3362. */
+/* 3570-spirit-blades-alpha-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3363-master-alpha-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3570-spirit-blades-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */
@@ -141,7 +146,8 @@ export function supplyRows(offers = SUPPLY_SHOP_OFFERS, { items = ITEMS, supplie
          never the better piece. */
       const it = items[o.item];
       if (!SHOP_ARMORY.items.includes(o.item) || o.basic !== null) throw new Error(`gear offer ${o.item} is a piece the armory does not list (SHOP_ARMORY.items) or has a basic`);
-      if ((Number(it.tier) || 1) !== SHOP_ARMORY.tier || !['common', 'uncommon'].includes(it.rarity || 'common') || it.bop) throw new Error(`gear offer ${o.item} is not a plain, unbound tier-${SHOP_ARMORY.tier} piece`);
+      const tier = MASTER_PIECES.includes(o.item) ? MASTER.tier : SHOP_ARMORY.tier; // the Level 30 rings and earrings, by name (master-pieces.js)
+      if ((Number(it.tier) || 1) !== tier || !['common', 'uncommon'].includes(it.rarity || 'common') || it.bop) throw new Error(`gear offer ${o.item} is not a plain, unbound tier-${tier} piece`);
       if (o.price !== armoryPrice(o.item)) throw new Error(`gear offer ${o.item} at ${o.price} g is not its armory price ${armoryPrice(o.item)} (${armoryHoursPm(o.item)} milli-hours of wage at item Level ${it.iL})`);
       return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
     }

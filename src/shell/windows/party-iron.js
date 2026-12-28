@@ -26,7 +26,7 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { bringOrder, invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
-import { afterLeave, cancelInvite, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
+import { afterLeave, cancelInvite, disbandParty, giveLead } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
 import { trainsNow } from '../training-words.js';
@@ -35,7 +35,7 @@ import { gotoKey, targetOf } from '../goto.js';
 import { markPlayer, playerTargetOf, entriesFor } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { fallenOf, wayBackOf, rejoinAsk, rejoinPress, rejoinRisk, rejoinedWords } from '../fallen.js';
-import { rosterOf, liveRoster, seatPlayer, seatOffline, leaveOff, disbandOff } from '../widgets/party-panel.js';
+import { leaveAndSay, rosterOf, liveRoster, seatPlayer, seatOffline, leaveOff, disbandOff } from '../widgets/party-panel.js';
 import { ruleView, ruleAct } from '../widgets/party-leave.js';
 import { holdAct } from '../widgets/party-hold.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
@@ -225,7 +225,7 @@ function cancelPress(c, name, sc, label) {
 function openSeats(ctx, cs, c, sc) {
   const asked = (c.p && c.p.invited) || [], lone = !c.p && (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]).length < 2;
   const rec = lone ? recruitsOf(cs) : null, room = asked.length ? friendRoomOf(ctx.account, cs) : null, leaves = new Map();
-  if (room && room.full) for (const n of room.names) leaves.set(n, t('crew.leaves_when', { name: asked[0] }));
+  if (room && room.full) room.names.forEach((n, i) => leaves.set(n, t(i < room.sure ? 'crew.leaves_when' : 'crew.may_leave_when', { name: asked[0] })));
   const cloth = new Map();
   for (const b of banners(c.seats)) for (let i = b.i; i < b.i + b.n; i++) cloth.set(i, b.cloth);
   return { rec, leaves, cloth, at: (k) => (asked[k] ? { name: asked[k], sub: t('crew.invited'), press: cancelPress(c, asked[k], sc) }
@@ -419,7 +419,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
     repaint();
     return true;
   }
-  if (action === 'so-leave') { ask(sc, 'leave', t('crew.leave_ask'), t('crew.leave'), () => runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'))); repaint(); return true; }
+  if (action === 'so-leave') { ask(sc, 'leave', t('crew.leave_ask'), t('crew.leave'), () => runIntent(sc, repaint, () => leaveAndSay(ctx.account, cs), t('widgets.leaving'), (r) => r.said)); repaint(); return true; }
   if (action === 'so-disband') {
     const q = guideOf(cs).q, held = q && q.state !== 'none' ? q.guide : null;
     ask(sc, 'disband', held ? t('crew.disband_ask_guide', { guide: guideName(held) }) : t('crew.disband_ask'), t('controls.disband'), () => runIntent(sc, repaint, () => disbandParty(ctx.account, cs), t('widgets.disbanding'), () => t('widgets.party_disbanded')));

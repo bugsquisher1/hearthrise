@@ -743,6 +743,9 @@ const ALSO_LINTED = [
   '3200-arena.sql',
   /* THE ARENA'S LADDER (the same thread): two server-only tables, 3200's engine doors restated and the client's read: their revokes. */
   '3201-arena-ladder.sql',
+  /* BOSS TRIALS (claude/project-thread-f658gq, 2026-12-26): a link of HR_GRANT_HYGIENE_CHAIN, four server-only tables, the engine's three doors and the
+     client's read: their revokes. */
+  '3281-boss-trials.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1170,6 +1173,9 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // link 34 (claude/project-thread-nigdgf, 2026-12-26) — the arena: two engine entries INSERTED at the head of c_engine_allow, so its declared-removals
   // list stays EMPTY. Its base is link 33's TARGET. It is the new last toucher.
   '3200-arena.sql',
+  // Boss Trials (claude/project-thread-f658gq, 2026-12-26) — three engine entries INSERTED at the head of c_engine_allow, so its declared-removals list
+  // stays EMPTY. Its base is the TARGET above. It is the new last toucher.
+  '3281-boss-trials.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [
@@ -1401,6 +1407,8 @@ const CLIENT_CALLABLE = new Map([
   ['hr_death_facts', ['authenticated']],
   /* ...AND THE HALF MINUTE BEFORE IT (2700-death-replay.sql): the same read, the same gate. */
   ['hr_death_replay', ['authenticated']],
+  /* BOSS TRIALS (3281-boss-trials.sql): the week's boss, a board's best heroes by name and look, the caller's own scores and tries. A read. */
+  ['hr_boss_trials', ['authenticated']],
   /* THE GAME MASTER (2027-03-13-gm-tools.sql): each refuses everyone without the row only a migration writes. */
   ['hr_gm_online', ['authenticated']],
   ['hr_gm_hero', ['authenticated']],

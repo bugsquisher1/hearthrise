@@ -38,6 +38,7 @@
 //  PENDING with an owner. --mutate renames one field per server producer
 //  (and the settle response's timeline keys) and each must go red.
 // ════════════════════════════════════════════════════════════════════════
+import { isShutKind } from '../src/session/open-jobs.js';
 import { readFileSync, readdirSync, statSync, mkdtempSync, cpSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -775,7 +776,9 @@ async function jobsContract(db, M, R, H) {
   const raw = await as('select public.hr_trade_job_quotes(0)');
   const list = await read();
   need(raw && raw.ok === true && raw.recipes.length >= 100, 'hr_trade_job_quotes answered ' + JSON.stringify(raw).slice(0, 200));
-  need(!list.loading && !list.off && list.rows.length === raw.recipes.length, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
+  /* the page leaves out the jobs nobody can start (src/session/open-jobs.js: the Masterwork ones, 2026-12-27), and no other */
+  const shown = raw.recipes.filter((r) => !isShutKind(r.kind));
+  need(!list.loading && !list.off && list.rows.length === shown.length && shown.length > 100, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
   const bad = list.rows.filter((r) => { const x = raw.recipes.find((y) => y.id === r.id); return !x || r.face !== x.face || r.trade !== x.trade || r.rLevel !== x.r_level || (!x.inputs || typeof x.inputs !== 'object' || JSON.stringify(Object.entries(r.inputs).sort()) !== JSON.stringify(Object.entries(x.inputs).sort()))
     || !r.quote || r.quote.ok !== x.quote.ok || (x.quote.ok ? r.quote.count !== x.quote.count || r.quote.fee !== x.quote.fee || !(r.quote.lenMs > 0) : r.quote.error !== x.quote.error); });
   need(!bad.length, bad.length + ' rows are not the server\'s, first ' + JSON.stringify([bad[0], bad[0] && raw.recipes.find((y) => y.id === bad[0].id)]).slice(0, 400));
@@ -797,7 +800,8 @@ async function jobsContract(db, M, R, H) {
   return out;
 }
 
-/* Each mutant renames ONE server field; the named section must go red. */
+// mutant-anchors: supabase/migrations/3263-friend-joins.sql
+/* Each mutant renames ONE server field (or empties it: the inviter's name); the named section must go red. */
 const DB_MUTANTS = [
   ['hunt', 'public.hr_hunt_section_view(uuid,integer)', "'session_id', s.id,", "'sessionid', s.id,"],
   ['hunt', 'public.hr_hunt_section_view(uuid,integer)', "'mana_regen', case", "'manaregen', case"],
@@ -835,7 +839,7 @@ const DB_MUTANTS = [
   ['setup_slots', 'public.hr_setup_slots_view(uuid,integer)', "jsonb_build_object('count', v_lim,", "jsonb_build_object('slots', v_lim,"],
   ['titles', 'public.hr_titles_view(uuid,integer)', "'rows', coalesce(jsonb_agg(", "'list', coalesce(jsonb_agg("],
   ['titles', 'public.hr_titles_view(uuid,integer)', "'have', case when t.slayer", "'count', case when t.slayer"],
-  ['party_invites', 'public.hr_party_invites_view(uuid,integer)', "'from', public.hr_character_name(", "'sender', public.hr_character_name("],
+  ['party_invites', 'public.hr_party_invites_view(uuid,integer)', 'then public.hr_social_name(i.from_user) else public.hr_character_name(i.from_user, i.from_slot) end', 'then null else null end'],
   ['party_notices', 'public.hr_party_notices_view(uuid,integer)', "'who', left(public.hr_character_name(", "'actor', left(public.hr_character_name("],
   ['time_blocks', 'public.hr_time_quote(uuid,integer,text)', "'ceiling_ms', v_ceil, 'block_ms', v_block,", "'ceiling_ms', v_ceil, 'block', v_block,"],
   /* the ONE-Blessing view (1063-level-costs.sql) builds its one-row `tiers` with jsonb_build_array */

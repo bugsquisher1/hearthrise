@@ -223,8 +223,8 @@ const cases = {
     return go(60000) === 0 ? null : 'Red Wager was cast at 200 Health, with a price of 100';
   },
   'anvil-drop': (M) => {
-    const A = M.AD.ABILITIES, top = Object.values(A).filter((a) => !a.tree).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
-    if (top.id !== 'anvil_drop') return top.id + ' hits harder than Anvil Drop (' + top.hitPm + ' of ' + A.anvil_drop.hitPm + ')';
+    const A = M.AD.ABILITIES, top = Object.values(A).filter((r) => !r.tree).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
+    if (top.id !== 'anvil_drop') return top.id + ', no Ultimate, hits harder than Anvil Drop (' + top.hitPm + ' of ' + A.anvil_drop.hitPm + ')';
     const go = (hp) => {
       const x = oneHero(M, { role: 'melee_dps', maxHit: 100 }, { range: 1, hs: runes(M), slots: M.conditions.heroSlots([slot('anvil_drop', { action: { type: 'ability', id: 'anvil_drop', own: ['chalked_earth_rune'] }, conditions: M.AD.suggestedTrigger(A.anvil_drop) })], null) }, [{ x: 13, y: 3, hp, maxHp: 50000 }]);
       x.sc.rng = rngOf(M, 9); x.h.mana = 100;
@@ -477,11 +477,11 @@ const mutants = [
   { name: 'a late ability is lost in another weapon\'s hand', case: 'a-name-holds-both', edits: [['src/data/abilities.js', 'base = (ABILITIES[id] && ABILITIES[id].pair) || id;', 'base = id;']] },
   { name: 'a swap in a hunt casts at once', case: 'a-swap-keeps-the-clock', edits: [['src/core/hunt/abilities.js', ' || rivalsOf(row.id).some((id) => readyAt(hero.cds, id) > atMs)', '']] },
   { name: 'a pair crosses weapon types', case: 'bad-pair-refused', edits: [['src/data/checks/abilities.js', ' || !r.disciplines.every((d) => o.disciplines.includes(d))', '']] },
-  { name: 'two late rows share an early one', case: 'bad-pair-refused', edits: [['src/data/checks/abilities.js', "if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && (x.tree === undefined) === (r.tree === undefined))) bad(", 'if (false) bad(']] },
+  { name: 'two late rows share an early one', case: 'bad-pair-refused', edits: [['src/data/checks/abilities.js', "if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && x.tree === r.tree)) bad(", 'if (false) bad(']] },
   { name: 'armor cuts a Barbed tick', case: 'barbed-ignores-armor', edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '']] },
   { name: 'a wide area strikes a 3x3', case: 'hail-reaches-wider', edits: [['src/data/abilities.js', 'ABILITY_RULES.areaSide + (row.side || 0) +', 'ABILITY_RULES.areaSide +']] },
   { name: 'Ember Bed leaves no fire', case: 'ember-bed-burns', edits: [['src/data/abilities.js', ", patch: 'ember_bed'", '']] },
-  { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m, loop', 'strike(m, loop']] },
+  { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m, saved', 'strike(m, saved']] },
   { name: 'Slip Away turns nobody', case: 'slip-away', edits: [['src/core/hunt/abilities.js', 'if (row.sheds) shedFrom(inst, sc, u);', '']] },
   { name: 'Slip Away takes a Challenged monster off its tank', case: 'slip-away', edits: [['src/core/hunt/targeting.js', 'if (m.target !== u.id || m.holdMs > 0) continue;', 'if (m.target !== u.id) continue;']] },
   { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen') || hasEffect(h, 'stuns')) {", 'if (false) {']] },

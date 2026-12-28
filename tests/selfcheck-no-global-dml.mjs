@@ -1146,6 +1146,18 @@ export const ACKNOWLEDGED = {
       "'xp', round(coalesce((v_xp->>'level')::numeric, 0) / p_wall_h),",
     ],
   },
+  '3503-free-ultimates-talents.sql :: dml :: update hero_talent_builds': {
+    verdict: 'backfill',
+    sites: 1,
+    why: 'Section 2 is the file\'s WORK, not its self-check: a saved build that picked one of the eight Ultimate '
+       + 'Abilities (free with the tree now, Tyler 2026-12-28) holds that tree\'s recommended Talent there, as the '
+       + 'learned builds beside it do. Only a pick naming a retired choice is met, no point or price moves, and a '
+       + 're-apply finds none.',
+    proof: [
+      "where b.build->'picks'->>v_key = v_was;",
+      "raise notice 'FREE-ULTIMATES: % learned builds and % saved builds moved', v_n, v_b;",
+    ],
+  },
   '2026-11-27-account-depot.sql :: call :: hr_depot_fold': {
     verdict: 'staged-backfill',
     sites: 1,
@@ -1220,6 +1232,16 @@ export const ACKNOWLEDGED = {
     proof: [
       "and table_name = 'account_bank' and column_name = 'chest_id') then",
       'alter table public.account_bank add column chest_id text;',
+    ],
+  },
+  '3112-journal-lines.sql :: dml :: update player_ledger': {
+    verdict: 'staged-backfill',
+    why: 'The first block is the file\'s WORK, not a self-check: the one-time change of the text of old listings\' journal lines. It writes the '
+       + '`intent` alone, keeps each old text in hr_ops.journal_lines_was first, refuses if any other column of those rows moved, and finds '
+       + 'nothing on a second apply. The self-check after it only reads.',
+    proof: [
+      'insert into hr_ops.journal_lines_was (id, user_id, intent)',
+      "raise exception 'journal-lines: more than the text moved'; end if;",
     ],
   },
   '2027-01-13-rune-ladder-cut.sql :: call :: hr_cut_item_holders': {

@@ -241,7 +241,7 @@ export async function rules(base) {
 
   /* PD-7 THE PRESS IS FOUND (Tyler 2026-11-17: "i thought we were adding some defaults to this page?"; it was a small word beside Sort) */
   await t('PD-7', () => {
-    const WORDS = { shield: 'Sword and shield', dual_axe: 'Axes', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', javelin: 'Javelin and Shield', grimoire: 'Grimoire', scythe: 'Chain Scythe', destruction: 'Wand', restoration: 'Staff', spirit_blades: 'Spirit Blades' };
+    const WORDS = { shield: 'Sword and shield', dual_axe: 'Hatchets', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', javelin: 'Javelin and Shield', grimoire: 'Grimoire', scythe: 'Chain Scythe', destruction: 'Wand', restoration: 'Staff', spirit_blades: 'Spirit Blades' };
     const filled = { slots: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }].concat(Array(19).fill(null)) };
     const empty = { slots: Array(20).fill(null) };
     for (const d of DISCIPLINE_IDS) {
@@ -323,7 +323,9 @@ export async function rules(base) {
     const at = (weapon, discipline, slots, skills) => { const h = hero({ discipline, slots, skills }); h.env.equipment = weapon ? { weapon } : {}; return h; };
     const line = (h) => (GO.beforeLines(h, {}) || []).filter((l) => l.id === 'bar').map((l) => (l.short && l.moves ? '!' : '') + l.text).join('|'), ready = (h) => RD.readinessOf(h).short.includes('locked abilities');
     const tank = [move('power_strike'), null, food, move('flame_strike')], bow = at('practice_bow', 'ranged', tank);
-    const want = { 'a bow': [bow, '!Action Bar: wrong weapon type'], 'the sword': [at('iron_sword', 'shield', tank), ''], 'one ability that fires': [at('practice_bow', 'ranged', tank.concat(move('precision_shot'))), ''],
+    const { basicMoves } = await imp('src/shell/basic-setup.js'), { skillsOf } = await imp('src/session/item-sections.js'), basics = basicMoves('ranged', skillsOf(bow));
+    const want = { 'a bow': [bow, '!Action Bar: wrong weapon type'], 'the sword': [at('iron_sword', 'shield', tank), ''], 'one ability that fires': [at('practice_bow', 'ranged', tank.concat(move('precision_shot'))), '!Action Bar: 2 locked abilities'],
+      'half of it, with every basic ability on': [at('practice_bow', 'ranged', basics.map(() => move('power_strike')).concat(basics.map((id) => move(id)))), ''], 'more that fire than are locked': [at('practice_bow', 'ranged', [move('power_strike'), move('precision_shot'), move('flame_volley')]), ''],
       'Mend alone': [at('practice_bow', 'ranged', [move('mend')]), ''], 'Mend beside them': [at('practice_bow', 'ranged', tank.concat(move('mend'))), '!Action Bar: wrong weapon type'],
       'another weapon\'s small heal alone': [at('practice_bow', 'ranged', [move('red_harvest')]), ''], 'it beside their attacks': [at('practice_bow', 'ranged', [move('rend'), move('red_harvest')]), '!Action Bar: wrong weapon type'],
       'every one switched Off': [at('practice_bow', 'ranged', [move('power_strike', { enabled: false })]), ''], 'no weapon': [at(null, 'club', [move('precision_shot')]), ''] };
@@ -394,9 +396,11 @@ const MUTANTS = [
   M('a shown spell is not kept for the next page', 'src/shell/alerts.js', "seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });", 'seen: Array.isArray(stored) ? stored : [] });'),
   M('the line stays once the move is on the bar', 'src/shell/alerts.js', '      if (stale || seenEnd || added ||', '      if (stale || seenEnd ||'),
   M('Add writes over the first slot', 'src/shell/bar-assign.js', 'bar[room.slot] = moveSlot', 'bar[0] = moveSlot'),
-  M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'typed.every((id) => moveOffWeapon', 'typed.some((id) => moveOffWeapon'),
+  M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'off > 0 && on === 0', 'off > 0'),
   M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'),
   M('a slot switched Off asks for its weapon', 'src/shell/bar-draft.js', "sl.enabled !== false && sl.action.type === 'ability')", "sl.action.type === 'ability')"),
+  M('half a bar of another weapon type is unsaid', 'src/shell/hunt-go.js', ' : halfLocked(cs, s);', ' : null;'),
+  M('a bar with nothing owed is told to add abilities', 'src/shell/hunt-go.js', 'return owed.length && used', 'return used'),
   M('a hero with no weapon is told of its bar', 'src/shell/hunt-go.js', '(equipmentOf(cs) || {}).weapon && barForAnother(s)', 'barForAnother(s)'),
   M('Before you go says nothing of the bar', 'src/shell/hunt-go.js', '    if (bar) out.push(bar);\n', ''),
   M('a hero with a locked bar reads ready', 'src/shell/readiness.js', "short.push(t('prep.ready_short_bar'));", ''),

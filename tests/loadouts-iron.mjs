@@ -349,6 +349,10 @@ async function names(open, shot, fails) {
   const called = await page.evaluate(() => ['.hi-pop-go', '.hs-name-t'].map((q) => document.querySelector('.hi-pop.is-preset ' + q).textContent.trim()));
   if (!/Loadout \d$/.test(called[0]) || !called[0].endsWith(called[1])) fails.push('LD-9 the loadout is named ' + JSON.stringify(called));
   if (!(await over())) fails.push('LD-9 a notice lies over the bar\'s open panel');
+  /* each press says what it sets over what it is set to, and stands no taller for it (logic audit 2026-12-27: Nearest, Offensive and Chase named nothing) */
+  const rail = await page.evaluate(() => [...document.querySelectorAll('.hi-pop-go')].map((b) => { const l = b.querySelector('small'), v = b.querySelector('span'), r = (e) => e.getBoundingClientRect();
+    return { says: l ? l.textContent : '', over: !l || r(l).bottom <= r(v).top + 1, high: Math.round(r(b).height) }; }));
+  if (rail.map((x) => x.says).join() !== 'Target,Fighting Style,Loadout,Movement,' || rail.some((x) => !x.over || x.high > 38)) fails.push('LD-9 the Combat Rules presses read ' + JSON.stringify(rail));
   await page.click('.hi-pop.is-more > .hi-pop-go'); await page.click('.hi-pop.is-more .hb-effects'); await page.waitForTimeout(300);
   if (await over()) fails.push('LD-9 the notices stay under the bar with its panel shut');
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
@@ -456,7 +460,10 @@ async function newRole(open, fails) {
   const { page } = r, B = '[data-hs-win="inventory"] ';
   if (!(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '[data-item="practice_bow"]'), B))) { fails.push('LD-13 the bow is not in the Inventory'); await r.ctx.close(); return; }
   await page.click(B + '[data-item="practice_bow"]'); await page.waitForTimeout(250);
-  await page.click(B + '[data-hs-act="primary"]');
+  /* it changes the role, so the first press asks and the second equips (keep-the-role.mjs) */
+  await page.click(B + '[data-hs-act="primary"]'); await page.waitForTimeout(250);
+  if (wrote(r.s).length) fails.push('LD-13 a bow that changes the role went on without asking: ' + JSON.stringify(wrote(r.s)));
+  await page.click(B + '[data-hs-act="it-yes"]');
   await wait(page, (w) => [...document.querySelectorAll(w + '.hh-intent-msg')].some((e) => /Ranger/.test(e.textContent)), B, 4000);
   const said = await page.evaluate((w) => [...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).filter(Boolean).join('|'), B);
   if (!/^Combat Role changed to Ranger\./.test(said) || /Packs/.test(said)) fails.push('LD-13 a bow equipped over the axes of the loadout in use says ' + JSON.stringify(said));

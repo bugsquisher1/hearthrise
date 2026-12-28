@@ -207,10 +207,17 @@ export const REASONS = Object.freeze({
     { cond: 'p.pending || !p.heroes || (ranked', words: "!p.heroes ? t('arena.need_four') : p.msg", where: 'Fight: the line beside it says four heroes are needed; with none left today the ranked rows read Fights Left 0; while the server plays it, it reads its own busy word' },
     { cond: 'p.pending', words: "t(p.pending ? 'arena.fighting' : 'arena.fight')", where: 'a hero\'s square while the server plays the fight: the Fight button says so' },
   ],
+  /* the first win's card (2026-12-27): its title press is in flight, not refused; a refusal is the line under it */
+  'src/shell/windows/boss-card.js': [
+    { cond: 'PRESS.pending', words: "text($('.hh-intent-msg'), PRESS.msg)", where: 'Claim Title or Set as Title while the server answers: the line below says what it answered' },
+  ],
   'src/shell/death-replay-view.js': [
     { cond: 'at >= film.length', words: "at >= film.length ? 'early.watch_again'", where: 'Skip once a fight\'s film is over: the end stands on screen, and Play reads Watch Again' },
   ],
   /* the new phone look's row (2026-12-26): what stands there is a picture and a line, not an action refused */
+  'src/shell/widgets/phone-strip.js': [
+    { cond: 'going', words: "text(q('.ph-said'), going ? leavingLine(", where: 'Leave Hunt while the hero is on the way out: the line beside it is the countdown' },
+  ],
   'src/shell/widgets/phone-hud.js': [
     { cond: '!own', words: "attr(b, 'aria-label', f.name)", where: 'a friend\'s hero in the row of faces: its name and Health are the whole of it, and no sheet of yours stands behind it' },
     { cond: '!away', words: "name: t('door.to", where: 'the line over the World in town: it only names the place; on a hunt it opens the hunt\'s sheet' },
@@ -543,10 +550,13 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!r.why || short', words: "text(li.querySelector('.hw-temper-why'), r.why);", where: 'a Temper row\'s why line ("Leave the hunt to temper", "No Tempering Salts for this metal yet", "Need 1 more Fine Tempering Salts"), and data-off-why says it on a press' },
     { cond: 'sc.pending || !!r.why || short', words: 'short ? needGoldWords(r.fee)', where: 'a Temper row\'s button short of the quoted gold reads "Need 3,929 gp"' },
   ],
+  'src/shell/widgets/work-time-buy.js': [
+    /* the plus beside Work Time in town: its panel says the same line as the Work window */
+    { cond: 's.reading || s.pending || !canBuy(q, purse)', words: "text(box.querySelector('.hb-buy-day'), s.reading ? '' : workQuoteWords(q, purse, now));", where: 'the line over Buy: how much more gold the block needs, the day too short, or all of today\'s blocks bought; "Loading" while the hero is read' },
+  ],
   'src/shell/windows/time-rule-pane.js': [
-    /* a bought block of town work (1071-work-blocks.sql): the quote line's words live in the text home (work.block_day_ending, block_used, block_quote_short) */
-    { cond: '!can || !!sc.wblockConfirm', words: "q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs), left }) : t('work.block_used', { max: whole(q.perDay), left })", where: 'the work block quote line: not enough of today left, all of today\'s blocks bought, or how much more gold (work.block_quote_short); off while its own confirmation is open' },
-    { cond: '!can || !!sc.wblockConfirm', words: "t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote'", where: 'the work block quote line: how much more gold the next block needs' },
+    /* a bought block of town work (1071-work-blocks.sql): the quote line's words are work-time-buy.js workQuoteWords (work.block_day_ending, block_used, block_quote_short) */
+    { cond: '!can || !!sc.wblockConfirm', words: 'text(quote, workQuoteWords(q, purse, serverNowOf(cs)));', where: 'the work block quote line: not enough of today left, all of today\'s blocks bought, or how much more gold (work.block_quote_short); off while its own confirmation is open' },
   ],
   'src/shell/windows/work-bench.js': [
     /* 1693-tool-fittings.sql: an option of the fitting's picker, off while the company has none of that kind */
@@ -649,8 +659,9 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/work-iron/order.js': [
     { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
-    { cond: "!f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },
-    { cond: '!f.max', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
+    { cond: "pv ? b.getAttribute('data-d') !== '1' && pv.amount <= ea.lot : !f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : pv ? whole(pv.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },
+    { cond: '!f.max && !pv', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
+    { cond: '!f.max && (!pv || isMax)', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
     { cond: '!f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0)', words: "attr(start, 'data-off-why', why || null);", where: 'Start: a press on it says why (off-why.js): the job running, the trade Level, the gold short; missing ingredients are the rows over it' },
   ],
   'src/shell/windows/settings-iron/account.js': [
@@ -684,8 +695,8 @@ export const REASONS = Object.freeze({
     { cond: 'o.off', words: "esc(cur[1]) + '</button>'", where: 'a pick only while a press is being answered; what is picked stands on it' },
   ],
   'src/shell/windows/tower-iron/parts.js': [
-    { cond: 'sc.pending || !p.starts.length', words: "const lines = on ? [] : [p.block, ...p.seatsShort]", where: 'Start Floor with no start listed: the line over the foot says why Enter is off (tower.off_no_start)' },
-    { cond: 'sc.pending || !!p.block', words: "const lines = on ? [] : [p.block, ...p.seatsShort]", where: 'Enter Tower and Enter Catacombs: the line over the foot says why, each hero under the entrance Level under it' },
+    { cond: 'sc.pending || !p.starts.length', words: "lines = on ? [] : p.holds.length ? p.holds.slice() : [p.block, ...p.seatsShort]", where: 'Start Floor with no start listed: the line over the foot says why Enter is off (tower.off_no_start)' },
+    { cond: 'sc.pending || !!p.block', words: "lines = on ? [] : p.holds.length ? p.holds.slice() : [p.block, ...p.seatsShort]", where: 'Enter Tower and Enter Catacombs: the line over the foot says why, each hero under the entrance Level under it' },
   ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
@@ -916,17 +927,23 @@ async function pure(base = ROOT) {
   rawNote(hero2, { enabled: true });
   if (MD.tradingShut(hero3) || MD.tradingShut(hero2)) fails.push('SW-5 the market\'s reopening is not read for every hero');
   /* SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (played 2026-12-23: with Bryn at a job the server said "Bryn is not ready", with Hew at the yard
-     "Party still hunting"): the hero at a job, the hero in training, then a party still out; a member is told whose press it is; ready is '' */
-  const { offWhy } = await imp('src/shell/windows/world-boss-pane.js');
+     "Party still hunting"): the hero at a job, the hero in training, then a hero out hunting; a member is told whose press it is; ready is '' */
+  const { doorOf, worldBossHtml } = await imp('src/shell/windows/world-boss-pane.js');
   const PID = '00000000-0000-4000-a000-0000000000b6', NAMES = ['Bryn', 'Hew'];
   const seat = (i, o = {}) => ({ slot: i, serverNow: () => 0, read: (k) => ({ name: NAMES[i], level: { xp: 9000, level: o.lv || 20, into: 1, need: 99 },
     party: { id: PID, max: 4, leader_seat: o.leads === 1 ? 1 : 0, self_seat: i, members: [0, 1].map((n) => ({ seat: n, name: NAMES[n], hunting: o.out === n, level: o.mate && n === 1 ? o.mate : 20 })) },
     trade_jobs: { trades: {}, job: o.job ? { id: PID, recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: '2026-12-23T00:00:00Z', ends_at: '2026-12-23T05:00:00Z' } : null },
     hunt: o.hunt ? { session_id: PID, hunt_id: o.hunt, ended: false, session: {} } : null })[k] });
-  const why = (a, b) => { const me = seat(0, a); return offWhy(me, { minLevel: 13 }, [me, seat(1, b || a)]); };
+  const why = (a, b) => { const me = seat(0, a); return doorOf(me, { minLevel: 13 }, [me, seat(1, b || a)]).why; };
+  const ends = (a, b) => { const me = seat(0, a); return doorOf(me, { minLevel: 13 }, [me, seat(1, b || a)]).holds.map((x) => x.act + ': ' + x.press).join(', '); };
   const held = { ready: why({}, {}), job: why({}, { job: true }), yard: why({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), mine: why({ hunt: 'training_yard_melee', out: 0 }, { out: 0 }),
     out: why({ out: 1 }, { hunt: 'millrace_sewer', out: 1 }), member: why({ leads: 1 }, { leads: 1 }), low: why({ lv: 12 }, {}), mate: why({ mate: 12 }, { lv: 12, mate: 12 }) };
-  const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Party still hunting', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Hew is hunting.', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  /* ...with the press that ends it beside the reason, as at the Tower (2026-12-27); a member gets none */
+  const press = { ready: ends({}, {}), job: ends({}, { job: true }), yard: ends({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), both: ends({ hunt: 'training_yard_melee', out: 0 }, { job: true, out: 0 }), member: ends({ leads: 1 }, { leads: 1, job: true }) };
+  const want = { ready: '', job: 'stop-jobs: Stop Job', yard: 'stop-training: Stop Training', both: 'stop-training: Stop Training, stop-jobs: Stop Job', member: '' };
+  for (const k of Object.keys(want)) if (press[k] !== want[k]) fails.push('SW-6 with ' + k + ' his door offers ' + JSON.stringify(press[k]));
+  for (const act of ['stop-training', 'stop-jobs']) if (!worldBossHtml().includes('data-hs-act="boss-' + act + '"')) fails.push('SW-6 his panel has no place for ' + act);
   for (const k of Object.keys(said)) if (held[k] !== said[k]) fails.push('SW-6 Enter with ' + k + ' reads ' + JSON.stringify(held[k]));
   return fails;
 }
@@ -1077,9 +1094,10 @@ const MUTANTS = [
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
-  ['a hero in training reads as a party out hunting (Mossback)', 'src/shell/windows/world-boss-pane.js', "  if (yard.length) return", "  if (false) return"],
+  ['a hero in training reads as a party out hunting (Mossback)', 'src/shell/stop-jobs.js', "  if (yard.length) holds.push(", "  if (false) holds.push("],
   ['a hero under his Level is offered Enter (the reason read a Level bar as a number)', 'src/shell/windows/world-boss-pane.js', 'lv && lv.level < b.minLevel', 'Number.isInteger(lv) && lv < b.minLevel'],
-  ['a hero at a job is not named at Mossback\'s Enter', 'src/shell/windows/world-boss-pane.js', '  if (job) return job;\n', ''],
+  ['a hero at a job is not named at Mossback\'s Enter', 'src/shell/stop-jobs.js', '  if (job) holds.push(', '  if (false) holds.push('],
+  ['Mossback\'s door has no press for what holds it', 'src/shell/windows/world-boss-pane.js', ".join(' '), holds };", ".join(' '), holds: [] };"],
   ['the market watch never tells the bag', 'src/shell/windows/market-door.js', "typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);", "typeof raw.enabled === 'boolean') noteTrading(cs, true);"],
 ];
 

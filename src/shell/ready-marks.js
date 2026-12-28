@@ -22,6 +22,7 @@ import { offersNow } from '../session/offer-view.js';
 import { CROPS } from '../data/gathering.js';
 import { offersOf } from './market-news.js';
 import { outHunting } from './training-words.js';
+import { waitingUltimate } from './ultimate-waiting.js';
 import { t } from '../render/player-text.js';
 
 /* One reading of a section object: an envelope replaces it whole, and the shell asks four times a second. */
@@ -68,6 +69,7 @@ const KINDS = Object.freeze([
   { id: 'keys', win: 'tower', tab: 'chest', own: (cs) => (outHunting(cs) ? null : keysOf(cs)) },
   { id: 'pieces', win: 'character', tab: 'faction', own: piecesOf },
   { id: 'titles', win: 'character', tab: 'titles', own: freeTitlesOf },
+  { id: 'ultimate', win: 'talents', own: (cs) => ({ n: waitingUltimate(cs) ? 1 : 0 }) },
   { id: 'offers', win: 'market', tab: 'offers', social: (account) => { const v = offersOf(offersNow(account)); return v ? v.forYouTotal : 0; } },
   { id: 'friends', win: 'friends', social: (account) => (account.social && account.social.friends ? account.social.friends.incoming().length : 0) },
 ]);

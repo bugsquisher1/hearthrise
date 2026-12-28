@@ -115,10 +115,14 @@ function patchHome(host, ctx, st, view) {
 
 const heldOf = (st, id) => { const n = (rows) => (rows ? (rows.find((r) => r.id === id) || { qty: 0 }).qty : 0); return { bag: n(st.bag), storage: n(st.bank), all: n(st.bag) + n(st.bank) }; };
 
+/* a hero other than the buyer with it in the bag, the most first: 0 / 1 sent a player to hunt for a Seam Jasper a mate had (play review, 2026-12-28) */
+const mateWith = (ctx, st, id) => (ctx.peers ? ctx.peers() : []).filter((h) => h !== st.cs).map((h) => ({ name: nameOf(h), n: ((bagOf(h) || []).find((r) => r.id === id) || { qty: 0 }).qty })).sort((a, b) => b.n - a.n).find((h) => h.n > 0);
+
 function matLine(ctx, st, it, short) {
+  const mate = short ? mateWith(ctx, st, it.id) : null;
   const place = short ? wherePlaces(it.id)[0] : null, ground = place && place.place && place.place.kind === 'hunt' ? dropGroundName(it.id) : '';
   const from = ground ? t('estate.mat_drops', { place: ground }) : place && place.words;   // one short line, the ground it links to: who drops it is in the item's tooltip
-  return '<div class="ti-line ti-mat" data-mat="' + esc(it.id) + '" data-n="' + it.qty + '" data-hs-act="mat">' + iconHtml(ctx.glyphs, it.id) + '<span><b>' + esc(itemName(it.id)) + '</b>' + (place ? '<small>' + linkHtml(from, targetOf(place.place)) + '</small>' : '') + '</span>'
+  return '<div class="ti-line ti-mat" data-mat="' + esc(it.id) + '" data-n="' + it.qty + '" data-hs-act="mat">' + iconHtml(ctx.glyphs, it.id) + '<span><b>' + esc(itemName(it.id)) + '</b>' + (mate ? '<small>' + esc(t('estate.mat_mate', { name: mate.name || '', n: whole(mate.n) })) + '</small>' : place ? '<small>' + linkHtml(from, targetOf(place.place)) + '</small>' : '') + '</span>'
     + '<em' + (short ? ' class="is-short"' : '') + '>' + esc(t('estate.held_of', { held: whole(heldOf(st, it.id).all), need: whole(it.qty) })) + '</em></div>';
 }
 /* the materials still short, each with where it comes from, then what is ready */
@@ -128,13 +132,19 @@ function matsHtml(ctx, st, items) {
     + (ready.length ? IK.sec(t('estate.mats_ready')) + ready.map((it) => matLine(ctx, st, it, false)).join('') : '');
 }
 
+/* on a short screen the materials stand under the fold, and nothing said why the press was off (week audit 118): what is short, over it instead of the gold */
+function lackHtml(st, items) {
+  const short = items.filter((it) => heldOf(st, it.id).all < it.qty);
+  return short.length ? IK.row(t('estate.mats_needed'), short.map((it) => itemName(it.id) + ' ' + t('estate.held_of', { held: whole(heldOf(st, it.id).all), need: whole(it.qty) })).join(', '), { tone: 'loss', cls: 'ti-lack' }) : '';
+}
+
 /* one step for sale: `o` { sec, name, side, rows, kind, id, step: { gold, items }, need, verb, off } */
 function offer(ctx, st, o) {
   const low = o.need !== undefined && st.home.tier < o.need, can = !low && !o.off && costLines(o.step, st.purse, st.bag, st.bank).afford;
   return {
     pan: IK.sec(o.sec) + '<div class="ti-next"><h3 class="ti-nm">' + esc(o.name) + '</h3>' + (o.side || '') + '</div>' + o.rows.map(([k, v]) => IK.row(k, v)).join('')
       + (low ? IK.row(t('estate.requires'), t('estate.lot_deed', { home: tierName(o.need) }), { tone: 'loss' }) : '') + matsHtml(ctx, st, o.step.items),
-    foot: afterHtml(st.purse, o.step.gold) + actsHtml(IK.btn(t('estate.priced', { action: o.verb, price: gold(o.step.gold) }), { act: 'house-ask', primary: can, off: !can, cls: 'is-wide', attrs: { 'data-kind': o.kind, 'data-id': o.id } })),
+    foot: lackHtml(st, o.step.items) + afterHtml(st.purse, o.step.gold) + actsHtml(IK.btn(t('estate.priced', { action: o.verb, price: gold(o.step.gold) }), { act: 'house-ask', primary: can, off: !can, cls: 'is-wide', attrs: { 'data-kind': o.kind, 'data-id': o.id } })),
   };
 }
 

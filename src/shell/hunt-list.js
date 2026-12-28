@@ -140,9 +140,10 @@ const FAR_WORDS = t('hunts.far_above_level');
    from 23 under (at 20 a veteran's hammer made 301), Careful never every cell, Careful some from 11 (10 under: 0 of 10 lost). The Icehouse (45, 220 cells) and the Ash Gardens (90, 260) measured as they
    open (2026-12-17, tools/balance-program/redesign/far-gold-lines.mjs): at 13 under some Steady cells still paid, at 16 none did.
    The six from the Tanyards to Gallowgate (260 cells each, 2026-12-18, the same tool, no death). Bellstone Cut (24, 140 cells from its floor 80, hpPm 1450,
-   topStep 190, lane/levels-19-31 2026-12-17): Steady never every cell (23 under: 7 of 10 lost), Careful never every cell, Careful some from 18 (16 under: 0 of 10 lost). From the Slake on again 2026-12-27. */
+   topStep 190, lane/levels-19-31 2026-12-17): Steady never every cell (23 under: 7 of 10 lost), Careful never every cell, Careful some from 18 (16 under: 0 of 10 lost). From the Slake on again 2026-12-27.
+   Krell's Hold again as packs rest round their room (2026-12-27, 260 cells): Careful every cell from 30 under (at 27 a veteran's hammer made 99). */
 export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 13], coppercap_warrens: [16, 27, 10], hasks_ford: [23, 0, 11], the_slake: [23, 25, 23],
-  muster_barrows: [23, 0, 10], pyre_field: [18, 25, 10], krells_hold: [18, 27, 16], the_icehouse: [16, 30, 11], ash_gardens: [23, 35, 10],
+  muster_barrows: [23, 0, 10], pyre_field: [18, 25, 10], krells_hold: [18, 30, 16], the_icehouse: [16, 30, 11], ash_gardens: [23, 35, 10],
   the_tanyards: [23, 35, 10], lime_kilns: [23, 35, 10], sallow_moss: [25, 35, 10], cobalt_delvings: [30, 60, 10], charwood: [27, 35, 10], gallowgate: [27, 45, 10],
   bellstone_cut: [0, 0, 18], wickstead: [0, 0, 0],
   quickthorn_maze: [0, 0, 0], greenfire_smelter: [20, 27, 10],
@@ -366,7 +367,7 @@ export function huntedOf(cs) {
 }
 
 /** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays, proven, fresh }), all the server's. Null before its Level comes.
-    `row` is the usual pick, the road's (the server's Keep going walks it, 1186-keep-going.sql hr_keep_going_ground); `proven` the ground its own hunts say pays most (provenGround), or null; `fresh` the ground never hunted that goes before it, or null.
+    `row` is the usual pick, the road's (the server's Keep going walks it, 1186-keep-going.sql hr_keep_going_ground); `proven` the ground its own hunts say pays most (provenGround; the server's hr_road_proven, 3392), or null; `fresh` the ground never hunted that goes before it, or null.
     This hero's own Level is adviceLevel's: a Level it is minutes from counts as reached. */
 export function adviceOf(cs, rows = huntRows()) {
   const lv = levelOf(cs), p = partyMembershipOf(cs);

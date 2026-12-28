@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_windrow",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_windrow.png",
+  "frame": [
+    53,
+    18
+  ],
+  "anchor_px": [
+    23,
+    7
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Windrow: a low level cut that throws up the stalks it mows."
+}

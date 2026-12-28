@@ -425,11 +425,45 @@
 {"id":"b583ae43","on":"2026-12-27","fn":"hr-accrue","bytes":3896,"why":"Two joined branches each wrote down the same 3867 byte cut, so the ceiling counted it twice; the rest is a note beside the new party's pace."}
 {"id":"0d465321","on":"2026-12-26","fn":"hr-accrue","bytes":27275,"why":"The arena's practice fights (arena.js, src/core/arena, src/data/arena.js, two pit walk grids): a new verb that plays a whole fight, +27 KB. One engine, so nothing is a second copy."}
 {"id":"b412c89b","on":"2026-12-26","fn":"hr-accrue","bytes":9,"why":"The arena's word on the list of what a request carries."}
+{"id":"e90f69cc","on":"2026-12-26","fn":"hr-accrue","bytes":18097,"why":"Boss Trials: a try, its three scores, the allies and boss at each Level group, and the recorded fight (trial.js, trial-hero.js, core/arena/trial.js, trial-clip.js, data/trials.js)"}
 {"id":"7ec8ef23","on":"2026-12-26","fn":"hr-accrue","bytes":2615,"why":"Team Deathmatch in the arena: heroes that come back, a score, and the first to 15 (src/core/arena/fight.js, party.js, data/arena.js)"}
 {"id":"75755f05","on":"2026-12-26","fn":"hr-accrue","bytes":751,"why":"the arena's ranked duel: a house party by rating, the ladder's two answers (supabase/functions/hr-accrue/arena.js, src/data/arena.js)"}
+{"id":"1cb64fe6","on":"2026-12-27","fn":"hr-accrue","bytes":960,"why":"Boss Trials: a try stays inside the worker's engine room, is stopped when it runs long, and a film plays one fight; merged with the arena's ladder"}
+{"id":"e54b94f8","on":"2026-12-27","fn":"hr-accrue","bytes":633,"why":"Boss Trials: a bow with an empty quiver fights with the free arrows"}
 {"id":"136ce351","on":"2026-12-27","fn":"hr-accrue","bytes":6917,"why":"Capture the Flag: its rules (src/core/hunt/arena-flags.js), its yard's grid and the jobs (src/data/arena.js)"}
 {"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
 {"id":"2d81d32d","on":"2026-12-27","fn":"hr-accrue","bytes":21232,"why":"Spirit Blades: a new weapon type with nine abilities, three Talent Trees, three Ultimate Abilities, two Signatures and its items and drops at every tier (Tyler 2026-12-27)"}
 {"id":"85cebe71","on":"2026-12-28","fn":"hr-accrue","bytes":355,"why":"a melee weapon is held to its own reach whatever Distance its setup saves (the Distance trap)"}
+{"id":"f96a5071","on":"2026-12-27","fn":"hr-accrue","bytes":2528,"why":"Five Level 30 rings and earrings (src/data/master-pieces.js): their rows, lines and stats, read by the engine as the Level 15 step is"}
+{"id":"9f17af39","on":"2026-12-27","fn":"hr-accrue","bytes":792,"why":"the arena's weapon damage by mode, less for three or four alike, and a leader that goes for the lowest HP"}
+{"id":"b392e4d9","on":"2026-12-27","fn":"hr-accrue","bytes":47,"why":"the Goblin Digger's row says his blast is 0.6 of a Brute's (roomPm, src/data/monsters.js, Tyler 2026-12-26)"}
+{"id":"1c87c4dc","on":"2026-12-27","fn":"hr-accrue","bytes":473,"why":"473 bytes: monsters hit harder past Depth 25 from The Icehouse up (DEEP_BLOWS in src/data/danger.js, deepBlows in src/core/hunt/danger.js), Tyler's yes of 2026-12-27; a blow is priced in the engine"}
+{"id":"ecc174f3","on":"2026-12-27","fn":"hr-accrue","bytes":5975,"why":"Packs at rest (Tyler, 2026-12-26): the 22 open grounds' standing tiles (src/data/grounds/dens.js, 4 KB) and the pull that starts when the leader is seen"}
+{"id":"9e8978ef","on":"2026-12-27","fn":"hr-accrue","bytes":393,"why":"natural packs: where each pack stands (dens.js), and the leader walking on into the room as it runs in"}
+{"id":"42962be7","on":"2026-12-27","fn":"hr-accrue","bytes":5577,"why":"a back-row hero with enemies on it backs up to the tank, and a front hero with an attack set to \"an enemy is attacking\" goes and pulls them off (src/core/hunt/help.js)"}
+{"id":"d26b4e6c","on":"2026-12-27","fn":"hr-accrue","bytes":67,"why":"help.js says apart who could be sent to help (couldHelp), for the page's tip that nobody is set to (back-row-watch.js)"}
+{"id":"6c1201b2","on":"2026-12-27","fn":"hr-accrue","bytes":1,"why":"turnFrom's own type note stands on its function, one line break more (typecheck-ratchet: targeting.js)"}
+{"id":"de192b86","on":"2026-12-27","fn":"hr-accrue","bytes":50,"why":"an attack set to help turns enemies onto a front hero only (security's read)"}
+{"id":"dedfda80","on":"2026-12-27","fn":"hr-accrue","bytes":9888,"why":"Five more Ultimate Abilities (Living Flame, Get Behind Me, White Out, Bleed Them Dry, Nothing Wasted): src/core/hunt/ultimates.js and their rows; hr-accrue measures 1995697 bytes"}
+{"id":"b53462ea","on":"2026-12-27","fn":"hr-accrue","bytes":25,"why":"Living Flame reads how far a burn has come on its last tick too; hr-accrue measures 1995722 bytes"}
+{"id":"8a092eb6","on":"2026-12-27","fn":"hr-accrue","bytes":2222,"why":"17 armor Masterworks (Steel, Boarhide, Scholar): their rows in the item, stat and recipe tables the engine reads"}
+{"id":"f52e7e8e","on":"2026-12-27","fn":"hr-accrue","bytes":1109,"why":"eight more Level 30 Masterworks (six weapons, a shield, a spellbook): their rows in the item, stat and recipe tables the engine reads"}
+{"id":"7ee6e0f2","on":"2026-12-27","fn":"hr-accrue","bytes":413,"why":"Capture the Flag: a party with nobody set to take the flag has a runner all the same (arenaJobs)"}
+{"id":"12308af7","on":"2026-12-27","fn":"hr-accrue","bytes":3,"why":"the Rat King's Tail Lash is Mace Swing (3 bytes)"}
+{"id":"98ba3ca1","on":"2026-12-27","fn":"hr-accrue","bytes":379,"why":"Tyler's yes to the Chain Scythe's and the Javelin's rune attacks: four abilities name a rune, its versions and XP share, two inflict Bleed, and two texts say it"}
+{"id":"17d96f2d","on":"2026-12-28","fn":"hr-accrue","bytes":-13905,"why":"cut locked in (13905 bytes)"}
+{"id":"092142a6","on":"2026-12-28","fn":"hr-accrue","bytes":941,"why":"Equip Upgrades takes a free Rare of more steps though one plain number falls, and counts one Trait of a key once (upgrade-pick.js keepsRest, counted): the server's Start shares that file"}
+{"id":"9fb4a5fd","on":"2026-12-28","fn":"hr-accrue","bytes":91,"why":"Equip Upgrades weighs a free Rare by its Traits and Item Levels (upgrade-pick.js keepsRest, counted; Tyler 2026-12-28)"}
+{"id":"4bbd868d","on":"2026-12-28","fn":"hr-accrue","bytes":30,"why":"The five Masterwork jobs say later in trades.js (Tyler 2026-12-27)"}
+{"id":"dedfda80","on":"2026-12-27","fn":"hr-accrue","bytes":9888,"why":"Five more Ultimate Abilities (Living Flame, Get Behind Me, White Out, Bleed Them Dry, Nothing Wasted): src/core/hunt/ultimates.js and their rows; hr-accrue measures 1995697 bytes"}
+{"id":"d24b2e66","on":"2026-12-27","fn":"hr-accrue","bytes":6743,"why":"Four more Ultimate Abilities (Turned to a Toad, Twice the Size, Reflection, Dead Weight): their rules in src/core/hunt/last-ultimates.js, their rows, statuses and three languages"}
+{"id":"f2340f69","on":"2026-12-27","fn":"hr-accrue","bytes":3228,"why":"two more Ultimate Abilities, Battering Ram and Straight Through: their rows, their texts and their rules in last-ultimates.js"}
+{"id":"07862961","on":"2026-12-27","fn":"hr-accrue","bytes":4146,"why":"Sentry Turret and Not Yet (Tyler's yes 2026-12-27): two ability rows, their statuses and rules, and the mark on a killing hit the hero survived"}
+{"id":"6b71b68a","on":"2026-12-27","fn":"hr-accrue","bytes":12184,"why":"the last seven trees' Ultimate Abilities: Scarecrow, Powder Keg, Don't Let Go, Thrown Back, Crossed Out, Back From the Page and Harvest Supper"}
+{"id":"30f62625","on":"2026-12-28","fn":"hr-accrue","bytes":21665,"why":"Bowled Over, Tear Loose and Loose Binding rebuilt, Harvest Supper as a button that kills fill, Back From the Page by the role of what fell, and the free gold Ultimates' shared rules they stand on (Tyler's yes to the whole plan, 2026-12-28)"}
+{"id":"e018892c","on":"2026-12-28","fn":"hr-accrue","bytes":90,"why":"The 18 other Ultimates tuned: Breaking Wave's reach, Let It Fly's one Bleed, and where each stands in the row lists"}
+{"id":"eda6fcb2","on":"2026-12-28","fn":"hr-accrue","bytes":230,"why":"Auto-Allocate leaves the Vow of Wildfire to the player (a real party lost heroes with it at Depth 35)"}
+{"id":"af2e8a51","on":"2026-12-28","fn":"hr-accrue","bytes":9979,"why":"All 30 Ultimate Abilities joined v0.3.58 (Tyler's yes 2026-12-28)"}
+{"id":"d338409a","on":"2026-12-28","fn":"hr-accrue","bytes":140,"why":"Spirit Blades joined onto v0.3.58: the weapon's abilities, trees, statuses and three Ultimates on the shared rules"}

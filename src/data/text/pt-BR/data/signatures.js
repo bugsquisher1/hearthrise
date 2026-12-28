@@ -115,7 +115,7 @@ export const SIGNATURES = {
   'Sower\'s Regret': 'Remorso do Semeador',
   'The Old Splinter': 'A Velha Farpa',
   'The Hag\'s Long List': 'A Longa Lista da Bruxa',
-  'When you use Reap, a free {move} follows. It deals #% of its normal damage, uses no rune and starts no cooldown': 'Ao usar Ceifar, {move} vem logo em seguida, de graça. Esse golpe extra causa #% do dano normal, não gasta runa e não inicia recarga',
+  'When you use Reap, a free {move} follows. It deals #% of its normal damage but inflicts no Bleed, uses no rune and starts no cooldown': 'Ao usar Ceifar, {move} vem logo em seguida, de graça. Esse golpe extra causa #% do dano normal, mas não aplica Sangramento, não gasta runa e não inicia recarga',
   'While {by} is active, every hit you take throws a free javelin at the attacker for #% of a basic attack': 'Enquanto {by} está em efeito, cada golpe recebido lança um dardo grátis no atacante, com #% de um ataque básico',
   '{by} also hits the nearest other enemy within # tiles': '{by} também atinge o outro inimigo mais próximo a até # quadrados',
   'When an enemy dies within #s of you pulling it, its body explodes, deals #% of its max health as damage to adjacent enemies and resets the cooldown of Reap': 'Quando um inimigo morre em até # s após ser puxado por você, o corpo explode, causa #% da vida máxima dele como dano aos inimigos adjacentes e zera a recarga de Ceifar',

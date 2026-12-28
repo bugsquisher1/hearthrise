@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_short_fuse",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_short_fuse.png",
+  "frame": [
+    55,
+    48
+  ],
+  "anchor_px": [
+    26,
+    18
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 16,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Short Fuse: the fuse spits down the arrow, then it bursts."
+}

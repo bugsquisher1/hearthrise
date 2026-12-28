@@ -36,7 +36,7 @@
 //   SO-13 a person the server names with no id (2124) stands in Sent Requests, Blocked and the clan's Sent Invitations as the one beside it does, and each
 //         press sends what the server takes
 //   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
-//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641: the plates' presses and the foot's stand apart, each whole and in reach
+//   SO-16 the Party window in town at 1280x593 and in a hunt at 1366x641 and 1280x593, where the camp gives its room up: the plates' presses and the foot's stand apart, each whole and in reach
 //   SO-14 the Town Crier muted from a crier's own mark in Chat (Tyler 2026-12-25): the menu's one entry, then the paid line is gone, the player's stays and
 //         one line says where to turn it on; Chat Settings shows the switch off, and its press brings the line back
 // mutant-anchors: src/shell/widgets/alerts.js src/shell/menu-providers.js src/shell/windows/chat-iron.js
@@ -267,6 +267,9 @@ async function friendRules(open, fails) {
     if (!same(marks, [{ p_target: S.ROOK, p_favorite: true, p_note: null }, { p_target: S.ROOK, p_favorite: null, p_note: 'Good tank' }])) fails.push('SO-3 a star and a note sent ' + JSON.stringify(marks));
     await r.click('[data-tab="requests"]');
     await r.act('fr-yes');
+    /* the last request taken leads on to the new friend, never to an empty list (the sense audit 2026-12-27, 35) */
+    if (!(await r.page.waitForSelector(w('friends') + '[data-tab="friends"].is-on', { timeout: 5000 }).catch(() => null))) fails.push('SO-3 the last request accepted leaves the player on an empty Requests tab');
+    await r.click('[data-tab="requests"]');
     await r.act('fr-back');
     await r.click('[data-tab="blocked"]');
     await r.act('fr-unblock');
@@ -391,11 +394,20 @@ async function bossRules(open, fails, shot) {
   const l = await at('live', {}, { min_level: 1 });
   if (l.ok) {
     const page = await l.words('.so-cb');
-    for (const re of [/Broken by Wren/, /310 \/ 500/, /Tail Lash Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
+    for (const re of [/Broken by Wren/, /310 \/ 500/, /Mace Swing Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
     await shot(l.page, 'social-iron-clan-boss-send');
     await one(l, () => l.act('cb-enter'), /^hr_clan_boss_enter$/, (b) => b.p_slot === 0 && !!b.p_idem, 'Send');
   }
   await l.done();
+  /* a hero at a job: Stop Job stands beside the reason, as at the Tower (2026-12-27) */
+  const set = S.clanBoss('live', { min_level: 1 }), held = await up(open, fails, 'SO-13', 'clan', (e) => { set(e); e.trade_jobs = { trades: {}, job: { id: '00000000-0000-4000-a000-0000000000b6', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: new Date(Date.parse(e.now) - 36e5).toISOString(), ends_at: new Date(Date.parse(e.now) + 18e6).toISOString() } }; }, { rpc: { ...RPC_OK, hr_trade_job_end: { ok: true } } });
+  if (held.ok) {
+    await held.click('[data-tab="boss"]');
+    if (!/Mine Copper Ore/.test(await held.words('.so-foot')) || !await held.has('[data-hs-act="cb-enter"]:disabled') || !await held.has('.so-foot [data-hs-act="cb-stop-jobs"]')) fails.push('SO-13 with a hero at a job the foot reads ' + JSON.stringify(await held.words('.so-foot')));
+    else await one(held, () => held.act('cb-stop-jobs'), /^hr_trade_job_end$/, () => true, 'Stop Job');
+    await shot(held.page, 'social-iron-clan-boss-held');
+  }
+  await held.done();
   const spent = await at('live', {}, { min_level: 1, mine: { ms: 8 * 3600000, points: 1, heroes: 1, may_claim: false, piece: null } });
   if (spent.ok && (!/No fight time left this week/.test(await spent.words('.so-foot')) || !await spent.has('[data-hs-act="cb-enter"]:disabled'))) fails.push('SO-13 a member out of fight time reads ' + JSON.stringify(await spent.words('.so-foot')));
   await spent.done();
@@ -642,7 +654,7 @@ async function said(open, fails) {
 }
 /* SO-16 the Party window in a browser on a small laptop (the 50-party audit, 2026-12-26: Promote to Leader lay on Leave Party and the gold press) */
 async function low(open, shot, fails) {
-  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true]]) {
+  for (const [width, height, lang, hunt] of [[1280, 593, 'pt-BR', false], [1280, 593, 'pl-PL', false], [1366, 641, 'en', true], [1280, 593, 'en', true]]) {
     const at = ' in ' + lang + ' at ' + width + 'x' + height + (hunt ? ' in a hunt' : ''), env = S.party(hunt ? { hunting: true } : {}), r = await up(open, fails, 'SO-16', 'hunt-party', hunt ? S.inHunt(env) : env, { fonts: true, lang, viewport: { width, height } });
     if (r.ok) {
       await r.page.waitForTimeout(500);
@@ -650,6 +662,9 @@ async function low(open, shot, fails) {
       const l = await r.page.evaluate(LOOK, w('hunt-party')), laid = () => r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot button, ' + q + '.so-seat-a:not(.is-quiet) button')].filter((b) => b.getClientRects().length).filter((b) => { const x = b.getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText), w('hunt-party')), under = await laid();
       const cut = await r.page.evaluate((q) => [...document.querySelectorAll(q + '.so-foot *')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText), w('hunt-party'));
       if (l.cut.length || l.out.length || !l.foot || under.length || cut.length) fails.push('SO-16 the Party window' + at + ' reads ' + JSON.stringify({ ...l, under, cut }));
+      /* a screen this low gives the camp's room to the heroes and the foot */
+      const camp = await r.page.evaluate((q) => { const p = document.querySelector(q + '.so-party'); return { low: p.hasAttribute('data-low'), camp: p.querySelector('.so-camp').getClientRects().length > 0 }; }, w('hunt-party'));
+      if (camp.low && camp.camp) fails.push('SO-16 the camp takes the heroes\' room' + at);
       /* Disband's own question: its two answers lay under the heroes (the second party audit, 2026-12-27) */
       if (!hunt) {
         await r.act('so-disband'); await r.page.waitForTimeout(300);
@@ -768,12 +783,13 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['SO-13 the Clan window reads through Chat', 'src/shell/shell.js', '(at.max !== null && at.max < minH) || onWindow(w, layer)', 'at.max !== null && at.max < minH'],
+  ['SO-3 the last request leaves an empty list', 'src/shell/windows/friends-iron.js', "if (action === 'fr-yes' && r && r.ok !== false", "if (false && r"],
   ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
   ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
   ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],
   ['SO-1 the foot hangs under the window', 'src/styles/iron-social.css', '.so-foot { flex: none; display: flex;', '.so-foot { flex: none; display: flex; position: relative; top: 60px;'],
   ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
-  ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt'", "form = 'tall'"],
+  ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "form = room >= tall ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt'", "form = 'tall'"],
   ['SO-2 a hero with no party has no card', 'src/shell/windows/party-iron.js', 'c.p && x.seat === c.r.leaderSeat ? 6 : 9', 'x.seat === c.r.leaderSeat ? 6 : 9'],
   ['SO-2 an invitation keeps the Risk of its hunt to itself', 'src/shell/windows/party-iron.js', "(i.risk ? line(t('hunts.head_stance')", "(false ? line(t('hunts.head_stance')"],
   ['SO-2 a full letter keeps its faces, and runs off the card', 'src/shell/windows/party-iron.js', "(apart && (i.risk || come.length > 2) ? ' is-full' : '')", "''"],
@@ -788,7 +804,8 @@ const MUTANTS = [
   ['SO-4 a member who trains hunts in the Training Yard', 'src/shell/windows/clan-iron.js', "return (trainingPhrase(d.hunt) || {}).doing || ", 'return '],
   ['SO-13 the tab stands without a section', 'src/shell/windows/clan-boss-pane.js', 'return !!b && (b.clan || !!b.owed);', 'return true;'],
   ['SO-13 a withdrawal claims the piece again', 'src/shell/windows/clan-boss-pane.js', "{ 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } })", "{ 'data-n': s.n } : { 'data-n': s.n } })"],
-  ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return refusalWords('clan_boss_hours');", ''],
+  ['SO-13 Stop Job on the Clan Boss page does nothing', 'src/shell/windows/clan-boss-pane.js', "stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));", ';'],
+  ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return { why: refusalWords('clan_boss_hours'), holds: [] };", ''],
   ['SO-13 every member may call', 'src/shell/windows/clan-boss-pane.js', "m.call = b.canCall ? { off: false } : null;", 'm.call = { off: false };'],
   ['SO-4 the first look is an empty list of clans', 'src/shell/windows/clan-iron.js', "!st.query && !r.invites.length ? 'found' : 'find'", "!st.query && !r.invites.length ? 'find' : 'find'"],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
@@ -810,8 +827,8 @@ const MUTANTS = [
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
   ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
   ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],
-  ['SO-12 "Invite sent" stands after a decline', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', 'false'],
-  ['SO-12 the answer goes with the next envelope', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', "sc.wasInvited.join() !== asked.join()"],
+  ['SO-12 "Invite sent" stands after a decline', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', 'false'],
+  ['SO-12 the answer goes with the next envelope', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', "was.join() !== asked.join()"],
   ['SO-12 Leave Hunt asks by another name', 'src/shell/windows/party-iron.js', "t('crew.leave_hunt'), () => runIntent", "t('hunts.return_town'), () => runIntent"],
   ['SO-12 a hero back in the party reads as gone', 'src/shell/windows/party-iron.js', "m.ended.why === 'left' ?", "m.ended.why === 'lefts' ?"],
   ['SO-11 the press does nothing', 'src/shell/windows/party-iron.js', "action === 'so-unask'", "action === 'so-unasked'"],

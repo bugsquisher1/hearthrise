@@ -33,6 +33,7 @@ import { engagedFoesOf, engagedMonstersOf, livingMonstersOf, livingHeroesOf, her
 import { sideOf, isEnemy, isAlly, isHero, isMonster, isPlaced, inFight } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf, wanders } from './monster-roles.js';
+import { helpFor } from './help.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
 import { guardPmOf } from './boss-guard.js';
@@ -80,8 +81,10 @@ const ORDER = Object.freeze({
   /* Highest % life first, compared as integers (b.hp / b.maxHp vs a.hp / a.maxHp, cross-multiplied). */
   highest_pct: () => (a, b) => b.hp * a.maxHp - a.hp * b.maxHp,
   strongest: () => (a, b) => b.maxHp - a.maxHp,
-  /* The monster the leader fights first (followed, TG-04), then nearest. */
+  /* The monster the leader fights first (followed, TG-04), then nearest. (In an arena the leader itself goes for the lowest HP: its nearest is always the
+     other side's shield hero, and a party that followed it there lost to every one that went past.) */
   follow: (inst, u) => {
+    if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest();
     const lt = followed(inst, u);
     return (a, b) => Number(b.id === lt) - Number(a.id === lt);
   },
@@ -337,11 +340,12 @@ export function looseOnAlly(inst, u, m) {
   return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
 }
 
-/** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
-    so do the nearest loose ones within TURN_TILES of it, up to `n` in all. Answers the ones that turned. */
 const TURN_TILES = 3;
-export function turnFrom(inst, sc, u, m, ms, n) {
-  const loose = (o) => o.alive && looseOnAlly(inst, u, o);
+/** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
+    so do the nearest loose ones within TURN_TILES of it that `may` be turned, up to `n` in all. Answers those that turned.
+ * @param {(m: any) => boolean} [may] */
+export function turnFrom(inst, sc, u, m, ms, n, may = () => true) {
+  const loose = (o) => o.alive && looseOnAlly(inst, u, o) && may(o);
   const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
   const took = [...(loose(m) ? [m] : []), ...more].slice(0, n || 1);
   for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = isPlaced(o) ? Math.min(ms, ARENA_FIGHT.challengeMs) : ms; }
@@ -378,8 +382,10 @@ export function chooseTargets(inst, sc) {
     if (Number.isInteger(m.target) || !(inst.world.packs[m.pocket] && inst.world.packs[m.pocket].aggro)) continue;
     retarget(inst, m, aimOf(inst, m, k ? k.id : null), sc); m.holdMs = 0;
   }
-  /* A ROLE KEEPS TO ITS REACH (monster-roles.js reaimOf; the Danger scale only, nothing off it): unheld, it turns to the hero its reach asks for */
-  for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }
+  /* A ROLE KEEPS TO ITS REACH (monster-roles.js reaimOf; the Danger scale only, nothing off it): unheld, it turns to the hero its reach asks for
+     (blinded, White Out, to the holding tank) */
+  const tank = holderTank(inst);
+  for (const m of engagedMonstersOf(inst)) { const id = hasEffect(m, 'blinds') && tank && !(m.holdMs > 0) ? tank.id : reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }
   const fighting = inst.world.phase === 'fight';
   const moving = !!k && k.path.length > 0;
   /* (only a hero has a role: the hero units, unit-index.js, in list order; nothing below changes who is one) */
@@ -389,6 +395,13 @@ export function chooseTargets(inst, sc) {
     /* (an arena: a hero a Challenge or a throw turned stays on who turned it while the hold runs) */
     if (isPlaced(u) && u.holdMs > 0) { const on = unitById(inst, u.target); if (on && on.alive && isEnemy(u, on)) continue; u.holdMs = 0; }
     const leaderMoving = !isPlaced(u) && moving;
+    /* (a back-row hero with enemies on it, away from the front: a front hero set to help goes to them: help.js) */
+    const at = helpFor(inst, u);
+    if (at) {
+      if (u.target !== at.id) u.aiMs = 0;
+      u.target = at.id;
+      continue;
+    }
     const marks = roleOf(u).melee && u.chase && !holding(inst, u);
     const cur = marks ? unitById(inst, u.target) : null;
     /* Kept while it stands beside it or walks a path that ends beside it (roles.js closeIn's pick). */

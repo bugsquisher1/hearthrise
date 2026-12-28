@@ -147,7 +147,7 @@ export default definePack({
       role: 'caster',
       /* bodies 0.6 h, was 0.56: at the 40-52 floor they came every 0.71 h, under the Scarce band (drop-tables gear-pace) */
       drops: [{ id: 'bones', everyHours: 0.0545, ch: 0.734, band: 'common' }, { id: 'grave_dust', everyHours: 0.091, ch: 0.44, band: 'common' }, { id: 'ledger_leaf', everyHours: 0.341, ch: 0.117, band: 'uncommon' },
-        { id: 'steel_platebody', everyHours: 0.6, ch: 0.0667, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.6, ch: 0.0667, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.6, ch: 0.0667, band: 'scarce' },
+        { id: 'steel_platebody', everyHours: 0.64, ch: 0.0625, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.64, ch: 0.0625, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.64, ch: 0.0625, band: 'scarce' },
         { id: 'willow_grimoire', everyHours: 0.85, ch: 0.0471, band: 'scarce' }],
       hp: 71, atk: 40, aim: 83, evasion: 22, def: 2, xp: 601, gp: [10, 32], formula: true },
     bannerman: {

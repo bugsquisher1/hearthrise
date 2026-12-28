@@ -64,6 +64,8 @@ export const CONTROLS = Object.freeze({
   'ti-owner': 'row',
   // the Arena (windows/arena.js, arena.css): a hero of the party, pressed whole to change what it does; a party to fight, picked from a list
   'ar-hero': 'choice', 'ar-foe': 'row',
+  // Boss Trials (windows/trials.js, iron-trials.css): one of the three boards, pressed whole
+  'trl-job': 'tab',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom

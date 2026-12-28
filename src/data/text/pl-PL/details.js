@@ -7,7 +7,7 @@ export const DETAILS = {
   kind_one: '{kind}, broń jednoręczna',
   kind_two: '{kind}, broń dwuręczna',
   weapon_sword: 'Miecz',
-  weapon_axe: 'Topory',
+  weapon_axe: 'Toporki',
   weapon_hammer: 'Młot',
   weapon_ranged: 'Łuk',
   weapon_crossbow: 'Kusza',

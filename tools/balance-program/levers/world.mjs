@@ -113,7 +113,7 @@ export const WORLD = [
     tests: [['tests/hunt-core/engine-parity.mjs', 'the engine fields the rows']], testReads: ['MONSTERS', 'STAT_FORMULA'],
     perturb: P('a patch on a hand row\'s line; formula rows move only through the formula knobs (a hand edit is re-written by the regen)'),
     flags: [flag('redundant', '118 of 190 rows bypass the formula for no design reason; which of them a live hunt still fields is a HYPOTHESIS (53-review-world counts 103 unused)', '44 X-HAND-ROWS, CONFIRMED'),
-      flag('contradictory', 'The Rat King\'s attack is held at 6 so his Tail Lash stays under 35% of the floor hero: the cap should bound his spell, not his attack', '44 X-NAMED-RAT-KING, CONFIRMED')],
+      flag('contradictory', 'The Rat King\'s attack is held at 6 so his Mace Swing stays under 35% of the floor hero: the cap should bound his spell, not his attack', '44 X-NAMED-RAT-KING, CONFIRMED')],
     ev: 'CONFIRMED (read); counts by --write' }),
   L('mon.level-by-tier', 'monster-stats', 'exception-accidental', 'A Level from the art tier', {
     at: [at('src/data/core-model.js', 'export const MONSTER_LEVEL_BY_TIER = ')],
@@ -239,6 +239,14 @@ export const WORLD = [
     touches: 'pulls an hour on the grounds whose walk crosses a pocket (MEASURED lane/engine-movement: the Sewer, Carter\'s Rest, Hask\'s Ford, Muster Barrows and the Catacomb wings, +0 to +11%)', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
     perturb: P(),
     ev: 'MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)' }),
+
+  L('spawn.pack-notice', 'spawn', 'global', 'How near a resting pack sees the leader', {
+    at: [at('src/data/hunt-tuning.js', 'packNotice: 3')],
+    def: 'a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room\'s open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)',
+    range: 'whole tiles, 1 or more',
+    touches: 'how far the party walks into a room before its pull, so pulls an hour', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
+    perturb: P(),
+    ev: 'CONFIRMED (read)' }),
 
   /* THE DANGER SCALE (lane/v1-climb: probe V1, V1.1 and wave 1; 02 package 3, 04 sections 1, 5, 7 to 9). One integer step in place of the
      three tiers, a climb and a fall back read off each pull's lowest HP, pulls on readiness, pay by depth from the hours table. It plays only
@@ -528,6 +536,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/monster-formula.mjs', 'late: the Health past Level 48, and nothing before it'], ['tests/ground-rates.mjs', 'GR-11: the pay never gives the slowdown back']], testReads: ['LATE_HEALTH', 'lateHealthPm', 'healthPm'],
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties/leveling)'),
     ev: 'MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths' }),
+  L('danger.deep-blows', 'monster-stats', 'global', 'Monster blows past Depth 25', {
+    at: [at(DZ, 'DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 })')],
+    def: 'on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster\'s blow perStep harder, over the step\'s own growth (src/core/hunt/danger.js deepBlows); Health and pay stay',
+    range: 'at most 40% at Depth 35: the owner\'s yes, 2026-12-27',
+    touches: 'how often a hero dies past Depth 25', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/hunt-core/danger.mjs', 'blows: harder past Depth 25 from The Icehouse up, and nothing before it']], testReads: ['DEEP_BLOWS', 'dangerDial', 'dmgPm'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

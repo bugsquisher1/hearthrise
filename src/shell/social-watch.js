@@ -51,7 +51,7 @@ export function mountSocialWatch(account, alerts) {
   function check() {
     const asked = new Set(social.friends.incoming().map((p) => 'friend:' + p.id));
     const unread = new Set(social.whispers.conversations().filter((c) => c.unread > 0).map((c) => c.id));
-    for (const a of alerts.list()) if ((a.kind === 'friend' && !asked.has(a.id)) || (a.kind === 'whisper' && !unread.has(a.peer))) alerts.dismiss(a.key);
+    for (const a of alerts.list()) if ((a.kind === 'friend' && !asked.has(a.id)) || (a.kind === 'whisper' && !unread.has(a.peer)) || (a.kind === 'claninvite' && social.chat && social.chat.clan)) alerts.dismiss(a.key);
     const cs = viewed();
     if (!cs) return;
     askClans();

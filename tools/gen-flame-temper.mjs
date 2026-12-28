@@ -56,7 +56,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hr_flame_stoke_clamp only: the stoke rule gains burn_bones and keep_bones (src/data/spare-bones.js). No row moves. */
 /* 3313-temper-ranks-flame-temper-catalogue (2026-12-27): 3185 is history and this forward file carries it whole. A rank gives four item Levels and ranks 2 to 5
    open at Levels 50, 75, 100 and 125; every price stays (Tyler: "Lets not lower the cost, they are permanent upgrades"). */
-export const OUT_NAME = '3369-spirit-blades-flame-temper-catalogue.generated.sql';
+/* 3364-master-flame-temper-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3313 is staged history and this forward file carries it whole.
+   hr_item_levels gains the five at item Level 40; nothing else moves. ORDER: after 3362. */
+/* 3569-spirit-blades-flame-temper-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3364-master-flame-temper-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3569-spirit-blades-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

@@ -72,7 +72,7 @@ export function createScreen(win, stage, o) {
     + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '" aria-label="' + esc(t('entry.weapon_' + s)) + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
     + '<div class="id-way"></div>'
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
-    + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
+    + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + esc(itemName('cooked_shrimp')) + ' ×' + whole(HERO_KIT.cooked_shrimp)
       + '</dd></div><div><dt>' + esc(t('entry.weapons')) + '</dt><dd>' + esc(t('entry.all_practice')) + '</dd></div><div><dt>' + esc(t('entry.gold')) + '</dt><dd>' + gold(START_GOLD) + '</dd></div></dl>')
     + IK.sec(t('entry.party')) + '<p class="id-grow">' + esc(o.unnamed ? t('entry.name_first') : t('entry.party_grow')) + '</p>'
     + '</div><footer class="id-go">' + IK.btn(t('entry.back'), { attrs: { 'data-id-back': '' } }) + '<span class="id-need"></span>' + IK.btn(t('entry.enter'), { primary: true, cls: 'id-main', attrs: { 'data-id-enter': '' } }) + '</footer></div>');

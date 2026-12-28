@@ -1,0 +1,18 @@
+HARDER MONSTER HITS PAST DEPTH 25, FROM THE ICEHOUSE UP (DEEP_BLOWS in src/data/danger.js), 2026-12-27
+
+Real parties copied from live and raised to Levels 50, 60, 75, 90 and 100 (three as they stand), on Bold with a Depth Limit of 35, 4 hours a hunt, 39 parties x 2 seeds.
+They start at their limit. XP is Level XP and gold is after supplies, both against the same parties at Depth 25. Supplies never run out here.
+
+                                     hunts with a death   mean Depth   Level XP   gold
+  as it was, Depth 35                      0 of 78           34.2        +33%     +39%
+  with this change, Depth 35              12 of 78           32.4        +26%     +20%
+  and with the off-tank help rule joined  12 of 78           32.4        +26%     +21%
+
+How large, measured on a trial of the same rule before it was built (Depth 35; 50% and 100% on one seed):
+  20%   6 of 78   +30%  +28%
+  30%   5 of 78   +30%  +24%
+  40%  10 of 78   +26%  +18%
+  50%  13 of 39   +20%   +9%
+  100% 16 of 39    +8%   -7%
+Depth 30 with the 40% rule: 0 of 39, +16% Level XP, +12% gold. Depth 25 and shallower: the same to the bit (tests/hunt-core/danger.mjs blows).
+Earlier grounds are left out: 0 deaths in 24 hunts as they are, but at 30% harder Mosslight Glade's parties died in 4 of 8.

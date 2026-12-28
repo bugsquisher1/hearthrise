@@ -244,7 +244,7 @@ export const SHOP = {
   offer_listing: 'Dla: {name}, {rest}',
   offer_history_declined: '{what}: odrzucono, wraca do Magazynu',
   swing_bow: 'Łuk',
-  swing_axe: 'Topór',
+  swing_axe: 'Toporek',
   swing_mace: 'Młot',
   store_spent: 'Dzienny limit na towary miejskie osiągnięty',
   dispatch_unsold: 'Nic nie sprzedano',

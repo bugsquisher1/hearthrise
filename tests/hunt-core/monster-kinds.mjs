@@ -486,7 +486,7 @@ const mutants = [
   { name: 'a shooter aims at a hero outside its area', case: 'shooter-aims-farthest', edits: [[S, "if (!isEnemy(m, h) || !h.alive || !inArea(inst, m.pocket, h.x, h.y)) continue;", "if (!isEnemy(m, h) || !h.alive) continue;"]] },
   { name: 'a shooter aims at the nearest', case: 'shooter-aims-farthest', edits: [[S, 'if (!best || dist2(h, m) > dist2(best, m) ||', 'if (!best || dist2(h, m) < dist2(best, m) ||']] },
   { name: 'a tie goes to the higher id', case: 'shooter-aims-farthest', edits: [[S, '(dist2(h, m) === dist2(best, m) && h.id < best.id)', '(dist2(h, m) === dist2(best, m) && h.id > best.id)']] },
-  { name: 'the pull never asks a shooter', case: 'shooter-aims-farthest', edits: [['src/core/hunt/pull-cycle.js', 'm.target = aimOf(inst, m, k.id);', 'm.target = k.id;']] },
+  { name: 'the pull never asks a shooter', case: 'shooter-aims-farthest', edits: [['src/core/hunt/pull-cycle.js', 'm.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);', 'm.target = k.id;']] },
   { name: 'a shooter whose target fell turns on the leader', case: 'shooter-aims-farthest', edits: [[T, 'retarget(inst, m, aimOf(inst, m, k && k !== t ? k.id : null), sc);', 'retarget(inst, m, k && k !== t ? k.id : null, sc);']] },
   { name: 'a shooter takes a surround slot', case: 'shooter-stands-and-shoots', edits: [['src/core/hunt/roles.js', '    if (rangeOf(inst, m)) { placeShooter(inst, m, t); continue; }\n', '']] },
   { name: 'a shooter never walks into range', case: 'shooter-stands-and-shoots', edits: [[S, '  if (!goToNearest(inst, m, (x, y) => inShot(inst, x, y, t, r) && !walkedTo(inst, m, x, y))) clearGoal(m);', '  clearGoal(m);']] },

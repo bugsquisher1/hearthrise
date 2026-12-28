@@ -20,7 +20,7 @@
 // ci-run: node tools/gen-roads.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-roads.mjs --selftest
 //
-// REFUSES (throws, nothing written): rows src/data/roads.js validate() refuses; an auto-spend walk that is not legal at some Level or takes a Vow.
+// REFUSES (throws, nothing written): rows src/data/roads.js validate() refuses; an auto-spend walk that is not legal at some Level or takes another Road's Vow.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,7 +30,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '3363-spirit-blades-roads-catalogue.generated.sql';
+/* 3563-spirit-blades-roads-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3502-free-ultimates-roads-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3563-spirit-blades-roads-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each Road's auto-spend is walked at */
 const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];
@@ -49,7 +51,7 @@ export function rowsOf(d) {
   for (const r of d.roads) for (const L of WALKED) {
     const b = d.autoSpend(d.R.cleanBuild({ weapon: r.weapon, follow: r.id }), L), why = d.R.buildProblems(b, L);
     if (why.length) throw new Error('gen-roads: auto-spend along ' + r.id + ' is not legal at Level ' + L + ': ' + why.join(', '));
-    if (Object.values(b.steps).includes(d.D.STEPS.length)) throw new Error('gen-roads: auto-spend along ' + r.id + ' takes a Vow');
+    if (Object.keys(b.steps).some((id) => id !== r.id && b.steps[id] === d.D.STEPS.length)) throw new Error('gen-roads: auto-spend along ' + r.id + ' takes another Road\'s Vow');
   }
   return { rules: d.rules, steps: d.D.STEPS.length, attributes: d.D.HEARTH.map((h) => h.id), favored: d.D.FAVORED.map((f) => f.id),
     roads: d.roads.map((r, i) => ({ id: r.id, weapon: r.weapon, ord: i + 1, c1: r.c1.map((o) => o.id), c2: r.c2.map((o) => o.id), picks: r.picks, hearth: r.hearth, first: d.D.FIRST_ROAD[r.weapon] === r.id })),
@@ -101,6 +103,8 @@ create table if not exists public.hr_talent_config (
   attributes        text[] not null,
   favored           text[] not null
 );
+-- (the Trees whose Vow auto-spend leaves to the player: hr_talent_walk)
+alter table public.hr_talent_config add column if not exists vow_by_hand text[] not null default '{}'::text[];
 create table if not exists public.hr_talent_roads (
   id          text primary key check (id ~ '^[a-z][a-z_]{1,31}$'),
   weapon      text not null,
@@ -134,9 +138,9 @@ delete from public.hr_talent_config;
 delete from public.hr_talent_roads;
 delete from public.hr_talent_disciplines;
 insert into public.hr_talent_config (id, live, half, steps, road_points, hearth_points, hearth_max, favored_level, vow_level, second_road_level, second_vow_level,
-    both_from, both_every, both_max, new_builds_free, return_unspent, saved_builds_max, attributes, favored)
+    both_from, both_every, both_max, new_builds_free, return_unspent, saved_builds_max, attributes, favored, vow_by_hand)
   values (true, ${R.live}, ${R.half}, ${r.steps}, ${R.roadPoints}, ${R.hearthPoints}, ${R.hearthMax}, ${R.favoredLevel}, ${R.vowLevel}, ${R.secondRoadLevel}, ${R.secondVowLevel},
-    ${R.bothFrom}, ${R.bothEvery}, ${R.bothMax}, ${R.newBuildsFree}, ${R.returnUnspent}, ${R.savedBuildsMax}, ${texts(r.attributes)}, ${texts(r.favored)});
+    ${R.bothFrom}, ${R.bothEvery}, ${R.bothMax}, ${R.newBuildsFree}, ${R.returnUnspent}, ${R.savedBuildsMax}, ${texts(r.attributes)}, ${texts(r.favored)}, ${texts(R.vowByHand)});
 insert into public.hr_talent_roads (id, weapon, ord, c1, c2, picks, hearth, first_offer) values
 ${r.roads.map((x) => `  (${q(x.id)}, ${q(x.weapon)}, ${x.ord}, ${texts(x.c1)}, ${texts(x.c2)}, array[${x.picks.join(', ')}], ${texts(x.hearth)}, ${x.first})`).join(',\n')};
 insert into public.hr_talent_disciplines (role_key, discipline) values
@@ -170,7 +174,7 @@ async function selftest() {
   plant('a weapon type with two Roads', 'has 2 Roads', (d) => { d.roads = d.roads.slice(1); });
   plant('a Vow with no cost', 'always bites', (d) => { d.roads = d.roads.map((r, i) => (i ? r : { ...r, vow: { ...r.vow, cost: r.vow.fx } })); });
   plant('auto-spend past the points', 'is not legal', (d) => { d.autoSpend = (b, L) => base.autoSpend(b, L + 2); });
-  plant('auto-spend that swears', 'takes a Vow', (d) => { d.autoSpend = (b, L) => { const x = base.autoSpend(b, L); return L >= 30 && L < 61 ? { ...x, steps: { ...x.steps, [b.follow]: 12 } } : x; }; });
+  plant('auto-spend that swears another Road\'s Vow', 'another Road\'s Vow', (d) => { d.autoSpend = (b, L) => { const x = base.autoSpend(b, L), other = d.roads.find((r) => r.weapon === b.weapon && r.id !== b.follow); return L >= 700 ? { ...x, steps: { ...x.steps, [other.id]: 12 }, bonus: {} } : x; }; });
   if (bites.length) { console.error('gen-roads --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-roads --selftest: 4 refusals bite');
 }

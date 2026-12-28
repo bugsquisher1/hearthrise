@@ -509,7 +509,15 @@ export const WORLD_FIELDS_READ = Object.freeze({
    carries it whole, with the Mill Cellar as the party of four plays it. EDGE: this file FIRST, then the engine. */
 /* 3314-masterwork-hunt-sessions-catalogue (claude/project-thread-qg9uug, 2026-12-27; Security's read of 4abc30423a): 3233 is staged before it and this forward file carries it
    whole. The four Masterwork weapons get their role and the five pieces their Shop price. Before the jobs that make them (3318). EDGE-ORDER: either. */
-export const OUT_NAME = '3371-spirit-blades-hunt-sessions-catalogue.generated.sql';
+/* 3365-master-hunt-sessions-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3314 is staged before it and this forward file carries it whole.
+   The five join the prices a hunt values its gear at; no ground moves. ORDER: after 3314 and 3362. */
+/* 3430-rune-moves-hunt-sessions-catalogue (claude/project-thread-nqbf04, 2026-12-27; Tyler's yes to the Chain Scythe's and the Javelin's rune attacks): 3365 is staged before it and this forward file
+   carries it whole. Only hr_hunt_abilities moves: full_circle, harvest_ring, impale and barbed_spear name the Rupture Rune. EDGE: after the engine. */
+/* 3500-free-ultimates-hunt-sessions-catalogue (claude/project-thread-nqnoka, 2026-12-28; Tyler's yes to all 30): 3430 is staged before it and this forward file carries it whole, with every
+   Ultimate Ability a button of its own and one cooldown */
+/* 3571-spirit-blades-hunt-sessions-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3500-free-ultimates-hunt-sessions-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3571-spirit-blades-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -539,11 +547,12 @@ export function groundRows(grounds, refs = {}) {
        Past a box's base a pull brings its FILL rows (its `pack` past its `spawns`); a monster standing only there (the
        Glade's Brook Bear, v0.2.64) had no row, so every drop of it was refused value_over and the sixth refusal
        forfeited the hunt (2026-10-30). n = its rows over those authored rows (the full-box head-count);
-       hr_hunt_grounds.spawns is the kill bound's base (v_pass), counted below. */
+       hr_hunt_grounds.spawns is the kill bound's base (v_pass), counted below. A box `filled` with its own kinds again
+       (grounds/shape.js) is counted as built: its fill brings no kind its spawns don't. */
     const counts = {};
     let n = 0;
     for (const p of g.pockets || []) {
-      for (const s of (p.pack || p.spawns || [])) {
+      for (const s of ((!p.filled && p.pack) || p.spawns || [])) {
         if (!own(monsters, s.monster)) throw new Error(`ground ${id} spawns unknown monster ${s.monster}`);
         counts[s.monster] = (counts[s.monster] || 0) + 1;
       }

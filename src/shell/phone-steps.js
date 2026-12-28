@@ -21,7 +21,7 @@ const FOLLOW = ['[data-hs-act="tl-auto-on"]', '[data-pop="auto"][aria-expanded="
 export function phoneCard(ctx, c) {
   /* a phone's bar is set in Configure Action, which covers the World and any card on it; it opens on the tab the last pick was on */
   if (c && ctx.wm && otherSlot(ctx, c)) return otherSlot(ctx, c);
-  if (c && ctx.wm && (c.id === 'crowd_ability' || c.id === 'king_ahead' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', door: true };   // no Got It there: its row cut the words in half
+  if (c && ctx.wm && (c.id === 'few_abilities' || c.id === 'crowd_ability' || c.id === 'king_ahead' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', door: true };   // no Got It there: its row cut the words in half
   if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', door: true, said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
   if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('characters')) return { ...c, door: true };   // ...and none beside Recruit 3 Heroes: pressed there, it left the hero to hunt alone
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !inParty(ctx.character) || (!TRIPS.has(c.id) && !sewerAhead(ctx.character))) return c;

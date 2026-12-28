@@ -108,6 +108,8 @@ function sanitizeSeen(v, max) {
   for (const [id, n, at] of rows.slice(0, max)) out[id] = [n, at];
   return out;
 }
+/** Boss ids, each once. */
+const sanitizeBosses = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string' && ITEM_ID.test(id)))].slice(0, 64) : []);
 const sanitizeBagSeen = (v) => sanitizeSeen(v, BAG_SEEN_MAX);
 const sanitizeStoreSeen = (v) => sanitizeSeen(v, STORE_SEEN_MAX);
 
@@ -377,6 +379,7 @@ const SANITIZERS = Object.freeze({
   scene: sanitizeScene,             // display state: Town or Home as the viewer last picked it, back after a reload (live audit 2026-12-07; src/app/world-pane.js); gates and spends nothing
   chatAlpha: valuePick(CHAT_ALPHA), // display preference: how dark the new Chat's shade is, a percent, one for every hero (src/data/panel-alpha.js); gates and spends nothing
   chatTimes: sanitizeSwitch,        // display preference: whether Chat's lines show their time, one for every hero (src/data/panel-alpha.js); gates and spends nothing
+  ultimateSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Ultimate Ability Talents has opened on because the action bar lacks it (src/shell/ultimate-waiting.js); gates and spends nothing
   tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing
@@ -399,6 +402,8 @@ const SANITIZERS = Object.freeze({
   sfxBack: sanitizeSwitch,          // display preference: whether sound plays while another window is in use, one for every hero; gates and spends nothing
   chatSize: wordPick(CHAT_SIZE),    // display preference: the size of Chat's lines, one for every hero (src/shell/windows/chat-iron.js); gates and spends nothing
   crierShown: sanitizeSwitch,       // display preference: whether Chat shows the Town Crier's lines and the townsfolk's tips, one for every hero (the same file); gates and spends nothing
+  bossReports: sanitizeSwitch,      // display preference: whether a boss's fall is told: the first one's card, a boss hall's report, one for every hero (src/shell/boss-reports.js); gates and spends nothing
+  bossesTold: sanitizeBosses,       // display state: the bosses whose first fall was told, so the card never comes twice (src/shell/boss-reports.js); gates and spends nothing
   chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing
   keys: wordPick(KEY_PICK),         // display preference: the keys the player moved, one for every hero (src/data/key-picks.js, src/shell/key-map.js); gates and spends nothing
   buyAsk: wordPick(CONFIRM_OVER),   // display preference: the gold a purchase asks first from, one for every hero (src/shell/spend-ask.js); it adds a question and spends nothing

@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_full_circle",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_full_circle.png",
+  "frame": [
+    43,
+    46
+  ],
+  "anchor_px": [
+    21,
+    19
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "Full Circle: a flat ring of steel goes round the body."
+}

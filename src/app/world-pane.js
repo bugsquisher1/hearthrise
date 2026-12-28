@@ -24,7 +24,9 @@ import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
 import { passEnded } from '../hunt-view/summary-recorder.js';
 import { crewOf } from '../shell/company-chores.js';
-import { pickHunt } from '../shell/windows/hunts.js';
+import { pickHunt, pickedHuntOf } from '../shell/windows/hunts.js';
+import { FIRST_HUNT } from '../shell/coach-start.js';
+import { firstPartyOf } from '../session/recruit-sections.js';
 import { worldTargetOf } from '../shell/menu-providers.js';
 import { TAP_WINDOWS } from '../data/world/stations.js';
 import { SINK_TAPS } from '../data/world/sink-taps.js';
@@ -194,7 +196,9 @@ export async function mountWorldPane(host, character, o) {
     const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
     /* ...and a pointer on a creature's Bleed mark says what it is (../shell/widgets/iron-bleed.js) */
     const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showBleed(doc, stage, m, m.n); else hud.hideBleed(doc); } } : undefined;
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });
+    /* the ground this hero would enter (../world/next-ground.js): a new player's first, else the one picked in Hunts */
+    const next = () => ([character, ...(typeof opts.peers === 'function' ? opts.peers() : [])].some((c) => firstPartyOf(c)) ? FIRST_HUNT : pickedHuntOf(character));
+    runtime = await bootWorld(pane, { view, next, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);

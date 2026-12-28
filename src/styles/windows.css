@@ -60,7 +60,7 @@
 /* THE WARDROBE (src/shell/windows/wardrobe.js): two racks of looks on the left, the picked look standing on the right. A rack is a sunk
    well of figures, no card borders: each look its idle at 2 whole device px an art px (--art-px), its name and its state under it; the picked
    one is lit, a look this hero cannot equip is dimmed (its why on the tile). The preview is the same figure at 4 device px an art px. */
-.hw-wd { display: grid; grid-template-columns: minmax(0, 1fr) calc(84 * var(--art-px) + 12px); gap: 10px; align-items: start; }
+.hw-wd { display: grid; grid-template-columns: minmax(0, 1fr) calc(128 * var(--art-px) + 12px); gap: 10px; align-items: start; }
 .hw-wd-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(42 * var(--art-px) + 8px), 1fr)); gap: 2px; margin: 0 0 10px; padding: 4px;
   list-style: none; background: var(--bg-1); box-shadow: var(--hw-well); }
 .hw-wd-tile { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px 4px; border: 0; background: none;
@@ -72,10 +72,10 @@
 .hw-wd-tile.is-worn small { color: var(--gold-2); }
 .hw-wd-tile.is-off canvas { opacity: .45; }
 .hw-wd-tile.is-off { color: var(--ink-2); }
-.hw-wd-face { flex: none; width: calc(42 * var(--art-px)); height: calc(45 * var(--art-px)); image-rendering: pixelated; }
+.hw-wd-face { flex: none; width: calc(64 * var(--art-px)); height: calc(60 * var(--art-px)); margin-inline: calc(-11 * var(--art-px)); image-rendering: pixelated; }
 .hw-wd-look { position: sticky; top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .hw-wd-stage { position: relative; align-self: center; padding: 6px; background: var(--bg-1); box-shadow: var(--hw-well); }
-.hw-wd-preview { display: block; width: calc(84 * var(--art-px)); height: calc(90 * var(--art-px)); image-rendering: pixelated; }
+.hw-wd-preview { display: block; width: calc(128 * var(--art-px)); height: calc(120 * var(--art-px)); image-rendering: pixelated; }
 .hw-wd-turn { position: absolute; right: 4px; bottom: 4px; }
 .hw-wd-name { margin: 0; font-weight: 700; color: var(--ink); }
 .hw-wd-state { margin: 0; }
@@ -517,6 +517,8 @@
 .hw-boss-after { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
 .hw-boss-after[hidden] { display: none; }
 .hw-boss-go { display: contents; }
+.hw-boss-stops { display: flex; flex-wrap: wrap; gap: 6px; }
+.hw-boss-stops[hidden] { display: none; }
 .hw-boss-rows { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0; }
 .hw-boss-rows > div { display: flex; gap: 6px; font-size: var(--t-small); }
 .hw-boss-rows dt { color: var(--ink-2); }
@@ -1671,7 +1673,7 @@
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
 .ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .ht-pay .ht-pay-cache { color: var(--gold-2); }
-.ht-pay .ht-pay-cache:empty { display: none; }
+.ht-pay :is(.ht-pay-cache, .ht-pay-party):empty { display: none; }
 /* the once note: one line under her board, not under every row */
 .ht-board-once { margin: 4px 2px 0; font-size: var(--t-micro); color: var(--gold-2); line-height: 1.35; }
 .ht-board-once:empty { display: none; }

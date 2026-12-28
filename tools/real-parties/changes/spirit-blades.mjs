@@ -27,7 +27,7 @@ function bar(level, big) {
   const has = (n) => level >= n, [move, off] = big || [];
   return [
     has(10) && slot('crossed_blades', is('target_winding_up', 'eq', true)),
-    move && slot(move, move === 'every_blade' ? is('enemies_in_range', 'gte', 3) : is('in_fight', 'eq', true)),
+    move && slot(move, CORE.suggestedConditions({ type: 'ability', id: move })),
     has(60) ? slot('closed_circle', is('self_hp_pct', 'lt', 60)) : slot('called_home', is('blades_away', 'gte', 2)),
     has(50) ? slot('three_ways', is('enemies_in_range', 'gte', 2)) : has(5) && slot('wide_orbit', is('enemies_in_range', 'gte', 3)),
     slot('burning_blades', [], runeOf('fire', level)),

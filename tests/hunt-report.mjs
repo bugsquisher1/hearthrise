@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
+// mutant-anchors: src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -26,6 +26,7 @@
 //   HR-DETAILS   under ?ui=iron the report's Details are label and value rows for the whole party: each hero's lowest health, no "Safe" or "Never under 25%"
 //                beside a party's Retreats (H48), the supplies and what ran out for whom, and the picked hero's abilities with why one was never used
 //   HR-ROOM      under ?ui=iron the report's left column grows into the World's room to show what it holds, and gives it back
+//   HR-PRESS     the heroes' drawings, wider than their places, take no press meant for Break Seal or Open All over them (played 2026-12-28)
 //   HR-PICK      under ?ui=iron Loot Kept's pick starts over with the next hunt's report, and with the window unless the player made it
 //   HR-LIVE      under ?ui=iron a running hunt's totals and loot are the Hunt Analyzer's (review 2026-12-23 H32: 7 kills beside its 20): the party's
 //                view when every seat is this account's, else each hero's own; an ended hunt keeps its cards; no share of the party while the
@@ -46,6 +47,8 @@
 //                health 44%", "Bran took no damage") and the party on the falls ("Party fell back 2 times (last Yeva at 28%, ...)"), the
 //                card naming its hero when its party table stands or its own report hurt two seats or more (a live card, no table, too);
 //                a hero alone keeps the bare words
+//   HR-OPEN      the report never holds the page: a plan and a hero are read once while nothing moved and again once it did, and the bags are weighed behind the
+//                first paint, a hero a task
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -55,6 +58,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict } from './_mutant-verdict.mjs';
+import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';
 import { depthAt } from '../src/core/bands.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
 
@@ -64,7 +68,7 @@ async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
-    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'),
+    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'), SUMT: await u('src/shell/windows/hunt-summary-town.js'),
     HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
 }
 
@@ -402,6 +406,9 @@ const ARMS = {
     const out2 = (h, on) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { id: '00000000-0000-4000-8000-000000000007', hunt: MUSTER, entered_at: '2026-11-22T09:00:00.000Z', ended_at: on ? null : NOW } : h.read(k)) }), left = (more) => card(20, 900, 600000, Object.assign({ live: false, reason: 'left', at: Date.parse(NOW) - 9000 }, more));
     const come = (on, more) => RL.comingHome({ character: lead, peers: () => [lead, out2(mate, on)] }, left(more));
     const waits2 = [come(true), come(false), come(true, { reason: 'stamina' }), come(true, { at: Date.parse(NOW) - 60000 }), come(true, { hunt: 'elsewhere' }), RL.comingHome({ character: lead, peers: () => [lead] }, left())].join();
+    /* the 50-party audit's 91: one hero left, the rest hunt on, and its report read a dash for 40 s */
+    const goes = (at) => RL.comingHome({ character: lead, peers: () => [lead, Object.assign(out2(mate, true), { leaveAt: () => at })] }, left());
+    if (goes(null) || !goes(Date.parse(NOW) + 5000)) out.push('a report waits for a party that hunts on, or not for one coming home: ' + [goes(null), goes(Date.parse(NOW) + 5000)]);
     if (waits2 !== 'true,false,false,false,false,false') out.push('the totals wait for a hero on its way: ' + waits2);
     if (!/told: sums, coming: newest && !end && comingHome\(ctx, cur\)/.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('the report never asks whether the party is home');
     /* H138: a hero who went back in with Rejoin Party is hours behind the one who stayed; the moment of the save is what counts, never the length of the hunt */
@@ -508,6 +515,11 @@ const ARMS = {
     if (cols.style.minHeight !== '620px' || win.style.maxHeight !== '815px') out.push('a report 92 px too tall for it asks for ' + cols.style.minHeight + ' held at "' + win.style.maxHeight + '", want 620px in 815px');
     return out;
   },
+  'HR-PRESS': async (X) => {
+    const css = readFileSync(join(X.ROOT, 'src/styles/report.css'), 'utf8');
+    return /\.rr-heroes canvas \{ pointer-events: none; \}/.test(css) ? [] : ['the heroes\' drawings take the presses over them'];
+  },
+
   /* HR-PICK (?ui=iron; the owner's notes replayed 2026-12-23): Bones picked on the first hunt's report stayed picked on The Sewer's, two rows out of
      sight, with a Strongbox leading the shelf */
   'HR-PICK': async (X) => {
@@ -537,6 +549,36 @@ const ARMS = {
     if (!/ Lathe\.$/.test(lore)) out.push('a find\'s lore ends ' + JSON.stringify(lore.slice(-24)) + ', without its full stop');
     if (F.sideOf({ side: null }, false) !== 'loot') out.push('with nothing on the stage the find that leads is not ringed');
     st.side = 'none'; paint('d', ['box']); if (st.side !== null) out.push('the next hunt\'s report keeps the last one\'s pick put away');
+    return out;
+  },
+  /* THE REPORT NEVER HOLDS THE PAGE (2026-12-27: 390 ms as it opened on a geared four, then 105 ms of every 250 while it stood open) */
+  'HR-OPEN': async (X) => {
+    const out = [], u = (p) => import(pathToFileURL(join(X.ROOT, p)).href);
+    const { upgradePlan } = await u('src/shell/upgrade-plan.js'), { judgeFor } = await u('src/shell/loot-for.js');
+    const hero = (level, weapon = 'bronze_sword') => ({ bag: [{ id: 'steel_sword', qty: 1 }], equipment: { weapon }, skills: null, level, pieces: null, free: [], prefer: null, chosen: null });
+    const one = upgradePlan(hero(60));
+    if (one.picks.map((p) => p.id).join() !== 'steel_sword') out.push('CONTROL: a Level 60 hero with a Bronze Sword is not offered the Steel one');
+    if (upgradePlan(hero(60)) !== one) out.push('Equip Upgrades is worked out again though nothing moved');
+    if (upgradePlan(hero(5)).picks.length || upgradePlan(hero(60, 'steel_sword')).picks.length) out.push('a kept plan answers for another Level or another sword');
+    /* a find read for a hero: his sections once a record, and again with the next one */
+    let reads = 0;
+    const cs = { slot: 0, status: 'open', record: {}, serverNow: () => START, read: (k) => { reads++; return cs.now[k]; }, now: { equipment: { weapon: 'bronze_sword' }, level: { level: 60, xp: 0, into: 0, need: 9 } } };
+    const first = judgeFor(cs, 'steel_sword'), n = reads;
+    judgeFor(cs, 'iron_sword'); judgeFor(cs, 'steel_helm');
+    if (!first || first.verdict !== 'upgrade' || !n) out.push('CONTROL: the Steel Sword reads ' + JSON.stringify(first) + ' in ' + n + ' reads');
+    if (reads !== n) out.push('every find reads the whole hero again: ' + (reads - n) + ' reads more');
+    cs.record = {}; cs.now = { ...cs.now, equipment: { weapon: 'steel_sword' } };
+    const next = judgeFor(cs, 'steel_sword');
+    if (next && next.verdict === 'upgrade') out.push('a hero who put the sword on is still told it is an upgrade');
+    /* the first paint leaves the bags unweighed; each hero is weighed in a task of its own, then the card is painted whole, once */
+    const jobs = [], took = [], view = { requestAnimationFrame: (f) => jobs.push(f), setTimeout: (f) => jobs.push(f) };
+    const ctx = { character: cs, iron: () => true, doc: { defaultView: view, documentElement: { getAttribute: () => 'iron' } }, peers: () => [cs], refresh: (id) => took.push(id), account: null };
+    const sc = { did: new Map(), sold: { id: null, bySlot: {} } }, open = () => X.SUMT.townIn(ctx, cs, sc, 's1');
+    if (!open().waits || !open().waits) out.push('the first paint weighs every bag');
+    let tasks = 0;
+    while (jobs.length && tasks < 20) { jobs.shift()(); tasks++; }
+    if (took.join() !== 'hunt-summary' || tasks < 4) out.push('the card is painted whole ' + took.length + ' times, after ' + tasks + ' tasks');
+    if (open().waits) out.push('the bags stay unweighed once they are');
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -635,6 +677,7 @@ const MUTANTS = [
   ['a report that grows has no cap for a moment', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "px('--hs-most') ? whole + 'px' : ''", "''"],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
+  ['the drawings cover the presses', 'HR-PRESS', 'src/styles/report.css', '.rr-heroes canvas { pointer-events: none; }', '.rr-heroes canvas { }'],
   ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null;', 'st.side = null;'],
   ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
   ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],
@@ -644,7 +687,8 @@ const MUTANTS = [
   ['the party of a hero who rejoined is told over that hero\'s hours', 'HR-LIVE', 'src/shell/windows/report-live.js', 'serverNowOf(cs), whole)', 'serverNowOf(cs))'],
   ['...and with that hero\'s kills', 'HR-LIVE', 'src/session/hunt-sections.js', 'num(v.room_kills) ?? hero.kills', 'hero.kills'],
   ['the hunt of a hero who rejoined began when it came back', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return Math.min(cur.since, ', 'return Math.max(cur.since, '],
-  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt;', 'return false;'],
+  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt &&', 'return false &&'],
+  ['a report waits for a party that hunts on (audit 91)', 'HR-LIVE', 'src/shell/windows/report-live.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],
@@ -655,6 +699,12 @@ const MUTANTS = [
   ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx, cards)', 'evenOf(cards)'],
   ['a friend who has left since is forgotten', 'HR-LIVE', 'src/shell/windows/report-live.js', '.every(([name]) => !name || own.includes(name))', '.every(() => true)'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],
+  ['Equip Upgrades is worked out at every ask', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'plan = had || freshPlan(o)', 'plan = freshPlan(o)'],
+  ['a kept plan forgets the Level', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'const key = JSON.stringify(o)', 'const key = JSON.stringify({ ...o, level: 0 })'],
+  ['a find reads the whole hero', 'HR-OPEN', 'src/shell/loot-for.js', '  if (had) return had;\n', ''],
+  ['a find is judged by the record before', 'HR-OPEN', 'src/shell/loot-for.js', '.filter((r) => r.record === cs.record)', ''],
+  ['the report weighs every bag as it opens', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "return { steps: [], primary: 'again', waits: true };", 'return townOf(ctx, cs, sc, id);'],
+  ['the card is never painted whole', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "      view.setTimeout(() => ctx.refresh('hunt-summary'));", ''],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 
@@ -677,24 +727,28 @@ async function main() {
     console.log(fails.length ? `hunt-report: ${fails.length} RED` : `hunt-report: green (${Object.keys(ARMS).join(', ')})`);
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await runAll(await load(ROOT));
+  const clean = inMutantBatch() ? [] : await runAll(await load(ROOT));
   if (clean.length) { console.error('hunt-report --mutate: the clean tree is red: ' + clean.join(' | ')); process.exit(2); }
   let escaped = 0, harness = 0;
-  for (const [name, arm, file, find, repl] of MUTANTS) {
+  /* in batches (tests/_mutant-batch.mjs): 94 planted copies of src in one process took 3 GB, over Node 20's heap on GitHub (run 52086270521) */
+  const said = await judgeMutants(MUTANTS, async ([, arm, file, find, repl]) => {
     const dir = mkdtempSync(join(tmpdir(), 'hr-rep-'));
     try {
       cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true, filter: (s) => !/\.(png|webp|jpg|ogg|mp3)$/.test(s) });
       const f = join(dir, file);
       const src = readFileSync(f, 'utf8').split(String.fromCharCode(13)).join('');
-      if (src.split(find).length !== 2) { console.error(`HARNESS: ${file} has no single ${JSON.stringify(find.slice(0, 60))}`); process.exit(2); }
+      if (src.split(find).length !== 2) return { kind: 'harness', why: `${file} has no single ${JSON.stringify(find.slice(0, 60))}` };
       writeFileSync(f, src.replace(find, () => repl));
       /* caught only by a line its arm named; a throw is HARNESS (exit 2), nothing at all an escape */
-      const v = verdict(await runAll(await load(dir), arm));
-      if (v.kind === 'caught') console.log(`  caught  ${name} (${v.rule}): ${v.line.slice(0, 140)}`);
-      else if (v.kind === 'harness') { console.log(`  HARNESS ${name} (${arm}): ${v.why.slice(0, 140)}`); harness++; }
-      else { console.log(`  ESCAPED ${name} (${arm})`); escaped++; }
+      return verdict(await runAll(await load(dir), arm));
     } finally { rmSync(dir, { recursive: true, force: true }); }
-  }
+  });
+  MUTANTS.forEach(([name, arm], i) => {
+    const v = said[i];
+    if (v && v.kind === 'caught') console.log(`  caught  ${name} (${v.rule}): ${v.line.slice(0, 140)}`);
+    else if (!v || typeof v === 'string' || v.kind === 'harness') { console.log(`  HARNESS ${name} (${arm}): ${String((v && v.why) || v).slice(0, 140)}`); harness++; }
+    else { console.log(`  ESCAPED ${name} (${arm})`); escaped++; }
+  });
   console.log(escaped || harness ? `hunt-report --mutate: ${escaped} ESCAPED, ${harness} HARNESS`
     : `hunt-report --mutate: ${MUTANTS.length}/${MUTANTS.length} caught, each by its named arm`);
   process.exit(escaped ? 1 : harness ? 2 : 0);

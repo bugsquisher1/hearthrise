@@ -16,6 +16,7 @@
 //   DB-KEY      hr_bot_ask on the chain: no key set, a wrong key, or a signed-in player: refused. The key's row is closed to every request role
 //   DB-FIELDS   a hero's answer holds the listed fields and no id, email, gold, bag, place or second hero
 //   DB-HIDDEN   a hero that hides, a banned account and a Game Master read exactly as a name nobody has
+//   DB-WHOLE    a hero's hat, wings and blade whole on the card and at either end of a strip
 //   DB-PICTURE  /hero comes with a picture in the form Discord takes; every outfit in every role is drawn, every boss too; no art leaves the words
 //   DB-CALL     the database's call: without the key's mark 401 and nothing is taken; with it the feed is written, silent, pinging nobody
 //   DB-QUEUE    the database's call is answered before any of the work: Discord hanging holds up no hunt's save, which waits in the same queue
@@ -39,7 +40,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { discordArt } from '../tools/lib/discord-art.mjs';
 import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
-import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
+import { OUTFITS, OUTFIT_VERSIONS, WEAPON_OUTFIT, WEAPON_ROLE, outfitSprite } from '../src/data/hunt-outfits.js';
+import { FIGURE } from '../src/render/outfit-sprite.js';
+import { decodePNG } from '../tools/world-art/png.mjs';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { beyondJob, bossSql, clean, feedOff, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
@@ -145,6 +148,16 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
   const looks = Object.keys(OUTFITS).flatMap((outfit) => Object.keys(HUNT_ROLES).map((role) => ({ outfit, role, colors: { head: 1, body: 2, legs: 3, feet: 4 } })));
   const undrawn = [...new Set(looks.map((l) => outfitSprite(l.outfit, l.role)).concat(Object.values(OUTFIT_VERSIONS).flatMap((v) => Object.values(v))))].filter((id) => !art.index['hero:' + id]).concat(bossIds().filter((id) => !art.index['boss:' + id]));
   if (undrawn.length) fail('DB-PICTURE no art for ' + undrawn.join(', '));
+  /* a hero whole: every dot of its frame on the card, and at either end of a strip (2026-12-27: a scythe was cut to the body's box) */
+  const wide = Object.keys(OUTFITS).flatMap((outfit) => [...Object.keys(HUNT_ROLES).map((role) => ({ outfit, role })), ...Object.keys(WEAPON_OUTFIT).map((weapon) => ({ outfit, role: WEAPON_ROLE[weapon], weapon }))]), drawnAs = (l) => outfitSprite(l.outfit, l.role, l.weapon);
+  const small = Object.entries(art.index).filter(([k, [w, h]]) => k.startsWith('hero:') && (w !== FIGURE[2] || h !== FIGURE[3])).map(([k]) => k);
+  if (small.length) fail('DB-WHOLE heroes cut out smaller than their frame: ' + small.slice(0, 5).join(', '));
+  const edge = async (look) => { const img = decodePNG(Buffer.from(await momentStrip(art, { looks: [look, look, look, look], big: [1, 'x'] }))), at = (x) => { let s = ''; for (let y = 0; y < 216; y++) s += img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3).join() + ';'; return s; }; return [0, 2, 428, 431].map(at).join('|'); };
+  const bare0 = await edge({ outfit: null, role: 'tank' }), past = [];
+  for (const id of new Set(wide.map(drawnAs))) { const l = wide.find((x) => drawnAs(x) === id); if (await edge(l) !== bare0) past.push(id); }
+  if (past.length) fail('DB-WHOLE at the edge of a strip: ' + past.join(', '));
+  const swung = async (weapon) => hex(await heroCard(art, { name: 'x', line: '', look: { outfit: 'krampus', role: 'melee_dps', weapon }, skills: [], gear: [] }));
+  if (await swung('scythe') === await swung(undefined)) fail('DB-WHOLE a scythe hero is drawn with another weapon');
   const dyed = async (colors) => hex(await heroCard(art, { name: 'x', line: '', look: { outfit: null, role: 'tank', colors }, skills: [], gear: [] }));
   if (await dyed({ head: 1, body: 2, legs: 3, feet: 4 }) === await dyed({ head: 9, body: 11, legs: 3, feet: 4 })) fail('DB-PICTURE two heroes in other colors look the same');
   if (!isPng(await heroCard(art, { name: 'Żółć 漢 '.repeat(12), line: 'x'.repeat(300), look: null, skills: [], gear: [] })) || await momentStrip(art, { looks: [] })) fail('DB-PICTURE an odd name or an empty moment');
@@ -512,6 +525,8 @@ const HANDLER = [
   ['DB-LINK', 'commands.js', "return quietly(code === null", "return ((data) => ({ data }))(code === null"],
   ['DB-ROLES', 'roles.js', ' || refused >= REFUSALS', ''],
   ['DB-ROLES', 'roles.js', "Object.hasOwn(ids, key) ?", 'true ?'],
+  ['DB-WHOLE', 'picture.js', 'from + reach(heroes[0])[0]', 'from'],
+  ['DB-WHOLE', 'picture.js', ', look && look.weapon)', ')'],
   ['DB-PICTURE', 'picture.js', 'if (mask && colors) recolourPixels(', 'if (false) recolourPixels('],
 ];
 const CHAIN = [

@@ -25,7 +25,7 @@ import { skillLevelsOf } from '../../session/item-sections.js';
 import { towerOf } from '../../session/tower-sections.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { firstGoldOf, spotOf } from '../party-result.js';
-import { rankWords } from '../tower-words.js';
+import { climbEnd, rankWords } from '../tower-words.js';
 import { skillWord } from '../training-words.js';
 import { endKindOf, kindOf } from './report-kind.js';
 
@@ -37,6 +37,34 @@ const VIEW = Object.freeze({ h: 140, stand: 112 });   // CSS px: the picture's w
 export function endOf(cur, climb) {
   const kind = endKindOf(cur) || (kindOf(cur) === 'train' ? 'train' : '');
   return kind ? { kind, climb: kind === 'climb' ? climb : null } : null;
+}
+
+/**
+ * A PARTY'S CLIMB IS TOLD BY THE HERO WHO CLIMBED HIGHEST (play review, 2026-12-28: the leader fell on Floor 70, three climbed to 99, and the report read
+ * "Knocked Out Floor 70"). The floors, the end and the record are that hero's (`by`), the first clears' gold is everyone's, and the keys stay the hero's on screen.
+ */
+export function partyClimb(end, cards, heroes, hunt) {
+  if (!end || !end.climb) return end;
+  let top = end.climb, by = null, paid = 0;
+  for (const [slot, card] of cards) {
+    const o = heroes.find((h) => h.slot === slot), c = o ? climbEnd(towerOf(o), card, hunt) : null;
+    paid += o ? firstGoldOf(o, card, card.hunt) : 0;
+    if (c && c.run && (!top.run || (c.run.top || 0) > (top.run.top || 0))) { top = c; by = o; }
+  }
+  const mine = new Set(['first', 'withheld', 'xp']), own = end.climb.rows.filter((r) => mine.has(r.id) && r.id !== 'first');
+  const first = paid > 0 ? [{ id: 'first', k: t('tower.end_first'), v: t('tower.gold', { gold: whole(paid) }), gold: true }] : [];
+  return Object.assign({}, end, { climb: Object.assign({}, top, { by, keys: end.climb.keys, rows: top.rows.filter((r) => !mine.has(r.id)).concat(own, first) }) });
+}
+
+/* a hero no screen shows holds only a glance of itself (../../session/glance.js), without the gold its climb paid: read whole, once a report */
+const READ = new WeakMap();
+export function readClimbers(ctx, cur, end, heroes) {
+  if (!end || !end.climb || !cur || cur.live) return;
+  for (const o of heroes) {
+    if (o === ctx.character || !o.glance || READ.get(o) === cur.id || typeof o.whenCurrent !== 'function') continue;
+    READ.set(o, cur.id);
+    o.whenCurrent().then((ok) => { if (ok) ctx.refresh('hunt-summary'); });
+  }
 }
 
 /** The party's cards with what only a climb pays and where each hero's own run ended: `spot` its floor (room), and the gold its first landings paid,
@@ -84,7 +112,7 @@ function viewAt(f) {
 }
 
 function patchClimb(top, ctx, climb) {
-  const tw = towerOf(ctx.character), { run } = climb, said = (id) => climb.rows.find((r) => r.id === id), at = (n) => (n > 0 ? t('tower.start_floor', { floor: whole(n) }) : t('ascent.none_yet'));
+  const tw = towerOf(climb.by || ctx.character), { run } = climb, said = (id) => climb.rows.find((r) => r.id === id), at = (n) => (n > 0 ? t('tower.start_floor', { floor: whole(n) }) : t('ascent.none_yet'));
   const place = said('rank'), rank = place ? place.v : tw ? rankWords(tw.field) : '';
   text(top.querySelector('.rn-kick'), t(run.best ? 'tower.end_new_best' : 'early.re_highest')); text(top.querySelector('h3'), run.top === null ? t('ascent.none_yet') : at(run.top));
   style(top.querySelector('.re-view'), 'background-position-y', viewAt(run.top === null ? run.start : run.top) + 'px');

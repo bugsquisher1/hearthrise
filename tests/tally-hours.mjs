@@ -13,8 +13,9 @@
 //         1, the start kit, the Level not held, the Cellar until it ends itself
 //   TH-5  the daily board's tasks (a four's count, no lone time) take a four no longer than the board's time: one a ground
 //   TH-6  the board never says over twice the time a four takes, to 2 minutes (played 2026-12-23: "about 30 m" stood over 20 wolves a four was through in 9)
+//   TH-7  every open hunting ground has a task (2026-12-27: eleven had none, every one past Level 85 among them)
 //
-//   node tests/tally-hours.mjs            the guard (11 cells, about 20 s)
+//   node tests/tally-hours.mjs            the guard (22 cells, about 40 s)
 //   node tests/tally-hours.mjs --mutate   planted rows and readings must each turn their own arm red
 // ci-step: economy-selftests | Tally hours - Tamsin's board says the hours a four really takes
 // ci-run: node tests/tally-hours.mjs --keep-world
@@ -30,13 +31,18 @@ import { isMain } from './_is-main.mjs';
 import { TALLY_TASKS } from '../src/data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
+import { OPEN_HUNTS } from '../src/data/hunts.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* the older tasks, each played by the starter four */
 export const ROWS = Object.freeze(['thicket_gray_whelps', 'thicket_gray_wolves', 'thicket_briarcoats', 'wickstead_turncoats', 'glade_poachers']);
 /* the daily board's tasks, counted for a four alone (soloPm null): the longest of each ground's three as first measured, 2026-12-22 */
-export const FOURS = Object.freeze(['wickstead_orchard_boars', 'glade_brook_bears', 'bellstone_bowmen', 'warrens_foremen']);
+export const FOURS = Object.freeze(['wickstead_orchard_boars', 'glade_brook_bears', 'bellstone_bowmen', 'warrens_foremen',
+  /* the grounds that had none, 2026-12-27 */
+  'quickthorn_rosehips', 'smelter_turncoats', 'icehouse_frozen_pikemen', 'fell_ogre_hurlers', 'ash_sowers', 'tanyards_hide_slingers', 'kilns_quicklime_wights', 'moss_hags',
+  'delvings_kobold_lampers', 'charwood_dead_colliers', 'gallowgate_body_takers']);
+const GROUNDS_OPEN = Object.keys(DANGER_GROUNDS).filter((g) => OPEN_HUNTS.some((h) => h.id === g));
 export const GRACE_H = 0.1, LONG_H = 2 / 60;
 const FIRST = 'cellar_giant_rats';
 const FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
@@ -66,6 +72,8 @@ export function judge(w, tasks = TALLY_TASKS) {
     if (took4 > says + GRACE_H) red.push(`${arm} ${id}: a four takes ${h(took4)} h, the board says ${says}`);
     if (says > 2 * took4 + LONG_H) red.push(`TH-6 ${id}: a four takes ${h(took4)} h, the board says ${says}`);
   }
+  if (GROUNDS_OPEN.length < 20) red.push('TH-7 CONTROL: only ' + GROUNDS_OPEN.length + ' open grounds read');
+  for (const g of GROUNDS_OPEN) if (!tasks.some((x) => x.hunt === g)) red.push(`TH-7 ${g}: an open ground with no task`);
   const first = tasks.find((x) => x.id === FIRST), took = ['quick', 'slow'].map((x) => first.count / w[FIRST + ':' + x]), said = (first.timePm || first.hoursPm) / 1000;
   lines.push(`  ${String(first.count).padStart(3)} ${first.label.padEnd(16)} ${(60 * took[0]).toFixed(1)} to ${(60 * took[1]).toFixed(1)} min (board ${(60 * said).toFixed(0)})`);
   if (!(took[0] > 0 && took[1] > took[0])) red.push('TH-4 CONTROL: the first task took ' + took);
@@ -86,6 +94,7 @@ export function mutants(w) {
     /* its gold's hours (90, 5.4 min) are inside the 18 rats' own 5.4 to 7.5 min since v0.3.16, so the plant is the old 30 rats' time */
     ['the first task says the time of the 30 rats it was', ['TH-4'], judge(w, rows(FIRST, { timePm: 167 }))],
     ['a daily task counted for twice its time', ['TH-5'], judge(w, rows(FOURS[0], { count: 25 }))],
+    ['Gallowgate without its task', ['TH-5', 'TH-7'], judge(w, TALLY_TASKS.filter((x) => x.hunt !== 'gallowgate'))],
     ['a cell was never played', ['TH-2'], judge(plant((m) => { delete m[T + ':four']; }))],
     ['a daily cell was never played', ['TH-5'], judge(plant((m) => { delete m[FOURS[1] + ':four']; }))],
   ];

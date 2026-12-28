@@ -69,6 +69,7 @@ export const CHARACTER = {
   adds_all: 'Przy wszystkich aktywnych Cechach',
   counted_note: 'Przeciw stworzeniu tego samego poziomu z pełnym zdrowiem, bez pancerza i odporności. Premie mnożą się przez siebie.',
   crit_note: 'Zakresy nie uwzględniają trafień krytycznych. Średnie je uwzględniają. Zdolności nigdy nie chybiają.',
+  left_out_note: 'Nie obejmuje obrażeń rozłożonych w czasie, efektów Sygnatur ani zdolności bez bezpośredniego trafienia.',
   trained: 'Z treningu',
   skill_need: 'XP do: {skill} {level}',
   skill_dealt: 'Obrażenia i leczenie',

@@ -40,12 +40,11 @@ import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
-import { busyWords } from '../training-words.js';
-import { partyJobBlock, partyYardBlock, leaderJobHolds } from '../job-words.js';
+import { leaderJobHolds } from '../job-words.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
-import { actStopJobs } from '../stop-jobs.js';
+import { actStopJobs, actStopYard, doorHolds } from '../stop-jobs.js';
 import { rankWords } from '../tower-words.js';
 import { stageHtml, stageModel, patchStage, climbLabels, scrollToFloor } from '../tower-stage.js';
 import { chestHtml, patchChest, actChest } from './tower-chest.js';
@@ -103,10 +102,10 @@ export const doorLevel = (cs) => { const g = towerGateOf(cs); return g ? g.level
 /** Why Enter is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the server's record. */
 export function enterBlock(cs, tw, landing, peers) {
   const h = huntOf(cs);
-  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));
-  /* a hero at a job goes nowhere (1073): its own, or an own hero's in its party */
-  const job = partyJobBlock(cs, peers) || partyYardBlock(cs, peers);
-  if (job) return job;
+  if (h && !h.ended && h.huntId === tw.hunt) return t('tower.off_climbing');
+  /* a hero in training, at a job (1073) or out hunting goes nowhere: its own, or an own hero's in its party, each by name */
+  const holds = doorHolds(cs, peers);
+  if (holds.length) return holds.map((x) => x.words).join(' ');
   /* a party climbs together on its leader's press (hr_tower_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
   if (party && !starterOf(cs, peers)) return t('tower.off_leader');
@@ -409,6 +408,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
+  if (action === 'stop-training') { actStopYard(ctx, sc, repaint); return true; }
   if (action === 'stop-jobs') { if (!sc.pending && ctx.account) actStopJobs(ctx, sc, repaint, true); return true; }
   if (action === 'story') { sc.story = !sc.story; repaint(); return true; }
   if (actChest(ctx, cs, tw, sc, action, el, repaint)) return true;

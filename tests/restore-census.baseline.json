@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -562,6 +562,7 @@
    "hr-account-purge-arm | */10 * * * * | select public.hr_account_purge_arm()",
    "hr-account-sweep | 2-59/10 * * * * | select public.hr_account_sweep_run()",
    "hr-alert-relay | * * * * * | select hr_ops.alert_run()",
+   "hr-boss-trials | 1 * * * * | select public.hr_trial_turn()",
    "hr-bot-feed | * * * * * | select public.hr_bot_feed_tick()",
    "hr-bug-digest | 10 12 * * * | select public.hr_bug_digest_start('daily')",
    "hr-chat-global | 5 seconds | select public.hr_chat_global_flush()",
@@ -595,6 +596,7 @@
    "hr-rejections-prune | 35 4 * * * | select public.hr_rejections_prune()",
    "hr-signup-log-prune | 41 4 * * * | select public.hr_signup_log_prune(5000)",
    "hr-slot-health | */5 * * * * | select public.hr_slot_health_alert()",
+   "hr-start-kept | 10 seconds | select public.hr_start_kept_sweep(20)",
    "hr-tick-cron-log-prune | 37 * * * * | select public.hr_tick_cron_log_prune(20000)",
    "hr-tick-enrol | * * * * * | select public.hr_tick_enrol(200)",
    "hr-tick-probe-prune | 29 * * * * | select public.hr_tick_probe_prune(20000)",
@@ -902,15 +904,18 @@
   "rare_rounds": "Which Rares an account's hunts found last on each ground (2320-rare-rounds.sql). No goods, gold or claim: a rebuild returning it EMPTY starts each ground's round again.",
   "hr_gm_finders": "A place in a round of Find the Game Master (2075-gm-find.sql). The title it won is in player_titles, which is a player-value table; a lost row costs nobody anything.",
   "hr_gm_returns": "What a Game Master gave back (2073-gm-return.sql). The item, the gold and the ledger rows are the value and are restored with their own tables; this row only refuses a second return of the same line.",
-  "hr_gm_unlocks": "The Game Master account's open sign-ins (2070-gm-lock.sql), fifteen minutes each. No player has a row.",
+  "hr_gm_unlocks": "The Game Master account's open sign-ins (2070-gm-lock.sql), two hours each. No player has a row.",
   "hr_bot_feed": "Moments already told in Discord (2241): copies, 30 days. A lost row costs a line in a channel.",
   "hr_bot_level": "The last Level told in Discord a hero (2241), written again when the feed is switched on.",
   "hr_discord_code": "A ten-minute one-time code (2242). A lost row is asked for again.",
   "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles.",
+  "hunt_start_kept": "A press, not progress: a party Start on Bold that waits seconds for its friends to be told (3260-start-kept.sql), two minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Start re-checks everything). Losing every row costs that one press; the leader presses Start Hunt again.",
   "arena_fights": "An account's newest ten arena practice fights, kept 14 days (3200-arena.sql). Nothing is won or lost in one: losing them costs the Recent Fights list.",
   "arena_rank_log": "The arena ladder's fights by rating (3201-arena-ladder.sql), kept 90 days, append-only. The ladder pays nothing: losing it costs only who was met lately.",
   "arena_ranks": "An account's arena rating and record for a month (3201-arena-ladder.sql). It pays nothing and starts over every month: losing it costs the standings until the month ends.",
-  "arena_parties": "The party an account last fought with in the arena (3200-arena.sql): slots, loaned weapon types and targets. Saved again by the next fight."
+  "arena_parties": "The party an account last fought with in the arena (3200-arena.sql): slots, loaned weapon types and targets. Saved again by the next fight.",
+  "hr_trial_best": "An account's best Boss Trials score of the week on a board (3281-boss-trials.sql). Emptied of its fight when the week is over; the title a place won is in player_titles, which is a player-value table.",
+  "hr_trial_tries": "The day's Boss Trials tries (3281-boss-trials.sql), three a board. Losing them gives the day's tries back."
  },
  "tables": {
   "account_bank": {
@@ -1429,7 +1434,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 363,
+   "replay": 369,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -1613,6 +1618,11 @@
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): the rank I Traits a cache may offer as a piece, by ground and slot. Empty, no cache ever offers a Trait piece; rebuilt from repo, never restored.",
    "replay": 115
+  },
+  "hr_call_config": {
+   "class": "seeded",
+   "replay": 1,
+   "note": "One row: how many calls a minute an account may make (3111-request-budget.sql). The file seeds it, a rebuild puts it back, and with no row the 240 of the file's own default holds. Rebuilt from the repo; a dial moved on live since is set again by hand."
   },
   "hr_carry_parts": {
    "class": "seeded",
@@ -1807,7 +1817,7 @@
   },
   "hr_client_rpc_baseline": {
    "class": "seeded",
-   "replay": 310,
+   "replay": 314,
    "note": "The approved client-callable RPC list: 51 rows on 2026-08-15, 72 on 2026-08-30, 73 since 2026-09-08-hero-slot-buy.sql §9 registered hr_buy_hero_slot(p_slot_id integer, p_slot integer, p_idem uuid) for `authenticated` with a delete-then-insert, so a re-apply cannot double it; production measured at 73 rows carrying that exact row on 2026-09-04. 74 IN THE REPLAY SINCE 2026-09-06-recovering-until.sql §5b registered hr_rest(p_slot integer, p_intent_id uuid) for `authenticated` — the Recovery Rule's food-for-a-knockout relief valve, granted in §5 of the same file and deliberately revoked from hr_engine. STAGED, NOT APPLIED: this row is a REPLAY-ONLY count today and production is expected to stay one lower until the Coordinator applies that migration, at which point the two converge with no further re-baseline. §5b derives identity_args from pg_proc via to_regprocedure (a retyped signature silences nothing, because check (2) joins on it) and deletes any row bearing a stale signature first, so a re-apply can neither double the row nor leave an approval for a shape that no longer exists. hr_assert_grant_hygiene check (2) raises on any grant not recorded here, nightly on cron. A rebuild that seeded a different set would make that detector wrong in both directions — silently permitting an unreviewed grant, or crying about a reviewed one. 77 IN THE REPLAY SINCE 2026-09-13-town-presence.sql §12 registered the three Week-1 live-system verbs for `authenticated` — hr_heartbeat(p_slot integer), hr_set_presence_quiet(p_slot integer, p_quiet boolean) and hr_town_of(p_zone text) — with the same delete-then-insert, so a re-apply cannot double them. APPLIED 2026-09-13 (town-presence): production and replay converged at 77. 78 IN THE REPLAY SINCE 2026-09-13-world-finds-projection.sql §5 registered hr_world_finds_of(p_limit integer) for `authenticated` — the projected Hearthfind board, which closes the named pre-launch P2 by minting the finder's display name server-side (NULL for a presence_quiet finder) so that world_finds.user_id could be revoked from anon and authenticated — with the same delete-then-insert keyed on (proname, grantee), so a re-apply can neither double the row nor leave an approval for a shape that no longer exists. APPLIED 2026-09-13 08:14 UTC (world-finds-projection): production and replay converged at 78. This row is the APPROVAL for the grant, in the same migration as the grant: hr_assert_grant_hygiene check (2) raises nightly on any client-executable function this table does not list, so a rebuild that seeded a different set would make that detector wrong in both directions — silently permitting an unreviewed grant, or crying about a reviewed one. 80 IN THE REPLAY SINCE 2026-09-14-gem-unlock-buy.sql section 6b and 2026-09-14-recipe-learn.sql section 4d registered hr_buy_gem_unlock(p_unlock_id text, p_slot integer, p_idem uuid) and hr_recipe_learn(p_item text, p_slot integer, p_idem uuid) for `authenticated`, each with the same delete-then-insert keyed on (proname, grantee), so a re-apply can neither double a row nor leave an approval for a shape that no longer exists. STAGED, NOT APPLIED: both rows are REPLAY-ONLY today and production is expected to stay at 78 until the Coordinator applies the two migrations, at which point the counts converge with no further re-baseline. This entry was updated BY HAND rather than with --write, deliberately: --write would also re-pin every other table's row count from this branch's replay, which is not this lane's to certify. 87 since 2026-09-23-m8-parties-s1-3-client-surface.sql registered the six client-callable M8 slice-1 party functions (hr_party_view + the five membership verbs) for `authenticated`, also with a delete-then-insert so a re-apply converges rather than skipping a row whose argued claim has since been rewritten. 89 since 2026-09-24-m8-parties-s4-3-client-surface.sql registered the two M8 slice-4 hunt verbs — hr_party_hunt_start(p_slot integer, p_active_id text, p_stance text, p_stop jsonb, p_idem uuid) and hr_party_hunt_stop(p_slot integer, p_idem uuid) — for `authenticated`, with the same delete-then-insert, and that file's §3(a) asserts each row's identity_args EQUALS the installed pg_get_function_arguments, so a retyped signature is red at apply time rather than an approval for a shape nobody granted. STAGED, NOT APPLIED: both rows are REPLAY-ONLY today and production is expected to stay at 87 until the Coordinator applies the S4 three, at which point the counts converge with no further re-baseline. 90 IN THE REPLAY SINCE 2026-10-15-party-hunt-view.sql §6 registered hr_party_hunt_view(p_slot integer) for authenticated (Game Designer A1, the member-only read of the party hunt) and rewrote the hr_party_view row's note (A2: share_bp/xp/gold retired), both delete-then-insert keyed on (proname, grantee) with identity_args derived from pg_get_function_identity_arguments. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write, for the reason above. 91 IN THE REPLAY SINCE 2026-10-18-discord-gift.sql §7 registered hr_claim_discord_gift(p_slot integer, p_code text) for authenticated (delete-then-insert keyed on (proname, grantee)). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND. 98 IN THE REPLAY SINCE 2026-10-22-hunt-sessions-drop-away.sql §3 dropped hr_set_auto_eat and hr_credit_kills and deleted their two `authenticated` rows (hunt sessions retire auto-eat and the attended kill credit; ruling HR-2026-10-14 §3). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 2026-10-25-town-walk.sql registered hr_town_move and hr_town_walkers for authenticated (delete-then-insert). 123 since 2026-10-31-party-create-retire.sql deleted the hr_hunt_party_create row (the first invite makes the party); APPLIED in v0.2.20, production and replay converged. 112 IN THE REPLAY SINCE 2026-12-04-world-actions-cut.sql deleted the twelve raid_strike / world_event_* / hr_rally_pledge_state / clan_board_* / clan_hunt_declare / clan_tier_up / clan_work_complete rows with their functions. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 95 IN THE REPLAY SINCE 2027-01-18-dead-surfaces-cut.sql deleted the hr_worker_hire / hr_worker_assign rows with their functions (§1) and the 23 clan-door rows whose EXECUTE it revoked from every client role (§3: clan_* + hr_clan_browser; bodies and clan tables kept). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 102 IN THE REPLAY SINCE 2027-02-20-players-online-revoke.sql deleted the hr_players_online row with its grant (hr_social_poll answers the count). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 128 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql registered hr_presence_leave() (no argument) for authenticated, delete-then-insert keyed on (proname, grantee): sign-out says the caller's own client is gone. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only). 132 IN THE REPLAY SINCE 2027-04-19-key-under-lock.sql §2 deleted the hr_companion_grant row with its EXECUTE (revoked from every request role; no src/ caller). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only). 133 IN THE REPLAY SINCE 2027-04-20-boss-hall.sql §4 registered hr_boss_hall_enter(p_slot integer, p_hall text, p_idem uuid) for authenticated, delete-then-insert keyed on (proname, grantee): a keyed hall's one door. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 134 since 2027-04-22-target-kind.sql registered hr_hunt_target_kind_set for authenticated (APPLIED 2026-11-14). 138 IN THE REPLAY SINCE 2027-04-22-faction-standing.sql §4 registered hr_faction_join(p_slot integer, p_faction text, p_idem uuid), hr_faction_swap_start(p_slot integer, p_faction text, p_idem uuid), hr_faction_swap_finish(p_slot integer, p_idem uuid) and hr_faction_outfit_claim(p_slot integer, p_piece text, p_idem uuid) for authenticated, delete-then-insert keyed on (proname, grantee). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 141 IN THE REPLAY SINCE 2027-04-23-training-gear.sql registered hr_training_gear_buy, hr_training_gear_open and hr_training_gear_switch for authenticated. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only). 207 IN THE REPLAY SINCE 1322-account-privacy.sql registered hr_account_delete_request, hr_account_keep and hr_account_export for authenticated. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 210 IN THE REPLAY SINCE 1342-leaderboard-signed-in.sql deleted the anon hr_leaderboard row and 1345-hero-slots-recruits.sql the hr_create_character row; the harness puts the second back for its fixtures (tests/schema-replay.mjs fixtureHeroDoor), so the files alone, and production once both apply, hold 209. 257 IN THE REPLAY SINCE 2181-bug-digest.sql registered hr_gm_bug_digest, hr_gm_bug_digest_run and hr_gm_bug_digest_set for authenticated (delete-then-insert). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only)."
   },
   "hr_client_write_baseline": {
@@ -1956,7 +1966,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 16,
+   "replay": 17,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",
@@ -2230,7 +2240,7 @@
   },
   "hr_hunt_abilities": {
    "class": "seeded",
-   "replay": 95,
+   "replay": 122,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): the hunt abilities (lane, cooldown, mana, rune / ammo cost) the bar check and the instance settle read. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_action_ids": {
@@ -2260,7 +2270,7 @@
   },
   "hr_hunt_condition_metrics": {
    "class": "seeded",
-   "replay": 32,
+   "replay": 36,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the condition metrics a bar slot or stop rule may test (src/data/condition-metrics.js METRICS). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_config": {
@@ -2372,7 +2382,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1579,
+   "replay": 1584,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2418,7 +2428,7 @@
   },
   "hr_item_buffs": {
    "class": "seeded",
-   "replay": 7,
+   "replay": 0,
    "note": "Generated catalogue (2026-09-13-item-buffs-catalogue.generated.sql, its forward file now 3310-item-buffs-catalogue.generated.sql; tools/gen-catalogues.mjs --check) holding item_id -> {type, magnitude, duration_ms} for every consumable buff food in src/data/items.js. It is the PRICE LIST hr_apply's buff_apply block resolves a buff from under the character lock, so it is an ALLOWLIST: a rebuild with a smaller set refuses real foods as bad_buff_item, and one with different numbers pays a buff nobody authored. Holds nothing per player (player_state.buffs does) and is rebuilt from the repo, never restored."
   },
   "hr_item_cuts": {
@@ -2428,17 +2438,17 @@
   },
   "hr_item_levels": {
    "class": "seeded",
-   "replay": 1214,
+   "replay": 1219,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/items.js): each gear row's item Level (a scale drop's iL, else its Level requirement), which prices Temper and imbuement fees and seats Temper. Empty, every piece reads as no piece (no_piece); rebuilt from repo, never restored."
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 1280,
+   "replay": 1288,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1660,
+   "replay": 1665,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2577,7 +2587,7 @@
   },
   "hr_name_blocklist": {
    "class": "seeded",
-   "replay": 94,
+   "replay": 138,
    "note": "The display/clan NAME content blocklist (2026-10-11-name-moderation.sql §1b, written in full on every apply). hr_name_blocked reads it on every claim, availability probe and clan found. A rebuild that came back EMPTY would let every slur through (fail OPEN, silent) - which is why the count is pinned here. Server-only reference data, rebuilt from repo, never restored."
   },
   "hr_name_holds": {
@@ -2753,7 +2763,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 117,
+   "replay": 122,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2873,17 +2883,17 @@
   },
   "hr_tally_materials": {
    "class": "seeded",
-   "replay": 52,
+   "replay": 90,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql from src/data/tally-tasks.js): each kill task's materials, Tamsin's pick once every piece of its ground is given. Rebuilt from repo, never restored."
   },
   "hr_tally_pieces": {
    "class": "seeded",
-   "replay": 135,
+   "replay": 267,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql, derived from the loot bands: the Scarce armour rows of each ground's monsters): every piece Tamsin can give on a ground, with its weight, slot and tier. Rebuilt from repo, never restored."
   },
   "hr_tally_tasks": {
    "class": "seeded",
-   "replay": 22,
+   "replay": 41,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql from src/data/tally-tasks.js TALLY_TASKS): each kill task's ground, monster, count and gold. UPSERTED; hero_tally_tasks references it. Rebuilt from repo, never restored."
   },
   "hr_tally_tiers": {
@@ -3008,7 +3018,7 @@
   },
   "hr_titles": {
    "class": "seeded",
-   "replay": 124,
+   "replay": 130,
    "note": "Generated catalogue (2027-02-28-titles-catalogue.generated.sql from src/data/titles.js): one row per title: words, price, kills, monsters. Empty, no title can be claimed and a worn one reads as none; nothing is charged. Rebuilt from repo, never restored."
   },
   "hr_tower_first_gold": {
@@ -3109,6 +3119,26 @@
    "class": "seeded",
    "replay": 2,
    "note": "Hand-seeded by 2026-08-23-trait-buy.sql: the SERVER's copy of the trait shop — id, name, currency (marks|gold), cost, prerequisite. It is the PRICE the server charges, and the client keeps its own copy in legacy.js TRAITS, so a divergence means a player is charged one price and shown another. Two rows today; content is separately guarded by tests/trait-buy.mjs. RLS on with no policy — read by SECURITY DEFINER only. Rebuilt from repo, never restored."
+  },
+  "hr_trial_best": {
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3281-boss-trials.sql, ships EMPTY. An account's best score of a week on each of the three boards. No gold, item or XP derives from it; a week's first three get a title, a row of player_titles. Coming back EMPTY costs the week under way its scores. RLS enabled, zero policies, zero grants."
+  },
+  "hr_trial_bosses": {
+   "class": "seeded",
+   "replay": 3,
+   "note": "3281-boss-trials.sql, held to src/data/trials.js by tests/boss-trials-server.mjs TS-ROWS: the bosses in turn and the two titles of each. Rebuilt from repo, never restored."
+  },
+  "hr_trial_tries": {
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3281-boss-trials.sql, ships EMPTY. The tries an account opened, three a board a day, each with its dice and its score. Coming back EMPTY gives the day's tries back. RLS enabled, zero policies, zero grants."
+  },
+  "hr_trial_weeks": {
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "3281-boss-trials.sql, ships EMPTY. The weeks whose titles were given, so the hourly job gives each once. Coming back EMPTY, the job gives last week's again from hr_trial_best to the same heroes."
   },
   "hr_unlock_offers": {
    "class": "seeded",
@@ -3287,6 +3317,11 @@
    "class": "operational",
    "wiped_at_cutover": false,
    "note": "THE SETUP AN OPEN HUNT PLAYS UNTIL ITS SEED HORIZON — created 1005-lever-horizon.sql, ships EMPTY. One row per lever pulled mid-hunt (a bar, option, setup or First target change), written only by trigger hr_hunt_setup_hold before the lever's write lands, read by hr_hunt_setup_of, pruned at the next lever once no window can start under it (a few hundred rows at 100x players). No player value: it only holds a change back for at most 32 s plus one window. Coming back EMPTY costs that: a lever pulled in the last half minute before the backup lands at the next window instead of past its horizon. RLS enabled, zero policies, zero grants."
+  },
+  "hunt_start_kept": {
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "Ephemeral (3260-start-kept.sql): one row a leading hero from a Start that told its friends until that Start goes, two minutes at most. Written only inside hr_hunt_party_start and the hr-start-kept sweep; RLS on, no policy, no client grant. Ships EMPTY. Losing every row costs a press."
   },
   "hunt_tick_lease": {
    "class": "operational",

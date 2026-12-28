@@ -53,14 +53,15 @@ export const BLADE_ABILITIES = Object.freeze([
     hitPm: 850, blades: 3, awayMs: 4000, trigger: when('enemies_in_range', 'gte', 2) }),
   row({ id: 'closed_circle', n: 'Closed Circle', type: 'recovery', pair: 'called_home', lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',
     selfStatus: 'closed_circle', selfStacks: 3, recalls: true, whenBelowPct: 80 }),
-  /* THE THREE ULTIMATE ABILITIES. EVERY BLADE: three become nine, cut all round for four seconds, then fall. DEAD CENTER: all three in one
+  /* THE THREE ULTIMATE ABILITIES, on the rules every one keeps (Tyler, 2026-12-28): free with the tree's eighth point, ready again after ULTIMATE_MS
+     (abilities.js; checks/abilities.js holds the 40000 here to it), each waiting for its own moment. EVERY BLADE: three become nine, cut all round for eight seconds, then fall. DEAD CENTER: all three in one
      spot, and the whole party hits it harder. ONE FOR EACH: a blade circles each of three allies, guards it and cuts beside it. (`holds`: the blades at work are not called home early.) */
-  row({ id: 'every_blade', n: 'Every Blade', type: 'area', pair: 'wide_orbit', tree: 'pinwheel', lane: 'offense', cdMs: 20000, mana: 16, target: 'self',
-    selfStatus: 'every_blade', blades: 3, awayMs: 4000, holds: true, trigger: when('enemies_in_range', 'gte', 3) }),
-  row({ id: 'dead_center', n: 'Dead Center', type: 'primary', pair: 'there_and_back', tree: 'true_flight', lane: 'offense', cdMs: 20000, mana: 16, target: 'enemy', reach: 3,
-    prefers: ['brute'], hitPm: 3400, interrupts: true, status: 'dead_center', blades: 3, awayMs: 4000, trigger: when('target_hp_pct', 'gte', 40) }),
-  row({ id: 'one_for_each', n: 'One for Each', type: 'rune', pair: 'burning_blades', tree: 'near_at_hand', party: true, lane: 'support', cdMs: 24000, mana: 14, target: 'party',
-    radius: 6, allyStatus: 'one_for_each', lends: true, blades: 3, awayMs: 8000, holds: true, trigger: FIGHT }),
+  row({ id: 'every_blade', n: 'Every Blade', type: 'area', pair: 'wide_orbit', tree: 'pinwheel', lane: 'offense', cdMs: 40000, mana: 16, target: 'self',
+    selfStatus: 'every_blade', blades: 3, awayMs: 8000, holds: true, trigger: when('enemies_in_range', 'gte', 3) }),
+  row({ id: 'dead_center', n: 'Dead Center', type: 'primary', pair: 'there_and_back', tree: 'true_flight', lane: 'offense', cdMs: 40000, mana: 16, target: 'enemy', reach: 3,
+    prefers: ['brute'], hitPm: 8500, interrupts: true, status: 'dead_center', blades: 3, awayMs: 4000, trigger: when('enemy_strong', 'eq', true) }),
+  row({ id: 'one_for_each', n: 'One for Each', type: 'rune', pair: 'burning_blades', tree: 'near_at_hand', party: true, lane: 'support', cdMs: 40000, mana: 14, target: 'party',
+    radius: 6, allyStatus: 'one_for_each', lends: true, blades: 3, awayMs: 12000, holds: true, trigger: when('enemies_in_range', 'gte', 3) }),
 ]);
 
 /* THE STATUSES, each named as the ability that lays it, so a Talent for that type of ability raises it. `edges`: the hero's next basic
@@ -73,11 +74,11 @@ export const BLADE_STATUSES = Object.freeze(Object.fromEntries([
   { id: 'frozen_blades', name: 'Frozen Blades', key: 'blade_edge', durationMs: 10000, maxStacks: 3, edges: 'chill', blowPm: 620, tierPermille: TIERS, damageType: 'frost' },
   { id: 'stuck_fast', name: 'Stuck Fast', key: 'stuck_fast', tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 110, tierPermille: ONE_TIER, damageType: 'physical' },
   { id: 'closed_circle', name: 'Closed Circle', key: 'closed_circle', durationMs: 10000, maxStacks: 3, takenPm: -500, once: true, each: true },
-  { id: 'every_blade', name: 'Every Blade', key: 'every_blade', circles: Object.freeze({ r: 2 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1,
-    blowPm: 260, fallsPm: 3000, tierPermille: ONE_TIER, damageType: 'physical' },
-  { id: 'dead_center', name: 'Dead Center', key: 'dead_center', durationMs: 6000, maxStacks: 1, takenPm: 120 },
-  { id: 'one_for_each', name: 'One for Each', key: 'lent_blade', circles: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1,
-    takenPm: -80, blowPm: 270, tierPermille: ONE_TIER, damageType: 'physical' },
+  { id: 'every_blade', name: 'Every Blade', key: 'every_blade', circles: Object.freeze({ r: 2 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1,
+    blowPm: 290, fallsPm: 3000, tierPermille: ONE_TIER, damageType: 'physical' },
+  { id: 'dead_center', name: 'Dead Center', key: 'dead_center', durationMs: 10000, maxStacks: 1, takenPm: 120 },
+  { id: 'one_for_each', name: 'One for Each', key: 'lent_blade', circles: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 12000, maxStacks: 1,
+    takenPm: -80, blowPm: 400, tierPermille: ONE_TIER, damageType: 'physical' },
 ].map((s) => [s.id, Object.freeze({ ...s, hidden: true })])));
 export const BLADE_STATUS_KEYS = Object.freeze(Object.fromEntries(['blade_edge', 'stuck_fast', 'closed_circle', 'every_blade', 'dead_center', 'lent_blade']
   .map((k) => [k, Object.freeze({ combine: 'strongest' })])));

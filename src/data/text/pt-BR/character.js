@@ -69,6 +69,7 @@ export const CHARACTER = {
   adds_all: 'Com Todos os Traços Ativos',
   counted_note: 'Contra uma criatura do mesmo Nível com a Vida cheia, sem Armadura nem Resistência. Os bônus se multiplicam.',
   crit_note: 'As faixas não incluem acertos críticos. As médias incluem. Habilidades nunca erram.',
+  left_out_note: 'Não inclui dano ao longo do tempo, efeitos de Assinatura nem habilidades sem golpe direto.',
   trained: 'Treinado',
   skill_need: 'XP até {skill} {level}',
   skill_dealt: 'Dano e Cura',

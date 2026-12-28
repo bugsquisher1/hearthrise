@@ -71,6 +71,8 @@ export const SETWIN = {
   row_idle_h: 'Animuje bohaterów, mieszkańców i potwory, gdy stoją w miejscu.',
   row_names: 'Nazwy potworów',
   row_names_h: 'Pokazuje nazwy potworów na polowaniach. Nazwy bossów widać zawsze.',
+  row_bosskill: 'Pokazuj raporty z bossów',
+  row_bosskill_h: 'Otwiera raport po wygranej w sali bossa. Po wyłączeniu wygrana nadal jest w historii polowań.',
   row_every: 'Pokaż wszystkie okna',
   row_every_h: 'Wyświetla w menu wszystkie okna, także te jeszcze niedostępne.',
   row_stack: 'Kilka okien naraz',

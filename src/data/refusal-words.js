@@ -480,6 +480,9 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
+  /* Boss Trials (3281-boss-trials.sql; hr-accrue trial.js) */
+  boss_trials: Object.freeze({ no_tries: 'No tries left today', trial_over: 'This boss has left. The next trial has begun.', no_replay: 'No fight to watch', no_role: 'Equip a weapon first', feature_off: 'Not open yet', test_busy: 'The fight didn\'t finish. Fight again to finish it.',
+    rate_limited: 'Too many tries at once. Try again in a minute.' }),
   /* A Scroll of Wrongful Death (2380-death-scrolls.sql). */
   scroll_use: Object.freeze({ hunt_open: 'Available in Town', hero_busy: 'Available in Town', no_scroll: 'That scroll is no longer in your bag' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
@@ -525,9 +528,9 @@ export const REFUSAL_WORDS = Object.freeze({
   receive_day_cap: 'Recipient gift limit reached (3 a day)',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes), and a Signature's upgrade (2833) */
   signature: 'A Signature cannot be carried over',
-  not_signature: 'Only a Signature weapon can be upgraded',
-  wrong_kind: 'Different weapon type',
-  not_higher: 'The weapon used must have a higher Item Level than the Signature',
+  not_signature: 'Only Signature weapons, armor and shields can be upgraded',
+  wrong_kind: 'The item consumed must be the same item type as the Signature',
+  not_higher: 'The item consumed must have a higher Item Level than the Signature',
   no_trait: 'No Trait to carry over',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',

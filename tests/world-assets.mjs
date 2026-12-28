@@ -135,6 +135,7 @@ import { HELD } from '../tools/world-art/outfit-masks.mjs';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { HUNT_ART_ALIAS } from '../src/data/monster-art.js';
 import { effectIds, DEATH_FX, HIT_FX, PROJECTILE } from '../src/data/hunt-vfx.js';
+import { ABILITIES, landsBlow } from '../src/data/abilities.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { clipFacing } from '../src/world/core/facing.js';
@@ -531,7 +532,8 @@ function plantedUnits(units, count, w = 64, h = 64) {
 
 /* COMBAT EFFECTS (lane/art-gen-1209-combat): every effect the hunt table names ships in the vfx set; every monster family that
    can die has its own death burst; every arrow the shop sells flies its own head; a boss's blow, which can land on the whole
-   party at once, never hides them (the Rat King's did, 2026-12-25). Inputs are plain so --selftest can plant. */
+   party at once, never hides them (the Rat King's did, 2026-12-25). [own-hit]: every ability that lands a blow has a hit of its own, shared with no
+   other (46 shared nine, 2026-12-27), and it leaves the monster in view: past half of the body for two frames at most. Inputs are plain so --selftest can plant. */
 const HERO_BOX = [25, 38], COVER_MAX = 0.5;   // a hero's body, art px, and the most of it one frame of that blow may cover
 function heroCover(id) {
   const side = JSON.parse(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.json'), 'utf8')), im = decodePNG(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.png')));
@@ -543,6 +545,29 @@ function heroCover(id) {
     most = Math.max(most, n / (bw * bh));
   }
   return most;
+}
+/* how many frames of effect `id` cover more than COVER_MAX of a body standing at its anchor */
+const HIDES_FOR = 2;
+function hiddenFrames(id) {
+  const side = JSON.parse(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.json'), 'utf8')), im = decodePNG(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.png')));
+  const [w, h] = side.frame, [bw, bh] = HERO_BOX, x0 = side.anchor_px[0] - (bw >> 1), y0 = side.anchor_px[1] - (bh >> 1);
+  let hidden = 0;
+  for (let f = 0; f * w < im.width; f++) {
+    let n = 0;
+    for (let y = Math.max(0, y0); y < Math.min(h, y0 + bh); y++) for (let x = Math.max(0, x0); x < Math.min(w, x0 + bw); x++) if (im.data[(y * im.width + f * w + x) * 4 + 3]) n++;
+    if (n / (bw * bh) > COVER_MAX) hidden++;
+  }
+  return hidden;
+}
+function ownHitFindings({ hits = HIT_FX.ability, strikes = Object.values(ABILITIES).filter(landsBlow).map((a) => a.id), hidden = hiddenFrames } = {}) {
+  const out = [], by = {};
+  for (const a of strikes) if (!hits[a]) out.push(`own-hit: ability ${a} lands a blow with no hit effect of its own (hunt-vfx.js HIT_FX.ability)`);
+  for (const [a, id] of Object.entries(hits)) (by[id] ||= []).push(a);
+  for (const [id, who] of Object.entries(by)) {
+    if (who.length > 1) out.push(`own-hit: ${who.join(', ')} share the hit effect ${id}, so none can be told from the others`);
+    if (id.startsWith('fx_hit_')) { const n = hidden(id); if (n > HIDES_FOR) out.push(`own-hit: ${id} hides the body it strikes for ${n} frames, at most ${HIDES_FOR}`); }
+  }
+  return out;
 }
 function combatFxFindings(seen, { ids = effectIds(), families = [...new Set(Object.values(MONSTERS).map((m) => m.family))].filter((f) => f && f !== 'Dummy'),
   deathFamily = DEATH_FX.family, arrows = Object.keys(ITEMS).filter((k) => ITEMS[k].slot === 'ammo' && k.endsWith('_arrows')), ammo = PROJECTILE.ammo, cover = heroCover(HIT_FX.boss) } = {}) {
@@ -593,6 +618,7 @@ function guard() {
   for (const f of ringFindings(liveMonsters(), seen, atlasOf, floorsOf(atlases))) fails.push(f);
   for (const f of aliasFindings(seen)) fails.push(f);
   for (const f of combatFxFindings(seen)) fails.push(f);
+  for (const f of ownHitFindings()) fails.push(f);
   for (const [id, set] of Object.entries(REQUIRED_TERRAIN)) {
     const m = atlases.find((a) => a.manifest.set === set);
     if (!m || !m.manifest.terrain[id]) fails.push(`content: no terrain "${id}" in set ${set}`);
@@ -1081,7 +1107,7 @@ function selftest(atlases) {
     rmSync(tmp, { recursive: true, force: true });
   }
   /* [combat-fx]: a named effect missing from the vfx set, a family with no burst, an arrow with no art, a boss's blow drawn over the whole hero; the shipped tree is the control */
-  const FX_MUTANTS = 4;
+  const FX_MUTANTS = 7;
   {
     const seenFx = {};
     for (const { manifest: m } of atlases) if (!KEY_SETS[m.set]) for (const id of Object.keys(m.sprites)) seenFx[id] = { set: m.set };
@@ -1096,6 +1122,15 @@ function selftest(atlases) {
     for (const [name, over] of cases) {
       if (combatFxFindings(seenFx, over).length) console.log(`  ✓ ${name}: caught by [combat-fx]`);
       else { escaped++; console.log(`  ✗ ${name}: NOT caught by [combat-fx]`); }
+    }
+    if (ownHitFindings().length) { console.error('world-assets --selftest: harness — the shipped hit effects are not clean: ' + ownHitFindings().join('; ')); process.exit(2); }
+    for (const [name, over] of [
+      ['two abilities that land with one picture', { hits: { ...HIT_FX.ability, topple: HIT_FX.ability.lunge } }],
+      ['an ability that strikes with no hit of its own', { hits: { ...HIT_FX.ability, quake_line: undefined } }],
+      ['a hit that hides the monster it lands on', { hidden: () => 5 }],
+    ]) {
+      if (ownHitFindings(over).length) console.log(`  ✓ ${name}: caught by [own-hit]`);
+      else { escaped++; console.log(`  ✗ ${name}: NOT caught by [own-hit]`); }
     }
   }
   console.log(escaped ? `world-assets --selftest: RED — ${escaped} planted defect(s) escaped` : `world-assets --selftest: all ${mutants.length + 13 + FX_MUTANTS + LIVE_MUTANTS + RESTYLE_MUTANTS + MASK_MUTANTS + KIT_MUTANTS + PRO_MUTANTS + WET_MUTANTS + PAGE_MUTANTS} planted defects caught; ${controls.length + 4 + PRO_CONTROLS} clean controls silent`);

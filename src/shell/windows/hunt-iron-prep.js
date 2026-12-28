@@ -11,16 +11,18 @@ import '../../data/text/late/depth.js';
 import '../../data/text/late/ironhud.js';
 import { text, cls, attr, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { listWords, whole, capital } from '../../render/format.js';
+import { listWords, whole, capital, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { CONSUMABLES } from '../../data/consumables.js';
 import { dec } from '../../data/lang.js';
 import { levelOf } from '../../session/character-sections.js';
-import { nameOf, blessingsOf } from '../../session/item-sections.js';
+import { nameOf, blessingsOf, carriedOf } from '../../session/item-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { restoresOn } from '../../hunt-view/cast-view.js';
-import { itemIconHtml } from '../widgets/bits.js';
+import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, supplyCells } from '../hunt-go.js';
+import { lastsOf } from '../supply-dry.js';
 import { heroOf } from './hunt-detail.js';
 import { openSlot } from '../bar-draft.js';
 import { resetConfigureView } from './configure-action-door.js';
@@ -40,7 +42,13 @@ export function beforeRow(l) {
 }
 
 /* store food too weak for the ground, by its name: the new bar shows no slot numbers (next-copy review 2026-12-23 H47) */
-const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(w.hp ? 'depth.weak_food' : 'bar.food_weak', Object.assign({}, w, { heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
+const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(!w.hp ? 'bar.food_weak' : ownFood(h) ? 'depth.weak_food_after' : 'depth.weak_food', Object.assign({}, w, { own: ownFood(h), heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
+/* the hero's own food, eaten before the store's, by its name, or '': the warning is of what comes after it (play review, 2026-12-28: "Salted Shrimp" beside a bag of Cooked Shrimp) */
+function ownFood(h) {
+  const set = settingsOf(h), has = new Set((carriedOf(h) || []).filter((r) => r.qty > 0).map((r) => r.id));
+  const sl = set && set.slots.find((s) => s && !s.empty && s.enabled !== false && s.action && s.action.type === 'consume' && has.has(s.action.id) && (CONSUMABLES[s.action.id] || {}).kind === 'food');
+  return sl ? itemName(sl.action.id) : '';
+}
 
 /**
  * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, bar, moves }]. A supply that is
@@ -53,6 +61,8 @@ export function needsOf(cs, going, hunt, other) {
     const mine = h === cs, poor = reserveWords(h), cells = /** @type {any} */ (poor && supplyCells(h, hunt)) || {}, name = nameOf(h) || t('away.your_hero');
     /* with no gold to buy it, a supply that is out is out for the hunt: the store's price in its cell is no answer */
     const out = COLS.filter(([k]) => UNIT[k] && cells[k] && !cells[k].own).map(([k, label]) => ({ key: h.slot + ':no-' + k, cs: h, name, mine, label: t(label), words: t('hunts.f_none'), short: true }));
+    /* ...and the hero's own with none from the Shop behind it, when it won't last (play review, 2026-12-28: the drinks ran out overnight unsaid) */
+    for (const [k, label] of COLS) { const l = UNIT[k] && lastsOf(h, k, cells[k]); if (l) out.push({ key: h.slot + ':lasts-' + k, cs: h, name, mine, label: t(label), words: t(k === 'drink' ? 'depth.drink_lasts' : 'depth.food_lasts', { item: l.item, time: shortTime(l.ms) }), short: true }); }
     return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak, h, hunt) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
       .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || (row.more && !(l.take && l.take.length)) || l.bar))
       .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, bar: l.bar, moves: l.moves })));

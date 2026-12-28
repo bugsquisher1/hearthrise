@@ -35,6 +35,8 @@ export { dryWords } from './hunt-go.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { blessingsOf, nameOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
@@ -122,12 +124,13 @@ export function starterOf(cs, peers) {
   return (peers || []).find((o) => { const q = partyMembershipOf(o); return !!q && q.id === p.id && q.isLeader; }) || null;
 }
 
-/** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, any other
-    press (a lone Enter, a seat back into its party's hunt) the hero alone. Pure over the sections. */
+/** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, a seat
+    back into its party's hunt (`rejoining`) every own one the party hunts on without, none at Work (audit 86), a lone Enter the hero alone. Pure over the sections. */
 export function goingOwn(peers, cs, party, rejoining) {
   if (!cs) return [];
-  if (!party || !party.isLeader || rejoining || !Array.isArray(peers)) return [cs];
-  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);
+  if (!party || !(party.isLeader || rejoining) || !Array.isArray(peers)) return [cs];
+  const home = (o) => { const h = huntOf(o); return (!h || h.ended) && !openJobOf(o); };
+  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id && (!rejoining || home(o)))].sort((a, b) => a.slot - b.slot);
 }
 
 /** WHAT A DEATH TAKES FROM EACH OTHER HERO GOING (`heroes`: goingOwn's), [{ name, xp, cut }]: its Level XP and its own Blessings' cut, the server's. */

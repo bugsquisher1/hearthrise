@@ -37,12 +37,12 @@ const seatEndId = (p, s) => 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.a
     PARTY for the account (alerts.js fire folds it by party: QA pass 13, four own heroes each raised it; QA pass 14, three own heroes low
     together raised one line a seat), raised once another seat than this hero's is low. It names every low seat (this hero's too, `hero`),
     at the soonest one's minutes, then the own heroes it would send home that are not low themselves (`ownSeat`: another open own hero's
-    seat), in seat order so every own hero words it alike. Live: its words are each read's (alerts.js LIVE). */
+    seat; one that fell is home already), in seat order so every own hero words it alike. Live: its words are each read's (alerts.js LIVE). */
 export function staminaLines(p, session, hero, ownSeat) {
   const low = p ? p.seats.filter((s) => s.hunting && s.staminaLowMs !== null) : [];
   if (!low.some((s) => s.seat !== p.me)) return [];
   const named = (s) => (s.seat === p.me ? hero : s.name);
-  const ours = p.seats.filter((o) => (o.seat === p.me || ownSeat(p.id, o.seat)) && !low.includes(o)).sort((a, b) => a.seat - b.seat).map(named);
+  const ours = p.seats.filter((o) => o.hunting && (o.seat === p.me || ownSeat(p.id, o.seat)) && !low.includes(o)).sort((a, b) => a.seat - b.seat).map(named);
   return [{ id: 'lowstam:' + session + ':party', kind: 'partywarn', session, party: p.id, seat: null,
     text: staminaLowWords(low.slice().sort((a, b) => a.seat - b.seat).map(named), Math.min(...low.map((s) => s.staminaLowMs)), ours, p.leaveTogether === true) }];
 }

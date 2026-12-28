@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_dead_weight",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_dead_weight.png",
+  "frame": [
+    51,
+    32
+  ],
+  "anchor_px": [
+    25,
+    7
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Dead Weight: the thrown enemy lands, the ground cracks and the chain jumps off it in a ring of links."
+}

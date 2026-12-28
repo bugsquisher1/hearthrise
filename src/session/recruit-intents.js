@@ -20,7 +20,7 @@
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { recruitsOf } from './recruit-sections.js';
-import { inviteOwn } from './party-intents.js';
+import { inviteOwn, readSeated } from './party-intents.js';
 import { partyMembershipOf } from './party-sections.js';
 import { seatsOwed, seatDone, forgetSeats } from './recruit-seats.js';
 import { huntOf } from './hunt-sections.js';
@@ -102,14 +102,16 @@ export async function finishSeats(account) {
   const lead = account.character(owed.lead);
   if (!lead) return { ok: true, joined };
   let no = null;
+  const touched = new Set();   // read once each, after the last seat (party-intents.js readSeated)
   for (const slot of owed.slots) {
     const p = partyMembershipOf(lead);
     if (p && !p.isLeader) { forgetSeats(account.userId); break; }
     const cs = account.character(slot);
     if (!cs) continue;
     if (partyMembershipOf(cs) || huntOf(cs) || openJobOf(cs)) { seatDone(account.userId, slot); continue; }
-    const r = await inviteOwn(account, lead, slot);
+    const r = await inviteOwn(account, lead, slot, touched);
     if (r && r.ok) joined.push(slot); else no = r;
   }
+  await readSeated(touched);
   return no ? { ...no, ok: false, joined, lead } : { ok: true, joined };
 }

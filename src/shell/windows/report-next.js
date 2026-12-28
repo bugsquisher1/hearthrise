@@ -24,6 +24,7 @@ import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { creatureArt } from '../../render/creature-sprite.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { residentsOf } from '../hunt-ground-facts.js';
@@ -46,7 +47,7 @@ export function nextHtml() {
 /** Where the player goes from here: { ground, offer, lead }, the Recommended ground's step home and the server's recruits, each null for none; `lead`: the hunt left no
     other way on. */
 export function wayOn(cs, town) {
-  const offer = recruitsOf(cs);
+  const p = partyMembershipOf(cs), offer = p && p.seats.length >= PARTY ? null : recruitsOf(cs);   // four of two players is a full party (2026-12-27, 26: "Recruit Heroes")
   return { lead: !!town && town.primary === 'ground', ground: (town ? town.steps.find((s) => s.id === 'ground' && !s.done) : null) || null, offer: offer && offer.ready ? offer : null };
 }
 
@@ -110,7 +111,8 @@ export function patchNext(el, ctx, { way, card, open, paid, heroes, drawHero, dr
     cls(go, 'is-primary', way.lead && !offer);
     const [level, size] = next.querySelectorAll('.rn-rows > .ik-row'), says = (row, words, met) => { const b = row.lastElementChild; text(b, words); cls(b, 'is-met', met); cls(b, 'is-short', !met); };
     says(level, lo + '–' + hi, lv.length > 0 && Math.min(...lv) >= lo);
-    says(size, t('early.nx_party_n', { n: heroes.length, of: PARTY }), heroes.length >= PARTY);
+    const n = Math.max(heroes.length, ((partyMembershipOf(ctx.character) || {}).seats || []).length);
+    says(size, t('early.nx_party_n', { n, of: PARTY }), n >= PARTY);
     drawGround(next.querySelector('.rn-view'), ctx, hunt, () => { attr(next.querySelector('.rn-view'), 'data-sig', null); ctx.refresh('hunt-summary'); });
   }
   if (offer) {

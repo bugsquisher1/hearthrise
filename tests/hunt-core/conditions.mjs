@@ -19,8 +19,7 @@
 //                     member at 0 / 3 spawns 7, in either seat order; the member's pick never counts
 //   density-laps      Andy 10-20 ("second lap on 8x and there's only 2 mobs"): a duo, its leader at 8 and the member
 //                     never picked, runs 3+ laps of the Thicket on the real settle; EVERY spawn, the first packs and
-//                     every respawn, is a pack of 8, never the room as built; the box's ring of 8 never walls the leader
-//                     off the pull tile (it pulls from the ring's edge)
+//                     every respawn, is a pack of 8, never the room as built (a ring of 8 that walls its leader off: pull-cycle.mjs full-box-pull)
 //   one-pack          a pack spawns at its row's HP for every party size (Tyler 2026-11-08), whole-kill: it pays its row's whole kill, every-route: a lone hero walks the King's hall
 //   party-acceptance  a 4-party (Knight, Ranger, Druid, Sorcerer) on one instance: the Ranger switches 5x5 / 3x3 by
 //                     enemies_in_aoe and falls back when the 5x5 runs out, one unit a shot; the Druid heals only the
@@ -69,7 +68,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/3375-spirit-blades-bar.sql';
+const METRICS_MIGRATION = 'supabase/migrations/3575-spirit-blades-bar.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -1427,10 +1426,14 @@ const cases = {
     }
     /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another
        (never one that `spreads`: no saved move is ever played as Turn the Page) */
-    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + area; } catch { return '2000-bar-counts-fit.sql is missing'; }
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8') + area.replace(/\$o\$.*?\$o\$/gs, ''); } catch { return '2000-bar-counts-fit.sql or 2635-late-area-counts.sql is missing'; }
     const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([id, n]) => n > 1 && !M.AD.ABILITIES[id].spreads).sort(([a], [b]) => (a < b ? -1 : 1)));
-    const sizes = ([...fit.matchAll(/'(\{"[a-z_]+": \d[^']*)'::jsonb/g)].pop() || [])[1];   // the last list written is the one that runs
-    if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
+    /* the last whole list written is the one that runs, and what a later file adds behind it (|| '{ ... }') */
+    const lists = [...fit.matchAll(/(\|\| )?'(\{"[a-z_]+": \d[^']*)'::jsonb/g)], whole = lists.findLastIndex((m) => !m[1]);
+    const all = Object.assign({}, ...lists.slice(whole).map((m) => JSON.parse(m[2]))), sizes = JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1))));
+    /* (a 2 and a 3 are one size here: at either, 2 or more stands and 3 or more reads as 2. Impale went from two to three on 2026-12-27) */
+    const two = (t) => t.replace(/:3\b/g, ':2');
+    if (two(sizes) !== two(JSON.stringify(tops)) || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
     /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();
@@ -1520,7 +1523,7 @@ const mutants = [
   { name: 'a whetstone attack slot is accepted (Andy a41)', case: 'validation',
     edits: [['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
   { name: 'a slot may ignore without bound', case: 'validation', edits: [['src/core/hunt/conditions.js', "  if (s.ignore.length > MAX_IGNORED) return { error: 'too_many_ignored' };\n", '']] },
-  { name: 'an area shot spends one unit per monster hit', case: 'attack-item', edits: [['src/core/hunt/damage.js', '    for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (line)', '    for (const m of hits) { if (m !== aim && shot.pick.ammo) payBasic(inst, u, { ammo: shot.pick.ammo }, sc); if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) landed = true; if (line && m.alive)']] },
+  { name: 'an area shot spends one unit per monster hit', case: 'attack-item', edits: [['src/core/hunt/damage.js', '    for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (u.blades) edgeOf(inst, sc, u, m); if (line)', '    for (const m of hits) { if (m !== aim && shot.pick.ammo) payBasic(inst, u, { ammo: shot.pick.ammo }, sc); if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) landed = true; if (line && m.alive)']] },
   { name: 'an empty attack stack does not fall back', case: 'attack-item', edits: [['src/core/hunt/damage.js', "    if (!l.id || l.why) return { why: shotWait(l) };\n    const size", '    if (!l.id) return { id, size: 1, aim: cx.aim || u };\n    const size']] },
   { name: 'a store food slot counts the store item, which no hero carries', case: 'metrics-misc', edits: [['src/core/hunt/conditions.js', 'return leftOf(hs, cx.slot.buys ? a.id : ownVersionOf(a.id));', 'return leftOf(hs, a.id);']] },
   { name: 'target_is_boss reads the wrong flag', case: 'metrics-misc', edits: [['src/core/hunt/conditions.js', 'MONSTERS[t.kind].boss === true', 'MONSTERS[t.kind].formation === false']] },
@@ -1565,7 +1568,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
   { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
   { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
-  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [[METRICS_MIGRATION, '"skewer": 3, "spear_volley"', '"skewer": 4, "spear_volley"']] },
+  { name: 'the server\'s bar reads the ram\'s count by another size', case: 'sql-rows', edits: [[METRICS_MIGRATION, '"battering_ram": 8, "bleed_them_dry": 8, "bowled_over": 25, "called_home"', '"battering_ram": 5, "bleed_them_dry": 8, "bowled_over": 25, "called_home"']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
@@ -1606,8 +1609,7 @@ const mutants = [
   { name: 'the first packs spawn at the opening hero\'s pick alone', case: 'density-pull', edits: [['src/core/combat-sim.js', '{ density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw', '{ tier, monsters: monsOf(!!plan), ...(tw']] },
   { name: 'respawns read every member\'s pick, smallest first (Andy 10-20, v0.2.20)', case: 'density-laps',
     edits: [['src/core/combat-sim.js', '        pickOf(members.filter((m) => !m.left && m.unitId !== null)));', '        Math.min(...members.filter((m) => !m.left && m.unitId !== null).map((m) => m.hero.density)));']] },
-  { name: 'a full box walls the leader off the pull tile (no pull from the ring\'s edge)', case: 'density-laps',
-    edits: [['src/core/hunt/pull-cycle.js', ' || arrived || walled)) {', ' || arrived)) {']] },
+  /* (a full box that walls the leader off is pull-cycle.mjs full-box-pull's, which plants the same line: the Thicket's packs rest about their rooms now and leave its pull tile open) */
   { name: 'the settle never clamps the stored pick', case: 'density-settle', edits: [['src/core/combat-sim.js', '      world.density = densityFor(ctx.ground,', '      world.density = Math.max(...members.map((m) => m.hero.density), 1) || densityFor(ctx.ground,']] },
   /* the P1 as it shipped: a first room that shrugs off her poison whole (the immunity Tyler removed 2026-11-06); packs are the row's own since 2026-11-08 */
   /* (As it shipped the Healer's bar had no strike with no element: Undertow, which stood beside it from 2026-11-09, is cut, so the bar is that again.) */

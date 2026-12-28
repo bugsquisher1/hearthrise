@@ -32,6 +32,8 @@
 //   W21 A SALE IS TOLD AS IT HAPPENS (1803-market-sale-push.sql): two devices of one account, the real sessions on one fake server and socket.
 //       Each says it once and shows the new gold with nothing read, the one that never saw the listing too; lots of one moment are one notice;
 //       a repeat or an older purse changes nothing; a socket that comes back is caught up with; and the asking falls from one a minute to one in ten
+//   W22 BROWSE KEEPS UP (Tyler, 2026-12-27: a Signature bought on one account stood for sale on the other): the list on screen is read again once a
+//       minute, at once when the player comes back to the page or its own goods sell, ten minutes at most after a press, never under a question
 //   W15 a Market buy asks first at the server's asks; only the same plan pressed again buys; a moved price asks again (audit 2026-11-29b B-10)
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
@@ -365,7 +367,55 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
     } finally { Date.now = RealDate; }
   }
   await pushedSales(base, ok);
+  await keepsUp(base, ok);
   return fails;
+}
+
+/* W22: one open Market whose server sells 60 Rares, its clock and the page's focus the test's. */
+async function keepsUp(base, ok) {
+  const imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const [ST, CU] = await Promise.all(['src/shell/windows/market/state.js', 'src/shell/windows/market/current.js'].map(imp));
+  const RealDate = Date.now; let now = Date.parse('2026-12-27T19:00:00Z'), focus = true;
+  const settle = async () => { for (let i = 0; i < 6; i++) await new Promise((done) => setImmediate(done)); };
+  const sale = Array.from({ length: 60 }, (_, i) => ({ listing_id: 'aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'), ask: 100 + i, expires_at: '2027-01-02T00:00:00Z', mine: false,
+    piece: { base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [], il: 40 } }));
+  const asks = [], view = { cat: 'pieces' }, cursor = (x) => x.ask + '_' + x.listing_id.replace(/-/g, '');
+  const cs = { status: 'open', slot: 0, record: { residue: { marketView: view } }, read: () => null, setResidue() {}, edgeIntent: async (verb, f) => {
+    asks.push(verb);
+    const from = f.market && f.market.after ? sale.findIndex((x) => cursor(x) === f.market.after) + 1 : 0, rows = sale.slice(from, from + 25), last = rows[rows.length - 1];
+    return { ok: true, body: verb === 'market_pieces' ? { ok: true, rules: { enabled: true }, by_trait: { trait: null, min_rank: 1 }, pieces: rows, next: from + 25 < sale.length ? cursor(last) : null }
+      : { ok: true, rules: { enabled: true }, items: [], next: null, wants: {}, rares: [] } };
+  } };
+  const account = { characters: () => [cs], social: { sales: 0 } }, doc = { hidden: false, hasFocus: () => focus }, ctx = { account, doc, refresh: () => {} };
+  const sc = ST.marketScratch(cs);
+  const paint = async () => { const n = asks.length; CU.keepCurrent(ctx, cs, sc); await settle(); return asks.slice(n).join(); };
+  const rows = () => sc.rares.rows.length;
+  Date.now = () => now;
+  try {
+    sc.rules = { enabled: true }; CU.lookedNow(ctx, sc);
+    await ST.readRares(ctx, cs, sc); await ST.readRares(ctx, cs, sc, true);
+    ok('W22', rows() === 50, 'CONTROL: two pages of Rares are ' + rows() + ' rows');
+    now += 30000; ok('W22', (await paint()) === '', 'half a minute after a read the list was asked for again');
+    sale.splice(3, 1); now += 31000;
+    const first = await paint();
+    ok('W22', first === 'market_pieces,market_pieces' && rows() === 50 && !sc.rares.rows.some((x) => x.ask === 103), 'a minute on, a Rare bought by another player: asked ' + first + ', ' + rows() + ' rows, the bought one ' + (sc.rares.rows.some((x) => x.ask === 103) ? 'still for sale' : 'gone'));
+    now += 6000; focus = false; await paint(); focus = true;
+    ok('W22', (await paint()) !== '', 'back on the page after six seconds, the list was not read again');
+    now += 1000; focus = false; await paint(); focus = true;
+    ok('W22', (await paint()) === '', 'a glance away of a second read the list again');
+    account.social.sales = 1;
+    ok('W22', (await paint()) !== '' && (await paint()) === '', 'a sale of the account\'s own goods did not read the list again once');
+    /* a question or a press out holds the list still */
+    for (const [k, v] of [['rareAsk', { listing: 'x', ask: 1 }], ['pending', true], ['gesture', { kind: 'pbuy' }]]) { const was = sc[k]; now += 70000; sc[k] = v; ok('W22', (await paint()) === '', 'the list moved under ' + k); sc[k] = was; }
+    /* only the list on screen */
+    view.cat = 'wanted'; const w = await paint(); view.cat = 'all'; now += 70000; const g = await paint(); view.cat = 'pieces';
+    ok('W22', w === 'market_wants' && g === 'market_browse', 'Wanted read ' + w + ', the goods ' + g);
+    /* left open: ten more minutes, then nothing until a press */
+    CU.pressedHere(sc); let n = 0; for (let i = 0; i < 30; i++) { now += 61000; if (await paint()) n += 1; }
+    CU.pressedHere(sc); const woke = await paint();
+    ok('W22', n === 10 && woke !== '', 'left open for half an hour it was read ' + n + ' times (want 10), and after a press ' + JSON.stringify(woke));
+    doc.hidden = true; now += 70000; ok('W22', (await paint()) === '', 'a hidden page read the Market');
+  } finally { Date.now = RealDate; }
 }
 
 const SELLER = '00000000-0000-4000-8000-0000000000a1';
@@ -486,6 +536,12 @@ async function pushedSales(base, ok) {
 }
 
 const MUTANTS = [
+  { test: 'W22', file: 'src/shell/windows/market/current.js', from: 'age >= EVERY_MS * pages && l.n < LOOKS_MAX', to: 'false', why: 'a Rare bought by another player stays for sale until Refresh' },
+  { test: 'W22', file: 'src/shell/windows/market/current.js', from: ' && l.n < LOOKS_MAX', to: '', why: 'a Market left open asks all day' },
+  { test: 'W22', file: 'src/shell/windows/market/current.js', from: 'back && age >= BACK_MS * pages', to: 'false', why: 'coming back to the page shows the old list' },
+  { test: 'W22', file: 'src/shell/windows/market/current.js', from: 'sales === l.sales && ', to: '', why: 'the seller\'s own list keeps what it sold' },
+  { test: 'W22', file: 'src/shell/windows/market/current.js', from: ' || asked(sc)', to: '', why: 'the list moves under a purchase' },
+  { test: 'W22', file: 'src/shell/windows/market/state.js', from: 'while (next && had.length < keep)', to: 'while (false)', why: 'the rows More brought leave at each read' },
   { test: 'W2', file: MODEL, from: 'netLotOf(rules, qty, ask) - feeOf(rules, qty, ask);\n  return left', to: 'netLotOf(rules, qty, ask);\n  return left', why: 'the shop warning leaves the listing fee out' },
   { test: 'W21', file: 'src/social/social-session.js', from: "    if (sale.purse && typeof this._account.tellPurse === 'function') this._account.tellPurse(sale.purse);\n", to: '', why: 'the gold of a sale waits for the next read' },
   { test: 'W21', file: 'src/social/social-session.js', from: 'this._account.tellPurse(sale.purse);', to: '{ this._account._purse = null; this._account.tellPurse(sale.purse); }', why: 'an older purse takes the gold back' },
@@ -501,7 +557,7 @@ const MUTANTS = [
   { test: 'W21', file: 'src/shell/market-watch.js', from: "      if (later.length < toldOf(c).length) c.setResidue('marketTold', later);\n", to: '', why: 'the told sales pile up until the oldest are said again' },
   { test: 'W21', file: 'src/shell/market-watch.js', from: '    if (new Set(kept).size > MARKET_TOLD_MAX / 2) check();', to: '', why: 'a busy seller fills the list and is told of old sales again' },
   { test: 'W20', file: 'src/shell/market-watch.js', from: ' + lengthOf(body.wanted)', to: '', why: 'an account with only a Wanted up is never told that it was met while the socket was down' },
-  { test: 'W21', file: 'src/shell/market-watch.js', from: "    if (rows.some((r) => r.what !== 'sold')) cs.load();", to: '', why: 'the goods a Wanted bought are not in Storage until the next read' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: "    if (rows.some((r) => r.what !== 'sold' || r.piece)) cs.load();", to: '', why: 'the goods a Wanted bought are not in Storage until the next read' },
   { test: 'W21', file: 'src/shell/market-watch.js', from: 'since.filter((r) => !before.includes(r.at))', to: "since.filter((r) => r.what !== 'sold' || !before.includes(r.at))", why: 'the next read says again what an expiry sent home' },
   { test: 'W7', file: 'src/shell/market-news.js', from: "h.what === 'sold' ? !MET.includes(h.via) : ", to: "h.what === 'sold' || ", why: 'a sale the seller just pressed is told again' },
   { test: 'W7', file: 'src/shell/market-news.js', from: " || h.what === 'declined'", to: '', why: 'a declined offer is never said' },
@@ -523,7 +579,7 @@ const MUTANTS = [
   { test: 'W2', file: MODEL, from: 'return ask - Math.ceil(ask * rules.cutBp / 10000);', to: 'return ask - Math.floor(ask * rules.cutBp / 10000);', why: 'the cut rounds down, so the sheet promises more than the server pays' },
   { test: 'W2', file: MODEL, from: 'return Math.max(rules.feeMin, Math.ceil(qty * ask * rules.feeBp / 10000));', to: 'return Math.floor(qty * ask * rules.feeBp / 10000);', why: 'the sheet shows a smaller fee than the server takes' },
   { test: 'W3', file: MODEL, from: '    left -= take * a.each;\n', to: '', why: 'Most I can afford never spends the purse it counts' },
-  { test: 'W4', file: MODEL, from: ' && !ITEMS[id].premium);', to: ');', why: 'the bond is offered in a search' },
+  { test: 'W4', file: MODEL, from: ' && !ITEMS[id].premium && !isShutItem(id));', to: ' && !isShutItem(id));', why: 'the bond is offered in a search' },
   { test: 'W5', file: WORDS, from: "floor: whole(f.floor)", to: "floor: whole(f.ceiling)", why: 'the refusal names the wrong number' },
   { test: 'W5', file: REFUSAL, from: 'const v = n(b[k]) !== null ? b[k] : d[k];', to: 'const v = b[k];', why: 'a number one level down never reaches the words' },
   { test: 'W6', file: GESTURE, from: "r.error === 'network' || ", to: '', why: 'a dropped connection reads as a refusal, so the next press is a NEW gesture and buys twice' },

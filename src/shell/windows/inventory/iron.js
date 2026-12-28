@@ -236,9 +236,10 @@ function paintBag(root, st, ctx, overWords) {
 export function fitIronBag(root, repaint) {
   const frame = root.closest('.hs-win'), body = root.parentElement, view = root.ownerDocument.defaultView;
   if (!frame || !body || !view || !frame.offsetHeight || FITTING.has(root)) return;
+  if (root.classList.contains('is-pending') && root.hasAttribute('data-form')) return;   // the line that says so goes with its answer: the bag shrank and grew back on each press
   const was = root.getAttribute('data-form') || 'full';
-  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css)
-  const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
+  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); placeLow(root, true); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css), and the deposits wait in More
+  const cap = tallCap(root, frame, view, parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity);
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
   const low = LOW.get(root) || 0, room = Math.min(cap, roomOverBar(frame, need + low - extraOf(root))), want = need + low > room + 1 ? 'short' : 'full';
   if (want === 'full') setLow(root, 0, 0); else if (was === 'short') fitLow(root, () => frame.offsetHeight - body.clientHeight + tallOf(root) - Math.min(cap, room));
@@ -249,6 +250,17 @@ export function fitIronBag(root, repaint) {
   try { repaint(); } finally { FITTING.delete(root); }
 }
 const FITTING = new WeakSet();
+/* THE SHORT FORM NEVER ANSWERS ITS OWN CAP (UI audit 2026-12-27: at 1366x641 in town one press of Equip Upgrades left the bag at four rows for good). In town a
+   window too tall for the room over the action bar stands over it, and a short one is held above it (window-fit.js), so once short the bag had only the
+   short form's room. The most room it was given stands while the screen and the window's place do; a hunt lets nothing over the bar. */
+const TALL = new WeakMap();   // the page -> { at, cap }
+function tallCap(root, frame, view, cap) {
+  if (!root.querySelector('.iv-store.is-town')) { TALL.delete(root); return cap; }
+  const at = [view.innerWidth, view.innerHeight, frame.style.left, frame.style.top, frame.classList.contains('is-floating')].join(), had = TALL.get(root);
+  const most = had && had.at === at ? Math.max(had.cap, cap) : cap;
+  if (most < Infinity) TALL.set(root, { at, cap: most });
+  return most;
+}
 /* THE LOW FORM (the 50-party audit, 2026-12-26: at 1366x641 in a hunt Upgrade Bag hung under the frame, and beside Storage the whole foot lay on the action
    bar): where even four rows are too tall in a hunt, Upgrade Bag and the second line's All Heroes wait in More, then the bag gives up rows. In town the deposits keep their row. */
 const LOW = new WeakMap();   // the px the low form has saved, so the short one comes back with the room for it
@@ -264,7 +276,9 @@ function placeLow(root, low) {
   const lows = root.querySelector('.iv-lows'), store = root.querySelector('.iv-store'), heroes = root.querySelector('.iv-heroes'), foot = root.querySelector('.iv-foot');
   const twoLines = root.classList.contains('is-folded') || !/^en/.test(root.ownerDocument.documentElement.lang || 'en');
   const put = (el, inside, home, before) => { if (el.parentElement !== (inside ? lows : home)) (inside ? lows : home).insertBefore(el, inside ? null : before); };
-  put(heroes, low && twoLines, foot, foot.querySelector('.hw-bulk'));
+  /* beside Item Details in a hunt the one line has no room for it either: it ran 52 px past the frame (audit 88) */
+  const tight = root.classList.contains('is-tight') && !store.classList.contains('is-town');
+  put(heroes, (low && twoLines) || tight, foot, foot.querySelector('.hw-bulk'));
   put(store, low && !store.classList.contains('is-asked'), root, foot.nextSibling);
 }
 /* `past()`: how far the window runs past its room as it stands */

@@ -61,6 +61,17 @@ export const ARENA_MODES = Object.freeze({
 export const ARENA_JOBS = Object.freeze(['run', 'guard', 'fight']);
 const JOBS = Object.freeze({ shield: 'run', javelin: 'run', ranged: 'guard', crossbow: 'guard' });
 export const ARENA_JOB_OF = (weapon) => JOBS[weapon] || 'fight';
+/** WHAT EACH HERO OF A PARTY REALLY DOES there: its own job, but a party always has a runner. With none, the first that fights runs, else the first of the
+    others, a healer last; and where all four guarded, one more fights (one runner alone never got past three guards: 0 of 18 decided, 12 of 18 with it).
+    Four Crossbows all guard: against four more nobody met, and no party without a Shield or a Javelin could ever score. */
+export function arenaJobs(heroes) {
+  const jobs = heroes.map((h) => (ARENA_JOBS.includes(h.job) ? h.job : ARENA_JOB_OF(h.weapon)));
+  if (jobs.includes('run')) return jobs;
+  const late = (n) => (heroes[n].weapon === 'restoration' ? 2 : 0) + (jobs[n] === 'fight' ? 0 : 1), order = heroes.map((_, n) => n).sort((a, b) => late(a) - late(b) || a - b);
+  if (!jobs.includes('fight') && order.length > 2) jobs[order[1]] = 'fight';
+  jobs[order[0]] = 'run';
+  return jobs;
+}
 /** A FIGHT NOBODY IS HAVING ENDS after this long without a blow, a cast or a flag moved, as if its time were up. The longest lull of a real one is about 5 s. */
 export const ARENA_QUIET_MS = 30000;
 /** THE FLAGS: how fast a carrier runs beside its own pace, how long a dropped flag lies before it goes home by itself, how far a hero leaves its fight to
@@ -90,9 +101,18 @@ export const ARENA_KITS = Object.freeze({
   ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: kit('melee_dps', LIGHT, { weapon: 'steel_spirit_blades' }) } : {}),
   restoration: kit('healer', LIGHT, { weapon: 'willow_staff' }),
 });
-/** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own.
-    Set by tools/arena/table.mjs --weapons: every damage weapon wins about half its fights. The page shows it beside the weapon. */
-export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, spirit_blades: 1235, restoration: 500 });
+/** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own, and
+    each mode its own row (where the fallen come back a Bow never stops shooting; where flags are carried a melee hero meets every carrier).
+    Set by tools/arena/table.mjs --best and --weapons with each mode: every damage weapon wins about half its fights. The page shows it beside the weapon. */
+const DEALT = Object.freeze({
+  duel: Object.freeze({ shield: 1000, sword: 1190, club: 1340, dual_axe: 1250, scythe: 1050, spirit_blades: 1235, javelin: 1065, ranged: 1015, crossbow: 835, destruction: 690, grimoire: 790, restoration: 500 }),
+  deathmatch: Object.freeze({ shield: 1000, sword: 1185, club: 1405, dual_axe: 1260, scythe: 1095, spirit_blades: 1400, javelin: 1070, ranged: 930, crossbow: 830, destruction: 615, grimoire: 785, restoration: 500 }),
+  flag: Object.freeze({ shield: 1000, sword: 1080, club: 1195, dual_axe: 1100, scythe: 970, spirit_blades: 1085, javelin: 1120, ranged: 1055, crossbow: 915, destruction: 790, grimoire: 860, restoration: 500 }),
+});
+/** THREE OR FOUR OF ONE WEAPON deal less, permille by how many the party brings: four Bows won nine deathmatches in ten. */
+const ALIKE = Object.freeze([1000, 1000, 1000, 950, 850]);
+/** What the hero at `i` of the party `heroes` ({ weapon }) deals in `mode`, permille. */
+export const arenaDealt = (mode, heroes, i) => Math.round((DEALT[mode] || DEALT.duel)[heroes[i].weapon] * ALIKE[heroes.filter((h) => h.weapon === heroes[i].weapon).length] / 1000);
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 
 /** WHO A HERO GOES FOR FIRST: `tmode` the Target setting it plays (rule-subjects.js TARGET_MODES), `first` the role it takes before any other. */

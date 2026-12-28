@@ -40,10 +40,10 @@ export const CARRY_TEXT = Object.freeze({
   short_go: 'Source: {ground}',
   short_gold: '{gold} more required.',
   no_work: 'Daily Work limit reached.',
-  /* a Signature weapon's upgrade (inventory/upgrade.js): {name} is the Signature, {kind} a weapon type */
-  sig_none: 'No Weapon to Use',
-  sig_none_help: 'Weapon Type: {kind}. Requires a weapon above Item Level {level} with no Trait, in the Inventory or Storage.',
-  sig_onto: 'Weapon Used',
+  /* a Signature's upgrade (inventory/upgrade.js): {name} is the Signature, {kind} its type (item-facts.js typeWords) */
+  sig_none: 'No Item to Use',
+  sig_none_help: 'Item Type: {kind}. Requires an item above Item Level {level} with no Trait, in the Inventory or Storage.',
+  sig_onto: 'Item Consumed',
   sig_effect: 'Signature Effect',
   sig_same: 'Unchanged',
   sig_cost: 'Cost',

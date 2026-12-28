@@ -39,6 +39,7 @@ import { carriesOver, rerolls } from './doll.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { friendsOf } from './piece-give.js';
 import { huntHold, skillWord, wornName } from './item-facts.js';
+import { roleName } from '../../role-name.js';
 import { itemOf, ledTo, ringsOf } from '../../item-verdicts.js';
 
 /** The heroes of friends the server says a Rare may be given to. */
@@ -111,8 +112,10 @@ export function actsHtml(st, ctx, sub, o) {
   if (o.short && st.away) for (let i = rest.length; i--;) if (rest[i].includes('data-off-why="' + town + '"')) rest.splice(i, 1);
   const n = rest.length, long = o.price !== null && t('details.sell_for', { gold: gold(o.price * sub.qty) }).length > 18, three = !o.slim && rows.length && n !== 4 && n !== 2;
   const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
+  /* a friend's name in a press can be longer than a third of the row: each is then as wide as its words (audit 89) */
+  const named = rest.some((x) => x.includes('data-ask="friend"'));
   if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
-  return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + '">' + rest.join('') + '</div>' : '')
+  return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + (named ? ' is-flow' : '') + '">' + rest.join('') + '</div>' : '')
     + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 }
 
@@ -147,13 +150,13 @@ const market = (st, k, attrs, locked) => { const shut = tradingShut(st.cs); k.bt
 function stackPresses(st, sub, o, k) {
   const { id } = sub, locked = !!(st.rules && st.rules.locked.has(id)), to = giveTargets(st), verb = (primaryOf(st, id) || [])[0];
   if (locked) k.off(t('controls.sell') + (tradingShut(st.cs) ? '' : ', ' + t('bag.iv_market')), t('details.why_locked'));
-  if (st.away) k.off(t('controls.deposit') + (to.length ? ', ' + t('details.give') : ''), k.town);
+  if (st.away) k.off(t('controls.deposit') + (to.length ? ', ' + t('details.give') : '') + (st.rules ? ', ' + t('bag.iv_rule') : ''), k.town);   // a hunt keeps the rules it left with (week audit 105)
   sellPress(st, sub, o, k, locked);
   market(st, k, {}, locked);
   k.btn(k.rest, t('controls.deposit'), 'deposit-one', st.away ? k.town : '');
   if (to.length) k.btn(k.rest, t('details.give'), 'it-ask', st.away ? k.town : '', { 'data-ask': 'give' });
   if (barKind(id) && verb !== 'bar' && !(ITEMS[id] || {}).slot && st.bar && barIndexOf(st.cs, id) < 0) k.btn(k.rest, t('details.to_bar'), 'm-bar', '');
-  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', '', { 'data-ask': 'rule' });
+  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' });
 }
 
 function rarePresses(st, sub, o, k) {
@@ -199,7 +202,7 @@ function askHtml(st, sub, o) {
     suits();
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
-    row(t('details.hero'), ask.hero); row(t('details.removes_k'), ask.off);
+    row(t('details.hero'), ask.hero); if (ask.move) row(t('details.why_role'), roleName(ask.move.from) + ' → ' + roleName(ask.move.to)); if (ask.off) row(t('details.removes_k'), ask.off);
   } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
   else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
   else if (ask.kind === 'outfit') {

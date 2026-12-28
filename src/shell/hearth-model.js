@@ -12,7 +12,7 @@
 // PURE. No DOM, no clock: src/shell/windows/hearth.js paints it, tests/flame-client.mjs FC-3 holds it.
 // ════════════════════════════════════════════════════════════════════════
 import { STOKE_KEEPS } from '../session/flame-sections.js';
-import { jobRecipes } from '../core/trades.js';
+import { openJobs } from '../session/open-jobs.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import '../data/text/late/hearth.js';
@@ -28,7 +28,7 @@ export function tenth(mpts) {
 
 /* what a trade makes things from: a hunt never puts it on the fire (supabase 1157-signature-drops.sql hr_hunt_instance_read `flame`) */
 let inputs = null;
-const tradeInputs = () => inputs || (inputs = new Set(jobRecipes().flatMap((j) => Object.keys(j.inputs || {}))));
+const tradeInputs = () => inputs || (inputs = new Set(openJobs().flatMap((j) => Object.keys(j.inputs || {}))));
 
 /** The server's fuel in three lists of ids, lowest band first: `drops`, what Auto-Burn takes as a hunt drops it, `start`, what it takes when a hunt
     begins (the spare Bones, while that is on), and `hand`, what only the Burn press takes (a player on Keep Full asked why the fire stayed low, 2026-12-24). */

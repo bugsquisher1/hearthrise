@@ -35,6 +35,7 @@ import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { IMBUE_RULES, imbueRuleOf } from '../data/imbue-rules.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { spanWords } from './after-hunt.js';
+import { ALWAYS_ON } from '../data/roads.js';
 import { nameOf, sourceName } from '../render/source-names.js';
 import { HUNT_REPORT } from '../data/hunt-report.js';
 import { changedSlot } from '../hunt-view/hunt-report.js';
@@ -48,7 +49,7 @@ const what = (uses) => (nameOf(uses) ? sourceName(uses) : itemName(uses));
 /** WHAT EACH WORN IMBUEMENT DID, the server's counts [[imbuement, n]] as [its name, "18,420 extra damage"]. */
 export const imbueDid = (list) => (list || []).filter(([im]) => imbueRuleOf(im)).map(([im, n]) => [IMBUE_RULES[im].name, t('report.imb_' + imbueRuleOf(im).raises, { count: n, n: whole(n) })]);
 /** What each ability a Talent Tree teaches did, off the same counts: [[its name, "1,428,300 damage reflected"]]. */
-export const moveDid = (list) => (list || []).filter(([id]) => ABILITIES[id] && ABILITIES[id].tree).map(([id, n]) => [abilityName(id), t('report.move_' + id, { count: n, n: whole(n) })]);
+export const moveDid = (list) => (list || []).filter(([id]) => (ABILITIES[id] ? ABILITIES[id].tree : Object.values(ALWAYS_ON).some((a) => a.id === id))).map(([id, n]) => [abilityName(id), t('report.move_' + id, { count: n, n: whole(n) })]);
 export { pct as healthPct, what as usedName };   // the new interface's Details say them too (./windows/report-details.js)
 /** The lowest-health words in the house's voice: "from a Rat" for a swing (`swing`, a text key), "from Barn Spider's Venom Spray" for a
     spell (`spell`); `low` { pm, by, blow }, `o` the line's other values. */

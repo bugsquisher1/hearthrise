@@ -52,6 +52,14 @@ export const LIT_PROPS = Object.freeze({
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],
 });
 
+/** Light with no lit thing of its own to fall from, by map: [x, y, radius in tiles, tint]. */
+export const LIT_SPOTS = Object.freeze({
+  /* the Sewer: the well under the King's hall, and the torches' light where the King sits */
+  millrace_sewer: [[54.5, 23.6, 4.5, 'well'], [54.4, 20.6, 3, 'torch']],
+  /* Wickstead, the days its wheat burns */
+  'wickstead:burning': [[23.6, 18.3, 1.9, 'ember'], [25.7, 17.5, 1.5, 'ember'], [25.2, 20.1, 1.9, 'ember']],
+});
+
 /**
  * How light steps out: `steps` rings a pool, `fall` how fast they dim (the outermost barely shows, even on snow), `rag` the px its edge wanders, `wall` the depth (tiles) a ray reaches into rock, `squash` its flatness;
  * `hero` a hero's own small light (tiles), carried only on a ground dimmer than `dim`; `home` the share of a pool under a home's bright ceiling;

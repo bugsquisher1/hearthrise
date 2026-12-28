@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_powder_keg",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_powder_keg.png",
+  "frame": [
+    64,
+    47
+  ],
+  "anchor_px": [
+    32,
+    18
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Powder Keg: fire rolls outward in a ring and the staves fly."
+}

@@ -50,7 +50,7 @@ import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
-import { effectPm } from './status-effects.js';
+import { effectPm, sureCrit } from './status-effects.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
@@ -85,10 +85,10 @@ export function underEntrySteps(inst, u) {
 const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0);
 
 /** A ROOM READ AT EVERYONE'S OWN LEVEL (Tyler 2026-12-24): the Burning Tower, the Catacombs' descent (both `tower`) and a keyed hall (`hall`)
-    and an arena (`arena`, src/core/arena/fight.js) stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference
+    and an arena (`arena`, src/core/arena/fight.js) and a boss trial (`trial`, trial-rows.js) stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference
     health, moved by its rating over its Level (as a heal is everywhere), and a monster's blow is its row's own number, which the hero's health and
     rating answer: a floor or a boss is as hard as its row says, for every Level. Mana, food and drink are the item's own numbers there. */
-export const atOwnLevel = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string' || ground.arena === true);
+export const atOwnLevel = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string' || ground.arena === true || ground.trial === true);
 const onScale = (inst) => dangerOn(inst.world) && refLevelOf(inst.ground) !== null;
 /** Is the pipeline on for `inst`? On the Danger scale, on a ground whose row names the Level it was built for, and in a room read at own Levels. */
 export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || onScale(inst));
@@ -120,7 +120,8 @@ export function gearAgainSteps(ground, u, gearPm) {
   if (run) return ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000;
   /* (a room that is no ground names its own kit: the Damage tab's, src/shell/hit-numbers.js) */
   const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : ground;
-  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) : 0;
+  /* (a boss trial counts it again and again, `gearTimes`: a contest is worth dressing for, src/data/trials.js) */
+  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) * (row.gearTimes || 1) : 0;
 }
 const gearTwice = (gearPm, L) => ((POWER.groundGearPm - 1000) * (int(gearPm) - 1000 * L)) / 1000 / 1000;
 
@@ -330,7 +331,7 @@ export function blowAmount(inst, c) {
   const Lh = lvOf(isHero(hero) || !plain ? hero : inst.world.units.find(isHero));
   const R = plain ? 1000 * Lh : refRatingPm(inst.ground), L0 = plain ? Lh : refLevelOf(inst.ground);
   const mult = (Number.isFinite(c.mult) ? c.mult : 1000) / 1000;
-  let base, gap = 0, cond = 0;
+  let base, whole = 0, gap = 0, cond = 0;
   if (isRival(target)) ({ base, gap, cond } = rivalBlow(inst, c));
   else if (isMonster(target)) {
     /* a hero's blow at a monster (a source that has left: the reference) */
@@ -350,7 +351,7 @@ export function blowAmount(inst, c) {
     cond += stepsOf(c.el / 1000);
   } else {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
-    base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
+    base = whole = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
     if (target.roads) base *= roadTaken(inst, target, { party: statusMult(int(c.guardedPm)), foes: statusMult(Math.min(0, int(c.dealerPm))) / statusMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
     gap -= gearAgainSteps(inst.ground, target, c.ward ? target.wardPm : target.armorGearPm);
@@ -371,8 +372,10 @@ export function blowAmount(inst, c) {
   const roll = c.rng.int(1000 - sp, 1000 + sp);
   /* A CRITICAL HIT: its own draw, made only by a hero with a chance of one, after the blow's roll */
   const chance = isFoe(target) && isHero(source) ? critChancePm(source) : 0;
-  c.crit = chance > 0 && c.rng.chance(chance / 1000);
+  c.crit = (chance > 0 && c.rng.chance(chance / 1000)) || (isFoe(target) && isHero(source) && sureCrit(source, target, c.tag));
   const n = Math.max(1, Math.round(base * mult * (c.crit ? c.critMult : 1) * (roll / 1000) * ratioAt(steps)));
+  /* (a boss trial counts a blow before anything the hero wears took from it) */
+  if (inst.ground.trial === true) c.raw = Math.round(whole * mult * (roll / 1000));
   if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioAt(steps), roll, crit: c.crit, n });
   return n;
 }

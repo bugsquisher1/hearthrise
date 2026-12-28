@@ -27,6 +27,7 @@ import { renderMarket } from './windows/market-door.js';
 import { renderAlerts } from './widgets/alerts.js';
 import { renderReport } from './windows/report-door.js';
 import { renderCredits } from './windows/credits-door.js';
+import { renderPatchNotes } from './windows/patch-notes-door.js';
 import { renderAccount } from './windows/account-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap-door.js';
@@ -36,6 +37,7 @@ import { renderEventPlate } from './widgets/event-plate.js';
 import { renderHouse } from './windows/house-door.js';
 import { renderFarm } from './windows/farm.js';
 import { renderHonor } from './windows/honor-door.js';
+import { renderTrials } from './windows/trials-door.js';
 import { renderHearth } from './windows/hearth-door.js';
 import { renderHavora } from './windows/havora-door.js';
 import { renderTallyHud } from './widgets/tally-hud.js';
@@ -119,6 +121,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   farm: renderFarm,
   tally: renderTally,
   honor: renderHonor,
+  trials: renderTrials,
   hearth: renderHearth,
   havora: renderHavora,
   house: renderHouse,
@@ -149,6 +152,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   settings: renderSettings,
   report: renderReport,
   credits: renderCredits,
+  'patch-notes': renderPatchNotes,
   account: renderAccount,
   'plan-share': renderPlanShare,
   'game-master': renderGameMaster,

@@ -15,7 +15,7 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { rivalsOf } from '../../../data/abilities.js';
+import { isUltimate, rivalsOf } from '../../../data/abilities.js';
 import { biggestBlowOn } from '../../../core/hunt/pull-cycle.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../../../session/hunt-sections.js';
@@ -24,6 +24,7 @@ import { carriedOf, equipmentOf, skillsOf } from '../../../session/item-sections
 import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -31,7 +32,7 @@ import { actionName, healRisk, sharedCooldownWith, tabOf } from '../../action-fa
 import { statusCard } from '../../status-words.js';
 import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
-import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlot } from '../../bar-draft.js';
+import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlots } from '../../bar-draft.js';
 import { abilitySlots, roomAtEnd } from '../../bar-groups.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
@@ -46,7 +47,7 @@ import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
 import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
-import { condTip, metricOf, whenHtml, within } from './when.js';
+import { condTip, metricOf, noteName, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
 const WALL = Object.freeze({ w: 166, h: 36 });
@@ -73,12 +74,13 @@ function read(ctx, v, s, lastTab) {
   wires[s.open] = d.action.id ? d : null;
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null, risk = healRisk(d, blow, vitals.hpMax), party = p ? p.members.length : 1, shown = shownRows(table, listed, v.all);
   return { cs, set, tab, facts, table, picked, hover, strip, wires, vitals, shown, risk: risk && Number.isFinite(risk.at) ? { ...risk, max: vitals.hpMax } : null, alone: party < 2,
-    note: setupState(d, party, set.role), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
-    /* the ability this one competes with, and whether a Save takes it off another slot of the bar */
-    rivalOf: (id) => { const all = rivalsOf(id), k = rivalSlot(wires, s.open, { type: 'ability', id }), out = k >= 0 ? wires[k].action.id : s.out && all.includes(s.out.slot.action.id) ? s.out.slot.action.id : null;
-      return { rival: out ? abilityName(out) : all.map(abilityName).join(', '), replaces: !!out }; },
-    /* what a Save takes off the bar for the pick: the action its slot held, and the other of a pair out of its own slot */
-    gone: [s.was && d.action.id && keyOf(s.was.action) !== keyOf(d.action) ? s.was.action : null, s.out ? s.out.slot.action : null].filter(Boolean).map((a) => actionName(a)),
+    note: setupState(d, party, set.role, wires), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
+    /* the abilities this one competes with, and whether a Save takes one off another slot of the bar. An Ultimate names what it blocks: that a hero has one of
+       them is a row of its own (facts.js) */
+    rivalOf: (id) => { const all = rivalsOf(id), on = rivalSlots(wires, s.open, { type: 'ability', id }).map((k) => wires[k].action.id), out = on.concat(s.out.map((o) => o.slot.action.id).filter((x) => all.includes(x) && !on.includes(x)));
+      return { rival: (out.length ? out : all.filter((x) => !isUltimate(id) || !isUltimate(x))).map(abilityName).join(', '), replaces: out.length > 0 }; },
+    /* what a Save takes off the bar for the pick: the action its slot held, and each rival out of its own */
+    gone: [s.was && d.action.id && keyOf(s.was.action) !== keyOf(d.action) ? s.was.action : null, ...s.out.map((o) => o.slot.action)].filter(Boolean).map((a) => actionName(a)),
     /* the pick casts on its own runes, another row on what a pick starts with */
     actionOf: (r) => (picked && r === picked ? d.action : startSupply(r.action, set.store)),
     /* the share of Health (or Mana) the slot's own first test uses it at */
@@ -109,6 +111,8 @@ export function patchAction(host, ctx, v, lastTab) {
   if (!on) { if (!host.firstElementChild) text(host, t('controls.loading')); return; }
   if (!host.querySelector('.cfa')) {
     host.innerHTML = FRAME;
+    /* a phone's details hold when it is used and its order too: one sheet says all of the pick (src/styles/phone-lists.css) */
+    if (phoneLook(ctx.doc)) host.querySelector('.cfa-side').append(host.querySelector('.cfa-when'), host.querySelector('.cfa-prio'));
     attr(host.querySelector('.cfa-groups'), 'aria-label', t('configure.slots'));
     attr(host.querySelector('.cfa-list'), 'aria-label', t('configure.list'));
     host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'ironhud.clear') + press('cancel', 'ironhud.discard') + press('save', 'ironhud.save', true));
@@ -191,7 +195,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   if (kind === 'leave') return [() => IK.tip({ name: t('configure.leave') }, '<p>' + esc(t(runeSupplyOf(d.action).own.length ? 'configure.leave_tip' : 'configure.leave_off')) + '</p>'), false];
   const q = read(ctx, v, s, lastTab);
   if (kind === 'risk') return q.risk ? [() => IK.tip({ name: t('configure.risk') }, '<p>' + esc(t('configure.risk_tip')) + '</p>'), false] : null;
-  if (kind === 'note') return q.note.k ? [() => IK.tip({ name: q.note.k === 'waits' ? t('configure.waits', { n: q.note.need }) : t('configure.never') }, '<p>' + esc(q.note.text) + '</p>'), false] : null;
+  if (kind === 'note') return q.note.k ? [() => IK.tip({ name: noteName(q.note) }, '<p>' + esc(q.note.text || t('configure.kept_tip')) + '</p>'), false] : null;
   return kind === 'rune' || kind === 'store' ? [() => runeTip(d.action, q.facts, id, kind === 'store'), false] : null;
 }
 

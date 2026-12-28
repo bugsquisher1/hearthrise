@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_dont_let_go",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_dont_let_go.png",
+  "frame": [
+    61,
+    52
+  ],
+  "anchor_px": [
+    32,
+    26
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Don’t Let Go: the spear point drives in and pushes on, dust behind it."
+}

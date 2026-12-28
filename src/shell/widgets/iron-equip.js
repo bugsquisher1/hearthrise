@@ -135,11 +135,13 @@ export function patchEquip(pane, ctx, n, msg) {
   /* where to get one: the job that makes it, then the Market on it */
   const ways = (id) => wherePlaces(id).map((p) => linkHtml(p.words, targetOf(p.place))).concat(linkHtml(t('panes.market'), { ...targetOf({ kind: 'market' }), find: id })).join('');
   const shop = firingFor(p, worn, qty(worn)), { list: offered, get } = ammoOffers({ role: n.role, arm: n.arm, bag: n.bag, bank: bankOf(cs), worn, skills: skillsOf(cs), set: n.set, hunting, onBar }), list = offered.filter((r) => !shop || !r.store || r.store.id !== shop.id), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
+  /* the rest of it waits in Storage: 2 Carried in red over a list that left out 2,013 read as lost (play review, 2026-12-28) */
+  const stored = (id) => { const n = ((bankOf(cs) || []).find((r) => r.id === id) || { qty: 0 }).qty; return n > 0 ? '</small><small class="hi-more">' + t('prep.plus_storage', { n: whole(n) }) : ''; };
   const uses = !!worn && !!p.next && p.next.id === worn;
   /* THE SHOP'S ARROWS FLYING FOR A WORN KIND THAT RAN OUT (played through 2026-12-24: "Steel Arrows, 0 Carried" while Plain Steel Arrows flew): what is shot
      stands first, with its price, and the kind it stands in for under it, None Left */
   const flies = shop ? row(shop.id, 'shop', t('ironhud.used_first'), [gold(shop.price), shop.sheaf > 1 ? t('ironhud.shop_shots', { n: shop.sheaf }) : t('ironhud.shop_each')], '') : '';
-  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + flies + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : shop ? t('ironhud.none_left') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried')], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + flies + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : shop ? t('ironhud.none_left') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried') + stored(worn)], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
     + (list.length || !get.length ? IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq is-pick">' + list.map(offer).join('') + '</ol>' : none(t('ironhud.no_' + p.of))) : '')
     + (get.length ? IK.sec(t('ironhud.not_owned')) + '<ol class="is-eq is-get">' + get.map((r) => row(r.id, 'none', '', null, r.short ? need(r.id) : ways(r.id))).join('') + '</ol>' : '');

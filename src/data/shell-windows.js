@@ -52,6 +52,7 @@
 // Tyler 2026-12-20 ("opening windows is cluttering") ONE window is open at a time; only a `beside` pair shares the screen.
 //   beside   [ids]: windows that dock side by side past the dock's 60% (the bag and the window a bag task needs:
 //            Storage, the Shop, Character), so at 1440 neither closes the other
+//   interrupts true: the game opens it by itself, so shutting it gives back the windows it took the place of
 //   over     true: wider than the dock (Hunts, Hunt prep), it lies over the docked windows and closes none
 //   rise     true: in town it rises over the bottom bar whenever its content needs more than the dock leaves, at any
 //            screen height (window-fit.js; any other window rises only on a short World, window-manager.js DOCK_ROOM_PX)
@@ -184,7 +185,7 @@ export const SHELL_WINDOWS = Object.freeze([
      from the top and its presses stay in view while it scrolls above the bar; on a short World (UI audit 2026-11-18 #1: 404 px of a 1,194 px
      card) it rises as any window does (window-fit.js, DOCK_ROOM_PX); 460 as the away card, so its foot's presses keep one row (AW-95, 2026-12-21:
      Next, Hunt again and Open Inventory wrapped at 420 and pushed the first find under the foot at 1366x768) */
-  Object.freeze({ id: 'hunt-summary', size: 'r', label: 'Hunt summary', key: 'l', glyph: 'uiCheck', width: 460, object: 'ledger', launcher: false }),
+  Object.freeze({ id: 'hunt-summary', size: 'r', interrupts: true, label: 'Hunt summary', key: 'l', glyph: 'uiCheck', width: 460, object: 'ledger', launcher: false }),
   Object.freeze({ id: 'hud', label: 'HUD Layout', key: 'u', glyph: 'uiSettings', width: 410, size: 's', ironWidth: 480, object: 'plain', launcher: false }),
   /* One bar slot: what it does and when (opened by a press on a bar slot, in town or in a hunt). */
   Object.freeze({ id: 'configure-action', label: 'Configure Action', key: 'k', glyph: 'uiTarget', width: 880, object: 'plain', launcher: false, modal: true, help: 'windows.help_configure',
@@ -216,6 +217,9 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Leaderboards (lane/b-leaderboards, 2026-10-31; named by Tyler 2026-11-01): Havora's heroes in order, one board at a
      time, every place and number the server's (src/data/honor-roll.js names the boards). */
   Object.freeze({ id: 'honor', size: 'm', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, ironWidth: 860, object: 'book' }),
+  /* BOSS TRIALS (3281-boss-trials.sql; src/data/trials.js): one hero against the week's boss, three boards. No icon and no key: Leaderboards shows its press
+     once the server answers for it (its switch, boss_trials). */
+  Object.freeze({ id: 'trials', size: 'l', label: 'Boss Trials', key: null, noShortcut: true, launcher: false, glyph: 'uiTrophy', width: 460, ironWidth: 1114, object: 'book' }),
   /* beside Character: another hero's gear read against your own (one window at a time, Tyler 2026-12-20) */
   Object.freeze({ id: 'inspect', size: 'm', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, ironWidth: 860, object: 'doll', launcher: false, beside: Object.freeze(['character']) }),
   /* REPORT A PLAYER (1326-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */
@@ -228,6 +232,8 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'settings', size: 'm', ironWidth: 880, label: 'Settings', key: 'escape', group: 'menu', glyph: 'uiSettings', width: 540, object: 'plain', escape: true }),
   /* A player's problem report, straight to the team through the bug-report bridge (also in Settings, Help: a phone's way in). */
   Object.freeze({ id: 'report', label: 'Report a Problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
+  /* The newest release's notes (week audit 101: hero select alone had them). No key: every letter is taken; the Menu and the update's alert open it. */
+  Object.freeze({ id: 'patch-notes', label: 'Patch Notes', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, size: 's', ironWidth: 640, object: 'plain' }),
   /* Who made the icons, fonts and libraries (src/data/credits.js; the icons' CC BY 3.0 asks for it). Settings, Help opens it: no key, no icon. */
   Object.freeze({ id: 'credits', label: 'Credits', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 460, size: 's', ironWidth: 620, object: 'plain' }),
   /* YOUR ACCOUNT (1322-account-privacy.sql): a copy of your data, and Delete account. Reached only from Settings, Account, as its page. */

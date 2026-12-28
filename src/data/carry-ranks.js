@@ -20,9 +20,11 @@ import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 
 export const CARRY_RAISE = Object.freeze({ hoursPm: 1500, parts: 2 });
 
-/* A SIGNATURE WEAPON'S UPGRADE (Tyler, 2026-12-24; src/core/signature-upgrade.js): it takes a better weapon's item Level and stats at Carry Over's gold for
-   this many Trait steps on that weapon, four times a rank III Trait's ten (his price the same day). Gold only, no parts and no Work time. */
-export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });
+/* A SIGNATURE'S UPGRADE (Tyler, 2026-12-24 for weapons, 2026-12-27 for armor and shields; src/core/signature-upgrade.js): it takes a better item's item
+   Level and stats at Carry Over's gold for this many Trait steps on that item. A weapon's 40 is his price, four times a rank III Trait's ten. Every other
+   slot pays the same for what it adds: 40 x its share of a hero's gear beside the weapon's (gear-steps.js GEAR_STEPS.slotPm, 360), to the nearest step
+   (tests/signature-upgrade-db.mjs SU-10). Gold only, no parts and no Work time. A slot with no row here has no upgrade (jewelry). */
+export const SIGNATURE_UPGRADE = Object.freeze({ steps: Object.freeze({ weapon: 40, body: 11, pants: 8, shield: 7, helmet: 6, boots: 5, gloves: 5, cape: 5, belt: 4 }) });
 
 /** The item Level each Trait rank starts at on carried gear, rank I first: the lowest gear a ground that rolls the rank drops. */
 export const CARRY_RANK_FROM = Object.freeze(GEAR_STEPS.traitSteps.map((_, i) => (i === 0 ? 0

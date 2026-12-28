@@ -9,7 +9,7 @@
 //     Carry onto   one row a plain piece from the bag or Storage, a radio group: the pick repaints the stage and the foot
 //     the foot     the one sentence in the way · Parts · Work · [Carry over · 35,452 gp]
 // Once carried the page stays: the new piece with its Traits, and Equip.
-// A Signature weapon has no Trait to carry: on one, this page is its upgrade (upgrade.js), with the same list, keys and Back.
+// A Signature has no Trait to carry: on one, this page is its upgrade (upgrade.js), with the same list, keys and Back.
 // EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece), the Traits' new ranks with it;
 // nothing here prices, ranks or checks a rule. The press is OFF until that answer says it may go, and the line over it says why. The first
 // press asks (the piece's base is destroyed: armed-ask.js), the second sends ONE hr_carry_over at the fee the button shows.
@@ -151,6 +151,7 @@ export function patchCarry(page, st, ctx, o) {
   text(page.querySelector('.hw-co-lead > span'), done ? t('carry.lead_done', { base: pieceName(p), traits: named(p.traits) }) : t(empty ? 'carry.lead_none' : 'carry.lead', { traits: names(p.traits) }));
   prop(page.querySelector('.hw-co-lead > .hs-goto'), 'hidden', !!done);
   const stage = page.querySelector('.hw-co-stage');
+  if (!!done !== stage.classList.contains('is-done')) page.querySelector('.hw-co-scroll').scrollTop = 0;   // what was made is told at the top
   cls(stage, 'is-done', !!done);
   markup(stage, stageHtml(ctx, st, p, row, done, empty));
   /* one piece to carry onto: the stage alone shows it */
@@ -159,7 +160,7 @@ export function patchCarry(page, st, ctx, o) {
   prop(page.querySelector('.hw-co-h'), 'hidden', go.length < 2);
   const held = list.contains(page.ownerDocument.activeElement);
   markup(list, go.length < 2 ? '' : go.map((x) => rowHtml(ctx, p, x, x === row)).join(''));
-  if (held && !sc.carryHand) sc.carryHand = 'row';
+  if (held && !sc.carryHand) sc.carryHand = 'back';
   const no = page.querySelector('.hw-co-cant');
   prop(no, 'hidden', !cant.length);
   text(no.querySelector('summary'), cant.length ? t('carry.cant', { count: cant.length }) : '');
@@ -208,7 +209,7 @@ export function actCarry(st, action, el, repaint, send) {
     const id = el.getAttribute('data-piece');
     if (sc.pending || !freePiece(st, id)) return true;
     dropAsk(sc);
-    Object.assign(sc, { carry: id, carryTo: null, carryDone: null, carryHand: 'row', msg: '', msgAt: null });
+    Object.assign(sc, { carry: id, carryTo: null, carryDone: null, carryHand: 'top', msg: '', msgAt: null });
     if (!upgrades(freePiece(st, id))) askCarry(st.account, st.cs, id, true, repaint);
     repage(st, repaint);
     return true;

@@ -112,7 +112,7 @@ const mutants = [
   { name: 'a caster names a row that is not there', case: 'rows-validate', edits: [[MON, "    spells: ['smoke_pot'],\n", "    spells: ['smoke_pots'],\n"]] },
   { name: 'a spell no monster casts', case: 'rows-validate', edits: [[MON, "    spells: ['venom_spray'],\n", '']] },
   { name: 'a mark with no fair warning', case: 'rows-validate', edits: [[MS, "shape: 'ring', r: 1, range: 1, windupMs: 1600,", "shape: 'ring', r: 1, range: 1, windupMs: 1000,"]] },
-  { name: 'a cone that reads a radius', case: 'rows-validate', edits: [[MS, "n: 'Tail Lash', shape: 'cone', len: 2, range: 1,", "n: 'Tail Lash', shape: 'cone', len: 2, r: 1, range: 1,"]] },
+  { name: 'a cone that reads a radius', case: 'rows-validate', edits: [[MS, "n: 'Mace Swing', shape: 'cone', len: 2, range: 1,", "n: 'Mace Swing', shape: 'cone', len: 2, r: 1, range: 1,"]] },
   { name: 'a spell on a monster no ground spawns', case: 'every-caster-plays',
     edits: [[MON, "  bog_vine: {", "  bog_vine: { spells: ['spore_cloud'],"]] },
   { name: 'the Rat King leads with his pulse', case: 'boss-kits', edits: [[MON, "party takes */\n    spells: ['tail_lash', 'squeal'],", "party takes */\n    spells: ['squeal', 'tail_lash'],"]] },

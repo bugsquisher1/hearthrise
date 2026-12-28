@@ -25,6 +25,7 @@ import { forgePiece, pickForged } from '../../session/hearth-forge.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { pieceName, standingWord, traitRules, traitWords } from '../piece-words.js';
 import { traitAttr } from '../trait-tip.js';
+import { hitOnPiece } from '../trait-stack.js';
 import { needGoldWords, purseShort, runIntent } from '../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../armed-ask.js';
 import { outHunting } from '../training-words.js';
@@ -61,8 +62,11 @@ const traitHtml = (r, extra = '', c = '') => '<li class="hg-trait' + c + '"><b>'
 export function sceneHtml(ctx, sc) {
   const s = readOf(ctx, sc), { held, done } = s;
   if (held) {
+    /* a Trait that would count for nothing on this hero says so beside its Pick */
+    const account = ctx.account, heroes = account && typeof account.characters === 'function' ? account.characters() : [ctx.character];
+    const clash = (id) => { const hit = hitOnPiece(id, { ...held, traits: held.traits.concat({ id, rank: held.forge.rank }) }, heroes, ctx.character); return hit ? IK.row(t('details.no_stack'), hit, { tone: 'loss' }) : ''; };
     return '<div class="hg-offer' + (sc.fShow ? ' is-shown' : '" data-hs-act="forge-skip') + '"><h4>' + esc(t('forge.choose')) + '</h4><ul class="hg-cards">' + traitRules({ traits: held.forge.offer.map((id) => ({ id, rank: held.forge.rank })) }).map((r, i) => traitHtml(r,
-      IK.btn(sc.pending && sc.fPick === held.forge.offer[i] ? t('forge.picking') : t('forge.pick'), { act: 'forge-pick', primary: true, off: sc.pending || s.out, attrs: { 'data-trait': held.forge.offer[i], 'aria-label': t('forge.pick') + ': ' + r.head } }))).join('')
+      clash(r.id) + IK.btn(sc.pending && sc.fPick === held.forge.offer[i] ? t('forge.picking') : t('forge.pick'), { act: 'forge-pick', primary: true, off: sc.pending || s.out, attrs: { 'data-trait': held.forge.offer[i], 'aria-label': t('forge.pick') + ': ' + r.head } }))).join('')
       + '</ul>' + well(itemIconHtml(ctx.glyphs, held), pieceName(held)) + '</div>';
   }
   if (done) {

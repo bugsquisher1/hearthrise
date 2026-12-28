@@ -83,11 +83,13 @@ const { WORK_BENCH_GOODS, TOOL_WEARS_FROM } = await mod('src/data/bench-goods.js
 const { askJobQuotes, jobListOf } = await mod('src/session/job-quotes.js');
 const { wageListPrice, wage } = await mod('src/data/wage.js');
 const { toolPrice } = await mod('tools/gen-work-benches.mjs');
+const { isShutKind } = await mod('src/session/open-jobs.js');
 
 const HOUR = 3600000, MIN = 60000, DAY_MS = 86400000;
 const LIFE = WORK_TOOL.hours * HOUR;
 const CAT = T.tradeCatalogue();
-const RECIPES = T.jobRecipes(CAT);
+/* every job the server lists: a closed one (ships 'later') has no row, tests/trade-jobs.mjs TJ-SHUT */
+const RECIPES = T.jobRecipes(CAT).filter((r) => !isShutKind(r.kind));
 const TOP = Object.fromEntries(Object.keys(WORK_BENCHES.trades).map((t) => [t, Math.max(...RECIPES.filter((r) => r.trade === t).map((r) => T.benchTierOf(r.R)))]));
 /* the fastest any job goes: the top workstation's pace and the fastest fitting's */
 const PACE_TOP = Math.floor((T.benchPacePm(WORK_BENCHES.hours.length) * Math.max(...Object.values(WORK_FITS).map((f) => f.pacePm))) / 1000);

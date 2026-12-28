@@ -4,7 +4,7 @@
 //   pieceName(p)          the piece's name: its Signature's, else its base item's
 //   traitWords(p)         each Trait's name and rank in Roman numerals, joined by " · "; '' for a Signature (the piece is its rule). The
 //                         names are the hunt view's own resolver's (src/render/source-names.js), so no screen file reads the Trait table
-//   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
+//   traitRules(p)         [{ id, head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
 //                         Both take a piece or a PLAIN ITEM'S ID: a named piece that always carries a Trait (a Tower weapon, the Barrow-King's
 //                         Mantle: source-names.js itemTraits, the server's hr_piece_fixed) reads as one
 //   nameWithTraits(p)     its name and then its Traits, "<name> · <Trait> III" (a piece or an item id; its name alone with none):
@@ -19,8 +19,9 @@
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
-//                         `cue`: a sealed Very Rare or Signature is a big moment, with a chime of its own (sounds.js `find`) and its words in
-//                         lines (`find`: hero and ground, the Seal; widgets/alerts.js). A sealed find's press opens the Hunt Report on its Seal;
+//                         `cue`: every find chimes as it falls, a rarer one longer (sounds.js `rare`, `find`, `signature`; owner 2026-12-26: a
+//                         Rare seal went by in silence), and `find` is its words in lines (the hero, the Seal), drawn large by
+//                         widgets/alerts.js, largest for a big find (isBigFind). A sealed find's press opens the Hunt Report on its Seal;
 //                         one found opened (Auto-Open Seals) reads its standing and hero, its name and its Traits there
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
@@ -49,8 +50,13 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'hearthforged', 'signature'
 /* the section's finds a frame carries (an unviewed hero's) are news while they are this fresh on the server's clock; older ones are the
    return card's line (away.js) */
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
+/* ...and for how long a gift is: it may come while the player is away for the night, and no report says it (review 2026-12-28) */
+export const GIFT_NEWS_MS = 3 * 86400000;
 /* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
 export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
+
+/* ...and the chime each find plays as it falls (sounds.js): the rarer, the longer */
+const findCue = (p) => { const std = standingOf(p); return std === 'signature' ? 'signature' : std === 'very_rare' ? 'find' : 'rare'; };
 
 /* the class a piece's row wears for its standing's ink (summary.css) */
 export const standingClass = (p) => 'is-' + standingOf(p);
@@ -70,7 +76,7 @@ export function nameWithTraits(p) {
   return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');
 }
 export function traitRules(p) {
-  return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
+  return traitsOf(p).map((tr) => ({ id: tr.id, head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
 /* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
@@ -112,12 +118,12 @@ export function pieceNewsOf(cs, told, who, nowMs) {
     id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
     /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
     ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: reportWord(),
-      ...(isBigFind(p) ? { cue: 'find', find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } } : {}) }
+      cue: findCue(p), find: { lead: who, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } }
       : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-        ...(isBigFind(p) ? { cue: 'find', find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } } : {}) }),
+        cue: findCue(p), find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
     hero: who, place, at: p.atMs }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
-  const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
+  const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= GIFT_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({
     id: 'gift:' + p.id, kind: 'rare', session: null, item: p.base, piece: p,
     text: t('item.piece_given_by', { standing: standingWord(p), by: p.given.by, hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),

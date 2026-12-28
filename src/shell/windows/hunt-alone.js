@@ -3,7 +3,7 @@
 // ground by itself, one press (two intents in order; the second only after the server said the first). The leader and the rest are untouched: a hero
 // only ever moves itself. Everything that would keep it home is judged and asked BEFORE it leaves, as a hero alone, or a refused hunt leaves it with no party.
 //   aloneBlock(cs)              why the hunt would be refused (hr_hunt_enter_check: its job, a full bag, no Stamina), or ''
-//   aloneAsk(cs, hunt)          the one ask of ../go-ask.js for this hero alone, or null
+//   aloneAsk(cs, hunt)          the ask before it leaves: always at least "Leave the party?" (`only`), then what ../go-ask.js asks of this hero alone
 //   goAlone(cs, sc, repaint)    the press
 // ════════════════════════════════════════════════════════════════════════
 import { huntAgainOf, againWithBag } from '../../hunt-view/summary-model.js';
@@ -24,7 +24,8 @@ export function aloneBlock(cs) {
 
 export function aloneAsk(cs, hunt) {
   const ask = goAskOf(cs, hunt, { party: null, heroes: [cs], dry: dryWords([cs], hunt), yard: yardWords([cs]) });
-  return ask && { ...ask, key: 'alone:' + ask.key };
+  const leave = t('party.leave_ask');
+  return ask ? { ...ask, key: 'alone:' + ask.key, words: leave + ' ' + ask.words } : { key: 'alone:leave', words: leave, only: true };
 }
 
 export function goAlone(cs, sc, repaint) {

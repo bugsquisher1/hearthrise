@@ -9,6 +9,8 @@
 //                 side's deaths, the first to rules.toKills ends it, and the film has every life and the same score
 //   AF-FLAG       Capture the Flag: a flag is dropped where its carrier falls and goes home when touched by its own or left lying, a capture needs the carrier's own
 //                 flag at its stand, a carrier runs slower, the third capture ends it, four guards never leave for the other flag, and the film shows each where it is
+//   AF-LEAD       a leader on Follow the Leader goes for the lowest HP, so a party on it does what one on Lowest HP does; three alike deal less, and each mode has its own row
+//   AF-RUNNER     every party has a hero that takes the flag, whatever it carries or is told, and all-ranged parties meet, hit and score (2026-12-27)
 //   AF-FADE       healing fades: nothing before ARENA_FIGHT.fadeFromMs, never past fadeMostPm
 //   AF-FREE       a fight reads no hero: a pick naming a Level, gear or gold is the same fight without them
 //   AF-PARTY      readParty takes four different heroes with a known weapon and target, and nothing else a request carries
@@ -28,8 +30,8 @@ async function load(root) {
 
 const four = (weapons, target = 'leader', after = 'nearest') => ({ after, heroes: weapons.map((weapon) => ({ weapon, target })) });
 const EVEN = four(['shield', 'spirit_blades', 'ranged', 'restoration']);
-/* hand to hand, where acting first tells the most */
-const BRAWL = four(['shield', 'club', 'dual_axe', 'restoration']);
+/* four hand to hand, each on its nearest, where acting first tells the most (5% of 60 with the planted fault, 45% without) */
+const BRAWL = four(['spirit_blades', 'club', 'dual_axe', 'scythe'], 'nearest');
 const RED = four(['shield', 'destruction', 'dual_axe', 'restoration'], 'healer');
 const said = (f) => JSON.stringify([f.winner, f.places, f.ms, f.why, f.heroes, f.events]);
 
@@ -47,6 +49,14 @@ const cases = {
     for (let i = 0; i < N; i++) { const f = F.arenaFight({ mode: 'duel', parties: [BRAWL, BRAWL], seed: 'even' + i }); if (f.winner === 0) won++; else if (f.winner === null) drawn++; }
     const pct = Math.round((100 * (won + drawn / 2)) / N);
     return pct < 30 || pct > 70 ? 'the first of two identical parties won ' + pct + '% of ' + N : null;
+  },
+  'AF-LEAD'({ F, D }) {
+    const lead = (target) => ({ heroes: ['shield', 'spirit_blades', 'ranged', 'restoration'].map((weapon, i) => ({ weapon, target: i ? 'leader' : target })) });
+    const [follow, weakest, nearest] = ['leader', 'weakest', 'nearest'].map((t) => said(F.arenaFight({ mode: 'duel', parties: [lead(t), EVEN], seed: 'lead' })));
+    if (follow === nearest || follow !== weakest) return 'a leader on Follow the Leader does not go for the lowest HP';
+    const bows = (n) => D.arenaDealt('deathmatch', four([...Array(n).fill('ranged'), ...['shield', 'spirit_blades', 'club'].slice(0, 4 - n)]).heroes, 0);
+    if (!(bows(1) === bows(2) && bows(2) > bows(3) && bows(3) > bows(4))) return 'one to four Bows deal ' + [1, 2, 3, 4].map(bows);
+    return D.arenaDealt('ranked', EVEN.heroes, 1) !== D.arenaDealt('duel', EVEN.heroes, 1) || D.arenaDealt('flag', EVEN.heroes, 1) === D.arenaDealt('duel', EVEN.heroes, 1) ? 'a mode reads another mode’s damage' : null;
   },
   'AF-ENDS'({ F, D, P }) {
     for (const [mode, parties] of [['duel', [EVEN, RED]], ['last_party', [EVEN, RED, EVEN, RED]], ['duel', [four(['shield', 'shield', 'restoration', 'restoration']), four(['shield', 'shield', 'restoration', 'restoration'])]]]) {
@@ -118,11 +128,25 @@ const cases = {
       if (on.x !== 20.5 || !(on.hop > 0) || before.x !== stands[k][0]) return 'the film draws a taken flag at ' + on.x + ', ' + on.y;
     }
     const guards = { ...EVEN, heroes: EVEN.heroes.map((h) => ({ ...h, job: 'guard' })) };
-    const still = F.arenaFight({ mode: 'flag', parties: [guards, guards], seed: 'g' });
+    const stand = (hs) => hs.map((h) => h.job || D.ARENA_JOB_OF(h.weapon));   // the jobs as they are named, with no runner put in: only a test plays that
+    const still = F.arenaFight({ mode: 'flag', parties: [guards, guards], seed: 'g', jobs: stand });
     if (still.ms !== D.ARENA_QUIET_MS || still.why !== 'time' || still.winner !== null) return 'two parties of guards stood ' + still.ms + ' ms';
     if (F.arenaFight({ mode: 'flag', parties: [guards, EVEN], seed: 'g', cut: () => true }) !== null) return 'a fight cut short was played on';
-    if (F.arenaFight({ mode: 'flag', parties: [guards, EVEN], seed: 'g' }).flags.some((e) => e.side === 'b')) return 'a party of guards went for the flag';
+    if (F.arenaFight({ mode: 'flag', parties: [guards, EVEN], seed: 'g', jobs: stand }).flags.some((e) => e.side === 'b')) return 'a party of guards went for the flag';
     return !won ? 'no fight of 12 was won' : !waited ? 'no carrier ever waited for its own flag' : null;
+  },
+  'AF-RUNNER'({ F, D, P }) {
+    const jobs = (weapons, job) => D.arenaJobs(four(weapons).heroes.map((h) => ({ ...h, ...(job ? { job } : {}) }))).join();
+    const want = [[['crossbow', 'crossbow', 'crossbow', 'crossbow'], null, 'run,fight,guard,guard'], [['restoration', 'ranged', 'sword', 'club'], null, 'fight,guard,run,fight'], [['restoration', 'ranged', 'ranged', 'crossbow'], null, 'fight,run,guard,guard'],
+      [['shield', 'ranged', 'sword', 'restoration'], null, 'run,guard,fight,fight'], [['shield', 'sword', 'ranged', 'restoration'], 'guard', 'run,fight,guard,guard'], [['restoration', 'restoration', 'restoration', 'restoration'], null, 'run,fight,fight,fight']];
+    for (const [w, job, is] of want) if (jobs(w, job) !== is) return w + (job ? ' on ' + job : '') + ' do ' + jobs(w, job) + ', not ' + is;
+    let caps = 0;
+    for (const w of ['crossbow', 'ranged']) for (let i = 0; i < 4; i++) {
+      const f = F.arenaFight({ mode: 'flag', parties: [four([w, w, w, w]), four([w, w, w, w])], seed: 'four' + i });
+      if (P.arenaTally(f).some((r) => !(r.damage > 0))) return 'four of ' + w + ' against four: a hero never lands a hit';
+      caps += f.score[0] + f.score[1];
+    }
+    return caps ? null : 'four ranged heroes against four never carry a flag home';
   },
   'AF-FADE'({ S, D }) {
     const A = D.ARENA_FIGHT;
@@ -149,6 +173,8 @@ const cases = {
 const STEP = 'src/core/hunt/arena-step.js', FLAGS = 'src/core/hunt/arena-flags.js', PARTY = 'src/core/arena/party.js', FIGHT = 'src/core/arena/fight.js';
 const mutants = [
   { name: 'the first party always acts first, whole', case: 'AF-EVEN', edits: [[STEP, '  w.units = units; staleIndex(inst);', '  w.units = all.flat(); staleIndex(inst);']] },
+  { name: 'the leader goes for its nearest', case: 'AF-LEAD', edits: [['src/core/hunt/targeting.js', 'if (isPlaced(u) && leaderFor(inst, u) === u) return ORDER.weakest();', '']] },
+  { name: 'four alike deal as one', case: 'AF-LEAD', edits: [['src/data/arena.js', '1000, 1000, 1000, 950, 850', '1000, 1000, 1000, 1000, 1000']] },
   { name: 'a kept fight draws other dice', case: 'AF-SAME', edits: [[FIGHT, "hashSeed('arena', seed)", "hashSeed('arena', seed + keep)"]] },
   { name: 'the winner is the first of the best', case: 'AF-ENDS', edits: [[FIGHT, 'winner: best.length === 1 ? best[0] : null', 'winner: 0']] },
   { name: 'a kill is nobody’s', case: 'AF-ENDS', edits: [[PARTY, 'if (from) from.kills++;', '']] },
@@ -164,6 +190,9 @@ const mutants = [
   { name: 'two parties of guards stand out the time', case: 'AF-FLAG', edits: [['src/core/arena/fight.js', ' && !quiet()', '']] },
   { name: 'a carrier runs as fast as ever', case: 'AF-FLAG', edits: [[FLAGS, 'u.speed = Math.floor((u.speed * ARENA_FLAG.carryPm) / 1000);', '']] },
   { name: 'a flag left lying goes home at once', case: 'AF-FLAG', edits: [[FLAGS, 'ms - f.downMs >= ARENA_FLAG.lieMs', 'ms - f.downMs >= 0']] },
+  { name: 'four guards are left on guard', case: 'AF-RUNNER', edits: [['src/data/arena.js', "  jobs[order[0]] = 'run';\n", '']] },
+  { name: 'the healer runs first', case: 'AF-RUNNER', edits: [['src/data/arena.js', "=== 'restoration' ? 2 : 0", "=== 'restoration' ? 0 : 0"]] },
+  { name: 'one runner alone against three guards', case: 'AF-RUNNER', edits: [['src/data/arena.js', "jobs[order[1]] = 'fight'", "jobs[order[1]] = 'guard'"]] },
   { name: 'a guard goes for the flag', case: 'AF-FLAG', edits: [[FLAGS, "u.job === 'run' && theirs", "u.job !== 'fight' && theirs"]] },
   { name: 'the film leaves a taken flag on its stand', case: 'AF-FLAG', edits: [['src/hunt-view/arena-film.js', "last.what === 'home' ||", "last.what === 'take' || last.what === 'home' ||"]] },
   { name: 'one hero four times', case: 'AF-PARTY', edits: [[PARTY, ' || heroes.some((o) => o.slot === h.slot)', '']] },

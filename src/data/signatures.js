@@ -430,11 +430,12 @@ export const SIGNATURES = Object.freeze({
      STRENGTHS, seven real parties, Bold at Depth 25, one hero on the weapon, kills against the same hero with none (four one-hour hunts each,
      on v0.3.52's joined set): Come-Along +2 to 8% (at its full strength it was +4 to 13%), Sower's Regret +3 to 8%, Answer +2.5 to 4% when its hero leads
      and nothing behind another tank, Old Splinter 0 to 5%, Next of Kin 0 to 7%, Long List 0 to 7%. A Reap made ready read nothing: the burst is
-     Sower's Regret's worth (at 30% it was +5 to 15%). */
+     Sower's Regret's worth (at 30% it was +5 to 15%). Come-Along went from 60% to its full strength on 2026-12-27, when Full Circle's own hit fell for its Bleed:
+     at 60% two real parties lost the rune's whole gain, at full strength they kept +0.6 and +1.4% kills. */
   hobbs_come_along: sig({ id: 'hobbs_come_along', n: 56, name: 'Hobb\'s Come-Along', slot: 'weapon', weapon: 'axe', move: 'reap',
     home: { kind: 'monster', id: 'foreman_hobb' }, best: { seat: 'melee_dps', ground: 'hobbs_fell' },
-    tip: 'When you use Reap, a free {move} follows. It deals 60% of its normal damage, uses no rune and starts no cooldown',
-    follows: { of: 'reap', move: 'full_circle', ms: 400, pm: 600 }, reacts: [] }),
+    tip: 'When you use Reap, a free {move} follows. It deals 100% of its normal damage but inflicts no Bleed, uses no rune and starts no cooldown',
+    follows: { of: 'reap', move: 'full_circle', ms: 400, pm: 1000 }, reacts: [] }),
   gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
     home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
     tip: 'While {by} is active, every hit you take throws a free javelin at the attacker for 70% of a basic attack',

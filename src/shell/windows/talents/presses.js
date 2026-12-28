@@ -5,12 +5,13 @@
 // step to it at once; the first step past the seventh asks first (sc.pop 'commit'). What is picked, planned or typed is display scratch, kept a
 // hero. A PLAN is the server's own shape ({ weapons, hearth, favored, expertise }), so it reads as a build does (core/roads.js buildOn).
 //
-//   scratchOf(cs), fresh(sc)      a hero's scratch, and what every opening starts from
+//   scratchOf(cs), openTalents(cs)      a hero's scratch, and the same as every opening starts from: on an Ultimate Ability its action bar lacks, once
 //   actTalents(ctx, sc, v, action, el, repaint, o)      one press; true when it was the window's. o: { learned(sc, v, press) after a learned one,
 //                                 field() the name typed for a saved build, board: a press on the picked rank again learns it }
 // ON THE BOARD a + spends one point at once, and so does a press on the rank already picked. Neither ever chooses between two Talents or takes a Vow:
 // those are pressed for in the panel, and a Vow asks first.
 // ════════════════════════════════════════════════════════════════════════
+import { TREE_SKILL_STEP } from '../../../data/abilities.js';
 import { ROAD_RULES, STEPS } from '../../../data/roads.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
@@ -18,7 +19,8 @@ import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setExpertise, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
 import { refusalText, runIntent } from '../../intent-words.js';
 import { putTreeSkill } from '../../bar-assign.js';
-import { atRank, BIG_AT, bigBuild, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
+import { waitingUltimate } from '../../ultimate-waiting.js';
+import { atRank, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
 import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
 
@@ -29,8 +31,14 @@ export function scratchOf(cs) {
   if (!sc) { sc = { ...START, pending: false }; SCRATCH.set(cs, sc); }
   return sc;
 }
-/** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. */
-export const fresh = (sc) => Object.assign(sc, START, { ask: true });
+/** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. A plan that was worked on stands until Cancel
+    (2026-12-27, 24: Escape, or a look at another hero, lost it). */
+const fresh = (sc) => Object.assign(sc, START, { ask: true }, sc.plan && sc.plan.made ? { plan: sc.plan, view: sc.view } : null);
+export function openTalents(cs) {
+  const sc = fresh(scratchOf(cs)), wait = sc.plan ? null : waitingUltimate(cs);
+  if (wait) { sc.sel = stepSel(wait.tree, TREE_SKILL_STEP - 1); cs.setResidue('ultimateSeen', wait.id); }
+  return sc;
+}
 /** The question of the first point (or of the points given back), once an opening: true when it opened just now. */
 export function askOnce(v, sc) {
   const opens = !!sc.ask && v.tl.asks && !!v.tl.hand && v.left.road + v.left.hearth > 0;
@@ -45,7 +53,7 @@ const pick = (sc, sel) => Object.assign(sc, { sel, pick: null, side: 'talent' })
 const DOUBLE_MS = 400;
 const spent = (r) => (r.spent ? t('roads.points_spent', { count: r.spent }) : '');
 /* the plan with weapon type `v.weapon` (and the Hearth) as `b` has it */
-const plan = (sc, v, b) => { sc.plan = { ...sc.plan, weapons: { ...sc.plan.weapons, [v.weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus } }, hearth: b.hearth }; };
+const plan = (sc, v, b) => { sc.plan = { ...sc.plan, made: true, weapons: { ...sc.plan.weapons, [v.weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus } }, hearth: b.hearth }; };
 
 /* where the pick goes once a press is learned: on to the next step of the Road, or the next rank; a picked Road stays picked */
 function onward(sc, p) {
@@ -147,8 +155,6 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-save': run(() => saveBuild(who, cs, { weapon: v.weapon }), (r) => { keep(r); return t('roads.build_saved'); }); return true;
     /* ── the planner ── */
     case 'tl-planner': shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null, expertise: v.tl.expertise }; Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
-    /* a whole build with the big move of one Road, on the map to look over, change and save */
-    case 'tl-plan-big': { const id = el.getAttribute('data-road'); shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null, expertise: v.tl.expertise }; plan(sc, v, bigBuild(v, id)); pick(sc, stepSel(id, BIG_AT)); repaint(); return true; }
     case 'tl-unplan': shut(sc); Object.assign(sc, { plan: null, sel: null, pick: null }); repaint(); return true;
     case 'tl-clear': plan(sc, v, cleanBuild({ weapon: v.weapon })); Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
     case 'tl-plan-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.b }), (r) => { keep(r); Object.assign(sc, { plan: null, sel: null, pop: 'saved', build: null }); return t('roads.build_saved'); }); return true;

@@ -30,10 +30,13 @@ const sent = (cs) => { const w = cs && typeof cs.read === 'function' ? cs.read('
 export function patchGlow(root, ctx, repaint) {
   const box = root.querySelector('.gw-glow');
   if (!box) return;
-  if (body) { body.patchGlow(box, ctx); return; }
+  if (body) { body.patchGlow(box, ctx, repaint); return; }
   prop(box, 'hidden', true);
   if (sent(ctx.character)) loadGlowBody(repaint);
 }
+
+/** The glow the hero in the niche wears: the one being looked at or bought, else the one equipped; null while there is none to draw. */
+export function glowTried(ctx) { return body && sent(ctx.character) ? body.glowTried(ctx) : null; }
 
 /** A press in the row (only reachable once the body drew it). True when the action was the row's. */
 export function actGlow(ctx, action, el, repaint) {

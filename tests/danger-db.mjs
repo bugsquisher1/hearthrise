@@ -86,8 +86,9 @@ const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pant
    the 13th comes 1,255 s in, so both doors play 1,350 s.
    Off-tanks group enemies beside the tank (2026-12-26): they fell 12 times in all of it, so the legs are iron as well.
    Each hero's own Armor Expertise (3195, 2026-12-26) spares them a fall, and with the late grounds' monster Health (LATE_HEALTH) the 13th
-   comes after 1,980 s, so both doors play 2,250 s */
-const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs' });
+   comes after 1,980 s, so both doors play 2,250 s.
+   With stronger Tempering and the packs round their rooms (2026-12-27) they fell 11 times in it, so the boots and the sword are iron as well: the 13th comes 1,747 s in */
+const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', weapon: 'iron_sword' });
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 
@@ -427,18 +428,20 @@ async function depthAtTheEnd(boot) {
       problems.push('DZ-10 ' + name + ': seat ' + x.seat + ' (' + x.why + ') ended at ' + x.risk_end + ' ' + x.danger_end + ' and keeps ' + x.held + ', the hunt stood at ' + risk + ' ' + step + ' (the save before: ' + saved + ')'); }
     if (x.record !== x.held_report) problems.push('DZ-10 ' + name + ': seat ' + x.seat + '\'s deepest step held is recorded as ' + x.record + ', its hunt held ' + x.held_report);
   };
-  /* the whole four ends on its stamina 240 s in, after a fall back in the window that ends it (no Talents learned: with a Level 60 hero's own it never falls) */
-  const END = 240, A = { held: four(760), talents: false, seq: [at(180), at(END)] };
+  /* the whole four ends on its stamina 240 s in, after a fall back in the window that ends it (no Talents learned: with a Level 60 hero's own it never falls;
+     from 740 since the packs stand round their rooms, 2026-12-27: falls 202 and 231 s in, none between 116 and 347 from 760) */
+  const END = 240, A = { held: four(740), talents: false, seq: [at(180), at(END)] };
   const open = await play('fire', A);
   /* No armor on anyone and no Talents learned: with a Level 60 hero's own nobody falls back or dies here (2026-12-24, the new Talents and the heavier plate
      beside a shield). With a combat skill worth 2 steps a level (2026-12-24)
      and no soft cap over the usual one (2026-12-25; this four holds every skill at 60, Defense 39 over with no shield) it falls back 11 s in, and the
      first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
      a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3195, 2026-12-26) the start is
-     780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 17 and 46 s in, so its
-     save is at 10. */
+     780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 12, 26 and 47 s in, so its
+     save is at 10. With a Tempering rank at 4 item Levels and the packs round their rooms (2026-12-27) the start is 800: falls 10 and 24 s in, the first hero dead at 37, the
+     next fall at 57, so the window ends at 55. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(780), talents: false, gear: (i) => OURS[i], seq: [at(5), at(95)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(800), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });

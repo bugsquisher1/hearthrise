@@ -478,6 +478,28 @@ const CASES = {
     if (r.danger[0].step !== row.topStep) return 'a start held past the top made its first pull at step ' + r.danger[0].step + ', not the top ' + row.topStep;
     return null;
   },
+  /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27, "Yes, up to 40% harder at Depth 35"), from The Icehouse up: read off the dial against the step's own
+     growth, which Health still shows. Nothing at 25 or shallower, nothing on an earlier ground or in an event room, and never past what they said yes to. */
+  blows(M) {
+    const { DANGER_GROUNDS, EVENT_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT } = M.dangerData, { HUNT_GROUNDS } = M.grounds;
+    const over = (id, step, n) => { const d = M.danger.dangerDial(HUNT_GROUNDS[id] || { ...groundRow(), id }, step, n); return d.dmgPm / d.hpPm; };
+    let later = 0, earlier = 0;
+    for (const [id, r] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
+      const at = (depth) => over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n), hard = r.refLevel >= 50;
+      if (hard) later++; else earlier++;
+      for (const s of [r.floorStep, r.refStep, r.topStep]) if (over(id, s, n) !== 1) return id + ' hits harder than its step at ' + s;
+      for (let depth = DEPTHS; depth <= 25; depth++) if (at(depth) !== 1) return id + ' hits x' + at(depth) + ' at Depth ' + depth + ', and 25 and shallower stay';
+      for (let depth = 26; depth <= DEPTH_LIMIT.max; depth++) {
+        if (!hard && at(depth) !== 1) return id + ', an earlier ground, hits x' + at(depth) + ' at Depth ' + depth;
+        if (hard && !(at(depth) > at(depth - 1))) return id + ' hits no harder at Depth ' + depth + ' than at ' + (depth - 1);
+      }
+      if (hard && !(at(35) > 1.395 && at(35) <= 1.4)) return id + ' hits x' + at(35) + ' at Depth 35, not up to 1.4';
+    }
+    if (!later || !earlier) return 'CONTROL: ' + later + ' later and ' + earlier + ' earlier rows';
+    if (!(DANGER_GROUNDS.the_icehouse.refLevel >= 50)) return 'CONTROL: The Icehouse is not among the later grounds';
+    for (const [id, r] of Object.entries(EVENT_GROUNDS)) if (over(id, r.topStep + 200, 4) !== 1) return 'the event room ' + id + ' hits harder past its top';
+    return null;
+  },
   /* (owner 2026-12-23, "Build all four") PAST DEPTH 20, ON BOLD ALONE (src/data/danger.js DEEP): Bold climbs to its hunt's Depth Limit and no further,
      each step past the top paying the step's own rate; a limit of 20, a missing one, Careful, Steady, a death and an event room each hold where
      the rule says. */
@@ -1335,7 +1357,7 @@ const MUTANTS = [
   { name: 'a death falls no further than a fall back', case: 'rule', edits: [['src/core/hunt/danger.js', 'to = from - (low <= 0 ? CLIMB.deathSteps : CLIMB.fallSteps);', 'to = from - CLIMB.fallSteps;']] },
   { name: 'the clean run does not survive a settle cut', case: 'trace', edits: [['src/core/hunt/danger.js', "['climb', 'int'], ['clean', 'int'], ['low', 'int'],", "['climb', 'int'], ['low', 'int'],"]] },
   { name: 'the climb does not survive a settle cut', case: 'trace', edits: [['src/core/hunt/danger.js', "['danger', 'int'], ['climb', 'int'], ['clean', 'int'],", "['danger', 'int'], ['clean', 'int'],"]] },
-  { name: 'the margin is never read where HP falls', case: 'trace', edits: [['src/core/hunt/damage.js', '  if (!isMonster(target) && r.dmg > 0) noteHurt(inst, target, source);\n', '']] },
+  { name: 'the margin is never read where HP falls', case: 'trace', edits: [['src/core/hunt/damage.js', '  if (!isMonster(target) && r.dmg > 0 && !refuses) noteHurt(inst, target, source);\n', '']] },
   { name: 'the engine never opens the plan', case: 'trace', edits: [['src/core/combat-sim.js', '          if (plan) openDanger(world, plan.risk, tier.step);\n', '']] },
   { name: 'a hunt with no stance opens on one', case: 'off', edits: [['src/core/hunt/fight-plan.js', '  const plan = riskOf(lead);', "  const plan = riskOf(lead) || { risk: 'steady', step: 0 };"]] },
   { name: 'the regroup never waits for readiness', case: 'ready', edits: [['src/core/hunt/danger.js', 'return heroes.every((h) => !h.alive || h.hp * 1000 >= DANGER.readyPm * h.maxHp);', 'return heroes.length >= 0;']] },
@@ -1414,6 +1436,11 @@ const MUTANTS = [
   { name: 'the Depth Limit is not read', case: 'deep', edits: [['src/core/combat-sim.js', 'scale ? { depthLimit: limitOf(members) } : {}', '{}']] },
   { name: 'a hero loses its Depth Limit on the way to the fight', case: 'deep', edits: [['src/core/member.js', '...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {})', '']] },
   { name: 'the Depths past 20 pay nothing', case: 'deep', edits: [['src/core/hunt/danger.js', 'row.topStep - ref : PAY.gapMax) + deepOn(ground, step)', 'row.topStep - ref : PAY.gapMax)']] },
+  { name: 'monsters hit no harder past Depth 25', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm }']] },
+  { name: 'monsters gain Health past Depth 25 too', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm * harder, hpPm: out.hpPm * harder }']] },
+  { name: 'monsters hit harder from Depth 20', case: 'blows', edits: [['src/data/danger.js', 'fromLevel: 50, fromDepth: 25,', 'fromLevel: 50, fromDepth: 20,']] },
+  { name: 'the earlier grounds hit harder too', case: 'blows', edits: [['src/data/danger.js', 'DEEP_BLOWS = Object.freeze({ fromLevel: 50,', 'DEEP_BLOWS = Object.freeze({ fromLevel: 40,']] },
+  { name: 'harder than Tyler said yes to', case: 'blows', edits: [['src/data/danger.js', 'perStep: 0.00421 }', 'perStep: 0.0043 }']] },
   { name: 'the dial goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  const s = stepOn(ground, step);', '  const s = clampStep(step);']] },
   { name: 'the top holds a ground off the scale', case: 'top', edits: [['src/core/hunt/danger.js', 'deepStepsOf(ground, DEPTH_LIMIT.max) : DANGER.stepMax', 'deepStepsOf(ground, DEPTH_LIMIT.max) : 710']] },
   { name: 'a start past the top opens past it', case: 'top', edits: [['src/core/hunt/fight-plan.js', 'step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit))', 'step: plan.step']] },

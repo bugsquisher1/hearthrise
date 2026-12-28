@@ -30,7 +30,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
 import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
-import { holdAsks, dropAsk, askStands } from '../armed-ask.js';
+import { holdAsks, dropAsk, askStands, askUp } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
 import { TAKEN, readyOf, readyWords } from '../ready-marks.js';
 import { runIntent } from '../intent-words.js';
@@ -107,13 +107,15 @@ export function suggestionOf(s, free, me = null) {
     return Object.assign(row, { title: t('tasks.choose'), tip: s.words, words: per.length > 1 ? per.map((p) => p.name + NBSP + p.step.count).join(', ')
       : (per.length && per[0].slot !== me ? per[0].name + ': ' : '') + (meta ? meta.label : '') + (s.count > 1 ? ' +' + (s.count - 1) : '') });
   }
-  if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(', ') });
+  /* whose it sells: the Shop's own line has these words for one hero (UI audit 2026-12-27: 6,880 gp here, 1,829 gp there) */
+  const whose = !s.per ? '' : s.per.length > 1 ? t('tasks.every') : s.per[0].slot !== me ? s.per[0].name : '';
+  if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), whose, s.day].filter(Boolean).join(', ') });
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
   /* a nearly full bag (../bag-relief.js): what each press frees or adds, and what it costs, before it is pressed */
   if (s.id === 'materials') return Object.assign(row, { title: t('tasks.materials'), words: t('tasks.deposit_n', { count: s.count }), tip: s.words });
   if (s.id === 'room') return Object.assign(row, { title: t('tasks.room'), words: s.count > 1 ? t('tasks.room_crew', { count: s.count, n: whole(s.adds), price: gold(s.cost) }) : t('tasks.room_n', { n: whole(s.adds), price: gold(s.cost) }), tip: s.words, verb: t('tasks.room_go') });
-  if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
-  if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.hunt_go') });
+  if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? [s.name, gold(s.cost)].filter(Boolean).join(', ') : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
+  if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.view') });
   if (s.id === 'tower') return Object.assign(row, { words: t('tasks.tower'), tip: s.words });
   if (s.id === 'buy') return Object.assign(row, { title: s.what ? t('tasks.buy') : s.title, words: s.what || s.words, tip: s.what ? s.words : null, verb: t('tasks.view') });
   return row;
@@ -147,15 +149,15 @@ function suggestionsOf(ctx, cs, sc) {
 /* What is ready to take, for the list and its icon. */
 const takenOf = (ctx) => readyOf(ctx).filter((r) => TAKEN.includes(r.id));
 /* its picture where no item is one, and its count's words; a hero's own names the hero where another is on screen */
-const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', keys: 'uiKey', crops: 'uiSprout' });
+const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', ultimate: 'uiStar', keys: 'uiKey', crops: 'uiSprout' });
 function readyRow(ctx, r) {
   const own = r.slot === null || r.slot === ctx.character.slot ? null : ctx.peers().find((cs) => cs.slot === r.slot);
   return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : signHtml(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
     words: [own ? nameOf(own) : '', r.id === 'crops' ? t('tasks.ready_plots', { count: r.n }) : r.id === 'keys' ? t('tasks.ready_held', { count: r.n }) : ''].filter(Boolean).join(', ') };
 }
-/* its window, on the hero whose it is */
-function openReady(ctx, r) {
-  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win); return; }
+/** Its window on its tab, on the hero whose it is (another hero's Hearth Chest opened the Burning Tower's own tab: play review, 2026-12-28). */
+export function openReady(ctx, r) {
+  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win, r.tab); return; }
   if (r.tab) ctx.wm.openTab(r.win, r.tab); else ctx.wm.open(r.win);
 }
 
@@ -205,7 +207,8 @@ const build = (ctx) => () => element(ctx.doc, '<li class="hk-task"><span class="
 function patchRow(li, r) {
   markup(li.querySelector('.hk-ico'), r.icon);
   text(li.querySelector('b'), r.title);
-  text(li.querySelector('small'), r.words);
+  /* the question stands in the row that asks it, beside the press that answers it */
+  text(li.querySelector('small'), r.asked || r.words); cls(li, 'is-asked', !!r.asked);
   text(li.querySelector('.hk-end'), r.end || '');
   attr(li, 'title', r.tip || null);
   const go = li.querySelector('.hk-do'), strip = li.querySelector('.hk-strip'), pending = r.pending === true;
@@ -262,7 +265,7 @@ export function patchIronTasks(el, ctx) {
     rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
       icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : signHtml(ctx.glyphs, r.glyph || 'navBounty'),
       title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
-      verb: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? t('controls.sure') : r.verb }) });
+      verb: r.verb, asked: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? sc.msg : '' }) });
     prop(more, 'hidden', shown.length === todo.length);
     text(more, t('tasks.more', { count: todo.length - shown.length }));
   };
@@ -295,7 +298,7 @@ export function patchIronTasks(el, ctx) {
     while (!view.all && n > SUGGESTED_MIN && body.scrollHeight > body.clientHeight + 1) suggest(--n);
     if (body.clientHeight) Object.assign(sc, { fitKey: key, fit: n });
   }
-  text(box.querySelector('.hh-intent-msg'), sc.msg);
+  text(box.querySelector('.hh-intent-msg'), sc.msg); cls(box.querySelector('.hh-intent-msg'), 'is-asked', askUp(sc));
   prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }
 

@@ -152,7 +152,7 @@
 //   LVL-2  no `level` block (or a broken one) draws no Level anywhere: never this build's curve as a fallback
 //   LVL-3  a hunt on screen: the pushed frame's Level replaces the load's at once, the Level XP unmoved
 //   REST-1 a hero in town rests on every screen, read or not (QA pass 10): the stamina SHOWN is the server's read at the server's clock now
-//          by the engine's own rest step, to the cap; what a gate reads is the read itself; a hunter's and a clockless one's never move
+//          by the engine's own rest step, to the cap; what a gate reads is the read itself; a hunter spends by the same step; a clockless one's never moves
 //   WATCH-1 the server's watched mark (`watched`, 1060-watched-stamp.sql) is REPLACED by every envelope and read in the stamp's shape,
 //          each field the server's or dropped (the away card's baseline: shell-core R3w)
 //   LOOK-1 the hero you play wears its OWN party seat's look (by `self_seat`), never another seat's: in town no seat has a unit, so
@@ -277,6 +277,8 @@ const ASKVIA_SITES = Object.freeze({
   /* 1562-world-boss.sql: Enter and Claim share one askVia on the one rule; both RPCs are driven */
   'src/session/world-boss.js': { rule: 1, rpcs: 2 },
   'src/session/carry-on-intents.js': { rule: 2, read: 1, own: 1 },
+  /* Boss Trials (3281-boss-trials.sql): the board and the fight to watch are reads; a try moves nothing of the hero but a title, and it re-reads that itself */
+  'src/session/boss-trials.js': { read: 2, own: 1 },
   'src/session/recruit-intents.js': { rule: 1 },
   'src/session/company-intents.js': { rule: 1 },
   'src/session/danger-intents.js': { rule: 1 },
@@ -309,15 +311,16 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/mount-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  'src/session/party-intents.js': { rule: 14 },
+  /* Bring All asks through inviteOwn, a seat at a time, and reads its heroes once (readSeated) */
+  'src/session/party-intents.js': { rule: 14, rpcs: 14 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) goes through the first */
-  'src/session/piece-intents.js': { rule: 2, rpcs: 3 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) and several sold at once (3266) go through the first */
+  'src/session/piece-intents.js': { rule: 2, rpcs: 4 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
@@ -454,6 +457,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/piece-intents.js', 'upgradeSignature', 'hr_signature_upgrade', [{ id: '11111111-1111-4111-8111-111111111111' }, { base: 'steel_warhammer', fee: 100 }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
+  ['src/session/piece-intents.js', 'sellPieces', 'hr_piece_sell_many', [[{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]]],
   ['src/session/hunt-equip-intents.js', 'huntEquip', 'hr_hunt_equip', [{ helmet: 'iron_helm' }]],
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
   ['src/session/temper-intents.js', 'rankTemper', 'hr_temper_rank', ['weapon', 3929]],
@@ -486,6 +490,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'warnPartyGround', 'hr_hunt_party_warn', ['millrace_sewer']],
   ['src/session/party-intents.js', 'disbandParty', 'hr_hunt_party_disband', []],
   ['src/session/party-intents.js', 'inviteOwn', 'hr_hunt_party_invite_own', [1]],
+  ['src/session/party-intents.js', 'bringOwnHeroes', 'hr_hunt_party_invite_own', [[1, 2]]],
   ['src/session/party-intents.js', 'cancelInvite', 'hr_hunt_party_invite_cancel', ['11111111-0000-4000-8000-00000000000a']],
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
@@ -3724,7 +3729,8 @@ async function rules(M) {
       ['in town 51 min on (5:15h to 6:06h)', shown(s, AT + 51 * 60000), [5.25, 5.25 + 51 / 60]],
       ['rested to the cap', shown(s, AT + 20 * H), [5.25, 12]],
       ['over the cap, bought: rest takes nothing', shown(Object.assign({}, s, { ms: 13 * H }), AT + H), [13, 13]],
-      ['in a hunt', shown(Object.assign({}, s, { hunting: true }), AT + H), [5.25, 5.25]],
+      ['in a hunt it spends', shown(Object.assign({}, s, { hunting: true }), AT + H), [5.25, 4.25]],
+      ['in a hunt, to nothing', shown(Object.assign({}, s, { hunting: true }), AT + 9 * H), [5.25, 0]],
       ['no server clock yet', shown(s, null), [5.25, 5.25]],
     ];
     for (const [why, got, want] of cases) if (JSON.stringify(got) !== JSON.stringify(want)) return why + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
@@ -3794,10 +3800,10 @@ const MUTANTS = [
   ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
   ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
   ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
-  ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms', 'shownMs: s.ms'],
+  ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: moves ? staminaStep(s.ms, now - at, s.hunting, s.max_ms) : s.ms', 'shownMs: s.ms'],
   ['All characters holds the last read\'s stamina (QA pass 10)', 'src/session/party-sections.js', 'staminaMs: s ? s.shownMs : null,', 'staminaMs: s ? s.msLeft : null,'],
-  ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'const rests = s.hunting === false && ', 'const rests = '],
-  ['a gate reads the rested figure', 'src/session/hunt-sections.js', 'return { msLeft: s.ms, shownMs:', 'return { msLeft: rests ? s.ms + now - at : s.ms, shownMs:'],
+  ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'staminaStep(s.ms, now - at, s.hunting, s.max_ms)', 'staminaStep(s.ms, now - at, false, s.max_ms)'],
+  ['a gate reads the rested figure', 'src/session/hunt-sections.js', 'return { msLeft: s.ms, shownMs:', 'return { msLeft: moves ? s.ms + now - at : s.ms, shownMs:'],
   /* QA9 #1: the hero you play found by unit, so in town (no units) it wears the first town seat's look */
   ['the hero you play wears the first town seat\'s look (QA9 #1)', 'src/session/hunt-sections.js', '  return party.members.find((m) => m.seat === party.selfSeat) || null;', '  return party.members.find((m) => m.unit === party.self) || null;'],
   ['a refused priced press leaves the stale quote on screen (lane/a-quote-changed)', 'src/session/quoted-ask.js', 'if (refusedByServer(ans) && cs', 'if (false && cs'],

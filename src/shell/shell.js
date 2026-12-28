@@ -57,14 +57,15 @@ import { fitDocked, dockedHeight, dropOf, trimEnds, onWindow } from './window-fi
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
-import { mountContextMenu } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
+import { mountContextMenu, menuWindow } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
 import { openEnd, standOver } from './last-stand.js';
+import { bossMoment } from './boss-moment.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
-import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, framesUnder, PLATE_RISE, cornersOf, slideBar } from './iron-place.js';
+import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, framesUnder, PLATE_RISE, cornersOf, slideBar, besideBar } from './iron-place.js';
 import { settleDoneJob, settleNewDay, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
@@ -131,7 +132,7 @@ export function mountShell(root, o) {
     isPhone: () => phoneMq.matches, iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
     leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
-    reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
+    reducedMotion, byHand: handHeld, pressIn: menuWindow, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), onTab: (id, tab) => uiIron(doc) && tabShown(layer, id, tab), mayShut: (id) => shutAsk(ctx, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     ...pathKeys(doc, () => ctx),
@@ -297,7 +298,7 @@ export function mountShell(root, o) {
       }
       if (uiIron(doc)) for (const e of edgeEls) e.classList.toggle('is-beside', dockHome.has(e));   // the small top bar takes the room it left (iron-top.css)
       for (const e of els.filter(centred)) {
-        const at = clearOfEdges(rel(e), edgeEls.map(rel), b.width, DOCK_EDGE, fixed);
+        const at = clearOfEdges(rel(e), (uiIron(doc) && anchorOf(e)[0] === 'b' ? edgeEls.filter((o) => hud.isMoved('events') || !besideBar(o, e)) : edgeEls).map(rel), b.width, DOCK_EDGE, fixed);
         e.style.left = at.left + 'px';
         /* Only a bar over the panels steps them down. Under a bottom bar a panel would leave the window: it ends above it instead (roomForStack). */
         if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;
@@ -371,7 +372,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(corner), corner, soft, calm: uiIron(doc) && calmOn(opts) } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel)); platesUnder();   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(corner), corner, soft, calm: uiIron(doc) && calmOn(opts) } : corner.length && layer.closest('[data-scene="hunt"]') ? { tops: corner, corner, calm: true } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel)); platesUnder();   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
@@ -427,7 +428,7 @@ export function mountShell(root, o) {
     for (const fn of insetListeners) fn(inset);
     host.dispatchEvent(new host.CustomEvent('hearthrise:shell-inset', { detail: inset }));
   }
-  let summaryWasOpen = false;
+  let summaryWasOpen = false, coachShown = null, doorRing = null;
   function onWm() { noteCoachWindows(ctx);   // in town, a window opened or closed lets the tip a Got it kept quiet show (coach-rest.js)
     /* the player closed an ended hunt's summary: its hunt bar leaves town with it (huntUp) */
     const so = wm.isOpen('hunt-summary'); focus.left();   // ...and the window closing with the focus in it gives it back (./window-focus.js)
@@ -440,7 +441,6 @@ export function mountShell(root, o) {
   }
   /* The coach (launcher-coach.js heldCard) inside the window it points into, and its gold ring (coach-ring.js), after every
      paint and on the display tick; a card that gives way on the tick (a held card read) redraws the icon row too. */
-  let coachShown = null, doorRing = null;
   function coach(tick) {
     const cs = ctx.character;
     const card = cs ? heldCard(ctx) : null;
@@ -464,13 +464,13 @@ export function mountShell(root, o) {
   /* A freshly ended hunt opens its summary, once (summary-recorder.js takeFresh), unless the hero died: the death popup
      comes first, and its "Hunt summary" button opens it (Tyler 2026-10-19). Here, not in the hunt bar: the bar leaves
      town with the hunt (huntUp). */
+  const moment = bossMoment({ host: worldHud, open: () => queueMicrotask(() => openEnd(ctx, wm, uiIron(doc))) });
   function followSummary() {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
+    if (cs && moment.ready(ctx) && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx))) && !moment.holds(ctx)) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
   }
-
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */
   function patchComponents() { passAt = host.performance.now();   // TR-9: the shared second moves first
     /* The coach FIRST, while the page is still laid out from the last frame: its ring asks what is on screen
@@ -480,7 +480,7 @@ export function mountShell(root, o) {
     const ironNow = uiIron(doc);
     for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); if (ironNow) fitTitle(w); }
     phoneHud.patch(); ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
-    coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
+    coach(true); followSummary(); moment.tick(ctx); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; a server day that ended; then the party's away seat (town-poll.js). */
     for (const p of ctx.peers()) { settleDoneJob(p, ctx.account); settleNewDay(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }

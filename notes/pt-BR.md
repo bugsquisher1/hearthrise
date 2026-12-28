@@ -1,8 +1,67 @@
+## v0.3.58 — 2026-12-28 (Caçadas Mais Vivas)
+
+**Agora são 30 Habilidades Supremas.** Toda árvore de talentos tem uma, menos as três da Espada. O herói a recebe de graça com o oitavo Ponto de Talento na árvore, seja qual for o Talento que você escolher ali.
+- Cada herói pode ter uma Habilidade Suprema por vez na Barra de Ação. Adicione-a pela janela de Talentos.
+- Se você nunca mudou a Barra de Ação de um herói, a Habilidade Suprema já está nela. Se mudou, Pôr Habilidade Suprema na Barra, em Tarefas, leva você até ela.
+- Heróis que tinham escolhido uma Habilidade Suprema continuam com ela e agora também têm o Talento recomendado ali.
+
+**O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
+
+**Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam combate ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
+
+**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
+
+**A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
+
+**Mande um herói ajudar a linha de trás.** Um herói com arma corpo a corpo ou dardo agora pode ir até um herói da linha de trás que ficou longe do grupo. Na barra de ações, configure um dos ataques dele com Inimigo Atacando: Qualquer Herói de Ataque à Distância. O ataque atrai até 3 dos inimigos atingidos. Esse ataque não é usado em outras lutas, então coloque-o também em um segundo espaço se quiser os dois. Se ninguém estiver configurado para ajudar, uma dica aparece na primeira vez que isso acontecer. Heróis da linha de trás perseguidos agora também recuam sozinhos em direção ao tanque.
+
+**Ataques com runa para a Foice de Corrente e o Dardo.** Círculo Completo, Anel da Colheita, Empalar e Dardo Farpado agora gastam uma Runa de Ruptura a cada uso. Os heróis usam as suas primeiro e depois compram as Simples durante a caçada, por 1 gp a cada 2 usos.
+- Círculo Completo e Anel da Colheita agora aplicam Sangramento. O golpe deles causa 40% menos dano que antes.
+- Empalar e Dardo Farpado causam cerca do dobro do dano. Empalar atinge até 3 inimigos em vez de 2.
+
+**Venda vários Raros de uma vez na Loja.** Selecionar Raros de Sobra escolhe os que nenhum herói precisa. Exclusivos e Muito Raros ficam de fora.
+
+**Equipar Melhorias escolhe Raros melhores.** Agora equipa um Raro melhor mesmo que um atributo diminua, e mostra o que diminui.
+
+**Dezenove novas tarefas da Tamsin.** Toda área de caça aberta agora tem pelo menos uma. As últimas ficam no Portão da Forca.
+
+**Anéis e brincos do Nível 30.** A Loja vende três novos anéis e dois novos pares de brincos por 45.000 gp cada.
+
+**Melhorar Item Exclusivo funciona com mais equipamentos.** Agora aceita armaduras, escudos, cintos e capas. O item Exclusivo recebe o Nível e os atributos de um item melhor e mantém o próprio efeito. O item melhor é destruído.
+
+**Brilho de Brasa está mais barato.** Custa cerca de 300.000 gp. Antes eram cerca de 2 milhões. Brilho de Aço agora custa cerca de 6 milhões de gp. Antes eram cerca de 4 milhões. Os brilhos só mudam a aparência da arma.
+
+**Continuar Caçando ficou mais seguro.** Agora escolhe a área onde o grupo ganhou mais XP de Nível. Só muda para uma área mais difícil depois de uma caçada sem mortes nela, ou em outra pelo menos tão difícil, no mesmo Risco. Caso contrário, o grupo caça de novo na mesma área.
+
+**As áreas de caça agora se mexem.** O trigo balança em Wickstead, brasas sobem nos Jardins das Cinzas e o vapor passa pelos Curtumes. Cada uma das outras áreas também tem um pequeno movimento próprio.
+
+**Wickstead nem sempre é igual.** Em alguns dias ela está em chamas, colhida, abandonada ou debaixo de chuva.
+
+**Chefes à altura do nome.** Um chefe enfurecido arde em chamas vermelho-escuras. O Capitão Hask tem uma animação de morte própria, e os espólios dele surgem das cinzas. A primeira vitória sobre cada chefe mostra um cartão com o que ele deixou cair e quem mais causou e recebeu dano. Nas Configurações, você escolhe se o Relatório da Caçada abre depois de vencer um chefe.
+
+**As lutas soam como se os seus quatro heróis estivessem nelas.** Cada parte de Havora também tem seu próprio som de fundo, e o fundo ficou mais baixo.
+
+**Mudanças menores.**
+- Em Todos os Heróis, no Inventário, o novo botão Equipar Tudo equipa todos os heróis de uma vez.
+- Compre Tempo de Serviço com o + ao lado dele na cidade, ou ao lado do tempo restante em Trabalho.
+- Fechar uma janela não traz mais de volta a que estava aberta antes dela.
+- Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.
+- Suprimentos mostra quanta comida e bebida há no Depósito. Os heróis usam isso sozinhos nas caçadas.
+- Um chefe forte demais para o seu grupo mostra Baixa Chance de Vitória antes de você começar.
+- Um cachorro brinca na ponte da cidade. Olhe por onde anda.
+- As caçadas começam mais rápido e a cidade aparece antes, principalmente em computadores mais lentos.
+- As Notas de Atualização podem ser lidas no jogo: abra o Menu e escolha Notas de Atualização.
+- Lord Krell foi redesenhado. Nas caçadas, a cabeça de um chefe alto não fica mais escondida pela barra de Vida.
+- Dezenas de correções menores, a maioria para notebooks pequenos, bolsas cheias e textos cortados.
+
+## v0.3.57 — 2026-12-28 (Correções na janela de Natal e no Mercado)
+
+- A janela de Natal não treme mais em telas menores.
+- A lista em Explorar, no Mercado, agora se atualiza sozinha quando um item é vendido.
+
 ## v0.3.56 — 2026-12-27 (Itens fabricados melhores)
 
 **Comidas, bebidas e munição fabricadas têm efeitos próprios.** O Suco de Cenoura dá 11% de Velocidade de Ataque por 20 segundos. A Lagosta Cozida reduz em 10% o dano que você recebe por um minuto. Monstros atingidos por Flechas de Aço causam 7% menos dano por 4 segundos. Virotes e pedras de amolar fabricados também têm efeitos. As versões da Loja não têm. O cartão de cada item mostra o efeito e os números.
-
-**Faça equipamento Obra-Prima.** Com Forja e Marcenaria, você transforma uma peça comum em Obra-Prima, com 10 Níveis de Item a mais. O trabalho gasta barras ou tábuas e nunca falha. As cinco primeiras são a Espada de Aço, o Martelo de Guerra de Aço, o Peitoral de Aço, o Cajado de Salgueiro e o Arco Longo de Salgueiro. Você também pode transferir o Traço de um Raro para uma Obra-Prima.
 
 **A Têmpera está duas vezes mais forte.** Cada grau agora dá 4 Níveis de Item em vez de 2, inclusive os graus que você já tem. Os graus 2 a 5 abrem nos Níveis 50, 75, 100 e 125, em vez de 80, 120, 160 e 200. Os preços continuam iguais.
 

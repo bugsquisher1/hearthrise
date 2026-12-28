@@ -98,6 +98,10 @@
 //     skill"), from its step TREE_SKILL_STEP: a big move of its own beside its `pair`, whose two rows it blocks while it stands on the bar (rivalsOf). A hero
 //     that has not learned it plays the early row in its slot (learnedMove). Whatever names the pair's moves does not name it (isMove)
 //   calls: true = every other hero that reaches the target strikes it with a basic attack of its own (All Together)
+//   rescues: true = the ally row takes the most hurt OTHER hero under its line, at any Health of the caster's, and turns what is on it to the caster (Get Behind Me)
+//   savedLeast: how much of one it waits for
+//   spendsSaved: permille more on the blow for each full Health bar of healing its caster had past full since the last cast (Nothing Wasted; ultimates.js)
+//   drains: permille of what the caster's own Bleeds on each monster it strikes still had to give, landed at once (Bleed Them Dry)
 //   topplesMs: how long the target is down, a Brute and a Warder too, never a boss (Topple)
 //   shownMs: how long its swing is in the air on screen before the blow lands (src/hunt-view/big-moves.js); the fight itself never waits
 //   again: true = once the monster it struck falls, by any hand, it is ready again (Press On). selfStacks: how many stacks its selfStatus lands with (Measured Guard).
@@ -185,6 +189,14 @@ export const ACTION_SET_SKIPS = Object.freeze({
   boss: Object.freeze({ rune: false, area: true }),
 });
 
+/* EVERY ULTIMATE ABILITY IS READY AGAIN AFTER THIS LONG (Tyler, 2026-12-28, the plan for all 31): rarer than any other ability, and it lands harder for it */
+export const ULTIMATE_MS = 40000;
+/* THE MOMENT each waits for, shared by several (`trigger`): it would hit three or more; three or more stand in reach; a Brute, a Warder or a boss does; an enemy is
+   after a hero that fights from range */
+const HITS = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
+const PACK = Object.freeze([{ metric: 'enemies_in_range', op: 'gte', value: 3 }]),
+  STRONG = Object.freeze([{ metric: 'enemy_strong', op: 'eq', value: true }]), PEELS = Object.freeze([{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }]);
+
 const ab = (o) => Object.freeze({ rune: null, ammo: 0, magicXpMult: 0, active: true, ...o,
   disciplines: Object.freeze(o.disciplines), ...(o.versions ? { versions: Object.freeze([...o.versions]) } : {}) });
 
@@ -258,10 +270,16 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'shield_throw', n: 'Shield Throw', type: 'control', disciplines: ['shield'], party: true, lane: 'support', cdMs: 15000, mana: 10, unlock: 30,
     target: 'enemy', reach: 7, hitPm: 700, base: [7, 13], interrupts: true, stunMs: 2000, turnsMs: 10000, keeps: true, tossMs: 640,
     trigger: [{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }] }),
+  /* BATTERING RAM, the Vanguard's (`tree`, last-ultimates.js): through all of them, and what it ran into is on the ground. */
+  ab({ id: 'battering_ram', n: 'Battering Ram', type: 'primary', pair: 'power_strike', tree: 'vanguard', disciplines: ['shield'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'line', len: 4, wide: 1, maxHits: 8, hitPm: 2600, rams: true, topplesMs: 3000, shownMs: 700, trigger: HITS }),
   /* GIVE IT BACK, the Gatehouse's (`tree`): the shield takes hits for five seconds, then everything round the tank takes them back (statuses.js
      `releases`: each blow taken is one more share, up to its limit). */
-  ab({ id: 'give_it_back', n: 'Give It Back', type: 'rune', pair: 'flame_strike', tree: 'gatehouse', disciplines: ['shield'], party: true, lane: 'support', cdMs: 20000, mana: 14,
+  ab({ id: 'give_it_back', n: 'Give It Back', type: 'rune', pair: 'flame_strike', tree: 'gatehouse', disciplines: ['shield'], party: true, lane: 'support', cdMs: ULTIMATE_MS, mana: 14,
     target: 'self', selfStatus: 'holding_back', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* GET BEHIND ME, the Shieldwall's (`tree`): the tank runs to the hero in trouble, and half of what lands on that hero lands on the tank. */
+  ab({ id: 'get_behind_me', n: 'Get Behind Me', type: 'protection', pair: 'shelter', tree: 'shieldwall', disciplines: ['shield'], party: true, lane: 'support', cdMs: ULTIMATE_MS, mana: 12,
+    target: 'ally', reach: 7, allyStatus: 'behind_me', rescues: true, whenBelowPct: 70, shownMs: 420, trigger: [{ metric: 'ally_hp_pct', op: 'lt', value: 70, subject: 'lowest' }] }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
      LUNGE opens a monster up: the hero lands 40% more on it until Lunge strikes another first, so the longer the duel the more it gives.
      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
@@ -317,9 +335,15 @@ export const ABILITIES = Object.freeze([
     target: 'line', len: 4, maxHits: 4, hitPm: 1000 }),
   ab({ id: 'grudge', n: 'Grudge', type: 'recovery', pair: 'dig_in', disciplines: ['club'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'grudge', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
-  /* TOPPLE, the Siege's (`tree`): one swing, and a Brute is on the ground. */
-  ab({ id: 'topple', n: 'Topple', type: 'area', pair: 'turning_cut', tree: 'siege', disciplines: ['club'], lane: 'offense', cdMs: 16000, mana: 16,
-    target: 'enemy', prefers: ['brute'], hitPm: 2300, topplesMs: 2500, shownMs: 380, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* TWICE THE SIZE, the Anvil's (`tree`, last-ultimates.js): the Hammer reaches everyone while it lasts. */
+  ab({ id: 'twice_the_size', n: 'Twice the Size', type: 'area', pair: 'turning_cut', tree: 'anvil', disciplines: ['club'], lane: 'support', cdMs: ULTIMATE_MS, mana: 16,
+    target: 'self', selfStatus: 'giant', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* TOPPLE, the Siege's (`tree`): one swing, and a Brute is on the ground, on top of whoever stood behind it (`fells`). */
+  ab({ id: 'topple', n: 'Topple', type: 'area', pair: 'turning_cut', tree: 'siege', disciplines: ['club'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16,
+    target: 'enemy', prefers: ['brute'], hitPm: 4200, topplesMs: 4000, fells: Object.freeze({ r: 1, restPm: 500 }), shownMs: 380, trigger: STRONG }),
+  /* HAMMERFALL, the Landslide's (`tree`, lasting-ultimates.js): the hero leaps into the middle of a pack, and the ground stays broken where it lands. */
+  ab({ id: 'hammerfall', n: 'Hammerfall', type: 'area', pair: 'turning_cut', tree: 'landslide', disciplines: ['club'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 18,
+    target: 'enemy', reach: 6, hitPm: 3000, patch: 'broken_ground', leap: Object.freeze({ reach: 6, r: 2, landMs: 520, turnsMs: 4000, sharePm: 500 }), trigger: PACK }),
   /* ── the two axes: big groups, living off what they cut (owner 2026-12-23: "dense groups through bleeding and self-sustain"). ──
      HARROW (from Sweeping Blow) hits everything beside the hero, 40% harder on what bleeds. RED HARVEST (from Mend) hits the same ring and
      gives 40% of what it took back as Health. */
@@ -344,6 +368,15 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 600, status: 'deep_wound', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
   ab({ id: 'windrow', n: 'Windrow', type: 'area', pair: 'harrow', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
     target: 'line', len: 4, maxHits: 5, hitPm: 700, status: 'bleed' }),
+  /* BLEED THEM DRY, the Bloodletting's (`tree`): every wound the hero has open gives what it had left, now, and the hero drinks from each (`drinksPm`). */
+  ab({ id: 'bleed_them_dry', n: 'Bleed Them Dry', type: 'area', pair: 'harrow', tree: 'bloodletting', disciplines: ['dual_axe'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'ring', r: 2, maxHits: 8, hitPm: 1000, drains: 3000, drinksPm: 40, shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }, { metric: 'target_stacks', op: 'gte', value: 2, subject: 'bleed' }] }),
+  /* LET IT FLY, the Thresher's (`tree`, lasting-ultimates.js): both axes leave the hand and circle the hero. */
+  ab({ id: 'let_fly', n: 'Let It Fly', type: 'area', pair: 'harrow', tree: 'thresher', disciplines: ['dual_axe'], lane: 'support', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'self', selfStatus: 'axes_aloft', trigger: PACK }),
+  /* NOT YET, the Old Scars' (`tree`, last-ultimates.js): eight seconds in which the hero will not fall, and one that would fall while it is ready starts it itself. */
+  ab({ id: 'not_yet', n: 'Not Yet', type: 'recovery', pair: 'red_harvest', tree: 'old_scars', disciplines: ['dual_axe'], lane: 'support', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'self', selfStatus: 'not_yet', trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 25 }] }),
   ab({ id: 'red_wager', n: 'Red Wager', type: 'recovery', pair: 'red_harvest', disciplines: ['dual_axe'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'wagered', costHpPm: 100, trigger: [{ metric: 'self_hp_pct', op: 'gt', value: 60 }, { metric: 'in_fight', op: 'eq', value: true }] }),
   /* STAGGER, THE HAMMER'S ANSWER TO A WIND-UP (23-spell-audit.md sections 4 and 7, wave 3: Quarry Blow, a copy of Flame Strike with its
@@ -397,9 +430,24 @@ export const ABILITIES = Object.freeze([
     rune: 'chalked_fire_rune', ammo: 1, target: 'area', hitPm: 300, base: [3, 5], element: 'ember', patch: 'pot_fire', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'take_cover', n: 'Take Cover', type: 'recovery', takes: 'mend', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, target: 'self',
     shieldPm: 2200, base: 30, whenBelowPct: 60 }),
-  /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it at the same moment. */
-  ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: 15000, mana: 20, ammo: 1,
-    target: 'enemy', hitPm: 2400, calls: true, shownMs: 460, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* STRAIGHT THROUGH, the Long Shot's (`tree`, last-ultimates.js): one arrow, and what a kill left of it flies on. */
+  ab({ id: 'straight_through', n: 'Straight Through', type: 'area', pair: 'raking_shot', tree: 'long_shot', disciplines: ['ranged'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 18, ammo: 1,
+    target: 'enemy', hitPm: 8000, carries: 5, shownMs: 500, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* SHORT FUSE, the Arrow Storm's (`tree`, lasting-ultimates.js): what a lit arrow stands in runs from the party, and goes off among its own. */
+  ab({ id: 'short_fuse', n: 'Short Fuse', type: 'area', pair: 'raking_shot', tree: 'arrow_storm', disciplines: ['ranged'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 18, ammo: 2,
+    target: 'area', side: 2, maxHits: 6, hitPm: 700, status: 'fused', fuses: Object.freeze({ r: 1, hitPm: 900, steps: 6 }), trigger: HITS }),
+  /* SENTRY TURRET, the Long Watch's (`tree`, last-ultimates.js): it needs no bolts and nobody to hold it. */
+  ab({ id: 'sentry_turret', n: 'Sentry Turret', type: 'area', pair: 'skewer', tree: 'long_watch', disciplines: ['crossbow'], lane: 'support', cdMs: ULTIMATE_MS, mana: 12,
+    target: 'self', selfStatus: 'sentry_turret', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* POWDER KEG, the Breach's (`tree`, late-ultimates.js): what the party does to it goes in, and all of it comes out at once. */
+  ab({ id: 'powder_keg', n: 'Powder Keg', type: 'area', pair: 'skewer', tree: 'breach', disciplines: ['crossbow'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16, ammo: 1,
+    target: 'enemy', hitPm: 600, status: 'keg', kegs: Object.freeze({ r: 2, hitPm: 1600 }), shownMs: 420, trigger: [{ metric: 'target_hp_pct', op: 'gte', value: 60 }, { metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* BOWLED OVER, the Firing Line's (`tree`): the pack goes up in the air (statuses.js aloft), where every shot is a Critical Hit. */
+  ab({ id: 'bowled_over', n: 'Bowled Over', type: 'area', pair: 'skewer', tree: 'firing_line', disciplines: ['crossbow'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16, ammo: 1,
+    target: 'area', side: 2, maxHits: 8, hitPm: 900, status: 'aloft', shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
+  /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it `calls` times at the same moment. */
+  ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 20, ammo: 1,
+    target: 'enemy', hitPm: 4000, calls: 2, shownMs: 460, trigger: STRONG }),
   /* THE CROSSBOW'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. CALTROPS: a patch of ground that cuts and slows. LIMEPOT: poison on
      each monster it breaks over, wherever that monster goes, where Firepot burns the ground. DUG IN: six seconds of double speed, taking more. */
   ab({ id: 'caltrops', n: 'Caltrops', type: 'area', pair: 'skewer', disciplines: ['crossbow'], lane: 'offense', cdMs: 10000, mana: 10, ammo: 1, unlock: 25,
@@ -411,11 +459,13 @@ export const ABILITIES = Object.freeze([
   /* ── the javelin and shield: the off-tank (owner 2026-12-23: "medium range and damage, high survival, off-tank"). ── PINNING THROW, ITS COUNTER,
      slows a monster and turns two that are on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
      small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
-     what is nearly down. No throw spends anything: the javelin comes back. */
+     what is nearly down. No throw spends ammo: the javelin comes back. IMPALE (three in a line) AND BARBED SPEAR
+     SPEND A RUPTURE RUNE (Tyler 2026-12-27): 1300, so the Shop's cheapest rune is worth its gold. Two real parties, Bold at Depth 25, one hero swapped to
+     the Javelin: +1 to +2% kills on the Plain rune, +3 to +3.5% on the Etched one. */
   ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 8,
     target: 'enemy', hitPm: 480, base: [5, 9], interrupts: true, status: 'chill', turnsMs: 4000, turns: 2 }),
   ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, target: 'line', len: 3,
-    maxHits: 2, hitPm: 660, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+    rune: 'chalked_rupture_rune', maxHits: 3, hitPm: 1300, base: [7, 13], status: 'bleed', magicXpMult: 250, versions: [6, 7, 9, 10, 12], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 11000, mana: 10,
     target: 'area', hitPm: 360, base: [3, 6] }),
   ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 14000, mana: 10, target: 'enemy',
@@ -426,19 +476,29 @@ export const ABILITIES = Object.freeze([
     hitPm: 700, base: [7, 13], low: { pct: 35, pm: 1600 }, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 35 }] }),
   /* THE JAVELIN'S LATE TWO, each the later half of a pair */
   ab({ id: 'barbed_spear', n: 'Barbed Spear', type: 'primary', pair: 'impale', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, unlock: 25,
-    target: 'enemy', hitPm: 620, status: 'spear_barb' }),
+    rune: 'chalked_rupture_rune', target: 'enemy', hitPm: 1300, status: 'spear_barb', magicXpMult: 250, versions: [6, 7, 9, 10, 12] }),
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
+  /* DON'T LET GO, the Long Throw's (`tree`, late-ultimates.js; Tyler, 2026-12-27: "a good peel ability to stop mobs from chasing backline"). */
+  ab({ id: 'dont_let_go', n: 'Don\u2019t Let Go', type: 'primary', pair: 'impale', tree: 'long_throw', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'enemy', reach: 7, hitPm: 4500, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }] }),
+  /* TEAR LOOSE, the Pinned Down's (`tree`): the javelins pin the pack down, then fly home (`pins`, late-ultimates.js). */
+  ab({ id: 'tear_loose', n: 'Tear Loose', type: 'area', pair: 'spear_volley', tree: 'pinned_down', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'area', side: 2, maxHits: 6, hitPm: 700, status: 'pinned', pins: Object.freeze({ hitPm: 900, soonerMs: 1000 }), shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
+  /* THROWN BACK, the Rear Guard's (`tree`, late-ultimates.js): they shoot at the party and hit themselves. */
+  ab({ id: 'thrown_back', n: 'Thrown Back', type: 'protection', pair: 'shield_brace', tree: 'rear_guard', disciplines: ['javelin'], lane: 'support', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'self', selfStatus: 'thrown_back', trigger: [{ metric: 'enemies_shooting', op: 'gte', value: 2 }] }),
   /* ── the chain scythe: a melee weapon that brings the fight to it (owner 2026-12-24: "a melee weapon that has a skill that pulls in archers/ranged
      enemies"). ── REAP, ITS COUNTER, drags up to three monsters to the hero, those that shoot and cast first; LONG CUT reaches three tiles; FULL
-     CIRCLE hits all that stand close, harder what was just pulled; SHACKLE chains two, and what one takes the other shares; GATHER IN makes the
-     next swing heal the party. */
+     CIRCLE hits all that stand close, harder what was just pulled, and each one Bleeds, on a Rupture Rune (Tyler 2026-12-27; the pull
+     stays free); SHACKLE chains two, and what one takes the other shares; GATHER IN makes the next swing heal the party. */
   ab({ id: 'reap', n: 'Reap', type: 'control', counter: true, disciplines: ['scythe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy', reach: 6, drags: 3,
     hitPm: 350, base: [3, 5], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'long_cut', n: 'Long Cut', type: 'primary', takes: 'power_strike', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, target: 'enemy', reach: 3,
     hitPm: 800, base: [7, 13], interrupts: true }),
-  ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring',
-    maxHits: 8, hitPm: 500, base: [3, 6], vsStatus: { status: 'pulled', pm: 1600 } }),
+  ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8,
+    rune: 'chalked_rupture_rune', target: 'ring', maxHits: 8, hitPm: 300, base: [2, 4], vsStatus: { status: 'pulled', pm: 1600 }, status: 'bleed', magicXpMult: 250,
+    versions: [8, 10, 12, 14, 17] }),
   ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
     status: 'shackled', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'gather_in', n: 'Gather In', type: 'recovery', takes: 'mend', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, target: 'self',
@@ -446,17 +506,35 @@ export const ABILITIES = Object.freeze([
   /* THE CHAIN SCYTHE'S LATE FOUR, each the later half of a pair */
   ab({ id: 'far_hook', n: 'Far Hook', type: 'primary', pair: 'long_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, unlock: 25, target: 'enemy', reach: 5,
     hooks: true, hitPm: 600, interrupts: true, status: 'stunned' }),
-  ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35, target: 'ring',
-    maxHits: 8, hitPm: 450, hastens: { move: 'reap', ms: 1000 } }),
+  ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
+    rune: 'chalked_rupture_rune', target: 'ring', maxHits: 8, hitPm: 270, hastens: { move: 'reap', ms: 1000 }, status: 'bleed', magicXpMult: 250, versions: [8, 10, 12, 14, 17] }),
   ab({ id: 'tangle', n: 'Tangle', type: 'control', pair: 'shackle', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 50, target: 'self',
     selfStatus: 'tangle', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'last_sheaf', n: 'Last Sheaf', type: 'recovery', pair: 'gather_in', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',
     selfStatus: 'last_sheaf', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* DEAD WEIGHT, the Short Chain's (`tree`, last-ultimates.js): whoever is on the back line, or a big one, on the end of the chain, and everyone else in the way. */
+  ab({ id: 'dead_weight', n: 'Dead Weight', type: 'primary', pair: 'long_cut', tree: 'short_chain', disciplines: ['scythe'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+    target: 'enemy', reach: 6, hitPm: 2600, slams: Object.freeze({ r: 2, restPm: 900, turnsMs: 4000, knocksMs: 1500, shoves: 1 }), topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* SCARECROW, the Harvest's (`tree`, late-ultimates.js): they hack at the straw instead of the party, and then it goes up. */
+  ab({ id: 'scarecrow', n: 'Scarecrow', type: 'area', pair: 'full_circle', tree: 'harvest', disciplines: ['scythe'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16,
+    target: 'area', side: 2, maxHits: 8, hitPm: 300, status: 'lured', lures: Object.freeze({ r: 2, hitPm: 1400 }), shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
+  /* HARVEST SUPPER, the Full Barn's (`tree`): five kills fill it (`fills`), then the party eats (`feeds`). */
+  ab({ id: 'harvest_supper', n: 'Harvest Supper', type: 'recovery', pair: 'gather_in', tree: 'full_barn', disciplines: ['scythe'], lane: 'support', cdMs: ULTIMATE_MS, mana: 10,
+    target: 'self', fills: 5, feeds: 250, trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
   ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 9000, mana: 20, target: 'enemy', hitPm: 1000, base: [12, 18],
     magicXpMult: 1600 }),
+  /* CROSSED OUT, the Broken Seals' (`tree`, late-ultimates.js): a name with a line through it, and the one it belonged to. */
+  ab({ id: 'crossed_out', n: 'Crossed Out', type: 'primary', pair: 'ink_lash', tree: 'broken_seals', disciplines: ['grimoire'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 22,
+    target: 'enemy', hitPm: 2000, base: [12, 18], status: 'crossed', magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 50 }] }),
+  /* BACK FROM THE PAGE, the Red Ledger's (`tree`, late-ultimates.js): the last enemy that fell gets up again, in ink, on the other side. */
+  ab({ id: 'back_from_the_page', n: 'Back From the Page', type: 'area', pair: 'turn_the_page', tree: 'red_ledger', disciplines: ['grimoire'], lane: 'support', cdMs: ULTIMATE_MS, mana: 18,
+    target: 'self', selfStatus: 'paged', trigger: [{ metric: 'strong_fallen', op: 'eq', value: true }] }),
+  /* LOOSE BINDING, the Spreading Ink's (`tree`): every curse on one enemy is copied onto those near it (`copies`, pack-ultimates.js). */
+  ab({ id: 'loose_binding', n: 'Loose Binding', type: 'area', pair: 'turn_the_page', tree: 'spreading_ink', disciplines: ['grimoire'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 22,
+    target: 'enemy', hitPm: 1200, spreads: 5, copies: 2000, magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_cursed', op: 'eq', value: true }, { metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
     hitPm: 500, base: [5, 9], interrupts: true, status: 'unwritten', magicXpMult: 1600 }),
   ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
@@ -496,8 +574,17 @@ export const ABILITIES = Object.freeze([
     unlock: 35, target: 'area', side: 2, hitPm: 660, element: 'frost', magicXpMult: 1600, versions: [45, 54, 65, 78, 94] }),
   ab({ id: 'ember_bed', n: 'Ember Bed', type: 'control', pair: 'hoarfrost', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_fire_rune',
     unlock: 50, target: 'area', hitPm: 150, element: 'ember', patch: 'ember_bed', magicXpMult: 1600, versions: [22, 26, 32, 38, 46] }),
+  /* WHITE OUT, the Deep Frost's (`tree`): five seconds of snow, and nobody in it can see to shoot (statuses.js `blinds`). */
+  ab({ id: 'white_out', n: 'White Out', type: 'control', pair: 'hoarfrost', tree: 'deep_frost', disciplines: ['destruction'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 26, target: 'area', side: 2,
+    hitPm: 500, element: 'frost', status: 'chill', patch: 'white_out', magicXpMult: 1600 }),
   ab({ id: 'hush', n: 'Hush', type: 'protection', pair: 'arcane_barrier', disciplines: ['destruction'], lane: 'support', cdMs: 18000, mana: 30, unlock: 60, target: 'area',
     side: 2, status: 'hushed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }], magicXpMult: 1600 }),
+  /* REFLECTION, the Still Water's (`tree`, last-ultimates.js): every attack spell comes twice while it stands there. */
+  ab({ id: 'reflection', n: 'Reflection', type: 'control', pair: 'hoarfrost', tree: 'still_water', disciplines: ['destruction'], lane: 'support', cdMs: ULTIMATE_MS, mana: 30,
+    target: 'self', selfStatus: 'reflected', magicXpMult: 1600, trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
+  /* LIVING FLAME, the Wildfire's (`tree`, ultimates.js): what it lights burns, and the fire moves on. */
+  ab({ id: 'living_flame', n: 'Living Flame', type: 'control', pair: 'hoarfrost', tree: 'wildfire', disciplines: ['destruction'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 26,
+    target: 'area', hitPm: 900, element: 'ember', blazes: 'ablaze', shownMs: 460, magicXpMult: 1600, trigger: HITS }),
   /* staff — Healer (restoration). Its heals are WATER rune spells (spring water closes wounds, the approved map);
      Greater Mend's mana ladder is the designer's own example (25/30/36/43/52, d3-manacost). A heal is a share of the staff's own blow
      (the spell rule), sized to today's Level 60: Greater Mend 1.42 of a same-Level monster's largest blow on a Graven rune.
@@ -548,6 +635,16 @@ export const ABILITIES = Object.freeze([
     versions: [25, 30, 36, 43, 52] }),
   ab({ id: 'thorn_ward', n: 'Thorn Ward', type: 'protection', pair: 'protective_ward', disciplines: ['restoration'], lane: 'support', cdMs: 12000, mana: 25, unlock: 35,
     rune: 'chalked_earth_rune', target: 'ally', shieldPm: 1150, base: 18, allyStatus: 'thorned', magicXpMult: 1600, whenBelowPct: 90, versions: [25, 30, 36, 43, 52] }),
+  /* NOTHING WASTED, the Reckoning's (`tree`): what the Staff healed past full comes back out as one bolt. */
+  ab({ id: 'nothing_wasted', n: 'Nothing Wasted', type: 'area', pair: 'green_sickness', tree: 'reckoning', disciplines: ['restoration'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 20,
+    target: 'area', hitPm: 1800, spendsSaved: 2700, savedLeast: 400, shownMs: 460, magicXpMult: 1600, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* TURNED TO A TOAD, the Withering's (`tree`, last-ultimates.js): one of them stops being a problem. */
+  ab({ id: 'turned_to_a_toad', n: 'Turned to a Toad', type: 'protection', pair: 'protective_ward', tree: 'withering', disciplines: ['restoration'], lane: 'support', cdMs: ULTIMATE_MS, mana: 30,
+    target: 'enemy', hexes: true, status: 'toad', magicXpMult: 1600, trigger: [{ metric: 'enemy_casting', op: 'gte', value: 1, subject: 'any' }] }),
+  /* BREAKING WAVE, the Hearthkeeper's (`tree`, lasting-ultimates.js): it rolls out from the healer over the party, and carries off what stands against it. */
+  ab({ id: 'breaking_wave', n: 'Breaking Wave', type: 'protection', pair: 'protective_ward', tree: 'hearthkeeper', disciplines: ['restoration'], lane: 'heal', cdMs: ULTIMATE_MS, mana: 50,
+    target: 'party', healPm: 2400, whenBelowPct: 80, minHurt: 2, radius: 8, fx: Object.freeze({ cleanse: 12 }), wave: Object.freeze({ r: 8, far: 3, sharePm: 1000, ms: 700 }), magicXpMult: 1600,
+    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_80' }, { metric: 'enemies_in_range', op: 'gte', value: 2 }] }),
   ab({ id: 'nettle_field', n: 'Nettle Field', type: 'area', pair: 'green_sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, unlock: 50,
     rune: 'chalked_poison_rune', target: 'area', hitPm: 150, element: 'poison', patch: 'nettles', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   ab({ id: 'held_breath', n: 'Held Breath', type: 'emergency', pair: 'spring_tide', disciplines: ['restoration'], lane: 'support', cdMs: 60000, mana: 120, unlock: 60,
@@ -648,12 +745,13 @@ export function castAmount(row, maxHit, maxHp, pm) {
 }
 
 /** The shape spec an area row strikes (src/core/hunt/shapes.js): the 3x3 on its aim, a line of `len` from the hero
-    through its aim, a ring of `r` round the hero; null for a row that strikes no shape. */
+    through its aim, a ring of `r` round the hero; null for a row that strikes no shape.
+    @returns {{shape: string, n?: number, len?: number, wide?: number, r?: number}|null} */
 export function areaSpec(row) {
   if (!row) return null;
   /* (a wider square: the row's own `side`, Hailfall's 5x5, or a modded row's fx.side, src/core/hunt/talent-rows.js, Wide Sickness) */
   if (row.target === 'area') return { shape: 'square', n: Math.min(SHAPE_BOUNDS.n[1], ABILITY_RULES.areaSide + (row.side || 0) + (row.fx && Number.isInteger(row.fx.side) ? row.fx.side : 0)) };
-  if (row.target === 'line') return { shape: 'line', len: row.len };
+  if (row.target === 'line') return { shape: 'line', len: row.len, ...(row.wide ? { wide: row.wide } : {}) };
   if (row.target === 'ring') return { shape: 'ring', r: Number.isInteger(row.r) ? row.r : 1 };
   return null;
 }
@@ -674,20 +772,37 @@ export function moveOf(d, id) {
   return own(id) ? id : movesNamed((ABILITIES[base] && ABILITIES[base].takes) || base).find(own) || null;
 }
 /** THE PAIR ability `id` stands in: the early row's id for both of the two (abilities.js `pair`), or null for a move that competes with none. */
-export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (PAIRED[id] ? id : null) : null);
+export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (HEADS.has(id) ? id : null) : null);
 /** The other of `id`'s pair, or null. */
 export const pairedWith = (id) => (ABILITIES[id] && ABILITIES[id].pair) || PAIRED[id] || null;
 const PAIRED = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => r.pair && !r.tree).map((r) => [r.pair, r.id])));
-/** EVERY MOVE ability `id` shares its place with: the other of its pair, and the big move a Talent Tree teaches beside the two (`tree`). A bar plays one of them. */
+/* the early rows that stand in a pair or have a big move beside them */
+const HEADS = new Set(Object.values(ABILITIES).map((r) => r.pair).filter(Boolean));
+/** EVERY MOVE ability `id` can't stand on a bar with: the other of its pair and the Ultimate Abilities a Talent Tree teaches beside the two (`tree`); for one of
+    those, the two it blocks and every other Ultimate of its weapon. ONE ULTIMATE A HERO (Tyler, 2026-12-28), and they wait out each other's clock (abilities.js gateOf). */
 export const rivalsOf = (id) => RIVALS[id] || NO_RIVALS;
 const NO_RIVALS = Object.freeze([]);
+const vies = (r, o) => (r.tree && o.tree ? r.disciplines.some((d) => o.disciplines.includes(d)) : pairOf(o.id) === pairOf(r.id));
 const RIVALS = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => pairOf(r.id)).map((r) => [r.id,
-  Object.freeze(Object.values(ABILITIES).filter((o) => o !== r && pairOf(o.id) === pairOf(r.id)).map((o) => o.id))])));
+  Object.freeze(Object.values(ABILITIES).filter((o) => o !== r && vies(r, o)).map((o) => o.id))])));
+/** Is ability `id` an Ultimate Ability: the gold button, first on the bar. */
+export const isUltimate = (id) => !!ABILITIES[id] && !!ABILITIES[id].tree;
 /** The step of its tree a `tree` row is learned at. */
 export const TREE_SKILL_STEP = 8;
 /** MOVE `id` AS A HERO WITH `steps` ({ tree: steps learned } of the weapon in its hands) PLAYS IT: a tree's big move it has not learned (or has reset) is the
     early row of its pair. */
 export const learnedMove = (id, steps) => (ABILITIES[id] && ABILITIES[id].tree && !(steps && steps[ABILITIES[id].tree] >= TREE_SKILL_STEP) ? ABILITIES[id].pair : id);
+const TREE_ROWS = Object.freeze(Object.values(ABILITIES).filter((r) => r.tree));
+/** THE ULTIMATE ABILITY ON A BAR THE GAME WRITES: the moves `ids` of discipline `d` with the one of the tree walked furthest (`steps`, learned) in the place of the
+    first of the abilities it blocks, or behind them all with none there. One already there stays. The bar nobody touched (conditions.js placeBar), Basic Setup, and
+    the server's hr_talent_ultimate_on. */
+export function withUltimates(ids, d, steps) {
+  const at = (r) => (steps && steps[r.tree]) || 0;
+  const r = ids.some(isUltimate) ? null : TREE_ROWS.filter((x) => x.disciplines.includes(d) && at(x) >= TREE_SKILL_STEP).sort((x, y) => at(y) - at(x))[0];
+  if (!r) return ids.slice();
+  const mine = rivalsOf(r.id), i = ids.findIndex((id) => mine.includes(id));
+  return i < 0 ? ids.concat(r.id) : ids.map((id, k) => (k === i ? r.id : id)).filter((id) => !mine.includes(id));
+}
 /** A saved slot's `action` as the move `to` plays it: its id, and no rune's words (`own`, `onEmpty`, `store`) on a move that spends none, which
     the slot check refuses (a Staff's Purifying Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
 export function actionAs(action, to) {

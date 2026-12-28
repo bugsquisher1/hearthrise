@@ -193,4 +193,8 @@ export const WORK = {
   fit_out: 'Brak w Magazynie: {name}',
   fit_idle: 'Nieużywany przy pracy, która zawsze się udaje',
   fit_setting: 'Zmiana dodatku…',
+  made_none: 'Brak ulepszeń',
+  made_nobody: 'Brak uprawnionych bohaterów',
+  made_carry: 'Ulepszenie po przeniesieniu Cech',
+  made_carry_for: '{hero}: ulepszenie po przeniesieniu Cech',
 };

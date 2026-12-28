@@ -157,9 +157,11 @@ function fillEvent(cs, s) {
 const startOf = (cs) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.huntStart; return r && typeof r.s === 'string' ? r : null; };
 function stampStart(cs, s) {
   const was = startOf(cs), lv = levelOf(cs);
-  if ((was && was.s === s.id) || !lv || !atStart(s) || typeof cs.setResidue !== 'function') return;
+  if (!lv || !atStart(s) || typeof cs.setResidue !== 'function') return;
   const sk = {};
   for (const [id, r] of Object.entries(skillLevelsOf(cs) || {})) sk[id] = r.level;
+  /* stamped again while it has paid nothing: the hunt can be read before the Level the last one ended on (play review, 2026-12-28: "Level 9 to 19" for a hero who set out at 10) */
+  if (was && was.s === s.id && was.lv === lv.level && Object.entries(was.sk || {}).every(([id, l]) => sk[id] === l)) return;
   /* the server's standing per side as the hunt began, while it sends the `factions` section: the card's "First Flame standing: +11 h" */
   const f = factionOf(cs);
   cs.setResidue('huntStart', f ? { s: s.id, lv: lv.level, sk, fx: Object.assign({}, f.standing) } : { s: s.id, lv: lv.level, sk });

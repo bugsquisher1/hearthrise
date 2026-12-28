@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_rime_strike",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_rime_strike.png",
+  "frame": [
+    42,
+    39
+  ],
+  "anchor_px": [
+    15,
+    21
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Rime Strike: a cold blade comes down and ice stands up where it lands."
+}

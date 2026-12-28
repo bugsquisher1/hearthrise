@@ -1397,11 +1397,12 @@ async function nodeRules(M) {
     }
     /* a mate's: the viewer fights on (The rest hunt on), asks about it once, and goes back to confirming once the server is past it */
     {
-      /* an archer and a frail mace on the Thicket: the mace is the one hit */
+      /* an archer and a frail mace on the Sewer: the mace is the one hit (on the Thicket, whose wolves lie all round the glade since 2026-12-27, he walks
+         longer to his first pull and heals on the way) */
       const pair = () => [LIVE_H.memberOf(LM, 'a', 0, 'ranger', 6), frail(LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 1))];
       const mis = pair();
       for (const m of mis) m.hero = Object.assign({}, m.hero, { leaveTogether: false });
-      const r = play(mis, 'meadowbrook_thicket');
+      const r = play(mis, 'millrace_sewer');
       const ask = r.till(30000), end = r.link.engine.end();
       ok('LV-44', !!ask && ask.kind === 'end' && r.link.running(), `a mate's end: ${JSON.stringify(ask)}, the viewer ${r.link.running() ? 'fights on' : 'stopped'}`);
       if (ask && end) {
@@ -1416,7 +1417,7 @@ async function nodeRules(M) {
       }
       /* All come home too: a mate's death sends only that hero home (lane/bag-full-party, hunt-sessions.js ENDS_ALONE; 12-targets 2.4), so the
          viewer fights on after the same one ask */
-      const h = play(pair(), 'meadowbrook_thicket'), a2 = h.till(30000);
+      const h = play(pair(), 'millrace_sewer'), a2 = h.till(30000);
       if (a2 && h.link.engine.end()) h.frames(h.link.engine.end().at + 400);
       ok('LV-44', !!a2 && a2.kind === 'end' && h.link.running() && !h.link.ended(), `a mate's death under All come home was asked ${JSON.stringify(a2)}; the prediction ${h.link.ended() ? 'ended' : 'runs on'}`);
     }
@@ -2012,21 +2013,23 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Glade's four, two Levels under it, on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
+  { // LV-62 NO GHOST PACK: the Glade's four, five Levels under it, on the scale at step 68, which falls back on its first pulls: the packs stood up at 50 and over are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     /* (viewed again on a stopped clock: on the real one a busy machine slices the catch-up and that save lands past 17 s) */
-    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 88500] }]]) {
+    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 85000, LIVE_H.T0 + 111500] }]]) {
     /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
        leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 14, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
-      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 11, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
+      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 68 } : {}) } });
     });
     const steps = new Set(), since = new Map();
     /* (under 34 is where a pull shrinks. Until 6659fdfed9 of 2026-12-23, which made Frost Slam strike, a save fell between the first fall back and the second and
-       read 32; both now land inside one save, which reads 14) */
-    /* a restart can only place them again when it comes back in the very save the pack was re-formed in (86 s into this hunt, saved at 90) */
+       read 32; both then landed inside one save, which read 14. With the packs all round their rooms the first lands in the first save: step 68; and since the
+       leader walks on into the room (2026-12-27) no pack that is whole was left to re-form there: Level 12 at step 72. The pack goes for the first hero in line since
+       v0.3.58, and none was re-formed there again: Level 11 at step 68, of the nine tried) */
+    /* a restart can only place them again when it comes back in the very save the pack was re-formed in (saved at 112 s into this hunt) */
     const back = (opt.unview || opt.pause || [])[1];
     let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];
     await playLive(M, LM, book, mis, 150000, ({ s, f, cs, T0, srv }) => {
@@ -2585,7 +2588,7 @@ const MUTANTS = [
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
   ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene-timing.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
   ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
-  ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
+  ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],
   ['a finished corpse is never forgotten: a long hunt holds every unit it spawned (LV-25)', 'src/hunt-view/scene.js',
     ' && tl.forget(u, now)) { for (const m of perUnit) m.delete(u);', ' && false) { for (const m of perUnit) m.delete(u);', /^LV-25/],

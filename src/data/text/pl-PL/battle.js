@@ -29,6 +29,8 @@ export const BATTLE = {
   no_effect: 'Brak efektu',
   interrupted: 'Przerwano',
   cant_interrupt: 'Nie można przerwać',
+  cannot_die: 'Nie może zginąć',
+  death_prevented: 'Uniknięto śmierci',
   dropped: '{b} upuszcza {x}.',
   task_done_collect_from_tamsin_in_town: 'Zlecenie wykonane: {x}. Odbierz zapłatę u Tamsin w mieście.',
   the_killing_blow: 'Śmiertelny cios',

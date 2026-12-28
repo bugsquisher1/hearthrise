@@ -370,10 +370,12 @@ export function workerFull(b) {
 }
 /** A verb whose engine run is not a hunt's (arena.js): has this worker room to begin one? Asked as the call comes in. */
 export function workerReady(worker = liveWorker) { handedWork(worker); return !workerFull({ worker }); }
-/** That run, on the worker's meter: `run(cut)` plays until `cut()` says its time is up (`mostMs`, or the room the worker has left) and answers null then. */
-export function meteredRun(run, mostMs, worker = liveWorker) {
-  const t0 = perfNow(), until = t0 + Math.max(HUNT_RUN_MIN_MS, Math.min(mostMs, workerRoom({ worker })));
-  return timedEngine(perfNow, t0, worker, () => run(() => perfNow() >= until)).out;
+/** That run, on the worker's meter: `run(cut)` plays until `cut()` says its time is up (`mostMs`, or the room the worker has left) and answers null then;
+    null and no run where calls that came in with this one have used the room since. */
+export function meteredRun(run, mostMs, worker = liveWorker, tick = perfNow) {
+  if (workerFull({ worker })) return null;
+  const t0 = tick(), until = t0 + Math.max(HUNT_RUN_MIN_MS, Math.min(mostMs, workerRoom({ worker })));
+  return timedEngine(tick, t0, worker, () => run(() => tick() >= until)).out;
 }
 /* a new call, handed over long after the worker was full (above) */
 function handedWork(w) {

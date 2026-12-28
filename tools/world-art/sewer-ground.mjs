@@ -21,6 +21,7 @@ import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb, stone, DOWN, FIELD, VOID, JOINT } from './stonework.mjs';
+import { relight, swapOn } from './relight.mjs';
 import GRID from '../../src/data/world/maps/millrace_sewer.grid.js';
 
 const T = 32, ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
@@ -51,8 +52,9 @@ const roomOf = (px, py) => { for (const [k, [a, b, c, d]] of Object.entries(ROOM
 /* the gutters, in tiles: from the west mouth and the rooms to the channel */
 const GUTTERS = [
   [[-1, 22.1], [9.4, 22.1], [18.6, 22.1], [18.6, 14.6], [26, 14.6]], [[9.4, 9], [9.4, 22.1]], [[9.4, 22.1], [9.4, 28.6]],
-  [[42.5, 15], [42.5, 24.6], [35, 24.6]], [[42.5, 24.6], [42.5, 32]], [[42.5, 24.6], [54.5, 24.6]],
+  [[42.5, 15], [42.5, 23.6], [35, 23.6]], [[42.5, 23.6], [42.5, 32]], [[42.5, 23.6], [54.5, 23.6]],
 ];
+const WELL = 47;   // px across the rim of the well, from its middle
 const segs = GUTTERS.flatMap((g) => g.slice(1).map((b, i) => [g[i], b]));
 /** Distance (px) to the nearest gutter's middle, and whether it runs across the screen there. */
 function gutter(px, py) {
@@ -93,10 +95,20 @@ const earth = (px, py, seed) => { const k = noise(px, py, 7, seed); return k > 0
 /* the kobolds are dark red and small, so their dig keeps to the walls and the paving they stand on stays */
 const dig = (px, py) => { const k = noise(px, py, 9, 57); return k > 0.7 ? '#6e4c30' : k > 0.36 ? '#553a26' : '#4a2e18'; };
 
+/** The well under the King's hall: an iron grate over what the town washed down. */
+function well(px, py, x, y, r) {
+  if (r > 45) return VOID;
+  const turn = (Math.atan2(y, x) / 6.2832 + 1) * 20;
+  if (r > 39) return r > 44 || r < 40.2 ? JOINT : Math.abs((turn % 1) - 0.5) < 0.1 && r > 41 && r < 43.6 ? '#969aa1' : y + x < 0 ? '#6a6865' : Math.floor(turn) % 2 ? '#4a4d54' : '#4f4e52';
+  const bar = (x + 400) % 13, cross = Math.abs(((y + 402) % 26) - 13) < 1.6;
+  if (bar < 4 || cross) return bar === 0 && !cross ? '#4a4d54' : r > 36 ? VOID : bar === 3 ? '#0b0a0c' : '#2c2e33';
+  const a = Math.atan2(y, x) + r * 0.05, w = noise(Math.cos(a) * r * 0.9 + 300, Math.sin(a) * r * 0.9 + 300, 9, 93) + (1 - r / 39) * 0.24;
+  return w > 0.98 ? '#7ccf4a' : w > 0.72 ? '#73944c' : w > 0.44 ? '#557a3e' : '#3d6234';
+}
 /** The King's hall: rings of cut stone round the drain, true circles: the floor is drawn in plan. */
 function rings(px, py) {
   const x = px - 54.5 * T, y = py - 23.6 * T, r = Math.hypot(x, y);
-  if (r < 22) return r > 19 ? '#6a6865' : r > 17 ? JOINT : (px + 400) % 6 < 2 || r > 15.5 ? '#4a4d54' : VOID;   // the drain's iron
+  if (r < WELL) return well(px, py, x, y, r);
   const ring = Math.floor((r - 22) / 15), v = (r - 22) % 15, n = Math.max(8, Math.round((ring * 15 + 30) * 6.283 / 27)), t = (Math.atan2(y, x) / 6.2832 + 1 + hash2(ring, 0, 41)) * n, k = Math.floor(t) % n, u = (t - Math.floor(t)) * ((r * 6.283) / n);
   if (ring > 7) return null;
   if (v < 1.2 || u < 1.2) return JOINT;
@@ -127,12 +139,12 @@ function stoneAt(px, py, wall, race) {
     if (noise(px, py, 8, 45) > 0.66) c = SLIMED[c] || c;
     return c;
   }
-  const g = room === 'king' || room === 'dig' ? { d: 99 } : gutter(px, py);
+  const g = (room === 'king' && Math.hypot(px - 54.5 * T, py - 23.6 * T) < WELL) || room === 'dig' ? { d: 99 } : gutter(px, py);
   if (g.d < 10 && !(room === 'pit')) {
     const run = g.across ? px : py;
     if (g.d < 6) {   // the water in it, moving
       const w = noise(g.across ? px * 0.28 : px * 1.4, g.across ? py * 1.4 : py * 0.28, 5, 46);
-      return g.d === 5 ? VOID : w > 0.74 ? '#2e4a52' : w > 0.55 ? '#1f3322' : '#16241a';
+      return g.d === 5 ? VOID : w > 0.78 ? '#7ccf4a' : w > 0.54 ? '#557a3e' : '#3d6234';
     }
     if (run % 19 === 0 || g.d === 9) return JOINT;
     return g.d === 6 ? '#6a6865' : hash2(Math.floor(run / 19), 7, 47) > 0.6 ? '#3a3a3e' : '#4f4e52';
@@ -218,6 +230,17 @@ function faceAt(px, h, tall, floorY) {
   return c;
 }
 
+/* the glow of the runoff on the stone beside it, and the torches' warm light over the throne and the King; the rest of the brick keeps its own colors */
+const GLOW = [[0.86, 0.82, 0.78], [0.94, 0.92, 0.88], [0.94, 1.04, 0.86], [0.9, 1.22, 0.82]], WARM = [[1, 1, 1], [1.1, 1.02, 0.86], [1.26, 1.1, 0.84], [1.44, 1.2, 0.86]];
+function glowAt(px, py) {
+  const x = px - 54.5 * T, y = py - 23.6 * T, r = Math.hypot(x, y * 1.1), g = gutter(px, py).d;
+  if (r < WELL || g < 6) return 0.4;
+  if (at(px, py) !== '.') return 0.3;
+  /* stone by stone near the well, so its light lies on the paving and has no ring round it */
+  const sett = (hash2(Math.floor((Math.atan2(y, x) / 6.2832 + 1) * 34), Math.floor(r / 15), 94) - 0.5) * 0.34;
+  return Math.max(0.12, r < 330 ? 0.74 - (r - WELL) / 150 + sett : 0, 0.66 - g / 46);
+}
+
 /** The whole paint: { width, height, data }. */
 export function paintSewer() {
   const data = Buffer.alloc(W * H * 4, 255);
@@ -239,6 +262,10 @@ export function paintSewer() {
     }
     data.set(rgb(c), (py * W + px) * 4);
   }
+  const sheet = { data, w: W, h: H };
+  relight(sheet, { stages: GLOW, rag: 0.2, at: glowAt });
+  relight(sheet, { stages: WARM, lights: [[54.4, 18.6, 5.2, 4.4]], rag: 0.2 });
+  swapOn(sheet, (x, y) => cell(Math.floor(x / T), Math.floor(y / T)) === '.', { '#1f3322': '#2c4a2c' });
   return { width: W, height: H, data };
 }
 

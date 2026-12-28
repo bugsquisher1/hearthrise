@@ -11,7 +11,7 @@
 //   PR-3  NO SENTENCE: no row of any item's card holds a clause where its value belongs (plain-words.mjs valueSentence)
 //   PR-4  THE CARD shows them: a ring with Surge draws its name and its two rows
 //   PR-6  A CRAFTED SUPPLY'S OWN EFFECT stands on its card, name and numbers (src/shell/supply-says.js); the Shop's, a rune's and the free rung's has none
-//   PR-7  A PLAIN PIECE THAT BECOMES A MASTERWORK says so on the new interface's card; a piece with a Trait, or one no job takes, does not
+//   PR-7  NOTHING NAMES A MASTERWORK while its jobs are closed (src/session/open-jobs.js; owner 2026-12-27): no other item's card, no Market search, no trade's words, no open job
 //   PR-5  A SKILL'S Trained By and Improves, in the Help pages, are the Book's own words: one short fact, never "Melee blows land more often..."
 // The new interface's Item Details draws the same rows in the real page: tests/iron-item-look.mjs IL-20.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -31,6 +31,10 @@ import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
 import { t } from '../src/render/player-text.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
 import { MASTERWORK_BASES, masterworkOf } from '../src/data/gear-cuts.js';
+import { TRADE_ABOUT } from '../src/data/skill-guide.js';
+import { openJobs } from '../src/session/open-jobs.js';
+import { searchIds } from '../src/shell/market-model.js';
+import { jobRecipes } from '../src/core/trades.js';
 import { itemName } from '../src/shell/widgets/bits.js';
 import { valueSentence } from './plain-words.mjs';
 
@@ -38,7 +42,9 @@ const plain = (s) => s.replace(/<[^>]*>/g, ' ').replace(/&#39;/g, '\'').replace(
 const rowsIn = (html) => [...html.matchAll(/<dt[^>]*>([^<]*)<\/dt><dd>(.*?)<\/dd>/g)].map((m) => [plain(m[1]), plain(m[2])]);
 const pct = (pm) => Math.round(pm) / 10 + '%';
 
-function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: {}, worn: null, equipment: {} }), guide = SKILL_GUIDE, iron = tipHtml) {
+const LISTS = { search: searchIds, about: TRADE_ABOUT, jobs: openJobs };
+
+function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: {}, worn: null, equipment: {} }), guide = SKILL_GUIDE, iron = tipHtml, lists = LISTS) {
   const fails = [], held = new Map(PERKS_PLAYED.map((p) => [p, JEWEL_PERKS[p].pm[2]]));
   for (const it of Object.values(ITEMS)) for (const [p, pm] of Object.entries(it.jewelPerks || {})) held.set(p, pm);
   for (const [p, pm] of held) {
@@ -65,9 +71,13 @@ function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: 
   const doc = Object.getOwnPropertyDescriptor(globalThis, 'document');
   Object.defineProperty(globalThis, 'document', { configurable: true, value: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' } } });
   try {
-    for (const base of MASTERWORK_BASES) if (!iron(base, {}).includes(itemName(masterworkOf(base)))) fails.push('PR-7 ' + base + '\'s card never names ' + itemName(masterworkOf(base)));
-    if (iron(MASTERWORK_BASES[0], { piece: { id: 'p1', base: MASTERWORK_BASES[0], traits: [{ id: 'clear_head', rank: 1 }] } }).includes(itemName(masterworkOf(MASTERWORK_BASES[0])))) fails.push('PR-7 a piece with a Trait claims the job');
-    if (iron('iron_sword', {}).includes(t('panes.used_for'))) fails.push('PR-7 a piece no job takes has a Used In line');
+    const names = MASTERWORK_BASES.map((base) => itemName(masterworkOf(base))), said = (x) => names.find((n) => x.includes(n));
+    for (const id of Object.keys(ITEMS)) if (!ITEMS[id].masterwork && said(iron(id, {}))) fails.push('PR-7 ' + id + "'s card names " + said(iron(id, {})));
+    if (!iron('steel_bar', {}).includes(t('panes.used_for'))) fails.push('PR-7 Steel Bars lost their Used In line');
+    const found = lists.search('masterwork', 50).concat(lists.search('steel sword', 50));
+    if (!found.includes('steel_sword') || found.some((id) => ITEMS[id].masterwork)) fails.push('PR-7 the Market finds ' + found.join(', '));
+    if (/masterwork/i.test(JSON.stringify(lists.about))) fails.push('PR-7 a trade\'s words name Masterworks');
+    if (lists.jobs().length < 50 || lists.jobs().some((j) => ITEMS[j.face] && ITEMS[j.face].masterwork)) fails.push('PR-7 the open jobs hold a Masterwork, or too few: ' + lists.jobs().length);
   } finally { if (doc) Object.defineProperty(globalThis, 'document', doc); else delete globalThis.document; }
   return { fails, read };
 }
@@ -75,7 +85,7 @@ function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: 
 try {
   if (process.argv.includes('--mutate')) {
     const OLD = '6.7% of your spells, abilities and heals land half again as hard', real = (id) => tipHtml(id, {});
-    /** @type {[string, string, any, any?, any?, any?][]} */
+    /** @type {[string, string, any, any?, any?, any?, any?][]} */
     const MUTANTS = [
       ['PR-1', 'a perk with no row', (p, pm) => (p === 'focus' ? [] : perkRows(p, pm))],
       ['PR-2', 'the chance left out', (p, pm) => (p === 'surge' ? perkRows(p, pm).slice(1) : perkRows(p, pm))],
@@ -85,11 +95,13 @@ try {
       ['PR-6', 'a drink\'s card leaves its effect out', undefined, (id) => (id === 'tomato_juice' ? real(id).replace(t('perk.deals'), '') : real(id))],
       ['PR-6', 'a Shop drink claims one', undefined, (id) => real(id) + (id === 'thin_turnip_juice' ? t('perk.effect') : '')],
       ['PR-5', 'a skill\'s use as a sentence', undefined, undefined, { ...SKILL_GUIDE, melee: { ...SKILL_GUIDE.melee, use: 'Melee blows land more often and hit harder' } }],
-      ['PR-7', 'the card leaves the Masterwork out', undefined, undefined, undefined, (id, o) => tipHtml(id, o).replace(/Masterwork [A-Z][a-z]+ /g, '')],
-      ['PR-7', 'a Rare claims it too', undefined, undefined, undefined, (id) => tipHtml(id, {})],
+      ['PR-7', 'a card names one', undefined, undefined, undefined, (id, o) => tipHtml(id, o) + (id === 'steel_sword' ? itemName(masterworkOf(id)) : '')],
+      ['PR-7', 'the Market finds one', undefined, undefined, undefined, undefined, { ...LISTS, search: () => ['steel_sword', masterworkOf('steel_sword')] }],
+      ['PR-7', 'a trade\'s words name them', undefined, undefined, undefined, undefined, { ...LISTS, about: { smithing: 'Makes Masterwork swords' } }],
+      ['PR-7', 'the closed jobs stay in the lists', undefined, undefined, undefined, undefined, { ...LISTS, jobs: jobRecipes }],
     ];
     let bad = 0;
-    for (const [rule, what, rows, card, guide, iron] of MUTANTS) { const hit = check(rows, card, guide, iron).fails.some((f) => f.startsWith(rule)); console.log((hit ? '  ok    ' : '  FAILED ') + rule + ' ' + what); if (!hit) bad++; }
+    for (const [rule, what, rows, card, guide, iron, lists] of MUTANTS) { const hit = check(rows, card, guide, iron, lists).fails.some((f) => f.startsWith(rule)); console.log((hit ? '  ok    ' : '  FAILED ') + rule + ' ' + what); if (!hit) bad++; }
     console.log(bad ? 'perk-rows --mutate: ' + bad + ' FAILED' : 'perk-rows --mutate: every planted defect caught');
     process.exitCode = bad ? 1 : 0;
   } else {

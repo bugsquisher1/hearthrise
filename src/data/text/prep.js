@@ -102,7 +102,7 @@ export const PREP_TEXT = Object.freeze({
   basic_for: 'Basic setup: {weapon}',
   basic_weapon_shield: 'Sword and shield',
   basic_weapon_sword: 'Sword',
-  basic_weapon_dual_axe: 'Axes',
+  basic_weapon_dual_axe: 'Hatchets',
   basic_weapon_club: 'Club or hammer',
   basic_weapon_bare: 'Bare hands',
   basic_weapon_ranged: 'Bow',
@@ -208,6 +208,7 @@ export const PREP_TEXT = Object.freeze({
   /* every ability on the bar is another weapon type's, so the hunt locks them all (src/shell/hunt-go.js barLine): the line, its short word after a hero's
      name, and the press that adds the worn weapon's own abilities */
   ready_bar_weapon: 'Action Bar: wrong weapon type',
+  ready_bar_locked: Object.freeze({ one: 'Action Bar: {count} locked ability', other: 'Action Bar: {count} locked abilities' }),
   ready_short_bar: 'locked abilities',
   add_abilities: 'Add Abilities',
   ready_short_ammo: 'no ammo',

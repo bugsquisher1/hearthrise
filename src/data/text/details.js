@@ -14,7 +14,7 @@ export const DETAILS_TEXT = Object.freeze({
   kind_one: 'One-Handed {kind}',
   kind_two: 'Two-Handed {kind}',
   weapon_sword: 'Sword',
-  weapon_axe: 'Axes',
+  weapon_axe: 'Hatchets',
   weapon_hammer: 'Hammer',
   weapon_ranged: 'Bow',
   weapon_crossbow: 'Crossbow',

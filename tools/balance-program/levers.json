@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
+      "rows": 1698,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 95,
+     "rows": 122,
+     "carrying": 122,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,11 +2356,11 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 62,
-     "distinct": 36,
+     "rows": 122,
+     "carrying": 78,
+     "distinct": 44,
      "low": 150,
-     "high": 2400
+     "high": 8000
     }
    },
    "flags": [
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 122,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,8 +2488,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 66,
+     "rows": 122,
+     "carrying": 68,
      "distinct": 12,
      "low": 2,
      "high": 18
@@ -2549,9 +2549,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 95,
-     "distinct": 17,
+     "rows": 122,
+     "carrying": 122,
+     "distinct": 18,
      "low": 2000,
      "high": 60000
     }
@@ -2611,17 +2611,17 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 95,
-      "distinct": 16,
+      "rows": 122,
+      "carrying": 122,
+      "distinct": 18,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 175,
-      "distinct": 43,
+      "rows": 122,
+      "carrying": 195,
+      "distinct": 44,
       "low": 6,
       "high": 249
      }
@@ -2679,7 +2679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 122,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,24 +2748,24 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 12,
+      "rows": 122,
+      "carrying": 18,
       "distinct": 5,
-      "low": 2,
+      "low": 3,
       "high": 8
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 6,
+      "rows": 122,
+      "carrying": 7,
       "distinct": 3,
       "low": 2,
       "high": 4
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
+      "rows": 122,
+      "carrying": 6,
       "distinct": 1,
       "low": 8,
       "high": 8
@@ -3390,32 +3390,12 @@
   {
    "id": "spell.big-moves",
    "category": "spells",
-   "name": "The moves that leap, throw, tear loose and run",
+   "name": "The Ultimate Abilities and the one Talent that lunges",
    "sites": [
     {
-     "file": "src/data/roads.js",
-     "text": "export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520, turnsMs: 2000 });",
-     "binding": "LEAP"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const LOOP = Object.freeze({ of: 'harrow', r: 3, clockMs: 26000, ms: 1300 });",
-     "binding": "LOOP"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });",
-     "binding": "RIP"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const FLING = Object.freeze({ of: 'skewer', near: 2, restPm: 250, clockMs: 30000, ms: 800 });",
-     "binding": "FLING"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });",
-     "binding": "FUSE"
+     "file": "src/data/abilities.js",
+     "text": "export const ULTIMATE_MS = 40000;",
+     "binding": "ULTIMATE_MS"
     },
     {
      "file": "src/data/roads.js",
@@ -3423,29 +3403,54 @@
      "binding": "DASH"
     },
     {
-     "file": "src/data/roads.js",
-     "text": "export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });",
-     "binding": "PAGES"
-    },
-    {
-     "file": "src/data/roads.js",
-     "text": "export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 20000, ms: 700 });",
-     "binding": "WAVE"
-    },
-    {
      "file": "src/core/hunt/big-moves.js",
      "text": "const BIG_APART_MS = 1200;",
      "binding": "BIG_APART_MS"
     },
     {
-     "file": "src/core/hunt/big-moves.js",
-     "text": "try { copyAfflictions(inst, dead, [to], u.id, sc, 1000 + Math.round(u.roads.pages / 10)); } finally { sc.emit = emit; }",
-     "binding": "turnPages"
+     "file": "src/core/hunt/last-ultimates.js",
+     "text": "export const ECHO_MS = 500;",
+     "binding": "ECHO_MS"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const FLAME = Object.freeze({ on: 'ablaze', status: 'living_flame', everyMs: 2000, r: 2, most: 2, steps: 4 });",
+     "binding": "FLAME"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const SAVED = Object.freeze({ most: 4000 });",
+     "binding": "SAVED"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const ALWAYS_ON = Object.freeze({",
+     "binding": "ALWAYS_ON"
+    },
+    {
+     "file": "src/data/abilities.js",
+     "text": "const HITS = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);",
+     "binding": "HITS"
+    },
+    {
+     "file": "src/data/abilities.js",
+     "text": "const PACK = Object.freeze([{ metric: 'enemies_in_range', op: 'gte', value: 3 }]),",
+     "binding": "PACK"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const COVER = Object.freeze({ turns: 3 });",
+     "binding": "COVER"
+    },
+    {
+     "file": "src/core/hunt/pack-state.js",
+     "text": "export const INK = Object.freeze([",
+     "binding": "INK"
     }
    ],
-   "definition": "eight Talents, one a weapon: how far each reaches (tiles), its own clock beside the ability's (clockMs), the share round a Skewer's target (restPm), its time on screen (ms), how long one keeps a party mate's waiting, and Steady, which keeps an enemy just stunned from being stunned again (statuses.js)",
-   "range": "clocks and times whole sub-steps; restPm 0..1000; tiles 1..8",
-   "touches": "hits on a pack, so kills and pay of a party that picks one; settled on real parties 2026-12-25",
+   "definition": "the wait every Ultimate Ability shares; the lunge of Through the Ranks: its reach (tiles), its own clock (clockMs) and time on screen (ms); and how long one that leaps or strikes a wide area keeps a party mate's waiting. What each Ultimate does is its own row of ABILITIES (carries, drains, drinksPm, far, landMs, ms, r, restPm, rides, savedLeast, sharePm, spendsSaved, spreads, steps) and of STATUSES (barePm, bitesPm, burstsMs, coversPm, endsPm, fightsPm, r, shotMs, shotPm, storesPm, throwsPm, whirlsPm); HITS and PACK are how many enemies most of them wait for",
+   "range": "clocks and times whole sub-steps; tiles 1..8",
+   "touches": "hits on a pack, so kills and pay of a party that plays one; settled on real parties (tools/real-parties)",
    "outcomes": [
     "dps",
     "dpsHero",
@@ -3471,9 +3476,8 @@
       "file": "tests/hunt-core/big-moves.mjs",
       "what": "every move, watched and with the browser closed",
       "reads": [
-       "LEAP",
-       "FLING",
-       "WAVE"
+       "ULTIMATE_MS",
+       "DASH"
       ]
      }
     ],
@@ -3487,7 +3491,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/big-moves.mjs)",
-   "authored": "3c5acdb62a2bddac"
+   "authored": "197d56468f5cb656"
   },
   {
    "id": "spell.default-bar",
@@ -3597,7 +3601,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3605,7 +3609,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3613,7 +3617,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3671,9 +3675,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
-     "carrying": 3,
-     "distinct": 2,
+     "rows": 122,
+     "carrying": 4,
+     "distinct": 3,
      "low": 9,
      "high": 8000
     }
@@ -4493,7 +4497,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4501,15 +4505,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
+      "rows": 122,
+      "carrying": 9,
       "distinct": 4,
       "low": 3,
       "high": 7
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4517,7 +4521,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4525,7 +4529,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4584,15 +4588,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
-      "carrying": 5,
-      "distinct": 5,
+      "rows": 122,
+      "carrying": 6,
+      "distinct": 6,
       "low": 900,
       "high": 9510
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4656,7 +4660,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 95,
+     "rows": 122,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5527,7 +5531,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5535,7 +5539,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5543,7 +5547,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 95,
+      "rows": 122,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -7000,12 +7004,12 @@
     },
     {
      "kind": "contradictory",
-     "why": "The Rat King's attack is held at 6 so his Tail Lash stays under 35% of the floor hero: the cap should bound his spell, not his attack",
+     "why": "The Rat King's attack is held at 6 so his Mace Swing stays under 35% of the floor hero: the cap should bound his spell, not his attack",
      "ev": "44 X-NAMED-RAT-KING, CONFIRMED"
     }
    ],
    "evidence": "CONFIRMED (read); counts by --write",
-   "authored": "d4d9e2010826f6c4"
+   "authored": "5e903f5b603bd1fc"
   },
   {
    "id": "mon.level-by-tier",
@@ -7946,6 +7950,48 @@
    "flags": [],
    "evidence": "MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)",
    "authored": "5de64c415e032ae1"
+  },
+  {
+   "id": "spawn.pack-notice",
+   "category": "spawn",
+   "name": "How near a resting pack sees the leader",
+   "sites": [
+    {
+     "file": "src/data/hunt-tuning.js",
+     "text": "packNotice: 3,",
+     "binding": "HUNT_TUNING"
+    }
+   ],
+   "definition": "a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room's open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)",
+   "range": "whole tiles, 1 or more",
+   "touches": "how far the party walks into a room before its pull, so pulls an hour",
+   "outcomes": [
+    "killsPerH",
+    "levelXpPerH"
+   ],
+   "formulas": [
+    "E12"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/hunt-tuning.js: packNotice: 3,"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)",
+   "authored": "3a4b3df45d8cfeaf"
   },
   {
    "id": "danger.power-step",
@@ -10229,6 +10275,63 @@
    "authored": "cd5b410e7c95004d"
   },
   {
+   "id": "danger.deep-blows",
+   "category": "monster-stats",
+   "name": "Monster blows past Depth 25",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });",
+     "binding": "DEEP_BLOWS"
+    }
+   ],
+   "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
+   "range": "at most 40% at Depth 35: the owner's yes, 2026-12-27",
+   "touches": "how often a hero dies past Depth 25",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "blows: harder past Depth 25 from The Icehouse up, and nothing before it",
+      "reads": [
+       "DEEP_BLOWS",
+       "dangerDial",
+       "dmgPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt",
+   "authored": "c4271f1bc600d2a5"
+  },
+  {
    "id": "danger.power-skill",
    "category": "monster-stats",
    "name": "What a combat skill is worth",
@@ -12508,6 +12611,61 @@
    "authored": "f73d67ae18140226"
   },
   {
+   "id": "gear.master",
+   "category": "equipment",
+   "name": "The Level 30 rings and earrings (the Shop's gold step after Level 20)",
+   "sites": [
+    {
+     "file": "src/data/master-pieces.js",
+     "text": "export const MASTER = Object.freeze({ level: 30, iL: 40, tier: 3 });",
+     "binding": "MASTER"
+    },
+    {
+     "file": "src/data/master-pieces.js",
+     "text": "const ROWS = Object.freeze({",
+     "binding": "ROWS"
+    }
+   ],
+   "definition": "three rings and two pairs of earrings, each one plain jewel perk at tier 3, worn from Level 30 at item Level 40; sold in the armory at SHOP_ARMORY.masterHoursPm, three hours of wage each",
+   "range": "item Level over the Level 15 step's 25 and under the tier 4 jewelry's; the perk's tier 2 to 3",
+   "touches": "a hero from Level 30, and what gold buys from Level 21 up",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-JEWEL-PERKS"
+   ],
+   "reach": {
+    "feeds": 4,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them",
+    "from": [
+     "src/data/master-pieces.js: export const MASTER = Object.freeze({ level: 30, iL: 40, tier: 3 });",
+     "src/data/master-pieces.js: const ROWS = Object.freeze({"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (four real parties, Levels 28 to 45, Bold at Depth 25, 2026-12-27: +4.2 to +4.9% Level XP an hour, no deaths)",
+   "authored": "8fcea132c4fa4b89"
+  },
+  {
    "id": "gear.special-attributes",
    "category": "equipment",
    "name": "Special attributes on chest gear",
@@ -12623,7 +12781,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
+      "rows": 1698,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12631,7 +12789,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
+      "rows": 1698,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12713,15 +12871,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
-      "carrying": 1272,
+      "rows": 1698,
+      "carrying": 1277,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
+      "rows": 1698,
       "carrying": 727,
       "distinct": 106,
       "low": -1,
@@ -14873,17 +15031,17 @@
   {
    "id": "signature.upgrade",
    "category": "economy",
-   "name": "A Signature weapon's upgrade: its price",
+   "name": "A Signature's upgrade: its price",
    "sites": [
     {
      "file": "src/data/carry-ranks.js",
-     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
+     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: Object.freeze({ weapon: 40, body: 11, pants: 8, shield: 7, helmet: 6, boots: 5, gloves: 5, cape: 5, belt: 4 }) });",
      "binding": "SIGNATURE_UPGRADE"
     }
    ],
-   "definition": "a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours",
-   "range": "steps 20 to 60",
-   "touches": "how long a Signature weapon stays in use, and where a full purse goes",
+   "definition": "a better plain item of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying its slot's `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours. Every slot pays the weapon's price for its share of a hero's gear (slotPm)",
+   "range": "a weapon's steps 20 to 60, the rest by slotPm",
+   "touches": "how long a Signature stays in use, and where a full purse goes",
    "outcomes": [
     "netPerH",
     "storePerH"
@@ -14914,8 +15072,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
-   "authored": "1937140b3794ff15"
+   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price; 2026-12-27: armor and shields too, their prices proposed)",
+   "authored": "b74377a614929bef"
   },
   {
    "id": "reroll.price",
@@ -15746,19 +15904,19 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
-      "carrying": 7,
-      "distinct": 4,
-      "low": 2,
-      "high": 5
+      "rows": 1698,
+      "carrying": 0,
+      "distinct": 0,
+      "low": null,
+      "high": null
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1693,
-      "carrying": 7,
-      "distinct": 4,
-      "low": 180000,
-      "high": 420000
+      "rows": 1698,
+      "carrying": 0,
+      "distinct": 0,
+      "low": null,
+      "high": null
      }
     ]
    },
@@ -16055,10 +16213,12 @@
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
      "src/data/hunt-roles.js#BOSS_FRONT",
+     "src/data/hunt-roles.js#HELP",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
      "src/core/hunt/roles.js#ROOM_MAX",
+     "src/core/hunt/roles.js#WALK_ON",
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
      "src/core/hunt/roles.js#inBand",
@@ -16068,7 +16228,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "8d59b4ab39d41f14"
+   "authored": "e65dca38e273d510"
   },
   {
    "id": "party.size",
@@ -16618,17 +16778,17 @@
    "sites": [
     {
      "file": "src/data/hall-works.js",
-     "text": "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 150000 }),",
+     "text": "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 20000 }),",
      "binding": "WEAPON_GLOW"
     },
     {
      "file": "src/data/hall-works.js",
-     "text": "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 300000 }),",
+     "text": "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 430000 }),",
      "binding": "WEAPON_GLOW"
     }
    ],
-   "definition": "a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero's Level)): Ember 150 hours of the hero's wage, Steel 300, bought in order",
-   "range": "10-premium section 4 (sink 2): a long per-hero chase; Ember 100 to 200 hours of wage, Steel about twice Ember. The Crowns tiers above are never gold rows",
+   "definition": "a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero's Level)): Ember 20 hours of the hero's wage, Steel 430, bought in order",
+   "range": "10-premium section 4 (sink 2): a first look on the way, then a long per-hero chase; Ember 15 to 40 hours of wage, the two together about 450 (EL-SINK). The Crowns tiers above are never gold rows",
    "touches": "a per-hero gold sink; a visible mark on the hero in the shared world",
    "outcomes": [],
    "formulas": [],
@@ -16658,7 +16818,7 @@
    },
    "flags": [],
    "evidence": "ASSUMED (10-premium section 4 starting value)",
-   "authored": "ebab7c8191adff95"
+   "authored": "8151458980f687cf"
   },
   {
    "id": "econ.wage-base",
@@ -19032,6 +19192,26 @@
    "why": "what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it"
   },
   {
+   "at": "src/core/hunt/last-ultimates.js#setCrossbow",
+   "why": "a tile packed into one whole number (x times 65536 plus y): arithmetic, no reach"
+  },
+  {
+   "at": "src/core/hunt/last-ultimates.js#crossbowShot",
+   "why": "a tile read back out of one whole number (65536): arithmetic, no reach"
+  },
+  {
+   "at": "src/core/hunt/late-ultimates.js#*",
+   "why": "a tile packed into one whole number and read back (65536): arithmetic, no reach; the levers are the rows of ABILITIES and STATUSES"
+  },
+  {
+   "at": "src/core/hunt/pack-state.js#strongFell",
+   "why": "the place in the INK list where the strong roles end: an index, not a number of play; the lever is INK"
+  },
+  {
+   "at": "src/core/hunt/ultimates.js#drain",
+   "why": "the units of two shares multiplied (permille by a doubled share, 2000000): arithmetic; the lever is the row's drains"
+  },
+  {
    "at": "src/data/balance-sheet.js#BALANCE_SHEET",
    "why": "balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3's target spec, not a gameplay number"
   },
@@ -19082,6 +19262,26 @@
   {
    "at": "src/data/sounds.js#ASK_LATE_MS",
    "why": "how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#SOUND_VARY",
+   "why": "how much a repeated sound changes pitch and loudness: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#FAR",
+   "why": "how quiet and how often a far sound plays: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#DISTRICTS",
+   "why": "each town place's background sound levels: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/boss-look.js#*",
+   "why": "how a boss's rage, veil and death are drawn (frame times, flame counts, dimming): display, never a gameplay number"
+  },
+  {
+   "at": "src/data/boss-odds.js#*",
+   "why": "the Levels measured fights were won at, shown as a warning before a boss: it never refuses and the server reads none of it"
   },
   {
    "at": "src/data/sounds.js#SOUNDS",
@@ -19138,6 +19338,18 @@
   {
    "at": "src/data/sounds.js#MUSIC_VOLUME",
    "why": "the music's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/sounds.js#SOUND_VARY",
+   "why": "how much a repeated fight or place sound varies in pitch and loudness: audio only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#FAR",
+   "why": "how quiet and how spaced the sounds of the heroes not on screen are: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#DISTRICTS",
+   "why": "each part of Havora's background loops' loudness: audio mix only, display"
   },
   {
    "at": "src/data/music.js#FIRST_S",
@@ -19298,6 +19510,14 @@
   {
    "at": "src/data/grounds/shape.js#*",
    "why": "the pack builders' defaults (a box's full density 8, the gather slider's shares): structure, the levers are the packs' rows"
+  },
+  {
+   "at": "src/data/trials.js#*",
+   "why": "a boss trial: copies of heroes for a weekly title; no hunt, pay or XP reads it (held by tests/boss-trials.mjs on real parties)"
+  },
+  {
+   "at": "src/core/hunt/trial-rows.js#**",
+   "why": "a boss trial only: health nobody brings down, and a room of one boss who never comes back; its numbers are data/trials.js"
   },
   {
    "at": "src/data/arena.js#*",
@@ -19477,6 +19697,10 @@
   },
   {
    "at": "src/data/journeyman-pieces.js#JOURNEYMAN_DESC",
+   "why": "item words"
+  },
+  {
+   "at": "src/data/master-pieces.js#MASTER_DESC",
    "why": "item words"
   },
   {
@@ -20023,14 +20247,23 @@
     "ammo",
     "base",
     "bonusPct",
+    "carries",
     "cdMs",
     "cleanse",
+    "copies",
     "drags",
+    "drains",
+    "drinksPm",
     "durMs",
+    "far",
+    "feeds",
+    "fills",
     "healHpPm",
     "healPm",
     "hitPm",
     "hotMs",
+    "knocksMs",
+    "landMs",
     "leechPm",
     "len",
     "links",
@@ -20039,15 +20272,24 @@
     "manaPerHit",
     "manaPerKill",
     "maxHits",
+    "ms",
     "n",
     "opens",
     "pct",
     "pm",
+    "r",
     "radius",
     "reach",
+    "restPm",
+    "rides",
+    "savedLeast",
     "selfStacks",
+    "sharePm",
     "shieldPm",
     "shownMs",
+    "spendsSaved",
+    "spreads",
+    "steps",
     "stunMs",
     "topplesMs",
     "tossMs",
@@ -20702,11 +20944,9 @@
   "src/data/items.js#ITEMS": {
    "pin": "keys",
    "keys": [
-    "durationMs",
     "foodTier",
     "heals",
     "madeLv",
-    "magnitude",
     "mult",
     "rangeAtkB",
     "rangeStrB",
@@ -20941,6 +21181,18 @@
    ],
    "typed": 1
   },
+  "src/data/hunt-roles.js#HELP": {
+   "pin": "count",
+   "keys": [
+    "far",
+    "gather",
+    "holdMs",
+    "stray",
+    "takes",
+    "weightStray"
+   ],
+   "typed": 6
+  },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",
    "keys": [
@@ -20970,6 +21222,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/core/hunt/roles.js#WALK_ON": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/core/hunt/roles.js#tankPos": {
    "pin": "count",
@@ -21234,7 +21493,7 @@
    "keys": [
     "qty"
    ],
-   "typed": 47
+   "typed": 83
   },
   "src/data/tally-tasks.js#BOARD_HOURS": {
    "pin": "count",
@@ -21576,14 +21835,19 @@
    "pin": "count",
    "keys": [
     "armorPm",
+    "barePm",
+    "bitesPm",
     "blowPm",
     "burstPm",
+    "burstsMs",
     "castPm",
     "coolPm",
     "costPm",
+    "coversPm",
     "dealtPm",
     "drinksPm",
     "durationMs",
+    "endsPm",
     "everyMs",
     "feedsPm",
     "gainPm",
@@ -21596,16 +21860,22 @@
     "mendsPm",
     "monster",
     "quickPm",
+    "r",
     "shellsPm",
+    "shotMs",
+    "shotPm",
     "slowPm",
     "speedPm",
     "stallsMs",
+    "storesPm",
     "takenPm",
     "tick",
     "tierPermille",
-    "wardPm"
+    "tornMs",
+    "wardPm",
+    "whirlsPm"
    ],
-   "typed": 190
+   "typed": 233
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21628,67 +21898,14 @@
    ],
    "typed": 2
   },
-  "src/data/roads.js#LEAP": {
+  "src/data/abilities.js#ULTIMATE_MS": {
    "pin": "count",
    "keys": [
-    "landMs",
-    "reach",
-    "turnsMs"
+    "·"
    ],
-   "typed": 3
-  },
-  "src/data/roads.js#LOOP": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms",
-    "r"
-   ],
-   "typed": 3
-  },
-  "src/data/roads.js#RIP": {
-   "pin": "count",
-   "keys": [
-    "cdMs",
-    "ms"
-   ],
-   "typed": 2
-  },
-  "src/data/roads.js#FLING": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms",
-    "restPm"
-   ],
-   "typed": 3
-  },
-  "src/data/roads.js#FUSE": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms"
-   ],
-   "typed": 2
+   "typed": 1
   },
   "src/data/roads.js#DASH": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "ms",
-    "r"
-   ],
-   "typed": 3
-  },
-  "src/data/roads.js#PAGES": {
-   "pin": "count",
-   "keys": [
-    "clockMs",
-    "r"
-   ],
-   "typed": 2
-  },
-  "src/data/roads.js#WAVE": {
    "pin": "count",
    "keys": [
     "clockMs",
@@ -21704,12 +21921,64 @@
    ],
    "typed": 1
   },
-  "src/core/hunt/big-moves.js#turnPages": {
+  "src/core/hunt/last-ultimates.js#ECHO_MS": {
    "pin": "count",
    "keys": [
     "·"
    ],
    "typed": 1
+  },
+  "src/data/roads.js#FLAME": {
+   "pin": "count",
+   "keys": [
+    "everyMs",
+    "steps"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#SAVED": {
+   "pin": "count",
+   "keys": [
+    "most"
+   ],
+   "typed": 1
+  },
+  "src/data/roads.js#ALWAYS_ON": {
+   "pin": "count",
+   "keys": [
+    "bp"
+   ],
+   "typed": 1
+  },
+  "src/data/abilities.js#HITS": {
+   "pin": "count",
+   "keys": [
+    "value"
+   ],
+   "typed": 1
+  },
+  "src/data/abilities.js#PACK": {
+   "pin": "count",
+   "keys": [
+    "value"
+   ],
+   "typed": 1
+  },
+  "src/data/roads.js#COVER": {
+   "pin": "count",
+   "keys": [
+    "turns"
+   ],
+   "typed": 1
+  },
+  "src/core/hunt/pack-state.js#INK": {
+   "pin": "count",
+   "keys": [
+    "draws",
+    "everyMs",
+    "pm"
+   ],
+   "typed": 10
   },
   "src/data/rule-subjects.js#SICKNESS_WHEN": {
    "pin": "count",
@@ -21822,6 +22091,7 @@
     "followRepathMs",
     "liveSeeds",
     "oocRegenPermillePerS",
+    "packNotice",
     "partyShareRangePm",
     "passNotice",
     "pathNodeCap",
@@ -21830,7 +22100,7 @@
     "trailLen",
     "worldMaxBytes"
    ],
-   "typed": 15
+   "typed": 16
   },
   "src/core/vitals.js#REGEN_BASE_PM": {
    "pin": "count",
@@ -22067,7 +22337,7 @@
     "rampPm",
     "xpPpm"
    ],
-   "typed": 29
+   "typed": 34
   },
   "src/data/boss-halls.js#BOSS_HALL_RULES": {
    "pin": "count",
@@ -22238,6 +22508,15 @@
     "pm"
    ],
    "typed": 2
+  },
+  "src/data/danger.js#DEEP_BLOWS": {
+   "pin": "count",
+   "keys": [
+    "fromDepth",
+    "fromLevel",
+    "perStep"
+   ],
+   "typed": 3
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",
@@ -22536,6 +22815,23 @@
    ],
    "typed": 5
   },
+  "src/data/master-pieces.js#MASTER": {
+   "pin": "count",
+   "keys": [
+    "iL",
+    "level",
+    "tier"
+   ],
+   "typed": 3
+  },
+  "src/data/master-pieces.js#ROWS": {
+   "pin": "count",
+   "keys": [
+    "cistern_drops",
+    "plumb_drops"
+   ],
+   "typed": 2
+  },
   "src/data/special-attributes.js#SPECIAL_ATTRIBUTES": {
    "pin": "count",
    "keys": [
@@ -22729,7 +23025,7 @@
    "keys": [
     "·"
    ],
-   "typed": 225
+   "typed": 217
   },
   "src/data/roads.js#HEARTH": {
    "pin": "count",
@@ -22871,9 +23167,17 @@
   "src/data/carry-ranks.js#SIGNATURE_UPGRADE": {
    "pin": "count",
    "keys": [
-    "steps"
+    "belt",
+    "body",
+    "boots",
+    "cape",
+    "gloves",
+    "helmet",
+    "pants",
+    "shield",
+    "weapon"
    ],
-   "typed": 1
+   "typed": 9
   },
   "src/data/group-sinks.js#REROLL": {
    "pin": "count",
@@ -22952,9 +23256,10 @@
   "src/data/supply-basics.js#SHOP_ARMORY": {
    "pin": "count",
    "keys": [
-    "hoursPm"
+    "hoursPm",
+    "masterHoursPm"
    ],
-   "typed": 1
+   "typed": 2
   },
   "src/data/core-model.js#FOOD_HEAL_SCALE": {
    "pin": "count",
@@ -23505,7 +23810,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 40
+   "typed": 59
   },
   "src/data/companions.js#COMPANIONS": {
    "pin": "count",

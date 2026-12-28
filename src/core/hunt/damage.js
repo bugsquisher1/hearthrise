@@ -48,12 +48,13 @@ import { swingRow, crossLines, rampTick } from './boss-phases.js';
 import { guardPmOf } from './boss-guard.js';
 import { dummyBlow, dummyStands, trainingBasic } from './training.js';
 import { heldBlow, standsAgain } from './practice.js';
+import { trialPm } from './trial-rows.js';
 import { reaches } from './shooters.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
-import { effectPm, hasEffect, keptPmOf } from './status-effects.js';
+import { effectPm, isHeld, keptPmOf } from './status-effects.js';
 import { bladeGuardPm } from './spirit-blades.js';
 import { hiding } from './marks.js';
 import { thrownBack } from './foe-attacks.js';
@@ -69,15 +70,18 @@ import { linkOf } from './drag.js';
 import { healTaken } from './heal-cut.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
-import { noteImbuedBlow, noteLeech } from './imbue-tally.js';
+import { noteImbuedBlow, noteLeech, noteMove } from './imbue-tally.js';
 import { growShield } from './shields.js';
 import { actOf, countTo, countOff, shareOf } from './trait-acts.js';
 import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
-import { turnPages } from './big-moves.js';
+import { biteBack, notYet, stackWith, sweptBy } from './last-ultimates.js';
+import { blowFuse } from './lasting-ultimates.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
+import { blowKeg, crossOut, fillKeg, sentBack, supperOn } from './late-ultimates.js';
+import { coverOf, spreadFlame } from './ultimates.js';
 
 /* what a meal takes off a blow with an element at its hero (statuses.js wardPm, under 0) */
 const wardPmOf = (t, element) => (element && element !== 'physical' && isHero(t) ? effectPm(t, 'wardPm') : 0);
@@ -180,9 +184,10 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
      pipeline lands it (base share, the step contest with every conditional step, one roll, the reference health), rounded once. The
      monster's flat defence, the armor chain and its cap, the steady cut's draw and the after-the-chain power step are not read there. */
   if (stepsOn(inst)) {
-    const c = pipedBlow(inst, target, amount, source, element, ability, el, rng);
+    const c = /** @type {any} */ (pipedBlow(inst, target, amount, source, element, ability, el, rng));
     const r = landOn(inst, target, source, blowAmount(inst, c));
     if (c.crit) Object.assign(r, { crit: true });
+    if (c.raw) Object.assign(r, { raw: c.raw });
     /* the worn Traits that held on it (src/core/hunt/trait-rules.js withTraits): its `dmg` event names them */
     return c.traits ? Object.assign(r, { traits: c.traits }) : r;
   }
@@ -244,6 +249,7 @@ const typePm = (inst, source, target) => (isHero(source) && isMonster(target) &&
 function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   let mult = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
   if (isMonster(target)) mult = (mult * guardPmOf(inst, target)) / 1000;
+  else if (isMonster(source)) mult = (mult * trialPm(inst)) / 1000;
   /* A HARD SHELL (statuses.js keepPm) keeps a share of the blow, as the guard does: a plain factor, never a capped step */
   const kept = isMonster(target) ? keptPmOf(target) : 1000;
   if (kept < 1000) mult = (mult * kept) / 1000;
@@ -258,6 +264,9 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
 function landOn(inst, target, source, n, exact) {
+  /* GET BEHIND ME (ultimates.js coverOf): the covering hero's share of a monster's blow never reaches this one */
+  const guard = isHero(target) && isMonster(source) && !exact ? coverOf(inst, target, n) : null;
+  if (guard) n -= guard.n;
   const absorbed = Number.isInteger(target.shield) && target.shield > 0 ? Math.min(target.shield, n) : 0;
   if (absorbed) target.shield -= absorbed;
   /* A TRAINING DUMMY (src/core/hunt/training.js): its blow never takes a hero under the floor, and it never falls (whole again before anyone reads a kill). */
@@ -267,7 +276,7 @@ function landOn(inst, target, source, n, exact) {
   /* A PRACTICE FIGHT (src/core/hunt/practice.js): a monster brought down stands again at once; `felled` keeps the moment for what answers a kill */
   const felled = standsAgain(inst, target);
   /* `over`: what the blow had past the HP it took (an overkill, reactions.js carry) */
-  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), over: Math.max(0, n - absorbed - dmg) };
+  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), ...(guard ? { guard } : {}), over: Math.max(0, n - absorbed - dmg) };
 }
 
 /** The key, among a hero's cooldowns, of the monster its cast of an `again` row struck last (abilities.js, Press On): this and the row's id. */
@@ -288,6 +297,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (!(ability && ability.dot)) sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, hidden: true }));
     return { dmg: 0, absorbed: 0, killed: false };
   }
+  if (isHero(target) && isMonster(source) && sentBack(inst, sc, source, target, ability)) return { dmg: 0, absorbed: 0, killed: false };
   if (isMonster(target) && thrownBack(inst, sc, source, target, element, ability)) return { dmg: 0, absorbed: 0, killed: false };
   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
@@ -315,11 +325,15 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* ON THE SCALE a mark and a dealer's status are conditional steps (src/core/hunt/amount.js), never a multiplier */
   const tag = piped ? (markPm || dealtPm ? Object.assign({}, ability, { markPm, dealerPm: dealtPm }) : ability)
     : markPm || dealtPm ? Object.assign({}, ability, { mult }) : ability;
-  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[], crit?: boolean }} */
+  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, raw?: number, guard?: { u: any, n: number }, kept?: string, traits?: string[], crit?: boolean }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
   /* (on the scale the pipeline rolled it: amount.js critChancePm; a Surge, and the old chain's roll, come in as `crit`) */
   if (r.crit) crit = true;
   roomSave(inst, target, r);
+  /* POWDER KEG, CROSSED OUT (late-ultimates.js): what a monster just lost, and what it had left */
+  if (isMonster(target) && r.dmg > 0 && Array.isArray(target.statuses) && target.statuses.length) { fillKeg(inst, target, r.dmg); crossOut(inst, target, r); }
+  /* NOT YET (last-ultimates.js), before a stance's own save: that hero fights on */
+  const refuses = isHero(target) && notYet(inst, sc, target, r);
   /* (Careful and Steady: a hero never dies, it falls back at 1 HP. Before a worn save, whose clock it leaves alone) */
   stanceSave(inst, target, r);
   /* A FALL-BACK SAVE (fall-save.js, lane/signatures-batch-4: Hearth Mason's Cloak): a blow that would kill a hero, with a worn save ready on
@@ -330,7 +344,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (isMonster(target)) inst.world.fightAt = sc.atMs;
   /* THE DANGER SCALE'S MARGIN (danger.js): the lowest HP a hero reached in this pull and the monster whose blow took it there, read where
      HP falls (a hunt off the scale reads nothing) */
-  if (!isMonster(target) && r.dmg > 0) noteHurt(inst, target, source);
+  if (!isMonster(target) && r.dmg > 0 && !refuses) noteHurt(inst, target, source);
   /* AN ELEMENT'S FIXED RULE ON A HERO (data/elements.js ELEMENT_ON_HERO, itemization plan Appendix B1), when the blow took HP: a storm
      blow also burns half the HP it took from the hero's mana (`burn` on the dmg event, never past what it holds), a necrotic one
      Withers the hero (statuses.js: every heal it takes is cut for 6 s; status.js applyStatus emits it). Nothing else has a rule, so
@@ -349,7 +363,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   const lee = source && source.imbues && plain && !inst.reacting && r.dmg > 0 ? leechOn(source, target, r.dmg) : null;
   sc.emit(makeEvent('dmg', sc.atMs, { u, t: target.id, amount: r.dmg,
     ability: (ability && ability.id) || 'basic', element: element || null, ...(crit ? { crit: true } : {}), ...(ability && ability.follow ? { follow: true } : {}),
-    ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(ability && ability.act ? [...(r.traits || []), ability.act] : r.traits), ...(saved ? { saved: saved.id } : {}) }));
+    ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(r.raw ? { raw: r.raw, held: r.absorbed || 0, by: shieldBy === undefined ? null : shieldBy } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(ability && ability.act ? [...(r.traits || []), ability.act] : r.traits), ...(saved ? { saved: saved.id } : r.kept ? { saved: r.kept } : {}) }));
   if (r.dmg > 0) roomHurt(inst, sc, target, source);
   /* (the Hunt Report's count of each worn imbuement, imbue-tally.js: only a blow priced on the scale read them) */
   if (piped && !(ability && ability.exact) && ((source && source.imbues) || target.imbues)) noteImbuedBlow(inst, source, target, r.dmg + (r.absorbed || 0), element);
@@ -378,7 +392,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) { target.fellAtMs = sc.atMs; target.fellTo = source ? sideOf(source) : null; focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
-  if ((r.killed || r.felled) && isFoe(target)) { burstOf(inst, sc, target); turnPages(inst, sc, target); }
+  if ((r.killed || r.felled) && isFoe(target)) { blowKeg(inst, sc, target); blowFuse(inst, sc, target); burstOf(inst, sc, target); spreadFlame(inst, sc, target, source, element); supperOn(inst, sc, target); }
   if (r.dmg > 0 && isFoe(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
@@ -390,7 +404,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
       if (source.alive === true) landHit(inst, sc, by, source, stepsOn(inst) ? th.amount : Math.max(1, Math.floor(th.amount)), th.type, { id: th.id, dot: true });
     }
   }
-  /* THE GUARD'S SHARE (landOn `guard`, Bodyguard): what it took off this blow lands on the guard as it is, after it */
+  /* THE GUARD'S SHARE (landOn `guard`, Get Behind Me): what it took off this blow lands on the guard as it is, after it */
+  if (r.guard && r.guard.u.alive === true) noteMove(inst, r.guard.u, 'get_behind_me', landHit(inst, sc, source, r.guard.u, r.guard.n, element, { id: (ability && ability.id) || 'basic', dot: true, exact: true }).dmg);
   if (reactorsOf(inst).length) noteMoments(inst, source, target, before, r, ability, crit, shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0) ? shieldBy : null, shieldBy);
   /* (the save's fall back: the pull breaks off now, on the scale, in a fight: fall-save.js fallBackNow) */
   if (saved) fallBackNow(inst, sc);
@@ -490,6 +505,8 @@ function blowTag(weak, ammoSt) {
   if (all === 1000 && bane === 1000 && ammoSt === undefined) return null;
   return { id: 'basic', answerPm: Math.round((all * 1000) / bane), banePm: bane, ...(ammoSt === undefined ? {} : { ammoSt }) };
 }
+/* what a hero's own basic blow lands with its axes in the air (statuses.js `barePm`, Let It Fly), permille */
+const barePmOf = (u, act) => { const st = act || !u.roads ? null : stackWith(u, 'barePm'); return st ? STATUSES[st.s].barePm : 1000; };
 /* The dice of one blow (a swing, or each target of an area shot), clock untouched. */
 function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
   /* ON THE SCALE (src/core/hunt/amount.js): the roll to hit only while AMOUNT.hitRoll holds (27 K-2), then the blow's MEAN to the pipeline,
@@ -497,7 +514,7 @@ function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
      its weakness and enchant, and its bane apart) and the steps of a shot's own ammo ride the tag. The follow-through lands the same mean. */
   if (stepsOn(inst)) {
     if (AMOUNT.hitRoll && !sc.rng.chance(accuracy)) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
-    const mean = (maxHit + 1) / 2;
+    const mean = ((maxHit + 1) / 2) * barePmOf(u, act) / 1000;
     const tag = act ? Object.assign({ id: 'basic' }, blowTag(weak, ammoSt), { act, extra: true }) : blowTag(weak, ammoSt);
     const r = landHit(inst, sc, u, t, mean, isHero(u) ? u.element : null, tag, false);
     if (!act) followThrough(inst, sc, u, t, mean, false);
@@ -507,6 +524,7 @@ function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
   if (amount <= 0) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
   const crit = critChance > 0 && rollCrit(sc.rng, critChance);
   if (crit) amount = applyCrit(amount, COMBAT_BALANCE.critMult);
+  amount = Math.max(1, Math.floor((amount * barePmOf(u, act)) / 1000));
   const r = landHit(inst, sc, u, t, amount, isHero(u) ? u.element : null, act ? { id: 'basic', act, extra: true } : null, crit);
   if (!act) followThrough(inst, sc, u, t, amount, crit);
   return r;
@@ -528,8 +546,8 @@ export function resolveAttacks(inst, sc) {
   for (const u of inst.world.units) {
     if (inst.fell) return;
     if (!u.alive) continue;
-    /* STUNNED (statuses.js `stuns`, Far Hook): it does not swing, and its clock stands until it wears off */
-    if (u.statuses && hasEffect(u, 'stuns')) continue;
+    /* STUNNED or running (statuses.js `stuns`, Far Hook; `flees`, Short Fuse): it does not swing, and its clock stands until it wears off */
+    if (u.statuses && isHeld(u)) continue;
     if (u.swingLeftMs > 0) u.swingLeftMs = Math.max(0, u.swingLeftMs - sc.dtMs);
     /* A BOSS'S RAMP counts his fight (boss-phases.js rampTick: only a row with a ramp, only while he holds a target) */
     if (isMonster(u)) rampTick(u, rowOf(inst, u.kind), sc.dtMs);
@@ -604,6 +622,10 @@ export function resolveAttacks(inst, sc) {
     /* (a crafted arrow, bolt or whetstone leaves its metal's own effect on each it lands on: supply-perks.js) */
     const line = row.melee ? honeLine(h) : paid === true ? null : paid;
     for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (u.blades) edgeOf(inst, sc, u, m); if (line) grantShot(inst, u, m, line, stepsOn(inst) ? PIPE_TOP : u.maxHit, sc); }
+    /* (TWICE THE SIZE, last-ultimates.js: the same swing on everything near) */
+    const wide = row.melee && u.roads ? sweptBy(inst, u, aim) : null;
+    if (landed && u.roads) biteBack(inst, u, sc);
+    if (wide) for (const m of wide.foes) if (m.alive) { const r = blow(inst, sc, u, h, m, shot.pick.price, sharePm); if (r) noteMove(inst, u, 'twice_the_size', r.dmg); }
     /* (the saved shot's count: a shot that spent the credit back to 0, a shot of an arrow that landed one more) */
     if (cost && cost.ammo && typeof u.signature === 'string') noteShot(u, paid !== true && 'saved' in paid && paid.saved === true, landed);
     if (isRival(u)) spendOnce(u, sc);

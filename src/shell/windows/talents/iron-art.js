@@ -13,6 +13,8 @@
 // AN ABILITY HAS ONE ICON everywhere: a new picture under its name changes the bar, the map and every Talent of it at once.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
+import { ABILITIES } from '../../../data/abilities.js';
+import { ALWAYS_ON } from '../../../data/roads.js';
 import { rng } from '../market/iron-art.js';
 import { bytesOf, readsTrue, urlOf } from '../../../render/true-pixels.js';
 
@@ -140,8 +142,13 @@ const pictureOf = (doc, id) => (EMBLEMS.includes(id) ? emblem(doc, id) : ability
 export const roadIcon = (doc, id) => pictureOf(doc, LOOK[id][0]);
 export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 
-/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type] | ['ability', id] | ['item', id]. */
-export const iconOf = (doc, [kind, id, at, i]) => (kind === 'item' ? 'assets/icons-bundle/pixel/items/' + id + '.png' : kind === 'road' ? roadIcon(doc, id) : kind === 'ability' ? abilityIcon(id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type] | ['ability', id] | ['item', id].
+    @type {(doc: any, part: any[]) => string} */
+export const iconOf = (doc, [kind, id, at, i]) => (kind === 'item' ? 'assets/icons-bundle/pixel/items/' + id + '.png' : kind === 'road' ? roadIcon(doc, id) : kind === 'ability' ? ultimateIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+
+/* an ability's own icon; an Ultimate with none of its own yet: its Road's picture with its mark, the third of the second pick in LOOK */
+const RIDES = Object.freeze(Object.fromEntries(Object.entries(ALWAYS_ON).map(([road, a]) => [a.id, road]).concat(Object.values(ABILITIES).filter((a) => a.tree).map((a) => [a.id, a.tree])).filter(([id, road]) => !ABILITY_ART.includes(id) && LOOK[road][3].split('+').length > 2)));
+const ultimateIcon = (doc, id) => (RIDES[id] ? talentIcon(doc, RIDES[id], 'c2', 2) : abilityIcon(id));
 
 /** The icon of a Talent of Road `id`: the `i`th of the pick `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {

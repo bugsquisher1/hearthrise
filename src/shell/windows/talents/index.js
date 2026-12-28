@@ -23,8 +23,8 @@ import { buildOf } from '../../../session/talent-sections.js';
 import { nameKey } from '../../inline-name.js';
 import { bonusesOf, panelOf, pickOf, rankSel, roadSel, settle, stepSel } from './panel.js';
 import { footOf, popOf } from './pops.js';
-import { actTalents, askOnce, fresh, scratchOf } from './presses.js';
-import { bigIn, FULL, fxKey, isPick, keepsBoth, keptWords, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
+import { actTalents, askOnce, openTalents, scratchOf } from './presses.js';
+import { bigIn, FULL, fxKey, isPick, keepsBoth, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
 
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const tab = (label, n, on, act, attrs) => '<button type="button" role="tab" class="hw-tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + attrsOf(attrs) + '>' + esc(label) + (n ? '<b>' + whole(n) + '</b>' : '') + '</button>';
@@ -33,7 +33,7 @@ const press = (label, act, o = {}) => '<button type="button" class="hh-tool' + (
 const line = (label, value, tone = '') => '<p class="hw-row"><span>' + esc(label) + '</span><b' + (tone ? ' class="is-' + tone + '"' : '') + '>' + esc(value) + '</b></p>';
 
 export function renderBody(ctx) {
-  if (ctx.character) fresh(scratchOf(ctx.character));
+  if (ctx.character) openTalents(ctx.character);
   return '<div class="rw" data-hs-act="it"><div class="rw-top"></div><div class="rw-main"><div class="rw-roads" role="group" aria-label="' + esc(t('roads.map_label')) + '"></div><div class="rw-side"></div></div><div class="rw-foot"></div></div>';
 }
 
@@ -54,7 +54,7 @@ function stopHtml(v, sel, r, ks, i) {
   const n = stepsOn(v.b, r.id), k = ks.find((x) => x >= n), at = k === undefined ? ks[ks.length - 1] : k, got = ks.filter((x) => x < n).length, c = STEPS[at], tone = toneOf(v, r.id, at);
   const big = c === 'c2' && !got ? bigIn(r) : '';
   const name = c === 'rank' ? t('roads.ranks_n', { from: i * 1.5 + 1, to: i * 1.5 + 3 }) : c === 'vow' ? r.vow.n
-    : got ? (keepsBoth(v.b, r.id, c) ? keptWords(r.id, c) : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n) : big || pickName(r.id, c);
+    : got ? (keepsBoth(v.b, r.id, c) ? t('roads.both') : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n) : big || pickName(r.id, c);
   return '<button type="button" class="rw-stop is-' + tone + (isPick(at) ? ' is-pick' : c === 'vow' ? ' is-vow' : '') + chosen(sel.kind === 's' && sel.id === r.id && ks.includes(sel.n)) + ' data-hs-act="tl-pick" data-sel="' + stepSel(r.id, at) + '"><span>' + esc(name) + '</span>'
     + (c === 'vow' ? '<small>' + esc(t('roads.vow')) + '</small>' : big ? '<small>' + esc(t('roads.big_move')) + '</small>' : got && c === 'rank' ? '<b>' + esc(t('roads.rank_max', { n: got, max: ks.length })) + '</b>' : '') + '</button>';
 }

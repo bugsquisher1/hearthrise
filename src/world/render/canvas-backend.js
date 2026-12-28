@@ -32,12 +32,16 @@ import { EDGE_VEIL, CORNERS } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
-import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
+import { HEAD_SIGNS, HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
 import { createDropPaint } from './drop-paint.js';
 import { createLightPaint } from './light-paint.js';
+import { BOSS_FALL, BOSS_VEIL, RAGE_BLADE, RAGE_LOOK } from '../../data/boss-look.js';
+import { bossLook } from '../boss-look-door.js';
 
+const FLOATS_DIM = 0.75;
+const BEHIND = 0.45;   // how much of a hero's edge shows through the monster in front of it (hero-rim.js behindFoes)
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
 const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
 const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
@@ -86,6 +90,10 @@ export function createCanvasBackend(o) {
   const tone = (name) => css('--world-' + name);
   let edge = null;
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
+  let hands = null;   // heroes at a job with their weapons put away (bare-hands.js)
+  const bareHands = () => hands || (extras() ? hands = extras().createBareHands({ doc }) : null);
+  let looks = null;
+  const boss = () => looks || (bossLook() ? looks = bossLook().createBossLook({ doc, tone, rows: { BOSS_FALL, RAGE_BLADE, RAGE_LOOK } }) : null);   // enraged, and Captain Hask's end (boss-look.js), fetched as the first boss is drawn
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), casts = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
@@ -106,6 +114,8 @@ export function createCanvasBackend(o) {
     page.veils.clear(); variants.clear(); stubs.clear(); dithers.clear();
     drawDrops = dropPaint();
     if (edge) edge.forget();
+    if (hands) hands.forget();
+    if (looks) looks.forget();
     if (glow) glow.forget();
   }
   function invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); }
@@ -161,6 +171,10 @@ export function createCanvasBackend(o) {
 
   /** The source to blit a draw-list entry from: its atlas image, or a stub box. */
   function source(d) {
+    if (d.bare && images[d.set] && bareHands()) return bareHands().of(drawnFrom(d), d.w, d.h, d.bare, book.sprite(d.id).anchor);
+    return drawnFrom(d);
+  }
+  function drawnFrom(d) {
     if (d.dye && dyes) { const dyed = dyes.source(d.id, d.dye, d.sx, d.sy); if (dyed) return dyed; }
     if (d.set && images[d.set]) return { img: images[d.set], sx: d.sx, sy: d.sy };
     let s = stubs.get(d.w + 'x' + d.h);
@@ -175,8 +189,8 @@ export function createCanvasBackend(o) {
 
   /* One frame of `img` at the entry's place. A seated rider's leaves out `cut` [row, rows]: what is under them moves up (core/riding.js RIDER_CUT). */
   function drawCut(g, img, sx, sy, d, view) {
-    const x = d.x - view.ox, y = d.y - view.oy;
-    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w, d.h); return; }
+    const x = d.x - view.ox, y = d.y - view.oy, k = d.k || 1;   // (k: two for one, compose.js `big`)
+    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w * k, d.h * k); return; }
     const [row, rows] = d.cut, rest = d.h - row - rows;
     g.drawImage(img, sx, sy, d.w, row, x, y, d.w, row);
     g.drawImage(img, sx, sy + row + rows, d.w, rest, x, y + row, d.w, rest);
@@ -184,7 +198,9 @@ export function createCanvasBackend(o) {
 
   /* The edge a hero stands out by (hero-rim.js), round the frame it is drawn from. */
   function drawEdge(g, d, view, s = source(d)) {
-    if (s && d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
+    if (!s || !d.rim || d.cut || !heroRim()) return;
+    const r = heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), k = d.k || 1;
+    if (k === 1) g.drawImage(r, d.x - view.ox - 1, d.y - view.oy - 1); else g.drawImage(r, 0, 0, d.w + 2, d.h + 2, d.x - view.ox - k, d.y - view.oy - k, (d.w + 2) * k, (d.h + 2) * k);
   }
 
   function blit(g, d, view) {
@@ -192,9 +208,12 @@ export function createCanvasBackend(o) {
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
+    const own = d.cls === 'boss' || d.rage || d.ash ? boss() : null;
     drawEdge(g, d, view, s);
-    drawCut(g, s.img, s.sx, s.sy, d, view);
-    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
+    if (own && d.rage) own.under(g, d, s, view);
+    if (own && d.ash) own.ash(g, d, s, view, 'body'); else drawCut(g, s.img, s.sx, s.sy, d, view);
+    if (own && d.rage) own.over(g, d, s, view);
+    if (d.glow && glow && !d.bare) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
 
   /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto the --world-corpse-0..4
@@ -282,8 +301,13 @@ export function createCanvasBackend(o) {
   /* `soft` (the glow layer, Tyler 2026-12-18: a 2-of-16 dither halo read as dots): a thinner tone is the solid tone at n/16 opacity. */
   function pixels(g, rects, view, soft) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
     for (const r of rects || []) {
+      if (r.take) {   // the painted ground itself, from `take` px to the left (core/stir.js)
+        const sx = r.x - r.take, cx = Math.floor(sx / CHUNK), cy = Math.floor(r.y / CHUNK);
+        g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, r.y - cy * CHUNK, r.w, r.h, r.x - view.ox, r.y - view.oy, r.w, r.h);
+        continue;
+      }
       const col = tone(r.tone);
-      if (soft && r.n < 16) {
+      if ((soft || r.soft) && r.n < 16) {
         const was = g.globalAlpha;
         g.globalAlpha = was * (r.n / 16);
         g.fillStyle = col;
@@ -323,6 +347,9 @@ export function createCanvasBackend(o) {
     }
   }
 
+  /* an effect drawn pixel by pixel (reap-marks.js, big-move-marks.js): over the units (`chips`), or on the ground under them (`low`) */
+  const chipsOf = (g, chips, view) => pixels(g, (/** @type {any[]} */ (chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
+
   function targetRing(g, list, view) {   // THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite
     const t = list.target;
     if (!t) return;
@@ -339,9 +366,10 @@ export function createCanvasBackend(o) {
 
   /* A MONSTER'S AIM: a 5 x 3 pixel pointer in its target's colour (yours or another hero's) with a dark rim, at screen resolution over
      its name when it shows one (so a name never hides it), leaning a pixel toward the hero it attacks */
+  const UNDER_SIGN = 25;   // art px: a number's rise and its height, less the air under a sign
   const AIM_PX = [[-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
   function aims(list, at, nameTop) {
-    const p = Math.max(2, Math.round(z));
+    const p = Math.max(2, Math.round(z)), out = [];
     for (const a of list.aims || []) {
       let [x, y] = at(a.x + a.dx, a.y);
       const top = a.unit != null ? nameTop.get(a.unit) : undefined;
@@ -350,7 +378,9 @@ export function createCanvasBackend(o) {
       for (const [i, j] of AIM_PX) ctx.fillRect(x + (i - 1) * p, y + (j - 1) * p, 3 * p, 3 * p);
       ctx.fillStyle = tone(a.self ? 'plate-self' : 'plate-peer');
       for (const [i, j] of AIM_PX) ctx.fillRect(x + i * p, y + j * p, p, p);
+      out.push({ l: x - 3 * p, r: x + 4 * p, t: y - 2 * p, b: y + 3 * p });
     }
+    return out;
   }
 
   /* A mask's signature: the view, its colour, and every shape (a cast by its frame and its sheet being in) or lamp (the hero's moves). */
@@ -562,9 +592,9 @@ export function createCanvasBackend(o) {
     /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
-    aims(list, at, nameTop); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
+    const aimed = aims(list, at, nameTop), signs = (list.fx || []).filter((e) => HEAD_SIGNS.has(e.id) && e.alpha > 0).map((e) => { const [l, t] = at(e.x, e.y), [r, b] = at(e.x + e.w, e.y + (HEAD_SIGNS.get(e.id) || e.h)); return { l, r, t, b }; }); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
     /* A float never prints over another or a name (core/plates.js placeFloats): each is measured over the middle of its body, a heavy one at
-       its pop's size, every laid plate standing first 2 px higher; one that would touch stands beside or above. budgetFloats (ART_DIRECTION 11):
+       its pop's size, every laid plate and head sign (hunt-vfx.js HEAD_SIGNS) standing first 2 px higher; one that would touch stands beside or above, off a pointer too if it can. budgetFloats (ART_DIRECTION 11):
        3 over a unit, 8 on screen, the latest kept. */
     const floats = budgetFloats(list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
@@ -574,8 +604,9 @@ export function createCanvasBackend(o) {
       const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));
       const [x, y] = at(f.x, f.y);
       const top = f.unit != null ? nameTop.get(f.unit) : undefined;
-      const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
-      const foot = y - lift;
+      /* over its unit's name; under the sign over its body: as much lower as it rises, so it is read on its own body and rises at the others' speed */
+      const base = f.base != null ? at(f.x, f.base)[1] : null, under = top === undefined && base !== null && signs.some((q) => x > q.l && x < q.r && base > q.b && base - q.b < 14 * z);
+      const lift = under ? -UNDER_SIGN * z : top !== undefined && base !== null ? Math.max(0, base - (top - 2)) : 0, foot = y - lift;
       if (face) {
         const tf = wt.scale(face, zs) + step, most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
         const w = wt.width(f.text, face) * room;
@@ -588,11 +619,12 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
-    const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, word: f.kind === 'ability' || f.kind === 'supply' })), {
-      plates: laid.map(({ box }) => box).concat(markHits).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: barBoxes, gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
+    const dim = Math.max(0, ...list.sprites.map((d) => d.veil || 0));   // a boss dies: the blows round him step back too (veil)
+    const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, word: f.kind === 'ability' || f.kind === 'ultimate' || f.kind === 'supply' })), {
+      plates: laid.map(({ box }) => box).concat(markHits, signs).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: [...barBoxes, ...aimed], gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
     floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
       const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
-      ctx.globalAlpha = f.alpha;
+      ctx.globalAlpha = f.alpha * (f.kind === 'kill' ? 1 : 1 - FLOATS_DIM * dim);
       const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
       if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
@@ -859,6 +891,18 @@ export function createCanvasBackend(o) {
     return c;
   }
 
+  /* A BOSS DIES (src/data/boss-look.js BOSS_VEIL): the fight goes dim, and the boss and the party are drawn again over it, lit */
+  function veil(g, list, view) {
+    const dying = list.sprites.filter((d) => d.veil);
+    if (!dying.length) return;
+    g.globalAlpha = BOSS_VEIL.most * Math.max(...dying.map((d) => d.veil));
+    g.fillStyle = tone('void');
+    g.fillRect(0, 0, view.w, view.h);
+    const share = Math.max(...dying.map((d) => d.veil));   // it comes back to the light as it came out of it
+    for (const d of list.sprites) if (d.veil || (d.kind === 'unit' && d.rim && d.rim !== 'foe')) { g.globalAlpha = share * (d.alpha == null ? 1 : d.alpha); blit(g, d, view); if (d.ash && looks) looks.ash(g, d, source(d), view, 'specks'); }
+    g.globalAlpha = 1;
+  }
+
   function draw(state) {
     const t0 = win.performance.now();
     if (dirty) measure();
@@ -899,6 +943,7 @@ export function createCanvasBackend(o) {
     if (heroRim()) heroRim().contacts(g, list.contacts, view);
     paint.haze(g, L, view);
     if (list.atmos) pixels(g, list.atmos.floor, view);
+    if (list.low && list.low.length) chipsOf(g, list.low, view);
     dangerMarks(g, list, view);
     targetRing(g, list, view);
     for (const d of list.sprites) {
@@ -906,15 +951,19 @@ export function createCanvasBackend(o) {
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
       paint.panes(g, d, view, L.dusk);
     }
+    g.globalAlpha = BEHIND;
+    if (heroRim() && map.kind === 'hunt') for (const d of heroRim().behindFoes(list.sprites)) drawEdge(g, d, view);
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
     g.globalAlpha = 1;
     if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
+    if (looks) for (const d of list.sprites) if (d.rage || d.ash) { const s = source(d); if (d.rage) looks.eyes(g, d, s, view); else looks.ash(g, d, s, view, 'specks'); }   // over the ground's light: they are lights
+    veil(g, list, view);
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
     standing(g, list, view);
-    pixels(g, (/** @type {any[]} */ (list.chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
+    chipsOf(g, list.chips, view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */
     ctx.drawImage(comp.c, plan.dx, plan.dy, view.w * z, view.h * z);

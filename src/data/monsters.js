@@ -760,7 +760,7 @@ export const MONSTERS = {
     elements: { ember: 25, frost: -15, poison: 50 },
     role: 'caster',
     hp: 612, atk: 6, aim: 25, evasion: 22, def: 8, xp: 1844, gp: [79, 239], formula: true, speed: 2800,
-    /* his spells (monster-spells.js): the Tail Lash his tank stands in, and the Squeal the whole party takes */
+    /* his spells (monster-spells.js): the Mace Swing his tank stands in, and the Squeal the whole party takes */
     spells: ['tail_lash', 'squeal'],
     drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'knotted_tails', everyHours: 2.67, ch: 0.15, band: 'uncommon' }, { id: 'crown_shard', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'kingsgrate', everyHours: 25, ch: 0.016, band: 'rare' }, { id: 'rat_kings_knot', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'rat_kings_crown', everyHours: 270, ch: 0.00148, band: 'trophy' }] },
 
@@ -828,7 +828,8 @@ export const MONSTERS = {
   goblin_digger: { name: 'Goblin Digger', icon: '👺', tier: 3, level: 40, cls: 'humanoid', family: 'Humanoid', formation: true,
     /* one override (weapon): the copper pot over its eyes turns a blade; a hammer rings it. */
     weaponWeak: 'hammer', weaponResist: ['sword'],
-    role: 'brute',
+    /* his blast hits all four: 40% weaker (Tyler 2026-12-26, tools/real-parties/warrens.txt) */
+    role: 'brute', roomPm: { hp: 1000, atk: 1000, windup: 600 },
     hp: 226, atk: 18, aim: 22, evasion: 27, def: 10, xp: 949, gp: [18, 52], formula: true, speed: 2600,
     spells: ['blasting_charge'],
     drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.768, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.384, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.48, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.0768, band: 'uncommon' },
@@ -844,7 +845,7 @@ export const MONSTERS = {
     spells: ['lash_sweep'],
     drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'coal', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'foremans_lash', everyHours: 2.5, ch: 0.0768, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 12.9, ch: 0.0149, band: 'rare' }, { id: 'steel_spirit_blades', everyHours: 12.9, ch: 0.0149, band: 'rare' }] },
+      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 14, ch: 0.0137, band: 'rare' }, { id: 'steel_spirit_blades', everyHours: 14, ch: 0.0137, band: 'rare' }] },
   chief_coppercap: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, boss: true,
     /* one override (element): the polished cauldron he wears for a crown sheds frost. */
     elements: { frost: 25, poison: -15 },

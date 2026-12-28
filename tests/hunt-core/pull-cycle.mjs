@@ -25,6 +25,10 @@ const onlyPack = (inst, p) => {
   return inst;
 };
 
+/* A ground whose packs stand in the ring round the pull tile (grounds/shape.js box), as a pack does when nothing spreads it */
+const RING = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+const ringed = (g) => ({ ...g, pockets: g.pockets.map((pk) => { const pack = pk.pack.map((s, i) => ({ monster: s.monster, x: pk.pull[0] + RING[i][0], y: pk.pull[1] + RING[i][1] })); return { ...pk, spread: false, pack, spawns: pack.slice(0, pk.spawns.length) }; }) });
+
 const cases = {
   /* PC-03 / PC-04 / PC-06 + spec §3.2 #3: the leader walks to the pack, pulls inside its area, and the whole pocket turns on him. */
   'pull-on-approach': (M) => {
@@ -365,6 +369,9 @@ const cases = {
      Grayjaw: once); the extra slots are the pocket's fill rows. A pocket of bosses only keeps its as-built pack. */
   'boss-once-per-pull': (M) => {
     const GH = M.grounds;
+    /* (and a room as it was before it had a full box of its own: its pocket's rows alone, filled round again) */
+    const { pack: _pack, pull: _pull, spread: _spread, ...king } = GH.HUNT_GROUNDS.millrace_sewer.pockets[5];
+    for (let n = 1; n <= 12; n++) if (GH.pullRows({ pockets: [king] }, 0, n).filter((s) => s.monster === 'rat_king').length > 1) return 'a room of spawns alone brings two Rat Kings at ' + n;
     const lead = { role: 'tank', maxHp: 200, acc: 1000, maxHit: 12, def: 0 };
     const named = { coppercap_warrens: 'chief_coppercap', meadowbrook_thicket: 'grayjaw', millrace_sewer: 'rat_king' };
     for (const g of Object.values(GH.HUNT_GROUNDS)) {
@@ -396,12 +403,12 @@ const cases = {
     const solo = GH.pullRows(lone, 0, 5);
     return solo.length === 1 && solo[0].monster === 'rat_king' ? null : 'a boss-only pocket at 5 spawned ' + solo.map((s) => s && s.monster).join(',');
   },
-  /* A FULL BOX (Andy 10-20): at 8 the Thicket's first box rings its pull tile, so the leader pulls from the ring's edge
+  /* A FULL BOX (Andy 10-20): at 8 the Glade's first box rings its pull tile, so the leader pulls from the ring's edge
      (it stood there for the whole hunt); at 7 the ring has a gap and the leader still walks in to the pull tile. THE WAY IN GOES ROUND
      (Tyler 2026-12-07 "the tank zigzags while moving"): his way to the gap is planned round the monsters standing, so he never walks into
-     one on his line, stands out the blocked wait and side-steps round it (19 of 28 pulls on the Thicket before, the party copying it). */
+     one on his line, stands out the blocked wait and side-steps round it (19 of 28 pulls on the Thicket before, when its packs stood in rings too, the party copying it). */
   'full-box-pull': (M) => {
-    const g = M.grounds.HUNT_GROUNDS.meadowbrook_thicket;
+    const g = ringed(M.grounds.HUNT_GROUNDS.mosslight_glade);
     const { grid } = M.hg.huntGroundOf(g.hunt);
     const pull = g.pockets[0].pull;
     const at = {}, waited = {};
@@ -420,6 +427,49 @@ const cases = {
     if (waited[8] > 200) return 'at 8 the leader stood ' + waited[8] + ' ms blocked at the ring before he pulled, want the walled pull at once';
     if (at[7] !== 0) return 'at 7 (a gap in the ring) the leader pulled ' + at[7] + ' tile(s) from the pull tile, want 0 (walked in)';
     return waited[7] === 0 ? null : 'at 7 the leader walked into a monster on his way in and stood ' + waited[7] + ' ms blocked (the zigzag\'s side-step), want never';
+  },
+  /* A PACK SPREAD ROUND ITS ROOM (Tyler 2026-12-26: "not so uniformly structured"; grounds/shape.js spreadOut): the leader is seen packNotice tiles off the first
+     of it, and all eight run at him, the hero the party follows, with no tank and with one ("the initial target is the 'first one in line'"). None turns off
+     him before it can hit him, and a tank's Challenge has every one of them ("challenge should ideally pull them all to the tank"). Watched or with the
+     page closed it is one hunt (party-world-survives-every-cut). */
+  'den-pull': async (M) => {
+    const g = M.grounds.HUNT_GROUNDS.meadowbrook_thicket, T = await import(pathToFileURL(join(M.root, 'src/data/hunt-tuning.js')).href);
+    const { grid } = M.hg.huntGroundOf(g.hunt);
+    if (!g.pockets.every((p) => p.spread)) return 'the Thicket\'s packs are not spread';
+    const play = (party, first) => {
+      const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, party.map((h) => Object.assign({}, h, strong, { def: 0 })), { density: 8 }), g), { grid });
+      const sc = sc2(M, 3);
+      let at = null;
+      run(M, inst, 600, sc, () => { if (sc.events.some((e) => e.type === 'pull')) { at = inst.world; return false; } return true; });
+      if (!at) return first + ': no pull in 60 s';
+      const k = at.units.find((u) => u.id === at.leader), pack = at.units.filter((u) => u.side === 'mon' && u.pocket === at.packs.findIndex((p) => p.aggro) && u.alive);
+      if (k.role !== first) return 'the ' + k.role + ' leads, want the ' + first;
+      if (pack.length < 7) return first + ': ' + pack.length + ' of the pack stand at the pull';
+      if (pack.some((m) => m.target !== k.id)) return first + ': ' + pack.filter((m) => m.target !== k.id).length + ' of the pack run at someone other than the hero in front';
+      const near = Math.min(...pack.map((m) => cheb(m, k))), [px, py] = g.pockets[at.packs.findIndex((p) => p.aggro)].pull;
+      if (cheb(k, { x: px, y: py }) <= 2) return first + ': walked in among them to the pull tile before one of them stirred';
+      return near > T.HUNT_TUNING.packNotice || near < T.HUNT_TUNING.packNotice - 1 ? first + ': pulled ' + near + ' tiles off the nearest, want ' + T.HUNT_TUNING.packNotice : null;
+    };
+    return play([{ role: 'mage' }, { role: 'tank' }, { role: 'healer' }], 'tank') || play([{ role: 'melee_dps' }, { role: 'mage' }], 'melee_dps');
+  },
+  /* HE WALKS ON IN (roles.js walksOn): fought where the pack first saw him, at the door, his archer and mage stood out in the tunnel and the pack turned on whoever
+     was inside. He goes on to the open ground while they run in, and stands fast once one of them blocks the way or falls. */
+  'den-walk-in': async (M) => {
+    const g = M.grounds.HUNT_GROUNDS.the_tanyards, { grid } = M.hg.huntGroundOf(g.hunt), far = [];
+    for (let seed = 1; seed <= 6; seed++) {
+      const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [{ role: 'tank' }, { role: 'mage' }].map((h) => Object.assign({}, h, strong, { def: 0 })), { density: 8 }), g), { grid });
+      const sc = sc2(M, seed); let from = null, n = 0;
+      run(M, inst, 700, sc, () => {
+        const w = inst.world, i = w.packs.findIndex((p) => p.aggro), k = w.units.find((u) => u.id === w.leader);
+        if (i < 0) return true;
+        const d = cheb(k, { x: g.pockets[i].pull[0], y: g.pockets[i].pull[1] });
+        if (from === null) from = d;
+        if (++n < 20) return true;
+        far.push([from, d]); return false;
+      });
+    }
+    const on = far.filter(([a, b]) => b <= a - 2).length;
+    return far.length === 6 && on === 6 ? null : 'of ' + far.length + ' pulls at the door he walked on two tiles into the room in ' + on + ' (tiles from its open ground at the pull, then 2 s on: ' + far.join(' / ') + ')';
   },
   /* A GROUND REBUILT UNDER A RUNNING HUNT (combat-sim.js): a hunt saved on another number of packs (more, as when the five-room Mill Cellar's engine is put
      back, or fewer) starts over on the ground's own and is paid on; it used to throw at the walk to a pack that is gone, so the hunt could never be settled. */
@@ -478,7 +528,7 @@ const cases = {
     /* its vault alone, the party set down on the bridge (tests/hunt-core/forest-cave.mjs one-choke: the bridge is x 28, y 27 to 32) */
     const vault = wing.pockets.findIndex((pk) => pk.pull && pk.pull[0] === 28 && pk.pull[1] === 19);
     if (vault < 0) return 'CONTROL: the Flooded Wing has no vault pocket pulled at (28, 19)';
-    const g = { ...wing, route: [vault], start: [[28, 30]] };
+    const g = { ...ringed(wing), route: [vault], start: [[28, 30]] };
     const { grid } = M.hg.huntGroundOf(wing.hunt);
     const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong, { def: 0 })], { density: 8 }), g), { grid });
     const k = inst.world.units[0], room = g.pockets[vault].room;
@@ -502,13 +552,14 @@ const cases = {
      replays the uncut world event for event and byte for byte, and stays inside the world bound. */
   'party-world-survives-every-cut': (M) => {
     const party = ['tank', 'melee_dps', 'ranger', 'healer'].map((role) => ({ role, maxHit: 2, acc: 600 }));
-    const g = PARTY_GROUND();
-    const play = (cut) => {
-      let w = partyWorld(M, party, g).world;
+    /* and a pack spread round its room (den-pull): watched or with the page closed, the Thicket's is one hunt */
+    const T = M.grounds.HUNT_GROUNDS.meadowbrook_thicket, spread = M.hg.huntGroundOf(T.hunt).grid;
+    const play = (g, cut) => {
+      let w = g === T ? M.hs.newHuntWorld(g, spread, party.map((h) => Object.assign({}, h, strong)), { density: 8 }) : partyWorld(M, party, g).world;
       const evs = [];
       for (let s = 0; s < 60; s++) {
         if (cut) w = M.worldstate.decode(JSON.parse(JSON.stringify(M.worldstate.encode(w))));
-        const r = M.worldstep.stepSwing(w, { ground: g, grid: inst2(M, w, g).grid, swingMs: 2000, atMs: s * 2000, fight: false,
+        const r = M.worldstep.stepSwing(w, { ground: g, grid: g === T ? spread : inst2(M, w, g).grid, swingMs: 2000, atMs: s * 2000, fight: false,
           rng: M.rng.createRng(M.rng.hashSeed('cut', s)) });
         evs.push(...r.events);
         const bad = M.worldstate.validate(w);
@@ -516,10 +567,13 @@ const cases = {
       }
       return { out: JSON.stringify({ w: M.worldstate.encode(w), evs }) };
     };
-    const a = play(false); const b = play(true);
-    if (a.bad || b.bad) return 'the world failed validation: ' + (a.bad || b.bad).join('; ');
-    if (!/"pull"/.test(a.out) || !/"dmg"/.test(a.out)) return 'the party never fought: the test would prove nothing';
-    return a.out === b.out ? null : 'a world cut at every swing differs from the uncut world';
+    for (const g of [PARTY_GROUND(), T]) {
+      const a = play(g, false), b = play(g, true);
+      if (a.bad || b.bad) return 'the world failed validation: ' + (a.bad || b.bad).join('; ');
+      if (!/"pull"/.test(a.out) || !/"dmg"/.test(a.out)) return 'the party never fought: the test would prove nothing';
+      if (a.out !== b.out) return 'a world cut at every swing differs from the uncut world';
+    }
+    return null;
   },
 };
 
@@ -544,13 +598,17 @@ const mutants = [
   /* (was "only one monster aggros": since a pack in the fight turns every idle monster of it onto the party in the same sub-step,
      targeting.js chooseTargets (lane/a-no-fight-strong-four), the rest of the pack aggro anyway and that mutant changed nothing seen) */
   { name: 'the pull turns the pack on a hero who did not pull it', case: 'pull-on-approach',
-    edits: [[P, '  for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', '  for (const m of packMonsters(inst, p)) m.target = (heroes(inst).find((h) => h.alive && h.id !== k.id) || k).id;']] },
+    edits: [[P, '  for (const m of packMonsters(inst, p)) m.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);', '  for (const m of packMonsters(inst, p)) m.target = (heroes(inst).find((h) => h.alive && h.id !== k.id) || k).id;']] },
   { name: 'the leader is the first hero by id', case: 'pull-on-approach', edits: [['src/core/hunt-spawn.js', 'leader: pickLeader(units),', 'leader: 1,']] },
+  { name: 'a spread pack is walked right into', case: 'den-pull', edits: [[P, '  if (here && pk.spread && !kites(k) && (!b || k.y > b.y)) {', '  if (false) {']] },
+  { name: 'he fights a spread pack at the door', case: 'den-walk-in', edits: [['src/core/hunt/roles.js', '    if (walksOn(inst, h)) continue;\n', '']] },
+  { name: 'he stops where they saw him', case: 'den-walk-in', edits: [[P, 'if (!walksOn(inst, k)) clearGoal(k);', 'clearGoal(k);']] },
+  { name: 'a spread pack picks its own heroes at the pull', case: 'den-pull', edits: [[P, 'm.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);', 'm.target = (heroes(inst).find((h) => h.alive && h.id !== k.id) || k).id;']] },
   { name: 'a full box walls the leader off (no pull from the edge)', case: 'full-box-pull', edits: [[P, ' || arrived || walled)) {', ' || arrived)) {']] },
   { name: 'a walled leader walks out of the pack area for a roomier edge', case: 'corridor-box-pull',
     edits: [[P, '(x, y) => tiles.has(tileKey(inst.grid, x, y)), (x, y) => !inArea(inst, p, x, y));', '(x, y) => tiles.has(tileKey(inst.grid, x, y)));']] },
   { name: 'a kiting leader walks into the pack', case: 'kiter-pulls-from-range',
-    edits: [[P, '  if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }\n', '']] },
+    edits: [[P, '  if (here && kites(k)) {', '  if (false) {']] },
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', case: 'full-box-pull',
     edits: [[P, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) setGoal(inst, k, g[0], g[1]);']] },
   { name: 'a kiter walks the way round too', case: 'kiter-plain-way',

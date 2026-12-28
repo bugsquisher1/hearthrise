@@ -422,6 +422,5 @@ Two items, recorded because the audit measured them and the numbers matter for s
 
 Server: `python -m http.server 8161` from the repo root. Harness: Playwright with `page.addInitScript(() => { window.__HR_TEST_HARNESS__ = true; })` before `goto` — the same seam `tests/run-smoke.mjs:141` uses, honoured on localhost only.
 
-Capture scripts used for this audit (screen sweep, bottom-of-panel sweep, modal fleet via real entry points, wall, geometry/colour measurement, and the whole-app emoji sweep) were written to the session scratchpad at
-`C:\Users\tyler\AppData\Local\Temp\claude\R--the-game\248eb06d-5795-48c0-8d1a-07115fdb9957\scratchpad\`
+Capture scripts used for this audit (screen sweep, bottom-of-panel sweep, modal fleet via real entry points, wall, geometry/colour measurement, and the whole-app emoji sweep) were written to the session scratchpad,
 with the ~90 captures under `…\scratchpad\shots\` (`A-*` = seeded/dark/1440, `S-*` = scrolled to panel bottom, `N-*` = 900×820, `L-*` = cozy-light, `M-*` = modals, `W-*` = wall). They are throwaway; the emoji sweep is the one worth promoting into `smoke-test.js` as the guard for finding #1.

@@ -7143,7 +7143,7 @@ const DB_ARMS = {
     const nowMs = Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
     await settleTo(db, M, nowMs - 10000);
     await asUser(db, UID);
-    const ch = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'offensive', distance: 4 }), idem()]);
+    const ch = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'offensive', distance: 4, chase: true }), idem()]);
     await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
     if (!ch || ch.ok !== true) return [...problems, `CONTROL: the options change was refused: ${JSON.stringify(ch)}`];
     /* LEVER-HORIZON (1005-lever-horizon.sql): a fight lever plays from the first window past the seed horizon (since
@@ -7159,7 +7159,8 @@ const DB_ARMS = {
     await settleTo(db, M, nowMs + 36000);
     await settleTo(db, M, nowMs + 60000);
     const u2 = await unitNow();
-    if (!u2 || u2.stance !== 'offensive' || u2.dist !== 4) problems.push(`a mid-hunt change left the unit at ${JSON.stringify(u2 && { stance: u2.stance, dist: u2.dist })} past its horizon`);
+    /* (the saved Distance 4 is a Bow's: a close weapon stands next to its target whatever it says, hunt-roles.js heldDistance) */
+    if (!u2 || u2.stance !== 'offensive' || u2.chase !== true || u2.dist !== 1) problems.push(`a mid-hunt change left the unit at ${JSON.stringify(u2 && { stance: u2.stance, chase: u2.chase, dist: u2.dist })} past its horizon`);
     return problems;
   }),
   'TICK-0': async (db, M) => inTx(db, async () => {
@@ -7392,7 +7393,7 @@ const MUTANTS = [
   { arm: 'SPELL-CONTENT', name: '[spell-content] Protective Ward shields nothing', file: 'src/core/hunt/abilities.js',
     from: '      shell(t);\n', to: '' },
   { arm: 'SPELL-CONTENT', name: '[spell-content] Pestilence marks nothing', file: 'src/core/hunt/abilities.js',
-    from: '    if (!row.status) return;', to: "    if (!row.status || row.target === 'area') return;" },
+    from: '    if (!row.status || unlured(inst, row, m)) return;', to: "    if (!row.status || row.target === 'area' || unlured(inst, row, m)) return;" },
   { arm: 'BUFF', name: 'the hunt never re-measures the buff queue (a buff never pays)', file: 'src/core/combat-sim.js',
     from: "      if (typeof m.buffsAt === 'function') m.buffsAt(atMs);\n", to: '' },
   { arm: 'BUFF', name: '[C2 buff queue at the read clock] the queue is measured once, at the window start', file: 'src/core/member.js',

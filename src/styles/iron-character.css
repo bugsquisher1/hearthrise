@@ -66,7 +66,10 @@
 :root[data-ui="iron"] .ic-niche { left: calc(24 * var(--m-ap)); top: calc(-1 * var(--m-ap)); width: calc(70 * var(--m-ap)); height: calc(118 * var(--m-ap));
   background: url('../../assets/ui/iron/character/niche.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ic-doll > .ik-pedestal { left: calc(15 * var(--m-ap)); top: calc(94 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-hero { left: calc(21 * var(--m-ap)); top: calc(22 * var(--m-ap)); width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); pointer-events: none; }
+:root[data-ui="iron"] .ic-hero { left: calc(-5 * var(--m-ap)); top: calc(-8 * var(--m-ap)); width: calc(128 * var(--m-ap)); height: calc(120 * var(--m-ap)); pointer-events: none; }
+/* a look past the body's box (outfit-sprite.js FIGURE_WIDE) stands a size smaller, whole in the niche; short, at one size already, up in the air under the tabs */
+:root[data-ui="iron"] .ic-hero[data-wide] { left: calc(12 * var(--m-ap)); top: calc(22 * var(--m-ap)); width: calc(96 * var(--m-ap)); height: calc(90 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-pane:has(.ic-hero[data-wide]) { margin-top: calc(-11 * var(--m-ap)); padding-top: calc(11 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-doll > :is(.ic-name, .ic-title) { left: calc(24 * var(--m-ap)); width: calc(70 * var(--m-ap)); text-align: center; pointer-events: none; }
 :root[data-ui="iron"] .ic-title { text-wrap: balance; }   /* "the Resurrection Woman Slayer" stands whole, on two lines (town review T84) */
 :root[data-ui="iron"] .ic-name { top: calc(10 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
@@ -135,7 +138,7 @@
 /* a longer language's combat skills keep their head on one line: the column takes from the fourth, which has room (play-through fin2 3) */
 :root[data-ui="iron"]:not(:lang(en)) .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over :is(.ic-niche, .ic-title, .ic-next) { display: none; }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(38 * var(--m-ap)); top: calc(1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(25 * var(--m-ap)); top: calc(-14 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-name { left: 0; top: calc(97 * var(--m-ap)); bottom: auto; text-align: left; font-size: var(--t-body); }
 /* one line here, Level beside it: a name past 13 letters is set in the plain face to stand whole */
@@ -171,10 +174,12 @@
 :root[data-ui="iron"] .ic-find { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-find > .ik-search { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .ic-check { flex: none; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); cursor: pointer; color: var(--k-label); }
-:root[data-ui="iron"] .ic-looks { display: grid; grid-template-columns: repeat(auto-fill, calc(38 * var(--m-ap))); gap: calc(3 * var(--m-ap)); flex: 0 1 auto; min-height: 0; margin: 0; padding: var(--m-ap); overflow-y: auto;
+:root[data-ui="iron"] .ic-looks { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; gap: calc(3 * var(--m-ap)); flex: 0 1 auto; min-height: 0; margin: 0; padding: var(--m-ap); overflow-y: auto;
   list-style: none; }
-:root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(38 * var(--m-ap)); height: calc(42 * var(--m-ap)); padding: 0; overflow: hidden; background: none; cursor: pointer; }
-:root[data-ui="iron"] .ic-card > canvas { position: absolute; left: 50%; top: 50%; width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); transform: translate(-50%, -50%); }
+:root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(38 * var(--m-ap)); height: calc(46 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
+:root[data-ui="iron"] .ic-card.is-wide { width: calc(56 * var(--m-ap)); height: calc(60 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-card > canvas { position: absolute; left: calc(50% - 34 * var(--m-ap)); bottom: calc(-2 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-card.is-wide > canvas { left: calc(50% - 32 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-card.is-locked > canvas { filter: brightness(.92) saturate(.2); }
 :root[data-ui="iron"] .ic-card:is(:hover, :focus-visible) { filter: brightness(1.18); }
 :root[data-ui="iron"] .ic-card:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
@@ -195,13 +200,13 @@
 :root[data-ui="iron"] .ic-mounts { margin-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-stalls { display: grid; grid-template-columns: repeat(4, calc(28 * var(--m-ap))); gap: calc(2 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .ic-card.ic-stall { width: calc(28 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-stall > canvas { width: calc(26 * var(--m-ap)); height: calc(30 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-stall > canvas { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: calc(26 * var(--m-ap)); height: calc(30 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-ridden { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--m-ap)); min-height: calc(17 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-ridden > b { min-width: 0; color: var(--k-value); }
 /* short, with mounts: the hero stands on its pedestal at the Overview's short size, so the mounts and Unequip show without a scroll */
 :root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-doll { height: calc(50 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-niche { display: none; }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-hero { left: calc(38 * var(--m-ap)); top: var(--m-ap); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-hero { left: calc(25 * var(--m-ap)); top: calc(-14 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-turn { top: calc(20 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-mounts { margin-top: calc(2 * var(--m-ap)); }
@@ -217,9 +222,11 @@
 :root[data-ui="iron"] .ic-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 :root[data-ui="iron"] .ic-two > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink); }
 :root[data-ui="iron"] .ic-two > small { font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; }
-:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-tp)) minmax(0, 1fr) calc(48 * var(--m-tp)) calc(70 * var(--m-tp)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-tp)) minmax(0, 1fr) calc(66 * var(--m-tp)) calc(70 * var(--m-tp)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.ic-titles, .ic-deaths) > .ik-panel + .ik-panel { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-title-row > b { text-align: right; white-space: nowrap; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+/* the price names itself: alone beside Claim it read as what the title pays (the third party audit, 128) */
+:root[data-ui="iron"] .ic-title-row > b > small { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .ic-title-row > b.ik-gold { color: var(--k-gold); }
 :root[data-ui="iron"] .ic-title-row > b.is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .ic-title-row > button { justify-self: end; }

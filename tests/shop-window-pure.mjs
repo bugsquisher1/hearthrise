@@ -270,6 +270,12 @@ async function pure(base) {
     env.state = { gold: 1000 }; env.inventory = {}; env.equipment = {}; env.shop = { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }], bids: {} };
     const free = NB.gearPicksOf(h, { ops: {}, wear: [] }).map((p) => p.id).join(), rare = NB.gearPicksOf(h, { ops: {}, wear: [{ slot: 'gloves', piece: 'r1' }] }).length;
     if (free !== 'leather_gloves' || rare !== 0) fails.push('SH-12 beside a free Rare for the slot the Shop still sells one: ' + JSON.stringify([free, rare]));
+    /* ...nor for one on its way to the slot in a hunt, whose plain base is worse than what the Shop sells: 60,000 gp went on belts and gauntlets it had on */
+    const id = '00000000-0000-4000-8000-000000000001', way = (piece) => { env.hunt_equip = { pending: [{ equip_slot: 'gloves', item: 'practice_gloves', piece, lands_at_ms: 5 }] }; return NB.gearPicksOf(h, { ops: {}, wear: [] }).length; };
+    env.pieces = { pieces: [{ id, base: 'practice_gloves', slot: 'gloves', rarity: 'rare', traits: [], il: 12 }], sell_left: 0 };
+    const going = way(id);
+    if (going !== 0) fails.push('SH-12 the Shop sells gloves for the slot a Rare is on its way to in a hunt');
+    delete env.hunt_equip; delete env.pieces;
   }
 
   /* SH-9 the new interface's shelves group the gear by what it is; a Rare's line says no "Item Level 0"; a Rare's Sell asks before it sells */
@@ -513,7 +519,7 @@ const MUTANTS = [
   ['the yes sends a question the day no longer holds', 'src/shell/windows/shop.js', "saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, shop ? shop.store : null)", "saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, null)"],
   ['the bag\'s question hides what the day cut', 'src/shell/windows/inventory/state.js', "  if (!c.empty && p.short.length) lines.push(storeWords(day));\n", ''],
   ['the bag\'s menu leaves Sell Now on', 'src/shell/windows/inventory/menu.js', "storeSpent(st.shop, id) ? storeWords(st.shop.store) : ''", "''"],
-  ['the reader drops the store\'s day', 'src/session/item-sections.js', 'return { offers, bids, store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };', 'return { offers, bids, store: null };'],
+  ['the reader drops the store\'s day', 'src/session/item-sections.js', 'return { offers, bids: priced(s.bids), stored: priced(s.stored), store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };', 'return { offers, bids: priced(s.bids), stored: priced(s.stored), store: null };'],
   /* SH-4 */
   ['offer_locked reads the fallback', 'src/shell/intent-words.js', "  if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');\n", ''],
   ['the refusal drops the server\'s needs', 'src/session/refusal.js', '    needs: needsOf(b.needs),\n', ''],

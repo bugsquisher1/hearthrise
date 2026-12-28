@@ -41,7 +41,7 @@ export const SETGUIDE = {
   top_weapon_v6: 'Drugi tank',
   top_food: 'Jedzenie i napoje',
   top_food_1: 'Jedzenie przywraca zdrowie. Napoje przywracają manę.',
-  top_food_2: 'Najpierw zużywane są niesione zapasy. Gdy się skończą, kolejne można kupować automatycznie za złoto. Polowanie kończy się, gdy zabraknie złota.',
+  top_food_2: 'Bohaterowie biorą jedzenie i napoje z Magazynu na początku polowania i uzupełniają je w trakcie. Gdy w Magazynie ich zabraknie, kolejne można kupować automatycznie za złoto. Polowanie kończy się, gdy skończą się zapasy i nie można kupić kolejnych.',
   top_food_3: 'Surowe ryby i mięso trzeba przed użyciem ugotować w Pracy.',
   top_bar: 'Pasek akcji',
   top_bar_1: 'Każde pole mieści jedną umiejętność z maksymalnie 3 warunkami.',

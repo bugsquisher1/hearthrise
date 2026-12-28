@@ -1,0 +1,173 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   phone-pages.css — THE WINDOWS DRAWN AS PAGES OF A PHONE (Tyler 2026-12-27; src/shell/widgets/phone-hud.js PAGES names them and loads this).
+   A page fills the screen down to the bottom, which stays: its name at the left of its head, the hero's at the right, no frame, no close
+   press (the Hearth goes home). What a press opens rises from the foot as a sheet over the bottom.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] { inset: 0 0 var(--ph-foot); max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .ik-fire { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::before { inset: 0; opacity: 1; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { position: relative; inset: auto; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > :is(.hs-close, .hs-help, .hs-key, .hs-back[hidden]) { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-back:not([hidden]) { order: -1; flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -12px; background-size: 33px 33px; background-position: center; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { flex: 0 1 auto; margin-right: auto; min-width: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .hs-win-title { position: static; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head .hs-win-name { margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head.is-long > .hs-win-title { font-size: var(--t-body); letter-spacing: 0; }   /* Polish Hunt Preparation ran off the page */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head > .ph-hero { order: 9; white-space: nowrap; font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-label); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-body { flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 0; margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] .ik-tabs { flex: none; padding: 0 6px; gap: 0; background: var(--k-void); border-bottom: 1px solid var(--k-groove); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] .ik-tabs > .ik-tab { flex: 1 1 auto; min-height: 44px; justify-content: center; padding: 0 4px; font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .02em; }
+
+/* ── Inventory: five sockets across, three art pixels to one ── */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-body:has(> .iv) { overflow: visible; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv { gap: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > * { width: 100%; max-width: none; box-sizing: border-box; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > .iv-body { grid-template: minmax(0, 1fr) auto / 100%; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-right { grid-row: 1; display: flex; flex-direction: column; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-view { flex: 1 1 0; min-height: 0; margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-well { box-sizing: border-box; padding: 12px 14px 18px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-tabs .ik-n { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --iv-step: 72px; grid-template-columns: repeat(5, 66px); justify-content: space-between; gap: 6px 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-count { font-size: var(--t-small); }
+/* Equip Upgrades, from the worn set's side: the one line of it this page has */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left { grid-row: 2; display: block; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left > .ik-sec, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-set > .hw-doll, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-col > .iv-sums, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-ups > .iv-view-up { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-set, .iv-col) { display: block; width: auto; min-height: 0; margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-ups { margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-upgrade.is-on { padding: 8px 10px 0; background: var(--k-void); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot { gap: 6px 14px; margin: 0; padding: 6px 14px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > :is(.iv-coin, .hw-gold, .ik-search, [data-hs-act="sort-value"]) { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > .hw-captext { margin-right: auto; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-more { position: static; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-more > .hs-more-in { left: 8px; right: 8px; bottom: 8px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-store { display: flex; gap: 8px; margin: 0; padding: 0 10px 8px; background: var(--k-void); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-store[hidden] { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-store > button { flex: 1 1 0; min-height: 44px; min-width: 0; padding-inline: 2px; letter-spacing: 0; white-space: normal; line-height: 1.1; }
+
+/* ── a sheet from the foot: Item Details, over the bottom, as tall as it needs ── */
+:root[data-ph-page]:has(.iv-item.is-on) .ph { z-index: 1; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > .iv-item.is-on { position: absolute; inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto; max-width: none; max-height: calc(100dvh - 40px); padding: 30px 14px calc(12px + var(--ph-safe)); border: 0; border-top: 2px solid var(--k-bronze); background: var(--k-body); box-shadow: 0 -2px 0 var(--k-void), inset 0 2px 0 var(--k-void), 0 0 0 100vmax color-mix(in srgb, var(--k-void) 66%, transparent); animation: ph-up 180ms ease-out; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item.is-on::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item > .ik-plate, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item .it-chat { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item::before { inset: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item > .ik-cells { position: absolute; inset: 0 0 auto; height: 30px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item > .ik-cells > .is-close { width: 100%; height: 30px; background: linear-gradient(var(--k-bronze), var(--k-bronze-dd)) center / 56px 6px no-repeat; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item > .it-body { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+
+/* ── Character ── */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic { height: 100%; display: flex; flex-direction: column; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-top { flex: none; gap: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-top > .ic-party { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-panes { flex: 1 1 0; min-height: 0; margin: 0; padding: 12px 14px 18px; box-sizing: border-box; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot { flex: none; margin: 0; padding: 8px 10px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > :is(.ic-coin, .ic-gold) { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > button { flex: 1 1 0; min-height: 46px; }
+
+/* the worn set as large as a phone's pixels draw it whole: five screen pixels to one of its art's at 2x, eight at 3x */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --m-ap: calc(max(1, round(down, 2.7 * var(--dpr))) / var(--dpr) * 1px); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-ap)); }
+
+/* ── Training ── */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-body > .tr { height: 100%; margin: 0; padding: 0; gap: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .tr > .tr-cols { padding: 12px 14px 18px; box-sizing: border-box; margin: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .tr > .tr-foot { margin: 0; padding: 8px 10px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .tr .tr-acts > button { min-height: 46px; }
+
+/* ── Hunts ── */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hw-hunts { padding: 0; margin: 0; height: 100%; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron > .hw-hunts-cols { height: 100%; padding: 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hmap-tabs { margin: 0; padding: 8px 10px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hi-grounds { padding: 0 10px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hi-party { display: none; }   /* the four stand at the bottom */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hw-hunt-detail { padding: 12px 10px 8px; box-sizing: border-box; }
+
+/* ── Chat ── */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win="chat"] :is(.hk-size, .hk-close, .hk-edge, .hs-grip) { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hk-chat .hk-head { min-height: 44px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hk-chat .ha-tab { min-width: 44px; min-height: 44px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hk-chat .hk-cog { width: 44px; height: 44px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hk-chat .hc-field { min-height: 44px; font-size: var(--t-small); }
+
+/* ── THE REPORT: the whole screen, its name and four figures over what the hunt brought, its presses at the foot ── */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] { inset: 0; max-height: none; width: 100%; height: 100%; max-width: none; transform: none; margin: 0; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"]::after, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .ik-fire, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-head { display: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"]::before { inset: 0; opacity: 1; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-body { flex: 1 1 0; min-height: 0; margin: 0; padding: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card > .rp-head { margin: 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); box-shadow: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-place { padding: 0; text-align: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 8px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs dd:not(.rp-sub) { font-size: var(--t-lead); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card > .rr-cols { padding: 12px 14px 18px; box-sizing: border-box; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card > .hsum-foot { margin: 0; padding: 8px 10px calc(10px + var(--ph-safe)); background: var(--k-void); border-top: 1px solid var(--k-groove); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-foot button { min-height: 46px; }
+
+/* a find is open: its parchment, whom it suits, then its presses at the foot of the screen. Its head keeps the ground alone, and the rest of the report waits */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-place { display: flex; flex-flow: row wrap; justify-content: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-place > :is(h2, h3, .rp-kick, .rp-name) { flex: 1 0 100%; text-align: center; justify-content: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card:has(.rr-sheet.is-inked) > .rp-head > .rp-figs, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card:has(.rr-sheet.is-inked) > .hsum-foot, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols.is-find > .rr-left > :not(.rp-loot), :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols.is-find .rp-loot > :not(.rp-act) { display: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols.is-find > .rr-left, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols.is-find > .rr-left > .rp-loot:not([hidden]) { display: contents; }   /* of the report behind it only Loot Kept's own presses, for a find that is no Rare */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols.is-find .rp-act { flex: none; position: sticky; bottom: 0; z-index: 2; margin: auto -14px 0; padding: 8px 14px calc(10px + var(--ph-safe)); background: var(--k-void); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols.is-find .rp-act button { min-height: 46px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr > .rr-back:not([hidden]) { order: -1; align-self: flex-start; width: max-content; min-width: 44px; min-height: 40px; margin: -10px auto 0 0; padding: 0; justify-content: flex-start; text-align: left; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card > .rr-cols.is-find { padding-bottom: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols > .rr:has(> .rr-sheet.is-inked) { flex: 1 0 auto; display: flex; flex-direction: column; overflow: visible; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr > .rr-sheet.is-inked { display: contents; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked > .rr-ink { position: relative; margin: 6px 6px 0; padding: 14px 14px 16px; border: 0; background: var(--m-paper-1) url('../../assets/ui/iron/parchment-tile.png') 0 0 / 256px; box-shadow: 0 0 0 2px var(--m-ink), inset 0 2px 0 var(--m-paper-0), inset 0 -3px 0 var(--m-paper-3); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked > .rr-ink::before, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked > .rr-ink::after { content: ''; position: absolute; left: -6px; right: -6px; height: 10px; background: linear-gradient(var(--m-paper-0) 0 3px, var(--m-paper-1) 3px 6px, var(--m-paper-3) 6px); box-shadow: 0 0 0 2px var(--m-ink); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked > .rr-ink::before { top: -5px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked > .rr-ink::after { bottom: -5px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr:has(> .is-inked) > .rr-tabs { display: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr:has(> .is-inked) > .rr-row { order: 3; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .is-inked > .rr-presses:has(> :not([hidden])) { order: 5; position: sticky; bottom: 0; z-index: 2; margin: 0 -14px; width: auto; padding: 0 10px calc(10px + var(--ph-safe)); background: var(--k-void); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .is-inked > .rr-presses.is-next:has(> :not([hidden])) { order: 4; bottom: calc(56px + var(--ph-safe)); z-index: 2; margin-top: auto; padding: 8px 10px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .rr-presses > button { min-height: 46px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on > .rr-cols { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+/* whom it suits: the four side by side, each over its verdict, then the picked hero's own change */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 4px; padding-top: 8px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes > li { grid-row: 1; flex-direction: column; justify-content: flex-end; margin: 0; padding: 4px 0 2px; border: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes > li b { font-size: var(--t-small); letter-spacing: 0; text-align: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes canvas { width: calc(32 * var(--m-ap)); height: calc(30 * var(--m-ap)); margin: calc(-7.5 * var(--m-ap)) calc(-4.5 * var(--m-ap)) 0 calc(-6.5 * var(--m-ap)); order: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed > .rr-heroes canvas[data-wide] { margin-top: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-facts > section, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-cmp { display: contents; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-verdict { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--k-groove); text-align: center; line-height: 1.05; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .is-sel .rr-verdict { border-color: var(--k-ember-2); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-verdict > b { font-size: var(--t-micro); letter-spacing: 0; white-space: normal; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .rr-verdict > :is(i, button) { display: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed section:not(.is-sel) :is(.rr-worn, dl, .rr-more), :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed section:not(.is-sel) > :is(dl, .rr-more) { display: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .is-sel .rr-worn { grid-area: 3 / 1 / 4 / 5; margin: 8px 0 4px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .is-sel > dl { grid-area: 4 / 1 / 5 / 5; margin: 0 0 10px; font-size: var(--t-body); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed .is-sel > .rr-more { grid-area: 5 / 1 / 6 / 5; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-cols > .rr-left { position: static; align-self: stretch; width: auto; display: flex; flex-direction: column; gap: 14px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-left > * { flex: none; width: auto; min-width: 0; margin: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .hsum-head { display: contents; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-place > .rp-kick { order: -2; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-head > .hsum-title { order: -1; flex: 1 0 100%; margin: 0; text-align: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-head > .hsum-when { order: 5; margin: 0 0 0 12px; font-size: var(--t-small); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-left > :is(.rp-seals, .rp-loot) { max-width: none; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr.is-train { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr.is-train > * { width: 100%; box-sizing: border-box; margin: 0; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-left > .rp-seals.is-folded { display: none; }
+
+/* ── a short phone: the ground's page keeps the room the fixed rows took ── */
+@media (orientation: portrait) and (max-height: 600px) {
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hw-hunt-detail { padding-top: 6px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hi-head { flex-flow: row wrap; align-items: baseline; column-gap: 12px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .is-iron .hf-risk-head { display: none; }
+}
+
+/* ── the phone on its side: thinner rows, and the presses beside the page, not under it ── */
+@media (max-height: 420px) {
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four ran together in the narrow column */
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > .hs-coach-foot { grid-area: 1 / 2 / span 2; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > .hs-coach-min { position: static; grid-area: 1 / 3 / span 2; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > .iv-body { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left { grid-area: 1 / 2; align-self: center; max-width: 200px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-right { grid-area: 1 / 1; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot { padding-block: 2px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-more > .hs-more-in { left: auto; width: 320px; max-height: 250px; overflow: hidden auto; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot { padding-block: 2px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > :first-child:not(button) { margin-right: auto; }
+}

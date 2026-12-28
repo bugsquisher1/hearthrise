@@ -78,6 +78,7 @@ export const BAR_TEXT = Object.freeze({
   target_party_shield: 'Shields every hero near you',
   /* one target that lands only its status (Parry: the status's own words, one row a status) */
   target_status_enemy_parried: 'Parries the target',
+  target_status_enemy_toad: 'Turns the target into a toad',
 
   /* A spell's effect lines. */
   effect_mark: 'Target takes {pct}% more damage for {secs}s',
@@ -329,6 +330,7 @@ export const BAR_TEXT = Object.freeze({
   cond_i_lack: 'lack',
   /* a count with its noun, by metric (bar-draft.js countTail): {who} is the subject read after it, {name} the stacking status */
   cond_n_enemies_in_range: { one: '{count} monster in range', other: '{count} monsters in range' },
+  cond_n_enemies_shooting: { one: '{count} monster attacking from range', other: '{count} monsters attacking from range' },
   cond_n_enemies_in_aoe: { one: '{count} monster', other: '{count} monsters' },
   cond_n_allies_below: { one: '{count} hero under {who}', other: '{count} heroes under {who}' },
   cond_n_enemy_casting: { one: '{count} monster casting at {who}', other: '{count} monsters casting at {who}' },

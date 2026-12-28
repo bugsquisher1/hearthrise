@@ -74,7 +74,7 @@ function play(M, id, maxHit, o) {
 
 const cases = {
   'hits-share-the-blow': (M) => {
-    const rows = Object.values(M.AD.ABILITIES).filter((r) => M.AD.landsBlow(r) && !(r.ammo > 0) && ROLE[r.disciplines[0]]);
+    const rows = Object.values(M.AD.ABILITIES).filter((r) => M.AD.landsBlow(r) && !(r.ammo > 0) && !r.drains && !r.spendsSaved && ROLE[r.disciplines[0]]);   // (Bleed Them Dry waits for what bleeds, Nothing Wasted for healing it saved: ultimates.mjs plays both)
     if (rows.length < 8) return 'fixture: only ' + rows.length + ' damage rows to cast';
     for (const row of rows) {
       const avg = [];
@@ -90,7 +90,8 @@ const cases = {
         const band = (mult) => [Math.floor((Math.max(Math.ceil(t / 2), b[0]) * mult) / 1000), Math.floor((Math.max(t, b[1]) * mult) / 1000)];
         /* (the row's own situations, abilities.js situationPm: two monsters here, so `few` always holds; a status it asks for and a monster it opened up hold on some casts) */
         const few = row.few ? row.few.pm : 1000, most = Math.floor((few * (row.vsStatus ? row.vsStatus.pm : 1000) * (1000 + (row.opens || 0))) / 1e6);
-        const alone = Math.floor((step * M.AD.alonePmOf(row, true)) / 1000), lo = band(Math.floor((alone * few) / 1000))[0], hi = band(Math.floor((alone * most) / 1000))[1];
+        const alone = Math.floor((step * M.AD.alonePmOf(row, true)) / 1000), part = (row.fells || {}).restPm || (row.leap || {}).sharePm || (row.loop || {}).sharePm || 1000,   // (the ones beside its target, or a second pass, take a share)
+          lo = Math.floor((band(Math.floor((alone * few) / 1000))[0] * part) / 1000), hi = band(Math.floor((alone * most) / 1000))[1];
         const out = got.dmg.filter((n) => n < Math.max(1, lo) || n > hi);
         if (out.length) return row.id + ' at max hit ' + maxHit + ': hits ' + JSON.stringify(out.slice(0, 5)) + ' outside the rule\'s ' + lo + '..' + hi;
         if (Number.isInteger(row.aloneHitPm)) {

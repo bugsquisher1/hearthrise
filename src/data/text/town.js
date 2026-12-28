@@ -139,6 +139,7 @@ export const TOWN_TEXT = Object.freeze({
     havora_open: 'Burning Tower',
     start_floor: 'Floor {floor}',
     off_hunting: 'Not available while hunting',
+    hold_hunting: Object.freeze({ one: '{list} is hunting.', other: '{list} are hunting.' }),
     off_party_hunting: 'Party member still hunting',
     bad_floor: 'Floor not available',
     off_level: 'Requires Level {level}',

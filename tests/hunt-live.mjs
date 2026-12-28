@@ -784,15 +784,16 @@ function rules(M) {
       + xps.length + ' xp events, all the browser\'s; the leader ' + with_ + ' Level XP inside the window against ' + without + ' with none');
   }
 
-  { // LV-ROUND: A TAVERN ROUND, VIEWED (owner 2026-12-22; 1629-round-bonus.sql). The peer's account bought party damage for 20-50 s of 64 s; the
+  { // LV-ROUND: A TAVERN ROUND, VIEWED (owner 2026-12-22; 1629-round-bonus.sql). The peer's account bought party damage for 20-90 s of 96 s (20-50 of 64 until
+    // packs rested round their room, 2026-12-27: every commit then read the same with the browser's round left out); the
     // viewer's bought none. Every hero of the party hits 5% harder in those seconds, the server's commits (the hunt with the browser closed) and the
     // browser's prediction alike, and exactly as before outside them. A second buyer in the party adds nothing.
-    const W = [T0 + 20000, T0 + 50000, 1050], HUNT = 'muster_barrows';
+    const W = [T0 + 20000, T0 + 90000, 1050], HUNT = 'muster_barrows';
     const party = (buyers) => [memberOf(M, 'rb0', 0, 'tank', 60), memberOf(M, 'rb1', 1, 'melee_dps', 60)].map((mi, i) => {
       mi.huntId = HUNT; mi.hp = 1e9; mi.gold = 50000;
       mi.hero = Object.assign({}, mi.hero, { lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 3 } : {}) }); if (buyers.includes(i)) mi.roundBonus = [W]; return mi;
     });
-    const play = (buyers) => run(M, party(buyers), 64000, { server: { hunt: HUNT }, viewer: { user: 'rb1', slot: 0 } });
+    const play = (buyers) => run(M, party(buyers), 96000, { server: { hunt: HUNT }, viewer: { user: 'rb1', slot: 0 } });
     const r = play([0]), both = play([0, 1]), none = play([]);
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-ROUND', r.verdicts.length >= 3 && bad.length === 0, bad.length + ' of ' + r.verdicts.length + ' commits did not match the prediction');
@@ -805,7 +806,7 @@ function rules(M) {
     const at = (keys, ms) => hook(keys.map((key) => ({ key })), ms);
     ok('LV-ROUND', at(['a:0', 'b:0'], W[0] - 1) === 1000 && at(['a:0', 'b:0'], W[0]) === 1050 && at(['b:0', 'a:0'], W[1] - 1) === 1050 && at(['a:0', 'b:0'], W[1]) === 1000
       && at(['b:0'], W[0]) === 1000, 'the hours do not start and stop on their own instants, or cover a party the buyer has left');
-    console.log('  LV-ROUND Muster pair, +5% for the party 20-50 s of 64 s: ' + r.verdicts.length + ' commits, ' + (r.verdicts.length - bad.length) + ' matched; two buyers play as one');
+    console.log('  LV-ROUND Muster pair, +5% for the party 20-90 s of 96 s: ' + r.verdicts.length + ' commits, ' + (r.verdicts.length - bad.length) + ' matched; two buyers play as one');
   }
 
   { // LV-K: THE LEADER CHOOSES (Tyler 2026-10-20): the peer leader's pick is the pull, on the server and in the browser.
@@ -894,7 +895,7 @@ function rules(M) {
     ok('LV-OPEN', r.verdicts.length >= 5 && bad.length === 0, `viewed: the browser's prediction of the open-ground pull diverged at ${bad.length} of ${r.verdicts.length} commits`);
   }
 
-  { // LV-RING: THE RING'S ROOMY SIDE, BOTH PATHS (Andy #64, live v0.2.45 at the Warrens: "Pathing choices. In this case, tank
+  ((M) => { // LV-RING: THE RING'S ROOMY SIDE, BOTH PATHS (Andy #64, live v0.2.45 at the Warrens: "Pathing choices. In this case, tank
     // would have wanted to stand 1 sqm above"). A tank and a healer at Coppercap Warrens, density 8 (the leader's pick), L38: the second
     // pocket's ring of 8 closes round its free centre, so the tank walking at it was stopped by the ring on its west edge,
     // (35, 7), where the ground feeds 7 slots (roles.js roomAt 119) and one or two monsters queued out of his reach every
@@ -902,6 +903,8 @@ function rules(M) {
     // that finds five or more of the pull on the holder at rest finds every one of them beside him (the duo kills slowly
     // enough for the whole eight to stand on him for several commits: 7 of 8 beside him at each before). Viewed: every
     // commit matches.
+    // ON A PACK THAT STANDS IN THE RING (ringsOf, 2026-12-27): the open grounds' packs rest round their room now, and the ring, with this rule, is the
+    // closed grounds'. Played on the Warrens as they stood then, where it was seen.
     const roles = ['tank', 'healer'];
     const gear = { tank: { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' },
       ranger: { weapon: 'maple_bow', ammo: 'bronze_arrows', helmet: 'boarhide_helmet', body: 'boarhide_body', pants: 'boarhide_pants', boots: 'boarhide_boots' },
@@ -944,7 +947,7 @@ function rules(M) {
     ok('LV-RING', stands.size === 1, `browser closed: the holder stood on ${JSON.stringify([...stands])} while pocket 2's pull was on him, want one tile (pulled from the ring's roomy side, never re-planted)`);
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-RING', r.verdicts.length >= 30 && bad.length === 0, `viewed: the browser's prediction of the ring's pull diverged at ${bad.length} of ${r.verdicts.length} commits`);
-  }
+  })(M.RINGS || M);
 
   { // LV-KITE: A KITER'S PULL IS FOUGHT, BOTH PATHS. A retreat's goal was always inside the pack area but its walk was not: at the
     // area's edge, with the pack on its heels, the re-plan round the monsters stepped out, the pack reset and healed to full, and the
@@ -1243,8 +1246,8 @@ function rules(M) {
     // him (6 casts a lap). In BOTH modes the holder now makes the pull: under "Take turns" the lap's holder, under "One
     // tank holds: Fremulon" Fremulon every lap (a world opened with the pick pulls with it from its first lap).
     // BROWSER CLOSED: at every commit the pull leader is the holder (it changes only when the lap ends) and every pack in
-    // a fight is held by it; the monsters swing at the holder only; no tank casts Challenge, since nothing ever sits on
-    // Apollo (the control: 0 swings at him). VIEWED: Apollo's browser predicts every commit and plays the same laps.
+    // a fight is held by it; the monsters swing at the holder only; the holder casts no Challenge, since nothing ever sits on
+    // Apollo (the control: 0 swings at him). The other tank's groups what still runs in from round the room (group-up.js strays, 2026-12-27). VIEWED: Apollo's browser predicts every commit and plays the same laps.
     const andy = (hold) => {
       const row = (user, seat, levelXp, skills, equipment, weaponType, lead) => {
         const mi = memberOf(M, user, seat, 'tank', 6);
@@ -1273,11 +1276,11 @@ function rules(M) {
       const laps = [];
       const startsLap = lapCounter(M.HG.huntGroundOf(hunt).ground.route);
       for (const e of evs) {
-        if (startsLap(e)) laps.push({ at: {}, casts: 0 });
+        if (startsLap(e)) laps.push({ at: {}, casts: 0, by: {} });
         const lap = laps[laps.length - 1];
         if (!lap) continue;
         if ((e.type === 'dmg' || e.type === 'miss') && !ids.includes(e.u) && ids.includes(e.t)) lap.at[e.t] = (lap.at[e.t] || 0) + 1;
-        if (e.type === 'cast' && e.ability === 'challenge') lap.casts++;
+        if (e.type === 'cast' && e.ability === 'challenge') { lap.casts++; lap.by[e.u] = (lap.by[e.u] || 0) + 1; }
       }
       return laps;
     };
@@ -1310,7 +1313,7 @@ function rules(M) {
       const laps = tally(evs.sort((x, y) => x.atMs - y.atMs), ids);
       const lapWords = (ls) => ls.map((l) => ['E', 'F', 'A'].map((n, i) => n + (l.at[ids[i]] || 0)).join('/') + ' c' + l.casts).join(', ');
       const offHolder = laps.reduce((n, l, i) => n + Object.entries(l.at).filter(([u]) => Number(u) !== holderOf(ids, i)).reduce((m, [, k]) => m + k, 0), 0);
-      const casts = laps.reduce((n, l) => n + l.casts, 0), onApollo = laps.reduce((n, l) => n + (l.at[ids[2]] || 0), 0);
+      const casts = laps.reduce((n, l, i) => n + (l.by[holderOf(ids, i)] || 0), 0), onApollo = laps.reduce((n, l) => n + (l.at[ids[2]] || 0), 0);
       console.log(`  LV-PULL ${mode}, closed (Andy's party, Warrens d5, 1,500 s): ${laps.length} lap(s) [${lapWords(laps)}]; pull leader off the holder at ${wrongLeader} of ${commits} commits, ${wrongHolder} pack(s) held by another`);
       ok('LV-PULL', laps.length >= 3 && wrongLeader === 0 && wrongHolder === 0, `${mode}, closed: over ${laps.length} lap(s) the pull leader was not the holder at ${wrongLeader} of ${commits} commits and ${wrongHolder} pack(s) were held by another tank (want 3+ laps, 0, 0)`);
       ok('LV-PULL', onApollo === 0 && casts === 0 && offHolder === 0, `${mode}, closed: ${casts} Challenge cast(s), ${offHolder} monster swing(s) off the holder, ${onApollo} at Apollo (want 0, 0; control 0)`);
@@ -1329,7 +1332,7 @@ function rules(M) {
       const vids = [vm[0].unitId, vm[1].unitId, vm[2].unitId];
       const vlaps = tally(v.fed.events.slice().sort((x, y) => x.atMs - y.atMs), vids);
       const vOff = vlaps.reduce((n, l, i) => n + Object.entries(l.at).filter(([u]) => Number(u) !== holderOf(vids, i)).reduce((m, [, k]) => m + k, 0), 0);
-      const vCasts = vlaps.reduce((n, l) => n + l.casts, 0), unmatched = v.verdicts.filter((x) => x.v !== 'match').length;
+      const vCasts = vlaps.reduce((n, l, i) => n + (l.by[holderOf(vids, i)] || 0), 0), unmatched = v.verdicts.filter((x) => x.v !== 'match').length;
       const firstOff = v.verdicts.find((x) => x.v !== 'match');
       /* the browser's key of each peer's row as it lands (through JSON) is the server's (a mismatch would restart it every commit) */
       const sp = v.srv.live(vm[2].user, 0), keys = M.HS.huntPeerKeys(v.srv.inst, [vm[0], vm[1], vm[2]]);
@@ -1362,7 +1365,7 @@ function rules(M) {
     });
     const mis = mk();
     const srv = server(M, mis, { hunt });
-    const n = { lead: 0, onLead: 0, mixed: 0, onTop: 0, leaderOnTop: 0 };
+    const n = { lead: 0, onLead: 0, walkIn: 0, mixed: 0, onTop: 0, leaderOnTop: 0 };
     let ended = null;
     for (let t = T0 + M.CB.tickMs; t <= T0 + SPAN; t += M.CB.tickMs) {
       const c = srv.commit(t);
@@ -1373,7 +1376,9 @@ function rules(M) {
       const [A, B, C] = mis.map((m) => w.units.find((u) => u.id === m.unitId));
       if (!A || !B || !C) continue;
       const on = (h) => eng.find((m) => m.id === h.target) || null;
-      if (w.leader === A.id && on(A)) { n.lead++; if (B.target === A.target) n.onLead++; }
+      /* THE WALK IN (natural packs, 2026-12-27): the pack runs at the leader while he walks on into the room (roles.js walksOn), and his
+         follower, with nothing in reach yet, walks behind him (RO-05): it has chosen no monster, so there is none to judge. Counted apart. */
+      if (w.leader === A.id && on(A)) { if (A.path.length && !Number.isInteger(B.target)) n.walkIn++; else { n.lead++; if (B.target === A.target) n.onLead++; } }
       const top = Math.max(...eng.map((m) => m.maxHp));
       if (new Set(eng.map((m) => m.maxHp)).size > 1) {
         n.mixed++;
@@ -1382,7 +1387,7 @@ function rules(M) {
       }
     }
     const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
-    console.log(`  LV-TGT closed (Glade trio, d8, ${SPAN / 1000} s): Follow on the leader's monster at ${n.onLead}/${n.lead} boundaries; Strongest on the strongest kind at ${n.onTop}/${n.mixed} mixed ones (the Nearest leader ${n.leaderOnTop})`);
+    console.log(`  LV-TGT closed (Glade trio, d8, ${SPAN / 1000} s): Follow on the leader's monster at ${n.onLead}/${n.lead} boundaries (${n.walkIn} more walking in); Strongest on the strongest kind at ${n.onTop}/${n.mixed} mixed ones (the Nearest leader ${n.leaderOnTop})`);
     ok('LV-TGT', ended === null, `closed: the trio's hunt ended ${ended} ms in (a death or a refusal; the rule needs the whole span)`);
     /* 90%+ (lane/refhero-recut, 2026-11-27): on the Glade's rows re-derived on the clock's REF_HERO the follower stands on the leader's monster
        at 77 of 80 (96%), and following the leader's last blow alone reads 72 of 85, 84.7%, which rounded onto the old 85% bar */
@@ -1392,6 +1397,8 @@ function rules(M) {
        stacking read 77 of 80 (96%). The bar went 85 -> 90 (lane/refhero-recut) only for the last-blow mutant's 84.7%, which this lane
        re-reads under its own engine (tests/hunt-live.mjs --mutate --only LV-TGT, every LV-TGT mutant caught) */
     ok('LV-TGT', n.lead >= 40 && pct(n.onLead, n.lead) >= 85, `closed: "Follow" stood on the leader's monster at ${n.onLead} of ${n.lead} boundaries (want 40+ boundaries, 85%+)`);
+    /* (8 of 91 read in the walk in, one a pull; more would be a follower that chooses nothing) */
+    ok('LV-TGT', n.walkIn <= 12, `closed: "Follow" had chosen no monster at ${n.walkIn} boundaries while the leader walked (want 12 at most, one a pull)`);
     ok('LV-TGT', n.mixed >= 40 && pct(n.onTop, n.mixed) >= 80 && pct(n.onTop, n.mixed) >= pct(n.leaderOnTop, n.mixed) + 30,
       `closed: "Strongest" stood on the strongest kind at ${n.onTop} of ${n.mixed} mixed boundaries, the Nearest leader at ${n.leaderOnTop} (want 40+, 80%+, 30+ points above)`);
     /* viewed: b's browser */
@@ -1473,10 +1480,11 @@ function rules(M) {
     // empty swings forever. The real LiveLink frame step, VIEWED (the death played live) and on a RELOAD (a start
     // point from before the death, caught up across it), runs in a child process: a frame that never returns is
     // a timeout there, not a hung test.
+    // (At Hask's Ford since 2026-12-27: the Warrens' first pack runs in one after another now, and a Level 3 tank lived through it.)
     const mis = [memberOf(M, 'a', 0, 'tank', 3), memberOf(M, 'b', 1, 'melee_dps', 30)];
-    for (const m of mis) m.huntId = 'coppercap_warrens';
+    for (const m of mis) m.huntId = 'hasks_ford';
     mis[0].hp = 30;
-    const where = M.HG.huntGroundOf('coppercap_warrens');
+    const where = M.HG.huntGroundOf('hasks_ford');
     const accrue = () => M.AC.accrueHunt({ instance: { id: 'i-live', nextSwingAtMs: T0, world: null, worldSwing: 0 }, window: { fromMs: T0, toMs: T0 + 16000 },
       secret: SECRET, ground: where.ground, grid: where.grid, items: M.ITEMS, monsters: M.MONSTERS, members: clone(mis) });
     /* THE VIEWER'S OWN END AT THE BOUNDARY THE TANK'S DEATH ENDS AT (a death sends only the tank home since lane/bag-full-party,
@@ -1494,7 +1502,7 @@ function rules(M) {
       const M = await H.load(o.base);
       const { LiveLink, loadLiveEngine } = await import(pathToFileURL(join(o.base, 'src/session/live-link.js')).href);
       const mis = o.mis;
-      const srv = H.server(M, mis, { hunt: 'coppercap_warrens' });
+      const srv = H.server(M, mis, { hunt: 'hasks_ford' });
       const start = srv.live('b');   // the server never settles: the start point stays the one before the death
       /* THE ENGINE ON NEED (live-link.js): a start point that lands before the engine predicts nothing, and seeds it when it arrives */
       const early = new LiveLink({ timeline: M.TL.createTimeline(), now: () => o.T0, emit: () => {} });
@@ -2721,14 +2729,15 @@ async function mutate() {
         if (src.split(a).length !== 2) { console.error(`harness: anchor for "${name}" not found once`); process.exit(2); }
         writeFileSync(f, src.replace(a, b));
       }
-      let fails, st = null, ships = null;
+      let fails, st = null, ships = null, rings = null;
       try {
         const M = await load(base);
         /* (the stall copy, of this mutant's tree, only for an arm LV-NOKILLS judges: every other arm never reads it) */
         if (arm.test('LV-NOKILLS')) { st = await stallOf(base); M.STALL = st.M; }
         if (arm.test('LV-FIRST-FIGHT')) { ships = practiceTree(true, base); M.SHIPS = await load(ships); }
+        if (arm.test('LV-RING: browser closed')) { rings = await ringsOf(base); M.RINGS = rings.M; }
         fails = rules(M);
-      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); if (ships) rmSync(ships, { recursive: true, force: true }); }
+      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); if (rings) rings.done(); if (ships) rmSync(ships, { recursive: true, force: true }); }
       const hit = fails.some((x) => arm.test(x));
       console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${name}${hit ? '' : ' (' + fails.join(' | ').slice(0, 160) + ')'}`);
       if (!hit) escaped++;
@@ -2751,6 +2760,16 @@ async function stallOf(base) {
   return { M: await load(b), done: () => rmSync(b, { recursive: true, force: true }) };
 }
 
+/* THE WARRENS' PACKS IN THE RING THEY STOOD IN (LV-RING): a copy of `base` without the Warrens' row of src/data/grounds/dens.js. Answers { M, done }. */
+async function ringsOf(base) {
+  const b = practiceTree(true, base), f = join(b, 'src/data/grounds/dens.js');
+  cpSync(join(base, 'src/data/hunt-grounds.js'), join(b, 'src/data/hunt-grounds.js'));
+  const src = readFileSync(f, 'utf8'), row = /^  coppercap_warrens: '[^']+',\n/m;
+  if (!row.test(src)) { rmSync(b, { recursive: true, force: true }); throw new Error('HARNESS: dens.js has no Coppercap Warrens row'); }
+  writeFileSync(f, src.replace(row, ''));
+  return { M: await load(b), done: () => rmSync(b, { recursive: true, force: true }) };
+}
+
 /* For tests/hunt-scene-live.mjs: the same members, server and start point; for tests/hunt-core/mend-cap.mjs (its viewed half): the run. */
 export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, rowsOf, run, practiceTree });
 
@@ -2759,10 +2778,12 @@ async function main() {
   const base = practiceTree(), M = await load(base);
   const st = await stallOf(base);
   M.STALL = st.M;
+  const rings = await ringsOf(base);
+  M.RINGS = rings.M;
   const ships = practiceTree(true, base);
   M.SHIPS = await load(ships);
   let fails;
-  try { fails = rules(M); } finally { st.done(); rmSync(ships, { recursive: true, force: true }); rmSync(base, { recursive: true, force: true }); }
+  try { fails = rules(M); } finally { st.done(); rings.done(); rmSync(ships, { recursive: true, force: true }); rmSync(base, { recursive: true, force: true }); }
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? `hunt-live: ${fails.length} rule(s) RED` : 'hunt-live: the browser\'s swings are the server\'s, loot is not foreseeable, a divergence eases back');
   process.exit(fails.length ? 1 : 0);

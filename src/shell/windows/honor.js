@@ -13,6 +13,7 @@
 // stamp. The window adds nothing up and ranks nobody (CLAUDE.md §1, §6).
 // ════════════════════════════════════════════════════════════════════════
 import { readBoard } from '../../session/honor-roll.js';
+import { readTrials } from '../../session/boss-trials.js';
 import { nameOf } from '../../session/item-sections.js';
 import { HONOR_BOARDS, honorBoard, honorGroups } from '../../data/honor-roll.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
@@ -91,6 +92,7 @@ const lineRows = (host, list, st, doc) => rows(host, list, {
 /** The skeleton (built once per opening): the board is asked for afresh. */
 export function renderHonor(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.msg = ''; }
+  if (ctx && ctx.account && TRIALS.get(ctx.account) === 'failed') TRIALS.delete(ctx.account);
   if (IRON.on(ctx && ctx.doc)) return HOST;
   const options = honorGroups().map((g) => '<optgroup label="' + esc(g.group) + '">'
     + g.boards.map((b) => '<option value="' + esc(b.id) + '">' + esc(b.label) + '</option>').join('') + '</optgroup>').join('');
@@ -120,6 +122,18 @@ function standing(b, roll, slot) {
   return { line, next, near: inTop ? [] : me.near };
 }
 
+/* BOSS TRIALS' PRESS: shown once the server answers for them (its switch, 3281-boss-trials.sql); asked once an account while they are closed */
+const TRIALS = new WeakMap();   // the account -> 'asking' | 'closed' | 'open' | 'failed' (asked again on the next opening)
+function trialsOpen(ctx) {
+  const a = ctx.account;
+  if (!a || !ctx.character) return false;
+  if (!TRIALS.has(a)) {
+    TRIALS.set(a, 'asking');
+    readTrials(a, ctx.character, 'damage', null).then((r) => { if (r.ok) { TRIALS.set(a, 'open'); ctx.refresh('honor'); } else TRIALS.set(a, r.error === 'feature_off' ? 'closed' : 'failed'); });
+  }
+  return TRIALS.get(a) === 'open';
+}
+
 renderHonor.patch = function patchHonor(body, ctx) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-honor'), host = hostIn(body);
@@ -127,7 +141,7 @@ renderHonor.patch = function patchHonor(body, ctx) {
   const sc = scratchOf(cs);
   const b = honorBoard(sc.board) || HONOR_BOARDS[0];
   const roll = sc.roll && sc.roll.board === b.id ? sc.roll : null;
-  if (host) IRON.patch(host, () => ctx.refresh('honor'), (iron) => iron.patchIron(host, ctx, { b, roll, wait: (!sc.asking && sc.msg) || t('town.reading_the_board'), note: roll ? sc.msg : '' }));
+  if (host) IRON.patch(host, () => ctx.refresh('honor'), (iron) => iron.patchIron(host, ctx, { b, roll, trials: trialsOpen(ctx), wait: (!sc.asking && sc.msg) || t('town.reading_the_board'), note: roll ? sc.msg : '' }));
   else patchBoard(root, ctx, sc, b, roll);
   readDue(ctx, cs, sc, b);
 };

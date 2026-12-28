@@ -3,7 +3,7 @@ export { ironBarHtml, patchIronBar, actIronBar, closePop, dropAt } from './iron-
 export { loadoutName } from './iron-slots.js';
 import './iron-embers.js';
 export { barSays } from './iron-coach.js';
-export { patchStaminaRow } from './iron-stamina.js';
+export { patchStaminaRow, actWorkBuy } from './iron-stamina.js';
 export { ironMemberHtml, patchIronMember, actHero, settingsKeyHtml, settingsHtml, patchSettings } from './iron-party.js';
 export { elsewhereHtml, patchElsewhere } from './iron-elsewhere.js';
 export { slainWord, fallenHtml, patchFallenCards, notFallen, rejoinIronAsk, wayBackHtml, patchWayBack, actWayBack } from './iron-fallen.js';

@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_harrow",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_harrow.png",
+  "frame": [
+    55,
+    39
+  ],
+  "anchor_px": [
+    27,
+    22
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Harrow: two axe cuts close from both sides and pass through each other."
+}

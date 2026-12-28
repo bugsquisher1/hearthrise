@@ -30,7 +30,8 @@ import { refusalWords } from '../intent-words.js';
 import { levelWords, pieceName, standingWord, traitWords } from '../piece-words.js';
 import { abilityName, itemIconHtml, itemName, monsterName } from '../widgets/bits.js';
 import { showTip, hideTip } from './item-tip.js';
-import { offWhy } from './world-boss-pane.js';
+import { doorOf } from './world-boss-pane.js';
+import { stopAtDoor } from '../stop-jobs.js';
 import { draw } from './character/iron-parts.js';
 
 const STAMP = new URL(import.meta.url).search;
@@ -49,12 +50,12 @@ const pressWords = (s) => (s.press === 'claim' ? t('clanboss.claim') : t('clanbo
 const partyTip = () => { const { heroFirst: a, heroNext: b } = CLAN_BOSS.spoils, full = a + b * (CLAN_BOSS.partyFull - 1); return t('clanboss.party_tip', { one: whole(100 * a / full), next: whole(100 * b / full) }); };
 const claimTip = () => t('clanboss.claim_tip', { time: hoursTime(CLAN_BOSS.rewardHours * 3600000), n: whole(CLAN_BOSS.claimFalls) });
 
-/** Why this hero can't be sent now, or ''. The server decides again. */
-function sendWhy(cs, b, peers, now) {
+/** Why this hero can't be sent now and what ends it (doorOf's { why, holds }). The server decides again. */
+function sendDoor(cs, b, peers, now) {
   const f = b.fight;
-  if (b.mine && b.mine.ms >= b.capMs) return refusalWords('clan_boss_hours');
-  if (!b.mine && f.joinMs !== null && f.joinMs <= now) return refusalWords('clan_boss_join_over');
-  return offWhy(cs, b, peers);
+  if (b.mine && b.mine.ms >= b.capMs) return { why: refusalWords('clan_boss_hours'), holds: [] };
+  if (!b.mine && f.joinMs !== null && f.joinMs <= now) return { why: refusalWords('clan_boss_join_over'), holds: [] };
+  return doorOf(cs, b, peers);
 }
 
 /**
@@ -90,7 +91,7 @@ export function bossModel(cs, peers, now) {
       m.facts = [...(stand === 'left' ? [[t('clanboss.result'), t('clanboss.escaped')], [t('clanboss.health_lost'), share(dealt, f.size)]] : []), [t('clanboss.fight_time'), time], ...felled,
         ...(waiting ? [[t('clanboss.claims_open'), timeLeft(Math.max(60000, f.claimsFromMs - now))]] : []), ...next];
     }
-    if (stand === 'live' || f.open) { const why = sendWhy(cs, b, peers, now); m.send = { off: !!why, why, party: !!partyMembershipOf(cs) }; }
+    if (stand === 'live' || f.open) { const { why, holds } = sendDoor(cs, b, peers, now); m.send = { off: !!why, why, stops: holds.filter((x) => x.act && x.press), party: !!partyMembershipOf(cs) }; }
     if (stand === 'fell' && !waiting) {
       const mine = b.mine ? b.mine.piece : null;
       m.spoils = f.spoils.map((s) => ({ n: s.n, piece: pieceOf(s), won: s.winner ? [t('clanboss.won_by', { name: s.winner }), s.roll ? t('clanboss.roll', { n: whole(s.roll) }) : ''] : null, claims: s.claims, mine: s.n === mine,
@@ -150,7 +151,7 @@ export function patchBossIron(host, ctx, st, foot, chatBtn) {
   draw(host.querySelector('.so-cb-list'), m.stand === 'idle' ? pays + reward : pays + reward + spoils + (m.spoils ? '' : attacks) + members);
   const press = (label, act, off, primary) => IK.btn(label, { act, off: off || st.pending, primary });
   foot(chatBtn + (m.pass ? IK.btn(t('clanboss.pass'), { act: 'cb-claim', off: st.pending, attrs: { 'data-n': 'none', title: t('clanboss.auto_tip') } }) : '') + (m.collect ? press(t('clanboss.collect'), 'cb-collect', false, !m.send) : '') + (m.call ? press(t('clanboss.call'), 'cb-call', false, !m.collect) : '')
-    + (m.send ? press(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', m.send.off, true) : ''), m.send && m.send.why ? '<span class="so-say">' + esc(m.send.why) + '</span>' : '');
+    + (m.send ? m.send.stops.map((x) => press(x.press, 'cb-' + x.act, false)).join('') : '') + (m.send ? press(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', m.send.off, true) : ''), m.send && m.send.why ? '<span class="so-say">' + esc(m.send.why) + '</span>' : '');
 }
 
 /* ── today's window ── */
@@ -172,7 +173,7 @@ export function patchBoss(host, ctx, st, callWords) {
       : m.attacks.length ? head(t('clanboss.attacks')) + listOf(m.attacks.map((a) => line(a.name, a.says + ' · ' + a.words))) : '')
     + (m.members.length ? head(t('clanboss.damage')) + listOf(m.members.map((x) => line(x.name, x.level + ' · ' + x.time + ' · ' + x.part))) : '')
     + (m.collect ? dl([[itemName(m.collect.item), '×' + whole(m.collect.qty)]]) : '') + (m.send && m.send.why ? '<p class="hcl-explain">' + esc(m.send.why) + '</p>' : '')
-    + '<div class="hcl-line">' + (m.send ? tool(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', off || m.send.off) : '') + (m.call ? tool(callWords || t('clanboss.call'), 'cb-call', off) : '')
+    + '<div class="hcl-line">' + (m.send ? m.send.stops.map((x) => tool(x.press, 'cb-' + x.act, off)).join('') : '') + (m.send ? tool(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', off || m.send.off) : '') + (m.call ? tool(callWords || t('clanboss.call'), 'cb-call', off) : '')
     + (m.pass ? tool(t('clanboss.pass'), 'cb-claim', off, ' data-n="none"') : '') + (m.collect ? tool(t('clanboss.collect'), 'cb-collect', off) : '') + '</div>');
 }
 
@@ -190,7 +191,8 @@ export function actBoss(ctx, action, ev, el, wait, run, pending) {
   if (ev.type !== 'click') return false;
   if (pending || !b) return true;
   if (action === 'cb-call') return wait('boss-call', t('clanboss.call_ask'), t('clanboss.call_yes'), () => run(callClanBoss(account, cs), ''));
-  if (action === 'cb-enter') run(enterClanBoss(account, cs), '');
+  if (action === 'cb-stop-training' || action === 'cb-stop-jobs') stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));
+  else if (action === 'cb-enter') run(enterClanBoss(account, cs), '');
   else if (action === 'cb-claim') { const n = Number(el.getAttribute('data-n')); run(claimSpoil(account, cs, Number.isInteger(n) && n > 0 ? n : null), ''); }
   else if (action === 'cb-collect') run(collectCaches(account, cs), (r) => (r && r.paid ? t('clanboss.got', { item: itemName(r.paid.item), n: whole(r.paid.qty) }) : ''));
   else return false;

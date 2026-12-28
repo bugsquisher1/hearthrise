@@ -71,6 +71,7 @@ export const CHARACTER_TEXT = Object.freeze({
   adds_all: 'With All Traits Active',
   counted_note: 'Against a creature of the same Level at full Health, with no Armor or Resistance. Bonuses multiply each other.',
   crit_note: 'Ranges do not include critical hits. Averages do. Abilities never miss.',
+  left_out_note: 'Damage over time, Signature effects and abilities without a direct hit are not included.',
   trained: 'Trained',
   skill_need: 'XP to {skill} {level}',
   skill_dealt: 'Damage and Healing',

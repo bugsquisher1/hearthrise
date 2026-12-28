@@ -382,7 +382,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env = Object.assign(clone(BASE_ENV), {});
       await replay(page); await openTower(page, 'catacomb');
       v = await tabView(page);
-      if (!v || v.go !== 'off' || v.why !== 'Not available while hunting') fails.push('CT-3 a hunt running reads ' + JSON.stringify(v && [v.go, v.why]));
+      if (!v || v.go !== 'off' || v.why !== 'Tyler is hunting.') fails.push('CT-3 a hunt running reads ' + JSON.stringify(v && [v.go, v.why]));
       /* the server refuses a seat's Level: its numbers said, the character re-read */
       s.env = Object.assign(clone(BASE_ENV), clone(TOWN));
       s.answer = (name) => (name === 'hr_catacomb_start' ? { ok: false, error: 'catacomb_party_level', who: 'Bram', need: 10, have: 8 } : { ok: true });

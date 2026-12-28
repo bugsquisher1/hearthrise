@@ -447,7 +447,7 @@ cases.even = (M) => {
   const lash = M.FA.FOE_ATTACK_SPELLS.crushing_lash, fresh = hit(lash, 4000), late = hit(lash, 400), p1 = hit(plain, 4000), p2 = hit(plain, 400);
   if (!(fresh > 0) || !(p1 > 0)) return 'neither landed: ' + [fresh, late, p1, p2];
   if (!(p2 > p1 * 1.3)) return 'CONTROL: an enraged boss casts a plain spell for ' + p2 + ' after ' + p1;
-  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Tail Lash hits for ' + late + ' after ' + fresh;
+  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Mace Swing hits for ' + late + ' after ' + fresh;
 };
 
 cases.hush = (M) => {
@@ -664,7 +664,7 @@ const mutants = [
   { name: 'a mirror throws nothing back', case: 'mirror', edits: [[D, 'if (isMonster(target) && thrownBack(', 'if (false && thrownBack(']] },
   { name: 'a mirror throws every element back', case: 'mirror', edits: [[F, 'STATUSES[s.s].mirrors === element', 'STATUSES[s.s].mirrors']] },
   { name: 'a mirror throws a tick back', case: 'mirror', edits: [[F, ' || ability.dot || ', ' || ']] },
-  { name: "the wand's other Counter does nothing", case: 'mirror', edits: [[F, 'ABILITIES[ability].pair === counter)', 'false)']] },
+  { name: "the wand's other Counter does nothing", case: 'mirror', edits: [[F, '(ABILITIES[ability].pair === counter || ABILITIES[ability].takes === counter)', 'false']] },
   { name: 'the cut at the weakest takes whoever he fights', case: 'weakest', edits: [[F, "sp.aim === 'weak' ?", "sp.aim === 'side' ?"]] },
   { name: 'the cut at the weakest takes the tank', case: 'weakest', edits: [[F, '!isTank(h)).sort((a, b) => a.hp * b.maxHp', 'true).sort((a, b) => a.hp * b.maxHp']] },
   { name: 'a long wind-up is read as any', case: 'signs', edits: [['src/core/hunt/conditions.js', 'r.windupMs >= 3000 && !r.hides && !r.calls', 'r.windupMs > 0']] },

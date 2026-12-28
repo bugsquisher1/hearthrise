@@ -47,10 +47,12 @@ export const HALL_WORKS = Object.freeze({
 });
 
 export const WEAPON_GLOW = Object.freeze({
+  /* Ember is the glow a hero buys on the way (20 h, 2026-12-27: at 150 h no active player owned one); Steel is the long goal (430 h), so the two
+     together still cost 450 h and the gold ledger stays in its band (tests/econ-levers.mjs EL-SINK) */
   /* the gold tiers, bought in order, each in milli-hours of the hero's own wage; `color` is the art lane's palette ramp name */
   gold: Object.freeze([
-    Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 150000 }),
-    Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 300000 }),
+    Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 20000 }),
+    Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 430000 }),
   ]),
   /* the Crowns tiers sit above these and are never gold rows (Tyler 2026-11-30) */
   scope: 'hero',

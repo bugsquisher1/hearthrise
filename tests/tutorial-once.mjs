@@ -345,6 +345,13 @@ export async function rules(base) {
     /* the Hunts list is as tall as its window: the card stands at its side with Next on screen (it ran off the foot, played 2026-12-25) */
     const list = besideSpot({ left: 40, top: 20, width: 245, height: 610 }, null, 169, 1390, 720, 8);
     if (list.x < 285 || list.y < 8 || list.y + 169 > 720) fails.push('TO-15 the card beside the whole Hunts list stands at ' + JSON.stringify(list));
+    /* A TIP DRAWN UP OVER A WINDOW'S TITLE BAND leaves the close button to the player (play review, 2026-12-28): every window whose sheet pulls it up is in the rule that keeps clear */
+    {
+      const { readdirSync } = await import('node:fs'), dir = join(ROOT, 'src/styles'), css = readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+      const up = [...css.matchAll(/data-hs-win="([a-z-]+)"[^{}]*> \.hs-win-coach[^{}~]*\{[^}]*margin: calc\(-/g)].map((m) => m[1]), clear = (css.match(/:is\(([^)]*)\) > \.hs-win-coach > \.hs-pointer:not\(\.is-min\) \{ margin-inline-end/) || [])[1] || '';
+      const over = up.filter((id) => !clear.includes('"' + id + '"'));
+      if (up.length < 5 || over.length) fails.push('TO-15 a tip lies over the close button of ' + (over.join(', ') || 'no window found: ' + up.length));
+    }
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the meal's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
     const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
     if (!/hb-slot\.is-next.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="roast_rat"\].*data-x="save"/.test(doorHooks('first_roast'))) fails.push('TO-15 on a phone the meal rings ' + doorHooks('first_roast'));
@@ -389,6 +396,10 @@ export async function rules(base) {
     const mendNew = only('add_skill', { grouped: (await imp('src/shell/widgets/iron-coach.js')).barSays });
     if (!mendNew || /slot \d/i.test(mendNew.text)) fails.push('TO-15 on the new bar the recovery card counts slots: ' + JSON.stringify(mendNew && mendNew.text));
     if (only('add_skill', { discipline: 'destruction' })) fails.push('TO-15 a wand, which has no recovery, is asked to add one');
+    /* one ability on the bar past the first week is said once (week audit 135); two, or a hero still in it, is not */
+    const fewAt = (over) => only('few_abilities', Object.assign({ huntId: null, charLevel: 40, slots: [strike, null, trout[2]] }, over)), few = fewAt({});
+    if (!few || few.barSlot !== 1 || !few.spell || !/add /.test(few.text)) fails.push('TO-15 a Level 40 hero with one ability is not told of a second: ' + JSON.stringify(few));
+    if (fewAt({ charLevel: 20 }) || fewAt({ slots: [strike, { ...strike, id: 'dig_in' }] }) || fewAt({ read: new Set(['few_abilities']) })) fails.push('TO-15 the second ability is asked for in the first week, with two on the bar, or after Got it');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
     if (only('food_order', { supplies: [], slots: trout }) || only('food_order', { slots: [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
@@ -422,7 +433,7 @@ export async function rules(base) {
       targetMode: 'follow', partySeats: seats, roster, read, huntMs: sec * 1000, visited: new Set(['mill_cellar']), ...more });
     const lessonAt = (sec, more) => { const c = T.currentCard(at(sec, more)); return c && c.id.startsWith('sewer_') ? T.cardFor(c, at(sec, more)) : null; };
     const walked = [];
-    for (const sec of [0, 10, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
+    for (const sec of [0, 10, 16, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
       /* the moments: the Target pressed at 31 s, the Distance at 61 s, the first fall back at 241 s */
       const c = lessonAt(sec, { ...(sec >= 31 ? { targetMode: 'nearest' } : {}), ...(sec >= 61 ? { distance: 2 } : {}), ...(sec >= 241 ? { falls: 1 } : {}) });
       if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'Melee DPS (Wren), Tank (Cade), Healer (Tess) and Ranged DPS (Wyn).') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
@@ -431,7 +442,7 @@ export async function rules(base) {
         if (c.id === 'sewer_challenge' && (!/^Challenge forces nearby enemies to attack Cade /.test(c.text) || !c.hooks.includes('.char-tab[data-slot="1"]') || c.who !== 'Cade')) fails.push('TO-10 the tank\'s job reads ' + JSON.stringify(c) + ', want its Challenge and its tab rung'); }
     }
     /* one beat a step of the hunt's clock: nothing at 10 s or 5 min, the analyzer once its per-hour rows show (10 min) */
-    const want = ['0:sewer_party', '31:sewer_challenge', '61:sewer_target', '121:sewer_distance', '181:sewer_bar', '241:sewer_gear', '300:sewer_bars', '601:sewer_aggro', '721:sewer_analyzer', '900:sewer_away'];
+    const want = ['0:sewer_party', '16:sewer_away', '31:sewer_challenge', '61:sewer_target', '121:sewer_distance', '181:sewer_bar', '241:sewer_gear', '300:sewer_bars', '601:sewer_aggro', '721:sewer_analyzer'];
     if (walked.join() !== want.join()) fails.push('TO-10 the first Sewer hunt teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
     /* QA mid 12-11: "Kobolds shoot the farthest hero" stood over the party's first fall back in Wickstead, where no kobold lives: the card speaks in the Sewer only */
     read.clear();
@@ -442,7 +453,7 @@ export async function rules(base) {
     const solo = lessonAt(900, { inParty: false, partySeats: [] });
     if (solo) fails.push('TO-10 a lone hero in the Sewer is taught ' + solo.id);
     /* nobody pressed Target: no Target card however long the hunt runs; pressed to Nearest, it never says the hero follows the tank */
-    read.add('sewer_party');
+    read.add('sewer_party'); read.add('sewer_away');
     /* WHAT THE OWNER ASKED FOR ON 2026-12-23: Challenge on the tank's own screen rings its slot, and none is taught with no tank; Distance is taught with no press on it; Equipment as soon as the bag holds a better piece */
     const bar = [{ type: 'ability', id: 'power_strike' }, { type: 'ability', id: 'challenge' }], tank = lessonAt(45, { name: 'Cade', self: 1, role: 'tank', slots: bar });
     if (!tank || tank.id !== 'sewer_challenge' || tank.barSlot !== 1 || tank.anchor !== 'action_bar' || tank.who) fails.push('TO-10 on the tank\'s own screen Challenge reads ' + JSON.stringify(tank));
@@ -583,7 +594,7 @@ export async function rules(base) {
     /* ONE TIP, BESIDE FOLLOW ROAD (Tyler 2026-12-25: "the placement of the explanations suck"): how points are earned is no card of its own any more */
     const auto = I.stepCard(cx('talents'), card('talent_point'));
     is('the Talents window', [auto.text, auto.near, auto.got || null, (auto.rings || []).some((q) => /\[data-hs-act="tl-auto-on"\]/.test(q)), (auto.rings || []).some((q) => /\.itl-auto\[data-on="false"\]/.test(q))],
-      ['Pick a Talent Tree, then press Follow Talent Tree. New points are then spent automatically.', true, null, true, true]);
+      ['Under Auto-Allocate Points, pick a Talent Tree and press Follow Talent Tree. New points are then spent automatically.', true, null, true, true]);
     is('a tip that closes a window stands beside its close button', [I.stepCard(cx('talents'), card('sewer_task')), I.stepCard(cx('skills-trade'), card('sewer_task'))].map((c) => [c.near, /\[data-hs-close\]/.test((c.rings || []).join())]), [[true, true], [true, true]]);
     is('Talents left open', say('sewer_task', 'talents'), ['Next: Tasks', 'Close Talents to continue.', 'talents', true]);
     is('Tasks', say('sewer_task'), ['Task: The Rat King', 'Open Tasks, then press Task Board.', null, true]);
@@ -736,6 +747,7 @@ export async function rules(base) {
 
 const MUTANTS = [
   ['the coach\'s facts drop the ground a hero hunts', 'src/session/tutorial-sections.js', "huntId: typeof h.huntId === 'string' && ID.test(h.huntId) ? h.huntId : null, joins", 'joins', 'TO-9'],
+  ['one ability at Level 40 is never said (TO-15)', 'src/data/hunt-tutorial.js', "s.type === 'ability').length < 2 : null", "s.type === 'ability').length < 1 : null", 'TO-15'],
   ['the Mill Cellar speaks (TO-15)', 'src/data/hunt-tutorial.js', 'if (facts.huntId === CELLAR) return null;', '', 'TO-15'],
   ['a second ability is never asked for (TO-15)', 'src/data/hunt-tutorial.js', "crowd_ability: (f) => roomWords(f, 'crowd'),", 'crowd_ability: () => null,', 'TO-15'],
   ['an ability on the bar is asked for again (TO-15)', 'src/data/hunt-tutorial.js', "t(held < 0 ? 'coach.king_ahead_add' : 'coach.king_ahead_held', v)", "t('coach.king_ahead_add', v)", 'TO-15'],

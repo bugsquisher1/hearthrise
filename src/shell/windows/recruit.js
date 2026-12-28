@@ -68,7 +68,7 @@ function wantArt(ctx) {
 }
 
 export function renderRecruit() {
-  return '<div class="rc"><header class="rc-head"><h3>' + esc(t('early.rc_head')) + '</h3><p class="rc-lead"></p></header><ol class="rc-list"></ol>'
+  return '<div class="rc"><header class="rc-head"><h3 class="rc-title">' + esc(t('early.rc_head')) + '</h3><p class="rc-lead"></p></header><ol class="rc-list"></ol>'
     + '<footer class="rc-foot"><dl class="rc-tally"></dl><p class="rc-msg" role="status" aria-live="polite"></p>'
     + IK.btn(t('early.not_now'), { act: 'recruit-close' }) + IK.btn('', { act: 'recruit-send', primary: true }) + '</footer></div>';
 }

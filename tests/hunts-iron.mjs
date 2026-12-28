@@ -118,7 +118,7 @@ const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.clic
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
   if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
@@ -139,6 +139,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
     const at = (h) => new Date(Date.parse(e.now) + h * 3600e3).toISOString();
     e.live_events = [{ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(-6), ends: at(60), live: true, lit: true }];
     e.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };   // his panel carries "When the hunt ends", as in the game
+    if (busy) e.trade_jobs = { trades: {}, job: { id: '00000000-0000-4000-a000-0000000000b6', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: at(-1), ends_at: at(5) } };
     e.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, rehearsal: false, starts: at(-6), ends: at(60), next: at(500), pool: { size: 12000, left: 6480, fell: false }, points: 2400, due: 1, buff_until: null,
       marks: [2000, 6000, 12000].map((points, i) => ({ mark: i + 1, points, claimed: false })) };
   }
@@ -715,10 +716,10 @@ async function checks(overrides, shots, opts) {
       await done('HU-30', it);
     }));
     if (runs('HU-41', 'HU-45')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
-      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 38, paid: 600864, best: 'greenfire_smelter', bars: true }), { page } = it, road = huntRows();
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 38, paid: 1094203, best: 'greenfire_smelter', bars: true }), { page } = it, road = huntRows();
       const read = () => page.evaluate((w) => { const list = document.querySelector(w + '.hw-hunt-list'), rows = [...list.children], box = (e) => e.getBoundingClientRect(), room = box(list);
         const whole = (e) => box(e).top >= room.top - 1 && box(e).bottom <= room.bottom + 1, at = rows.findIndex((e) => e.classList.contains('is-picked'));
-        return { order: rows.map((e) => e.dataset.hunt || e.textContent), pick: rows[at].dataset.hunt, near: [rows.slice(0, at).reverse(), rows.slice(at), rows.slice(at + 1)].map((l) => l.find((e) => e.dataset.hunt)).map((e) => !!e && whole(e)), press: list.querySelectorAll('button').length,
+        return { order: rows.map((e) => e.dataset.hunt || e.textContent), pick: rows[at].dataset.hunt, seen: rows.filter((e) => e.dataset.hunt && whole(e)).map((e) => e.dataset.hunt), near: [rows.slice(0, at).reverse(), rows.slice(at), rows.slice(at + 1)].map((l) => l.find((e) => e.dataset.hunt)).map((e) => !!e && whole(e)), press: list.querySelectorAll('button').length,
           rec: rows.filter((e) => /^Recommended/.test((e.querySelector('.hw-hunt-tag:not([hidden])') || e.lastChild).textContent)).map((e) => e.dataset.hunt),
           over: rows.filter((e) => e.dataset.hunt).filter((li) => { const r = document.createRange(); r.selectNodeContents(li.querySelector('.hw-hunt-lv')); const a = box(r), b = box(li.querySelector('.hw-hunt-pay')); return b.width > 0 && a.right > b.left; }).map((e) => e.textContent) }; }, W);
       if (!it.ok) fails.push('HU-41 CONTROL: the window did not open' + size);
@@ -726,12 +727,16 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         const want = road.flatMap((r, i) => (r.band[0] > 38 && road[i - 1].band[0] <= 38 ? ['Above Your Level', r.hunt] : [r.hunt])), open = await read();
         await shot(page, 'hunts-iron-road-' + viewport.width);
-        await page.click(W + '.hmap-tab[data-region="barrow_march"]');
+        await page.click(W + '.hmap-tab[data-region="morrow_hills"]');
         await page.waitForTimeout(500);
         const next = await read();
         if (open.order.join() !== want.join() || next.order.join() !== want.join() || open.press) fails.push('HU-41 the list is not every open ground in Level order' + size + ' ' + JSON.stringify([open.order, next.order, open.press]));
+        /* the number under a ground's name says what it is, a million and more cut short (Tyler, 2026-12-27: "these numbers are kind of weird") */
+        const pays = await page.$$eval(W + '.hw-hunt-list .hw-hunt-pay', (all) => all.filter((e) => e.getClientRects().length && e.innerText.trim()).map((e) => [e.closest('[data-hunt]').dataset.hunt, e.innerText].join(' ')));
+        if (!pays.length || pays.some((p) => !/^\w+ Best XP\/h 1\.09M$/.test(p))) fails.push('HU-41 the pay under the names' + size + ' reads ' + JSON.stringify(pays));
         if (open.pick !== 'greenfire_smelter' || open.rec.join() !== 'greenfire_smelter' || open.near.includes(false)) fails.push('HU-41 the recommended ground is not marked in its place, an easier and a harder one beside it' + size + ' ' + JSON.stringify(open));
-        if (chartPinOf(next.pick).chart.region !== 'barrow_march' || !next.near[1]) fails.push('HU-41 a region\'s tab leaves its ground out of view' + size + ' ' + JSON.stringify(next));
+        if (next.pick !== open.pick) fails.push('HU-41 a look at another region changes the ground picked' + size + ' ' + JSON.stringify([open.pick, next.pick]));
+        if (!next.seen.some((h) => chartPinOf(h).chart.region === 'morrow_hills')) fails.push('HU-41 a region\'s tab leaves its ground out of view' + size + ' ' + JSON.stringify(next));
         /* two tags at once wrap between tags, never inside one (played 2026-12-25: "Recommended Not Yet / Hunted"): the line is held a little narrower than both, as a longer language's tags would make it */
         const broken = await page.evaluate((w) => { const tag = document.querySelector(w + '.hw-hunt.is-picked .hw-hunt-tag'), was = [...tag.children].map((e) => e.textContent), off = tag.hidden;
           tag.hidden = false;   // the ground picked by now may carry no tag
@@ -747,7 +752,10 @@ async function checks(overrides, shots, opts) {
         const SAYS = { xp: 'This ground is great for XP. Expect less profit.', gold: 'This ground is great for gold. Expect less XP.', '': '' };
         const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
         if (badLean.length || !['xp', 'gold', ''].every((k) => leans.some((x) => x[1] === k))) fails.push('HU-45 a ground\'s icon' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
-        const line = page.locator(W + '.hw-hunt[data-hunt="greenfire_smelter"]'), mark = await line.locator('.hw-hunt-pays').boundingBox();
+        const line = page.locator(W + '.hw-hunt[data-hunt="greenfire_smelter"]');
+        await page.waitForTimeout(900);   // the tab brought another region's ground into view, and holds it there for a second (hunt-fold.js SETTLES)
+        await line.scrollIntoViewIfNeeded();
+        const mark = await line.locator('.hw-hunt-pays').boundingBox();
         await page.mouse.move(mark.x + 4, mark.y + 4); await page.mouse.move(mark.x + 10, mark.y + 10); await page.waitForTimeout(200);
         const card = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; });
         await shot(page, 'hunts-iron-pays-' + viewport.width);
@@ -840,7 +848,7 @@ async function checks(overrides, shots, opts) {
       const want = { null: 'Bag and Storage Nearly Full: Brannoc', 'pt-BR': 'Bolsa e Depósito quase cheios: Brannoc', 'pl-PL': 'Torba i Magazyn prawie pełne: Brannoc' }[lang];
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
       else {
-        await wait(page, (q) => !!document.querySelector(q + '.hw-make-room'), W, 6000);
+        await wait(page, (q) => !!document.querySelector(q + '.hw-make-room'), W, 20000);   // the other heroes' bags are read after the page opens: over 6 s on a busy machine
         const a = await line(W + '.hw-hunts');
         await shot(page, 'hunts-iron-tight-' + (lang || 'en') + '-' + width);
         if (!a || !a.says.startsWith(want) || !a.says.includes('Maela') || a.says.includes('Aldric') || !a.press || !a.go || a.cut) fails.push(at + 'Hunts reads ' + JSON.stringify(a));
@@ -855,7 +863,7 @@ async function checks(overrides, shots, opts) {
         Object.assign(st, { bag, store });
         const two = await show({ width, height }, { each });
         if (!two.ok || !(await pick(two.page, 'bellstone_cut'))) fails.push(at + 'CONTROL: ' + name);
-        await two.page.waitForTimeout(1200);
+        if (name === 'a full hero') await wait(two.page, (q) => !!document.querySelector(q), W + '.hw-make-room', 20000); else await two.page.waitForTimeout(2500);
         const got = await two.page.$eval(W + '.hw-hd-foot > .hh-intent-msg', (e) => e.textContent);
         if (!says.test(got)) fails.push(at + name + ' reads ' + JSON.stringify(got));
         await done('HU-54', two);
@@ -1260,6 +1268,15 @@ async function checks(overrides, shots, opts) {
         odds.push(await page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(w + '.hl-item')].map((e) => [e.dataset.item, ((x) => (/%/.test(x) ? parseFloat(x) / 100 : 1 / Number((x.match(/([\d,]+)\D*$/) || [])[1]?.replace(/,/g, ''))))(e.querySelector('small').textContent)])), W));
         await done('HU-23', it);
       }
+      /* a hero at a job: the reason, and Stop Job right under it, whole and inside the window (2026-12-27: the reason stood alone) */
+      const it = await show(SIZES[0], { events: true, busy: true }), { page } = it;
+      if (!it.ok || !(await page.waitForSelector(W + '.hw-boss-stops button:not([hidden])', { timeout: 20000 }).catch(() => null))) fails.push('HU-23 his door has no Stop Job for a hero at a job');
+      else {
+        const r = await page.evaluate((w) => { const at = (q) => document.querySelector(w + q).getBoundingClientRect(), stop = document.querySelector(w + '.hw-boss-stops button:not([hidden])'), b = stop.getBoundingClientRect(), why = at('.hw-boss-why'), win = at('.hw-boss-host'); return { says: document.querySelector(w + '.hw-boss-why').textContent, press: stop.textContent, under: Math.round(b.top - why.bottom), inside: b.left >= win.left && b.right <= win.right && b.bottom <= win.bottom + 1 }; }, W);
+        if (!/Mine Copper Ore/.test(r.says) || r.press !== 'Stop Job' || r.under < 0 || r.under > 12 || !r.inside) fails.push('HU-23 with a hero at a job his door reads ' + JSON.stringify(r));
+        await shot(page, 'hunts-iron-boss-held');
+      }
+      await done('HU-23', it);
       const up = Object.keys(odds[0] || {}).map((id) => (odds[1] || {})[id] / odds[0][id]).filter(Number.isFinite);
       if (!up.some((x) => Math.abs(x - 1.25) < 0.05) || up.some((x) => x < 0.99 || x > 1.35)) fails.push('HU-23 the weekend\'s Rares read ' + JSON.stringify(odds));
     }
@@ -1286,6 +1303,7 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-41 the best XP is a bare number', 'src/shell/windows/hunts-iron.js', "t('depth.best_xph')", "''"],
   ['HU-54 a party goes with no room, unsaid', 'src/shell/windows/hunts.js', "sc.going = page && !now && !follower ?", "sc.going = false ?"],
   ['HU-54 room in Storage is not counted', 'src/shell/windows/company-pane.js', "(lootRoomOf(h) || {}).near", "(lootRoomOf(h) || {}).used > 80"],
   ['HU-53 a party just formed starts on the advice', 'src/shell/windows/hunt-scratch.js', 'if (own && !PARTY_SCRATCH.has(party.id))', 'if (false)'],
@@ -1299,7 +1317,7 @@ const MUTANTS = [
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
   ['HU-51 a long value leaves the tooltip', 'src/styles/iron.css', 'flex: 0 99 auto; text-align: left;', 'flex: none;'],
-  ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0;', '.hf-pen:not([hidden]) { position: static;'],
+  ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); bottom: calc(18.5 * var(--m-ap));', '.hf-pen:not([hidden]) { position: static;'],
   ['HU-52 the comparison counts to 20 on Bold', 'src/shell/windows/hunt-compare.js', '? ofDepths(n, most)', '? ofDepths(n)'],
   ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
   ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],
@@ -1380,6 +1398,8 @@ const MUTANTS = [
   ['HU-41 the list holds one region', 'src/shell/windows/hunts-iron.js', 'ledgerLines(list, low, rec), {', 'ledgerLines(inRegion(list, regionOf(sc.pick)), low, rec), {'],
   ['HU-41 a tag breaks in the middle', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { display: inline-block; white-space: nowrap; }', '.hw-hunt-tag > * { }'],
   ['HU-41 two tags run past the card\'s edge', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { display: inline-block; white-space: nowrap; }', '.hw-hunt-tag > * { white-space: nowrap; }'],
+  ['HU-41 a look at another region changes the ground picked', 'src/shell/windows/hunts.js', 'if (best && !(map && map.getClientRects().length))', 'if (best)'],
+  ['HU-41 a region\'s tab leaves the list where it stood', 'src/shell/windows/hunts.js', 'if (best) showLine(body, best, true);', ''],
   ['HU-41 the recommended ground opens at the list\'s edge', 'src/shell/windows/hunts.js', 'showLine(root, sc.pick, iron)', 'showLine(root, sc.pick, false)'],
   ['HU-45 a leaning ground says nothing of it', 'src/shell/windows/ground-pays.js', '  li.append(icon);', ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],

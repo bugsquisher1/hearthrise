@@ -46,6 +46,7 @@ import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
+import { withMates } from '../fallen.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
 import { firstPartyFirst } from '../coach-start.js';
@@ -73,7 +74,7 @@ import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { moveOf } from '../party-move.js';
-import { uiIron } from '../../render/ui-skin.js';
+import { uiIron } from '../../render/ui-skin.js'; import { phoneLook } from '../../render/phone-look.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
@@ -276,7 +277,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));
-  sc.opened = false; sc.door = false;
+  sc.paged = sc.paged || (sc.opened && phoneLook(ctx.doc)); sc.opened = false; sc.door = false;   // a phone opens on the recommended ground's page; Back leads to the others
   if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
@@ -461,16 +462,15 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
     return true;
   }
-  /* a region's tab shows its grounds, its map and its best ground's page (hunts-iron.js regionPick) */
+  /* a region's tab turns the map and keeps the ground picked (week audit 124: a look at another region left the party set for its Level 136 ground) and brings the region's best ground into view; with no map on a squat screen, it opens the region's best ground (hunts-iron.js regionPick) */
   if (action === 'chart-region') {
     sc.chartRegion = el.getAttribute('data-region');
-    const to = IRON.body && IRON.body.regionPick(cs, huntRows(), sc.chartRegion);
-    if (to) { sc.pick = to; sc.auto = false; sc.msg = ''; }
-    repage();
+    const map = body.querySelector('.hmap-frame'), best = IRON.body && IRON.body.regionPick(cs, huntRows(), sc.chartRegion);
+    if (best && !(map && map.getClientRects().length)) { sc.pick = best; sc.auto = false; sc.msg = ''; }
+    repage(); if (best) showLine(body, best, true);
     return true;
   }
-  if (action === 'far') { sc.farOpen = !sc.farOpen; repaint(); return true; }
-  if (action === 'hd-tab') { sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
+  if (action === 'far' || action === 'hd-tab') { if (action === 'far') sc.farOpen = !sc.farOpen; else sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action.startsWith('depth-')) return IRON.body.actDepth(body.querySelector('.hw-hunts'), ctx, sc, action, el, repage);
   if (action === 'back') { sc.paged = false; repage(); return true; }
   /* "+N more" under a ground's loot: the rest of its rows (display scratch, this ground's only) */
@@ -585,7 +585,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed; the Risk it names is the one on screen at the press. */
     const shown = friendRisk(ctx.account, cs, hunt);
-    runIntent(sc, repaint, () => asChosen(cs, sc, ctx, (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset, shown)), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => withMates(ctx.account, cs, sends, hunt, () => asChosen(cs, sc, ctx, (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset, shown)), !rejoining)), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

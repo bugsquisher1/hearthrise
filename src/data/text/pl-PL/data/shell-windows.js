@@ -34,8 +34,10 @@ export const SHELL_WINDOWS = {
   Settings: 'Ustawienia',
   'Bestiary': 'Bestiariusz',
   'Hunt Preparation': 'Przygotowanie do polowania',
+  'Patch Notes': 'Lista zmian',
   'Share Plan': 'Udostępnij plan',
   'Report Player': 'Zgłoś gracza',
   'Cache': 'Skrzynka',
   'Account': 'Konto',
+  'Boss Trials': 'Próby bossów',
 };

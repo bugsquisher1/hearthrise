@@ -18,7 +18,7 @@ import { ITEMS } from '../../data/items.js';
 import { ROLE_RULES } from '../../data/rule-subjects.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { BASIC_SUPPLIES, sheafOf } from '../../data/supply-basics.js';
-import { ARENA_LEVEL, ARENA_HEROES, ARENA_FIELDS, ARENA_MODES, ARENA_AFTER, ARENA_QUIET_MS, ARENA_KITS, ARENA_DEALT, ARENA_JOB_OF, ARENA_JOBS, ARENA_TARGETS } from '../../data/arena.js';
+import { ARENA_LEVEL, ARENA_HEROES, ARENA_FIELDS, ARENA_MODES, ARENA_AFTER, ARENA_QUIET_MS, ARENA_KITS, arenaDealt, arenaJobs, ARENA_TARGETS } from '../../data/arena.js';
 import { wornRoleKey } from '../../data/hunt-roles.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { createRng, hashSeed } from '../rng.js';
@@ -76,13 +76,13 @@ function memberOf(pick, side, i) {
 }
 
 /* one hero's unit on the sand */
-function unitOf(m, id, { side, roles, pick, spot, atMs }) {
+function unitOf(m, id, { side, roles, dealt, job, spot, atMs }) {
   m.unitId = id;
   const u = heroUnit(id, { ...m.hero, ...m.snapshot(m.state), maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm }, roles, spot);
   Object.assign(u, { team: side, pocket: 0 });
   syncUnit(u, m, roles, atMs, 0);
-  u.arenaPm = ARENA_DEALT[pick.weapon];
-  u.job = ARENA_JOBS.includes(pick.job) ? pick.job : ARENA_JOB_OF(pick.weapon);
+  u.arenaPm = dealt;
+  u.job = job;
   return u;
 }
 const whole = (u) => { u.hp = u.maxHp; u.mana = u.maxMana; };
@@ -94,21 +94,21 @@ const partyOf = (p) => ({ heroes: p.heroes.slice(0, ARENA_HEROES), after: ARENA_
 
 /**
  * PLAY IT. `mode`: an ARENA_MODES id. `parties`: as many as it takes, each { heroes: up to four picks { weapon, target?, roads?, bar? },
- * after? } (data/arena.js). `seed`: any string. `cut`: asked as it plays; once it says true the fight is given up and null is answered. `keep`: also answer every step, and every hero's Health at the start, whenever one comes back, and at the end (`snaps`). Answers { winner: the party's index | null (a draw), places:
+ * after? } (data/arena.js). `seed`: any string. `cut`: asked as it plays; once it says true the fight is given up and null is answered. `jobs`: who does what where flags are carried (a test's own). `keep`: also answer every step, and every hero's Health at the start, whenever one comes back, and at the end (`snaps`). Answers { winner: the party's index | null (a draw), places:
  * each party's place, 1 the best, ms, why: 'fell' | 'score' | 'time', fromMs, heroes, events, track?, lives?, score? }.
  *
  * WHERE THE FALLEN COME BACK (`rules.backMs`: team deathmatch) a hero returns at the first step that long after its fall, whole, by its party's gate, as a new unit:
  * a unit falls once. `lives` tells which: [{ id, hero, atMs }], `hero` its place in `heroes`. `score` is the enemies each party has put down;
  * the first to `rules.toKills` wins, or the higher when time is up. Healing never fades there.
  */
-export function arenaFight({ mode = 'duel', parties, seed, keep = false, cut = null }) {
+export function arenaFight({ mode = 'duel', parties, seed, keep = false, cut = null, jobs = arenaJobs }) {
   const rules = ARENA_MODES[mode], field = ARENA_FIELDS[rules.field], sides = SIDES.slice(0, rules.parties), teams = parties.slice(0, rules.parties).map(partyOf);
   if (teams.length !== rules.parties) throw new Error('arena: ' + mode + ' takes ' + rules.parties + ' parties');
   const ground = { id: 'arena', arena: true, sides, turns: Object.fromEntries(sides.map((s, i) => [s, field.turns[i]])), fromMs: START_MS, start: field.starts.flat(), pockets: [{ room: field.room, spawns: [] }], route: [0], steady: !!rules.backMs };
   const members = [], units = [];
   teams.forEach(({ heroes: picks }, n) => {
     const side = sides[n], own = picks.map((p, i) => memberOf(p, side, i)), roles = own.map((m) => m.hero.role);
-    own.forEach((m, i) => { members.push(m); units.push(unitOf(m, members.length, { side, roles, pick: picks[i], spot: field.starts[n][i], atMs: START_MS })); });
+    own.forEach((m, i) => { members.push(m); units.push(unitOf(m, members.length, { side, roles, dealt: arenaDealt(mode, picks, i), job: jobs(picks)[i], spot: field.starts[n][i], atMs: START_MS })); });
     syncParty({ units }, own);
   });
   units.forEach(whole);
@@ -140,7 +140,7 @@ export function arenaFight({ mode = 'duel', parties, seed, keep = false, cut = n
     out.delete(i);
     const k = i % ARENA_HEROES, side = sides[n], m = memberOf(teams[n].heroes[k], side, k), mates = members.slice(n * ARENA_HEROES, (n + 1) * ARENA_HEROES), [x, y] = field.starts[n][k];
     const spot = freeNear(grid, x, y, 4, (a, b) => world.units.some((o) => o.alive && o.x === a && o.y === b)) || field.starts[n][k];
-    const back = unitOf(m, next++, { side, roles: mates.map((o) => o.hero.role), pick: teams[n].heroes[k], spot, atMs: START_MS + ms });
+    const back = unitOf(m, next++, { side, roles: mates.map((o) => o.hero.role), dealt: arenaDealt(mode, teams[n].heroes, k), job: jobs(teams[n].heroes)[k], spot, atMs: START_MS + ms });
     members[i] = m; mates[k] = m; heroes[back.id] = seat(m); delete heroes[u.id];
     world.units = world.units.filter((o) => o.id !== u.id).concat(back);
     syncParty(world, mates); whole(back);

@@ -16,11 +16,15 @@
 //              rooms in order and without a wait, nobody dies, and the Gnawler's death ends it with all four at Level 5; a save each 10 s or 30 s ends alike
 //   FD-FIRST   the first screen opens for an account whose recruits wait and whose hero has earned nothing, and for no other; the tutorial's own Start
 //              opens it again, never a hunt for one hero
+//   FD-GM      the Game Master's account (Tyler 2026-12-27: "get rid of this on the GM account") is told none of it: no first screen, no card, no tips, no
+//              glow on Hunts; the same hero on any other account is told as before
 //   FD-TRIPS   one lesson a trip to town: the first one up is the visit's, a card of another subject waits for the next trip, and switching heroes teaches
 //              nothing more
 //   FD-BOSS    a boss whose death ends the hunt: the browser looks for that end at once, his loot is seen before the report, and no tip stands over it
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
+//   FD-AWAY    a party's first real hunt says early that it runs on with the game closed, and the Hunt Analyzer says until when: the first hero out of stamina
+//              when all come home together, and nothing in the Mill Cellar, on the way home, in the Tower or in town (2026-12-27)
 //   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
 //
 //   node tests/first-day.mjs            the guard
@@ -29,8 +33,8 @@
 // ci-step: client-guards-4 | First day - what a new hero is told on days one to three, and when
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
-// mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
-// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js
+// mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js src/shell/widgets/iron-stamina.js
+// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js src/shell/launcher-coach.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -120,6 +124,10 @@ export async function rules(base) {
     for (let i = 0; i < 4; i++) { const x = P.pagedCard(c, task); told.push(x.page || x.id); if (!x.page) break; P.turnPage(c, x); }
     is('FD-STEPS', 'a page read once, then its card', told, ['tasks', 'sewer_task']);
     is('FD-STEPS', 'a page about the World with a window over it', P.pagedCard(ctx(['hunt-summary']), card('cook_first')).page || null, null);
+    /* a page in the middle of the screen never lies on a fight: it waits for town (third party audit 70) */
+    const out = ctx(); out.doc.querySelectorAll = () => [];
+    out.character.read = (k) => (k === 'hunt' ? { session_id: 'h1', hunt_id: 'sewer' } : null);
+    is('FD-STEPS', 'a page in the middle of a fight', [P.pagedCard(out, card('talent_point')).page || null, P.pagedCard(c, card('talent_point')).page], [null, 'talents']);
     is('FD-STEPS', 'the foot of a page and of the button', [/coach-got/.test(P.stepFoot({ page: 'tasks', got: 'Next' })), /coach-start/.test(P.stepFoot(P.pagedCard(c, first)))], [true, true]);
     const rows = H.huntRows(), cellar = rows.find((r) => r.hunt === 'mill_cellar'), pays = Object.fromEntries(rows.map((r) => [r.hunt, r.hunt === 'mill_cellar' ? 1000 : 1]));
     is('FD-STEPS', 'the Mill Cellar in Hunts: its tag, and whether it is recommended where it pays most', [H.adviceTag(cellar, null, null), H.recommendation([1], rows, pays).row.hunt === 'mill_cellar'], ['Tutorial', false]);
@@ -196,6 +204,20 @@ export async function rules(base) {
     is('FD-FIRST', 'Hunts\' Start on the Mill Cellar while the recruits wait', went, ['recruit']);
   }
 
+  /* FD-GM */
+  {
+    const F = await imp('src/app/first-entry.js'), S = await imp('src/session/tutorial-sections.js'), L = await imp('src/shell/launcher-coach.js'), R = await imp('src/shell/coach-rest.js');
+    const { visible } = await imp('src/shell/settings-model.js'), { SETTINGS } = await imp('src/data/settings.js'), row = SETTINGS.find((r) => r.id === 'ui.tips');
+    const told = (gm) => {
+      const env = { gm, state: { level_xp: 0 }, level: { xp: 0, level: 1, into: 0, need: 100 }, hunt_settings: { preset: 1, slots: [] }, recruits: { ready: true, at: 1, level: 1, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] } };
+      const cs = { slot: 0, read: (k) => env[k], record: { data: env, residue: {} } }, ctx = { character: cs, account: { characters: () => [cs] } };
+      return { screen: F.openFirstScreen({ open: () => {} }, ctx.account, true), card: !!S.pointerCardOf(cs, {}), tips: L.tipsOn(ctx), hour: R.firstHourOf(cs), town: R.firstTownOf(cs), row: visible(ctx, row) };
+    };
+    const all = (v) => ({ screen: v, card: v, tips: v, hour: v, town: v, row: v });
+    is('FD-GM', 'a new hero on a player\'s account', told(undefined), all(true));
+    is('FD-GM', 'the same hero on the Game Master\'s', told(true), all(false));
+  }
+
   /* FD-TRIPS */
   {
     const V = await imp('src/shell/coach-trips.js'), { residueOf } = await imp('src/session/residue.js');
@@ -242,11 +264,31 @@ export async function rules(base) {
       if ((p ? p.level : null) !== (ahead.length ? Math.min(...ahead) : null)) { fails.push('FD-UNLOCK the next place at Level ' + lv + ' reads ' + JSON.stringify(p)); break; }
     }
     is('FD-UNLOCK', 'the next place with no Level read', U.nextPlace(null), null);
+    /* the ground a hero under its Levels hunts already is not what comes next (UI audit 2026-12-27) */
+    const here = Object.values(HUNT_GROUNDS).map((g) => HUNT_INDEX[g.hunt]).filter((h) => h && h.staged !== true).sort((a, b) => a.band[0] - b.band[0]).find((h) => h.band[0] > 1);
+    is('FD-UNLOCK', 'the hunted ground as the next one', U.nextPlace(here.band[0] - 1, here.id).name === here.name, false);
     const opened = U.placesOpened(TOWER_RULES.minLevel - 1, TOWER_RULES.minLevel);
     is('FD-UNLOCK', 'a hunt that reached the Tower\'s Level', opened.length > 0 && opened.every((p) => p.level === TOWER_RULES.minLevel), true);
     is('FD-UNLOCK', 'a hunt that gained no Level', U.placesOpened(9, 9), []);
     const many = U.placesOpened(1, 30).map((p) => p.level);
     is('FD-UNLOCK', 'the highest place first', many, [...many].sort((a, b) => b - a));
+  }
+
+  /* FD-AWAY */
+  {
+    const { offlineUntil } = await imp('src/shell/widgets/iron-stamina.js'), T0 = Date.parse('2026-12-27T22:00:00Z'), H = 3600000;
+    const cs = (hunt, ms, together, others = []) => { const iso = new Date(T0).toISOString(), env = {
+      hunt: { session_id: 's', hunt_id: 'millrace_sewer', ended: false, session: {}, ...hunt }, stamina: { ms, at: iso, max_ms: 12 * H, hunting: hunt.ended !== true },
+      party: { id: '00000000-0000-4000-8000-000000000010', self_seat: 0, leader_seat: 0, hunt: 'millrace_sewer', max: 4, leave_together: together,
+        members: [{ seat: 0, name: 'Wren', weapon: 'club', stamina_ms: ms }, ...others.map((m, i) => ({ seat: i + 1, name: 'Cade', weapon: 'shield', stamina_ms: m }))] } };
+      return { read: (k) => env[k], record: { data: env, residue: {} } }; };
+    const until = (...a) => { const at = offlineUntil(cs(...a), T0); return at === null ? null : (at - T0) / H; };
+    is('FD-AWAY', 'twelve hours of stamina, each hero on its own', until({}, 12 * H, false, [2 * H]), 12);
+    is('FD-AWAY', 'the party comes home together with its first hero out', until({}, 12 * H, true, [2 * H, 9 * H]), 2);
+    is('FD-AWAY', 'the Mill Cellar, a hunt over, one on its way home, a Tower wing, no stamina left', [until({ hunt_id: 'mill_cellar' }, 12 * H, false), until({ ended: true }, 12 * H, false),
+      until({ session: { leave_at: new Date(T0 + 5000).toISOString() } }, 12 * H, false), until({ hunt_id: 'unmarked_bone_wing' }, 12 * H, false), until({}, 0, false)], [null, null, null, null, null]);
+    const at = (s, read) => (T.currentCard({ charLevel: 5, levelXp: 5000, huntId: 'millrace_sewer', sessionId: 'fd', inParty: true, self: 0, slots: [], huntMs: s * 1000, visited: new Set(['mill_cellar']), read: new Set(read) }) || {}).id;
+    is('FD-AWAY', 'the second thing the first real hunt says', at(40, ['help_page', 'sewer_party']), 'sewer_away');
   }
 
   /* FD-CARDS */
@@ -279,6 +321,10 @@ const MUTANTS = [
   ['a second ability is asked for before The Sewer', 'src/data/hunt-tutorial.js', "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK, FIRST_BEHIND]", "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK]", 'FD-ROOMS'],
   ['the first hunt pays the four too little for Level 5', 'src/data/ground-rates.js', 'xpPm: 2000', 'xpPm: 700', 'FD-FOUR'],
   ['the first screen opens over a hero who has hunted', 'src/session/recruit-sections.js', 'lv && lv.xp === 0', 'lv', 'FD-FIRST'],
+  ['the Game Master gets the first screen', 'src/session/recruit-sections.js', ' && !gmOf(cs) ? o', ' ? o', 'FD-GM'],
+  ['the Game Master gets the coach\'s cards', 'src/session/tutorial-sections.js', 'if (gmOf(cs)) return null;', '', 'FD-GM'],
+  ['the Game Master gets tips', 'src/shell/launcher-coach.js', '!gmOf(ctx.character) && switchOn', 'switchOn', 'FD-GM'],
+  ['the Hunts button glows for the Game Master', 'src/shell/coach-rest.js', '&& !gmOf(cs) && Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW', '&& Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW', 'FD-GM'],
   ['the tutorial sends one hero in alone', 'src/shell/coach-start.js', 'if (firstPartyFirst(ctx, FIRST_HUNT)) return;', '', 'FD-FIRST'],
   ['Hunts sends one hero into the Mill Cellar alone', 'src/shell/windows/hunts.js', "if (action === 'enter' && firstPartyFirst(ctx, hunt)) return true;", '', 'FD-FIRST'],
   ['a second lesson on the same trip', 'src/data/hunt-tutorial.js', 'if (r.lesson && !facts.huntId && facts.lesson && facts.lesson !== r.lesson) continue;', '', 'FD-TRIPS'],
@@ -290,6 +336,7 @@ const MUTANTS = [
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
   ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
+  ['a page lies on the fight', 'src/shell/coach-pages.js', '!(out && !p.win && !p.hooks) && ', '', 'FD-STEPS'],
   ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],
   ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],
   ['a page is never read', 'src/shell/coach-pages.js', 'TURNED.get(cs).add(card.page);', '', 'FD-STEPS'],
@@ -300,8 +347,12 @@ const MUTANTS = [
   ['Hunts opens on a finished task\'s ground', 'src/session/tally-sections.js', 'heldOn(tally, r.hunt).some((x) => !x.done)', 'heldOn(tally, r.hunt).length > 0', 'FD-TASK'],
   ['a task sends a hero over its Level', 'src/session/tally-sections.js', 'r.band[0] <= level && level <= r.band[1] && heldOn', 'heldOn', 'FD-TASK'],
   ['a task sends the party back where it died', 'src/shell/hunt-list.js', "const paid = tasked && !(last && last.endReason === 'died') ?", 'const paid = tasked ?', 'FD-TASK'],
-  ['the next place is one the hero can enter already', 'src/shell/next-unlock.js', 'PLACES.find((x) => x.level > level)', 'PLACES.find((x) => x.level >= level)', 'FD-UNLOCK'],
-  ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
+  ['the next place is one the hero can enter already', 'src/shell/next-unlock.js', 'PLACES.find((x) => x.level > level &&', 'PLACES.find((x) => x.level >= level &&', 'FD-UNLOCK'],
+  ['the hunted ground is named as the next', 'src/shell/next-unlock.js', ' && (!here || x.hunt !== here)', '', 'FD-UNLOCK'],
+  ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ hunt: null, name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
+  ['the hour is the hero\'s own, though all come home together', 'src/shell/widgets/iron-stamina.js', 'party.leaveTogether === true', 'party.leaveTogether === null', 'FD-AWAY'],
+  ['the Mill Cellar is said to hunt all night', 'src/shell/widgets/iron-stamina.js', ' || Number.isInteger(ground.endsAtLevel)', '', 'FD-AWAY'],
+  ['Offline Hunting waits for minute twelve', 'src/data/hunt-tutorial.js', 'when: SEWER_AT(15)', 'when: SEWER_AT(720)', 'FD-AWAY'],
   ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
   ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
   ['Bold is offered to a party on Bold', 'src/data/hunt-tutorial.js', " && !!f.danger && f.danger.risk !== 'bold'", '', 'FD-CARDS'],

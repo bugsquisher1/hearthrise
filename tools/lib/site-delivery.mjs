@@ -91,9 +91,12 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
   'src/shell/windows/gift.js': 'src/shell/renderers.js imports the Christmas popup by URL the first time an account that may still pick stands in town, or on Choose under Outfit',
   'src/shell/windows/arena.js': 'src/shell/renderers.js imports the Arena by URL on the window\'s first open, and the fight\'s film with it (src/shell/arena-watch.js)',
+  'src/shell/windows/trials.js': 'src/shell/windows/trials-door.js imports Boss Trials by URL on the window\'s first open',
+  'src/shell/windows/trials-film.js': 'src/shell/windows/trials.js imports the film of a try by URL when Watch Fight is first pressed',
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/all-heroes/index.js': 'src/shell/renderers.js imports All Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/cache.js': 'src/shell/renderers.js imports the Cache by URL on the window\'s first open (?ui=iron)',
+  'src/shell/windows/patch-notes.js': 'src/shell/windows/patch-notes-door.js imports Patch Notes by URL on the window\'s first open',
   'src/shell/windows/report-parchment.js': 'src/shell/rare-square.js imports the parchment and the wax by URL when the first unopened Rare waits; the stage shares it',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
   'src/shell/windows/boss-call-pane.js': 'src/shell/windows/boss-door.js imports Call out by URL on the first ground whose boss can be called (lane/qa11-design)',
@@ -148,8 +151,10 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/pictures-back.js': 'src/shell/watch-doors.js imports the pictures\' way back after a lost line by URL once an account is made (connection sweep 2026-12-23)',
   'src/shell/sound-watch.js': 'src/shell/watch-doors.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
   'src/shell/town-criers.js': 'src/shell/watch-doors.js imports the townspeople\'s tips and their words by URL once an account is made (2026-12-23)',
+  'src/world/render/boss-look.js': 'src/world/boss-look-door.js imports a boss\'s enrage and death by URL on the first frame that holds one',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
   'src/world/extras.js': 'src/world/extras-door.js imports the town\'s painted ground, its walks to Storage and the heroes\' edge by URL beside the first scene\'s sheets (the town\'s boot path, 2026-12-26)',
+  'src/world/town-moments.js': 'src/world/extras.js imports the town\'s small funny moments by URL as the first town scene is made (2026-12-26)',
   'src/hunt-view/pack-life.js': 'src/hunt-view/pack-door.js imports what a resting pack does by URL once the page is idle, or as the first hunt scene is made (2026-12-26)',
   'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
   'src/shell/windows/inventory/index.js': 'src/shell/renderers.js imports the Inventory by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',
@@ -198,6 +203,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/slot-doors.js imports the cache panel by URL on the first Open pressed, or when the server holds an offer (lane/hunt-drops-3)',
   'src/session/ground-caches.js': 'src/shell/loot-dispatch.js imports the cache verbs by URL when a Dispatch loot opens a planned cache (lane/hunt-drops-3); cache.js imports it statically',
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/slot-doors.js imports the Trait reroll panel by URL on the first Reroll pressed (lane/trait-reroll)',
+  'src/shell/boss-reports.js': 'src/shell/boss-moment.js imports a boss\'s first fall by URL once the new interface is on screen (the town\'s boot path, 2026-12-26)',
+  'src/shell/windows/boss-card.js': 'src/shell/boss-reports.js imports the card by URL the first time a boss falls',
   'src/shell/windows/party-guide.js': 'src/shell/windows/party-guide-door.js imports the party guide by URL the first time the Party window shows a party of two or more (lane/trait-reroll)',
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',
@@ -208,8 +215,8 @@ export const RUNTIME_MODULES = Object.freeze({
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';
-/* This one comes after the World's own code too, whose modules it shares: they stay one chunk. */
-export const RUNTIME_AFTER_WORLD = Object.freeze({ 'src/world/extras.js': 'src/world/world-boot.js' });
+/* These come after the World's own code too, whose modules they share: they stay one chunk. */
+export const RUNTIME_AFTER_WORLD = Object.freeze({ 'src/world/extras.js': 'src/world/world-boot.js', 'src/world/town-moments.js': 'src/world/world-boot.js' });
 /* But these run BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them), or in its place (the zoomed frame, which imports nothing). The tables reach the
    data modules alone, so those are one chunk of their own beside the game half's. */
 export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js', 'src/render/size-frame.js', 'src/app/other-site.js']);

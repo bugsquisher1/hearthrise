@@ -44,11 +44,15 @@ import { lookDyeKey } from '../../data/outfits.js';
 import { markShapes } from './mark-shapes.js';
 import { atmosDraws } from './hunt-atmos.js';
 import { IMPACT_CHIPS, AIM_MARK } from '../../data/hunt-vfx.js';
+/* how high over the ground the name and bar of a body that is not drawn stand (`gone`), art px */
+const GONE_TOP = 20;
 import { toneAt, varietyIndex } from './ground-variety.js';
 import { roughEdgeSteps } from './ground-rough.js';
 import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
 import { seatOf, RIDER_CUT } from './riding.js';
 import { breathFrame } from '../../render/motion.js';
+import { inFight } from './close-fight.js';
+import { ashOf, rageOf, veilOf } from './boss-state.js';
 
 /** Wall height: rock tops and capstones are raised by it. */
 export const WALL_FACE_PX = 48;
@@ -256,6 +260,7 @@ function* groundSteps(map, book, tables, T) {
   const kindAt = (x, y) => (x >= 0 && y >= 0 && x < map.w && y < map.h ? vkind[y * map.w + x] : -1);
   const openFor = (k) => (cx, cy) => kindAt(cx - 1, cy - 1) === k && kindAt(cx, cy - 1) === k && kindAt(cx - 1, cy) === k && kindAt(cx, cy) === k;
   const opens = vkind ? vars.map((_, k) => openFor(k)) : null;
+  const over = painted ? (map.patches || []).filter((p) => book.terrains[p.terrain]) : [];   // a hunting ground's look: part of its sheet, painted again
   for (let y = 0; y < (map.groundTerrain === null ? 0 : map.h); y++) {
     for (let x = 0; x < map.w; x++) {
       if (solid(x, y)) { voids.push({ x: x * T, y: y * T }); continue; }
@@ -264,6 +269,8 @@ function* groundSteps(map, book, tables, T) {
         const t = varietyTile(book, vars[k], vmemo[k], map.w + 3, opens[k], x, y);
         if (t) { tiles.push({ set: t.set, sx: t.sx, sy: t.sy, x: x * T, y: y * T }); continue; }
       }
+      const p = over.length ? over.find(({ rect: r }) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) : null;
+      if (p) { const t = book.tile(p.terrain, '1111', (y - p.rect.y) * p.rect.w + x - p.rect.x); if (t) tiles.push({ set: t.set, sx: t.sx, sy: t.sy, x: x * T, y: y * T }); continue; }
       /* A fill is one periodic field cut into a cols x rows cycle: lay it in order so it tiles seamlessly. */
       const n = fill ? (y % fill[1]) * fill[0] + (x % fill[0]) : cellHash(x, y);
       const t = book.tile(map.groundTerrain, fill ? '1111' : tileKey(g, map.w, x, y), n);
@@ -542,6 +549,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       /* ...and a training dummy shakes when it is struck (state.struck, src/world/at-work.js) */
       const shake = !swap && state.struck ? state.struck[o.x + ',' + o.y] : undefined;
       if (shake !== undefined && book.sprite(o.id).anims.hit) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'hit', dir: 's', i: clipFrame(book, o.id, 'hit', 's', shake) }); continue; }
+      if (shake !== undefined) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], dx: shake < 240 ? (Math.floor(shake / 60) % 2 ? -1 : 1) : 0 }); continue; }   // a rock or a tree shivers
       const sway = !swap && swayOf(book, o.id, o.x, o.y, state.t || 0);
       if (sway) place(sway.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
       else place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });
@@ -553,9 +561,9 @@ export function composeFrame(map, book, state, view, tables, T) {
   const aims = [];
   /* Where a placed thing's head is: the anchor column and the row its art's height reaches. */
   const head = (d) => {
-    const s = book.sprite(d.id);
-    const cx = d.x + s.anchor[0], foot = d.y + s.anchor[1];
-    return { cx, foot, top: foot - (s.height || 20) - (s.class === 'flier' ? s.hover || 0 : 0) };
+    const s = book.sprite(d.id), k = d.k || 1;
+    const cx = d.x + s.anchor[0] * k, foot = d.y + s.anchor[1] * k;
+    return { cx, foot, top: d.low ? foot - d.low : foot - (s.height || 20) * k - (s.class === 'flier' ? s.hover || 0 : 0) };
   };
   /* PROPS come from state, not the map row (a home's furniture follows the rooms
      you own): { id, x, y, ref, plate:{text,kind}, anim?, alpha? }, placed exactly like objects
@@ -566,9 +574,11 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (o.plate) { const hd = head(d); plates.push({ text: o.plate.text, kind: o.plate.kind, x: hd.cx, y: hd.top, alpha: 1, id: o.id, ref: o.ref || null }); }
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a
-     walk chosen by distance), alpha, grey (0..1 toward its corpse tone), recoil ([dx, dy] art px), hop (art px off the ground in a leap, name and bar with it), under (drawn
+     walk chosen by distance), alpha, grey (0..1 toward its corpse tone), gone (its body not drawn: what stands in its place is an effect), big (drawn two for one from its feet: Twice the Size), recoil ([dx, dy] art px), hop (art px off the ground in a leap, name and bar with it), wade (art px of it under water: town-moments.js), under (drawn
      beneath the standing: a corpse), plate:{text,title?,kind,alpha?,yields? (gives way in a crowd: core/plates.js)}, bar, barKind, mana, badge, target, dye, pour, glow (a weapon glow tier), ride (riding.js rideOf: a mount under it, drawn on a town map only) }.
      dir is the cardinal; diag the diagonal of a diagonal step, drawn when the clip has it (core/facing.js). */
+  /* the part of a wader's frame over the water: `wade` art px of it, up from its feet, are under (src/world/town-moments.js) */
+  const aboveWater = (u, anim, dir, i) => { const f = book.frame(u.id, anim, dir, i); return [0, 0, f.w, Math.max(1, Math.min(f.h, f.ay + 1 - u.wade))]; };
   /** @param {any} u @param {boolean} isHero */
   function unit(u, isHero) {
     if (!u.under && Number.isFinite(u.x) && Number.isFinite(u.y)) { const s = besideProp(u.x, u.y); if (s) u = Object.assign({}, u, { x: u.x + s }); }
@@ -581,8 +591,8 @@ export function composeFrame(map, book, state, view, tables, T) {
     const on = ride ? { anim: 'walk', dir: book.facing(ride.id, 'walk', u.dir || 's', u.diag), kind: 'unit', alpha: u.alpha, ref: u.ref } : null;
     const seat = ride ? seatOf(ride, book.sprite(ride.id).seats[on.dir]) : null;
     if (ride) place(ride.id, u.x, u.y, Object.assign({ i: seat.i }, on));
-    const d = /** @type {any} */ (place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under ? -UNDER : 0, shadow: u.under || ride || u.hop ? false : undefined,
-      dx: seat ? seat.x : 0, lift: seat ? -seat.y : u.hop || 0 }));
+    const d = /** @type {any} */ (place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under && u.ash === undefined ? -UNDER : 0, shadow: u.under || ride || u.hop || u.wade ? false : undefined,
+      dx: seat ? seat.x : 0, lift: seat ? -seat.y : u.wade ? -u.wade : u.hop || 0, crop: u.wade ? aboveWater(u, anim, dir, i) : undefined }));
     if (ride) {
       const feet = book.sprite(u.id).anchor[1];
       Object.assign(d, { cut: [feet - RIDER_CUT.up, RIDER_CUT.rows] });
@@ -590,13 +600,22 @@ export function composeFrame(map, book, state, view, tables, T) {
       if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
     }
     /* A HERO STANDS OUT (render/hero-rim.js): its rim, and the dark spot right under its feet. Whoever wears a hero's name plate is one */
+    /* IN A CLOSE FIGHT (core/close-fight.js) every hero wears its stronger edge, whatever the setting, and each monster a dark seam where it stands over another body */
+    const close = map.kind === 'hunt' && !u.under && inFight(u, isHero, state);
     const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : u.plate && /^rival/.test(u.plate.kind) ? u.plate.kind : null;
     if (who) {
       const edges = state.edges || /** @type {{over?: string, chosen?: string, strong?: boolean}} */ ({}), key = who === 'self' ? 'self' : edgeKey(u.ref), picked = !!key && (key === edges.over || key === edges.chosen);
-      d.rim = (picked ? 'picked-' + who : who === 'peer' && (map.kind === 'hunt' || u.party) ? 'party' : who) + (edges.strong ? '+' : '');
+      d.rim = (picked ? 'picked-' + who : who === 'peer' && (map.kind === 'hunt' || u.party) ? 'party' : who) + (edges.strong || close ? '+' : '');
+      if (close) d.close = true;
       const { shadow: own, anchor: at } = book.sprite(u.id);
-      if (own && own.kind === 'ellipse' && !ride && !u.hop) { const e = ellipseShadow(own, d.x + at[0], d.y + at[1]); contacts.push({ cx: e.cx, cy: e.cy - 1, w: Math.round(own.w * 0.62), h: Math.max(3, Math.round(own.h * 0.55)) }); }
+      if (own && own.kind === 'ellipse' && !ride && !u.hop && !u.wade) { const e = ellipseShadow(own, d.x + at[0], d.y + at[1]); contacts.push({ cx: e.cx, cy: e.cy - 1, w: Math.round(own.w * 0.62), h: Math.max(3, Math.round(own.h * 0.55)) }); }
     }
+    if (u.bare) Object.assign(d, { bare: u.bare });   // at a job: its weapon put away, its tool in its hand (render/bare-hands.js)
+    /* a boss enraged, or breaking up (src/hunt-view/boss-moments.js; render/boss-look.js draws it) */
+    if (u.rage !== undefined) d.rage = rageOf(u.rage, { anim, dir, i }, state);
+    if (u.ash) d.ash = ashOf(u.ash, state);
+    if (u.veil) d.veil = veilOf(u.veil);
+    if (close && !who) d.rim = 'foe';
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
        A look still on the creation defaults may wear its own colors (data/outfits.js lookDyeKey). */
@@ -605,9 +624,12 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* its pour (src/world/pour.js: the Burning Tower's fire), baked once a kind by the backend (monster-pour.js) */
     if (u.pour) Object.assign(d, { pour: u.pour });
     if (typeof u.glow === 'string' && u.glow) Object.assign(d, { glow: { tier: u.glow, phase: state.glowPhase === 1 ? 1 : 0 } }); // its weapon glow, the tier the server says it shows (GL-3: the hero's section, a walker's look, a seat), on the pulse's phase
+    /* TWO FOR ONE, whole pixels, its feet where they were; a body that is not drawn keeps its name and bar, low over what took its place */
+    if (u.big) { const at = book.sprite(u.id).anchor; d.k = 2; d.x -= at[0]; d.y -= at[1]; }
+    if (u.gone) { d.alpha = 0; d.low = GONE_TOP; }
     const { cx, foot, top } = head(d);
     /* After head(): a recoil moves the art alone, so a full box's blows never shake a name, a bar or the lamp. Reduced Motion holds it to 1 art px. */
-    if (u.recoil) { const [rx, ry] = state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil; d.x += rx; d.y += ry; }
+    if (u.recoil && !u.gone) { const [rx, ry] = state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil; d.x += rx; d.y += ry; }
     if (u.plate) plates.push({ text: u.plate.text, title: u.plate.title || null, kind: u.plate.kind, yields: u.plate.yields === true, x: cx, y: top - (u.bar == null ? 0 : 4), alpha: u.plate.alpha != null ? u.plate.alpha : u.alpha == null ? 1 : u.alpha,
       /* the plate names its owner, so a right-click on the NAME picks the unit too */ id: u.id, ref: u.ref || null, unit: u.unit != null ? u.unit : null });
     if (u.bar != null) {
@@ -710,7 +732,7 @@ export function composeFrame(map, book, state, view, tables, T) {
      `lift` x the art height of sprite `on` (a flier's hover added) above the tile's foot row;
      a one-shot past its last frame is not drawn. A still (a sprite with only an `idle` frame: a fuel
      chunk thrown into the Great Hearth) is drawn as itself, wherever its x and y put it. */
-  const chips = [], drops = [], stands = [];   // stands: lights that stand among the bodies, each hidden by what is in front of it (Spirit Blades: blade-dance.js)
+  const chips = [], low = [], drops = [], stands = [];   // stands: lights that stand among the bodies, each hidden by what is in front of it (Spirit Blades: blade-dance.js)
   for (const e of state.fx || []) {
     /* A BLOW'S CHIPS (hunt-vfx.js IMPACT_CHIPS): single palette pixels thrown out from the chest, falling, each on its own hashed line */
     if (e.chip) {
@@ -724,10 +746,10 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     if (e.stands) { stands.push(...e.stands((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1)])); continue; }
     if (e.pixels) {   // an effect drawn by its own rule, from the chest (the Chain Scythe's pull and circle: reap-marks.js, loaded with the hunt and never with the town)
-      chips.push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
+      (e.low ? low : chips).push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
       continue;
     }
-    if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0 }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
+    if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0, calm: !!e.calm, bits: state.bits || 'full' }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
     const s = book.sprite(e.id);
     const anim = s.anims && s.anims.play ? 'play' : s.anims && s.anims.idle && !s.anims.idle.fps ? 'idle' : null;
     const clip = anim && s.anims[anim];
@@ -750,7 +772,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
-    plates, bars, floats, target, aims, chips, stands, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
+    plates, bars, floats, target, aims, chips, low, stands, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits, units: state.units }) : null };
 }

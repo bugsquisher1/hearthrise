@@ -157,6 +157,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_carry_on: 'ONE press sends the caller\'s own heroes back to their last hunt through the existing doors: the slots (or none for the account), the Blessings gold the plan showed (it only refuses: quote_changed) and a key; no ground, count, item or price (carry-on-intents.js carryOn)',
   /* Tyler RD-Q6 a (1053-recruits.sql): a GRANT once an account. The Level, XP, jobs, slots, kit and colors are the server's. */
   hr_recruit_company: 'the recruit press, once an account: a name the player typed (or none: the server names that recruit) and a practice set id (or none: the offered job; 1214-recruit-way-pick.sql) for each recruit and a key; no Level, XP, slot or count (recruit-intents.js recruitCompany)',
+  hr_bank_wear: 'one unit the account holds in Storage onto its own hero with a full Inventory; what comes off goes to Storage, value-neutral, all or nothing (storage-intents.js wearStored)',
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   hr_key_ring_store: 'move a count of one chest key off this hero\'s Key Ring into the home storage, value-neutral (storage-intents.js storeRingKey)',
   hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',
@@ -184,6 +185,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_action_set_rename: 'name the action set the bar shows (preset-intents.js renameActionSet)',
   hr_account_items: 'where an item is across this account, a read (AccountSession.findItems)',
   /* The Roll of Honor (2027-02-12-leaderboard-heroes.sql): a board id and a row count; places, names and numbers are the server’s. */
+  hr_boss_trials: 'one Boss Trials board of the week, its best heroes, this account\'s own best and tries left: a read (boss-trials.js readTrials, 3281)',
   hr_leaderboard: 'one board of the Roll of Honor: its top heroes and this account\'s own heroes on it, a read (honor-roll.js readBoard)',
   /* The party (S1, 2026-10-23-hunt-party.sql): slot + party id or seat only; no user id crosses. */
   hr_hunt_party_leave: 'leave this character’s party (CharacterSession.leaveParty)',
@@ -234,6 +236,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_title_wear: 'wear a title this hero holds, or null to take it off; moves no value (title-intents.js wearTitle)',
   /* THE TRAIT PIECES (1072-piece-verbs.sql; src/session/piece-intents.js): a piece is a row the server owns, named by its id */
   hr_piece_wear: 'one of the account\'s Trait pieces onto this hero in town; the server re-proves the piece and the slot (piece-intents.js wearPiece)',
+  hr_piece_sell_many: 'the store buys several free Trait pieces in one press, all or none, each at the price the section showed; the server re-proves and re-prices each, its day count holds (piece-intents.js sellPieces)',
   hr_piece_sell: 'the store buys one free Trait piece at the price the pieces section showed; refuses quote_changed (piece-intents.js sellPiece)',
   hr_piece_give: 'one free Rare to a friend\'s hero the pieces section names (it sat in the hunt the Rare dropped in); the server re-proves the seat, the friendship, the 48 h, once ever and three a day, and moves no gold (piece-intents.js givePiece; 1267-piece-give.sql)',
   /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee
@@ -436,6 +439,8 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   company_wear: ['slots'],
   /* an arena practice fight (hr-accrue arena.js, 3200-arena.sql): slots, weapon types, targets and an opponent's id; nothing is paid or spent */
   arena_fight: ['arena'],
+  trial_fight: ['board'],
+  trial_film: ['board'],
 });
 
 /* The `market` object's subfields per verb (edge-intents.js MARKET_FIELDS = hr-accrue request.js readMarket). */

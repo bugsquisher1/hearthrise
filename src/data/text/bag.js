@@ -178,7 +178,7 @@ export const BAG_TEXT = Object.freeze({
   not_worn_heroes: 'Items not equipped on {count} heroes. The hunt ended first.',
   hunt_weapon_only: 'Only another {type} can be equipped during a hunt.',
   hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
-  hunt_type_axe: 'pair of axes',
+  hunt_type_axe: 'pair of hatchets',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
   hunt_type_bow: 'bow',
@@ -252,7 +252,7 @@ export const BAG_TEXT = Object.freeze({
   carry: 'Carry Over',
   carrying: 'Carrying over…',
   carried: 'Carried over onto {name}',
-  /* a Signature weapon's upgrade (inventory/upgrade.js; 2833-signature-upgrade.sql) */
+  /* a Signature's upgrade (inventory/upgrade.js; 2833-signature-upgrade.sql) */
   sig_upgrade: 'Upgrade Signature',
   sig_upgrading: 'Upgrading…',
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */

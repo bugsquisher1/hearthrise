@@ -297,10 +297,22 @@ export function bringOrder(cs, others) {
     .map((o) => ({ o, k: rank(o) })).sort((a, b) => a.k - b.k || a.o.slot - b.o.slot).map((x) => x.o);
 }
 
+/** True once an invitation that stood at the last look (`sc.wasInvited`) is answered or taken back. `p` the party, or null. */
+export function inviteOver(sc, p) {
+  const was = sc.wasInvited, asked = (p && p.invited) || [];
+  if (!sc.pending) sc.wasInvited = asked;
+  return !!was && !sc.pending && was.some((n) => !asked.includes(n));
+}
+
+/* the jobs a party keeps when a friend joins, the most needed last */
+const KEPT_JOBS = Object.freeze(['healer', 'tank']);
+
 /**
  * WHO MAKES ROOM FOR A FRIEND (1232 hr_party_room_seats, read off this account's own records): when `cs`'s party is full and a friend
- * joins with their share (the four split by account), this account's newest seats step out, never the leader's, never `cs`'s. Returns
- * { full, hunting, names }: names the heroes, newest first, that would step out (empty: the party has room, or none of its own can go).
+ * joins with their share (the four split by account), this account's newest seats step out, never the leader's, never `cs`'s; the party's only
+ * tank goes last and its only healer next to last (3263-friend-joins.sql). Returns
+ * { full, hunting, names, sure }: names the heroes, in order, that would step out for a full share (empty: the party has room, or none of its own can
+ * go), the first `sure` of them for a friend with one hero too: how many a friend has is not told here.
  * Display only: the server decides at the Join. Pure.
  */
 export function friendRoomOf(account, cs) {
@@ -309,10 +321,15 @@ export function friendRoomOf(account, cs) {
   const people = partyPeopleOf(cs);
   const own = [];
   for (const s of p.seats) { const who = people.get(s.seat); if (who && who.id === (account && account.userId) && s.seat !== p.me && s.seat !== p.leader) own.push(s); }
-  own.sort((a, b) => b.seat - a.seat);
+  /* the seat no other of its job stays for: another tank that can't step out, or one seated before it */
+  const alone = (s) => !p.seats.some((o) => o.seat !== s.seat && o.role === s.role && (!own.includes(o) || o.seat < s.seat));
+  const last = (s) => (KEPT_JOBS.includes(s.role) && alone(s) ? KEPT_JOBS.indexOf(s.role) + 1 : 0);
+  const rank = new Map(own.map((s) => [s, last(s)]));
+  own.sort((a, b) => rank.get(a) - rank.get(b) || b.seat - a.seat);
   const users = new Set(Array.from(people.values()).map((x) => x.id));
   const max = p.max || p.seats.length;
   const share = Math.max(1, Math.floor(max / (users.size + 1)));
   const need = Math.max(0, p.seats.length + share - max);
-  return { full: p.full, hunting: p.anyHunting, names: own.slice(0, need).map((s) => s.name), steppable: own.length };
+  const sure = Math.max(0, p.seats.length + 1 - max);   // a friend with one hero takes one seat: the rest of `names` may stay
+  return { full: p.full, hunting: p.anyHunting, names: own.slice(0, need).map((s) => s.name), sure, steppable: own.length };
 }

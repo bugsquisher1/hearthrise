@@ -7,7 +7,7 @@
 //                    one that fell after the mark ran out; without it a pull is remembered six seconds, as ever
 //   answered         The Gatekeeper's Answer: each hit taken in Shield Brace or Hold Ground throws one back, at a distance and beside the hero, for its share of a plain
 //                    attack; without the stance, through a wall, or for a hero with no Signature, nothing
-//   spitted          The Old Splinter: Impale strikes all five in a line, bleeding each, Barbed Spear the same with its barb; nothing off the line; two without the
+//   spitted          The Old Splinter: Impale strikes all five in a line, bleeding each, Barbed Spear the same with its barb; nothing off the line; three without the
 //                    Signature; the bar counts the long line
 //   kin              Next of Kin: Slow Rot and Kindling Page hit and curse the nearest other enemy too, one without the curse first, none past five tiles; no other page
 //   long-list        The Hag's Long List: Last Page lands on every enemy the wearer cursed, not on one another hero cursed or a clean one
@@ -28,7 +28,7 @@ const slot = (id) => ({ action: { type: 'ability', id }, conditions: [], join: '
 /* a hero at (12, 3) that wears `id`, facing `mons`, its rolls the highest they can be; x.cast(move, i) lands one on monster i, x.run(ms) lets the time pass */
 const worn = async (M, id, mons, over, range, bar) => {
   const SR = await of(M, 'src/core/hunt/signature-rules.js'), RX = await of(M, 'src/core/hunt/reactions.js'), TR = await of(M, 'src/core/hunt/talent-rows.js');
-  const x = oneHero(M, { maxHit: 1000, hp: 5000, maxHp: 5000, ...over }, { range: range || 1, hs: supplySession(M), bar: bar || [] }, mons.map((m) => ({ ...BIG, kind: 'swarm', ...m })));
+  const x = oneHero(M, { maxHit: 1000, hp: 5000, maxHp: 5000, ...over }, { range: range || 1, hs: supplySession(M, { runes: true }), bar: bar || [] }, mons.map((m) => ({ ...BIG, kind: 'swarm', ...m })));
   x.inst.monsters = KINDS;
   x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
   if (id) SR.syncSignature(x.h, { wornSignature: id });
@@ -61,8 +61,12 @@ const cases = {
     if (x.mons.some((m, i) => lost(m) <= was[i])) return 'the swing missed one it had pulled in';
     const own = await worn(M, null, pack, SCYTHE); own.cast('reap'); own.run(400); const had = own.mons.map(lost); own.cast('full_circle');
     const part = x.mons.map((m, i) => (lost(m) - was[i]) / (lost(own.mons[i]) - had[i]));
-    if (part.some((n) => Math.abs(n - 0.6) > 0.02)) return 'the swing hits for ' + part + ' of a Full Circle, want 0.6';
+    /* (with no rune picked on the bar it strikes as on the Shop's Plain one, three quarters of a crafted rune's) */
+    if (part.some((n) => Math.abs(n - 0.75) > 0.02)) return 'the swing hits for ' + part + ' of a Full Circle on a crafted rune, want 0.75';
+    if (x.mons.some((m) => holds(m, 'bleed'))) return 'the free swing inflicts Bleed';
     if (c[0].mana !== 0 || c[0].gold !== 0 || x.h.mana < 40) return 'the swing cost ' + c[0].mana + ' mana and ' + c[0].gold + ' gold';
+    const paid = x.inst.heroes[1].hs.purse;
+    if (paid !== 100000 || c[0].supply) return 'the free swing spent a rune: ' + (c[0].supply || paid);
     if (x.h.cds.full_circle !== undefined || JSON.stringify(x.h.lanes) !== lanes) return 'the swing started a cooldown';
     if (casts(x.run(2000)).length) return 'it swings again';
     x.h.cds = { full_circle: x.sc.atMs + 8000 }; x.mons.forEach((m, i) => { m.x = pack[i].x; m.y = pack[i].y; }); x.inst.world.units = x.inst.world.units.slice();
@@ -150,7 +154,7 @@ const cases = {
       if (x.mons.map((m) => +holds(m, status)).join('') !== '1111100') return move + ' lays its ' + status + ' on ' + x.mons.map((m) => +holds(m, status)).join('');
       if (!casts(ev)[0].how) return 'the cast does not say it flies on';
       const p = await worn(M, null, pack, JAVELIN, 4); p.cast(move);
-      if (p.mons.filter((m) => lost(m) > 0).length !== (move === 'impale' ? 2 : 1)) return 'without the Signature ' + move + ' strikes ' + p.mons.filter((m) => lost(m) > 0).length;
+      if (p.mons.filter((m) => lost(m) > 0).length !== (move === 'impale' ? 3 : 1)) return 'without the Signature ' + move + ' strikes ' + p.mons.filter((m) => lost(m) > 0).length;
     }
     const b = await worn(M, 'old_splinter', pack, JAVELIN, 4, [{ action: { type: 'ability', id: 'impale' }, conditions: [{ metric: 'enemies_in_aoe', op: 'gte', value: 5 }], join: 'and' }]);
     const pick = M.abilities.firstUsable(b.inst, b.h, b.sc);
@@ -225,7 +229,8 @@ const SM = 'src/core/hunt/signature-moves.js', AB = 'src/core/hunt/abilities.js'
 const mutants = [
   { name: 'the swing never comes', case: 'swing-follows', edits: [[AB, '    if (after) castExtra(inst, u, after.move, after.pm, sc);\n', '']] },
   { name: 'the swing starts its own cooldown', case: 'swing-follows', edits: [[AB, "  if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]", "  u.cds = Object.assign({}, u.cds || {}, { [row.id]"]] },
-  { name: 'the swing hits at full strength', case: 'swing-follows', edits: [[AB, ' * share) / 1000 / 1000)', ' * 1000) / 1000 / 1000)']] },
+  { name: 'the swing spends a rune', case: 'swing-follows', edits: [[AB, 'target: t, lines: [], version, mana: 0, train: 0', 'target: t, lines: suppliesFor(h, R.full_circle, { type: \'ability\', id: \'full_circle\', store: \'plain_rupture_rune\' }, null).lines, version, mana: 0, train: 0']] },
+  { name: 'the swing hits at a fixed strength', case: 'swing-follows', edits: [[AB, ' * share) / 1000 / 1000)', ' * 600) / 1000 / 1000)']] },
   { name: 'the swing spends a raised next cast', case: 'swing-follows', edits: [[AB, '(pick.extra ? 0 : spendCastPm(u, row.id, sc))', 'spendCastPm(u, row.id, sc)']] },
   { name: 'a move not unlocked yet is sent', case: 'swing-follows', edits: [[AB, 'const open = (r) => !!r && !(r.unlock && h.skills && skillLevel(h, r) < r.unlock);', 'const open = (r) => !!r;']] },
   { name: 'every move sends the swing', case: 'swing-follows', edits: [[SM, 'if (f && isMove(row.id, f.of))', 'if (f)']] },
@@ -234,7 +239,7 @@ const mutants = [
   { name: 'anybody\'s pull readies Reap', case: 'sower-readies', edits: [[RQ, 'st.src === u.id && ', '']] },
   { name: 'it answers with no stance up', case: 'answered', edits: [[RQ, 'row.while === undefined || row.while.some((id) => carries(u, id))', 'true']] },
   { name: 'the answer is a whole attack', case: 'answered', edits: [[RX, '{ id: row.id, mult: row.pm }', '{ id: row.id }']] },
-  { name: 'Impale stops at two', case: 'spitted', edits: [[SM, ', maxHits: s.len', '']] },
+  { name: 'Impale stops at three', case: 'spitted', edits: [[SM, ', maxHits: s.len', '']] },
   { name: 'the bar counts the short throw', case: 'spitted', edits: [['src/core/hunt/talent-rows.js', 'const row = skewered(u, own);', 'const row = own;']] },
   { name: 'the kin is never cursed', case: 'kin', edits: [[AB, 'try { afflict(o); } finally', 'try { } finally']] },
   { name: 'it curses the same one again', case: 'kin', edits: [[SM, 'near.find((m) => !holds(m, (s) => s.s === row.status)) || near[0]', 'near[0]']] },

@@ -35,7 +35,7 @@ import { mapHtml, patchMap, placeOf, sendPulse, toward } from './iron-map.js';
 import { PLACE } from './iron-stone.js';
 import { footHtml, popHtml, sideHtml } from './iron-side.js';
 import { settle } from './panel.js';
-import { actTalents, askOnce, fresh, scratchOf } from './presses.js';
+import { actTalents, askOnce, openTalents, scratchOf } from './presses.js';
 import { viewOf, weaponName } from './reading.js';
 
 /* a face's crop, in art px (drawn x2) */
@@ -43,9 +43,9 @@ const FACE = 16;
 
 export function renderBody(ctx) {
   if (ctx.character) {
-    const sc = fresh(scratchOf(ctx.character)), v = viewOf(ctx.character, sc);
+    const sc = openTalents(ctx.character), v = viewOf(ctx.character, sc);
     /* the points wait on the Hearth alone (every other Level): it opens there, never on a weapon's Roads and "No Road Points" */
-    if (v && !v.left.road && v.left.hearth) sc.view = 'hearth';
+    if (v && !v.left.road && v.left.hearth && !sc.sel) sc.view = 'hearth';
   }
   return '<div class="itl" data-hs-act="it"><div class="itl-top"><button type="button" class="itl-back" data-hs-act="itl-back"><i aria-hidden="true"></i>' + esc(t('roads.back')) + '</button><div class="itl-tabs"></div><p class="itl-left"></p>'
     + '<div class="itl-party" role="group" aria-label="' + esc(t('character.heroes')) + '"></div></div>'
@@ -120,8 +120,11 @@ function fit(root, sc, v) {
   /* the picked press itself in the middle of what shows: an ability's place is its first stop, 48 px over its card, and its row's points stood under the foot at 1366x641 */
   const cur = place && view.querySelector('.itl-map [aria-pressed="true"]'), box = cur ? cur.getBoundingClientRect() : null;
   const mid = box && box.height ? box.top + box.height / 2 - view.getBoundingClientRect().top + view.scrollTop : place && place[1];
-  if (sc.shown !== at && short) view.scrollTop = place ? Math.max(0, mid - tall / 2) : PLACE.h;
-  if (sc.shown !== at && slim && place) view.scrollLeft = place[0] - wide / 2;
+  /* The Hearth opens at its top, where Armor Expertise and Favored Enemy stand: opened at its first rank they were out of sight (the 50-party audit, 98) */
+  const opens = v.isHearth && !(sc.shown || '').startsWith(sc.view + '|');
+  if (sc.shown !== at && short) view.scrollTop = opens ? 0 : place ? Math.max(0, mid - tall / 2) : PLACE.h;
+  const top = opens && phoneLook(root.ownerDocument);   // a phone's: Favored Enemy and Armor Expertise begin at 228 px
+  if (sc.shown !== at && slim && (place || top)) view.scrollLeft = top ? 228 : place[0] - wide / 2;
   sc.shown = at;
   const watched = STANDS.has(root);
   STANDS.set(root, [sc, v]);
@@ -148,7 +151,7 @@ function onPointer(ctx, root, ev) {
 const ARROWS = Object.freeze({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] });
 function onKey(ctx, root, sc, ev, repaint, v, act) {
   if (ev.key === 'Escape') {
-    if (!sc.pop && !sc.plan) return false;
+    if (!sc.pop && (!sc.plan || sc.plan.made)) return false;   // a plan worked on is kept: the window shuts, and opens on it again
     if (sc.pop) sc.pop = null; else sc.plan = null;
     ev.preventDefault();
     ev.stopPropagation();

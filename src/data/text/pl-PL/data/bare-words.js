@@ -26,7 +26,7 @@ export const BARE_WORDS = {
   'whetstone for blades': 'osełka do ostrzy',
   sword: 'miecz',
   hammer: 'młot',
-  axes: 'topory',
+  hatchets: 'toporki',
   bow: 'łuk',
   wand: 'różdżka',
   staff: 'kostur',

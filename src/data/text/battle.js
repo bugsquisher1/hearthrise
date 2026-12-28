@@ -26,6 +26,8 @@ export const BATTLE_TEXT = Object.freeze({
   no_effect: 'No Effect',
   interrupted: 'Interrupted',
   cant_interrupt: 'Can\'t Be Interrupted',
+  cannot_die: 'Cannot Die',
+  death_prevented: 'Death Prevented',
   dropped: '{b} dropped {x}.',
   task_done_collect_from_tamsin_in_town: 'Task done: {x}. Collect your reward from Tamsin in town.',
   died: '{name} died',

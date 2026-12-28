@@ -12,23 +12,25 @@ import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/chests.js';
 import '../../../data/text/late/gear.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
-import { gold } from '../../../render/format.js';
+import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { goldOf } from '../../../session/item-sections.js';
+import { huntGear } from '../../gear-gate.js';
 import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
-import { equipUpgrades, withStored } from '../../widgets/upgrade-line.js';
-import { runIntent } from '../../intent-words.js';
+import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { runIntent, withStored } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
+import { madeRows } from '../../made-better.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
-import { SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
-import { heroHtml, patchHero, upgradesFor } from './heroes.js';
-import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
+import { storeView, SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
+import { heroHtml, patchHero, rollToUpgrades, upgradesFor } from './heroes.js';
+import { gearGroups, storedSpare, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
@@ -40,7 +42,8 @@ import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
-import { listIt, sellAll, sellOne, sellSpare, spareSaleOf } from './sell.js';
+import { openRest } from '../../open-rest.js';
+import { listIt, sellAll, sellOne, sellSpare, sellStored, spareSaleOf, storedSale } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
 const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
@@ -49,28 +52,19 @@ const SORT_WORD = Object.freeze({ type: 'allheroes.sort_type', value: 'allheroes
 export function renderAllHeroes() {
   return '<div class="ah" data-hs-act="ah-root"><header class="ah-top">' + IK.tabs(TABS.map(([id, label]) => IK.tab(label || t('allheroes.imbuements'), { act: 'ah-tab', attrs: { 'data-tab': id } })).join(''))
     + IK.search({ placeholder: t('allheroes.search'), label: t('allheroes.search'), attrs: { 'data-hs-act': 'ah-search' } }) + IK.btn('', { act: 'ah-sort', cls: 'ah-sort' }) + IK.btn(t('allheroes.select'), { act: 'ah-many', attrs: { 'aria-pressed': 'false' } })
-    + IK.btn('', { act: 'ah-view-up', cls: 'ah-view-up', primary: true })
+    + IK.btn('', { act: 'ah-equip-all', cls: 'ah-equip-all' }) + IK.btn('', { act: 'ah-view-up', cls: 'ah-view-up', primary: true })
     + '<p class="ah-msg" role="status" aria-live="polite"></p>' + IK.btn(t('allheroes.undo'), { act: 'ah-undo', cls: 'ah-undo' }) + '<b class="ah-gold"></b></header>'
     + '<div class="ah-main"><div class="ah-left"><div class="ah-cols"></div>' + shelfHtml() + imbuesHtml() + '</div><aside class="ah-aside ik-panel"></aside></div></div>';
 }
 renderAllHeroes.title = () => t('allheroes.title');
 
 /* the Gear tab as View Upgrades opens it: nothing searched, picked or asked */
-const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set() });
-
-/* a hero this page has not opened yet (a new tab opens only what stood before) is opened with the screen, once a slot */
-const ASKED = new WeakMap();
-function openAll(ctx) {
-  const a = ctx.account;
-  if (!a || typeof a.notOpen !== 'function') return;
-  if (!ASKED.has(a)) ASKED.set(a, new Set());
-  for (const r of a.notOpen()) if (!ASKED.get(a).has(r.slot)) { ASKED.get(a).add(r.slot); a.open(r.slot).then((x) => { if (!x || !x.ok) return; ASKED.get(a).delete(r.slot); ctx.refresh('all-heroes'); }, () => {}); }
-}
+const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set(), toUps: true });
 
 renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   const root = body.querySelector('.ah');
   if (!root) return;
-  openAll(ctx);
+  openRest(ctx, 'all-heroes');
   if (!root.hasAttribute('data-sales')) { root.setAttribute('data-sales', ''); readSales(ctx, scratchOf(ctx), () => ctx.refresh('all-heroes')); }
   const sc = scratchOf(ctx);
   if (takeUpgradesAsked()) toGear(sc);
@@ -78,10 +72,9 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   cls(root, 'is-imbue', im);
   attr(root, 'data-heroes', String(heroes.length));
   for (const b of root.querySelectorAll('.ah-top .ik-tab')) { const on = b.getAttribute('data-tab') === sc.tab; cls(b, 'is-on', on); attr(b, 'aria-selected', String(on)); }
-  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500, hint = t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : 'allheroes.search_short');
+  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500;
   sc.narrow = !wide;
   if (ctx.doc.activeElement !== q) prop(q, 'value', sc.query);
-  attr(q, 'placeholder', hint);
   text(root.querySelector('.ah-sort'), t('allheroes.sort', { sort: t(SORT_WORD[im ? sc.imSort : sc.sort]) }));
   const many = root.querySelector('[data-hs-act="ah-many"]');
   prop(many, 'hidden', im);
@@ -92,11 +85,18 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   const ups = sc.tab === 'gear' || im ? 0 : upgradesWaiting(ctx), view = root.querySelector('.ah-view-up');
   prop(view, 'hidden', !ups);
   text(view, t('gear.view'));
+  /* Equip Upgrades for every hero at once, on the tabs that show each hero's own */
+  const every = root.querySelector('.ah-equip-all'), ready = sc.tab === 'all' || sc.tab === 'gear' ? planned(ctx) : [];
+  prop(every, 'hidden', ready.length < 2);
+  prop(every, 'disabled', !!sc.pending);
+  text(every, t('allheroes.equip_every_n', { n: whole(ready.reduce((sum, r) => sum + r.plan.picks.length, 0)) }));
   text(root.querySelector('.ah-msg'), sc.msg || '');
   attr(root.querySelector('.ah-msg'), 'title', sc.msg || null);
   prop(root.querySelector('.ah-undo'), 'hidden', !sc.undo || sc.pending);
   const purse = goldOf(ctx.character);
   text(root.querySelector('.ah-gold'), purse === null ? '' : gold(purse));
+  /* read once the presses beside it are drawn: with all of them up on a small laptop the field holds one word */
+  attr(q, 'placeholder', t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : q.clientWidth < 170 ? 'satchel.search_items' : 'allheroes.search_short'));
   prop(root.querySelector('.ah-shelf'), 'hidden', im);
   prop(root.querySelector('.ah-ims'), 'hidden', !im);
   const picked = pickedOf(ctx, sc);
@@ -105,6 +105,7 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
     rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs) });
     if (im) patchImbues(root.querySelector('.ah-ims'), ctx, sc); else patchShelf(root.querySelector('.ah-shelf'), ctx, sc);
   }
+  if (sc.toUps) { sc.toUps = false; rollToUpgrades(root); }
   if (sc.view === 'carry') { const x = resolve(ctx, sc.pick); if (x && x.piece && !upgrades(x.piece)) askAll(ctx, x.piece, false, () => ctx.refresh('all-heroes')); }
   patchAside(root.querySelector('.ah-aside'), ctx, sc, picked);
   markCells(root, (k) => (sc.many || sc.sel.size > 1 ? sc.sel.has(k) : sc.pick === k));
@@ -129,6 +130,28 @@ function pressCell(root, sc, ev, el) {
   }
   sc.sel.clear();
   sc.pick = sc.pick === key ? null : key;
+}
+
+/* the heroes with something to put on, each with its own Equip Upgrades plan */
+const planned = (ctx) => heroesOf(ctx).map((cs) => ({ cs, plan: upgradesFor(ctx, cs) })).filter((r) => r.plan && r.plan.picks.length);
+
+/* EQUIP ALL: each hero's Equip Upgrades in turn, its plan read again when its turn comes, since two heroes can want the same Rare. A hero the server
+   refuses is named with the reason, and the others are still dressed */
+async function equipEvery(ctx, sc, repaint) {
+  if (sc.pending) return;
+  sc.undo = null;
+  let done = 0;
+  const more = new Set();   // what each answer adds: a refusal with its hero's name, pieces a hunt puts on later, what a full bag sent to Storage
+  for (const { cs } of planned(ctx)) {
+    const plan = upgradesFor(ctx, cs);
+    if (!plan || !plan.picks.length) continue;
+    const r = await equipUpgrades(cs, sc, repaint, plan, ctx.account);
+    if (!r.ok) { if (sc.msg) more.add(heroName(cs) + ': ' + sc.msg); continue; }
+    if (huntGear(cs)) more.add(heroName(cs) + ': ' + t('bag.hunt_goes_on')); else done += plan.picks.length;
+    if (r.storedLine) more.add(r.storedLine);
+  }
+  sc.msg = [done ? t(done === 1 ? 'widgets.equipped_1_piece' : 'widgets.put_on_pieces', { n: whole(done) }) : '', ...more].filter(Boolean).join(' ');
+  repaint();
 }
 
 function lockPress(ctx, sc, xs, repaint) {
@@ -194,7 +217,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
   if (type === 'mouseover' || type === 'mouseout') {
     if (action !== 'ah-cell' || sc.drag) return false;
     const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;
-    if (x && x.piece) showTip(ctx.doc, el, x.id, { piece: x.piece }); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
+    if (x && x.piece) showTip(ctx.doc, el, x.id, { piece: x.piece }); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character, rows: madeRows(heroesOf(ctx), x.id) });
     else if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc);
     return false;
   }
@@ -228,6 +251,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-tab': Object.assign(sc, { tab: el.getAttribute('data-tab'), query: '', view: null, ask: null }); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
     case 'ah-view-up': toGear(sc); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
     case 'ah-spare': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) sellSpare(ctx, sc, cs, spareSaleOf(cs, gearGroups(ctx, cs, bagView(cs, sc).list).spare), repaint); return true; }
+    case 'ah-stored': sellStored(ctx, sc, storedSale(ctx, storedSpare(ctx, storeView(ctx, sc).list)), repaint); return true;
     case 'ah-search': case 'ah-amount': return false;
     case 'ah-sort': { const im = sc.tab === 'imbue', list = im ? SORTS_IM : SORTS, k = im ? 'imSort' : 'sort'; sc[k] = list[(list.indexOf(sc[k]) + 1) % list.length]; repaint(); return true; }
     case 'ah-many': sc.many = !sc.many; sc.sel.clear(); sc.view = null; if (sc.many && sc.pick) sc.sel.add(sc.pick); repaint(); return true;
@@ -241,6 +265,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
     case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = withStored(t('allheroes.upgraded', { hero: heroName(cs) }), r); repaint(); } }); } return true; }
+    case 'ah-equip-all': equipEvery(ctx, sc, repaint); return true;
     default: pressAside(ctx, sc, action, el, repaint); return true;
   }
 };

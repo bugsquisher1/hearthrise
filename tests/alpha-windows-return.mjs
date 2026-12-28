@@ -646,7 +646,8 @@ async function checks(overrides, shots, opts) {
           /* on a card with no steps home: on the newest the steps stand over the loot (AW-78, the owner's first hour 2026-12-18) */
           await p.page.click('[data-hs-win="hunt-summary"] .hsum-past [data-hs-act="pick"]');
           /* opened afresh the report is the newest hunt's again (H92), so the older one is drawn anew as it comes back from the Inventory */
-          await p.page.keyboard.press('b');   // the player's own key: openWin shuts what is open first
+          /* from a press inside the report: by its key the Inventory just closes and the report stays shut (tests/shell-core.mjs W45) */
+          await p.page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-act', 'bag'); document.querySelector('[data-hs-win="hunt-summary"] .hsum-foot').append(b); b.click(); b.remove(); });
           if (!(await wait(p.page, () => !document.querySelector('[data-hs-win="hunt-summary"]'), null, 4000))) fails.push('AW-95 CONTROL: the Inventory did not take the report\'s place at ' + at);
           await p.page.keyboard.press('Escape');
           await wait(p.page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-title'), null, 4000);
@@ -1063,7 +1064,7 @@ const MUTANTS = [
   ['AW-105c a friend\'s card offers Hunt Again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows || home);", "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || home);"],
   ['AW-105c a hero in a party is told to recruit one', 'src/shell/after-hunt.js', "if (next === 'away.next_outgrown' && h.partied)", 'if (false)'],
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
-  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' }", "{ steps: [], primary: 'again' }"],
+  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "cur === list[0] && !huntOpen ? townIn(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' }", "{ steps: [], primary: 'again' }"],
   ['AW-78 the return card rings the Shop, never the summary\'s row', 'src/data/hunt-tutorial.js', "      hooks: ['[data-hs-win=\"hunt-summary\"] [data-hs-act=\"town\"][data-step=\"sell\"]',\n        '[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',", "      hooks: ['[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',"],
   /* ('Bury debits the bag before the server answers' and 'the Burying line ignores the server pointer' retired with the fuel runs: the
      bag's Burn all and its Burying line left bury.js with them, lane/cloud-retire-flame-skill; re-read by lane/sig-flame, GitHub 47617974531) */

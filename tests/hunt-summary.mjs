@@ -152,7 +152,7 @@ async function runTests(M) {
   await t('D1b a killing blow from a monster spell names the spell (lane/b-area-client)', () => {
     const spellStream = STREAM.map((e) => (e.atMs === T - 2000 ? Object.assign({}, e, { ability: 'tail_lash' }) : e));
     const f = EX.explainDeaths(recorded(spellStream, MD).events(), { whoOf }).deaths[0];
-    ok(f.lines[1] === 'The killing blow was 51 from Rat King’s Tail Lash.', 'the spell\'s killing blow: ' + f.lines[1]);
+    ok(f.lines[1] === 'The killing blow was 51 from Rat King’s Mace Swing.', 'the spell\'s killing blow: ' + f.lines[1]);
   });
 
   await t('D2 an event id counts once', () => {
@@ -409,7 +409,9 @@ async function runTests(M) {
       return [calls.map((c) => c.name).filter((n) => /hunt_party_leave|hunt_enter$/.test(n)).join(), sc];
     };
     const rested = { hunting: false, ms: 3600000, max_ms: 36000000, at: null }, state = clone(FIX.state || {}), room = { inventory: {}, state: { ...state, bank_cap: 100 }, stamina: rested };
-    eq((await press(room))[0], 'hr_hunt_party_leave,hr_hunt_enter', 'CONTROL: a hero free to go leaves, then enters');
+    const [none, asking] = await press(room);
+    eq([none, asking.msg], ['', 'Leave the party?'], 'one press asks, with nothing else to warn of (play review 2026-12-28)');
+    eq((await press(room, 2))[0], 'hr_hunt_party_leave,hr_hunt_enter', 'CONTROL: a hero free to go leaves, then enters');
     eq((await press({ ...room, trade_jobs: { trades: {}, job: { id: 'j', recipe: 'copper_ore', name: 'Copper Ore', count: 5, started_at: '2026-10-18T10:00:00Z', ends_at: '2026-10-18T12:00:00Z' } } }, 2))[0], '', 'at a job: nothing is sent');
     eq((await press({ ...room, inventory: { rat_tail: 2, bones: 3 }, state: { ...state, bank_cap: 2 } }, 2))[0], '', 'with a full bag: nothing is sent');
     eq((await press({ ...room, stamina: { ...rested, ms: 0 } }, 2))[0], '', 'with no Stamina: nothing is sent');
@@ -502,8 +504,11 @@ async function runTests(M) {
   const PAID = { kills: 900, xp: { level: 9000, melee: 400 }, coins: 300, loot: { rat_tail: 4 }, supplies: {} };
   await t('L2 the end card says "Level 5 to 8": viewed, and with the page closed', async () => {
     const calls = [];
-    let env = levelled(7, false, {}, 5, 3);
+    let env = levelled(6, false, {}, 4, 2);
     const cs = sessionOn(calls, () => env);
+    await cs._take(env, 'load');
+    /* ...and moved while the hunt has paid nothing: the last hunt's Level can land after the new hunt does (play review, 2026-12-28) */
+    env = levelled(7, false, {}, 5, 3);
     await cs._take(env, 'load');
     const stamp = cs.record.residue.huntStart;
     eq(stamp && [stamp.s, stamp.lv, stamp.sk.melee], ['sess-9', 5, 3], 'the start is stamped from the server\'s Level and skill levels');
@@ -766,7 +771,7 @@ async function runTests(M) {
     eq(TN.townAsk(sale).words, 'Sell 4 spare pieces for 97 gp?\nOutgrown: Iron Platebody, Iron Boots, Bronze Helm and 1 more', 'the sale\'s question names its dearest pieces');
     eq(TN.spareWords(sale), 'Outgrown: Iron Platebody, Iron Boots, Bronze Helm and Bronze Belt', 'the sale\'s tip names them all');
     eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
-    eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
+    eq(TN.townAsk({ id: 'bless', cost: 500, name: 'Aldric' }), { key: 'bless:500', words: 'Bless Aldric for 500 gp? The Blessing is consumed on death.' }, 'a paid Blessing asks by its price, with whose and how long');
   });
 
   await t('T1 the steps come from the server\'s sections, in order, each with its real count and value', () => {
@@ -926,6 +931,28 @@ async function runTests(M) {
       ['The monsters on Floor 43 are Level 43, and Brannoch is Level 17. To climb higher, gain Levels or wear better gear.', '', ''], 'under the floor, level with it, and out of time');
   });
 
+  await t('T12f a party\'s climb is told by the hero who climbed highest (play review, 2026-12-28), with the gold every hero\'s first clears paid', async () => {
+    const { endOf, partyClimb } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/report-ends.js')).href), { climbEnd } = await import(pathToFileURL(join(ROOT, 'src/shell/tower-words.js')).href);
+    const { towerOf } = await import(pathToFileURL(join(ROOT, 'src/session/tower-sections.js')).href), { TOWER_RULES } = await import(pathToFileURL(join(ROOT, 'src/data/tower.js')).href);
+    const hunt = TOWER_RULES.hunt, id = (n) => '00000000-0000-4000-8000-00000000000' + n;
+    const base = { hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 600000, landing_limit_ms: 900000, floor_top: 1000 } };
+    const hero = (slot, top, first) => ({ slot, read: (k) => (k === 'tower' ? Object.assign({}, base, { last: { session: id(slot), start: 61, top, floors: top - 60, end_reason: 'died', keys: [], withheld: 0, first_gold: first, best_before: 60 } }) : undefined) });
+    const heroes = [hero(0, 69, 0), hero(1, 99, 123000)], card = (slot) => ({ id: id(slot), hunt, reason: 'died', at: 1, ms: 1000 });
+    const cards = new Map(heroes.map((h) => [h.slot, card(h.slot)])), mine = climbEnd(towerOf(heroes[0]), card(0), hunt);
+    const end = partyClimb(endOf(card(0), mine), cards, heroes, hunt).climb, row = (k) => (end.rows.find((r) => r.id === k) || {}).v;
+    eq([mine.run.top, end.run.top, end.fell.floor, end.by.slot, row('first')], [69, 99, 100, 1, '123,000 gp'], 'the leader fell on Floor 70, the party reached Floor 99');
+  });
+
+  await t('T12g an own drink with none from the Shop behind it (play review, 2026-12-28): Hunts says how long it lasts, the report who ran out', async () => {
+    const { lastsOf, ranDry } = await import(pathToFileURL(join(ROOT, 'src/shell/supply-dry.js')).href), H = 3600000, own = (n) => ({ own: { id: 'turnip_juice', name: 'Turnip Juice', n }, store: null });
+    const hero = (name, supplies, ms = 10 * H) => ({ slot: name === 'Pell' ? 0 : 1, read: (k) => (k === 'name' ? name : k === 'stamina' ? { ms: 12 * H, max_ms: 12 * H, hunting: true } : null), record: { residue: { huntSummaries: [{ id: 'a', ms, supplies }] } } });
+    const pell = hero('Pell', [['turnip_juice', 'own', 100], ['cooked_shrimp', 'own', 900]]), hazel = hero('Hazel', []);
+    eq([lastsOf(pell, 'drink', own(60)), lastsOf(pell, 'drink', own(150)), lastsOf(pell, 'drink', { ...own(60), store: { id: 'thin_turnip_juice' } }), lastsOf(hazel, 'drink', own(60))], [{ item: 'Turnip Juice', ms: 6 * H }, null, null, null], '60 at 10 an hour last 6h; enough, a Shop drink on the bar or no hunt to go by says nothing');
+    const card = (supplies, at) => ({ id: 'a', supplies, report: { dry: [['turnip_juice', at]] } });
+    eq(ranDry(new Map([[0, card([['turnip_juice', 'own', 70]], 5 * H)], [1, card([['turnip_juice', 'own', 70]], 4 * H)]]), [pell, hazel]), [['Turnip Juice Ran Out', 'Pell and Hazel, 4h In', 'loss']], 'two heroes, the first to run out');
+    eq(ranDry(new Map([[0, card([['turnip_juice', 'own', 70], ['thin_turnip_juice', 'store', 9]], 5 * H)]]), [pell]), [], 'the Shop took over');
+  });
+
   await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
     const { townSteps } = await import(pathToFileURL(join(ROOT, 'src/shell/back-in-town.js')).href);
     const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);
@@ -1012,6 +1039,31 @@ async function runTests(M) {
     ok(JP.JOURNEYMAN_PIECES.every((id) => IT[id].reqLv === 15 && Object.keys(IT[id].jewelPerks).length === 1), 'each is worn from Level 15 and has one perk');
   });
 
+  await t('T12d the Level 30 step: a hero in the Level 15 set is offered each piece from Level 27, the bigger size of a perk it wears included, and the server sells each', async () => {
+    const { NB } = M;
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const MP = await import(pathToFileURL(join(ROOT, 'src/data/master-pieces.js')).href);
+    const IT = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS;
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const worn = { weapon: 'steel_warhammer', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', gloves: 'steel_gauntlets', belt: 'steel_belt',
+      cape: 'traveler_cape', necklace: 'wolfbone_torc', earrings: 'anvil_studs', ring1: 'flint_ring', ring2: 'sickle_ring' };
+    const buy = (over, level = 30) => NB.nextBuy({ purse: 300000, equipment: { ...worn, ...over }, prefer: 'heavy', chosen: 'heavy', shop: { offers, bids: new Map() },
+      skills: { melee: { level: 30, xp: 0 }, defense: { level: 30, xp: 0 } }, level, bag: [], bank: [], dummy: null, home: null });
+    const say = (r) => r && [r.kind, r.title, r.words, r.place && r.place.item];
+    for (const id of MP.MASTER_PIECES) {
+      const r = SBUY.resolveOffer('supply.' + id);
+      ok(r.ok && r.offer.gold === SB.armoryPrice(id) && r.offer.gold === 45000, id + ' is sold at the armory\'s price: ' + JSON.stringify(r).slice(0, 160));
+      ok(IT[id].reqLv === 30 && Object.keys(IT[id].jewelPerks).length === 1 && IT[id].tier === 3, id + ' is worn from Level 30 and has one perk');
+    }
+    eq(say(buy({})), ['gear', 'Next Purchase: Millwheel Ring (45,000 gp)', '+2% Follow-through, +1 Melee Accuracy vs Sickle Ring', 'millwheel_ring'], 'the perk it wears, bigger, named first');
+    eq((say(buy({ ring1: 'needle_ring', ring2: 'millwheel_ring' })) || []).slice(1, 3), ['Next Purchase: Plumb Drops (45,000 gp)', '+10% Steady, +1 Melee Accuracy vs Anvil Studs'], 'then the earrings');
+    eq(buy({ ring1: 'needle_ring', ring2: 'floodgate_ring', earrings: 'cistern_drops' }), null, 'all on: nothing, no perk is traded for another');
+    const plainRings = { ring1: 'seam_jasper_band', ring2: 'seam_jasper_band' };
+    eq((say(buy(plainRings, 27)) || []).slice(0, 3), ['perk', 'Next Purchase: Ring with a perk (45,000 gp, Level 30)', 'Floodgate Ring (Surge), Millwheel Ring (Follow-through) or Needle Ring (Keen)'],
+      'over plain rings, three Levels before: a ring to choose');
+  });
+
   await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
     const { NB } = M;
     /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
@@ -1054,12 +1106,14 @@ async function runTests(M) {
     const unbanded = { offers: offers.filter((x) => !/^banded_/.test(x.item)), bids: new Map() };
     const nx = goals({ ...day2, shop: unbanded });
     eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
+    ok(glow15.next.price < day2.purse, 'CONTROL: the purse covers the first glow, so nothing is left to save for');
+    eq(goals({ ...day2, purse: glow15.next.price - 1000, shop: unbanded }).map((g) => g.kind), ['room', 'next'], 'and in the look\'s place while the purse is short of it');
     eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next Weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
     eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
     /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
     const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
     eq([na.title, na.words, na.place], ['Next Armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
-    const two = goals({ ...day2, shop: unbanded, equipment: last });
+    const two = goals({ ...day2, purse: glow15.next.price - 1000, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next Purchase: Cellar Upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
     eq(two[1].title, 'Saving for: Weapon Glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
@@ -1075,8 +1129,8 @@ async function runTests(M) {
     const sk40 = { melee: { level: 40, xp: 0 }, defense: { level: 40, xp: 0 } };
     const works = { owned: 0, count: HW.HALL_WORKS.rows.length, open: true, missing: 0, level: 40, perDay: 1, boughtToday: 0, available: true, why: null,
       next: { work: 0, price: W.wagePrice(HW.HALL_WORKS.firstPm, 40) }, last: null, rule: null };
-    const glow40 = { ...glow15, level: 40, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 40) } };
-    const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', ...Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((s) => [s, 'boarhide_' + s])) };
+    const glow40 = { ...glow15, owned: ['ember'], shown: 'ember', level: 40, next: { tier: 'steel', price: W.wagePrice(HW.WEAPON_GLOW.gold[1].hoursPm, 40) } };
+    const geared40 = { ...geared, ring1: 'needle_ring', ring2: 'millwheel_ring', earrings: 'plumb_drops', ...Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((s) => [s, 'boarhide_' + s])) };
     const geared40last = { ...geared40, weapon: 'wolfram_warhammer' };
     const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
     eq(see(wk), [['work', 'Next Purchase: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon Glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
@@ -1100,13 +1154,13 @@ async function runTests(M) {
       e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 60000 });
       e.inventory = {};
       e.equipment = last;
-      e.weapon_glow = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: glow15.next.price } };
+      e.weapon_glow = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', hours_pm: 20000, price: glow15.next.price } };
       return e;
     };
     const c = sessionOn([], env);
     ok(await c.load(), 'the envelope applied');
     const fromCs = NB.shopGoalsOf(c, null);
-    ok(fromCs.some((g) => /Weapon Glow \(2,051,100 gp\)/.test(g.title)), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
+    ok(fromCs.some((g) => g.title.includes('Weapon Glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)')), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
     /* a piece put on in a hunt left the bag and is on its way (hunt_equip): never the buy again */
     const bare = async (coming) => {
       const x = sessionOn([], () => { const e = env(); e.equipment = { ...geared, weapon: 'practice_club' }; e.shop = { offers, bids: {} }; if (coming) e.hunt_equip = { pending: coming }; return e; });
@@ -1277,7 +1331,7 @@ async function runTests(M) {
     const e40 = buy({ equipment: noEar, skills: sk40, level: 40, shop: shop(['fang_studs', 195]) });
     eq(e40 && [e40.kind, e40.title], ['gear', 'Next Purchase: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
     const f40 = buy({ equipment: noEar, skills: sk40, level: 40, purse: 150, shop: shop(['fang_studs', 195]) });
-    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Anvil Studs (earrings)', { kind: 'shop', item: 'anvil_studs' }], 'a bare earrings slot is read as armor is');
+    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Cistern Drops (earrings)', { kind: 'shop', item: 'cistern_drops' }], 'a bare earrings slot is read as armor is');
   });
 
   await t('T6 THE NEXT GROUND: back from a ground the Hunts list no longer recommends, the card names the step up it does, by the server\'s Levels, and Show opens it', async () => {
@@ -1720,10 +1774,10 @@ async function runTests(M) {
     const pick = (slots) => ({ id: 'choose', per: slots.map((slot) => ({ slot, name: '', step: {} })) });
     eq([CC.bagHeroOf(pick([2]), 0), CC.bagHeroOf(pick([0, 2]), 0), CC.bagHeroOf({ id: 'choose' }, 0), CC.bagHeroOf({ id: 'sell', per: [{ slot: 2 }] }, 0)], [2, null, null, null], 'whose bag a Choose opens');
     /* the window folds the crew in and presses through it */
-    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8'), townSrc = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary-town.js'), 'utf8');
     ok(win.includes("if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }"), 'the summary does not go to that hero');
     ok(/if \(ask && !askStands\(sc, ask\.key\)\) \{ armAsk[^\n]*return; \}[\s\S]*companyPress\(ctx, cs, sc/.test(win) && (await import(pathToFileURL(join(M.ROOT, 'src/shell/back-in-town.js')).href)).townAsk({ id: 'room', cost: 3000 }).key === 'room:3000', 'Expand spends gold on one press');
-    ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, { ...s, per },'), 'the summary does not fold the crew in, or its press does not go through it');
+    ok(townSrc.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, { ...s, per },'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
        the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
        the server's own number (the day before any of these presses). */
@@ -1895,7 +1949,7 @@ const MUTANTS = [
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: 'return f !== null && f !== a.passed;', to: 'return f !== null;' },
   { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
-  { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
+  { test: 'T10', file: 'src/shell/windows/hunt-summary-town.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "filter((r) => !plans[r.id])", to: "filter(() => true)" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "const near = !!(o.near && o.near.near)", to: "const near = !!o.near" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "near && !o.did.has('room')", to: "near" },
@@ -1990,7 +2044,7 @@ const MUTANTS = [
   { test: 'L1', file: MODEL, from: "if (was !== null && now !== null && now > was) ups.push", to: "if (now !== null) ups.push" },
   { test: 'L1', file: MODEL, from: "return !!s && !s.ended && !(int(paid.kills) > 0) && !(xp > 0);", to: "return !!s && !s.ended;" },
   { test: 'L1', file: RESIDUE, from: '.slice(0, HUNT_START_SKILLS)', to: '' },
-  { test: 'L2', file: RECORDER, from: "if ((was && was.s === s.id) || !lv || !atStart(s) || typeof cs.setResidue !== 'function') return;", to: "if (!lv || typeof cs.setResidue !== 'function') return;" },
+  { test: 'L2', file: RECORDER, from: "if (!lv || !atStart(s) || typeof cs.setResidue !== 'function') return;", to: "if (!lv || typeof cs.setResidue !== 'function') return;" },
   { test: 'L2', file: RECORDER, from: "      stampStart(cs, s);\n      return;\n", to: "      return;\n" },
   { test: 'L2', file: SUMMARIES, from: "lvFrom: level(v.lvFrom), lvTo: level(v.lvTo),", to: "lvFrom: null, lvTo: level(v.lvTo)," },
   { test: 'L2', file: RESIDUE, from: "  huntStart: sanitizeHuntStart, ", to: "  huntStartGone: sanitizeHuntStart, " },
@@ -2052,8 +2106,10 @@ const MUTANTS = [
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
   { test: 'T14', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: '  return [ready(buy), next || save, block].filter(Boolean);' },
   /* the look holds the line over the next weapon; a piece on its way in a hunt is named again */
-  { test: 'T13', file: NEXT, from: "goal && LOOKS.includes(goal.kind) ? nextStep", to: 'goal && false ? nextStep' },
-  { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
+  { test: 'T13', file: NEXT, from: 'goal ? LOOKS.includes(goal.kind) : ', to: 'goal ? false : ' },
+  { test: 'T13', file: NEXT, from: ' && glowRows(shelf).length > 0;', to: ' && false;' },
+  { test: 'T12d', file: NEXT, from: 'p.gains.filter((g) => g.perk).concat(p.gains.filter((g) => !g.perk))', to: 'p.gains' },
+  { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item;", to: ';' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
   { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },

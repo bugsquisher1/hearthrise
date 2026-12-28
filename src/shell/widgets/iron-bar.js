@@ -50,7 +50,7 @@ import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, ef
 import { firstTargetHtml } from './first-target.js';
 import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
-import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
+import { rowsHtml, patchCell, slotState, coolOf, filledNow, slotTipHtml } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
@@ -75,7 +75,7 @@ const secsOf = (ms) => t('ironhud.secs', { n: dec(ms / 1000) });
 
 /* one rail press and the pop-up it opens; `tip` is its tooltip (fight-tips.js), `hook` the coach's */
 const popHtml = (id, label, body, hook = '', cls2 = '') => '<div class="hi-pop is-' + id + '"><button type="button" class="hh-tool hi-pop-go" data-hs-act="hi-pop" data-x="' + id + '" aria-expanded="false" aria-haspopup="true"'
-  + (hook ? ' data-coach-hook="' + hook + '"' : '') + ' aria-label="' + esc(label) + '"><i class="hi-g" data-g="' + GLYPH[id] + '" aria-hidden="true"></i><span></span></button>'
+  + (hook ? ' data-coach-hook="' + hook + '"' : '') + ' aria-label="' + esc(label) + '"><i class="hi-g" data-g="' + GLYPH[id] + '" aria-hidden="true"></i>' + (id === 'more' ? '' : '<small>' + esc(label) + '</small> ') + '<span></span></button>'
   + '<div class="ik-panel hi-pop-list ' + cls2 + '" role="group" aria-label="' + esc(label) + '"><b class="hi-pop-h">' + esc(label) + '</b>' + body + '</div></div>';
 
 const groupHtml = (side, body, id, label = '') => '<div class="hi-gp is-' + id + '"><h3 class="hi-gh" data-hs-act="hi-head" data-x="' + side + '">' + label + '</h3>' + body + '</div>';
@@ -119,7 +119,8 @@ function patchControlsRail(el, cs, s) {
   const set = s && s.presets.find((p) => p.preset === s.preset);
   word('target', !s ? '–' : mode === 'follow' ? follow.words : (TARGET_MODES[mode] || { label: '–' }).label);
   word('stance', s && HUNT_STANCES[s.stance] ? HUNT_STANCES[s.stance].label : '–');
-  word('preset', set ? loadoutName(set.name) : s ? t('ironhud.loadout_n', { n: s.preset + 1 }) : '–');
+  const unnamed = !set || /^Preset \d+$/.test(set.name);
+  word('preset', !s ? '–' : unnamed ? String(s.preset + 1) : set.name);   // under its label Loadout
   word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: heldDistance(s.role, s.distance) }));
   word('more', t('hud.more'));
   const pop = el.querySelector('.hi-pop.is-preset');
@@ -175,7 +176,7 @@ export function patchIronBar(el, ctx, b) {
   /* one slot as it stands: read again by the tooltip while it shows */
   const view = (i) => {
     const sl = b.slots[i], why = slotWhy(sl, b.facts), conflict = b.conflicts.get(i) || null;
-    return { i, sl, why, conflict, rank: plan.rank.get(i), conflictRank: conflict ? plan.rank.get(conflict.by) : null, cast: castOf(sl.action, castCtx), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
+    return { i, sl, why, conflict, rank: plan.rank.get(i) || 0, conflictRank: conflict ? plan.rank.get(conflict.by) || null : null, cast: castOf(sl.action, castCtx), filled: filledNow(cs, sl), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
   };
   const offers = groupOffers(plan.groups, b.slots, set ? set.discipline : null, skills);
   const n = { ctx, set, role, plan, offers, supplies, view, hero, castCtx, v, facts: b.facts, left: 0, lines: /** @type {any} */ (null) };
@@ -186,7 +187,7 @@ export function patchIronBar(el, ctx, b) {
   const hp = share(v.hp, v.hpMax), mana = share(v.mana, v.manaMax);
   n.lines = set ? useLines(supplies, hero ? riskOn(cs, h.huntId) : null, role) : null;   // its tooltip says them always, the rings draw them when asked
   const lines = switchOn(ctx.peers(), USE_LINES) ? n.lines : null;
-  patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, level: v.level, name: nameOf(cs), lines }, b.now);
+  patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, due: v.due, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
   if (!hero) patchWorkRow(el, ctx);
@@ -229,6 +230,7 @@ export function patchIronBar(el, ctx, b) {
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
+  comeBack(ctx, el, b.repaint);
   patchEffects(el, ctx, hero);
   patchControlsRail(el, cs, set);
   /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
@@ -414,12 +416,21 @@ function openSupplies(ctx, el, hit, repaint) {
   /* a link in it (goto.js, which the shell follows after this): the window it opens takes its place */
   const went = (e) => { if (e.target.closest('[data-hs-goto]')) closeLayer(el, 'supplies'); };
   win.addEventListener('click', went);
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { win.removeEventListener('click', went); back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { win.removeEventListener('click', went); back(); closePop(el); if (mayClose(cs)) dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
   repaint();
   standClear(el, win);
   back = standAlone(win);
   place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
+}
+
+/* A hero back on screen with unsaved Supplies: the window stands open on them again, as Configure Action does. Asked once for each bar drawn. */
+const DRAWN = new WeakSet();
+function comeBack(ctx, el, repaint) {
+  if (DRAWN.has(el) || !el.isConnected) return;
+  DRAWN.add(el);
+  const food = el.querySelector('.hi-sup[data-kind="food"]');
+  if (!mayClose(ctx.character) && food && !food.disabled) queueMicrotask(() => { if (el.isConnected && !layerOpen(el, 'supplies')) openSupplies(ctx, el, food, repaint); });
 }
 
 function actSupplies(ctx, el, hit, { repaint, openOn }) {

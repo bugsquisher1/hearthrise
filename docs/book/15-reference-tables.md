@@ -59,7 +59,7 @@ Levels 5 to 25. The mill race runs under town, and its rats follow the Rat King.
 | Sump Slime | 10 | uncommon | - | - | Sump Membrane |
 | Sewer Kobold | 13 | uncommon | - | Muck Fling | - |
 | Cistern Spider | 20 | rare | - | - | Cistern Venom Gland |
-| Rat King | 25 | boss | - | Tail Lash, Squeal | - |
+| Rat King | 25 | boss | - | Mace Swing, Squeal | - |
 
 #### Meadowbrook Thicket
 

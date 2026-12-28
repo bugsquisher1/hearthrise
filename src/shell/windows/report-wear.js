@@ -80,14 +80,16 @@ export async function wearFind(ctx, p, given) {
   const bar = await tidyBarAfterSwap(p.hero, p.ops);
   return bar && !bar.ok ? bar : r;
 }
-/** One after another, asked again after each: two of a kind go to two heroes. The first refusal ends it and is the answer.
+/** One after another, asked again after each: two of a kind go to two heroes. A hero with no room is passed over and named
+ *  in the answer's `full` (week audit 119: one full bag kept everyone after it from their pieces); any other refusal ends it and is the answer.
  * @param {() => any[]} left  the plans that still stand, read from the heroes as they are now */
 export async function wearAll(ctx, left, given) {
-  let r = null; const done = new Set(), key = (p) => p.hero.slot + ':' + p.item;
+  let r = null; const done = new Set(), full = new Set(), key = (p) => p.hero.slot + ':' + p.item;
   for (;;) {
     const p = left().find((x) => !done.has(key(x)));
-    if (!p) return r;
+    if (!p) return full.size ? { ok: true, full: [...full] } : r;
     done.add(key(p)); const got = await wearFind(ctx, p, given);
+    if (got && got.error === 'bag_full') { full.add(nameOf(p.hero)); continue; }
     if (!got || !got.ok) return got;
     r = got;
   }

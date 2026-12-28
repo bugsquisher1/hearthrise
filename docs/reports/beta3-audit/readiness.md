@@ -182,7 +182,7 @@ The bar, with the artefact that proves it. **No phase is done on assertion; each
 
 ### Tier 4 — ceremony
 - **DoD:** The wipe has been performed once on a rehearsal target with a before/after live-hash, a backup has actually been opened and timed, and a brand-new account has been played through the first hour on the wiped tree.
-- **Proved by:** F3/F4 applied + live-hash re-pinned + security signed · a rehearsal artefact in `cutover-reports/` for the *wipe* (not the 2026-08-16 import) · `restore_drill.last_executed` and `measured_rto` **non-null** in `restore-census.baseline.json` · `pitr_enabled: true` or a written ruling with the trigger explicitly re-deferred · a committed `load-probe` output at wave size · the fresh-account playthrough recorded in the Playtests section with FTUE + boot-hydration verified · `edge-quota-watch` observed firing once.
+- **Proved by:** F3/F4 applied + live-hash re-pinned + security signed · a rehearsal artefact for the *wipe* (not the 2026-08-16 import) · `restore_drill.last_executed` and `measured_rto` **non-null** in `restore-census.baseline.json` · `pitr_enabled: true` or a written ruling with the trigger explicitly re-deferred · a committed `load-probe` output at wave size · the fresh-account playthrough recorded in the Playtests section with FTUE + boot-hydration verified · `edge-quota-watch` observed firing once.
 
 ### Launch week (Phase 4)
 - **DoD:** T-48h announce, staggered keys (10+10, 72h re-mint), a receipts changelog (bug → the build that killed it), day-1 presence on 4 surfaces against the severity SLAs, a **pre-decided** rollback ladder with its two nevers (no second wipe, no ad-hoc SQL), and a 48h retro against the targets in §4.

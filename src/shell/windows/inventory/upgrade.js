@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/inventory/upgrade.js — UPGRADE A SIGNATURE WEAPON (Tyler, 2026-12-24; core/signature-upgrade.js, 2833-signature-upgrade.sql).
+// src/shell/windows/inventory/upgrade.js — UPGRADE A SIGNATURE (Tyler, 2026-12-24 and 27; core/signature-upgrade.js, 2833-signature-upgrade.sql, 3330-signature-armor-upgrade.sql).
 //
-// Carry over's page (carry.js) on a Signature weapon: the weapon used up, Destroyed -> the Signature as it will be; its item Level, stats and
-// required Level before and after; the weapons that may go in, from the bag or Storage; the price, and the press. The first press asks (the
-// weapon is destroyed: armed-ask.js), the second sends ONE hr_signature_upgrade at the price shown, which the server refuses unless it is its own.
+// Carry over's page (carry.js) on a Signature weapon, armor piece or shield: the item used up, Destroyed -> the Signature as it will be; its item Level, stats and
+// required Level before and after; the items that may go in, from the bag or Storage; the price, and the press. The first press asks (the
+// item is destroyed: armed-ask.js), the second sends ONE hr_signature_upgrade at the price shown, which the server refuses unless it is its own.
 // The rule and the price are core/signature-upgrade.js, the twin of the server's.
 //   upgradeRows(cs, p)                        what this hero can put into `p`: [{ base, il, fee, bag, state }], those it can pay for first · Pure
 //   upgradeStats(p, base)                     [{ label, was, now, tone }]: item Level, stats, required Level, special effect · Pure
@@ -23,17 +23,15 @@ import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { bagOf, bankOf, goldOf, rulesOf } from '../../../session/item-sections.js';
 import { upgradeSignature } from '../../../session/piece-intents.js';
 import { upgradesAmong } from '../../../core/signature-upgrade.js';
-import { roleWeaponOf } from '../../../data/hunt-roles.js';
-import { WEAPON_WORDS } from '../../../data/hunt-hud.js';
 import { ITEMS } from '../../../data/items.js';
 import { pieceName, pieceLevel } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
-import { statsOf, statName, statText } from './item-facts.js';
+import { statsOf, statName, statText, typeWords } from './item-facts.js';
 import { cardHtml, factHtml, handTo, levelWords } from './carry-bits.js';
 
 export function upgradeRows(cs, p) {
   const bag = new Set((bagOf(cs) || []).map((r) => r.id)), ids = [...bag, ...(bankOf(cs) || []).map((r) => r.id)];
-  const rules = rulesOf(cs), shut = (id) => !!rules && rules.locked.has(id);   // the server refuses a locked weapon, and a locked Signature ('sig'): the row stands, its press off
+  const rules = rulesOf(cs), shut = (id) => !!rules && rules.locked.has(id);   // the server refuses a locked item, and a locked Signature ('sig'): the row stands, its press off
   return upgradesAmong(p, ids).map((x) => ({ ...x, bag: bag.has(x.base), state: p.locked ? 'sig' : shut(x.base) ? 'locked' : purseShort(cs, x.fee) ? 'gold' : '' }))
     .sort((a, b) => Number(!!a.state) - Number(!!b.state) || b.il - a.il);
 }
@@ -50,7 +48,7 @@ export function upgradeStats(p, base) {
   return out.concat({ label: t('carry.sig_effect'), was: '', now: t('carry.sig_same'), tone: '' });
 }
 
-/** What stands in a weapon's way, as its row says it. */
+/** What stands in an item's way, as its row says it. */
 export const upgradeStateWords = (x) => (x.state === 'locked' ? t('details.why_locked') : x.state === 'gold' ? t('carry.row_gold') : '');
 
 /** What the press did, with the item Level the item windows show. Pure. */
@@ -67,7 +65,7 @@ function stageHtml(ctx, st, p, row, done) {
   if (done) return signature(p, '');
   if (!row) {
     return cardHtml('is-none', glyphSvg(ctx.glyphs, 'uiChest'), '', '', '') + '<span class="hw-co-arrow" aria-hidden="true"></span>' + signature(p, '')
-      + '<p class="hw-co-rule hw-co-help">' + esc(t('carry.sig_none_help', { kind: WEAPON_WORDS[roleWeaponOf(ITEMS[p.base])] || '', level: whole(p.il) })) + '</p>';
+      + '<p class="hw-co-rule hw-co-help">' + esc(t('carry.sig_none_help', { kind: typeWords(p.base), level: whole(p.il) })) + '</p>';
   }
   return cardHtml('is-old', itemIconHtml(ctx.glyphs, row.base), itemName(row.base), levelWords(row.il) + ' · ' + t(row.bag ? 'carry.from_bag' : 'carry.from_storage'), t('carry.old'))
     + '<span class="hw-co-arrow" aria-hidden="true"></span>' + signature(after(p, row.base, row.il), rowNeed(st.cs, row.base)) + statsHtml(p, row.base);
@@ -93,7 +91,7 @@ export function patchUpgrade(page, st, ctx, o, p) {
   text(page.querySelector('.hw-co-h'), t('carry.sig_onto'));
   const held = ul.contains(page.ownerDocument.activeElement);
   markup(ul, many ? list.map((x) => rowHtml(ctx, x, x === row)).join('') : '');
-  if (held && !sc.carryHand) sc.carryHand = 'row';
+  if (held && !sc.carryHand) sc.carryHand = 'back';
   prop(page.querySelector('.hw-co-cant'), 'hidden', true);
   const need = done && o.needOf ? o.needOf(p.base) : null, short = !!(need && need.short);
   const off = o.locked ? o.lockWhy : done ? (short ? need.text : '') : row ? upgradeOffWhy(st.cs, row) : '';

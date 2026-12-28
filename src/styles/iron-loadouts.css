@@ -31,6 +31,7 @@
 :root[data-ui="iron"] .ld-stand:is(:disabled, .is-none) { cursor: default; }
 :root[data-ui="iron"] .ld-stand:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -3px; }
 :root[data-ui="iron"] .ld-stands .ld-hero { position: absolute; left: -19px; top: -27px; width: 128px; height: 128px; image-rendering: pixelated; filter: brightness(.62) saturate(.8); pointer-events: none; clip-path: inset(0 0 calc(125px - var(--ld-rack)) 0); }   /* cut where the step's front begins */
+:root[data-ui="iron"] .ld-stands .ld-hero[data-wide] { top: -2px; }   /* the head and what stands over it first: the feet go down behind the name */
 :root[data-ui="iron"] .ld-stand:hover > .ld-hero { filter: brightness(.9); }
 :root[data-ui="iron"] .ld-stand.is-on > .ld-hero { filter: none; }
 :root[data-ui="iron"] .ld-stand > span { position: absolute; left: 3px; right: 3px; bottom: 1px; overflow: hidden; font: 700 var(--t-micro) var(--f-ui); line-height: 20px; color: var(--k-label); text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
@@ -89,6 +90,7 @@
 :root[data-ui="iron"] .ld-ico { position: absolute; inset: 2px; display: block; overflow: hidden; pointer-events: none; }
 :root[data-ui="iron"] .ld-ico > .hh-icon { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 :root[data-ui="iron"] .ld-grp[data-cols="3"] .ld-ico > .hh-icon { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+:root[data-ui="iron"] .ld-cell.is-ult::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url('../../assets/ui/iron/hud/act-gold.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ld-cell.is-off > .ld-ico { filter: grayscale(1) brightness(.62) contrast(.9); }
 :root[data-ui="iron"] .ld-cell.is-lifted { opacity: .4; }
 :root[data-ui="iron"] .ld-cell.is-drop { box-shadow: inset 0 0 0 2px var(--k-btn-sel); }

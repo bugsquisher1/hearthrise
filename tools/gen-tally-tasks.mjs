@@ -88,7 +88,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1554-tally-daily-catalogue.generated.sql is history; Tamsin's catalogue whole: the Sewer comes before the Thicket, the Rat King pays 4600 gp (was 4700). */
 /* TWO GIANT RATS (2026-12-25): the Cellar's one walk holds three. */
 /* MASTERWORK (2026-12-27): 3128 is applied history; the Masterwork Steel Platebody gets its tier, before the job that makes it (3318). */
-export const OUT_FILE = '3316-masterwork-tally-catalogue.generated.sql';
+/* THE GROUNDS WITH NO TASK (2026-12-27): 3316 comes before it. Nineteen tasks on the eleven open grounds that had none, with their pieces and
+   materials; no function body moves and no older task's count, gold, piece or material does. */
+export const OUT_FILE = '3360-tasks-every-ground-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**
@@ -359,7 +361,7 @@ begin
       raise exception 'tally-catalogue: % reaches the catalogue', v_role; end if;
   end loop;
   begin
-    select * into v_t from public.hr_tally_tasks where turns is null order by target desc, ord limit 1;   -- one posted every day
+    select * into v_t from public.hr_tally_tasks where turns is null and not daily order by target desc, ord limit 1;   -- one posted every day, whatever the daily board's switch says
     update public.hr_hunt_config set enabled = true where id;
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
     insert into public.hr_access_allowlist (user_id, note) values (c_u, 'tally-catalogue probe') on conflict (user_id) do nothing;

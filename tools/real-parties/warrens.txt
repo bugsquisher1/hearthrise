@@ -1,0 +1,20 @@
+COPPERCAP WARRENS ON BOLD (2026-12-27): why parties died there, and what the weaker Blasting Charge does
+
+Five real parties (gear, Talents, abilities and Supplies copied from the live game, no names kept), each set to Levels 34, 38 and 42,
+Bold, four-hour hunts, the same seeds in both games: tools/real-parties/run.mjs --stance bold --hold --hours 4 --limit 25|35.
+
+                         hunts   with a death   Level XP an hour    gold after Supplies an hour (all four heroes)
+  Depth 25, before          30        0             938,000            146,000
+  Depth 25, after           30        0             941,000            149,000
+  Depth 35, before          90       21           1,146,000            185,000
+  Depth 35, after           90        1           1,243,000            206,000
+
+At Depth 35 before the change, the same parties had a death in 0 of 30 hunts at Bellstone Cut and 2 of 60 at Greenfire Smelter.
+Every traced death was the Goblin Digger's Blasting Charge on the ranged or magic hero in the third seat. He is a common Brute, up to three in a pack, and his
+blast hits all four heroes. A Brute's heavy hit is set by its role (src/core/monster-formula.js): the number in monster-spells.js is not read there.
+The change: roomPm.windup 600 on his row in src/data/monsters.js. Tried and not taken: the blast only in front of him (no deaths either, but it no longer hits all four).
+
+THE GOLD RULE. Parties that pick their own Depth now stand deeper, so tools/ground-rates.mjs reads the ground at 1.24 of the gold every ground pays (1.11 before;
+two parties, twelve hunts of two hours each, Steady, Level 41) where 1.10 is the band.
+Tyler, 2026-12-27: "Yes, keep the gold as it is". A cut to the rule would take about a fifth off every kill, from hunts at Depth 25 too, where the blast change earns nobody more.
+Held in tools/ground-rates.mjs (HELD), up to the ceiling in HELD_MOST.

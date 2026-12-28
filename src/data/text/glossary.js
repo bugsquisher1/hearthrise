@@ -32,6 +32,8 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_blessing: 'Cuts the cost of a death by {pct}%. Free under Level {level}.',
   word_rare: 'Rare',
   tip_rare: 'A very uncommon drop. Luck from the Great Hearth raises its chance.',
+  word_seal: 'Seals',
+  tip_seal: 'A Rare or better item from a hunt, still closed. Break the Seal in the Hunt Report to see the item.',
   word_trait: 'Trait',
   tip_trait: 'A bonus on a piece of gear: a Rare has one and a Very Rare has two. Each hunting ground has its own Traits, and the item\'s card says what each one does.',
 
@@ -44,6 +46,8 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_roads: '1 point each Level from Level {level} to {steady}, less often after that. Spent on the 3 Talent Trees of each weapon type or in The Hearth.',
   word_vows: 'Vows',
   tip_vows: 'The last Talent of a Talent Tree: a large bonus with a permanent drawback. Unlocks at Level {level}.',
+  word_ultimate: 'Ultimate Abilities',
+  tip_ultimate: 'The strongest ability of a Talent Tree, learned with its 8th Talent Point. One at a time on the Action Bar.',
   word_temper: 'Temper',
   tip_temper: 'Adds ranks to an equipment slot, and each rank is +4 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
 

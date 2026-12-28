@@ -30,6 +30,18 @@ export const box = (room, pull, base, more) => {
   return Object.freeze({ room: Object.freeze(room), pull: Object.freeze(pull), spawns: Object.freeze(pack.slice(0, base.length)), pack: Object.freeze(pack) });
 };
 
+/** A box whose fill is only its own kinds again, as a bigger pull of a plain pocket always drew them (hunt-grounds.js pullRows): the Sewer's six. `filled` tells
+    the server's catalogue to go on counting it as built (tools/gen-hunt-sessions.mjs groundRows). */
+export const filled = (pk) => Object.freeze({ ...pk, filled: true });
+
+/** A box pocket SPREAD ROUND ITS ROOM (Tyler 2026-12-26: "lets have them doing something around the maps ... not so uniformly structured"): its eight stand on
+    the tiles `row` names instead of the ring, two base-36 digits each, x then y from the room's corner (src/data/grounds/dens.js). `pull` stays the open ground
+    the leader walks for, and `spread` tells the engine the first of them to see him rouses the rest (src/core/hunt/pull-cycle.js travel). */
+export const spreadOut = (pk, row) => {
+  const pack = pk.pack.map((s, i) => Object.freeze({ monster: s.monster, x: pk.room[0] + parseInt(row[2 * i], 36), y: pk.room[1] + parseInt(row[2 * i + 1], 36) }));
+  return Object.freeze({ ...pk, spawns: Object.freeze(pack.slice(0, pk.spawns.length)), pack: Object.freeze(pack), spread: true });
+};
+
 /** A BOSS'S WAVE: a pocket's `adds` rows, [monster, x, y] each, the shape of its spawns (pull-cycle.js spawnAdds places them when his
     `phases` line is crossed, src/core/hunt/boss-phases.js). Only a pocket holding a boss with phases may carry them (hunt-grounds.js
     validateGround). On a ground they are monsters like any other and pay their kill; in a called room they are called rows. */

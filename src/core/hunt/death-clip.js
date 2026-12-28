@@ -30,6 +30,12 @@ const KEPT = Object.freeze({
   boss_phase: ['u', 'phase'], pull: ['pocket'], respawn: ['pocket'], pack_reset: ['pocket'],
 });
 
+/** One event as a clip stores it, its instant from the clip's start; null for one the scene does not read. */
+export function keptEvent(e, from) {
+  const keep = KEPT[e.type];
+  return keep ? [e.type, e.atMs - from, Object.fromEntries(keep.filter((k) => e[k] !== undefined && e[k] !== null).map((k) => [k, e[k]]))] : null;
+}
+
 const UNIT = Object.fromEntries(FIELDS.unit.map(([name], i) => [name, i]));
 const moves = (e) => (Number.isFinite(e.amount) ? (e.type === 'heal' ? e.amount : e.type === 'dmg' ? -e.amount : 0) : 0);
 
@@ -98,8 +104,8 @@ export function clipsOf(out, members) {
     for (const u of seen) { const a = health(u, from), b = health(u, to); if (a) units[u] = [a[0], a[1], a[2], b[2]]; }
     const evs = [];
     for (const e of events) {
-      const keep = e.atMs >= from && e.atMs <= to ? KEPT[e.type] : null;
-      if (keep) evs.push([e.type, e.atMs - from, Object.fromEntries(keep.filter((k) => e[k] !== undefined && e[k] !== null).map((k) => [k, e[k]]))]);
+      const kept = e.atMs >= from && e.atMs <= to ? keptEvent(e, from) : null;
+      if (kept) evs.push(kept);
     }
     return { from, to, at, data: { v: CLIP_VERSION, deaths: deaths.filter((d) => d.at === at).map((d) => [d.u, at - from]), heroes, units, steps: [...open, ...steps], events: evs } };
   });

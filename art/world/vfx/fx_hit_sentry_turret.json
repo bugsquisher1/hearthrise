@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_sentry_turret",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_sentry_turret.png",
+  "frame": [
+    46,
+    25
+  ],
+  "anchor_px": [
+    20,
+    12
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "Sentry Turret: three short bolts land in a row, one above another."
+}

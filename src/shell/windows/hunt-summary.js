@@ -48,8 +48,9 @@ import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, homeFirst, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
-import { RELIEF, bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { didOf, ownTown, townOf, townIn } from './hunt-summary-town.js';
+import { depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
+import { RELIEF, bagHeroOf, crewOf, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';
@@ -72,6 +73,7 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { whyHtml, patchWhy, askWhy } from '../why-died.js';
 import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
+import { withMates } from '../fallen.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 import { sinceOf } from './report-live.js';
@@ -99,16 +101,6 @@ const floorOf = (cs, s) => (Number.isSafeInteger(s.floor) ? s.floor : goldFloorO
 /* Every character the account opens is recorded from its first envelope by the recorder itself (../../hunt-view/summary-recorder.js), so this window can load on its first open. */
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, drawn: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };
-/* The Back in town steps pressed on this card (by its session id), each with its title as pressed, so a step with nothing left reads
-   Done and stays saying what it did. Display only. */
-const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.did.clear(); sc.did.set(id, d); } return d; };
-/* The junk this card's Sell took with no plan (its step's `fresh`), what "Always sell these" offers, by hero slot (a company row sells each
-   hero's own). Display only: a reload forgets the offer, never a plan (the plans are the server's). */
-const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
-/* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
-   the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-const ownTown = (ctx, h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent, ctx.peers());
-const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(ctx, h, sc, id, spent));
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it), Level
    XP per hour with no party or solo bonus (hud.an_raw_xp_h) only when the server sent it. The headline figures lead the card in the result
@@ -330,7 +322,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* ...and Go alone's, by its own rule (aloneAsk) */
     const aloneNow = alone ? aloneAsk(cs, again.hunt) : null, aloneUp = !!aloneNow && askStands(sc, aloneNow.key);
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !aloneUp && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
-    text(root.querySelector('[data-hs-act="again-alone"]'), t(aloneUp ? 'controls.enter_anyway' : 'summary.again_alone'));
+    text(root.querySelector('[data-hs-act="again-alone"]'), aloneUp ? (aloneNow.only ? t('hud.ir_leave_party') : t('controls.enter_anyway')) : t('summary.again_alone'));
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
     text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
@@ -345,7 +337,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur, ctx.character) : t('summary.again_off', { why: againOffWords(cur, ctx.character) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
-    const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
+    const town = ironTown(ctx, cur === list[0] && !huntOpen ? townIn(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
     if (blessAsked(sc) && !/^(leave$|regear:)/.test(sc.asked.key) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,
@@ -549,7 +541,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if ((how || own) && pressJobBlock(cs, ctx.peers(), how === 'party' || !!own)) { repaint(); return true; }
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
-    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain({ ...againWithBag(args, packFor(bagOf(cs))), risk: friendRisk(ctx.account, cs, args.hunt) }), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
+    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => withMates(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), !!partyMembershipOf(cs)), args.hunt, () => cs.huntAgain({ ...againWithBag(args, packFor(bagOf(cs))), risk: friendRisk(ctx.account, cs, args.hunt) })), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
     return true;
   }
   return false;

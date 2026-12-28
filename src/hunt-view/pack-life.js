@@ -1,26 +1,23 @@
 // src/hunt-view/pack-life.js — WHAT A PACK DOES BEFORE ANYONE COMES (Tyler 2026-12-26: "they're always standing in a circle of 8 ... lets have them
 // doing something around the maps").
 //
-// Looks only. The engine stands a pack in a ring round the tile it is fought on, and that is where every blow, mark and target stays; this draws each
-// of it at a place of its own in the room (pack-spots.js), at something (src/data/world/pack-scenes.js), and home on its own tile when the fight opens:
-//   PL1 HOME IN TIME: a melee leader opens the fight OPENS tiles from the ring's middle. Once the nearest hero is as long from there as the pack
-//       needs to get home, at the pace he comes (NOTICE tiles off at the most, CLOSE at the least), the furthest leaves first and the rest as each
-//       must (`needs`), at RUN tiles a second at the most, all home as he arrives. What was lying gets up first. Until its own first blow or step each stands a
-//       little wide of its tile (`stand`), so a leader who walks round them meets a crowd, never a ring.
+// The engine stands each of a pack on a tile of its own round the room (src/data/grounds/dens.js) and runs it at the hero in front when the first of them is
+// near (src/core/hunt/pull-cycle.js travel). This only draws what each is at until then (src/data/world/pack-scenes.js):
+//   PL1 THE PACK SEES THEM TOGETHER: a hero within SEES tiles of one of it and in its sight, or one of it already off to the fight, and all of it is up and turned to
+//       him, each a moment after the last. The engine's pull comes a few steps later, and they run.
 //   PL2 THE CAMERA LOOKS TO THE NEXT PACK: on the way to one at rest the view leans to it (`ahead`, scene-pose.js fightOf), or it came on screen
 //       half a second before it was up (seen on film, walking up or down).
-//   PL3 THE FIGHT IS THE ENGINE'S: one that walks, fights or stands off its own tile is drawn where the engine has it, but for what is left of its run
-//       (an archer opens from further off), and that closes at RUN tiles a second (the last of it at DRIFT).
-//   PL4 heroes who only passed: the pack walks back to what it was doing.
+//   PL3 THE FIGHT IS THE ENGINE'S: one that walks, fights or stands off its own tile is drawn where the engine has it. Only a pacer caught on its way has a
+//       few steps to close, at BACK tiles a second (DRIFT once it moves).
+//   PL4 heroes who only passed: the pack goes back to what it was doing.
 //
 // Pure but for its own state: places in tiles, `now` the scene's clock in ms.
-import { groundOfHunt, pullRows, leashMarginOf, FULL_BOX } from '../data/hunt-grounds.js';
-import { freeNear } from '../core/hunt/grid.js';
+import { groundOfHunt } from '../data/hunt-grounds.js';
+import { los } from '../core/hunt/grid.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
-import { PLACED } from '../data/world/pack-scenes.js';
-import { spotsOf } from './pack-spots.js';
+import { scenesOf } from '../data/world/pack-scenes.js';
 
-const OPENS = 2.4, CLOSE = 3.6, NOTICE = 8.6, LEAVE = 10, PACE_MS = 400, HOME_MS = 500, EARLY_MS = 120, RISE_MS = 300, RUN = 5.8, DRIFT = 2.4, BACK = 1.8, PACE = 1.4, END_MS = 2600, DOWN_FPS = 8, STALE_MS = 400, AHEAD = 16, WAY_MS = 700;
+const SEES = 4.6, STAGGER_MS = 60, UP_FPS = 14, DOWN_FPS = 8, BACK = 3, DRIFT = 2.4, PACE = 1.4, END_MS = 2600, STALE_MS = 400, ROUSED_MS = 3000, AHEAD = 16, WAY_MS = 700;
 const VEC = Object.freeze({ n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [1, -1], nw: [-1, -1], se: [1, 1], sw: [-1, 1] });
 const NEXT = Object.freeze({ s: 'sw', sw: 'w', w: 'nw', nw: 'n', n: 'ne', ne: 'e', e: 'se', se: 's' });
 const GRAZE = Object.freeze([1, 2, 2, 1, 2, 2, 2, 1, 0, 0]);   // frames of the fall: down on its front legs and up again, never on its side
@@ -37,77 +34,57 @@ function paceAt(len, t) {
   return { k: 1 - (at - 2 * END_MS - walk) / walk, on: true, out: false };
 }
 
-/** How far from its tile the `i`th of pocket `p` waits (tiles): out from the middle, under one, each its own. */
-const standOf = (home, mid, p, i) => {
-  const a = Math.atan2(home.y - mid.y, home.x - mid.x) + (((i * 5 + p * 3) % 7) - 3) * 0.22, far = 0.2 + (((i * 3 + p) % 5) * 0.14);
-  return { dx: Math.cos(a) * far, dy: Math.sin(a) * far };
-};
-
 const lies = (spot) => spot.what === 'lie' || spot.what === 'graze';
-/** How long one at `spot` needs to be up and at its waiting place (ms), from the far end of its walk if it paces. */
-const needOf = (home, stand, spot) => {
-  const from = (dx, dy) => Math.hypot(spot.x + dx - home.x - stand.dx, spot.y + dy - home.y - stand.dy);
-  return (lies(spot) ? RISE_MS : 0) + Math.max(HOME_MS, (Math.max(from(0, 0), spot.what === 'pace' ? from(spot.dx, spot.dy) : 0) * 1000) / RUN);
-};
+const PAIRS = Object.freeze({ talk: true, spar: true });   // the other of a pair stands a tile or two off, east or west (tools/packs-at-rest.mjs)
 
-/** The tiles pocket `p`'s pack stands on at its fullest, in its order, as the engine places it (pull-cycle.js placeRow): a smaller pack is its first few. */
-function homesOf({ ground, grid }, p) {
-  const out = [], on = new Set(), [x0, y0, x1, y1] = ground.pockets[p].room, m = leashMarginOf(ground);
-  for (const s of pullRows(ground, p, FULL_BOX)) {
-    const [x, y] = freeNear(grid, s.x, s.y, 3, (a, b) => on.has(a + ',' + b) || a < x0 - m || a > x1 + m || b < y0 - m || b > y1 + m) || [s.x, s.y];
-    on.add(x + ',' + y);
-    out.push({ monster: s.monster, x, y });
-  }
-  return out;
-}
-
-/* hunt -> its pockets' places, worked out once a page: [{ mid, pack, spots, stand, needs, need } or null] */
+/* hunt -> its pockets' places, worked out once a page: [{ mid, spots } or null] */
 const PLACES = new Map();
-/** Where every pack of `huntId`'s ground rests, by pocket: { mid: { x, y }, pack, spots, stand } or null for one that rests on its own tiles. */
+/** What every pack of `huntId`'s ground is at, by pocket: { mid: { x, y }, spots: [{ x, y, what, dir, dx, dy, mate }] } in the pack's order (dx, dy: a pacer's
+    far end; mate: the other of a pair), or null for a pack that only stands. */
 export function placesOf(huntId) {
   if (PLACES.has(huntId)) return PLACES.get(huntId);
-  const at = huntGroundOf(huntId), own = at && PLACED[at.ground.map];
-  const open = (x, y) => x >= 0 && y >= 0 && x < at.grid.w && y < at.grid.h && at.grid.walk[y * at.grid.w + x] === 1;
-  const out = !at || at.ground.rooms === true ? [] : at.ground.pockets.map((pk, i) => {
-    const pack = homesOf(at, i), mine = own && own[i];
-    const spots = mine ? mine.map(([x, y, what, a, b]) => (what === 'pace' ? { x, y, what, dir: sideOf(a, b), dx: a, dy: b } : { x, y, what, dir: a })) : spotsOf(pk, pack, open, i + 1);
-    const mid = pk.pull ? { x: pk.pull[0], y: pk.pull[1] } : { x: pack.reduce((n, s) => n + s.x, 0) / pack.length, y: pack.reduce((n, s) => n + s.y, 0) / pack.length };
-    if (!spots) return null;
-    const stand = pack.map((h, k) => standOf(h, mid, i, k)), needs = spots.map((s, k) => needOf(pack[k], stand[k], s));
-    return { mid, pack, spots, stand, needs, need: Math.max(...needs) + EARLY_MS };
+  const g = groundOfHunt(huntId), own = g ? huntRows(g) : [];
+  const out = own.map((rows, p) => {
+    if (!rows) return null;
+    const pk = g.pockets[p], spots = pk.pack.map((s, i) => ({ x: s.x, y: s.y, dir: '', dx: 0, dy: 0, mate: -1, ...rows[i] }));
+    for (const s of spots) {
+      if (s.what === 'pace') s.dir = sideOf(s.dx, s.dy);
+      const way = s.dir === 'e' ? 1 : -1;
+      if (PAIRS[s.what]) s.mate = spots.findIndex((o) => o.what === s.what && o.y === s.y && o.dir !== s.dir && (o.x - s.x) * way >= 1 && (o.x - s.x) * way <= 2);
+    }
+    return { mid: { x: pk.pull[0], y: pk.pull[1] }, spots };
   });
   PLACES.set(huntId, out);
   return out;
 }
+/* the map's rows by pocket of `g`: a wing's rooms are its map's own, in the wing's order (src/data/catacomb-wings.js) */
+function huntRows(g) {
+  const rows = scenesOf(g.map), all = groundOfHunt(g.map);
+  return g.pockets.map((pk) => (pk.spread && all && rows[all.pockets.indexOf(pk)]) || null);
+}
 
 export function createPackLife() {
-  let hunt = null, places = [], at = new Map(), way = [];   // at: a home tile -> { p, i }; way: where the viewed hero stood these last WAY_MS
-  const packs = new Map();   // pocket -> { near: heroes are at it, since, down: since when it rests, asked, trail: how far the nearest was of late }
-  const units = new Map();   // unit -> { dx, dy: how far from its tile it was last drawn, at, run: { dx, dy } it began its run from, own: it came up at home }
+  let hunt = null, places = [], at = new Map(), way = [];   // at: a tile -> { p, i }; way: where the viewed hero stood these last WAY_MS
+  const packs = new Map();   // pocket -> { near: heroes are at it, since, asked, roused: one of it was off to the fight, stood: each one's last frame on its tile }
+  const units = new Map();   // unit -> { dx, dy: how far from its tile it was last drawn, at, p: the pocket it rests in }
   const read = (huntId) => {
     if (hunt === huntId) return;
     hunt = huntId; at = new Map(); packs.clear(); units.clear(); way = [];
     places = huntId && groundOfHunt(huntId) ? placesOf(huntId) : [];
-    places.forEach((pl, p) => { if (pl) pl.pack.forEach((s, i) => at.set(s.x + ',' + s.y, { p, i })); });
+    places.forEach((pl, p) => { if (pl) pl.spots.forEach((s, i) => at.set(s.x + ',' + s.y, { p, i })); });
   };
   /* PL1, asked once a frame a pocket */
   const packOf = (p, heroes, now) => {
     const had = packs.get(p);
     if (had && had.asked === now) return had;
-    const { mid, need } = places[p], live = had && now >= had.asked && now - had.asked <= STALE_MS;
-    const far = heroes.reduce((n, h) => Math.min(n, Math.hypot(mid.x - h.x, mid.y - h.y)), Infinity);
-    /* how fast the nearest comes on (tiles a ms), off where it was PACE_MS ago; first seen, he may be at a full walk */
-    const trail = live ? had.trail : [];
-    trail.push({ far, at: now });
-    while (now - trail[0].at > PACE_MS) trail.shift();
-    const comes = trail.length > 1 && trail[0].far < NOTICE * 2 ? (trail[0].far - far) / (now - trail[0].at) : 0;
-    const near = live && had.near ? far <= LEAVE : far <= CLOSE || (far <= NOTICE && (!live || (far - OPENS) <= comes * need));
-    const pack = live && had.near === near ? had : { near, since: live ? now : -Infinity, down: near && had ? had.down : live ? now : -Infinity, asked: now, trail };   // first seen with heroes at it: it is home already
+    const { spots } = places[p], { grid } = huntGroundOf(hunt), live = had && now >= had.asked && now - had.asked <= STALE_MS;
+    const near = (live && now - had.roused < ROUSED_MS) || heroes.some((h) => spots.some((s) => Math.hypot(s.x - h.x, s.y - h.y) <= SEES && los(grid, { x: Math.round(h.x), y: Math.round(h.y) }, s)));
+    const pack = live && had.near === near ? had : { near, since: live ? now : -Infinity, asked: now, roused: live ? had.roused : -Infinity, stood: live ? had.stood : [] };
     pack.asked = now;
     packs.set(p, pack);
     return pack;
   };
-  /* what one at `spot` does at `now`, `i` in its pack: { dx, dy (from the spot), dir, anim, frame } */
+  /* what one at `spot` does at `now`, `i` in its pack: { dx, dy, dir, anim, frame } */
   const doing = (spot, i, since, now, clips, frames) => {   // standing: the scene's own idle, breath and all
     const { what, dir } = spot, falls = clips.death ? frames('death', dir) : 0, t = now + i * 1370;
     const idle = (d) => ({ dx: 0, dy: 0, dir: d, anim: 'idle', frame: 0 });
@@ -129,8 +106,8 @@ export function createPackLife() {
     }
     return idle(dir);
   };
-  /* a walk drawn over (dx, dy), `left` tiles of it to go at `speed` */
-  const stride = (dx, dy, left, speed, clips) => ({ dir: sideOf(dx, dy), anim: clips.walk ? 'walk' : 'idle', frame: clips.walk ? Math.floor(800 - (left * (clips.walk.fps || 10)) / Math.min(speed, 3)) : 0 });
+  /* a walk drawn over (dx, dy), `left` tiles of it to go */
+  const stride = (dx, dy, left, clips) => ({ dir: sideOf(dx, dy), anim: clips.walk ? 'walk' : 'idle', frame: clips.walk ? Math.floor(800 - (left * (clips.walk.fps || 10)) / BACK) : 0 });
   return {
     /**
      * Monster `u` at its place `p`: null (the scene draws it as ever), or how far from it to draw it (dx, dy) and its pose { dir, anim, frame } or
@@ -140,38 +117,30 @@ export function createPackLife() {
       read(o.huntId);
       if (!at.size) return null;
       const last = units.get(u), was = last && now >= last.at && now - last.at <= STALE_MS ? last : null;
-      const own = p.moving || o.fights ? null : at.get(p.x + ',' + p.y);
-      const keep = (r, run) => { units.set(u, { dx: r.dx, dy: r.dy, at: now, run }); return r; };
-      const pack = own && packOf(own.p, o.heroes, now);
-      if (!own || (was && was.met && pack.near)) {   // PL3, and once met it stands where the engine has it
-        const far = was ? Math.hypot(was.dx, was.dy) : 0, left = far - (was ? ((far < 1 && (p.moving || o.fights) ? DRIFT : RUN) * (now - was.at)) / 1000 : 0);
+      const own = p.moving || o.fights ? null : at.get(p.x + ',' + p.y), far = was ? Math.hypot(was.dx, was.dy) : 0;
+      if (!own) {   // PL3
+        const left = far - (was ? (DRIFT * (now - was.at)) / 1000 : 0);
+        if (was && was.p >= 0 && packs.get(was.p)) packs.get(was.p).roused = now;
         if (left <= 0) { units.delete(u); return null; }
         const r = { dx: (was.dx * left) / far, dy: (was.dy * left) / far };
-        units.set(u, { ...r, at: now, met: true });
-        return p.moving || o.fights ? r : { ...r, ...stride(-r.dx, -r.dy, left, RUN, o.clips) };
+        units.set(u, { ...r, at: now, p: -1 });
+        return r;
       }
-      const { spots, needs, need, stand: stands } = places[own.p], spot = spots[own.i], sx = spot.x - p.x, sy = spot.y - p.y;
-      const lay = lies(spot) ? RISE_MS : 0, mine = now - pack.since - (need - EARLY_MS - needs[own.i]), run = was && !was.own ? was.run || was : null;
-      if (!pack.near || (run && mine < 0)) {   // at rest, or not yet its turn to go
-        const d = doing(spot, own.i, pack.down, now, o.clips, o.frames), to = { dx: sx + d.dx, dy: sy + d.dy };
-        const gx = was ? to.dx - was.dx : 0, gy = was ? to.dy - was.dy : 0, gap = Math.hypot(gx, gy), step = was ? (BACK * (now - was.at)) / 1000 : 0;
-        if (gap <= step + 0.05) return keep({ ...d, ...to });
-        const r = { dx: was.dx + (gx * step) / gap, dy: was.dy + (gy * step) / gap };   // PL4
-        return keep({ ...r, ...stride(gx, gy, gap, BACK, o.clips) });
+      const keep = (r) => { units.set(u, { dx: r.dx, dy: r.dy, at: now, p: own.p }); return r; };
+      const pack = packOf(own.p, o.heroes, now), spot = places[own.p].spots[own.i], mine = now - pack.since - own.i * STAGGER_MS;
+      pack.stood[own.i] = now;
+      const step = was ? (BACK * (now - was.at)) / 1000 : 0;
+      if (!pack.near || mine < 0) {
+        const alone = spot.mate >= 0 && !(now - (pack.stood[spot.mate] ?? -Infinity) <= STALE_MS);   // a small pull may bring one of a pair
+        const d = doing(alone ? { ...spot, what: 'watch' } : spot, own.i, pack.near ? -Infinity : pack.since, now, o.clips, o.frames);
+        const gx = was ? d.dx - was.dx : 0, gy = was ? d.dy - was.dy : 0, gap = Math.hypot(gx, gy);
+        return keep(gap <= step + 0.05 ? d : { dx: was.dx + (gx * step) / gap, dy: was.dy + (gy * step) / gap, ...stride(gx, gy, gap, o.clips) });   // PL4
       }
+      if (far > step) return keep({ dx: was.dx * (1 - step / far), dy: was.dy * (1 - step / far), ...stride(-was.dx, -was.dy, far - step, o.clips) });   // a pacer comes back to its tile
+      const n = lies(spot) && o.clips.death ? o.frames('death', spot.dir) : 0, up = n >= 4 ? (spot.what === 'graze' ? 2 : n - 3) - Math.floor((mine * UP_FPS) / 1000) : 0;
+      if (up > 0) return keep({ dx: 0, dy: 0, dir: spot.dir, anim: 'death', frame: up });
       const f = o.heroes.reduce((m, h) => (!m || Math.hypot(h.x - p.x, h.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? h : m), null);
-      const face = f ? { hx: f.x - p.x, hy: f.y - p.y } : {};
-      const stand = stands[own.i], home = () => { const r = { ...(run ? stand : { dx: 0, dy: 0 }), ...face }; units.set(u, { dx: r.dx, dy: r.dy, at: now, run, own: !run }); return r; };
-      if (!run) return home();
-      if (mine <= lay) {
-        const n = o.clips.death ? o.frames('death', spot.dir) : 0, up = lay && n >= 4 ? Math.min(spot.what === 'graze' ? 2 : n - 3, Math.floor((1 - mine / lay) * n)) : 0;
-        return keep({ dx: run.dx, dy: run.dy, ...(up > 0 ? { dir: spot.dir, anim: 'death', frame: up } : face) }, run);
-      }
-      const all = needs[own.i] - lay, k = 1 - Math.min(1, (mine - lay) / all);
-      if (k <= 0) return home();
-      const gx = run.dx - stand.dx, gy = run.dy - stand.dy, far = Math.hypot(gx, gy);
-      if (far < 0.05) return keep({ dx: run.dx, dy: run.dy, ...face }, run);
-      return keep({ dx: stand.dx + gx * k, dy: stand.dy + gy * k, ...stride(-gx, -gy, far * k, (far * 1000) / all, o.clips) }, run);
+      return keep({ dx: 0, dy: 0, ...(f ? { hx: f.x - p.x, hy: f.y - p.y } : {}) });
     },
     /** The tiles of the pack at rest the viewed hero (tiles) is walking to at `now`, the nearest within AHEAD of the way it goes; null with none (PL2). */
     ahead(hero, now) {

@@ -1,8 +1,67 @@
+## v0.3.58 — 2026-12-28 (Żywsze polowania)
+
+**Jest teraz 30 zdolności ostatecznych.** Ma ją każde drzewko talentów oprócz trzech drzewek Miecza. Bohater dostaje ją za darmo z ósmym punktem talentu w drzewku, niezależnie od wybranego tam Talentu.
+- Bohater może mieć na pasku akcji jedną zdolność ostateczną naraz. Dodaj ją z okna Talentów.
+- Jeśli pasek akcji bohatera nie był nigdy zmieniany, zdolność ostateczna już na nim jest. Jeśli był, wybierz Dodaj zdolność ostateczną w Zadaniach.
+- Bohaterowie, którzy mieli wybraną zdolność ostateczną, zachowują ją i mają teraz także polecany tam Talent.
+
+**Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
+
+**Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
+
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
+
+**Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
+
+**Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
+
+**Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Bohaterowie najpierw biorą własne runy, a potem w trakcie polowania kupują Proste, po 1 gp za 2 użycia.
+- Pełny Krąg i Krąg Żniw nakładają teraz Krwawienie. Ich cios zadaje o 40% mniej obrażeń niż wcześniej.
+- Przebicie i Kolczasty Oszczep zadają około dwa razy więcej obrażeń. Przebicie trafia do 3 wrogów zamiast 2.
+
+**W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
+
+**Załóż ulepszenia wybiera lepsze Rzadkie.** Zakłada teraz lepszy Rzadki przedmiot, nawet jeśli jedna statystyka spada, i pokazuje, co spada.
+
+**Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
+
+**Pierścienie i kolczyki na 30. Poziom.** Sklep sprzedaje trzy nowe pierścienie i dwie nowe pary kolczyków po 45 000 gp.
+
+**„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
+
+**Blask Żaru jest tańszy.** Kosztuje około 300 000 gp zamiast około 2 milionów. Blask Stali kosztuje teraz około 6 milionów gp zamiast około 4 milionów. Blaski zmieniają tylko wygląd broni.
+
+**Kontynuuj polowanie jest bezpieczniejsze.** Wybiera teraz łowisko, na którym drużyna zdobyła najwięcej XP Poziomu. Przechodzi na trudniejsze łowisko dopiero po polowaniu bez śmierci na nim albo na innym, co najmniej równie trudnym, przy tym samym Ryzyku. W przeciwnym razie drużyna poluje znów na tym samym łowisku.
+
+**Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
+
+**Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
+
+**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z każdym bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
+
+**W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
+
+**Mniejsze zmiany.**
+- W oknie „Wszyscy bohaterowie” w Ekwipunku nowy przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
+- Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
+- Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
+- Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
+- Zapasy pokazują, ile jedzenia i napojów jest w Magazynie. Bohaterowie sami z nich korzystają na polowaniach.
+- Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
+- Na moście w mieście bawi się pies. Patrz pod nogi.
+- Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
+- Listę zmian można czytać w grze: otwórz Menu i wybierz „Lista zmian”.
+- Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
+- Dziesiątki mniejszych poprawek, głównie dla małych laptopów, pełnych toreb i uciętych napisów.
+
+## v0.3.57 — 2026-12-28 (Poprawki świątecznego okna i Targu)
+
+- Świąteczne okno nie drży już na mniejszych ekranach.
+- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
+
 ## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
 
 **Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.
-
-**Twórz Mistrzowski ekwipunek.** Kowalstwo i Stolarstwo pozwalają zmienić zwykłą część ekwipunku w Mistrzowską, o 10 poziomów przedmiotu wyższą. Praca zużywa sztabki lub deski i zawsze się udaje. Pierwsze pięć to Stalowy Miecz, Stalowy Młot Bojowy, Stalowy Napierśnik, Wierzbowy Kostur i Wierzbowy Długi Łuk. Możesz też przenieść Cechę z przedmiotu Rzadkiego na przedmiot Mistrzowski.
 
 **Hartowanie jest dwa razy mocniejsze.** Każda ranga daje teraz 4 poziomy przedmiotu zamiast 2, także te, które już masz. Rangi od 2 do 5 otwierają się na poziomach 50, 75, 100 i 125 zamiast 80, 120, 160 i 200. Ceny się nie zmieniły.
 

@@ -132,7 +132,7 @@ declare
     'hr_ledger_hours_state',
     /* the company's plan lines and each hero's plan (1051-company-start.sql): no row is the defaults, which a wiped account starts on;
        hero_plans keys on player_state, so it goes in the same TRUNCATE */
-    'company_plans', 'hero_plans',
+    'company_plans', 'hero_plans', 'hunt_start_kept',
     /* each company's trade XP (1059-company-trades.sql): the one copy every hero's trade rows project; it goes with player_skills */
     'company_trades',
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes
@@ -146,6 +146,8 @@ declare
     'hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck',
     /* the half minute before each death (2700-death-replay.sql): each row keys on a hunt the wipe clears */
     'death_replays',
+    /* Boss Trials (3281-boss-trials.sql): the tries and the week's best scores of heroes the wipe clears; both key on player_state */
+    'hr_trial_tries', 'hr_trial_best', 'hr_trial_weeks',
     /* the arena (3200-arena.sql, 3201-arena-ladder.sql): saved parties and fights name heroes the wipe clears by slot, and the ratings and their log are theirs */
     'arena_parties', 'arena_fights', 'arena_ranks', 'arena_rank_log',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
@@ -255,7 +257,7 @@ declare
     'hr_hunt_cover_items', 'hr_hunt_end_reasons', 'hr_hunt_ground_spawns', 'hr_hunt_grounds', 'hr_hunt_kill_bounds', 'hr_hunt_lanes', 'hr_hunt_limits',
     'hr_hunt_resumable_kinds', 'hr_hunt_role_rules', 'hr_hunt_roles', 'hr_hunt_roster', 'hr_hunt_set_options', 'hr_hunt_shields', 'hr_hunt_spawns',
     'hr_hunt_stances', 'hr_hunt_supplies', 'hr_hunt_target_modes', 'hr_hunt_travel', 'hr_hunt_vendor_value', 'hr_hunt_weapon_roles', 'hr_hunt_weapons',
-    'hr_hunt_world_shape', 'hr_hunts', 'hr_item_buffs', 'hr_item_cuts', 'hr_item_slots', 'hr_items', 'hr_ledger_config', 'hr_level_curve', 'hr_market_config',
+    'hr_hunt_world_shape', 'hr_hunts', 'hr_item_buffs', 'hr_item_cuts', 'hr_item_slots', 'hr_items', 'hr_ledger_config', 'hr_level_curve', 'hr_market_config', 'hr_call_config',
     'hr_market_premium_items', 'hr_name_blocklist', 'hr_outfit_dyes', 'hr_outfits', 'hr_players_online_cache', 'hr_plot_tier', 'hr_premium_login_reward',
     'hr_qm_offers', 'hr_recruit_jobs', 'hr_recruit_names', 'hr_recruit_rules', 'hr_room_perks', 'hr_runes', 'hr_server_secrets', 'hr_session_modes', 'hr_settings', 'hr_shop_supply_offers', 'hr_skill_curve', 'hr_flame_skill_curve', 'hr_skills',
     'hr_stamina_refill_rule', 'hr_start_equipment', 'hr_start_inventory', 'hr_start_kit', 'hr_start_kit_lines', 'hr_start_body', 'hr_start_skill_xp', 'hr_state_sections', 'hr_storage_chests',
@@ -306,6 +308,8 @@ declare
     'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
     /* the Clan Boss's numbers and his attacks (2785-clan-boss.sql) */
     'hr_clan_boss_rule', 'hr_clan_boss_attacks',
+    /* Boss Trials' bosses and the titles each gives (3281-boss-trials.sql) */
+    'hr_trial_bosses',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */

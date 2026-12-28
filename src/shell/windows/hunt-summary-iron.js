@@ -34,7 +34,7 @@ export function ironTown(ctx, town) {
   /* EVERY HERO IS ABOVE THE GROUND'S LEVELS: the next one leads the foot, and Hunt Again stands beside it (outside audit 2026-12-25: a party
      back from its first night at Level 16 was led into the Sewer, Levels 5 to 9, again, the next ground hidden behind its unopened Rares) */
   const past = town.primary !== 'party' && town.steps.some((s) => s.id === 'ground' && !s.done && s.past);
-  return { steps: town.steps, list: [], primary: past || town.primary === 'ground' ? 'ground' : town.primary === 'party' ? 'party' : 'again', beside: past && town.primary !== 'ground' };
+  return { waits: town.waits === true, steps: town.steps, list: [], primary: past || town.primary === 'ground' ? 'ground' : town.primary === 'party' ? 'party' : 'again', beside: past && town.primary !== 'ground' };
 }
 
 /* a party that left its hunt lands in town a hero at a time, up to a flush apart */

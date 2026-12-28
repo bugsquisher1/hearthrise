@@ -17,7 +17,7 @@ import { DIMS, EPS, judgePiece, loadoutNeeds, perkOf, perksIn } from '../core/up
 import { offWayFor } from '../core/prize-fit.js';
 import { kindOf as pieceKind } from '../core/drop-rate.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
-import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
+import { CUT_IDS, MASTERWORK_BASES, baseOfCut, masterworkOf } from '../data/gear-cuts.js';
 import { disciplineOf, roleKeyOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
@@ -26,6 +26,7 @@ import { expandItemSlot } from '../data/gathering.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
+import { isShutItem } from '../session/open-jobs.js';
 import { levelOf as heroLevelOf } from '../session/character-sections.js';
 import { itemName } from './widgets/bits.js';
 import { itemTraits } from '../render/source-names.js';
@@ -38,10 +39,19 @@ const RANK = Object.freeze({ upgrade: 0, sidegrade: 1, later: 2 });
    hero's answers are kept until its worn set, Level, skills or Trait pieces change (the input read whole, without the bag, is the key). Two sets
    are kept: the hero as it stands, and dressed from its bag (`equipment`, the Shop's shelves) */
 const MEMO = new WeakMap();
+/* ...and that input itself is read once a record (every envelope and residue write replaces it whole): sixty finds for four heroes read it 240 times, half of what
+   opened the Hunt Report (2026-12-27) */
+const READS = new WeakMap();
+function readFor(cs, equipment) {
+  const kept = (READS.get(cs) || []).filter((r) => r.record === cs.record), had = cs.record && kept.find((r) => r.equipment === equipment);
+  if (had) return had;
+  const input = wearInput(cs, { bag: [], equipment }), r = { record: cs.record, equipment, input, key: JSON.stringify(input) };
+  if (cs.record) READS.set(cs, [r, ...kept].slice(0, 2));
+  return r;
+}
 /** One find read for one hero (judgePiece on the hero's own sections; `equipment` read as worn instead of its own), or null. */
 export function judgeFor(cs, id, equipment) {
-  const input = wearInput(cs, { bag: [], equipment });
-  const key = JSON.stringify(input), kept = MEMO.get(cs) || [];
+  const { input, key } = readFor(cs, equipment), kept = MEMO.get(cs) || [];
   let m = kept.find((x) => x.key === key);
   if (!m) { m = { key, at: new Map() }; MEMO.set(cs, [m, ...kept].slice(0, 2)); }
   if (!m.at.has(id)) m.at.set(id, judgePiece(input, id));
@@ -175,6 +185,7 @@ function weaponKind(id) {
  *   another way       offWayKept: armor of another weight at the hero's item Level or over, a plain weapon, shield or spellbook of another kind at the worn
  *                     weapon's or over: the best one of a slot and kind
  *   another weapon    the best of each other kind the hero's own skill swings, of any Level
+ *   a Masterwork's    one plain piece whose Masterwork is an upgrade for a hero (data/gear-cuts.js MASTERWORK_BASES), while its job is open
  */
 export function keepsOf(cs, bag, heroes) {
   const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
@@ -205,6 +216,8 @@ export function keepsOf(cs, bag, heroes) {
     if (key && (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had]))) best.set(key, id);
   }
   for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);
+  /* ...and one plain piece whose Masterwork a hero would put on, though the plain one is an upgrade for nobody (Tyler 2026-12-27: so a good base is not sold unread) */
+  for (const { id } of bag) if (!keeps.has(id) && MASTERWORK_BASES.includes(id) && !isShutItem(masterworkOf(id)) && list.some((h) => (judgeFor(h, masterworkOf(id)) || {}).verdict === 'upgrade')) claim(id, 1);
   return keeps;
 }
 

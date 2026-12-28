@@ -93,8 +93,9 @@ const cases = {
     if (B.bladesHome(x.h, 0) !== 0 || B.bladesAway(x.h, 0) !== 0) return 'nine blades cutting leave ' + B.bladesHome(x.h, 0) + ' home and ' + B.bladesAway(x.h, 0) + ' to call';
     if (M.abilities.gateOf(x.h, x.inst.heroes[1], row, x.sc.atMs, x.inst) === null) return 'Called Home was ready with nothing it could call';
     B.callBlades(x.h, 0); B.sendBlades(x.h, 3, 0, 1000);
-    if (B.bladesHome(x.h, 3900) !== 0) return 'a held blade was called home or taken by another ability';
-    return B.bladesHome(x.h, 4000) === 3 ? null : 'the blades did not come home by themselves';
+    const back = M.AD.ABILITIES.every_blade.awayMs;
+    if (B.bladesHome(x.h, back - 100) !== 0) return 'a held blade was called home or taken by another ability';
+    return B.bladesHome(x.h, back) === 3 ? null : 'the blades did not come home by themselves';
   },
   'three-ways': (M) => {
     const x = facing(M, NEAR), y = facing(M, [NEAR[0]]);
@@ -116,10 +117,11 @@ const cases = {
   'every-blade': (M) => {
     const x = facing(M, [...NEAR, { x: 16, y: 3 }]), took = [];
     x.cast('every_blade');
-    for (let s = 1; s <= 5; s++) { const n = lost(x.mons[0]); x.to(s * 1000); took.push(lost(x.mons[0]) - n); }
+    const last = M.AD.ABILITIES.every_blade.awayMs / 1000 - 1;
+    for (let s = 1; s <= last + 2; s++) { const n = lost(x.mons[0]); x.to(s * 1000); took.push(lost(x.mons[0]) - n); }
     if (lost(x.mons[3])) return 'it cut an enemy four tiles off';
     if (!(took[0] > 0 && took[0] === took[1] && took[1] === took[2])) return 'the seconds took ' + took;
-    return took[3] >= took[0] * 2.9 && took[4] === 0 ? null : 'the last cut is no fall: ' + took;
+    return took[last - 1] === took[0] && took[last] >= took[0] * 2.9 && took[last + 1] === 0 ? null : 'the last cut is no fall: ' + took;
   },
   'dead-center': (M) => {
     const j = hero(M, 1, 12, 3, { ...BIG, ...BLADES }), k = hero(M, 2, 11, 3, { ...BIG, role: 'mage', maxHit: 100 }), m = mon(M, 10, 0, 13, 3, { ...BIG, target: 1 });

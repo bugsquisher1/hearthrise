@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/level-moment.js src/world/render/moment-light.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -86,6 +86,12 @@
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
 //   SC-44 THE WIND ON AN OPEN GROUND (src/data/world/hunt-wind.js): each row names a real hunting ground and real tones, its ripples lie on open brook only,
 //         its wheat bends as a gust passes and stands up again, dust rises only from walking feet in a dirt yard, and Particles off leaves the brook alone
+//   SC-45 WHAT NEVER QUITE STANDS STILL (src/data/world/hunt-stir.js): water, steam, sparks, mist. Every row names things its ground has; a moved piece of painted water
+//         stays on open water inside one square of the canvas and off whatever lies on it; steam and smoke never cross a body; Particles off leaves the water alone
+//   SC-46 A GROUND'S OTHER LOOKS (src/data/world/ground-looks.js): picked from the server's clock, so every party there sees the same one, and kept while it is on screen; most of the time the ground is as it is; a look changes no tile a
+//         hero walks, no monster and nothing that stands there, and its paint covers its own part of the ground only
+//   SC-47 NO FIGHT STANDS IN A STILL PICTURE (a real hunt filmed 2026-12-27: nothing moved at the Tanyards' first fight): round every pack of every ground, in the part of the picture
+//         no window covers, the ground itself moves
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
 //         client_state holds it) draws each effect at its OWNER's opacity: the viewed hero's, another hero's, a monster's (0 draws
@@ -104,9 +110,13 @@
 //   SC-24 THE FALL IS SEEN (src/session/fall-hold.js F1-F3): a died end of a watched hunt holds the hunt view and the Defeated
 //         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
 //   SC-38 A NEW MAX IS NO WOUND: a full monster resized by a depth step stays full while the screen crosses from one batch to the next, and a dead one reads 0 until it stands again
-//   SC-41 A FOUND TRAIT PIECE FALLS AS ITS SEAL (?ui=iron): from the next body whatever the pace, the best first, longer on the ground than the rest; a Very
-//         Rare or a Signature in a column of light; never one found off the screen, on another hunt, or while Loot is Hidden
+//   SC-41 A FOUND TRAIT PIECE FALLS AS ITS SEAL (?ui=iron): from the next body whatever the pace, the best first, longer on the ground than the rest,
+//         in the light of its rarity, taller and longer the rarer it is (owner 2026-12-26); never one found off the screen, on another hunt, or while Loot is Hidden
+//   SC-45 A LEVEL STANDS IN LIGHT (level-moment.js): the viewed hero's and the same player's others', each once, never one gained off the screen, by no
+//         setting hidden; only the viewed one is `own` (the chime, the big words)
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
+//   SC-46 CAPTAIN HASK'S DEATH (Tyler 2026-12-27, src/data/boss-look.js): under his enrage line he burns; as he dies he kneels facing you, drawn among the living and
+//         never faded, breaks up, and is gone; no puff hides him, his name and his drops come when he has broken up, the drops of a rat at once
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
@@ -163,15 +173,22 @@ async function load(base) {
     RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
     MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
+    HL: await u('src/data/world/hunt-light.js'),
+    PL: await u('src/data/world/pool-light.js'),
     WI: await u('src/world/core/wind.js'),
     WID: await u('src/data/world/hunt-wind.js'),
+    ST: await u('src/world/core/stir.js'),
+    GR: await u('src/data/hunt-grounds.js'),
+    STD: await u('src/data/world/hunt-stir.js'),
+    GL: await u('src/data/world/ground-looks.js'),
+    HD: await u('src/world/hunt-door.js'),
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
     HS: await u('src/hunt-view/hunt-sounds.js'),
     SW: await u('src/data/sound-switches.js'),
   };
-  M.P = await u('src/hunt-view/pulls.js'); M.LF = await u('src/hunt-view/loot-fall.js'); M.PS = await u('src/session/piece-sections.js');
+  M.P = await u('src/hunt-view/pulls.js'); M.LF = await u('src/hunt-view/loot-fall.js'); M.LM = await u('src/hunt-view/level-moment.js'); M.ML = await u('src/world/render/moment-light.js'); M.SF = await u('src/hunt-view/scene-fx.js'); M.FQ = await u('src/hunt-view/fx-queue.js'); M.PS = await u('src/session/piece-sections.js');
   M.SEC = await u('src/session/hunt-sections.js');
   const { isRareItem } = await u('src/core/rare-items.js'), { ITEMS } = await u('src/data/items.js');
   M.RARE = Object.keys(ITEMS).find(isRareItem);
@@ -326,6 +343,7 @@ async function rules(M) {
   { // SC-37: EVERY BOSS'S FALL IS SAID (Tyler 2026-12-20: "All bosses should get a kill moment you can see right?"): his name, big, for 3 s, whether or not the
     // pose flags him a boss (one that came after the last save is not listed); a regular monster's fall is not said
     const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href + V);
+    const LOOK = await import(pathToFileURL(join(ROOT, 'src/data/boss-look.js')).href + V), { HUNT_ART_ALIAS: ALIAS } = await import(pathToFileURL(join(ROOT, 'src/data/monster-art.js')).href + V);
     const bosses = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), bad = [];
     ok('SC-37', bosses.length >= 20, 'CONTROL: the bestiary lists its bosses, got ' + bosses.length);
     for (const kind of [...bosses, 'rat']) {
@@ -337,10 +355,32 @@ async function rules(M) {
       const died = clock.t = C0 + DELAY + 60000; v.at(died);
       v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
       const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated.'); };
-      const got = [said(600), said(2800), said(3600)].join();
+      const late = (LOOK.BOSS_FALL[ALIAS[kind] || kind] || {}).lootMs || 0;   // Captain Hask breaks up first (SC-46)
+      const got = [said(late + 600), said(late + 2800), said(late + 3600)].join();
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }
     ok('SC-37', !bad.length, 'a boss falls unsaid, or a rat is announced (at 0.6, 2.8 and 3.6 s): ' + bad.join('; '));
+  }
+
+  { // SC-46: Captain Hask enraged, and his own death
+    const LOOK = await import(pathToFileURL(join(ROOT, 'src/data/boss-look.js')).href + V), row = LOOK.BOSS_FALL.captain_hask;
+    const play = async (kind, hp) => {
+      const clock = { t: C0 }, body = envelope(7, S0), u = body.hunt.pose.units.find((x) => x.u === 103);
+      Object.assign(u, { kind, hp, hp_max: 100 });
+      const cs = session(M, clock, [body]); await cs.load();
+      return { clock, v: viewer(M, cs) };
+    };
+    for (const [hp, want] of [[24, true], [40, false]]) {
+      const { clock, v } = await play('captain_hask', hp); clock.t = C0 + DELAY + 60000;
+      const q = unitOf(v.at(clock.t), 103); ok('SC-46', !!q && (q.rage !== undefined) === want, 'at ' + hp + '% health he is ' + (want ? 'calm' : 'enraged'));
+    }
+    const { clock, v } = await play('captain_hask', 24), died = clock.t = C0 + DELAY + 60000; v.at(died);
+    v.scene.onEvent({ key: 'i:sc46', id: 'sc46', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
+    const look = (ms) => { clock.t = died + ms; const f = v.at(clock.t); return { q: unitOf(f, 103), f }; }, puff = look(80).f.fx.map((e) => e.id), a = look(600), b = look(row.heldMs - 50), c = look(row.heldMs + row.ashMs / 2), d = look(row.allMs + 50);
+    ok('SC-46', a.q && a.q.anim === 'kneel' && a.q.dir === 's' && b.q.frame === 6 && b.q.ash === 0 && b.q.alpha === 1 && b.q.veil === 1 && c.q.ash > 0.4 && c.q.alpha === 1 && !d.q, 'he dies as ' + JSON.stringify([a.q, b.q, c.q, d.q].map((q) => q && [q.anim, q.dir, q.frame, q.ash, q.alpha, q.veil])));
+    ok('SC-46', !puff.length, 'a puff hides him: ' + puff);
+    const placed = M.K.composeFrame(M.map, M.book, { hero: null, units: [a.q], t: 0 }, { ox: 0, oy: 0, w: 1200, h: 1200 }, M.tables, 32).sprites.find((s) => s.id === 'captain_hask');
+    ok('SC-46', placed && placed.row > 0 && placed.veil, 'he lies under everyone\'s feet as he dies');
   }
 
   { // SC-21: a monster on the tile straight north of the standing hero is drawn aside (scene.js S12), never on his head
@@ -1291,10 +1331,13 @@ async function rules(M) {
     ok('SC-31', list.atmos && list.atmos.floor.length === d0.floor.length, 'the hunt\'s draw list must carry its air');
   }
 
+  /* a row's map: a ground's own, or one of its looks ('<map>:<look>') */
+  const rowNamed = (id, maps = M.MAPS.WORLD_MAPS) => { const row = maps.find((m) => m.id === id.split(':')[0]); return row && id.includes(':') ? M.GL.lookRows(row)[id] : row; };
+
   { // SC-44: THE WIND (src/data/world/hunt-wind.js, src/world/core/wind.js), over every ground that has a row
     const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
     for (const [id, row] of Object.entries(M.WID.HUNT_WIND)) {
-      const src = [...M.MAPS.WORLD_MAPS, ...M.MAPS.STAGED_MAPS].find((m) => m.id === id);   // a ground painted before it opens has its wind waiting for it
+      const src = rowNamed(id, [...M.MAPS.WORLD_MAPS, ...M.MAPS.STAGED_MAPS]);   // a ground painted before it opens has its wind waiting for it
       ok('SC-44', !!src && src.kind === 'hunt', id + ' must be a hunting ground');
       const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 };
       const at = (t, o) => M.WI.windDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o), all = (d) => d.floor.concat(d.air, d.glow);
@@ -1313,6 +1356,82 @@ async function rules(M) {
     const farm = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'wickstead'), M.tables), [wx, wy, ww, wh] = M.WID.HUNT_WIND.wickstead.gust.beds[0].box;
     const ears = Array.from({ length: 80 }, (_, k) => M.WI.windDraws(farm, k * 125, { ox: wx * 32, oy: wy * 32, w: ww * 32, h: wh * 16 }, 32, { floor: [], air: [], glow: [] }).floor.filter((r) => r.tone === 'atmos-ear').length);
     ok('SC-44', Math.max(...ears) > 20 && Math.min(...ears) === 0, 'the wheat must bend and stand up again: ' + Math.min(...ears) + ' to ' + Math.max(...ears) + ' ears');
+  }
+
+  { // SC-45: WHAT NEVER QUITE STANDS STILL (src/data/world/hunt-stir.js, src/world/core/stir.js), over every ground that has a row
+    const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8'), beat = M.WID.WIND_BEAT_MS, SQUARE = 512, all = (d) => d.floor.concat(d.air, d.glow);
+    for (const [id, row] of Object.entries(M.STD.HUNT_STIR)) {
+      const src = rowNamed(id);
+      ok('SC-45', !!src && src.kind === 'hunt', id + ' must be an open hunting ground');
+      const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 }, at = (t, o) => M.ST.stirDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o);
+      for (const q of [...(row.rise || []), ...(row.wink || [])]) ok('SC-45', !!q.at || map.objects.some((o) => o.id === q.of), id + ': nothing called ' + q.of + ' stands there');
+      const some = all(at(9000)), off = all(at(9000, { bits: 'off' })), less = all(at(9000, { bits: 'less' })), wet = row.swell || row.foam || row.flow || row.bubble;
+      ok('SC-45', some.length > 0 && some.every((r) => [r.x, r.y, r.w, r.h, r.n].every(Number.isInteger) && r.w > 0 && r.h > 0 && css.includes('--world-' + r.tone + ':')), id + ': every piece is whole art px in a tone of tokens.css');
+      ok('SC-45', wet ? off.length > 0 && off.length <= less.length && less.length <= some.length : !off.length && less.length < some.length, id + ': Particles off leaves the water alone, Fewer draws fewer: ' + [off.length, less.length, some.length]);
+      ok('SC-45', JSON.stringify(at(9000)) === JSON.stringify(at(9000 + beat / 2)) && [1, 2, 3, 4, 5, 6].some((k) => JSON.stringify(at(9000)) !== JSON.stringify(at(9000 + k * beat))), id + ': it moves on its beat and only on it');
+      /* the water: moved inside one square of the canvas, on open water that nothing lies on */
+      const on = (row.swell || {}).on, lies = new Set(map.objects.flatMap((o) => Array.from({ length: (o.fw || 1) * (o.fh || 1) }, (_, k) => (o.x + (k % (o.fw || 1))) + ',' + (o.y + Math.floor(k / (o.fw || 1))))));
+      for (const t of [9000, 9000 + 3 * beat, 9000 + 6 * beat]) for (const r of all(at(t, { bits: 'off' })).filter((q) => q.take)) {
+        const [x0, x1] = [Math.min(r.x, r.x - r.take), Math.max(r.x, r.x - r.take) + r.w - 1], one = (a, b) => Math.floor(a / SQUARE) === Math.floor(b / SQUARE);
+        ok('SC-45', one(r.x - r.take, r.x - r.take + r.w - 1) && one(r.y, r.y + r.h - 1), id + ': a strip is taken from inside one square of the ground: ' + JSON.stringify(r));
+        if (on && !row.swell.boxes) for (let x = Math.floor(x0 / 32); x <= Math.floor(x1 / 32); x++) { const y = Math.floor(r.y / 32); ok('SC-45', map.ground[y * map.w + x] === on && !lies.has(x + ',' + y), id + ': painted water moves on open water, off what lies on it: ' + [x, y]); }
+      }
+      /* steam and smoke keep off a body standing right over them */
+      const puffs = (row.rise || []).filter((q) => q.kind !== 'spark' && q.of), stand = puffs.flatMap((q) => map.objects.filter((o) => o.id === q.of).map((o) => ({ x: o.x + ((o.fw || 1) - 1) / 2, y: o.y - 0.4 })));
+      const crossing = (units) => { let n = 0; for (let k = 0; k < 12; k++) n += at(9000 + k * 500, { units }).air.filter((r) => stand.some((u) => r.x < (u.x + 0.5) * 32 + 12 && r.x + r.w > (u.x + 0.5) * 32 - 12 && r.y < (u.y + 1) * 32 && r.y + r.h > (u.y + 1) * 32 - 44)).length; return n; };
+      if (stand.length) ok('SC-45', crossing([]) > 0 && crossing(stand) === 0, id + ': steam rises where nobody stands and never over a body: ' + [crossing([]), crossing(stand)]);
+    }
+  }
+
+  { // SC-46: A GROUND'S OTHER LOOKS (src/data/world/ground-looks.js)
+    const { GROUND_LOOKS, LOOK_BOX, LOOK_MS, lookOf, lookRows } = M.GL, NOW = Date.UTC(2026, 11, 27), times = Array.from({ length: 4000 }, (_, k) => NOW + k * LOOK_MS);
+    const rows = { 'hunt-stir': M.STD.HUNT_STIR, 'hunt-wind': M.WID.HUNT_WIND, 'hunt-light': M.HL.HUNT_LIGHT, 'pool-light': M.PL.LIT_SPOTS };
+    for (const [file, r] of Object.entries(rows)) for (const key of Object.keys(r).filter((k) => k.includes(':'))) ok('SC-46', !!rowNamed(key), file + '.js has a row for ' + key + ', which is no look of any ground');
+    for (const [id, looks] of Object.entries(GROUND_LOOKS)) {
+      const src = M.MAPS.WORLD_MAPS.find((m) => m.id === id), base = M.MC.compileMap(src, M.tables), all = lookRows(src), seen = {};
+      for (const at of times) { const got = lookOf(id, at); seen[got] = (seen[got] || 0) + 1; }
+      ok('SC-46', times.every((at) => lookOf(id, at) === lookOf(id, at + LOOK_MS - 1)) && lookOf(id, null) === id && lookOf('mill_cellar', NOW) === 'mill_cellar', id + ': every party finds the same look for the whole stretch, and a ground with no looks has none');
+      ok('SC-46', seen[id] >= times.length * 0.6, id + ': most of the time it must show the ground as it is: ' + JSON.stringify(seen));
+      const cells = (map) => new Map(M.K.groundOf(map, M.book, M.tables, 32).tiles.map((q) => [q.x / 32 + ',' + q.y / 32, q.set + ' ' + q.sx + ',' + q.sy])), plain = cells(base), [bx, by, bw, bh] = LOOK_BOX[id];
+      for (const l of looks) {
+        const key = id + ':' + l.id, map = M.MC.compileMap(all[key], M.tables), own = cells(map), n = (seen[key] || 0) / times.length * 100, t = l.paint && M.book.terrains[l.paint];
+        ok('SC-46', Math.abs(n - l.of) < 2.5, key + ': ' + l.of + ' stretches in a hundred must have it, ' + n.toFixed(1) + ' do');
+        ok('SC-46', map.id === id && map.maskHash === base.maskHash && JSON.stringify([map.path, map.spawns, map.start, map.objects]) === JSON.stringify([base.path, base.spawns, base.start, base.objects]), key + ': a look changes no tile a hero walks and nothing that stands there');
+        ok('SC-46', !l.paint || (!!t && t.cycle[0] === bw && t.cycle[1] === bh), key + ': its paint must be a terrain ' + bw + ' by ' + bh + ' tiles');
+        const changed = [...own].filter(([at, q]) => plain.get(at) !== q).map(([at]) => at.split(',').map(Number)), inBox = changed.filter(([x, y]) => x >= bx && y >= by && x < bx + bw && y < by + bh);
+        ok('SC-46', own.size === plain.size && changed.length === inBox.length && (l.paint ? inBox.length > bw * bh * 0.2 : !inBox.length), key + ': its paint covers its own part of the ground and nothing else: ' + changed.length + ' tiles changed, ' + inBox.length + ' of them its own');
+        ok('SC-46', !!(l.paint || M.HL.HUNT_LIGHT[key]) && !!M.STD.HUNT_STIR[key], key + ': it must look unlike an ordinary day, and move as it should');
+      }
+    }
+    const boot = readFileSync(join(M.base, 'src/world/world-boot.js'), 'utf8'), door = readFileSync(join(M.base, 'src/world/hunt-maps.js'), 'utf8');
+    ok('SC-46', /map: lookOf\(sc\.map, at \|\| Date\.now\(\)\)/.test(boot) && /rows: Object\.assign\(\{\}, \.\.\.DRAWN_MAPS\.map\(\(m\) => lookRows\(m\)\)\), of: lookOf/.test(door), 'the World must ask for the look of the ground it shows, on the server\'s clock');
+    const { ROW_OF, openHunts, lookOf: hereNow } = M.HD, times2 = times.slice(0, 200), odd = times2.find((at) => lookOf('wickstead', at) !== 'wickstead'), even = times2.find((at) => lookOf('wickstead', at) === 'wickstead');
+    openHunts([], {}, null, { rows: lookRows(M.MAPS.WORLD_MAPS.find((m) => m.id === 'wickstead')), of: lookOf });
+    const first = hereNow('wickstead', odd), later = hereNow('wickstead', even); hereNow('town_common', even);
+    ok('SC-46', first !== 'wickstead' && !!ROW_OF[first] && later === first && hereNow('wickstead', even) === 'wickstead', 'a ground must keep the look it opened with while it is on screen, and look again the next time: ' + [first, later]);
+  }
+
+  { // SC-47: NO FIGHT STANDS IN A STILL PICTURE: the ground's own movement (wind, stir, air) seen from every pack, 1440 by 810 at two px a px, the windows of a hunt left out
+    const { HUNT_GROUNDS } = M.GR, W = 360, H = 202.5, hold = (v, half, tiles) => Math.min(tiles * 32 - half, Math.max(half, v)), still = [];
+    for (const src of M.MAPS.WORLD_MAPS.filter((m) => m.kind === 'hunt' && HUNT_GROUNDS[m.id])) {
+      const map = M.MC.compileMap(src, M.tables);
+      for (const [n, p] of Object.values(HUNT_GROUNDS[src.id].pockets).entries()) {
+        const [px, py] = p.pull || [p.spawns[0].x, p.spawns[0].y], cx = hold((px + 0.5) * 32, W, map.w), cy = hold((py + 0.5) * 32, H, map.h), view = { ox: cx - W, oy: cy - H, w: 2 * W, h: 2 * H }, moved = new Set();
+        for (let k = 0; k < 16; k++) {
+          const t = 30000 + k * 375, d = M.AT.atmosDraws(map, t, view, 32, {});
+          M.ST.stirDraws(map, t, view, 32, M.WI.windDraws(map, t, view, 32, d, {}), {});
+          for (const r of d.floor.concat(d.air, d.glow)) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+            const u = x - cx, v = y - cy;   // off the party's frames, the analyzer and the bars below
+            if (Math.abs(u) < W && v > -H && v < 127 && !(u < -195 && v < 27) && !(u > 215 && v < -88)) moved.add(y * 8192 + x);
+          }
+        }
+        /* a flame or a wheel that turns by itself, or a light that flickers, is movement too */
+        const open = (x, y) => { const u = (x + 0.5) * 32 - cx, v = (y + 0.5) * 32 - cy; return Math.abs(u) < W && v > -H && v < 127 && !(u < -195 && v < 27) && !(u > 215 && v < -88); };
+        const turns = map.lights.some((l) => open(l.x - 0.5, l.y - 0.5)) || map.objects.some((o) => open(o.x, o.y) && (!!M.PL.LIT_PROPS[o.id] || !!M.TER.LIGHTS[o.id]) || open(o.x, o.y) && Object.values((M.book.sprite(o.id) || {}).anims || {}).some((a) => a.fps > 0));
+        if (moved.size < 250 && !turns) still.push(src.id + ' ' + n + ' at ' + [px, py] + ': ' + moved.size);
+      }
+    }
+    ok('SC-47', still.length === 0, 'fights where nothing moves round the party (art px in six seconds, 250 at least): ' + still.join('; '));
   }
 
   { // SC-17: the Effects sliders, set in Settings, put with the residue, back on a reload, drawn by owner
@@ -1504,12 +1623,24 @@ async function rules(M) {
     const spread = falls(6, 101);
     ok('SC-39', spread.join() === '1,0,0,1,0,0', 'a save\'s loot is not spread over the bodies it came from: ' + spread);
     ok('SC-39', M.SEC.lootCountsOf({ read: () => ({ hero: { loot: { bones: 1 } }, party: { loot: { bones: 4 } } }) }).bones === 4, 'only one hero\'s share falls out of the party\'s kills');
-    /* SC-41: a found Trait piece falls as its wax seal, whatever the pace, ahead of the rest; a Very Rare's stands in light */
+    /* SC-41: a found Trait piece falls as its wax seal, whatever the pace, ahead of the rest; each in its rarity's light */
     const of = (n) => Object.entries(n).flatMap(([rarity, k]) => Array.from({ length: k }, (_, i) => ({ id: rarity + i, rarity })));
     const fallen = async (n, pick) => (await play(true, pick, null, n && of(n)))(S0 + 575);
     const seal = (f) => drops(f).filter((d) => M.LF.sealOf(d.drop)), purple = await fallen({ very_rare: 1 }), [vr] = seal(purple);
     ok('SC-41', seal(purple).length === 1 && vr.drop === 'seal:very_rare' && vr.rare === 'epic' && vr.beam > 0, 'the Very Rare found does not fall as its seal in a column of light: ' + JSON.stringify(seal(purple)));
-    ok('SC-41', seal(await fallen({ rare: 1 })).map((d) => [d.rare, d.beam]).join() === 'rare,0', 'a Rare falls as no blue seal, or stands in light it has not earned');
+    const blue = seal(await fallen({ rare: 1 }))[0];
+    ok('SC-41', !!blue && blue.rare === 'rare' && blue.beam > 0, 'a Rare falls as no blue seal, or in no light: ' + JSON.stringify(blue));
+    /* the rarer the find, the taller, wider and longer its light; a Rare's is gone before its seal is, so a long hunt stays calm */
+    const lit = (tone, age, o) => M.ML.lightAt(tone, age, o), tones = ['rare', 'epic', 'unique'], tallest = tones.map((x) => lit(x, 1000).tall);
+    ok('SC-41', tallest[0] < tallest[1] && tallest[1] < tallest[2] && lit('rare', 2600) === null && !!lit('epic', 4000) && !!lit('unique', 4000), 'a rarer find stands in no greater light: ' + tallest);
+    ok('SC-41', !!lit('rare', 100).ring && !lit('rare', 100, { calm: true }).ring && lit('epic', 100, { calm: true }).alpha < 1 && lit('unique', 1000, { bits: 'off' }).motes === 0 && lit('unique', 1000, { bits: 'less' }).motes === 2 && lit('unique', 1000).motes === 8,
+      'a light ignores Flashing Effects or Particles');
+    /* SC-45 A LEVEL (level-moment.js): the viewed hero's rings and is said big, a mate's of the same player's stands in the same light and is said small, each once */
+    const rises = M.LM.createLevelMoment(), lvls = (a, b) => [{ slot: 0, unit: 1, level: a }, { slot: 2, unit: 4, level: b }];
+    const said = [rises(lvls(5, 9), 1, true), rises(lvls(6, 9), 1, true), rises(lvls(6, 10), 1, true), rises(lvls(6, 10), 1, true), rises(lvls(7, 11), 1, false), rises(lvls(7, 11), 1, true), rises([{ slot: 2, unit: 1, level: 11 }], 1, true)].map((l) => l.map((r) => [r.unit, r.level, r.own].join(' ')).join('|'));
+    ok('SC-45', said.join() === ',1 6 true,4 10 false,,,,', 'the Levels told are ' + JSON.stringify(said));
+    const glow = M.LM.levelLight(1, S0), shown = M.SF.effectsAt([glow], S0 + 400, { first: [], drawn: new Map([[1, { x: 5, y: 6 }]]), tl: {}, alphaOf: () => 1, soft: true })[0];
+    ok('SC-45', shown && shown.drop === 'light:level' && shown.x === 5 && shown.beam === 400 && shown.calm === true && !M.FQ.hiddenFx(glow, 'peer', { party: 'strong', basic: false, bits: 'off' }), 'the light a Level stands in is not drawn at the hero, or a setting hides it: ' + JSON.stringify(shown));
     ok('SC-41', seal(await fallen({ very_rare: 1 }, 'value')).length === 1 && seal(await fallen({ very_rare: 1 }, 'none')).length === 0, 'Valuables hides a seal, or Hidden shows one');
     ok('SC-41', seal(await fallen(null)).length === 0, 'a seal falls with none found');
     const sealList = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, purple), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32).drops.find((d) => M.LF.sealOf(d.item));
@@ -1587,6 +1718,10 @@ const MUTANTS = [
   ['a number is a new one every frame (SC-22)', 'src/hunt-view/scene.js', 'map((e) => ({ id: e, text: e.text', 'map((e) => ({ id: {}, text: e.text'],
   ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + aside.last(u), y: p.y, dx: 0, dy: big', 'x: p.x, y: p.y, dx: 0, dy: big'],
   ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
+  ['Captain Hask falls as any boss does (SC-46)', 'src/hunt-view/scene.js', 'corpse = fallPose(id, age) || hook.fallAt', 'corpse = hook.fallAt'],
+  ['a puff hides him (SC-46)', 'src/hunt-view/scene.js', "!(ev.type === 'kill' && fallRow(spriteOf(ev.t)))", 'true'],
+  ['he dies under their feet (SC-46)', 'src/world/core/compose.js', 'u.under && u.ash === undefined ? -UNDER', 'u.under ? -UNDER'],
+  ['nobody sees him enraged (SC-46)', 'src/hunt-view/scene.js', 'if (mad !== null) out.rage = mad;', ''],
   ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
   ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
   ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
@@ -1599,9 +1734,9 @@ const MUTANTS = [
   ['the diagonal is dropped', 'src/hunt-view/scene-pose.js', 'const diag = ax && ay && ', 'const diag = false && '],
   ['no flinch on a hit (SC-15)', 'src/hunt-view/scene.js', '    if (struckBy(ev) !== null) hook.hit(ev.t, ', '    if (false) hook.hit(ev.t, '],
   ['a recoil goes toward the blow (SC-15)', 'src/hunt-view/scene.js', 'a && b ? Math.round((b.x - a.x) / d) : 0,', 'a && b ? Math.round((a.x - b.x) / d) : 0,'],
-  ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil) { ', 'if (u.recoil) { d.grey = 0.7; '],
+  ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil && !u.gone) { ', 'if (u.recoil && !u.gone) { d.grey = 0.7; '],
   ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', '(place(u.id, u.x, u.y, { anim, dir, i,', '(place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, { anim, dir, i,'],
-  ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under ? -UNDER : 0,", 'bias: 0,'],
+  ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under && u.ash === undefined ? -UNDER : 0,", 'bias: 0,'],
   ['the bleed badge ignores the toggle', 'src/hunt-view/scene.js', "(hero ? read.mine(u) : read.shown('bleed_badge', isBoss(u)))", '(true)'],
   ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u), u, by)) return;\n', ''],
   ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
@@ -1617,11 +1752,11 @@ const MUTANTS = [
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
-  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);', '          corpse = null;'],
-  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '    if (p) floats.push({ text: t(\'battle.level_3\', { lv }),', '    if (false) floats.push({ text: t(\'battle.level_3\', { lv }),'],
-  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "    huntCue({ type: 'level', u: read.viewed,", "    if (false) huntCue({ type: 'level', u: read.viewed,"],
-  ['a mount plays a level-up it never saw', 'src/hunt-view/scene.js', 'const up = lastLevel !== null && lv > lastLevel;', 'const up = lv > (lastLevel || 0); watched = true;'],   // both guards gone: a mount was not watched either
-  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "!read.shown('level', false)", 'false'],
+  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);', '          corpse = null;'],
+  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '      if (p) floats.push({ text: t(\'battle.level_3\', { lv: level }),', '      if (false) floats.push({ text: t(\'battle.level_3\', { lv: level }),'],
+  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "if (own) huntCue({ type: 'level',", "if (false) huntCue({ type: 'level',"],
+  ['a mount plays a level-up it never saw', 'src/hunt-view/level-moment.js', 'if (watched && was !== undefined && level > was && ', 'if (level > (was || 0) && '],   // both guards gone: a mount was not watched either
+  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "read.shown('level', false, unit) ?", 'true ?'],
   ['a miss floats its word again (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': addFloat(ev.t, 'miss', 'miss', 'miss', start); glance(ev, start); break;"],
   ['a miss draws nothing (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': break;"],
   ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t), ev.t, ev.u)) return;\n", ''],
@@ -1643,7 +1778,7 @@ const MUTANTS = [
   ['nothing says a boss was interrupted (SC-16)', 'src/hunt-view/scene.js', "if (ev.why === 'interrupted' && isBoss(ev.u)) say(", 'if (false) say('],
   ['nothing says a boss can not be interrupted (SC-16)', 'src/hunt-view/scene.js', 'if (ev.firm === true) say(', 'if (false) say('],
   ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && wide)', 'false)'],
-  ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide)', 'upright, now)'],
+  ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide, BODY_WIDE[sp.class])', 'upright, now, false, BODY_WIDE[sp.class])'],
   ['a boss between two heroes is drawn over one of them (SC-44)', 'src/hunt-view/stand-aside.js', 'if (side && s !== side) return 0;', ''],
   ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
@@ -1664,6 +1799,16 @@ const MUTANTS = [
   ['a ripple runs up the bank (SC-44)', 'src/world/core/wind.js', '.every(([i, j]) => brook(x + i, y + j))', '.some(([i, j]) => brook(x + i, y + j))'],
   ['a hero standing still raises dust (SC-44)', 'src/world/core/wind.js', "if (!u || u.anim !== 'walk') continue;", 'if (!u) continue;'],
   ['the wheat never stands up again (SC-44)', 'src/world/core/wind.js', 'into < long ? Math.sin((Math.PI * into) / long) : 0', '1'],
+  ['painted water is dragged over what lies on it (SC-45)', 'src/world/core/stir.js', ' && !covered.has(y * map.w + x), out = []', ', out = []'],
+  ['painted water is dragged up the bank (SC-45)', 'src/world/core/stir.js', 'is(x, y) && is(x - 1, y) && is(x + 1, y) && is(x, y - 1) && is(x, y + 1) &&', 'is(x + 1, y) &&'],
+  ['steam hides a hero (SC-45)', 'src/world/core/stir.js', 'if (clear(X + i, Y + j, w, d)) haze(', 'haze('],
+  ['each party finds a look of its own (SC-46)', 'src/data/world/ground-looks.js', 'let n = (h >>> 0) % 100;', 'let n = Math.random() * 100;'],
+  ['the field changes under a fight (SC-46)', 'src/world/hunt-door.js', 'if (!here || here.map !== map) here', 'here'],
+  ['a look paints past its own field (SC-46)', 'src/world/core/compose.js', 'x < r.x + r.w && y < r.y + r.h) : null', 'y < r.y + r.h) : null'],
+  ['a look moves what stands there (SC-46)', 'src/data/world/ground-looks.js', 'Object.freeze({ ...row, look:', 'Object.freeze({ ...row, objects: row.objects.slice(1), look:'],
+  ['the World never asks for the look (SC-46)', 'src/world/world-boot.js', 'map: lookOf(sc.map, at || Date.now())', 'map: sc.map'],
+  ['the Tanyards\' first fight stands still (SC-47)', 'src/data/world/hunt-stir.js', "kind: 'steam', n: 7, up: 46, wide: 22", "kind: 'steam', n: 0, up: 46, wide: 22"],
+  ['the fires burn on with Particles off (SC-45)', 'src/world/core/stir.js', 'less: 3, off: 0', 'less: 3, off: 1'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) dropsOf(', 'if (spot && 0) dropsOf('],
@@ -1682,7 +1827,12 @@ const MUTANTS = [
   ['the best seal waits its turn (SC-41)', 'src/data/hunt-vfx.js', "order: Object.freeze(['signature', 'very_rare', 'rare']),\n  tone", "order: Object.freeze(['rare', 'very_rare', 'signature']),\n  tone"],
   ['the seal lies under the gold (SC-41)', 'src/world/core/compose.js', "Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))", '0'],
   ['the seal falls at the bag picture\'s size (SC-41)', 'src/data/hunt-vfx.js', "art: 'assets/ui/iron/report/seal-'", "art: 'assets/ui/iron/report/bag-'"],
-  ['every seal stands in light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: SEAL_FALL.beam.includes(sealOf(drop))', 'beam: !!sealOf(drop)'],
+  ['a seal falls in no light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: !!sealOf(drop)', 'beam: false'],
+  ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 118', 'rare: light({ tall: 132'],
+  ['a light flashes with Flashing Effects off (SC-41)', 'src/world/render/moment-light.js', 'ring: !calm && r < 1', 'ring: r < 1'],
+  ['a Level gained off the screen is told on the way back (SC-45)', 'src/hunt-view/level-moment.js', 'if (watched && was', 'if (was'],
+  ['a unit taken for another hero gains a Level (SC-45)', 'src/hunt-view/level-moment.js', 'last.get(slot);\n      last.set(slot, level);', 'last.get(unit);\n      last.set(unit, level);'],
+  ['Particles Off hides a Level (SC-45)', 'src/hunt-view/level-moment.js', 'tier: FX_TIER.keep', 'chip: { n: 1 }, tier: FX_TIER.tick'],
   ['Valuables hides a seal (SC-41)', 'src/hunt-view/ground-loot.js', '  if (sealOf(id)) return true;', '  if (sealOf(id)) return false;'],
   ['the canvas drops the light (SC-41)', 'src/world/core/compose.js', 'beam: e.beam || 0', 'beam: 0'],
   ['a seal lies no longer than a bone (SC-41)', 'src/hunt-view/scene-fx.js', 'fallPose(age, e.lies)', 'fallPose(age)'],

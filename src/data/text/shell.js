@@ -10,6 +10,8 @@ export const SHELL_TEXT = Object.freeze({
   is_out_of: '{name} is out of {item}.',
   no_ammo: '{name} cannot attack without ammunition.',
   select_ammo: 'Select Ammo',
+  /* back-row-watch.js: the condition as Configure Action names it (that text loads with its window; tests/back-row-tip.mjs BR-WORDS holds the two together) */
+  cut_off: '{name} is cut off from the party and under attack. To send {helper} to help, add an attack to an empty slot and set it to Enemy Attacking: Any Ranged Hero.',
   rare_drop_for: 'Rare drop for {name}: {item}.',
   slot_takes_over: ': slot {slot} ({item}) takes over.',
   next_used: '. {item} is used next.',   // ?ui=iron: its action bar numbers no slot
@@ -24,6 +26,7 @@ export const SHELL_TEXT = Object.freeze({
   ready_clan: 'Clan Boss Reward to Collect',
   ready_pieces: { one: '{count} Outfit Piece to Claim', other: '{count} Outfit Pieces to Claim' },
   ready_titles: { one: '{count} Title to Claim', other: '{count} Titles to Claim' },
+  ready_ultimate: 'Ultimate Ability Not on Action Bar',
   ready_friends: { one: '{count} Friend Request', other: '{count} Friend Requests' },
   hero: 'Hero',
   level_to: 'Level {from} to {level}',
@@ -133,6 +136,7 @@ export const SHELL_TEXT = Object.freeze({
   resists: 'Resists {weaponwords}.',
   party_full: 'Party Full',
   joined_the_party: '{name} joined the party.',
+  updated_to: 'Updated to v{version}',
   invite_sent_to: 'Invite sent to {name}.',
   left_the_party: '{name} left the party.',
   setup_limit_reached: 'Setup Limit Reached ({vcount} / {vcount})',

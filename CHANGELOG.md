@@ -5,11 +5,70 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.58 — 2026-12-28 (Livelier Hunts)
+
+**There are now 30 Ultimate Abilities.** Every talent tree has one, except the three Sword trees. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
+- A hero can have one Ultimate Ability on the Action Bar at a time. Add it from Talents.
+- If you never changed a hero's Action Bar, the Ultimate Ability is already on it. If you did, Add Ultimate Ability in Tasks takes you to it.
+- Heroes who had picked an Ultimate Ability keep it, and now also have the Talent recommended there.
+
+**The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
+
+**Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
+
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+
+**The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
+
+**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. Set this way, the attack isn't used in other fights. To use it there too, put it in a second slot as well. If none of your heroes can do this yet, a tip shows the first time it happens. Back-row heroes being chased also fall back toward your tank on their own now.
+
+**Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. Heroes use your own first, then buy Plain ones as they hunt. A Plain one costs 1 gp for every 2 casts.
+- Full Circle and Harvest Ring now inflict Bleed. Their hit deals 40% less damage than before.
+- Impale and Barbed Spear hit about twice as hard. Impale strikes up to 3 enemies instead of 2.
+
+**Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
+
+**Equip Upgrades picks better Rares.** It now puts on a better Rare even if one stat goes down, and shows you what goes down.
+
+**Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last ones are at Gallowgate.
+
+**Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for 45,000 gp each.
+
+**Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
+
+**Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
+
+**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It moves to a harder ground only after a hunt with no deaths there, or on one at least as hard, at the same Risk. Otherwise the party hunts on the same ground again.
+
+**The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
+
+**Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
+
+**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over each boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
+
+**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
+
+**Smaller changes.**
+- In the Inventory, Upgrade Bag is now called Expand Bag. All Heroes has a new Equip All button that gears up every hero in one press.
+- Buy Work Time with the + beside it in town, or beside the time left in Work.
+- Closing a window no longer brings back the one you had open before it.
+- Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
+- Supplies shows how much food and drink is in Storage. Heroes use them on their own in hunts.
+- A boss that is too strong for your party shows Low Chance to Win before you start.
+- A dog plays on the bridge in town. Watch your step.
+- Hunts start faster and the town shows up sooner, most of all on slower computers.
+- Patch Notes can be read in the game: open the Menu and pick Patch Notes.
+- Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
+- Dozens of smaller fixes, most of them for small laptops, full bags and words that were cut off.
+
+## v0.3.57 — 2026-12-28 (Christmas Window and Market Fixes)
+
+- The Christmas window no longer shakes on smaller screens.
+- The Market's Browse list now updates by itself when an item is sold.
+
 ## v0.3.56 — 2026-12-27 (Better Crafted Items)
 
 **Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.
-
-**Make Masterwork gear.** Smithing and Woodcrafting can turn a plain piece into a Masterwork, 10 Item Levels higher. It takes bars or planks and never fails. The first five are the Steel Sword, Steel Warhammer, Steel Platebody, Willow Staff and Willow Longbow. Carry Over can put a Rare's Trait on a Masterwork.
 
 **Tempering is twice as strong.** Each rank now adds 4 Item Levels instead of 2, including the ranks you already have. Ranks 2 to 5 open at Levels 50, 75, 100 and 125, down from 80, 120, 160 and 200. Prices are the same.
 

@@ -65,6 +65,7 @@
 // mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/who-gains.js src/shell/made-better.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
+import { reopened } from './_masterwork-open.mjs';
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -179,12 +180,6 @@ const realHero = (e, slot) => {
   for (const [k, v] of Object.entries(m.skills)) e.skills[k] = { ...e.skills[k], xp: v.xp };
   withServerLevel(e);
   if (slot === 1) { e.equipment.body = 'steel_platebody'; e.temper_steps = { body: { rank: 3, cap: 5, seated: true, seated_tier: 3, item_level: 52, next_at: 100, quote: null } }; }
-};
-
-/* The Masterwork jobs are closed (src/session/open-jobs.js, WK-26), so their own rules open them again for one page */
-const reopened = (then) => async (page) => {
-  await page.route('**/src/session/open-jobs.js*', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("CLOSED = 'finish'", "CLOSED = 'none'") }); });
-  if (then) await then(page);
 };
 
 async function checks(overrides, shots, opts) {
@@ -413,7 +408,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-24')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [NARROW[1], 'pl-PL'], [SLIM, 'pt-BR']]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : '');
-      const { ctx, page, errors, up } = await open({ viewport, shippedFonts: true, names: NAMES, each: realHero, mutateEnv: realParty, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+      const { ctx, page, errors, up } = await open({ viewport, shippedFonts: true, names: NAMES, each: realHero, mutateEnv: realParty, before: async (pg) => { await reopened(iron)(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
       if (!up || !(await openWork(page))) { fails.push('WK-24 the Work window did not open' + at + ' ' + errors.slice(0, 3).join(' | ')); await shot(page, 'work-made-shut'); await ctx.close(); continue; }
       await click(page, '[data-hs-act="wtrade"][data-trade="smithing"]', 300);
       for (const id of ['steel_platebody', 'steel_sword', 'steel_warhammer']) {
@@ -436,7 +431,7 @@ async function checks(overrides, shots, opts) {
     /* the same party in better armor: nobody gains, said before Start; ranks bought on a lower tier wait for a re-seat, and the row says so; four mages can't wear it */
     if (runs('WK-24')) for (const [what, wear, want] of [['better armor', (e, slot) => { e.equipment.body = slot < 2 ? 'mithril_platebody' : e.equipment.body; }, ['No Upgrades', 2, false]],
       ['Tempering a tier lower', (e, slot) => { if (slot === 1) e.temper_steps.body.seated_tier = 1; }, ['', 2, true]], ['mages', (e) => { e.equipment = { ...P7.read.members[2].state.equipment }; }, ['No Eligible Heroes', 0, false]]]) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, names: NAMES, each: (e, slot) => { realHero(e, slot); wear(e, slot); }, mutateEnv: realParty, before: iron });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, names: NAMES, each: (e, slot) => { realHero(e, slot); wear(e, slot); }, mutateEnv: realParty, before: reopened(iron) });
       if (!up || !(await openWork(page))) { fails.push('WK-24 the Work window did not open for ' + what); await ctx.close(); continue; }
       await click(page, '[data-hs-act="wtrade"][data-trade="smithing"]', 300);
       await click(page, '.wk-job[data-id="finish_steel_platebody_b2"]', 400);

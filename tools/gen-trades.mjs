@@ -63,7 +63,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    already running lands from its own row). ORDER: after 2750. */
 /* 3121-rat-meat-trade-formulas-catalogue (The First Adventure, Tyler 2026-12-25): 2753 is history; Cook Rat Meat joins the list. */
 /* 3318-masterwork-trade-formulas-catalogue (2026-12-27): 3121 is history and this forward file carries it whole, with the five Masterwork jobs. */
-export const OUT_NAME = '3318-masterwork-trade-formulas-catalogue.generated.sql';
+/* 3342-masterwork-held-trade-formulas-catalogue (2026-12-27): 3318 is live and history; this forward file is it whole with the five Masterwork jobs closed (`ships` 'later'),
+   as live has held them since that night (the owner: "Let's hold off on switching it on"). */
+export const OUT_NAME = '3342-masterwork-held-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

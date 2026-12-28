@@ -9,8 +9,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
 
-**Masterwork jobs show what each hero would gain before you start.** A plain item also tells you when its Masterwork would be an upgrade.
-
 **Every ability that hits has its own effect now.** 42 of them are new, so you can see which ability landed.
 
 **Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.

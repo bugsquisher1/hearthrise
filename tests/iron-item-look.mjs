@@ -42,7 +42,7 @@
 //         every hero (owner 2026-12-25: "min/max hits")
 //   IL-24 an imbuement over the hero's Level reads whole in the Inventory and the Shop, in three languages: the card says what it does with the Level under it,
 //         marked as short; the picked item's facts never stand on each other or leave their window (2026-12-25: its effect ran over "Required Level")
-//   IL-26 a plain Steel Sword beside a Fine one says whose upgrade its Masterwork is, on the card under the pointer, in the open window and in View Upgrades; one that is nobody's says nothing
+//   IL-26 a plain Steel Sword beside a Fine one says whose upgrade its Masterwork is, on the card under the pointer, in the open window and in View Upgrades; one that is nobody's says nothing, and nothing does while the jobs are closed
 //         (Tyler 2026-12-27: "know when it's worth to increase base items")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -50,6 +50,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
 // mutant-anchors: src/shell/made-better.js src/shell/pair-view.js src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js src/shell/windows/shop-iron.js
 // ════════════════════════════════════════════════════════════════════════
+import { reopened } from './_masterwork-open.mjs';
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 
@@ -524,8 +525,8 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('IL-26')) for (const [weapon, want] of [['steel_sword_fine', 'Masterwork Steel Sword Upgrade for Maren, Oswin'], ['mithril_sword', '']]) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, names: { 0: 'Maren', 1: 'Oswin', 2: 'Tilda', 3: 'Corvin' },
+    if (runs('IL-26')) for (const [weapon, want, shut] of [['steel_sword_fine', 'Masterwork Steel Sword Upgrade for Maren, Oswin'], ['mithril_sword', ''], ['steel_sword_fine', '', true]]) {   // `shut`: as shipped, the jobs closed
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: shut ? iron : reopened(iron), shippedFonts: true, names: { 0: 'Maren', 1: 'Oswin', 2: 'Tilda', 3: 'Corvin' },
         each: (e, slot) => { e.equipment = { weapon: slot < 2 ? weapon : 'willow_wand' }; }, mutateEnv: (e) => { town(e); e.state.level_xp = charXpForLevel(52); e.inventory = { ...e.inventory, iron_helm: 1, steel_sword: 1 }; e.pieces.pieces = []; } });
       const at = ' beside a ' + weapon;
       if (!up || !(await openBag(page))) { fails.push('IL-26 CONTROL: the Inventory did not open'); await ctx.close(); continue; }

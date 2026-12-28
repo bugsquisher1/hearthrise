@@ -213,11 +213,13 @@ const TOOL_KINDS = Object.fromEntries(Object.entries(TRADES).map(([t, row]) => [
 /* THE MASTERWORK JOBS (gear-cuts.js MASTERWORK_BASES; the owner 2026-12-25): one kind a piece, since each takes its own plain piece, whole, as `finds`.
    Metal is the Smith's, a staff or a bow the Woodcrafter's; its work is MASTERWORK.hours with its bars or planks (`budget: 'finish'`). It opens at
    its band's rung, where the band's bar and salts do. It never fails and hands nothing back (`sure`): one plain
-   piece in, one Masterwork out, so no roll ever eats a piece a hunt gave up. */
+   piece in, one Masterwork out, so no roll ever eats a piece a hunt gave up.
+   CLOSED (the owner, 2026-12-27: "Let's hold off on switching it on"): `ships: 'later'`, so the server quotes and starts none and the page names none
+   (src/session/open-jobs.js). Their rows and items stay: the one closed kind that keeps its recipes. */
 export const finishKind = (base) => 'finish_' + base;
 const woodPiece = (base) => /_(staff|longbow)$/.test(base);
 const FINISH_KINDS = Object.fromEntries(MASTERWORK_BASES.map((base) => [finishKind(base), freeze({ trade: woodPiece(base) ? 'woodcrafting' : 'smithing', stage: 'make',
-  budget: 'finish', opens: 1, from: [share(woodPiece(base) ? 'shaft' : 'bar', 1)], finds: Object.freeze({ [base]: 1 }), sure: true, ships: 'v030' })]));
+  budget: 'finish', opens: 1, from: [share(woodPiece(base) ? 'shaft' : 'bar', 1)], finds: Object.freeze({ [base]: 1 }), sure: true, ships: 'later' })]));
 
 export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS, ...FINISH_KINDS });
 
@@ -685,7 +687,7 @@ export function validateKitRecipes(batches = KIT_BATCHES, kinds = KINDS, trades 
     const k = kinds[r.kind];
     if (Object.keys(r).sort().join() !== 'band,id,kind,name') out.push(r.id + ': a kit recipe holds only its kind, band, id and name');
     if (!k) { out.push(r.id + ': no kind ' + r.kind); continue; }
-    if (k.ships === 'later' || !trades[k.trade] || trades[k.trade].ships !== 'v030') out.push(r.id + ': ' + r.kind + ' does not ship in v0.3.0');
+    if ((k.ships === 'later' && k.budget !== 'finish') || !trades[k.trade] || trades[k.trade].ships !== 'v030') out.push(r.id + ': ' + r.kind + ' does not ship in v0.3.0');
     if (!Number.isInteger(r.band) || r.band < 0) out.push(r.id + ': band ' + r.band + ' is not a whole band');
     if (r.id !== recipeId(r.kind, r.band)) out.push(r.id + ': the id is not recipeId(kind, band)');
     /* one row a kind a band: the id is (kind, band), so a second row for a kind at a band is the same id twice */

@@ -71,6 +71,7 @@
 //              held) is refused storage_full {need 1, used, cap} and moves nothing; one space left, a Cook Shrimp fed from the bag needs two
 //              (its face and the shrimp a stop hands back) and is refused; CONTROL: the Catch Shrimp job starts in that one space and its settle
 //              leaves Storage at its room, never past it
+//   TJ-SHUT    THE MASTERWORK JOBS ARE CLOSED (owner 2026-12-27): a hero with every bench, piece and bar is offered none, and either start refuses one
 //   TJ-GEAR    THE SERVER KNOWS EVERY WEAPON (Security 2026-12-27, 3314 to 3316): each weapon in ITEMS (but those of a ground still closed) has its hunt role and chest family, and a Masterwork's
 //              role, family and task tier are its plain piece's, the Shop has its price
 //   TJ-LOCK    A JOB NEVER USES UP A LOCKED PIECE (Security 2026-12-27; 3317-work-item-lock.sql): with Steel Swords in the bag and Storage locked, the row,
@@ -118,6 +119,7 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
+import { finishKind } from '../src/data/trades.js';
 import { MASTERWORK_BASES, masterworkOf } from '../src/data/gear-cuts.js';
 import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
 /* The fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill); TJ-LEAN's town settle and TJ-BUSY's hearth run
@@ -1819,9 +1821,34 @@ const ARMS = {
     return p;
   },
 
+  'TJ-SHUT': async (db) => {
+    const p = [];
+    await lit(db);
+    await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await openAll(db, u);
+    await db.query("insert into public.account_work_benches (user_id, trade, tier) select $1, t, (select max(tier) from public.hr_bench_tiers where trade = t) from unnest(array['smithing', 'woodcrafting']) t", [u]);
+    await setPurse(db, u, 50000000);
+    for (const [item, n] of [...MASTERWORK_BASES.map((b) => [b, 5]), ['steel_bar', 5000]]) await setBank(db, u, item, n);
+    if (!(await rowOf(db, u, 'bar_b0'))) return ['CONTROL: the hero has no job at all'];
+    for (const base of MASTERWORK_BASES) {
+      const R = finishKind(base) + '_b2', row = await rowOf(db, u, R);
+      if (row) p.push(R + ' is on the list: ' + js(row.quote));
+      const a = await start(db, u, R, 1, 0);
+      await clear(db);
+      const b = await as(db, u, 'select public.hr_trade_order_start(0, $1, 1, 0::bigint, $2::uuid) as r', [R, idem()]);
+      await clear(db);
+      if (a.error !== 'bad_recipe' || b.error !== 'bad_recipe') p.push(R + ' starts: ' + js([a.error || a, b.error || b]));
+    }
+    return p;
+  },
+
   'TJ-LOCK': async (db) => {
     const p = [], R = 'finish_steel_sword_b2';
     await lit(db);
+    /* the Masterwork jobs are closed (TJ-SHUT): opened here for the lock's own rule */
+    await db.query("update public.hr_trade_kinds set ships = 'v030' where kind = 'finish_steel_sword'");
     await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
     await pin(db, at('10:00'));
     const u = await makeHero(db);
@@ -1961,6 +1988,7 @@ const MUTANTS = [
     find: 'if not public.hr_rate_ok(', repl: 'if false and not public.hr_rate_ok(' },
   { arm: 'TJ-GEAR', name: 'the server has no role for the Masterwork staff', sql: "delete from public.hr_hunt_weapons where item_id = 'willow_staff_masterwork'",
     undo: "insert into public.hr_hunt_weapons (item_id, weapon_type) select 'willow_staff_masterwork', weapon_type from public.hr_hunt_weapons where item_id = 'willow_staff'" },
+  { arm: 'TJ-SHUT', name: 'one Masterwork job is open', sql: "update public.hr_trade_kinds set ships = 'v030' where kind = 'finish_steel_sword'", undo: "update public.hr_trade_kinds set ships = 'later' where kind = 'finish_steel_sword'" },
   { arm: 'TJ-LOCK', name: 'a job uses up a locked sword', fn: 'public.hr_trade_open_of(uuid,integer,text)', find: 'when kp.item is not null then', repl: 'when false then' },
   { arm: 'TJ-LOCK', name: 'a locked bar shuts the job', fn: 'public.hr_trade_open_of(uuid,integer,text)',
     find: "and exists (select 1 from public.hr_item_slots s where s.item_id = e.key and s.equip_slot <> 'ammo')", repl: '' },

@@ -172,6 +172,7 @@
 :root[data-ui="iron"] .so-bonus { color: var(--k-label); }
 :root[data-ui="iron"] .so-bonus > b { margin-left: 6px; color: var(--k-gain); }
 :root[data-ui="iron"] :is(.so-seat-a, .so-seg, .so-gd, .so-row) .hh-tool { min-height: 0; font-size: var(--t-micro); line-height: 14px; padding: 0 5px 1px; }
+:root[data-ui="iron"] .so-party .so-seat-a > .hh-tool { letter-spacing: 0; }   /* "Promote to Leader" ran out of its press beside the menu */
 :root[data-ui="iron"] .so-seg .hh-tool { padding-bottom: 3px; }   /* the picked one's ember runs under the word, not through it */
 /* invitations, as letters */
 :root[data-ui="iron"] .so-p-invites { flex: 1; display: grid; grid-template-columns: 1fr 232px; column-gap: 26px; min-height: 0; padding-top: 14px; }

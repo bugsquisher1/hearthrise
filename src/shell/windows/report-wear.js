@@ -12,7 +12,7 @@ import { equipOps, handsDropped, roleOfSet } from '../bag-model.js';
 import { wearBlock } from '../gear-gate.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
-import { giveItem } from '../../session/storage-intents.js';
+import { wearAcross } from '../wear-across.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { rowsFor, bestHero } from '../item-verdicts.js';
 import { WEIGHT_FOR_ROLE } from '../../data/hunt-roles.js';
@@ -71,9 +71,9 @@ export function itemSays(heroes, item) {
 
 export async function wearFind(ctx, p, given) {
   if (p.from) {
-    const g = await giveItem(ctx.account, p.from, p.item, 1, p.hero);
-    if (!g || !g.ok) return g;
-    given(p);
+    const g = await wearAcross(ctx.account, p.from, p.item, p.ops, p.hero);
+    if (g && g.ok) given(p);
+    return g;
   }
   const r = await p.hero.edgeIntent('equip', { equip: p.ops });
   if (!r || !r.ok) return r;

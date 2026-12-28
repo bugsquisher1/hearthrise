@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/account-item-rules.mjs — ONE SET OF ITEM LOCKS AND LOOT RULES FOR THE ACCOUNT (3501-account-item-rules.sql).
+//
+//   node tests/account-item-rules.mjs             the guard
+//   node tests/account-item-rules.mjs --mutate    every planted defect must turn it red
+//
+// ci-step: economy-selftests-2 | Account item rules — a lock or loot rule set on one hero holds on every hero of the account
+// ci-run: node tests/account-item-rules.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/account-item-rules.mjs --mutate
+//
+// Real RPCs on the replayed chain, every arm in one transaction rolled back. A: three heroes; B: another account.
+//   R1 a lock and a rule set on one hero stand on all three, and clear on all three; each hero's restock count is its own; B is untouched
+//   R2 an item locked on one hero is refused item_locked in a bulk move out of another hero's bag
+//   R3 a hero out hunting: a rule set through a hero in town is refused hunt_open, and nothing is written
+//   R4 a new hero starts with the account's locks and rules
+//   R5 the merge: a lock wins, Deposit wins, Sell reaches a hero that holds none of it, and an item another hero kept goes back to Keep; again, it changes nothing
+//   R6 a setup's restock (both words null) never clears a lock or a rule
+// ════════════════════════════════════════════════════════════════════════
+import { bootReplay } from './schema-replay.mjs';
+
+const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_account_hunt_refusal(text,uuid,integer)', NEW = 'public.hr_item_rules_inherit()';
+const MUTANTS = [
+  [PUT, 'a lock stays on its own hero', "if p_locked is null and p_rule is null then return; end if;", 'return;'],
+  [PUT, 'a cleared rule stays on the others', 'delete from public.player_item_rules where user_id = p_user and slot = v_x.slot and item_id = p_item;', 'null;'],
+  [PUT, 'the restock count is lost', "coalesce(p_rule, 'keep') = 'keep' and v_x.restock = 0 then", "coalesce(p_rule, 'keep') = 'keep' then"],
+  [PUT, 'a restock clears the lock', 'set locked = coalesce(p_locked, r.locked), loot_rule = coalesce(p_rule, r.loot_rule)', "set locked = coalesce(p_locked, false), loot_rule = coalesce(p_rule, 'keep')"],
+  [HUNT, 'a hero out hunting gets the rule', 'if v_s.slot is null then return null; end if;', 'return null;'],
+  [NEW, 'a new hero starts bare', "and (r.locked or r.loot_rule <> 'keep')", 'and false'],
+  [MERGE, 'the merge sells what another hero kept', "and o.loot_rule <> 'keep')) then 'keep'", "and o.loot_rule <> 'keep')) then 'sell'"],
+  [MERGE, 'the merge drops a lock', 'bool_or(r.locked) as locked', 'bool_and(r.locked) and false as locked'],
+];
+const J = (x) => JSON.stringify(x);
+
+async function arms(db) {
+  const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
+  const q = async (s, p) => (await db.query(s, p)).rows, val = async (s, p) => Object.values((await q(s, p))[0] || {})[0];
+  const uuid = () => crypto.randomUUID(), as = (u) => q("select set_config('request.jwt.claim.sub', $1, true)", [u || '']), said = (v) => (v && v.ok ? 'ok' : v && v.error);
+  const A = uuid(), B = uuid();
+  const hero = async (u, s) => {
+    await as(u);
+    if (s) await q("insert into public.player_progress (user_id, slot, kind, key, value, period_key, updated_at) values ($1, 0, 'flag', $2, 1, '', now()) on conflict do nothing", [u, 'character_slot:' + s]);
+    const v = await val('select public.hr_create_character($1)', [s]); if (!v || v.ok !== true) bad.push('HARNESS: no hero ' + s + ': ' + J(v).slice(0, 200));
+  };
+  for (const u of [A, B]) {
+    await q('insert into auth.users (id) values ($1)', [u]);
+    await q("insert into public.hr_access_allowlist (user_id, note) values ($1, 'account-item-rules test')", [u]);
+    await hero(u, 0); await hero(u, 1);
+  }
+  await hero(A, 2);
+  /* four things the shop buys, none a starting kit's */
+  const [I1, I2, I3, I4] = (await q("select v.item_id i from public.hr_hunt_vendor_value v join public.hr_items t on t.item_id = v.item_id where public.hr_loot_plan_refusal(v.item_id, 'sell') is null and public.hr_loot_plan_refusal(v.item_id, 'deposit') is null order by 1 limit 4")).map((r) => r.i);
+  if (!I4) return ['HARNESS: no items to plan'];
+  const rules = async (u) => J((await q("select slot, item_id i, locked l, loot_rule r, restock n from public.player_item_rules where user_id = $1 order by 1, 2", [u])).map((r) => [r.slot, r.i, r.l, r.r, r.n]));
+  const at = async (item) => (await q('select ps.slot, coalesce(r.locked, false) l, coalesce(r.loot_rule, \'keep\') r, coalesce(r.restock, 0) n from public.player_state ps left join public.player_item_rules r on r.user_id = ps.user_id and r.slot = ps.slot and r.item_id = $2 where ps.user_id = $1 order by 1', [A, item])).map((r) => (r.l ? 'L' : '') + r.r + (r.n || '')).join(' ');
+  const lock = async (slot, item, on) => { await as(A); return val('select public.hr_item_lock($1, $2, $3, $4::uuid)', [slot, item, on, uuid()]); };
+  const rule = async (slot, item, r) => { await as(A); return val('select public.hr_loot_rule_set($1, $2, $3, $4::uuid)', [slot, item, r, uuid()]); };
+  const raw = (slot, item, l, r, n = 0) => q('insert into public.player_item_rules (user_id, slot, item_id, locked, loot_rule, restock) values ($1, $2, $3, $4, $5, $6)', [A, slot, item, l, r, n]);
+  const wipe = async () => { for (const t of ['player_item_rules', 'player_inventory', 'hr_rate_counters']) await q(`delete from public.${t} where user_id = $1`, [A]); };
+
+  await wipe(); await raw(2, I1, false, 'keep', 5);
+  let v = await lock(1, I1, true); ok(said(v) === 'ok' && await at(I1) === 'Lkeep Lkeep Lkeep5', 'R1 a lock: ' + said(v) + ' ' + await at(I1));
+  v = await rule(0, I2, 'sell'); ok(said(v) === 'ok' && await at(I2) === 'sell sell sell' && v.bag_rules.loot[I2] === 'sell', 'R1 a rule: ' + said(v) + ' ' + await at(I2));
+  ok(await rules(B) === '[]', 'R1 another account: ' + await rules(B));
+  await q('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 2, $2, 3)', [A, I1]);
+await as(A); v = await val('select public.hr_item_give_many(2, 0, $1::jsonb, $2::uuid)', [J([{ item: I1, qty: 1 }]), uuid()]);
+  ok(said(v) === 'item_locked', 'R2 a bulk move out of another bag: ' + J(v).slice(0, 160));
+  v = await val("select public.hr_item_lock_many(2, $1::jsonb, true, $2::uuid)", [J([I3, I4]), uuid()]); ok(said(v) === 'ok' && await at(I3) === 'Lkeep Lkeep Lkeep' && await at(I4) === 'Lkeep Lkeep Lkeep', 'R1 many: ' + said(v) + ' ' + await at(I3));
+
+  const i = uuid();
+  await q("insert into public.hunt_instances (id, hunt_id) values ($1, 'mill_cellar')", [i]);
+  await q("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id) values ($1, 2, 'mill_cellar', now(), now(), now(), $2)", [A, i]);
+  const was = await rules(A);
+  for (const [w, r] of [['a lock', await lock(0, I2, true)], ['a rule', await rule(0, I2, 'keep')], ['many', await val('select public.hr_item_lock_many(0, $1::jsonb, false, $2::uuid)', [J([I3]), uuid()])]]) ok(said(r) === 'hunt_open' && r.slot === 2, 'R3 ' + w + ' with hero 2 out: ' + J(r));
+  ok(await rules(A) === was, 'R3 something was written');
+  await q('delete from public.hunt_sessions where user_id = $1', [A]);
+
+  await hero(A, 3); ok(await at(I1) === 'Lkeep Lkeep Lkeep5 Lkeep' && await at(I2) === 'sell sell sell sell', 'R4 a new hero: ' + await at(I1) + ' / ' + await at(I2));
+  v = await lock(0, I1, false); ok(said(v) === 'ok' && await at(I1) === 'keep keep keep5 keep', 'R1 unlocked: ' + await at(I1));
+  v = await rule(3, I2, 'keep'); ok(await at(I2) === 'keep keep keep keep' && !(await rules(A)).includes('"' + I2 + '"'), 'R1 back to Keep: ' + await at(I2));
+
+  await lock(0, I1, true); await q('select public.hr_item_rule_put($1, 1, $2, null, null, 7)', [A, I1]); ok(await at(I1) === 'Lkeep Lkeep7 Lkeep5 Lkeep', 'R6 a restock: ' + await at(I1));
+
+  await wipe();
+  await raw(1, I1, true, 'keep'); await raw(0, I2, false, 'sell'); await raw(2, I2, false, 'deposit'); await raw(0, I3, false, 'sell', 4); await raw(0, I4, false, 'sell');
+  await q('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1), ($1, 2, $3, 1)', [A, I3, I4]);
+  const n = await val('select public.hr_item_rules_merge($1)', [A]);
+  ok(n === 4 && await at(I1) === 'Lkeep Lkeep Lkeep Lkeep' && await at(I2) === 'deposit deposit deposit deposit' && await at(I3) === 'sell4 sell sell sell' && await at(I4) === 'keep keep keep keep',
+    'R5 the merge: ' + J([n, await at(I1), await at(I2), await at(I3), await at(I4)]));
+  ok(await val('select public.hr_item_rules_merge($1)', [A]) === 0, 'R5 again, and it changed something');
+  return bad;
+}
+
+const { db } = await bootReplay();
+const play = async (plant) => { await db.query('begin'); try { if (plant) await db.exec(plant); return await arms(db); } finally { await db.query('rollback'); } };
+let red = 0;
+for (const x of await play(null)) { red++; console.error('✗ ' + x); }
+if (process.argv.includes('--mutate') && !red) {
+  for (const [fn, why, from, to] of MUTANTS) {
+    const def = (await db.query("select replace(pg_get_functiondef($1::regprocedure), chr(13), '') d", [fn])).rows[0].d;
+    if (def.split(from).length !== 2) { red++; console.error('✗ ' + why + ': the anchor is not held once'); continue; }
+    let got; try { got = await play(def.replace(from, () => to)); } catch (e) { got = ['HARNESS: ' + e.message]; }
+    const caught = got.filter((x) => !x.startsWith('HARNESS'));
+    if (caught.length) console.log('✓ caught: ' + why + ' — ' + caught[0].slice(0, 110)); else { red++; console.error('✗ MISSED: ' + why + ' ' + J(got).slice(0, 200)); }
+  }
+}
+await db.close().catch(() => {});
+console.log(red ? `account-item-rules: ${red} red` : 'account-item-rules: green');
+process.exit(red ? 1 : 0);

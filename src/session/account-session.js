@@ -254,7 +254,7 @@ export class AccountSession {
     this._seenBanks.add(next.bank);
     if (this._storage && next.at < this._storage.at) return;
     /* a GLANCE carries the Storage alone (1184-frame-slim.sql, when it moved): the depot, the pieces and the store's day stay the newest a whole answer gave */
-    if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces, store: this._storage.store });
+    if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces, store: this._storage.store, bag_rules: this._storage.bag_rules });
     this._storage = next;
     for (const other of this._chars.values()) if (other !== cs && typeof other.noteStorage === 'function') other.noteStorage();
   }

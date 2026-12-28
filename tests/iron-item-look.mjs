@@ -34,7 +34,7 @@
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
 //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
 //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
-//   IL-22 an item given to another hero shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
+//   IL-22 an item given to another hero, or put on it, shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
 //   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list, its press free to use and naming no price (0 since 2026-12-23); with none held there is no Imbue.
 //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
 //   IL-25 a locked Rare's padlock stands on its Item Level, never behind it (v0.3.52's play session, 2026-12-25: only the shackle showed)
@@ -279,33 +279,36 @@ async function checks(overrides, shots, opts) {
         if (/Take gear off/i.test(words) || !/change your role/i.test(words)) fails.push('IL-6 a shield to put on is held off by: ' + words.replace(/\n/g, ' · '));
       }
       await ctx.close();
-      /* a helmet the hero on screen has and the others lack: its foot said "Give to a Hero" and under it "Deposit, Give to a Hero", both Available in Town (H174) */
+      /* a helmet the hero on screen has and the others lack goes on one in one press (3500-item-wear.sql), and a reason stands once: its
+         foot said "Give to a Hero" and under it "Deposit, Give to a Hero", both Available in Town (H174) */
       const two = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: bag, names: { 1: 'Mira', 2: 'Wren', 3: 'Bram' }, each: (e, slot) => { e.equipment = { weapon: 'bronze_sword', helmet: slot ? null : 'iron_helm' }; } });
       if (!two.up || !(await openBag(two.page))) fails.push('IL-6 CONTROL: the second hunt\'s Inventory did not open');
       else {
         await go(two.page, B + '.hw-pocket[data-item="iron_helm"]');
         await shot(two.page, 'item-hunt-give');
         const r = await two.page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { first: e.querySelector('.it-first').textContent, why: [...e.querySelectorAll('.it-why .ik-row')].map((x) => x.textContent) }; }, B);
-        if (!r || !/Give to /.test(r.first)) fails.push('IL-6 CONTROL: no hero to give the helmet to: ' + JSON.stringify(r));
-        else if (r.why.filter((x) => /Give to a Hero/.test(x)).length !== 1) fails.push('IL-6 why it cannot be given stands twice: ' + r.why.join(' | '));
+        if (!r || !/Equip on /.test(r.first)) fails.push('IL-6 CONTROL: no hero to give the helmet to: ' + JSON.stringify(r));
+        else if (r.why.filter((x) => /Available in Town/.test(x)).length !== 1 || !/Equip.*Give to a Hero/.test(r.why.join(' '))) fails.push('IL-6 why it cannot be put on or given stands twice: ' + r.why.join(' | '));
       }
       await two.ctx.close();
     }
-    if (runs('IL-22')) {
+    /* the two ways a piece leaves for another hero: on it in one press, and Give in the hero list */
+    if (runs('IL-22')) for (const [way, verb, doors] of [['Equip', 'hr_item_wear', ['.it-first [data-hs-act="it-equip"]']], ['Give', 'hr_item_give', ['[data-ask="give"]', '[data-hs-act="m-give"]']]]) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: town, names: { 1: 'Mira', 2: 'Wren', 3: 'Bram' }, each: (e, slot) => { e.equipment = { weapon: 'bronze_sword', helmet: slot ? null : 'iron_helm' }; } });
       if (!up || !(await openBag(page))) fails.push('IL-22 CONTROL: the Inventory did not open');
       else {
         await go(page, B + '.hw-pocket[data-item="iron_helm"]');
-        const give = B + '.it-first [data-hs-act="m-give"]:not([disabled])';
-        if (!(await page.$(give))) fails.push('IL-22 CONTROL: no hero to give the helmet to');
+        const press = doors.map((d) => B + d + ':not([disabled])'), last = press.pop();
+        for (const d of press) await go(page, d);
+        if (!(await page.$(last))) fails.push('IL-22 CONTROL: no hero for the helmet by ' + way);
         else {
-          s.answer = Object.assign({}, s.answer, { hr_item_give: () => { s.env.inventory = Object.fromEntries(Object.entries(s.env.inventory).filter(([k]) => k !== 'iron_helm')); return { ok: true, qty: 1 }; } });
-          await page.click(give);
-          if (!(await wait(page, (b) => !document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'), B, 6000))) fails.push('IL-22 CONTROL: the helmet stayed in the bag');
+          s.answer = Object.assign({}, s.answer, { [verb]: () => { s.env.inventory = Object.fromEntries(Object.entries(s.env.inventory).filter(([k]) => k !== 'iron_helm')); return { ok: true, qty: 1, wore: 'iron_helm', off: [], stored: [] }; } });
+          await page.click(last);
+          if (!(await wait(page, (b) => !document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'), B, 6000))) fails.push('IL-22 CONTROL: the helmet stayed in the bag after ' + way);
           await page.waitForTimeout(500);
-          await shot(page, 'item-given');
+          await shot(page, 'item-' + way.toLowerCase() + '-other');
           const on = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\n/g, ' · ').slice(0, 90) : ''; }, B);
-          if (on) fails.push('IL-22 after Give the window stands on ' + on);
+          if (on) fails.push('IL-22 after ' + way + ' to another hero the window stands on ' + on);
         }
       }
       await ctx.close();
@@ -636,6 +639,7 @@ const MUTANTS = [
   ['IL-24 Escape reaches the window under it', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],
   ['IL-23 the change in hits is left out', 'src/shell/windows/inventory/iron-item.js', "else if (hits && (hits.basicPm || hits.hitPm))", 'else if (false)'],
   ['IL-23 the comparison leaves the hits out', 'src/shell/windows/inventory/iron-item.js', "(moved('basicPm') ?", '(false ?'],
+  ['IL-22 Equip on another hero picks the next item', INV + 'item-acts.js', "afterIt(st, sub, mine ? { slot: row.slot } : HANDED)", 'afterIt(st, sub)'],
   ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
   ['IL-24 an effect shares its line with the next fact', INV + 'iron-item.js', "{ cls: r[1].length > HALF_ROW ? 'is-wide' : '' }", '{}'],
   ['IL-24 the Shop\'s card does not know the hero\'s Level', 'src/shell/windows/shop-iron.js', ', level: (levelOf(cs) || {}).level }', ' }'],

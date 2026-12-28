@@ -69,7 +69,6 @@ import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { unlockRing, pickRingKey, depositRingKey } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
-import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
@@ -560,7 +559,6 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'lock-sel': doLockMany(st, repaint); return true;
     case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;
-    case 'plan-copy': case 'plan-copy-yes': case 'plan-copy-no': return actPlanCopy(ctx, st, action, el, repaint);
     case 'sell-cat': askSell(st, sellCatIds(st), t('controls.sell_all'), repaint); return true;
     case 'select-outgrown': selectOutgrown(sc, st.outgrown, st.rules ? st.rules.locked : null); sc.confirm = null; repaint(); return true;
     case 'confirm-yes': doSell(st, repaint); return true;

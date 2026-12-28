@@ -313,6 +313,8 @@ const ARMS = {
     await asAuth(db, me, "select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [ign, idem()]);
     await asAuth(db, me, "select public.hr_loot_rule_set(1, $1, 'deposit', $2::uuid)", [own, idem()]);
     await asAuth(db, me, 'select public.hr_item_lock(1, $1, true, $2::uuid)', [own, idem()]).catch(() => null);
+    /* two heroes that differ, as they could before 3501-account-item-rules.sql made one set of an account's rules: every verb writes both now */
+    await db.query('delete from public.player_item_rules where user_id = $1 and ((slot = 1 and item_id in ($2, $3)) or (slot = 0 and item_id = $4))', [me, dep, ign, own]);
     await fresh();
     const key = idem();
     const landed = await copy(me, 1, 0, key);
@@ -323,7 +325,7 @@ const ARMS = {
     if (landed && landed.bag_rules && sorted(landed.bag_rules.loot) !== sorted(JSON.parse(want))) p.push('the answer\'s section reads ' + JSON.stringify(landed.bag_rules.loot));
     if (sorted(await plan(other, 1)) !== sorted({ [dep]: 'deposit' })) p.push('the other account\'s plan moved: ' + sorted(await plan(other, 1)));
     /* the same key again, the source moved since: the same answer, nothing written */
-    await asAuth(db, me, "select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [own, idem()]);
+    await db.query("insert into public.player_item_rules (user_id, slot, item_id, loot_rule) values ($1, 0, $2, 'ignore') on conflict (user_id, slot, item_id) do update set loot_rule = 'ignore'", [me, own]);
     await fresh();
     const again = await copy(me, 1, 0, key);
     if (JSON.stringify(again) !== JSON.stringify(landed)) p.push('the same key answered anew: ' + JSON.stringify(again));

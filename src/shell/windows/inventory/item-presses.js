@@ -47,9 +47,13 @@ const nameIn = (sub) => (sub.piece ? pieceName(sub.piece) : itemName(sub.id));
 /** The hero of several this item does most for: the Recommended one, or for ammunition the first whose weapon uses it. */
 export const bestOf = (rows) => rows.find((r) => r.verdict === 'best') || (rows[0] && rows[0].slot === 'ammo' && rows.find((r) => r.verdict === 'upgrade')) || null;
 
-/** Why the presses are off, [label, reason] each, without a label another row names beside its own ("Give to a Hero" over "Deposit, Give to a Hero", both
-    Available in Town: review 2026-12-23 H174). Pure. */
-export const whyRows = (rows) => rows.filter(([label, reason]) => !rows.some(([l, r]) => l !== label && r === reason && l.split(', ').includes(label)));
+/** Why the presses are off, [labels, reason]: a reason stands once with every press it holds, each named once ("Give to a Hero" over "Deposit, Give to
+    a Hero", both Available in Town: review 2026-12-23 H174). Pure. */
+export function whyRows(rows) {
+  const by = new Map();
+  for (const [label, reason] of rows) by.set(reason, new Set([...(by.get(reason) || []), ...label.split(', ')]));
+  return [...by].map(([reason, labels]) => [[...labels].join(', '), reason]);
+}
 
 /** One entry of a right-click menu, why it is off on its own line under it. */
 export const entryHtml = (label, act, busy = false, no = '', attrs = {}) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"'
@@ -78,9 +82,11 @@ export function actsHtml(st, ctx, sub, o) {
     btn(first, t('details.change'), 'it-slot', '', { 'data-slot': sub.slot });
     if (imbuesFor(st.cs, sub.slot)) btn(first, t('bag.imbue_plain'), 'it-slot', st.away ? off(t('bag.imbue_plain'), town) : '', { 'data-slot': sub.slot });
   } else if (rows.length) {
-    /* a Rare is the account's, so any hero may put it on; a stack is in one hero's bag, so it is given first */
-    if (other && sub.piece) equipPress(other, 'it-equip', true);
-    else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : outHunting(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
+    /* any hero's Rare or piece goes on any hero in one press (3500-item-wear.sql); a piece in a bag needs both heroes in town. Ammunition is a stack: it is given */
+    const hold = other && !sub.piece ? (st.away ? town : outHunting(other.hero.cs) ? t('details.why_hunting', { hero: other.hero.name }) : '') : '';
+    if (other && !sub.piece && other.slot !== 'ammo' && hold) btn(first, t('details.equip_on', { hero: other.hero.name }), 'it-equip', off(t('controls.equip'), hold), { 'data-hero': other.hero.slot }, true);
+    else if (other && (sub.piece || other.slot !== 'ammo')) equipPress(other, 'it-equip', true);
+    else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', hold ? off(t('details.give'), hold) : '', { 'data-to': other.hero.slot }, true);
     /* no finger free: a press for each ring worn, named, so a third never takes off the one just put on */
     const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same' && ledTo(mine));
     if (rings.length) rings.forEach((x, i) => equipPress(Object.assign({}, mine, { slot: x.slot }), 'it-equip', lead && !i, x.worn));
@@ -155,7 +161,9 @@ function stackPresses(st, sub, o, k) {
   k.btn(k.rest, t('controls.deposit'), 'deposit-one', st.away ? k.town : '');
   if (to.length) k.btn(k.rest, t('details.give'), 'it-ask', st.away ? k.town : '', { 'data-ask': 'give' });
   if (barKind(id) && verb !== 'bar' && !(ITEMS[id] || {}).slot && st.bar && barIndexOf(st.cs, id) < 0) k.btn(k.rest, t('details.to_bar'), 'm-bar', '');
-  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' });
+  /* the rules are the account's, and no hero out hunting may have them change (3501-account-item-rules.sql) */
+  const out = st.away ? null : to.find((g) => outHunting(g.cs));
+  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', st.away ? k.town : out ? k.off(t('bag.iv_rule'), t('details.why_hunting', { hero: out.name })) : '', { 'data-ask': 'rule' });
 }
 
 function rarePresses(st, sub, o, k) {

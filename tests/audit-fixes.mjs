@@ -187,7 +187,7 @@ async function pure(base) {
   /* AF-12 */
   const bench = await mod('shell/windows/work-bench.js'), H = 3600000, tool = (wornMs) => bench.toolLeft({ trades: { mining: { lifeMs: 10 * H, wornMs } } }, 'mining');
   ok('AF-12', tool(4 * H) === 6 * H && tool(10 * H) === 10 * H && bench.toolLeft({ trades: {} }, 'mining') === null, 'a tool worn through is never "0m" beside a job that runs', [tool(4 * H), tool(10 * H)]);
-  ok('AF-12', /'it-ask', st\.away \? k\.town : '', \{ 'data-ask': 'rule' \}/.test(src('shell/windows/inventory/item-presses.js')) && /const no = away \? town :/.test(src('shell/windows/inventory/iron-menu.js')), 'Loot Rule is off in a hunt, with its reason');
+  ok('AF-12', /'it-ask', st\.away \? k\.town : out \? k\.off\([^;]*why_hunting[^;]*\) : '', \{ 'data-ask': 'rule' \}/.test(src('shell/windows/inventory/item-presses.js')) && /const no = away \? town :/.test(src('shell/windows/inventory/iron-menu.js')), 'Loot Rule is off in a hunt, with its reason');
   ok('AF-12', /every\(\(o\) => onlyTrades\(ctx, o\)\) \? 'stall\.trades_for_sale'/.test(src('shell/windows/shop-iron/counter.js')), 'only Trade-offs are not called Upgrades');
 
   /* AF-13 */

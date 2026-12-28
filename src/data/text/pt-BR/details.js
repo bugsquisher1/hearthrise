@@ -167,4 +167,5 @@ export const DETAILS = {
   hero: 'Herói',
   used_one: 'Itens Usados',
   said_equipped: 'Equipado em {hero}: {item}.',
+  said_stored: 'Guardado no Depósito: {item}.',
 };

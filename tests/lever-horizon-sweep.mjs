@@ -117,6 +117,8 @@ export const ACCEPTED = Object.freeze([
     why: 'the key of the row that says which saved build the hero wears (above): the verb writes no learned Talent, and a row it makes holds none' })),
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
+  { col: 'player_item_rules.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
+    why: 'the account\'s locks and loot rules a new hero starts with (3501-account-item-rules.sql hr_item_rules_inherit, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a rule already there' },
   { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'the first Rare\'s seed (1409-first-rare-hours.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
   /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the

@@ -303,7 +303,17 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     too_many_items: 'Too many stacks selected',
     unknown_chest: 'That chest is not built.',
   }),
+  /* ...or one piece on another hero in one press (3500-item-wear.sql) */
+  item_wear: Object.freeze({
+    hunt_open: 'Both heroes must be in town, so nothing moved.',
+    bag_full: 'The other hero\'s bag is full, so nothing moved.',
+    bank_full: 'Storage is full, so nothing moved.',
+  }),
+  /* one set for every hero of the account (3501-account-item-rules.sql) */
+  item_lock: Object.freeze({ hunt_open: 'Not while a hero is hunting' }),
+  loot_rule_set: Object.freeze({ hunt_open: 'Not while a hero is hunting' }),
   item_lock_many: Object.freeze({
+    hunt_open: 'Not while a hero is hunting',
     too_many_items: 'Too many items selected',
   }),
   /* One hero hands a stack to another (1456-item-give.sql): both must be in town, and the taker needs room. */

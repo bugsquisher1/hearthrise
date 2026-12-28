@@ -8,23 +8,20 @@
 // POWDER KEG (Breach, `kegs`): a share of all the enemy loses goes in; it blows after its time, or when the enemy falls.
 // THROWN BACK (Rear Guard, statuses.js `throwsPm`): while a hero of the party holds it, a monster's blow from more than a tile away lands on the monster.
 // BACK FROM THE PAGE (Red Ledger, statuses.js `fightsMs`): the last enemy that fell fights beside the hero, in ink. Nothing can strike it.
-// HARVEST SUPPER (Full Barn, always on, roads.js SUPPER): every so many kills of the party's, everyone in it eats.
 // CROSSED OUT (Broken Seals, statuses.js `endsPm`): a hit that leaves the enemy under that share of its Health finishes it, and the ability is ready again.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ════════════════════════════════════════════════════════════════════════
-import { SUPPER } from '../../data/roads.js';
 import { ABILITIES, hitRange } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { stepsOn } from './amount.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { makeEvent } from './events.js';
 import { cheb, dist2, los } from './grid.js';
-import { healTaken } from './heal-cut.js';
 import { standsAgain } from './practice.js';
 import { noteMove } from './imbue-tally.js';
 import { isBoss, stackWith } from './last-ultimates.js';
-import { isAlly, isHero, isMonster } from './sides.js';
+import { isAlly, isHero } from './sides.js';
 import { applyStatus, statusRow } from './status.js';
 import { engaged, looseOnAlly } from './targeting.js';
 
@@ -34,14 +31,15 @@ const drop = (u, key) => { u.cds = Object.assign({}, u.cds || {}); delete u.cds[
 const kept = (u, key) => (u.cds && Number.isInteger(u.cds[key]) ? u.cds[key] : null);
 /* the ms a unit's stack of status `id` has stood, or -1 for none */
 const stoodOf = (u, id) => { const st = (u.statuses || []).find((x) => x.s === id && x.left > 0); return st ? STATUSES[id].durationMs - st.left : -1; };
-/* one more blow of hero `u`'s on `m`, the middle of what its own lands at `pm` permille; then `more` Health as it is. Answers what both took. */
-function burst(inst, sc, u, m, id, pm, more) {
+/** One more blow of hero `u`'s on `m`, the middle of what its own lands at `pm` permille; then `more` Health as it is. Answers what both took. */
+export function burst(inst, sc, u, m, id, pm, more) {
   const [lo, hi] = hitRange(stepsOn(inst) ? PIPE_TOP : u.maxHit, { hitPm: pm });
   let got = landHit(inst, sc, u, m, stepsOn(inst) ? (lo + hi) / 2 : Math.floor((lo + hi) / 2), null, { id, extra: true }).dmg;
   if (more > 0 && m.alive === true) got += landHit(inst, sc, u, m, more, null, { id, extra: true, exact: true }).dmg;
   return got;
 }
-const round = (inst, u, at, r) => engaged(inst, u).filter((m) => m.alive === true && cheb(m, at) <= r).sort((a, b) => dist2(a, at) - dist2(b, at) || a.id - b.id);
+/** What hero `u` fights within `r` tiles of `at`, the nearest first. */
+export const round = (inst, u, at, r) => engaged(inst, u).filter((m) => m.alive === true && cheb(m, at) <= r).sort((a, b) => dist2(a, at) - dist2(b, at) || a.id - b.id);
 
 /* ── Don't Let Go ── */
 /** The enemy hero `u` rides to: one on an ally that is no tank, the nearest to that ally first, else the healthiest in `reach`. */
@@ -120,28 +118,6 @@ function inkStrikes(inst, sc, u) {
   if (!m) return;
   put(u, INK, m.y * 65536 + m.x);
   noteMove(inst, u, 'back_from_the_page', burst(inst, sc, u, m, 'back_from_the_page', row.fightsPm, 0));
-}
-
-/* ── Harvest Supper ── */
-const SHEAVES = '~sheaves';
-/** Monster `dead` has just fallen: one more for each hero with the Full Barn, and at SUPPER.kills its party eats. */
-export function supperOn(inst, sc, dead) {
-  if (!isMonster(dead)) return;
-  for (const u of inst.world.units) {
-    if (!u.roads || !(u.roads.supper > 0) || u.alive !== true) continue;
-    const had = (kept(u, SHEAVES) || 0) + 1;
-    put(u, SHEAVES, had % SUPPER.kills);
-    if (had < SUPPER.kills) continue;
-    let all = 0;
-    for (const h of inst.world.units) {
-      if (h.alive !== true || !isHero(h) || !(h === u || isAlly(h, u))) continue;
-      const got = Math.min(healTaken(h, Math.floor((int(h.maxHp) * SUPPER.healPm) / 1000)), int(h.maxHp) - int(h.hp));
-      if (got > 0) { h.hp = int(h.hp) + got; all += got; sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: h.id, amount: got, ability: 'harvest_supper' })); }
-      const emit = sc.emit; sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: u.id }) : ev);
-      try { applyStatus(inst, h, statusRow(SUPPER.status), { u: u.id }, sc); } finally { sc.emit = emit; }
-    }
-    noteMove(inst, u, 'harvest_supper', all);
-  }
 }
 
 /** What stands or burns for hero `u` this sub-step (abilities.js castAbilities): its scarecrow bursts, its keg blows. */

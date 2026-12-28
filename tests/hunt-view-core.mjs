@@ -67,7 +67,7 @@ async function load(base) {
     T: await u('src/hunt-view/timeline.js'),
     P: await u('src/hunt-view/pulls.js'),
     RM: await u('src/render/reap-marks.js'),
-    BM: await u('src/hunt-view/big-moves.js'),
+    BM: await u('src/hunt-view/big-moves.js'), LA: await u('src/hunt-view/lasting-ultimates-fx.js'),
     STATUSES: (await u('src/data/statuses.js')).STATUSES,
     BR: await u('src/render/big-move-marks.js'),
     MO: await u('src/data/world/motion.js'),
@@ -183,21 +183,7 @@ async function rules(M) {
       const calm = [{ id: 'c', type: 'cast', atMs: 0, u: 1, t: 2, ability: 'fireball', gather: by }, { id: 'p', type: 'status_on', atMs: 0, u: 1, t: 2, status: 'pulled' }, { id: 'd', type: 'dmg', atMs: 0, u: 1, t: 2, amount: 9, ability: 'fireball' }]; M.P.markPulls([], calm); M.P.markPulls([], casts); M.P.markPulls([], casts);
       ok('TL-18', calm[2].atMs === 0 && !calm[2].burst && M.BM.bigSteps(calm).size === 0 && M.BM.bigFx(calm[0], 0, () => by).length === 0 && !casts[0].plain, 'a gather that lifts nobody is the ordinary Fireball, at once, got ' + JSON.stringify(calm));
     }
-    { // HM-4: both axes strike each foe as they pass it, going out and coming back, on the spot it stands on; the dead are passed once, and nothing else waits
-      const at = 5000, ms = 1300, feet = { 1: { x: 0, y: 0 }, 2: { x: 2, y: -1 }, 3: { x: 2, y: 1 }, 4: { x: 3, y: 0 } }, hit = (t) => ({ type: 'dmg', atMs: at, u: 1, t, amount: 9, ability: 'harrow' });
-      const evs = [{ type: 'cast', atMs: at, u: 1, t: 2, ability: 'harrow', loop: ms, how: 'loop' }, hit(2), hit(3), { type: 'kill', atMs: at, u: 1, t: 3 }, hit(4), hit(2), hit(4), { type: 'dmg', atMs: at, u: 9, t: 2, amount: 4, ability: 'basic' }].map((e, i) => ({ id: 'l' + i, ...e }));
-      M.P.markPulls([], evs, new Map(Object.entries(feet).map(([k, v]) => [Number(k), v])));
-      const of = (t) => evs.filter((e) => e.type === 'dmg' && e.t === t && e.u === 1).map((e) => e.atMs - at), pass = evs[0].passes || [];
-      ok('TL-18', [2, 4].every((t) => of(t).length === 2 && of(t)[0] > 0 && of(t)[1] > of(t)[0] && of(t)[1] < ms) && of(3).length === 1 && evs[3].atMs - at === of(3)[0] && evs[7].atMs === at && evs[1].burst === true, 'each foe is struck going out and coming back, got ' + JSON.stringify(evs.map((e) => e.atMs - at)));
-      const near = pass.every((p) => [p.out, p.back].every((t) => { const a = M.BM.axeAt(evs[0], p.side, t, feet[1], (u) => feet[u]); return a && Math.hypot(a.x - feet[p.t].x, a.y - feet[p.t].y) < 0.05; }));
-      ok('TL-18', pass.length === 3 && new Set(pass.map((p) => p.side)).size === 2 && near, 'an axe is on each foe as it strikes it, one axe a side, got ' + JSON.stringify(pass));
-      const fly = (t) => (pass.length && M.BM.axeAt(evs[0], 0, t, feet[1], (u) => feet[u])) || { x: 99, y: 99 }, home = fly(ms), steps = Array.from({ length: 80 }, (_, i) => fly(i * 16));
-      ok('TL-18', Math.hypot(home.x, home.y) < 0.01 && steps.every((p, i) => !i || Math.hypot(p.x - steps[i - 1].x, p.y - steps[i - 1].y) < 0.6), 'the axe comes back to the hand and never jumps');
-      const walked = (u, t) => (u === 1 ? { x: (-3 * t) / ms, y: 0 } : feet[u]), caught = [0, 1].map((side) => { const d = (M.BM.bigFx(evs[0], 0, walked)[side] || { paint: () => [] }).paint([0, 0], ms - 1, 1, (x, y) => [x * 32, y * 32]); return d.length ? Math.min(...d.map((q) => Math.abs((Array.isArray(q) ? q[0] : q.x) + 96))) : 999; });
-      ok('TL-18', caught.every((far) => far < 16), 'a hero who walks on while the axes are out catches both where it stands now, got ' + JSON.stringify(caught));
-      const was = JSON.stringify(evs); M.P.markPulls([], evs, new Map()); ok('TL-18', JSON.stringify(evs) === was, 'a throw already timed is timed once');
-    }
-    { // HM-5, HM-6: a javelin lands, stands and is torn out, its foe tugged toward the hand; a wave strikes the near before the far, throws only whom it Stuns and leaves the heal alone
+    { // HM-5, HM-6: a javelin lands, stands and is torn out, its foe tugged toward the hand; a wave strikes the near before the far, lifts only whom it carries off and leaves the heal alone
       const at = 5000, feet = { 1: { x: 0, y: 0 }, 2: { x: 2, y: 0 }, 3: { x: 5, y: 0 } }, stood = () => new Map(Object.entries(feet).map(([k, v]) => [Number(k), v])), spot = (u) => feet[u];
       const hit = (t, ability) => ({ type: 'dmg', atMs: at, u: 1, t, amount: 9, ability }), when = (evs, t) => evs.filter((e) => e.type === 'dmg' && e.t === t).map((e) => e.atMs - at), named = (evs) => evs.map((e, i) => ({ id: 'w' + i, ...e }));
       const rip = named([{ type: 'cast', atMs: at, u: 1, t: 2, ability: 'spear_volley', loop: 1400, how: 'rip' }, hit(2), hit(3), hit(2), hit(3)]); M.P.markPulls([], rip, stood());
@@ -205,13 +191,13 @@ async function rules(M) {
       ok('TL-18', [2, 3].every((t) => { const [out, back] = when(rip, t); return out >= 200 && back - out > 300 && back < 1400; }), 'a javelin lands, stands, and strikes again as it is torn out, got ' + JSON.stringify([when(rip, 2), when(rip, 3)]));
       ok('TL-18', pulled.length === 2 && u === 2 && mid.x < 1.7 && mid.x > 1 && over.x === 2, 'its foe is tugged toward the hand and stands on its own tile again, got ' + JSON.stringify([pulled, mid, over]));
       ok('TL-18', [0, 500, 1300].every((t) => ((M.BM.bigFx(rip[0], 0, spot)[0] || { paint: () => [] }).paint([0, 0], t, 1, (x, y) => [x * 32, y * 32])).length > 20), 'the javelin is drawn out, standing and home');
-      const wave = named([{ type: 'cast', atMs: at, u: 1, t: 1, ability: 'circle_of_renewal', wave: 700 }, { type: 'heal', atMs: at, u: 1, t: 1, amount: 50 }, hit(2), hit(3), { type: 'status_on', atMs: at, u: 1, t: 3, status: 'stunned' }]); M.P.markPulls([], wave, stood());
-      const thrown = M.BM.hopsOf(wave[0], 0, spot), hop = (thrown[0] || [0, {}])[1], far = M.BM.heldAt(hop, hop.at + 400, 5, 0), up = M.BM.hopOf(hop, hop.at + 170);
+      const wave = named([{ type: 'cast', atMs: at, u: 1, t: 1, ability: 'circle_of_renewal', wave: 700 }, { type: 'heal', atMs: at, u: 1, t: 1, amount: 50 }, hit(2), hit(3), { type: 'status_on', atMs: at, u: 1, t: 3, status: 'stunned' }]), carried = [{ u: 3, x: 8, y: 0, atMs: at }]; M.P.markPulls(carried, wave, stood());
+      const thrown = M.BM.hopsOf(wave[0], 0, spot), hop = (thrown[0] || [0, {}])[1], still = M.BM.heldAt(hop, hop.at + 200, 5, 0), up = M.BM.hopOf(hop, hop.at + 200), [ride] = carried;
       ok('TL-18', wave[1].atMs === at && when(wave, 2)[0] > 0 && when(wave, 3)[0] > when(wave, 2)[0] && when(wave, 3)[0] <= 700 && wave[4].atMs === wave[3].atMs, 'the heal lands at once and the wave reaches the near foe first, got ' + JSON.stringify(wave.map((e) => e.atMs - at)));
-      ok('TL-18', thrown.length === 1 && thrown[0][0] === 3 && far.x > 6 && up > 10 && M.BM.heldAt(hop, hop.at + hop.ms, 5, 0).x === 5, 'only a Stunned foe is thrown back, and it comes back to its tile, got ' + JSON.stringify([thrown, far, up]));
+      ok('TL-18', thrown.length === 1 && thrown[0][0] === 3 && still.x === 5 && up > 10 && ride.pull === true && ride.wait === when(wave, 3)[0] && ride.wait === hop.at && ride.dur >= hop.ms, 'only what the wave carries off is lifted, from where it stood, as the wave gets there, and it slides to where it was left, got ' + JSON.stringify([thrown, still, up, ride]));
       ok('TL-18', ((M.BM.bigFx(wave[0], 0, spot)[0] || { paint: () => [] }).paint([0, 0], 300, 1, (x, y) => [x * 32, y * 32])).length > 100, 'the wave is drawn');
     }
-    { // HM-7 to HM-10: a launch flies down its line and lands on its second number; fuses go off in turn; a run passes each foe on its number and ends on the hero's tile; pages fly from the fallen
+    { // HM-7 to HM-10: a launch flies down its line and lands on its second number; a run passes each foe on its number and ends on the hero's tile; pages fly from the fallen
       const at = 5000, feet = { 1: { x: 0, y: 0 }, 2: { x: 2, y: 0 }, 3: { x: 3, y: 1 } }, stood = () => new Map(Object.entries(feet).map(([k, v]) => [Number(k), v])), spot = (u) => feet[u], mid = (x, y) => [x * 32, y * 32];
       const move = (how, loop, more = []) => { const evs = [{ type: 'cast', atMs: at, u: 1, t: 2, ability: 'x', loop, how }, ...[2, 3, 2, 3].map((t) => ({ type: 'dmg', atMs: at, u: 1, t, amount: 9, ability: 'x' })), ...more].map((e, i) => ({ id: how + i, ...e })); M.P.markPulls([], evs, stood()); return evs; };
       const when = (evs, t) => evs.filter((e) => e.type === 'dmg' && e.t === t).map((e) => e.atMs - at), inked = (ev, t) => M.BM.bigFx(ev, 0, spot).filter((f) => t >= f.start && t < f.start + f.life).reduce((n, f) => n + f.paint(mid(f.x || 0, f.y || 0), t - f.start, 1, mid).length, 0);
@@ -220,22 +206,36 @@ async function rules(M) {
       const late = [{ type: 'cast', atMs: at, u: 1, t: 2, ability: 'x', loop: 800, how: 'fling' }, { type: 'dmg', atMs: at, u: 1, t: 2, amount: 9, ability: 'x' }]; M.P.markPulls([{ u: 1, x: 30, y: 0, atMs: at + 4000 }], late, stood());
       ok('TL-18', late[1].atMs - at === out, 'a cast is timed from where the hero stood, not from where it walks later, got ' + (late[1].atMs - at));
       const wall = (M.BM.hopsOf(fly[0], 0, spot, (x) => x < 3.1)[0] || hop)[1]; ok('TL-18', M.BM.heldAt(wall, down, 2, 0).x < 3.1, 'a launched foe comes down before the wall, got ' + JSON.stringify(wall));
-      const lit = move('fuse', 1300); ok('TL-18', when(lit, 3)[1] - when(lit, 2)[1] > 80 && when(lit, 2)[1] - when(lit, 2)[0] > 300 && inked(lit[0], 400) > 20 && inked(lit[0], when(lit, 3)[1] + 60) > 100, 'the fuses go off one after another, got ' + JSON.stringify([when(lit, 2), when(lit, 3)]));
       const run = move('dash', 1500), [, path] = M.BM.hopsOf(run[0], 0, spot)[0] || [0, { at: 0, ms: 1 }], pass = [2, 3].flatMap((t) => when(run, t).map((ms) => { const p = M.BM.heldAt(path, ms, 0, 0); return Math.hypot(p.x - feet[t].x, p.y - feet[t].y); })), steps = Array.from({ length: 95 }, (_, i) => M.BM.heldAt(path, i * 16, 0, 0));
       ok('TL-18', pass.every((d) => d < 0.05) && Math.hypot(steps[94].x, steps[94].y) < 0.1 && steps.every((p, i) => !i || Math.hypot(p.x - steps[i - 1].x, p.y - steps[i - 1].y) < 0.4) && inked(run[0], 500) > 60, 'the runner is on each foe as it strikes it, never jumps, and ends on its own tile, got ' + JSON.stringify(pass));
       ok('TL-18', inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status: 'slow_rot' }, 400) > 100 && inked({ type: 'status_on', atMs: at, u: 1, t: 3, status: 'slow_rot' }, 400) === 0, 'pages fly from the fallen foe, and only then');
       // HM-12, HM-13: one javelin goes through a line, each foe struck as the point reaches it; an answer is thrown from the hand to the attacker; a Last Page on many sends few pages to each
       const spit = move('spit', 420).filter((e, i) => i !== 3 && i !== 4), [near, far] = [when(spit, 2)[0], when(spit, 3)[0]], back = M.BM.hopsOf(spit[0], 0, spot);
       ok('TL-18', near > 60 && far > near + 40 && far <= 420 && back.length === 2 && back[0][1].push.x > 0.2 && inked(spit[0], near) > 20 && M.BM.bigFx(spit[0], 0, spot)[0].life > far, 'the javelin strikes the near foe first and flies on past the last, got ' + JSON.stringify([near, far, back]));
-      // HM-18: a big move goes by its Talent's name, an ordinary cast and a Signature's javelin by the ability's
-      const named = [{ leap: 1 }, { wave: 1 }, { gather: 1 }, ...['rip', 'toss', 'spit'].map((how) => ({ loop: 1, how })), {}, { leap: 1, plain: true }].map((e) => M.BM.bigName(e)).join('|');
-      ok('TL-18', named === 'Hammerfall|Breaking Wave|Updraft|Tear Loose||||', 'a big move stands under its own name, got ' + named);
+      // HM-18: a Signature's fire and a run go by their own name, every ability by the ability's (an Ultimate has a name of its own)
+      const named = [{ leap: 1 }, { wave: 1 }, { gather: 1 }, ...['dash', 'rip', 'toss', 'spit'].map((how) => ({ loop: 1, how })), {}, { leap: 1, plain: true }].map((e) => M.BM.bigName(e)).join('|');
+      ok('TL-18', named === '||Updraft|Through the Ranks|||||', 'a big move with no ability of its own stands under its own name, got ' + named);
       const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
       // HM-19: a tank knocked down falls, lies there and gets up the way it fell, on its own tile, for as long as the status holds it
       const downMs = M.STATUSES.knocked_down.durationMs, [, floor] = M.BM.hopsOf({ type: 'status_on', atMs: at, u: 2, t: 1, status: 'knocked_down' }, 0, spot)[0] || [0, null], lay = [100, downMs / 2, downMs - 100, downMs].map((ms) => M.BM.layAt(floor, ms));
       ok('TL-18', JSON.stringify(lay) === JSON.stringify([100, downMs / 2, 100, null]) && M.BM.hopOf(floor, downMs / 2) === 0 && M.BM.heldAt(floor, downMs / 2, 5, 0).x === 5 && M.BM.layAt({ at: 0, ms: 900 }, 100) === null, 'a knocked down tank falls, lies and gets up, got ' + JSON.stringify(lay));
       ok('TL-18', threw('burst', 120) > 60, 'a bursting body shows on whom it strikes');
       const pages = (status) => inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status }, 420); ok('TL-18', pages('last_page') > 60 && pages('last_page') < pages('slow_rot') * 0.6, 'a Last Page that falls on many leaves them in view, got ' + pages('last_page') + ' of ' + pages('slow_rot'));
+    }
+    { // LA-1 to LA-4, HM-15: the ground a leap breaks lies broken as long as it slows; two axes circle the hero across from each other and come home; a fuse stands in its enemy and goes off
+      // where that enemy is by then; the mage burns for its whole time; a toppled brute strikes the ones it falls on after itself
+      const S = M.STATUSES, feet = { 1: { x: 0, y: 0 }, 2: { x: 2, y: 0 }, 3: { x: 3, y: 0 } }, spot = (u) => feet[u], mid = (x, y) => [x * 32, y * 32], drawn = (fx, t) => (fx || []).filter((f) => t >= f.start && t < f.start + f.life).reduce((n, f) => n + f.paint(mid(f.x || 0, f.y || 0), t - f.start, 1, mid).length, 0);
+      const lands = M.BM.bigFx({ type: 'cast', u: 1, t: 2, ability: 'hammerfall', leap: 520 }, 0, spot), slow = S.broken_ground.durationMs, plain = M.BM.bigFx({ type: 'cast', u: 1, t: 2, ability: 'overhead_smash', leap: 520 }, 0, spot);
+      ok('TL-18', drawn(lands, 520 + slow - 1500) > 200 && drawn(lands, 520 + slow + 1) === 0 && drawn(plain, 520 + slow - 1500) === 0, 'the ground lies broken for as long as it slows, and only under Hammerfall');
+      const ms = S.axes_aloft.durationMs, at = (side, t) => M.LA.circleAt(feet[1], side, t, ms), away = (p) => Math.hypot(p.x, p.y), turns = Array.from({ length: 40 }, (_, i) => 400 + i * 180);
+      ok('TL-18', away(at(0, 0)) < 0.01 && away(at(1, ms)) < 0.01 && turns.every((t) => { const [a, b] = [at(0, t), at(1, t)]; return Math.abs(a.x + b.x) < 0.01 && Math.abs(a.y + b.y) < 0.01 && away(a) > 1 && away(a) < 1.8; }), 'both axes circle the hero across from each other, and leave and end in the hands');
+      const fly = M.LA.lastingFx({ type: 'status_on', status: 'axes_aloft', u: 1, t: 1 }, 0, spot); ok('TL-18', fly.length === 2 && fly.every((f) => f.follow === 1 && f.ends === 1) && drawn(fly, 1000) > 40, 'the axes are drawn round whoever threw them');
+      const lit = M.LA.lastingFx({ type: 'status_on', status: 'fused', u: 1, t: 2 }, 0, spot); feet[2] = { x: 6, y: 0 }; const [boom] = M.LA.lastingFx({ type: 'status_off', status: 'fused', t: 2 }, 3000, spot);
+      ok('TL-18', drawn(lit, 100) > 10 && drawn(lit, 2900) > 20 && lit[1].follow === 2 && lit[1].start + lit[1].life === S.fused.burstsMs && boom.x === 6 && drawn([boom], 3080) > 60, 'an arrow flies, stands lit in its enemy and goes off where that enemy ran');
+      const burn = M.LA.lastingFx({ type: 'status_on', status: 'ablaze', u: 1, t: 1 }, 0, spot); ok('TL-18', drawn(burn, S.ablaze.durationMs - 700) > 60 && burn.some((f) => f.follow === 1), 'the mage burns for as long as its spells spread fire');
+      const fell = [{ type: 'cast', atMs: 0, u: 1, t: 2, ability: 'topple', loop: 380, how: 'maul' }, ...[2, 3].map((t) => ({ type: 'dmg', atMs: 0, u: 1, t, amount: 9, ability: 'topple' }))].map((e, i) => ({ id: 'm' + i, ...e })); M.P.markPulls([], fell, new Map([[1, { x: 0, y: 0 }], [2, { x: 1, y: 0 }], [3, { x: 2, y: 0 }]]));
+      ok('TL-18', fell[1].atMs === 380 && fell[2].atMs > 480, 'the brute is struck first, then what it falls on, got ' + JSON.stringify(fell.map((e) => e.atMs)));
+      ok('TL-18', M.LA.lastingFx({ type: 'status_on', status: 'bleed', u: 1, t: 2 }, 0, spot) === null, 'anything else is not theirs');
     }
     let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
     ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill,status_on', 'the blow plays at the blast, once: ' + early + ' then ' + played);
@@ -749,31 +749,34 @@ const MUTANTS = [
   ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],
   ['a save with the monster dead lays it down before the blast (TL-18)', 'src/hunt-view/timeline.js', 'held.length > 0 || (', '('],
   ['a correction loses a blow already settled (TL-18)', 'src/hunt-view/timeline.js', '(queue[i].hitMs ?? queue[i].atMs) > atMs', 'queue[i].atMs > atMs'],
-  ['the axes strike everything as they leave the hand (TL-18)', 'src/hunt-view/big-moves.js', 'atMs: e.atMs + wait, hitMs: e.atMs }, e.u === c.u', 'hitMs: e.atMs }, e.u === c.u'],
-  ['the wave strikes everything at once (TL-18)', 'src/hunt-view/big-moves.js', 'const out = Math.round(reachMs(', 'const out = Math.round(0 * reachMs('],
-  ['the wave throws whom it never Stunned (TL-18)', 'src/hunt-view/big-moves.js', 'tug || p.shoved', 'true'],
+  ['a throw strikes everything as it leaves the hand (TL-18)', 'src/hunt-view/big-moves.js', 'atMs: e.atMs + wait, hitMs: e.atMs }, e.u === c.u', 'hitMs: e.atMs }, e.u === c.u'],
+  ['the wave strikes everything at once (TL-18)', 'src/hunt-view/big-moves.js', 'const out = washMs({ wave: ms }, by, f.p)', 'const out = 0'],
+  ['the wave lifts whom it never carried off (TL-18)', 'src/hunt-view/big-moves.js', '(ev.passes || []).filter((p) => p.shoved)', '(ev.passes || []).filter(() => true)'],
+  ['the wave carries a monster off before it gets there (TL-18)', 'src/hunt-view/pulls.js', '{ wait: washMs(rides, by, was) }', '{ wait: 0 }'],
   ['the javelin strikes the whole line at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(d * SPIT.eachMs)', 'Math.round(1 * SPIT.eachMs)'],
+  ['the broken ground is never drawn (TL-18)', 'src/hunt-view/big-moves.js', '...brokenGround(ev, start + wait, land)', ''],
+  ['both axes fly side by side (TL-18)', 'src/hunt-view/lasting-ultimates-fx.js', 'side * Math.PI', '0'],
+  ['a fuse goes off where it was lit (TL-18)', 'src/hunt-view/lasting-ultimates-fx.js', "if (ev.type === 'status_off' && ev.status === 'fused') {\n    const at = spot(ev.t, start)", "if (ev.type === 'status_off' && ev.status === 'fused') {\n    const at = { x: 2, y: 0 }"],
+  ['a brute strikes what it falls on at once (TL-18)', 'src/hunt-view/big-moves.js', 'lagMs: 170', 'lagMs: 0'],
   ['a burst is never drawn (TL-18)', 'src/hunt-view/big-moves.js', "ev.ability === 'burst'", 'false'],
   ['the answer is never drawn (TL-18)', 'src/hunt-view/big-moves.js', "ev.ability === 'gatekeepers_answer'", 'false'],
   ['a tugged foe never comes back (TL-18)', 'src/hunt-view/big-moves.js', '  if (t <= 0 || t >= hop.ms) return 0;', '  if (t <= 0) return 0; if (t >= hop.ms) return 1;'],
-  ['the fuses all go off at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(ms - 620 + i * each)', 'Math.round(ms - 620)'],
   ['a launched foe never leaves the ground (TL-18)', 'src/hunt-view/big-moves.js', 'far: 2.4, up: 60', 'far: 2.4, up: 0'],
   ['a cast is timed from a later step (TL-18)', 'src/hunt-view/pulls.js', ' || track[j].atMs > atMs)', ')'],
   ['a launched foe flies through the wall (TL-18)', 'src/hunt-view/big-moves.js', 'while (far < FLUNG.far && open(', 'while (far < FLUNG.far && ((x, y) => true)('],
-  ['the axe is drawn off its foe (TL-18)', 'src/hunt-view/big-moves.js', '[p.out, p.p.x, p.p.y]', '[p.out, p.p.x + 1, p.p.y]'],
+  ['the runner is drawn off its foe (TL-18)', 'src/hunt-view/big-moves.js', '[p.out, p.p.x, p.p.y]', '[p.out, p.p.x + 1, p.p.y]'],
   ['a held monster stays on its own tile (TL-18)', 'src/hunt-view/big-moves.js', 'if (!k) return { x, y };', 'if (k < 9) return { x, y };'],
   ['a gathered monster slides before the fire is there (TL-18)', 'src/hunt-view/timeline.js', '- s.atMs - s.wait) / s.dur', '- s.atMs) / s.dur'],
   ['two heroes\' one burst is drawn twice (TL-18)', 'src/hunt-view/scene-fx.js', 'const SAME_MS = 120', 'const SAME_MS = 0'],
   ['a fire turns over a pack nobody lifted (TL-18)', 'src/hunt-view/big-moves.js', 'if (c.gather && !lifts.length', 'if (false && !lifts.length'],
-  ['a leap is over in a pull\'s time (TL-18)', 'src/hunt-view/pulls.js', ' Object.assign(s, big.get(k));', ''],
+  ['a leap is over in a pull\'s time (TL-18)', 'src/hunt-view/pulls.js', '{ pull: true, dur: PULL_SLIDE_MS }, how,', '{ pull: true, dur: PULL_SLIDE_MS }, null,'],
   ['a running climb\'s gold is not in the hero\'s (HUD-2)', 'src/shell/hud-predict.js', 'h = climbed(hero && f ? f.gained(hero) : hero);', 'h = hero && f ? f.gained(hero) : hero;'],
-  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
+  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', '{ pull: true, dur: PULL_SLIDE_MS }, how', '{ dur: PULL_SLIDE_MS }, how'],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
   ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = k * k * (3 - 2 * k);', 'f = k;'],
   ['a pull starts from the tile, not from where the unit is drawn (TL-17)', 'src/hunt-view/timeline.js', 'from = placeAt(a, s.atMs, j - 1)', 'from = a[j - 1]'],
   ['the next step cuts a pull short (TL-17)', 'src/hunt-view/timeline.js', 'let j = i;', 'let j = a[i].pull ? i : 0;'],
   ['a hook of one tile is walked (TL-17)', 'src/hunt-view/pulls.js', 'off(was, foe) > 1 && off(s, foe) <= 1', 'false'],
-  ['the axes come home to where they were thrown from (TL-18)', 'src/hunt-view/big-moves.js', '[ev.loop, home.x, home.y]', '[ev.loop, by.x, by.y]'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],

@@ -53,7 +53,7 @@ import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
-import { effectPm, hasEffect, keptPmOf } from './status-effects.js';
+import { effectPm, isHeld, keptPmOf } from './status-effects.js';
 import { hiding } from './marks.js';
 import { thrownBack } from './foe-attacks.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
@@ -75,10 +75,10 @@ import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
-import { turnPages } from './big-moves.js';
-import { biteBack, notYet, sweptBy } from './last-ultimates.js';
+import { biteBack, notYet, stackWith, sweptBy } from './last-ultimates.js';
+import { blowFuse } from './lasting-ultimates.js';
 import { strikes, grantShot, honeLine } from './supply-perks.js';
-import { blowKeg, crossOut, fillKeg, sentBack, supperOn } from './late-ultimates.js';
+import { blowKeg, crossOut, fillKeg, sentBack } from './late-ultimates.js';
 import { coverOf, spreadFlame } from './ultimates.js';
 
 /* what a meal takes off a blow with an element at its hero (statuses.js wardPm, under 0) */
@@ -388,7 +388,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); } else if (isFoe(target)) { target.fellAtMs = sc.atMs; target.fellTo = source ? sideOf(source) : null; focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
-  if ((r.killed || r.felled) && isFoe(target)) { blowKeg(inst, sc, target); burstOf(inst, sc, target); turnPages(inst, sc, target); spreadFlame(inst, sc, target, source, element); supperOn(inst, sc, target); }
+  if ((r.killed || r.felled) && isFoe(target)) { blowKeg(inst, sc, target); blowFuse(inst, sc, target); burstOf(inst, sc, target); spreadFlame(inst, sc, target, source, element); }
   if (r.dmg > 0 && isFoe(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
@@ -501,6 +501,8 @@ function blowTag(weak, ammoSt) {
   if (all === 1000 && bane === 1000 && ammoSt === undefined) return null;
   return { id: 'basic', answerPm: Math.round((all * 1000) / bane), banePm: bane, ...(ammoSt === undefined ? {} : { ammoSt }) };
 }
+/* what a hero's own basic blow lands with its axes in the air (statuses.js `barePm`, Let It Fly), permille */
+const barePmOf = (u, act) => { const st = act || !u.roads ? null : stackWith(u, 'barePm'); return st ? STATUSES[st.s].barePm : 1000; };
 /* The dice of one blow (a swing, or each target of an area shot), clock untouched. */
 function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
   /* ON THE SCALE (src/core/hunt/amount.js): the roll to hit only while AMOUNT.hitRoll holds (27 K-2), then the blow's MEAN to the pipeline,
@@ -508,7 +510,7 @@ function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
      its weakness and enchant, and its bane apart) and the steps of a shot's own ammo ride the tag. The follow-through lands the same mean. */
   if (stepsOn(inst)) {
     if (AMOUNT.hitRoll && !sc.rng.chance(accuracy)) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
-    const mean = (maxHit + 1) / 2;
+    const mean = ((maxHit + 1) / 2) * barePmOf(u, act) / 1000;
     const tag = act ? Object.assign({ id: 'basic' }, blowTag(weak, ammoSt), { act, extra: true }) : blowTag(weak, ammoSt);
     const r = landHit(inst, sc, u, t, mean, isHero(u) ? u.element : null, tag, false);
     if (!act) followThrough(inst, sc, u, t, mean, false);
@@ -518,6 +520,7 @@ function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
   if (amount <= 0) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
   const crit = critChance > 0 && rollCrit(sc.rng, critChance);
   if (crit) amount = applyCrit(amount, COMBAT_BALANCE.critMult);
+  amount = Math.max(1, Math.floor((amount * barePmOf(u, act)) / 1000));
   const r = landHit(inst, sc, u, t, amount, isHero(u) ? u.element : null, act ? { id: 'basic', act, extra: true } : null, crit);
   if (!act) followThrough(inst, sc, u, t, amount, crit);
   return r;
@@ -539,8 +542,8 @@ export function resolveAttacks(inst, sc) {
   for (const u of inst.world.units) {
     if (inst.fell) return;
     if (!u.alive) continue;
-    /* STUNNED (statuses.js `stuns`, Far Hook): it does not swing, and its clock stands until it wears off */
-    if (u.statuses && hasEffect(u, 'stuns')) continue;
+    /* STUNNED or running (statuses.js `stuns`, Far Hook; `flees`, Short Fuse): it does not swing, and its clock stands until it wears off */
+    if (u.statuses && isHeld(u)) continue;
     if (u.swingLeftMs > 0) u.swingLeftMs = Math.max(0, u.swingLeftMs - sc.dtMs);
     /* A BOSS'S RAMP counts his fight (boss-phases.js rampTick: only a row with a ramp, only while he holds a target) */
     if (isMonster(u)) rampTick(u, rowOf(inst, u.kind), sc.dtMs);

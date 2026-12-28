@@ -54,6 +54,9 @@ export function weightAim(inst, u, reach, skip) {
 /** What enemy `t` is swung through: the others within `r` tiles of hero `u`, in id order (nobody, for a boss: it is not lifted). */
 export const swungInto = (inst, u, t, r) => (isBoss(inst, t) ? [] : engaged(inst, u).filter((m) => m !== t && m.alive && cheb(m, u) <= r && los(inst.grid, u, m)).sort((a, b) => a.id - b.id));
 
+/** What enemy `t` falls onto when hero `u` topples it: the others within `r` tiles of it on the side away from the hero, in id order (nobody, for a boss: it stands). */
+export const fallsOn = (inst, u, t, r) => (isBoss(inst, t) ? [] : engaged(inst, u).filter((m) => m !== t && m.alive && !isBoss(inst, m) && cheb(m, t) <= r && (m.x - t.x) * (t.x - u.x) + (m.y - t.y) * (t.y - u.y) >= 0).sort((a, b) => a.id - b.id));
+
 /** What hero `u`'s basic attack on `t` also lands on while it is twice its size. */
 export function sweptBy(inst, u, t) {
   const st = stackWith(u, 'sweeps');

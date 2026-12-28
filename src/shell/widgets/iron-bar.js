@@ -174,7 +174,7 @@ export function patchIronBar(el, ctx, b) {
   /* one slot as it stands: read again by the tooltip while it shows */
   const view = (i) => {
     const sl = b.slots[i], why = slotWhy(sl, b.facts), conflict = b.conflicts.get(i) || null;
-    return { i, sl, why, conflict, rank: plan.rank.get(i), conflictRank: conflict ? plan.rank.get(conflict.by) : null, cast: castOf(sl.action, castCtx), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
+    return { i, sl, why, conflict, rank: plan.rank.get(i) || 0, conflictRank: conflict ? plan.rank.get(conflict.by) || null : null, cast: castOf(sl.action, castCtx), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
   };
   const offers = groupOffers(plan.groups, b.slots, set ? set.discipline : null, skills);
   const n = { ctx, set, role, plan, offers, supplies, view, hero, castCtx, v, facts: b.facts, left: 0, lines: /** @type {any} */ (null) };

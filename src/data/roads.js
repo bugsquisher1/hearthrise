@@ -84,78 +84,25 @@ export const EFFECTS = Object.freeze({
   allyLowTaken: eff('allies', -1, { as: 'lowTaken' }), allyHealIn: eff('allies', 1, { as: 'healIn' }), allyExec: eff('allies', 1, { as: 'exec' }),
   allyFresh: eff('allies', 1, { as: 'fresh' }), allyFood: eff('allies', 1, { as: 'food' }), allyHp: eff('allies', 1, { as: 'hp' }),
   foeDealt: eff('foes', -1),
-  /* a leap (LEAP below): the share of Anvil Drop's hit that the other monsters round the landing take */
-  leap: eff('self', 1),
-  /* both axes thrown (LOOP below): the share of the first hit that each lands again on its way back */
-  loop: eff('self', 1),
-  /* thrown javelins torn back out (RIP below): the share of the first hit each lands again on its way home */
-  rip: eff('self', 1),
-  /* the crossbow's launch, the bow's fuses, the sword's run (FLING, FUSE, DASH below): the share of the first hit that lands again */
-  fling: eff('self', 1), fuse: eff('self', 1), dash: eff('self', 1),
-  /* the Grimoire's pages (PAGES below): how much stronger a curse is on the enemy it moves to */
-  pages: eff('self', 1),
-  /* the wand's fire that moves on (FLAME below): the permille of the hero's own burn the next enemy catches */
-  flame: eff('self', 1),
-  /* the scythe's supper (SUPPER below): on, or not */
-  supper: eff('self', 1),
-  /* the staff's wave (WAVE below): the share of the hero's Attack it strikes with */
-  wave: eff('self', 1),
+  /* the sword's run (DASH below): the share of the first hit that lands again */
+  dash: eff('self', 1),
 });
 
-/* THE LEAP (src/core/hunt/big-moves.js): the ability that leaps, how far, how wide the landing strikes, and how long the hero is in the air on screen
-   (src/hunt-view reads it; its Stun runs that much longer, so the player sees all of it) */
-export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520, turnsMs: 2000 });
-
-/* THE THROW (Tyler, 2026-12-25; the Axes' Let It Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
-   how often, and how long they are gone on screen. `clockMs`, here and below, is the move's own clock: the ability keeps its cooldown and its shape, and
-   is the ordinary one between, so the pick never costs a blow at a lone enemy or a boss */
-export const LOOP = Object.freeze({ of: 'harrow', r: 3, clockMs: 26000, ms: 1300 });
-/* THE JAVELINS TORN BACK (Tear Loose): the ability whose javelins stay in what they hit, then fly home; its cooldown, and its time on screen */
-export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });
-/* THE LAUNCH (Bowled Over): the bolt bursts on its target and throws everything within `near` tiles of it off its feet, the ones round the target
-   taking `restPm` permille of its hit, and the landing hits again; `ms` the
-   time in the air. (2026-12-25: thrown down the bolt's own line it took one or two, and nobody could see it.) */
-export const FLING = Object.freeze({ of: 'skewer', near: 2, restPm: 250, clockMs: 30000, ms: 800 });
-/* THE FUSES (Short Fuse): the arrows stand in what they struck, then go off one after another */
-export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });
 /* THE RUN (Through the Ranks): the swordsman runs past each foe in reach and back to its own spot; slow enough to follow (Tyler: "way to fast would give me
    a headache") */
 export const DASH = Object.freeze({ of: 'cross_cut', r: 3, clockMs: 16000, ms: 1500 });
-/* THE PAGES (Loose Binding): a foe that falls under the hero's curses gives them to the nearest other foe within `r` tiles, at most every `clockMs` */
-export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });
-/** the ones that strike twice, by the effect that turns each on (road-rows.js writes the ability's row, big-moves.js plays it)
-   @type {Readonly<Record<string, any>>} */
-export const TWICE = Object.freeze({ loop: LOOP, rip: RIP, fling: FLING, fuse: FUSE, dash: DASH });
-/* THE WAVE (Breaking Wave): the healing it rides on, which is cast and heals as ever, how far it reaches round the hero, how often it comes, and how long it
-   takes to reach its edge (its Stun runs that much longer) */
-export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 20000, ms: 700 });
-
-/* THE FIRE THAT MOVES ON (Living Flame, src/core/hunt/ultimates.js): the hero's fire abilities set what they hit alight, and an enemy that falls burning
-   sets alight at most `most` others within `r` tiles. Fire that has moved on `steps` times goes no farther */
-export const FLAME = Object.freeze({ status: 'living_flame', r: 2, most: 3, steps: 3 });
-
-/* THE SUPPER (Harvest Supper, src/core/hunt/late-ultimates.js): every `kills` enemies the party brings down, each of its heroes is healed `healPm` of its Health and
-   holds `status` */
-export const SUPPER = Object.freeze({ status: 'supper', kills: 5, healPm: 150 });
+/* THE FIRE THAT MOVES ON (Living Flame, src/core/hunt/ultimates.js): while its hero holds `on`, its fire abilities set what they hit alight (`status`), and that
+   fire jumps every `everyMs`, and from an enemy that falls, to at most `most` others within `r` tiles. Fire that has moved on `steps` times goes no farther */
+export const FLAME = Object.freeze({ on: 'ablaze', status: 'living_flame', everyMs: 2000, r: 2, most: 2, steps: 4 });
 
 /* NOTHING WASTED (abilities.js `spendsSaved`): the most healing it holds, permille of a full Health bar. GET BEHIND ME (`rescues`): how many enemies turn */
-export const SAVED = Object.freeze({ most: 2000 }), COVER = Object.freeze({ turns: 3 });
+export const SAVED = Object.freeze({ most: 4000 }), COVER = Object.freeze({ turns: 3 });
 
-/* AN ULTIMATE ABILITY THAT IS ALWAYS ON (Tyler, 2026-12-26: a tree with no button of its own "gets an equally exciting passive"): what a tree gives from
-   its step TREE_SKILL_STEP (abilities.js) beside the pick made there. It takes no slot and blocks nothing. ONE RULE FOR EVERY ULTIMATE (the
-   whole-game audit's item 4): each comes free with its tree at that step, a button (abilities.js `tree`) or one of these; none is ever a pick */
+/* AN ULTIMATE ABILITY THAT IS ALWAYS ON: what a tree gives from its step TREE_SKILL_STEP (abilities.js) beside the pick made there. Every Ultimate is a gold
+   button (abilities.js `tree`; Tyler, 2026-12-28) but the standing sword's one here, which leaves with the sword. None is ever a pick */
 const always = (id, n, effects) => Object.freeze({ id, n, fx: Object.freeze(effects) });
 export const ALWAYS_ON = Object.freeze({
-  wildfire: always('living_flame', 'Living Flame', [Object.freeze({ k: 'flame', bp: 10000 })]),
-  full_barn: always('harvest_supper', 'Harvest Supper', [Object.freeze({ k: 'supper', bp: 10000 })]),
   crosswind: always('through_the_ranks', 'Through the Ranks', [Object.freeze({ k: 'dash', bp: 5000 })]),
-  landslide: always('hammerfall', 'Hammerfall', [Object.freeze({ k: 'leap', bp: 2500 })]),
-  thresher: always('let_fly', 'Let It Fly', [Object.freeze({ k: 'loop', bp: 5000 })]),
-  arrow_storm: always('short_fuse', 'Short Fuse', [Object.freeze({ k: 'fuse', bp: 5000 })]),
-  firing_line: always('bowled_over', 'Bowled Over', [Object.freeze({ k: 'fling', bp: 2500 })]),
-  pinned_down: always('tear_loose', 'Tear Loose', [Object.freeze({ k: 'rip', bp: 5000 })]),
-  hearthkeeper: always('breaking_wave', 'Breaking Wave', [Object.freeze({ k: 'wave', bp: 5000 })]),
-  spreading_ink: always('loose_binding', 'Loose Binding', [Object.freeze({ k: 'pages', bp: 2500 })]),
 });
 
 /* WHICH ABILITY TYPES AN EFFECT'S `type` READS, and the lasting damage that counts as its caster's type: a burn (the Sword's Kindled

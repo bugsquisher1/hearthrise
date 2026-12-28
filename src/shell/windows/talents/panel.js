@@ -18,7 +18,7 @@ import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/book.js';
 import '../../../data/text/late/configure.js';
-import { ABILITIES, isMove, rivalsOf, TREE_SKILL_STEP } from '../../../data/abilities.js';
+import { ABILITIES, isMove, isUltimate, rivalsOf, TREE_SKILL_STEP } from '../../../data/abilities.js';
 import { SIGNATURES } from '../../../data/signatures.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
@@ -113,7 +113,8 @@ function skillParts(v, r) {
   const names = (x) => { const m = SIGNATURES[x] && SIGNATURES[x].move; return !!m && !isMove(a.id, m) && rivals.some((o) => isMove(o, m)); };
   /* a worn Signature that would go quiet is named with the abilities it goes quiet with, and reads as quiet once it is */
   const quiet = v.plan ? [] : [...new Set(Object.values(wornPiecesOf(v.cs)).map((p) => p.signature))].filter(names).map((x) => SIGNATURES[x].name);
-  return [gap, sec(t('roads.big_move')), { p: 'skill', id: a.id, name: abilityName(a.id), badge: got ? t('roads.learned') : '', text: abilitySays(a.id) }, a.always ? row(t('roads.kind'), t('roads.passive')) : row(t('configure.exclusive'), rivals.map(abilityName).concat(on ? [] : quiet).join(', ')),
+  return [gap, sec(t('roads.big_move')), { p: 'skill', id: a.id, name: abilityName(a.id), badge: got ? t('roads.learned') : '', text: abilitySays(a.id) }, a.always ? row(t('roads.kind'), t('roads.passive')) : row(t('configure.exclusive'), rivals.filter((x) => !isUltimate(x)).map(abilityName).concat(on ? [] : quiet).join(', ')),
+    ...(a.always ? [] : [row(t('ability.ultimates'), t('ability.one_a_hero'))]),
     ...(on ? quiet.map((n) => row(n, t('roads.skill_quiet'), { tone: 'loss' })) : []),
     ...(got && !a.always && !v.plan && v.tl.hand === v.weapon && bar ? [act(t(on ? 'roads.skill_on' : 'roads.skill_add'), { act: 'tl-skill', attrs: { 'data-skill': a.id }, off: on || v.busy, primary: !on })] : [])];
 }

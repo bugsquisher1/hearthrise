@@ -15,6 +15,9 @@ import { casts, cheb, facing, holds, lost, of } from './fixtures/ultimates.js';
 
 const LU = 'src/core/hunt/last-ultimates.js', AB = 'src/core/hunt/abilities.js', DM = 'src/core/hunt/damage.js';
 
+/* the time status `id` lasts, and a sub-step more */
+const lasts = async (M, id) => (await of(M, 'src/data/statuses.js')).STATUSES[id].durationMs + 100;
+
 const cases = {
   toad: async (M) => {
     const x = await facing(M, [{ x: 13, y: 3, kind: 'boss' }, { x: 13, y: 4 }, { x: 15, y: 3, kind: 'caster', hp: 100 }, { x: 14, y: 4 }], { role: 'healer' }, 7), [boss, near, caster, far] = x.mons;
@@ -27,7 +30,7 @@ const cases = {
     if (x.counts('turned_to_a_toad') !== 1) return 'the report counts ' + x.counts('turned_to_a_toad');
     caster.alive = false; if (x.aim('turned_to_a_toad') !== far) return 'it takes one that is a toad already'; far.alive = false;
     if (x.aim('turned_to_a_toad')) return 'it takes a boss: ' + boss.id;
-    x.step(8100); return holds(near, 'toad') ? 'it is a toad for good' : null;
+    x.step(await lasts(M, 'toad')); return holds(near, 'toad') ? 'it is a toad for good' : null;
   },
   giant: async (M) => {
     const x = await facing(M, [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 12, y: 5 }, { x: 15, y: 3 }], { role: 'melee_dps', target: null }, 1), L = await of(M, LU);
@@ -39,7 +42,7 @@ const cases = {
     const took = x.mons.map((m, i) => was[i] - m.hp);
     if (!(took[0] > 0) || took[1] <= 0 || took[2] <= 0 || took[3]) return 'one swing landed ' + took.join();
     if (x.counts('twice_the_size') !== took[1] + took[2]) return 'the report counts ' + x.counts('twice_the_size') + ' of ' + (took[1] + took[2]);
-    x.step(9100); return swept() === 'none' ? null : 'it stays that size';
+    x.step(await lasts(M, 'giant')); return swept() === 'none' ? null : 'it stays that size';
   },
   reflection: async (M) => {
     const x = await facing(M, [{ x: 14, y: 3 }], { role: 'mage' }, 7), t = x.mons[0], again = () => { const n = x.sc.events.length; x.step(600, casts(M, x)); return x.sc.events.slice(n).filter((e) => e.type === 'cast'); };
@@ -52,7 +55,7 @@ const cases = {
     if (x.counts('reflection') !== was - t.hp - one) return 'the report counts ' + x.counts('reflection') + ' of ' + (was - t.hp - one);
     if (again().length) return 'it came a third time';
     x.fire('white_out', t); if (again().length) return 'an Ultimate Ability came twice';
-    x.step(12100); x.fire('flame_strike', t); return again().length ? 'it lasts for good' : null;
+    x.step(await lasts(M, 'reflected')); x.fire('flame_strike', t); return again().length ? 'it lasts for good' : null;
   },
   'dead-weight': async (M) => {
     const x = await facing(M, [{ x: 13, y: 3 }, { x: 12, y: 4 }, { x: 17, y: 3, kind: 'brute', hp: 30000 }, { x: 16, y: 5 }], { role: 'melee_dps', arm: 'scythe' }, 2), [a, b, big, out] = x.mons;
@@ -109,13 +112,13 @@ const cases = {
     };
     const plain = await start(100, ['red_harvest']); if (plain.took(9000) !== 'dead') return 'a hero without it lives on';
     const x = await start(100); if (x.took(9000) !== 1 || !holds(x.h, 'not_yet')) return 'the hit that would kill left it at ' + x.h.hp;
-    if (x.took(9000) !== 1) return 'it fell inside the six seconds';
+    if (x.took(9000) !== 1) return 'it fell while it cannot';
     const said = []; x.sc.emit = ((e) => (ev) => { said.push(ev); e(ev); })(x.sc.emit); x.h.hp = 300; x.took(40); x.took(9000); const hits = said.filter((e) => e.type === 'dmg' && e.t === x.h.id);
     if (hits.map((e) => e.saved || '-').join() !== '-,not_yet') return 'the hits say ' + hits.map((e) => e.saved || '-').join() + ', where only the second would have killed';
     L.biteBack(x.inst, x.h, x.sc); if (x.h.hp < 200) return 'its attack gave it ' + (x.h.hp - 1);
     if (x.counts('not_yet') !== x.h.hp - 1) return 'the report counts ' + x.counts('not_yet');
     const E = await of(M, 'src/core/hunt/status-effects.js'); if (E.effectPm(x.h, 'quickPm') !== 1000) return 'it is no faster';
-    x.step(6100); if (holds(x.h, 'not_yet')) return 'it lasts for good';
+    x.step(await lasts(M, 'not_yet')); if (holds(x.h, 'not_yet')) return 'it lasts for good';
     if (x.took(9000) !== 'dead') return 'it held out twice on one use';
     const y = await start(4000); y.took(500); if (holds(y.h, 'not_yet')) return 'it starts by itself at full strength';
     y.fire('not_yet', y.h); if (!holds(y.h, 'not_yet') || y.took(90000) !== 1) return 'used, it does not hold'; return null;
@@ -143,11 +146,11 @@ const mutants = [
   { name: 'the spell never comes again', case: 'reflection', edits: [[AB, 'if (again) castExtra(', 'if (false) castExtra(']] },
   { name: 'an Ultimate Ability comes twice', case: 'reflection', edits: [[LU, 'if (row.tree || !(row.hitPm > 0)', 'if (!(row.hitPm > 0)']] },
   { name: 'it comes again and again', case: 'reflection', edits: [[AB, 'if (u.roads && !pick.extra) echoAfter(', 'if (u.roads) echoAfter(']] },
-  { name: 'the Brute is swung through nobody', case: 'dead-weight', edits: [[LU, '(isBoss(inst, t) ? [] : engaged', '(true ? [] : engaged']] },
-  { name: 'a boss is swung', case: 'dead-weight', edits: [[LU, '(isBoss(inst, t) ? [] : engaged', '(false ? [] : engaged'], [AB, '(from || cheb(u, t) > 1) && !isBoss(inst, t)', '(from || cheb(u, t) > 1)']] },
+  { name: 'the Brute is swung through nobody', case: 'dead-weight', edits: [[LU, 'swungInto = (inst, u, t, r) => (isBoss(inst, t) ? [] : engaged', 'swungInto = (inst, u, t, r) => (true ? [] : engaged']] },
+  { name: 'a boss is swung', case: 'dead-weight', edits: [[LU, 'swungInto = (inst, u, t, r) => (isBoss(inst, t) ? [] : engaged', 'swungInto = (inst, u, t, r) => (false ? [] : engaged'], [AB, '(from || cheb(u, t) > 1) && !isBoss(inst, t)', '(from || cheb(u, t) > 1)']] },
   { name: 'the Brute stays where it was', case: 'dead-weight', edits: [[AB, 'if ((from || cheb(u, t) > 1) && !isBoss(inst, t)) dragTo(inst, u, t, sc, from);', '']] },
   { name: 'the hero stops where it stood', case: 'ram', edits: [[AB, '        ramThrough(inst, u, s, covers, row.len, t.pocket, sc);\n', '']] },
-  { name: 'nobody falls', case: 'ram', edits: [[AB, 'if (m.alive === true && stunFrom(inst, sc, u, m, row.topplesMs -', 'if (false && stunFrom(inst, sc, u, m, row.topplesMs -']] },
+  { name: 'nobody falls', case: 'ram', edits: [[AB, 'reached) if (m.alive === true && stunFrom(inst, sc, u, m, row.topplesMs -', 'reached) if (false && stunFrom(inst, sc, u, m, row.topplesMs -']] },
   { name: 'the ram is one tile wide', case: 'ram', edits: [['src/data/abilities.js', "len: 4, wide: 1, maxHits: 8", 'len: 4, maxHits: 8']] },
   { name: 'it is shot with nobody to fell', case: 'straight', edits: [[AB, 'if (fresh.length > 1 && !fresh.some((o) => isBoss(inst, o))) return null;', '']] },
   { name: 'the arrow stops at the first', case: 'straight', edits: [[AB, 'if (!next) break;', 'break;']] },
@@ -158,7 +161,7 @@ const mutants = [
   { name: 'the scythe leaves the back line to itself', case: 'dead-weight', edits: [[LU, '(loose(b) - loose(a)) || ', '']] },
   { name: 'what it took off the mage goes back to it', case: 'dead-weight', edits: [['src/core/hunt/abilities.js', 'if (peels && t.alive === true && looseOnAlly', 'if (false && looseOnAlly']] },
   { name: 'the arrow starts with whoever is nearest', case: 'straight', edits: [[LU, 'mons.filter((m) => int(m.hp) <= roll &&', 'mons.filter((m) => int(m.hp) < 0 &&']] },
-  { name: 'a hero falls inside the six seconds', case: 'not-yet', edits: [[LU, "  const st = stackWith(t, 'undying'), on = !!st && STATUSES[st.s].undying === true;", '  const on = false;']] },
+  { name: 'a hero falls all the same', case: 'not-yet', edits: [[LU, "  const st = stackWith(t, 'undying'), on = !!st && STATUSES[st.s].undying === true;", '  const on = false;']] },
   { name: 'a hit it stopped looks like any other', case: 'not-yet', edits: [['src/core/hunt/damage.js', ': r.kept ? { saved: r.kept } : {}', ': {}']] },
   { name: 'it holds out again and again', case: 'not-yet', edits: [[LU, '[NOT_YET.id]: sc.atMs + NOT_YET.cdMs', '[NOT_YET.id]: 0']] },
   { name: 'it holds out for a hero without it', case: 'not-yet', edits: [[LU, 'r.killed && holdsOut(inst, t, sc.atMs)', 'r.killed']] },

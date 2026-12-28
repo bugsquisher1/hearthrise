@@ -190,11 +190,23 @@ const SOUNDS = {
   /* the server said no: a latch that will not lift */
   refuse: () => { const o = buf(0.45); take(o, 0.03, 'lock', { v: 0.8, len: 0.12 }); take(o, 0.13, 'latch', { v: 0.6, p: 0.8, len: 0.15 }); take(o, 0.03, 'wood-1', { v: 0.4, p: 0.8, len: 0.15 }); return space(o, 0.07, 0.15, 2600); },
   ...blows,
+  /* THE ONES THAT GO ON (last, so that no older sound's noise moves). Hammerfall: the swing up, then the head comes down (520 ms in) and the floor breaks and slides */
+  hammerfall: () => { const o = buf(2.6); take(o, 0.2, 'heavy-swing-1', { v: 0.55, p: 0.7, hp: 120 }); take(o, 0.52, 'rock-hit', { v: 1, p: 0.5, len: 0.8 }); take(o, 0.52, 'body-hit-12', { v: 0.7, p: 0.55, len: 0.6 }); weight(o, 0.52, 1, 0.5, 0.13); take(o, 0.66, 'rubble', { v: 0.7, p: 0.7, len: 1.2 }); take(o, 1.02, 'stones', { v: 0.4, p: 0.8, len: 0.8 }); return space(press(o, 1.6), 0.55, 0.4, 2200); },
+  /* Let It Fly: both axes leave the hands, and come past the ear again and again, each time the other one */
+  'let-it-fly': () => { const o = buf(2.6); take(o, 0.03, 'heavy-swing-2', { v: 0.6, p: 0.9, len: 0.3 }); for (let i = 0; i < 6; i++) take(o, 0.2 + i * 0.38, 'axe-swing-' + (1 + (i % 3)), { v: 0.85 - i * 0.11, p: i % 2 ? 0.95 : 0.8, len: 0.34 }); return space(o, 0.3, 0.3, 4200); },
+  /* Short Fuse: the arrows land together, and every one of them hisses */
+  'fuses-lit': () => { const o = buf(2.2); take(o, 0.03, 'bow-shoot-1', { v: 0.6, len: 0.2 }); for (const [t, n] of [[0.19, 1], [0.22, 2], [0.26, 3]]) take(o, t, 'arrow-target-' + n, { v: 0.8, p: 0.95, len: 0.25 }); grit(o, 0.24, { lo: 2600, hi: 9500, v: 0.5, a: 0.06, d: 0.32, rough: 0.75 }); take(o, 0.5, 'fire-3', { v: 0.3, p: 1.6, len: 1.1 }); return space(o, 0.25, 0.2, 4600); },
+  /* ...and one of them goes off */
+  'fuse-blow': () => { const o = buf(1.3); weight(o, 0.02, 0.9, 0.65, 0.09); take(o, 0.02, 'rock-hit', { v: 0.7, p: 0.7, len: 0.5 }); take(o, 0.03, 'fire-2', { v: 0.8, p: 0.85, len: 0.7 }); grit(o, 0.01, { lo: 120, hi: 3400, v: 0.6, a: 0.003, d: 0.07, rough: 0.4 }); return space(press(o, 1.5), 0.4, 0.35, 2600); },
+  /* Breaking Wave: water draws back, then all of it goes over the floor and takes the feet from under them */
+  'breaking-wave': () => { const o = buf(2.4); grit(o, 0.01, { lo: 160, hi: 1500, v: 0.4, a: 0.16, d: 0.08, rough: 0.2 }); grit(o, 0.12, { lo: 300, hi: 5200, v: 1, a: 0.24, d: 0.24, rough: 0.35 }); take(o, 0.3, 'loop-brook', { v: 0.8, p: 0.7, pre: 0.2, len: 1.5 }); take(o, 0.34, 'body-hit-10', { v: 0.5, p: 0.6, len: 0.5 }); weight(o, 0.32, 0.8, 0.55, 0.12); take(o, 0.8, 'drop-3', { v: 0.3, p: 0.9 }); return space(press(o, 1.3), 0.6, 0.4, 3400); },
+  /* Living Flame: the staff goes up like a dry tree, and keeps burning */
+  'flame-up': () => { const o = buf(2.2); grit(o, 0.01, { lo: 120, hi: 1800, v: 0.5, a: 0.2, d: 0.12, rough: 0.5 }); take(o, 0.26, 'fire-1', { v: 1, p: 0.7, pre: 0.14, len: 1.2 }); take(o, 0.4, 'loop-blaze', { v: 0.6, pre: 0.2, len: 1.5 }); take(o, 0.3, 'branch', { v: 0.35, p: 0.9, len: 0.3 }); weight(o, 0.26, 0.7, 0.6, 0.09); return space(press(o, 1.3), 0.45, 0.35, 3000); },
 };
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21, ride: -22, scarecrow: -24, 'keg-set': -25, 'keg-blow': -20, crossed: -23, page: -24, 'turned-back': -27, supper: -24 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22, 'flame-jump': -29, 'behind-me': -22, 'bleed-dry': -23, 'white-out': -24, 'let-go': -22, toad: -23, giant: -21, mirror: -26, 'dead-weight': -21, ram: -22, 'straight-through': -23, 'crossbow-set': -25, 'not-yet': -21, ride: -22, scarecrow: -24, 'keg-set': -25, 'keg-blow': -20, crossed: -23, page: -24, 'turned-back': -27, supper: -24, hammerfall: -20, 'let-it-fly': -24, 'fuses-lit': -24, 'fuse-blow': -23, 'breaking-wave': -21, 'flame-up': -22 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

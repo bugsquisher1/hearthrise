@@ -517,9 +517,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    and Straight Through */
 /* 3374-turret-and-not-yet-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3372 is staged before it and this forward file carries it, with Sentry Turret
    and Not Yet */
+/* 3500-free-ultimates-hunt-sessions-catalogue (claude/project-thread-nqnoka, 2026-12-28): 3376 is staged before it and this forward file carries it, with every Ultimate Ability a
+   button of its own and one cooldown */
 /* 3376-last-seven-ultimates-hunt-sessions-catalogue (claude/project-thread-18vgak, 2026-12-27): 3374 is staged before it and this forward file carries it, with Scarecrow,
    Powder Keg, Don't Let Go, Thrown Back, Crossed Out and Back From the Page */
-export const OUT_NAME = '3376-last-seven-ultimates-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '3500-free-ultimates-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

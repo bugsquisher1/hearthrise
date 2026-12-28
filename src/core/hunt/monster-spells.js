@@ -71,7 +71,7 @@ import { landHit, restart, slowedWindup, rowOf } from './damage.js';
 import { stepsOn } from './amount.js';
 import { swingRow, spellCdOf } from './boss-phases.js';
 import { healTaken } from './heal-cut.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, isHeld } from './status-effects.js';
 import { spendFlag, spendOnce } from './status.js';
 import { breaksOff } from './danger.js';
 import { knockDown } from './knockdown.js';
@@ -322,7 +322,7 @@ export function castSpells(inst, sc) {
       continue;
     }
     /* A SILENCED caster (status-effects.js: Cold Palm's Silenced) starts nothing while it lasts; its waits run on, so it casts when it ends */
-    if (hasEffect(u, 'stuns')) continue;
+    if (isHeld(u)) continue;
     /* (an attack with a Counter ignores silence: Hush is no second way to stop one) */
     const hushed = hasEffect(u, 'silence');
     for (const id of list) {

@@ -85,15 +85,16 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
-import { BIG_ID, gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceId, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { crashAim, lastingDue, lightFuse } from './lasting-ultimates.js';
 import { emptyKeg, lateDue, openPage, plant, rideAim, unlured } from './late-ultimates.js';
-import { bleedsFor, comeAtMe, drain, kindle, savedOf, spendSaved } from './ultimates.js';
+import { bleedsFor, comeAtMe, drain, drinkUp, flameDue, kindle, savedOf, spendSaved } from './ultimates.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
 import { CHALLENGE_GROUPS, groupUp, strays } from './group-up.js';
 import { unitById } from './movement.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
-import { hasEffect, coolOf } from './status-effects.js';
-import { carriesTo, crossbowShot, echoAfter, echoDue, hexAim, isBoss, pierceAim, ramThrough, setCrossbow, swungInto, weightAim } from './last-ultimates.js';
+import { hasEffect, isHeld, coolOf } from './status-effects.js';
+import { carriesTo, crossbowShot, echoAfter, echoDue, fallsOn, hexAim, isBoss, pierceAim, ramThrough, setCrossbow, swungInto, weightAim } from './last-ultimates.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -164,6 +165,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       if (row.hexes) return hexAim(inst, hero, h.range, (m) => ignores(cx && cx.slot, m));
       if (row.rides) return rideAim(inst, hero, row.reach, (m) => ignores(cx && cx.slot, m));
       if (row.slams) return weightAim(inst, hero, row.reach, (m) => ignores(cx && cx.slot, m));
+      if (row.leap && row.patch) return crashAim(inst, hero, mayLeap(inst, hero) ? row.leap.reach : h.range, row.leap.r, (m) => ignores(cx && cx.slot, m));
       if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
       const arm = row.leap && mayLeap(inst, hero) ? row.leap.reach : row.reach;   // (a leap reaches farther too: big-moves.js)
@@ -555,7 +557,7 @@ function situationPm(inst, u, row, m) {
 }
 
 /* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes || !!r.shotMs || !!r.throwsPm || !!r.fightsMs;
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes || !!r.shotMs || !!r.throwsPm || !!r.fightsMs || !!r.whirlsMs;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -653,7 +655,7 @@ function effect(inst, u, row, t, sc, v) {
     const winding = !!m.cast;
     /* (one monster a cast: the one it was aimed at, or in a shape the hero's own target) */
     if (row.interrupts === true && m.id === (AREA_TARGETS.includes(row.target) ? u.target : t.id)) interrupt(inst, m, sc, u, row.id);
-    if (hasEffect(m, 'stuns')) interrupt(inst, m, sc, u, row.id);
+    if (isHeld(m)) interrupt(inst, m, sc, u, row.id);
     /* THE COUNTER of an attack (src/data/foe-attacks.js): its one ability ends it, or takes what it left off this monster */
     counterLands(inst, sc, u, m, row.id);
     if (winding && !m.cast) ended++;
@@ -707,11 +709,11 @@ function effect(inst, u, row, t, sc, v) {
       /* A LEAP (big-moves.js): the hero is there before the blow lands, everything round the landing takes its share, and what still stands is Stunned */
       if (row.leap) {
         leapTo(inst, u, t, sc);
-        tookTurn(u, sc.atMs);
         u.swingLeftMs = Math.max(int(u.swingLeftMs), row.leap.landMs);
         const near = nearLanding(inst, u, t, row.leap.r), share = Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * row.leap.sharePm) / 1000) });
         strike(t);
-        for (const m of near) noteMove(inst, u, 'hammerfall', landHit(inst, sc, u, m, dmg(), el, share, sg).dmg);
+        for (const m of near) noteMove(inst, u, row.id, landHit(inst, sc, u, m, dmg(), el, share, sg).dmg);
+        if (row.patch) applyStatus(inst, u, statusRow(row.patch), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: 1, at: [u.x, u.y] }, sc);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
         /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; the holding tank's Challenge may take it sooner) */
         if (t.alive === true && looseOnAlly(inst, u, t)) { const ms = row.leap.turnsMs + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
@@ -746,9 +748,12 @@ function effect(inst, u, row, t, sc, v) {
       /* (KNOCKED DOWN, Shield Throw: a Stun on what may be moved, never a boss, a Brute or a Warder) */
       if (row.stunMs && movable(inst, t)) stunFrom(inst, sc, u, t, row.stunMs - statusRow('stunned').durationMs);
       /* (TOPPLED: a Brute and a Warder too; a boss never is, status.js applyStatus) */
-      if (row.topplesMs) stunFrom(inst, sc, u, t, row.topplesMs - statusRow('stunned').durationMs);
+      let toppled = false;
+      if (row.topplesMs) toppled = stunFrom(inst, sc, u, t, row.topplesMs - statusRow('stunned').durationMs);
+      /* (TOPPLE: it falls onto the ones behind it, and they go down with it) */
+      if (row.fells) for (const m of fallsOn(inst, u, t, row.fells.r)) { strike(m, row.fells.restPm); if (m.alive === true && stunFrom(inst, sc, u, m, row.topplesMs - statusRow('stunned').durationMs)) noteMove(inst, u, row.id, 1); answer(m); }
       /* (ALL TOGETHER: every other hero that reaches it strikes it too, a basic attack that costs nothing and moves no clock) */
-      if (row.calls) for (const o of allies(inst, u)) { const g = inst.heroes[o.id]; if (o !== u && g && t.alive === true && inReach(inst, o, g.range, t)) { const r = strikeWith(inst, sc, o, g, t); if (r) noteMove(inst, u, row.id, r.dmg); } }
+      if (row.calls) for (let i = 0; i < row.calls; i++) for (const o of allies(inst, u)) { const g = inst.heroes[o.id]; if (o !== u && g && t.alive === true && inReach(inst, o, g.range, t)) { const r = strikeWith(inst, sc, o, g, t); if (r) noteMove(inst, u, row.id, r.dmg); } }
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }
       /* (a worn Signature's: the same curse on somebody else as well, signature-moves.js; its events say whom it came `from`, for the screen) */
       for (const o of typeof u.signature === 'string' ? alsoOn(u, row, t, engaged(inst, u)) : []) {
@@ -764,7 +769,7 @@ function effect(inst, u, row, t, sc, v) {
       if (peels && t.alive === true && looseOnAlly(inst, u, t)) { if (row.rides) noteMove(inst, u, row.id, 1); const ms = peels + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
       answer(t);
       if (row.kegs) emptyKeg(u);
-      if (row.topplesMs && !row.slams && !row.rides) noteMove(inst, u, row.id, ended);
+      if (row.topplesMs && !row.slams && !row.rides && toppled) noteMove(inst, u, row.id, 1);
       if (row.hexes && holds(t, row.status)) noteMove(inst, u, row.id, 1);
       break;
     /* AN AREA: every engaged monster the row's shape covers (shapes.js, areaSpec: the 3x3 on its aim, a line from the hero
@@ -780,15 +785,18 @@ function effect(inst, u, row, t, sc, v) {
       const saved = row.spendsSaved ? spendSaved(u, row) : undefined, had = saved ? reached.reduce((n, m) => n + int(m.hp), 0) : 0;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
+      /* (LIVING FLAME, ultimates.js: the hero burns from here on, this blow too) */
+      if (row.blazes) lay(row.blazes, u);
       for (const m of reached) {
         if (landsBlow(row)) strike(m, loop && loop.restPm && m !== t ? loop.restPm : saved);   // (a burst: the ones round its target take a share)
         afflict(m);
+        if (row.fuses) lightFuse(inst, sc, u, m);
       }
       /* (A MOVE THAT STRIKES TWICE hits what still stands again, for its share, and a launch Stuns it until it lands: big-moves.js) */
-      if (loop) { again(u, row, sc.atMs); for (const m of reached) if (m.alive === true) { noteMove(inst, u, BIG_ID[loop.how], strike(m, loop.sharePm).dmg); if (loop.how === 'fling' && movable(inst, m)) stunFrom(inst, sc, u, m, loop.ms); } }
+      if (loop) { again(u, row, sc.atMs); for (const m of reached) if (m.alive === true) { noteMove(inst, u, twiceId(row), strike(m, loop.sharePm).dmg); if (loop.how === 'fling' && movable(inst, m)) stunFrom(inst, sc, u, m, loop.ms); } }
       if (row.tree && row.patch) noteMove(inst, u, row.id, reached.length);
       if (saved) noteMove(inst, u, row.id, had - reached.reduce((n, m) => n + Math.max(0, int(m.hp)), 0));
-      if (row.drains) for (const m of reached) if (m.alive === true) noteMove(inst, u, row.id, drain(inst, sc, u, m, row.drains));
+      if (row.drains) for (const m of reached) if (m.alive === true) { const got = drain(inst, sc, u, m, row.drains); noteMove(inst, u, row.id, got); if (got > 0) drinkUp(inst, sc, u, row); }
       /* BATTERING RAM (last-ultimates.js): what it ran into is on the ground, and the hero stands past it */
       if (row.rams) {
         for (const m of reached) if (m.alive === true && stunFrom(inst, sc, u, m, row.topplesMs - statusRow('stunned').durationMs)) noteMove(inst, u, row.id, 1);
@@ -855,7 +863,7 @@ function effect(inst, u, row, t, sc, v) {
       /* A WAVE (big-moves.js): the caster's own Attack, at its share, on everything it reaches */
       if (v && v.wave && v.wave.length) {
         const hit = { id: row.id, mult: row.wave.sharePm };
-        for (const m of v.wave) noteMove(inst, u, 'breaking_wave', landHit(inst, sc, u, m, piped ? Math.floor(blow / 2) : sc.rng.int(0, blow), null, hit).dmg);
+        for (const m of v.wave) noteMove(inst, u, row.id, landHit(inst, sc, u, m, piped ? Math.floor(blow / 2) : sc.rng.int(0, blow), null, hit).dmg);
         waved(inst, sc, u, row, v.wave);
       }
       break;
@@ -972,7 +980,7 @@ export function fire(inst, u, pick, sc) {
      refund), and the held events follow it in the order they happened, the order every other cast's take. Every other row: the cast,
      then its effect, as always. */
   const held = row.manaPerHit || row.manaPerKill ? [] : null;
-  const lifts = gatherOf(u, row, sc.atMs), wave = waveOf(inst, u, row, sc.atMs), twice = twiceOf(u, row, sc.atMs);   // (read before the effect starts their clocks)
+  const lifts = gatherOf(u, row, sc.atMs), wave = waveOf(inst, u, row), twice = twiceOf(u, row, sc.atMs);   // (read before the effect starts their clocks)
   if (wave.length) v.wave = wave;
   let back = 0, xpMana = plain;
   if (held) {
@@ -994,7 +1002,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}), ...(pick.echo ? { echo: true } : {}), ...(row.spendsSaved ? { poured: savedOf(u) } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : row.slams ? 'slam' : row.rides ? 'ride' : row.kegs ? 'keg' : row.lures ? 'plant' : row.rams ? 'ram' : row.carries ? 'pierce' : row.topplesMs ? 'maul' : row.rescues ? 'cover' : row.drains ? 'dry' : 'pour' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : row.shownMs ? { loop: row.shownMs, how: row.calls ? 'meet' : row.slams ? 'slam' : row.rides ? 'ride' : row.kegs ? 'keg' : row.lures ? 'plant' : row.rams ? 'ram' : row.carries ? 'pierce' : row.topplesMs ? 'maul' : row.rescues ? 'cover' : row.drains ? 'dry' : row.blazes ? 'blaze' : 'pour' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);
@@ -1129,6 +1137,8 @@ export function castAbilities(inst, sc) {
     if (after) castExtra(inst, u, after.move, after.pm, sc);
     const again = u.roads ? echoDue(u, sc.atMs) : null;
     lateDue(inst, sc, u);
+    flameDue(inst, sc, u);
+    lastingDue(inst, sc, u);
     if (again) castExtra(inst, u, again.move, again.pm, sc, true);
     const shot = u.roads && inst.heroes[u.id] ? crossbowShot(inst, u, inst.heroes[u.id].range) : null;
     if (shot) {

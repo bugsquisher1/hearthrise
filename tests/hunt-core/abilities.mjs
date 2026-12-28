@@ -1556,7 +1556,7 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', '      if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }\n',
       "      if (heals(row)) { u.shield = amount().heal; u.shieldBy = u.id; sc.emit(makeEvent('shield', sc.atMs, { u: u.id, t: u.id, amount: u.shield })); break; }\n"]] },
   { name: 'a saved Mend slot plays nothing (each weapon\'s own recovery)', case: 'mend-heals-only-the-hurt',
-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level, steps && { d: discipline, steps });', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
   { name: '[spell-content] the sickness mark adds nothing', case: 'sickness-marks-what-it-hits',
     edits: [['src/core/hunt/damage.js', ' ? Math.min(mostOn(inst), target.markPm) : 0) + takenPmOf(target, inst);', ' ? Math.min(mostOn(inst), target.markPm) : 0);']] },
   { name: '[spell-content] an area spell marks only its aim', case: 'sickness-marks-what-it-hits',

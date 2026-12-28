@@ -76,6 +76,7 @@ function abilityRows(a, c, p) {
     + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
     + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
     + (p.rival && !p.replaces ? row('configure.exclusive', p.rival) : '')
+    + (r.tree ? row('ability.ultimates', t('ability.one_a_hero')) : '')
     + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
 }
 

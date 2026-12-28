@@ -40,6 +40,8 @@
 /* a slot: the ability's own picture in a steel well. Its state is a class (iron-slots.js slotState): st-ready, st-cast, st-cool, st-wait, st-mana, st-miss, st-off, st-lock */
 :root[data-ui="iron"] .hi-bar :is(.hb-slot, .hi-sup) { position: relative; display: block; padding: 0; border: 0; border-image: none; box-shadow: none; opacity: 1; color: var(--k-btn-hover); background: url('../../assets/ui/iron/hud/act.png') center / 100% 100% no-repeat; image-rendering: pixelated; cursor: pointer; container: none; }
 :root[data-ui="iron"] .hi-bar .hb-slot::before { content: none; }
+/* the Ultimate Ability's gold frame, over its picture (Tyler, 2026-12-28) */
+:root[data-ui="iron"] .hi-bar .hb-slot.is-ult::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url('../../assets/ui/iron/hud/act-gold.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-bar :is(.hb-slot.is-empty, .hi-sup) { background-image: url('../../assets/ui/iron/hud/act-empty.png'); }
 :root[data-ui="iron"] .hi-bar .hb-slot.is-spare { opacity: .38; }
 :root[data-ui="iron"] .hi-bar .hb-slot.is-spare:is(:hover, :focus-visible) { opacity: .7; }

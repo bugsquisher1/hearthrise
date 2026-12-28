@@ -34,6 +34,9 @@ const facing = (M, mons, over = {}, range = 1) => {
 const walked = async (M, x, weapon, tree, n = 8) => { const [RR, R] = [await of(M, 'src/core/hunt/road-rows.js'), await of(M, 'src/core/roads.js')]; RR.syncRoads(x.h, RR.partyRoads([R.grantsOf(R.cleanBuild({ weapon, steps: { [tree]: n } }))])[0], x.h.maxHp); x.h.hp = x.h.maxHp = 5000; };
 const near = (a, b, by = 2) => Math.abs(a - b) <= by;
 
+/* the time status `id` lasts, and a sub-step more */
+const lasts = async (M, id) => (await of(M, 'src/data/statuses.js')).STATUSES[id].durationMs + 100;
+
 const cases = {
   'living-flame': async (M) => {
     const { FLAME } = await of(M, 'src/data/roads.js'), row = [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 17, y: 3 }];
@@ -42,15 +45,22 @@ const cases = {
     const x = facing(M, row, { role: 'mage' }, 7), alight = () => x.mons.map((m) => Number(holds(m, 'living_flame'))).join(''), gen = (m) => (m.statuses.find((s) => s.s === 'living_flame') || {}).gen;
     await walked(M, x, 'destruction', 'wildfire');
     M.damage.landHit(x.inst, x.sc, x.h, x.mons[0], 10, 'ember', { id: 'flame_strike' }); if (alight() !== '000000') return 'a blow that is no cast lit one';
-    const U = await of(M, UL); U.kindle(x.inst, x.sc, x.h, x.mons[0]);
+    const U = await of(M, UL), { STATUSES } = await of(M, 'src/data/statuses.js'), { ablaze } = STATUSES; U.kindle(x.inst, x.sc, x.h, x.mons[0]); if (alight() !== '000000') return 'a hero that does not burn lit one';
+    /* one that burns: its fire jumps by itself, every FLAME.everyMs, and no longer once it is out */
+    const y = facing(M, row, { role: 'mage' }, 7), fires = () => y.mons.filter((m) => holds(m, 'living_flame')).length, burn = (ms) => { for (let t = 0; t < ms; t += 100) { y.sc.atMs += 100; M.status.tickStatuses(y.inst, y.sc); U.flameDue(y.inst, y.sc, y.h); } }; await walked(M, y, 'destruction', 'wildfire');
+    if (y.fire('living_flame', y.mons[0]).find((e) => e.type === 'cast').how !== 'blaze' || !holds(y.h, 'ablaze')) return 'the mage does not burn';
+    for (const m of y.mons) m.statuses = []; U.kindle(y.inst, y.sc, y.h, y.mons[0]); burn(FLAME.everyMs - 100); if (fires() !== 1) return 'it jumped early, to ' + fires();
+    burn(100); if (fires() !== 1 + FLAME.most) return 'it jumped to ' + (fires() - 1);
+    burn(ablaze.durationMs); for (const m of y.mons) m.statuses = []; U.kindle(y.inst, y.sc, y.h, y.mons[0]); if (fires()) return 'it still burns after its time';
+    M.status.applyStatus(x.inst, x.h, M.status.statusRow('ablaze'), { u: 1 }, x.sc); U.kindle(x.inst, x.sc, x.h, x.mons[0]);
     if (alight() !== '100000' || gen(x.mons[0]) !== 0) return 'the first is alight: ' + alight();
     const fell = (m) => { const n = x.sc.events.length; m.hp = 1; M.damage.landHit(x.inst, x.sc, x.h, m, 500, null, { id: 'basic' }); return x.sc.events.slice(n).filter((e) => e.type === 'status_on' && e.status === 'living_flame'); };
     const lit = fell(x.mons[0]);
-    if (alight().slice(1) !== '11100' || lit.length !== FLAME.most || lit.some((e) => e.from !== x.mons[0].id)) return 'it moved on to ' + alight() + ' ' + JSON.stringify(lit.map((e) => [e.t, e.from]));
-    if (x.counts('living_flame') !== 3) return 'the report counts ' + x.counts('living_flame');
+    if (alight().slice(1).replace(/0/g, '').length !== FLAME.most || lit.length !== FLAME.most || lit.some((e) => e.from !== x.mons[0].id)) return 'it moved on to ' + alight() + ' ' + JSON.stringify(lit.map((e) => [e.t, e.from]));
+    if (x.counts('living_flame') !== FLAME.most) return 'the report counts ' + x.counts('living_flame');
     if (gen(x.mons[1]) !== 1) return 'the fire that moved on is of step ' + gen(x.mons[1]);
     for (const m of x.mons.slice(1)) for (const s of m.statuses || []) s.gen = FLAME.steps;
-    fell(x.mons[3]); return alight().slice(4) === '00' ? null : 'fire past its last step moved on: ' + alight();
+    fell(x.mons[1]); return alight().slice(3) === '000' ? null : 'fire past its last step moved on: ' + alight();
   },
   'behind-me': async (M) => {
     const x = facing(M, [{ x: 13, y: 3 }, { x: 16, y: 5 }], { role: 'tank' }, 1), mage = x.mate(2, 15), healer = x.mate(3, 14, { role: 'healer' }), [front, loose] = x.mons;
@@ -66,7 +76,7 @@ const cases = {
     const free = hit(healer), shared = hit(mage), whole = free[2];
     if (free[0] || free[1] || !near(shared[0] + shared[1], whole, whole * 0.2) || !near(shared[1], whole / 2)) return 'a blow at the mage landed ' + shared.join() + ', one at the healer ' + free.join();
     if (x.counts('get_behind_me') !== shared[0]) return 'the report counts ' + x.counts('get_behind_me') + ' of ' + shared[0];
-    x.run(5100); const after = hit(mage); if (after[0]) return 'it still covers after five seconds';
+    x.run(await lasts(M, 'behind_me')); const after = hit(mage); if (after[0]) return 'it still covers after its time';
     x.fire('get_behind_me', mage); x.h.alive = false; const alone = hit(mage);
     return alone[0] === 0 && near(alone[1], whole) ? null : 'a dead tank took ' + alone.join();
   },
@@ -78,7 +88,7 @@ const cases = {
     x.fire('white_out', x.mons[0]); x.run(1100);
     const got = reach(); if (got.join() !== 'false,true') return 'in the storm the monster and the boss shoot: ' + got;
     if (!(lost(x.mons[0]) > 0)) return 'it did no damage';
-    x.run(6000); return reach().join() === 'true,true' ? null : 'after it they shoot: ' + reach();
+    x.run(1000 + await lasts(M, 'white_out')); return reach().join() === 'true,true' ? null : 'after it they shoot: ' + reach();
   },
   'nothing-wasted': async (M) => {
     const U = await of(M, UL), { SAVED } = await of(M, 'src/data/roads.js'), bar = (x, id) => { x.inst.heroes[1].slots = M.conditions.heroSlots([{ action: { type: 'ability', id }, conditions: [] }]); };
@@ -93,7 +103,7 @@ const cases = {
     if (lost(x.mons[1]) !== big || lost(x.mons[2])) return 'it landed ' + x.mons.map(lost).join();
     if (x.counts('nothing_wasted') !== big * 2) return 'the report counts ' + x.counts('nothing_wasted');
     const m = x.mons[0], b = m.hp; x.fire('nothing_wasted', m); const small = b - m.hp;
-    return near(big / small, 6, 0.1) ? null : 'two full bars made it ' + big / small + ' times as strong';
+    return near(big / small, 1 + (SAVED.most / 1000) * (M.AD.ABILITIES.nothing_wasted.spendsSaved / M.AD.ABILITIES.nothing_wasted.hitPm), 0.1) ? null : 'a full store made it ' + big / small + ' times as strong';
   },
   'bled-dry': async (M) => {
     const x = facing(M, [{ x: 13, y: 3 }, { x: 13, y: 4 }, { x: 14, y: 3 }], { role: 'melee_dps' }, 1), mate = x.mate(2, 11), cut = (m, by) => M.status.applyStatus(x.inst, m, M.status.statusRow('bleed'), { u: by, maxHit: 1000, runeTier: 1 }, x.sc);
@@ -101,23 +111,23 @@ const cases = {
     cut(x.mons[1], 1); cut(x.mons[1], 2); if (!x.aim('bleed_them_dry')) return 'it waits with two that bleed';
     const y = facing(M, [{ x: 13, y: 3 }], { role: 'melee_dps' }, 1); M.status.applyStatus(y.inst, y.mons[0], M.status.statusRow('bleed'), { u: 1, maxHit: 1000, runeTier: 1 }, y.sc); y.run(20000);
     const ran = lost(y.mons[0]) /* (each tick its most, 3; the drain takes the middle, 2) */, ev = x.fire('bleed_them_dry', x.mons[0]), given = (m) => ev.filter((e) => e.type === 'dmg' && e.t === m.id && e.dot).reduce((n, e) => n + e.amount, 0);
-    if (!near(given(x.mons[0]), (ran * 2 / 3) * 1.7, 5)) return 'a Bleed that runs to ' + ran + ' gave ' + given(x.mons[0]);
+    if (!near(given(x.mons[0]), (ran * 2 / 3) * (M.AD.ABILITIES.bleed_them_dry.drains / 1000), 5)) return 'a Bleed that runs to ' + ran + ' gave ' + given(x.mons[0]);
     if (given(x.mons[2]) || !(lost(x.mons[2]) > 0)) return 'the one that did not bleed took ' + given(x.mons[2]) + ' of Bleeding, ' + lost(x.mons[2]) + ' in all';
     if (x.mons.some((m) => (m.statuses || []).some((s) => s.s === 'bleed' && s.src === 1)) || !(x.mons[1].statuses || []).some((s) => s.s === 'bleed' && s.src === mate.id)) return 'the wrong Bleeds are left';
     return x.counts('bleed_them_dry') === given(x.mons[0]) + given(x.mons[1]) ? null : 'the report counts ' + x.counts('bleed_them_dry');
   },
   'tree-slot': async (M) => {
-    for (const id of ['get_behind_me', 'bleed_them_dry', 'white_out', 'nothing_wasted']) {
+    for (const id of ['get_behind_me', 'bleed_them_dry', 'white_out', 'nothing_wasted', 'living_flame']) {
       const row = M.AD.ABILITIES[id], got = (n) => M.AD.learnedMove(id, { [row.tree]: n });
       if (got(7) !== row.pair || got(8) !== id || !M.AD.rivalsOf(row.pair).includes(id)) return id + ' plays ' + got(7) + ' at step 7, ' + got(8) + ' at 8';
     }
-    const R = await of(M, 'src/core/roads.js'), flame = (n) => R.effectsOf(R.cleanBuild({ weapon: 'destruction', steps: { wildfire: n } })).some((e) => e.k === 'flame');
-    return !flame(7) && flame(8) ? null : 'Living Flame at step 7 and 8: ' + flame(7) + ' ' + flame(8);
+    return null;
   },
 };
 const mutants = [
-  { name: 'a hero without Living Flame lights them', case: 'living-flame', edits: [[UL, 'if (u.roads && u.roads.flame > 0 && m.alive === true) light(', 'if (m.alive === true) light(']] },
-  { name: 'the fire never stops', case: 'living-flame', edits: [[UL, '    if (gen > FLAME.steps) continue;\n', '']] },
+  { name: 'a hero that does not burn lights them', case: 'living-flame', edits: [[UL, 'm.alive === true && ablaze(u)) light(', 'm.alive === true) light(']] },
+  { name: 'the fire never stops', case: 'living-flame', edits: [[UL, '  if (gen > FLAME.steps) return;\n', '']] },
+  { name: 'the fire waits for a death', case: 'living-flame', edits: [[UL, 'if (stood <= 0 || stood % FLAME.everyMs) return;', 'return;']] },
   { name: 'the fire takes the whole pack', case: 'living-flame', edits: [[UL, '.slice(0, FLAME.most)', '']] },
   { name: 'the tank takes nothing', case: 'behind-me', edits: [[UL, 'return took > 0 ? { u, n: took } : null;', 'return null;']] },
   { name: 'a dead tank covers', case: 'behind-me', edits: [[UL, "x.id === st.src && x.alive === true) : null;\n  const took", "x.id === st.src) : null;\n  const took"]] },

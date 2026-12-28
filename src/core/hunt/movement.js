@@ -146,6 +146,9 @@ export function setGoal(inst, u, gx, gy, avoid = null) {
   u.path = plan(inst, u, gx, gy, avoid) || [];
 }
 
+/** Does somebody else than `u` stand on (x, y), as of the last occupancy()? */
+export const takenBy = (inst, u, x, y) => { const k = tileKey(inst.grid, x, y), m = inst.occ.mon.get(k); return (!!m && m !== u) || (inst.occ.hero.get(k) || 0) > 0; };
+
 /** May monster or hero `u` be set down on (x, y): open ground its leash allows. */
 export const landable = (inst, u, x, y) => walkable(inst.grid, x, y) && leashAllows(inst, u, x, y);
 

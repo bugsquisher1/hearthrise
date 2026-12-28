@@ -9,6 +9,7 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/ironhud.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
+import { isUltimate } from '../../../data/abilities.js';
 import { CONSUMABLES } from '../../../data/consumables.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
@@ -136,8 +137,8 @@ function stockHtml(cs, b, sl) {
 const whenLine = (sl) => (sl.enabled === false ? t('ironhud.off') : '');
 function tileHtml(ctx, b, g, i) {
   const sl = b.slots[i], name = actionName(sl.action);
-  return '<li class="ld-cell' + (sl.enabled === false ? ' is-off' : '') + '" data-slot="' + i + '" data-grp="' + g.id + '" data-tip="slot.' + i + '" data-hs-act="b-slot" role="button" tabindex="0" aria-label="'
-    + esc([name, b.rank.has(i) ? t('ironhud.priority') + ' ' + b.rank.get(i) : '', whenLine(sl)].filter(Boolean).join(', ')) + '"><span class="ld-ico">' + actionIconHtml(ctx.glyphs, sl.action) + '</span>'
+  return '<li class="ld-cell' + (sl.enabled === false ? ' is-off' : '') + (isUltimate(sl.action.id) ? ' is-ult' : '') + '" data-slot="' + i + '" data-grp="' + g.id + '" data-tip="slot.' + i + '" data-hs-act="b-slot" role="button" tabindex="0" aria-label="'
+    + esc([name, b.rank.has(i) ? t('ironhud.priority') + ' ' + b.rank.get(i) : isUltimate(sl.action.id) ? t('ironhud.ultimate') : '', whenLine(sl)].filter(Boolean).join(', ')) + '"><span class="ld-ico">' + actionIconHtml(ctx.glyphs, sl.action) + '</span>'
     + (b.rank.has(i) ? '<small class="ld-pri">' + b.rank.get(i) + '</small>' : '') + stockHtml(ctx.character, b, sl) + '</li>';
 }
 function groupHtml(ctx, b, g) {
@@ -172,7 +173,7 @@ export function slotTip(ctx, b, i) {
     const k = castOf(a, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set });
     if (!k) return IK.tip({ name: actionName(a) }, off, whenRows(sl));
     return IK.tip({ icon: ABILITY_ART.includes(a.id) ? ABILITY_DIR + a.id + '.png' : null, name: actionName(a), sub: abilitySub(a.id) },
-      off + saysHtml(a.id) + slotNumbers(k, null, b.store) + hintHtml(a.id), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
+      off + saysHtml(a.id) + slotNumbers(k, null, b.store) + hintHtml(a.id), (b.rank.has(i) ? IK.row(t('ironhud.priority'), String(b.rank.get(i))) : '') + whenRows(sl));
   }
   const c = CONSUMABLES[a.id], n = b.counts.get(keyOfAction(a)) || 0;
   if (c) { const row = c.source === 'store' ? b.store.find((r) => r.id === a.id) : null; return foodTipHtml(ctx, { kind: c.kind === 'drink' ? 'drink' : 'food', id: a.id, n, price: row ? row.price : null }, (_, amount) => amount, sl); }

@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/core/hunt/ultimates.js — THE NEXT FIVE ULTIMATE ABILITIES (Tyler, 2026-12-27; the first three are abilities.js and status.js).
 //
-// LIVING FLAME (src/data/roads.js FLAME, the Wildfire's, always on): what the hero's fire abilities hit burns. An enemy that falls to that fire, or while
-//   it burns, sets the nearest others alight. Each stack knows how often its fire has moved on (`gen`), and past FLAME.steps it goes no farther, so
+// LIVING FLAME (abilities.js `blazes`, src/data/roads.js FLAME): while the hero burns (statuses.js `ablaze`), what its fire abilities hit burns too, and that fire
+//   jumps to the nearest others, on a clock and from each enemy that falls. Each stack knows how often its fire has moved on (`gen`), and past FLAME.steps it goes no farther, so
 //   a pack never burns down by itself.
 // GET BEHIND ME (abilities.js `rescues`): the tank covers the most hurt other hero (statuses.js `coversPm`): that share of each monster's blow at it lands on
 //   the tank, and what is loose on it turns on the tank. Nobody changes tile: the run there and back is the screen's.
@@ -21,6 +21,7 @@ import { makeEvent } from './events.js';
 import { cheb, dist2, los } from './grid.js';
 import { noteMove } from './imbue-tally.js';
 import { stepsOn } from './amount.js';
+import { healTaken } from './heal-cut.js';
 import { applyStatus, statusRow } from './status.js';
 import { engaged, turnFrom } from './targeting.js';
 
@@ -35,25 +36,36 @@ function light(inst, sc, u, m, gen) {
   applyStatus(inst, m, statusRow(FLAME.status), { u: u.id, maxHit: blowOf(inst, u), runeTier: 1 }, sc);
   for (const st of stacks(m)) if (burns(st) && st.src === u.id) st.gen = gen;
 }
-/** A fire ability of hero `u` has struck `m`, which still stands. */
-export function kindle(inst, sc, u, m) { if (u.roads && u.roads.flame > 0 && m.alive === true) light(inst, sc, u, m, 0); }
+const ablaze = (u) => stacks(u).some((st) => STATUSES[st.s] && STATUSES[st.s].kindles === true && st.left > 0);
+/** A fire ability of hero `u` has struck `m`, which still stands: it burns while the hero does. */
+export function kindle(inst, sc, u, m) { if (u.roads && m.alive === true && ablaze(u)) light(inst, sc, u, m, 0); }
 
+/* the fire of hero `u` on `from` moves on to the nearest others that don't burn for it yet, as fire that has moved `gen` times */
+function moveOn(inst, sc, u, from, gen) {
+  if (gen > FLAME.steps) return;
+  const near = engaged(inst, u).filter((m) => m !== from && m.alive && !stacks(m).some((st) => burns(st) && st.src === u.id) && cheb(m, from) <= FLAME.r && los(inst.grid, from, m))
+    .sort((a, b) => (dist2(a, from) - dist2(b, from)) || (a.id - b.id)).slice(0, FLAME.most);
+  if (!near.length) return;
+  const emit = sc.emit;
+  sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: from.id }) : ev);
+  try { for (const m of near) light(inst, sc, u, m, gen); } finally { sc.emit = emit; }
+  noteMove(inst, u, 'living_flame', near.length);
+}
 /** Monster `dead` has just fallen, to a blow of `element` from `by`: its fire moves on to the nearest others. */
 export function spreadFlame(inst, sc, dead, by, element) {
   for (const u of inst.world.units) {
-    if (!u.roads || !(u.roads.flame > 0) || u.alive !== true) continue;
+    if (!u.roads || u.alive !== true || !ablaze(u)) continue;
     const own = stacks(dead).filter((st) => burns(st) && st.src === u.id);
-    if (!own.length && !(by === u && element === 'ember')) continue;
-    const gen = own.length ? Math.min(...own.map((st) => int(st.gen))) + 1 : 1;
-    if (gen > FLAME.steps) continue;
-    const near = engaged(inst, u).filter((m) => m !== dead && m.alive && !stacks(m).some((st) => burns(st) && st.src === u.id) && cheb(m, dead) <= FLAME.r && los(inst.grid, dead, m))
-      .sort((a, b) => (dist2(a, dead) - dist2(b, dead)) || (a.id - b.id)).slice(0, FLAME.most);
-    if (!near.length) continue;
-    const emit = sc.emit;
-    sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: dead.id }) : ev);
-    try { for (const m of near) light(inst, sc, u, m, gen); } finally { sc.emit = emit; }
-    noteMove(inst, u, 'living_flame', near.length);
+    if (own.length || (by === u && element === 'ember')) moveOn(inst, sc, u, dead, own.length ? Math.min(...own.map((st) => int(st.gen))) + 1 : 1);
   }
+}
+/** Hero `u`'s fire this sub-step (abilities.js castAbilities): while it burns, every FLAME.everyMs each of its fires jumps, with nobody fallen. */
+export function flameDue(inst, sc, u) {
+  const st = u.roads ? stacks(u).find((x) => x.s === FLAME.on && x.left > 0) : null, stood = st ? STATUSES[FLAME.on].durationMs - st.left : 0;
+  if (stood <= 0 || stood % FLAME.everyMs) return;
+  /* (who burns as it jumps: fire that lands now jumps next time) */
+  const lit = engaged(inst, u).filter((m) => m.alive).map((m) => [m, stacks(m).filter((x) => burns(x) && x.src === u.id)]).filter(([, own]) => own.length).sort(([a], [b]) => a.id - b.id);
+  for (const [m, own] of lit.map(([m, own]) => [m, Math.min(...own.map((x) => int(x.gen)))])) moveOn(inst, sc, u, m, own + 1);
 }
 
 /* ── Get Behind Me ── */
@@ -107,4 +119,9 @@ export function drain(inst, sc, u, m, pm) {
     if (m.alive === true && n > 0) got += landHit(inst, sc, u, m, stepsOn(inst) ? (n * pm) / 1000 : Math.max(1, Math.floor((n * pm) / 1000)), STATUSES[id].damageType, { id, dot: true, ...(STATUSES[id].pierces ? { pierces: true } : {}) }).dmg;
   }
   return got;
+}
+/** Hero `u` drinks from an enemy it has just emptied (`drinksPm` of its own maximum Health). */
+export function drinkUp(inst, sc, u, row) {
+  const got = Math.min(healTaken(u, Math.floor((int(u.maxHp) * row.drinksPm) / 1000)), int(u.maxHp) - int(u.hp));
+  if (got > 0) { u.hp = int(u.hp) + got; sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: row.id })); }
 }

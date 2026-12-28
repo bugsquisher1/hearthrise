@@ -189,8 +189,8 @@ export function spendFlag(unit, flag, sc) {
  */
 export function applyStatus(inst, unit, row, source, sc) {
   if (!unit || unit.alive !== true) return null;
-  /* (a boss is never stunned, nor blinded) */
-  if (row && (row.stuns || row.blinds) && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
+  /* (a boss is never stunned, blinded or frightened) */
+  if (row && (row.stuns || row.blinds || row.flees) && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
   const bad = validateStatus(row);
   if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');

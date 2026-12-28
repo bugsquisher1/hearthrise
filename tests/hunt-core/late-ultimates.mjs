@@ -6,7 +6,7 @@
 //   crossed     a hit that leaves it under a fifth of its Health kills it and makes the ability ready again; over that it lives; a boss is never crossed out
 //   ink         the copy strikes once a second for twelve, going on to the next enemy when one falls, wherever its hero is
 //   thrown      a monster's blow from afar lands on the monster while it lasts, for a party mate too; one from beside the hero, and one after it, hurt as ever
-//   supper      at the fifth kill of the party every hero is healed and attacks faster, and the count starts again; without the tree nobody eats
+//   supper      every hero of the party attacks faster
 //   tree-slot   each plays from step 8 of its tree in the place of the one it blocks, and none blocks a Counter
 import { suiteH4 } from './fixtures/h4.js';
 import { casts, facing, holds, lost, of } from './fixtures/ultimates.js';
@@ -83,16 +83,9 @@ const cases = {
     x.step(5100); return blow(far, x.h) > 0 ? null : 'it lasts for good';
   },
   supper: async (M) => {
-    const run = async (step) => {
-      const x = await facing(M, Array.from({ length: 17 }, (_x, i) => ({ x: 13 + (i % 6), y: 2 + Math.floor(i / 6), hp: 10 })), { role: 'melee_dps', arm: 'scythe', hp: 1000 }, 2); await roads(M, x, 'scythe', { full_barn: step });
-      x.friend = x.mate(2, 10, { hp: 1000 }); x.kill = (n) => { for (let i = 0; i < n; i++) x.hit(x.mons.find((m) => m.alive)); return [x.h, x.friend].map((h) => h.hp).join(); }; return x;
-    };
-    const x = await run(8); x.h.hp = 1000; if (x.kill(4) !== '1000,1000') return 'four kills fed them: ' + x.h.hp;
-    if (x.kill(1) !== '1750,1750') return 'the fifth left them at ' + x.h.hp + ' and ' + x.friend.hp;
-    const E = await of(M, 'src/core/hunt/status-effects.js'); if (E.effectPm(x.h, 'quickPm') !== 400 || E.effectPm(x.friend, 'quickPm') !== 400) return 'they are no faster';
-    if (x.counts('harvest_supper') !== 1500) return 'the report counts ' + x.counts('harvest_supper');
-    if (x.kill(4) !== '1750,1750' || x.kill(1) !== '2500,2500') return 'the second meal left them at ' + x.h.hp;
-    const y = await run(7); y.h.hp = 1000; return y.kill(9) === '1000,1000' ? null : 'they eat at step 7';
+    const x = await facing(M, [{ x: 13, y: 3 }], { role: 'melee_dps', arm: 'scythe' }, 2), friend = x.mate(2, 10), E = await of(M, 'src/core/hunt/status-effects.js'), quick = () => [x.h, friend].map((h) => E.effectPm(h, 'quickPm')).join();
+    if (quick() !== '0,0') return 'they are fast before it: ' + quick();
+    x.fire('harvest_supper', x.h); return quick() === '400,400' ? null : 'the party attacks faster by ' + quick();
   },
   'tree-slot': async (M) => {
     for (const id of ['dont_let_go', 'scarecrow', 'powder_keg', 'crossed_out', 'back_from_the_page', 'thrown_back']) {
@@ -106,11 +99,11 @@ const cases = {
 const mutants = [
   { name: 'the back line is left to itself', case: 'ride', edits: [[LT, 'near.filter((m) => looseOnAlly(inst, u, m))', 'near.filter(() => false)']] },
   { name: 'it goes back to the mage', case: 'ride', edits: [[AB, 'const peels = row.slams ? !isBoss(inst, t) && row.slams.turnsMs : row.rides;', 'const peels = row.slams ? !isBoss(inst, t) && row.slams.turnsMs : 0;']] },
-  { name: 'a boss is held by straw', case: 'straw', edits: [[LT, '&& isBoss(inst, m);', '&& false;'], ['src/core/hunt/status.js', '(row.stuns || row.blinds) && isMonster(unit)', 'false && isMonster(unit)']] },
+  { name: 'a boss is held by straw', case: 'straw', edits: [[LT, '&& isBoss(inst, m);', '&& false;'], ['src/core/hunt/status.js', '(row.stuns || row.blinds || row.flees) && isMonster(unit)', 'false && isMonster(unit)']] },
   { name: 'it bursts at once', case: 'straw', edits: [[LT, '>= STATUSES.scarecrow.burstsMs', '>= 0']] },
   { name: 'it bursts everywhere', case: 'straw', edits: [[LT, 'm.alive === true && cheb(m, at) <= r', 'm.alive === true']] },
   { name: 'the keg stores nothing', case: 'keg', edits: [[DM, 'fillKeg(inst, target, r.dmg); ', '']] },
-  { name: 'it falls and the keg is gone', case: 'keg', edits: [[DM, 'blowKeg(inst, sc, target); burstOf', 'burstOf']] },
+  { name: 'it falls and the keg is gone', case: 'keg', edits: [[DM, 'blowKeg(inst, sc, target); blowFuse', 'blowFuse']] },
   { name: 'anybody under half falls', case: 'crossed', edits: [[LT, '> int(m.maxHp) * STATUSES[st.s].endsPm', '> int(m.maxHp) * 500']] },
   { name: 'a line through a name does nothing', case: 'crossed', edits: [[DM, ' crossOut(inst, target, r);', '']] },
   { name: 'it is not ready again', case: 'crossed', edits: [[LT, "drop(u, 'crossed_out'); ", '']] },
@@ -120,8 +113,7 @@ const mutants = [
   { name: 'only its own hero is safe', case: 'thrown', edits: [[LT, '(x === t || isAlly(x, t)) && stackWith', 'x === t && stackWith']] },
   { name: 'a blow from beside it comes back too', case: 'thrown', edits: [[LT, ' || cheb(m, t) <= 1) return false;', ') return false;']] },
   { name: 'a practice fight kills what is crossed out', case: 'crossed', edits: [[LT, 'if (standsAgain(inst, m)) r.felled = true; else r.killed = true;', 'r.killed = true;']] },
-  { name: 'every kill is a meal', case: 'supper', edits: [[LT, 'if (had < SUPPER.kills) continue;', '']] },
-  { name: 'one hero eats alone', case: 'supper', edits: [[LT, '!(h === u || isAlly(h, u))', 'h !== u']] },
+  { name: 'one hero eats alone', case: 'supper', edits: [['src/data/abilities.js', "radius: 8, allyStatus: 'supper'", "radius: 1, allyStatus: 'supper'"]] },
   { name: 'nobody is faster for it', case: 'supper', edits: [['src/data/statuses.js', 'durationMs: 10000, maxStacks: 1, quickPm: 400', 'durationMs: 10000, maxStacks: 1, quickPm: 1']] },
 ];
 

@@ -119,19 +119,21 @@ const cases = {
   },
 
   /* AUTO-SPEND is a legal build at every Level on every Road, grows only by adding, and leaves the Vow and its point to the player */
-  'auto-spend-is-legal-and-swears-nothing': (M) => {
+  'auto-spend-is-legal-and-swears-one': (M) => {
     for (const r of M.D.ROADS) {
       let was = null;
       for (const L of LEVELS) {
         const b = M.R.autoSpend(M.R.cleanBuild({ weapon: r.weapon, follow: r.id }), L), P = M.R.pointsAt(L), why = M.R.buildProblems(b, L);
         if (why.length) return r.id + ' at Level ' + L + ': ' + why.join();
-        if (Object.values(b.steps).some((n) => n === M.D.STEPS.length)) return r.id + ' at Level ' + L + ' took a Vow';
+        /* (the Tree it follows takes its Vow, Tyler 2026-12-27; no other one ever does) */
+        const full = M.D.STEPS.length, sworn = Object.keys(b.steps).filter((id) => b.steps[id] === full), due = L >= M.D.ROAD_RULES.vowLevel ? r.id : '';
+        if (sworn.join() !== due) return r.id + ' at Level ' + L + ' swore ' + (sworn.join() || 'nothing');
         const left = P.road - M.R.spentRoad(b);
-        if (left !== (L >= M.D.ROAD_RULES.vowLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
+        if (left !== 0) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
         if (M.R.spentHearth(b) !== P.hearth) return r.id + ' at Level ' + L + ' leaves ' + (P.hearth - M.R.spentHearth(b)) + ' Hearth Points';
         /* the followed Road first, then the others: a second Road goes past its seventh step only from Level 100, a third never */
         const main = b.steps[r.id] || 0, others = M.D.roadsOf(r.weapon).filter((x) => x.id !== r.id).map((x) => b.steps[x.id] || 0), deep = others.filter((n) => n > M.D.ROAD_RULES.half).length;
-        if (others.some(Boolean) && main !== M.D.STEPS.length - 1) return r.id + ' at Level ' + L + ' spends on another Road from its step ' + main;
+        if (others.some(Boolean) && main !== (due ? full : full - 1)) return r.id + ' at Level ' + L + ' spends on another Road from its step ' + main;
         if (deep !== (L >= M.D.ROAD_RULES.secondRoadLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' has ' + deep + ' other Roads past the seventh step';
         if (was && Object.keys(was.steps).some((id) => was.steps[id] > (b.steps[id] || 0))) return r.id + ' at Level ' + L + ' unlearned a step';
         was = b;
@@ -367,8 +369,9 @@ const mutants = [
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },
   { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },
   { name: 'a second Road before Level 100', case: 'what-may-be-learned', edits: [[C, "if (L < R.secondRoadLevel) return { why: 'level', level: R.secondRoadLevel };", '']] },
-  { name: 'auto-spend swears the Vow', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'count(out.steps[r.id]) < VOW && !stepBlock', 'count(out.steps[r.id]) < FULL && !stepBlock']] },
-  { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
+  { name: 'auto-spend never swears its own Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main ? FULL : VOW)', 'VOW']] },
+  { name: 'auto-spend swears every Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main ? FULL : VOW)', 'FULL']] },
+  { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
   { name: 'a wounded hero is read at any Health', case: 'each-share-holds-on-its-condition', edits: [[RR, '  mid: (inst, u) => under(u, LINES.wounded),', '  mid: () => true,']] },
   { name: 'a burn is nobody\'s', case: 'each-share-holds-on-its-condition', edits: [[D, "burning: 'rune', ", '']] },
   { name: 'conditional cuts with no limit', case: 'cuts-and-their-limits', edits: [[RR, 'BP + Math.max(-LIMITS.lowTaken, when)', 'BP + when']] },

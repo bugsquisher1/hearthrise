@@ -128,7 +128,10 @@ export function hasEffect(u, flag) {
   return false;
 }
 
-/** A unit's walking speed now, millitiles a second (movement.js): its own, raised by a drink's (statuses.js speedPm). */
+/** Does unit `u` do nothing of its own now: Stunned, or running from the party (statuses.js `stuns`, `flees`)? */
+export const isHeld = (u) => hasEffect(u, 'stuns') || hasEffect(u, 'flees');
+
+/** A unit's walking speed now, millitiles a second (movement.js): its own, raised by a drink's or cut by broken ground (statuses.js speedPm). */
 export function paceOf(u) {
   const pm = u.statuses && u.statuses.length ? effectPm(u, 'speedPm') : 0;
   return pm ? Math.floor((u.speed * (1000 + pm)) / 1000) : u.speed;

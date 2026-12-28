@@ -810,6 +810,48 @@ def harvest_supper(im):
     s = layer()
     for x, h in ((8, 5), (13, 4), (18, 5)): line(s, x, 12 - h, x + 1, 10 - h // 2, 'fff3c4', 1)
     put(im, s)
+# FOUR NEW EFFECTS (2026-12-28)
+@icon
+def hammerfall(im):
+    c = layer()
+    for x0, y0, x1, y1 in ((15, 24, 3, 28), (15, 24, 9, 28), (15, 24, 21, 28), (16, 24, 28, 27), (6, 26, 3, 23), (25, 26, 28, 22)): line(c, x0, y0, x1, y1, 'f08a2c', 1)
+    fill(c, 11, 23, 20, 24, 'ffd36a'); put(im, outline(c)); h = layer()
+    line(h, 20, 11, 27, 3, '9a6c3c', 2); line(h, 21, 12, 28, 4, '6b3f1c', 1)
+    fill(h, 8, 10, 21, 21, '8a9aa8'); fill(h, 8, 10, 21, 11, 'dfe6ea'); fill(h, 8, 10, 9, 21, 'c4ccd2'); fill(h, 20, 12, 21, 21, '5c6c7a'); fill(h, 8, 20, 21, 21, '5c6c7a'); fill(h, 13, 10, 16, 21, 'c47a22'); fill(h, 13, 10, 14, 21, 'ffd75a')
+    put(im, outline(h)); a = layer(); arc(a, 17, 19, 15, 182, 222, 'ffffff', 1); arc(a, 17, 19, 13, 188, 216, 'c4ccd2', 1); put(im, a); sparks(im, ((5, 19), (25, 17), (27, 20), (4, 15)), 'ffd36a')
+@icon
+def let_fly(im):
+    r = layer()
+    for q, c in ((13, 'c23a2a'), (12, 'ff8a7a'), (11, 'c23a2a')): arc(r, 15.5, 15.5, q, 265, 345, c, 1); arc(r, 15.5, 15.5, q, 85, 165, c, 1)
+    put(im, outline(r))
+    for f in (0, 1):
+        a = layer(); X = lambda x: 31 - x if f else x; Y = lambda y: 31 - y if f else y
+        line(a, X(12), Y(4), X(12), Y(19), '6b3f1c' if f else '9a6c3c', 1); line(a, X(13), Y(4), X(13), Y(19), '9a6c3c' if f else '6b3f1c', 1)
+        for k, c in enumerate(('ffffff', 'dfe6ea', 'c4ccd2', 'a7b3bc', '8a9aa8', '5c6c7a')):
+            for t in range(-5 + k // 2, 6 - k // 2): dot(a, X(5 + k + round(abs(t) * 0.2)), Y(10 + t), c)
+        put(im, outline(a))
+@icon
+def short_fuse(im):
+    b = layer()
+    for r, c in ((9, 'b8401c'), (7, 'f08a2c'), (5, 'ffd36a'), (3, 'fff3c4')):
+        for t in range(0, 360, 4):
+            q = r + (2 if (t // 15) % 3 == 0 and r > 4 else 0); line(b, 19, 18, 19 + q * math.cos(math.radians(t)), 18 + q * math.sin(math.radians(t)), c, 1)
+    put(im, outline(b)); a = layer(); line(a, 4, 5, 17, 16, '9a6c3c', 2)
+    for k in range(3): line(a, 3 + k * 2, 4 + k * 2 + 3, 5 + k * 2, 3 + k * 2, 'a02c24', 1)
+    put(im, outline(a)); f = layer(); arc(f, 12, 9, 6, 250, 360, 'e6dcbc', 1); put(im, outline(f)); g = layer()
+    for u, v, c in ((0, 0, 'ffffff'), (1, 0, 'ffd36a'), (-1, 0, 'ffd36a'), (0, 1, 'ffd36a'), (0, -1, 'ffd36a')): dot(g, 11 + u, 4 + v, c)
+    put(im, g); sparks(im, ((27, 6), (6, 24), (28, 26), (22, 5), (10, 27)), 'ffd36a')
+@icon
+def breaking_wave(im):
+    w = layer()
+    for x in range(3, 29):
+        top = 25 - round(17 * max(0, 1 - ((x - 11) / 13.0) ** 2) ** 0.7) if x > 3 else 21
+        for y in range(top, 29): dot(w, x, y, 'c8f6ff' if y < top + 2 else '6cc0ff' if y < top + 6 else '3f97dd' if y < top + 12 else '2a63b0')
+    for t in range(-100, 150, 4):
+        for k, c in ((8, 'ffffff'), (7, 'c8f6ff'), (6, '6cc0ff')): dot(w, 18 + k * math.cos(math.radians(t)), 13 + k * math.sin(math.radians(t)), c)
+    put(im, outline(w)); d = layer()
+    for x, y in ((26, 6), (28, 12), (24, 4), (27, 17), (7, 6), (5, 11)): fill(d, x, y, x, y + 1, 'ffffff')
+    put(im, d); plus(im, 9, 21)
 names = sys.argv[3:] or list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

@@ -20,7 +20,7 @@
 // ci-run: node tools/gen-roads.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-roads.mjs --selftest
 //
-// REFUSES (throws, nothing written): rows src/data/roads.js validate() refuses; an auto-spend walk that is not legal at some Level or takes a Vow.
+// REFUSES (throws, nothing written): rows src/data/roads.js validate() refuses; an auto-spend walk that is not legal at some Level or takes another Road's Vow.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,7 +30,7 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '2866-hammerfall-roads-catalogue.generated.sql';
+export const OUT_NAME = '3502-free-ultimates-roads-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each Road's auto-spend is walked at */
 const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];
@@ -49,7 +49,7 @@ export function rowsOf(d) {
   for (const r of d.roads) for (const L of WALKED) {
     const b = d.autoSpend(d.R.cleanBuild({ weapon: r.weapon, follow: r.id }), L), why = d.R.buildProblems(b, L);
     if (why.length) throw new Error('gen-roads: auto-spend along ' + r.id + ' is not legal at Level ' + L + ': ' + why.join(', '));
-    if (Object.values(b.steps).includes(d.D.STEPS.length)) throw new Error('gen-roads: auto-spend along ' + r.id + ' takes a Vow');
+    if (Object.keys(b.steps).some((id) => id !== r.id && b.steps[id] === d.D.STEPS.length)) throw new Error('gen-roads: auto-spend along ' + r.id + ' takes another Road\'s Vow');
   }
   return { rules: d.rules, steps: d.D.STEPS.length, attributes: d.D.HEARTH.map((h) => h.id), favored: d.D.FAVORED.map((f) => f.id),
     roads: d.roads.map((r, i) => ({ id: r.id, weapon: r.weapon, ord: i + 1, c1: r.c1.map((o) => o.id), c2: r.c2.map((o) => o.id), picks: r.picks, hearth: r.hearth, first: d.D.FIRST_ROAD[r.weapon] === r.id })),
@@ -170,7 +170,7 @@ async function selftest() {
   plant('a weapon type with two Roads', 'has 2 Roads', (d) => { d.roads = d.roads.slice(1); });
   plant('a Vow with no cost', 'always bites', (d) => { d.roads = d.roads.map((r, i) => (i ? r : { ...r, vow: { ...r.vow, cost: r.vow.fx } })); });
   plant('auto-spend past the points', 'is not legal', (d) => { d.autoSpend = (b, L) => base.autoSpend(b, L + 2); });
-  plant('auto-spend that swears', 'takes a Vow', (d) => { d.autoSpend = (b, L) => { const x = base.autoSpend(b, L); return L >= 30 && L < 61 ? { ...x, steps: { ...x.steps, [b.follow]: 12 } } : x; }; });
+  plant('auto-spend that swears another Road\'s Vow', 'another Road\'s Vow', (d) => { d.autoSpend = (b, L) => { const x = base.autoSpend(b, L), other = d.roads.find((r) => r.weapon === b.weapon && r.id !== b.follow); return L >= 700 ? { ...x, steps: { ...x.steps, [other.id]: 12 }, bonus: {} } : x; }; });
   if (bites.length) { console.error('gen-roads --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-roads --selftest: 4 refusals bite');
 }

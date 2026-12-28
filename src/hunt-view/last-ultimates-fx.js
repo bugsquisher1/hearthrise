@@ -10,6 +10,7 @@
 //   LF-7 SENTRY TURRET: it stands where it was put down for its whole time and shoots from there.
 //   LF-8 NOT YET: the hero stands in a burning ring that runs out with the time (`Cannot Die`); a blow that would kill is death's scythe, which breaks on it (`Death Prevented`).
 import { createLateLooks, rideHops, rideOf } from './late-ultimates-fx.js';
+import { lastingFx } from './lasting-ultimates-fx.js';
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
 import { boltPixels, dustPixels, glassPixels, reapPixels, standPixels, streakPixels, toadPixels, wardPixels } from '../render/last-ultimate-marks.js';
@@ -87,8 +88,8 @@ export function createLooks() {
 
   /** Take event `ev`, playing at client time `start`, and answer what it draws: a list for the scene's effects. */
   function play(ev, start, spot) {
-    const by = ev.u, more = late.play(ev, start, spot);
-    if (more.length) return more;
+    const by = ev.u, goes = lastingFx(ev, start, spot), more = goes || late.play(ev, start, spot);
+    if (goes || more.length) return more;
     if (ev.type === 'cast' && ev.echo) echoes.set(ev.u, ev.atMs);
     if ((ev.type === 'status_off') && Object.hasOwn(on, ev.status)) { const h = on[ev.status].get(ev.t); if (h) h.to = Math.min(h.to, start); return []; }
     if (ev.type === 'status_on' && Object.hasOwn(on, ev.status)) {

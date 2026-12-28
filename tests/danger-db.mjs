@@ -439,9 +439,10 @@ async function depthAtTheEnd(boot) {
      a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3195, 2026-12-26) the start is
      780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 12, 26 and 47 s in, so its
      save is at 10. With a Tempering rank at 4 item Levels and the packs round their rooms (2026-12-27) the start is 800: falls 10 and 24 s in, the first hero dead at 37, the
-     next fall at 57, so the window ends at 55. */
+     next fall at 57, so the window ends at 55. With the Cairn Wights hitting harder on Bold (src/data/ground-danger.js, 2026-12-28)
+     the hunt opens lower and falls 8, 33, 49 and 78 s in, the first hero dies at 99 and the next fall is at 110, so the window ends at 105. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(800), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(800), talents: false, gear: (i) => OURS[i], seq: [at(5), at(105)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });

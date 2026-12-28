@@ -13,6 +13,8 @@
 //
 // Three heroes of one account and a friend's hero in one party on Bold; each ends as its case says, a minute apart. The plans are then read:
 //   SW-WIPE    all four die: all four plan Steady, the friend's too, and each one's record moves so its page is told
+//   SW-BACK    ...at a Depth Limit that can still drop, the party is coming back on the same Risk (3506-hero-back.sql, tests/hero-back.mjs): every plan stays Bold.
+//              Every other case here hunts at the lowest limit, where this rule stands
 //   SW-ONE     one dies and the rest hunt on: every plan stays Bold
 //   SW-HOME    three die and the last one leaves alive: every plan stays Bold
 //   SW-CHOICE  the last death brings no plan down that says Careful, and Bold picked after the wipe stays
@@ -28,7 +30,7 @@ const rows = async (db, sql, p) => (await db.query(sql, p)).rows;
 const plans = async (db) => (await rows(db, 'select risk from public.hero_plans where user_id = any ($1::uuid[]) order by user_id, slot', [[ME, PAL]])).map((r) => r.risk).join();
 const versions = async (db) => (await rows(db, 'select version::text v from public.player_state where user_id = any ($1::uuid[]) order by user_id, slot', [[ME, PAL]])).map((r) => Number(r.v));
 
-async function party(db, planned = {}) {
+async function party(db, planned = {}, limit = 20) {
   const ground = (await rows(db, 'select hunt_id from public.hr_danger_grounds order by hunt_id limit 1'))[0].hunt_id, inst = crypto.randomUUID();
   await db.query('insert into auth.users (id) values ($1), ($2)', [ME, PAL]);
   for (const [i, [u, s]] of PARTY.entries()) {
@@ -40,7 +42,7 @@ async function party(db, planned = {}) {
   const open = async (id, kind) => { await db.query('insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values ($1, $2, $3, now(), now())', [id, ground, kind]); };
   await open(inst, 'party');
   for (const [u, s] of PARTY) await enter(inst, u, s, 0);
-  await db.query("update public.hunt_instances set risk = 'bold', danger = 0, danger_top = 0 where id = $1", [inst]);
+  await db.query("update public.hunt_instances set risk = 'bold', danger = 0, danger_top = 0, depth_limit = $2 where id = $1", [inst, limit]);
   return {
     end: (i, min, why = 'died') => db.query('update public.hunt_sessions set ended_at = now() + make_interval(mins => $4), end_reason = $5 where instance_id = $1 and user_id = $2 and slot = $3', [inst, ...PARTY[i], min, why]),
     again: async (i, min) => { const id = crypto.randomUUID(); await open(id, 'solo'); await enter(id, ...PARTY[i], min); },
@@ -57,6 +59,7 @@ const CASES = {
     const moved = (await versions(db)).map((v, i) => v - before[i]).join();
     if (moved !== '1,1,1,0') p.push('SW-WIPE the records moved by ' + moved + ', want 1,1,1,0');
   },
+  'SW-BACK': async (db, p) => { const h = await party(db, {}, 21); for (const i of [0, 1, 2, 3]) await h.end(i, i + 1); want('SW-BACK', await plans(db), 'bold,bold,bold,bold', p); },
   'SW-ONE': async (db, p) => { const h = await party(db); await h.end(0, 1); want('SW-ONE', await plans(db), 'bold,bold,bold,bold', p); },
   'SW-HOME': async (db, p) => {
     const h = await party(db);
@@ -83,6 +86,7 @@ const CASES = {
 const MUTANTS = [
   ['SW-WIPE', 'nobody\'s plan changes', "set risk = 'steady'", "set risk = 'bold'"],
   ['SW-WIPE', 'a hero at home is never told', 'set version = s.version + 1', 'set version = s.version'],
+  ['SW-BACK', 'a party on its way back plans Steady', "->>'calm')::boolean = false then", "->>'calm')::boolean = false and false then"],
   ['SW-ONE', 'one death of four settles the party', '(h.ended_at is null or', '(false or'],
   ['SW-CHOICE', 'a Careful plan is raised to Steady', "where hp.risk = 'bold'", 'where true'],
   ['SW-ELSE', 'a hero out on another hunt loses its pick', 'l.entered_at >= h.ended_at', 'false'],

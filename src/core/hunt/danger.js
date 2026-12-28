@@ -402,6 +402,15 @@ export function openDanger(world, risk, step) {
   world.lowBy = '';
 }
 
+/** A HERO THAT FELL IS BACK (hr_hunt_instance_read `back`: it returned, and nobody else is on the way): the hunt plays the Risk it started on again, from the step
+    it stands at (src/data/danger.js FALLEN; supabase 3506-hero-back.sql). The climb starts over; the Depth Limit the death lowered is the instance's. */
+export function backOnPlan(world, plan) {
+  if (!dangerOn(world) || !plan || world.risk === plan.risk) return;
+  world.risk = plan.risk;
+  world.climb = 1;
+  world.clean = 0;
+}
+
 /** The heroes standing in a world (a formula ground's pull is sized to them: dangerDial). */
 export const heroCount = (world) => (world && Array.isArray(world.units) ? world.units.reduce((n, u) => n + (isHero(u) ? 1 : 0), 0) : REF_HEROES);
 

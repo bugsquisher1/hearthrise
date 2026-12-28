@@ -457,6 +457,11 @@ export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, coinFrom: 22, r
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
 
+/* A HERO THAT FALLS ON BOLD COMES BACK (Tyler 2026-12-28, "Yes, all three"): `backS` seconds after its death it walks back to its party on the same Risk, and
+   the party's Depth Limit is `limitDrop` lower for the rest of that hunt, never under DEPTH_LIMIT.min. The server's (supabase/migrations 3506-hero-back.sql).
+   MEASURED: before this a death left three heroes on Steady for the rest of the night, which cost more than the death did. */
+export const FALLEN = Object.freeze({ backS: 900, limitDrop: 5 });
+
 /* MONSTERS OF THE LATER LEVELS HOLD MORE HEALTH (Tyler 2026-12-26, "monsters should get more health from lvl 50"): on a ground whose reference Level is
    past `from`, every monster's Health rises in a straight line to `pm` permille more at `to`, and stays there. Health only: a blow, a Level, an armor and
    what a kill pays are as they were. Read once, in src/core/hunt/monster-formula.js derivedRow. MEASURED: tools/real-parties/leveling/README.txt. */

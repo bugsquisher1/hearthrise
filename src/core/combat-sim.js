@@ -60,7 +60,7 @@ import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
-import { dangerOn, dangerDial, openDanger, heroCount } from './hunt/danger.js';
+import { dangerOn, dangerDial, openDanger, backOnPlan, heroCount } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
 import { syncParty } from './hunt/road-rows.js';
@@ -460,6 +460,7 @@ export function simulateHuntInstance(inst, ctx) {
           m.unitId = world.units[0].id; anchor(atMs); seen();
         } else {
           m.unitId = joinHero(world, ctx.ground, heroOf(m), m.seat);
+          if (m.hero.back === true) backOnPlan(world, planOf(ctx.ground, members.filter((x) => !x.left).map((x) => x.hero)));
           const j = world.units.find((x) => x.id === m.unitId);
           if (j) track.push(trackStep(j.id, j.x, j.y, atMs));
         }

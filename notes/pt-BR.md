@@ -11,6 +11,8 @@
 
 **O Relatório da Caçada abre mais rápido.** O jogo não trava mais por um instante quando ele abre.
 
+**Descrições de habilidades mais curtas.** O número de vezes que um chefe pode ser interrompido agora tem uma linha própria.
+
 **A Chicotada de Cauda do Rei dos Ratos agora se chama Golpe de Maça.** Ele não tem cauda. O dano é o mesmo.
 
 ## v0.3.58 — 2026-12-28 (Novas Tarefas e Joias do Nível 30)

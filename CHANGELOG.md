@@ -18,6 +18,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **The Hunt Report opens faster.** The game no longer freezes for a moment when it opens.
 
+**Shorter ability tooltips.** How often a boss can be interrupted is now a row of its own.
+
 **The Rat King's Tail Lash is now Mace Swing.** He has no tail. The damage is the same.
 
 ## v0.3.58 — 2026-12-28 (New Tasks and Level 30 Jewelry)

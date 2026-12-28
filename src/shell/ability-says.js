@@ -69,10 +69,9 @@ function selfNumbers(s, out) {
   if (s.feedsPm || s.shellsPm) { out.each = dec((s.feedsPm || s.shellsPm) / 10); out.swing = SWING_MAX; }
   if (s.stallsMs) out.delay = secs(s.stallsMs);
 }
-/* (every interrupt says the boss's limit: monster-spells.js interrupt) */
 /** What an Ultimate Ability that takes no slot does (roads.js ALWAYS_ON). */
 export const alwaysSays = () => t('ability.does_living_flame', { secs: secs(STATUSES[FLAME.status].durationMs), most: FLAME.most, tiles: FLAME.r, steps: FLAME.steps });
-export const abilitySays = (id) => (Object.values(ALWAYS_ON).some((a) => a.id === id) ? alwaysSays() : t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : ''));
+export const abilitySays = (id) => (Object.values(ALWAYS_ON).some((a) => a.id === id) ? alwaysSays() : t('ability.does_' + id, abilityNumbers(id)));
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');
 export const abilitySub = (id) => t('ability.type_' + ABILITIES[id].type) + ' · ' + ABILITIES[id].disciplines.map((d) => t('ability.arm_' + d)).join(', ');
 
@@ -91,7 +90,7 @@ export function statusRows(r, tier) {
       + (s.silence ? row('ability.prevents', t('ability.enemy_abilities'), sub) : '') + (s.stuns ? row('ability.prevents', t('ability.enemy_acts'), sub) : '');
   return (r.element ? row('ability.damage_type', elementName(r.element)) : '')
     + (r.target === 'mark' ? row('ability.damage_taken', t('ability.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '') + left
-    + (r.interrupts === true ? row('ability.interrupts', t('ability.wind_up')) : '')
+    + (r.interrupts === true ? row('ability.interrupts', t('ability.wind_up')) + row('ability.boss_limit', t('ability.boss_times', { n: ABILITY_RULES.bossInterrupts }), sub) : '')
     + (r.pushMs > 0 ? row('ability.delays', t('ironhud.secs', { n: secs(r.pushMs) })) : '')
     + (Array.isArray(r.prefers) ? row('ability.prefers', r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ')) : '')
     + (Number.isInteger(r.aloneHitPm) ? row('ability.alone', '+' + (alonePmOf(r, true) - 1000) / 10 + '%') : '');

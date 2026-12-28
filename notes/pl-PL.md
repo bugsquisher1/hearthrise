@@ -11,6 +11,8 @@
 
 **Raport z polowania otwiera się szybciej.** Gra nie zacina się już na chwilę przy jego otwieraniu.
 
+**Krótsze opisy zdolności.** To, ile razy można przerwać atak bossa, ma teraz osobny wiersz.
+
 **Smagnięcie Ogonem Króla Szczurów to teraz Zamach Maczugą.** Nie ma on ogona. Obrażenia są takie same.
 
 ## v0.3.58 — 2026-12-28 (Nowe zlecenia i biżuteria na 30. Poziom)

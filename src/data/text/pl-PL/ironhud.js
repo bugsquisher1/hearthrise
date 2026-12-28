@@ -169,7 +169,7 @@ export const IRONHUD = {
   bleed_does: 'Każdy ładunek zadaje obrażenia fizyczne co sekundę przez {s}.',
   bleed_max: 'Limit ładunków',
   mark_picked: 'Wspólny cel',
-  mark_picked_does: 'Łucznicy i magowie atakują właśnie tego bohatera.',
+  mark_picked_does: 'Strzelcy i czarownicy atakują właśnie tego bohatera.',
   mark_guard: 'Obrońca',
   mark_guard_does: 'Dopóki żyje, pozostałe potwory w grupie otrzymują o {pct}% mniej obrażeń.',
   fits_ammo: 'Łuk lub kusza',

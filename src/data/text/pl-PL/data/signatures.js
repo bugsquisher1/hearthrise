@@ -88,7 +88,7 @@ export const SIGNATURES = {
   'Stable Troll\'s Maul': 'Młot Trolla ze Stajni',
   'When Stagger interrupts an attack, gain a shield equal to #% of your max health': 'Gdy Zachwianie przerywa atak, zyskujesz tarczę o wartości #% maks. zdrowia',
   'Ledgehide Breeches': 'Spodnie ze Skóry z Półek Skalnych',
-  'Parry can also counter an attack that an adjacent enemy aims at an ally': 'Parowanie może też skontrować atak, który sąsiedni wróg wymierza w sojusznika',
+  '{by} can also counter an attack that an adjacent enemy aims at an ally': '{by} może też skontrować atak, który sąsiedni wróg wymierza w sojusznika',
   'When you use {by}, heal for #% of your max health': 'Gdy używasz zdolności {by}, odzyskujesz #% maks. zdrowia',
   'Troll Picker\'s Hooks': 'Haki Trolla Zbieracza',
   'When Gash hits # or more enemies, your next Rend deals #% more damage': 'Gdy Rozpłatanie trafia co najmniej # wrogów, następne Rozprucie zadaje o #% więcej obrażeń',

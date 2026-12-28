@@ -515,7 +515,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    carries it whole. Only hr_hunt_abilities moves: full_circle, harvest_ring, impale and barbed_spear name the Rupture Rune. EDGE: after the engine. */
 /* 3500-free-ultimates-hunt-sessions-catalogue (claude/project-thread-nqnoka, 2026-12-28; Tyler's yes to all 30): 3430 is staged before it and this forward file carries it whole, with every
    Ultimate Ability a button of its own and one cooldown */
-export const OUT_NAME = '3500-free-ultimates-hunt-sessions-catalogue.generated.sql';
+/* 3571-spirit-blades-hunt-sessions-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3500-free-ultimates-hunt-sessions-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3571-spirit-blades-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

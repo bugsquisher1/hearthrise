@@ -537,13 +537,13 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties/leveling)'),
     ev: 'MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths' }),
   L('danger.deep-blows', 'monster-stats', 'global', 'Monster blows past Depth 25', {
-    at: [at(DZ, 'DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 })')],
+    at: [at(DZ, 'DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.0021 })')],
     def: 'on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster\'s blow perStep harder, over the step\'s own growth (src/core/hunt/danger.js deepBlows); Health and pay stay',
-    range: 'at most 40% at Depth 35: the owner\'s yes, 2026-12-27',
+    range: 'at most 20% at Depth 35: half of the owner\'s yes of 2026-12-27, halved 2026-12-28 so nobody hunting past 25 starts dying of it',
     touches: 'how often a hero dies past Depth 25', out: [...KILL], f: ['C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'blows: harder past Depth 25 from The Icehouse up, and nothing before it']], testReads: ['DEEP_BLOWS', 'dangerDial', 'dmgPm'],
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
-    ev: 'MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt' }),
+    ev: 'MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt' }),
   L('danger.deep-coin', 'monster-rewards', 'global', 'Gold past Depth 22', {
     at: [at(DZ, 'start: 25, coinFrom: 22,')],
     def: 'past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3505',
@@ -559,7 +559,7 @@ export const WORLD = [
     touches: 'how often a hero dies on Bold, and what a tank, a healer and food are worth', out: [...KILL], f: ['C-TIER'],
     tests: [['tests/hunt-core/ground-danger.mjs', 'harder']], testReads: ['GROUND_DANGER', 'harderBy', 'guardedBy'],
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
-    ev: 'MEASURED (ten real parties raised to each ground, prepared, ten-hour nights, 2026-12-28): from Level 50, 9% of nights with a death at 25 and 27% at 35' }),
+    ev: 'MEASURED (ten real parties raised to each ground, prepared, ten-hour nights, 2026-12-28): from Level 50, 8% of nights with a death at 25 and 18% at 35' }),
   L('danger.fallen-back', 'level-scaling', 'global', 'A slain hero\'s return', {
     at: [at(DZ, 'FALLEN = Object.freeze({ backS: 900, limitDrop: 5 })')],
     def: 'a hero slain on Bold goes back to its party backS seconds later, and the hunt\'s Depth Limit is limitDrop lower for the rest of it (3506-hero-back.sql)',

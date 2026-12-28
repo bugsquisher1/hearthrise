@@ -28,17 +28,17 @@ import { focusOffTouch } from '../sign-in.js';
 import { colorOf } from './dyes.js';
 import { node, link, messageHtml, standAt } from './parts.js';
 
-/* the five who stand at the fire, where, and the weapons each one is: the shield bearer, and the mage hold either of two, the melee fighter one of three (ROLE: a set
+/* the five who stand at the fire, where, and the weapons each one is: the shield bearer, and the mage hold either of two, the melee fighter one of four (ROLE: a set
    whose role is not its figure's) */
 const ROLE = Object.freeze({ javelin: 'offtank' });
 const FIGHTERS = Object.freeze([
-  { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
+  { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe', 'spirit_blades'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
   { sets: ['mage', 'grimoire'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
-const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'ranger', 'mage', 'grimoire', 'healer']);
+const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'spirit_blades', 'ranger', 'mage', 'grimoire', 'healer']);
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
-const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
-const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', scythe: 'scythe', ranger: 'ranger', mage: 'spells', grimoire: 'spells', healer: 'spells' });
+const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', spirit_blades: 'spirit_blades', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
+const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', scythe: 'scythe', spirit_blades: 'spells', ranger: 'ranger', mage: 'spells', grimoire: 'spells', healer: 'spells' });
 const DOES = (set) => (['mage', 'ranger', 'healer'].includes(set) ? t('entry.does_' + set) : t('early.does_' + set));
 const fighterOf = (set) => FIGHTERS.findIndex((f) => f.sets.includes(set));
 const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that take a press
@@ -51,7 +51,7 @@ export function firstAbilities(set) {
 /** What a new hero with `set` wears and holds: item ids. Pure. */
 export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : [], START_BODY[set]);
 /** Everything the account's first hero with `set` is given beside its gear: [item, count], food first; a whetstone only to a weapon it hones, as the server pays it. Pure. */
-export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes', 'scythe'].includes(set));
+export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes', 'scythe', 'spirit_blades'].includes(set));
 
 const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);

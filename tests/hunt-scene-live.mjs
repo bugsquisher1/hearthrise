@@ -2056,7 +2056,7 @@ async function nodeRules(M) {
     // server reads the action set afresh at every settle (hunt-settle.js memberInput), so the change reaches
     // the next commit; the browser kept predicting with the old setup until a later commit diverged.
     const NEW = { stance: 'offensive', distance: 3, chase: false, target_mode: 'weakest' };
-    const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)];
+    const mis = [LIVE_H.memberOf(LM, 'a', 0, 'ranger', 6)];   // (a Bow: a melee hero's Distance is always 1)
     let last = null, sent = null, done = false, answered = null, reseedAt = null, before = null, after = null, server = null;
     const cs = await playLive(M, LM, book, mis, 90000, ({ s, cs: c, T0, srv }) => {
       server = srv;
@@ -2072,7 +2072,7 @@ async function nodeRules(M) {
     }, { rpc: (name, args) => {
       if (name !== 'hr_action_set_options') return undefined;
       /* the server stores the options; its next settle reads them (the stub's commits read `mis`) */
-      mis[0].hero = LM.SPAWN.heroSetup({ weaponType: 'shield', options: Object.assign({}, args.p_opts), bar: [], partyRoles: ['tank', 'melee_dps'] });
+      mis[0].hero = LM.SPAWN.heroSetup({ weaponType: 'ranged', options: Object.assign({}, args.p_opts), bar: [], partyRoles: ['ranger'] });
       return { ok: true, body: { ok: true, preset: 0, options: args.p_opts } };
     } });
     after = cs.liveStats();

@@ -198,9 +198,10 @@ const mutants = [
     edits: [['src/data/abilities.js', "target: 'mark',\n    bonusPct: 20, durMs: 8000 }),", "target: 'mark',\n    bonusPct: 20, durMs: 8000, slowPct: 30 }),"]] },
   { name: 'the mark bonus is never applied', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/abilities.js', 't.markPm = row.bonusPct * 10;', 't.markPm = 200;']] },
-  /* the bleed's share of the caster's blow (statuses.js blowPm, the spell rule) is read by status.js stackScale alone */
+  /* the bleed's share of the caster's blow (statuses.js blowPm, the spell rule) is read by status.js stackScale, and by the blade that lays it again (damage.js edgeOf) */
   { name: 'bleed stops reading its share of the blow', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status.js', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * 33 * row.tierPermille[tier - 1]) / 1000));']] },
+    edits: [['src/core/hunt/status.js', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * 33 * row.tierPermille[tier - 1]) / 1000));'],
+      ['src/core/hunt/damage.js', 'top * row.blowPm * pm - st.scale', 'top * 33 * pm - st.scale'], ['src/core/hunt/damage.js', 'top * row.blowPm * row.tierPermille[best]', 'top * 33 * row.tierPermille[best]']] },
   { name: '[spell rule] the engine stops asking castAmount (a heal row promises a share the engine never lands)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/abilities.js', '    const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ (castAmount(row, blow, u.maxHp, pm) || {});', '    const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ ({ heal: 10, shield: 10 });'],
       ['src/core/hunt/abilities.js', "const landsShield = (u, row, pm, inst) => {\n  const a = castAmount(row, unitOf(inst, u), u && u.maxHp, pm);", "const landsShield = () => 10;\nconst unusedShield = (u, row, pm, inst) => {\n  const a = null && unitOf(inst, u);"]] },

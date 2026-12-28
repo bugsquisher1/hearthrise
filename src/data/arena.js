@@ -8,6 +8,8 @@
 // PURE ESM. Data only.
 // ============================================================
 
+import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
+
 /** The Level every hero fights at, with its Talent points and its skills. */
 export const ARENA_LEVEL = 40;
 /** Heroes in a party. */
@@ -87,7 +89,7 @@ const kit = (role, armor, held) => Object.freeze({ role, equipment: Object.freez
 /** THE LOANED KITS, one a weapon type (abilities.js DISCIPLINES): steel and what goes with it, no Trait, no Rare. */
 export const ARENA_KITS = Object.freeze({
   shield: kit('tank', HEAVY, { weapon: 'steel_sword', shield: 'coppercap_shield' }),
-  sword: kit('melee_dps', HEAVY, { weapon: 'steel_sword' }),
+  ...(SWORD_ALONE.archived ? {} : { sword: kit('melee_dps', HEAVY, { weapon: 'steel_sword' }) }),
   club: kit('melee_dps', HEAVY, { weapon: 'steel_warhammer' }),
   dual_axe: kit('melee_dps', HEAVY, { weapon: 'steel_hatchets' }),
   scythe: kit('melee_dps', HEAVY, { weapon: 'steel_scythe' }),
@@ -96,15 +98,16 @@ export const ARENA_KITS = Object.freeze({
   crossbow: kit('ranger', MEDIUM, { weapon: 'willow_crossbow', ammo: 'bronze_bolts' }),
   destruction: kit('mage', LIGHT, { weapon: 'willow_wand', shield: 'willow_spellbook' }),
   grimoire: kit('mage', LIGHT, { weapon: 'willow_grimoire' }),
+  ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: kit('melee_dps', LIGHT, { weapon: 'steel_spirit_blades' }) } : {}),
   restoration: kit('healer', LIGHT, { weapon: 'willow_staff' }),
 });
 /** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own, and
     each mode its own row (where the fallen come back a Bow never stops shooting; where flags are carried a melee hero meets every carrier).
     Set by tools/arena/table.mjs --best and --weapons with each mode: every damage weapon wins about half its fights. The page shows it beside the weapon. */
 const DEALT = Object.freeze({
-  duel: Object.freeze({ shield: 1000, sword: 1190, club: 1340, dual_axe: 1250, scythe: 1050, javelin: 1065, ranged: 1015, crossbow: 835, destruction: 690, grimoire: 790, restoration: 500 }),
-  deathmatch: Object.freeze({ shield: 1000, sword: 1185, club: 1405, dual_axe: 1260, scythe: 1095, javelin: 1070, ranged: 930, crossbow: 830, destruction: 615, grimoire: 785, restoration: 500 }),
-  flag: Object.freeze({ shield: 1000, sword: 1080, club: 1195, dual_axe: 1100, scythe: 970, javelin: 1120, ranged: 1055, crossbow: 915, destruction: 790, grimoire: 860, restoration: 500 }),
+  duel: Object.freeze({ shield: 1000, sword: 1190, club: 1340, dual_axe: 1250, scythe: 1050, spirit_blades: 1235, javelin: 1065, ranged: 1015, crossbow: 835, destruction: 690, grimoire: 790, restoration: 500 }),
+  deathmatch: Object.freeze({ shield: 1000, sword: 1185, club: 1405, dual_axe: 1260, scythe: 1095, spirit_blades: 1400, javelin: 1070, ranged: 930, crossbow: 830, destruction: 615, grimoire: 785, restoration: 500 }),
+  flag: Object.freeze({ shield: 1000, sword: 1080, club: 1195, dual_axe: 1100, scythe: 970, spirit_blades: 1085, javelin: 1120, ranged: 1055, crossbow: 915, destruction: 790, grimoire: 860, restoration: 500 }),
 });
 /** THREE OR FOUR OF ONE WEAPON deal less, permille by how many the party brings: four Bows won nine deathmatches in ten. */
 const ALIKE = Object.freeze([1000, 1000, 1000, 950, 850]);
@@ -126,7 +129,7 @@ const foe = (id, rating, list, after = 'nearest') => Object.freeze({ id, rating,
 export const ARENA_HOUSE = Object.freeze([
   /* no healer: the one to beat first */
   foe('tollkeepers', 800, [['shield', 'Stannard'], ['club', 'Merrick'], ['crossbow', 'Isolt', 'weakest'], ['destruction', 'Quill']], 'weakest'),
-  foe('weighhouse', 950, [['shield', 'Osk'], ['sword', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
+  foe('weighhouse', 950, [['shield', 'Osk'], [SWORD_ALONE.archived ? SPIRIT_BLADES.key : 'sword', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
   foe('fletchers', 1000, [['shield', 'Garrow'], ['ranged', 'Linnet', 'healer'], ['ranged', 'Tamsel', 'healer'], ['restoration', 'Hob']]),
   foe('ferrymen', 1050, [['javelin', 'Marl'], ['club', 'Bracken'], ['javelin', 'Reed'], ['restoration', 'Sedge']], 'weakest'),
   foe('chandlers', 1150, [['shield', 'Tallow'], ['destruction', 'Wick'], ['grimoire', 'Ashby'], ['restoration', 'Cerys']]),

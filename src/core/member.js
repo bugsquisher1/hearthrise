@@ -37,6 +37,7 @@ import { defenseGearPm, ammoStepsOf, emptyBpOf } from './hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
 import { skillLevelPm, usualSkillPm, skillPartPm } from './bands.js';
 import { resistProfile } from './elements.js';
+import { SPIRIT_BLADES } from '../data/spirit-blades.js';
 
 /* A finite, non-negative number or the fallback (every number that crosses in from a row). */
 function nat(v, fallback) {
@@ -173,7 +174,7 @@ export function heroSnapshot(state, c) {
   const temperPm = { offense: itemsPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
   const wt = (c.eq && c.eq.weaponType) || 'neutral';
   /* a grimoire is a magic weapon with a smaller blow of its own (its curses are the rest of its damage); a scythe an axe with a heavier one */
-  const held = c.equipment && c.equipment.weapon && c.items ? c.items[c.equipment.weapon] : null, blowKey = held && (held.discipline === 'grimoire' || held.discipline === 'scythe') ? held.discipline : wt;
+  const held = c.equipment && c.equipment.weapon && c.items ? c.items[c.equipment.weapon] : null, blowKey = held && ['grimoire', 'scythe', SPIRIT_BLADES.key].includes(held.discipline) ? held.discipline : wt;
   const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, blowKey) ? AMOUNT.blowTopBp[blowKey] : AMOUNT.blowTopBp.neutral;
   const critPm = Math.round((Number(roll.critChance) || 0) * 1000);
   const buffDmgPm = Math.round((Number(typeof c.bonus === 'function' ? c.bonus('damage') : 0) || 0) * 1000);
@@ -185,7 +186,7 @@ export function heroSnapshot(state, c) {
     ...(ammoSt ? { ammoSt } : {}), ...(temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
     ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
-    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}) };
+    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}), ...(blowKey === SPIRIT_BLADES.key ? { blades: SPIRIT_BLADES.count } : {}) };
 }
 
 /* THE SET A FIGHT IS PRICED BY (Tyler 2026-10-23: runes fuel SPELLS only, caster basics cost mana): the
@@ -422,7 +423,7 @@ export function memberSide(mi, ctx) {
          is worn (Defense trains only then; a shield counts) and whether the hero holds a
          shield in its off-hand (its blocks train extra), whatever its role: a Mage
          behind a shield blocks too (Tyler 2026-10-23). */
-      family: eq.weaponType,
+      family: equipment && items && equipment.weapon && items[equipment.weapon] && items[equipment.weapon].discipline === SPIRIT_BLADES.key ? SPIRIT_BLADES.key : eq.weaponType,
       armoured: wearsArmour(equipment, items),
       shield: holdsShield(equipment, items),
       buffsAt: (atMs) => { state.buffs = buffQueueFromServer(buffRows, atMs); },
@@ -571,7 +572,7 @@ function shotItemsOf(hero) {
 
 /* A peer's jewelry perks, as numbers like its rungs (combat-sim.js syncUnit), so the browser lands its blows and casts as the server does;
    its own heal (selfHealPm), so its HP climbs in the browser as on the server, and what its gear adds to every blow and heal (mightPm). */
-const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),
+const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.blades ? { blades: snap.blades } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),
   ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}),
   ...(snap.resistPm ? { resistPm: snap.resistPm } : {}), ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });
 

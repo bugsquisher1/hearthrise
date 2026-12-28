@@ -627,7 +627,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/hunt-prep/loadouts.js': [
     { cond: 'off || blank(d && d.stance)', words: "s.reading ? [t('annex.ld_loading')]", where: 'stance: off until the copy of the loadout is read (the foot says Loading, or the refusal)' },
     { cond: 'off || blank(d && d.chase)', words: "s.reading ? [t('annex.ld_loading')]", where: 'chase: the same' },
-    { cond: 'off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > HERO_DISTANCE.max', words: "s.reading ? [t('annex.ld_loading')]", where: 'distance: the same, and at the ends of HERO_DISTANCE, which the count between the two steps shows' },
+    { cond: 'off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > maxDistance(sc.role)', words: "s.reading ? [t('annex.ld_loading')]", where: 'distance: the same, and at the ends of HERO_DISTANCE, which the count between the two steps shows' },
     { cond: 'off || blank(d && d.goldFloor)', words: "s.reading ? [t('annex.ld_loading')]", where: 'the gold reserve: the same' },
   ],
   'src/shell/windows/character/titles.js': [

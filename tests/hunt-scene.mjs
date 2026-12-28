@@ -47,6 +47,7 @@
 //   SC-18 NO LOOK BACK (Tyler 2026-11-14: "the character faces away from the mob before starting to fight it"): a hero that
 //         killed one monster and walked to the next stands facing the foe its next blow is queued at, and with none queued
 //         its walk heading, never the body it walked away from (standing still by its kill, it keeps facing it: SC-10)
+//   SC-45 SPIRIT BLADES (src/hunt-view/blade-dance.js): three round empty hands, behind and before; one attack is three strikes and one number; out and home when the engine says.
 //   SC-35 ONE FACING A CLIP (scene.js S14, clip-hook.js H7; art director 2026-12-11): a swing at a rat walking across an octant line
 //         faces where its blow lands for the whole clip; a flinch keeps the facing it was struck in to its last frame, then the
 //         tank turns with its foe again; a swing struck from one tile keeps that facing as its striker walks on to the next;
@@ -187,7 +188,7 @@ async function load(base) {
     HS: await u('src/hunt-view/hunt-sounds.js'),
     SW: await u('src/data/sound-switches.js'),
   };
-  M.LF = await u('src/hunt-view/loot-fall.js'); M.LM = await u('src/hunt-view/level-moment.js'); M.ML = await u('src/world/render/moment-light.js'); M.SF = await u('src/hunt-view/scene-fx.js'); M.FQ = await u('src/hunt-view/fx-queue.js'); M.PS = await u('src/session/piece-sections.js');
+  M.P = await u('src/hunt-view/pulls.js'); M.LF = await u('src/hunt-view/loot-fall.js'); M.LM = await u('src/hunt-view/level-moment.js'); M.ML = await u('src/world/render/moment-light.js'); M.SF = await u('src/hunt-view/scene-fx.js'); M.FQ = await u('src/hunt-view/fx-queue.js'); M.PS = await u('src/session/piece-sections.js');
   M.SEC = await u('src/session/hunt-sections.js');
   const { isRareItem } = await u('src/core/rare-items.js'), { ITEMS } = await u('src/data/items.js');
   M.RARE = Object.keys(ITEMS).find(isRareItem);
@@ -564,6 +565,45 @@ async function rules(M) {
     ok('SC-34', moved(after).length === 0, 'the kick dies out');
     const K = M.CJ.kickOf, L = M.X.SCREEN_KICK.lifeMs, one = [{ at: 0, amp: 2 }];
     ok('SC-34', K(one, 0).x === 2 && (K(one, L - 1).x || K(one, L - 1).y) && !K(one, L).x && !K(one, -1).x, 'kickOf: full at the landing, live to its last ms, none before or after');
+  }
+
+  { // SC-45: Spirit Blades (src/hunt-view/blade-dance.js): three blades round empty hands, one behind the body and one before it; a basic attack is three strikes and one number,
+    // with no melee arc and no wand bolt; Three Ways leaves the hero with none and they come back; a mate's are drawn from its weapon alone; the Signature's fourth is a ghost
+    const hold = async (id, more, events) => {
+      const body = envelope(7, S0); body.equipment = Object.assign({ weapon: id }, more); body.party.members[0].weapon = 'spirit_blades'; body.party.members[0].role = 'melee_dps';
+      body.hunt_events = events || [];
+      const cs = session(M, { t: C0 }, [body]); await cs.load();
+      return viewer(M, cs);
+    };
+    const T = 32, mid = (x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1)];
+    const bladesAt = (f) => f.fx.filter((e) => e.stands).flatMap((e) => e.stands(mid)).filter((g) => g.row < 1e8), n16 = (g) => Math.max(...g.pixels.map((p) => p.n));
+    const near = (f, g) => { const h = f.hero, [x, y] = mid(h.x, h.y); return Math.hypot(g.x - x, g.y - (y - 16)) < 40; };
+    const v = await hold('iron_spirit_blades'), f = v.at(at(S0 + 500)), rows = bladesAt(f).map((g) => g.row - mid(0, f.hero.y)[1]);
+    ok('SC-45', f.hero.id === 'outfit_bladecaller', 'a hero with Spirit Blades is drawn holding something: ' + f.hero.id);
+    ok('SC-45', rows.length === 3 && rows.some((r) => r < 0) && rows.some((r) => r > 0), 'three blades do not circle the hero, behind and before: ' + rows);
+    const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 500), roofAlpha: {} }, f), { ox: 0, oy: 0, w: M.map.w * T, h: M.map.h * T }, M.tables, T);
+    ok('SC-45', list.stands.length === 3, 'the canvas is not told of the blades: ' + list.stands.length);
+    const four = bladesAt((await hold('steel_spirit_blades', { cape: 'the_fourth_blade' })).at(at(S0 + 500)));
+    ok('SC-45', four.length === 4 && four.filter((g) => n16(g) < 10).length === 1, 'The Fourth Blade is no fourth, fainter blade: ' + four.map(n16));
+    /* one blow, one number, three strikes; the old arc and spark stay out of it */
+    const blow = await hold('iron_spirit_blades', null, [{ id: 'sb:1', type: 'dmg', atMs: S0 + 600, u: 1, t: 103, amount: 9, ability: 'basic', element: null }]);
+    const ids = new Set(); let numbers = new Set(), strikes = 0;
+    for (let s = S0 + 590; s <= S0 + 900; s += 10) {
+      const g = blow.at(at(s)); for (const e of g.fx) if (e.id) ids.add(e.id); for (const x of g.floats) if (x.text === '9') numbers.add(x.id);
+      strikes = Math.max(strikes, g.fx.filter((e) => e.stands).flatMap((e) => e.stands(mid)).filter((q) => q.row > 1e8).length);
+    }
+    ok('SC-45', numbers.size === 1 && strikes === 3, 'one attack is not one number and three strikes: ' + numbers.size + ', ' + strikes);
+    ok('SC-45', ![M.X.HIT_FX.role.melee_dps, M.X.HIT_FX.role.mage, M.X.PROJECTILE.role.mage].some((id) => ids.has(id)), 'the blades strike with another weapon\'s mark: ' + [...ids]);
+    /* out, and home again when the engine counts them home */
+    const cast = (ability, t) => [{ id: 'sb:2', type: 'cast', atMs: S0 + 600, u: 1, ability, t }, { id: 'sb:3', type: 'dmg', atMs: S0 + 600, u: 1, t: 103, amount: 9, ability, element: null }];
+    const away = await hold('iron_spirit_blades', null, cast('stuck_fast', 103)), steps = [500, 1600, 7200].map((ms) => { const g = away.at(at(S0 + ms)); return bladesAt(g).filter((b) => near(g, b)).length; });
+    ok('SC-45', steps.join() === '3,2,3', 'Stuck Fast does not take one blade away and give it back: ' + steps);
+    const held = cast('dead_center', 103), twice = cast('there_and_back', 103).concat({ id: 'sb:4', type: 'dmg', atMs: S0 + 600, u: 1, t: 103, amount: 9, ability: 'there_and_back', element: null });
+    M.P.markPulls([], held, new Map()); M.P.markPulls([], twice, new Map());
+    ok('SC-45', held[1].atMs === S0 + 1020 && held[1].hitMs === S0 + 600, 'Dead Center\'s number does not rise as the blades land: ' + JSON.stringify(held[1]));
+    ok('SC-45', twice[1].atMs < twice[2].atMs && twice[2].atMs - S0 > 1000, 'There and Back\'s second number does not wait for the way home: ' + twice.map((e) => e.atMs - S0));
+    const all = await hold('dawn_spirit_blades', null, cast('every_blade', 1));
+    ok('SC-45', bladesAt(all.at(at(S0 + 2600))).length === 9, 'Every Blade is not nine');
   }
 
   { // SC-33 (lane/art-gen-1209-combat, visual program #3): the viewed hero's plain blow sparks by its worn weapon, its arrow flies
@@ -1732,6 +1772,9 @@ const MUTANTS = [
   ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
   ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
   ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); if", "      case 'spell_end': if"],
+  ['a Spirit Blades hero strikes with another weapon mark (SC-45)', 'src/hunt-view/scene.js', 'blades || (own', '(own'],
+  ['the blades never come home (SC-45)', 'src/hunt-view/blade-dance.js', 'end: start + row.awayMs,', 'end: start + row.awayMs * 2,'],
+  ['every blade is before the body (SC-45)', 'src/hunt-view/blade-dance.js', 'row: cy + Math.sin(a) * deep', 'row: cy + deep'],
   ['nothing says a boss was interrupted (SC-16)', 'src/hunt-view/scene.js', "if (ev.why === 'interrupted' && isBoss(ev.u)) say(", 'if (false) say('],
   ['nothing says a boss can not be interrupted (SC-16)', 'src/hunt-view/scene.js', 'if (ev.firm === true) say(', 'if (false) say('],
   ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && wide)', 'false)'],

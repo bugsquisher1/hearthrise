@@ -1,15 +1,24 @@
 ## v0.3.58 — 2026-12-28 (Caçadas Mais Vivas)
 
-**Agora são 30 Habilidades Supremas.** Toda árvore de talentos tem uma, menos as três da Espada. O herói a recebe de graça com o oitavo Ponto de Talento na árvore, seja qual for o Talento que você escolher ali.
+**Agora são 33 Habilidades Supremas.** Toda árvore de talentos tem uma. O herói a recebe de graça com o oitavo Ponto de Talento na árvore, seja qual for o Talento que você escolher ali.
 - Cada herói pode ter uma Habilidade Suprema por vez na Barra de Ação. Adicione-a pela janela de Talentos.
 - Se você nunca mudou a Barra de Ação de um herói, a Habilidade Suprema já está nela. Se mudou, Pôr Habilidade Suprema na Barra, em Tarefas, leva você até ela.
 - Heróis que tinham escolhido uma Habilidade Suprema continuam com ela e agora também têm o Talento recomendado ali.
+
+**Nova arma: Lâminas Espirituais.** Três lâminas brilhantes giram ao seu redor enquanto suas mãos ficam vazias. Elas cortam inimigos de perto e usam a habilidade Magia.
+- Suas lâminas são sua armadura. Cada lâmina em volta reduz em 4% o dano sofrido. As habilidades enviam lâminas, e você sofre mais dano até elas voltarem.
+- Nove habilidades e três Habilidades Supremas, como Órbita Ampla, Lâminas Cruzadas e Todas as Lâminas.
+- Três Árvores de Talentos: Cata-vento para dano em área, Voo Certeiro para um único alvo e Sempre por Perto para proteger o grupo.
+- Duas novas condições na Barra de Ação: Lâminas em Volta e Lâminas Fora.
+- Cada nível de equipamento tem aparência própria. A Loja vende as de Ferro e as Reforçadas, e as melhores caem nas caçadas.
+- Dois novos itens Exclusivos: A Quarta Lâmina cai no Vau do Hask, e Mariposas de Lampião cai na Clareira do Musgo-luz.
+- Novos heróis podem começar com Lâminas Espirituais de Treino.
 
 **O bando inteiro ataca o seu primeiro herói da fila.** É o seu Tanque, se você tiver um. Sem Tanque, é o herói que o grupo segue, então coloque alguém resistente ali. Atiradores, Conjuradores e Espreitadores escolhem os próprios alvos quando chegam perto, e Desafio puxa o bando inteiro para o seu Tanque.
 
 **Os monstros não esperam mais em círculo.** Em todas as áreas de caça, agora eles descansam, comem, conversam, treinam combate ou andam pela área até o seu grupo chegar. No Matagal de Meadowbrook, os lobos da Velha Presa-Cinza ficam deitados em volta de um cervo morto.
 
-**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 40% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
+**Monstros batem mais forte além da Profundidade 25 na Casa do Gelo e em todas as áreas de caça seguintes.** Cada Profundidade além da 25 aumenta o dano, até 18% a mais na Profundidade 35. A Vida dos monstros, a XP e o ouro por abate continuam iguais. Até a Profundidade 25, nada muda.
 
 **A Carga Explosiva do Goblin Escavador causa 40% menos dano nas Tocas do Testa-de-Cobre.** Ela acerta o grupo inteiro e causava a maioria das mortes por lá. Ela ainda acerta todos os seus heróis.
 

@@ -95,7 +95,7 @@ function readAll(names, play, spanMs = 300000) {
 }
 
 /* A PARTY WITH THE TESTED HERO IN IT: { roles (as the fixture plays them), seat, base } for a kit of effect-lab.mjs gearAt */
-const PLAYS_AS = { hatchets: 'melee_dps', scythe: 'melee_dps', swordsman: 'melee_dps', crossbow: 'ranger', grimoire: 'mage' };
+const PLAYS_AS = { hatchets: 'melee_dps', scythe: 'melee_dps', swordsman: 'melee_dps', crossbow: 'ranger', grimoire: 'mage', spirit_blades: 'melee_dps' };
 function partyFor(M, kit, o = {}) {
   const party = o.party || (['tank', 'melee_dps', 'mage', 'healer'].includes(kit) ? ['tank', 'melee_dps', 'mage', 'healer'] : ['tank', kit, 'mage', 'healer']);
   const seat = party.indexOf(kit);
@@ -164,7 +164,7 @@ function traits(M) {
 }
 
 /* ── TALENTS ── */
-const KIT_OF = { shield: 'tank', sword: 'swordsman', club: 'melee_dps', dual_axe: 'hatchets', ranged: 'ranger', crossbow: 'crossbow', javelin: 'skirmisher', scythe: 'scythe', restoration: 'healer', destruction: 'mage', grimoire: 'grimoire' };
+const KIT_OF = { shield: 'tank', sword: 'swordsman', club: 'melee_dps', dual_axe: 'hatchets', ranged: 'ranger', crossbow: 'crossbow', javelin: 'skirmisher', scythe: 'scythe', restoration: 'healer', destruction: 'mage', grimoire: 'grimoire', spirit_blades: 'spirit_blades' };
 /* the sum an effect shows on. `own`: the effects of the same sum its share is added to, beside its own kind */
 const WHERE = { taken: ['taken'], lowTaken: ['taken'], packTaken: ['taken'], hp: ['hp'], heal: ['healed', 'healLow'], healLow: ['healed', 'heal'], healIn: ['gotHeal'], shield: ['shield', 'heal'], recov: ['healed', 'heal'],
   mana: ['mana'], food: ['food'], counter: ['rest'], control: ['lasts'], allyTaken: ['allyTaken'], allyLowTaken: ['allyTaken'], allyDealt: ['allyDealt'], allyExec: ['allyDealt', 'allyDealt'], allyFresh: ['allyDealt', 'allyDealt'],
@@ -439,6 +439,8 @@ const SIGS = Object.freeze({
   old_splinter: { kit: 'skirmisher', bar: ['impale'], does: (e, p, x) => e.type === 'cast' && e.u === x.me && e.how === 'spit' },
   next_of_kin: { kit: 'grimoire', bar: ['slow_rot'], does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'slow_rot' && x.b.some((o) => o.type === 'dmg' && o.u === x.me && o.ability === 'slow_rot' && o.atMs === e.atMs && o.t !== e.t) },
   hags_long_list: { kit: 'grimoire', bar: ['slow_rot', 'last_page'], windowMs: 8000, does: (e, p, x) => e.u === x.me && !x.hero(e.t) && (e.ability === 'last_page' || lays('last_page', 'foe')(e, p, x)) },
+  the_fourth_blade: { kit: 'spirit_blades', does: lays('echo', 'foe') },
+  lantern_moths: { kit: 'spirit_blades', ...DYING, does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'lantern_moths' && !x.hero(e.t) },
   'bannermans_pavise shield_throw': { kit: 'tank', bar: ['shield_throw'], does: lays('guarded', 'hero'), then: ['taken', less(0)] },
 });
 /* the scene one of them is read in, the same for both sides */

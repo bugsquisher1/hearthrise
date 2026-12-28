@@ -193,9 +193,10 @@ const cases = {
       hobbs_come_along: ['melee_dps', 'mithril_scythe', ['reap', 'long_cut']], sowers_regret: ['melee_dps', 'mithril_scythe', ['reap', 'long_cut']],
       gatekeepers_answer: ['skirmisher', 'mithril_javelin', ['shield_brace', 'impale']], old_splinter: ['skirmisher', 'mithril_javelin', ['impale']],
       next_of_kin: ['mage', 'maple_grimoire', ['slow_rot', 'ink_lash']], hags_long_list: ['mage', 'maple_grimoire', ['last_page', 'slow_rot', 'turn_the_page']],
+      the_fourth_blade: ['melee_dps', 'mithril_spirit_blades', ['there_and_back', 'called_home']], lantern_moths: ['melee_dps', 'mithril_spirit_blades', ['wide_orbit', 'called_home']],
     };
     const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-    for (const names of [['gatekeepers_answer', 'hobbs_come_along', 'next_of_kin'], ['old_splinter', 'sowers_regret', 'hags_long_list']]) {
+    for (const names of [['gatekeepers_answer', 'hobbs_come_along', 'next_of_kin'], ['old_splinter', 'sowers_regret', 'hags_long_list'], ['the_fourth_blade', 'lantern_moths']]) {
       const at = (i) => seats[names[i]], mine = (i) => i < names.length, go = (windowMs, bare) => {
         const ev = [];
         const r = P.run(ground, 62, names.map((n) => seats[n][0]).concat('healer'), { spanMs: SPAN, windowMs, secret: '-4611686018427387904',
@@ -211,6 +212,7 @@ const cases = {
         hobbs_come_along: (ev) => casts(ev, 'full_circle').length, gatekeepers_answer: (ev) => ev.filter((e) => e.type === 'dmg' && e.ability === 'gatekeepers_answer').length,
         next_of_kin: (ev) => ev.filter((e) => e.type === 'status_on' && e.status === 'slow_rot' && e.from !== undefined).length,
         sowers_regret: (ev) => casts(ev, 'reap').filter((e, i, l) => i && e.atMs - l[i - 1].atMs < 11000).length, old_splinter: (ev) => casts(ev, 'impale').filter((e) => e.how === 'spit').length,
+        the_fourth_blade: (ev) => ev.filter((e) => e.type === 'status_on' && e.status === 'echo').length, lantern_moths: (ev) => ev.filter((e) => e.type === 'dmg' && e.ability === 'lantern_moths').length,
         hags_long_list: (ev) => ev.filter((e) => e.type === 'status_on' && e.status === 'last_page' && e.from !== undefined).length,
       };
       for (const [k, n] of names.entries()) {

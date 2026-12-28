@@ -16,6 +16,8 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
+
 export const ROAD_RULES = Object.freeze({
   /* THE SWITCH, the server's (hr_talent_config.live): off, no hero is handed a Talent and every verb answers talents_closed. */
   live: true,
@@ -108,7 +110,7 @@ export const COVER = Object.freeze({ turns: 3 });
 /* AN ULTIMATE ABILITY THAT IS ALWAYS ON: what a tree gives from its step TREE_SKILL_STEP (abilities.js) beside the pick made there. Every Ultimate is a gold
    button (abilities.js `tree`; Tyler, 2026-12-28) but the standing sword's one here, which leaves with the sword. None is ever a pick */
 const always = (id, n, effects) => Object.freeze({ id, n, fx: Object.freeze(effects) });
-export const ALWAYS_ON = Object.freeze({
+export const ALWAYS_ON = Object.freeze(SWORD_ALONE.archived ? {} : {
   crosswind: always('through_the_ranks', 'Through the Ranks', [Object.freeze({ k: 'dash', bp: 5000 })]),
 });
 
@@ -145,7 +147,8 @@ export const ROADS = Object.freeze([
     [opt('close_ranks', 'Close Ranks', [fx('allyLowTaken', -1200)]), opt('ready_guard', 'Ready Guard', [fx('counter', -2000)])],
     [opt('steady_line', 'Steady Line', [fx('allyDealt', 200)]), opt('shared_flask', 'Shared Flask', [fx('allyHealIn', 1500)])],
     vow('bodyguard', 'Bodyguard', [fx('allyTaken', -800)], [fx('taken', 500)]), [0, 0], ['health', 'guard', 'provisions']),
-  /* ── Sword ── */
+  /* ── Sword ── (put away while Spirit Blades are live, its rows kept: src/data/spirit-blades.js) */
+  ...(SWORD_ALONE.archived ? [] : [
   road('duel', 'sword', 'Duel', 'Single Target', [fx('dealt', 40)],
     [opt('long_reach', 'Long Reach', [fx('type', 2500, 'primary')]), opt('hot_edge', 'Hot Edge', [fx('type', 1800, 'rune')])],
     [opt('opening_cut', 'Opening Cut', [fx('fresh', 2600)]), opt('ready_blade', 'Ready Blade', [fx('counter', -2000)])],
@@ -158,6 +161,22 @@ export const ROADS = Object.freeze([
     [opt('second_breath', 'Second Breath', [fx('recov', 2500)]), opt('turned_edge', 'Turned Edge', [fx('lowTaken', -1500)])],
     [opt('cut_for_cut', 'Cut for Cut', [fx('mid', 1600)]), opt('iron_stomach', 'Iron Stomach', [fx('food', 2000)])],
     vow('paid_in_full', 'Paid in Full', [fx('mid', 2500)], [fx('healIn', -2000)]), [0, 0], ['health', 'guard', 'healing']),
+  ]),
+  /* ── Spirit Blades ── (only while they are live) */
+  ...(SPIRIT_BLADES.live ? [
+  road('pinwheel', SPIRIT_BLADES.key, 'Pinwheel', 'Area Damage', [fx('type', 200, 'area')],
+    [opt('long_spin', 'Long Spin', [fx('type', 1600, 'area')]), opt('in_the_thick', 'In the Thick', [fx('crowd', 600)])],
+    [opt('steady_hum', 'Steady Hum', [fx('basic', 900)]), opt('glancing_light', 'Glancing Light', [fx('foeDealt', -200)])],
+    vow('all_around', 'All Around', [fx('type', 3000, 'area')], [fx('type', -1500, 'primary')]), [0, 0], ['crit', 'guard', 'health']),
+  road('true_flight', SPIRIT_BLADES.key, 'True Flight', 'Single Target', [fx('dealt', 40)],
+    [opt('straight_line', 'Straight Line', [fx('type', 2500, 'primary')]), opt('bright_edge', 'Bright Edge', [fx('type', 1800, 'rune')])],
+    [opt('first_flight', 'First Flight', [fx('fresh', 2600)]), opt('quick_recall', 'Quick Recall', [fx('counter', -2000)])],
+    vow('one_mark', 'One Mark', [fx('type', 4500, 'primary')], [fx('type', -1500, 'area')]), [0, 0], ['crit', 'health', 'guard']),
+  road('near_at_hand', SPIRIT_BLADES.key, 'Near at Hand', 'Party Protection', [fx('allyTaken', -80)],
+    [opt('close_watch', 'Close Watch', [fx('allyLowTaken', -1200)]), opt('warm_light', 'Warm Light', [fx('recov', 2500)])],
+    [opt('lent_edge', 'Lent Edge', [fx('allyDealt', 200)]), opt('kept_near', 'Kept Near', [fx('taken', -500)])],
+    vow('never_far', 'Never Far', [fx('allyTaken', -800)], [fx('dealt', -400)]), [0, 1], ['health', 'guard', 'mana']),
+  ] : []),
   /* ── Hammer ── */
   road('siege', 'club', 'Siege', 'Single Target', [fx('dealt', 40)],
     [opt('full_swing', 'Full Swing', [fx('type', 2000, 'primary')]), opt('follow_through', 'Follow Through', [fx('basic', 600)])],
@@ -306,7 +325,7 @@ export const EXPERTISE = Object.freeze([
 ]);
 
 /** THE ROAD A NEW HERO of each weapon type is first offered. */
-export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw', scythe: 'harvest',
+export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', ...(SWORD_ALONE.archived ? {} : { sword: 'duel' }), ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: 'pinwheel' } : {}), club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw', scythe: 'harvest',
   restoration: 'hearthkeeper', destruction: 'wildfire', grimoire: 'spreading_ink' });
 
 const BY_ID = new Map(ROADS.map((r) => [r.id, r]));

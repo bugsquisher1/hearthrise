@@ -56,6 +56,7 @@ import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm, isHeld, keptPmOf } from './status-effects.js';
+import { bladeGuardPm } from './spirit-blades.js';
 import { hiding } from './marks.js';
 import { thrownBack } from './foe-attacks.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
@@ -109,7 +110,7 @@ export const PERSISTED = Object.freeze({
 /* (on the Danger scale each status and mark adds what its card says, SOURCE_MOST_PM at the most, and several add up) */
 const mostOn = (inst) => (stepsOn(inst) ? SOURCE_MOST_PM : Infinity);
 /* (a hero's cuts together never pass HERO_CUT_CAP_PM: Stand Fast, Guarded and Braced each have a key of their own) */
-const takenPmOf = (u, inst) => (isHero(u) ? Math.max(-HERO_CUT_CAP_PM, effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), undefined, mostOn(inst))) : effectPm(u, 'takenPm', null, undefined, mostOn(inst)));
+const takenPmOf = (u, inst) => (isHero(u) ? Math.max(-HERO_CUT_CAP_PM, effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), undefined, mostOn(inst)) - bladeGuardPm(u, inst.atMs)) : effectPm(u, 'takenPm', null, undefined, mostOn(inst)));
 /* THE PART OF IT THE PARTY GAVE (Guarded and the worn auras), apart from the hero's own Stand Fast or Braced: what the Talents' party cut stands
    beside (road-rows.js `got`). Read only for a hero with such a cut. */
 const guardedPm = (u, inst) => (u.roads && u.roads.party.taken ? effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), 'hero_takes_less') : 0);
@@ -627,7 +628,7 @@ export function resolveAttacks(inst, sc) {
     let landed = false;
     /* (a crafted arrow, bolt or whetstone leaves its metal's own effect on each it lands on: supply-perks.js) */
     const line = row.melee ? honeLine(h) : paid === true ? null : paid;
-    for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (line) grantShot(inst, u, m, line, stepsOn(inst) ? PIPE_TOP : u.maxHit, sc); }
+    for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (u.blades) edgeOf(inst, sc, u, m); if (line) grantShot(inst, u, m, line, stepsOn(inst) ? PIPE_TOP : u.maxHit, sc); }
     /* (TWICE THE SIZE, last-ultimates.js: the same swing on everything near) */
     const wide = row.melee && u.roads ? sweptBy(inst, u, aim) : null;
     if (landed && u.roads) biteBack(inst, u, sc);
@@ -639,6 +640,20 @@ export function resolveAttacks(inst, sc) {
     if (inst.world.leader === u.id) inst.world.leaderLast = aim.id;
     peel(inst, sc, u);
   }
+}
+
+/* BLADES THAT BURN OR FREEZE (statuses.js `edges`): a basic attack that landed lands once more in their damage, lays their status at the rune's
+   strength, and one of the raised attacks is spent. Its own number, never a critical hit or a leech of its own. */
+function edgeOf(inst, sc, u, t) {
+  const st = (Array.isArray(u.statuses) ? u.statuses : []).find((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].edges);
+  if (!st) return;
+  const row = STATUSES[st.s], top = stepsOn(inst) ? PIPE_TOP : Math.max(1, u.maxHit);
+  u.statuses = u.statuses.filter((s) => s !== st);
+  if (!u.statuses.some((s) => s.s === st.s)) sc.emit(makeEvent('status_off', sc.atMs, { t: u.id, status: st.s }));
+  if (t.alive !== true) return;
+  landHit(inst, sc, u, t, stepsOn(inst) ? st.scale / 1000 : Math.max(1, Math.floor(st.scale / 1000)), row.damageType, { id: st.s, dot: true });
+  const tier = 1 + row.tierPermille.reduce((best, pm, i) => (Math.abs(top * row.blowPm * pm - st.scale * 1000) < Math.abs(top * row.blowPm * row.tierPermille[best] - st.scale * 1000) ? i : best), 0);
+  if (t.alive === true) applyStatus(inst, t, statusRow(row.edges), { u: u.id, maxHit: top, runeTier: tier }, sc);
 }
 
 /* A WORN `repeat` (trait-acts.js): a basic shot that landed counts; at the count another is loosed at the same target, on ammo of its

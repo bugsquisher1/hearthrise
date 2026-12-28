@@ -175,6 +175,7 @@ export const ROADS = {
   weapon_restoration: 'Kostur',
   weapon_destruction: 'Różdżka',
   weapon_grimoire: 'Grymuar',
+  weapon_spirit_blades: 'Duchowe Ostrza',
   weapon_scythe: 'Kosa na Łańcuchu',
   points_n: '{count} [punkt|punkty|punktów]',
   map_label: 'Mapa talentów',

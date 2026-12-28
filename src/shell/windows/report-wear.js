@@ -15,7 +15,7 @@ import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-section
 import { giveItem } from '../../session/storage-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { rowsFor, bestHero } from '../item-verdicts.js';
-import { WEIGHT_FOR_ROLE } from '../../data/hunt-roles.js';
+import { suitedWeight } from '../../data/hunt-roles.js';
 import { weightOf } from '../../core/upgrade-pick.js';
 import { ITEMS } from '../../data/items.js';
 import { t } from '../../render/player-text.js';
@@ -58,7 +58,7 @@ const WEIGHT = Object.freeze({ heavy: 'bag.iv_heavy', medium: 'bag.iv_medium', l
 /** Why a plan's piece is that hero's and not another's: armor of the weight its role wears; '' for the rest, or with one hero. @returns {string} */
 export function whyOn(p, heroes) {
   const w = weightOf(ITEMS[p.item]);
-  return heroes.length > 1 && WEIGHT[w] && WEIGHT_FOR_ROLE[roleOfSet(equipmentOf(p.hero) || {})] === w ? t('summary.don_why', { name: nameOf(p.hero) || '', weight: t(WEIGHT[w]) }) : '';
+  return heroes.length > 1 && WEIGHT[w] && suitedWeight(roleOfSet(equipmentOf(p.hero) || {}), ITEMS[(equipmentOf(p.hero) || {}).weapon]) === w ? t('summary.don_why', { name: nameOf(p.hero) || '', weight: t(WEIGHT[w]) }) : '';
 }
 
 /** @returns {string} */

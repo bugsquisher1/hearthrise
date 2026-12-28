@@ -195,9 +195,9 @@ export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0)
    and a Trait that raises healing). True for armor of a weight the hero's role does not wear, over a piece of its own weight or with one in its bag it can put
    on. Over a bare slot with nothing better at hand it is judged on its numbers. */
 function offRole(item, hero, worn) {
-  if (!offRoleWeight(item.id, hero.role)) return false;
-  return (!!worn && !offRoleWeight(worn.id, hero.role))
-    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role) && !unmetOf(r.id, hero));
+  if (!offRoleWeight(item.id, hero.role, hero.eq.weapon)) return false;
+  return (!!worn && !offRoleWeight(worn.id, hero.role, hero.eq.weapon))
+    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role, hero.eq.weapon) && !unmetOf(r.id, hero));
 }
 
 /* ANOTHER KIND OF WEAPON IS THE PLAYER'S OWN PICK (a player's report, 2026-12-28: a tank went from sword and shield to a wand on one press of Equip). Equip Upgrades never

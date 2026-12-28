@@ -101,6 +101,9 @@ declare
 begin
   foreach o in array v_old loop
     v_key := split_part(o, ':', 1); v_was := split_part(o, ':', 2);
+    -- run again after 3563 the sword alone's trees are gone: nothing of theirs is left to move (this file ran once while they stood)
+    continue when split_part(v_key, '.', 1) = 'crosswind' and not exists (select 1 from public.hr_talent_roads x where x.id = 'crosswind')
+      and exists (select 1 from public.hr_talent_roads x where x.id = 'pinwheel');
     select x.c2[1 + x.picks[2]] into v_now from public.hr_talent_roads x where x.id || '.c2' = v_key;
     if v_now is null then raise exception 'FREE-ULTIMATES: no recommended Talent for %', v_key; end if;
     for r in select t.user_id, t.slot, w.key as weapon from public.hero_talents t cross join lateral jsonb_each(t.weapons) w

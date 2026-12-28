@@ -56,7 +56,7 @@
 // ============================================================
 
 import { atTier } from './dial.js';
-import { ABILITY_RULES } from '../../data/abilities.js';
+import { ABILITY_RULES, ABILITIES } from '../../data/abilities.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { spellOn, castsOf, specOf, spellHit, marked, mends, hasCounter, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
 import { monsterMaxHit } from '../combat.js';
@@ -235,7 +235,7 @@ function land(inst, sc, u, sp) {
   /* A PARRIED CASTER (statuses.js `parry`, the sword's Parry): the landing is its blow, so it lands nothing; the stack is spent on it, every
      hero it covered is missed and its spell_end says why. A mend, or a landing that covers nobody, strikes no hero and spends none. An
      attack with another Counter is not turned by one: No Effect, and the Parry stands for the caster's next blow (src/data/foe-attacks.js) */
-  const turned = !hasCounter(sp) || sp.counter === 'parry';
+  const turned = !hasCounter(sp) || (ABILITIES[sp.counter] || {}).status === 'parried';   // (a Parry's answer: Spirit Blades' Crossed Blades)
   const by = hasCounter(sp) ? parrierOf(inst, u) : null;
   const parried = turned && struck.length > 0 && spendFlag(u, 'parry', sc);
   if (by && lands && struck.length) { if (turned) saidBraced(sc, by, u, id, 'parry'); else noEffect(sc, by, u, id, 'parry'); }

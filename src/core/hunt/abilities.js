@@ -99,6 +99,7 @@ import { unitById } from './movement.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect, isHeld, coolOf } from './status-effects.js';
 import { carriesTo, crossbowShot, echoAfter, echoDue, fallsOn, hexAim, isBoss, pierceAim, ramThrough, setCrossbow, swungInto, weightAim } from './last-ultimates.js';
+import { bladesHome, bladesAway, sendBlades, callBlades } from './spirit-blades.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -213,8 +214,10 @@ export function targetFor(inst, hero, h, row, sc, cx) {
        blow that covers the hero: that blow is what the stance is for, and it has to stand before it lands (foe-attacks.js bracedAgainst). */
     /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
     /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast, a quick hand or thorns: Grudge, Dug In, Bristle, the wager): never while one stands */
-    /* (HARVEST SUPPER waits until kills have filled it, BACK FROM THE PAGE until something has fallen: pack-ultimates.js) */
-    case 'self': if (row.fills) return noted(hero, FULL) >= row.fills ? hero : null;
+    /* (edges readied for blows, Burning Blades, wait for someone near enough to strike soon: with nobody there they would fade unspent and cost their rune) */
+    case 'self': if (row.selfStatus && statusRow(row.selfStatus).edges && !mons.some((m) => inReach(inst, hero, ABILITY_RULES.edgeReach, m))) return null;
+      /* (HARVEST SUPPER waits until kills have filled it, BACK FROM THE PAGE until something has fallen: pack-ultimates.js) */
+      if (row.fills) return noted(hero, FULL) >= row.fills ? hero : null;
       if (row.selfStatus === 'paged' && noted(hero, FELL) === null) return null;
       if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
       return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
@@ -376,6 +379,8 @@ export function gateOf(hero, h, row, atMs, inst) {
   if ((skip.rune && row.rune) || (skip.area && AREA_TARGETS.includes(row.target))) return 'action_set';
   /* (ONE OF A PAIR waits out the other's clock too: a bar changed in a hunt puts Hailfall in Fireball's place, never beside it) */
   if (readyAt(hero.cds, row.id) > atMs || rivalsOf(row.id).some((id) => readyAt(hero.cds, id) > atMs) || clockOf(hero, row, atMs) === null) return 'cooldown';
+  /* (SPIRIT BLADES: the cast waits until the blades it sends are home, a Counter for one of them; one that calls them home, until one is out) */
+  if ((row.blades && !row.lends && bladesHome(hero, atMs) < (row.counter ? 1 : row.blades)) || (row.lends && !bladesHome(hero, atMs)) || (row.perBlade && !bladesAway(hero, atMs))) return 'cooldown';
   if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';
   /* (lane/signatures-batch-4) a cast its worn Signature pays another way waits on no mana (signature-costs.js castCostOf) */
   const mana = inst ? manaOn(inst, hero, row.mana, row.manaFull) : row.mana;
@@ -564,7 +569,7 @@ function situationPm(inst, u, row, m) {
 }
 
 /* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.sweeps || !!r.echoes || !!r.shotMs || !!r.throwsPm || !!r.inks || !!r.whirlsMs;
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.releases || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs || !!r.edges || !!r.circles || !!r.sweeps || !!r.echoes || !!r.shotMs || !!r.throwsPm || !!r.inks || !!r.whirlsMs;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -578,6 +583,12 @@ function leechBack(inst, u, row, took, sc) {
   if (!got) return;
   u.hp = int(u.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: row.id }));
+}
+
+/* The heroes ONE FOR EACH sends `n` blades to: the nearest allies within its radius, or the caster with none there */
+function lentTo(inst, u, row, n) {
+  const near = allies(inst, u).filter((a) => a !== u && dist2(a, u) <= row.radius * row.radius).sort((a, b) => (dist2(a, u) - dist2(b, u)) || (a.id - b.id)).slice(0, Math.max(0, int(n)));
+  return near.length ? near : [u];
 }
 
 /* Apply a fired ability's effect (AB-08). `v` = { version, pm, back? }: the version cast (a status's rune tier,
@@ -607,6 +618,8 @@ function effect(inst, u, row, t, sc, v) {
   };
   /** @type {{ id: string, mult?: number, weakPm?: number, area?: number }} */
   const hitTag = pm === 1000 ? { id: row.id } : { id: row.id, mult: pm };
+  /* (each blade that came home hits: `perBlade`, Called Home) */
+  if (row.perBlade) hitTag.mult = (Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * Math.max(1, v && v.came ? v.came : 1);
   if (v && Number.isInteger(v.alonePm) && v.alonePm !== 1000) hitTag.mult = Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * v.alonePm) / 1000);
   /* A row that lands only part of a weakness's bonus (`weakPm`, the fist line's strikes) carries its share to hurt(). */
   if (Number.isInteger(row.weakPm)) hitTag.weakPm = row.weakPm;
@@ -628,6 +641,7 @@ function effect(inst, u, row, t, sc, v) {
     if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
     /** @type {{ dmg: number, killed: boolean, felled?: boolean, over?: number }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
+    if (row.tree && row.blades) noteMove(inst, u, row.id, r.dmg);   // (Dead Center in the Hunt Report)
     if (row.leechPm) leechBack(inst, u, row, r.dmg, sc);
     /* (LIVING FLAME: what a fire ability hits burns, ultimates.js) */
     if (el === 'ember') kindle(inst, sc, u, m);
@@ -729,6 +743,20 @@ function effect(inst, u, row, t, sc, v) {
         if (t.alive === true && looseOnAlly(inst, u, t)) { const ms = row.leap.turnsMs + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
         break;
       }
+      /* THREE WAYS (`darts`): each blade takes a monster of its own within reach, nearest first, and goes round again when there are fewer */
+      if (row.darts) {
+        const near = engaged(inst, u).filter((m) => m !== t && inReach(inst, u, row.reach, m)).sort((a, b) => (dist2(a, u) - dist2(b, u)) || (a.id - b.id));
+        const line = [t, ...near].slice(0, row.darts);
+        for (let i = 0; i < row.darts && line.length; i++) {
+          while (line.length && line[0].alive !== true) line.shift();
+          if (!line.length) break;
+          const m = line.shift();
+          strike(m);
+          line.push(m);
+        }
+        answer(t);
+        break;
+      }
       /* DEAD WEIGHT (last-ultimates.js): it comes to the hero, everything round the hero takes a share, then it takes the whole blow and lies there */
       if (row.slams) {
         const others = swungInto(inst, u, t, row.slams.r);
@@ -814,6 +842,8 @@ function effect(inst, u, row, t, sc, v) {
       if (row.lures) plant(inst, sc, u, t);
       if (row.pins) put(u, PINS, reached.length);
       if (row.pins || row.status === 'aloft') noteMove(inst, u, row.id, reached.length);
+      /* (a blade that flies out and back hits again on its way: `returns`, There and Back) */
+      if (row.returns) for (const m of reached) if (m.alive === true) strike(m);
       for (const m of reached) answer(m);
       /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast
          (a shape that lands only its status, Hush, strikes nothing and has no hit to share) */
@@ -863,6 +893,8 @@ function effect(inst, u, row, t, sc, v) {
        Shelter's two lowest). A heal lands its whole share on each (a Tempering rung's part of a point is its only draw); a shield (Shelter)
        draws nothing and lands max(standing, its shell), with a `shield` event only where the shell rose. */
     case 'party':
+      /* ONE FOR EACH (`lends`): a blade at home goes to each of the nearest allies; with none beside it, to the hero itself */
+      if (row.lends) { for (const a of lentTo(inst, u, row, v && v.lent)) lay(row.allyStatus, a); break; }
       for (const a of partyOf(inst, u, row)) {
         if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;
         to = a;
@@ -967,6 +999,10 @@ export function fire(inst, u, pick, sc) {
      one. The cast event names it (`took`), the clock the bar cools beside its own. */
   const took = clockOf(u, row, sc.atMs);
   if (row.tree) tookTurn(u, sc.atMs);
+  /* SPIRIT BLADES leave, or come home, as the cast is made */
+  const lent = row.lends ? lentTo(inst, u, row, bladesHome(u, sc.atMs)).length : 0;
+  const came = row.recalls ? callBlades(u, sc.atMs) : 0;
+  if (row.blades) sendBlades(u, row.lends ? lent : row.blades, sc.atMs, row.awayMs, row.holds === true);
   if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + coolOf(u, row.cdMs) }, took ? { [took]: sc.atMs + coolOf(u, ABILITIES[took].cdMs) } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });
@@ -979,8 +1015,10 @@ export function fire(inst, u, pick, sc) {
   const gold = pick.lines.reduce((a, l) => a + l.price, 0);
   const source = pick.lines.some((l) => l.source === 'store') ? 'store' : 'own';
   const rune = row.rune && !pick.saved && pick.lines.length ? pick.lines[0].id : null;
-  /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number, wave?: any[], echo?: boolean }} */
+  /** @type {{ version: any, pm: number, came?: number, lent?: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number, wave?: any[], echo?: boolean }} */
   const v = surged(u, row, sc) ? { version, pm: Math.floor((pm * SURGE_MULT_PM) / 1000), surge: true } : { version, pm };
+  if (came) v.came = came;
+  if (lent) v.lent = lent;
   /* THE ALONE RULE (abilities.js aloneHitPm): on its hits only, never its status or `power` */
   if (pick.echo) v.echo = true;
   if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));

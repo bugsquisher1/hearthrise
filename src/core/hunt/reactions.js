@@ -255,6 +255,11 @@ const DO = Object.freeze({
     if (!m || m.alive !== true || !isFoeOf(u, m) || !los(inst.grid, u, m)) return false;
     return landHit(inst, sc, u, m, blowOf(inst, u) / 2, null, { id: row.id, mult: row.pm }).dmg > 0;
   },
+  /* (2026-12-27) a blade flies on from the fallen monster to the nearest in the fight within `r` tiles: `pm` of a basic attack (Lantern Moths) */
+  fly: (inst, sc, u, row, ctx) => {
+    const m = ctx.t && nearestEngaged(inst, ctx.t, row.r, () => true);
+    return !!m && landHit(inst, sc, u, m, blowOf(inst, u) / 2, null, { mult: row.pm, id: row.id }).dmg > 0;
+  },
   ready: (inst, sc, u, row) => onMove(row.move, (m) => readyNow(u, m, sc.atMs)),
   /* (lane/signatures-batch-4) the moment's monster, on another hero of the wearer's side, turns on the wearer, held `ms` (tauntOne) */
   taunt: (inst, sc, u, row, ctx) => tauntOne(inst, sc, u, ctx.t, row.ms),

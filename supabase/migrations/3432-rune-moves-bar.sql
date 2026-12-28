@@ -30,7 +30,8 @@ update public.hr_hunt_role_rules r set slot = q.slot from (values
 do $$
 declare v jsonb; r record; t text;
 begin
-  for r in select role, ord, slot from public.hr_hunt_role_rules order by role, ord loop
+  -- (run again after 3575: the two rune skills of Spirit Blades are in 3573's list, which follows, and 3575 checks its own default slots)
+  for r in select role, ord, slot from public.hr_hunt_role_rules where slot->'action'->>'id' is distinct from 'burning_blades' and slot->'action'->>'id' is distinct from 'frozen_blades' order by role, ord loop
     v := public.hr_hunt_slot_check(r.slot);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY: the % default slot % is refused: %', r.role, r.ord, v; end if;
   end loop;

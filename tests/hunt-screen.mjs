@@ -784,6 +784,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (got.length !== 1 || got[0] !== want) fails.push('HS-12 ' + label + ' sent ' + JSON.stringify(got) + ' (all: ' + JSON.stringify(s.calls.filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_opts)) + ')');
         };
         await one('the target', () => page.selectOption(P + ' [data-opt="target_mode"]', 'weakest'), '{"target_mode":"weakest"}', { target_mode: 'weakest' });
+        /* A melee hero's Distance is 1 and steps nowhere (2026-12-28); the server then says it holds a Bow, and it steps */
+        const steps = (p) => [document.querySelector(p + ' [data-show="distance"]').textContent].concat([...document.querySelectorAll(p + ' [data-opt="distance"]')].map((b) => (b.disabled ? 'off' : 'on'))).join();
+        const tankAt = await page.evaluate(steps, P);
+        if (tankAt !== '1,off,off') fails.push('HS-12 a tank\'s Distance reads ' + tankAt + ' (want 1 and both steps off)');
+        s.env.hunt_settings.role = 'ranger';
         const chase0 = FIXTURE.hunt_settings.chase;
         await one('chase', () => page.click(P + ' [data-opt="chase"]'), JSON.stringify({ chase: !chase0 }), { chase: !chase0 });
         const d0 = FIXTURE.hunt_settings.distance;
@@ -2293,7 +2298,7 @@ const MUTANTS = [
   ['keyed rows rebuild every row (HS-2: a new envelope patches the party row it drew)', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
   ['a setting shows before the server confirms', 'src/shell/widgets/settings-intent.js', [["  attr(root, 'data-pending', true);\n", "  attr(root, 'data-pending', true);\n  root.__want = el;\n"],
     ["else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));", "else if (key === 'stance') attr(el, 'aria-pressed', String(pending ? root.__want === el : v === el.getAttribute('data-val')));"]]],
-  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null);", "prop(el, 'disabled', v === null);"],
+  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null || (", "prop(el, 'disabled', v === null || ("],
   /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
   ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
     ['  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],

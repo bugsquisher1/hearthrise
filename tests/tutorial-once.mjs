@@ -336,7 +336,7 @@ export async function rules(base) {
     const inEdit = (c, tests, edited = false) => L.ringPlan(c, { open: () => true, configuring: c.barSlot, edited, cond0: null, tests }).join();
     if (half && (!/data-cond="0"/.test(inEdit(half, ['enemies_in_aoe'])) || !/data-x="add"/.test(inEdit(half, [])) || !/save/.test(inEdit(half, ['target_winding_up'], true)))) fails.push('TO-15 an interrupt opened for its rule rings ' + inEdit(half, ['enemies_in_aoe']) + ' | ' + inEdit(half, []));
     const { lessonRule } = await imp('src/shell/bar-draft.js');
-    if (JSON.stringify(lessonRule(true, { type: 'ability', id: 'parry' })) !== JSON.stringify([wind]) || lessonRule(false, { type: 'ability', id: 'parry' }) || lessonRule(true, { type: 'ability', id: 'cross_cut' })) fails.push('TO-15 a pick for the Rat King does not take the wind-up rule, or one elsewhere does');
+    if (JSON.stringify(lessonRule(true, { type: 'ability', id: 'there_and_back' })) !== JSON.stringify([wind]) || lessonRule(false, { type: 'ability', id: 'there_and_back' }) || lessonRule(true, { type: 'ability', id: 'wide_orbit' })) fails.push('TO-15 a pick for the Rat King does not take the wind-up rule, or one elsewhere does');
     /* beside its press: over a bar slot and clear of the loot list, level with a press inside a panel on the nearer side */
     const { besideSpot } = await imp('src/shell/iron-tip.js');
     const over = besideSpot({ left: 250, top: 705, width: 50, height: 50 }, null, 90, 1440, 810, 8, 236), press = besideSpot({ left: 370, top: 450, width: 130, height: 46 }, { left: 332, top: 270, width: 776, height: 256 }, 90, 1440, 810, 8);

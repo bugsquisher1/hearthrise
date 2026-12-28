@@ -3929,20 +3929,20 @@ const DB_ARMS = {
     });
     if (seen3.closed && seen3.viewed && canon(seen3.closed) !== canon(seen3.viewed)) problems.push(`leave on empty: browser closed vs viewed wrote different rows ${firstDiff(canon(seen3.closed), canon(seen3.viewed))}`);
 
-    /* (3b) A BAR SAVED UNDER A SHARED ABILITY'S OLD NAME (1997-runes-out-renamed.sql): a sword's Flame Strike slot is played as Kindled Edge, and
+    /* (3b) A BAR SAVED UNDER A SHARED ABILITY'S OLD NAME (1997-runes-out-renamed.sql): a Spirit Blades hero's Flame Strike slot is played as Burning Blades, and
        that is the spell the engine says ran dry. The hunt ends as (3)'s does; a spell the slot never was is still refused. */
     for (const forged of [false, true]) await inTx(db, async () => {
       await pinNow(FROM);
-      const old = { type: 'ability', id: 'flame_strike', own: [CHALKED], onEmpty: 'leave' }, h = await hunter(db, M, { ...mage({ ...old, id: 'kindled_edge' }, { [CHALKED]: CARRIED, bronze_sword: 1 }, [{ item: CHALKED, qty: CARRIED }]),
-        beforeEnter: () => admin(db, UID, { equip: { weapon: 'bronze_sword', shield: null, ammo: null } }) });
-      await db.query("update public.player_action_sets set slots = replace(slots::text, 'kindled_edge', 'flame_strike')::jsonb where user_id = $1", [UID]);
+      const old = { type: 'ability', id: 'flame_strike', own: [CHALKED], onEmpty: 'leave' }, h = await hunter(db, M, { ...mage({ ...old, id: 'burning_blades' }, { [CHALKED]: CARRIED, iron_spirit_blades: 1 }, [{ item: CHALKED, qty: CARRIED }]),
+        beforeEnter: () => admin(db, UID, { equip: { weapon: 'iron_spirit_blades', shield: null, ammo: null } }) });
+      await db.query("update public.player_action_sets set slots = replace(slots::text, 'burning_blades', 'flame_strike')::jsonb where user_id = $1", [UID]);
       if (forged) {
         await pinNow(h.from + 30000);
         const x = await settleTo(db, M, h.from + 30000, { tamper: (p) => { p.members[0].hunt.ended = { reason: 'runes_out', at: p.members[0].hunt.to, ability: 'fireball' }; } });
         if (!x.res || x.res.error !== 'end_not_proven') problems.push(`(3b) Fireball proved a Flame Strike slot dry: ${JSON.stringify(x.res).slice(0, 200)}`);
       } else if (await settle('closed', h)) {
         const s = await snapshot(db, h.sid);
-        if (s.session.end_reason !== 'runes_out') problems.push(`(3b) a Flame Strike slot played as Kindled Edge ended ${s.session.end_reason}, want runes_out`);
+        if (s.session.end_reason !== 'runes_out') problems.push(`(3b) a Flame Strike slot played as Burning Blades ended ${s.session.end_reason}, want runes_out`);
         if ((await ownSpent(h.sid, CHALKED)) !== CARRIED) problems.push(`(3b) it ended with ${CARRIED - (await ownSpent(h.sid, CHALKED))} ${CHALKED} unspent`);
       }
     });
@@ -7143,7 +7143,7 @@ const DB_ARMS = {
     const nowMs = Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
     await settleTo(db, M, nowMs - 10000);
     await asUser(db, UID);
-    const ch = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'offensive', distance: 4 }), idem()]);
+    const ch = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'offensive', distance: 4, chase: true }), idem()]);
     await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
     if (!ch || ch.ok !== true) return [...problems, `CONTROL: the options change was refused: ${JSON.stringify(ch)}`];
     /* LEVER-HORIZON (1005-lever-horizon.sql): a fight lever plays from the first window past the seed horizon (since
@@ -7159,7 +7159,8 @@ const DB_ARMS = {
     await settleTo(db, M, nowMs + 36000);
     await settleTo(db, M, nowMs + 60000);
     const u2 = await unitNow();
-    if (!u2 || u2.stance !== 'offensive' || u2.dist !== 4) problems.push(`a mid-hunt change left the unit at ${JSON.stringify(u2 && { stance: u2.stance, dist: u2.dist })} past its horizon`);
+    /* (the saved Distance 4 is a Bow's: a close weapon stands next to its target whatever it says, hunt-roles.js heldDistance) */
+    if (!u2 || u2.stance !== 'offensive' || u2.chase !== true || u2.dist !== 1) problems.push(`a mid-hunt change left the unit at ${JSON.stringify(u2 && { stance: u2.stance, chase: u2.chase, dist: u2.dist })} past its horizon`);
     return problems;
   }),
   'TICK-0': async (db, M) => inTx(db, async () => {

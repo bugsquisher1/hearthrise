@@ -686,6 +686,21 @@ const cases = {
     const set = M.hs.heroSetup({ weaponType: 'ranged', options: { distance: 4, stance: 'defensive', chase: null }, bar: [] }).settings;
     return JSON.stringify(set) === JSON.stringify({ dist: 4, stance: 'defensive' }) ? null : 'heroSetup carries ' + JSON.stringify(set) + ' for the picks distance 4, stance defensive (chase unset)';
   },
+  /* THE DISTANCE TRAP (2026-12-28): a Bow's setup saves Chase off and Distance 3; a melee weapon worn with it walked away from every
+     enemy and never landed a blow. A melee role is held to its own reach, in the settings and in the fight; the rest keep their number. */
+  'melee-never-keeps-a-bows-distance': (M) => {
+    const own = { chase: false, dist: 3 };
+    const got = ['tank', 'melee_dps', 'skirmisher', 'ranger', 'mage', 'healer'].map((r) => M.roles.settingsOf(r, own, [r]).dist).join();
+    if (got !== '1,1,3,3,3,3') return 'Distance 3 fights at ' + got + ' (tank, Melee DPS, Off-Tank, Ranged, Magic, Healer)';
+    const row = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS.mill_cellar.hunt), ground = row.ground, grid = row.grid;
+    const hero = { role: 'melee_dps', maxHp: 1e9, hp: 1e9, acc: 1e6, maxHit: 50, def: 1e6, element: '', settings: own };
+    const w = M.hs.newHuntWorld(ground, grid, [hero], { density: 8 }), h = w.units[0];
+    for (const m of w.units) if (m.side === 'mon') { m.hp = 1e9; m.maxHp = 1e9; }
+    const heroes = { [h.id]: { hs: M.AR.newHuntSession({ id: 'bows-distance', huntFromMs: 0, purse: 1e9 }), slots: M.conditions.heroSlots([], null), actionSet: 'hunt', range: 1, ammo: null } };
+    for (let i = 0; i < 40; i++) M.worldstep.stepSwing(w, { ground, grid, heroes, swingMs: 2000, atMs: i * 2000, rng: M.rng.createRng(M.rng.hashSeed('bows-distance', 'mill_cellar', 0, i)) });
+    const dealt = w.units.reduce((n, m) => n + (m.side === 'mon' ? m.maxHp - m.hp : 0), 0);
+    return dealt > 0 ? null : 'a Hammer with a Bow\'s Distance saved dealt nothing in 80 s';
+  },
   /* spec §3.2 #3: the pull leader is the first hero by role order (tank, Melee DPS, Ranger, Mage, Healer), ties by id. */
   'pull-leader-order': (M) => {
     const u = (id, role) => ({ id, side: 'hero', role });
@@ -714,9 +729,9 @@ const cases = {
      the Voidmaw Scepter were cut, docs/design/redesign/28-named-pieces.md). */
   'every-magic-weapon-has-a-discipline': (M) => {
     const RW = M.roleData.roleWeaponOf;
-    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire'].includes(M.ITEMS[id].discipline));
+    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire', 'spirit_blades'].includes(M.ITEMS[id].discipline));
     if (loose.length) return 'magic weapons with no discipline: ' + loose.join(', ');
-    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire' };
+    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire', steel_spirit_blades: 'spirit_blades' };
     for (const [id, key] of Object.entries(want)) if (RW(M.ITEMS[id]) !== key) return id + ' plays ' + RW(M.ITEMS[id]) + ', want ' + key;
     return M.ITEMS.demoncaller_staff.twoHanded === true ? null : 'the Demoncaller staff is one-handed (a staff fills both hands, Tyler 10-19)';
   },
@@ -743,7 +758,7 @@ const cases = {
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
     if (tank.role !== 'tank' || !acts(tank).includes('challenge')) return 'sword and shield: role ' + tank.role + ', bar ' + acts(tank);
-    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut,parry') return 'a sword alone (its own Lunge, Cross Cut and Parry, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
+    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).join() !== 'power_strike,shield_throw,stand_fast') return 'a sword alone (Sword and Shield\'s, never its Challenge, since the sword alone is archived): role ' + sword.role + ', bar ' + acts(sword);
     return null;
   },
   /* DISCIPLINE LISTS LIVE IN DATA ONLY (roadmap p15, audit c03): the club is its own discipline (the axes' sweep,
@@ -861,9 +876,10 @@ const mutants = [
   { name: 'heroSetup bakes a default in (KNOWN-F1: the party a read saw)', case: 'settings-read-the-party-standing',
     edits: [['src/core/hunt-spawn.js', "  const own = (k, as) => (opt[k] === undefined || opt[k] === null ? {} : { [as]: opt[k] });", "  const own = (k, as) => ({ [as]: pick(k, as === 'chase') });"]] },
   { name: 'the leader is the first hero by id', case: 'pull-leader-order', edits: [[R, "    const r = isHero(u) ? ROLE_ORDER.indexOf(u.role) : -1;", "    const r = isHero(u) && ROLE_ORDER.includes(u.role) ? 0 : -1;"]] },
+  { name: 'a melee weapon keeps a Bow\'s saved Distance (the Distance trap, 2026-12-28)', case: 'melee-never-keeps-a-bows-distance', edits: [['src/core/hunt/roles.js', '  s.dist = heldDistance(role, s.dist);\n', '']] },
   { name: 'a staff offers the Mage too', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  staff: key(['healer'], 'restoration'),", "  staff: key(['mage', 'healer'], 'restoration'),"]] },
   { name: 'a wand plays the Healer', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  wand: key(['mage'], 'destruction'),", "  wand: key(['healer'], 'destruction'),"]] },
-  { name: 'a sword alone plays the tank again (audit c02)', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  sword: key(['melee_dps'], 'sword'),", "  sword: key(['tank'], 'shield'),"]] },
+  { name: 'a sword alone plays the tank again (audit c02)', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  sword: key(['melee_dps'], SWORD_ALONE.archived ? 'shield' : 'sword'),", "  sword: key(['tank'], 'shield'),"]] },
   { name: 'a sword and a shield play no tank', case: 'the-shield-makes-the-tank',
     edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ neutral: 'shield' });"]] },
   { name: 'a crossbow and a shield play the tank', case: 'the-shield-makes-the-tank',

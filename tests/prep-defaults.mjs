@@ -52,9 +52,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ids = (bar) => bar.map((s) => (s ? s.action.id : '-')).join(' ');
 const tick = () => new Promise((ok) => setTimeout(ok, 5));
-/* a sword under both of its Melee moves (Sweeping Blow at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
-   Melee 10 opens both, the one prompt PD-4 and PD-5 read */
-const UNDER_BOTH = () => ({ melee: { xp: 0, level: 4 }, ranged: { xp: 0, level: 1 }, magic: { xp: 0, level: 1 }, defense: { xp: 0, level: 5 } });
+/* Spirit Blades under both of their Magic moves (Wide Orbit at 5, Crossed Blades at 10): crossing to
+   Magic 10 opens both, the one prompt PD-4 and PD-5 read */
+const UNDER_BOTH = () => ({ melee: { xp: 0, level: 1 }, ranged: { xp: 0, level: 1 }, magic: { xp: 0, level: 4 }, defense: { xp: 0, level: 5 } });
 
 /** A hero as the server projects it: skills, bag, the setup in use. `setHuntOptions` plays the server: the sent bar is stored and
     projected back whole (empty slots as null), and every intent is recorded. */
@@ -66,7 +66,7 @@ function hero(o = {}) {
     inventory: o.inventory || { cooked_shrimp: 20 },
     ...(o.bank ? { bank: o.bank } : {}),
     ...(o.hunt ? { hunt: o.hunt } : {}),
-    hunt_settings: { preset: 0, role: o.role || 'melee_dps', discipline: o.discipline === undefined ? 'sword' : o.discipline, target_mode: 'nearest', stance: 'balanced',
+    hunt_settings: { preset: 0, role: o.role || 'melee_dps', discipline: o.discipline === undefined ? 'spirit_blades' : o.discipline, target_mode: 'nearest', stance: 'balanced',
       distance: 1, chase: true, gold_floor: 250, store: [], slots: o.slots || [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }, null,
         { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], join: 'and' }] },
   };
@@ -193,16 +193,16 @@ export async function rules(base) {
   });
 
   await t('PD-3', async () => {
-    const h = hero({ skills: { melee: { xp: 0, level: 20 }, magic: { xp: 0, level: 1 } }, inventory: { cooked_shrimp: 12, turnip_juice: 4 } });
+    const h = hero({ skills: { melee: { xp: 0, level: 1 }, magic: { xp: 0, level: 20 } }, inventory: { cooked_shrimp: 12, turnip_juice: 4 } });
     const view = H.settingsOf(h);
     const sc = { pending: false, msg: '', picked: 0, draft: D.draftFrom(view), draftFor: 0, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, view };
     sc.base = D.draftKey(sc.draft);
     const ctx = { character: h, account: {} };
     const el = { getAttribute: () => null, closest: () => null, blur() {} };
     B.actBuilder(ctx, {}, sc, () => {}, 'basic', { type: 'click' }, el);
-    const want = BS.basicBar({ discipline: 'sword', skills: { melee: { level: 20 } }, carried: [{ id: 'cooked_shrimp', qty: 12 }, { id: 'turnip_juice', qty: 4 }] });
+    const want = BS.basicBar({ discipline: 'spirit_blades', skills: { magic: { level: 20 } }, carried: [{ id: 'cooked_shrimp', qty: 12 }, { id: 'turnip_juice', qty: 4 }] });
     if (JSON.stringify(sc.draft.slots) !== JSON.stringify(want) || !sc.basic) return 'the press left the copy at ' + ids(sc.draft.slots) + ', want ' + ids(want);
-    if (!ids(want).startsWith('lunge cross_cut parry reprisal cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Melee 20 sword\'s basic bar reads ' + ids(want);
+    if (!ids(want).startsWith('crossed_blades called_home wide_orbit burning_blades there_and_back cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Magic 20 blades\' basic bar reads ' + ids(want);
     if (h.calls.length) return 'the press sent ' + JSON.stringify(h.calls);
     if (!B.basicPressHtml().includes('Replaces action bar and style')) return 'the press does not say what it replaces';
     B.saveDraft(ctx, sc, () => {}, false);
@@ -241,7 +241,7 @@ export async function rules(base) {
 
   /* PD-7 THE PRESS IS FOUND (Tyler 2026-11-17: "i thought we were adding some defaults to this page?"; it was a small word beside Sort) */
   await t('PD-7', () => {
-    const WORDS = { shield: 'Sword and shield', sword: 'Sword', dual_axe: 'Hatchets', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', javelin: 'Javelin and Shield', grimoire: 'Grimoire', scythe: 'Chain Scythe', destruction: 'Wand', restoration: 'Staff' };
+    const WORDS = { shield: 'Sword and shield', dual_axe: 'Hatchets', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', javelin: 'Javelin and Shield', grimoire: 'Grimoire', scythe: 'Chain Scythe', destruction: 'Wand', restoration: 'Staff', spirit_blades: 'Spirit Blades' };
     const filled = { slots: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }].concat(Array(19).fill(null)) };
     const empty = { slots: Array(20).fill(null) };
     for (const d of DISCIPLINE_IDS) {
@@ -265,24 +265,24 @@ export async function rules(base) {
     const centre = AL.createAlertCenter(accountOf(h), { track: () => {}, clock: () => 0 });
     h.tell(); h.tell();
     if (spellLines(centre).length) return 'a load raised ' + JSON.stringify(spellLines(centre).map((a) => a.text));
-    h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 10 } });
+    h.env.skills = Object.assign({}, h.env.skills, { magic: { xp: 0, level: 10 } });
     h.tell();
     const one = spellLines(centre);
-    /* (lane/roads-wave3) a sword's Melee 10 opens Parry beside Cross Cut: ONE prompt names both */
-    if (one.length !== 1 || one[0].text !== 'Basil: New spells Cross Cut, Parry' || one[0].button !== 'Add to bar' || JSON.stringify(one[0].spells) !== '["cross_cut","parry"]') return 'Melee 10 raised ' + JSON.stringify(one.map((a) => [a.text, a.button, a.spells]));
-    h.tell(); h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 11 } }); h.tell();
+    /* (lane/roads-wave3) the blades' Magic 10 opens Crossed Blades beside Wide Orbit: ONE prompt names both */
+    if (one.length !== 1 || one[0].text !== 'Basil: New spells Wide Orbit, Crossed Blades' || one[0].button !== 'Add to bar' || JSON.stringify(one[0].spells) !== '["wide_orbit","crossed_blades"]') return 'Magic 10 raised ' + JSON.stringify(one.map((a) => [a.text, a.button, a.spells]));
+    h.tell(); h.env.skills = Object.assign({}, h.env.skills, { magic: { xp: 0, level: 11 } }); h.tell();
     if (spellLines(centre).length !== 1) return 'the prompt repeated: ' + spellLines(centre).length + ' lines';
-    /* another weapon's move: a wand crossing Melee 10 is told nothing */
-    const w = hero({ discipline: 'destruction', role: 'mage' });
+    /* another weapon's move: a club crossing Magic 10 is told nothing */
+    const w = hero({ discipline: 'club' });
     const cw = AL.createAlertCenter(accountOf(w), { track: () => {}, clock: () => 0 });
-    w.env.skills = Object.assign({}, w.env.skills, { melee: { xp: 0, level: 10 } }); w.tell();
-    if (spellLines(cw).length) return 'a wand was told of a sword\'s move';
+    w.env.skills = Object.assign({}, w.env.skills, { magic: { xp: 0, level: 10 } }); w.tell();
+    if (spellLines(cw).length) return 'a club was told of the blades\' move';
     /* the bar holds it already (set up early, it waits): nothing */
-    const held = hero({ skills: UNDER_BOTH(), slots: [{ action: { type: 'ability', id: 'cross_cut' }, conditions: [], join: 'and' }, { action: { type: 'ability', id: 'parry' }, conditions: [], join: 'and' }] });
+    const held = hero({ skills: UNDER_BOTH(), slots: [{ action: { type: 'ability', id: 'wide_orbit' }, conditions: [], join: 'and' }, { action: { type: 'ability', id: 'crossed_blades' }, conditions: [], join: 'and' }] });
     const ch = AL.createAlertCenter(accountOf(held), { track: () => {}, clock: () => 0 });
-    held.env.skills = Object.assign({}, held.env.skills, { melee: { xp: 0, level: 10 } }); held.tell();
+    held.env.skills = Object.assign({}, held.env.skills, { magic: { xp: 0, level: 10 } }); held.tell();
     /* never raised at all: not on screen, and not kept as shown (a line raised and retired in the same read still went out) */
-    if (spellLines(ch).length || ((held.record.residue.alerts || {}).seen || []).includes('spell:cross_cut')) return 'a move already on the bar was announced';
+    if (spellLines(ch).length || ((held.record.residue.alerts || {}).seen || []).includes('spell:wide_orbit')) return 'a move already on the bar was announced';
     /* a first read with no skills is no baseline: the first read that has them is */
     const late = hero({ skills: null });
     const cl = AL.createAlertCenter(accountOf(late), { track: () => {}, clock: () => 0 });
@@ -294,7 +294,7 @@ export async function rules(base) {
     const h = hero({ skills: UNDER_BOTH() });
     const centre = AL.createAlertCenter(accountOf(h), { track: () => {}, clock: () => 0 });
     const before = serverBar(h);
-    h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 10 } }); h.tell();
+    h.env.skills = Object.assign({}, h.env.skills, { magic: { xp: 0, level: 10 } }); h.tell();
     const line = spellLines(centre)[0];
     if (!line) return 'no prompt to answer';
     let opened = 0;
@@ -302,17 +302,17 @@ export async function rules(base) {
     const sent = h.calls.filter((c) => c[0] === 'hr_action_set_options');
     if (!r.ok || sent.length !== 1 || opened) return 'Add answered ' + JSON.stringify(r) + ' after ' + sent.length + ' intent(s), Hunt prep opened ' + opened + 'x';
     const want = before.slice();
-    want[1] = BS.moveSlot('cross_cut', 'sword');
-    want[3] = BS.moveSlot('parry', 'sword');
+    want[1] = BS.moveSlot('wide_orbit', 'spirit_blades');
+    want[3] = BS.moveSlot('crossed_blades', 'spirit_blades');
     if (JSON.stringify(sent[0][2].slots) !== JSON.stringify(want)) return 'Add sent ' + ids(sent[0][2].slots) + ', want ' + ids(want);
     if (JSON.stringify(serverBar(h)) !== JSON.stringify(want)) return 'the server\'s bar reads ' + ids(serverBar(h));
     h.tell();
     if (spellLines(centre).length) return 'the line stayed once the server\'s bar held the move';
     /* a full bar: nothing sent, Hunt prep opens */
     const full = hero({ slots: Array.from({ length: 20 }, () => ({ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' })) });
-    full.env.skills = Object.assign({}, full.env.skills, { melee: { xp: 0, level: 10 } });
+    full.env.skills = Object.assign({}, full.env.skills, { magic: { xp: 0, level: 10 } });
     let opened2 = 0;
-    const r2 = await BA.addMovesOrOpen(full, ['cross_cut'], () => { opened2++; });
+    const r2 = await BA.addMovesOrOpen(full, ['wide_orbit'], () => { opened2++; });
     if (!r2.ok || full.calls.length || opened2 !== 1) return 'a full bar answered ' + JSON.stringify(r2) + ', sent ' + full.calls.length + ', opened Hunt prep ' + opened2 + 'x';
     return true;
   });
@@ -344,7 +344,7 @@ export async function rules(base) {
   await t('PD-6', async () => {
     const h = hero();
     const centre = AL.createAlertCenter(accountOf(h), { track: () => {}, clock: () => 0 });
-    h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 10 } }); h.tell();
+    h.env.skills = Object.assign({}, h.env.skills, { magic: { xp: 0, level: 10 } }); h.tell();
     if (spellLines(centre).length !== 1) return 'no prompt to carry over';
     /* a reload: a new page over the same server record and residue; the prompt was never answered */
     const again = hero({ residue: h.record.residue });
@@ -354,12 +354,12 @@ export async function rules(base) {
     if (spellLines(c2).length) return 'a reload raised ' + spellLines(c2)[0].text;
     /* the level drops (a death) and comes back: still nothing */
     again.env.skills = Object.assign({}, again.env.skills, { melee: { xp: 0, level: 9 } }); again.tell();
-    again.env.skills = Object.assign({}, again.env.skills, { melee: { xp: 0, level: 10 } }); again.tell();
+    again.env.skills = Object.assign({}, again.env.skills, { magic: { xp: 0, level: 10 } }); again.tell();
     if (spellLines(c2).length) return 'the level coming back raised it again';
     /* the next page opens at Melee 9 (it fell since) and the level comes back: the residue still holds it as shown */
     const third = hero({ residue: again.record.residue });
     const c3 = AL.createAlertCenter(accountOf(third), { track: () => {}, clock: () => 0 });
-    third.env.skills = Object.assign({}, third.env.skills, { melee: { xp: 0, level: 10 } }); third.tell();
+    third.env.skills = Object.assign({}, third.env.skills, { magic: { xp: 0, level: 10 } }); third.tell();
     if (spellLines(c3).length) return 'a later page raised a move an earlier one showed';
     /* a line standing for several moves keeps each one seen */
     const m = hero({ discipline: 'ranged', role: 'ranger' });

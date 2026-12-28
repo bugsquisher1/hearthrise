@@ -109,6 +109,11 @@ async function modulesOf(base) {
     AT: await imp('src/shell/action-table.js'),
     CA: await imp('src/shell/windows/configure-action.js'),
     BD: await imp('src/shell/bar-draft.js'),
+    PD: await imp('src/shell/prep-draft.js'),
+    FT: await imp('src/shell/widgets/fight-tips.js'),
+    TS: await imp('src/session/tutorial-sections.js'),
+    HR: await imp('src/data/hunt-roles.js'),
+    PT: await imp('src/data/player-text.js'),
     IW: await imp('src/shell/intent-words.js'),
     RD: await imp('src/shell/readiness.js'),
     HL: await imp('src/shell/hunt-list.js'),
@@ -166,6 +171,21 @@ async function pure(base) {
     const pinD = drink ? M.CA.pinHtml({}, tbl, drink, stub) : '', pinF = foodRow ? M.CA.pinHtml({}, tbl, foodRow, stub) : '';
     if (!drink || !pinD.includes('data-run="drink"') || !pinD.includes('>Mana<') || pinD.includes('>Heals<') || !pinD.includes('data-x="find"')) fails.push('HS-27b a pinned drink does not read under its own Mana head: ' + pinD);
     if (!foodRow || pinF.includes('ca-head')) fails.push('HS-27b a pinned food repeats the Food head over the Food run: ' + pinF);
+  }
+
+  { // HS-34 THE DISTANCE SHOWN IS THE DISTANCE FOUGHT (2026-12-28): a melee weapon worn with a Bow's saved Distance 3 fights at 1, so nothing
+    // may show or step it to another; the saved 3 is still what Save sends, so the Bow finds it again
+    const env = inTown(clone(FIXTURE));
+    const at = (role) => { Object.assign(env.hunt_settings, { role, distance: 3, chase: false }); return M.HS.settingsOf(characterOf(env)); };
+    const tips = ['melee_dps', 'ranger'].map((role) => M.FT.fightTip('chase', null, at(role)).line);
+    if (tips[0] !== M.PT.t('bar.tip_chase_hold') || tips[1] !== M.PT.t('bar.tip_chase_away')) fails.push('HS-34 Chase off, Distance 3 saved: melee and Ranged read ' + JSON.stringify(tips));
+    for (const [role, held, most] of [['tank', 1, 1], ['melee_dps', 1, 1], ['skirmisher', 3, 8], ['ranger', 3, 8], ['mage', 3, 8]]) {
+      const s = at(role), d = M.PD.draftFrom(s), up = M.PD.stepDistance(d, 1, role), down = M.PD.stepDistance(d, -1, role);
+      const got = [M.HR.heldDistance(role, s.distance), M.HR.maxDistance(role), up, down, M.PD.optionsOf(d).distance].join();
+      const want = [held, most, most === 1 ? 3 : 4, most === 1 ? 3 : 2, 3].join();
+      if (got !== want) fails.push('HS-34 ' + role + ': shown, most, farther, closer, saved = ' + got + ' (want ' + want + ')');
+    }
+    if (M.HR.heldDistance('tank', null) !== null) fails.push('HS-34 a Distance the server never sent reads as a number');
   }
 
   /* HS-4 ITS BUTTON IS NAMED AS THE PANEL IT OPENS, in every language (Tyler 2026-12-19: "hunt details" hid where the analyzer was) */
@@ -522,6 +542,8 @@ async function pure(base) {
 /* The 21 mutants of tests/hunt-screen.mjs planted in modules with no DOM, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each one's page rule (tests/hunt-screen.mutant-rules.json) is the rule that catches it here. */
 const MUTANTS = [
+  ['a melee weapon\'s Distance steps up to 8 (HS-34)', 'src/shell/prep-draft.js', 'const at = heldDistance(role, d.distance), to = Math.max(HERO_DISTANCE.min, Math.min(maxDistance(role), at + by));', 'const at = d.distance, to = Math.max(HERO_DISTANCE.min, Math.min(HERO_DISTANCE.max, at + by));'],
+  ['Chase off says a melee hero backs away at a Bow\'s Distance (HS-34)', 'src/shell/widgets/fight-tips.js', 'heldDistance(s.role, s.distance) > 1', 's.distance > 1'],
   ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'Analyzer'", "top_details_word: 'Details'"],
   /* Tyler 10-25: ammo on its own tab (HS-27, HS-7). */
   ['ammo mixed back into Food & drink (HS-27, HS-7)', 'src/shell/action-table.js', [["    return { runs, empty: runs.length ? null : t('bar.no_food') };\n", ''], ["  if (tab !== 'ammo') return { runs, empty: null };\n", '']]],

@@ -75,7 +75,7 @@ declare
   c_was constant text := $o$'{"arrowfall": 25, "caltrops": 9, "cross_cut": 3, "ember_bed": 9, "fireball": 9, "firepot": 9, "flame_volley": 9, "frost_slam": 8, "full_circle": 8, "gash": 8, "green_sickness": 9, "hailfall": 25, "half_moon": 8, "harrow": 8, "harvest_ring": 8, "hoarfrost": 9, "hush": 25, "impale": 2, "limepot": 9, "lunge": 2, "nettle_field": 9, "quake_line": 4, "raking_shot": 4, "red_harvest": 8, "rime_volley": 9, "skewer": 3, "spear_volley": 9, "turning_cut": 8, "windrow": 4}'::jsonb$o$;
   c_now constant text := $n$'{"arrowfall": 25, "battering_ram": 8, "bleed_them_dry": 8, "bowled_over": 25, "caltrops": 9, "cross_cut": 3, "ember_bed": 9, "fireball": 9, "firepot": 9, "flame_volley": 9, "frost_slam": 8, "full_circle": 8, "gash": 8, "green_sickness": 9, "hailfall": 25, "half_moon": 8, "harrow": 8, "harvest_ring": 8, "hoarfrost": 9, "hush": 25, "impale": 3, "limepot": 9, "living_flame": 9, "lunge": 2, "nettle_field": 9, "nothing_wasted": 9, "quake_line": 4, "raking_shot": 4, "red_harvest": 8, "rime_volley": 9, "scarecrow": 25, "short_fuse": 25, "skewer": 3, "spear_volley": 9, "tear_loose": 25, "turning_cut": 8, "white_out": 25, "windrow": 4}'::jsonb$n$;
 begin
-  if strpos(v_def, c_now) > 0 then return; end if;
+  if strpos(v_def, c_now) > 0 or strpos(v_def, 'SPIRIT-BLADES-BAR (3575)') > 0 then return; end if;   -- 3575 holds this list and more
   if (length(v_def) - length(replace(v_def, c_was, ''))) <> length(c_was) then
     raise exception 'PRECONDITION: hr_hunt_place_bar does not hold 2635-late-area-counts.sql''s list once: apply it first, or re-derive this file'; end if;
   execute replace(v_def, c_was, c_now);

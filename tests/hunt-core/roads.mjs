@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './fixtures/h1.js';
 import { H, E, inst2, sc2, world } from './fixtures/h2.js';
+import { swordAlone } from './fixtures/h4.js';
 import { loadPlay } from './fixtures/play-ground.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
@@ -244,12 +245,12 @@ const cases = {
   /* THE FIRST ROAD STEPS (owner 2026-12-25; roads.js firstSteps): each adds firstStepBp on a starting ground, spread over the Roads or not, none past the
      third, and never moves the Talents' own damage */
   'the-first-steps': (M) => {
-    const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('sword'), of = (steps) => rows(M, [build(M, 'sword', steps)])[0];
+    const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('club'), of = (steps) => rows(M, [build(M, 'club', steps)])[0];
     if (N * B < 350 || N * B > 600) return 'the first Talents are worth ' + (N * B) / 100 + '%, not about a twentieth';
     for (let n = 0; n <= N + 2; n++) if (of({ [r.id]: n }).first !== B * Math.min(N, n)) return n + ' steps add ' + of({ [r.id]: n }).first;
     if (of({ [r.id]: 1, [r2.id]: 2 }).first !== N * B) return 'three steps over two Roads add ' + of({ [r.id]: 1, [r2.id]: 2 }).first;
     if (of({}).dealt !== 0) return 'a hero with no Talents hits ' + of({}).dealt + ' off its own damage';
-    return rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'sword', { [r.id]: 3 })])[0].first === 0 ? null : 'a hero with no Roads to walk gains from them';
+    return rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'club', { [r.id]: 3 })])[0].first === 0 ? null : 'a hero with no Roads to walk gains from them';
   },
   'heals-and-costs': (M) => {
     const rec = (self) => M.RR.partyRoads([{ self, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }])[0];
@@ -272,7 +273,7 @@ const cases = {
   },
 
   /* A COUNTER'S COOLDOWN, 20% shorter on every reader of its row, and maximum Health */
-  'counters-and-health': (M) => {
+  'counters-and-health': async (M) => {
     const u = hero(M), r = rows(M, [build(M, 'shield', { shieldwall: 4, gatehouse: 8 }, { picks: { 'shieldwall.c1': 'ready_guard' } })])[0];
     M.RR.syncRoads(u, r, 1000);
     if (M.TR.rowFor(u, 'stand_fast').cdMs !== Math.round(M.AD.ABILITIES.stand_fast.cdMs * 0.8)) return 'Stand Fast waits ' + M.TR.rowFor(u, 'stand_fast').cdMs;
@@ -287,7 +288,7 @@ const cases = {
     M.RR.syncRoads(hurt, r, 1000);
     if (hurt.hp !== 1050) return 'a settle healed a hurt hero from 1050 to ' + hurt.hp;
     /* Light Harness costs 15% of maximum Health, and still does once syncUnit wrote the maximum without Talents again */
-    const light = hero(M), v = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
+    const N = await swordAlone(M, load), light = hero(M), v = rows(N, [build(N, 'sword', { crosswind: 12 })])[0];   // (Light Harness is an archived tree's)
     for (let i = 0; i < 2; i++) {
       light.maxHp = 1000;
       M.RR.syncRoads(light, v, 1000);

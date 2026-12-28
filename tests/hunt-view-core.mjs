@@ -67,7 +67,7 @@ async function load(base) {
     T: await u('src/hunt-view/timeline.js'),
     P: await u('src/hunt-view/pulls.js'),
     RM: await u('src/render/reap-marks.js'),
-    ST: await u('src/data/statuses.js'), BM: await u('src/hunt-view/big-moves.js'), LA: await u('src/hunt-view/lasting-ultimates-fx.js'), PK: await u('src/hunt-view/pack-ultimates-fx.js'),
+    ST: await u('src/data/statuses.js'), RO: await u('src/data/roads.js'), BM: await u('src/hunt-view/big-moves.js'), LA: await u('src/hunt-view/lasting-ultimates-fx.js'), PK: await u('src/hunt-view/pack-ultimates-fx.js'),
     STATUSES: (await u('src/data/statuses.js')).STATUSES,
     BR: await u('src/render/big-move-marks.js'),
     MO: await u('src/data/world/motion.js'),
@@ -211,7 +211,7 @@ async function rules(M) {
       ok('TL-18', near > 60 && far > near + 40 && far <= 420 && back.length === 2 && back[0][1].push.x > 0.2 && M.BM.heldAt(back[0][1], back[0][1].at + back[0][1].ms, 2, 0).x === 2 && inked(spit[0], near) > 20 && M.BM.bigFx(spit[0], 0, spot)[0].life > far, 'the javelin strikes the near foe first and flies on past the last, got ' + JSON.stringify([near, far, back]));
       // HM-18: a Signature's fire and a run go by their own name, every ability by the ability's (an Ultimate has a name of its own)
       const named = [{ leap: 1 }, { wave: 1 }, { gather: 1 }, ...['dash', 'toss', 'spit'].map((how) => ({ loop: 1, how })), {}, { leap: 1, plain: true }].map((e) => M.BM.bigName(e)).join('|');
-      ok('TL-18', named === '||Updraft|Through the Ranks||||', 'a big move with no ability of its own stands under its own name, got ' + named);
+      ok('TL-18', named === `||Updraft|${M.RO.ALWAYS_ON.crosswind ? 'Through the Ranks' : ''}||||`, 'a big move with no ability of its own stands under its own name, got ' + named);
       const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
       // HM-19: a tank knocked down falls, lies there and gets up the way it fell, on its own tile, for as long as the status holds it
       const downMs = M.STATUSES.knocked_down.durationMs, [, floor] = M.BM.hopsOf({ type: 'status_on', atMs: at, u: 2, t: 1, status: 'knocked_down' }, 0, spot)[0] || [0, null], lay = [100, downMs / 2, downMs - 100, downMs].map((ms) => M.BM.layAt(floor, ms));
@@ -557,11 +557,11 @@ async function rules(M) {
     ok('LOG-6', hit && hit.text === 'Barn Spider hits Tyler for 30 with Venom Spray.', 'a spell\'s hit reads ' + JSON.stringify(hit));
     ok('LOG-6', M.CT.LOG_TYPES.find((r) => r.id === 'status').events.includes('spell'), 'the Effects filter must read a spell');
     // LOG-7 (lane/d-area-playtest): the skill level that unlocks an area move says so, or nobody finds it. Two moves may unlock at one level, so the line lists them all.
-    /* (Cross Cut's unlock read off its row; Sweeping Blow is known from the start since the first adventure, 2026-12-25) */
-    const tcAt = (await import('../src/data/abilities.js')).ABILITIES.cross_cut.unlock;
+    /* (Gash's unlock read off its row; Sweeping Blow is known from the start since the first adventure, 2026-12-25) */
+    const tcAt = (await import('../src/data/abilities.js')).ABILITIES.gash.unlock;
     const cut = M.L.lineOf({ key: 'l1', type: 'level', atMs: 1, u: 1, skill: 'melee', level: tcAt }, n);
     const plain = M.L.lineOf({ key: 'l2', type: 'level', atMs: 1, u: 1, skill: 'melee', level: 11 }, n);
-    ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Cross Cut(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
+    ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Gash(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
     // LOG-8 (lane/d-area-playtest): the Hunts page names a caster's area spells before the hunt, so the tier wall is seen from town.
     const { residentsOf } = await import('../src/shell/hunt-ground-facts.js');
     /* (the ground's own rows: on the Sewer the slime winds up a Heavy Blow and the Sewer Kobold casts nothing, played 2026-12-22) */
@@ -742,7 +742,7 @@ async function rules(M) {
 }
 
 const MUTANTS = [
-  ['a leap\'s and a gather\'s blow lands as it is cast (TL-18)', 'src/hunt-view/pulls.js', '  holdBlows(events, at0);\n', ''],
+  ['a leap\'s and a gather\'s blow lands as it is cast (TL-18)', 'src/hunt-view/pulls.js', '  holdBlows(events, at0); ', '  '],
   ['another hero\'s blow waits for the fire too (TL-18)', 'src/hunt-view/big-moves.js', "&& e.u !== c.u)) break;", '&& false)) break;'],
   ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],
   ['a save with the monster dead lays it down before the blast (TL-18)', 'src/hunt-view/timeline.js', 'held.length > 0 || (', '('],

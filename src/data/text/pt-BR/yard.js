@@ -27,7 +27,7 @@ export const YARD = {
   tip_home_locked: 'Desbloqueado na Casa, uma habilidade por vez. Requer: {home}.',
   tip_melee: 'Usado com espadas, clavas, machadinhas e foices.',
   tip_ranged: 'Usado com arcos, bestas e dardos.',
-  tip_magic: 'Usado com varinhas, grimórios, tomos e cajados.',
+  tip_magic: 'Usado com varinhas, grimórios, tomos, cajados e Lâminas Espirituais.',
   tip_defense: 'Os monstros erram mais. Treina a {pct}% do ritmo das outras habilidades.',
   gold_out: 'O Ouro Acaba',
   ends: 'O Treino Termina',

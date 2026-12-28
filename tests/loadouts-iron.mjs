@@ -159,15 +159,25 @@ async function edits(open, fails) {
   const r = await window1(open, L.kits());
   if (!r.ok) { fails.push('LD-3 Loadouts did not open'); await r.ctx.close(); return; }
   const { page, s } = r;
-  await stand(page, 2); await page.waitForTimeout(500);
+  /* DISTANCE IS THE LOADOUT'S OWN ROLE'S, whatever is worn (2026-12-28): with axes on, the Bow's loadout steps and saves, the shield's stays at 1 */
+  const far = () => page.evaluate((w) => [document.querySelector(w + '.ld-dist').textContent].concat([...document.querySelectorAll(w + '.ld-step')].map((b) => (b.disabled ? 'off' : 'on'))).join(), W);
+  await stand(page, 3); await page.waitForTimeout(500);
+  await page.click(W + '.ld-step[data-val="1"]'); await page.click(W + '.ld-step[data-val="1"]');
+  const bow = await far();
   s.calls.length = 0;
-  await act(page, 'd-stance', '[data-val="balanced"]'); await act(page, 'd-chase'); await act(page, 'd-step', '[data-val="1"]').catch(() => page.click(W + '.ld-step[data-val="1"]'));
+  await act(page, 'save'); await settled(page, s, 0);
+  const shot = sent(s, 'hr_action_set_options')[0];
+  if (bow !== '3,on,on' || !shot || shot.body.p_opts.distance !== 3) fails.push('LD-3 the Bow loadout\'s Distance reads ' + bow + ' and Save sent ' + JSON.stringify(shot && shot.body.p_opts.distance) + ' (want 3)');
+  await stand(page, 2); await page.waitForTimeout(500);
+  if (await far() !== '1,off,off') fails.push('LD-3 the shield loadout\'s Distance reads ' + await far() + ' (want 1 and both steps off)');
+  s.calls.length = 0;
+  await act(page, 'd-stance', '[data-val="balanced"]'); await act(page, 'd-chase');
   await page.fill(W + '.ld-gold input', '450'); await page.keyboard.press('Tab'); await act(page, 'sort');
   if (wrote(s).length) fails.push('LD-3 an edit sent ' + JSON.stringify(wrote(s)));
   await act(page, 'save');
   await settled(page, s, 0);
   const one = sent(s, 'hr_action_set_options'), o = one[0] && one[0].body.p_opts;
-  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || o.gold_floor !== 450 || o.distance !== 2 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
+  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || o.gold_floor !== 450 || o.distance !== 1 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
   s.calls.length = 0;
   await act(page, 'd-stance', '[data-val="defensive"]'); await act(page, 'save-use'); await settled(page, s, 0);
   if (wrote(s).join() !== 'set_options:1,apply:1') fails.push('LD-3 Save and Equip sent ' + JSON.stringify(wrote(s)));
@@ -617,7 +627,7 @@ async function tips(open, fails) {
   for (const [q, want] of [['[data-hs-act="d-chase"]', /^Chase.*Moves to Target.*Holds at 1 Tile/s], ['.ld-step[data-val="1"]', /^Distance.*Tiles From Target.*1/s], ['.ld-dist', /^Distance.*Tiles From Target/s], ['.ld-gold input', /^Gold Reserve/], ['[data-hs-act="sort"]', /^Sort.*conditions/s],
     ['[data-hs-act="clear"]', /^Clear/], ['[data-hs-act="d-stance"][data-val="balanced"]', /^Balanced/]]) {
     await page.mouse.move(5, 5); await page.waitForTimeout(150);
-    await page.hover(W + q); await page.waitForTimeout(450);
+    await page.hover(W + q, { force: true }); await page.waitForTimeout(450);
     const says = await page.evaluate(() => [...document.querySelectorAll('.ik-tip')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
     if (!want.test(says)) fails.push('LD-12 ' + q + ' says ' + JSON.stringify(says));
   }

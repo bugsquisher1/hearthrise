@@ -77,7 +77,7 @@ async function load(root) {
 
 /* 20-v030-the-roads.md 1.3, by home: the ground (a hunt id) each number drops on, or its Hearth Chest lock */
 const THE_DROPS = Object.freeze({
-  muster_barrows: [5, 6, 36, 38], hasks_ford: [1, 23, 27, 32, 58], the_slake: [17, 20, 22, 34], pyre_field: [4, 9, 11, 24],
+  muster_barrows: [5, 6, 36, 38], hasks_ford: [1, 23, 27, 32, 58, 63], the_slake: [17, 20, 22, 34], pyre_field: [4, 9, 11, 24],
   krells_hold: [3, 35, 44, 57], krells_hold_hall: [13], 'chest:bronze': [16], 'chest:gold': [19, 37],
   /* the last-pool grounds (v0.3.18, 2026-12-17), one each */
   the_tanyards: [49, 61], lime_kilns: [50], sallow_moss: [51, 62], cobalt_delvings: [52], gallowgate: [53],
@@ -89,9 +89,11 @@ const THE_DROPS = Object.freeze({
   greenfire_smelter: [59],
   /* the Chain Scythe's two; the Javelin's (57, 61) and the Grimoire's (58, 62) join the grounds above (Tyler, 2026-12-25: "i kind of like all 6") */
   hobbs_fell: [56], ash_gardens: [60],
+  /* Spirit Blades' two (2026-12-27): The Fourth Blade joins Hask's Ford above */
+  mosslight_glade: [64],
 });
 const ALL_N = Object.values(THE_DROPS).flat().length, SETTLE_N = Object.entries(THE_DROPS).filter(([h]) => !h.startsWith('chest:')).flatMap(([, ns]) => ns).length;
-const OUT = Object.freeze([30, 39, 40]), OWN_WEAPONS = new Set(['scythe', 'javelin', 'grimoire']);
+const OUT = Object.freeze([30, 39, 40]), OWN_WEAPONS = new Set(['scythe', 'javelin', 'grimoire', 'spirit_blades']);
 const FOUR = ['tank', 'ranger', 'mage', 'healer'];
 const SECRET = '-4611686018427387904';
 const sigOfN = (M, n) => Object.values(M.SG.SIGNATURES).find((s) => s.n === n) || null;
@@ -134,7 +136,7 @@ const cases = {
     const SD = M.SG.SIGNATURE_DROPS;
     const want = Object.values(THE_DROPS).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);
-    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five, Bellstone Cut\'s one, the Thicket\'s, the Smelter\'s and the new weapons\' six';
+    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five, Bellstone Cut\'s one, the Thicket\'s, the Smelter\'s and the new weapons\' six and Spirit Blades\' two';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && own(SD, s.id)) return '#' + n + ' ' + s.id + ' has a drop row (out of v0.3.0)'; }
     for (const [home, ns] of Object.entries(THE_DROPS)) {
       for (const n of ns) {
@@ -200,7 +202,7 @@ const cases = {
       const list = (M.DR.traitBasesOf(M.G.OPEN_GROUNDS[gid], TS, gl)[M.DR.traitSlotOf(s.slot, TS)] || []);
       const seat = s.best.seat;
       /* the scythe's, the javelin's and the grimoire's moves are taught by that weapon alone: the piece is one of it */
-      const taught = s.move && ((M.AB.ABILITIES[s.move] || {}).disciplines || [])[0];
+      const taught = s.move ? ((M.AB.ABILITIES[s.move] || {}).disciplines || [])[0] : it.discipline === 'spirit_blades' && s.best.seat === 'melee_dps' ? it.discipline : undefined;
       const kind = s.weapon === 'magic' ? 'weapon:magic:' + (OWN_WEAPONS.has(taught) ? taught : seat === 'healer' ? 'restoration' : 'destruction')
         : s.weapon ? 'weapon:' + s.weapon + ':' + (OWN_WEAPONS.has(taught) ? taught : '') : s.slot === 'shield' ? 'offhand:shield:' : 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[seat]];
       /* a Signature that is its own item (the Klub, whose look no plain weapon has) is that kind of weapon, at the item Level its ground names */

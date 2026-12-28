@@ -1,15 +1,24 @@
 ## v0.3.58 — 2026-12-28 (Żywsze polowania)
 
-**Jest teraz 30 zdolności ostatecznych.** Ma ją każde drzewko talentów oprócz trzech drzewek Miecza. Bohater dostaje ją za darmo z ósmym punktem talentu w drzewku, niezależnie od wybranego tam Talentu.
+**Są teraz 33 zdolności ostateczne.** Ma ją każde drzewko talentów. Bohater dostaje ją za darmo z ósmym punktem talentu w drzewku, niezależnie od wybranego tam Talentu.
 - Bohater może mieć na pasku akcji jedną zdolność ostateczną naraz. Dodaj ją z okna Talentów.
 - Jeśli pasek akcji bohatera nie był nigdy zmieniany, zdolność ostateczna już na nim jest. Jeśli był, wybierz Dodaj zdolność ostateczną w Zadaniach.
 - Bohaterowie, którzy mieli wybraną zdolność ostateczną, zachowują ją i mają teraz także polecany tam Talent.
+
+**Nowa broń: Duchowe Ostrza.** Trzy świecące ostrza krążą wokół ciebie, a twoje ręce pozostają puste. Tną wrogów z bliska i korzystają z umiejętności Magia.
+- Ostrza są twoją zbroją. Każde ostrze przy bohaterze zmniejsza otrzymywane obrażenia o 4%. Zdolności wysyłają ostrza, a do ich powrotu otrzymujesz więcej obrażeń.
+- Dziewięć zdolności i trzy zdolności ostateczne, w tym Szeroka Orbita, Skrzyżowane Ostrza i Wszystkie Ostrza.
+- Trzy drzewka talentów: Wiatraczek do obrażeń obszarowych, Pewny Lot na jeden cel i Pod Ręką do ochrony drużyny.
+- Dwa nowe warunki na Pasku akcji: Ostrza przy bohaterze i Ostrza wysłane.
+- Każdy poziom ekwipunku ma własny wygląd. Sklep sprzedaje Żelazne i Okute Duchowe Ostrza, a lepsze zdobywa się na polowaniach.
+- Dwa nowe przedmioty Unikatowe: Czwarte Ostrze można zdobyć na łowisku Bród Haska, a Ćmy z Latarni na łowisku Polana Mchoświatła.
+- Nowi bohaterowie mogą zacząć z Ćwiczebnymi Duchowymi Ostrzami.
 
 **Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
 
 **Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
 
-**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 40% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 18% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
 
 **Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
 

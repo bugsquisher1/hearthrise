@@ -16,6 +16,7 @@
 // Controls are marked `data-opt="<key>"`; buttons carry `data-val`.
 // ════════════════════════════════════════════════════════════════════════
 import { TARGET_MODES, HUNT_STANCES, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
+import { heldDistance, maxDistance } from '../../data/hunt-roles.js';
 import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
 import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -78,7 +79,7 @@ export function patchControls(root, cs) {
   for (const el of root.querySelectorAll('[data-opt]')) {
     const key = el.getAttribute('data-opt');
     const v = s ? valueOf(s, key, cs) : null;
-    prop(el, 'disabled', pending || v === null);
+    prop(el, 'disabled', pending || v === null || (key === 'distance' && !inReach(s, v + Number(el.getAttribute('data-val')))));
     /* A field shows the server's value, in flight too (nothing new shows before the server confirms); only a
        field the player is typing in, with nothing in flight, is left alone. */
     if (el.tagName === 'INPUT') { if (v !== null && (pending || el.ownerDocument.activeElement !== el)) prop(el, 'value', String(v)); }
@@ -142,10 +143,13 @@ export function soloOf(cs, party) {
    the re-read envelope projects it. A value the server does not send is unknown: its control is off. */
 function valueOf(s, key, cs) {
   if (key === 'gold_floor') return goldFloorOf(cs);
-  const map = { target_mode: s.targetMode, stance: s.stance, distance: s.distance, chase: s.chase };
+  const map = { target_mode: s.targetMode, stance: s.stance, distance: heldDistance(s.role, s.distance), chase: s.chase };
   const v = map[key];
   return v === undefined || v === null ? null : v;
 }
+
+/* A Distance the hero can keep: 1 to the end its role reaches (a melee role's is 1). */
+const inReach = (s, n) => n >= HERO_DISTANCE.min && n <= maxDistance(s.role);
 
 /** The option a control's gesture asks for, or null (no change / out of the range the server takes). */
 function optionFor(el, cs) {
@@ -155,7 +159,7 @@ function optionFor(el, cs) {
   if (key === 'distance') {
     const d = valueOf(s, key, cs);
     const n = (d || 0) + Number(el.getAttribute('data-val'));
-    return d === null || n < HERO_DISTANCE.min || n > HERO_DISTANCE.max ? null : { distance: n };
+    return d === null || !inReach(s, n) ? null : { distance: n };
   }
   if (key === 'chase') { const c = valueOf(s, key, cs); return c === null ? null : { chase: !c }; }
   if (key === 'stance') return el.getAttribute('data-val') === valueOf(s, key, cs) ? null : { stance: el.getAttribute('data-val') };

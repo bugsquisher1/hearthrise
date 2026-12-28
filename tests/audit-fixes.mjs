@@ -268,14 +268,14 @@ async function pure(base) {
   for (let i = 0; i < 40 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
   ok('AF-17', left.size === 0 && sold.length === 5 && over.length === 0, 'every spare stack is sold and no bag is overfilled', [[...left], sold, over, sc]);
   const shut = { ...ctx, peers: () => four.slice(0, 2) };
-  /* AF-18: thirteen practice items in Storage and no bag, picked with one thing the Shop has no price for */
+  /* AF-18: fourteen practice items in Storage and no bag, picked with one thing the Shop has no price for */
   const kit = Object.keys((await mod('data/items.js')).ITEMS).filter((id) => /practice_/.test(id)), all = kit.concat('bronze_arrows');
   four[0].record.shop.stored = Object.fromEntries(kit.map((id) => [id, 1])); all.forEach((id) => left.add(id)); sold.length = 0;
   const picked = all.map((id) => ({ kind: 's', id, qty: 1, cs: null, piece: null, locked: false })), plan = sell.salePlan(ctx, picked);
-  ok('AF-18', kit.length === 13 && plan.n === 13 && plan.total === 13 && plan.unsold === 1, 'practice items in Storage have their price', [kit.length, plan.n, plan.total, plan.unsold]);
+  ok('AF-18', kit.length === 14 && plan.n === 14 && plan.total === 14 && plan.unsold === 1, 'practice items in Storage have their price', [kit.length, plan.n, plan.total, plan.unsold]);
   sc.sel = new Set(); sell.sellAll(ctx, sc, picked, () => {});
   for (let i = 0; i < 60 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
-  ok('AF-18', sold.length === 13 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
+  ok('AF-18', sold.length === 14 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
   ok('AF-18', /sale\.n && sale\.unsold \? .*'allheroes\.unsold_stay'/.test(src('shell/windows/all-heroes/aside.js')), 'the page says how many have no Shop price');
   /* AF-20: Go Alone always asks before it leaves the party */
   const { aloneAsk } = await mod('shell/windows/hunt-alone.js'), asks = aloneAsk(hero(0, 2, four), 'no_such_ground');

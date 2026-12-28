@@ -41,7 +41,7 @@
 //                       and the Staff's
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { suiteH4, oneHero, supplySession, rngOf } from './fixtures/h4.js';
+import { suiteH4, oneHero, supplySession, rngOf, archived } from './fixtures/h4.js';
 import { hero, mon, world, instOf, subStep } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -524,5 +524,8 @@ const mutants = [
   { name: 'a breath held across the map', case: 'held-breath', edits: [['src/data/abilities.js', "target: 'party', radius: 8, allyStatus: 'held_breath'", "target: 'party', radius: 30, allyStatus: 'held_breath'"]] },
   { name: 'a wager over a wager', case: 'red-wager', edits: [['src/core/hunt/abilities.js', '!holds(hero, row.selfStatus) && ', '']] },
 ];
+
+/* the sword used alone is archived: its cases play on a copy with it open (fixtures/h4.js) */
+for (const k of ['one-of-a-pair', 'press-on-again', 'measured-guard', 'long-lines', 'a-name-holds-both', 'both-paths']) cases[k] = archived(cases[k]);
 
 await suiteH4('hunt-core/late-abilities', cases, mutants);

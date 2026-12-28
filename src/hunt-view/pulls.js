@@ -5,6 +5,7 @@
 import { ABILITIES } from '../data/abilities.js';
 import { PULL_SLIDE_MS } from '../data/world/motion.js';
 import { bigSteps, holdBlows, washMs } from './big-moves.js';
+import { holdBlades } from './blade-dance.js';
 
 /** Marks, in place, each step of `track` that a pull in `events` made: its `pull`, and the slide's own `dur`. A step the monster took on its own feet
     in the same instant is dropped: the timeline keeps one step per unit and instant (T2), and where it ended is where the chain left it.
@@ -36,5 +37,5 @@ export function markPulls(track, events, stood) {
   }
   /* where unit `u` stands at `atMs`: a batch runs on for seconds after a cast, and its last step is not where the cast found anyone */
   const at0 = (u, atMs) => { if (rose.has(u + ':' + atMs)) return rose.get(u + ':' + atMs); let j = track.length - 1; while (j >= 0 && (track[j].u !== u || track[j].atMs > atMs)) j--; return j >= 0 ? track[j] : stood && stood.get(u); };
-  holdBlows(events, at0);
+  holdBlows(events, at0); holdBlades(events);
 }

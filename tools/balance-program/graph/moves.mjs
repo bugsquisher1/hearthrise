@@ -85,6 +85,7 @@ export const LEVER_MOVES = Object.freeze({
   'spell.javelin-statuses': ['~status.tick', '~status.mark'],
   'spell.grimoire-statuses': ['~status.tick', '~status.mark'],
   'spell.scythe-statuses': ['~status.tick', '~status.mark'],
+  'spell.spirit-blades': ['~status.tick', '~status.mark'],
   'armor.hero-cut-cap': [['-mon.vuln', 'takenPmOf holds a hero\'s own cuts at this cap: raised, a hero with several of them takes less']],
   'spell.status-keys': ['~status.mark'],
   'heal.shares': ['+hero.healCast', '+hero.shell'],

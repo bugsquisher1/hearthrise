@@ -469,12 +469,12 @@ export const LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 });
 /** A ground's monster Health for its reference Level, permille: 1000 up to LATE_HEALTH.from. */
 export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Math.max(0, Math.min(LATE_HEALTH.to, refLevel) - LATE_HEALTH.from)) / (LATE_HEALTH.to - LATE_HEALTH.from));
 
-/* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27, "Yes, up to 40% harder at Depth 35"): no real party from Level 50 up died at 35, so the deepest
+/* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27, halved 2026-12-28: nobody who hunts past 25 may start dying of it): no real party from Level 50 up died at 35, so the deepest
    Depths paid more for no more danger. On a ground whose reference Level is `fromLevel` or later, each step past `fromDepth` makes a blow `perStep`
-   harder on top of the step's own growth: about 18% at Depth 30, 40% at 35. Blows only: Health and pay are as they were, and so is every Depth to 25 and
+   harder on top of the step's own growth: about 9% at Depth 30, 18% at 35. Blows only: Health and pay are as they were, and so is every Depth to 25 and
    every earlier ground (Mosslight Glade's own parties already died at 35 with less). A ground whose monsters bring their own danger
    (src/data/ground-danger.js, 2026-12-28) has that in its place. Read once, in src/core/hunt/danger.js dangerDial. */
-export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });
+export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.0021 });
 
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.

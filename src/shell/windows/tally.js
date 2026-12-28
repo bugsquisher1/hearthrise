@@ -27,7 +27,9 @@ import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { equipmentOf, bagRoomOf, depotOf } from '../../session/item-sections.js';
-import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
+import { ROLE_WORDS } from '../../data/hunt-tutorial.js';
+import { suitedWeight } from '../../data/hunt-roles.js';
+import { ITEMS } from '../../data/items.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
@@ -153,7 +155,7 @@ export { resetWords };
     Her window asks for it ONCE on a first visit (hr_tally_set), so the board she shows is the server's answer in that weight. Pure. */
 export function suggestedWeight(worn, role) {
   const wears = wornWeightOf(worn);
-  const weight = wears || WEIGHT_FOR_ROLE[role] || null;
+  const weight = wears || suitedWeight(role, ITEMS[(worn || {}).weapon]);
   if (!weight) return null;
   const said = lower(weightWord(weight));   // the player's word for it, never the row's own ("medium" stood in the Polish line)
   return { weight, words: wears ? t('tally.suggest_worn', { weight: said }) : t('tally.suggest_role', { weight: said, role: ROLE_WORDS[role] }) };

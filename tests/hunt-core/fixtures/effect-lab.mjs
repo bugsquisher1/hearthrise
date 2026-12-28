@@ -120,14 +120,14 @@ export async function loadLab(root) {
   const { disciplineOf, wornRoleKey } = await import(new URL('src/data/hunt-roles.js', pathToFileURL(root + '/')).href);
   const plainKeys = new Set(['bane', 'resistPm', 'jewelPerks', 'mightPm', 'meleePlus', 'rangedPlus', 'magicPlus', 'defensePlus', 'cut', 'levelsUp', 'towerKey', 'catacombTier', 'event', 'bop', 'steadyPm']);
   const LINE = { tank: ['plate', 'shield'], melee_dps: ['plate', 'hammer'], hatchets: ['plate', 'hatchets'], scythe: ['plate', 'scythe'], fists: ['leather', 'fists'], ranger: ['leather', 'bow'], crossbow: ['leather', 'crossbow'],
-    skirmisher: ['leather', 'javelin'], mage: ['cloth', 'wand'], healer: ['cloth', 'restoration'], grimoire: ['cloth', 'grimoire'] };
+    skirmisher: ['leather', 'javelin'], mage: ['cloth', 'wand'], healer: ['cloth', 'restoration'], grimoire: ['cloth', 'grimoire'], spirit_blades: ['cloth', 'spirit_blades'] };
   function gearAt(L, role) {
     const [cls] = LINE[role], start = P.kitFor(1, ['tank', 'melee_dps', 'ranger', 'skirmisher', 'mage', 'healer'].includes(role) ? role : 'melee_dps'), out = {};
     const want = LINE[role][1];
     const best = (ok) => Object.entries(P.ITEMS).filter(([, it]) => ok(it) && (it.reqLv || 0) <= L && Object.keys(it).every((k) => !plainKeys.has(k))).sort((a, b) => (b[1].iL || 0) - (a[1].iL || 0) || (a[0] < b[0] ? -1 : 1)).map(([id]) => id)[0];
     const line = (id) => disciplineOf(wornRoleKey({ weapon: id, ...(want === 'shield' || want === 'javelin' ? { shield: 'bronze_rimmed_shield' } : want === 'wand' ? { shield: 'apprentice_primer' } : {}) }, P.ITEMS));
     const mine = line(start.weapon);
-    out.weapon = Object.entries(P.ITEMS).filter(([id, it]) => it.slot === 'weapon' && (it.reqLv || 0) <= L && Object.keys(it).every((k) => !plainKeys.has(k)) && line(id) === (['hatchets', 'scythe', 'fists', 'crossbow', 'grimoire'].includes(role) ? (role === 'hatchets' ? 'dual_axe' : role) : mine)).sort((a, b) => (b[1].iL || 0) - (a[1].iL || 0) || (a[0] < b[0] ? -1 : 1)).map(([id]) => id)[0];
+    out.weapon = Object.entries(P.ITEMS).filter(([id, it]) => it.slot === 'weapon' && (it.reqLv || 0) <= L && Object.keys(it).every((k) => !plainKeys.has(k)) && line(id) === (['hatchets', 'scythe', 'fists', 'crossbow', 'grimoire', 'spirit_blades'].includes(role) ? (role === 'hatchets' ? 'dual_axe' : role) : mine)).sort((a, b) => (b[1].iL || 0) - (a[1].iL || 0) || (a[0] < b[0] ? -1 : 1)).map(([id]) => id)[0];
     for (const slot of ['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']) { const id = best((it) => it.slot === slot && it.armourClass === cls); if (id) out[slot] = id; }
     if (['shield', 'javelin'].includes(want)) out.shield = best((it) => it.slot === 'shield' && it.offhand === 'shield');
     if (['wand', 'grimoire'].includes(want)) out.shield = best((it) => it.slot === 'shield' && it.offhand === 'spellbook');

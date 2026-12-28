@@ -64,6 +64,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TEMPER_KITS, TEMPER_KIT_NEW } from './temper.js';
 import { WEAPON_FAMILIES } from './gear-tiers.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 import { TOWER_WEAPONS } from './tower-weapons.js';
 import { TOWER_RULES, RUN_GROUNDS, CATACOMB_WINGS, towerLevelAt } from './tower.js';
 import { tierLevel } from './danger.js';
@@ -239,7 +240,7 @@ export function weaponFamilyOf(item) {
     case 'hammer': return 'warhammer';
     case 'axe': return item.discipline === 'scythe' ? 'scythe' : 'hatchets';
     case 'ranged': return item.discipline === 'crossbow' || item.discipline === 'javelin' ? item.discipline : 'bow';
-    case 'magic': return item.discipline === 'restoration' ? 'staff' : item.discipline === 'destruction' ? 'wand' : item.discipline === 'grimoire' ? 'grimoire' : null;
+    case 'magic': return item.discipline === 'restoration' ? 'staff' : item.discipline === 'destruction' ? 'wand' : ['grimoire', SPIRIT_BLADES.key].includes(item.discipline) ? item.discipline : null;
     default: return null;
   }
 }

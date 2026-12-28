@@ -48,6 +48,7 @@ export const ITEM = {
   sig_on_javelin: 'Dardo e Escudo',
   sig_on_destruction: 'Varinha',
   sig_on_grimoire: 'Tomo',
+  sig_on_spirit_blades: 'Lâminas Espirituais',
   sig_on_scythe: 'Foice',
   sig_on_restoration: 'Cajado',
   type_weapon: 'Arma',

@@ -7,16 +7,25 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.58 — 2026-12-28 (Livelier Hunts)
 
-**There are now 30 Ultimate Abilities.** Every talent tree has one, except the three Sword trees. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
+**There are now 33 Ultimate Abilities.** Every talent tree has one. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
 - A hero can have one Ultimate Ability on the Action Bar at a time. Add it from Talents.
 - If you never changed a hero's Action Bar, the Ultimate Ability is already on it. If you did, Add Ultimate Ability in Tasks takes you to it.
 - Heroes who had picked an Ultimate Ability keep it, and now also have the Talent recommended there.
+
+**New Weapon: Spirit Blades.** Three glowing blades circle you while your hands stay empty. They cut enemies up close and use Magic Skill.
+- Your blades are your armor. Each blade beside you reduces damage taken by 4%. Abilities send blades out, and you take more damage until they return.
+- Nine abilities and three Ultimate Abilities, including Wide Orbit, Crossed Blades and Every Blade.
+- Three Talent Trees: Pinwheel for area damage, True Flight for a single target and Near at Hand for party protection.
+- Two new Action Bar conditions, Blades Home and Blades Away.
+- Every tier has its own look. The Shop sells Iron and Banded Spirit Blades, and the higher tiers drop on hunts.
+- Two new Signatures: The Fourth Blade drops at Hask's Ford, and Lantern Moths drops in Mosslight Glade.
+- New heroes can start with Practice Spirit Blades.
 
 **The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
 
 **Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
 
-**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 40% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 18% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
 
 **The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
 

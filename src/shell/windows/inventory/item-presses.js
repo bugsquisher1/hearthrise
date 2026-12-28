@@ -19,7 +19,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
-import { isSalvage, raiseRows, raiseWhy, salvageRows } from '../../salvage-words.js';
+import { goldRow, isSalvage, raiseRows, raiseWhy, salvageRows } from '../../salvage-words.js';
 import { salvageOf } from '../../../session/salvage.js';
 import { outHunting } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
@@ -193,19 +193,19 @@ function chooseHtml(st, sub) {
 /* ── the question, where the presses were: what will happen as label and value, then Cancel and the act ── */
 function askHtml(st, sub, o) {
   const { ask, pending } = st.sc, item = nameIn(sub), rows = [], best = bestOf(o.rows), prize = { tone: 'gold' };
-  const row = (k, v, more) => rows.push(IK.row(k, v, more)), suits = () => { if (best) row(t('details.suits'), best.hero.name); };
+  const row = (k, v, more) => rows.push(IK.row(k, v, more)), suits = () => { if (best) warn = '<p class="it-warn">' + esc(t('details.suits', { hero: best.hero.name })) + '</p>'; };   // the hero it is the best pick for, over the rows
   const no = IK.btn(t('controls.cancel'), { act: 'it-no', off: pending }), yes = (label, all = '') => no + IK.btn(label, { act: 'it-yes', primary: true, off: pending }) + (all ? IK.btn(all, { act: 'it-yes', off: pending, attrs: { 'data-all': n } }) : '');
   /* a cell of identical Rares: one of them, or all (a player's report, 2026-12-24: four of one Rare were four questions) */
   const n = ask.kind === 'sell' && sub.same ? Math.min(sub.same.length, piecesOf(st.cs).sellLeft) : 1;
-  let q = '', foot = '';
+  let q = '', foot = '', warn = '';
   if (ask.kind === 'sell') {
     const salv = !!sub.piece && isSalvage(st.cs, [sub.piece]);
     q = t(salv ? 'salvage.ask' : 'details.ask_sell', { item }); foot = yes(t(salv ? (n > 1 ? 'salvage.salvage_one' : 'salvage.salvage') : n > 1 ? 'details.sell_one' : 'controls.sell'), n > 1 ? t(salv ? 'salvage.salvage_all' : 'details.sell_all', { n }) : '');
     if (sub.qty > 1 || n > 1) row(t('details.quantity'), whole(n > 1 ? n : ask.qty));
-    row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize);
-    if (n > 1) row(t('details.stack_value'), gold(ask.total * n), prize);
+    if (salv) row(...goldRow(ask.total * n)); else row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize);
+    if (n > 1 && !salv) row(t('details.stack_value'), gold(ask.total * n), prize);
     suits();
-    if (salv) for (const r of salvageRows(st.cs, sub.same.slice(0, n))) row(...r);   // all of them; the three steps read last, over the buttons
+    if (salv) for (const r of salvageRows(st.cs, sub.same.slice(0, n))) row(...r);   // what all of them give
   } else if (ask.kind === 'raise') {
     q = t('salvage.add_ask', { item }); foot = yes(t('salvage.add_for', { gold: gold(sub.piece.forgeFee) }));
     for (const r of raiseRows(st.cs, sub.piece)) row(...r);
@@ -227,5 +227,5 @@ function askHtml(st, sub, o) {
     foot = choicesFor(sub.id).map(([v, w]) => { const no2 = planBlock(sub.id, v, bids); return IK.btn(w, { act: 'it-rule', sel: v === now, off: pending || !!no2, attrs: { 'data-rule': v, 'data-off-why': no2 || null, title: no2 || null } }); }).join('') + no;
   }
   const many = ask.kind === 'give' || ask.kind === 'rule';
-  return '<div class="it-ask" role="alertdialog" aria-label="' + esc(q) + '"><b class="it-q">' + esc(q) + '</b>' + rows.join('') + '<div class="' + (many ? 'it-rest is-2' : 'it-first') + '">' + foot + '</div></div>';
+  return '<div class="it-ask" role="alertdialog" aria-label="' + esc(q) + '"><b class="it-q">' + esc(q) + '</b>' + warn + rows.join('') + '<div class="' + (many ? 'it-rest is-2' : 'it-first') + '">' + foot + '</div></div>';
 }

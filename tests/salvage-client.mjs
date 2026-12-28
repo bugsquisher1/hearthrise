@@ -50,8 +50,8 @@ async function pure(base) {
   must(words(w.html()).includes('Salvage for 900 gp') && !words(w.html()).some((x) => /^Sell|Break/.test(x)), 'SV-1 a Rare\'s presses are ' + words(w.html()).join());
   await w.press('it-sell');
   const asked = w.html(), parts = [1, 2, 3].reduce((n, k) => n + B.breakParts({ id: id(k), traits: row(k).traits })[0].qty, 0);
-  must(!w.sent.length && words(asked).join() === 'Cancel,Salvage One,Salvage All (3)' && /2,700/.test(asked) && /1\. Salvage Rares<\/span><b>15 \/ 20/.test(asked) && /2\. Choose a Rare/.test(asked) && /3\. Pay Gold/.test(asked) && /Buy Back/.test(asked), 'SV-1 the question reads ' + asked.replace(/<[^>]*>/g, ' ').slice(0, 300));
-  must([...asked.matchAll(/×(\d+)/g)].reduce((n, m) => n + Number(m[1]), 0) === parts, 'SV-1 the question does not name the ' + parts + ' parts');
+  must(!w.sent.length && words(asked).join() === 'Cancel,Salvage One,Salvage All (3)' && /2,700/.test(asked) && />Gold<\/span><b[^>]*>\+/.test(asked) && /Very Rare Upgrade<\/span><b>15 \/ 20 Rares Salvaged/.test(asked) && !/Shop Value/.test(asked) && /Buy Back/.test(asked), 'SV-1 the question reads ' + asked.replace(/<[^>]*>/g, ' ').slice(0, 300));
+  must([...asked.matchAll(/>\+(\d+)</g)].reduce((n, m) => n + Number(m[1]), 0) === parts, 'SV-1 the question does not name the ' + parts + ' parts');
   await w.press('it-yes', { 'data-all': 3 });
   must(w.sent.length === 1 && w.sent[0][0] === 'hr_piece_salvage' && new Set(w.sent[0][1].p_pieces).size === 3 && w.sent[0][1].p_gold.join() === '900,900,900', 'SV-1 Salvage All sent ' + js(w.sent));
   const one = world([row(1), row(2)]); one.sc.piece = id(1); await one.press('it-sell'); await one.press('it-yes');
@@ -81,8 +81,8 @@ async function pure(base) {
 
 const W = 'src/shell/windows/inventory/', G = 'src/session/salvage.js';
 const MUTANTS = [
-  ['SV-1 the question names no parts', 'src/shell/salvage-words.js', "...got.parts.map(partOf), ", ''],
-  ['SV-1 the progress leaves out what is salvaged now', 'src/shell/salvage-words.js', 'step_1\', progress(rule, rule.have + got.count)', 'step_1\', progress(rule, rule.have)'],
+  ['SV-1 the question names no parts', 'src/shell/salvage-words.js', "...got.parts.map((x) => [itemName(x.id), '+' + whole(x.qty)]),", ''],
+  ['SV-1 the progress leaves out what is salvaged now', 'src/shell/salvage-words.js', 'have: whole(rule.have + got.count), need: whole(rule.need) }), { cls', 'have: whole(rule.have), need: whole(rule.need) }), { cls'],
   ['SV-1 the prices go in another order', G, 'p_gold: list.map((p) => p.sell)', 'p_gold: list.map((p) => p.sell + 1)'],
   ['SV-2 a Signature is salvaged', G, "new Set(['rare', 'very_rare'])", "new Set(['rare', 'very_rare', 'signature'])"],
   ['SV-2 the switch is not read', G, ' && !!salvageOf(cs) && ', ' && '],

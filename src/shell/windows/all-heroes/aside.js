@@ -12,7 +12,7 @@ import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rulesOf } from '../../../session/item-sections.js';
 import { chestStoreOf } from '../../../session/storage-chests.js';
-import { isSalvage, salvageRows } from '../../salvage-words.js';
+import { goldRow, isSalvage, salvageRows } from '../../salvage-words.js';
 import { salvages } from '../../../session/salvage.js';
 import { imbueOfItem } from '../../imbue-words.js';
 import { choicesFor } from '../../loot-dispatch.js';
@@ -104,7 +104,7 @@ function pressesHtml(ctx, sc, x) {
 
 function sellHtml(ctx, sc, x) {
   const n = amountOf(sc, x), price = priceOf(ctx, x), off = sellOff(ctx, x), market = marketOff(ctx, x), total = price === null ? null : price * n, salv = !!x.piece && isSalvage(ctx.character, [x.piece]);
-  return backHtml(t(salv ? 'salvage.ask' : 'allheroes.sell_how', { item: nameIt(x) })) + headHtml(ctx, x) + amountHtml(sc, x) + (total === null ? '' : IK.row(t('details.shop_value'), gold(total), { tone: 'gold' })) + (salv ? salvageRows(ctx.character, [x.piece]).map((r) => IK.row(...r)).join('') : '')
+  return backHtml(t(salv ? 'salvage.ask' : 'allheroes.sell_how', { item: nameIt(x) })) + headHtml(ctx, x) + amountHtml(sc, x) + (total === null ? '' : salv ? IK.row(...goldRow(total)) : IK.row(t('details.shop_value'), gold(total), { tone: 'gold' })) + (salv ? salvageRows(ctx.character, [x.piece]).map((r) => IK.row(...r)).join('') : '')
     + '<div class="ah-col">' + btn(total === null ? t('allheroes.sell_now') : t(salv ? 'salvage.salvage_for' : 'allheroes.sell_now_for', { gold: gold(total) }), 'ah-sell', sc.pending ? t('allheroes.moving') : off, {}, true) + (salv ? '' : btn(t('bag.iv_market'), 'ah-market', market))
     + '</div>' + [[t(salv ? 'salvage.salvage' : 'allheroes.sell_now'), off], [t('bag.iv_market'), salv ? '' : market]].filter((r) => r[1]).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
 }

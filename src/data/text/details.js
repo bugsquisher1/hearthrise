@@ -167,7 +167,7 @@ export const DETAILS_TEXT = Object.freeze({
   ask_burn: 'Burn {item} ×1 in the Great Hearth?',
   ask_outfit: 'Unlock the {item} Outfit?',
   ask_hands: 'Equip {item}?',
-  suits: 'Recommended For',
+  suits: 'Upgrade for {hero}',
   removes_k: 'Removes',
   give_yes: 'Give',
   hero: 'Hero',

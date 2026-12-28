@@ -156,7 +156,7 @@ export const DETAILS = {
   ask_burn: 'Queimar {item} ×1 na Grande Fogueira?',
   ask_outfit: 'Liberar o traje {item}?',
   ask_hands: 'Equipar {item}?',
-  suits: 'Recomendado para',
+  suits: 'Melhoria para {hero}',
   removes_k: 'Remove',
   give_yes: 'Dar',
   hero: 'Herói',

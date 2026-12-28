@@ -156,7 +156,7 @@ export const DETAILS = {
   ask_burn: 'Spalić w Wielkim Palenisku: {item} ×1?',
   ask_outfit: 'Odblokować strój: {item}?',
   ask_hands: 'Założyć: {item}?',
-  suits: 'Polecane dla',
+  suits: '{hero}: ulepszenie',
   removes_k: 'Zdejmuje',
   give_yes: 'Daj',
   hero: 'Bohater',

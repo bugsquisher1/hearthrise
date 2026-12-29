@@ -453,7 +453,7 @@ function dismissAll(ctx, report = false) {
 renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (body) PRESSED.set(body, el);
-  if (action === 'rare-square') { pressRareSquare(ctx); return true; }   // the square of unopened Rares (away-iron.js)
+  if (action === 'rare-square') { pressRareSquare(ctx, el && el.getAttribute('data-r')); return true; }   // the squares of unopened Rares (away-iron.js)
   if (action === 'away-ok') { ctx.wm.close('away'); return true; }
   /* Carry on: the account's one press; each hero that went has its away line read, and the card goes once none is left */
   if (action === 'away-carry') {

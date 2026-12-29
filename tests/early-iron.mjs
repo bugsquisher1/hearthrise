@@ -16,6 +16,7 @@
 //   EI-36 Open All waits and goes on when the server says a press came too soon, and after a choice that was refused (a player on live, 2026-12-28)
 //   EI-37 at a choice of an Open All, Quick Open takes over the rest: asked first, lit until the choice, which starts it
 //   EI-38 the next cache of an Open All leaves with the choice, no other screen between, each reward kept once: also with the two out of order and an answer lost
+//   EI-39 each Seal's square counts its own rarity, in the bag and on the return card, and opens the report on it (owner 2026-12-29)
 //   EI-31 Report a Problem at 1366x641 in the three languages: Send stands under the line that says what else is sent (the 50-party audit, 2026-12-26)
 //   EI-32 the report on half a screen (955x936) with a six-figure hunt and its highlights: every line of the column and of the stage whole, no bar across, in three languages
 //   EI-34 the report where the screen is scaled (110, 125 and 175 %), in three languages: each hero's comparison in its own column, no word on another, the last Trait over Equip
@@ -63,7 +64,7 @@
 // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/cache-queue.js src/shell/windows/inventory/cache.js src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
+// mutant-anchors: src/shell/cache-queue.js src/shell/windows/inventory/cache.js src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js src/shell/rare-square.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -565,6 +566,43 @@ async function returnRule({ fails, open }) {
   const plates = await o.page.evaluate(() => { const d = document.createElement('div'); d.className = 'haway'; d.innerHTML = '<ul class="haway-rows"><li></li></ul><table class="ir-roster"></table>'; document.querySelector('.hs-shell').append(d);
     const bad = [...d.children].filter((e) => getComputedStyle(e).borderImageSource !== 'none').map((e) => e.className); d.remove(); return bad; });
   if (plates.length) fails.push('EI-4 the return card stands on gray plates: ' + plates.join());
+  await o.ctx.close();
+}
+
+/* EI-39 EACH SEAL'S COUNT IS ITS OWN (owner 2026-12-29: "i have 5 seals for example, it says 5 signature seals"): four Rares and a Signature stood in one square, the
+   Signature's Seal over a 5, in the bag and on the return card */
+async function sealCountRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const session = e.hunt.session_id; inTown(e);
+    e.pieces = { pieces: ['rare', 'signature', 'rare', 'rare', 'rare'].map((rarity, i) => ({ id: RARE.slice(0, -1) + i, rarity, unopened: true, found_by: 0, session, at_ms: ENDED + i })), sell_left: 60, give_left: 5, auto_open: false }; } });
+  const read = (at) => o.page.evaluate((q) => [...document.querySelectorAll(q + ' .rr-square')].filter((b) => b.getClientRects().length).map((b) => [b.querySelector('canvas').getAttribute('data-r'), b.querySelector('.n').textContent, b.getAttribute('aria-label')].join('|')).join(), at);
+  const want = 'signature||Signature Seal,rare|4|Rare Seal ×4', INV = '[data-hs-win="inventory"]';
+  const drawnAll = (at) => wait(o.page, (q) => [...document.querySelectorAll(q + ' .rr-square:not([hidden]) canvas')].every((c) => c.hasAttribute('data-r')) && !!document.querySelector(q + ' .rr-square:not([hidden])'), at, 6000);
+  if (o.up) await openWin(o.page, 'b', 'inventory');
+  if (!o.up || !(await drawnAll(INV))) fails.push('EI-39 CONTROL: no Seal at the front of the bag');
+  else {
+    await shot(o.page, 'early-seals-bag');
+    const bag = await read(INV);
+    if (bag !== want) fails.push('EI-39 the bag counts four Rares and a Signature as ' + bag);
+    /* the return card, on a stand of its own: what a job's return shows */
+    await o.page.evaluate(async (pieces) => {
+      const A = await import('/src/shell/windows/away-iron.js'), d = document.createElement('div');
+      d.className = 'haway ik'; d.id = 'ei39'; d.style.cssText = 'position:fixed;left:40px;top:120px;width:520px;z-index:9999';
+      d.innerHTML = '<ul class="haway-rows"></ul><h4 class="haway-next-head"></h4>';
+      document.querySelector('.hs-shell').append(d);
+      const cs = { slot: 0, read: (k) => (k === 'pieces' ? pieces : undefined), record: { residue: {} }, subscribe: () => () => {} };
+      A.patchIronAway(d, { doc: document, character: cs, peers: () => [], account: null, alerts: { list: () => [] } }, { list: [], best: null });
+    }, o.s.env.pieces);
+    if (!(await drawnAll('#ei39'))) fails.push('EI-39 CONTROL: no Seal on the return card');
+    await shot(o.page, 'early-seals-return');
+    const card = await read('#ei39');
+    if (card !== want) fails.push('EI-39 the return card counts four Rares and a Signature as ' + card);
+    await o.page.evaluate(() => document.querySelector('#ei39').remove());
+    /* the blue square opens the report on the blue Seals */
+    if (bag === want) {
+      await o.page.click(INV + ' .rr-square[data-r="rare"]');
+      if (!(await wait(o.page, (w) => { const b = document.querySelector(w + '.rr-kind.is-sel'); return !!b && b.getAttribute('data-r') === 'rare'; }, HS, 6000))) fails.push('EI-39 the Rare Seals\' square opens the report on another Seal');
+    }
+  }
   await o.ctx.close();
 }
 
@@ -1834,7 +1872,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-35', recruitLowRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-36', waitRule], ['EI-37', turnRule], ['EI-38', nextRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-35', recruitLowRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-39', sealCountRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-36', waitRule], ['EI-37', turnRule], ['EI-38', nextRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -1966,6 +2004,8 @@ const MUTANTS = [
   ['EI-7 Return to Town asks nothing', 'src/shell/windows/hunts.js', "uiIron(ctx.doc) && asksFirst(sc, { key: HOME_ASK", "false && asksFirst(sc, { key: HOME_ASK"],
   ['EI-7 the card stays up in town', 'src/shell/death-popup.js', '(!mine || mine.ended) && ctx.wm', 'false && ctx.wm'],
   ['EI-7 no way back once the card is closed', 'src/shell/widgets/iron-fallen.js', "IK.btn('', { act: 'fallen-back', cls: 'is-primary' })", "IK.btn('', { act: 'fallen-back', attrs: { hidden: true } })"],
+  ['EI-39 every Seal is counted on each square', 'src/shell/rare-square.js', 'n = held.get(r) || 0,', 'n = held.has(r) ? list.length : 0,'],
+  ['EI-39 a square opens the report on the best Seal, not its own', 'src/shell/rare-square.js', "rareSquareWish(ctx.account, rarity || '');", 'rareSquareWish(ctx.account);'],
   ['EI-4 the report tells a hunt it does not hold', 'src/shell/return-report.js', 'top && top.id === a.session ?', 'top ?'],
   ['EI-4 the gray plates come back to the return card', 'src/styles/iron.css', '.haway :is(.ir-roster, .haway-rows) { border: 0; border-image: none; padding: 0; }', '.haway :is(.ir-roster, .haway-rows) { padding: 0; }'],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],

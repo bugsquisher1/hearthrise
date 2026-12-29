@@ -477,7 +477,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const got2 = s.sent('hr_action_set_options').slice(b2).map((c) => JSON.stringify(c.body.p_opts));
         if (got2.length !== 1 || got2[0] !== '{"chase":true}') fails.push('HS-27 the town Chase sent ' + JSON.stringify(got2));
         if (shots) await page.screenshot({ path: join(shots, 'town-1440x900-fight-panel.png') });
-        /* Every slot too, in town: an empty slot opens Configure action, whose tabs are Spells | Food & drink | Ammo
+        /* Every slot too, in town: an empty slot opens Configure action, whose tabs are Abilities | Food & drink | Ammo
            (Tyler 2026-10-25: ammo on its own tab, never mixed in with food and drink; Tyler 2026-11-08: a rune spell is a spell, the
            Runes tab merged into Spells; HS-7 reads the same in a hunt). */
         await page.click('.hb-slot[data-slot="5"]');
@@ -784,6 +784,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (got.length !== 1 || got[0] !== want) fails.push('HS-12 ' + label + ' sent ' + JSON.stringify(got) + ' (all: ' + JSON.stringify(s.calls.filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_opts)) + ')');
         };
         await one('the target', () => page.selectOption(P + ' [data-opt="target_mode"]', 'weakest'), '{"target_mode":"weakest"}', { target_mode: 'weakest' });
+        /* A melee hero's Distance is 1 and steps nowhere (2026-12-28); the server then says it holds a Bow, and it steps */
+        const steps = (p) => [document.querySelector(p + ' [data-show="distance"]').textContent].concat([...document.querySelectorAll(p + ' [data-opt="distance"]')].map((b) => (b.disabled ? 'off' : 'on'))).join();
+        const tankAt = await page.evaluate(steps, P);
+        if (tankAt !== '1,off,off') fails.push('HS-12 a tank\'s Distance reads ' + tankAt + ' (want 1 and both steps off)');
+        s.env.hunt_settings.role = 'ranger';
         const chase0 = FIXTURE.hunt_settings.chase;
         await one('chase', () => page.click(P + ' [data-opt="chase"]'), JSON.stringify({ chase: !chase0 }), { chase: !chase0 });
         const d0 = FIXTURE.hunt_settings.distance;
@@ -976,7 +981,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const wantLines = Object.entries(fx.xp).filter(([k]) => k !== 'level').sort((x, y) => y[1] - x[1])
           .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + '/h',
             /* …and its next level in, as the server sent it (eta_h hours; a maxed skill's 0 says nothing). */
-            fx.skills[k].eta_h > 0 ? 'next Level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
+            fx.skills[k].eta_h > 0 ? 'next Level in ' + [[Math.floor(fx.skills[k].eta_h), 'h'], [Math.round(fx.skills[k].eta_h * 60) % 60, 'm']].filter(([n]) => n).map(([n, u]) => n + u).join(' ') : '']);
         const wantTotal = Object.entries(fx.xp).filter(([k]) => k !== 'level').reduce((t, [, v]) => t + v, 0).toLocaleString('en-US');
         if (JSON.stringify(training.lines) !== JSON.stringify(wantLines) || training.total !== wantTotal) {
           fails.push('HS-4 the premium Training tab shows ' + JSON.stringify(training) + '; the server sent ' + JSON.stringify({ wantLines, wantTotal }));
@@ -1437,12 +1442,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
           if (!/^Slot 3, used after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
           if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & Drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
-          /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Spells | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
+          /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Abilities | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
              "why bother having a 'spells' and 'runes' section"); Food & drink lists food and drink only, and every shot is under Ammo. */
           const tabsOf = async () => page.evaluate(() => ({ tabs: Array.from(document.querySelectorAll('.ca-tab')).map((b) => b.textContent),
             runs: Array.from(document.querySelectorAll('.ca-runs .ca-run')).map((r) => r.getAttribute('data-run')) }));
           const onFood = await tabsOf();
-          if (onFood.tabs.join('|') !== 'Spells|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
+          if (onFood.tabs.join('|') !== 'Abilities|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
           if (onFood.runs.join() !== 'food,drink') fails.push('HS-7 the Food & drink tab lists the runs ' + JSON.stringify(onFood.runs) + ' (ammo mixed in?)');
           await page.click('.ca-tab[data-tab="ammo"]');
           await wait(page, () => document.querySelector('.ca-tab[data-tab="ammo"][aria-selected="true"]'), null);
@@ -1982,7 +1987,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           locked: b.classList.contains('is-locked'), lock: getComputedStyle(b.querySelector('.ca-lock')).display !== 'none',
           need: (b.querySelector('.ca-need-t') || {}).textContent || '' })) }));
       const firstLocked = sp.rows.findIndex((r) => r.locked);
-      if (sp.tab !== 'spells') fails.push('HS-8 an empty slot opened on ' + sp.tab + ', not Spells');
+      if (sp.tab !== 'spells') fails.push('HS-8 an empty slot opened on ' + sp.tab + ', not Abilities');
       if (firstLocked < 1 || sp.rows.slice(firstLocked).some((r) => !r.locked) || sp.rows.some((r) => r.locked !== r.lock)) fails.push('HS-8 the Spells list is not castable first, then locked with the lock showing: ' + JSON.stringify(sp.rows));
       else {
         /* a row locked by its WEAPON says which weapon casts it; one the weapon casts at a later LEVEL in its skill ("Melee 12": the tank's
@@ -2293,7 +2298,7 @@ const MUTANTS = [
   ['keyed rows rebuild every row (HS-2: a new envelope patches the party row it drew)', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
   ['a setting shows before the server confirms', 'src/shell/widgets/settings-intent.js', [["  attr(root, 'data-pending', true);\n", "  attr(root, 'data-pending', true);\n  root.__want = el;\n"],
     ["else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));", "else if (key === 'stance') attr(el, 'aria-pressed', String(pending ? root.__want === el : v === el.getAttribute('data-val')));"]]],
-  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null);", "prop(el, 'disabled', v === null);"],
+  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null || (", "prop(el, 'disabled', v === null || ("],
   /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
   ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
     ['  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],
@@ -2331,7 +2336,7 @@ const MUTANTS = [
   ['the countdown line is not shown', 'src/shell/widgets/hunt-topbar.js', "  prop(line, 'hidden', !leaving || over);", "  prop(line, 'hidden', true);"],
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
   ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
-  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
+  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursWords(it.nextMs) }));", ''],
   ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "fill(test, testsFor(a, m.id).map((x) => [x.id, x.say]));", "fill(test, [['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']]);"],
   ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
   ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],

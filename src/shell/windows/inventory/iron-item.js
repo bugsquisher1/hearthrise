@@ -182,13 +182,14 @@ export function rowHtml(r, most, lines = 2) {
   if (n) bit('is-gain', t('details.gain_trait', { count: n }), g.filter((x) => !x.signature));
   if (l.length) bit('is-loss', t('details.lose_trait', { count: l.length }), l);
   if (r.freed) bit('is-loss', t('details.offhand_empty'));
+  if (r.otherArm && r.verdict === 'tradeoff') bit('is-loss', t('details.why_weapon'));
   const main = r.changes.filter((c) => c.main), up = (c) => c.delta > 0, said = (c) => statName(c.key) + ' ' + statText(c.key, c.delta);
   /* a row is two lines at most, one on a short screen, or the third and fourth hero leave the window at 1366 (item sweep 2026-12-23); the rest is in Compare All Stats */
   const least = r.verdict === 'tradeoff' && !bits.length ? 2 : 1;   // a Trade-off names a gain and a loss
   let room = Math.max(1, most - bits.length), shown = bothWays(main, room, up);
   while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);
   /* one number beside a Trait or an empty hand says the way they do not, or a Trade-off reads as two losses */
-  const rises = r.levels > 0 || g.length > 0, falls = r.levels < 0 || l.length > 0 || r.freed;
+  const rises = r.levels > 0 || g.length > 0, falls = r.levels < 0 || l.length > 0 || r.freed || r.otherArm;
   if (r.verdict === 'tradeoff' && shown.length === 1 && bits.length && !(rises && falls) && up(shown[0]) === rises) shown = [main.find((c) => up(c) !== rises)];
   const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(said(c)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';

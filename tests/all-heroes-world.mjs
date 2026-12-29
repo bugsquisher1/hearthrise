@@ -323,7 +323,7 @@ try {
     await page.waitForTimeout(800);
     await a.shot('equip-all');
     const each = (await ups.allTextContents()).map((w) => Number(w.replace(/\D/g, ''))), says = Number((await every.textContent()).replace(/\D/g, ''));
-    step('AH-24 Equip All counts what the heroes\' own presses count', each.length > 1 && says === each.reduce((x, y) => x + y, 0), { each, says });
+    step('AH-24 Equip All counts at least what the heroes\' own presses count', each.length > 1 && says >= each.reduce((x, y) => x + y, 0), { each, says });
     const past = await page.evaluate((w) => { const edge = document.querySelector(w + '.ah').parentElement.getBoundingClientRect().right; return [...document.querySelectorAll(w + '.ah-top > *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > edge + 1).map((e) => e.className); }, W);
     step('AH-24 the top row stands whole at 1366x641', !past.length, past);
     /* what each hero wears, its worn Rares with it */
@@ -332,7 +332,20 @@ try {
     await page.waitForFunction((w) => { const b = document.querySelector(w + '.ah-equip-all'); return b && b.hidden; }, W, { timeout: 60000 }).catch(() => null);
     await idle();
     await a.shot('equip-all-done');
-    step('AH-24 one press equips every hero', await ups.count() === 0 && /^Equipped \d+ pieces\./.test(await msg()) && (await all()).filter((on, i) => on !== was[i]).length === each.length, { each, was, now: await all(), left: await ups.allTextContents(), says: await msg() });
+    step('AH-24 one press equips every hero', await ups.count() === 0 && /^Equipped \d+ pieces\./.test(await msg()) && (await all()).filter((on, i) => on !== was[i]).length >= each.length, { each, was, now: await all(), left: await ups.allTextContents(), says: await msg() });
+    /* A PIECE IN ANOTHER HERO'S BAG, AND ONE IN STORAGE (tutorial reviews 2026-12-28: a hero stood with an empty Belt while a mate carried one): with
+       every hero's own bag done the press counts both, and one press puts both on */
+    const beltOf = async (slot) => (await sql("select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = 'belt'", [uid, slot]))[0]?.item_id, belts = ['studded_belt', 'iron_belt'];
+    await sql("delete from public.player_equipment where user_id = $1 and slot in (2, 3) and equip_slot = 'belt'", [uid]);
+    await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1) on conflict (user_id, slot, item_id) do update set qty = 1', [uid, belts[0]]);
+    await sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = 1', [uid, belts[1]]);
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    const far = Number((await every.textContent()).replace(/\D/g, ''));
+    await every.click();
+    await page.waitForFunction((w) => { const b = document.querySelector(w + '.ah-equip-all'); return b && b.hidden; }, W, { timeout: 60000 }).catch(() => null);
+    await idle();
+    step('AH-24 a piece in a mate\'s bag and one in Storage are counted and put on', far === 2 && await beltOf(2) === belts[0] && await beltOf(3) === belts[1], { belts, far, now: [await beltOf(2), await beltOf(3)] });
     await page.setViewportSize(size);
   });
 
@@ -378,6 +391,14 @@ try {
 
   await part('full', async () => {
     /* every bag at its size and one stack sold since: it is bought back into Storage, and so is a purchase from the Shop (2346-shop-to-storage.sql) */
+    /* Equip All (the part `equip`) gives the charm to a hero it suits, out of this bag: this part sells one, so it lays its own */
+    if (await qty(1, 'tusker_charm') === 0) {
+      const wearer = (await sql("select slot from public.player_equipment where user_id = $1 and item_id = 'tusker_charm'", [uid]))[0];
+      step('AH-24 the charm that left the bag is worn by a hero', !!wearer, wearer);
+      await sql("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, 'tusker_charm', 1)", [uid]);
+      await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+      await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    }
     await cell('b:1:tusker_charm').click();
     await page.locator(W + '.ah-aside [data-view="sell"]').click();
     await page.locator(W + '[data-hs-act="ah-sell"]').click();

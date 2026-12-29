@@ -348,14 +348,20 @@ export function outgrownGroundOf(cs) {
 
 /* The next ground off the hunt the server holds ended (hunt-list.js nextGroundFrom: the Hunts window's own advice) and the Levels it was read for, or null.
    No step up: the ground never hunted the advice names (`fresh`), except off a ground outgrown, where the server's Keep going walks the road alone. */
-function groundOf(cs, h) {
-  const advice = h && h.ended ? adviceOf(cs) : null;
+function groundOf(cs, h, open = false) {
+  const advice = h && (h.ended || open) ? adviceOf(cs) : null;
   /* a huntRows() row (recommendation types it a bare object) */
   const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (advice && (nextGroundFrom(h.huntId, advice) || (h.endReason === 'outgrown' ? null : advice.fresh)));
   if (!row || !advice) return null;
   /* `past`: every hero is above the hunted ground's Levels, so the way on leads the new interface's report (hunt-summary-iron.js ironTown) */
   const was = huntRows().find((r) => r.hunt === h.huntId);
-  return { row, levels: advice.levels, past: !!was && !!advice.said && row.band[0] > was.band[0] && Math.min(...advice.levels) > was.band[1] };
+  return { row, levels: advice.levels, past: !!was && !!advice.said && row.band[0] > was.band[0] && Math.min(...advice.levels) > was.band[1], was };
+}
+/** THE HUNT STILL ON HAS BEEN OUTGROWN: every hero is above its ground's Levels and the advice names a higher one, { band, name }, else null (play reviews 2026-12-29: three
+    parties came back at Level 16 to the Sewer, Levels 5 to 9, and nothing on the report said to move on). */
+export function outgrownNow(cs) {
+  const h = huntOf(cs), g = h && !h.ended ? groundOf(cs, h, true) : null;
+  return g && g.past ? { band: g.was.band, name: g.row.name } : null;
 }
 
 /**

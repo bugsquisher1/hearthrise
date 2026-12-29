@@ -52,6 +52,9 @@ const SEED = '-4611686018427387904';
    Written again on the join with 9788230f02 (Hask's Ford, below): every kill count is the interrupts' own, worlds and timelines hold both rules. */
 /* RE-PINNED 2026-12-25 (the same branch, A BOSS IS INTERRUPTED AT MOST TWICE IN A ROW): warrens-4's timeline from the Chief's third wind-up on, kills
    288 as before. Proof: ABILITY_RULES.bossInterrupts at 99 holds every pin. */
+/* RE-PINNED 2026-12-27 (claude/project-thread-19prx3, SPIRIT BLADES), DATA ONLY: warrens-4 from settle 10 on, kills 288 as before, and muster-steps-4's tally alone. Cause: Spirit
+   Blades joined the drop lists and the gear catalogue, so a drop roll has one more row. Proof: v0.3.56's item, drop, Trait and start-kit rows under the current engine
+   and abilities hold every pin; v0.3.56's whole src/core over the current rows does not. */
 /* RE-PINNED 2026-12-26 (claude/project-thread-5qg1wr, THE REPORT COUNTS A BOSS'S WIND-UPS): muster-steps-4's tally alone, its worlds, timelines and
    203 kills as before. Proof: the report.js before 1017b40082 laid into the current tree holds every pin. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by

@@ -47,6 +47,7 @@
 // A skip moves the hunt back rather than the clock on, so the browser's last-seen stamp (residue `awaySeen`, away-recap.js) would read
 // the real seconds that passed: "While you were away (10 min)" after 200 min (panel 2026-11-01). `away: true` moves the stamp with it, as a
 // real absence does; use it with the page closed, since an open tab renews the stamp and was never away.
+// An OPEN page holds its own copy of the Hunt Reports it keeps, on the old clock: reload it after a skip or a wait before reading a report of two hunts on one ground.
 // Only this process's in-memory database moves.
 //
 // A DAY SKIP (world.days(n), `skip --days N`; audit 2026-11-29b H-1) is the other way to pass time: the CLOCK moves and no row does.
@@ -200,6 +201,11 @@ export async function moveClocks(tx, ms, how = {}) {
   }
   if ((await tx.query(`select to_regclass('public.hunt_session_events') is not null as t`)).rows[0].t) {
     await tx.query(`update public.hunt_session_events set at = at - make_interval(secs => $1::float8 / 1000)`, [ms]);
+  }
+  /* The Hunt Reports the page keeps (residue `huntSummaries`) name each hunt's end on the same clock. Left on the wall, an earlier hunt lay inside the
+     running one after a wait and its report told the two as one: the first one's Level, First Kills and start (12 of 20 reviewers, 2026-12-28; never on a real clock). */
+  for (const r of (await tx.query(`select user_id, slot, (client_state->'huntSummaries')::text as v from public.player_state where jsonb_typeof(client_state->'huntSummaries') = 'array'`)).rows) {
+    await tx.query(`update public.player_state set client_state = jsonb_set(client_state, '{huntSummaries}', $3::jsonb) where user_id = $1 and slot = $2`, [r.user_id, r.slot, JSON.stringify(shiftEpochs(JSON.parse(r.v), ms))]);
   }
   if (how.away) {
     await tx.query(`update public.player_state set client_state = jsonb_set(client_state, '{awaySeen,at}', to_jsonb((client_state->'awaySeen'->>'at')::bigint - $1::bigint))
@@ -1285,6 +1291,11 @@ async function selftest() {
     if (aged.mark.at !== T + 120000 - 30 * 60000 || new Date(aged.at).getTime() !== T + 120000 - 30 * 60000 || aged.mark.xp !== 5 || aged.away !== null) {
       fails.push('an absence did not age the watched mark (and only its clocks): ' + JSON.stringify(aged));
     }
+    /* THE PAGE'S KEPT HUNT REPORTS MOVE TOO: the hunt that ended before the running one began still ends before it after a wait */
+    await pg.query(`insert into public.player_state (user_id, slot, client_state) values (7, 9, $1)`, [JSON.stringify({ huntSummaries: [{ id: 'a', at: T, ms: 60000, kills: 49 }], other: T })]);
+    await pg.transaction((tx) => moveClocks(tx, 30 * 60000, {}));
+    const kept = (await pg.query(`select client_state as c from public.player_state where slot = 9`)).rows[0].c;
+    if (kept.huntSummaries[0].at !== T - 30 * 60000 || kept.huntSummaries[0].ms !== 60000 || kept.huntSummaries[0].kills !== 49 || kept.other !== T) fails.push('a wait left a kept Hunt Report behind (and may move only its clock): ' + JSON.stringify(kept));
     /* THE REPORT'S DRY INSTANT AND THE EVENT ROWS MOVE WITH entered_at (audit 2026-11-29b B-04: "Out of Cooked Shrimp at 3 h 18 min") */
     await pg.exec(`create table public.hunt_session_tally (session_id int primary key, report jsonb not null default '{}'::jsonb);
       create table public.hunt_session_events (id int primary key, session_id int, at timestamptz)`);

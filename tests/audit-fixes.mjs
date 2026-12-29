@@ -219,7 +219,7 @@ async function pure(base) {
   ok('AF-15', /@container market-tall \(max-width: 1120px\) \{\s*:root\[data-ui="iron"\] \.is-iron \.mk-in \{ grid-template: auto minmax/.test(market) && /has\(\.is-iron\.is-low\) \{ container-name: market market-flat; \}/.test(market), 'a short Market keeps its counter beside the list');
   ok('AF-15', /@container market-flat[^]*?:is\(\.mk-g-browse, \.mk-g-sell, \.mk-g-sellp\) > :nth-child\(4\) \{ display: none; \}/.test(market), 'and its names keep their room');
   ok('AF-15', /hunt\.calm \|\| cap < HUNT_ROOM_PX\) && overBar\(/.test(fit) && /foot = hunt && \(over \|\| cap === null\) \?/.test(fit), 'a hunt with no room over the action bar gives a window the bar\'s, and it ends inside the World');
-  ok('AF-15', /\.hs-launch-item \{[^}]*min-height: clamp\(/.test(css('iron.css')), 'every row of the Town menu is on a short screen');
+  ok('AF-15', /\.hs-launch-item \{[^}]*min-height: clamp\(/.test(css('iron.css')), 'every row of the Places menu is on a short screen');
   ok('AF-15', /\.so-gears:has\(> :nth-child\(13\)\) \.so-gear \{ height: 44px; \}/.test(social), 'the thirteenth slot stands inside the Character Profile');
   ok('AF-15', /\.hf-pen:not\(\[hidden\]\) \{[^}]*bottom: calc\(18\.5 \* var\(--m-ap\)\)/.test(css('hunts-iron.css')), 'what Bold costs stands over the Risk presses, not on them');
   ok('AF-15', /\.itl-three > \.itl-choice > em \{ grid-column: 1 \/ -1/.test(css('iron-talents.css')) && /repeat\(3, minmax\(0, 1fr\)\) minmax\(max-content, 1fr\)/.test(css('hunt-ready.css')), 'Requires a Reset and Błogosławieństwo have their own room');
@@ -268,14 +268,14 @@ async function pure(base) {
   for (let i = 0; i < 40 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
   ok('AF-17', left.size === 0 && sold.length === 5 && over.length === 0, 'every spare stack is sold and no bag is overfilled', [[...left], sold, over, sc]);
   const shut = { ...ctx, peers: () => four.slice(0, 2) };
-  /* AF-18: thirteen practice items in Storage and no bag, picked with one thing the Shop has no price for */
+  /* AF-18: fourteen practice items in Storage and no bag, picked with one thing the Shop has no price for */
   const kit = Object.keys((await mod('data/items.js')).ITEMS).filter((id) => /practice_/.test(id)), all = kit.concat('bronze_arrows');
   four[0].record.shop.stored = Object.fromEntries(kit.map((id) => [id, 1])); all.forEach((id) => left.add(id)); sold.length = 0;
   const picked = all.map((id) => ({ kind: 's', id, qty: 1, cs: null, piece: null, locked: false })), plan = sell.salePlan(ctx, picked);
-  ok('AF-18', kit.length === 13 && plan.n === 13 && plan.total === 13 && plan.unsold === 1, 'practice items in Storage have their price', [kit.length, plan.n, plan.total, plan.unsold]);
+  ok('AF-18', kit.length === 14 && plan.n === 14 && plan.total === 14 && plan.unsold === 1, 'practice items in Storage have their price', [kit.length, plan.n, plan.total, plan.unsold]);
   sc.sel = new Set(); sell.sellAll(ctx, sc, picked, () => {});
   for (let i = 0; i < 60 && sc.pending; i++) await new Promise((r) => setTimeout(r, 5));
-  ok('AF-18', sold.length === 13 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
+  ok('AF-18', sold.length === 14 && left.size === 1 && left.has('bronze_arrows'), 'and every one is sold', [sold, [...left], sc.msg]);
   ok('AF-18', /sale\.n && sale\.unsold \? .*'allheroes\.unsold_stay'/.test(src('shell/windows/all-heroes/aside.js')), 'the page says how many have no Shop price');
   /* AF-20: Go Alone always asks before it leaves the party */
   const { aloneAsk } = await mod('shell/windows/hunt-alone.js'), asks = aloneAsk(hero(0, 2, four), 'no_such_ground');
@@ -331,7 +331,7 @@ const MUTANTS = [
   ['a short Market cuts its names', 'src/styles/iron-market.css', '.mk-g-sellp) > :nth-child(4) { display: none; }', '.mk-g-sellp) > :nth-child(4) { }'],
   ['a hunt never gives a window the bar\'s room', 'src/shell/window-fit.js', ' || cap < HUNT_ROOM_PX)', ')'],
   ['a window in a hunt runs off the screen', 'src/shell/window-fit.js', 'hunt && (over || cap === null) ?', 'hunt && over ?'],
-  ['the Town menu runs off a short screen', 'src/styles/iron.css', 'min-height: clamp(', 'min-height: max('],
+  ['the Places menu runs off a short screen', 'src/styles/iron.css', 'min-height: clamp(', 'min-height: max('],
   ['the last slot is cut', 'src/styles/iron-social.css', '.so-gear { height: 44px; }', '.so-gear { height: 48px; }'],
   ['Bold\'s cost lies on the Risks', 'src/styles/hunts-iron.css', 'bottom: calc(18.5 * var(--m-ap))', 'top: 0'],
   ['Requires a Reset lies on the name', 'src/styles/iron-talents.css', '.itl-three > .itl-choice > em { grid-column: 1 / -1', '.itl-three > .itl-choice > em { grid-column: 2'],

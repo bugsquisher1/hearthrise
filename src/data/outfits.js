@@ -102,6 +102,7 @@ const ROWS = Object.freeze({
   reaper: row('Reaper’s Shroud', false, {}, 'Drawn colors'),
   javelin: drawn(row('Wolf Pelt', false, { legs: 'Skirt' }), { legs: 12 }),
   grimoire: drawn(row('Crimson Robe', false, { body: 'Robe' }), { body: 5 }),
+  bladecaller: row('Bladecaller’s Coat', false, {}, 'Drawn colors'),
   santa: gift('Santa'),
   krampus: gift('Krampus'),
   snowman: gift('Snowman'),

@@ -7,6 +7,7 @@
 //
 //   outfitPlan(heroes, purse)   what one press buys: each hero's own upgrade picks (next-buy.js gearPicksOf, the plan every Equip press
 //                               uses), weapons first, then bare slots, then the cheapest, while the purse lasts. Pure
+//                               A piece that lies in Storage or another hero's bag is put on, never bought again (equip-across.js)
 //   outfitPress(...)            each hero's own `shop_buy` intents, one after another at the price the Shop showed, then its Equip
 //   outfitWear(cs, bought)      that Equip: the hero's upgrades, and every piece the press paid for, a tie with a piece of the bag's or not. Pure
 // The total is on the button before the press, as on every Buy. Every price is the server's and the server judges every buy; the first
@@ -16,6 +17,7 @@
 import { bagTakes, nameOf } from '../session/item-sections.js';
 import { huntEquip } from '../session/hunt-equip-intents.js';
 import { gearPicksOf } from './next-buy.js';
+import { acrossOf, equipAcross, lessOwned } from './equip-across.js';
 import { huntGear, huntPlan } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { itemName } from './widgets/bits.js';
@@ -51,8 +53,10 @@ export function outfitPlan(heroes, purse) {
 
 /** The account's heroes as outfitPlan reads them, the viewed one first. A hero whose sections are not read yet is left out, never guessed.
     `full`: the bag has no space for a piece the hero would wear, so those are not offered: they would go to Storage (2346-shop-to-storage.sql). */
-export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) => o && o !== cs)).filter(Boolean)
-  .map((h) => { const all = gearPicksOf(h, upgradeOf(h)), picks = all.filter((p) => bagTakes(h, p.id)); return { slot: h.slot, name: nameOf(h) || '', picks, full: picks.length < all.length }; });
+export const outfitHeroes = (cs, peers) => {
+  const heroes = [cs].concat((peers || []).filter((o) => o && o !== cs)).filter(Boolean), free = acrossOf({ character: cs, peers: () => heroes });
+  return heroes.map((h) => { const all = lessOwned(free, h, gearPicksOf(h, upgradeOf(h))), picks = all.filter((p) => bagTakes(h, p.id)); return { slot: h.slot, name: nameOf(h) || '', picks, full: picks.length < all.length }; });
+};
 
 /** "Tansy: Bag full": the heroes a full bag leaves out, or ''. */
 export const fullWords = (names) => (names && names.length ? listWords(names, 4) + ': ' + t('party.seat_bag') : '');
@@ -130,13 +134,14 @@ async function putOn(account, h, bought) {
     `short` (a phone, where 24 pieces filled the Shop: the 50-party audit, 2026-12-26) stops at the count and total. Pure. */
 export const doneWords = (plan, short = false) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...(short ? [] : plan.title.split('\n'))].join('. ') + '.';
 
-/** THE PRESS: `plan` bought as shown, a hero at a time, each putting on what it got, what was bought before a refusal too. */
+/** THE PRESS: what the account already owns goes on first (equip-across.js), then `plan` bought as shown, a hero at a time, each putting on what it got, what was bought before a refusal too. */
 export function outfitPress(ctx, cs, sc, repaint, plan) {
   const heroAt = (slot) => (slot === cs.slot ? cs : ctx.peers().find((o) => o.slot === slot) || null);
   const count = plan.buys.length;
-  let out = 0;
+  let out = 0, on = 0;
   const tick = () => { out += 1; sc.msg = t('shop.outfit_busy', { n: out, count }); repaint(); }, stuck = [];
-  return runIntent(sc, repaint, () => buyAll(ctx.account, plan, heroAt, tick, stuck), t('town.buying'), () => doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), cs).then((r) => {
+  /* no gold is spent on a press whose own pieces failed to go on */
+  return runIntent(sc, repaint, () => equipAcross(ctx).then((free) => { on = free.on; return free.stop || buyAll(ctx.account, plan, heroAt, tick, stuck); }), t('town.buying'), () => [doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), on ? t(on === 1 ? 'widgets.equipped_1_piece' : 'widgets.put_on_pieces', { n: on }) : ''].filter(Boolean).join(' '), cs).then((r) => {
     /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
     const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
     if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [(r.error === 'bag_full' && fullWords(stuck.filter(Boolean))) || sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }

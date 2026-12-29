@@ -35,7 +35,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant, loadCore, mon, hero, world, instOf, subStep, judgeMutants, inMutantBatch } from './fixtures/h1.js';
-import { oneHero, supplySession, rngOf, loadData } from './fixtures/h4.js';
+import { oneHero, supplySession, rngOf, loadData, swordAlone } from './fixtures/h4.js';
 import { H, E, inst2, sc2, world as world2, PARTY_GROUND } from './fixtures/h2.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
@@ -84,8 +84,8 @@ const wither = (M, inst, u) => M.status.applyStatus(inst, u, M.ST.STATUSES.withe
 
 const cases = {
   /* A LEECH IS A HEAL: Healing Power and Recovery Talents raise what Reprisal gives back, a Vow's Healing Received cuts it, Reave has no Recovery */
-  'leech-talents': (X) => {
-    const M = X.M;
+  'leech-talents': async (X) => {
+    const M = await swordAlone(X.M, load);   // (Reprisal is the archived sword's)
     const cast = (id, self) => {
       const x = oneHero(M, { hp: 10, maxHp: 100000, maxHit: 4000, mana: 100 }, { bar: [slot(id)], skills: { melee: M.XP.skillXpForLevel('melee', 60) },
         hs: supplySession(M, { bag: { etched_bone_rune: { loaded: 10 } } }) }, [{ x: 13, y: 3, hp: 500000, maxHp: 500000 }]);

@@ -118,6 +118,14 @@ const cases = [
   [{ type: 'level', u: 1, skill: 'sword', level: 5 }, null],
   [{ type: 'level', u: 2, skill: 'level', level: 5 }, null],
   [{ type: 'rare_drop', item: 'x' }, 'rare'],
+  /* Spirit Blades: each striking ability sounds as its blades strike; Dead Center is one sound, its cast's, whoever makes it */
+  [{ type: 'dmg', u: 1, t: 10, amount: 5, ability: 'three_ways' }, 'hit_arrow'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 5, ability: 'stuck_fast' }, 'hit_axe'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 5, ability: 'dead_center' }, null],
+  [{ type: 'cast', u: 2, t: 10, ability: 'dead_center' }, 'together'],
+  [{ type: 'cast', u: 1, t: 1, ability: 'frozen_blades' }, 'hit_frost'],
+  [{ type: 'cast', u: 2, t: 2, ability: 'frozen_blades' }, null],
+  [{ type: 'cast', u: 1, t: 10, ability: 'power_strike' }, null],
   [{ type: 'miss', u: 1, t: 10 }, null],
 ];
 const rOf = (ev) => Object.assign({}, r, { heavy: weightOf(ev, r.isHero(ev.t), r.hpMaxOf(ev.t)) });
@@ -139,6 +147,7 @@ ok(!cueDue(1000 - LATE_MS - 1, 1000, 990), 'SND-3 a catch-up replay of an old bl
   ok(raised.length === 1 && raised[0].type === SOUND_CUE && raised[0].detail === d, 'SND-3 the scene raises one SOUND_CUE event per new event');
   ok(d.heavy === true && cueSoundOf(d) === 'crit', 'SND-3 a critical hit by the viewed hero cues crit: ' + cueSoundOf(d));
   ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, at, pg)) === 'hit', 'SND-3 a hit that is not critical, however big, by a weapon the page does not know cues hit');
+  ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 5 }, Object.assign({}, at, { read: { viewed: 1, units, worn: { weapon: 'magic' }, blades: { item: 'iron_spirit_blades', ghost: false } } }), pg)) === 'hit_blade', 'SND-3 Spirit Blades strike as blades, not as a wand');
   const armed = huntCue({ type: 'dmg', u: 1, t: 10, amount: 6, crit: true }, Object.assign({}, at, { read: { viewed: 1, units, worn: { weapon: 'hammer' } } }), pg);
   ok(cueSoundOf(armed) === 'crit' && edgeOf(armed, 'crit') === 'hit_blunt' && edgeOf(armed, 'kill') === null, 'SND-3 a critical hit sounds its weapon too');
   for (const w of new Set(Object.values(ITEMS).filter((i) => i.type === 'weapon' && i.weaponType).map((i) => i.weaponType))) ok(blowSoundOf(null, w) !== 'hit', 'SND-3 weapon type ' + w + ' has no sound of its own');

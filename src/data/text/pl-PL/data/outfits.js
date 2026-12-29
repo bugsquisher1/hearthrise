@@ -62,6 +62,7 @@ export const OUTFITS = {
   'Frost Reaver': 'Mroźny Łupieżca',
   Fur: 'Futro',
   'Reaper’s Shroud': 'Całun Żniwiarza',
+  'Bladecaller’s Coat': 'Płaszcz Przywoływacza Ostrzy',
   'Wolf Pelt': 'Wilcza Skóra',
   'Skirt': 'Spódnica',
   'Crimson Robe': 'Karmazynowa Szata',

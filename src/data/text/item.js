@@ -60,6 +60,7 @@ export const ITEM_TEXT = Object.freeze({
   sig_on_javelin: 'Javelin and Shield',
   sig_on_destruction: 'Wand',
   sig_on_grimoire: 'Grimoire',
+  sig_on_spirit_blades: 'Spirit Blades',
   sig_on_scythe: 'Scythe',
   sig_on_restoration: 'Staff',
   type_weapon: 'Weapon',

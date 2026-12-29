@@ -47,7 +47,7 @@ const gaveBack = (e) => e.type === 'dmg' && e.ability === 'give_it_back';
     found nobody to throw at too. A Signature's javelin (`spit`) and a thrown shield keep their ability's. */
 /* An Ultimate Ability's name prints gold over its hero, stays longer, and is kept before blows and later names (budgetFloats, big). */
 export const isUltimate = (id) => !!(ABILITIES[id] || {}).tree;
-export const bigName = (ev) => (ev.plain ? '' : ev.gather ? SIGNATURES.bellowsmouth_wand.name : ev.how === 'dash' ? ALWAYS_ON.crosswind.n : '');   // (an Ultimate Ability has a name of its own)
+export const bigName = (ev) => (ev.plain ? '' : ev.gather ? SIGNATURES.bellowsmouth_wand.name : ev.how === 'dash' ? (ALWAYS_ON.crosswind || { n: '' }).n : '');   // (an Ultimate Ability has a name of its own)
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
 export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev.leap : ev.loop ? ev.loop : ev.wave ? ev.wave : ev.gather ? boomMs : 0);

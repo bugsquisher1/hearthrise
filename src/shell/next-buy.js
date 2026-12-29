@@ -126,9 +126,14 @@ export function gearPicks(o) {
 /** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
     instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
 export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => {
-  /* ...never for a slot a free Rare is about to take (`plan.wear`), or is on its way to in a hunt: the Rare goes on and the bought piece would stay in the bag */
-  const taken = new Set(((plan && plan.wear) || []).map((w) => w.slot).concat(huntEquipOf(cs).filter((p) => p.piece).map((p) => p.slot)));
-  return Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })).filter((p) => !taken.has(p.slot)) : [];
+  /* a free Rare about to go on (`plan.wear`) counts as worn, so only what beats it is sold: a Rare Practice Scythe hid the Iron Scythe from a hero with 598,000 gp
+     (play review 2026-12-29). A slot with a Rare on its way in a hunt is closed until it lands */
+  const o = inputsOf(cs, plan), rares = (piecesOf(cs) || { pieces: [] }).pieces, taken = new Set(huntEquipOf(cs).filter((p) => p.piece).map((p) => p.slot));
+  for (const w of (plan && plan.wear) || []) {
+    const rare = rares.find((r) => r.id === w.piece);
+    if (rare) { o.equipment[w.slot] = rare.base; o.pieces[w.slot] = rare; } else taken.add(w.slot);
+  }
+  return Number.isSafeInteger(purse) ? gearPicks(Object.assign(o, { purse })).filter((p) => !taken.has(p.slot)) : [];
 };
 
 function gearBuy(o) {

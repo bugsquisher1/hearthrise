@@ -434,6 +434,8 @@
 {"id":"db1320ad","on":"2026-12-27","fn":"hr-accrue","bytes":1261,"why":"the arena's fixes from the first security read: a press's key kept with its fight, the fight's time on the worker's meter, a quiet fight ended"}
 {"id":"2293daea","on":"2026-12-27","fn":"hr-accrue","bytes":115,"why":"the arena's sums written with plain multiplication and numbers, so the browser and the server answer the same"}
 {"id":"e0057ca2","on":"2026-12-25","fn":"hr-accrue","bytes":2360,"why":"five Masterwork pieces, their finishing jobs and the Temper dials (src/data/gear-cuts.js, trades.js, temper.js): the settle values and fights with them"}
+{"id":"2d81d32d","on":"2026-12-27","fn":"hr-accrue","bytes":21232,"why":"Spirit Blades: a new weapon type with nine abilities, three Talent Trees, three Ultimate Abilities, two Signatures and its items and drops at every tier (Tyler 2026-12-27)"}
+{"id":"85cebe71","on":"2026-12-28","fn":"hr-accrue","bytes":355,"why":"a melee weapon is held to its own reach whatever Distance its setup saves (the Distance trap)"}
 {"id":"f96a5071","on":"2026-12-27","fn":"hr-accrue","bytes":2528,"why":"Five Level 30 rings and earrings (src/data/master-pieces.js): their rows, lines and stats, read by the engine as the Level 15 step is"}
 {"id":"9f17af39","on":"2026-12-27","fn":"hr-accrue","bytes":792,"why":"the arena's weapon damage by mode, less for three or four alike, and a leader that goes for the lowest HP"}
 {"id":"b392e4d9","on":"2026-12-27","fn":"hr-accrue","bytes":47,"why":"the Goblin Digger's row says his blast is 0.6 of a Brute's (roomPm, src/data/monsters.js, Tyler 2026-12-26)"}
@@ -464,3 +466,5 @@
 {"id":"e018892c","on":"2026-12-28","fn":"hr-accrue","bytes":90,"why":"The 18 other Ultimates tuned: Breaking Wave's reach, Let It Fly's one Bleed, and where each stands in the row lists"}
 {"id":"eda6fcb2","on":"2026-12-28","fn":"hr-accrue","bytes":230,"why":"Auto-Allocate leaves the Vow of Wildfire to the player (a real party lost heroes with it at Depth 35)"}
 {"id":"af2e8a51","on":"2026-12-28","fn":"hr-accrue","bytes":9979,"why":"All 30 Ultimate Abilities joined v0.3.58 (Tyler's yes 2026-12-28)"}
+{"id":"d338409a","on":"2026-12-28","fn":"hr-accrue","bytes":140,"why":"Spirit Blades joined onto v0.3.58: the weapon's abilities, trees, statuses and three Ultimates on the shared rules"}
+{"id":"bc2712f9","on":"2026-12-28","fn":"hr-accrue","bytes":193,"why":"the arena leaves out a saved party whose weapon was retired (security read of Spirit Blades)"}

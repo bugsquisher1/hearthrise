@@ -21,6 +21,7 @@
 
 import { ABILITIES, DISCIPLINE_IDS } from './abilities.js';
 import { ROLE_KEYS } from './hunt-roles.js';
+import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
 import { ROLE_RULES } from './rule-subjects.js';
 import { BASIC_INDEX } from './supply-basics.js';
 
@@ -29,7 +30,7 @@ const setup = (role, heal) => Object.freeze({ role, heal, food: 'salted_shrimp',
 /* discipline -> its basic setup. */
 export const BASIC_SETUPS = Object.freeze({
   shield: setup('tank', 'stand_fast'),
-  sword: setup('melee_dps', 'reprisal'),
+  ...(SWORD_ALONE.archived ? {} : { sword: setup('melee_dps', 'reprisal') }),
   dual_axe: setup('melee_dps', 'red_harvest'),
   club: setup('melee_dps', 'dig_in'),
   ranged: setup('ranger', 'bind_wounds'),
@@ -38,6 +39,7 @@ export const BASIC_SETUPS = Object.freeze({
   destruction: setup('mage', null),
   scythe: setup('melee_dps', 'gather_in'),
   grimoire: setup('mage', 'blood_ledger'),
+  ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: setup('melee_dps', 'called_home') } : {}),
   restoration: setup('healer', null),
 });
 

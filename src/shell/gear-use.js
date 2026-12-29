@@ -60,9 +60,10 @@ export function betterOwned(cs, id) {
 }
 
 /* the best piece of the account for each slot of `cs` that lies in another hero's bag or in Storage: [{ id }], each over what it wears and what its own
-   Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing */
-function wantedBy(cs, plan, loose) {
-  const eq = equipmentOf(cs) || {}, own = new Set((bagOf(cs) || []).map((r) => r.id)), out = [], done = new Set();
+   Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing.
+   `done`: slots not asked about (equip-across.js: one it already gives a piece to) */
+export function wantedBy(cs, plan, loose, done = new Set()) {
+  const eq = equipmentOf(cs) || {}, own = new Set((bagOf(cs) || []).map((r) => r.id)), out = [];
   const worn = (k) => (eq[k] ? gearLevel(eq[k], wornPieceOf(cs, k) || null) : 0);
   const planned = new Map(plan ? plan.picks.map((p) => [p.slot, gearLevel(p.id)]) : []);
   for (const id of loose) {
@@ -77,6 +78,9 @@ function wantedBy(cs, plan, loose) {
   }
   return out;
 }
+
+/** Item ids as wantedBy reads them: the highest Item Level first. */
+export const bestFirst = (ids) => bySlot(ids.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a));
 
 let kept = { key: '', read: null }, now = null;
 /**
@@ -114,7 +118,7 @@ function readAll(ctx) {
   if (kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i])) return kept.read;
   const plans = sharedPlans(heroes), picks = new Map(heroes.map((h) => [h, idsOf(plans.get(h))]));
   const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
-  const top = bySlot(loose.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a)), who = new Map();
+  const top = bestFirst(loose), who = new Map();
   const want = new Map();
   for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) want.set(id, [...(want.get(id) || []), h]);
   /* several could use it: the one Item Details recommends it for (a hood wore one hero's face and was recommended for another, 2026-12-26) */

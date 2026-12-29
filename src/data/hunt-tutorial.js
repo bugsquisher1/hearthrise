@@ -118,10 +118,10 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   storage: anchor('Storage (src/shell/windows/storage.js), its icon', 'storage', true),
   market: anchor('the Weighhouse (src/shell/windows/market), its icon', 'market', true),
   honor: anchor('Leaderboards (src/shell/windows/honor.js), its icon', 'honor', true),
-  /* the Town menu's Burning Tower line (src/data/shell-windows.js `tower`, group town), then Enter */
-  tower: anchor('the Burning Tower (src/shell/windows/tower.js), the Town menu\'s line, then Enter', 'tower', true),
-  /* the Town menu's Hearth line, then Burn all */
-  hearth: anchor('the Great Hearth (src/shell/windows/hearth.js), the Town menu\'s line, then Burn all', 'hearth', true),
+  /* the Places menu's Burning Tower line (src/data/shell-windows.js `tower`, group town), then Enter */
+  tower: anchor('the Burning Tower (src/shell/windows/tower.js), the Places menu\'s line, then Enter', 'tower', true),
+  /* the Places menu's Hearth line, then Burn all */
+  hearth: anchor('the Great Hearth (src/shell/windows/hearth.js), the Places menu\'s line, then Burn all', 'hearth', true),
   settings: anchor('Settings (src/shell/windows/settings.js), its icon, then the Help tab', 'settings', true),
   /* no icon of its own since the top bar's groups (2026-11-16): its way starts at the bar's setup press, a hook */
   hunt_prep: anchor('Hunt prep (src/shell/windows/hunt-prep.js), the bar\'s setup corner, then New setup', 'hunt-prep'),
@@ -557,8 +557,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     { reactive: true, gotIt: true, lesson: 'defense', when: [IN_TOWN, FIRST_BEHIND, { kind: 'unarmoured' }],
       inWindow: 'Press Buy, then Leather Gloves.', hooks: ['[data-hs-win="shop"] .hw-tab[data-tab="buy"]'] }),
   /* PLANT YOUR LAND, IN TOWN (audit 2026-11-18 A4: two minutes into the first hunt it said "Plant a Turnip Seed in each empty plot" with no word
-     on where the land is, and the Farm lives in the Town menu). Back from the first hunt, before the hero goes back down, the card names the way
-     there and rings it (the Town menu, then its Farm): the turnips grow while the hero hunts. Under the Thicket's floor, or back from it if not done. */
+     on where the land is, and the Farm lives in the Places menu). Back from the first hunt, before the hero goes back down, the card names the way
+     there and rings it (the Places menu, then its Farm): the turnips grow while the hero hunts. Under the Thicket's floor, or back from it if not done. */
   step('plant_land', 'Plant the Farm',
     t('coach.plant_land'),
     'farm', orGotIt({ kind: 'planted', crop: 'turnip' }), { gotIt: true, lesson: 'farm', when: [IN_TOWN, LESSON], ring: { crop: 'turnip' }, inWindow: t('coach.plant_land_in') }),
@@ -586,7 +586,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      Here a bar with no rune spell is offered one of its own style: what it adds, what each cast costs, and the store rune to
      pick, on the real controls. Adding it or Got it finishes it; a hero who adds it with no rune met 'Spell Runes'. */
   step('first_spell', 'Add a Spell',
-    'Press an empty slot, then Spells.',
+    'Press an empty slot, then Abilities.',
     'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }],
       /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> rune */
       hooks: ['[data-hs-win="configure-action"] [data-store="{store}"]', '[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]',
@@ -1283,7 +1283,7 @@ const SAY = Object.freeze({
     const free = gap >= 0 ? gap : Array.isArray(f.slots) && f.slots.length < BAR_SLOTS ? f.slots.length : -1;
     const fam = a && ITEMS[a.rune] ? RUNE_FAMILIES[ITEMS[a.rune].family] : null;
     if (!a || !st || !name(st.id) || !fam || free < 0 || !Number.isInteger(st.price)) return null;
-    /* the tab's own name (Configure action's Spells tab: a rune spell is a spell), never a tab that isn't there (designer re-read 2026-11-11) */
+    /* the tab's own name (Configure action's Abilities tab: a rune spell is a spell), never a tab that isn't there (designer re-read 2026-11-11) */
     return { text: t('coach.first_spell', { slot: spot(f, free), tab: f.grouped ? f.grouped.tab() : BAR_TEXT.tab_spells, spell: a.n, rune: name(st.id) }), barSlot: free, store: st.id, spell: a.id };
   },
   /* In a party a leaver takes the others home (Tyler 10-22: every ticked box, on by default): the card says so before the press (party panel 11-03). */

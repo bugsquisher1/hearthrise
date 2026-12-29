@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/quest-sections.js — A NEW ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3505-account-quests.sql).
+// src/session/quest-sections.js — A NEW ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3600-account-quests.sql).
 //
 //   questsOf(cs)          { claimed: Set of ids, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, gives: [{ slot, item, qty }] }] }, or null:
 //                         an account older than the quests, or one that has been paid them all. While First Steps lasts `open` is that one step; done or skipped

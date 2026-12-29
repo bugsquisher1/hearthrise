@@ -103,6 +103,7 @@
 import { HUNT_TUNING } from './hunt-tuning.js';
 import { PHYSICAL, isElement } from './elements.js';
 import { NECROTIC_STORM } from './necrotic-storm.js';
+import { SPIRIT_BLADES, BLADE_STATUSES, BLADE_STATUS_KEYS } from './spirit-blades.js';
 
 /* THE STACKING KEYS a status row may name (15 "Stacking keys", 22 section 4.2): how a key's stacks count. capPm: an `add` key's total
    held to this size, permille (absent: no cap). */
@@ -226,6 +227,8 @@ export const STATUS_KEYS = Object.freeze({
   foe_choke: Object.freeze({ combine: 'strongest' }),
   foe_colors: Object.freeze({ combine: 'strongest' }),
   hauled: Object.freeze({ combine: 'strongest' }),     // the last hero to haul a monster holds it
+  /* Spirit Blades' own, only while they are live (src/data/spirit-blades.js) */
+  ...(SPIRIT_BLADES.live ? BLADE_STATUS_KEYS : {}),
 });
 
 /* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
@@ -245,6 +248,7 @@ const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidde
    (tools/balance-sim/staged/spell-audit.mjs section 4); under about a blow of 30 the tier alone holds it, the first hours' bleed
    (abilities.js `base`, the beginner's floor, Tyler 32-8). */
 export const STATUSES = Object.freeze({
+  ...(SPIRIT_BLADES.live ? BLADE_STATUSES : {}),
   bleed: Object.freeze({
     id: 'bleed', name: 'Bleed', key: 'bleed',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 5,
@@ -256,10 +260,9 @@ export const STATUSES = Object.freeze({
      vulnerability for a short duration"; lane b-spell-content, PROVISIONAL): one stack, 6 s, +10% from every blow. */
   sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),
   /* PARRIED (the sword's Parry, docs/design/redesign/23-spell-audit.md section 4: "your target's next blow within 2 s lands 0"): the
-     monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its 2.1 s is Parry's window (the
-     designer, lane/roads-wave3): a status ticks in the sub-step it lands, so 2000 covered a blow up to 1.9 s off and missed every 2 s
-     group spell the cast's own rule ("my target is winding up") fires on. 2100 answers them, so that rule never casts a Parry that whiffs */
-  parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),
+     monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its window is 3 s: a status ticks
+     in the sub-step it lands, and a slowed caster's 1.6 s wind-up took 2.1 s, so the 2.1 s it had ran out as the Rat King's Tail Lash landed (2026-12-28) */
+  parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 3000, maxStacks: 1, parry: true }),
   /* CHILL (Tyler 2026-11-08, the area-spells design: Hoarfrost's frost; PROVISIONAL, the designer's numbers): its unit's
      swings and spell windups run 30% longer for 4 s, one stack. BY RUNE TIER (the tank rune spells, board 2026-11-19 piece 3):
      30 / 35 / 40 / 45 / 50% on a Chalked .. Graven Ice Rune's cast, for every Ice spell (Hoarfrost, Frost Slam). */
@@ -532,7 +535,7 @@ export const ticks = (row) => Array.isArray(row.tick);
 
 /** Does row `row` do its bearer harm: a damage tick, a heal cut, a slow, a silence, more taken, less dealt, less armor? A ground patch is its
     holder's, never on it. */
-export const hurts = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true || row.stuns === true
+export const hurts = (row) => !!row && !row.ground && ((ticks(row) && !row.heals && !row.circles) || !!row.healCutPm || row.slowPm > 0 || row.silence === true || row.stuns === true
   || row.parry === true || row.takenPm > 0 || row.dealtPm < 0 || row.armorPm < 0);
 
 /** A HARMFUL row on a hero (a cleanse takes it off, src/core/hunt/heal-rules.js). A row with a `counter` goes for that ability alone. */
@@ -573,13 +576,13 @@ const ULTIMATE = Object.freeze(['sureFor', 'tornMs', 'shoves', 'sweeps', 'echoes
 const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, 'shotPm', ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, 'shotPm', ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter', 'edges', 'circles', 'fallsPm']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, ...ULTIMATE, ...SUPPLIED, 'onHit', 'mark']) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, ...ULTIMATE, ...SUPPLIED, 'onHit', 'mark', 'edges']) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -643,6 +646,10 @@ export function validateStatus(row) {
   if (row.deepens !== undefined && !(row.deepens === true && row.tick && !row.heals && !row.ground && row.maxStacks > 1)) out.push(at + 'deepens is true on a status that ticks its holder in stacks, or absent');
   if (row.gathers !== undefined && !row.releases && !(row.gathers === true && row.castPm && row.maxStacks > 1)) out.push(at + 'gathers is true on a raised next cast in stacks, or absent');
   if (row.keepPm !== undefined && (!Number.isInteger(row.keepPm) || row.keepPm < 1 || row.keepPm > 999)) out.push(at + 'keepPm must be an integer 1..999 (a shell never takes a whole blow)');
+  /* (Spirit Blades', src/data/spirit-blades.js) */
+  if (row.edges !== undefined && !(typeof row.edges === 'string' && ID.test(row.edges) && row.edges !== row.id && row.tick === undefined && Number.isInteger(row.blowPm) && row.blowPm >= 1 && row.blowPm <= 1000 && isElement(row.damageType))) out.push(at + 'edges names the status a raised basic attack lays, beside a blowPm 1..1000 and an element');
+  if (row.circles !== undefined && !(row.circles && Number.isInteger(row.circles.r) && row.circles.r >= 1 && row.circles.r <= 3 && row.tick && !row.heals && !row.ground)) out.push(at + 'circles is { r: 1..3 } on a status that ticks what stands round its holder');
+  if (row.fallsPm !== undefined && !(row.circles && Number.isInteger(row.fallsPm) && row.fallsPm >= 1000 && row.fallsPm <= 5000)) out.push(at + 'fallsPm is a whole permille 1000..5000 on a status that circles');
   if (row.mirrors !== undefined && !(isElement(row.mirrors) && row.counter !== undefined)) out.push(at + 'mirrors is an element, on a status with a counter');
   if (row.counter !== undefined && !(typeof row.counter === 'string' && ID.test(row.counter))) out.push(at + 'counter is an ability id');
   if (row.mark !== undefined && row.mark !== true) out.push(at + 'mark is true or absent');
@@ -664,7 +671,7 @@ export function validateStatus(row) {
   }
   if (row.guard !== undefined && (row.healCutPm === undefined || !isElement(row.guard))) out.push(at + 'guard is an element id on a heal-cutting status');
   /* tierPermille: a ticking row's (required) or a slowing row's (optional), never a fixed one's (Bible §17) */
-  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns && !row.releases) out.push(at + 'only a ticking, a slowing or a thorned status has a tierPermille');
+  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns && !row.releases && !row.edges) out.push(at + 'only a ticking, a slowing or a thorned status has a tierPermille');
   /* THORNS: a tick's own numbers (blowPm, tierPermille, damageType), landed for each blow taken in place of each second */
   if (row.thorns !== undefined && !(row.thorns === true && row.tick === undefined && row.ground === undefined && row.slowPm === undefined && Number.isInteger(row.blowPm) && row.blowPm >= 1 && row.blowPm <= 1000
     && row.tierPermille !== undefined && (row.damageType === PHYSICAL || isElement(row.damageType)))) out.push(at + 'thorns is true beside a blowPm 1..1000, a tierPermille and a damageType, on a status that neither ticks nor slows');
@@ -694,7 +701,7 @@ export function validateStatus(row) {
     }
     if (row.heals === undefined && !(row.lays !== undefined && row.damageType === undefined) && row.damageType !== PHYSICAL && !isElement(row.damageType)) out.push(at + 'damageType must be physical or an element id, got ' + row.damageType);
   } else {
-    for (const k of TICK_FIELDS) if (row[k] !== undefined && !((row.thorns || row.releases) && (k === 'blowPm' || k === 'damageType'))) out.push(at + 'a status that does not tick has no ' + k);
+    for (const k of TICK_FIELDS) if (row[k] !== undefined && !((row.thorns || row.releases || row.edges) && (k === 'blowPm' || k === 'damageType'))) out.push(at + 'a status that does not tick has no ' + k);
   }
   if (row.ground !== undefined) {
     const g = row.ground;

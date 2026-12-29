@@ -788,7 +788,7 @@ const mutants = [
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
   { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0,']] },
-  { name: 'every hero in heavy is paid as a tank', case: 'slope', edits: [['src/core/hunt/amount.js', "tank = disciplineOf(wornRoleKey(eq, items)) === 'shield'", 'tank = true']] },
+  { name: 'every hero in heavy is paid as a tank', case: 'slope', edits: [['src/core/hunt/amount.js', "tank = wornRoleKey(eq, items) === 'shield'", 'tank = true']] },
   { name: 'a shield adds nothing to heavy', case: 'slope', edits: [['src/core/hunt/amount.js', '(tank && split.shieldArmorSteps) || split.armorSteps', 'split.armorSteps']] },
   { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? (tank && split.shieldArmorSteps) || split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },

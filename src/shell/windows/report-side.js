@@ -32,7 +32,7 @@ import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
-import { wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
+import { rarePlans, wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -188,7 +188,15 @@ export function figures(cards, lost, list = cards) {
   ].filter(Boolean) };
 }
 
-/** `figures`'s answer while a hero of the party is still on its way home: how long it was stands, and every sum is a dash until that hero's part is in. */
+const HELD = new WeakMap();
+/** THE HUNT JUST LEFT KEEPS THE FIGURES IT SHOWED (play reviews 2026-12-29: Leave Hunt turned XP, Net Profit and Kills to dashes for a second or more): `sums` of a running hunt
+    are kept on `at`, and stand until its party is home and the final ones are in. Null for another hunt. Pure but for `at`. */
+export const heldSums = (at, cur, sums, coming) => {
+  if (cur && cur.live) HELD.set(at, { id: cur.id, sums });
+  const had = HELD.get(at);
+  return coming && had && cur && had.id === cur.id ? had.sums : null;
+};
+/** `figures`'s answer for a hunt whose figures were not on screen before, while a hero of the party is still on its way home: how long it was stands, and every sum is a dash until that hero's part is in. */
 export const uncounted = (sums) => Object.assign(sums, { net: null, loot: null, figs: sums.figs.map(([k, name, v]) => [k, name, k === 'ms' ? v : '\u2014', '']) });
 
 /** THE LEFT COLUMN ENDS WHERE THE REPORT'S FOOT BEGINS: on a low screen the report rolls as a whole, and the presses of the item picked in Loot Kept lay under the
@@ -215,8 +223,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   seenColumn(root);
   /* ── the header ── */
-  const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(list, lost, told.list) : null;
-  if (coming) uncounted(sums);
+  const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), read = cur ? figures(list, lost, told.list) : null, held = heldSums(root, cur, read, coming), sums = held || read, blank = coming && !held;
+  if (blank) uncounted(sums);
   /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
   const ret = newest ? returnOf(ctx) : null;
   /* a run another hero of the party still fights on (awkward moments B11: "Descent Complete" and Descend Again over a hero in the Catacombs) */
@@ -310,6 +318,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   attr(sec2, 'data-first', st.looked ? null : '1');
   /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
   st.plans = () => (here && !cur.live ? kept.map((r) => wearPress(holds(r), account, r.it, r.to)).filter(Boolean) : []);
+  st.rares = here && !cur.live ? rarePlans(ctx, finds.map((p) => p.id)) : [];
   const plans = new Map(st.plans().map((p) => [p.item, p]));
   /* A BOSS BEATEN FOR THE FIRST TIME (Tyler 2026-12-25: "the boss victory needs a bigger payoff"): what the party did to him, each number the server's own */
   const beat = !fight.length && list.map(bossWon).find(Boolean), named = !!beat && list.some(wonOver);
@@ -358,7 +367,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
   const all = sec2.querySelector('[data-hs-act="rare-don-all"]');
-  prop(all, 'hidden', plans.size < 2); prop(all, 'disabled', st.pending || sc.pending);
+  prop(all, 'hidden', plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', st.pending || sc.pending);
   patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live && !(town && town.waits));
   prop(stow, 'hidden', !here || !pick || !!on || !!gone); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;
@@ -366,8 +375,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* ── Net Profit and what else is worth a line ── */
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
   prop(net, 'hidden', !sums || sums.coins === null || (!!end && end.kind === 'train'));
-  text(net.querySelector('.rp-tot'), coming ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
-  factRow(net.querySelector('.rp-rows'), doc, !coming && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
+  text(net.querySelector('.rp-tot'), blank ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
+  factRow(net.querySelector('.rp-rows'), doc, !blank && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
   /* (the boss the report is headed by is no second line) */
   const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes).filter(([, name]) => !beat || name !== MONSTERS[beat].name);
   prop(high, 'hidden', !lines.length);

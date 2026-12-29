@@ -1275,6 +1275,16 @@ async function pureRules(M, base) {
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
 
+  /* UI-INVITE-OVER (the friends play, 2026-12-27: "H3 will leave when Wren joins" stood after Wren had joined): the line about an invitation goes once it
+     is answered or taken back, and stays while it stands, while one goes out, and when another is sent beside it. */
+  await t('UI-INVITE-OVER', async () => {
+    const { inviteOver } = await import(M.U('src/session/party-sections.js'));
+    const sc = {}, look = (invited, pending = false) => { sc.pending = pending; return inviteOver(sc, { invited }); };
+    const got = [look([]), look(['Wren'], true), look(['Wren']), look(['Wren', 'Bram']), look(['Bram']), look(['Bram']), look([])];
+    const want = [false, false, false, false, true, false, true];
+    return JSON.stringify(got) === JSON.stringify(want) || 'an invitation reads as over ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
   /* AL-JOIN-SAID (first-hour audit 2026-12-18: a Join the server refused made the toast vanish with no word, its invite gone with the refusal's own
      re-read): the reason stands on a line of its own, every time; a Join that worked says who joined, one still walking home says so. */
   await t('AL-JOIN-SAID', async () => {
@@ -1535,6 +1545,7 @@ async function pureRules(M, base) {
     const w1 = M.PEL.warnedOf(pa, fay, note, who), w2 = M.PEL.warnedOf(pa, ivo, note, who);
     if (!w1 || w1.names !== 'Fay and Ivo' || w1.go !== 3 || w2.go !== 3 || !w2 || w1.seat !== w2.seat || w1.party !== PAIR) return 'the stepped-out pair reads ' + JSON.stringify([w1, w2]);
     if (M.PW.noticeWords(note, { name: w1.names }) !== 'Bryn joined, so Fay and Ivo stepped out to make room') return 'the line reads ' + JSON.stringify(M.PW.noticeWords(note, { name: w1.names }));
+    if (!/button: t\('party\.room_hunt', \{ names: w\.names \}\), go: w\.go/.test(readFileSync(new URL('../src/shell/alerts.js', import.meta.url), 'utf8'))) return 'the press names nobody: it opens the hunts of the pair, not of the friend';
     return true;
   });
 

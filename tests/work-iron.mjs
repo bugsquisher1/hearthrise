@@ -48,7 +48,7 @@
 //         the time left; Storage short of slots for the goods and materials, which holds Start off with the reason only when the server must refuse it (kinds kept for Market listings
 //         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
 //   WK-20 FOOD OPENS ON ABOUT TWO HUNTING DAYS of the party's own use (played through 2026-12-24: 20,878 shrimp, enough for 1006 hours), its order the server's; Max is one press
-//         away and stays; the next visit to the job keeps the player's Max; a job that is no food opens on its max, and one the server will not price for two days opens on its max
+//         away and stays; the next visit to the job, and the next hero put on it, keeps the player's Max; a job that is no food opens on its max, and one the server will not price for two days opens on its max
 //   WK-22 WORK TAKES THE ROOM AT ITS SIDES (Tyler 2026-12-26: "take up more room so you don't have to scroll as much"): nine jobs in view at 1920 and 2560x911 and four at 1366x768, the
 //         order whole with no scroll, four materials named in full, no part on another, in a hunt and in town, in English, Portuguese and Polish; in a hunt above the action bar
 //   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
@@ -355,7 +355,8 @@ async function checks(overrides, shots, opts) {
         await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
         await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);
         const read = () => page.$eval(W + '.wk-board', (b) => ({ line: b.querySelector('.wk-supply').hidden ? '' : b.querySelector('.wk-supply-w').textContent, press: [...b.querySelectorAll('.wk-go button')].map((e) => e.textContent).join(), start: !b.querySelector('.wk-start').disabled }));
-        const was = await read();
+        const was = await read(), row = await page.$eval(W + '[data-hs-act="wjob"][data-id="meal_b1"] .wk-job-line', (e) => e.textContent);
+        if (row !== 'Held by Berta') fails.push('WK-16 the job\'s row reads "' + row + '" with its Turnips in Berta\'s bag');
         await shot(page, 'work-iron-held');
         if (!/Turnip.*Berta: 240$/.test(was.line) || was.press !== 'Move to Storage' || was.start) fails.push('WK-16 with 240 Turnips in Berta\'s bag the board reads ' + JSON.stringify(was));
         else {
@@ -973,6 +974,28 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-20 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    /* WK-20 MAX GOES WITH THE PLAYER TO THE NEXT HERO (a player's report, 2026-12-28: every hero put on Cooking, ~40,000 raw fish left in the morning). The first
+       hero has little Work Time left, the next a whole day: Max pressed on the first is Max on the next, never two days of food */
+    if (runs('WK-20')) {
+      const FEW = 1500, MAX = 20878, most = (slot) => (slot === 1 ? MAX : FEW);
+      const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { account(e); e.hero_slots = [0, 1, 2]; e.account = { ...e.account, max_concurrent: 4 }; e.inventory = { shrimp: 40000, copper_ore: 14 }; } });
+      s.answer = {
+        hr_trade_job_quotes: (b) => { const tj = JSON.parse(JSON.stringify(s.env.trade_jobs)), n = most(b.p_slot); tj.recipes[0].order = order(n, n, 1, n, { shrimp: n }, s.env.now, 1.7); return quotesAnswer(tj, s.env.now, s.version); },
+        hr_trade_order_quote: (b) => ({ ok: true, at: s.env.now, recipe: b.p_recipe, order: order(b.p_amount, b.p_amount, 1, most(b.p_slot), { shrimp: b.p_amount }, s.env.now, 1.7) }) };
+      const next = W + '[data-hs-act="whero"][data-slot="1"]', amount = () => page.$eval(W + '.wk-num', (e) => e.value);
+      if (!up || !(await openWork(page)) || !(await wait(page, (q) => !!document.querySelector(q), next, 8000))) fails.push('WK-20 the Work window did not open on two heroes');
+      else {
+        await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 400);
+        await click(page, '[data-hs-act="wamt"][data-n="max"]', 400);
+        const first = await amount();
+        await page.click(next); await page.waitForTimeout(900);
+        const second = await amount();
+        await click(page, '.wk-start', 500);
+        const st = asked(s, 'hr_trade_order_start').map((x) => [x.p_slot, x.p_amount].join());
+        if (first !== whole(FEW) || second !== whole(MAX) || st.join('|') !== '1,' + MAX) fails.push('WK-20 Max on one hero, then the next, reads ' + JSON.stringify({ first, second, st }));
+      }
+      await ctx.close();
+    }
     /* WK-22 the owner's screens over a hunt with both rows of the action bar open, an imbuement of four materials on the board, nine jobs in the list */
     if (runs('WK-22')) for (const [viewport, lang, where] of [[{ width: 1920, height: 911 }], [{ width: 2560, height: 911 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pt-BR'], [{ width: 1366, height: 768 }, 'pl-PL'], [{ width: 1920, height: 911 }, 'pl-PL', 'in town'], [{ width: 1366, height: 768 }, null, 'in town'], [{ width: 1366, height: 641 }, null, 'in town'], [{ width: 1280, height: 593 }, null, 'in town']]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : '') + ' ' + (where || 'in a hunt'), wide = viewport.width >= 1920, low = viewport.height < 700;
@@ -1094,11 +1117,13 @@ const MUTANTS = [
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
     ['WK-20 food opens on the most the ingredients make', 'src/shell/windows/work-iron/order.js', "running || r.trade !== 'cooking' ||", "running || r.trade !== 'none' ||"],
-    ['WK-20 Max goes back to two days on the next visit', 'src/shell/windows/work-iron/order.js', "if (view.asked && view.asked.id === r.id && view.asked.n >= o.whole.max) return;", ""],
+    ['WK-20 Max goes back to two days on the next visit', 'src/shell/windows/work-iron/order.js', "if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;", ""],
+    ['WK-20 Max on one hero is a number on the next', 'src/shell/windows/work-iron/order.js', "(view.asked.max || view.asked.n >= o.whole.max)", "(view.asked.n >= o.whole.max)"],
     ['WK-20 an amount the server will not price holds Start off', 'src/shell/windows/work-iron/order.js', "if (g.picked && g.amount === n && !g.order) pickAmount(", "if (false) pickAmount("],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
     ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
     ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderOf(", "const holder = false ? holderOf("],
+    ['WK-16 the job\'s row says only Missing Materials', 'src/shell/windows/work-iron/body.js', 'return h && !opensNow(r) ?', 'return false ?'],
     ['WK-16 the press does nothing', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }", "if (action === 'tjob-fetch') return true;"],
     ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
     ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],

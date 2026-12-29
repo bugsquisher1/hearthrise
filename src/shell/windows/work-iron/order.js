@@ -101,12 +101,14 @@ export function pickFor(ctx, st, view, r, n, repaint) {
 
 /* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
    for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
-   two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price. */
+   two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price.
+   MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): Max on a hero with 2h of Work Time left was kept as 2,719, so the
+   next hero, with a whole day left, opened on 1,138 and stood idle all night beside 37,000 raw fish. */
 const OPEN_DAYS = 2;
 function openOnDays(ctx, st, view, r, running) {
   const cs = st.cs, o = rowOrderOf(cs, r), first = mealNow(cs), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '') + (first ? '|first' : '');
   if (running || r.trade !== 'cooking' || o.picked || !o.order || view.opened === key) return;
-  if (view.asked && view.asked.id === r.id && view.asked.n >= o.whole.max) return;
+  if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;
   const sup = supplyOf(st, r, o.order.made), day = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'];
   if (!sup && !first) return;
   view.opened = key;
@@ -398,7 +400,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   /* the cover bar and its line: a supply over the party's hunting day, goods over the hero's work day */
   const day = st.day, dayMs = sup ? STAMINA_MAX_MS[day && day.premium ? 'premium' : 'free'] : day ? day.capMs : null;
   const coverMs = sup ? sup.ms : f.ok ? f.lenMs : 0, segs = dayMs ? Math.max(1, Math.round(dayMs / 3600000)) : 0;
-  const pressed = view.asked && view.asked.id === r.id ? view.asked.n : null, wantMs = pressed && f.made > 0 && pressed > f.made ? coverMs * (pressed / f.made) : coverMs;
+  const pressed = view.asked && view.asked.id === r.id && !view.asked.max ? view.asked.n : null, wantMs = pressed && f.made > 0 && pressed > f.made ? coverMs * (pressed / f.made) : coverMs;
   markup(order.querySelector('.wk-cover'), segs && coverMs > 0 ? coverHtml(coverMs / 3600000, wantMs / 3600000, segs) : '');
   prop(order.querySelector('.wk-cover'), 'hidden', !(segs && coverMs > 0));
   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
@@ -561,9 +563,9 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
     else if (view.asked.n > 0 && r.each) el.value = whole(lotAmount({ lot: r.each.lot, max: Infinity }, view.asked.n) || r.each.lot);
     repaint(); return true; } return false; }
   if (ev.type !== 'click') return false;
-  if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n) }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
+  if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n), max: n === 'max' }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
   if (action === 'wamt-step' && !(f.max > 0) && r.each) { const lot = r.each.lot; view.asked = { id: r.id, n: Math.max(lot, plannedOf(view, r, st.held) + Number(el.getAttribute('data-d')) * (lot > 1 ? lot : 10)) }; repaint(); return true; }
-  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
+  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max, max: true } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
   if (action === 'stop-training') { runIntent(sc, repaint, () => stopTraining(cs), t('training.busy_stop'), () => '', cs); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */

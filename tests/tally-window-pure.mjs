@@ -228,7 +228,10 @@ async function pure(base) {
     /* TW-19 (audit 2026-11-29 R-28): the once note names the piece two tasks share, and every board row says how long its count hunts,
        so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
     const once = M.TW.onceWords(new Set(['adept_helmet']));
-    if (once !== 'First Task Bonus: Adept Hat' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
+    if (once !== 'First Completed Task Only: Adept Hat' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
+    /* ...and a held task that shares its piece says so in its own reward line (tutorial play 2026-12-28: three read "and Bronze Platelegs", one paid them) */
+    const held = [M.TW.pickOnce({ kind: 'piece', item: 'adept_helmet', qty: 1 }, new Set(['adept_helmet'])), M.TW.pickOnce({ kind: 'piece', item: 'adept_helmet', qty: 1 }, new Set()), M.TW.pickOnce({ kind: 'material', item: 'slime_gel', qty: 4 }, new Set(['slime_gel']))].join('|');
+    if (held !== 'an Adept Hat (first completed task only)|an Adept Hat|4 Slime Gel') fails.push('TW-19 a shared piece in a held task reads ' + JSON.stringify(held));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
       four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
     if (rats !== 'Level 1, about 2m' || poachers !== 'Level 16, about 2h' || four !== 'Level 16, about 25m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
@@ -355,7 +358,7 @@ const MUTANTS = [
   ['take carries a count', 'src/session/tally-intents.js', "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_idem: newIdem() }", "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_count: 1, p_idem: newIdem() }"],
   /* TW-13 a first visit (fresh-account play 11-13) */
   ['the weight that suits is said twice', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');", "  if (!tally.weight) return suggest ? suggest.words : t('tally.no_weight');"],
-  ['a first Take guesses with nothing to go on', 'src/shell/windows/tally.js', "const weight = wears || WEIGHT_FOR_ROLE[role] || null;", "const weight = wears || WEIGHT_FOR_ROLE[role] || 'heavy';"],
+  ['a first Take guesses with nothing to go on', 'src/shell/windows/tally.js', "const weight = wears || suitedWeight(role, ITEMS[(worn || {}).weapon]);", "const weight = wears || suitedWeight(role, ITEMS[(worn || {}).weapon]) || 'heavy';"],
   /* TW-14: her line per state (mocks 2026-11-11) */
   ['her line counts one kill more than the server', 'src/shell/windows/tally.js', "{ down: whole(open.kills), left: whole(open.target - open.kills) }", "{ down: whole(open.kills + 1), left: whole(open.target - open.kills - 1) }"],
   ['her line is the same in every state', 'src/shell/windows/tally.js', "  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);", "  return t('tally.say_none');\n  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);"],
@@ -364,6 +367,7 @@ const MUTANTS = [
   /* TW-15, TW-17: the once note's reader and the creature's head */
   ['the weight that suits stays English', 'src/shell/windows/tally.js', 'const said = lower(weightWord(weight));', 'const said = weight;'],
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
+  ['a held task promises a piece another held task takes', 'src/shell/windows/tally.js', '&& once && once.has(pick.item) ?', '&& false ?'],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
   /* TW-22: the daily board */
   ['her pay line forgets Storage', 'src/shell/windows/tally.js', "if (justPaid && paid && (paid.stored || []).length) return paidStoredSay(paid);", ''],

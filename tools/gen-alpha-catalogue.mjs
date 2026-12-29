@@ -93,7 +93,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The armory also sells the Banded Scythe, Javelin and Grimoire at its hours of wage; no other row moves. ORDER: after 2930. */
 /* 3363-master-alpha-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 2931 is APPLIED history and this forward file carries it whole. The armory also
    sells the five Level 30 rings and earrings; no other row moves. ORDER: after 3362. */
-export const OUT_NAME = '3363-master-alpha-catalogue.generated.sql';
+/* 3570-spirit-blades-alpha-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3363-master-alpha-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3570-spirit-blades-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */

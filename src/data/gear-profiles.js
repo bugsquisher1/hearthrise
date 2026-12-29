@@ -103,6 +103,8 @@ export const GEAR_PROFILES = Object.freeze({
   wand: Object.freeze({ curve: 'offense', magicAtkB: 1000, magicStrB: 1071 }),
   /* two hands: aimed closer to the wand than the staff is, with a smaller blow; the rest of what it does is its curses */
   grimoire: Object.freeze({ curve: 'offense', magicAtkB: 833, magicStrB: 935 }),
+  /* two hands' budget: aimed as the scythe is, with a front-row blow (src/data/spirit-blades.js) */
+  spirit_blades: Object.freeze({ curve: 'offense', magicAtkB: 700, magicStrB: 1000 }),
   /* OFF-HANDS: the Mage's book (Magic and a little armor), the shield (armor) */
   spellbook: Object.freeze({ curve: 'offense', magicAtkB: 833, magicStrB: 1131, defB: 714 }),
   shield: Object.freeze({ curve: 'guard', defB: 1000 }),
@@ -131,8 +133,8 @@ export const GEAR_PROFILES = Object.freeze({
      pm      the permille of the profile moved (300, band 200 to 400: a plate body's armor 30% up or down. It was 150 until lane/hunt-drops
              2026-12-20: a cut moved one number a point or two, too small to feel) */
 export const CUT_AIM = Object.freeze({ plate: 'atkB', leather: 'rangeAtkB', cloth: 'magicAtkB',
-  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', scythe: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', javelin: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB', grimoire: 'magicAtkB' });
-export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', scythe: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', javelin: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB', grimoire: 'magicStrB' });
+  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', scythe: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', javelin: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB', grimoire: 'magicAtkB', spirit_blades: 'magicAtkB' });
+export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', scythe: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', javelin: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB', grimoire: 'magicStrB', spirit_blades: 'magicStrB' });
 export const GEAR_CUTS = Object.freeze({
   reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300 }),
   fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300 }),

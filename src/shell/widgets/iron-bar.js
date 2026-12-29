@@ -23,6 +23,7 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
+import { heldDistance } from '../../data/hunt-roles.js';
 import { ABILITY_LANES } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
@@ -120,7 +121,7 @@ function patchControlsRail(el, cs, s) {
   word('stance', s && HUNT_STANCES[s.stance] ? HUNT_STANCES[s.stance].label : '–');
   const unnamed = !set || /^Preset \d+$/.test(set.name);
   word('preset', !s ? '–' : unnamed ? String(s.preset + 1) : set.name);   // under its label Loadout
-  word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: s.distance }));
+  word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: heldDistance(s.role, s.distance) }));
   word('more', t('hud.more'));
   const pop = el.querySelector('.hi-pop.is-preset');
   if (SETS.body && pop.classList.contains('is-open')) SETS.body.patchLoadouts(pop.querySelector('.hi-sets'), NOW.get(el).ctx);

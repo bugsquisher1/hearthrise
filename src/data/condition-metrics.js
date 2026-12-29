@@ -56,6 +56,7 @@
 import { HUNT_ROLES } from './hunt-roles.js';
 import { STATUSES } from './statuses.js';
 import { ABILITIES } from './abilities.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 import { loc } from './lang.js';
 import { ATTACK_SWITCH, attacksOn } from './foe-attacks.js';
 
@@ -172,6 +173,12 @@ export const METRICS = Object.freeze([
   /* the stacks of one stacking status on the hero's own target: "your target has at least 3 Bleed stacks" */
   Object.freeze({ id: 'target_stacks', say: 'your target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
     range: Object.freeze([0, STACK_MAX]), subject: STACKS }),
+  /* SPIRIT BLADES (Tyler 2026-12-27: "make blade management a combat rule"): how many circle the hero now, and how many are out. A hero that holds
+     none fails both. Only while the weapon is live */
+  ...(SPIRIT_BLADES.live ? [
+    Object.freeze({ id: 'blades_home', say: 'you have', tip: 'Blades home', unit: noun('blade home', 'blades home'), value: 'count', ops: NUM, range: Object.freeze([0, SPIRIT_BLADES.count]) }),
+    Object.freeze({ id: 'blades_away', say: 'you have', tip: 'Blades away', unit: noun('blade away', 'blades away'), value: 'count', ops: NUM, range: Object.freeze([0, SPIRIT_BLADES.count]) }),
+  ] : []),
   /* the last ability this hero cast in this hunt ON THE SLOT'S OWN LANE (a supply slot or a stop rule: on any lane), so a Mark between two
      strikes never breaks a rotation (abilities.js fire writes it; persisted with the world): "your last move is Rend" */
   Object.freeze({ id: 'last_move', say: 'your last move', tip: 'Last move', value: 'move', ops: Object.freeze(['eq', 'ne']) }),

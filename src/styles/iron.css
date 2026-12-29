@@ -738,7 +738,7 @@
 :root[data-ui="iron"] .hw-menu { max-width: calc(180 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-launch-menu { min-width: calc(116 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hw-mi, .hs-launch-item) { min-height: calc(15 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .hs-launch-item { min-height: clamp(26px, (100vh - var(--menu-off, 314px)) / 12, 17 * var(--m-ap)); }   /* the Town menu's twelve rows stand whole on a low screen: Hearth Chest and Work lay under its edge with no sign of them (week audit 114) */
+:root[data-ui="iron"] .hs-launch-item { min-height: clamp(26px, (100vh - var(--menu-off, 314px)) / 12, 17 * var(--m-ap)); }   /* the Places menu's twelve rows stand whole on a low screen: Hearth Chest and Work lay under its edge with no sign of them (week audit 114) */
 :root[data-ui="iron"] :is(.hw-mi, .hs-launch-item):is(:hover, :focus-visible):not(:disabled) { color: var(--k-btn-hover); background: var(--k-rule-dark); }
 :root[data-ui="iron"] .hw-mi:focus-visible { outline: 0; box-shadow: inset calc(1.5 * var(--m-ap)) 0 0 var(--k-bronze); }
 :root[data-ui="iron"] .hw-mi:disabled { color: var(--k-btn-off); }

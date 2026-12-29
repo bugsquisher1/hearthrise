@@ -1436,10 +1436,10 @@ const cases = {
     const roll = say(atL(M.tut.ROLL_LEVEL, 'weighhouse'));
     if (!roll || roll.id !== 'roll_of_honor' || roll.title !== 'Leaderboards' || M.tut.coachIcon(roll, () => false) !== 'honor') return 'the Leaderboards card reads ' + JSON.stringify(roll);
     /* THE BURNING TOWER (QA gate 2026-11-17: only a click on the Hearth opened it): one card at its Level while the server sends the Tower's
-       section, its way the Town menu's line; never with the switch off, below its Level, once read, or once the record holds a floor */
+       section, its way the Places menu's line; never with the switch off, below its Level, once read, or once the record holds a floor */
     const atTower = (n, best, ...read) => ({ ...atL(n, 'weighhouse', 'roll_of_honor', ...read), towerBest: best });
     const tc = say(atTower(M.tut.TOWER_LEVEL, 0));
-    if (!tc || tc.id !== 'burning_tower' || tc.title !== 'The Burning Tower' || !/Open the Town menu and pick Burning Tower\.$/.test(tc.text) || !tc.gotIt || M.tut.coachIcon(tc, () => false) !== 'tower')
+    if (!tc || tc.id !== 'burning_tower' || tc.title !== 'The Burning Tower' || !/Open the Places menu and pick Burning Tower\.$/.test(tc.text) || !tc.gotIt || M.tut.coachIcon(tc, () => false) !== 'tower')
       return 'at its Level the Tower card reads ' + JSON.stringify(tc && { id: tc.id, title: tc.title, text: tc.text });
     if ((say(atTower(M.tut.TOWER_LEVEL - 1, 0)) || {}).id === 'burning_tower') return 'the Tower card came below its Level';
     if ((say(atTower(M.tut.TOWER_LEVEL, null)) || {}).id === 'burning_tower') return 'the Tower card came with the Tower switched off';
@@ -1487,14 +1487,14 @@ const cases = {
     const id = (land, more) => (at(land, more) || {}).id;
     if (id({ ready: {}, empty: 1 }) !== 'plant_land') return 'one plot planted, one bare, seeds held: the card is ' + id({ ready: {}, empty: 1 });
     /* PLANT YOUR LAND WAITS FOR TOWN AND SAYS WHERE (audit 2026-11-18 A4: two minutes into the first hunt it asked for a seed "in each empty
-       plot" with no word on where the land is). In the Cellar it is never the card; in town it names the way, the Town menu's Farm, and rings it. */
+       plot" with no word on where the land is). In the Cellar it is never the card; in town it names the way, the Places menu's Farm, and rings it. */
     const cellar = (more) => M.tut.currentCard(tutAt(M, T, 2, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']), land: { ready: {}, empty: 2 }, ...(more || {}) }));
     for (const read of [new Set(), new Set(['bar_intro']), new Set(['bar_intro', 'rats_count'])]) {
       if ((cellar({ read }) || {}).id === 'plant_land') return 'two minutes into the first hunt the coach asks for a seed (read: ' + [...read].join(', ') + ')';
     }
     const card = at({ ready: {}, empty: 2 }, { landPlanted: false, tradeXp: { farming: 0, cooking: 0 }, skillXp: { melee: 0 } });
     const said = card ? M.tut.cardFor(card, tutAt(M, T, 2, { visited: new Set(['mill_cellar']) })) : null;
-    if (!said || said.id !== 'plant_land' || !/^Open the Town menu, select Farm \(J\) /.test(said.text)) return 'in town the farm card reads ' + JSON.stringify(said && [said.id, said.text]) + ' (it names the Town menu\'s Farm)';
+    if (!said || said.id !== 'plant_land' || !/^Open the Places menu, select Farm \(J\) /.test(said.text)) return 'in town the farm card reads ' + JSON.stringify(said && [said.id, said.text]) + ' (it names the Places menu\'s Farm)';
     if (M.tut.coachIcon(card, () => false) !== 'farm') return 'the farm card does not ring the Farm\'s way with its window shut';
     if (id({ ready: {}, empty: 0 }) === 'plant_land') return 'every open plot planted, yet "Plant your land" is still up';
     if (id({ ready: {}, empty: 1 }, { bag: { ...M.kit.START_INVENTORY, turnip_seed: 0 } }) === 'plant_land') return 'no seed left to plant, yet "Plant your land" is still up';
@@ -1559,7 +1559,7 @@ const cases = {
     const { ringPlan } = await import(pathToFileURL(join(M.root, 'src/shell/launcher-coach.js')).href + V);
     {
       const plan = ringPlan(sw, { open: () => false });
-      if (plan[0] !== '[data-hs-group="town"]' || /leave|rule-hunt-on/.test(plan.join())) return 'Town Work rings ' + JSON.stringify(plan) + ', want the Town menu and never Leave Hunt (it takes all four home)';
+      if (plan[0] !== '[data-hs-group="town"]' || /leave|rule-hunt-on/.test(plan.join())) return 'Town Work rings ' + JSON.stringify(plan) + ', want the Places menu and never Leave Hunt (it takes all four home)';
     }
     const home = { huntId: null, endReason: 'left', roster: roster(true) };
     if (id(home) !== 'cook_party') return 'home from the Sewer with no job the card is ' + id(home) + ', not Cook food';

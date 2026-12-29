@@ -54,7 +54,7 @@ async function planted(over) {
 const OPEN = () => { const b = document.querySelector('[data-hs-open="inventory"]'), c = b.cloneNode(true); c.setAttribute('data-hs-open', 'arena'); b.after(c); c.click(); c.remove(); };
 const tab = (page, id) => page.evaluate((x) => document.querySelector('[data-hs-act="ar-tab"][data-id="' + x + '"]').click(), id);
 /* 'Eld' came to this account's party and lost: side 1 won */
-const SIDE = (names) => ({ after: 'nearest', heroes: ['shield', 'sword', 'ranged', 'restoration'].map((weapon) => ({ weapon, target: 'leader' })), people: names.map((name) => ({ name, outfit: null, colors: {}, glow: null })) });
+const SIDE = (names) => ({ after: 'nearest', heroes: ['shield', 'spirit_blades', 'ranged', 'restoration'].map((weapon) => ({ weapon, target: 'leader' })), people: names.map((name) => ({ name, outfit: null, colors: {}, glow: null })) });
 const MET = { id: 'met-1', at: Date.now(), mode: 'ranked', seed: 'met', side: 1, ms: 52000, winner: 1, places: [2, 1], why: 'fell', left: [0, 0, 0, 0, 0, 40, 0, 0], ranked: { was: 1014, now: 1018 }, tally: Array.from({ length: 8 }, () => ({ damage: 10, healing: 0, taken: 10, kills: 0, deaths: 0 })), parties: [SIDE(['Eld', 'Fay', 'Gus', 'Hew']), SIDE(['Bram', 'Mira', 'Wren', 'Cass'])] };
 const RANKED = { me: { rating: 1014, won: 1, lost: 0, drawn: 0, held: 0, beaten: 0, left: 9, rank: 1 }, top: [], ends: Date.now() + 8.64e7, ok: true };
 
@@ -111,7 +111,7 @@ async function checks(overrides, shots, opts = {}) {
 const WIN = 'src/shell/windows/arena.js', CSS = 'src/styles/arena.css';
 const MUTANTS = [
   ['AI-SIZE a low window draws the pit at half', 'src/shell/arena-watch.js', 'if (z >= 1 && !small()) return { zoom: Math.floor(z / STEP) * STEP', 'if (!small()) return { zoom: Math.max(STEP, Math.floor(z / STEP) * STEP)'],
-  ['AI-WEAPON a hero starts on a sword', WIN, "return w && ARENA_WEAPONS.includes(w) ? w : 'sword';", "return 'sword';"],
+  ['AI-WEAPON every hero starts on Spirit Blades', WIN, "return w && ARENA_WEAPONS.includes(w) ? w : 'spirit_blades';", "return 'spirit_blades';"],
   ['AI-FITS the target is under the edge', CSS, '  :root[data-ui="iron"] .ar-mine { margin-bottom: -44px; }', '  :root[data-ui="iron"] .ar-mine { margin-bottom: 0; }'],
   ['AI-MET a challenge reads as the challenger’s', WIN, 'outcomeOf(m, m.side), others = m.parties.filter((_, n) => n !== m.side)', 'outcomeOf(m, 0), others = m.parties.slice(1)'],
   ['AI-RUNNER a hero reads its own job, not what it does', WIN, "'arena.job_' + arenaJobs(mine)[i]", "'arena.job_' + h.job"],

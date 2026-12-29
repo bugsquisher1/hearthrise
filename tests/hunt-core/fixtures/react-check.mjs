@@ -26,7 +26,7 @@ export const REACT_ON = Object.freeze(['hit', 'crit', 'kill', 'hit_taken', 'ally
 /* (lane/signatures-batch-4: `taunt` the moment's monster, on another hero of the side and held by no Challenge, turns on the hero for `ms`;
    `role` the moment's monster plays that monster role, its striker for a blow at a hero; a status's `at: 'lowest'`, the monster attacking
    the lowest hero of the side) */
-export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt', 'answer']);
+export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt', 'answer', 'fly']);
 const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms', 'capMs', 'clockMs', 'per', 'row', 'melee', 'free', 'to', 'status', 'r', 'capPm', 'has', 'belowPm', 'what',
   'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within', 'mine', 'while']);
 /* WHERE A DOER LANDS (`to`), by doer (lane/signatures-batch-3): a heal to 'self' (pm of its max health), the 'lowest' ally (pm of the moment's
@@ -47,9 +47,9 @@ export function reactProblems(e, moves = null) {
   if (!REACT_ON.includes(e.on)) out.push('react on ' + e.on + ' is not one of ' + REACT_ON.join(', '));
   if (!REACT_DO.includes(e.do)) out.push('react do ' + e.do + ' is not one of ' + REACT_DO.join(', '));
   if ((e.do === 'cast' || e.do === 'reset') && (typeof e.move !== 'string' || (e.move !== '*heal' && moves && !moves.includes(e.move)))) out.push('a ' + e.do + ' names a live move or *heal');
-  if (['mana', 'heal', 'shield', 'echo', 'carry', 'burst', 'reflect', 'answer'].includes(e.do) && !(Number.isInteger(e.pm) && e.pm > 0 && e.pm <= 1000)) out.push('a ' + e.do + ' reaction carries pm 1..1000');
-  if (e.do === 'burst' && !(Number.isInteger(e.r) && e.r >= 1 && e.r <= 8)) out.push('a burst names its reach r');
-  if (e.r !== undefined && !['carry', 'burst', 'status'].includes(e.do)) out.push('a reach r is a carry\'s, a burst\'s or a status\'s');
+  if (['mana', 'heal', 'shield', 'echo', 'carry', 'burst', 'reflect', 'answer', 'fly'].includes(e.do) && !(Number.isInteger(e.pm) && e.pm > 0 && e.pm <= 1000)) out.push('a ' + e.do + ' reaction carries pm 1..1000');
+  if (e.do === 'burst' || e.do === 'fly') if (!(Number.isInteger(e.r) && e.r >= 1 && e.r <= 8)) out.push('a ' + e.do + ' names its reach r');
+  if (e.r !== undefined && !['carry', 'burst', 'status', 'fly'].includes(e.do)) out.push('a reach r is a carry\'s, a burst\'s or a status\'s');
   if (e.do === 'status' && e.r !== undefined && !(Number.isInteger(e.r) && e.r >= 1 && e.r <= 8)) out.push('a status\'s reach r is 1..8 tiles of the hero');
   if (e.capPm !== undefined && !['carry', 'shield'].includes(e.do)) out.push('capPm caps a carry or a shield');
   if (e.do === 'shield' && e.capPm !== undefined && !(Number.isInteger(e.capPm) && e.capPm >= e.pm && e.capPm <= 1000)) out.push('a shield\'s cap capPm is pm..1000');
@@ -60,7 +60,8 @@ export function reactProblems(e, moves = null) {
   if (e.marked !== undefined && e.marked !== true) out.push('marked is true or absent');
   /* `itself`: the named move's own row only, never the row of another weapon that took over from it (abilities.js `takes`) */
   if (e.itself !== undefined && !(e.itself === true && typeof e.of === 'string')) out.push('itself is true beside of, or absent');
-  if (e.of !== undefined && (typeof e.of !== 'string' || (moves && !moves.includes(e.of)))) out.push('a reaction reads the moments of a live move (of)');
+  /* ('basic' is every basic attack's own name, no move's: The Fourth Blade) */
+  if (e.of !== undefined && !(e.of === 'basic' && e.itself === true) && (typeof e.of !== 'string' || (moves && !moves.includes(e.of)))) out.push('a reaction reads the moments of a live move (of)');
   if (e.to !== undefined && !(REACT_TO[e.do] || []).includes(e.to)) out.push('a ' + e.do + ' lands to ' + (REACT_TO[e.do] || ['nowhere']).join(' or '));
   for (const k of ['single', 'boss', 'alone']) if (e[k] !== undefined && e[k] !== true) out.push(k + ' is true or absent');
   if (e.family !== undefined && !FAMILIES.includes(e.family)) out.push('a reaction reads the moments of a rune family (family)');

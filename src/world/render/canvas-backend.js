@@ -320,6 +320,23 @@ export function createCanvasBackend(o) {
     }
   }
 
+  /* LIGHTS THAT STAND AMONG THE BODIES (compose.js `stands`): each over the frame's dark, less what a body in front of it covers. */
+  const behind = { c: /** @type {any} */ (null), g: /** @type {any} */ (null) }, HALF = 64;
+  function standing(g, list, view) {
+    for (const s of /** @type {any[]} */ (list.stands || [])) {
+      const rects = s.pixels.map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n })), x0 = s.x - HALF, y0 = s.y - HALF;
+      const hid = list.sprites.filter((d) => d.row > s.row && d.set && !d.grey && d.x < x0 + 2 * HALF && d.x + d.w > x0 && d.y < y0 + 2 * HALF && d.y + d.h > y0);
+      if (!hid.length) { pixels(g, rects, view); continue; }
+      if (!behind.c) { behind.c = doc.createElement('canvas'); behind.c.width = behind.c.height = 2 * HALF; behind.g = behind.c.getContext('2d'); behind.g.imageSmoothingEnabled = false; }
+      const own = { ox: x0, oy: y0, w: 2 * HALF, h: 2 * HALF }, b = behind.g;
+      b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, 2 * HALF, 2 * HALF);
+      pixels(b, rects, own);
+      b.globalCompositeOperation = 'destination-out';
+      for (const d of hid) { const q = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d); if (q) drawCut(b, q.img, q.sx, q.sy, d, own); }
+      g.drawImage(behind.c, x0 - view.ox, y0 - view.oy);
+    }
+  }
+
   /* DANGER MARKS (core/mark-shapes.js), on the ground under every actor: the shape's dither (its density the windup's), then its solid line. */
   function dangerMarks(g, list, view) {
     const fill = tone('mark-fill'), line = tone('mark-line');
@@ -945,6 +962,7 @@ export function createCanvasBackend(o) {
     veil(g, list, view);
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
+    standing(g, list, view);
     chipsOf(g, list.chips, view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */

@@ -81,7 +81,7 @@ export async function rules(base) {
       const off = ids.map((id) => ITEMS[id]).find((x) => x.slot !== 'weapon') || null;
       return [set, [...new Set(ids.map((id) => ITEMS[id]).filter((x) => x.slot === 'weapon').map((x) => disciplineOf(roleKeyOf(x, off))))]];
     }));
-    is('FD-ROOMS', 'CONTROL: the ways to start', [starts.size, [...starts.values()].flat()], [9, ['shield', 'dual_axe', 'club', 'destruction', 'ranged', 'crossbow', 'restoration', 'javelin', 'scythe', 'grimoire']]);
+    is('FD-ROOMS', 'CONTROL: the ways to start', [starts.size, [...starts.values()].flat()], [10, ['shield', 'dual_axe', 'club', 'destruction', 'ranged', 'crossbow', 'restoration', 'javelin', 'scythe', 'grimoire', 'spirit_blades']]);
     const slot = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
     const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
     const wind = { metric: 'target_winding_up', op: 'eq', value: true };

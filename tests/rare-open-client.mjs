@@ -147,6 +147,9 @@ async function pure(base) {
   const netOf = (xp, lost) => D.figures([{ ms: 3600000 * 3, xp, xpH: xp / 3, kills: 9, balance: 0, balanceH: 0 }], lost).figs.find((f) => f[0] === 'xp').slice(2);
   /* played 2026-12-24: half the hunt's XP and gold for 20 s, until the last hero was in town */
   is('RC-6 the sums wait for the hero still on its way', (({ figs, net, loot }) => [figs.map((f) => [f[0], f[2], f[3]]), net, loot])(D.uncounted(D.figures([three], 0))), [[['ms', '1h 38m', ''], ['xp', '\u2014', ''], ['net', '\u2014', ''], ['kills', '\u2014', '']], null, null]);
+  /* play reviews 2026-12-29: Leave Hunt turned figures already on screen to dashes: they stand for that hunt until the party is home, and for no other */
+  const card9 = {}, was = D.figures([three, back], 0), held = [D.heldSums(card9, { id: 'h1', live: true }, was, false), D.heldSums(card9, { id: 'h1' }, null, true), D.heldSums(card9, { id: 'h1' }, null, false), D.heldSums(card9, { id: 'h2' }, null, true), D.heldSums({}, { id: 'h1' }, null, true)];
+  is('RC-6 the figures shown stand while the party comes home', held.map((x) => x === was), [false, true, false, false, false]);
   is('RC-6 a death\'s loss is off the rate too', [netOf(1200, 0), netOf(1200, 300), netOf(1200, 2100)], [['1,200', '400 XP/h'], ['900', '300 XP/h'], ['−900', '−300 XP/h']]);
   /* H176: the leader fell, rejoined a few seconds before the end, and its short part took every hourly figure off a 30 minute hunt */
   const half = { ms: 1800000, xp: 1000, xpH: 2000, kills: 60, balance: 500, balanceH: 1000 }, brief = { ms: 20000, xp: 50, xpH: null, kills: 1, balance: 5, balanceH: null }, rates = (l) => D.figures(l, 0).figs.slice(1).map((f) => f[3]);
@@ -349,6 +352,8 @@ const MUTANTS = [
   ['RC-6 today\'s Top Loot moves too', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : ', 'isRareOnly(it) ? -0.5 : '],
   ['RC-6 a trade-off is told as an upgrade (H171)', 'src/shell/windows/report-wear.js', "row.verdict === 'best' ? 'summary.for_upgrade'", "row ? 'summary.for_upgrade'"],
   ['RC-6 a boss killed for the first time is left out', RD, '.sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss))', ''],
+  ['RC-6 the figures shown turn to dashes as the hunt is left', RD, 'if (cur && cur.live) HELD.set(', 'if (false) HELD.set('],
+  ['RC-6 another hunt keeps the last one\'s figures', RD, ' && had.id === cur.id ? had.sums', ' ? had.sums'],
   ['RC-6 one short part takes the rates away (H176)', 'src/shell/windows/report-side.js', 'rated = list.some(has);', 'rated = list.every(has);'],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],

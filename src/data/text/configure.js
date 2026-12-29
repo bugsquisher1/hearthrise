@@ -42,6 +42,8 @@ export const CONFIGURE_TEXT = Object.freeze({
   test_party_cursed: 'Party Is Cursed',
   test_party_poisoned: 'Party Is Poisoned',
   test_target_stacks: 'Target Stacks',
+  test_blades_home: 'Blades Home',
+  test_blades_away: 'Blades Away',
   test_last_move: 'Last Ability',
   /* HOW IT IS COMPARED: a percent, a count, an effect, the last ability */
   pct_lt: 'Below',

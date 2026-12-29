@@ -195,13 +195,14 @@ export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0)
    and a Trait that raises healing). True for armor of a weight the hero's role does not wear, over a piece of its own weight or with one in its bag it can put
    on. Over a bare slot with nothing better at hand it is judged on its numbers. */
 function offRole(item, hero, worn) {
-  if (!offRoleWeight(item.id, hero.role)) return false;
-  return (!!worn && !offRoleWeight(worn.id, hero.role))
-    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role) && !unmetOf(r.id, hero));
+  if (!offRoleWeight(item.id, hero.role, hero.eq.weapon)) return false;
+  return (!!worn && !offRoleWeight(worn.id, hero.role, hero.eq.weapon))
+    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role, hero.eq.weapon) && !unmetOf(r.id, hero));
 }
 
 /* ANOTHER KIND OF WEAPON IS THE PLAYER'S OWN PICK (a player's report, 2026-12-28: a tank went from sword and shield to a wand on one press of Equip). Equip Upgrades never
-   changes the kind (upgrade-pick.js sameHands), so no screen recommends one either: its numbers read as they are. Empty hands have no kind to keep. */
+   changes the kind (upgrade-pick.js sameHands), so no screen recommends one either: with better numbers it is a Trade-off, never an Upgrade
+   (play review 2026-12-29: a club read Upgrade for a scythe hero). Empty hands have no kind to keep. */
 const otherArm = (item, slot, worn) => slot === 'weapon' && !!worn && roleWeaponOf(ITEMS[item.id]) !== roleWeaponOf(ITEMS[worn.id]);
 
 /** May a screen lead the player to put this on, its press lit? A Trade-off only when it gives more than it costs and is armor of the hero's own weight; never another role
@@ -248,7 +249,7 @@ function judge(row) {
   const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.levels > 0 || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.levels < 0 || row.lost.some((tr) => tr.used) || row.freed;
   row.score = row.levels + main.reduce((n, c) => n + c.delta * weighOf(c.key), 0)
     + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
-  row.verdict = up && (down || row.offRole) ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
+  row.verdict = up && (down || row.offRole || row.otherArm) ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
   return row;
 }
 
@@ -256,7 +257,7 @@ export function verdictsFor(item, heroes) {
   const out = (heroes || []).filter(Boolean).map((h) => verdictFor(item, h));
   if (out.length && out[0].slot === 'ammo') return out;
   /* a Signature is Recommended only to a hero whose weapon plays it; for the rest its numbers stay a plain Upgrade (Riverstone Earrings, a Water heal's, for a hammer hero: played 2026-12-25) */
-  const best = out.filter((r) => r.verdict === 'upgrade' && !r.otherArm && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
+  const best = out.filter((r) => r.verdict === 'upgrade' && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
   if (best) best.verdict = 'best';
   return out;
 }

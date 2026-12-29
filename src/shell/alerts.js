@@ -130,8 +130,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
     const w = warned(n), said = noticeLine(n, w ? w.names : who(cs), w && w.heroes ? w.heroes : [cs]);   // a pick over own heroes: one line (party-end-lines.js warnedOf)
     if (!said) continue;
     const line = { id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said, party: w ? w.party : undefined, seat: w ? w.seat : undefined };
-    /* stepped out for a friend: the line's press opens the pair's Hunts on its leader, so they go hunting again (party-end-lines.js steppedOutOf) */
-    if (n.kind === 'room' && w) Object.assign(line, { action: 'hunts', button: t('party.room_hunt'), go: w.go });
+    /* stepped out for a friend: the line's press opens the pair's Hunts on its leader and names them: it is not the friend's party (reviews 2026-12-28) (party-end-lines.js steppedOutOf) */
+    if (n.kind === 'room' && w) Object.assign(line, { action: 'hunts', button: t('party.room_hunt', { names: w.names }), go: w.go });
     out.push(line);
   }
   /* Tamsin's payments (tally-asks.js). */

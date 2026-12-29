@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
+      "rows": 1736,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
-     "carrying": 122,
+     "rows": 125,
+     "carrying": 125,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,11 +2356,11 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
-     "carrying": 78,
-     "distinct": 44,
+     "rows": 125,
+     "carrying": 77,
+     "distinct": 43,
      "low": 150,
-     "high": 8000
+     "high": 8500
     }
    },
    "flags": [
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
+     "rows": 125,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,7 +2488,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
+     "rows": 125,
      "carrying": 68,
      "distinct": 12,
      "low": 2,
@@ -2549,8 +2549,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
-     "carrying": 122,
+     "rows": 125,
+     "carrying": 125,
      "distinct": 18,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2611,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
-      "carrying": 122,
+      "rows": 125,
+      "carrying": 125,
       "distinct": 18,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 195,
       "distinct": 44,
       "low": 6,
@@ -2679,7 +2679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
+     "rows": 125,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,7 +2748,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 18,
       "distinct": 5,
       "low": 3,
@@ -2756,18 +2756,18 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 7,
-      "distinct": 3,
-      "low": 2,
+      "distinct": 2,
+      "low": 3,
       "high": 4
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
-      "carrying": 6,
-      "distinct": 1,
-      "low": 8,
+      "rows": 125,
+      "carrying": 7,
+      "distinct": 2,
+      "low": 6,
       "high": 8
      }
     ]
@@ -3324,7 +3324,7 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "text": "parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),",
+     "text": "parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 3000, maxStacks: 1, parry: true }),",
      "binding": "STATUSES"
     },
     {
@@ -3424,7 +3424,7 @@
     },
     {
      "file": "src/data/roads.js",
-     "text": "export const ALWAYS_ON = Object.freeze({",
+     "text": "export const ALWAYS_ON = Object.freeze(SWORD_ALONE.archived ? {} : {",
      "binding": "ALWAYS_ON"
     },
     {
@@ -3601,15 +3601,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
-      "carrying": 2,
-      "distinct": 2,
-      "low": 3,
-      "high": 1600
+      "rows": 125,
+      "carrying": 0,
+      "distinct": 0,
+      "low": null,
+      "high": null
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3617,11 +3617,11 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
-      "carrying": 1,
-      "distinct": 1,
-      "low": 400,
-      "high": 400
+      "rows": 125,
+      "carrying": 0,
+      "distinct": 0,
+      "low": null,
+      "high": null
      }
     ]
    },
@@ -3675,7 +3675,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
+     "rows": 125,
      "carrying": 4,
      "distinct": 3,
      "low": 9,
@@ -4426,6 +4426,92 @@
    "authored": "38dd2bee40eb49f8"
   },
   {
+   "id": "spell.spirit-blades",
+   "category": "spells",
+   "name": "Spirit Blades: its abilities, their statuses and the guard of a blade at home",
+   "sites": [
+    {
+     "file": "src/data/spirit-blades.js",
+     "text": "guardPm: 40,",
+     "binding": "SPIRIT_BLADES"
+    },
+    {
+     "file": "src/data/spirit-blades.js",
+     "text": "row({ id: 'there_and_back', n: 'There and Back', type: 'primary', takes: 'power_strike', lane: 'offense', cdMs: 6000, mana: 6, target: 'line', len: 3,",
+     "binding": "BLADE_ABILITIES"
+    },
+    {
+     "file": "src/data/spirit-blades.js",
+     "text": "{ id: 'burning_blades', name: 'Burning Blades', key: 'blade_edge', durationMs: 10000, maxStacks: 3, edges: 'burning', blowPm: 420, tierPermille: TIERS, damageType: 'ember' },",
+     "binding": "BLADE_STATUSES"
+    }
+   ],
+   "definition": "three blades circle the hero, each at home taking guardPm off the damage it takes; an ability sends `blades` of them out for awayMs, and hitPm, blowPm and takenPm are read as on every other weapon's rows",
+   "range": "permille above 0; whole ms; an Ultimate Ability is 40 s",
+   "touches": "a hero with Spirit Blades: its damage and what it takes",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-STATUS"
+   ],
+   "reach": {
+    "feeds": 4,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/spirit-blades.mjs",
+      "what": "out-and-home, every-blade and one-for-each",
+      "reads": [
+       "SPIRIT_BLADES"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "the ability rows, the statuses they lay and when the default bar casts them",
+    "homes": [
+     "src/data/spirit-blades.js#SPIRIT_BLADES",
+     "src/data/spirit-blades.js#BLADE_ABILITIES",
+     "src/data/spirit-blades.js#TIERS",
+     "src/data/spirit-blades.js#BLADE_STATUSES",
+     "src/data/rule-subjects.js#BLADE_BAR"
+    ]
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-28, six live parties, Bold at Depth 25): kills -12% to +5% against the best other melee weapon",
+   "authored": "f00c5fe276dee6fd"
+  },
+  {
    "id": "spell.moves-monsters",
    "category": "spells",
    "name": "How far and how many an ability moves or turns: drags, reach, links, turnsMs",
@@ -4497,7 +4583,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4505,15 +4591,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
-      "carrying": 9,
+      "rows": 125,
+      "carrying": 12,
       "distinct": 4,
       "low": 3,
       "high": 7
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4521,7 +4607,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4529,7 +4615,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4588,7 +4674,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 6,
       "distinct": 6,
       "low": 900,
@@ -4596,7 +4682,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4660,7 +4746,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 122,
+     "rows": 125,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5531,15 +5617,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 3,
-      "distinct": 3,
+      "distinct": 2,
       "low": 400,
       "high": 800
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5547,7 +5633,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 122,
+      "rows": 125,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5953,7 +6039,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "text": "blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),",
+     "text": "blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, spirit_blades: 520, neutral: 580 }),",
      "binding": "AMOUNT"
     }
    ],
@@ -6007,7 +6093,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (the fit: .scratch ref-blows on set/v0.2.144 + foundations; the reference Muster four held 608 +- 17 on it, 2 seeds x 4 h)",
-   "authored": "48e091f1d70e1f8c"
+   "authored": "825737f2a10332de"
   },
   {
    "id": "amount.first-bonus",
@@ -10281,12 +10367,12 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.00421 });",
+     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.0021 });",
      "binding": "DEEP_BLOWS"
     }
    ],
    "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
-   "range": "at most 40% at Depth 35: the owner's yes, 2026-12-27",
+   "range": "at most 20% at Depth 35: half of the owner's yes of 2026-12-27, halved 2026-12-28 so nobody hunting past 25 starts dying of it",
    "touches": "how often a hero dies past Depth 25",
    "outcomes": [
     "dps",
@@ -10328,8 +10414,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (tools/real-parties 2026-12-27, forty parties of Levels 50 to 100, Bold, 4 h x 2 seeds): see tools/real-parties/deep-blows.txt",
-   "authored": "c4271f1bc600d2a5"
+   "evidence": "MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt",
+   "authored": "9be6594150bdd7d4"
   },
   {
    "id": "danger.power-skill",
@@ -11753,7 +11839,7 @@
       "key",
       "trophy"
      ],
-     "rows": 531,
+     "rows": 537,
      "distinct": 166,
      "low": 0.0005,
      "high": 0.0762
@@ -12781,7 +12867,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
+      "rows": 1736,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12789,7 +12875,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
+      "rows": 1736,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12871,15 +12957,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
-      "carrying": 1277,
+      "rows": 1736,
+      "carrying": 1315,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
+      "rows": 1736,
       "carrying": 727,
       "distinct": 106,
       "low": -1,
@@ -15904,7 +15990,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
+      "rows": 1736,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -15912,7 +15998,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1698,
+      "rows": 1736,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -20364,7 +20450,7 @@
     "planks",
     "vmul"
    ],
-   "typed": 12
+   "typed": 13
   },
   "src/data/gear-tiers.js#SPELLBOOKS": {
    "pin": "count",
@@ -20402,6 +20488,64 @@
    ]
   },
   "src/data/rule-subjects.js#RAKING_WHEN": {
+   "pin": "count",
+   "keys": [
+    "value"
+   ],
+   "typed": 1
+  },
+  "src/data/spirit-blades.js#SPIRIT_BLADES": {
+   "pin": "count",
+   "keys": [
+    "count",
+    "guardPm"
+   ],
+   "typed": 2
+  },
+  "src/data/spirit-blades.js#BLADE_ABILITIES": {
+   "pin": "count",
+   "keys": [
+    "awayMs",
+    "base",
+    "blades",
+    "cdMs",
+    "darts",
+    "hitPm",
+    "leechPm",
+    "len",
+    "magicXpMult",
+    "mana",
+    "maxHits",
+    "radius",
+    "reach",
+    "selfStacks",
+    "trigger",
+    "unlock",
+    "versions",
+    "whenBelowPct"
+   ],
+   "typed": 83
+  },
+  "src/data/spirit-blades.js#TIERS": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 4
+  },
+  "src/data/spirit-blades.js#BLADE_STATUSES": {
+   "pin": "count",
+   "keys": [
+    "blowPm",
+    "durationMs",
+    "fallsPm",
+    "maxStacks",
+    "takenPm",
+    "tick"
+   ],
+   "typed": 20
+  },
+  "src/data/rule-subjects.js#BLADE_BAR": {
    "pin": "count",
    "keys": [
     "value"
@@ -20982,6 +21126,7 @@
    "keys": [
     "amounts",
     "bierguard_sword",
+    "candle_bearers_blades",
     "capPct",
     "churchyard_scythe",
     "coalbearers_sword",
@@ -20990,6 +21135,7 @@
     "death_roll_grimoire",
     "first_harvest_scythe",
     "first_keepers_staff",
+    "first_spark_blades",
     "firstfell_hatchets",
     "flue_watch_crossbow",
     "hearth_masons_maul",
@@ -21816,11 +21962,12 @@
    "pin": "count",
    "keys": [
     "areaSide",
+    "edgeReach",
     "hitLowPm",
     "manaRegenPctPerMin",
     "pushMaxMs"
    ],
-   "typed": 4
+   "typed": 5
   },
   "src/data/runes.js#RUNE_TIERS": {
    "pin": "count",
@@ -22162,6 +22309,7 @@
     "rune_whetstone",
     "scythe",
     "shieldArmorSteps",
+    "spirit_blades",
     "steel_arrows",
     "steel_bolts",
     "steel_whetstone",
@@ -22169,7 +22317,7 @@
     "sword",
     "wardSteps"
    ],
-   "typed": 41
+   "typed": 42
   },
   "src/core/hunt/amount.js#firstBonus": {
    "pin": "count",
@@ -22775,12 +22923,13 @@
     "banded_javelin",
     "banded_longbow",
     "banded_scythe",
+    "banded_spirit_blades",
     "banded_staff",
     "banded_sword",
     "banded_wand",
     "banded_warhammer"
    ],
-   "typed": 10
+   "typed": 11
   },
   "src/data/banded-armor.js#BOOK": {
    "pin": "count",
@@ -23025,7 +23174,7 @@
    "keys": [
     "·"
    ],
-   "typed": 217
+   "typed": 238
   },
   "src/data/roads.js#HEARTH": {
    "pin": "count",

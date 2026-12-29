@@ -89,7 +89,7 @@ export const MENU_ACCOUNT = Object.freeze([
 ]);
 
 export const LAUNCHER_GROUPS = Object.freeze([
-  Object.freeze({ id: 'town', label: 'Town', glyph: 'uiCastle' }),
+  Object.freeze({ id: 'town', label: 'Places', glyph: 'uiCastle' }),
   Object.freeze({ id: 'social', label: 'Social', glyph: 'uiPeople' }),
   Object.freeze({ id: 'menu', label: 'Menu', glyph: 'navMore', account: MENU_ACCOUNT }),
 ]);
@@ -110,7 +110,7 @@ export const SHELL_WINDOWS = Object.freeze([
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
      name the rest; the icon row keeps the full label. */
   /* WORK IS FOUND (lane/work-discovery, blind audit 2026-12-07: nobody found town work in 85 minutes behind an unlabeled pick): its icon
-     carries its name (`named`), and the Town menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
+     carries its name (`named`), and the Places menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
   /* size l (Work build 2026-12-22): under ?ui=iron the board is the rack, the picked job's order and the Start, a whole board like the
      Market; an M window stops above the dock, which at 1366x768 left it 431 px with the Start below the fold.
      No ironWidth (Tyler 2026-12-26): over a hunt only the sides have room, so it takes the L width and lays the order beside the job (iron-work.css) */
@@ -146,11 +146,11 @@ export const SHELL_WINDOWS = Object.freeze([
     glyph: 'uiSword', width: 420, object: 'ledger' }),
   /* The Burning Tower (Tyler 2026-11-14; the board's "2026-11-14 The Burning Tower"): the climb's start floors, this week's keys and the Hearth
      Chest, one window. Shown only while the server sends the `tower` section (the burning_tower switch); the Great Hearth's tap opens it
-     (src/data/world/stations.js), so does the Havora window's Hearth tab, and so does its line in the Town menu (QA gate 2026-11-17: the
-     Hearth click was its only door); while it is hidden the Hearth opens the bag, as before, and the Town menu has no line for it. */
+     (src/data/world/stations.js), so does the Havora window's Hearth tab, and so does its line in the Places menu (QA gate 2026-11-17: the
+     Hearth click was its only door); while it is hidden the Hearth opens the bag, as before, and the Places menu has no line for it. */
   /* No `rise` (QA pass 11: at 1440x900 it lay over half the action bar): the door's boxes stand side by side under the tower and its column
      (tower.css), so at 1440x900 the rules and the door both read whole above the bar; on a short World it rises as any window does */
-  /* `menuTabs` (QA audit 2026-11-18 N2: the Hearth Chest was reached only through Burning Tower, then Chest): its own line in the Town menu,
+  /* `menuTabs` (QA audit 2026-11-18 N2: the Hearth Chest was reached only through Burning Tower, then Chest): its own line in the Places menu,
      opening the window on its Chest tab */
   Object.freeze({ id: 'tower', place: 'town', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', section: 'tower', orElse: 'inventory',
     glyph: 'uiFlame', size: 'm', ironWidth: 880, width: 660, object: 'ledger', menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })]) }),

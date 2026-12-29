@@ -3,7 +3,7 @@
 //
 // The one recruit press (./recruits-pane.js, 1053-recruits.sql) in a window of its own: each hero to come stands on the stone with the
 // weapon that sets its role and a name the player may leave empty. The server's `recruits` section says how many, at what Level and which
-// roles the party lacks, so those stand picked first; every one of the nine starting weapons may be taken (1214-recruit-way-pick.sql). One
+// roles the party lacks, so those stand picked first; every one of the ten starting weapons may be taken (1214-recruit-way-pick.sql). One
 // press recruits them all. Closing it recruits nobody and keeps what was typed until a reload.
 //
 // IT IS A NEW PLAYER'S FIRST SCREEN (src/app/first-entry.js; Tyler 2026-12-26: "The four heroes start together and fight the rats after one screen"): then its
@@ -34,7 +34,7 @@ import '../../data/text/late/roster.js';
    word: the five held close on the first row, the bow and the three that cast on the second (early.css .rc-ways) */
 const WAYS = Object.freeze({
   tank: Object.freeze({ role: 'tank', word: 'tank' }), javelin: Object.freeze({ role: 'skirmisher', word: 'offtank' }),
-  club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }),
+  club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }), spirit_blades: Object.freeze({ role: 'melee_dps', word: 'melee' }),
   ranger: Object.freeze({ role: 'ranger', word: 'ranger' }), mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), healer: Object.freeze({ role: 'healer', word: 'healer' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));

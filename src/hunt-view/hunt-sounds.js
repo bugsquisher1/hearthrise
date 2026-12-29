@@ -8,7 +8,7 @@
 //                                  A status tick: none
 //                          miss    a blow the viewed hero took on its shield: block
 //                          cast    a Talent's big move, whoever makes one (BIG); a shield or a blade brought up: guard, a ward: ward; the first
-//                                  blow of a Give It Back
+//                                  blow of a Give It Back; the viewed hero's Spirit Blades casts, and anyone's Dead Center (sounds.js BLOW_OF.cast)
 //                          heal    a heal a hero's own ability gave (never a tick or a bite of food): mend
 //                          challenge   the tank's
 //                          spell   a monster draws a heavy attack back: warn. A big one broken off, or its Counter found: broken
@@ -30,7 +30,7 @@
 // Loaded only with the sound watch (src/shell/sound-watch.js, behind src/shell/watch-doors.js's import(), SITE-10): nothing on the
 // town stage imports it. Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { blowSoundOf } from '../data/sounds.js';
+import { blowSoundOf, castSoundOf as bladeCastOf } from '../data/sounds.js';
 import { ABILITIES } from '../data/abilities.js';
 import { isAttack } from '../data/foe-attacks.js';
 import { holdMs } from './big-moves.js';
@@ -41,7 +41,7 @@ const BIG = Object.freeze({ maul: 'topple', meet: 'together', loop: 'whirl', rip
 const GUARD_OF = Object.freeze({ shield: 'guard', sword: 'guard', javelin: 'guard', destruction: 'ward', restoration: 'ward' });
 /* what the hero beside the viewed one holds, by the role key its seat names (src/data/hunt-roles.js ROLE_KEYS), else by its role alone */
 const MATE_WEAPON = Object.freeze({ shield: 'sword', sword: 'sword', axe: 'axe', dual_axe: 'axe', scythe: 'axe', club: 'hammer', hammer: 'hammer', neutral: 'neutral', bow: 'ranged', crossbow: 'ranged', ranged: 'ranged', javelin: 'ranged',
-  staff: 'magic', wand: 'magic', grimoire: 'magic', tank: 'sword', melee_dps: 'sword', ranger: 'ranged', skirmisher: 'ranged', mage: 'magic', healer: 'magic' });
+  staff: 'magic', wand: 'magic', grimoire: 'magic', spirit_blades: 'spirit_blades', tank: 'sword', melee_dps: 'sword', ranger: 'ranged', skirmisher: 'ranged', mage: 'magic', healer: 'magic' });
 /* the last of a Short Fuse's arrows goes off this long before its cast is over (big-moves.js fuseOf) */
 const FUSE_END_MS = 620;
 
@@ -49,6 +49,8 @@ function castSoundOf(ev, r) {
   if (!r.isHero(ev.u)) return null;
   const big = CAST_SOUND[ev.ability] || MOVE_SOUND[ev.how];   // (an Ultimate Ability's own; its file holds the swing, then the blow as it lands)
   if (big) return big;
+  const blades = bladeCastOf(ev.ability);   // (Dead Center's is the swing and the blow, for the whole party)
+  if (blades) return ev.ability === 'dead_center' || ev.u === r.viewed ? blades : null;
   if (!ev.plain) {
     if (ev.leap) return 'slam';
     if (ev.wave) return 'wave';
@@ -84,8 +86,8 @@ export function huntSoundOf(ev, r) {
       if (ev.first && ev.ability === 'give_it_back') return 'give_back';
       if (ev.ability === 'thrown_back') return 'turned_back';
       if (ev.saved === 'not_yet') return 'not_yet';
-      if (ev.dot || !(ev.amount > 0) || v === null) return null;
-      if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon);
+      if (ev.dot || ev.ability === 'dead_center' || !(ev.amount > 0) || v === null) return null;
+      if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon, ev.ability);
       return ev.t === v ? 'hurt' : null;
     case 'kill':
       if (v !== null && ev.t === v) return 'death';
@@ -120,12 +122,15 @@ export function cueDue(start, now, drawnAt) {
     && now - drawnAt <= ON_SCREEN_MS && start >= now - LATE_MS;
 }
 
-/** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null, worn?: {weapon?: string|null}}, isHero: (u: number) => boolean, isBoss: (u: number) => boolean}, heavy: boolean}} d */
+/* the viewed hero's weapon: Spirit Blades are Magic by their row, and sound as blades */
+const weaponOf = (read) => (read.blades ? 'spirit_blades' : read.worn && read.worn.weapon);
+
+/** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null, worn?: {weapon?: string|null}, blades?: object|null}, isHero: (u: number) => boolean, isBoss: (u: number) => boolean}, heavy: boolean}} d */
 export function cueSoundOf(d) {
   if (!d || !d.at || !cueDue(d.at.start, d.at.now, d.at.drawnAt)) return null;
   return huntSoundOf(d.ev, readOf(d));
 }
-const readOf = (d) => { const read = d.at.read || {}, worn = read.worn || {}; return { viewed: read.viewed ?? null, heavy: !!d.heavy, isHero: d.at.isHero, isBoss: d.at.isBoss, weapon: worn.weapon, shield: worn.shield === true }; };
+const readOf = (d) => { const read = d.at.read || {}, worn = read.worn || {}; return { viewed: read.viewed ?? null, heavy: !!d.heavy, isHero: d.at.isHero, isBoss: d.at.isBoss, weapon: weaponOf(read), shield: worn.shield === true }; };
 
 /** The row of another hero's blow, or null: asked for when cueSoundOf has none. */
 export function farSoundOf(d) {
@@ -135,4 +140,4 @@ export function farSoundOf(d) {
 }
 
 /** The weapon's own sound, heard with the heavy blow's thump: the row for a detail whose sound is crit, else null. */
-export const edgeOf = (d, id) => (id === 'crit' ? blowSoundOf(d.ev.element, ((d.at.read || {}).worn || {}).weapon) : null);
+export const edgeOf = (d, id) => (id === 'crit' ? blowSoundOf(d.ev.element, weaponOf(d.at.read || {}), d.ev.ability) : null);

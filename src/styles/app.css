@@ -391,7 +391,10 @@
   .char-tool { position: relative; height: 40px; padding: 0 4px; font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); }
   .char-strip .char-invite { align-self: flex-start; box-sizing: border-box; width: min-content; height: 40px; min-width: var(--tap); margin: 0 4px 0 0; padding: 0 5px; border-width: 2px; white-space: normal; }
   .char-tool-wide { display: none; }
-  .char-tool.is-all { box-sizing: border-box; width: 58px; padding: 0; } /* the row gives back 60 px (shell.css), whichever font the word lands in */
+  /* the row gives back 60 px (shell.css); a longer word (Polish "Bohaterowie") takes its own room from the tabs, never the first tab's. The
+     viewed hero's name over it never widens it. */
+  .char-tool.is-all { box-sizing: border-box; min-width: 58px; padding: 0; white-space: nowrap; }
+  .char-tool.is-all .char-tool-now { width: 0; min-width: 100%; }
   .char-tool-short { display: inline; }
   .char-tool .char-all-badge.is-on { display: block; position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 3px; line-height: 16px; }
   .char-tabs { flex: 1 1 0; height: 40px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }

@@ -845,7 +845,7 @@ export const MONSTERS = {
     spells: ['lash_sweep'],
     drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'coal', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'foremans_lash', everyHours: 2.5, ch: 0.0768, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 14, ch: 0.0137, band: 'rare' }] },
+      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 14, ch: 0.0137, band: 'rare' }, { id: 'steel_spirit_blades', everyHours: 14, ch: 0.0137, band: 'rare' }] },
   chief_coppercap: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, boss: true,
     /* one override (element): the polished cauldron he wears for a crown sheds frost. */
     elements: { frost: 25, poison: -15 },

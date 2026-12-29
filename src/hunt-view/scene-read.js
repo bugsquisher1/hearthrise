@@ -19,6 +19,7 @@ import { heroesOf } from './hero-roster.js';
 import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
+import { bladesIn } from './blade-dance.js';
 
 /** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands), worn ammo id (null: none) and whether it carries a shield, as the envelope says. */
 export function wornCombatOf(cs) {
@@ -78,7 +79,7 @@ export function readHunt(cs, peers) {
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */
     /* the viewed hero's weapon and ammo, for its own blow's spark and arrow (hunt-vfx.js HIT_FX.weapon, PROJECTILE.ammo): display only */
-    worn: wornCombatOf(cs),
+    worn: wornCombatOf(cs), blades: bladesIn(equipmentOf(cs)),
     dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
     /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
     level: (levelOf(cs) || {}).level ?? null,

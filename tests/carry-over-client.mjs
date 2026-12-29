@@ -26,6 +26,8 @@
 //   CC-4  THE PAGE (docs/design/redesign/carry-and-traits-ui.md): the server's Traits after the move and the ranks gained reach the page; what may
 //         go stands first (the higher item Level, and so rank, then the cheaper), then what is short of parts or gold, and a piece that can
 //         never take it stands apart; a Trait that gains a rank says its new sentence and what it was, one that does not says what the next asks
+//   CC-8  THE PICK AND ITS LEVEL (played 2026-12-28: a wand's Trait was offered to hatchets first, at Item Level 40 for an item that came out at 53): an
+//         item of the old one's own kind stands first and is the one picked, with none of its kind nothing is; its Level counts what the rarity adds
 //   CC-5  THE WAY OUT (andyklappa, 2026-12-25: the page came back with a reopened Inventory and its Back did nothing): the Inventory closed, or its
 //         slot let go, ends the page in both interfaces, so the next opening shows the bag; Back shuts it with no slot open
 //   CC-6  NOTHING IS SAID DONE BEFORE IT IS: the old piece's tag speaks of what will happen, in each language; a purse short of the fee says so on the
@@ -152,6 +154,14 @@ async function pure(base) {
   const order = rows.go.map((x) => x.base + (x.state ? ':' + x.state : '')).join(' ');
   if (order !== 'e d a c f:parts b:gold') out.push('CC-4 the rows stand ' + order);
   if (rows.cant.map((x) => x.base).join() !== 'g') out.push('CC-4 the pieces that can never take it read ' + rows.cant.map((x) => x.base).join());
+  /* CC-8 */
+  const wand = { base: 'willow_wand', rarity: 'rare', il: 40 }, W = { targets: [q('steel_hatchets', 40, 300, 2), q('maple_staff', 60, 300, 2), q('maple_wand', 60, 900, 2)] };
+  const own8 = CA.carryRows(st, W, wand).go, none8 = CA.carryRows(st, { targets: W.targets.slice(0, 2) }, wand).go;
+  if (own8[0].base !== 'maple_wand' || (CA.firstPick(wand, own8) || {}).base !== 'maple_wand') out.push('CC-8 a wand\'s Trait is offered first to ' + own8.map((x) => x.base).join());
+  if (none8.length !== 2 || CA.firstPick(wand, none8) !== null) out.push('CC-8 with no wand to take it, a pick is made: ' + JSON.stringify(CA.firstPick(wand, none8)));
+  if (CA.levelOn(wand, own8[0]) !== 73 || CA.levelOn({ ...wand, rarity: 'very_rare' }, own8[0]) !== 83) out.push('CC-8 the new item\'s Level reads ' + CA.levelOn(wand, own8[0]) + ', and it comes out at 73');
+  const ask8 = CA.traitHtml({ id: 'first_rank', rank: 2 }, 2, CA.plusOn(wand, own8[0])), quiet8 = CA.traitHtml({ id: 'first_rank', rank: 2 }, 2, null);
+  if (!ask8.includes('Rank III requires Item Level 93+') || /requires Item Level/.test(quiet8)) out.push('CC-8 beside an item Level of 73 the next rank reads ' + ask8);
   const up = CA.traitHtml({ id: 'first_rank', rank: 3 }, 1), same = CA.traitHtml({ id: 'first_rank', rank: 2 }, 2), top = CA.traitHtml({ id: 'first_rank', rank: 3 }, 3);
   if ((up.match(/is-new/g) || []).length !== 2 || !/>Was \S*\d/.test(up) || /requires Item Level/.test(up)) out.push('CC-4 a Trait going from I to III reads ' + up);
   if (/is-new|>Was /.test(same) || !same.includes('Rank III requires Item Level 80+')) out.push('CC-4 a Trait that stays at II reads ' + same);
@@ -241,6 +251,9 @@ const MUTANTS = [
   ['on in a hunt', 'src/shell/windows/inventory/carry.js', 'if (o.locked) return o.lockWhy;', ''],
   ['the Traits after the move are dropped', 'src/session/carry-over.js', 'traits: traitsOf(', 'traits: [].concat && (() => [])('],
   ['the rows are not sorted', 'src/shell/windows/inventory/carry.js', 'b.quote.il - a.quote.il ||', ''],
+  ['another weapon type stands first', 'src/shell/windows/inventory/carry.js', '(p ? Number(sameKind(p, b.base)) - Number(sameKind(p, a.base)) : 0) ||', ''],
+  ['another weapon type is picked', 'src/shell/windows/inventory/carry.js', 'go.find((x) => sameKind(p, x.base)) || null', 'go[0] || null'],
+  ['the new Level leaves out the rarity', 'src/shell/windows/inventory/carry.js', 'pieceLevel({ ...p, base: x.base, il: x.quote.il })', 'x.quote.il'],
   ['a short row stands first', 'src/shell/windows/inventory/carry.js', 'Number(!!a.state) - Number(!!b.state) ||', ''],
   ['a piece that can never take it is offered', 'src/shell/windows/inventory/carry.js', "q.ok || q.error === 'short_parts'", 'true'],
   ['a gained rank is not marked', 'src/shell/windows/inventory/carry.js', '{ from: was, label', '{ label'],
@@ -254,7 +267,7 @@ const MUTANTS = [
   ['the hero at a job is not named', 'src/shell/windows/inventory/carry.js', 'named ? null : cs', 'cs'],
   ['a job reads as a save', 'src/session/carry-over.js', "if (r.error === 'busy') r.error =", 'if (false) r.error ='],
   ['Stop Job does nothing', 'src/shell/windows/inventory/carry.js', 'if (p && !sc.pending) stopHeroJob', 'if (false) stopHeroJob'],
-  ['the next rank is never said', 'src/shell/windows/inventory/carry.js', 'next <= RANKS ?', 'false ?'],
+  ['the next rank is never said', 'src/shell/windows/inventory/carry.js', 'plus !== null && next <= RANKS ?', 'false ?'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/carry-over-client.mjs', pure, mutants: MUTANTS,

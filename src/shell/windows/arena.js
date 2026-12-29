@@ -29,8 +29,8 @@ import { refusalText } from '../intent-words.js';
 const ID = 'arena';
 const MODES = Object.freeze(Object.keys(ARENA_MODES));
 const TARGETS = Object.freeze(Object.keys(ARENA_TARGETS));
-/** The weapon type a hero starts on: the one in its hands (fourth party audit 74), a sword when they are empty. */
-export const startOf = (equipment) => { const w = equipment && equipment.weapon ? disciplineOf(wornRoleKey(equipment, ITEMS)) : null; return w && ARENA_WEAPONS.includes(w) ? w : 'sword'; };
+/** The weapon type a hero starts on: the one in its hands (fourth party audit 74), Spirit Blades when they are empty, or a sword alone. */
+export const startOf = (equipment) => { const w = equipment && equipment.weapon ? disciplineOf(wornRoleKey(equipment, ITEMS)) : null; return w && ARENA_WEAPONS.includes(w) ? w : 'spirit_blades'; };
 
 /* the page's pick, one an account: { tab, sel, heroes, after, foe, data, asked, pending, msg } */
 const PICKS = new WeakMap();

@@ -22,7 +22,7 @@ import { nameOf, bagCapOf } from '../../../session/item-sections.js';
 import { staminaOf } from '../../../session/hunt-sections.js';
 import { roleIdOf } from '../../../session/party-sections.js';
 import { text, cls, style, attr, prop } from '../../../render/paint.js';
-import { whole, hoursMinutes } from '../../../render/format.js';
+import { whole, hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { moreHtml } from '../../more.js';
@@ -118,7 +118,7 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   line(root, '[data-vital="regen"]', c && c.regenPct !== null ? signedPct((c.regenPct - 100) / 100) : null);
   line(root, '[data-vital="speed"]', c && c.moveSpeed !== null ? t('sheet.tiles_s', { math: Math.round(c.moveSpeed / 100) / 10 }) : null);
   line(root, '[data-vital="cap"]', cap !== null ? whole(cap) : null);
-  line(root, '[data-vital="stamina"]', st ? hoursMinutes(st.shownMs) : null);
+  line(root, '[data-vital="stamina"]', st ? hoursWords(st.shownMs) : null);
   combatLedger.patch(root, ctx);
   /* The engine's numbers, only while its sheet is fresh. */
   line(root, '[data-combat="damage"]', c && c.damage ? c.damage.min + '–' + c.damage.max : null);

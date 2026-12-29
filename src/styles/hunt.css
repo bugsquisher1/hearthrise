@@ -1064,13 +1064,21 @@ label.st-line { cursor: pointer; }
      HUD's width with the web font, 4 px inset, 7 px clear), not of the open column (QA phone pass 2026-12-11 at 667x375: the name kept "THE …"
      with 99 px of World between the bar and the panel; at 160 px "Meadowbrook Thicket" still lost 19 px) */
   .app:has(.hs-widget.is-party.is-folded) .hs-widget.is-hunt-topbar { max-width: calc(100% - 132px); }
+  /* ...and Polish's folded panel is 144 px ("Drużyna"). On the smallest phone its longer presses ran the bar under that panel: Leave Hunt takes two
+     lines there, and the time waits in the Analyzer (Session Duration), so the Risk and depth read whole */
+  :root:lang(pl) .app:has(.hs-widget.is-party.is-folded) .hs-widget.is-hunt-topbar { max-width: calc(100% - 156px); }
+  @container hud (max-width: 690px) {
+    :root:lang(pl) .ht-bar .hh-tool.is-leave { max-width: 132px; padding: 0 2px; white-space: normal; line-height: 1.1; text-wrap: balance; }
+    :root:lang(pl) .ht-bar .hh-tool { padding-inline: 3px; }
+    :root:lang(pl) .ht-bar > .ht-clock { display: none; }
+  }
   /* width auto, not fit-content: a fit-content bar is never narrower than the ground's whole name, so it ran out of
      its box instead of letting the name give way. The words sit at the bar's right end, under the icon row. */
   .ht-bar { flex-wrap: nowrap; width: auto; justify-content: flex-end; }
   .ht-wide { display: none; }
   /* the fee is a wide bar's (.ht-wide): the clock keeps its rule */
   .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 6px; margin-right: 2px; border-right: 2px solid var(--steel-sep); }
-  .ht-bar .hh-tool { text-transform: capitalize; }
+  :root:lang(en) .ht-bar .hh-tool { text-transform: capitalize; }   /* Polish and Portuguese keep their own capitals */
   /* The bar has no room to spare: a face that is not the web font's (its file late or blocked) is brought to Alegreya's width, as the
      squeezed bar's mark is (tests/_test-fonts.mjs, the guards draw it); Alegreya itself draws as it is */
   .ht-bar :is(.hh-tool, .ht-clock, .ht-mark, .ht-tower) { font-size-adjust: var(--f-ui-aspect); }

@@ -1,0 +1,113 @@
+{
+ "about": "The sword used alone (src/data/spirit-blades.js SWORD_ALONE) is archived. These are its ability, tree and Talent names in Portuguese and Polish, kept to bring back with it. Nothing reads this file.",
+ "words": {
+  "Parry": {
+   "pt-BR": "Aparar",
+   "pl-PL": "Parowanie"
+  },
+  "Lunge": {
+   "pt-BR": "Estocada",
+   "pl-PL": "Pchnięcie"
+  },
+  "Kindled Edge": {
+   "pt-BR": "Fio em Brasa",
+   "pl-PL": "Rozżarzone Ostrze"
+  },
+  "Cross Cut": {
+   "pt-BR": "Corte Cruzado",
+   "pl-PL": "Cięcie na Krzyż"
+  },
+  "Reprisal": {
+   "pt-BR": "Represália",
+   "pl-PL": "Odwet"
+  },
+  "Press On": {
+   "pt-BR": "Sem Trégua",
+   "pl-PL": "Bez Wytchnienia"
+  },
+  "Rimed Edge": {
+   "pt-BR": "Fio Gelado",
+   "pl-PL": "Oszronione Ostrze"
+  },
+  "Half Moon": {
+   "pt-BR": "Meia-Lua",
+   "pl-PL": "Półksiężyc"
+  },
+  "Duel": {
+   "pt-BR": "Duelo",
+   "pl-PL": "Pojedynek"
+  },
+  "Single Combat": {
+   "pt-BR": "Combate Singular",
+   "pl-PL": "Walka Jeden na Jednego"
+  },
+  "Long Reach": {
+   "pt-BR": "Longo Alcance",
+   "pl-PL": "Daleki Zasięg"
+  },
+  "Hot Edge": {
+   "pt-BR": "Fio Quente",
+   "pl-PL": "Gorące Ostrze"
+  },
+  "Opening Cut": {
+   "pt-BR": "Corte de Abertura",
+   "pl-PL": "Cięcie na Otwarcie"
+  },
+  "Ready Blade": {
+   "pt-BR": "Lâmina Pronta",
+   "pl-PL": "Gotowe Ostrze"
+  },
+  "Crosswind": {
+   "pt-BR": "Vento Cruzado",
+   "pl-PL": "Boczny Wiatr"
+  },
+  "Light Harness": {
+   "pt-BR": "Armadura Leve",
+   "pl-PL": "Lekki Rynsztunek"
+  },
+  "Wide Cut": {
+   "pt-BR": "Corte Amplo",
+   "pl-PL": "Szerokie Cięcie"
+  },
+  "Turning Step": {
+   "pt-BR": "Passo Giratório",
+   "pl-PL": "Krok z Obrotem"
+  },
+  "Flat of the Blade": {
+   "pt-BR": "Chapa da Lâmina",
+   "pl-PL": "Płaz Ostrza"
+  },
+  "Back Cut": {
+   "pt-BR": "Corte de Volta",
+   "pl-PL": "Cięcie Zwrotne"
+  },
+  "Blood Debt": {
+   "pt-BR": "Dívida de Sangue",
+   "pl-PL": "Dług Krwi"
+  },
+  "Paid in Full": {
+   "pt-BR": "Conta Paga",
+   "pl-PL": "Spłacone do Końca"
+  },
+  "Second Breath": {
+   "pt-BR": "Segundo Fôlego",
+   "pl-PL": "Drugi Oddech"
+  },
+  "Turned Edge": {
+   "pt-BR": "Fio Desviado",
+   "pl-PL": "Odbite Ostrze"
+  },
+  "Cut for Cut": {
+   "pt-BR": "Corte por Corte",
+   "pl-PL": "Cięcie za Cięcie"
+  },
+  "Iron Stomach": {
+   "pt-BR": "Estômago de Ferro",
+   "pl-PL": "Żelazny Żołądek"
+  },
+  "Through the Ranks": {
+   "pt-BR": "Entre as Fileiras",
+   "pl-PL": "Przez Szeregi"
+  }
+ }
+}

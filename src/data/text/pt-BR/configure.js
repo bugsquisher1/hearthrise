@@ -35,6 +35,8 @@ export const CONFIGURE = {
   test_party_cursed: 'Grupo Amaldiçoado',
   test_party_poisoned: 'Grupo Envenenado',
   test_target_stacks: 'Cargas no Alvo',
+  test_blades_home: 'Lâminas em Volta',
+  test_blades_away: 'Lâminas Fora',
   test_last_move: 'Última Habilidade',
   pct_lt: 'Abaixo de',
   pct_lte: 'No Máximo',

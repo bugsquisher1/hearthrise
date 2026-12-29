@@ -1742,7 +1742,7 @@ const MUTANTS = [
   ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', 'pick && !box && !cur.live && !on ? holderOf(pick) :', 'false ? holderOf(pick) :'],
   ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));", "cls(sec2, 'is-held', false);"],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !box ? plans.get(pick.it) || null : null', 'const on = null'],
-  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && home(hero) &&', 'const from = null &&'],
+  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && !holders.includes(hero) ?', 'const from = false ?'],
   ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
   ['EI-15 the press names no hero (Tyler 2026-12-26)', 'src/shell/windows/report-side.js', "account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip')", "t('controls.equip')"],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !pick || !!on || !!gone", "'hidden', !here || !pick || !!gone"],

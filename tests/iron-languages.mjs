@@ -7,7 +7,7 @@
 //   node tests/iron-languages.mjs --mutate          every planted defect must turn its rule RED
 //
 //   IL-1  a small window's title stands whole on its plate, clear of the rail's cells
-//   IL-2  the dock's three words (Town, Social, Menu) each keep to their own press
+//   IL-2  the dock's three words (Places, Social, Menu) each keep to their own press
 //   IL-3  the Market: the heads of each ledger's columns keep apart, and the four lists of the Rares (a Trait and its rank picked) and the index's words stand whole
 //   IL-4  the Character: each row's label and each combat skill's name stand whole, and in the short form (1366) each fact's label and each
 //         section's head keep to one line (play-through fin2 3: Polish "Szansa na trafienie krytyczne" ran onto a second line the pane cut)
@@ -453,12 +453,12 @@ const MUTANTS = [
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
   ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)) var(--m-ap); letter-spacing: -.02em; }', ''],
   ['IL-12 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],
-  ['IL-12 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', L + '.so:not(.so-party) .so-field .ik-search', L + '.so-field .ik-search'],
+  ['IL-12 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', '.so-party .so-field .ik-search { width: 142px; }', '.so-party .so-field .ik-search { width: 206px; }'],
   ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
   ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
   ['IL-13 a long weapon is written in the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }', '  '],
-  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: 0; }'],
+  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', '.hi-lock.is-arm { inset-inline: 0; }', '.hi-lock.is-arm { inset-inline: 4px; }'],
   ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock > i { width: 11px; height: 12px; }', ''],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(44 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }', ''],
   ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }', ''],

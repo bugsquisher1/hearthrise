@@ -26,6 +26,7 @@ import { TRAINING_GEAR_ITEM_ROWS } from './training.js';
 import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
 import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { worldBossItems } from './world-boss.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
@@ -229,6 +230,7 @@ export const ITEMS={
   practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:1,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_scythe:{n:'Practice Scythe',icon:'⛓️',v:1,type:'weapon',slot:'weapon',weaponType:'axe',discipline:'scythe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_grimoire:{n:'Practice Grimoire',icon:'📓',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'grimoire',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  ...(SPIRIT_BLADES.live ? { practice_spirit_blades:{n:'Practice Spirit Blades',icon:'✨',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:SPIRIT_BLADES.key,twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1} } : {}),
   practice_staff:{n:'Practice Staff',icon:'🔮',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   /* Klappa's Klub (Tyler 2026-11-03, the tribute to Andy; style-gear.js holds the reforge): the club hero's rung between the Practice Club and the
      Iron Warhammer: the formula's club at its own Level 5, between the two (tests/style-gear.mjs SG-7; it was the Iron Warhammer's damage with

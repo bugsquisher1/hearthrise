@@ -275,7 +275,7 @@ export const SHOP_ARMORY = Object.freeze({
   /* every kind's Level 10 rung, its shield and spellbook too (2026-12-25: they waited as Rare reveals, and all drop plainly now, base-drops.js FIRST_WEAPONS) */
   /* the banded step between Iron and Steel (banded-weapons.js): every family, and its armor (banded-armor.js), sold here alone */
   /* the Level 15 step (journeyman-pieces.js): the slots no monster fills, a perk a piece; and its Level 30 step (master-pieces.js) */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'iron_javelin', 'iron_scythe', 'oak_grimoire',
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'iron_javelin', 'iron_scythe', 'oak_grimoire', 'iron_spirit_blades',
     'iron_hatchets', 'oak_wand', 'ironbound_shield', 'oak_spellbook', ...JOURNEYMAN_PIECES, ...MASTER_PIECES,
     ...BANDED_PIECES]),
 });

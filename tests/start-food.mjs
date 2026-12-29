@@ -14,6 +14,7 @@
 //             it at each Level it steps (what the player sees is what the settle runs); a stored bar is unmoved
 //   SF-ULT    THE ULTIMATE ABILITY ON THAT BAR (Tyler, 2026-12-28; 3504-free-ultimates-bar.sql): for every role, weapon and pair of learned Talent Trees the
 //             server's default moves are the engine's, slot for slot, and the bar a hero with a learned tree is shown holds it
+//   SF-OLD    a bar saved with the sword alone's moves (retired 2026-12-27) is shown as the moves and the food its fight plays, on every weapon
 //   SF-SAID   the client's one weak-food rule (src/shell/weak-food.js) reads the same food in every open ground's band, under it nothing, and the Basic setup
 //             buys it; a new food slot starts under the start bar's own 60% (CONSUMABLE_RULES.foodBelowPct: under 50% a lone hero climbed no depth)
 // THE DRINK, AS THE FOOD (QA pass 14: 2,044 pressed Turnip Juice never drunk, the store sold Thin Turnip Juice; 1125-drink-own-first.sql):
@@ -209,6 +210,23 @@ async function sqlRed(db, prep = null) {
 
 /* a slot with its keys in one order, as jsonb gives them back */
 const flat = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+/** SF-OLD: a bar saved with moves no weapon has any more (the sword alone's, archived 2026-12-27): every weapon is shown the moves and the food its fight plays.
+    (Not held here: a bar of another weapon's living moves and no food is given start food unseen. Older than this, and the page draws those moves crossed out.) */
+async function oldRed(db) {
+  const slot = (id) => ({ id: 's_' + id, action: { type: 'ability', id }, conditions: [], join: 'and' }), food = { id: 'f', action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }], join: 'and' };
+  const bars = [['parry'], ['lunge', 'kindled_edge', 'cross_cut', 'reprisal', 'parry'], ['press_on', 'rimed_edge', 'half_moon', 'measured_guard']].flatMap((ids) => [ids.map(slot), [...ids.map(slot), food]]);
+  const arms = (await db.query('select distinct discipline as d, roles[1] as role from public.hr_hunt_weapon_roles where discipline is not null union select with_shield, \'tank\' from public.hr_hunt_weapon_roles where with_shield is not null')).rows;
+  const said = (xs) => xs.filter((x) => x.type === 'ability' || (x.type === 'consume' && x.id !== 'turnip_juice')).map((x) => x.id), out = [];
+  for (const { d, role } of arms) for (const bar of bars) {
+    const plays = said(placeBar(bar, role, (id) => learnedMove(moveOf(d, id), null), 1).rows.map((x) => x.slot.action));
+    const shown = said(Object.values((await db.query('select public.hr_hunt_place_bar($1::uuid, 0, $2::jsonb, $3, $4) as r', ['00000000-0000-4000-8000-0000000000f0', JSON.stringify(bar), role, d])).rows[0].r).filter(Boolean).map((x) => x.action));
+    const hid = plays.filter((id) => !shown.includes(id)), dead = shown.filter((id) => !plays.includes(id) && !!ABILITIES[id] && !ABILITIES[id].active);
+    if (hid.length || dead.length) out.push(`SF-OLD ${d} (${role}) with ${bar.map((x) => x.action.id)} plays ${hid} unseen, and is shown ${dead}`);
+  }
+  if (arms.length < 10) out.push('SF-OLD CONTROL: only ' + arms.length + ' weapons read');
+  return out.length > 3 ? [...out.slice(0, 3), `SF-OLD ...and ${out.length - 3} more`] : out;
+}
+
 /** SF-ULT: the server's default moves with the Ultimate Ability on them against the engine's, then the bar a hero is shown. */
 async function ultRed(db) {
   const out = [], one = async (q, v = []) => Object.values((await db.query(q, v)).rows[0] || {})[0];
@@ -276,10 +294,10 @@ const sqlSwap = async (db, sig, from, to) => {
 
 async function guard() {
   const { db } = await bootReplay({});
-  const red = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...playRed(await playFoods()), ...drinkRed(await playDrinks()), ...await sqlRed(db, prepRed), ...await ultRed(db),
+  const red = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...playRed(await playFoods()), ...drinkRed(await playDrinks()), ...await sqlRed(db, prepRed), ...await ultRed(db), ...await oldRed(db),
     ...saidRed(groundFloor, basicBar)];
   for (const r of red) console.error('✗ ' + r);
-  if (!red.length) console.log(`✓ start food: SF-RULE, SF-BAR, SF-PLAY (both paths), SF-DRINK (both paths), SF-SQL, SF-PREP, SF-ULT, SF-SAID (${STEPS.map((L) => storeFoodAt(L).replace('salted_', '') + ' from ' + L).join(', ')})`);
+  if (!red.length) console.log(`✓ start food: SF-RULE, SF-BAR, SF-PLAY (both paths), SF-DRINK (both paths), SF-SQL, SF-PREP, SF-ULT, SF-OLD, SF-SAID (${STEPS.map((L) => storeFoodAt(L).replace('salted_', '') + ' from ' + L).join(', ')})`);
   return red.length ? 1 : 0;
 }
 
@@ -287,7 +305,7 @@ async function mutate() {
   const { db } = await bootReplay({});
   const misses = [];
   const want = (name, red, arm) => { const ok = red.some((r) => r.startsWith(arm)); console.log((ok ? '  ✓ caught: ' : '  ✗ MISSED: ') + name); if (!ok) misses.push(name); };
-  const clean = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...await sqlRed(db, prepRed), ...await ultRed(db), ...saidRed(groundFloor, basicBar)];
+  const clean = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...await sqlRed(db, prepRed), ...await ultRed(db), ...await oldRed(db), ...saidRed(groundFloor, basicBar)];
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
   want('Salted Shrimp at every Level', ruleRed(() => 'salted_shrimp'), 'SF-RULE');
   want('a food one step too strong', ruleRed((L) => (FOODS[Math.min(FOODS.length - 1, FOODS.findIndex((f) => f.id === storeFoodAt(L)) + 1)] || FOODS[0]).id), 'SF-RULE');
@@ -329,6 +347,8 @@ async function mutate() {
     ['the shown bar keeps the ability it blocks', 'public.hr_talent_ultimate_on(jsonb,text,jsonb)', "where d.n = v_at or not (u->'blocks' ? (d.e->'action'->>'id'))", ''],
     ['the tree walked less wins', 'public.hr_talent_ultimate_on(jsonb,text,jsonb)', '::int desc, x.n limit 1', '::int, x.n limit 1'],
   ]) { const back = await sqlSwap(db, sig, from, to); want(name, await ultRed(db), 'SF-ULT'); await back(); }
+  { const back = await sqlSwap(db, BAR, "if v_d->'action'->>'type' = 'ability' and not exists (select 1 from public.hr_hunt_abilities ab", "if false and not exists (select 1 from public.hr_hunt_abilities ab");
+    want('the shown bar keeps a retired move', await oldRed(db), 'SF-OLD'); await back(); }
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;
 }

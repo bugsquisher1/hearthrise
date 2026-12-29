@@ -29,7 +29,7 @@
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { suiteH4, oneHero, supplySession } from './fixtures/h4.js';
+import { suiteH4, oneHero, supplySession, archived } from './fixtures/h4.js';
 import { hero } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -465,5 +465,8 @@ const mutants = [
   { name: 'every spell gathers', case: 'gather-pulls', edits: [[BM, 's && isMove(row.id, s.of) && ', 's && ']] },
   { name: 'the blast lands before the pull', case: 'gather-pulls', edits: [['src/core/hunt/abilities.js', '      if (pulls) gather(inst, u, s, pulls, sc);\n', '']] },
 ];
+
+/* the sword used alone is archived: its cases play on a copy with it open (fixtures/h4.js) */
+for (const k of ['dash', 'saved-halfway']) cases[k] = archived(cases[k]);
 
 await suiteH4('hunt-core/big-moves', cases, mutants);

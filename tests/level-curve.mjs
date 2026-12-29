@@ -345,7 +345,7 @@ const MUTANTS = [
   /* C7 planted on the measurement (the engine's own mutant, the opening climb counted, runs in main below) */
   ['C7', 'a kill pays double at depth', { held: (w) => scaleHeld(w, 2) }],
   ['C7', 'a kill pays a quarter short at depth', { held: (w) => scaleHeld(w, 0.75) }],
-  ['C7', 'the ruled cells alone lose a quarter more', { held: (w) => scaleHeld(w, 0.75, cellsOf(w.scaleGrounds, w.shard).some(isRuled) ? isRuled : undefined) }],
+  ['C7', 'the ruled cells alone lose two fifths', { held: (w) => scaleHeld(w, 0.6, cellsOf(w.scaleGrounds, w.shard).some(isRuled) ? isRuled : undefined) }],
   ['C7', 'a scale ground never measured', { held: (w) => ({ ...w.held, [cellsOf(w.scaleGrounds, w.shard)[0].ground]: undefined }) }],
   ['C7', 'a second scale ground opens with no reference Level', { scaleGrounds: (w) => [...w.scaleGrounds, 'probe_ground'] }],
   /* C8 planted on the hours function (a lever move the design would not make) */

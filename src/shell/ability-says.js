@@ -51,9 +51,10 @@ export function abilityNumbers(id) {
   if (r.costHpPm) out.pay = r.costHpPm / 10;
   if (r.spreads) out.tiles = r.spreads;
   if (r.drags) out.pulls = r.drags;
-  if (r.reach) out.reach = r.reach;
+  if (r.reach || r.len) out.reach = r.reach || r.len;
   if (r.hastens) out.sooner = secs(r.hastens.ms);
   if (r.stunMs || r.topplesMs) out.down = secs(r.stunMs || r.topplesMs);
+  if (Number.isInteger(r.blades) || r.recalls) bladeNumbers(r, self, left, out);
   if (self && self.releases) { out.cap = self.maxStacks; out.tiles = self.releases; }
   if (left && left.coversPm) { out.share = left.coversPm / 10; out.low = r.whenBelowPct; out.turns = COVER.turns; }
   if (r.tree && r.patch) out.secs = secs(STATUSES[r.patch].durationMs);   // (the storm's own time, not the Chill's)
@@ -75,6 +76,15 @@ export function abilityNumbers(id) {
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }
+/* Spirit Blades (data/spirit-blades.js): how wide the blades go, how many enemies or allies get one, the health it waits for, and what the status one leaves is worth */
+function bladeNumbers(r, self, left, out) {
+  const round = r.r || (self && self.circles && self.circles.r);
+  if (round) out.radius = round;
+  if (r.darts || r.lends) out.darts = r.darts || r.blades;
+  if (r.whenBelowPct) out.below = r.whenBelowPct;
+  if (self && self.fallsPm) out.last = self.fallsPm / 1000;
+  if (!self && left && left.takenPm > 0) out.worse = heldMorePct(left.takenPm);
+}
 /* what the status a cast leaves on its own hero is worth: a faster attack, a stronger next cast, health or a shield off each enemy hit, a slower enemy */
 function selfNumbers(s, out) {
   if (s.quickPm) out.faster = s.quickPm / 10;
@@ -94,10 +104,10 @@ function bigNumbers(r, self, out) {
   if (r.blazes) Object.assign(out, { secs: secs(STATUSES[r.blazes].durationMs), every: secs(FLAME.everyMs), most: FLAME.most, tiles: FLAME.r });
   if (self && self.whirlsMs) Object.assign(out, { secs: secs(self.durationMs - self.durationMs % self.whirlsMs), tiles: self.sweepsWide, less: (1000 - self.barePm) / 10 });
 }
-/** The sword's own (roads.js ALWAYS_ON): no button, a new form of Cross Cut. */
+/** The sword's own (roads.js ALWAYS_ON): no button, a new form of Cross Cut. None while the sword alone is archived. */
 const always = ALWAYS_ON.crosswind;
 const alwaysSays = () => t('ability.does_' + always.id, { share: always.fx[0].bp / 100, move: ABILITIES[DASH.of].n, tiles: DASH.r, secs: secs(DASH.clockMs) });
-export const abilitySays = (id) => (id === always.id ? alwaysSays() : t('ability.does_' + id, abilityNumbers(id)));
+export const abilitySays = (id) => (always && id === always.id ? alwaysSays() : t('ability.does_' + id, abilityNumbers(id)));
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');
 export const abilitySub = (id) => t('ability.type_' + ABILITIES[id].type) + ' · ' + ABILITIES[id].disciplines.map((d) => t('ability.arm_' + d)).join(', ');
 
@@ -117,6 +127,7 @@ export function statusRows(r, tier) {
   return (r.element ? row('ability.damage_type', elementName(r.element)) : '')
     + (r.target === 'mark' ? row('ability.damage_taken', t('ability.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '') + left
     + (r.interrupts === true ? row('ability.interrupts', t('ability.wind_up')) + row('ability.boss_limit', t('ability.boss_times', { n: ABILITY_RULES.bossInterrupts }), sub) : '')
+    + (r.blades ? row('ability.blades_sent', t('ability.blades_for', { n: r.blades, secs: secs(r.awayMs) })) : '')
     + (r.pushMs > 0 ? row('ability.delays', t('ironhud.secs', { n: secs(r.pushMs) })) : '')
     + (Array.isArray(r.prefers) ? row('ability.prefers', r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ')) : '')
     + (Number.isInteger(r.aloneHitPm) ? row('ability.alone', '+' + (alonePmOf(r, true) - 1000) / 10 + '%') : '');

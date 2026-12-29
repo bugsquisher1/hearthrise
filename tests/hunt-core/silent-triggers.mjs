@@ -59,7 +59,7 @@ const suggested = (M, id) => slotOf(id, M.conditions.suggestedConditions({ type:
 function fight(M, role, slots, o) {
   const x = o || {};
   const hp = x.hurt ? 40 : 100;
-  const me = hero(M, 1, 11, 3, { role, hp, maxHp: 100, mana: x.mana ?? 500, maxMana: x.maxMana ?? 500 });
+  const me = hero(M, 1, 11, 3, { role, hp, maxHp: 100, mana: x.mana ?? 500, maxMana: x.maxMana ?? 500 }); me.blades = 3;   // (Spirit Blades' abilities send them)
   const units = [me];
   if (x.duo) units.push(hero(M, 2, 10, 3, { role: 'melee_dps', hp, maxHp: 100, mana: 100, maxMana: 100 }));
   (x.mons || []).forEach(([mx, my], i) => units.push(mon(M, 10 + i, 0, mx, my, { target: x.idle ? null : (x.on || 1), hp: x.monHp ?? 900, maxHp: x.monHp ?? 900 })));

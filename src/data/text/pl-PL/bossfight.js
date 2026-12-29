@@ -96,6 +96,7 @@ export const BOSSFIGHT = Object.freeze({
   cap_duskwood_wand: 'Różdżka',
   cap_duskwood_codex: 'Kodeks',
   cap_duskwood_grimoire: 'Grymuar',
+  cap_dawn_spirit_blades: 'Duchowe Ostrza',
   cap_dawn_platebody: 'Napierśnik',
   cap_dawnhide_body: 'Kaftan',
   cap_duskweave_body: 'Szata',

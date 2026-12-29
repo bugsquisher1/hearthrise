@@ -5,7 +5,7 @@
 //   node tests/quests.mjs             the guard
 //   node tests/quests.mjs --selftest  each planted fault must go red
 //
-//   Q-1  the server's two tables hold src/data/quests.js row for row (3505-account-quests.sql)
+//   Q-1  the server's two tables hold src/data/quests.js row for row (3600-account-quests.sql)
 //   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
 //   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
 //        Skip Tutorial leaves exactly the windows an older account of that Level has
@@ -30,6 +30,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/quests.mjs --selftest
 // mutant-anchors: none — every plant is a changed row or function in memory
 // ════════════════════════════════════════════════════════════════════════
+import { START_BODY } from '../src/data/start-kit.js';
 import { readFileSync } from 'node:fs';
 import { QUESTS, KITS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
@@ -56,7 +57,7 @@ const questRows = () => QUESTS.map((q, i) => [q.id, i + 1, q.level, q.done.fact,
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-const SQL = readFileSync(new URL('../supabase/migrations/3505-account-quests.sql', import.meta.url), 'utf8');
+const SQL = readFileSync(new URL('../supabase/migrations/3600-account-quests.sql', import.meta.url), 'utf8');
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -94,7 +95,7 @@ function run(x) {
     ok('Q-2', !!QUESTS_TEXT['one_' + q.id + '_t'] && !!QUESTS_TEXT['one_' + q.id + '_g'] && !!QUESTS_TEXT['one_' + q.id] && (!q.leads || q.id === 'mill_cellar' || !!QUESTS_TEXT['one_' + q.id + '_in']), q.id + ' has no words');
   }
   for (const w of STEP_WINDOWS) ok('Q-2', windows.has(w), 'First Steps names ' + w + ', no window');
-  for (const k of Object.keys(KITS)) ok('Q-2', Object.keys(KITS[k]).length === 9, k + ' misses a starting set');
+  for (const k of Object.keys(KITS)) ok('Q-2', Object.keys(KITS[k]).length === Object.keys(START_BODY).length, k + ' misses a starting set');
 
   const seen = (lv, quests, more) => new Set(LAUNCH.filter(x.shows([hero({ level: lv, quests, ...more })], null)));
   const ids = FIRST_STEPS.map((q) => q.id), skip = { residue: { [SKIP_STEPS.field]: { on: true, at: 5 } } }, eq = (m, n) => [...m].sort().join() === [...n].sort().join();

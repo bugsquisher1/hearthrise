@@ -30,7 +30,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '3502-free-ultimates-roads-catalogue.generated.sql';
+/* 3563-spirit-blades-roads-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3502-free-ultimates-roads-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+export const OUT_NAME = '3563-spirit-blades-roads-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each Road's auto-spend is walked at */
 const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];

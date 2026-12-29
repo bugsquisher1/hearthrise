@@ -45,6 +45,7 @@ import { withGearStats } from './gear-profiles.js';
 import { GEAR_STEPS, tierLevel } from './danger.js';
 import { wage } from './wage.js';
 import { loc } from './lang.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 
 /* ── The material ladder ───────────────────────────────────────────────
    tier   = the rung, 1 up (every ladder's ids are indexed by it, GEAR_LADDERS)
@@ -254,11 +255,19 @@ const SHIPPED_FAMILIES = [
     names: [null, 'Oak Grimoire', 'Willow Grimoire', 'Maple Grimoire', 'Yew Grimoire', 'Runewood Grimoire', 'Duskwood Grimoire'],
     ids:   [null, 'oak_grimoire', 'willow_grimoire', 'maple_grimoire', 'yew_grimoire', 'runewood_grimoire', 'duskwood_grimoire'],
   },
+  /* SPIRIT BLADES (Tyler 2026-12-27; src/data/spirit-blades.js): blades of light round empty hands, smithed of the tier's metal. Both hands' budget, so
+     no shield and no spellbook ride beside them. Only while they are live. */
+  ...(SPIRIT_BLADES.live ? [{
+    key: SPIRIT_BLADES.key, label: 'Spirit Blades', weaponType: 'magic', discipline: SPIRIT_BLADES.key, twoHanded: true, skill: 'smithing', mat: 'bar',
+    vmul: 105,
+    names: [null, 'Iron Spirit Blades', 'Steel Spirit Blades', 'Mithril Spirit Blades', 'Rune Spirit Blades', 'Emberforged Spirit Blades', 'Dawnsteel Spirit Blades'],
+    ids:   [null, 'iron_spirit_blades', 'steel_spirit_blades', 'mithril_spirit_blades', 'rune_spirit_blades', 'ember_spirit_blades', 'dawn_spirit_blades'],
+  }] : []),
 ];
 /* A ladder's ids and names carried up every step tier: `line` names the tier's word (the metal, or the wood) and `label` the piece. */
 const stepRungs = (names, ids, line, label) => ({
   names: Object.freeze([...names, ...NEW_MATERIALS.map((m) => materialWord(m, line)[1] + ' ' + label)]),
-  ids: Object.freeze([...ids, ...NEW_MATERIALS.map((m) => materialWord(m, line)[0] + '_' + label.toLowerCase())]),
+  ids: Object.freeze([...ids, ...NEW_MATERIALS.map((m) => materialWord(m, line)[0] + '_' + label.toLowerCase().replaceAll(' ', '_'))]),
 });
 export const WEAPON_FAMILIES = SHIPPED_FAMILIES.map((f) => Object.freeze({ ...f, ...stepRungs(f.names, f.ids, f.mat === 'bar' ? 'metal' : 'wood', f.label) }));
 

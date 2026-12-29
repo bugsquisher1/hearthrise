@@ -35,12 +35,13 @@ try {
   await page.evaluate(() => window.HearthriseStorage.set('hr-ui-skin', 'iron'));
   const board = async () => { await p.reload(); await page.waitForTimeout(1500); await page.keyboard.press('Escape'); await page.keyboard.press('z'); await seen('.so-lb-list .so-lb-b'); await page.waitForTimeout(800); };
   const toTrials = async () => { await page.click('[data-hs-act="lb-trials"]'); return seen(W + '.trl-pay .ik-row'); };
-  /* A machine too slow for the try (GitHub's, with a hunt's settles on the same meter) is told busy: the fights it finished are kept, and a player presses Fight again */
+  /* A machine too slow for the try (GitHub's, with a hunt's settles on the same meter) is told busy: the fights it finished are kept, and a player presses Fight again.
+     A try is answered when its five fights stand there: with no room left to film one it offers Watch Best, not Watch Fight, and another press would spend a second try */
   const fight = async () => {
     for (let press = 0; press < 5; press++) {
       const ready = await page.waitForSelector(W + '[data-hs-act="trl-fight"]:enabled').then(() => true, () => false);
       if (ready) await page.click(W + '[data-hs-act="trl-fight"]');
-      if (await seen(W + '[data-hs-act="trl-watch"]')) return true;
+      if (await seen(W + '.trl-five .is-sum')) return true;
     }
     console.log('  the window says: ' + (await text(W + '.hs-win-body')).slice(0, 400));
     return false;
@@ -60,15 +61,15 @@ try {
   await p.shot('trials');
 
   const film = async (press) => {
-    await page.click(W + press);
-    const on = await seen('.dr-over .dr-play:not([disabled])');
+    let on = false;
+    for (let i = 0; i < 4 && !on; i++) { await page.click(W + press); on = await seen('.dr-over .dr-play:not([disabled])'); }   // "busy" again
     await page.waitForTimeout(1500);
     const at = await page.evaluate(() => ({ at: Number(document.querySelector('.dr-over input')?.value), drawn: !!document.querySelector('.dr-over canvas') }));
     const end = await page.evaluate(() => { const i = document.querySelector('.dr-over input'); i.value = i.max; i.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelector('.dr-over .dr-left').textContent; });
     await page.keyboard.press('Escape');
     return { ok: on && at.at > 500 && at.drawn, at, end };
   };
-  const first = await film('[data-hs-act="trl-watch"]');
+  const first = await film(':is([data-hs-act="trl-watch"], [data-hs-act="trl-best"])');
   step('BW-3 the fight plays', first.ok && / DPS$/.test(first.end), JSON.stringify(first));
 
   await board(); await toTrials();
@@ -81,10 +82,11 @@ try {
   await page.setViewportSize({ width: 1366, height: 768 });
   const hunting = async () => (await sql("select coalesce(string_agg(id::text, ',' order by id), '') as ids from public.hunt_sessions where ended_at is null"))[0].ids, before = await hunting();   // every hero of the four
   await board(); await toTrials();
-  const tried = await fight();
+  const unasked = !(await page.$(W + '.trl-five')), tried = unasked && await fight();
   const press = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="trl-fight"]').getBoundingClientRect(), f = document.querySelector(w + '.hs-win-body').getBoundingClientRect(); return { bottom: b.bottom, frame: f.bottom }; }, W);
-  const hunt = await hunting();
-  step('BW-5 on a hunt the press is on the screen, a try works, the hunt goes on', tried && press.bottom <= press.frame && before && hunt === before, JSON.stringify({ tried, press, before, hunt }));
+  /* the Mill Cellar sends a new party home by itself after about two minutes ("outgrown"), which a slow machine reaches: any other end is the try's doing */
+  const hunt = await hunting(), ends = (await sql("select distinct end_reason as why from public.hunt_sessions where ended_at is not null")).map((x) => x.why);
+  step('BW-5 on a hunt the press is on the screen, a try works, the hunt goes on', tried && press.bottom <= press.frame && before && (hunt === before || ends.join() === 'outgrown'), JSON.stringify({ unasked, tried, press, before, hunt, ends }));
   await p.shot('trials-hunt');
   /* a slow machine answers "busy" and is asked again: the browser notes each such answer */
   const errors = p.errors.filter((e) => !/status of 503/.test(String(e)));

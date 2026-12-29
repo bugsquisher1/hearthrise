@@ -17,7 +17,7 @@
 // PURE ESM behind the injected one-statement `exec` seam. No `?v=`.
 // ============================================================================
 
-import { ARENA_HOUSE, ARENA_MODES } from '../../../src/data/arena.js';
+import { ARENA_HOUSE, ARENA_KITS, ARENA_MODES } from '../../../src/data/arena.js';
 import { arenaFight } from '../../../src/core/arena/fight.js';
 import { arenaTally } from '../../../src/core/arena/party.js';
 import { meteredRun, workerReady } from './hunt-settle.js';
@@ -76,6 +76,9 @@ export async function runArenaFight(o) {
   const read = row && row.r;
   if (!read || read.ok !== true) { const why = (read && read.error) || 'closed'; return no(STATUS[why] || 409, why); }
   if (read.again) return { status: 200, body: { ok: true, verb: VERB, fight: read.again } };
+  /* a party saved with a weapon the game no longer has (the sword alone) meets nobody until its account saves it again: the fight has no kit for it */
+  read.foes = read.foes.filter((f) => f.heroes.every((h) => Object.hasOwn(ARENA_KITS, h.weapon)));
+  if (count === 1 && !ranked && !house && !read.foes.length) return no(409, 'no_opponent');
   const seed = o.seed || crypto.randomUUID();
   const drawn = ranked && !read.foes.length ? houseNear(read.rating, read.last, seed) : null;
   const parties = [{ after: party.after, heroes: party.heroes.map((h) => ({ weapon: h.weapon, target: h.target, job: h.job })), people: read.me }, ...rivalsFor(read.foes, drawn ? drawn.id : foe, count, seed)];

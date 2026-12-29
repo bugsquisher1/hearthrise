@@ -47,7 +47,7 @@
 //             layers, its first frame turns every lock warm gold with no green on it, its last is a frame of the loop (back to
 //             green); drawn, the chest plays the flash while compose's ambientPlay names it, its smoke holds its loop unbumped, and
 //             past the clip the chest holds its loop
-//   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
+//   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Places menu's Hearth Chest line, the Tower's window on
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
 //   TL-GATE   a tap on the drawn town gate opens Hunts
 //   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
@@ -678,7 +678,7 @@ export function problems(env) {
     /* past its last frame (the burn stops naming it then) the chest holds its loop, never the clip's end: at the dim of its breath (the
        flash ends on the loop's full green, so the two differ) */
     /* TL-TAP (QA pass 11: a tap on the chest was a tap on the Great Hearth under it, the Tower's window on Climb): under its middle it is the top
-       thing drawn, and its tap is the Town menu's Hearth Chest line; hidden with the Tower, the same spot is the Hearth's again */
+       thing drawn, and its tap is the Places menu's Hearth Chest line; hidden with the Tower, the same spot is the Hearth's again */
     const tapped = (hide) => {
       const list = env.composeFrame(town, book, { t, ambientHide: hide ? Object.fromEntries(CHEST_LAYERS.map((id) => [id, true])) : null }, view, tables, T);
       const f = book.frame('hearth_chest', 'idle', 's', 0);

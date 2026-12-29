@@ -104,9 +104,9 @@ export const TOWN_TEXT = Object.freeze({
     loading: 'Loading the map…',
     /* the alert when Auto-Allocate placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the Roads' names, `hearth` for points on the Hearth */
     hearth: 'The Hearth',
-    auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent ({roads})', other: '{hero}: {count} Talent points spent ({roads})' }),
+    auto_spent: Object.freeze({ one: '{hero}: Auto-Allocate spent {count} Talent Point ({roads}).', other: '{hero}: Auto-Allocate spent {count} Talent Points ({roads}).' }),
     /* ...the same lines of two or more heroes stand as one (src/data/alerts.js `merge`): {count} the heroes */
-    auto_spent_heroes: 'Talent points spent for {count} heroes',
+    auto_spent_heroes: 'Auto-Allocate spent Talent Points for {count} heroes.',
   }),
   tally: Object.freeze({
     follow: 'Auto-Accept Leader\'s Tasks',
@@ -163,6 +163,7 @@ export const TOWN_TEXT = Object.freeze({
     family_staff: 'Staff',
     family_wand: 'Wand',
     family_grimoire: 'Grimoire',
+    family_spirit_blades: 'Spirit Blades',
     family_scythe: 'Scythe',
     family_hatchets: 'Hatchets',
     family_crossbow: 'Crossbow',

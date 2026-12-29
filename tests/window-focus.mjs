@@ -208,7 +208,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     await page.keyboard.press('ArrowDown');
     const line = (await at(page)).open;
     await page.keyboard.press('Enter');
-    if (!(await frameHas(page, line))) fails.push('WF-3 Enter on the ' + line + ' line of the Town menu left the focus at ' + JSON.stringify(await at(page)));
+    if (!(await frameHas(page, line))) fails.push('WF-3 Enter on the ' + line + ' line of the Places menu left the focus at ' + JSON.stringify(await at(page)));
     await page.keyboard.press('Escape');
     await shut(page, line);
     if ((await at(page)).open !== 'group:town') fails.push('WF-3 ' + line + ' closed and the Town icon has no focus: ' + JSON.stringify(await at(page)));
@@ -244,7 +244,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     await page.click('.hs-launch-menu [data-hs-open="' + line + '"]');
     await opened(page, line);
     await page.waitForTimeout(250);
-    if ((await at(page)).inside) fails.push('WF-3 a mouse press on the ' + line + ' line of the Town menu moved the focus into its window: ' + JSON.stringify(await at(page)));
+    if ((await at(page)).inside) fails.push('WF-3 a mouse press on the ' + line + ' line of the Places menu moved the focus into its window: ' + JSON.stringify(await at(page)));
     await page.keyboard.press('Escape');
     await shut(page, line);
 

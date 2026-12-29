@@ -51,7 +51,7 @@ export const PARTY_TEXT = Object.freeze({
      reading, the server invites when it is home (1268-leave-then.sql) */
   invite_from_hunt: 'You left the hunt and invited {name}.',
   invite_coming_home: 'Returning to town to invite {name}…',
-  room_hunt: 'Pick a hunt',
+  room_hunt: 'Open Hunts: {names}',
   invite_room: 'Invite sent to {name}. {room} will leave the party when {name} joins. {more} may also leave.',
   invite_room_may: 'Invite sent to {name}. {more} may leave the party when {name} joins.',
   invite_room_one: 'Invite sent to {name}. {room} will leave the party when {name} joins.',

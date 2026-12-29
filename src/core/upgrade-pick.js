@@ -23,7 +23,7 @@ import { castsOf, spellRow, mends, SPELL_SWITCH } from '../data/monster-spells.j
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { armourWeights, maxHpFor, maxManaFor } from './vitals.js';
 import { armourValues } from './mitigation.js';
-import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem, shotArmOf } from '../data/hunt-roles.js';
+import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, suitedWeight, roleForWeapon, shootsItem, shotArmOf } from '../data/hunt-roles.js';
 import { GEAR_STEPS, POWER, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
 import { plusLevelsOf } from './gear-level.js';
@@ -412,12 +412,12 @@ function bestFor(slot, worn, left, o, wasBare = false) {
 }
 
 /** IS PIECE `id` OF AN ARMOR WEIGHT `role` DOES NOT WEAR (hunt-roles.js WEIGHT_FOR_ROLE)? Never for jewelry, a cape, a weapon or a shield, nor with no role. Pure. */
-export const offRoleWeight = (id, role) => offWeight(ITEMS[id] || null, WEIGHT_FOR_ROLE[role] || null);
+export const offRoleWeight = (id, role, weapon = null) => offWeight(ITEMS[id] || null, suitedWeight(role, ITEMS[weapon]));
 
 /** THE WEIGHT A HERO IS DRESSED IN (the pick's `chosen`): its role's (Tyler 2026-12-23), null with no weapon. The one place a player's own choice
     of armor would go in. Never Tamsin's pick, the armor she PAYS in: a live tank paid in light lost its heavy pieces at each Start. Pure. */
 export function dressWeight(equipment) {
-  return ITEMS[equipment.weapon] ? WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;
+  return ITEMS[equipment.weapon] ? suitedWeight(roleForWeapon(wornRoleKey(equipment, ITEMS)), ITEMS[equipment.weapon]) : null;
 }
 
 /**
@@ -425,7 +425,7 @@ export function dressWeight(equipment) {
  * (hunt-roles.js WEIGHT_FOR_ROLE). So Equip upgrades never leaves a hero bare for want of a choice nobody asked for. Pure.
  */
 export function preferredWeight(chosen, equipment, role) {
-  return chosen || wornWeightOf(equipment || {}) || WEIGHT_FOR_ROLE[role] || null;
+  return chosen || wornWeightOf(equipment || {}) || suitedWeight(role, ITEMS[(equipment || {}).weapon]);
 }
 
 

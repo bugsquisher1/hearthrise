@@ -12,6 +12,9 @@
 //   GU-SHUT   with a hero not opened yet nothing in Storage is called spare (played 2026-12-25: a mage's upgrade read as spare)
 //   GU-SHARE a free Rare is on one hero's plan alone (played 2026-12-28: Equip All said 8 and put on 7), the hero of its Trait's seat where that one wants it
 //   GU-FULL   Equip Upgrades with 99 of 100 places taken: every piece goes on, what came off is in Storage and the bag never passes its cap
+//   GU-ACROSS Equip All in All Heroes also hands over what lies with another hero or in Storage: each copy once, never one that is locked, that a saved
+//             loadout wears or whose holder is hunting (played 2026-12-28 by four: the tank's helm stayed in the healer's bag), and the number it says is what goes on
+//   GU-RARE   the Hunt Report's Equip All puts a waiting Rare on before the plain piece for the same place (played 2026-12-28: a plain hood on, the Rare hood left)
 //   GU-FRESH  a changed bag is read again on the next paint
 // ci-step: client-guards | Gear groups - each piece is an upgrade, another hero's, a choice or spare, and Sell All sells what it shows
 // ci-run: node tests/gear-use.mjs
@@ -25,6 +28,8 @@ import { spareOf } from '../src/shell/loot-for.js';
 import { equipUpgrades, withBagRoom } from '../src/shell/widgets/upgrade-line.js';
 import { withStored } from '../src/shell/intent-words.js';
 import { stepsOf } from '../src/shell/wear-room.js';
+import { acrossCount, acrossOf, equipAcross } from '../src/shell/equip-across.js';
+import { rarePlans, wearAll, wearPress } from '../src/shell/windows/report-wear.js';
 import { bagOf, rulesOf, shopOf } from '../src/session/item-sections.js';
 
 const J = JSON.stringify, SKILLS = Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 45, xp: 0 }]));
@@ -112,10 +117,54 @@ async function check(o) {
   const one1 = await piece({ steel_helm_true: 1, iron_platebody: 1 }, []), held = await piece({ steel_helm_true: 1, iron_platebody: 1 }, ['iron_platebody', 'steel_helm_true']);
   ok(one1.a.ok && J(one1.went) === '["iron_platebody"]' && /Iron Platebody/.test(withStored('', one1.a)), 'GU-ONE a full bag keeps a Rare off, or sends the wrong stack: ' + J(one1));
   ok(!held.a.ok && !held.went.length, 'GU-ONE a locked stack left the bag: ' + J(held));
+  /* GU-ACROSS: a helm in a hunting bag, in a mate's and in Storage, one bare head after another */
+  await tick();
+  const BARE = { ...KIT }; delete BARE.helmet;
+  const party = (o2 = {}) => {
+    const giver = hero(0, KIT, { steel_helm: o2.qty || 1, iron_helm: 1 }, { locked: o2.locked }), tank = hero(1, { ...BARE }, {}), heal = hero(2, { ...BARE }, {}), l = [giver, tank, heal], bank = { ...o2.bank };
+    if (o2.saved) giver.s.equipment = { ...KIT, helmet: 'steel_helm_true' };
+    if (o2.saved) giver.s.hunt_presets = [{ preset: 1, name: 'Bow', discipline: 'ranged', gear: { helmet: 'steel_helm' } }];
+    if (o2.out) giver.s.hunt = { session_id: 'h1', hunt_id: 'the_sewer', ended: false };
+    for (const h of l) {
+      h.s.bank = bank; h.s.state = { bank_cap: 40 };
+      const move = (bag, id, n) => { bag[id] = (bag[id] || 0) + n; if (!bag[id]) delete bag[id]; };
+      Object.assign(h, { load: async () => ({ ok: true }), resync: async () => ({ ok: true }), move,
+        moveStorage: async (id, n) => { move(bank, id, -n); move(h.s.inventory, id, n); return { ok: true }; },
+        edgeIntent: async (verb, b) => { for (const [k, id] of Object.entries(b.equip)) { if (h.s.equipment[k]) move(h.s.inventory, h.s.equipment[k], 1); if (id) move(h.s.inventory, id, -1); h.s.equipment[k] = id; } h.record = { residue: {} }; return { ok: true }; } });
+    }
+    const c = { ...world(l), character: o2.locked ? tank : giver };   // Storage's stacks take the viewed hero's locks
+    c.account.server = { rpc: async (fn, b) => { l[b.p_slot].move(l[b.p_slot].s.inventory, b.p_item, -b.p_qty); l[b.p_to_slot].move(l[b.p_to_slot].s.inventory, b.p_item, b.p_qty); return { ok: true, body: { ok: true, qty: b.p_qty } }; } };
+    return { c, l, bank, heads: () => l.map((h) => h.s.equipment.helmet || '-').join() };
+  };
+  const two2 = party({ qty: 2 }), says = acrossCount(two2.c), did = await o.across(two2.c);
+  ok(says === 2 && did.on === 2 && two2.heads() === 'steel_helm,steel_helm,steel_helm', 'GU-ACROSS two helms in one bag: said ' + says + ', put on ' + J([did.on, did.stop, did.full]) + ', heads ' + two2.heads());
+  await tick();
+  const lone = party(), n1 = await o.across(lone.c);
+  ok(n1.on === 2 && /steel_helm/.test(lone.heads().slice(10)) && /iron_helm/.test(lone.heads()) && !lone.heads().includes('-'), 'GU-ACROSS one Steel and one Iron Helm: heads ' + lone.heads());
+  await tick();
+  const vault = party({ qty: 1, locked: ['steel_helm', 'iron_helm'], bank: { steel_helm: 1 } }), n2 = await o.across(vault.c);
+  ok(n2.on === 1 && !vault.bank.steel_helm && vault.l[0].s.inventory.steel_helm === 1, 'GU-ACROSS a locked helm moved, or the one in Storage stayed: ' + J([n2, vault.bank, vault.heads()]));
+  await tick();
+  const kept = o.list(party({ saved: true }).c).map((p) => p.item).join();
+  await tick();
+  const away = o.list(party({ out: true }).c).length;
+  ok(kept === 'iron_helm' && away === 0, 'GU-ACROSS a saved loadout\'s helm or a hunting hero\'s is on the list: ' + J([kept, away]));
+  await tick();
+
+  /* GU-RARE */
+  const G = '4b1c0000-0000-4000-8000-0000000000f2', hood = { ...ring, id: G, base: 'steel_helm', slot: 'helmet', traits: [], il: 40 }, bareOne = hero(0, { ...BARE }, { iron_helm: 1 });
+  bareOne.s.role = { id: 'tank', weapon: 'sword' }; bareOne.s.pieces = { pieces: [hood], sell_left: 20 };
+  const rc = world([bareOne]), wore = [];
+  bareOne.edgeIntent = async (v, b) => { wore.push(b.equip.helmet); bareOne.s.equipment = { ...bareOne.s.equipment, ...b.equip }; return { ok: true }; };
+  Object.assign(bareOne, { load: async () => ({ ok: true }), resync: async () => ({ ok: true }) });
+  rc.account.server = { rpc: async () => { wore.push(G); bareOne.record = { residue: {} }; bareOne.s.equipment = { ...bareOne.s.equipment, helmet: 'steel_helm' }; bareOne.s.pieces = { pieces: [{ ...hood, worn: { slot: 0, equip_slot: 'helmet' } }], sell_left: 20 }; return { ok: true, body: { ok: true } }; } };
+  await o.all(rc, () => [wearPress([bareOne], [bareOne], 'iron_helm')].filter(Boolean), () => {}, rarePlans(rc, [G]));
+  ok(J(wore) === J([G]), 'GU-RARE the plain helm went on where a Rare one waits: ' + J(wore));
+  ok(rarePlans(rc, []).length === 0, 'GU-RARE a Rare of another hunt is put on by this report');
   return out;
 }
 
-const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
+const live = () => ({ across: equipAcross, list: acrossOf, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
   ['GU-SHARE', 'every hero counts the same Rare', (o) => { o.read = (ctx) => { const r = Use.gearRead(ctx); return { ...r, picks: new Map(r.heroes.map((h) => [h, new Set((Use.upgradesFor(h) || { picks: [] }).picks.map((p) => p.piece || p.id))])) }; }; }],
   ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],
@@ -125,6 +174,9 @@ const MUTANTS = [
   ['GU-SPARE', 'the whole stack under Spare Gear', (o) => { o.groups = (ctx, cs, list) => { const g = Use.gearGroups(ctx, cs, list); return { ...g, spare: g.spare.concat(g.keep.slice(0, 1)) }; }; }],
   ['GU-WHOLE', 'the kept copies of a split stack lost', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, keep: g.keep.filter((r) => !g.spare.some((s) => s.id === r.id)) }; }; }],
   ['GU-SHUT', 'a hero not opened is passed over', (o) => { o.read = (ctx) => ({ ...Use.gearRead(ctx), all: true }); }],
+  ['GU-ACROSS', 'only the hero\'s own bag', (o) => { o.across = async () => ({ on: 0, full: [], stop: null }); }],
+  ['GU-ACROSS', 'a loadout\'s copy and a hunting bag read', (o) => { o.list = (ctx) => { const l = Use.gearRead(ctx); return [...l.who.keys()].map((item) => ({ item })); }; }],
+  ['GU-RARE', 'the plain pieces alone', (o) => { o.all = (ctx, left, given) => wearAll(ctx, left, given); }],
   ['GU-FULL', 'the refusal is the answer', (o) => { o.equip = (cs, sc, paint, plan) => cs.edgeIntent('equip', { equip: plan.ops }); }],
   ['GU-FRESH', 'the first read kept for good', (o) => { const had = new Map(); o.groups = (ctx, cs, list) => { if (!had.has(cs)) had.set(cs, Use.gearGroups(ctx, cs, list)); return had.get(cs); }; }],
 ];

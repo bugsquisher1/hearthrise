@@ -259,7 +259,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* 3311-masterwork-items-catalogue (2026-12-27): 3120 is history and this forward file carries it whole, with the five Masterwork pieces. */
 /* 3362-master-items-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3311 is staged before it and this forward file carries it whole. Five rows are
    added, the Level 30 rings and earrings; no row moves. ORDER: first of the four, 3362 to 3365. EDGE: before the engine. */
-const OUT = join(ROOT, 'supabase', 'migrations', '3362-master-items-catalogue.generated.sql');
+/* 3560-spirit-blades-items-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3362-master-items-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+const OUT = join(ROOT, 'supabase', 'migrations', '3560-spirit-blades-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -273,7 +275,7 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
      leave, ONE forward file, the same wholesale replace, BEFORE their items leave hr_items (1085, OUT) so no buff row ever names a missing item. */
   /* 3310: 1082 is APPLIED history; the two gather_speed rows leave (no town job reads a meal, 2026-12-25), ONE forward file, the same wholesale replace. */
   /* 3327: 3310 is history too; the seven cooked fish lose their long buff (a crafted meal's own effect replaced it), ONE forward file, the same wholesale replace. */
-  '3327-fish-buffs-item-buffs-catalogue.generated.sql');
+  '3577-fish-buffs-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two
    JS runtimes, so hr_apply can price the Cellar's buffDuration under the
@@ -1977,8 +1979,9 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace.
    THE SCYTHE'S AND THE JAVELIN'S RUNES (claude/project-thread-nqbf04, 2026-12-27; Tyler's yes): 2623-late-abilities-rune-spells is APPLIED history; the forward file comes
    after 3430-rune-moves-hunt-sessions-catalogue (its self-check compares the two at its own place): Full Circle and Harvest Ring (reading Melee), Impale and
-   Barbed Spear (reading Ranged) join the Rupture family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '3431-rune-moves-rune-spells.generated.sql');
+   Barbed Spear (reading Ranged) join the Rupture family; every other spell unchanged, the same create or replace.
+   SPIRIT BLADES (claude/project-thread-19prx3, 2026-12-27): 3431 is staged before it; the blades' rune spells join, and a sword alone's leave with it. */
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '3573-spirit-blades-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -2080,7 +2083,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '2625-javelin-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '3562-spirit-blades-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2193,7 +2196,7 @@ const SET_IDS = Object.keys(STARTER_SETS).sort();
 const { START_BODY } = await imp('src/data/start-kit.js');
 const bodyLines = [];
 {
-  const { wornRoleKey, roleForWeapon, WEIGHT_FOR_ROLE } = await imp('src/data/hunt-roles.js');
+  const { wornRoleKey, roleForWeapon, suitedWeight } = await imp('src/data/hunt-roles.js');
   const { ARMOUR_WEIGHT } = await imp('src/data/core-model.js');
   const { GEAR_LADDERS } = await imp('src/data/gear-tiers.js');
   for (const set of Object.keys(START_BODY)) if (!STARTER_SETS[set]) die(`START_BODY names "${set}", which is no STARTER_SETS row`);
@@ -2205,7 +2208,8 @@ const bodyLines = [];
     if (slots.length !== 1 || slots[0] !== 'body') die(`START_BODY.${set} names "${id}", which is no body piece (it fits ${slots.join(', ') || 'nothing'})`);
     const worn = wornOf(set);
     if (worn.some((l) => l.equip_slot === 'body')) die(`START_BODY.${set}: the set already wears a practice item in the body slot`);
-    const weight = WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id])), ITEMS))];
+    const eq = Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id]));
+    const weight = suitedWeight(roleForWeapon(wornRoleKey(eq, ITEMS)), ITEMS[eq.weapon]);
     const ladder = GEAR_LADDERS.find((l) => l.key.endsWith(':body') && ARMOUR_WEIGHT[l.key.split(':')[0]] === weight);
     if (!ladder || ladder.ids[0] !== id) die(`START_BODY.${set} names "${id}", not the first ${weight} body piece (${ladder ? ladder.ids[0] : 'no ladder'})`);
     bodyLines.push({ set_id: set, item_id: id, equip_slot: 'body' });

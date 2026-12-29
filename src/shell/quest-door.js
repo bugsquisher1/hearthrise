@@ -38,7 +38,7 @@ const seen = new Set();
 /** Can this finished quest be claimed from a list: a place to see only once its window was opened, on this page. */
 export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || seen.has(q.id));
 /** Gear for every hero is paid in town: a bag out on a hunt can't take it, and from Storage nobody put it on (reviewed 2026-12-28: four iron weapons unworn).
-    Does `q` wait for the way home of one of `heroes`? The server pays either way (3505-account-quests.sql); this is the lists' and the card's. */
+    Does `q` wait for the way home of one of `heroes`? The server pays either way (3600-account-quests.sql); this is the lists' and the card's. */
 export const inTownOnly = (q, heroes) => QUEST_BY_ID[q.id].pays.some(([who]) => who === 'each') && heroes.some((cs) => { const h = huntOf(cs); return !!h && !h.ended; });
 const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer', thicket: 'meadowbrook_thicket', wickstead: 'wickstead', mosslight: 'mosslight_glade', maze: 'quickthorn_maze',
   fish: 'fish_b0', mine: 'ore_b0', craft: 'honing_stone_b0', imbue: 'imbuement_life_leech_1' });

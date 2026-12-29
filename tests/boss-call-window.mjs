@@ -372,9 +372,10 @@ async function checks(overrides) {
       const fit = await open(PARTY(0), QUOTE({}));
       if ((await dangerOf(fit.page)).length) fails.push('BW-9 a room that holds reads ' + JSON.stringify(await dangerOf(fit.page)));
       await fit.ctx.close();
-      /* his Level is the one Enemies shows: a Level 12 hero, under the server's 25 and over his 10, is not told to expect a loss */
-      const over = await open(PARTY(0), QUOTE({ danger: { boss_level: 25, under: 2, lowest: 12, tank: true, healer: true, no_food: 0 } }));
-      if ((await dangerOf(over.page)).length) fails.push('BW-9 a Level 12 hero over his Level 10 reads ' + JSON.stringify(await dangerOf(over.page)));
+      /* his Level is the one Enemies shows: a Level 12 hero, under the server's 25 and over his 10, is not told to expect a loss, even with
+         no tank and no healer beside him, the room the server's own figures count as lost */
+      const over = await open(PARTY(0), QUOTE({ danger: { boss_level: 25, under: 2, lowest: 12, tank: false, healer: false, no_food: 0 } }));
+      if ((await dangerOf(over.page)).some((x) => /Likely defeat/.test(x))) fails.push('BW-9 a Level 12 hero over his Level 10 reads ' + JSON.stringify(await dangerOf(over.page)));
       await over.ctx.close();
       const q = QUOTE({}); delete q.drops; delete q.danger;
       const old = await open(PARTY(0), q);

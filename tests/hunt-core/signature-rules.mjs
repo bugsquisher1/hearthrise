@@ -231,7 +231,7 @@ const cases = {
     /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
     const BATCH_7 = ['quarry_chain'], KLUB = ['klappas_club'];   // (Tyler's own, 2026-12-24)
     /* THE MOVES (2026-12-25): a Signature that changes how a move moves the pack */
-    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'bellowsmouth_wand'];
+    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'the_fourth_blade', 'lantern_moths', 'bellowsmouth_wand'];   // (Spirit Blades' two, 2026-12-27)
     const ids = Object.keys(M.SG.SIGNATURES);
     if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB, MOVES).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7, the Klub and the moves';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
@@ -1538,17 +1538,17 @@ const cases = {
         /* (its own target casts nothing: a Cairn Wight) */
         const own = E(M, 10, 0, 11, 3, 1, { kind: 'cairn_wight', hp: 90000, maxHp: 90000 }), m = E(M, 11, 0, o.mx || 13, 3, 2, { hp: 90000, maxHp: 90000 });
         const inst = fight(M, [u, a, own, m], { risk: null });
-        const slots = [{ action: { type: 'ability', id: 'parry' }, conditions: M.AD.suggestedTrigger(M.AD.ABILITIES.parry), join: 'and' }];
+        const slots = [{ action: { type: 'ability', id: 'crossed_blades' }, conditions: M.AD.suggestedTrigger(M.AD.ABILITIES.crossed_blades), join: 'and' }];
         inst.heroes = { 1: { hs: supplySession(M, { runes: true }), actionSet: 'hunt', range: 1, slots: M.conditions.heroSlots(slots, null) } };
-        u.target = 10;
+        u.target = 10; u.blades = 3;   // (Spirit Blades' Crossed Blades: the Parry of a sword used alone is archived)
         if (worn) wear(M, u, 'ledgehide_breeches');
         M.movement.occupancy(inst);
         const sc = sc2(M, 102);
         at(inst, sc, 0); M.MSP.castSpells(inst, sc); M.RX.drainReactions(inst, sc); M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
-        const c = sc.events.find((e) => e.type === 'cast' && e.ability === 'parry');
+        const c = sc.events.find((e) => e.type === 'cast' && e.ability === 'crossed_blades');
         return { winds: sc.events.some((e) => e.type === 'spell' && e.u === 11 && e.t === 2), t: c ? c.t : null, parried: stacksOf(m, 'parried').length };
       };
-      if (M.AD.suggestedTrigger(M.AD.ABILITIES.parry)[0].metric !== 'target_winding_up') return 'CONTROL: Parry\'s own rule';
+      if (M.AD.suggestedTrigger(M.AD.ABILITIES.crossed_blades)[0].metric !== 'target_winding_up') return 'CONTROL: Parry\'s own rule';
       const got = { worn: play(true, {}), plain: play(false, {}), far: play(true, { ax: 14 }), off: play(true, { mx: 14 }) };
       if (!Object.values(got).every((g) => g.winds)) return 'CONTROL: the wind-ups ' + JSON.stringify(got);
       if (got.worn.t !== 11 || got.worn.parried !== 1 || got.plain.t !== null) return 'a monster beside the sword winding up at the mage beside it: the Breeches\' Parry on ' + got.worn.t + ', a plain sword\'s on ' + got.plain.t + ' (want 11, none)';

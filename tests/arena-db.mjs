@@ -12,6 +12,7 @@
 //   AD-SAVED    the party that fought is the account's own party on the next look, meets another account by an opaque id, and that account fights it;
 //               only the newest ten fights are kept
 //   AD-NOTHING  a fight moves no row of the database but the arena's two tables and the rate counter: no gold, item, XP, Health or stamina
+//   AD-OLD      a party saved with a weapon the game no longer has (the sword alone) is met by nobody: a duel with it answers no_opponent, the rest a house party
 //   AD-PRIVATE  an account is told no user id, slot or account of the parties it meets, in the list, the fight and the kept fights
 //   AD-REFUSE   off: feature_off, and the section is null; a slot with no hero; its own party's id; a party that is gone; the seventh press in a minute
 //   AD-RANK     a ranked duel (3201): the caller names nobody and no rating; the first meets a house party, another account near it is met by the next
@@ -49,7 +50,7 @@ async function load(root) {
   return { E: await imp(root, 'supabase/functions/hr-accrue/arena.js'), RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), S: await imp(root, 'src/session/arena.js'), FILM: await imp(root, 'src/hunt-view/arena-film.js'), I: await imp(root, 'src/session/edge-intents.js'), HS: await imp(root, 'supabase/functions/hr-accrue/hunt-settle.js') };
 }
 
-const party = (weapons = ['shield', 'sword', 'ranged', 'restoration']) => ({ after: 'nearest', heroes: weapons.map((weapon, slot) => ({ slot, weapon, target: 'leader' })) });
+const party = (weapons = ['shield', 'spirit_blades', 'ranged', 'restoration']) => ({ after: 'nearest', heroes: weapons.map((weapon, slot) => ({ slot, weapon, target: 'leader' })) });
 const openTo = (db, uids) => db.query("update public.hr_feature_switches set scope = 'accounts', accounts = $1::uuid[] where switch_id = 'arena'", [uids]);
 const fresh = (db) => db.query('delete from public.hr_rate_counters');
 
@@ -146,7 +147,7 @@ export async function arms({ db, L }) {
   if (!mine.ok || mine.fights.length !== 3 || mine.fights[0].mode !== 'deathmatch' || mine.opponents.length) bad.push('AD-SAVED the account reads ' + JSON.stringify(mine.raw).slice(0, 200));
   const foe = theirs.ok && theirs.opponents[0];
   if (!foe || foe.people.map((p) => p.name).join() !== NAMES[A].join()) return [...bad, 'AD-SAVED another account meets ' + JSON.stringify(theirs.raw).slice(0, 200)];
-  const met = await press(db, L, B, { mode: 'duel', party: party(['sword', 'dual_axe', 'crossbow', 'restoration']), foe: foe.id });
+  const met = await press(db, L, B, { mode: 'duel', party: party(['spirit_blades', 'dual_axe', 'crossbow', 'restoration']), foe: foe.id });
   if (!met.match || met.match.parties[1].people[0].name !== 'Arn' || met.match.parties[1].heroes[1].weapon !== 'javelin') bad.push('AD-SAVED the saved party fought as ' + say(met));
   const told = JSON.stringify([theirs.raw, met.body, (await look(db, L, B)).raw]);
   if (told.includes(A) || /user_id|"uid"|"slot":[^}]*"name"/.test(told) || (met.body.fight && met.body.fight.parties[1].heroes.some((h) => 'slot' in h)) || (met.body.fight && 'id' in met.body.fight.parties[1])) bad.push('AD-PRIVATE an account is told more of a party than its names, looks and weapons');
@@ -159,7 +160,16 @@ export async function arms({ db, L }) {
   if (kept.length !== 10 || kept[0].fight.n !== 0) bad.push('AD-SAVED ' + kept.length + ' fights are kept, the oldest ' + JSON.stringify(kept[0].fight).slice(0, 60));
   /* AD-REFUSE */
   const own = await one(db, 'select id from public.arena_parties where user_id = $1', [A]);
-  for (const [want, body] of [['arena_four', { ...duel, party: { after: 'nearest', heroes: [0, 1, 2, 5].map((slot) => ({ slot, weapon: 'sword', target: 'leader' })) } }], ['no_opponent', { ...duel, foe: own }], ['no_opponent', { ...duel, foe: B }], ['bad_arena', { ...duel, foe: null }]]) {
+  /* AD-OLD: that party as it was saved while a sword alone was a weapon */
+  const saved = await one(db, 'select heroes from public.arena_parties where user_id = $1', [A]);
+  await db.query(`update public.arena_parties set heroes = jsonb_set(heroes, '{1,weapon}', '"sword"') where user_id = $1`, [A]);
+  for (const mode of ['duel', 'last_party', 'ranked']) {
+    let o; try { o = await press(db, L, B, { mode, party: party(), foe: mode === 'duel' ? own : null }); } catch (e) { bad.push(`AD-OLD a ${mode} fight that meets a party with a retired weapon threw ${e.message}`); continue; }
+    if (mode === 'duel' ? o.status !== 409 || o.body.error !== 'no_opponent' : !o.match || o.match.parties.slice(1).some((x) => !x.house)) bad.push(`AD-OLD a ${mode} fight that meets a party with a retired weapon answered ${say(o)}`);
+  }
+  await db.query('update public.arena_parties set heroes = $2::jsonb where user_id = $1', [A, JSON.stringify(saved)]);
+  await db.query('delete from public.arena_ranks'); await db.query('delete from public.arena_rank_log');
+  for (const [want, body] of [['arena_four', { ...duel, party: { after: 'nearest', heroes: [0, 1, 2, 5].map((slot) => ({ slot, weapon: 'spirit_blades', target: 'leader' })) } }], ['no_opponent', { ...duel, foe: own }], ['no_opponent', { ...duel, foe: B }], ['bad_arena', { ...duel, foe: null }]]) {
     r = await press(db, L, A, body);
     if (r.body.error !== want) bad.push('AD-REFUSE ' + want + ' answered ' + say(r));
   }
@@ -288,6 +298,7 @@ export const MUTANTS = [
   { name: 'a hidden name is told', sql: ['hr_arena_name(uuid,integer)', "then 'Name hidden' else", 'then n.name else'], want: 'AD-HIDDEN' },
   { name: 'a hidden account is met', sql: ['hr_arena_shown(uuid)', 'select not public.hr_gm_walled(p_user)', 'select true or not public.hr_gm_walled(p_user)'], want: 'AD-HIDDEN' },
   { name: 'a Game Master is rated', sql: [RFOE, 'if public.hr_gm_walled(p_user) then', 'if false then'], want: 'AD-HIDDEN' },
+  { name: 'a party with a retired weapon is fought', file: EDGE, find: 'read.foes = read.foes.filter((f) => f.heroes.every((h) => Object.hasOwn(ARENA_KITS, h.weapon)));', put: '', want: 'AD-OLD' },
   { name: 'a fight is not on the meter', file: EDGE, find: '{ mode, parties, seed, cut }), ARENA_MOST_MS, o.worker)', put: '{ mode, parties, seed, cut }), ARENA_MOST_MS, null)', want: 'AD-WORKER' },
   { name: 'a full worker plays on', file: EDGE, find: "if (!workerReady(o.worker)) return no(503, 'busy');", put: '', want: 'AD-WORKER' },
   { name: 'a press while it is off is free', sql: ['hr_arena_read(uuid,integer,text,uuid,jsonb,integer,uuid)', "if p_user is null or p_slot is null or not public.hr_admitted(p_user)", "if p_user is null or p_slot is null or not public.hr_feature_on('arena', p_user) or not public.hr_admitted(p_user)"], want: 'AD-REFUSE' },

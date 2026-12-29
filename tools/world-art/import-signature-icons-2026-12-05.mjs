@@ -42,10 +42,13 @@ const GAPS = new Set(['quarry_chain']);
 export const PICKS_NEW_WEAPONS = join(ROOT, 'art', 'world-src', 'gen-2026-12-25-icons', 'new-weapon-signatures');
 const NEW_WEAPONS = new Set(['hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list']);
 
+/** Spirit Blades' two (2026-12-27) are drawn by spirit-blade-icons.py, no pick. */
+const SCRIPTED = new Set(['the_fourth_blade', 'lantern_moths']);
+
 /** Every Signature's piece, in the data's order. */
 /* an id still drawn as a placeholder by last-pool-part-icons.mjs has no pick yet and stays out */
 export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id)
-  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id) && !Object.hasOwn(CAPE_ICONS, id) && !Object.hasOwn(KLUB_ICONS, id) && !Object.hasOwn(BELLOWSMOUTH_ICONS, id) && !PICKED.has(id)));   // the Sergeant's cape was drawn as a sash: cape-icons.mjs
+  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id) && !Object.hasOwn(CAPE_ICONS, id) && !Object.hasOwn(KLUB_ICONS, id) && !Object.hasOwn(BELLOWSMOUTH_ICONS, id) && !PICKED.has(id) && !SCRIPTED.has(id)));   // the Sergeant's cape was drawn as a sash: cape-icons.mjs
 
 /** One Signature's icon from its pick, finished and checked. */
 export const signaturePick = (id) => iconOf(id, LAST_POOL.has(id) ? PICKS_LAST_POOL : GAPS.has(id) ? PICKS_GAPS : NEW_WEAPONS.has(id) ? PICKS_NEW_WEAPONS : SECOND.has(id) ? PICKS_S4 : PICKS);

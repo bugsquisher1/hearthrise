@@ -26,6 +26,7 @@ import { switchOn } from '../session/player-switch.js';
 import { partyOf } from '../session/hunt-sections.js';
 import { titlesOf } from '../session/character-sections.js';
 import { endedSessionOf } from '../hunt-view/summary-model.js';
+import { summaryDone } from '../hunt-view/summary-recorder.js';
 import { uiIron } from '../render/ui-skin.js';
 import { bossHoldLeft, noteBossCard } from '../session/boss-hold.js';
 import { bodyLoader } from './body-loader.js';
@@ -99,7 +100,8 @@ export function createBossMoment({ host, open }) {
     if (el) el.hidden = true;
     noteBossCard(ctx.character, false);
     if (seen) for (const cs of heroesOf(ctx)) if (typeof cs.setResidue === 'function' && !toldTo(cs).includes(seen.boss)) cs.setResidue('bossesTold', [...toldTo(cs), seen.boss]);
-    if (held) { held = false; open(); }
+    /* the report the player opened and closed beside the card does not come back (play review 2026-12-29) */
+    if (held) { held = false; if (!seen || !summaryDone(ctx.character, seen.run.id)) open(); }
   };
   return {
     /** Does the report of the hunt that just ended wait for its card, or stay shut for the switch? */

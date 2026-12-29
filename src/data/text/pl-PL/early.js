@@ -131,6 +131,11 @@ export const EARLY = {
   wb_leaving: 'Opuszczanie polowania…',
   wb_regear: 'Załóż i wróć na polowanie',
   wb_town: 'Wróć do miasta',
+  rb_since: 'Od ostatniej wizyty',
+  rb_next: 'Następne cele',
+  rb_rares: 'Rzadkie przedmioty',
+  rb_cost: 'Koszt zapasów {gold}',
+  rb_level: 'Poziom {level}',
   hunt_supplies: 'Zapasy na polowanie',
 
   nx_first: 'Pierwsze polowanie ukończone',

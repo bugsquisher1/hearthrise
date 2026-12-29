@@ -143,6 +143,12 @@ export const EARLY_TEXT = Object.freeze({
   wb_leaving: 'Leaving the hunt…',
   wb_regear: 'Equip and Go Back In',
   wb_town: 'Return to Town',
+  /* WHAT THE ABSENCE BROUGHT, AND WHAT IS NEXT (src/shell/windows/report-back.js) */
+  rb_since: 'Since Last Visit',
+  rb_next: 'Next Goals',
+  rb_rares: 'Rares Found',
+  rb_cost: 'Supply Cost {gold}',
+  rb_level: 'Level {level}',
   hunt_supplies: 'Hunt Supplies',
 
   /* THE HUNT REPORT'S WAY ON (windows/report-next.js): the recommended ground, the recruits, the tasks a hunt paid */

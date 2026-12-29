@@ -84,6 +84,7 @@ export const EARLY = {
   cb_quick: 'Abertura Rápida ({count})',
   cb_quick_tip: 'De cada baú, guarda a recompensa de maior Valor na Loja. A abertura para ao encontrar um Raro ou uma melhoria.',
   cb_ask_quick: 'Abrir {count} baús por {gold}? De cada baú, a recompensa de maior Valor na Loja é mantida e as outras {rest} são perdidas. A abertura para ao encontrar um Raro ou uma melhoria.',
+  cb_quick_wait: 'Escolha uma recompensa para iniciar a Abertura Rápida.',
   cb_quick_busy: 'Abrindo baús…',
   cb_quick_done: 'Baús abertos: {count} por {gold}.',
   cb_kept: 'Recompensas Escolhidas',

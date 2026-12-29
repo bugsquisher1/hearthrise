@@ -1153,6 +1153,8 @@ async function turnRule({ fails, open, shot }) {
       await o.page.click(quick);
       if (!(await reads(quick, 'Quick Open \\(10\\)')) || !(await o.page.$(quick + '[aria-pressed="true"]')) || n('hr_cache_open_best')) fails.push('EI-37 confirmed, it does not wait lit for the choice: ' + (await text(o.page, W + '.cb-foot')) + ' ' + n('hr_cache_open_best'));
       await shot(o.page, 'turn-2-lit');
+      /* two testers, 2026-12-29: confirmed, it looked as if nothing had happened */
+      if (!/^Choose a reward to start Quick Open\.$/.test(await text(o.page, W + '.cb-msg'))) fails.push('EI-37 confirmed, it does not say what it waits for: ' + (await text(o.page, W + '.cb-msg')));
       if (!/btn-sel/.test(await o.page.$eval(quick, (b) => getComputedStyle(b).borderImageSource))) fails.push('EI-37 lit, it has not the look of a pressed button');
       /* pressed again it is out, and asks once more */
       await o.page.waitForTimeout(LOOK); await o.page.click(quick);
@@ -1906,7 +1908,8 @@ const MUTANTS = [
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
   ['EI-37 the hero at the choice is left out of the rest', 'src/shell/cache-queue.js', '(chosen || !q.offer)', '!q.offer'],
-  ['EI-37 the press goes on at once', 'src/shell/windows/cache.js', "else Object.assign(sc, { run: 'best', turned: true, msg: '' });", "else { Object.assign(sc, { run: 'best', turned: true, msg: '' }); openPile(ctx, sc, again); }"],
+  ['EI-37 it waits without a word', 'src/shell/windows/cache.js', "turned: true, msg: t('early.cb_quick_wait') });", "turned: true, msg: '' });"],
+  ['EI-37 the press goes on at once', 'src/shell/windows/cache.js', "else Object.assign(sc, { run: 'best', turned: true, msg: t('early.cb_quick_wait') });", "else { Object.assign(sc, { run: 'best', turned: true, msg: t('early.cb_quick_wait') }); openPile(ctx, sc, again); }"],
   ['EI-38 the next cache waits for the choice\'s answer', 'src/shell/windows/cache.js', 'if (ahead && ahead.cs === cs) sent =', 'if (false) sent ='],
   ['EI-38 the reward chosen changes its words as it leaves', 'src/shell/windows/cache.js', 'if (v.turn) return;', ''],
   ['EI-38 the first screen comes back between two', 'src/shell/windows/cache.js', 'if (ahead) sc.turn = { v, n, item: ahead.item };', ''],

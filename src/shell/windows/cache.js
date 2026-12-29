@@ -413,9 +413,9 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   }
   if (action === 'cb-wear') { wearLast(ctx, sc, again); return true; }
   if (action === 'cb-quick' && v.step === 'open' && (sc.run === 'each' || sc.turned)) {
-    if (sc.turned) Object.assign(sc, { run: 'each', turned: false });
+    if (sc.turned) Object.assign(sc, { run: 'each', turned: false, msg: '' });
     else if (asksPile(sc, openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs), true), again)) return true;
-    else Object.assign(sc, { run: 'best', turned: true, msg: '' });
+    else Object.assign(sc, { run: 'best', turned: true, msg: t('early.cb_quick_wait') });
     again();
     return true;
   }

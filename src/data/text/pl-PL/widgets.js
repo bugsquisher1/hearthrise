@@ -36,7 +36,7 @@ export const WIDGETS = {
   never_fires: ', nigdy nie zadziała',
   empty_press_to_set_a_spell_rune_or: 'Puste miejsce. Kliknij, aby ustawić zaklęcie, runę albo przedmiot.',
   back_to_slot_1: 'Powrót do miejsca 1',
-  set: 'Ustaw: {preset}',
+  set: 'Zestaw {preset}',
   moving_it: 'Przenoszenie…',
   swap_with: 'Zamień z: {action}',
   card_copied: 'Karta skopiowana',

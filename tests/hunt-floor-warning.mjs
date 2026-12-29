@@ -421,6 +421,14 @@ async function run(base) {
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
     'the advice\'s Levels are not every seat\'s: ' + JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })));
+  /* G13 (play reviews 2026-12-29: three parties came home at Level 16 to the Sewer, Levels 5 to 9, and the report of the hunt still on said nothing): past the ground's Levels it names the next one, and only then */
+  {
+    const { outgrownNow } = await import(pathToFileURL(join(base, 'src/shell/back-in-town.js')).href + '?t=' + Math.random());
+    const on = (level, ended = false) => outgrownNow({ slot: 0, read: (k) => ({ level: { xp: 9e5, level, into: 0, need: 9e9 }, hunt: { session_id: 's1', hunt_id: 'millrace_sewer', ended, session: { hunt: 'millrace_sewer' } },
+      gold_estimate: { level, grounds: { millrace_sewer: { open: 60, pay: 700, xp: 9000, gold: 900 }, wickstead: { open: 60, pay: 1000, xp: 12000, gold: 1200 } } } })[k] });
+    const said = [on(16), on(9), on(16, true)].map((x) => x && [x.band.join(), x.name]);
+    ok('G13', JSON.stringify(said) === JSON.stringify([['5,9', 'Wickstead'], null, null]), 'the report of a hunt still on says ' + JSON.stringify(said) + ' at Levels 16 and 9, and once it ended');
+  }
   ok('G2', win.includes('const rec = adviceOf(cs, list) ||') && win.includes('adviceTag(r, rec, step)') && win.includes('gearStep(list, Math.min(...rec.levels),'), 'the Hunts window does not read the one advice');
   ok('W2', win.includes("text(det.querySelector('.hw-hunt-warn'), [page ? '' : rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level, !!page)].filter(Boolean).join('\\n'));") && win.includes('<p class="hw-hunt-warn"></p>')
     && win.includes("text(det.querySelector('.hw-hd-who'), heroWords(r));"),
@@ -672,6 +680,8 @@ const CONTROLS = [
   ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
+  ['a report of a hunt still on never names the next ground', 'src/shell/back-in-town.js', 'groundOf(cs, h, true)', 'groundOf(cs, h)'],
+  ['a hunt whose Levels still fit is told to move on', 'src/shell/back-in-town.js', 'return g && g.past ?', 'return g ?'],
   /* a friend's running hunt on Bold (1911-party-hunt-risk.sql) */
   ['a press into a friend\'s hunt on Bold is not asked', 'src/shell/go-ask.js', "bold ? t('hunts.join_bold') : ''", "''"],
   ['the hunt the party\'s Risk is told of is any ground', 'src/shell/go-ask.js', "return (leadPlays(account, c.slot, hunt) || {}).risk || 'none';", "return (leadPlays(account, c.slot, 'mosslight_glade') || {}).risk || 'none';"],

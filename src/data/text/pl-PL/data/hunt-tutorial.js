@@ -151,7 +151,7 @@ export const HUNT_TUTORIAL = {
   'Press the crossed-out spell and pick the store\'s rune.': 'Kliknij przekreślone zaklęcie i wybierz runę ze sklepu.',
   'Press the food slot and set the HP threshold for eating.': 'Kliknij slot z jedzeniem i ustaw, przy jakim HP bohater je.',
   'Place carried food ahead of store food on the Action Bar.': 'Na pasku akcji ustaw jedzenie z torby przed jedzeniem ze sklepu.',
-  'Press an empty slot, then Spells.': 'Kliknij puste miejsce, potem Zaklęcia.',
+  'Press an empty slot, then Abilities.': 'Kliknij puste pole, potem Zdolności.',
   'Open Settings and go to Help to read how the game works.': 'Otwórz Ustawienia i przejdź do Pomocy, aby przeczytać, jak działa gra.',
   'Open the Shop and press Sell All Junk.': 'Otwórz Sklep i kliknij Sprzedaj wszystkie śmieci.',
   'Press Sell, then Sell All Junk.': 'Kliknij Sprzedaj, potem Sprzedaj wszystkie śmieci.',

@@ -3,7 +3,7 @@
 //
 // Tyler 2026-10-18 (the flow) and 2026-10-21 (a slot names ONE item; the game never
 // picks one), built to the art direction spec of 2026-10-21 (Charcoal & Gold):
-//   top       "Slot 3 · tried after slot 2", the Spells | Food & drink | Ammo tabs (a rune spell is a spell, Tyler
+//   top       "Slot 3 · tried after slot 2", the Abilities | Food & drink | Ammo tabs (a rune spell is a spell, Tyler
 //             2026-11-08), Earlier / Later
 //   sentence  the slot read as one editable sentence: "Eat [Salted Trout] when [my HP]
 //             [is at or below] [−45+]%", then "and …" for each further condition (all

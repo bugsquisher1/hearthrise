@@ -293,6 +293,16 @@ async function pure(base) {
     env.state = { gold: 1000 }; env.inventory = {}; env.equipment = {}; env.shop = { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }], bids: {} };
     const free = NB.gearPicksOf(h, { ops: {}, wear: [] }).map((p) => p.id).join(), rare = NB.gearPicksOf(h, { ops: {}, wear: [{ slot: 'gloves', piece: 'r1' }] }).length;
     if (free !== 'leather_gloves' || rare !== 0) fails.push('SH-12 beside a free Rare for the slot the Shop still sells one: ' + JSON.stringify([free, rare]));
+    /* ...but what beats that Rare is sold: a free Rare Practice Scythe hid the Iron Scythe (play review 2026-12-29), and a Very Rare one it doesn't beat keeps it shut */
+    const scythe = (rarity) => {
+      env.pieces = { pieces: [{ id: '00000000-0000-4000-8000-000000000002', base: 'practice_scythe', slot: 'weapon', rarity, traits: [], il: 7 }], sell_left: 0 };
+      const was = [env.equipment, env.shop, env.state]; env.equipment = { weapon: 'practice_scythe' }; env.state = { gold: 90000 };
+      env.shop = { offers: [{ offer: 'supply.iron_scythe', item: 'iron_scythe', kind: 'gear', price: 21000 }], bids: {} };
+      const got = NB.gearPicksOf(h, { ops: {}, wear: [{ slot: 'weapon', piece: '00000000-0000-4000-8000-000000000002' }] }).map((p) => p.id).join();
+      [env.equipment, env.shop, env.state] = was; delete env.pieces;
+      return got;
+    }, over = [scythe('rare'), scythe('very_rare')];
+    if (over.join('|') !== 'iron_scythe|') fails.push('SH-12 over a free Rare and a free Very Rare Practice Scythe the Shop sells ' + JSON.stringify(over));
     /* ...nor for one on its way to the slot in a hunt, whose plain base is worse than what the Shop sells: 60,000 gp went on belts and gauntlets it had on */
     const id = '00000000-0000-4000-8000-000000000001', way = (piece) => { env.hunt_equip = { pending: [{ equip_slot: 'gloves', item: 'practice_gloves', piece, lands_at_ms: 5 }] }; return NB.gearPicksOf(h, { ops: {}, wear: [] }).length; };
     env.pieces = { pieces: [{ id, base: 'practice_gloves', slot: 'gloves', rarity: 'rare', traits: [], il: 12 }], sell_left: 0 };
@@ -506,6 +516,8 @@ const MUTANTS = [
   /* SH-12 to SH-14 (v0.3.40's SH-9 to SH-11) */
   ['a piece paid for stays in the bag beside a rival', 'src/shell/party-outfit.js', '    ops[b.at] = b.id;\n', ''],
   ['the Shop sells a piece for a slot a free Rare takes', 'src/shell/next-buy.js', '.filter((p) => !taken.has(p.slot))', ''],
+  ['a free Rare hides the better piece the Shop has', 'src/shell/next-buy.js', "if (rare) { o.equipment[w.slot]", "if (false) { o.equipment[w.slot]"],
+  ['the Shop sells a piece a free Very Rare beats', 'src/shell/next-buy.js', 'o.equipment[w.slot] = rare.base; o.pieces[w.slot] = rare;', ''],
   ['the House is named before the party\'s gear', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (buy) return buy;'],
   ['the party\'s small change holds the line', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (!all) return buy;'],
   ['a Signature names no effect', 'src/shell/item-lore.js', "=> signatureRuleOf('', p, playOf(cs)) || traitRules(p)", "=> traitRules(p)"],

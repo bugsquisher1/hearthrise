@@ -30,7 +30,7 @@ import { alertShown, setAlertShown } from '../alert-prefs.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { PARTY } from '../../data/party.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
-import { gold, whole, hoursMinutes } from '../../render/format.js';
+import { gold, whole, hoursWords } from '../../render/format.js';
 import { renameOf, goldOf } from '../../session/item-sections.js';
 import { nameHero } from '../../session/name-intents.js';
 import { gmOf } from '../../session/character-sections.js';
@@ -151,7 +151,7 @@ function patchRow(li, x, ctx) {
   text(li.querySelector('.hw-char-waits'), wait ? wait.text : '');
   patchGauge(li.querySelector('.is-hp'), v.hp, v.hpMax, v.hp === null ? t('heroes.hp_unknown') : whole(v.hp) + ' / ' + whole(v.hpMax));
   patchGauge(li.querySelector('.is-mana'), v.mana, v.manaMax, v.mana === null ? t('heroes.mana_unknown') : whole(v.mana) + ' / ' + whole(v.manaMax));
-  patchGauge(li.querySelector('.is-stamina'), v.staminaMs, v.staminaCapMs, hoursMinutes(v.staminaMs));
+  patchGauge(li.querySelector('.is-stamina'), v.staminaMs, v.staminaCapMs, hoursWords(v.staminaMs));
   /* What this hero's bag would fetch at the shop, never gold it holds: the purse is the account's (optimizer panel 11-03: "Bag 19,369 gp" beside "Your gold 51.7k" read as two purses). */
   text(li.querySelector('.hw-char-bag'), x.bagValue === null ? '' : t('heroes.bag_worth', { gold: gold(x.bagValue) }));
   text(li.querySelector('.hw-char-ready'), x.readyLine);

@@ -3,7 +3,7 @@ export const BAR = {
   col_gold: 'Złoto',
   verb_eat: 'Zjedz',
   first_target_none: 'Brak',
-  tab_spells: 'Zaklęcia',
+  tab_spells: 'Zdolności',
   tab_food: 'Jedzenie i napoje',
   tab_ammo: 'Amunicja',
   loaded_ammo: 'Założona amunicja',

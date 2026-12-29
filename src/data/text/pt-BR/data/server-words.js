@@ -97,7 +97,7 @@ export const SERVER_WORDS = {
   '{event}: {said}': '{event}: {said}',
   '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} assumiu a liderança do clã. {old} ficou {days} dias fora.',
   '{name} claimed leadership of the clan.': '{name} assumiu a liderança do clã.',
-  'Preset #': 'Predefinição #',
+  'Preset #': 'Predef. #',
   '{hero} found the Game Master ({n}/3).': '{hero} encontrou o Mestre do Jogo ({n}/3).',
   'Find the Game Master ended.': 'Encontre o Mestre do Jogo terminou.',
 };

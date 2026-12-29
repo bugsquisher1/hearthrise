@@ -379,6 +379,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* TW-23 THE NEXT ROW STAYS UNDER THE POINTER (playtest loop 23: the take grew her tallies above, the board slid, the next press took
            the wrong task): the server's answer holds the task, so her tallies grow and the row leaves her board, and the row below stays put */
         const topOf = (task) => page.evaluate((q) => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="' + q + '"]'); return li ? li.getBoundingClientRect().top : null; }, task);
+        /* her note stands over the rows now, so this Take can start under the fold: a player scrolls to it first, and what is measured is the move after the press */
+        await page.locator(W + '.ht-row[data-task="glade_poachers"] .ht-take').scrollIntoViewIfNeeded();
         const nextBefore = await topOf('wickstead_turncoats');
         s.env.tally = clone(TALLY3);
         s.board = Object.assign(clone(BOARD), { tally: clone(TALLY3), board: BOARD.board.map((r) => (r.task === 'glade_poachers' ? Object.assign(clone(r), { held: true }) : r)) });

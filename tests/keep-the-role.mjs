@@ -65,7 +65,7 @@ async function pure(base) {
   const all = Object.values(ARMS).map((eq, i) => hero(i, eq));
   for (const id of hands) for (const x of [id, rare(id, 'rams_head', 0)]) for (const r of V.verdictsFor(V.itemOf(x), all)) {
     if (r.verdict === 'build') must(!V.ledTo(r), 'KR-2 ' + id + ' lights its press on a ' + r.hero.role + ' it makes a ' + r.role);
-    if (ITEMS[id].slot === 'weapon' && kind(id) !== kind(r.hero.eq.weapon)) must(r.verdict === 'cannot' || (r.verdict !== 'best' && !V.ledTo(r)), 'KR-2 ' + id + ' reads ' + r.verdict + ' for a hero with ' + r.hero.eq.weapon);
+    if (ITEMS[id].slot === 'weapon' && kind(id) !== kind(r.hero.eq.weapon)) must(r.verdict === 'cannot' || (!['best', 'upgrade'].includes(r.verdict) && !V.ledTo(r)), 'KR-2 ' + id + ' reads ' + r.verdict + ' for a hero with ' + r.hero.eq.weapon);
   }
 
   /* KR-3 */
@@ -110,7 +110,7 @@ const W = 'src/shell/', PICK = 'src/core/upgrade-pick.js';
 const MUTANTS = [
   ['KR-1 a pick takes any weapon', PICK, "!(slot === 'weapon' && !sameHands(id, cur, worn))", 'true'],
   ['KR-1 a pick takes any off-hand', PICK, '!(STYLE_SLOTS.has(slot) && !sameOffhand(id, cur, worn))', 'true'],
-  ['KR-2 another kind of weapon is Recommended', W + 'item-verdicts.js', ' && !r.otherArm', ''],
+  ['KR-2 another kind of weapon reads as an Upgrade', W + 'item-verdicts.js', "row.offRole || row.otherArm) ? 'tradeoff'", "row.offRole) ? 'tradeoff'"],
   ['KR-2 another kind of weapon lights its press', W + 'item-verdicts.js', ' && !row.otherArm', ''],
   ['KR-2 another role lights its press', W + 'item-verdicts.js', " && row.verdict !== 'build'", ''],
   ['KR-3 Item Details does not ask', W + 'windows/inventory/item-acts.js', '(off || move) && !sure', 'off && !sure'],

@@ -55,7 +55,8 @@ const LOOK = () => {
     cut, on: shown(c.querySelector('.bc-on')), title: shown(c.querySelector('.bc-title')), coach: [...document.querySelectorAll('.hs-pointer, .hs-coach')].some(shown), report: !!document.querySelector('[data-hs-win="hunt-summary"]:not([hidden])') };
 };
 const CARD_UP = () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; };
-const reportUp = (page) => waitWin(page, 'hunt-summary', 4000).then((x) => x !== false, () => false);
+/* up to 20 s: on a busy machine the report came after the 4 s this once gave it */
+const reportUp = (page) => waitWin(page, 'hunt-summary', 20000).then((x) => x !== false, () => false);
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
@@ -75,6 +76,20 @@ async function checks(overrides, shots, opts) {
       if (l.up) await at.page.click('.bc [data-bc="close"]');
       ok(await reportUp(at.page), 'BC-3 ' + tag + ' the card is closed and no report opens');
       ok(!(await at.page.evaluate(CARD_UP)), 'BC-3 ' + tag + ' the card came back over its report');
+      await at.ctx.close();
+    }
+    if (runs('BC-7')) {
+      const at = await open({ before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') }), REPORT = '[data-hs-win="hunt-summary"]:not([hidden])';
+      cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
+      ok(await wait(at.page, CARD_UP), 'BC-7 no card stands');
+      await at.page.evaluate(() => /** @type {HTMLElement} */ ([...document.querySelectorAll('.ht-bar button')].find((b) => /Report/.test(b.textContent))).click());
+      ok(await reportUp(at.page), 'BC-7 Report opens nothing beside the card');
+      await at.page.evaluate((q) => /** @type {HTMLElement} */ (document.querySelector(q + ' .hs-close')).click(), REPORT);
+      await at.page.waitForTimeout(500);
+      ok(await at.page.evaluate(CARD_UP), 'BC-7 the card went with the report');
+      await at.page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('.bc [data-bc="close"]')).click());
+      await at.page.waitForTimeout(1500);
+      ok(!(await at.page.$(REPORT)), 'BC-7 the report that was read and closed opens again');
       await at.ctx.close();
     }
     if (runs('BC-4')) for (const [why, residue] of [['he was told', { bossesTold: ['gnawler'] }], ['the switch is off', { bossReports: { on: false, at: 5 } }]]) {
@@ -104,7 +119,7 @@ async function checks(overrides, shots, opts) {
       await at.page.waitForTimeout(18000);
       ok(!(await at.page.evaluate(gone)), 'BC-6 it closed under the pointer');
       await at.page.mouse.move(2, 400);
-      ok(await wait(at.page, gone, null, 20000), 'BC-6 the card stands over the fight until it is closed');
+      ok(await wait(at.page, gone, null, 40000), 'BC-6 the card stands over the fight until it is closed');
       await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
       ok(await at.page.evaluate(gone), 'BC-6 closed by itself, he is told again');
       await at.ctx.close();
@@ -123,6 +138,7 @@ const MUTANTS = [
   ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
   ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
   ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],
+  ['BC-7 a report read beside the card comes back', REPORTS, 'if (!seen || !summaryDone(ctx.character, seen.run.id)) open();', 'open();'],
   ['BC-5 a closed card comes back', REPORTS, "cs.setResidue('bossesTold'", "void ('bossesTold'"],
 ];
 

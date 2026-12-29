@@ -17,6 +17,8 @@ import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { heroFacts, itemOf, rowsFor, verdictFor } from '../../item-verdicts.js';
 import { pairBtn } from '../../pair-view.js';
+import { changePct, groundHit } from '../../hit-swap.js';
+import { HUNT_INDEX } from '../../../data/hunts.js';
 import { bothWays, statName, statText } from '../../stat-names.js';
 import { levelStep } from '../../iron-stats.js';
 import { judgeFor } from '../../loot-for.js';
@@ -46,6 +48,9 @@ function fitFrom(r, id) {
   if (['no', 'role', 'worn'].includes(verdict)) return fit;
   const used = (list) => list.filter((x) => x.used), gains = used(r.gain), gain = gains.length, lost = used(r.lost), traits = traitWords({ traits: lost.filter((x) => !x.signature) });
   fit.diffs = r.changes.filter((c) => c.main).map((c) => ({ text: statName(c.key) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
+  /* on the first grounds a real weapon is most of a hero's damage: that number leads (src/data/amount.js firstArm) */
+  const there = groundHit(r, itemOf(id));
+  if (there) fit.diffs.unshift({ text: t('details.ground_damage', { ground: HUNT_INDEX[there.ground].name }) + ' ' + changePct(there.pm), up: there.pm > 0 });
   if (r.levels) fit.diffs.push({ text: t('item.item_level') + ' ' + levelStep(r.levels), up: r.levels > 0 });
   if (gain) fit.diffs.push({ text: t('details.gain_trait', { count: gain }), up: true, traits: gains });
   if (lost.length) fit.diffs.push({ text: t('stall.lost', { traits: [traits, lost.some((x) => x.signature) ? t('item.rarity_signature') : ''].filter(Boolean).join(' · ') }), up: false, traits: lost });

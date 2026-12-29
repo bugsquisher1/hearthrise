@@ -398,6 +398,11 @@ export async function rules(base) {
     const mendNew = only('add_skill', { grouped: (await imp('src/shell/widgets/iron-coach.js')).barSays });
     if (!mendNew || /slot \d/i.test(mendNew.text)) fails.push('TO-15 on the new bar the recovery card counts slots: ' + JSON.stringify(mendNew && mendNew.text));
     if (only('add_skill', { discipline: 'destruction' })) fails.push('TO-15 a wand, which has no recovery, is asked to add one');
+    /* every weapon type's card is said or passed by, never thrown (2026-12-29: a Chain Scythe or Spirit Blades froze the page in The Sewer) */
+    for (const discipline of (await imp('src/data/abilities.js')).DISCIPLINE_IDS) for (const id of ['add_skill', 'crowd_ability', 'few_abilities', 'king_ahead']) {
+      try { const c = only(id, { discipline }); if (c && /undefined|NaN|\{/.test(c.text + (c.textIn || ''))) fails.push('TO-15 ' + discipline + ' ' + id + ' reads "' + c.text + ' / ' + c.textIn + '"'); }
+      catch (e) { fails.push('TO-15 the ' + id + ' card throws for ' + discipline + ': ' + e.message); }
+    }
     /* one ability on the bar past the first week is said once (week audit 135); two, or a hero still in it, is not */
     const fewAt = (over) => only('few_abilities', Object.assign({ huntId: null, charLevel: 40, slots: [strike, null, trout[2]] }, over)), few = fewAt({});
     if (!few || few.barSlot !== 1 || !few.spell || !/add /.test(few.text)) fails.push('TO-15 a Level 40 hero with one ability is not told of a second: ' + JSON.stringify(few));
@@ -775,6 +780,7 @@ const MUTANTS = [
   ['a new four is never sent to her board first (TO-PARTY)', 'src/data/hunt-tutorial.js', "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true,", "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { knowledge: true, gotIt: true,", 'TO-PARTY'],
   ['a ground is named mid-climb (TO-PARTY)', 'src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }, ", 'when: [THICKET_OPEN, ', 'TO-PARTY'],
   ['the food order card shows over a food\'s own store version (TO-15)', 'src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;', 'TO-15'],
+  ['the recovery card asks for a Health rule its ability has not (TO-15)', 'src/data/hunt-tutorial.js', 'free < 0 || !pct ? null', 'free < 0 ? null', 'TO-15'],
   ['a hero that drank its own through the store\'s slot is told to plant turnips (TO-15)', 'src/data/hunt-tutorial.js', ': ownVersionOf(s.id) === had ? had : null;', ': null;', 'TO-15'],
   ['Next Steps sends a hero to a ground above its Level (TO-18)', 'src/data/hunt-tutorial.js', 'step && step.band[0] <= facts.charLevel &&', 'step &&', 'TO-18'],
   ['a hero at work is told to start a hunt (TO-18)', 'src/data/hunt-tutorial.js', ' && facts.busy !== true;', ';', 'TO-18'],

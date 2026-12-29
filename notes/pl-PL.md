@@ -1,3 +1,7 @@
+## v0.3.59 — 2026-12-29 (Poprawka zawieszonego ekranu)
+
+- Ekran nie zawiesza się już w Kanałach u bohaterów na poziomach od 5 do 7 z Kosą na Łańcuchu lub Duchowymi Ostrzami.
+
 ## v0.3.58 — 2026-12-28 (Żywsze polowania)
 
 **Są teraz 33 zdolności ostateczne.** Ma ją każde drzewko talentów. Bohater dostaje ją za darmo z ósmym punktem talentu w drzewku, niezależnie od wybranego tam Talentu.

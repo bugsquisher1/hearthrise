@@ -22,7 +22,7 @@
 //              at once. The alert's Open Trade as a first open lands on the Trade tab, its offer drawn
 //   WD-SHUT    a window shut before its code came keeps no wish: the Market opens on Browse with no stack picked, the Tower on Climb
 //   WD-ASK     a Market buy that asked is unasked once the window was shut: a window behind a door holds its asks where the shell ends them
-//   WD-TOWER   the Town menu's Hearth Chest is the Tower's first open: tower-stage.js lost once, then the Chest tab; the menu's Burning
+//   WD-TOWER   the Places menu's Hearth Chest is the Tower's first open: tower-stage.js lost once, then the Chest tab; the menu's Burning
 //              Tower line on the open window; nothing held fetched again
 //   WD-CARD    a climb's end card lost once: the summary says so and its presses stand, then the card is drawn; Open chest lands on the
 //              Tower's Chest tab, its first open
@@ -32,7 +32,7 @@
 //              Works tab, its foot's line drawn; the Tavern's tap on the open window lands on Round. Shut while it loads, it opens again on Hearth
 //   WD-CLAN    the Clan's first open with clan-intents.js lost once, then the window; Enter in its search asks the server (a window's own
 //              extra events reach it through the door)
-//   WD-HOUSE   the Town menu's House with house-dummy.js lost once, then the window; a Build it asked for is unasked once shut. The home's sign
+//   WD-HOUSE   the Places menu's House with house-dummy.js lost once, then the window; a Build it asked for is unasked once shut. The home's sign
 //              as its first open; Escape while it loads shuts it, nothing comes back by itself, and it opens again
 //   WD-SETTINGS the fight settings' Effects door as its first open with data/settings.js lost once, then the Effects page, its search live.
 //              Shut while it loads, it opens again on its first category
@@ -383,7 +383,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    if (runs('WD-HOUSE')) { // WD-HOUSE: the Town menu's line is the House's first open
+    if (runs('WD-HOUSE')) { // WD-HOUSE: the Places menu's line is the House's first open
       const { ctx, page, up, errors } = await open({ mutateEnv: withHome });
       if (!up) fails.push('HARNESS WD-HOUSE the screen did not mount');
       else {

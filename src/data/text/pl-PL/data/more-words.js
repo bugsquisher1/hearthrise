@@ -4,6 +4,7 @@ export const MORE_WORDS = {
   Level: 'Poziom',
   Hunting: 'Polowanie',
   Town: 'Miasto',
+  Places: 'Miejsca',
   'Level comes from the creatures a hero defeats in hunts.': 'Poziom rośnie za stworzenia, które bohater pokonuje na polowaniach.',
   'No entries yet': 'Brak wpisów',
   'Defeat creatures in a hunt to earn Level and a place here.': 'Pokonuj stworzenia na polowaniu, aby zdobyć Poziom i miejsce tutaj.',

@@ -49,7 +49,8 @@ export const TALLY_TEXT = Object.freeze({
   cache_claimed: 'Daily Cache: Claimed',
   cache_why: 'You can earn one cache a day, from the first cache task you finish. Opening it costs gold, and you choose one of the three items inside.',
   /* {items} the pieces two of her tasks pay (tally.js onceWords) */
-  once: 'First Task Bonus: {items}',
+  once: 'First Completed Task Only: {items}',
+  pick_once: '{pick} (first completed task only)',
   done_hunting: 'Complete. Collect in town.',
   done_town: 'Complete. Paying out…',
   /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */

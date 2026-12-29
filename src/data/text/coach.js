@@ -28,10 +28,10 @@ export const COACH_TEXT = Object.freeze({
   /* Tamsin's rats, the first ten minutes (designer 2026-11-10). They name her icon and its key, the real control (QA pass 8: "Town" read as the header's Town press) */
   /* THE BURNING TOWER, once at its Level while the server offers it (hunt-tutorial.js burning_tower) */
   tower_title: 'The Burning Tower',
-  tower: 'A timed climb where no XP is lost. Open the Town menu and pick Burning Tower.',
+  tower: 'A timed climb where no XP is lost. Open the Places menu and pick Burning Tower.',
   /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
   hearth_title: 'Burn Bones for Better Drops',
-  hearth: 'Open the Town menu, pick Hearth and press Burn All. A lit fire gives more Rare drops.',
+  hearth: 'Open the Places menu, pick Hearth and press Burn All. A lit fire gives more Rare drops.',
   hearth_in: 'Press Burn All to raise Rare Drop Chance.',
   next_hearth: 'Burn Remains at the Hearth',
   /* ...on a ground that ends by itself ({end}: its Level): stay, nothing to press (Tyler 2026-12-19, one trip) */
@@ -171,8 +171,8 @@ export const COACH_TEXT = Object.freeze({
   job_due_title: 'Job Complete',
   job_due: 'Open Work and press Collect. Hunting is locked until the job is collected.',
   job_due_in: 'Press Collect.',
-  /* THE FARM, from town (audit 2026-11-18 A4): the way there first, since the Farm lives in the Town menu */
-  plant_land: 'Open the Town menu, select Farm (J) and plant Turnip Seeds.',
+  /* THE FARM, from town (audit 2026-11-18 A4): the way there first, since the Farm lives in the Places menu */
+  plant_land: 'Open the Places menu, select Farm (J) and plant Turnip Seeds.',
   plant_land_in: 'Press Plant on each empty plot.',
   back_down_title: 'Mill Cellar',
   back_down: 'The tutorial hunt isn\'t finished. Go back to the Mill Cellar and carry on.',
@@ -275,8 +275,8 @@ export const COACH_TEXT = Object.freeze({
   party_outfit_title: 'Upgrades in the Shop',
   party_outfit: 'Gold buys better equipment for every hero. Open the Shop and press Buy and Equip All.',
   party_outfit_in: 'Press Buy and Equip All. Each hero puts on the new pieces.',
-  goal_hearth: 'Light the Hearth for more Rare drops (Town menu)',
-  goal_tower: 'Climb the Burning Tower for chest keys (Town menu)',
+  goal_hearth: 'Light the Hearth for more Rare drops (Places menu)',
+  goal_tower: 'Climb the Burning Tower for chest keys (Places menu)',
   goal_plant: 'Plant a seed on the Farm (J)',
   /* THE BLOCK RULE'S ONE OFFER (src/shell/time-offer-card.js, 12-targets 9.3): the purse first holds 3 days of pay. {n} a choice the
      server offers, {hours} a hunting block, {price} the next one's price (the server's) */

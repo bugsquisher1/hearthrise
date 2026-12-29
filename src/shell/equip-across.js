@@ -6,6 +6,7 @@
 //
 //   acrossOf(ctx)              [{ hero, slot, item, ops, from }] what the press would hand over and put on, each copy once; `from` null: Storage. Pure
 //   acrossCount(ctx)           how many of them fill a slot no hero's own plan fills, for the button's number
+//   lessOwned(free, h, picks) a hero's Shop picks without what this press would give it for nothing. Pure
 //   equipAcross(ctx)           the press: one after another, each read again as the heroes are now. { on, full, stop }: pieces on, the heroes with
 //                              no room, and the first other refusal, which ends it
 // Left alone: a hero in a hunt (its pieces can't move), a locked stack, a copy a saved loadout wears, one its holder puts on itself, and a two-handed
@@ -83,6 +84,10 @@ async function putOn(ctx, p) {
   if (p.from) return wearFind(ctx, p, () => {});
   return fromStorage(ctx, p);
 }
+
+/** `picks` of hero `h` (Shop pieces, each with its `slot`) less those a piece the account already owns does as well for: `free` is acrossOf's list.
+    A tutorial reviewer paid 84,000 gp for four weapons that lay in Storage (2026-12-28). */
+export const lessOwned = (free, h, picks) => picks.filter((p) => !free.some((x) => x.hero === h && x.slot === p.slot && gearLevel(x.item) >= gearLevel(p.id)));
 
 export async function equipAcross(ctx) {
   const done = new Set(), full = new Set(), key = (p) => p.hero.slot + ':' + p.slot + ':' + p.item;

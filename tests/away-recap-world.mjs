@@ -77,7 +77,7 @@ const enter = async (account) => {
   return p;
 };
 /* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
-/* Work by its key: its bar button may stand in the Town menu */
+/* Work by its key: its bar button may stand in the Places menu */
 const startWork = async (p, row) => {
   /* Work and its key open at Level 5 (key-locked.js), and this hero has only ever worked */
   if (!(await p.page.$('.hs-launchers [data-hs-too="skills-trade"], .hs-launchers [data-hs-open="skills-trade"]'))) await p.showEveryWindow();

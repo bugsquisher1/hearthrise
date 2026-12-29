@@ -57,7 +57,7 @@ const shownOr = (id, character) => (rowOffered(ROW_OF.get(id), character) ? id :
  * THE HOME'S TAPS WERE NAMED AND NEVER OPENED (audit 2026-11-18 A4: the Garden signpost showed a hand and did nothing): the World
  * emitted 'room' and 'house' and nothing here answered them.
  * THE FIRE IS THE GREAT HEARTH (?ui=iron, `iron`; town review 2026-12-23: the fire opened The Burning Tower): there a press on it opens its own
- * window, where Remains burn. The Tower stays on Havora's Hearth page and in the Town menu, and the chest on the ledge still opens the chest.
+ * window, where Remains burn. The Tower stays on Havora's Hearth page and in the Places menu, and the chest on the ledge still opens the chest.
  */
 export function tapWindowOf(kind, d, character, iron = false) {
   const detail = d || {};

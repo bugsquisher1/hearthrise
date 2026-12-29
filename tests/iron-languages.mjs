@@ -7,7 +7,7 @@
 //   node tests/iron-languages.mjs --mutate          every planted defect must turn its rule RED
 //
 //   IL-1  a small window's title stands whole on its plate, clear of the rail's cells
-//   IL-2  the dock's three words (Town, Social, Menu) each keep to their own press
+//   IL-2  the dock's three words (Places, Social, Menu) each keep to their own press
 //   IL-3  the Market: the heads of each ledger's columns keep apart, and the four lists of the Rares (a Trait and its rank picked) and the index's words stand whole
 //   IL-4  the Character: each row's label and each combat skill's name stand whole, and in the short form (1366) each fact's label and each
 //         section's head keep to one line (play-through fin2 3: Polish "Szansa na trafienie krytyczne" ran onto a second line the pane cut)

@@ -214,6 +214,29 @@ async function pure(base) {
     shop: { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }, { offer: 'equip.copper_studs', item: 'copper_studs', kind: 'gear', price: 90 }, CARROT] } };
   const two = NB.gearPicks(kit), held = NB.gearPicks(Object.assign({}, kit, { bag: [{ id: 'leather_gloves', qty: 1 }] }));
   if (two.map((p) => p.offer + ':' + p.gold).sort().join() !== 'equip.copper_studs:90,equip.leather_gloves:120' || held.some((p) => p.id === 'leather_gloves')) fails.push('SH-8 the picks read ' + JSON.stringify([two, held].map((l) => l.map((p) => p.id))));
+  /* ...nor one that lies in Storage or another hero's bag (tutorial reviews 2026-12-28: four weapons bought for 84,000 gp while four free ones lay in
+     Storage): the owned one goes on, a better one in the Shop is still bought */
+  {
+    const skills = Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 20, xp: 0 }]));
+    const offers = [['iron_sword', 21000], ['leather_gloves', 120], ['copper_studs', 90]].map(([item, price]) => ({ offer: 'equip.' + item, item, kind: 'gear', price }));
+    const fine = [{ offer: 'equip.leather_gloves_fine', item: 'leather_gloves_fine', kind: 'gear', price: 300 }], team = (bank, mate = {}, rows = offers) => [0, 1].map((slot) => { const env = { name: 'H' + slot, skills, level: { xp: 1, level: 12, into: 0, need: 100 }, equipment: { weapon: 'bronze_sword' }, inventory: Object.assign({}, slot ? mate : {}), bank,
+      shop: { offers: rows, bids: {} }, wallet: { gold: 90000 }, gold: 90000, bag_rules: { locked: [], loot: {} }, state: { bank_cap: 40, gold: 90000 } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k] }; });
+    const buys = (l) => O.outfitHeroes(l[0], l).map((h) => h.picks.map((p) => p.id).sort().join('+')).join('|');
+    const bare = buys(team({})), stored = buys(team({ iron_sword: 2 })), one = buys(team({ iron_sword: 1 })), bag = buys(team({}, { iron_sword: 2 })), worse = buys(team({ leather_gloves: 2 }, {}, fine));
+    const none = 'copper_studs+leather_gloves', full = 'copper_studs+iron_sword+leather_gloves';
+    if (bare !== full + '|' + full) fails.push('SH-8 CONTROL: two bare heroes are offered ' + bare);
+    if (stored !== none + '|' + none || one.split('iron_sword').length !== 2 || bag !== none + '|' + none) fails.push('SH-8 a sword the account owns is bought again: ' + JSON.stringify({ stored, one, bag }));
+    if (worse !== 'leather_gloves_fine|leather_gloves_fine') fails.push('SH-8 worse gloves in Storage keep the Shop\'s from the party: ' + worse);
+    /* ...and the press puts the owned one on before it buys */
+    const list = team({ iron_sword: 1 }), acts = [], said = { pending: false, msg: '' };
+    for (const h of list) {
+      h.moveStorage = async (item, n, way) => { acts.push(way + ' ' + item); const bank = h.read('bank'), bag = h.read('inventory'); bank[item] -= n; if (!bank[item]) delete bank[item]; bag[item] = (bag[item] || 0) + n; return { ok: true }; };
+      h.edgeIntent = async (verb, a) => { acts.push(verb + ' ' + (a.offer || Object.values(a.equip || {}).join())); for (const [at, id] of Object.entries(a.equip || {})) { h.read('equipment')[at] = id; delete h.read('inventory')[id]; } return { ok: true }; };
+    }
+    const plan = O.outfitPlan(O.outfitHeroes(list[0], list).map((h) => Object.assign(h, { picks: h.picks.filter((p) => p.id !== 'iron_sword') })), 90000);
+    await O.outfitPress({ account: null, character: list[0], peers: () => list }, list[0], said, () => {}, plan);
+    if (acts.slice(0, 2).join('|') !== 'withdraw iron_sword|equip iron_sword' || acts.some((x) => x === 'shop_buy equip.iron_sword') || !/ Equipped 1 piece\.?$/.test(said.msg)) fails.push('SH-8 the press leaves the owned sword in Storage: ' + JSON.stringify([acts, said.msg]));
+  }
   /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
   const rings = NB.gearPicks({ purse: 5000, level: 12, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [], shop: { offers: [{ offer: 'equip.banded_signet', item: 'banded_signet', kind: 'gear', price: 390 }] } });
   if (rings.map((p) => p.slot + ':' + p.id).sort().join() !== 'ring1:banded_signet,ring2:banded_signet') fails.push('SH-8 an empty pair of hands gets rings ' + JSON.stringify(rings.map((p) => p.slot)));
@@ -446,6 +469,9 @@ async function pure(base) {
 const MUTANTS = [
   ['SH-10 the pieces for sale are counted and not listed', 'src/shell/windows/shop-iron/counter.js', "+ choicesHtml(ctx, open);", ';'],
   ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) continue;", ""],
+  ['SH-8 a piece the account owns is bought again', 'src/shell/equip-across.js', 'picks.filter((p) => !free.some(', 'picks.filter((p) => !free.slice(0, 0).some('],
+  ['SH-8 the press leaves what the account owns where it lies', 'src/shell/party-outfit.js', '() => equipAcross(ctx).then(', '() => Promise.resolve({ on: 0, stop: null }).then('],
+  ['SH-8 a worse piece in Storage keeps the Shop\'s back', 'src/shell/equip-across.js', ' && gearLevel(x.item) >= gearLevel(p.id)));', '));'],
   ['SH-8 one full bag stops the whole party\'s buy', 'src/shell/party-outfit.js', "if (r.full) stuck.push(nameOf(h) || '');", "if (r.full) { stuck.push(nameOf(h) || ''); break; }"],
   ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...(short ? [] : plan.title.split('\\n'))]", ']'],
   ['SH-8 a phone\'s receipt lists every piece', 'src/shell/party-outfit.js', '!!(ctx.isPhone && ctx.isPhone())', 'false'],

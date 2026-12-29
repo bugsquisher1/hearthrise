@@ -56,7 +56,7 @@ function setMenu(ctx, el, id, draw) {
     if (e.detail && e.detail.focusBack) focusIn(el, '[data-hs-group="' + e.detail.id + '"]');
   });
 }
-/* THE COACH'S CARD STANDS CLEAR OF THE OPEN MENU (the Coordinator's read 2026-11-16: the Town menu lay over its Got it). The menu's left
+/* THE COACH'S CARD STANDS CLEAR OF THE OPEN MENU (the Coordinator's read 2026-11-16: the Places menu lay over its Got it). The menu's left
    edge, measured from the row's, goes on the row's widget as --hs-menu-left; shell.css docks the card's right end 8 px short of it while
    a menu is open (a phone's menu is a sheet at the right and its card stands at the left: its own rules win there). */
 function dockClear(el) {
@@ -119,7 +119,7 @@ export function actMenu(ctx, el, action, ev, hit, draw) {
     return false;
   }
   if (action === 'launch-pick' || action === 'launch-app') {
-    /* data-hs-too: a row's second door in a group's menu (src/data/shell-windows.js menuToo: Work in the Town menu) */
+    /* data-hs-too: a row's second door in a group's menu (src/data/shell-windows.js menuToo: Work in the Places menu) */
     const id = hit.getAttribute('data-hs-open') || hit.getAttribute('data-hs-too'), tab = hit.getAttribute('data-hs-tab');
     /* an account line (Character list, Sign out: src/data/shell-windows.js MENU_ACCOUNT) shuts the menu and goes on to the app's own press */
     if (ev.type === 'click' && action === 'launch-app') { setMenu(ctx, el, null, draw); return false; }

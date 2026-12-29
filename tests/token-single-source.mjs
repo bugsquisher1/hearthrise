@@ -96,7 +96,7 @@ const COMPONENT_SCOPED = {
   '--t-micro @ :root[data-ui="iron"]:lang(en) .hs-win': 'the new UI\'s windows in English: small text one step larger (iron.css), where the HUD has no room for it',
   '--t-micro @ :root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready, .ic-chest, .ic-faction)': 'back to the floor where the larger step has no room: a hero\'s bars, Party Readiness and the Hearth Chest (iron.css)',
   '--k-placeholder @ :root[data-ui="iron"]:not(:lang(en)) .ah-top:has(> .ah-msg:not(:empty)) > .ik-search': 'All Heroes: the search gives its room to an answer, and half a hint would be cut words, so it is not drawn then',
-  '--menu-off': 'the Town menu: the height the page keeps from its rows (iron.css), larger where the dock is the slim one (iron-hud.css)',
+  '--menu-off': 'the Places menu: the height the page keeps from its rows (iron.css), larger where the dock is the slim one (iron-hud.css)',
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   '--bt-small @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   ...Object.fromEntries(['--art-z', '--m-ap', '--t-micro', '--t-small'].map((k) => [k + ' @ :root[data-ui="iron"] .bt-in > *', TOWER_SHAFT])),

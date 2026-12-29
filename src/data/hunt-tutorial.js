@@ -118,10 +118,10 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   storage: anchor('Storage (src/shell/windows/storage.js), its icon', 'storage', true),
   market: anchor('the Weighhouse (src/shell/windows/market), its icon', 'market', true),
   honor: anchor('Leaderboards (src/shell/windows/honor.js), its icon', 'honor', true),
-  /* the Town menu's Burning Tower line (src/data/shell-windows.js `tower`, group town), then Enter */
-  tower: anchor('the Burning Tower (src/shell/windows/tower.js), the Town menu\'s line, then Enter', 'tower', true),
-  /* the Town menu's Hearth line, then Burn all */
-  hearth: anchor('the Great Hearth (src/shell/windows/hearth.js), the Town menu\'s line, then Burn all', 'hearth', true),
+  /* the Places menu's Burning Tower line (src/data/shell-windows.js `tower`, group town), then Enter */
+  tower: anchor('the Burning Tower (src/shell/windows/tower.js), the Places menu\'s line, then Enter', 'tower', true),
+  /* the Places menu's Hearth line, then Burn all */
+  hearth: anchor('the Great Hearth (src/shell/windows/hearth.js), the Places menu\'s line, then Burn all', 'hearth', true),
   settings: anchor('Settings (src/shell/windows/settings.js), its icon, then the Help tab', 'settings', true),
   /* no icon of its own since the top bar's groups (2026-11-16): its way starts at the bar's setup press, a hook */
   hunt_prep: anchor('Hunt prep (src/shell/windows/hunt-prep.js), the bar\'s setup corner, then New setup', 'hunt-prep'),
@@ -557,8 +557,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     { reactive: true, gotIt: true, lesson: 'defense', when: [IN_TOWN, FIRST_BEHIND, { kind: 'unarmoured' }],
       inWindow: 'Press Buy, then Leather Gloves.', hooks: ['[data-hs-win="shop"] .hw-tab[data-tab="buy"]'] }),
   /* PLANT YOUR LAND, IN TOWN (audit 2026-11-18 A4: two minutes into the first hunt it said "Plant a Turnip Seed in each empty plot" with no word
-     on where the land is, and the Farm lives in the Town menu). Back from the first hunt, before the hero goes back down, the card names the way
-     there and rings it (the Town menu, then its Farm): the turnips grow while the hero hunts. Under the Thicket's floor, or back from it if not done. */
+     on where the land is, and the Farm lives in the Places menu). Back from the first hunt, before the hero goes back down, the card names the way
+     there and rings it (the Places menu, then its Farm): the turnips grow while the hero hunts. Under the Thicket's floor, or back from it if not done. */
   step('plant_land', 'Plant the Farm',
     t('coach.plant_land'),
     'farm', orGotIt({ kind: 'planted', crop: 'turnip' }), { gotIt: true, lesson: 'farm', when: [IN_TOWN, LESSON], ring: { crop: 'turnip' }, inWindow: t('coach.plant_land_in') }),

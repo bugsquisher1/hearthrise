@@ -135,13 +135,13 @@ async function townRule({ fails, open, shot, runs }) {
     /* standing in town, its Stamina counts on by itself (hunting review 2026-12-23 H141: three minutes behind the plate over the action bar) */
     await o.page.$eval('.it-heroes .char-tab.is-shown .it-stam > b', (e) => { e.textContent = 'old'; });
     if (!(await wait(o.page, () => document.querySelector('.it-heroes .char-tab.is-shown .it-stam > b').textContent !== 'old', null, 8000))) fails.push('IT-1 the Stamina in the top bar stands still while nothing else changes');
-    /* the Town menu open at 1366x768: the town's tip leaves, it lay over Shop, the menu's first entry (played 2026-12-24); shut, the tip is back */
+    /* the Places menu open at 1366x768: the town's tip leaves, it lay over Shop, the menu's first entry (played 2026-12-24); shut, the tip is back */
     const tip = (press) => o.page.evaluate(async (go) => { let row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>');
       if (go) { document.querySelector('.hi-dock-g [data-hs-group]').click(); await new Promise((r) => setTimeout(r, 300)); row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>'); }
       row.classList.remove('is-coach-waiting'); row.closest('.hs-widget')?.classList.remove('is-coach-waiting');
       const said = !!document.querySelector('.hi-dock-g .is-menu') + ' ' + getComputedStyle(row.querySelector(':scope > .hs-pointer')).visibility; row.querySelectorAll('[data-try]').forEach((e) => e.remove()); return said; }, press);
     const tips = [await tip(false), await tip(true), await tip(true)].join(', ');
-    if (tips !== 'false visible, true hidden, false visible') fails.push('IT-1 the town\'s tip with the Town menu shut, open, shut: ' + tips);
+    if (tips !== 'false visible, true hidden, false visible') fails.push('IT-1 the town\'s tip with the Places menu shut, open, shut: ' + tips);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -279,6 +279,16 @@ async function huntRule({ fails, open, shot, runs }) {
     await o.page.click('.ht-tools > .is-leave');
     const asked = await said();
     if (!/leave hunt/.test(was.says) || was.asks !== 'hidden' || asked.asks !== 'visible' || asked.says !== was.says || asked.w !== was.w || was.line || asked.line !== 'Press again to leave') fails.push('IT-7 Leave Hunt pressed once: ' + JSON.stringify([was, asked]));
+    /* ...and the line is read with the coach's card standing in the same place, where it hid it (tutorial play, 2026-12-28) */
+    const seen = await o.page.evaluate(() => { const bar = document.querySelector('.ht-bar'), line = bar.querySelector('.hh-intent-msg'), host = bar.closest('.hs-widget'), was = host.className, css = host.style.cssText, old = host.querySelector(':scope > .hs-pointer'), card = old || document.createElement('div');
+      if (!old) { card.className = 'hs-pointer'; card.textContent = 'A tip'; host.append(card); }
+      const own = card.style.cssText, a = line.getBoundingClientRect(); host.classList.remove('is-coach-waiting');
+      card.style.cssText = 'display:block;visibility:visible;position:fixed;margin:0;width:400px;height:120px;max-height:none;transform:none;left:0;top:0';
+      const at = card.getBoundingClientRect(); card.style.left = a.left - 40 - at.left + 'px'; card.style.top = a.top - 20 - at.top + 'px';
+      line.style.pointerEvents = card.style.pointerEvents = 'auto';
+      const c = card.getBoundingClientRect(), over = c.left < a.left && c.right > a.left + 20 && c.top < a.top && c.bottom > a.bottom, hit = [4, a.width / 2, a.width - 4].map((x) => document.elementFromPoint(a.left + x, a.top + a.height / 2)), top = hit.map((e) => line.contains(e)), by = hit.map((e) => (e ? e.className : 'none')).join(' ');
+      line.style.pointerEvents = ''; if (old) card.style.cssText = own; else card.remove(); host.className = was; host.style.cssText = css; return { over, top, by }; });
+    if (!seen.over || !seen.top[0] || !seen.top[1]) fails.push('IT-7 "Press again to leave" under the coach\'s card: ' + JSON.stringify(seen));
     /* confirmed, the plate itself says the wait at its own width: "Leave Hunt" stood gray beside "Leaving in 5s" (town review, eleventh check) */
     o.s.answer = Object.assign({}, o.s.answer, { hr_hunt_leave: () => { const h = o.s.env.hunt, session = Object.assign({}, h.session, { id: h.session_id, leave_at: new Date(o.s.env.hunt_server_now_ms + 45000).toISOString(), phase: 'leaving' }); o.s.env.hunt = Object.assign({}, h, { session }); return { ok: true, pending: true, session }; } });
     await o.page.click('.ht-tools > .is-leave');
@@ -959,7 +969,7 @@ async function slimAt({ page }, where, fails, shot) {
     if (four !== 4) fails.push(at + ' ' + four + ' of the four seats stand whole over the loot list');
     if (thin) fails.push(at + ' ' + thin + ' of the four Mana bars are squeezed thin over the loot list');
     const words = await page.evaluate(() => [...document.querySelectorAll('.hi-dock-g .hs-launch-word')].map((e) => (e.getClientRects().length && e.scrollWidth <= e.clientWidth + 1 ? e.textContent : '')).join());
-    if (words !== 'Town,Social,Menu') fails.push(at + ' the menu\'s words read ' + JSON.stringify(words));
+    if (words !== 'Places,Social,Menu') fails.push(at + ' the menu\'s words read ' + JSON.stringify(words));
     /* the end headings (Supplies, and Ammo or Whetstone) keep off the frame's corner braces, 30 px wide at the words' height */
     const ends = await page.evaluate(() => { const bar = document.querySelector('.hi-bar').getBoundingClientRect(), r = document.createRange(), at = (q) => { r.selectNodeContents(document.querySelector('.hi-gp.is-' + q + ' > .hi-gh')); return r.getBoundingClientRect(); }; return [at('supplies').left - bar.left, bar.right - at('equipped').right].map(Math.round); });
     if (ends.some((n) => n < 32)) fails.push(at + ' Supplies and the last slot\'s heading stand ' + ends.join() + ' px from the bar\'s ends, under its corner braces');
@@ -1509,7 +1519,7 @@ const MUTANTS = [
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
-  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer'],
+  ['IT-1 the town\'s tip lies over the open Places menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
@@ -1554,6 +1564,7 @@ const MUTANTS = [
   ['IT-7 the plate shrinks once confirmed', 'src/shell/widgets/hunt-topbar.js', "going ? leave.offsetWidth + 'px' : ''", "''"],
   ['IT-1 Invite All takes a hero\'s name', 'src/styles/iron-top.css', 'flex: none; width: min-content; align-self: stretch;', 'flex: none; align-self: stretch;'],
   ['IT-7 the first press says nothing of the second', 'src/shell/widgets/hunt-topbar.js', 'if (!msg.textContent) text(msg, again);', ''],
+  ['IT-7 the coach\'s card hides Press again to leave', 'src/styles/iron-hud.css', ':not(:empty)) { z-index: 6; }', ':not(:empty)) { z-index: auto; }'],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', ".ht-leave-q { font-style: normal; visibility: hidden; }", ".is-leave:not([data-sure]) > .ht-leave-q { display: none; }"],
   ['IT-10 four suggestions stand over the hunting task', 'src/shell/widgets/iron-tasks.js', 'const SUGGESTED_MIN = 2;', 'const SUGGESTED_MIN = 9;'],
   ['IT-10 the list runs on under the Chat', 'src/shell/hud-room.js', '[...bars, c] : bars', 'bars : bars'],

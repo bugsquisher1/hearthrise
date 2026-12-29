@@ -11,7 +11,7 @@
 //
 // Tyler 2026-11-16: "Our top menu bar is starting to get long again, are there some things we can either combine or move to clean
 // it up? It's getting a bit overwhelming." The row had grown back to 19 icons (WORLD_SHELL.md §1 started at 8). The windows a player
-// opens now and then moved one press under a group's icon (src/data/shell-windows.js LAUNCHER_GROUPS: Town, Social, Menu); every key
+// opens now and then moved one press under a group's icon (src/data/shell-windows.js LAUNCHER_GROUPS: Places, Social, Menu); every key
 // stayed. play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json.
 //   TB-1  (no browser) THE ROW IS SHORT: the plan (launcher-menu.js barPlan) holds at most BAR_MAX buttons for any hero, a Game Master too;
 //         every group is in LAUNCHER_GROUPS and holds two windows or more (a group of one is a wasted press); every window with an
@@ -34,7 +34,7 @@
 //         that moved on may redraw it)
 //   TB-6  A PHONE'S MENU IS A SHEET (922x423 and 667x375): it stands at the right edge under the row, as tall as the screen allows,
 //         every line inside it at a thumb's height, none cut, no text under 12 px; never a bottom bar
-//   TB-7  A MENU NEVER LIES OVER THE COACH'S PRESSES (1440x900, 1440x420 and 922x423; the Coordinator's read 2026-11-16: the Town menu covered
+//   TB-7  A MENU NEVER LIES OVER THE COACH'S PRESSES (1440x900, 1440x420 and 922x423; the Coordinator's read 2026-11-16: the Places menu covered
 //         the card's Got it): with a card up in town, each group's menu open, no visible press of the card (Got it, Don't show tips,
 //         fold, close) overlaps the menu, and each still takes its press (the topmost element at its middle is its own). Both of the
 //         desktop card's places: docked in the World's right column (1440x900, hud-room.js dockTownCoach), and hung under the row when
@@ -327,7 +327,7 @@ async function checks(overrides, shots, firstRed = false) {
         if (!work) fails.push('TB-4 CONTROL: no Work icon in the row');
         else {
           await page.mouse.click(work[0], work[1]);
-          if (!(await opened(page, 'skills-trade')) || (await menu()) !== null) fails.push('TB-4 a press on Work with the Town menu open: windows ' + (await openWins(page)).join(',') + ', menu ' + (await menu()) + ', want Work open and the menu shut');
+          if (!(await opened(page, 'skills-trade')) || (await menu()) !== null) fails.push('TB-4 a press on Work with the Places menu open: windows ' + (await openWins(page)).join(',') + ', menu ' + (await menu()) + ', want Work open and the menu shut');
           await closeAll(page);
         }
         await tryPress(page, '[data-hs-group="town"]');

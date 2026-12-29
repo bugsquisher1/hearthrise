@@ -219,7 +219,7 @@ async function pure(base) {
   ok('AF-15', /@container market-tall \(max-width: 1120px\) \{\s*:root\[data-ui="iron"\] \.is-iron \.mk-in \{ grid-template: auto minmax/.test(market) && /has\(\.is-iron\.is-low\) \{ container-name: market market-flat; \}/.test(market), 'a short Market keeps its counter beside the list');
   ok('AF-15', /@container market-flat[^]*?:is\(\.mk-g-browse, \.mk-g-sell, \.mk-g-sellp\) > :nth-child\(4\) \{ display: none; \}/.test(market), 'and its names keep their room');
   ok('AF-15', /hunt\.calm \|\| cap < HUNT_ROOM_PX\) && overBar\(/.test(fit) && /foot = hunt && \(over \|\| cap === null\) \?/.test(fit), 'a hunt with no room over the action bar gives a window the bar\'s, and it ends inside the World');
-  ok('AF-15', /\.hs-launch-item \{[^}]*min-height: clamp\(/.test(css('iron.css')), 'every row of the Town menu is on a short screen');
+  ok('AF-15', /\.hs-launch-item \{[^}]*min-height: clamp\(/.test(css('iron.css')), 'every row of the Places menu is on a short screen');
   ok('AF-15', /\.so-gears:has\(> :nth-child\(13\)\) \.so-gear \{ height: 44px; \}/.test(social), 'the thirteenth slot stands inside the Character Profile');
   ok('AF-15', /\.hf-pen:not\(\[hidden\]\) \{[^}]*bottom: calc\(18\.5 \* var\(--m-ap\)\)/.test(css('hunts-iron.css')), 'what Bold costs stands over the Risk presses, not on them');
   ok('AF-15', /\.itl-three > \.itl-choice > em \{ grid-column: 1 \/ -1/.test(css('iron-talents.css')) && /repeat\(3, minmax\(0, 1fr\)\) minmax\(max-content, 1fr\)/.test(css('hunt-ready.css')), 'Requires a Reset and Błogosławieństwo have their own room');
@@ -331,7 +331,7 @@ const MUTANTS = [
   ['a short Market cuts its names', 'src/styles/iron-market.css', '.mk-g-sellp) > :nth-child(4) { display: none; }', '.mk-g-sellp) > :nth-child(4) { }'],
   ['a hunt never gives a window the bar\'s room', 'src/shell/window-fit.js', ' || cap < HUNT_ROOM_PX)', ')'],
   ['a window in a hunt runs off the screen', 'src/shell/window-fit.js', 'hunt && (over || cap === null) ?', 'hunt && over ?'],
-  ['the Town menu runs off a short screen', 'src/styles/iron.css', 'min-height: clamp(', 'min-height: max('],
+  ['the Places menu runs off a short screen', 'src/styles/iron.css', 'min-height: clamp(', 'min-height: max('],
   ['the last slot is cut', 'src/styles/iron-social.css', '.so-gear { height: 44px; }', '.so-gear { height: 48px; }'],
   ['Bold\'s cost lies on the Risks', 'src/styles/hunts-iron.css', 'bottom: calc(18.5 * var(--m-ap))', 'top: 0'],
   ['Requires a Reset lies on the name', 'src/styles/iron-talents.css', '.itl-three > .itl-choice > em { grid-column: 1 / -1', '.itl-three > .itl-choice > em { grid-column: 2'],

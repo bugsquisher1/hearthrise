@@ -1063,6 +1063,7 @@
 :root[data-ui="iron"] .ir-seal[data-r="very_rare"] .ir-find-name { color: var(--m-ink-epic); }
 :root[data-ui="iron"] .ir-seal[data-r="signature"] .ir-find-name { color: var(--m-ink-red); }
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
+:root[data-ui="iron"] .ir-seals { display: flex; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
 /* A FIND: its own wax seal (or the piece) on the plate, the hero under the name (widgets/alerts.js `is-find`). A Rare shows the seal's disc,

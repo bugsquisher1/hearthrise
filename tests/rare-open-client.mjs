@@ -30,7 +30,7 @@
 //   RC-6 THE REPORT'S LEFT SIDE (report-side.js): Loot Kept adds the party's cards up an item; a mate counts only with a card; a death is the report's
 //   RC-7 THE REPORT'S NUMBERS (1532-hunt-report-numbers.sql): the tally's damage, healing and first kills reach the kept card and a forged one does not;
 //        the role picks what leads; a Personal Best is told only by the hunt that set it, and a creature once a party
-//   RC-8 THE SQUARE (rare-square.js): it names each rarity that waits, the best first, and wears the best; a press asks the report for a Seal, once
+//   RC-8 THE SQUARES (rare-square.js): each rarity that waits, the best first, by its own count; a press asks the report for a Seal, once
 //   RC-9 THE SHEET'S WORDS (report-stage.js fitWords): a name and two Traits end above the buttons, whatever their length and language
 //   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is;
 //         a hunt still on counts every own hero's
@@ -268,7 +268,7 @@ async function pure(base) {
   is('RC-FIN3 a hero back in tells the hunt\'s Retreats', high(best('other'), [[0, { id: SID, ms: 50 }], [1, { id: 'm', ms: 90, report: fell }]], { ms: 50, report: { depth: { ...fell.depth, n: 0, last: null } } }), ['Retreats 3']);
   /* RC-8: what waits, by its rarity, the best first */
   const mix = [shut(3), shut(1, 'very_rare'), shut(2)];
-  is('RC-8 the square names each rarity that waits', [Q.sealWords(mix), Q.bestSeal(mix), Q.bestSeal([shut(3)])], [['Very Rare Seal', 'Rare Seal ×2'], 'very_rare', 'rare']);
+  is('RC-8 each rarity that waits is counted by itself', [Q.sealWords(mix), Q.sealsBy(mix), Q.sealsBy([])], [['Very Rare Seal', 'Rare Seal ×2'], [{ r: 'very_rare', n: 1 }, { r: 'rare', n: 2 }], []]);
   const wisher = {};
   Q.rareSquareWish(wisher, 'very_rare');
   is('RC-8 a find\'s press asks for its own Seal, once', [Q.takeSquareWish(wisher), Q.takeSquareWish(wisher), Q.takeSquareWish(null)], ['very_rare', null, null]);

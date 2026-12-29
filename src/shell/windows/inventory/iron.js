@@ -108,7 +108,7 @@ function empties(st, filled, form, over) {
 }
 
 function patchCells(root, st, ctx, rare) {
-  const waits = (patchRareSlot(root, ctx) ? 1 : 0) + (patchScrolls(root, st, ctx) ? 1 : 0) + patchMolds(root, st, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
+  const waits = patchRareSlot(root, ctx) + (patchScrolls(root, st, ctx) ? 1 : 0) + patchMolds(root, st, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
   const list = rare.list.map((p) => ({ key: 'rare:' + p.id, p })).concat(st.shown.map((r) => ({ key: r.id, r })));
   const spaces = st.loaded ? empties(st, list.length + waits, form, carried) : 0;
   for (let i = 0; i < spaces; i++) list.push({ key: ' space:' + i });

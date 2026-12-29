@@ -305,6 +305,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_seals: 'Seals',
   /* {rarity} is item.rarity_* */
   rp_seal: { one: '{rarity} Seal', other: '{rarity} Seal ×{n}' },
+  rp_drops: { one: '{rarity} Drop', other: '{rarity} Drops ×{n}' },
   rp_found_now: 'Found This Hunt',
   rp_found_before: 'From Earlier Hunts',
   rp_slain: '{name} was slain by {monster}.',

@@ -25,15 +25,15 @@ export function alertShown(cs, kind, heroes = [cs]) {
   return !(Array.isArray(off) && off.includes(kind)) && alertPicked(heroes, kind);
 }
 
-/** SEALS OF ONE RARITY, ONE CARD (2026-12-26; on a phone too since 2026-12-29): the finds that stand as one, "Rare Seal ×3", with the heroes who found
-    them, or null for a line of its own. A Signature always stands alone. */
-export const sealGroup = (a) => (a.find && a.piece && a.piece.unopened && a.piece.rarity !== 'signature' ? 'seal|' + a.piece.rarity : null);
+/** FINDS OF ONE RARITY, ONE CARD (2026-12-26 for Seals; opened Rares, and on a phone, since 2026-12-29): the finds that stand as one, "Rare Seal ×3" or
+    "Rare Drops ×4", with the heroes who found them, or null for a line of its own. A Signature always stands alone. */
+export const findGroup = (a) => (a.find && a.piece && a.piece.rarity !== 'signature' ? (a.piece.unopened ? 'seal|' : 'find|') + a.piece.rarity : null);
 
-/** The lines that leave with `a`: seals shown as one card (sealGroup); in the new interface all those shown as one line with it (data/alerts.js `merge`), else itself. "Tamsin paid
+/** The lines that leave with `a`: finds shown as one card (findGroup); in the new interface all those shown as one line with it (data/alerts.js `merge`), else itself. "Tamsin paid
     18,800 gp to 4 heroes" read "9,400 gp to 2 heroes" half a minute later, as its lines ran out one by one (town review 2026-12-23, T125). */
 export function partsOf(list, a) {
-  const seal = sealGroup(a);
-  if (seal) return list.filter((o) => sealGroup(o) === seal);
+  const find = findGroup(a);
+  if (find) return list.filter((o) => findGroup(o) === find);
   const k = ALERT_INDEX[a.kind];
   return k && k.merge && uiIron(globalThis.document) ? list.filter((o) => o.kind === a.kind && o.take === a.take) : [a];
 }

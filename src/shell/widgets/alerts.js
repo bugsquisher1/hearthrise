@@ -65,7 +65,7 @@ import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { sealGroup } from '../alert-prefs.js';
+import { findGroup } from '../alert-prefs.js';
 import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
@@ -104,7 +104,8 @@ function addSeal(row, a) {
   row.keys.push(a.key);
   if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
   const names = [...new Set(row.parts.map((p) => p.hero))], n = row.parts.length;
-  row.find = { ...row.find, name: t('summary.rp_seal', { count: n, n: String(n), rarity: standingWord(a.piece) }), lead: names.join(', ') };
+  row.find = { ...row.find, traits: '', name: t(a.piece.unopened ? 'summary.rp_seal' : 'summary.rp_drops', { count: n, n: String(n), rarity: standingWord(a.piece) }), lead: names.join(', ') };
+  row.share = null;   // a card is one find's
   row.text = row.find.name + ' · ' + row.find.lead;
 }
 
@@ -138,7 +139,7 @@ export function shownAlerts(ctx) {
       row.pending = row.pending || a.pending;
       continue;
     }
-    const seal = sealGroup(a);
+    const seal = findGroup(a);
     if (seal) { if (one.has(seal)) addSeal(one.get(seal), a); else { const r = { ...a, keys: [a.key], slots: [a.slot], parts: [a] }; one.set(seal, r); out.push(r); } continue; }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */

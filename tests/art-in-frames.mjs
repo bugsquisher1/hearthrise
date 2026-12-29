@@ -123,7 +123,8 @@ function stages() {
     const r = spawnSync(process.execPath, ['tests/' + name + '.mjs', '--shots', mkdtempSync(join(tmpdir(), 'art-')), ...args], { env: { ...process.env, HR_WORN: LOOKS[0] }, encoding: 'utf8', maxBuffer: 1 << 26 });
     const said = r.stdout.split('\n').filter((l) => /^AF-\d /.test(l)), read = +(/heroes read: (\d+)/.exec(r.stdout) || [])[1] || 0;
     for (const l of said) console.log('  ✗ ' + name + ' ' + l);
-    if (!read) console.log('  ✗ AF-1 CONTROL: no hero was read in ' + name);
+    /* why it read none: its own fail lines (a page step that threw ends the page test before it counts; CI 52458328847 named no cause) */
+    if (!read) console.log('  ✗ AF-1 CONTROL: no hero was read in ' + name + ' (exit ' + r.status + '): ' + (r.stdout + r.stderr).split('\n').filter((l) => /✗|HARNESS|Error/.test(l)).slice(0, 3).join(' | ').slice(0, 600));
     bad += said.length + (read ? 0 : 1);
   }
   console.log(bad ? 'art-in-frames --stages: ' + bad + ' cut' : 'art-in-frames --stages: every hero in the reports, recruits, loadouts and profiles is whole');

@@ -559,7 +559,7 @@ export const REFUSAL_WORDS = {
   'List full': 'Lista cheia',
   'Request no longer available': 'Pedido não disponível',
   'Read only': 'Somente leitura',
-  'Your tally is full. Finish or abandon a task first.': 'Sua contagem está cheia. Termine ou abandone uma tarefa primeiro.',
+  'Your tally is full. Finish or abandon a task first.': 'Sua lista de tarefas está cheia. Termine ou abandone uma tarefa primeiro.',
   'Tamsin\'s board is in town': 'O quadro da Tamsin fica na cidade',
   'Not on today\'s board': 'Não está no quadro de hoje',
   'Tamsin pays in town': 'A Tamsin paga na cidade',

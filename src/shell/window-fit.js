@@ -159,7 +159,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     else if (w.style.top) w.style.top = '';
     const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight };
     /* a centred window whose corner alone stands over the dock steps off it (audit 93) */
-    const aside = w.classList.contains('is-centred') ? besideDock(at, floor, gap) : 0;
+    const aside = w.classList.contains('is-centred') ? besideDock(at, floor, gap, w.classList.contains('is-rise') && !hunt ? needed(w) : 0) : 0;
     at.left -= aside;
     /* on a narrow screen the dock stands over the bar (shell-hud.js markSlim): a window with more to show than the room over it takes the bar's, and the dock waits */
     const slim = slimHud(w), stand = w.classList.contains('is-size-l') || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity)) ? [] : floor;
@@ -198,12 +198,14 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
 }
 
 
-/** The px a centred window at `at` steps left to stand wholly beside the dock (`floor`), when no more than CORNER_PX of it lies over it the World has the room, and the dock leaves
+/** `need`: the px a window that rises over the bar needs. One the dock would hold shorter steps aside on a taller screen too (reviews 2026-12-29: Tamsin's board at 1280 x 720
+ *  showed one row of tasks over an empty lower half, for 30 px of its corner).
+ *  The px a centred window at `at` steps left to stand wholly beside the dock (`floor`), when no more than CORNER_PX of it lies over it the World has the room, and the dock leaves
  *  under LOW_PX over it: on a taller screen the middle is worth more; else 0.
  *  At 1280 x 593 the Character window's corner met the dock by 15 px, so it ended above it, half as tall as the screen (audit 93). Pure. */
 const CORNER_PX = 48, LOW_PX = 400;
-export function besideDock(at, floor, gap) {
-  const right = at.left + at.width, by = Math.max(0, ...floor.filter((q) => q.height > 0 && q.top - at.top < LOW_PX && q.left < right + gap && q.left + q.width > at.left).map((q) => Math.ceil(right + gap - q.left)));
+export function besideDock(at, floor, gap, need = 0) {
+  const right = at.left + at.width, by = Math.max(0, ...floor.filter((q) => q.height > 0 && q.top - at.top < Math.max(LOW_PX, need + gap) && q.left < right + gap && q.left + q.width > at.left).map((q) => Math.ceil(right + gap - q.left)));
   return by <= CORNER_PX && at.left - by >= gap ? by : 0;
 }
 

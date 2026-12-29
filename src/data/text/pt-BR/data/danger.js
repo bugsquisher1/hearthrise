@@ -185,7 +185,7 @@ export const DANGER = {
   'Crust of Ice': 'Crosta de Gelo',
   '{pct}% of damage dealt becomes a shield of up to 5% max health': '{pct}% do dano causado vira escudo de até 5% da vida máxima',
   'Wide Embers': 'Brasas Amplas',
-  'Area abilities also deal {pct}% of their damage 1 tile farther out': 'Habilidades em área também causam {pct}% do dano delas 1 quadrado além da área',
+  'Area abilities also deal {pct}% of their damage 1 tile farther out': 'Habilidades em área também causam {pct}% do dano delas 1 casa além da área',
   'Lingering Wounds': 'Feridas Persistentes',
   'Bleeds, burns and poisons last {pct}% longer': 'Sangramentos, queimaduras e venenos duram {pct}% a mais',
   'Reciprocity': 'Reciprocidade',

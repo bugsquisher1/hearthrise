@@ -408,7 +408,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE RAT KING, BEFORE HE IS MET (round 0: his first death passed unseen): what he does, and the Cellar's interrupt that answers it */
   step('king_ahead', t('coach.king_ahead_title'), t('coach.king_ahead_title'),
     'action_bar', READ, { reactive: true, gotIt: true, paced: true, inWindow: t('coach.king_ahead_title'), hooks: ABILITY_HOOKS,
-      when: [{ kind: 'in_party' }, { kind: 'in_hunt', hunt: SEWER }, { kind: 'any', of: [{ kind: 'monster_up', monster: KING_ID }, { kind: 'hunt_for', hunt: SEWER, min: 240000 }] }, { kind: 'task_kills_under', task: KING.id, n: 1 }] }),
+      when: [{ kind: 'in_party' }, { kind: 'in_hunt', hunt: SEWER }, { kind: 'any', of: [{ kind: 'monster_up', monster: KING_ID }, { kind: 'hunt_for', hunt: SEWER, min: 240000 }] }, { kind: 'task_kills_under', task: KING.id, n: 1 }, { kind: 'king_new' }] }),
   step('sewer_target', t('coach.sewer_target_title'), t('coach.sewer_target_any'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'target_changed' }), hooks: ['.hb-pl-row.is-target select'] }),
   step('sewer_distance', t('coach.sewer_distance_title'), t('coach.sewer_distance'),
@@ -997,6 +997,8 @@ const FACTS = Object.freeze({
   hearth_lit: (p, f) => known(f.hearth, (h) => h.height > 0),
   tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,
   king_call: (p, f) => !!f.kingCall && f.kingCall.ok === true,
+  /* never beaten: a win counts with no task held (reviews 2026-12-29: a reload brought his card back with him dead) */
+  king_new: (p, f) => !f.kingCall || !(f.kingCall.won > 0),
   floored: (p, f) => (typeof f.floored === 'string' ? f.floored !== '' && !!f.danger && f.danger.risk !== 'bold' : null),
   tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),
   blessed: (p, f) => known(f.blessings, (b) => b.held >= b.of),

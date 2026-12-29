@@ -211,7 +211,7 @@ export const CHARACTER = {
   tr_heal_tank: 'Aumenta cura e escudos no seu tanque em {p} {cond}.',
   tr_deal_spell_weak: 'Feitiços causam {p} a mais de dano a inimigos fracos a eles.',
   tr_start: 'Requer começar a caçada com {n} ou mais.',
-  tr_act_wide: 'Suas habilidades em área também causam {p} do dano delas a inimigos 1 quadrado além da área.',
+  tr_act_wide: 'Suas habilidades em área também causam {p} do dano delas a inimigos 1 casa além da área.',
   tr_act_linger: 'Os sangramentos, queimaduras e venenos que você aplica duram {p} a mais.',
   tr_act_give_back: 'Curar ou proteger outro herói com escudo cura você em {p} do valor.',
   tr_act_overheal: 'A cura que passa da sua vida máxima vira escudo, até {p} da sua vida máxima.',

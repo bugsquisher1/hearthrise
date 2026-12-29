@@ -83,6 +83,9 @@ async function cornerRules(base = ROOT) {
   const dock = [{ left: 1087, top: 456, width: 190, height: 137 }], off = (left, width, top = 75) => besideDock({ left, top, width, height: 338 }, dock, 8);
   const steps = [off(173, 934), off(173, 900), off(300, 934), off(10, 1097), off(173, 934, 20)];
   if (steps.join() !== '28,0,0,0,0') bad.push('IC-0 a window whose corner meets the dock steps left by ' + steps + ' (want 28 for a corner; 0 when it is clear, far under it, has no room, or the screen is tall)');
+  /* a board taller than what the dock leaves steps off its corner on a taller screen too (1280 x 720: Tamsin's board showed one row of tasks); one that fits stays in the middle */
+  const board = [500, 380].map((need) => besideDock({ left: 170, top: 66, width: 940, height: 390 }, [{ left: 1088, top: 545, width: 175, height: 150 }], 8, need));
+  if (board.join() !== '30,0') bad.push('IC-0 a board that needs more than the dock leaves steps left by ' + board + ' (want 30, and 0 for one that fits)');
   return bad;
 }
 
@@ -536,6 +539,7 @@ const MUTANTS = [
   ['IC-16 a popup is fitted under a turning wheel', 'src/shell/window-fit.js', 'const WHEEL_MS = 600;', 'const WHEEL_MS = 0;'],
   ['IC-15 half a creature\'s frame stands out over a popup', 'src/shell/shell.js', "framesUnder(worldHud.querySelectorAll('.hi-target'), modals);", ''],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
+  ['IC-0 a board is held to one row over the dock', 'src/shell/window-fit.js', 'Math.max(LOW_PX, need + gap)', 'LOW_PX'],
   ['IC-0 a corner over the dock halves the window (audit 93)', 'src/shell/window-fit.js', 'by <= CORNER_PX && at.left - by >= gap ? by : 0', '0'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];

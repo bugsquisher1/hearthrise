@@ -152,12 +152,12 @@ function depthFact(cs, open) {
   return p && open && p.hunt === open.huntId ? depthNow(p) : null;
 }
 
-/* WHAT DAYS TWO AND THREE BRING: `kingCall` whether the Rat King may be called out (the server's gate, by the wins on the ground), `floored` the highest ground
+/* WHAT DAYS TWO AND THREE BRING: `kingCall` whether the Rat King may be called out (the server's gate, by the wins on the ground: `won`), `floored` the highest ground
    this hero has held at Depth 20, the most Steady allows. Each null until the server says. */
 function ahead(cs) {
   const gate = callGateOf(cs, 'rat_king'), d = dangerOf(cs);
   const full = d ? Object.keys(d.deepest).filter((h) => HUNT_INDEX[h] && (depthOf(h, d.deepest[h]) || { depth: 0 }).depth >= DEPTHS).sort((a, b) => HUNT_INDEX[b].band[0] - HUNT_INDEX[a].band[0]) : null;
-  return { kingCall: gate ? { ok: gate.ok, need: gate.need } : null, floored: full ? full[0] || '' : null };
+  return { kingCall: gate ? { ok: gate.ok, need: gate.need, won: gate.have } : null, floored: full ? full[0] || '' : null };
 }
 
 /* The newest hunt's fall backs, 0 once anybody died in it (a death is the Blessing card's lesson: QA pass 11 A12, "Backed off a depth to stay alive"

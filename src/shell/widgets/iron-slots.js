@@ -224,7 +224,8 @@ export function effectRows(k) {
     + (r.costHpPm ? IK.row(t('ironhud.health_cost'), t('ironhud.of_health', { pct: r.costHpPm / 10 })) : '')
     + (r.sheds ? IK.row(t('ironhud.enemies_attack'), t('ironhud.other_heroes', { secs: secsNum(self.durationMs) })) : '')
     + (r.fx && r.fx.cleanse > 0 ? IK.row(t('ironhud.removes'), t('ironhud.harmful')) : '')
-    + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '')
+    /* ...a ground that only holds (Hammerfall's) burns nobody, and says no 0% */
+    + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + (tickPct(fire, k.version) ? IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '') : '')
     + (lay && lay.slowPm ? IK.row(t('ironhud.enemy_damage'), t('ironhud.less', { pct: heldLessPct(lay.slowPm) }), { sub: true }) : '');
 }
 /* What one cast lands, least to most: the hunt's own numbers while one runs, else the hero's (hit-numbers.js castAt); its share with no hero to read. */

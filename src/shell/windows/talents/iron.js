@@ -31,7 +31,7 @@ import { phoneLook } from '../../../render/phone-look.js';
 import { askSheet } from '../character/sheet-ask.js';
 import { bookOf, cardHtml, draw } from '../character/iron-parts.js';
 import { artReady, loadArt } from './iron-art.js';
-import { mapHtml, patchMap, placeOf, sendPulse, toward } from './iron-map.js';
+import { elsewhere, mapHtml, patchMap, placeOf, sendPulse, toward } from './iron-map.js';
 import { PLACE } from './iron-stone.js';
 import { footHtml, popHtml, sideHtml } from './iron-side.js';
 import { settle } from './panel.js';
@@ -92,7 +92,7 @@ export function patchBody(host, ctx) {
   cls(root, 'is-planning', v.plan);
   draw(root.querySelector('.itl-tabs'), tabsHtml(v, sc));
   const left = v.isHearth ? 'hearth' : 'road';
-  draw(root.querySelector('.itl-left'), esc(t(v.isHearth ? 'roads.hearth_available' : 'roads.road_available')) + ' <b>' + whole(v.left[left]) + '</b>');
+  draw(root.querySelector('.itl-left'), '<span>' + esc(t(v.isHearth ? 'roads.hearth_available' : 'roads.road_available')) + ' <b>' + whole(v.left[left]) + '</b></span>' + (elsewhere(v) ? '<small>' + esc(elsewhere(v)) + '</small>' : ''));
   patchParty(root, ctx, book);
   patchMap(root, ctx, sc, v, book);
   draw(root.querySelector('.itl-side'), sideHtml(ctx, sc, v, book));

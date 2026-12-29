@@ -313,6 +313,20 @@ async function pure(base) {
   ok('AF-26', ['hunt-strip', 'hunt-ready-hero'].every((f) => /attr\(st, 'title', [^\n]*t\('hud\.stamina'\)\);/.test(src('shell/windows/' + f + '.js'))), 'Stamina on the Hunts window has one too');
   ok('AF-26', src('shell/widgets/iron-tasks.js').includes("r.qty + ' ' + itemNameFor(r.item, r.qty)"), 'two pelts read as one ("2 Pele de Lobo")');
 
+  /* AF-27 (reviews 2026-12-29): on a phone the boss's own Risk row says whose it is, so Bold there is not read as the hunt's; and only the picked weapon has the gold ring, for a finger leaves
+     hover behind on the card it tapped last */
+  const winCss = src('styles/windows.css'), callPane = src('shell/windows/boss-call-pane.js');
+  ok('AF-27', /riskHtml\([^\n]*t\('hunts\.call_risk'\)\)/.test(callPane) && !/^\s*\.hw-(?:room-row|hd-call)[^{\n]*\.hw-risk-l \{ display: none/m.test(winCss), 'the boss\'s Risk row has its name on a phone');
+  ok('AF-27', !/box-shadow|border|outline/.test(/\.hero-way:hover \{([^}]*)\}/.exec(src('styles/app.css'))[1]), 'a card under the finger looks picked');
+
+  /* AF-28 (reviews 2026-12-29): "Not equipped on" goes once the pieces are on */
+  const offLine = (legs) => { const wears = { ...hero(0, 1, four), record: {}, read: (k) => (k === 'equipment' ? { legs } : null) }; return shownAlerts({ peers: () => [wears], alerts: { list: () => [{ key: 'k', slot: 0, kind: 'notworn', text: 'x', left: [{ slot: 'legs', item: 'bronze_platelegs' }] }] } }).length; };
+  ok('AF-28', offLine('bronze_platelegs') === 0 && offLine(null) === 1, 'the line for a piece not put on stands until it is', [offLine('bronze_platelegs'), offLine(null)]);
+
+  /* AF-29 (reviews 2026-12-29): beside "×6" Polish takes the plain plural ("Kły ×6", never "Kłów ×6"), so the name is asked for two; and it says what it is counting before "0 z 4" */
+  ok('AF-29', src('shell/windows/cache.js').includes("itemNameFor(o.item, 2) + ' ×'") && !/not_slotted', \{[^}]*itemNameFor\((best|spare)\.id, \1\.qty\)/.test(src('shell/hunt-go.js')), 'a counted name beside × is asked for by its count');
+  ok('AF-29', src('data/text/pl-PL/bench.js').includes("made_of: '{item}: {made} z {amount}'") && src('shell/windows/work-iron/order.js').includes('item: itemNameFor(job.face, amount > 1 ? 2 : 1)'), 'Polish reads "0 z 4 Pieczone Szczury"');
+
   /* AF-19: a sale of more than Buy Back holds says so first, with the server's own number, on each screen that sells many */
   const note = await mod('shell/buyback-note.js'), most = /c_most constant int := (\d+);/.exec(readFileSync(join(ROOT, 'supabase/migrations/1992-store-buyback.sql'), 'utf8'))[1];
   ok('AF-19', note.buybackNote(Number(most)) === '' && note.buybackNote(Number(most) + 1).includes(' ' + most + ' items sold'), 'the line stands from the first sale past the server\'s number', [most, note.buybackNote(11)]);
@@ -326,10 +340,14 @@ async function pure(base) {
 
 const MUTANTS = [
   ['the Hunt Analyzer names a second Next Hunting Ground', 'src/data/text/early.js', "nu_ground: 'New at Level {level}'", "nu_ground: 'Next Hunting Ground'"],
+  ['the boss\'s Risk has no name on a phone', 'src/styles/windows.css', '.hw-room-row .hw-risk-l { width: min-content; line-height: 1.2; }', '.hw-room-row .hw-risk-l { display: none; }'],
+  ['a tapped weapon looks picked', 'src/styles/app.css', '.hero-way:hover { background: var(--bg-2); }', '.hero-way:hover { box-shadow: 0 0 0 1px var(--accent); }'],
   ['DPS says nothing under the pointer', 'src/shell/widgets/iron-party.js', "t('widgets.dps_says')", "''"],
   ['Stamina says nothing on the Hunts window', 'src/shell/windows/hunt-strip.js', "      attr(st, 'title', busy ? null : t('hud.stamina'));\n", ''],
   ['a claimed reward counts one name', 'src/shell/widgets/iron-tasks.js', 'itemNameFor(r.item, r.qty)', 'itemName(r.item)'],
   ['Go Alone leaves with no question', 'src/shell/windows/hunt-alone.js', "{ key: 'alone:leave', words: leave, only: true }", 'null'],
+  ['a Polish reward card reads "Kłów ×6"', 'src/shell/windows/cache.js', "itemNameFor(o.item, 2) + ' ×'", "itemNameFor(o.item, o.qty) + ' ×'"],
+  ['Not equipped is said after it is on', 'src/shell/widgets/alerts.js', "!!cs && !stillOff(cs, a.left || []).length", 'false'],
   ['the walk home is said after it is over', 'src/shell/widgets/alerts.js', '.filter((a) => !arrived(ctx, a))', ''],
   ['a clan invitation stands in a clan', 'src/shell/social-watch.js', " || (a.kind === 'claninvite' && social.chat && social.chat.clan)", ''],
   ['a hunted ground is news', 'src/shell/windows/report-side.js', '!p.hunt || !seen.has(p.hunt)', 'true'],

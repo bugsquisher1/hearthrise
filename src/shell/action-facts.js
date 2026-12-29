@@ -486,7 +486,7 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
   /* "N Cooked Shrimp wait in your backpack. Press this slot to carry them in." for what the bag holds, or null. */
   const waiting = (n) => (n > 0 ? t('bar.waiting', { count: n, n: whole(n) }) : null);
   /* The same, naming the item ("3 Cooked Shrimp wait in your backpack…"). */
-  const waitingItem = (n, id) => (n > 0 ? t('bar.waiting_item', { count: n, n: whole(n), item: itemNameFor(id, n) }) : null);
+  const waitingItem = (n, id) => (n > 0 ? t('bar.waiting_item', { count: n, n: whole(n), item: itemNameFor(id, n > 1 ? 2 : 1) }) : null);
   const inPack = (id) => ((pack || []).find((r) => r.id === id) || {}).have || 0;
   const SERVER = { code: 'server', text: t('bar.server_refused'), glyph: 'uiLock', strike: true };
   if (a.type === 'ability') {

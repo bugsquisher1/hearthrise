@@ -523,6 +523,7 @@ export function check(M) {
   /* IH-34 */
   const rows34 = (id) => { const k = castOf({ type: 'ability', id }, {}); return (M.landsWords(k) + ' ' + M.effectRows(k)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
   const extra = Object.values(ABILITIES).filter((a) => a.few || a.vsStatus || a.opens || a.leechPm || a.selfStatus || a.patch || (a.fx && a.fx.cleanse));
+  ok('IH-34', Object.keys(ABILITIES).every((id) => !/(^|[^\d.,])0%/.test(rows34(id))), 'an ability lists a row of 0%: ' + Object.keys(ABILITIES).filter((id) => /(^|[^\d.,])0%/.test(rows34(id))));
   ok('IH-34', extra.length > 7 && extra.every((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) !== ''), 'an ability says nothing of what it adds: ' + extra.filter((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) === '').map((a) => a.id));
   const odd = Object.keys(ABILITIES).filter((id) => /undefined|NaN|null|ironhud\.|[{}]/.test(rows34(id)));
   ok('IH-34', !odd.length, 'broken words on ' + odd.map((id) => id + ': ' + rows34(id)));
@@ -652,6 +653,7 @@ const MUTANTS = [
   ['IH-33', 'the switch is lost from Combat Rules', { barHtml: () => REAL.barHtml().replace('hi-fx-switch', '') }],
   ['IH-33', 'the switch only turns on', { flipEffects: (cs) => cs.setResidue('statusFx', true) }],
   ['IH-33', 'a blow in the swing is not told', { noteEffects: (b, w, u, _e, at) => noteEffects(b, w, u, [], at) }],
+  ['IH-34', 'a row of nothing is listed', { effectRows: (k) => effectRows(k) + '<i>Damage per Second</i> <b>0%</b>' }],
   ['IH-34', 'what an ability adds is left out', { effectRows: () => '' }],
   ['IH-34', 'only the number is said', { landsWords: (k) => String(k.row.hitPm) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],

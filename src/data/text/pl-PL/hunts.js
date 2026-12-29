@@ -77,7 +77,7 @@ export const HUNTS = {
   loot_more: '+{count} więcej',
   head_rares: 'Rzadkie łupy',
   head_best: 'Rekord',
-  head_go_as: 'Idź jako',
+  head_go_as: 'Użyj zestawu',
   ir_go_as: 'Zestaw',
   edit_loadouts: 'Edytuj zestawy',
   plan_here: 'Ustaw jako następne',

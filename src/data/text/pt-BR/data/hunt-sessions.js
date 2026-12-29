@@ -32,7 +32,7 @@ export const HUNT_SESSIONS = {
   'No kills in #m. Try an easier ground.': 'Nenhum abate em # min. Tente uma área mais fácil.',
   'The game had to stop this hunt. You keep everything you earned.': 'O jogo precisou parar esta caçada. Você fica com tudo o que ganhou.',
   'Set out for {hunt}.': 'Partiu para {hunt}.',
-  'Reached {skill} level {level}.': 'Chegou ao nível {level} de {skill}.',
+  'Reached {skill} level {level}.': 'Chegou ao Nível {level} de {skill}.',
   'Rare drop: {item}.': 'Item raro: {item}.',
   'Killed by {monster}.': 'Morte por {monster}.',
   'Ran out of {item}.': 'Acabou {item}.',

@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .itl-back > i { width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
 :root[data-ui="iron"] .itl-tabs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
 :root[data-ui="iron"] .itl-left { display: none; flex: 1; padding-right: 10px; text-align: right; white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
-:root[data-ui="iron"] .itl-left > b { margin-left: 6px; color: var(--k-tl-open); }
+:root[data-ui="iron"] .itl-left b { margin-left: 6px; color: var(--k-tl-open); }
 :root[data-ui="iron"] .itl.is-short:not(.is-planning) .itl-left { display: block; }
 :root[data-ui="iron"] .itl-party { flex: none; display: flex; gap: 8px; padding-right: 4px; }
 :root[data-ui="iron"] .itl-party:empty { display: none; }
@@ -48,6 +48,8 @@
 :root[data-ui="iron"] .itl-points { position: absolute; z-index: 1; left: 56px; top: 352px; width: 120px; text-align: center; }
 :root[data-ui="iron"] .itl-points > b { display: block; font: 700 var(--t-h1)/1 var(--f-display); font-size: clamp(var(--t-h1), 38px, var(--t-front)); font-variant-numeric: lining-nums; color: var(--k-tl-cur); text-shadow: 0 2px 0 var(--k-void), 2px 0 0 var(--k-void), -2px 0 0 var(--k-void), 0 -2px 0 var(--k-void), 0 0 12px var(--k-void); }
 :root[data-ui="iron"] .itl-points > span { display: block; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .05em; color: var(--k-tl-own); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .itl-points > small { display: block; margin-top: 4px; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-tl-own); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .itl-left > small { margin-left: 10px; font-size: inherit; color: var(--k-label); }
 :root[data-ui="iron"] .itl-points.is-spent > b { animation: itl-spend .4s ease-out; }
 @keyframes itl-spend { 0% { transform: scale(1.35); } 100% { transform: none; } }
 

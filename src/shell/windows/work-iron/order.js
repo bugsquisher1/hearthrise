@@ -500,7 +500,7 @@ function patchRun(board, st, r, job, pending, view) {
      it goes and the XP of its length on the trade's rate, as the prototype's Finished board does; Collect still hands it over */
   const sofar = run.querySelector('[data-f="sofar"]');
   text(sofar.firstElementChild, t(job.due ? 'bench.made' : 'bench.made_so_far'));
-  text(sofar.lastElementChild, job.due ? whole(amount) + ' ' + itemNameFor(job.face, amount) : t('bench.made_of', { made: whole(made), amount: whole(amount), item: itemNameFor(job.face, amount) }));
+  text(sofar.lastElementChild, job.due ? whole(amount) + ' ' + itemNameFor(job.face, amount) : t('bench.made_of', { made: whole(made), amount: whole(amount), item: itemNameFor(job.face, amount > 1 ? 2 : 1) }));
   const sent = run.querySelector('[data-f="sent"]'), gain = run.querySelector('[data-f="gain"]'), xp = job.due ? jobXp(st, job, r) : null;
   prop(sent, 'hidden', !job.due);
   text(sent.lastElementChild, job.due ? t('bench.to_storage') : '');

@@ -103,7 +103,7 @@ export function ironMarks(cs, hunt) {
     Hunt Report's own cause line for the fact's tooltip; null with none, or off the Danger scale. Pure. */
 export function fellOf(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step, from: p.from }) : null;
+  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step }) : null;
   if (!f || !f.n) return null;
   const crew = partyMembershipOf(cs);
   return { count: f.n >= HUNT_REPORT.fallsMax ? t('hud.fell_back_more', { n: f.n }) : String(f.n), why: causeLine(f, !!crew && crew.seats.length > 1) };

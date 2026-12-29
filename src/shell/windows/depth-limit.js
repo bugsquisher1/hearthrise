@@ -4,7 +4,7 @@
 //
 //   LIMIT_PLATES             the three limits a press sets at once; every one between them by the row's − and +
 //   limitSays(n)             what a limit means for the heroes: No Deaths, Death Possible or Higher Death Risk
-//   platesHtml(cls, line)    the three presses, built once: the Depth, what a kill there pays (hunt-facts.js ironFacts), and what it means for the heroes
+//   platesHtml(open, line)   the three presses, built once (`open`: each one's button and class, the page's own): the Depth, what a kill there pays (hunt-facts.js ironFacts), and what it means for the heroes
 //   limitHtml()              the row, built once: Depth Limit with its two presses, Deepest Held, Last Death
 //   patchLimit(det, ctx, o)  { hunt, limit (the one that stands, or null where the server says none), follower, pending } over the server's `danger` section
 //   limitNow(d, live)        "Depth Limit 22 this hunt", while the hunt under way froze another one, else ''
@@ -37,7 +37,7 @@ export const LIMIT_PLATES = Object.freeze([SAFE_DEPTH, WARNED, 50]);
 export const deadly = (limit) => Number.isInteger(limit) && limit > SAFE_DEPTH;
 export const limitSays = (n) => t(!deadly(n) ? 'depth.no_deaths' : n > WARNED ? 'depth.higher_risk' : 'depth.death_possible');
 
-export const platesHtml = (cls, line = 'span') => LIMIT_PLATES.map((n) => '<button type="button" class="' + cls + '" data-hs-act="limit" data-to="' + n + '" aria-pressed="false"><b>' + esc(t('depth.at', { n })) + '</b><' + line + '></' + line + '><' + line + ' class="'
+export const platesHtml = (open, line = 'span') => LIMIT_PLATES.map((n) => open + ' data-hs-act="limit" data-to="' + n + '" aria-pressed="false"><b>' + esc(t('depth.at', { n })) + '</b><' + line + '></' + line + '><' + line + ' class="'
   + (deadly(n) ? 'is-warn' : '') + '">' + esc(limitSays(n)) + '</' + line + '></button>').join('');
 
 export const wantOf = (d, saving) => (saving && saving.limit ? saving.limit : d.limit);

@@ -391,7 +391,7 @@ export function patchBossPage(det, ctx, v) {
   patchNeeds(det, needsOf({ F, seats, risk: all.risk, q: 'q' in read ? read.q : null, need: F.kind !== 'call' ? null : needNow(ctx, v.party, 'q' in read ? read.q : null, F.row), weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
   patchFoot(det, ctx, F, read, all, side);
   /* a boss still to be called out for the first time leaves the hunt's own foot in place: Start Hunt is the way to those wins, and the page says how many */
-  const locked = !!side.owed && !v.now;
+  const locked = 'owed' in side && side.owed && !v.now;
   cls(det, 'is-locked', locked); prop(foot, 'hidden', locked);
   patchRoom(det, ctx, F, v.hunt, seats);
 }

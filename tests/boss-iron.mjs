@@ -322,7 +322,7 @@ const MUTANTS = [
   ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],
   ['BI-4 Bold goes unasked', 'src/shell/windows/boss-call-pane.js', 'roomRiskKills(riskOfRoom(', '!roomRiskKills(riskOfRoom('],
   ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
-  ['BI-5 the wins owed leave no Start Hunt', IRON, "const locked = !!side.owed && !v.now;", "const locked = false;"],
+  ['BI-5 the wins owed leave no Start Hunt', IRON, "const locked = 'owed' in side && side.owed && !v.now;", "const locked = false;"],
   ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
   ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
   ['BI-8 a hunt does not hold the door', IRON, ": v.now ? t('bossfight.in_town') :", ':'],

@@ -14,7 +14,7 @@ import { groupBy } from './model.js';
 import { ALL_FINDS, CHEST, shelves, countOf, countAll, foundOf, newestOf } from './collection.js';
 
 const NEWEST = Object.freeze({ short: 8, tall: 12 });
-/** "3/12", or the whole alone until the server has said what was found. */
+/** "3/12", or the whole alone until the server has said what was found. @param {any[]} counts */
 export const share = ([n, of]) => (n === null ? whole(of) : whole(n) + '/' + whole(of));
 const isWhole = ([n, of]) => n !== null && of > 0 && n >= of;
 const times = (n) => (n > 1 ? t('book.times_n', { n: whole(n) }) : '');
@@ -55,9 +55,9 @@ function allFinds(k, L, R, o) {
   L.append(k.head(t('book.newest_finds')));
   if (!list.length) L.append(k.note(t('book.none')));
   for (const f of list) L.append(k.el('div', 'bk-newest', k.el('div', '', k.link(f.name, 'collection', f.shelf), k.el('small', '', t(f.kind === 'trait' ? 'book.trait_at' : 'book.signature_at', { place: shelves().get(f.shelf).name }))), k.el('small', '', localDay(f.at))));
-  for (const [words, kind, has] of [['book.signatures', 'signs', (id) => !!foundOf(rec, 'signature', id)], ['book.rare_drops', 'rares', (id) => rec.obtained(id) === true]]) {
-    R.append(k.head(t(words), share(c[kind])), k.el('div', 'bk-case', ...all.flatMap((s) => s[kind].map((d) => caseOf(k, s, d, !rec.finds || has(d.id), kind === 'signs' ? foundOf(rec, 'signature', d.id) : null, rec)))));
-  }
+  const wall = (words, kind, has) => R.append(k.head(t(words), share(c[kind])), k.el('div', 'bk-case', ...all.flatMap((s) => s[kind].map((d) => caseOf(k, s, d, !rec.finds || has(d.id), kind === 'signs' ? foundOf(rec, 'signature', d.id) : null, rec)))));
+  wall('book.signatures', 'signs', (id) => !!foundOf(rec, 'signature', id));
+  wall('book.rare_drops', 'rares', (id) => rec.obtained(id) === true);
 }
 
 /* one thing in the case: a press turns to its ground's own page */

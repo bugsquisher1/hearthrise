@@ -47,6 +47,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 /* What the client calls with no idempotency key: a read, or a write and why a resend cannot cost anyone anything. Nothing here spends. */
 const READ = 'a read';
 const KEYLESS = Object.freeze({
+  hr_job_queue_drop: 'takes one queued job off by its row id (3621-work-queue.sql): the same press again finds it gone and moves nothing, for no value waits in the queue',
   hr_quest_claim: 'a quest pays an account once (primary key account and quest, 3592-account-quests.sql): the same press again answers replayed and pays nothing',
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_gm_record: READ, hr_gm_account: READ, hr_gm_items: READ, hr_gm_switches: READ, hr_gm_find_state: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
   hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,

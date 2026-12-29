@@ -178,6 +178,8 @@ begin
   -- WORK-QUEUE (3621-work-queue.sql)
   select * into v_t from public.trade_job_next where job_id = p_job for update skip locked;
   if not found or v_t.state <> 'pending' then return null; end if;
+  -- the hero's lock before anything is read: a hunt started or a job taken off at this moment is seen, or waits for this start
+  perform public.hr_hunt_lock(v_t.user_id, v_t.slot);
   -- the hero must still be where the job left it, as 1687 asks: a player who came back and did something else has made their own choice
   if exists (select 1 from public.hunt_sessions h where h.user_id = v_t.user_id and h.slot = v_t.slot and (h.ended_at is null or h.entered_at > v_t.ended_at))
      or exists (select 1 from public.trade_jobs j where j.user_id = v_t.user_id and j.slot = v_t.slot and (j.settled_at is null or j.started_at > v_t.ended_at))
@@ -210,6 +212,8 @@ begin
       elsif v_r->>'error' in ('rate_limited', 'quote_changed', 'intent_in_flight') and v_t.ended_at > now() - interval '10 minutes' then
         return jsonb_build_object('state', 'pending', 'why', v_r->>'error');   -- the next minute tries again
       end if;
+      -- the player got there first: the queue stays for the next job to end
+      if v_r->>'error' = 'busy' then v_why := 'moved_on'; exit; end if;
       delete from public.trade_job_queue where id = q.id;
       v_skip := v_skip || jsonb_build_object('recipe', q.recipe, 'amount', q.amount, 'why', coalesce(v_r->>'error', 'gone'));
     end loop;
@@ -239,6 +243,8 @@ begin
     exception when others then
       -- one hero's start can never stop the others': the row stays pending and the next minute tries again
       raise warning 'hr_job_queue_sweep: % for job %', sqlerrm, v_id;
+      -- one that raises every time (a banned account, one set to be deleted) is given up after ten minutes, or enough of them would fill the sweep
+      update public.trade_job_next set state = 'waited', done = jsonb_build_object('why', 'failed'), at = now() where job_id = v_id and state = 'pending' and ended_at < now() - interval '10 minutes';
     end;
   end loop;
   return v_n;
@@ -378,6 +384,19 @@ begin
     v := (select n.done from public.trade_job_next n where n.job_id = v_job);   -- (one instant for the whole probe: the section's newest row is a tie)
     if v->>'why' is distinct from 'none' or v #>> '{skipped,0,why}' is distinct from 'short_inputs' or (select state from public.trade_job_then where job_id = v_job) is distinct from 'pending' then
       raise exception '3621 §6(d): with nothing to make it of the queue came to %', v; end if;
+    -- (f) a start that raises every time: tried again for ten minutes, then given up, and the queue stays
+    insert into public.account_bank (user_id, item_id, qty) values (c_u, 'shrimp', 3 * v_per) on conflict (user_id, item_id) do update set qty = excluded.qty;
+    insert into public.trade_job_queue (user_id, slot, recipe, amount) values (c_u, 0, 'meal_b0', v_out);
+    delete from public.trade_job_then where user_id = c_u;
+    update public.trade_jobs set started_at = started_at - interval '2 days' where user_id = c_u;
+    update public.trade_job_next set state = 'pending', done = null, ended_at = now() - interval '5 minutes' where job_id = v_job;
+    insert into public.hr_bans (user_id) values (c_u);
+    perform public.hr_job_queue_sweep(50, c_u);
+    if (select state from public.trade_job_next where job_id = v_job) is distinct from 'pending' then raise exception '3621 §6(f): a start that raised was given up at once: %', (select done from public.trade_job_next where job_id = v_job); end if;
+    update public.trade_job_next set ended_at = now() - interval '11 minutes' where job_id = v_job;
+    perform public.hr_job_queue_sweep(50, c_u);
+    if (select done->>'why' from public.trade_job_next where job_id = v_job and state = 'waited') is distinct from 'failed' or not exists (select 1 from public.trade_job_queue where user_id = c_u) then
+      raise exception '3621 §6(f): a start that raises every time is still pending'; end if;
     raise exception using errcode = 'HR621', message = '3621 complete - rolling back';
   exception when sqlstate 'HR621' then null;
   end;

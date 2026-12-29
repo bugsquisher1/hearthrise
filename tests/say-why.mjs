@@ -664,6 +664,10 @@ export const REASONS = Object.freeze({
   'src/shell/windows/depth-limit.js': [
     { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and Party Leader Chooses stands under the Risk' },
   ],
+  /* the Work Queue (3621-work-queue.sql): Add to Queue off while the queue is full, the order still short of an amount, or a press on its way; the x while one is */
+  'src/shell/windows/work-iron/queue.js': [
+    { cond: 'full || !(amount > 0) || !!st.sc.pending', words: "full ? t('bench.queue_full'", where: 'Add to Queue: a full queue says so under the mouse and as 3/3 in the line below; with no amount the board itself says what the order lacks' },
+  ],
   'src/shell/windows/work-iron/order.js': [
     { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
     { cond: "pv ? b.getAttribute('data-d') !== '1' && pv.amount <= ea.lot : !f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : pv ? whole(pv.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },

@@ -106,6 +106,8 @@ async function walk(page, { fails, shot, lang, size, ids, every, runs }) {
   const at = lang + ' ' + size.width, seen = new Set();
   for (const id of ids) {
     const judge = async (after) => {
+      /* a page whose file is still on its way says Loading until it is here: what it shows then is measured */
+      await page.waitForFunction((q) => !document.querySelector('[data-hs-win="' + q + '"] [data-hs-door]'), id, { timeout: 20000 }).catch(() => {});
       const bad = (await page.evaluate(MEASURE, id)).filter((x) => runs(x.slice(0, 4), 'WB-4') && !FINE.some(([w, words]) => w === id && x.includes(words)) && !seen.has(id + x));
       for (const x of bad) { seen.add(id + x); fails.push(x.slice(0, 5) + at + ' ' + id + (after ? ' after ' + after : '') + ': ' + x.slice(5)); }
       if (bad.length) await shot(page, [lang, size.width, id, after.replace(/\W+/g, '-')].join('_'));

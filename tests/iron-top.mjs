@@ -896,10 +896,13 @@ async function turnRule({ fails, open, shot }) {
   });
   if (never !== 'true,true,false,town,panels') fails.push('IT-22 a ground that never loads keeps the hunt\'s panels away: ' + never);
   o.s.onCall = (name) => { if (name === 'hr_hunt_enter') { Object.assign(o.s.env, clone(hunt)); held = true; } };
-  await o.page.evaluate(() => {
+  await o.page.evaluate(async () => {
     const L = window.__turn = [], small = document.createElement('canvas'), g = small.getContext('2d', { willReadFrequently: true }), seen = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
     small.width = 16; small.height = 9;
-    const picture = () => { g.drawImage(document.querySelector('.world-canvas'), 0, 0, 16, 9); return [...g.getImageData(0, 0, 16, 9).data].reduce((n, x) => n + x, 0) / 576; }, town = picture();
+    const picture = () => { g.drawImage(document.querySelector('.world-canvas'), 0, 0, 16, 9); return [...g.getImageData(0, 0, 16, 9).data].reduce((n, x) => n + x, 0) / 576; };
+    /* the town as it stands once it is all drawn: on a slow machine it was still coming, and its own last squares read as the ground */
+    let town = picture();
+    for (let same = 0, n = 0; same < 6 && n < 80; n++) { await new Promise((k) => { setTimeout(k, 250); }); const now = picture(); same = Math.abs(now - town) < 2 ? same + 1 : 0; town = now; }
     const look = () => {
       const w = document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)');
       L.push({ on: Math.abs(picture() - town) > 12, panels: seen('.ht-bar'), strip: seen('.char-strip'), page: w ? [...w.querySelectorAll('[data-hs-act]')].map((b) => b.dataset.hsAct).filter((x) => /leave|home/.test(x)).join() + '/' + Math.round(w.getBoundingClientRect().height) : 'shut' });

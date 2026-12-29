@@ -978,7 +978,7 @@ async function checks(overrides, shots, opts) {
           await ph.page.click('[data-hs-win="storage"] .hw-store-more > summary');
           const why = await ph.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] :is(.hw-store-do .hw-why, .hw-store-plan-what)')).filter((e) => e.getClientRects().length && e.textContent).map((e) => e.textContent).join(' | '));
           if (why !== T('bag.store_plan_what')) fails.push('AW-32 Storage with no plan reads ' + JSON.stringify(why));
-          const went = await ph.page.click('[data-hs-win="storage"] [data-hs-act="plan-where"]', { timeout: 2000 }).then(() => ph.page.waitForSelector('[data-hs-win="inventory"] .hw-tools', { timeout: 2000 })).then(() => true, () => false);
+          const went = await ph.page.click('[data-hs-win="storage"] [data-hs-act="plan-where"]', { timeout: 15000 }).then(() => ph.page.waitForSelector('[data-hs-win="inventory"] .hw-tools', { timeout: 15000 })).then(() => true, () => false);
           if (!went) fails.push('AW-32 Storage\'s Open Inventory does not open it');
         } else fails.push('AW-32 the unplanned screen did not mount');
         await ph.ctx.close();

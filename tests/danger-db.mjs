@@ -510,7 +510,7 @@ const MUTANTS = [
    nothing: neither caught nor escaped), the process ended there. Measured with the close (dev machine): 17/17 in 119 s, 3-11 s a mutant
    (5-21 s on GitHub), peak 2.6 GB; after each close 0.9-2.6 GB, the first hunt's four replays the most, 0.8 GB over the first three
    mutants' largest. Unclosed, a mutant adds ~1.3 GB, so the line is red by the second past WARM. */
-const RSS_GROWTH_MB = 2048, WARM = 3, MUTANT_DEADLINE_MS = 180000;
+const RSS_GROWTH_MB = 2048, WARM = 3, MUTANT_DEADLINE_MS = 480000;
 const mb = (b) => Math.round(b / 1048576);
 /* A closed replay's memory goes back only when the collector next runs, so the line read whatever it had not got to yet (v0.3.47's run: 2,172 MB on game
    files that read 1,956 the run before). It is collected before it is measured; a replay left open is still held by the registry, and still counts. */

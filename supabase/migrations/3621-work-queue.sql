@@ -102,13 +102,14 @@ end $fn$;
 -- ── §3 THE SECTION ──
 create or replace function public.hr_job_queue_max() returns int language sql immutable set search_path = public, pg_catalog as $fn$ select 3 $fn$;
 create or replace function public.hr_job_queue_section(p_user uuid, p_slot int)
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $fn$
-  select jsonb_build_object('max', public.hr_job_queue_max(),
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return jsonb_build_object('max', public.hr_job_queue_max(),
     'jobs', coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'recipe', q.recipe, 'amount', q.amount) order by q.seq)
                         from public.trade_job_queue q where q.user_id = p_user and q.slot = p_slot), '[]'::jsonb),
     'last', (select jsonb_build_object('state', n.state, 'at', n.ended_at) || coalesce(n.done, '{}'::jsonb)
                from public.trade_job_next n where n.user_id = p_user and n.slot = p_slot order by n.ended_at desc, n.job_id limit 1));
-$fn$;
+end $fn$;
 insert into public.hr_state_sections (key, fn, note) values
   ('job_queue', 'hr_job_queue_section', '3621-work-queue.sql: the jobs lined up behind the one this hero works, and what came of the last time one was due')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;

@@ -703,6 +703,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         };
       });
       const seen = [];   // the crest's arrival and the picture's ask, in the order the page made them
+      /* a slow line: the crest is on its way until the form has stood 1.5 s, so a picture asked for too early is asked before it */
+      await p2.route(/hearthrise-crest\.png/, async (r) => { await wait(p2, () => document.querySelector('form[data-auth="sign-in"]')); await new Promise((k) => { setTimeout(k, 1500); }); await r.continue().catch(() => {}); });
       p2.on('requestfinished', (q) => { if (/hearthrise-crest\.png/.test(q.url())) seen.push('crest in'); });
       p2.on('request', (q) => { if (/hearth-square\.png/.test(q.url())) seen.push('backdrop asked'); });
       /* what an account screen's backdrop draws: the picture, its size in DEVICE px over the art's 1024 x 640, under a scrim */

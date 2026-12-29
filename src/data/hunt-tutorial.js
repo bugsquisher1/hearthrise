@@ -997,8 +997,7 @@ const FACTS = Object.freeze({
   hearth_lit: (p, f) => known(f.hearth, (h) => h.height > 0),
   tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,
   king_call: (p, f) => !!f.kingCall && f.kingCall.ok === true,
-  /* never beaten: a win counts with no task held (reviews 2026-12-29: a reload brought his card back with him dead) */
-  king_new: (p, f) => !f.kingCall || !(f.kingCall.won > 0),
+  king_new: (p, f) => !f.kingCall || !(f.kingCall.won > 0),   // a win counts with no task held
   floored: (p, f) => (typeof f.floored === 'string' ? f.floored !== '' && !!f.danger && f.danger.risk !== 'bold' : null),
   tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),
   blessed: (p, f) => known(f.blessings, (b) => b.held >= b.of),

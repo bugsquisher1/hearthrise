@@ -248,7 +248,7 @@ async function checks(overrides, shots, opts) {
         if (kind === 'told') {
           if (!/Traits 1\/\d+ Signatures 1\/\d+ Rare Drops 1\/\d+/.test(all.all) || n !== 2) bad('all the grounds count', n, all.all.slice(0, 300));
           if (!/Klappa.s Klub.*December 22, 2026.*Soft Scale.*December 20, 2026/.test(all.all)) bad('the newest finds', all.all.slice(0, 300));
-          if (!/^Mosslight Glade Found: 1\/\d+/.test(all.mosslight_glade) || !/Soft Scale .* ×3/.test(all.mosslight_glade)) bad('the ground of a found Trait', all.mosslight_glade);
+          if (!/^Mosslight Glade Found: 1\/\d+/.test(all.mosslight_glade) || !/Soft Scale .* ×3/.test(all.mosslight_glade) || /Iron Helm/.test(all.mosslight_glade)) bad('the ground of a found Trait, no plain gear', all.mosslight_glade);
           if (!/Klappa.s Klub .*? Found/.test(all.meadowbrook_thicket) || /Iron Sword/.test(all.meadowbrook_thicket)) bad('the ground of a found Signature', all.meadowbrook_thicket);
           if (!/Rare Drops 1\/4/i.test(all.millrace_sewer) || !/Not Yet Found/.test(all.millrace_sewer)) bad('a found Rare Drop', all.millrace_sewer);
           if (!/Found: 0\/\d+/.test(all.hearth_chest)) bad('the Hearth Chest', all.hearth_chest);
@@ -414,7 +414,7 @@ async function checks(overrides, shots, opts) {
         const hung = await text(), room = await page.evaluate(PAGE, W);
         if (!/House Trophy \S+ 20,000 Kills/i.test(hung) || room.over > 1) fails.push('BK-11 another hero\'s trophy at ' + viewport.width + ' reads ' + JSON.stringify([room.over, hung.slice(0, 900)]));
         /* a page opened for the first time is drawn again as its picture comes, outside the window's own pass: no row shows cut then either */
-        const fresh = page.evaluate(CUT, [W, 1500]);
+        const fresh = page.evaluate(CUT, [W, 1500]); fresh.catch(() => {});   // a step below that throws closes the page under it: its own error is the one to read
         await go(page, 'bestiary', 'rat_king');
         const torn = await fresh;
         if (torn.length) fails.push('BK-9 a page drawn again as its picture comes shows a cut row at ' + viewport.width + ': ' + JSON.stringify(torn));
@@ -427,7 +427,7 @@ async function checks(overrides, shots, opts) {
         const no = await text();
         if (!/Requires more kills/i.test(no) || (await claims()).join() !== 'gray_wolf,false') fails.push('BK-9 a refusal reads ' + no.slice(0, 900));
         s.answer = Object.assign({}, s.answer, { hr_title_buy: (b) => { s.env.titles = { worn: null, slayer: true, rows: [sale, { id: b.p_title, words: 'the Gray Wolf Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] }; return { ok: true }; } });
-        const drawn = page.evaluate(CUT, [W, 1800]);
+        const drawn = page.evaluate(CUT, [W, 1800]); drawn.catch(() => {});
         await press(page, '.bk-claim');
         await wait(page, (w) => !document.querySelector(w + '.bk-claim'), W, 4000);
         const got = asks(), last = got[1] || {}, now = await text();

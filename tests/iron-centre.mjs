@@ -544,5 +544,5 @@ const MUTANTS = [
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];
 
-const g = { guard: 'tests/iron-centre.mjs', green: 'every window opens centred clear of the bar and the dock, and stays in reach wherever it is dragged', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'IC-0 a corner over the dock': (over) => tickerMutant(over, cornerRules), 'IC-5': (over) => tickerMutant(over, turnRules), 'IC-8': (over) => tickerMutant(over, asideRules), 'IC-6 the slid bar': (over) => tickerMutant(over, slideRules) } };
+const g = { guard: 'tests/iron-centre.mjs', green: 'every window opens centred clear of the bar and the dock, and stays in reach wherever it is dragged', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'IC-0 a corner over the dock': (over) => tickerMutant(over, cornerRules), 'IC-0 a board is held': (over) => tickerMutant(over, cornerRules), 'IC-5': (over) => tickerMutant(over, turnRules), 'IC-8': (over) => tickerMutant(over, asideRules), 'IC-6 the slid bar': (over) => tickerMutant(over, slideRules) } };
 process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

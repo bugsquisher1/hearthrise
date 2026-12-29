@@ -191,7 +191,7 @@ export async function openWin(page, key, id) {
   await page.keyboard.press(key);
   /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
      fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
-  return waitWin(page, id, 9000);
+  return waitWin(page, id, 25000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));

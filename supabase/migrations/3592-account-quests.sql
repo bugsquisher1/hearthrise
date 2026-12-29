@@ -273,16 +273,19 @@ insert into public.hr_settings (key, value, note) values
 
 -- ── §2 WHOSE QUESTS, AND WHAT IS DONE ──
 create or replace function public.hr_quests_for(p_user uuid)
-returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
   -- QUESTS (3592-account-quests.sql): led by quests = its starting kit was paid after the quests came
-  select exists (select 1 from public.account_kits k join public.hr_settings s on s.key = 'quests_from'
-                  where k.user_id = p_user and k.grant_key = 'account' and k.granted_at >= s.value::timestamptz)
-$fn$;
+  -- plpgsql, here and below: PostgreSQL 17 plans a SQL function's body again at every call
+  return exists (select 1 from public.account_kits k join public.hr_settings s on s.key = 'quests_from'
+                  where k.user_id = p_user and k.grant_key = 'account' and k.granted_at >= s.value::timestamptz);
+end $fn$;
 
 create or replace function public.hr_quest_level(p_user uuid)
-returns int language sql stable set search_path = public, pg_catalog as $fn$
-  select coalesce(max(public.hr_level_of(ps.user_id, ps.slot)), 0)::int from public.player_state ps where ps.user_id = p_user
-$fn$;
+returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
+  return (select coalesce(max(public.hr_level_of(ps.user_id, ps.slot)), 0)::int from public.player_state ps where ps.user_id = p_user);
+end $fn$;
 
 create or replace function public.hr_quest_fact(p_user uuid, p_fact text, p_arg text, p_n int, p_level int)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
@@ -339,7 +342,10 @@ end $fn$;
 
 -- what quest p_quest pays this account when hero p_slot claims it: one row a stack; with p_owed, also what quests already paid still owe a hero recruited since
 create or replace function public.hr_quest_gives(p_user uuid, p_slot int, p_quest text, p_owed boolean)
-returns table (slot int, item_id text, qty int, quest_id text) language sql stable set search_path = public, pg_catalog as $fn$
+returns table (slot int, item_id text, qty int, quest_id text) language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin
+  return query
   select ps.slot::int, p.item_id, p.qty, p.quest_id
     from public.hr_quest_pays p
     join public.player_state ps on ps.user_id = p_user and (p.who = 'each' or ps.slot = p_slot)
@@ -352,8 +358,8 @@ returns table (slot int, item_id text, qty int, quest_id text) language sql stab
     join public.player_state ps on ps.user_id = a.user_id and not ps.slot = any (a.paid)
     left join public.account_kits k on k.user_id = ps.user_id and k.grant_key = 'hero:' || ps.slot
    where p_owed and a.user_id = p_user and a.quest_id <> p_quest and (p.set_id = '' or p.set_id = coalesce(k.set_id, 'tank'))
-   order by 1, 4, 2
-$fn$;
+   order by 1, 4, 2;
+end $fn$;
 
 create or replace function public.hr_quests_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$

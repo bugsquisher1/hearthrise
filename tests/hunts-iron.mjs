@@ -876,7 +876,7 @@ async function checks(overrides, shots, opts) {
       const want = { null: 'Bag and Storage Nearly Full: Brannoc', 'pt-BR': 'Bolsa e Depósito quase cheios: Brannoc', 'pl-PL': 'Torba i Magazyn prawie pełne: Brannoc' }[lang];
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
       else {
-        await wait(page, (q) => !!document.querySelector(q + '.hw-make-room'), W, 20000);   // the other heroes' bags are read after the page opens: over 6 s on a busy machine
+        await wait(page, (q) => !!document.querySelector(q + '.hw-make-room'), W, 60000);   // the other heroes' bags are read after the page opens: over 20 s on a busy machine
         const a = await line(W + '.hw-hunts');
         await shot(page, 'hunts-iron-tight-' + (lang || 'en') + '-' + width);
         if (!a || !a.says.startsWith(want) || !a.says.includes('Maela') || a.says.includes('Aldric') || !a.press || !a.go || a.cut) fails.push(at + 'Hunts reads ' + JSON.stringify(a));

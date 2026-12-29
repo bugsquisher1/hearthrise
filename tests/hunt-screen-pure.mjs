@@ -192,7 +192,7 @@ async function pure(base) {
   }
 
   /* HS-4 ITS BUTTON IS NAMED AS THE PANEL IT OPENS, in every language (Tyler 2026-12-19: "hunt details" hid where the analyzer was) */
-  for (const h of M.HUDS) if (h.top_details_aria !== h.an_title || !h.an_title.toLowerCase().startsWith(h.top_details_word) && h.top_hunt_word + ' ' + h.top_details_word !== h.an_title) fails.push('HS-4 the hunt bar\'s button "' + h.top_hunt_word + ' ' + h.top_details_word + '" (' + h.top_details_aria + ') is not named as its panel, "' + h.an_title + '"');
+  for (const h of M.HUDS) if (h.top_details_aria !== h.an_title || !h.an_title.toLowerCase().startsWith(h.top_details_word.toLowerCase()) && h.top_hunt_word + ' ' + h.top_details_word !== h.an_title) fails.push('HS-4 the hunt bar\'s button "' + h.top_hunt_word + ' ' + h.top_details_word + '" (' + h.top_details_aria + ') is not named as its panel, "' + h.an_title + '"');
   { // HS-4 THE ANALYZER RENDERS ONLY SERVER DATA (the section's numbers; none without it; free and premium; no rate under 10 min)
     const cs = characterOf(FIXTURE);
     const an = M.HS.analyzerOf(cs);

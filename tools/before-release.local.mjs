@@ -361,10 +361,10 @@ async function main(argv) {
     done++;
     if (r.notRun || r.status === 0) { if (!r.notRun && done % 50 === 0) console.log(`  ${done} of ${plan.length} done, ${Math.round((Date.now() - t0) / 60000)} min`); return; }
     if (r.timedOut) { console.log(`  NOT JUDGED  ${r.cmd}  (stopped at ${Math.round(r.ms / 1000)} s)`); return; }
-    /* a proof's red line can stand far above its last ones */
+    /* a proof's red line can stand far above its last ones; a crash says what threw in its last thirty */
     const lines = r.out.trim().split('\n');
     const say = lines.filter((l) => /✗|ESCAPED|HARNESS|MISSED|\bMISS\b|FAIL|stayed GREEN|NOT caught|Error:/.test(l) && !/^\s*(?:caught|ok)\b|✓/.test(l)).slice(0, 8);
-    console.log(`\n  RED  ${r.cmd}  (exit ${r.status}, ${Math.round(r.ms / 1000)} s, ${r.why})\n${[...say, ...lines.slice(-4)].map((l) => `       ${l.slice(0, 220)}`).join('\n')}`);
+    console.log(`\n  RED  ${r.cmd}  (exit ${r.status}, ${Math.round(r.ms / 1000)} s, ${r.why})\n${[...say, ...lines.slice(/^Node\.js v/.test(lines.at(-1)) ? -30 : -4)].map((l) => `       ${l.slice(0, 220)}`).join('\n')}`);
   } });
   const v = verdictOf(results);
   const never = results.filter((r) => r.notRun);

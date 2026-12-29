@@ -10357,7 +10357,8 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-7|') }}
-    timeout-minutes: 45
+    # 75: cut off at 45 on a slow machine with one step to go (52458328847, 2026-12-29).
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@v4

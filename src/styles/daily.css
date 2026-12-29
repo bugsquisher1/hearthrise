@@ -1,0 +1,37 @@
+/* ════════════════════════════════════════════════════════════════════════
+   daily.css — THE PREMIUM DAILY REWARD (src/shell/windows/daily.js): today's reward over the list, a week a row. Loaded the first time it opens.
+   ════════════════════════════════════════════════════════════════════════ */
+.dr { display: grid; gap: 10px; }
+.dr [hidden] { display: none; }
+.dr .hh-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+.dr-now { display: flex; align-items: center; gap: 16px; }
+.dr-ico { flex: none; display: grid; place-items: center; width: 64px; height: 64px; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); }
+.dr-ico .hh-icon { width: 64px; height: 64px; }
+.dr-what { flex: 1; min-width: 0; display: grid; gap: 2px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-count); }
+.dr-what > small { font-size: inherit; width: fit-content; cursor: help; }
+.dr-what > b { font: 700 var(--t-lead)/1.25 var(--f-display); color: var(--k-title); }
+.dr-what > span { min-height: 1.3em; font-variant-numeric: tabular-nums; color: var(--k-value); }
+.dr-now > .hw-primary { flex: none; min-width: 128px; }
+.dr-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dr-pick { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px 4px; border: 1px solid var(--k-bronze-dd); background: var(--k-void); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-count); cursor: pointer; }
+.dr-pick:hover { color: var(--k-value); }
+.dr-pick[aria-pressed="true"] { border-color: var(--k-title); color: var(--k-title); }
+.dr-pick:focus-visible { outline: 2px solid var(--k-title); outline-offset: 2px; }
+.dr > .hh-intent-msg:empty { display: none; }
+.dr-list > h3 { margin: 0 0 6px; font: 700 var(--t-small)/1.2 var(--f-label); color: var(--k-title); }
+.dr-list > ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dr-cell { position: relative; display: grid; place-items: center; height: 52px; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+.dr-cell > i { position: absolute; left: 5px; top: 3px; font: 500 var(--t-micro)/1 var(--f-ui); font-style: normal; color: var(--k-count); }
+.dr-cell > b { position: absolute; right: 5px; bottom: 3px; font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--k-value); text-shadow: 0 1px 2px var(--k-void); }
+.dr-cell.is-taken > :not(i) { opacity: .28; }
+.dr-cell.is-next { box-shadow: inset 0 0 0 1px var(--k-title); }
+.dr-cell.is-next > i { color: var(--k-title); font-weight: 700; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .dr-now { gap: 10px; }
+  .dr-ico { width: 48px; height: 48px; }
+  .dr-ico .hh-icon { width: 32px; height: 32px; }
+  .dr-now > .hw-primary { min-width: 96px; }
+  .dr-picks { gap: 6px; }
+  .dr-pick { padding: 8px 2px; font-size: var(--t-micro); }   /* four in 390 px: "Treningowa" is the longest word */
+  .dr-cell { height: 48px; }
+}

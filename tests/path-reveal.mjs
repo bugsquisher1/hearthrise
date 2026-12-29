@@ -83,7 +83,8 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 /* PR-4 */
 {
   /* the arena stands there once the server says it is open to the account, whatever the Level: every kit in it is on loan */
-  const ALWAYS = new Set(['arena', 'settings', 'report', 'patch-notes', 'quests', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
+  /* ...and the daily reward once the server sends it: an account without Premium has no such row */
+  const ALWAYS = new Set(['arena', 'daily', 'settings', 'report', 'patch-notes', 'quests', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
   const loose = launchers.filter((w) => !OPENED_BY.has(w) && !ALWAYS.has(w));
   check('PR-4', loose.length === 0, 'every launcher window is opened by a Path row or listed as always shown' + (loose.length ? ' (loose: ' + loose.join(', ') + ')' : ''));
 }

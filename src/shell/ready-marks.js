@@ -22,6 +22,8 @@ import { offersNow } from '../session/offer-view.js';
 import { CROPS } from '../data/gathering.js';
 import { offersOf } from './market-news.js';
 import { outHunting } from './training-words.js';
+import { dailyOf } from '../session/daily-reward.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { claimHere } from './quest-door.js';
 import { waitingUltimate } from './ultimate-waiting.js';
@@ -63,11 +65,15 @@ function cropsOf(heroes) {
   return { n: ready.length, item: ready.length && CROPS[ready[0].crop] ? CROPS[ready[0].crop].prod : null };
 }
 
+/* the Premium daily reward, pictured by its own item; First Steps says one thing at a time */
+const dailyReady = (cs) => { const d = dailyOf(cs, serverNowOf(cs)); return d && d.ready && !(questsOf(cs) || {}).step ? { n: 1, item: d.gives[0].item } : { n: 0 }; };
+
 /* a finished quest; during First Steps the card itself holds the Claim */
 const questsOwed = (cs) => { const q = questsOf(cs); return { n: q && !q.step ? q.open.filter(claimHere).length : 0 }; };
 
 /* kind -> its window, and `own`: a hero's own, read for each (the hero on screen first) */
 const KINDS = Object.freeze([
+  { id: 'daily', win: 'daily', all: (heroes) => dailyReady(heroes[0]) },
   { id: 'crops', win: 'farm', all: cropsOf },
   { id: 'boss', win: 'hunts', all: (heroes) => bossOf(heroes[0]) },
   { id: 'clan', win: 'clan', all: (heroes) => clanOf(heroes[0]) },

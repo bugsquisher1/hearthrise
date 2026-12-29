@@ -559,7 +559,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [{ id: '16666666-6666-4666-8666-666666666666', base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', found_by: 0, at_ms: Date.now(), unopened: true }] }; } });
     await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]')); await page.waitForTimeout(400);
     await page.evaluate(() => { const b = document.querySelector('.ph-ready'); (b.hidden ? document.querySelector('.ph-base [data-win="inventory"]') : b).click(); }); await page.waitForTimeout(900);
-    if (!await page.evaluate((q) => !!document.querySelector(q), R)) await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] [data-hs-act="rare-square"]').click());
+    if (!await page.evaluate((q) => !!document.querySelector(q), R)) await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] [data-hs-act="rare-square"]:not([hidden])').click());
     if (!await wait(page, (q) => { const c = document.querySelector(q + '.rr-heroes canvas'); return !!c && c.width === 64 && !!c.getClientRects().length; }, R)) { fails.push(at + ' CONTROL: no hero in the Hunt Report'); await ctx.close(); continue; }
     await page.waitForTimeout(1000);
     for (const scene of ['alone', 'four', 'weighed', 'to-come']) {
@@ -591,7 +591,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(900); };
     await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]')); await page.waitForTimeout(400);
     await tap(await page.evaluate(() => !document.querySelector('.ph-ready').hidden) ? '.ph-ready' : '.ph-base [data-win="inventory"]');
-    if (!await page.evaluate((q) => !!document.querySelector(q), R)) await tap('[data-hs-win="inventory"] [data-hs-act="rare-square"]');
+    if (!await page.evaluate((q) => !!document.querySelector(q), R)) await tap('[data-hs-win="inventory"] [data-hs-act="rare-square"]:not([hidden])');
     if (!await wait(page, (q) => !!document.querySelector(q + '.rr-cols'), R)) fails.push(at + ' CONTROL: no Hunt Report');
     await page.waitForTimeout(1200);
     const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push(at + ' ' + what + ': ' + l); };

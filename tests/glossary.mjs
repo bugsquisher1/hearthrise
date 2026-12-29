@@ -50,6 +50,7 @@ export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter
   'Chance',   // Rare Drop Chance, the bonus's own label on the Hearth and the crew
   'Buy', 'Winding', 'Up', 'Junk', 'Out',   // the Shop's Buy and Equip All, the condition Target Is Winding Up, the Shop's Sell All Junk, Hunts' Call Out press
   'Supplies', 'Supply', 'Edit', 'Cooking',   // the Action Bar's Supplies group, its Add Supply and Edit Slot presses, Work's Start Cooking
+  'Places',   // the lower Town button and its menu, a label of the bar (2026-12-29: it was Town)
   'Time',   // Work Time, the label beside its bar in Work (its row is Town Work)
   'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)
 

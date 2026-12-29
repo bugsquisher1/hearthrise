@@ -31,6 +31,7 @@
 //   RC-7 THE REPORT'S NUMBERS (1532-hunt-report-numbers.sql): the tally's damage, healing and first kills reach the kept card and a forged one does not;
 //        the role picks what leads; a Personal Best is told only by the hunt that set it, and a creature once a party
 //   RC-8 THE SQUARE (rare-square.js): it names each rarity that waits, the best first, and wears the best; a press asks the report for a Seal, once
+//   RC-14 A FIND IS SAID ONCE AND GOES (alerts.js, alert-prefs.js sealGroup): Seals of one rarity stand as one card with their heroes, fade together, and a Signature stays
 //   RC-9 THE SHEET'S WORDS (report-stage.js fitWords): a name and two Traits end above the buttons, whatever their length and language
 //   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is;
 //         a hunt still on counts every own hero's
@@ -277,6 +278,14 @@ async function pure(base) {
   is('RC-8 a find\'s press asks for its own Seal, once', [Q.takeSquareWish(wisher), Q.takeSquareWish(wisher), Q.takeSquareWish(null)], ['very_rare', null, null]);
   Q.rareSquareWish(wisher);
   is('RC-8 the square\'s press asks for the best', Q.takeSquareWish(wisher), '');
+  /* RC-14: four finds over a fight are one card a rarity, on a phone and a computer alike, gone together; a Signature waits for its press (first-hour reviews 2026-12-29) */
+  const AW = await load('src/shell/widgets/alerts.js'), AP = await load('src/shell/alert-prefs.js'), AD = await load('src/data/alerts.js');
+  const find = (n, slot, who, rarity) => ({ key: 'a' + n, slot, kind: 'rare', hero: who, text: who, piece: { id: ID(n), unopened: true, rarity }, find: { lead: who, name: '', traits: '' } });
+  const four14 = [find(1, 0, 'Ada', 'rare'), find(2, 1, 'Bo', 'rare'), find(3, 0, 'Ada', 'rare'), find(4, 2, 'Cy', 'signature')];
+  is('RC-14 Seals of one rarity are one card', AW.shownAlerts({ alerts: { list: () => four14 }, peers: () => [] }).map((a) => a.text), ['Rare Seal ×3 · Ada, Bo', 'Cy']);
+  is('RC-14 they leave together, and by themselves', [AP.partsOf(four14, four14[0]).length, AP.partsOf(four14, four14[3]).length, AD.ALERT_INDEX.rare.fadeMs], [3, 1, 45000]);
+  const news14 = (rarity) => W.pieceNewsOf(hero({ pieces: [shut(3, rarity)] }), () => false, 'Ada', NOW).map((a) => a.stays);
+  is('RC-14 only a Signature waits for its press', [news14('rare'), news14('very_rare'), news14('signature')], [[false], [false], [true]]);
   /* RC-9: the sheet's words against the buttons at 156 of its 196: `tall` is how high they stand at each step, the later steps smaller */
   const fitted = (tall, p, width = 660) => {
     const on = new Set(), at = {}, name = { offsetTop: 20, get offsetHeight() { return tall[on.has('is-wide') ? 3 : on.has('is-tight') ? 2 : on.has('is-long') ? 1 : 0]; },
@@ -298,6 +307,9 @@ async function pure(base) {
 const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js', SQ = 'src/shell/rare-square.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
+  ['RC-14 every find is a card of its own', 'src/shell/alert-prefs.js', "'seal|' + a.piece.rarity : null", 'null : null'],
+  ['RC-14 a find stands until it is closed', 'src/data/alerts.js', "share: 'Share', fadeMs: 45000", "share: 'Share'"],
+  ['RC-14 a Signature leaves by itself', PW, "stays: p.rarity === 'signature'", 'stays: false'],
   ['RC-6 a find is offered to the first hero it helps, not the one it is recommended for', 'src/shell/windows/report-wear.js', 'top && top.cs, ', ''],
   ['RC-ROW a worn Rare comes back once it is off', RS, 'if (p.worn || p.stored) decided.add(p.id);', ''],
   ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', ' && ledTo(v.row || {})', ''],

@@ -24,7 +24,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEEP_BLOWS, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
+import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEEP_BLOWS, EARLY_BLOWS, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -111,7 +111,7 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
   dial.dropPm = dropPmAt(ground, s, n0);
-  const out = formulaPull(ground, s, heroes, dial), harder = deepBlows(ground, s);
+  const out = formulaPull(ground, s, heroes, dial), harder = deepBlows(ground, s) * earlyBlows(ground, s);
   return harder === 1 ? out : { ...out, dmgPm: out.dmgPm * harder };
 }
 /* A KILL'S COIN SHARE OF ITS PULL (systems audit, 2026-12-23): a pull of any size pays one pull's coin, so an hour's coin moves with the depth ratio
@@ -227,6 +227,13 @@ const deepOn = (ground, step) => {
 function deepBlows(ground, step) {
   const row = groundRow(ground), past = deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP_BLOWS.fromDepth - DEPTHS);
   return past > 0 && row.refLevel >= DEEP_BLOWS.fromLevel ? powStep(1 + DEEP_BLOWS.perStep, past) : 1;
+}
+/* ...and on the first grounds, from EARLY_BLOWS.fromDepth down: a straight line in Depths to `pm` more, then level. 1 anywhere else, to the bit. */
+function earlyBlows(ground, step) {
+  const row = groundRow(ground), E = EARLY_BLOWS;
+  if (!row || !(row.refLevel >= E.fromLevel && row.refLevel <= E.toLevel)) return 1;
+  const depth = 1 + ((step - row.floorStep) * (DEPTHS - 1)) / (row.topStep - row.floorStep);
+  return 1 + (E.pm * Math.max(0, Math.min(1, (depth - E.fromDepth) / (E.toDepth - E.fromDepth)))) / 1000;
 }
 /* WHAT THE DEEP STEPS PAY OVER PAY.payStepXp, where a DEEP row sets its own rate (none does yet: 1). Kept whole a row, so the answer is a product of whole powers. */
 function deepRate(ground, step) {

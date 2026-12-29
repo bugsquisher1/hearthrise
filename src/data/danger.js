@@ -468,6 +468,12 @@ export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Ma
    every earlier ground (Mosslight Glade's own parties already died at 35 with less). Read once, in src/core/hunt/danger.js dangerDial. */
 export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.0021 });
 
+/* THE FIRST GROUNDS PUSH BACK (2026-12-29): no party under Level 19 had ever fallen back, so nothing a new player set up or bought was needed. On a ground whose
+   reference Level is `fromLevel` to `toLevel` (the Sewer, the Thicket and Wickstead) a blow grows in a straight line from Depth `fromDepth` to `pm` permille more
+   at Depth `toDepth`, and stays there. Blows only: Health and pay are as they were, and so are the first Depths, the Mill Cellar and every later ground. A party
+   falls back, it does not die: the first real weapon (data/amount.js firstArm) is the answer. Read once, in src/core/hunt/danger.js dangerDial. */
+export const EARLY_BLOWS = Object.freeze({ fromLevel: 7, toLevel: 13, fromDepth: 5, toDepth: 15, pm: 600 });
+
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.
      floor (depth 1)  where a FRESH company holds: the LOW four at the entry Level, its LOWEST seed's held step, less floorUnder, down to

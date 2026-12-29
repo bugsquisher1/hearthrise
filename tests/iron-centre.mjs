@@ -362,11 +362,13 @@ const LIFTS = async (id) => {
   const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), by = document.querySelector('[data-hs-widget="alerts"]'), page = w.querySelector('.cfa-facts');
   const held = w.style.maxHeight, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); let n = 0;
   const eye = new MutationObserver((l) => { n += l.filter((m) => m.target === w).length; }); eye.observe(w, { attributes: true, attributeFilter: ['style'] });
-  const jig = async (k) => { n = 0; for (let i = 0; i < k; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; await wait(40); } return n; };
+  const turn = () => w.querySelector('.cfa-list').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
+  const jig = async (k, wheel) => { n = 0; for (let i = 0; i < k; i++) { if (wheel) turn(); by.style.minHeight = 20 + i % 2 * 3 + 'px'; await wait(40); } return n; };
   await jig(4);
   const idle = await jig(8), row = document.createElement('p'); row.style.height = '400px';
-  w.querySelector('.cfa-list').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true })); page.append(row);
-  const turning = await jig(8); n = 0; await wait(700);
+  turn(); page.append(row);
+  /* the wheel turns at every step: one turn and eight steps took a slow machine past the wheel's rest (WHEEL_MS), and the fit after it read as one under it (52624335437) */
+  const turning = await jig(8, true); n = 0; for (let i = 0; i < 40 && !n; i++) await wait(100);
   const rested = n; row.remove(); by.style.minHeight = ''; eye.disconnect();
   return { held, idle, turning, rested };
 };

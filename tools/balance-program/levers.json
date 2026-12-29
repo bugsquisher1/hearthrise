@@ -61,7 +61,20 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/data/quests.js#QUESTS:63 holds 46 typed number(s) [5 5 5 5 5 5 ...] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/quests.js#OPEN_ANYWAY:107 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/quests.js#HUD_FROM:111 holds 4 typed number(s) [4 6 9 9] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -6156,6 +6169,66 @@
    "authored": "daa75f80705b0599"
   },
   {
+   "id": "amount.first-arm",
+   "category": "base-damage",
+   "name": "What the first real weapon adds on the first three grounds",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "firstArm: Object.freeze({ grounds: Object.freeze(['millrace_sewer', 'meadowbrook_thicket', 'wickstead']), fromLevel: 20, bp: 1600, fadeBp: 400 }),",
+     "binding": "AMOUNT"
+    },
+    {
+     "file": "src/core/hunt/amount.js",
+     "text": "export const armBonus = (g, u) => (u.realArm && g && ARM.grounds.includes(g.id) ? 1 + Math.max(0, ARM.bp - ARM.fadeBp * Math.max(0, lvOf(u) - DANGER_GROUNDS[g.id].topLevel)) / 10000 : 1);",
+     "binding": "armBonus"
+    }
+   ],
+   "definition": "in the Sewer, Meadowbrook Thicket and Wickstead a hero whose weapon is of item Level fromLevel or later deals and heals bp / 10000 more, fadeBp less for each Level over the ground's last; never under 1, and 1 on every other ground",
+   "range": "a bonus the comparison calls an Upgrade for every weapon type (tests/pair-picks.mjs), small enough that a practice weapon still finishes every one of the three grounds. NOT the owner's yes yet (2026-12-29)",
+   "touches": "what a 21,000 gp weapon is worth at Levels 10 to 18",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-HERO-POWER"
+   ],
+   "reach": {
+    "feeds": 6,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "mixed: data and code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "arm: every Level 10 weapon adds its bonus there, a practice weapon nothing",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties dressed down to an early Level",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Sewer +20% Level XP over a practice one, +5% before",
+   "authored": "69639ad6fc954ba0"
+  },
+  {
    "id": "amount.pressure",
    "category": "monster-stats",
    "name": "What a monster's row blow lands at a gap of 0",
@@ -10416,6 +10489,74 @@
    "flags": [],
    "evidence": "MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt",
    "authored": "9be6594150bdd7d4"
+  },
+  {
+   "id": "danger.early-blows",
+   "category": "monster-stats",
+   "name": "Monster blows on the first three grounds",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 600, wickstead: 600 }) });",
+     "binding": "EARLY_BLOWS"
+    }
+   ],
+   "definition": "on these grounds a blow grows in a straight line from Depth fromDepth to pm permille more at Depth toDepth and stays there (src/core/hunt/danger.js earlyBlows); Health and pay stay, and so do the first Depths and the Mill Cellar",
+   "range": "a brand-new four is pushed back once in its first hour, and no party dies of it. NOT the owner's yes yet (2026-12-29)",
+   "touches": "how often a new party falls back, and what food, armor and a real weapon are worth to it",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "early: the first three grounds alone, from Depth 5 to 15",
+      "reads": [
+       "EARLY_BLOWS",
+       "dangerDial",
+       "dmgPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties dressed down to an early Level",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-29, two real parties dressed down to Levels 5 to 9, Bold, Depth 25, 70 to 120 min): 1 to 3 falls back where there were none, no deaths, Level XP 1 to 15% less with practice weapons",
+   "authored": "16e4dd589cd4af8a"
   },
   {
    "id": "danger.power-skill",
@@ -22279,13 +22420,16 @@
     "armorSteps",
     "axe",
     "boots",
+    "bp",
     "dawn_whetstone",
     "dawnpoint_arrows",
     "dawnpoint_bolts",
     "ember_whetstone",
     "emberhead_arrows",
     "emberhead_bolts",
+    "fadeBp",
     "fitLevel",
+    "fromLevel",
     "grimoire",
     "hammer",
     "heavy",
@@ -22317,7 +22461,7 @@
     "sword",
     "wardSteps"
    ],
-   "typed": 42
+   "typed": 45
   },
   "src/core/hunt/amount.js#firstBonus": {
    "pin": "count",
@@ -22325,6 +22469,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/core/hunt/amount.js#armBonus": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
    "pin": "count",
@@ -22665,6 +22816,17 @@
     "perStep"
    ],
    "typed": 3
+  },
+  "src/data/danger.js#EARLY_BLOWS": {
+   "pin": "count",
+   "keys": [
+    "fromDepth",
+    "meadowbrook_thicket",
+    "millrace_sewer",
+    "toDepth",
+    "wickstead"
+   ],
+   "typed": 5
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

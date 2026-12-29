@@ -172,6 +172,7 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
   'danger.late-health': ['+tier.hp'],
   'danger.deep-blows': ['+tier.dmg'],
+  'danger.early-blows': ['+tier.dmg'],
   'danger.power-gear-again': [['-tier.dmg', 'a gear step counts once more against the ground\'s own kit, on a blow at the hero (amount.js gearAgainSteps)'],
     ['-tier.hp', 'and on the hero\'s own blow, the same as less health to take']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */

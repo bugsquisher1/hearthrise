@@ -77,6 +77,8 @@ export const REFUSAL_WORDS = {
   'Quest Not Complete': 'Misja nieukończona',
   'Quest Not Available': 'Misja niedostępna',
   'Bag and Storage full': 'Torba i Magazyn pełne',
+  'Premium Required': 'Wymagane Premium',
+  'Reward Not Available': 'Nagroda niedostępna',
   'Bag and Storage full. Sell an item first.': 'Torba i Magazyn pełne. Najpierw sprzedaj przedmiot.',
   'Chest full': 'Skrzynia pełna',
   'Daily spending limit reached': 'Dzienny limit wydatków osiągnięty',

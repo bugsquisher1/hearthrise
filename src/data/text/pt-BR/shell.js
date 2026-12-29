@@ -1,5 +1,6 @@
 // src/data/text/pt-BR/shell.js — src/data/text/shell.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const SHELL = {
+  ready_daily: { one: 'Recompensa Diária Pronta', other: 'Recompensa Diária Pronta' },
   ready_keys: { one: '{count} Chave do Baú da Fogueira para Usar', other: '{count} Chaves do Baú da Fogueira para Usar' },
   ready_quests: { one: '{count} Recompensa de Missão a Receber', other: '{count} Recompensas de Missão a Receber' },
   ready_boss: 'Recompensas do Chefe Mundial a Receber',

@@ -235,6 +235,8 @@ export const SHELL_WINDOWS = Object.freeze([
   /* The newest release's notes (week audit 101: hero select alone had them). No key: every letter is taken; the Menu and the update's alert open it. */
   /* a new account's quests (src/data/quests.js): the Menu row shows while the server sends them */
   Object.freeze({ id: 'quests', label: 'Quests', key: null, noShortcut: true, group: 'menu', section: 'quests', glyph: 'navBounty', width: 460, size: 's', ironWidth: 560, object: 'plain' }),
+  /* THE PREMIUM DAILY REWARD (Tyler 2026-12-29): on the menu once the server sends the `daily` section, so switched off, or without Premium, nobody sees it */
+  Object.freeze({ id: 'daily', label: 'Daily Reward', key: null, noShortcut: true, group: 'menu', section: 'daily', glyph: 'uiChest', width: 540, size: 'm', ironWidth: 760, object: 'plain' }),
   Object.freeze({ id: 'patch-notes', label: 'Patch Notes', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, size: 's', ironWidth: 640, object: 'plain' }),
   /* Who made the icons, fonts and libraries (src/data/credits.js; the icons' CC BY 3.0 asks for it). Settings, Help opens it: no key, no icon. */
   Object.freeze({ id: 'credits', label: 'Credits', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 460, size: 's', ironWidth: 620, object: 'plain' }),

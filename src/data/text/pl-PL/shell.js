@@ -1,5 +1,6 @@
 // src/data/text/pl-PL/shell.js — src/data/text/shell.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const SHELL = {
+  ready_daily: 'Nagroda dzienna czeka',
   ready_keys: '{count} [klucz|klucze|kluczy] do Skrzyni Paleniska',
   ready_quests: '{count} [nagroda|nagrody|nagród] za misje do odebrania',
   ready_boss: 'Nagrody za bossa świata do odebrania',

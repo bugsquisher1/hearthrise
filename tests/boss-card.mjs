@@ -87,11 +87,13 @@ async function checks(overrides, shots, opts) {
       ok(await wait(at.page, CARD_UP), 'BC-7 no card stands');
       await at.page.evaluate(() => /** @type {HTMLElement} */ ([...document.querySelectorAll('.ht-bar button')].find((b) => /Report/.test(b.textContent))).click());
       ok(await reportUp(at.page), 'BC-7 Report opens nothing beside the card');
-      await at.page.evaluate((q) => /** @type {HTMLElement} */ (document.querySelector(q + ' .hs-close')).click(), REPORT);
+      await at.page.keyboard.press('Escape');
       await at.page.waitForTimeout(500);
+      ok(!(await at.page.$(REPORT)), 'BC-7 Escape closes the card under the report, not the report');
       ok(await at.page.evaluate(CARD_UP), 'BC-7 the card went with the report');
-      await at.page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('.bc [data-bc="close"]')).click());
+      await at.page.keyboard.press('Escape');
       await at.page.waitForTimeout(1500);
+      ok(!(await at.page.evaluate(CARD_UP)) && !(await at.page.$('[data-hs-win="settings"]')), 'BC-7 Escape leaves the card, or opens Settings behind it');
       ok(!(await at.page.$(REPORT)), 'BC-7 the report that was read and closed opens again');
       await at.ctx.close();
     }
@@ -164,6 +166,8 @@ const MUTANTS = [
   ['BC-3 a row with no title is drawn', 'src/styles/boss-card.css', '.bc :is(.bc-title, ul,', '.bc :is(ul,'],
   ['BC-4 the win sounds at every tick', REPORTS, 'if (el.hidden || told !== up.boss)', 'if (true)'],
   ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
+  ['BC-7 Escape opens Settings behind the card', REPORTS, "if (e.key !== 'Escape' || e.defaultPrevented", "if (true || e.defaultPrevented"],
+  ['BC-7 Escape takes the card from under the report', REPORTS, "|| [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)", ''],
   ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
   ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],
   ['BC-7 a report read beside the card comes back', REPORTS, 'if (!seen || !summaryDone(ctx.character, seen.run.id)) open();', 'open();'],

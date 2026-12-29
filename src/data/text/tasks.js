@@ -6,6 +6,7 @@ export const TASKS_TEXT = Object.freeze({
   close: 'Minimize Tasks',
   /* what is ready to take (src/shell/ready-marks.js): the action, and how much of it */
   ready: 'Ready Now',
+  ready_daily: 'Daily Reward',
   ready_crops: 'Harvest Crops',
   ready_plots: { one: '1 Plot', other: '{count} Plots' },
   ready_keys: 'Open Hearth Chest',

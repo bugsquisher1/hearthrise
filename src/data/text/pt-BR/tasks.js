@@ -4,6 +4,7 @@ export const TASKS = {
   count_new: 'Tarefas (Novas: {count})',
   close: 'Minimizar Tarefas',
   ready: 'Disponível',
+  ready_daily: 'Recompensa Diária',
   ready_crops: 'Colher a Plantação',
   ready_plots: { one: '1 Canteiro', other: '{count} Canteiros' },
   ready_keys: 'Abrir o Baú da Fogueira',

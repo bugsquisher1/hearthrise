@@ -34,6 +34,8 @@ try {
   const text = (q) => page.evaluate((s) => document.querySelector(s)?.textContent || '', q);
   await p.createHero('Brannoc');
   await page.evaluate(() => window.HearthriseStorage.set('hr-ui-skin', 'iron'));
+  /* a new account's Leaderboards open at Level 10 (src/data/quests.js); one done with every quest has every window */
+  await sql("insert into public.account_quests (user_id, quest_id, slot, paid) select u.user_id, q.quest_id, 0, '{0,1,2,3}' from public.hr_quests q, (select distinct user_id from public.player_state) u");
   const board = async () => { await p.reload(); await page.waitForTimeout(1500); await page.keyboard.press('Escape'); await page.keyboard.press('z'); await seen('.so-lb-list .so-lb-b'); await page.waitForTimeout(800); };
   const toTrials = async () => { await page.click('[data-hs-act="lb-trials"]'); return seen(W + '.trl-pay .ik-row'); };
   /* A machine too slow for the try (GitHub's, with a hunt's settles on the same meter) is told busy: the fights it finished are kept, and a player presses Fight again.
@@ -49,6 +51,7 @@ try {
   };
 
   await board();
+  step('BW-1 CONTROL: the Leaderboards stand open', await seen('.so-lb-list .so-lb-b'), await p.text());
   step('BW-1 switched off, no press', !(await page.$('[data-hs-act="lb-trials"]')), 'a press');
   await sql("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'boss_trials'");
   await board();

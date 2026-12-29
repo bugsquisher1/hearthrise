@@ -98,7 +98,7 @@ export const limitFootHtml = () => '<section class="hw-stance hf-risk" hidden><d
   /* what a death costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
   + penaltyHtml()
   + limitHtml() + '<p class="hw-stance-note"></p>'
-  + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.limit')) + '">' + platesHtml('hh-tool hf-risk-go') + '</div></section>';
+  + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.limit')) + '">' + platesHtml('<button type="button" class="hh-tool hf-risk-go"') + '</div></section>';
 
 /* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow at the page's cut edge says so and goes there
    (a scrollbar a system hides says nothing). A block is read row by row, a grid or a flex line is one row, and a heading never ends the page. */

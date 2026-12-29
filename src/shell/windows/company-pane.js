@@ -42,7 +42,7 @@ export const stanceName = (id) => t('hunts.stance_' + id);
 /** The Depth Limit (built once, beside the tier row; hidden off the scale). */
 export function stanceHtml() {
   return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('depth.limit') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('depth.limit') + '">'
-    + '<span class="hh-segs">' + platesHtml('hh-seg', 'small') + '</span></span>' + limitHtml() + '<p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div>';
+    + '<span class="hh-segs">' + platesHtml('<button type="button" class="hh-seg"', 'small') + '</span></span>' + limitHtml() + '<p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div>';
 }
 
 /** The pick on a scale ground: the server's Depth Limit pressed, and the depth this hero last held here. A member reads its leader's (the server refuses

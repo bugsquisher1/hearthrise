@@ -1284,6 +1284,18 @@ export const ACKNOWLEDGED = {
       "      v_cron := 'probe';",
     ],
   },
+  '3600-one-depth-rule.sql :: dml :: update hero_plans': {
+    verdict: 'staged-backfill',
+    sites: 3,
+    why: 'The migration\'s own work, not its self-check (Tyler 2026-12-29, one Depth rule on every ground): each saved plan\'s '
+       + 'Risk becomes its boss rooms\' pick, a deep limit kept on a Risk that falls back goes to the start, and the '
+       + 'stance follows the limit. Settings only: no gold, item, XP or Level. All three run only while the rule\'s '
+       + 'trigger is absent, so a second apply moves nothing. `sites` is pinned at 3.',
+    proof: [
+      "  if not exists (select 1 from pg_trigger where tgrelid = 'public.hero_plans'::regclass and tgname = 'hr_plan_risk_follows') then\n    update public.hero_plans hp set room_risk = ",
+      '    create trigger hr_plan_risk_follows before insert or update of risk, depth_limit on public.hero_plans for each row execute function public.hr_plan_risk_follows();\n    update public.hero_plans set risk = risk where risk is not null;\n  end if;',
+    ],
+  },
 };
 
 const keyOf = (f) => `${f.file} :: ${f.kind} :: ${f.subject}`;
